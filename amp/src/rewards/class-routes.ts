@@ -1,0 +1,280 @@
+import type { Pool } from "pg";
+import { z } from "zod";
+import { actorPerson, can, type SchoolTarget } from "../schools/authz.js";
+import { SchoolError } from "../schools/contracts.js";
+import { rangeSchema } from "../schools/evidence.js";
+import { activeToday } from "../schools/principal.js";
+import type { defineSchoolRoute, SchoolServices } from "../schools/routes.js";
+import { STUDENT_LABEL, STUDENT_NAME } from "../schools/sign-in.js";
+import { rewardsAvailableFor } from "./availability.js";
+import {
+  rewardLeaveOffSchema,
+  type RewardClass,
+  type RewardStudent,
+} from "./class-contracts.js";
+import {
+  applyRewardSettings,
+  DEFAULT_REWARD_SETTINGS,
+  REWARDS_LEFT_OFF_KEY,
+  settingsFromRow,
+  type RewardSettings,
+  type SettingsRow,
+} from "./settings.js";
+
+const CLASS = "/api/v1/school/classes/:class/rewards";
+const classParam = ({ params }: { params: Record<string, string> }) =>
+  ({ kind: "class", classId: params.class! }) as const;
+type ClassTarget = Extract<SchoolTarget, { kind: "class" }>;
+type Db = Pick<Pool, "query">;
+
+/** Rewards open to this class (`AMP_REWARDS`), or a 404: a class they aren't
+ * open to has no rewards to change or report on. */
+function requireAvailable(services: SchoolServices, target: SchoolTarget) {
+  const klass = target as ClassTarget;
+  if (!rewardsAvailableFor(services.rewards, klass))
+    throw new SchoolError(404, "not_found");
+  return klass;
+}
+
+/** Who the class's adults left off rewards (`REWARDS_LEFT_OFF_KEY`). */
+async function leftOffIn(db: Db, classId: string): Promise<Set<string>> {
+  const list = (
+    await db.query(
+      `SELECT "values"->$2::text AS list FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1`,
+      [classId, REWARDS_LEFT_OFF_KEY],
+    )
+  ).rows[0]?.list as unknown;
+  return new Set(Array.isArray(list) ? (list as string[]) : []);
+}
+
+/** The class's students today who practice (they have a learner), named as
+ * the class's other lists name them, in name order. */
+async function rewardRoster(
+  db: Db,
+  classId: string,
+): Promise<(RewardStudent & { learnerId: string })[]> {
+  const left = await leftOffIn(db, classId);
+  const rows = (
+    await db.query(
+      `SELECT p.id,p.learner_id AS "learnerId",${STUDENT_LABEL} AS name
+       FROM amp_enrollments e
+       JOIN amp_classes c ON c.id=e.class_id JOIN amp_orgs o ON o.id=c.org_id
+       JOIN amp_people p ON p.id=e.person_id AND p.deleted_at IS NULL AND p.learner_id IS NOT NULL
+       WHERE e.class_id=$1 AND e.role='student' AND ${activeToday("e", "o")}
+       ORDER BY lower(${STUDENT_NAME}),p.id`,
+      [classId],
+    )
+  ).rows as { id: string; learnerId: string; name: string }[];
+  return rows.map((row) => ({ ...row, leftOff: left.has(row.id) }));
+}
+
+async function classSettings(
+  db: Pick<Pool, "query">,
+  classId: string,
+): Promise<RewardSettings> {
+  const row = (
+    await db.query(
+      "SELECT enabled,market_opens,market_days,practice_answers,daily_play_minutes FROM amp_reward_class_settings WHERE class_id=$1",
+      [classId],
+    )
+  ).rows[0] as SettingsRow | undefined;
+  return row ? settingsFromRow(row) : { ...DEFAULT_REWARD_SETTINGS };
+}
+
+/**
+ * A class's reward controls and what its students did with them. The class
+ * route table (`defineSchoolRoute`) authorizes every call with `can`: a
+ * teacher reaches only the classes they teach, a family's parent only their
+ * family's class, and a student never.
+ */
+export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
+  /** Not open to this class: only that, so its adults' screens show nothing
+   * of rewards. Open: the controls, whether this reader may change them, and
+   * the students with who was left off. */
+  define({
+    method: "GET",
+    url: CLASS,
+    action: "settings.read",
+    target: classParam,
+    handler: async ({
+      actor,
+      target,
+      pool,
+      services,
+    }): Promise<RewardClass> => {
+      const klass = target as ClassTarget;
+      if (!rewardsAvailableFor(services.rewards, klass))
+        return { available: false };
+      const roster = await rewardRoster(pool, klass.classId);
+      return {
+        available: true,
+        canEdit: can(actor, "settings.write", target),
+        settings: await classSettings(pool, klass.classId),
+        students: roster.map(({ id, name, leftOff }) => ({
+          id,
+          name,
+          leftOff,
+        })),
+      };
+    },
+  });
+  /** One tap turns rewards on or off; the other controls change alone. */
+  define({
+    method: "POST",
+    url: CLASS,
+    action: "settings.write",
+    target: classParam,
+    bodyLimit: 1024,
+    handler: async ({ request, actor, target, repository, services }) =>
+      repository.transaction(async (client) => {
+        requireAvailable(services, target);
+        await client.query("SELECT 1 FROM amp_classes WHERE id=$1 FOR UPDATE", [
+          target.classId,
+        ]);
+        const next = applyRewardSettings(
+          await classSettings(client, target.classId),
+          request.body,
+        );
+        await client.query(
+          `INSERT INTO amp_reward_class_settings(class_id,enabled,market_opens,market_days,practice_answers,daily_play_minutes,updated_by)
+           VALUES($1,$2,$3,$4,$5,$6,$7)
+           ON CONFLICT(class_id) DO UPDATE SET enabled=EXCLUDED.enabled,market_opens=EXCLUDED.market_opens,
+             market_days=EXCLUDED.market_days,practice_answers=EXCLUDED.practice_answers,
+             daily_play_minutes=EXCLUDED.daily_play_minutes,updated_by=EXCLUDED.updated_by,updated_at=now()`,
+          [
+            target.classId,
+            next.enabled,
+            next.marketOpens,
+            next.marketDays,
+            next.practiceAnswers,
+            next.dailyPlayMinutes,
+            actorPerson(actor, target),
+          ],
+        );
+        return { settings: next };
+      }),
+  });
+  /** Leaves one student off rewards in this class, or brings them back.
+   * Off, they earn nothing and see no market, whatever the class's switch
+   * says; their points and items stay theirs. */
+  define({
+    method: "POST",
+    url: `${CLASS}/students/:student`,
+    action: "settings.write",
+    target: classParam,
+    bodyLimit: 256,
+    handler: async ({ request, target, repository, services }) => {
+      const klass = requireAvailable(services, target);
+      const { student } = z
+        .strictObject({ class: z.string(), student: z.uuid() })
+        .parse(request.params);
+      const { leftOff } = rewardLeaveOffSchema.parse(request.body);
+      return repository.transaction(async (client) => {
+        if (
+          !(await rewardRoster(client, klass.classId)).some(
+            (row) => row.id === student,
+          )
+        )
+          throw new SchoolError(404, "not_found");
+        await client.query(
+          `INSERT INTO amp_scope_settings(scope_kind,scope_id) VALUES('class',$1)
+           ON CONFLICT(scope_kind,scope_id) DO NOTHING`,
+          [klass.classId],
+        );
+        const current = (
+          await client.query(
+            `SELECT "values" FROM amp_scope_settings WHERE scope_kind='class' AND scope_id=$1 FOR UPDATE`,
+            [klass.classId],
+          )
+        ).rows[0].values as Record<string, unknown>;
+        const listed = current[REWARDS_LEFT_OFF_KEY];
+        const list = new Set(Array.isArray(listed) ? (listed as string[]) : []);
+        if (list.has(student) !== leftOff) {
+          if (leftOff) list.add(student);
+          else list.delete(student);
+          const values = { ...current };
+          if (list.size) values[REWARDS_LEFT_OFF_KEY] = [...list].sort();
+          else delete values[REWARDS_LEFT_OFF_KEY];
+          await client.query(
+            `UPDATE amp_scope_settings SET "values"=$2,updated_at=now() WHERE scope_kind='class' AND scope_id=$1`,
+            [klass.classId, JSON.stringify(values)],
+          );
+        }
+        return { id: student, leftOff };
+      });
+    },
+  });
+  /** Per student over `from`–`to` (their own days): points earned and
+   * spent, minutes in the market (games included, the visit is one clock)
+   * and in games, against minutes practicing. */
+  define({
+    method: "GET",
+    url: `${CLASS}/students`,
+    action: "grades.read",
+    target: classParam,
+    handler: async ({ request, target, pool, services }) => {
+      requireAvailable(services, target);
+      const range = rangeSchema.parse(request.query);
+      const roster = await rewardRoster(pool, target.classId);
+      const rows = (
+        await pool.query(
+          `SELECT r.person_id,r.learner_id,
+             COALESCE(l.earned,0)::int AS earned,COALESCE(l.spent,0)::int AS spent,
+             COALESCE(b.balance,0)::int AS balance,
+             COALESCE(v.seconds,0)::float8 AS market_seconds,
+             COALESCE(g.seconds,0)::float8 AS game_seconds,
+             COALESCE(a.ms,0)::float8 AS practice_ms
+           FROM unnest($1::uuid[],$2::text[]) AS r(person_id,learner_id)
+           LEFT JOIN LATERAL (SELECT sum(amount) FILTER (WHERE amount>0) AS earned,-sum(amount) FILTER (WHERE amount<0) AS spent
+             FROM amp_reward_ledger WHERE learner_id=r.learner_id
+               AND (created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date BETWEEN $3::date AND $4::date) l ON true
+           LEFT JOIN LATERAL (SELECT sum(amount) AS balance FROM amp_reward_ledger WHERE learner_id=r.learner_id) b ON true
+           LEFT JOIN LATERAL (SELECT sum(EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at,clock_timestamp()),ends_at)-started_at)) AS seconds
+             FROM amp_market_visits WHERE learner_id=r.learner_id
+               AND (started_at AT TIME ZONE amp_learner_zone(r.learner_id))::date BETWEEN $3::date AND $4::date) v ON true
+           LEFT JOIN LATERAL (SELECT sum(EXTRACT(EPOCH FROM LEAST(COALESCE(ended_at,clock_timestamp()),ends_at)-started_at)) AS seconds
+             FROM amp_game_sessions WHERE learner_id=r.learner_id AND day BETWEEN $3::date AND $4::date) g ON true
+           LEFT JOIN LATERAL (SELECT sum(active_ms) AS ms FROM amp_active_days
+             WHERE learner_id=r.learner_id AND surface IN ('practice','lesson','feedback')
+               AND day BETWEEN $3::date AND $4::date) a ON true
+           ORDER BY r.person_id`,
+          [
+            roster.map((m) => m.id),
+            roster.map((m) => m.learnerId),
+            range.from,
+            range.to,
+          ],
+        )
+      ).rows;
+      const minutes = (seconds: number) => Math.round(seconds / 6) / 10;
+      const byPerson = new Map(rows.map((row) => [row.person_id, row]));
+      return {
+        range,
+        settings: await classSettings(pool, target.classId),
+        // The roster's order: by name.
+        students: roster.map((member) => {
+          const row = byPerson.get(member.id)!;
+          const market = minutes(row.market_seconds);
+          const practice = minutes(row.practice_ms / 1000);
+          return {
+            personId: row.person_id,
+            name: member.name,
+            leftOff: member.leftOff,
+            earned: row.earned,
+            spent: row.spent,
+            balance: row.balance,
+            marketMinutes: market,
+            gameMinutes: minutes(row.game_seconds),
+            practiceMinutes: practice,
+            /** The visit's share of the time: market over market plus
+             * practice. Null before either. */
+            rewardShare:
+              market + practice > 0
+                ? Math.round((market / (market + practice)) * 1000) / 1000
+                : null,
+          };
+        }),
+      };
+    },
+  });
+}

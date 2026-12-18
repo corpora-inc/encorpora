@@ -1,0 +1,224 @@
+/* Practice's points badge (PracticePoints.tsx), at the end of the bar's
+   tools. One box for every state and every balance, so nothing beside it
+   moves: the ring and the avatar, the number in a fixed box of tabular
+   figures, and the way-in chevron's place, kept even where it is hidden.
+   The rise of a balance plays in transform and opacity only, and not at all
+   under reduced motion. */
+.slot {
+  position: relative;
+  order: 1;
+  flex: none;
+  display: flex;
+  width: 104px;
+  height: 44px;
+}
+@media (max-width: 419px) {
+  .slot {
+    width: 94px;
+  }
+}
+
+.badge {
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0 6px 0 2px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  font: inherit;
+  text-decoration: none;
+  transform-origin: 30% 50%;
+}
+/* Buttons and links: legacy element rules set these; ours win. */
+button.badge,
+a.badge {
+  min-height: 0;
+  cursor: pointer;
+  box-shadow: none;
+}
+button.badge:focus-visible,
+a.badge:focus-visible {
+  outline: 3px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* The way in (a visit may start) and the way back (one is open): the
+   action's color, the ring complete, the chevron shown. */
+.badge:is([data-state="open"], [data-state="return"]) {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+button.badge[data-state="open"]:hover,
+a.badge[data-state="return"]:hover {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  filter: brightness(1.08);
+}
+
+.ring {
+  position: relative;
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.ringArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+.track,
+.fill {
+  fill: none;
+  stroke-width: 3.5;
+}
+.track {
+  stroke: var(--color-border);
+}
+.fill {
+  stroke: var(--color-meter);
+  stroke-linecap: round;
+  stroke-dasharray: 100 100;
+}
+.badge:is([data-state="open"], [data-state="return"]) .track {
+  stroke: transparent;
+}
+.badge:is([data-state="open"], [data-state="return"]) .fill {
+  stroke: var(--color-on-primary);
+}
+.face {
+  position: absolute;
+  inset: 5px;
+  border-radius: 50%;
+}
+
+.count {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  overflow: hidden;
+  text-align: center;
+}
+.number {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+@media (max-width: 419px) {
+  .number {
+    font-size: 16px;
+  }
+}
+
+.go {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  visibility: hidden;
+}
+.badge:is([data-state="open"], [data-state="return"]) .go {
+  visibility: visible;
+}
+
+/* What an answer paid, rising from the badge: over the page, taking no
+   room and no taps. */
+.gain {
+  position: absolute;
+  top: 100%;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--color-meter);
+  color: var(--color-on-primary);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fill {
+    transition: stroke-dashoffset 600ms var(--ease-standard);
+  }
+  .number[data-run] {
+    animation: points-roll 420ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  }
+  .badge[data-run="0"] {
+    animation: points-pop-a 380ms var(--ease-standard);
+  }
+  .badge[data-run="1"] {
+    animation: points-pop-b 380ms var(--ease-standard);
+  }
+  .gain {
+    animation: points-gain 1100ms var(--ease-standard) both;
+  }
+  /* The way in arrives: the ring breathes once. */
+  .badge[data-state="open"] .ring {
+    animation: points-arrive 900ms var(--ease-standard) 1;
+  }
+}
+
+@keyframes points-roll {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+@keyframes points-pop-a {
+  40% {
+    transform: scale(1.07);
+  }
+}
+@keyframes points-pop-b {
+  40% {
+    transform: scale(1.07);
+  }
+}
+@keyframes points-gain {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(6px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes points-arrive {
+  50% {
+    transform: scale(1.12);
+  }
+}

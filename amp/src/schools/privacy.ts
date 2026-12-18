@@ -442,6 +442,29 @@ function exportTables(
       columns: `(frontier->'overall'->>'level')::float8 AS overall_level,(frontier->'overall'->>'sd')::float8 AS overall_sd,policy_version,(frontier->'strands')::text AS strands`,
       key: "day::text",
     }),
+    // Rewards (docs/rewards.md): points, market visits and game time, each
+    // on the student's own day.
+    dayTable(pool, org, {
+      name: "reward_ledger.csv",
+      header: ["person_id", "day", "at", "amount", "reason", "policy_version"],
+      from: `(SELECT r.*,(r.created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date AS day FROM amp_reward_ledger r) x`,
+      columns: `to_char(created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS at,amount,reason,policy_version`,
+      key: "id::text",
+    }),
+    dayTable(pool, org, {
+      name: "market_visits.csv",
+      header: ["person_id", "day", "started_at", "ends_at", "ended_at"],
+      from: `(SELECT v.*,(v.started_at AT TIME ZONE amp_learner_zone(v.learner_id))::date AS day FROM amp_market_visits v) x`,
+      columns: `to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at,to_char(ends_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS ends_at,to_char(ended_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS ended_at`,
+      key: "id::text",
+    }),
+    dayTable(pool, org, {
+      name: "game_sessions.csv",
+      header: ["person_id", "day", "game_id", "minutes", "started_at"],
+      from: "amp_game_sessions",
+      columns: `game_id,minutes,to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at`,
+      key: "id::text",
+    }),
   ];
 }
 

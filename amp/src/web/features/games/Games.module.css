@@ -1,0 +1,202 @@
+/* The arcade and a game in play (features/games). Built from the shared
+   tokens only: the arcade's look is to be redone to a chosen art direction,
+   so nothing here is ornament. */
+
+.arcade {
+  gap: var(--space-5);
+}
+
+/* The market's line (the visit clock, or what opens the market) is the
+   visit's own, shared with the hub and the studio:
+   features/market/Visit.module.css. */
+
+/* A countdown in fixed-width figures in a box sized for its longest value:
+   it ticks without moving anything beside it. */
+.countdown {
+  display: inline-grid;
+  gap: var(--space-1);
+}
+.countdownLabel {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+.countdownTime {
+  min-width: 5ch;
+  font-size: var(--text-heading-3);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.tileText {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+h2.tileTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  font-weight: 400;
+  line-height: 1.2;
+}
+.tileLine {
+  margin: 0;
+  line-height: 1.45;
+}
+.tilePrice {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+}
+/* Every state of a tile's action holds the same height: a button, a clock
+   with two actions, or a line of text. */
+.tileAction {
+  min-height: var(--target-size);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.tileNote {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-dense);
+}
+
+.choose {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.chooseCost {
+  margin: 0;
+  color: var(--color-muted-text);
+}
+
+.timeUp {
+  display: grid;
+  gap: var(--space-4);
+}
+.timeUp p {
+  margin: 0;
+}
+.timeUpActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* A game in play: edge to edge, under one bar. The bar's height is fixed,
+   so the game's frame never moves; the frame's own colour is the games'
+   night until the game paints. */
+.gameRoute {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+}
+.gameBar {
+  min-height: 3.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto var(--target-size);
+  align-items: center;
+  gap: var(--space-3);
+  padding: env(safe-area-inset-top) max(var(--space-3), env(safe-area-inset-right))
+    0 max(var(--space-4), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-border);
+}
+h1.gameTitle {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-4);
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gameBar .countdown {
+  grid-auto-flow: column;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.gameBar .countdownTime {
+  font-size: var(--text-heading-4);
+}
+.closeGame {
+  width: var(--target-size);
+  height: var(--target-size);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.closeGame:hover {
+  background: var(--color-surface-sunken);
+}
+.closeGame:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+.closeGame svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.stage {
+  position: relative;
+  min-height: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--color-brand-arcade-night);
+}
+.player {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.stageNote {
+  position: absolute;
+  inset: auto var(--space-4) var(--space-5);
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  max-width: var(--width-sheet);
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+  box-shadow: var(--shadow-overlay);
+}
+.stageNote p {
+  margin: 0;
+}

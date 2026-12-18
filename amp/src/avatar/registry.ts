@@ -1,0 +1,29 @@
+/**
+ * Which look draws avatars (docs/avatar.md, "Changing the look").
+ *
+ * Three looks were sketched (Sunny Clay, Lantern Night, Comic Ink) and one
+ * will be chosen. Lantern Night stands in until then. Changing the look is
+ * this one line plus a module beside `looks/lantern` that implements the
+ * same two interfaces (look.ts). Nothing else names a look.
+ */
+import type { AvatarLook, FlatLook } from "./look";
+
+export type LookEntry = {
+  readonly id: string;
+  readonly name: string;
+  /** The three.js half: its own chunk, with three. */
+  readonly load3D: () => Promise<AvatarLook>;
+  /** The canvas half: small, no three. */
+  readonly loadFlat: () => Promise<FlatLook>;
+};
+
+const lantern: LookEntry = {
+  id: "lantern",
+  name: "Lantern Night",
+  load3D: () => import("./looks/lantern").then((module) => module.lanternLook),
+  loadFlat: () =>
+    import("./looks/lantern/flat").then((module) => module.lanternFlat),
+};
+
+/** The look every avatar is drawn in. */
+export const currentLook: LookEntry = lantern;

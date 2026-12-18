@@ -1,0 +1,49 @@
+/* A market visit's one status line (VisitStatus.tsx): the same box, in the
+   same place, on the hub, the studio and the arcade. Its height is fixed for
+   every state (a clock, what opens a visit), so starting or ending one moves
+   nothing below it. */
+.status {
+  box-sizing: border-box;
+  min-height: 8.5rem;
+  display: grid;
+  align-items: center;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.statusRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+}
+.statusText {
+  flex: 1 1 14rem;
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+.statusText p {
+  margin: 0;
+}
+@media (min-width: 600px) {
+  .status {
+    min-height: 5.5rem;
+  }
+}
+
+.timeUp {
+  display: grid;
+  gap: var(--space-4);
+}
+.timeUp p {
+  margin: 0;
+}
+.timeUpActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}

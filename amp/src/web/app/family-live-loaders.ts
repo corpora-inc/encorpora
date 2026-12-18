@@ -100,11 +100,13 @@ export async function settingsLoader(session: AuthSession, id: string) {
     { presenceOptions },
     { experienceOptions },
     { secondParentOptions },
+    { loadRewardClass },
   ] = await Promise.all([
     import("../features/school/api"),
     import("../features/school/classes/api"),
     import("../features/school/classroom/api"),
     import("../features/second-parent/api"),
+    import("../features/rewards/api"),
   ]);
   const org = await queryClient
     .ensureQueryData(orgOptions(session, own.org))
@@ -121,6 +123,9 @@ export async function settingsLoader(session: AuthSession, id: string) {
       : null,
     preload(presenceOptions(session, { org: own.org, class: own.id })),
     preload(experienceOptions(session, { kind: "class", id: own.id })),
+    // Rewards, and their section's code, only where they are open to the
+    // family.
+    loadRewardClass(session, own.id),
     data?.capabilities.manageSecondParent
       ? preload(secondParentOptions(session))
       : null,

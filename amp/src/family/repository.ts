@@ -623,6 +623,13 @@ export class FamilyRepository {
       "amp_learner_weeks",
       "amp_level_days",
       "amp_skill_days",
+      // Rewards (docs/rewards.md), children before the ledger they name.
+      "amp_reward_equipped",
+      "amp_reward_inventory",
+      "amp_game_sessions",
+      "amp_market_visits",
+      "amp_reward_ledger",
+      "amp_reward_policy_assignments",
     ])
       if (
         (await client.query("SELECT to_regclass($1) AS relation", [table]))
@@ -910,6 +917,40 @@ export class FamilyRepository {
           [
             "help-day",
             "SELECT jsonb_build_object('learnerId',h.learner_id,'day',h.day,'kind',h.kind,'skillId',h.skill_id,'opened',h.opened) AS value FROM amp_help_days h JOIN amp_learners l ON l.id=h.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY h.learner_id,h.day,h.kind,h.skill_id",
+          ],
+        );
+      // Points, items, visits and game time (migration 0173).
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_reward_ledger') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push(
+          [
+            "reward-ledger",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_ledger x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.created_at,x.id",
+          ],
+          [
+            "reward-item",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_inventory x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.acquired_at,x.item_id",
+          ],
+          [
+            "reward-equipped",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_equipped x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.slot",
+          ],
+          [
+            "market-visit",
+            "SELECT to_jsonb(x) AS value FROM amp_market_visits x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
+          [
+            "game-session",
+            "SELECT to_jsonb(x) AS value FROM amp_game_sessions x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.started_at,x.id",
+          ],
+          [
+            "reward-policy",
+            "SELECT to_jsonb(x) AS value FROM amp_reward_policy_assignments x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.assigned_at,x.id",
           ],
         );
       // When a parent or a teacher checked in on a child (migration 0145).

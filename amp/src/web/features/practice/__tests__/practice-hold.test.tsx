@@ -82,6 +82,14 @@ test("practice opened for a skill is held to it", async () => {
   expect(console.warn).not.toHaveBeenCalled();
 });
 
+test("practice opened for the skill it is already held to saves nothing, so the problem left open is served again", async () => {
+  server.focusSkillId = "compound-probability";
+  const saved = await adjustment().hold("compound-probability");
+  expect(saved?.focusSkillId).toBe("compound-probability");
+  expect(saved?.revision).toBe(3);
+  expect(server.writes).toHaveLength(0);
+});
+
 test("another device's change saved between this screen's read and its write: the hold is read again and made over it", async () => {
   server.elsewhere = ["scatterplots"];
   const saved = await adjustment().hold("compound-probability");

@@ -15,6 +15,10 @@ export type RequestOptions = {
    * lib/event-stream.ts). Its caller brings it, so the first page a visitor
    * loads doesn't carry it. */
   read?: (response: Response) => Promise<unknown>;
+  /** A feature's own words for the failure codes only its endpoints give,
+   * ahead of the shared ones (lib/api.ts): they load with the feature,
+   * never with every screen's first code. */
+  messages?: Readonly<Record<string, string>>;
 };
 export const requestMethod = (options: RequestOptions) =>
   (
