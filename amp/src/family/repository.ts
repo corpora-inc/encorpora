@@ -919,7 +919,7 @@ export class FamilyRepository {
             "SELECT jsonb_build_object('learnerId',h.learner_id,'day',h.day,'kind',h.kind,'skillId',h.skill_id,'opened',h.opened) AS value FROM amp_help_days h JOIN amp_learners l ON l.id=h.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY h.learner_id,h.day,h.kind,h.skill_id",
           ],
         );
-      // Points, items, visits and game time (migration 0173).
+      // Points, items, visits and game time (migration 0188).
       if (
         (
           await client.query(

@@ -2,7 +2,7 @@
 
 Practice earns points. Points buy avatar items and game minutes in a market. The market opens only after enough practice, and one clock times the whole visit. The server owns every number. A client never sets a balance or a price.
 
-Code: `src/rewards/`. Migration: `0173-rewards.sql`. Tests: `tests/rewards-policy.test.ts`, `tests/rewards-store.test.ts` and `tests/rewards.integration.ts`.
+Code: `src/rewards/`. Migration: `0188-rewards.sql`. Tests: `tests/rewards-policy.test.ts`, `tests/rewards-store.test.ts` and `tests/rewards.integration.ts`.
 
 ## The flag and the controls
 
