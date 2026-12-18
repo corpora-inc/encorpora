@@ -1,5 +1,7 @@
 import assert from "node:assert/strict"
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs"
 import { request } from "node:http"
+import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
 import { fileURLToPath } from "node:url"
@@ -7,6 +9,17 @@ import { fileURLToPath } from "node:url"
 import { isLoopback, startDevhost } from "./server.ts"
 
 const hello = join(fileURLToPath(new URL(".", import.meta.url)), "..", "..", "games", "hello")
+
+/** A game directory of this test's own: the sample game's manifest and one
+ * built file. The sample's own `dist/` exists only after its build, and this
+ * suite runs before any game is built. */
+const builtGame = (): string => {
+  const dir = mkdtempSync(join(tmpdir(), "devhost-game-"))
+  copyFileSync(join(hello, "game.json"), join(dir, "game.json"))
+  mkdirSync(join(dir, "dist"))
+  writeFileSync(join(dir, "dist", "index.html"), "<!doctype html><title>game</title>")
+  return dir
+}
 
 /** A raw request, so the Host header can be one no browser would send. */
 const get = (port: number, host: string, path = "/") =>
@@ -21,8 +34,12 @@ const get = (port: number, host: string, path = "/") =>
   })
 
 test("a malformed request is answered 400, and the host keeps serving", async (t) => {
-  const host = await startDevhost({ gameDir: hello, port: 0 })
-  t.after(() => host.close())
+  const gameDir = builtGame()
+  const host = await startDevhost({ gameDir, port: 0 })
+  t.after(async () => {
+    await host.close()
+    rmSync(gameDir, { recursive: true, force: true })
+  })
   const port = Number(new URL(host.url).port)
   const bad = await get(port, "exa mple:%%")
   assert.equal(bad.status, 400)
