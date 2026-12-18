@@ -3,8 +3,8 @@
 // what it saw; nothing here passes a rule it did not try.
 
 import { spawnSync } from "node:child_process"
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync } from "node:fs"
-import { join, resolve } from "node:path"
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { basename, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { type Browser, type BrowserContext, chromium, type Frame, type Page } from "playwright"
@@ -111,13 +111,19 @@ export function build(gameDir: string): string[] {
   return []
 }
 
+/** What a part's trace records: tasks on every thread, the GPU, compositing and frames. */
+const TRACE_CATEGORIES = ["toplevel", "gpu", "viz", "cc", "benchmark", "devtools.timeline", "disabled-by-default-devtools.timeline.frame"]
+
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
 /** A screenshot that did not come: it fails the rule that needed it, and no other. */
 class ShotError extends Error {
-  constructor(cause: unknown) {
+  /** How long holding the game took first, when it was held. */
+  readonly holdMs: number | null
+  constructor(cause: unknown, holdMs: number | null = null) {
     super(cause instanceof Error ? cause.message.split("\n")[0] : String(cause))
     this.name = "ShotError"
+    this.holdMs = holdMs
   }
 }
 
@@ -275,16 +281,18 @@ export async function runCheck(options: {
      * slowdown or stress mode, which the check only sets after.
      */
     const still = async (session: Session, path?: string) => {
+      const asked = Date.now()
       const held = await session.page.evaluate(() => {
         const paused = window.devhost.state()?.paused.includes("host") === true
         if (!paused) window.devhost.pause()
         return !paused
       })
+      const holdMs = Date.now() - asked
       // A frame or two for the game's loop to see the pause and stop.
       await sleep(120)
       try {
         return await session.page.screenshot({ animations: "allow", timeout: LIMITS.screenshotMs, ...(path ? { path } : {}) }).catch((error: unknown) => {
-          throw new ShotError(error)
+          throw new ShotError(error, holdMs)
         })
       } finally {
         if (held) await session.page.evaluate(() => window.devhost.resume())
@@ -322,14 +330,35 @@ export async function runCheck(options: {
      * One part of the check, on its own: what stops it fails its own rules
      * with the reason, closes what it opened, and the check goes on.
      */
-    const part = async (rules: readonly Rule[], run: () => Promise<void>) => {
+    const part = async (rules: readonly Rule[], run: () => Promise<void>, trace = true) => {
+      // A trace of the part, kept only if a screenshot does not come: what
+      // the page and the GPU were doing instead.
+      const tracing = trace && browser ? await browser.startTracing(undefined, { categories: TRACE_CATEGORIES }).then(() => true, (error: unknown) => {
+        console.error("[check] tracing did not start", error)
+        return false
+      }) : false
+      const stopTracing = async (keep: boolean) => {
+        if (!tracing || !browser) return null
+        const buffer = await browser.stopTracing()
+        if (!keep) return null
+        const file = join(out, `trace-${rules.join("-")}.json`)
+        writeFileSync(file, buffer)
+        return file
+      }
       try {
         await run()
+        await stopTracing(false)
       } catch (error) {
         console.error(`[check] ${rules.join(", ")}: stopped`, error)
+        const kept = await stopTracing(error instanceof ShotError).catch((traceError: unknown) => {
+          console.error("[check] the trace was not kept", traceError)
+          return null
+        })
         const why =
           error instanceof ShotError
-            ? `a screenshot could not be taken within ${LIMITS.screenshotMs / 1000} s: the page did not hand over a frame`
+            ? `a screenshot could not be taken within ${LIMITS.screenshotMs / 1000} s: the page did not hand over a frame` +
+              (error.holdMs !== null ? ` (holding the game took ${(error.holdMs / 1000).toFixed(1)} s)` : "") +
+              (kept ? `; a trace is in .check/${basename(kept)}` : "")
             : `the check stopped here: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`
         for (const rule of rules) if (!results.has(rule)) record(rule, { ok: false, detail: "", problems: [why] })
         stopped.push(rules.join(", "))
@@ -674,7 +703,8 @@ export async function runCheck(options: {
                   (below.length > 0 ? `; measured here: ${below.join(", ")}` : ""),
               }),
         })
-      })
+        // Untraced: tracing costs the main thread, and this part takes no screenshot.
+      }, false)
     }
 
     // Every session's requests, from every part that ran.
