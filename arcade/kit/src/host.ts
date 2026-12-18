@@ -257,7 +257,8 @@ export function createSession(options: SessionOptions): ArcadeSession {
     changed()
   }
 
-  const running = () => port !== null && !disposed && !over && paused.size === 0
+  /** Whether the clock burns: connected, not over, not ended by the game, not paused. */
+  const running = () => port !== null && !disposed && !over && ended === null && paused.size === 0
 
   /** Send each warning the clock has crossed, and re-arm the ones it rose above. */
   const checkWarnings = () => {
@@ -350,6 +351,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
     switch (method) {
       case "round.begin": {
         if (over) return err(id, "unavailable", "time is up: no new round")
+        if (ended !== null) return err(id, "unavailable", "the game has ended: no new round")
         if (round.open) return err(id, "invalid_params", "a round is already open: end it first")
         round.open = true
         round.begun += 1
@@ -375,6 +377,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
       case "game.end": {
         const reason = params["reason"]
         if (reason !== "finished" && reason !== "quit") return err(id, "invalid_params", "reason must be finished or quit")
+        // Said once. A second call (a double tap on Quit) changes nothing.
+        if (ended !== null) return ok(id, null)
+        // Charge the play up to now; from here the clock stops.
+        tick()
         ended = reason
         closeRoom()
         services.ended(reason)

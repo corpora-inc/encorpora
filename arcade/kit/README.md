@@ -52,7 +52,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.rooms.join(scope)` | A `Room`, or `null`. Members are an opaque id, an avatar, and a label only when the host shows one. |
 | `room.send(numbers)` | At most 64 finite numbers, at most 10 a second, to every other member. No text. |
 | `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
-| `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. |
+| `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
 | `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. |
 | `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
 
@@ -171,6 +171,7 @@ inputs:
 11. **`joinRoom`**: a `RoomLink` for the scope, or `null`. Class scope
     labels are the host's to choose; beyond it, avatar only.
 12. **`ended`**: the game finished or the child quit: take the screen back.
+    Called once per session, however often the game says it.
 13. **After `time-up`**: take the screen back once the game has drawn its
     last frame; nothing resumes.
 

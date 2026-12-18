@@ -223,6 +223,29 @@ test("after time-up nothing new starts and nothing resumes", async (t) => {
   assert.equal(opened.names().includes("resume"), false)
 })
 
+test("game.end is said once: a second call answers ok, the clock stops and no round begins after it", async (t) => {
+  withClock(t)
+  const opened = open(t, { remaining: 100 })
+  await opened.ask("round.begin")
+  advance(10_000)
+  assert.equal(clockOf(opened).remaining, 90)
+
+  assert.equal((await opened.ask("game.end", { reason: "finished" })).ok, true)
+  assert.equal((await opened.ask("game.end", { reason: "quit" })).ok, true)
+  assert.deepEqual(
+    opened.calls.filter((c) => c.method === "ended"),
+    [{ method: "ended", input: "finished" }],
+  )
+  assert.equal(opened.session.state().ended, "finished")
+
+  advance(30_000)
+  assert.equal(clockOf(opened).remaining, 90)
+  assert.equal((await opened.ask("round.end", { score: 4 })).ok, true)
+  assert.equal((await opened.ask("round.begin")).error?.code, "unavailable")
+  // A bad reason is still the game's mistake, ended or not.
+  assert.equal((await opened.ask("game.end", { reason: "bored" })).error?.code, "invalid_params")
+})
+
 test("a round reports a whole-number score, and only one round is open at a time", async (t) => {
   const opened = open(t)
   assert.equal((await opened.ask("round.end")).error?.code, "invalid_params")
