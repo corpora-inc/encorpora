@@ -109,6 +109,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   function draw(now: number): void {
     const r = scene()
     if (!r) return
+    // Behind the map, the garage and the cards, the level alone: nothing behind them reads as content.
+    r.scenery = screen === "map" || screen === "garage" || screen === "results" || screen === "end"
     r.render(ctx, dpr, frame, backdropFor(r.level), art, r.level.index + 1)
     void now
   }
@@ -368,7 +370,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const need = (WORLD_STARS[world] ?? 0) - total
     setScreen(
       "map",
-      h("div", { class: "bar" }, h("button", { class: "back", label: "Back", on: () => showHome() }), starBadge()),
+      h("div", { class: "bar" }, starBadge(), h("button", { class: "close-x", label: "Close", on: () => showHome() })),
       tabs,
       worldIsOpen ? grid : h("div", { class: "locked-world" }, h("span", { class: "lock big" }), h("p", { text: `${need} more ★` })),
     )
@@ -419,6 +421,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   }
 
   function showGarage(): void {
+    showAttract(nextLevel(records()))
     const recs = records()
     const stars = totalStars(recs)
     const look = currentLook()
@@ -487,8 +490,13 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const next = nextVehicle(recs)
     setScreen(
       "garage",
-      h("div", { class: "bar" }, h("button", { class: "back", label: "Back", on: () => showHome() }), wallet() ?? starBadge()),
-      h("div", { class: "garage-hero" }, preview(currentVehicle(), look, 150, 96), h("div", { class: "hero-name", text: currentVehicle().name }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
+      h("div", { class: "bar" }, wallet() ?? starBadge(), h("button", { class: "close-x", label: "Close", on: () => showHome() })),
+      h(
+        "div",
+        { class: "garage-hero" },
+        preview(currentVehicle(), look, 150, 96),
+        h("div", { class: "hero-text" }, h("div", { class: "hero-name", text: currentVehicle().name }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
+      ),
       cars,
       next ? h("p", { class: "hint", text: `${next.unlock - stars} more ★ for ${next.name}` }) : null,
       h("div", { class: "shelf-label", text: "Paint" }),
@@ -498,7 +506,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h("div", { class: "shelf-label", text: "Stickers" }),
       stickers,
     )
-    screenEl.querySelector<HTMLButtonElement>(".back")?.focus({ preventScroll: true })
+    screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
 
   function showResults(refresh = false): void {
@@ -592,7 +600,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "menu-card" },
-        h("button", { class: "menu-close", label: "Close", on: () => closeMenu() }),
+        h("button", { class: "close-x", label: "Close", on: () => closeMenu() }),
         h(
           "button",
           {
@@ -748,14 +756,12 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The loop ──────────────────────────────────────────────────────────────
 
-  let lastClockShown = -1
   arcade.loop((dt) => {
     const now = performance.now()
     if (screen === "play" && run) {
       const input = menuOpen ? 0 : controls.bits()
       if (!menuOpen) run.update(dt, input, now, frame)
-      const remaining = arcade.clock.remaining
-      hud.update(now, run.seconds, run.level.data.stars, run.progress, run.ghostProgress, remaining, arcade.clock.grace)
+      hud.update(now, run.seconds, run.level.data.stars, run.progress, run.ghostProgress)
       const save = seam.save
       const teach = (save.hint & HINT_DRIVE) === 0 && !run.started
       hud.pads((input & 2) !== 0, (input & 1) !== 0, run.airborne, teach, controls.last === "key")
@@ -768,13 +774,6 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         hud.say("In the air: ◀ ▶ to flip", now, 2600)
         void seam.store()
       }
-      if (remaining !== null && remaining <= 10 && !arcade.clock.grace) {
-        hud.countdown(remaining)
-        if (remaining !== lastClockShown) {
-          lastClockShown = remaining
-          sound.tick()
-        }
-      } else hud.countdown(null)
       sendRoom()
     } else if (attract) {
       attract.update(dt, 0, now, frame)

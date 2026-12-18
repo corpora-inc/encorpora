@@ -318,10 +318,6 @@ export class Sound {
     this.burst(0.5, "highpass", 3000, 8000, 0.06, 0.1)
   }
 
-  tick(): void {
-    this.tone("sine", 660, 660, 0.08, 0.08)
-  }
-
   respawn(): void {
     this.tone("sine", 300, 900, 0.18, 0.12)
   }

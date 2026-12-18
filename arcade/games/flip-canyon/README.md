@@ -255,5 +255,12 @@ clamped, so a bad message draws nothing strange.
   round ended with its stars), then the end card shows.
 - The game names no amount of time or points: more time is "More time!" with a
   clock; prices and the balance are the host's bare numbers beside the coin.
+- The game draws no play clock: the host's bar always shows the time left.
+  The game reacts to the warnings and to time-up only.
+- The levels map and the garage open over home and close with one ✕ in the
+  top corner, or Escape. Behind them, and behind the results and end cards,
+  the level is drawn alone and dimmed, so nothing in it reads as content.
+  Rows wrap into grids: every item is on screen; where the smallest screens
+  cannot hold a whole overlay it scrolls, with a fade at the bottom.
 - Hosts own pause and closing. The in-level menu offers Restart and Levels and
   hushes the engine while open; Escape on the home screen does nothing.

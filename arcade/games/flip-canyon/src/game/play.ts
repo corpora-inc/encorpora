@@ -404,15 +404,19 @@ export class LevelRun {
   }
 
   palette: Palette | null = null
+  /** Draw the level alone, with no buggies: a calm ground behind a screen's content. */
+  scenery = false
 
   render(ctx: CanvasRenderingContext2D, dpr: number, frame: Frame, backdrop: Backdrop, art: Art, seed: number): void {
     this.palette = backdrop.palette
     const riders: Rider[] = []
-    for (const other of this.hooks.others()) riders.push(other)
-    if (this.ghostSim && this.ghost && this.started) {
-      riders.push({ pose: this.gPose, vehicle: this.ghost.vehicle, paint: this.ghost.look.paint, wheels: this.ghost.look.wheels, decal: this.ghost.look.decal, alpha: 0.38, marker: null })
+    if (!this.scenery) {
+      for (const other of this.hooks.others()) riders.push(other)
+      if (this.ghostSim && this.ghost && this.started) {
+        riders.push({ pose: this.gPose, vehicle: this.ghost.vehicle, paint: this.ghost.look.paint, wheels: this.ghost.look.wheels, decal: this.ghost.look.decal, alpha: 0.38, marker: null })
+      }
+      riders.push({ pose: this.pose, vehicle: this.vehicle, paint: this.look.paint, wheels: this.look.wheels, decal: this.look.decal, alpha: 1, marker: null })
     }
-    riders.push({ pose: this.pose, vehicle: this.vehicle, paint: this.look.paint, wheels: this.look.wheels, decal: this.look.decal, alpha: 1, marker: null })
     drawScene({
       ctx,
       dpr,

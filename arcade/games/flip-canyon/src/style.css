@@ -403,26 +403,32 @@ button:focus-visible {
   align-items: center;
   gap: 10px;
 }
-.back {
-  width: 48px;
-  height: 48px;
+/* An overlay's one way out: an ✕ in its top corner. */
+.close-x {
+  position: relative;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: #ffffff;
   box-shadow: 0 3px 0 var(--ink);
-  position: relative;
 }
-.back::before {
+.close-x::before,
+.close-x::after {
   content: "";
   position: absolute;
-  left: 13px;
+  left: 50%;
   top: 50%;
-  width: 14px;
-  height: 14px;
-  margin-top: -9px;
-  border-left: 5px solid var(--ink);
-  border-bottom: 5px solid var(--ink);
+  width: 18px;
+  height: 4px;
+  margin: -2px 0 0 -9px;
+  border-radius: 2px;
+  background: var(--ink);
   transform: rotate(45deg);
+}
+.close-x::after {
+  transform: rotate(-45deg);
 }
 .tabs {
   display: flex;
@@ -468,13 +474,35 @@ button:focus-visible {
     font-size: 13px;
   }
 }
+/* Overlays over home. Where a small screen cannot hold them, they scroll, and
+   the fade at the bottom says there is more below. */
+.screen.map,
+.screen.garage {
+  overflow-y: auto;
+  padding-bottom: 40px;
+  mask-image: linear-gradient(#000 calc(100% - 36px), transparent);
+}
+@media (max-height: 640px) {
+  .screen.map {
+    gap: 8px;
+  }
+  .screen.map .grid {
+    gap: 6px;
+  }
+  .card canvas {
+    aspect-ratio: 160 / 36;
+  }
+}
 .screen.map::before,
-.screen.garage::before {
+.screen.garage::before,
+.screen.results::before,
+.screen.end::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(rgba(20, 14, 34, 0.1), rgba(20, 14, 34, 0.35));
+  /* A calm ground: the level behind is dimmed so nothing in it reads as content. */
+  background: linear-gradient(rgba(20, 14, 34, 0.5), rgba(20, 14, 34, 0.68));
   pointer-events: none;
 }
 .tab-lock {
@@ -586,22 +614,25 @@ button:focus-visible {
 
 /* Garage */
 .screen.garage {
-  overflow-y: auto;
-  gap: 8px;
+  gap: 6px;
 }
 .garage-hero {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  padding: 4px 18px 8px;
+  gap: 10px;
+  padding: 4px 16px 4px 8px;
   background: var(--panel);
   border: 3px solid var(--ink);
   border-radius: 22px;
   box-shadow: var(--shadow);
 }
 .garage-hero canvas {
-  width: 150px;
-  height: 96px;
+  width: 110px;
+  height: 70px;
+}
+.hero-text {
+  display: flex;
+  flex-direction: column;
 }
 .hero-name {
   font-weight: 900;
@@ -612,15 +643,21 @@ button:focus-visible {
   color: var(--soft);
   font-weight: 700;
 }
+/* Rows wrap into a grid: every item is on screen, nothing hides past an edge. */
 .shelf {
-  display: flex;
-  gap: 8px;
-  max-width: 100%;
-  overflow-x: auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, var(--cell, 52px));
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 560px;
   padding: 2px 2px 6px;
+  box-sizing: border-box;
   flex-shrink: 0;
 }
-.shelf-label {
+.shelf.cars {
+  --cell: 54px;
+}.shelf-label {
   font-weight: 800;
   font-size: 14px;
   color: #ffffff;
@@ -633,8 +670,9 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: 84px;
-  padding: 2px 4px 4px;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 2px 0 4px;
   border: 3px solid var(--ink);
   border-radius: 14px;
   background: var(--panel);
@@ -643,8 +681,8 @@ button:focus-visible {
   position: relative;
 }
 .car canvas {
-  width: 70px;
-  height: 46px;
+  width: 48px;
+  height: 32px;
 }
 .car.on,
 .swatch.on {
@@ -656,11 +694,11 @@ button:focus-visible {
 }
 .car-name {
   font-weight: 800;
-  font-size: 13px;
+  font-size: 11px;
 }
 .need {
   position: absolute;
-  top: 12px;
+  top: 6px;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -673,9 +711,10 @@ button:focus-visible {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  min-height: 56px;
-  padding: 4px;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 52px;
+  padding: 3px 0;
   border: 3px solid var(--ink);
   border-radius: 14px;
   background: var(--panel);
@@ -687,8 +726,8 @@ button:focus-visible {
   opacity: 0.55;
 }
 .chip {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: linear-gradient(var(--a) 0 55%, var(--b) 55% 68%, var(--a) 68%);
@@ -703,8 +742,8 @@ button:focus-visible {
   background: radial-gradient(circle at 30% 35%, #fff 0 2px, transparent 3px), radial-gradient(circle at 65% 60%, #fff 0 1.5px, transparent 2.5px), var(--a);
 }
 .rim {
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: radial-gradient(circle, var(--ink) 0 3px, var(--a) 4px 9px, var(--b) 10px);
@@ -734,8 +773,8 @@ button:focus-visible {
   white-space: nowrap;
 }
 .sticker {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
   border: 3px solid var(--ink);
   background: #fff;
@@ -982,32 +1021,10 @@ button:focus-visible {
   min-width: 210px;
 }
 
-.menu-close {
+.menu-card > .close-x {
   position: absolute;
   top: 8px;
   right: 8px;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  border: 3px solid var(--ink);
-  background: #ffffff;
-  box-shadow: 0 2px 0 var(--ink);
-}
-.menu-close::before,
-.menu-close::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 18px;
-  height: 4px;
-  margin: -2px 0 0 -9px;
-  border-radius: 2px;
-  background: var(--ink);
-  transform: rotate(45deg);
-}
-.menu-close::after {
-  transform: rotate(-45deg);
 }
 
 /* ─── The HUD ───────────────────────────────────────────────────────────── */
@@ -1084,23 +1101,10 @@ button:focus-visible {
   padding: 2px 6px;
   text-align: center;
 }
-.hud-clock {
-  min-width: 46px;
-  padding: 6px 10px;
-  font-weight: 900;
-  font-size: 18px;
-  color: #fff;
-  -webkit-text-stroke: 4px var(--ink);
-  paint-order: stroke fill;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-.hud-clock:empty {
-  visibility: hidden;
-}
-.hud-clock.grace {
-  color: var(--sun);
-  font-size: 15px;
+/* Balances the menu button so the run's time sits in the middle. */
+.hud-spacer {
+  width: 46px;
+  flex: 0 0 auto;
 }
 .hud-bar {
   position: absolute;
@@ -1165,17 +1169,6 @@ button:focus-visible {
   font-size: 16px;
   white-space: nowrap;
   opacity: 0;
-}
-.hud-count {
-  position: absolute;
-  top: 34%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-weight: 900;
-  font-size: 72px;
-  color: rgba(255, 255, 255, 0.82);
-  -webkit-text-stroke: 6px rgba(31, 26, 46, 0.7);
-  paint-order: stroke fill;
 }
 
 /* The pads: unobtrusive halves, bolder the first time. */

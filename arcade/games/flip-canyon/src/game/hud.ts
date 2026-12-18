@@ -1,21 +1,19 @@
 // What sits over a level: a menu button, the run's time with its three
-// stars draining as targets pass, the play clock when it is metered, a thin
-// progress line with your ghost on it, stunt calls, calm notes, and the two
-// control pads at the bottom (whose icons turn to flips in the air).
+// stars draining as targets pass, a thin progress line with your ghost on it, stunt calls, calm notes, and the two
+// control pads at the bottom (whose icons turn to flips in the air). No play
+// clock: the host's bar always shows the time left.
 
-import { clockText, h, timeText } from "./dom.ts"
+import { h, timeText } from "./dom.ts"
 
 export class Hud {
   readonly root: HTMLElement
   private readonly time: HTMLElement
   private readonly stars: HTMLElement[]
-  private readonly clock: HTMLElement
   private readonly bar: HTMLElement
   private readonly me: HTMLElement
   private readonly ghost: HTMLElement
   private readonly call: HTMLElement
   private readonly note: HTMLElement
-  private readonly count: HTMLElement
   private readonly padLeft: HTMLElement
   private readonly padRight: HTMLElement
   readonly menu: HTMLButtonElement
@@ -30,24 +28,21 @@ export class Hud {
     this.menu = h("button", { class: "hud-menu", label: "Menu", on: onMenu }, h("span", { class: "bars" }))
     this.time = h("span", { class: "hud-time", text: "0.0" })
     this.stars = [0, 1, 2].map(() => h("span", { class: "hud-star on", text: "★" }))
-    this.clock = h("span", { class: "hud-clock" })
     this.name = h("span", { class: "hud-name" })
     this.me = h("span", { class: "hud-me" })
     this.ghost = h("span", { class: "hud-ghost" })
     this.bar = h("div", { class: "hud-bar" }, this.ghost, this.me)
     this.call = h("div", { class: "hud-call" })
     this.note = h("div", { class: "hud-note" })
-    this.count = h("div", { class: "hud-count" })
     this.padLeft = h("div", { class: "pad left" }, h("span", { class: "pad-icon" }))
     this.padRight = h("div", { class: "pad right" }, h("span", { class: "pad-icon" }))
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
-      h("div", { class: "hud-top" }, this.menu, h("div", { class: "hud-run" }, this.time, h("span", { class: "hud-stars" }, ...this.stars), this.name), this.clock),
+      h("div", { class: "hud-top" }, this.menu, h("div", { class: "hud-run" }, this.time, h("span", { class: "hud-stars" }, ...this.stars), this.name), h("span", { class: "hud-spacer" })),
       this.bar,
       this.call,
       this.note,
-      this.count,
       this.padLeft,
       this.padRight,
     )
@@ -58,7 +53,6 @@ export class Hud {
     this.name.textContent = levelName
     this.call.style.opacity = "0"
     this.note.style.opacity = "0"
-    this.count.textContent = ""
     this.shownTime = ""
   }
 
@@ -67,7 +61,7 @@ export class Hud {
   }
 
   /** Each frame. */
-  update(now: number, seconds: number, targets: readonly [number, number], progress: number, ghost: number | null, remaining: number | null, grace: boolean): void {
+  update(now: number, seconds: number, targets: readonly [number, number], progress: number, ghost: number | null): void {
     const text = timeText(seconds)
     if (text !== this.shownTime) {
       this.shownTime = text
@@ -81,10 +75,6 @@ export class Hud {
       this.ghost.style.display = ""
       this.ghost.style.transform = `translateX(${(ghost * 100).toFixed(2)}%)`
     }
-    const clock = remaining === null ? "" : grace ? "Last run!" : clockText(remaining)
-    if (this.clock.textContent !== clock) this.clock.textContent = clock
-    this.clock.classList.toggle("grace", grace)
-
     // Stunt calls: a quick pop, then fade.
     if (now < this.callUntil) {
       const age = (now - this.callStart) / 1000
@@ -109,10 +99,6 @@ export class Hud {
     this.noteUntil = now + ms
   }
 
-  countdown(seconds: number | null): void {
-    const text = seconds === null || seconds > 10 ? "" : String(Math.max(0, Math.ceil(seconds)))
-    if (this.count.textContent !== text) this.count.textContent = text
-  }
 
   /** The pads: drive icons on the ground, flip icons in the air. `teach` makes them bigger, the first time. */
   pads(left: boolean, right: boolean, airborne: boolean, teach: boolean, keys: boolean): void {

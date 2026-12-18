@@ -37,11 +37,6 @@ export function starRow(stars: number, of = 3): HTMLElement {
   return row
 }
 
-export function clockText(seconds: number): string {
-  const s = Math.max(0, Math.ceil(seconds))
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
-}
-
 export function timeText(seconds: number): string {
   const tenths = Math.floor(seconds * 10)
   const m = Math.floor(tenths / 600)
