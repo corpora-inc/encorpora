@@ -79,11 +79,11 @@ RATCHET_TEST = 'tests/architecture-ratchet.test.ts'
 WEB = 'amp/src/web/'
 
 # amp-core and amp-database run as a matrix of shards, each on its own runner
-# with its own database. One file sets each lane's time: a core file of 12 to
-# 19 minutes and a database file of 6 to 8 (2026-12-18). Each runs alone in
-# its shard (see split); the other shards stay well under it, even on a slow
-# runner. More shards would not finish sooner until those files get faster.
-SHARDS = {'core': 5, 'database': 5}
+# with its own database. One file sets each lane's floor: a core file of about
+# 9 minutes alone (12 to 19 beside other files) and a database file of about
+# 5 alone (6 to 11 beside others), 2026-12-18. Each runs in a shard of its own
+# (see split). Six shards keep the shared ones under it on a slow runner.
+SHARDS = {'core': 6, 'database': 6}
 # Files a shard runs at once: run-ci-tests.mjs uses the runner's cores less one.
 SLOTS = 3
 # A shard costs a runner and about a minute of setup: small selections, such

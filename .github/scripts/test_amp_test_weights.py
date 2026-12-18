@@ -1,7 +1,7 @@
 import json
 
 from amp_ci_plan import ROOT, WEIGHTS
-from amp_test_weights import LISTED_SECONDS, missing, table, times
+from amp_test_weights import LISTED_SECONDS, missing, ran_alone, table, times
 
 LOG = '''2026-12-18T15:00:00.0000000Z Selected core checks, shard 1/3: 3 of 600 files:
 2026-12-18T15:00:01.0000000Z ##[group][1/3] ok 0.9s tests/brand.test.ts
@@ -34,3 +34,14 @@ def test_a_run_that_skipped_files_is_refused(tmp_path):
         (tmp_path / 'amp/tests' / name).write_text('')
     measured = {'core': {'tests/a.test.ts': 1.0}, 'database': {'tests/c.integration.ts': 1.0}}
     assert missing(measured, tmp_path) == {'core': ['tests/b.test.ts'], 'database': []}
+
+
+def test_a_file_that_ran_alone_keeps_its_weight():
+    current = json.loads((ROOT / WEIGHTS).read_text())
+    assert ran_alone('Selected core checks, shard 1/5: 1 of 595 files:\n')
+    assert not ran_alone(LOG)
+    slow = next(iter(current['core']))
+    measured = {'core': {slow: 500.0, 'tests/a.test.ts': 2.0}, 'database': {'tests/b.integration.ts': 3.0}}
+    result = table(measured, current, {'core': {slow}, 'database': set()})
+    assert result['core'][slow] == current['core'][slow]
+    assert table(measured, current)['core'][slow] == 500
