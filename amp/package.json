@@ -86,6 +86,7 @@
     "test:explain-ui": "tsx scripts/verify-explain-ui.ts",
     "test:insights-ui": "tsx scripts/verify-insights-ui.ts",
     "test:rewards-adult-ui": "tsx scripts/verify-rewards-adult-ui.ts",
+    "test:rewards-ui": "npm run test:arcade-ui && npm run test:avatar-ui && npm run test:practice-loop-ui && npm run test:rewards-adult-ui",
     "build": "npm run build:lesson-index && npm run lint:controls && npm run lint:navigation && npm run check:document-routes && npm run tsc && vite build && npm run build:public-pathways",
     "versus:check": "tsx scripts/versus-check.ts",
     "versus:catalog": "tsx scripts/versus-catalog.ts",
