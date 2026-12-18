@@ -1,0 +1,517 @@
+// The game's side: `connect()` and the client it returns.
+//
+// A game calls `connect(root)` once. It gets the client, or a "cannot start
+// here" card in `root` and `null`. Everything after that is synchronous to read
+// (settings, clock, balance, whether problems are on) and asynchronous only
+// where a person or a server has to answer (a problem, a spend, a save).
+//
+// Nothing here throws at a game for an expected outcome. A problem that cannot
+// be shown resolves `unavailable`; a spend the child declines resolves with a
+// code. A mistake by the game's author (a method its game.json does not
+// declare, a field it never named) is written to the console, loudly, once.
+
+import { PROTOCOL_VERSION, awaitPort, createCaller } from "../../../dynawalla/packs/sdk/src/index.ts"
+import { renderCannotStart } from "./card.ts"
+import type {
+  AwardResult,
+  Clock,
+  Connect,
+  EndReason,
+  Feature,
+  Json,
+  LoadResult,
+  Member,
+  Method,
+  ProblemReason,
+  ProblemResult,
+  ProblemsState,
+  RoomEvent,
+  RoomScope,
+  Settings,
+  SpendResult,
+  StoreResult,
+  WarningSeconds,
+} from "./contract.ts"
+import { CONTRACT, METHODS, isConnect, parseHostEvent, permits } from "./contract.ts"
+
+/** What a game can listen for. */
+export type ArcadeEvents = {
+  readonly settings: Settings
+  /** Stop all motion and all sound until `resume`. */
+  readonly pause: undefined
+  readonly resume: undefined
+  readonly clock: Clock
+  readonly warning: WarningSeconds
+  /** Play is over. End any open round with its score; nothing will resume. */
+  readonly "time-up": undefined
+  /** The balance changed, in display points. */
+  readonly wallet: number
+  readonly problems: ProblemsState
+}
+
+export type Room = {
+  readonly scope: RoomScope
+  /** This player's member id in the room. */
+  readonly self: string
+  /** Everyone in the room, this player included. */
+  readonly members: readonly Member[]
+  readonly closed: boolean
+  /** A small state message to everyone else: at most 64 numbers, at most 10 a second. */
+  send(state: readonly number[]): void
+  onMembers(listener: (members: readonly Member[]) => void): () => void
+  onState(listener: (from: string, state: readonly number[]) => void): () => void
+  onClosed(listener: () => void): () => void
+  leave(): void
+}
+
+export type Arcade = {
+  /** The id in game.json, as the host started it. */
+  readonly game: string
+  readonly settings: Settings
+  /** The child's avatar as catalog item ids, opaque to the game, or `null`. */
+  readonly avatar: readonly string[] | null
+  readonly clock: Clock
+  readonly paused: boolean
+  /** Time is up. Nothing will resume. */
+  readonly over: boolean
+
+  on<K extends keyof ArcadeEvents>(event: K, listener: (data: ArcadeEvents[K]) => void): () => void
+
+  /**
+   * Mark when play starts and stops. The host uses it to end play kindly: if
+   * time runs out during a round, the round gets a short grace to finish.
+   */
+  readonly round: {
+    begin(): void
+    /** `score` is a whole number, 0 to a billion, if the game has one. */
+    end(score?: number): void
+  }
+
+  readonly problems: {
+    readonly available: boolean
+    /** How many more this session, or `null` for no cap. */
+    readonly remaining: number | null
+    /**
+     * Ask the host for a problem. The host pauses the game, shows its own
+     * problem, and resolves. On `correct` the game grants its own thing.
+     * Retrying a failed level must never need one.
+     */
+    ask(reason: ProblemReason): Promise<ProblemResult>
+  }
+
+  readonly wallet: {
+    /** Display points, or `null` when there is no child's wallet here. */
+    readonly balance: number | null
+    /** What an sku costs in display points, or `null` when it cannot be bought here. */
+    price(sku: string): number | null
+    /** Spend on an sku game.json declares. The host asks the child first. */
+    spend(sku: string): Promise<SpendResult>
+    /** Claim an award game.json declares. The host applies its amount and repeat rule. */
+    award(name: string): Promise<AwardResult>
+  }
+
+  readonly saves: {
+    /** False with no child to keep a save for. */
+    readonly available: boolean
+    load(): Promise<LoadResult>
+    /**
+     * Store over the revision the game last loaded or stored (0 for none). A
+     * stale revision is refused with the newer save, never overwritten.
+     */
+    store(data: Json, revision: number): Promise<StoreResult>
+  }
+
+  /** Report an event game.json declares. Numbers and declared names only. */
+  report(name: string, fields: Readonly<Record<string, number | string>>): void
+
+  readonly rooms: {
+    /** The scopes the adults allow right now. Empty when there are none. */
+    readonly scopes: readonly RoomScope[]
+    /** Join a room, or `null` when the host would not. One room at a time. */
+    join(scope: RoomScope): Promise<Room | null>
+  }
+
+  /** The game is finished, or the child quit from inside it. */
+  end(reason: EndReason): void
+
+  /**
+   * Run `step` once a frame while play runs: never while paused or after time
+   * is up. `dt` is in seconds, at most 0.1, and 0 on the first frame after a
+   * pause. Returns a stop function.
+   */
+  loop(step: (dt: number) => void): () => void
+
+  /**
+   * The game's audio context, made on first use. The kit suspends it while
+   * paused, after time is up and while sound is off, and starts it on the first
+   * touch, click or key. `null` where there is no Web Audio.
+   */
+  audio(): AudioContext | null
+}
+
+/** How long to wait for a host before drawing the card. */
+const CONNECT_TIMEOUT_MS = 15_000
+
+/**
+ * Connect to the host. On failure, draw the "cannot start here" card in `root`
+ * and resolve `null`.
+ */
+export async function connect(root: HTMLElement | null, options: { timeoutMs?: number } = {}): Promise<Arcade | null> {
+  try {
+    const { message, port } = await awaitPort({
+      accept: isConnect,
+      ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT },
+      timeoutMs: options.timeoutMs ?? CONNECT_TIMEOUT_MS,
+      noHost: "this game is not framed by an arcade host",
+    })
+    return makeClient(message, port)
+  } catch (error) {
+    console.error("[arcade] could not connect to a host", error)
+    if (root) renderCannotStart(root)
+    return null
+  }
+}
+
+function makeClient(connect: Connect, port: MessagePort): Arcade {
+  const caller = createCaller(port)
+  const listeners = new Map<keyof ArcadeEvents, Set<(data: never) => void>>()
+  const said = new Set<string>()
+  const say = (key: string, message: string) => {
+    if (said.has(key)) return
+    said.add(key)
+    console.error(`[arcade] ${message}`)
+  }
+
+  let settings = connect.settings
+  let clock = connect.clock
+  let paused = connect.paused
+  let over = connect.over
+  let balance = connect.wallet?.balance ?? null
+  let problems = connect.problems
+  let room: RoomImpl | null = null
+
+  const fire = <K extends keyof ArcadeEvents>(event: K, data: ArcadeEvents[K]) => {
+    for (const listener of [...(listeners.get(event) ?? [])]) {
+      try {
+        ;(listener as (data: ArcadeEvents[K]) => void)(data)
+      } catch (error) {
+        console.error(`[arcade] a ${event} listener threw`, error)
+      }
+    }
+  }
+
+  /** A call the game's manifest allows, or a loud local refusal. */
+  const call = async (method: Method, params: Record<string, unknown>): Promise<{ ok: true; result: unknown } | { ok: false }> => {
+    if (!permits(connect.features, method)) {
+      say(`denied:${method}`, `${method} is not open to this game: declare it in game.json (feature ${String(METHODS[method].feature)}).`)
+      return { ok: false }
+    }
+    try {
+      return { ok: true, result: await caller.call(method, params, METHODS[method].budgetMs) }
+    } catch (error) {
+      console.error(`[arcade] ${method} failed`, error)
+      return { ok: false }
+    }
+  }
+  /** Fire and forget, with any refusal logged. */
+  const send = (method: Method, params: Record<string, unknown>) => {
+    void call(method, params)
+  }
+
+  // ─── Document ──────────────────────────────────────────────────────────────
+
+  const apply = () => {
+    if (typeof document === "undefined") return
+    const root = document.documentElement
+    const { top, right, bottom, left } = settings.safeArea
+    root.style.setProperty("--arcade-safe-top", `${top}px`)
+    root.style.setProperty("--arcade-safe-right", `${right}px`)
+    root.style.setProperty("--arcade-safe-bottom", `${bottom}px`)
+    root.style.setProperty("--arcade-safe-left", `${left}px`)
+    root.style.colorScheme = settings.scheme
+    root.dataset["arcadeScheme"] = settings.scheme
+    root.dataset["arcadeMotion"] = settings.reducedMotion ? "reduce" : "full"
+    root.lang = settings.locale
+  }
+
+  // ─── Audio ─────────────────────────────────────────────────────────────────
+
+  let context: AudioContext | null = null
+  let unlocked = false
+  const syncAudio = () => {
+    if (!context) return
+    const want = unlocked && settings.sound && !paused && !over
+    const action = want ? context.resume() : context.suspend()
+    action.catch((error: unknown) => console.error("[arcade] the audio context would not change state", error))
+  }
+  const unlock = () => {
+    unlocked = true
+    syncAudio()
+  }
+
+  // ─── Port ──────────────────────────────────────────────────────────────────
+
+  port.onmessage = (event: MessageEvent) => {
+    if (caller.settle(event.data)) return
+    const message = parseHostEvent(event.data)
+    if (!message) {
+      say(`bad:${String((event.data as { event?: unknown } | null)?.event)}`, "the host sent a message that is not the contract; it was dropped.")
+      return
+    }
+    switch (message.event) {
+      case "settings":
+        settings = message.data
+        apply()
+        syncAudio()
+        fire("settings", settings)
+        return
+      case "pause":
+        if (paused || over) return
+        paused = true
+        syncAudio()
+        fire("pause", undefined)
+        return
+      case "resume":
+        if (!paused || over) return
+        paused = false
+        syncAudio()
+        fire("resume", undefined)
+        return
+      case "clock":
+        clock = message.data
+        fire("clock", clock)
+        return
+      case "warning":
+        fire("warning", message.data.seconds)
+        return
+      case "time-up":
+        if (over) return
+        over = true
+        syncAudio()
+        fire("time-up", undefined)
+        return
+      case "wallet":
+        balance = message.data.balance
+        fire("wallet", balance)
+        return
+      case "problems":
+        problems = message.data
+        fire("problems", problems)
+        return
+      case "room":
+        room?.receive(message.data)
+        return
+      case "dispose":
+        over = true
+        syncAudio()
+        caller.close()
+        port.onmessage = null
+        port.close()
+        return
+    }
+  }
+  port.start()
+  apply()
+  // Browsers start audio only after a gesture. Watched from the start, so a
+  // tap before the game first asks for its context still counts.
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    for (const type of ["pointerdown", "keydown", "touchend"]) window.addEventListener(type, unlock, { capture: true })
+  }
+
+  // ─── Rooms ─────────────────────────────────────────────────────────────────
+
+  type RoomImpl = Room & { receive(event: RoomEvent): void }
+
+  const makeRoom = (scope: RoomScope, id: string, self: string, initial: readonly Member[]): RoomImpl => {
+    let members = initial
+    let closed = false
+    const onMembers = new Set<(members: readonly Member[]) => void>()
+    const onState = new Set<(from: string, state: readonly number[]) => void>()
+    const onClosed = new Set<() => void>()
+    const add = <T>(set: Set<T>, listener: T) => {
+      set.add(listener)
+      return () => {
+        set.delete(listener)
+      }
+    }
+    const guard = (what: string, run: () => void) => {
+      try {
+        run()
+      } catch (error) {
+        console.error(`[arcade] a room ${what} listener threw`, error)
+      }
+    }
+    const close = () => {
+      if (closed) return
+      closed = true
+      if (room === impl) room = null
+      for (const listener of [...onClosed]) guard("closed", listener)
+    }
+    const impl: RoomImpl = {
+      scope,
+      self,
+      get members() {
+        return members
+      },
+      get closed() {
+        return closed
+      },
+      send(state) {
+        if (closed) return
+        send("room.send", { state: [...state] })
+      },
+      onMembers: (listener) => add(onMembers, listener),
+      onState: (listener) => add(onState, listener),
+      onClosed: (listener) => add(onClosed, listener),
+      leave() {
+        if (closed) return
+        send("room.leave", {})
+        close()
+      },
+      receive(event) {
+        if (event.room !== id || closed) return
+        if (event.type === "members") {
+          members = event.members
+          for (const listener of [...onMembers]) guard("members", () => listener(members))
+        } else if (event.type === "state") {
+          for (const listener of [...onState]) guard("state", () => listener(event.from, event.state))
+        } else {
+          close()
+        }
+      },
+    }
+    return impl
+  }
+
+  // ─── The client ────────────────────────────────────────────────────────────
+
+  const has = (feature: Feature) => connect.features.includes(feature)
+
+  return {
+    game: connect.game,
+    avatar: connect.avatar,
+    get settings() {
+      return settings
+    },
+    get clock() {
+      return clock
+    },
+    get paused() {
+      return paused
+    },
+    get over() {
+      return over
+    },
+
+    on(event, listener) {
+      const set = listeners.get(event) ?? new Set()
+      set.add(listener as (data: never) => void)
+      listeners.set(event, set)
+      return () => {
+        set.delete(listener as (data: never) => void)
+      }
+    },
+
+    round: {
+      begin: () => send("round.begin", {}),
+      end: (score) => send("round.end", score === undefined ? {} : { score }),
+    },
+
+    problems: {
+      get available() {
+        return has("problems") && problems.available
+      },
+      get remaining() {
+        return problems.remaining
+      },
+      async ask(reason) {
+        const reply = await call("problem.ask", { reason })
+        return reply.ok ? (reply.result as ProblemResult) : { outcome: "unavailable", secondsAdded: 0 }
+      },
+    },
+
+    wallet: {
+      get balance() {
+        return balance
+      },
+      price: (sku) => {
+        const prices = connect.wallet?.prices
+        return prices && Object.hasOwn(prices, sku) ? (prices[sku] ?? null) : null
+      },
+      async spend(sku) {
+        const reply = await call("wallet.spend", { sku })
+        return reply.ok ? (reply.result as SpendResult) : { ok: false, code: "unavailable" }
+      },
+      async award(name) {
+        const reply = await call("wallet.award", { name })
+        return reply.ok ? (reply.result as AwardResult) : { ok: false, code: "unavailable" }
+      },
+    },
+
+    saves: {
+      available: connect.saves,
+      async load() {
+        const reply = await call("save.load", {})
+        return reply.ok ? (reply.result as LoadResult) : { ok: false, code: "unavailable" }
+      },
+      async store(data, revision) {
+        const reply = await call("save.store", { data, revision })
+        return reply.ok ? (reply.result as StoreResult) : { ok: false, code: "unavailable" }
+      },
+    },
+
+    report: (name, fields) => send("event.report", { name, fields: { ...fields } }),
+
+    rooms: {
+      scopes: connect.rooms,
+      async join(scope) {
+        if (room) {
+          say("room-busy", "join was called while already in a room: leave it first.")
+          return null
+        }
+        const reply = await call("room.join", { scope })
+        if (!reply.ok) return null
+        const result = reply.result as { ok: true; room: string; self: string; members: readonly Member[] } | { ok: false; code: string }
+        if (!result.ok) return null
+        room = makeRoom(scope, result.room, result.self, result.members)
+        return room
+      },
+    },
+
+    end: (reason) => send("game.end", { reason }),
+
+    loop(step) {
+      let stopped = false
+      let last: number | null = null
+      const frame = (at: number) => {
+        if (stopped || over) return
+        if (paused) last = null
+        else {
+          const dt = last === null ? 0 : Math.min(0.1, Math.max(0, (at - last) / 1000))
+          last = at
+          try {
+            step(dt)
+          } catch (error) {
+            console.error("[arcade] the game's frame threw; the loop stopped", error)
+            stopped = true
+            return
+          }
+        }
+        requestAnimationFrame(frame)
+      }
+      requestAnimationFrame(frame)
+      return () => {
+        stopped = true
+      }
+    },
+
+    audio() {
+      if (context) return context
+      const Context = globalThis.AudioContext as typeof AudioContext | undefined
+      if (!Context || typeof window === "undefined") return null
+      context = new Context()
+      syncAudio()
+      return context
+    },
+  }
+}

@@ -1,0 +1,799 @@
+// The host's side of the wire: one game session, and the frame that holds it.
+//
+// AMP's page and the development host both run this file, so a game meets the
+// same rules in both. What a host supplies is `HostServices`: the problem it
+// shows, the child's yes or no, the server's wallet and saves, and rooms. What
+// this file owns is everything that must not differ between hosts:
+//
+//   * every message from the game is checked here: shape, method, feature,
+//     rate, then parameters against the game's manifest;
+//   * the play clock: it counts down only while the game runs, sends the
+//     warnings, lets an open round finish for a short grace, then sends
+//     `time-up`, which nothing undoes;
+//   * pausing: the game is paused while a problem or a spend is on screen.
+//
+// The game never learns who the child is. Nothing here sends a name or an id
+// the host did not invent for the room.
+
+import type { RequestOf, Response } from "../../../dynawalla/packs/sdk/src/index.ts"
+import { PROTOCOL_VERSION, parseRequestWith } from "../../../dynawalla/packs/sdk/src/index.ts"
+import type {
+  BurnRate,
+  Clock,
+  Connect,
+  EndReason,
+  ErrorCode,
+  Feature,
+  HostEvent,
+  Json,
+  Member,
+  Method,
+  ProblemReason,
+  ProblemResult,
+  ProblemsState,
+  RoomEvent,
+  RoomScope,
+  Save,
+  Settings,
+  WarningSeconds,
+} from "./contract.ts"
+import {
+  CONTRACT,
+  DEFAULT_GRACE_SECONDS,
+  KIT_VERSION,
+  MAX_REQUESTS,
+  METHODS,
+  ROOM_SENDS_PER_SECOND,
+  SAVE_MAX_BYTES,
+  SCORE_MAX,
+  WARNING_SECONDS,
+  isMethod,
+  isRoomScope,
+  isRoomState,
+  jsonBytes,
+  permits,
+} from "./contract.ts"
+import type { GameManifest, REPEATS } from "./manifest.ts"
+import { burnRateOf, featuresOf } from "./manifest.ts"
+
+// ─── What a host supplies ────────────────────────────────────────────────────
+
+/** A live room, as a host's room service hands it over. */
+export type RoomLink = {
+  readonly room: string
+  readonly self: string
+  /** Everyone in the room now, `self` included. */
+  readonly members: readonly Member[]
+  send(state: readonly number[]): void
+  leave(): void
+  /** Called with everyone in the room, `self` included, whenever it changes. */
+  onMembers(listener: (members: readonly Member[]) => void): void
+  onState(listener: (from: string, state: readonly number[]) => void): void
+}
+
+export type HostServices = {
+  /**
+   * Show one of the host's own problems over the paused game and resolve when
+   * the child is done with it. The game never sees the problem.
+   */
+  askProblem(input: { reason: ProblemReason }): Promise<{
+    outcome: "correct" | "incorrect" | "declined"
+    secondsAdded: number
+  }>
+  /** Ask the child, over the paused game, whether to spend. */
+  confirmSpend(input: { sku: string; points: number }): Promise<boolean>
+  /** Spend from the child's balance. The server checks it again. */
+  spend(input: { sku: string; seconds: number }): Promise<
+    { ok: true; balance: number } | { ok: false; code: "insufficient" | "unavailable" }
+  >
+  /** Pay a declared award. The server applies its repeat rule. */
+  award(input: { name: string; seconds: number; repeat: (typeof REPEATS)[number] }): Promise<
+    { ok: true; balance: number } | { ok: false; code: "repeat" | "unavailable" }
+  >
+  loadSave(): Promise<Save | null>
+  /** Store over revision `base`; refuse with the newer save when `base` is stale. */
+  storeSave(input: { data: Json; base: number }): Promise<{ ok: true; revision: number } | { ok: false; save: Save }>
+  report(input: { name: string; fields: Readonly<Record<string, number | string>> }): void
+  joinRoom(input: { scope: RoomScope; avatar: readonly string[] | null }): Promise<RoomLink | null>
+  /** The game said it finished, or the child quit from inside it. */
+  ended(reason: EndReason): void
+}
+
+/** One message on the wire, for a log. */
+export type WireEntry = { readonly at: number; readonly from: "game" | "host"; readonly data: unknown }
+
+export type SessionOptions = {
+  readonly manifest: GameManifest
+  readonly services: HostServices
+  readonly settings: Settings
+  readonly avatar: readonly string[] | null
+  /** Seconds of play left, or `null` when play is not metered. */
+  readonly remaining: number | null
+  /** Defaults to the manifest's burn class. */
+  readonly rate?: BurnRate
+  /** The child's balance in display points, or `null` with no child's wallet. */
+  readonly balance: number | null
+  readonly saves: boolean
+  readonly problems: { readonly enabled: boolean; readonly cap: number | null }
+  readonly rooms: readonly RoomScope[]
+  readonly graceSeconds?: number
+  /** Display points for seconds of play. One point a second unless a host says otherwise. */
+  readonly points?: (seconds: number) => number
+  /** Every message, both ways. */
+  readonly observe?: (entry: WireEntry) => void
+  /** Something a host page may draw changed. */
+  readonly onChange?: () => void
+  readonly now?: () => number
+}
+
+export type PauseReason = "host" | "problem" | "spend" | "hidden"
+
+export type SessionState = {
+  readonly connected: boolean
+  readonly clock: Clock
+  readonly paused: readonly PauseReason[]
+  readonly over: boolean
+  readonly ended: EndReason | null
+  readonly round: { readonly open: boolean; readonly begun: number; readonly ended: number; readonly lastScore: number | null }
+  readonly balance: number | null
+  readonly problems: ProblemsState & { readonly asked: number }
+  readonly settings: Settings
+  readonly room: { readonly id: string; readonly scope: RoomScope; readonly members: readonly Member[] } | null
+}
+
+export type ArcadeSession = {
+  /** Attach the host's end of the port; returns the connect message to send with the other end. */
+  open(port: MessagePort): Connect
+  /** Answer one message. Exposed for tests and for hosts with no port. */
+  handle(message: unknown): Promise<Response | null>
+  pause(reason?: PauseReason): void
+  resume(reason?: PauseReason): void
+  setRemaining(seconds: number | null): void
+  setRate(rate: BurnRate): void
+  setBalance(points: number | null): void
+  setProblems(problems: { enabled: boolean; cap: number | null }): void
+  setSettings(settings: Partial<Settings>): void
+  setGrace(seconds: number): void
+  /** Send a warning now, as if the clock had crossed it. For a host's own controls. */
+  warn(seconds: WarningSeconds): void
+  /** End play now. Nothing resumes it. */
+  timeUp(): void
+  state(): SessionState
+  dispose(): void
+}
+
+/** How often the clock is read while it runs. */
+const TICK_MS = 250
+
+/** What a game declares in game.json to be granted each feature. */
+const DECLARES: Record<Feature, string> = {
+  problems: "the problem reasons it uses (problems)",
+  wallet: "skus or awards",
+  saves: "saves: true",
+  events: "the events it reports (events)",
+  rooms: "multiplayer: optional or required",
+}
+
+// ─── The session ─────────────────────────────────────────────────────────────
+
+export function createSession(options: SessionOptions): ArcadeSession {
+  const { manifest, services } = options
+  const features: Feature[] = featuresOf(manifest)
+  const now = options.now ?? (() => Date.now())
+  const points = options.points ?? ((seconds: number) => seconds)
+
+  let port: MessagePort | null = null
+  let disposed = false
+  let settings = options.settings
+  let rate: BurnRate = options.rate ?? burnRateOf(manifest)
+  /** Exact seconds left; the game is told the whole seconds, rounded up. */
+  let remaining: number | null = options.remaining
+  let graceSeconds = options.graceSeconds ?? DEFAULT_GRACE_SECONDS
+  let graceLeft: number | null = null
+  const paused = new Set<PauseReason>()
+  let over = false
+  let ended: EndReason | null = null
+  let balance = options.balance
+  let problems = { ...options.problems }
+  let asked = 0
+  let busy: "problem" | "spend" | null = null
+  const round = { open: false, begun: 0, ended: 0, lastScore: null as number | null }
+  /** Thresholds already sent, re-armed when time rises above them again. */
+  const warned = new Set<WarningSeconds>()
+  let room: { link: RoomLink; scope: RoomScope; members: readonly Member[]; sends: number[] } | null = null
+  const requests: number[] = []
+  let lastTick = now()
+  let ticker: ReturnType<typeof setInterval> | null = null
+  let lastClock = ""
+
+  const changed = () => options.onChange?.()
+
+  const post = (message: HostEvent | Response | Connect) => {
+    if (!port || disposed) return
+    options.observe?.({ at: now(), from: "host", data: message })
+    port.postMessage(message)
+  }
+  const emit = (event: HostEvent) => post(event)
+
+  const shown = (): number | null => (remaining === null ? null : Math.max(0, Math.ceil(remaining - 1e-9)))
+  const clock = (): Clock => ({ remaining: shown(), rate, grace: graceLeft !== null })
+  const problemsState = (): ProblemsState => {
+    const left = problems.cap === null ? null : Math.max(0, problems.cap - asked)
+    return { available: problems.enabled && !over && (left === null || left > 0), remaining: left }
+  }
+  let lastProblems = JSON.stringify(problemsState())
+
+  const pushClock = () => {
+    const next = clock()
+    const key = JSON.stringify(next)
+    if (key === lastClock) return
+    lastClock = key
+    emit({ event: "clock", data: next })
+    changed()
+  }
+  const pushProblems = () => {
+    const next = problemsState()
+    const key = JSON.stringify(next)
+    if (key === lastProblems) return
+    lastProblems = key
+    emit({ event: "problems", data: next })
+    changed()
+  }
+
+  const running = () => port !== null && !disposed && !over && paused.size === 0
+
+  /** Send each warning the clock has crossed, and re-arm the ones it rose above. */
+  const checkWarnings = () => {
+    const left = shown()
+    if (left === null) return
+    for (const seconds of WARNING_SECONDS) {
+      if (left > seconds) warned.delete(seconds)
+      else if (left > 0 && !warned.has(seconds)) {
+        warned.add(seconds)
+        emit({ event: "warning", data: { seconds } })
+      }
+    }
+  }
+
+  /** At zero: end now, or let an open round finish first. */
+  const checkExpiry = () => {
+    if (over || remaining === null) return
+    if (remaining > 0) {
+      if (graceLeft !== null) {
+        graceLeft = null
+        pushClock()
+      }
+      return
+    }
+    if (!round.open) return timeUp()
+    if (graceLeft === null) {
+      graceLeft = graceSeconds
+      pushClock()
+    }
+    if (graceLeft <= 0) timeUp()
+  }
+
+  const tick = () => {
+    const at = now()
+    const elapsed = Math.max(0, (at - lastTick) / 1000)
+    lastTick = at
+    if (!running()) return
+    if (graceLeft !== null) {
+      graceLeft -= elapsed
+      checkExpiry()
+      return
+    }
+    if (remaining !== null && rate > 0) {
+      remaining = Math.max(0, remaining - elapsed * rate)
+      pushClock()
+      checkWarnings()
+      checkExpiry()
+    }
+  }
+
+  const timeUp = () => {
+    if (over) return
+    over = true
+    graceLeft = null
+    closeRoom()
+    pushClock()
+    emit({ event: "time-up" })
+    pushProblems()
+    changed()
+  }
+
+  const closeRoom = () => {
+    if (!room) return
+    const { link } = room
+    const id = link.room
+    room = null
+    try {
+      link.leave()
+    } catch (error) {
+      console.error("[arcade] leaving a room failed", error)
+    }
+    emit({ event: "room", data: { room: id, type: "closed" } })
+  }
+
+  // ─── Requests ──────────────────────────────────────────────────────────────
+
+  const ok = (id: number, result: unknown): Response => ({ id, ok: true, result })
+  const err = (id: number, code: ErrorCode, message: string): Response => ({ id, ok: false, error: { code, message } })
+
+  const withinRate = (window: number[], limit: number): boolean => {
+    const cutoff = now() - 1000
+    while (window.length > 0 && (window[0] ?? 0) <= cutoff) window.shift()
+    if (window.length >= limit) return false
+    window.push(now())
+    return true
+  }
+
+  const dispatch = async (request: RequestOf<Method>): Promise<Response> => {
+    const { id, method, params } = request
+    switch (method) {
+      case "round.begin": {
+        if (over) return err(id, "unavailable", "time is up: no new round")
+        if (round.open) return err(id, "invalid_params", "a round is already open: end it first")
+        round.open = true
+        round.begun += 1
+        changed()
+        return ok(id, null)
+      }
+
+      case "round.end": {
+        if (!round.open) return err(id, "invalid_params", "no round is open")
+        const score = params["score"]
+        if (score !== undefined && !(Number.isSafeInteger(score) && (score as number) >= 0 && (score as number) <= SCORE_MAX)) {
+          return err(id, "invalid_params", `score must be a whole number, 0 to ${SCORE_MAX}`)
+        }
+        round.open = false
+        round.ended += 1
+        round.lastScore = score === undefined ? null : (score as number)
+        // A round that ends in its grace is the kind ending the grace was for.
+        if (graceLeft !== null) timeUp()
+        changed()
+        return ok(id, null)
+      }
+
+      case "game.end": {
+        const reason = params["reason"]
+        if (reason !== "finished" && reason !== "quit") return err(id, "invalid_params", "reason must be finished or quit")
+        ended = reason
+        closeRoom()
+        services.ended(reason)
+        changed()
+        return ok(id, null)
+      }
+
+      case "problem.ask": {
+        const reason = params["reason"]
+        if (!manifest.problems.includes(reason as ProblemReason)) {
+          return err(id, "invalid_params", `reason must be one game.json declares: ${manifest.problems.join(", ")}`)
+        }
+        const none: ProblemResult = { outcome: "unavailable", secondsAdded: 0 }
+        if (!problemsState().available || busy !== null) return ok(id, none)
+        busy = "problem"
+        asked += 1
+        pause("problem")
+        try {
+          const answer = await services.askProblem({ reason: reason as ProblemReason })
+          const added = remaining === null || over ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
+          if (added > 0 && remaining !== null) {
+            remaining += added
+            checkWarnings()
+            checkExpiry()
+            pushClock()
+          }
+          const result: ProblemResult = { outcome: answer.outcome, secondsAdded: added }
+          return ok(id, result)
+        } finally {
+          busy = null
+          resume("problem")
+          pushProblems()
+        }
+      }
+
+      case "wallet.spend": {
+        const sku = params["sku"]
+        const declared = typeof sku === "string" && Object.hasOwn(manifest.skus, sku) ? manifest.skus[sku] : undefined
+        if (typeof sku !== "string" || !declared) return err(id, "invalid_params", "sku must be one game.json declares")
+        if (balance === null || over || busy !== null) return ok(id, { ok: false, code: "unavailable" })
+        const price = points(declared.price)
+        // Never ask a child to confirm something that cannot go through.
+        if (balance < price) return ok(id, { ok: false, code: "insufficient" })
+        busy = "spend"
+        pause("spend")
+        try {
+          const yes = await services.confirmSpend({ sku, points: price })
+          if (!yes) return ok(id, { ok: false, code: "declined" })
+          const result = await services.spend({ sku, seconds: declared.price })
+          if (result.ok) setBalance(result.balance)
+          return ok(id, result)
+        } finally {
+          busy = null
+          resume("spend")
+        }
+      }
+
+      case "wallet.award": {
+        const name = params["name"]
+        const declared = typeof name === "string" && Object.hasOwn(manifest.awards, name) ? manifest.awards[name] : undefined
+        if (typeof name !== "string" || !declared) return err(id, "invalid_params", "name must be an award game.json declares")
+        if (balance === null) return ok(id, { ok: false, code: "unavailable" })
+        const result = await services.award({ name, seconds: declared.amount, repeat: declared.repeat })
+        if (!result.ok) return ok(id, result)
+        setBalance(result.balance)
+        return ok(id, { ok: true, amount: points(declared.amount), balance: result.balance })
+      }
+
+      case "save.load": {
+        if (!options.saves) return ok(id, { ok: false, code: "unavailable" })
+        return ok(id, { ok: true, save: await services.loadSave() })
+      }
+
+      case "save.store": {
+        const base = params["revision"]
+        if (!Number.isSafeInteger(base) || (base as number) < 0) {
+          return err(id, "invalid_params", "revision must be the revision the save was loaded at, 0 for none")
+        }
+        const bytes = jsonBytes(params["data"])
+        if (bytes === null) return err(id, "invalid_params", "data must be plain JSON")
+        if (bytes > SAVE_MAX_BYTES) return ok(id, { ok: false, code: "too-large" })
+        if (!options.saves) return ok(id, { ok: false, code: "unavailable" })
+        const result = await services.storeSave({ data: params["data"] as Json, base: base as number })
+        return ok(id, result.ok ? result : { ok: false, code: "stale", save: result.save })
+      }
+
+      case "event.report": {
+        const name = params["name"]
+        const spec = typeof name === "string" && Object.hasOwn(manifest.events, name) ? manifest.events[name] : undefined
+        if (typeof name !== "string" || !spec) return err(id, "invalid_params", "name must be an event game.json declares")
+        const fields = params["fields"]
+        if (typeof fields !== "object" || fields === null || Array.isArray(fields)) {
+          return err(id, "invalid_params", "fields must be an object")
+        }
+        const given = fields as Record<string, unknown>
+        for (const key of Object.keys(given)) {
+          if (!Object.hasOwn(spec, key)) return err(id, "invalid_params", `${name} has no field ${key}`)
+        }
+        const clean: Record<string, number | string> = {}
+        for (const [key, field] of Object.entries(spec)) {
+          const value = given[key]
+          if (field.type === "enum") {
+            if (typeof value !== "string" || !field.values.includes(value)) {
+              return err(id, "invalid_params", `${name}.${key} must be one of ${field.values.join(", ")}`)
+            }
+          } else if (
+            typeof value !== "number" ||
+            !Number.isFinite(value) ||
+            value < field.min ||
+            value > field.max ||
+            (field.type === "integer" && !Number.isInteger(value))
+          ) {
+            return err(id, "invalid_params", `${name}.${key} must be ${field.type === "integer" ? "a whole number" : "a number"}, ${field.min} to ${field.max}`)
+          }
+          clean[key] = value
+        }
+        services.report({ name, fields: clean })
+        return ok(id, null)
+      }
+
+      case "room.join": {
+        const scope = params["scope"]
+        if (!isRoomScope(scope)) return err(id, "invalid_params", "scope must be solo, class, school or everyone")
+        if (over) return ok(id, { ok: false, code: "unavailable" })
+        if (room) return ok(id, { ok: false, code: "busy" })
+        if (!options.rooms.includes(scope)) return ok(id, { ok: false, code: "not-allowed" })
+        const link = await services.joinRoom({ scope, avatar: options.avatar })
+        if (!link) return ok(id, { ok: false, code: "unavailable" })
+        if (over || disposed) {
+          link.leave()
+          return ok(id, { ok: false, code: "unavailable" })
+        }
+        room = { link, scope, members: link.members, sends: [] }
+        link.onMembers((members) => {
+          if (room?.link !== link) return
+          room.members = members
+          emit({ event: "room", data: { room: link.room, type: "members", members } satisfies RoomEvent })
+          changed()
+        })
+        link.onState((from, state) => {
+          if (room?.link !== link || from === link.self) return
+          emit({ event: "room", data: { room: link.room, type: "state", from, state } satisfies RoomEvent })
+        })
+        changed()
+        return ok(id, { ok: true, room: link.room, self: link.self, members: link.members })
+      }
+
+      case "room.send": {
+        const state = params["state"]
+        if (!isRoomState(state)) return err(id, "invalid_params", "state must be at most 64 finite numbers")
+        if (!room || over) return err(id, "unavailable", "not in a room")
+        if (!withinRate(room.sends, ROOM_SENDS_PER_SECOND)) {
+          return err(id, "rate_limited", `at most ${ROOM_SENDS_PER_SECOND} room messages a second`)
+        }
+        room.link.send(state)
+        return ok(id, null)
+      }
+
+      case "room.leave": {
+        closeRoom()
+        changed()
+        return ok(id, null)
+      }
+    }
+  }
+
+  const handle = async (message: unknown): Promise<Response | null> => {
+    if (disposed) return null
+    const parsed = parseRequestWith(message, isMethod)
+    if (!parsed.ok) {
+      const id = (message as { id?: unknown } | null)?.id
+      if (typeof id !== "number" || !Number.isSafeInteger(id) || id < 0) return null
+      return err(id, parsed.code, parsed.message)
+    }
+    const { request } = parsed
+    const needs = METHODS[request.method].feature
+    // A method open to every game (needs === null) is always permitted.
+    if (needs !== null && !permits(features, request.method)) {
+      return err(request.id, "denied", `${request.method} needs game.json to declare ${DECLARES[needs]}`)
+    }
+    if (!withinRate(requests, MAX_REQUESTS)) {
+      return err(request.id, "rate_limited", `at most ${MAX_REQUESTS} requests a second`)
+    }
+    try {
+      return await dispatch(request)
+    } catch (error) {
+      console.error(`[arcade] ${request.method} failed in the host`, error)
+      return err(request.id, "internal", "the host could not do that")
+    }
+  }
+
+  // ─── Host controls ─────────────────────────────────────────────────────────
+
+  const pause = (reason: PauseReason = "host") => {
+    if (paused.has(reason)) return
+    tick()
+    const was = paused.size
+    paused.add(reason)
+    if (was === 0 && !over) emit({ event: "pause" })
+    changed()
+  }
+
+  const resume = (reason: PauseReason = "host") => {
+    if (!paused.has(reason)) return
+    paused.delete(reason)
+    lastTick = now()
+    if (paused.size === 0 && !over) emit({ event: "resume" })
+    changed()
+  }
+
+  const setBalance = (value: number | null) => {
+    if (value === balance) return
+    balance = value
+    if (value !== null) emit({ event: "wallet", data: { balance: value } })
+    changed()
+  }
+
+  return {
+    open(given) {
+      if (port) throw new Error("this session is already open")
+      port = given
+      port.onmessage = (event: MessageEvent) => {
+        options.observe?.({ at: now(), from: "game", data: event.data })
+        void handle(event.data).then((response) => {
+          if (response) post(response)
+        })
+      }
+      port.start()
+      lastTick = now()
+      ticker = setInterval(tick, TICK_MS)
+      lastClock = JSON.stringify(clock())
+      const connect: Connect = {
+        event: "connect",
+        contract: CONTRACT,
+        protocol: PROTOCOL_VERSION,
+        kit: KIT_VERSION,
+        game: manifest.id,
+        features,
+        settings,
+        avatar: options.avatar,
+        clock: clock(),
+        paused: paused.size > 0,
+        over,
+        wallet:
+          balance === null || !features.includes("wallet")
+            ? null
+            : {
+                balance,
+                prices: Object.fromEntries(Object.entries(manifest.skus).map(([sku, { price }]) => [sku, points(price)])),
+              },
+        problems: problemsState(),
+        saves: options.saves && features.includes("saves"),
+        rooms: features.includes("rooms") ? [...options.rooms] : [],
+      }
+      options.observe?.({ at: now(), from: "host", data: connect })
+      // The warnings and an already-empty clock apply from the first moment.
+      queueMicrotask(() => {
+        checkWarnings()
+        checkExpiry()
+      })
+      changed()
+      return connect
+    },
+    handle,
+    pause,
+    resume,
+    setRemaining(seconds) {
+      tick()
+      remaining = seconds === null ? null : Math.max(0, seconds)
+      if (remaining === null) {
+        warned.clear()
+        graceLeft = null
+      }
+      pushClock()
+      checkWarnings()
+      checkExpiry()
+    },
+    setRate(next) {
+      tick()
+      rate = next
+      pushClock()
+    },
+    setBalance,
+    setProblems(next) {
+      problems = { ...next }
+      pushProblems()
+    },
+    setSettings(next) {
+      settings = { ...settings, ...next }
+      emit({ event: "settings", data: settings })
+      changed()
+    },
+    setGrace(seconds) {
+      graceSeconds = Math.max(0, seconds)
+      changed()
+    },
+    warn(seconds) {
+      emit({ event: "warning", data: { seconds } })
+    },
+    timeUp,
+    state: () => ({
+      connected: port !== null,
+      clock: clock(),
+      paused: [...paused],
+      over,
+      ended,
+      round: { ...round },
+      balance,
+      problems: { ...problemsState(), asked },
+      settings,
+      room: room ? { id: room.link.room, scope: room.scope, members: room.members } : null,
+    }),
+    dispose() {
+      if (disposed) return
+      closeRoom()
+      emit({ event: "dispose" })
+      disposed = true
+      if (ticker !== null) clearInterval(ticker)
+      ticker = null
+      if (port) {
+        port.onmessage = null
+        port.close()
+      }
+    },
+  }
+}
+
+// ─── The frame ───────────────────────────────────────────────────────────────
+
+export type MountOptions = {
+  readonly container: HTMLElement
+  /** The game's `index.html`. Served under a policy that names only the game's own directory. */
+  readonly src: string
+  /** The frame's accessible name: the game's title. */
+  readonly title: string
+  readonly session: ArcadeSession
+  /** The game did not start: no handshake in time, or not an arcade game. For a developer's log. */
+  readonly onError?: (reason: string) => void
+  readonly handshakeMs?: number
+}
+
+export type MountedGame = {
+  readonly frame: HTMLIFrameElement
+  readonly connected: () => boolean
+  dispose(): void
+}
+
+/**
+ * Frame a game and connect it.
+ *
+ * `sandbox="allow-scripts"` and nothing else: the frame's origin is opaque, so
+ * it cannot read the host page, keep storage or cookies, open windows, or
+ * navigate the page. `allow=""` turns off every device permission. The game's
+ * document must also be served with a Content Security Policy that names only
+ * the game's own directory (`gamePolicy`), which is what keeps it off the
+ * network. The port handed over at the handshake is its only channel out.
+ */
+export function mountGame(options: MountOptions): MountedGame {
+  const frame = document.createElement("iframe")
+  frame.title = options.title
+  frame.setAttribute("sandbox", "allow-scripts")
+  frame.setAttribute("allow", "")
+  frame.setAttribute("referrerpolicy", "no-referrer")
+  frame.style.cssText = "display:block;width:100%;height:100%;border:0"
+
+  let connected = false
+  let disposed = false
+
+  const timer = setTimeout(() => {
+    if (!connected && !disposed) options.onError?.("The game did not connect.")
+  }, options.handshakeMs ?? 20_000)
+
+  const onMessage = (event: MessageEvent) => {
+    // The frame it came from is the only thing that authenticates it, and a
+    // sandboxed frame's origin is always the string "null".
+    if (disposed || connected || event.source !== frame.contentWindow || event.origin !== "null") return
+    const data = event.data as { event?: unknown; contract?: unknown } | null
+    if (typeof data !== "object" || data === null || data.event !== "ready") return
+    if (data.contract !== CONTRACT) {
+      options.onError?.(`The frame is not an arcade game (contract ${String(data.contract)}).`)
+      return
+    }
+    connected = true
+    clearTimeout(timer)
+    const channel = new MessageChannel()
+    const connect = options.session.open(channel.port1)
+    frame.contentWindow?.postMessage(connect, "*", [channel.port2])
+    // Keys go to the game without a first click.
+    frame.focus()
+  }
+
+  window.addEventListener("message", onMessage)
+  frame.addEventListener("error", () => options.onError?.("The game could not be loaded."))
+  frame.src = options.src
+  options.container.append(frame)
+
+  return {
+    frame,
+    connected: () => connected,
+    dispose() {
+      if (disposed) return
+      disposed = true
+      clearTimeout(timer)
+      options.session.dispose()
+      window.removeEventListener("message", onMessage)
+      frame.src = "about:blank"
+      frame.remove()
+    },
+  }
+}
+
+/**
+ * The Content Security Policy a game's documents are served under.
+ *
+ * Everything is limited to `base`, the game's own directory (a URL ending in
+ * `/`): its code, styles, images, sounds and the files it fetches. Nothing
+ * else, so a game cannot reach the network. `'self'` cannot be used: the frame
+ * is opaque and `'self'` would match nothing.
+ *
+ * One gap a policy cannot close: Chromium has no directive for WebRTC. The
+ * acceptance check fails a game that constructs an `RTCPeerConnection`.
+ */
+export function gamePolicy(base: string): string {
+  if (!/^https?:\/\/[^\s;,']+\/$/.test(base)) throw new Error(`a game's base must be an http(s) URL ending in /: ${base}`)
+  return [
+    "default-src 'none'",
+    `script-src ${base} 'wasm-unsafe-eval'`,
+    `style-src ${base} 'unsafe-inline'`,
+    `img-src ${base} data: blob:`,
+    `media-src ${base} data: blob:`,
+    `font-src ${base} data:`,
+    `connect-src ${base} data: blob:`,
+    `worker-src ${base} blob:`,
+    "frame-src 'none'",
+    "object-src 'none'",
+    "base-uri 'none'",
+    "form-action 'none'",
+  ].join("; ")
+}

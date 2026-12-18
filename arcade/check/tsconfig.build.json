@@ -1,0 +1,13 @@
+{
+  // Plain JavaScript in dist/, for a Node without type stripping. The check
+  // itself runs from its TypeScript source.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "../..",
+    "outDir": "dist"
+  },
+  "include": ["src", "bin"],
+  "exclude": ["src/**/*.test.ts"]
+}

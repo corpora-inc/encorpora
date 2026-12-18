@@ -1,0 +1,226 @@
+// The game's client against the real host session, over a real
+// `MessageChannel`. Only the frame relationship is faked: `window.parent` and
+// one `postMessage`. Everything the game talks over is the real transport.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Arcade } from "./guest.ts"
+import { connect } from "./guest.ts"
+import type { ArcadeSession, SessionOptions } from "./host.ts"
+import { createSession } from "./host.ts"
+import { flush, recordingServices, sessionOptions, testManifest } from "./testing.ts"
+
+type Listener = (event: { data: unknown; ports: readonly MessagePort[] }) => void
+type Context = { after: (fn: () => void) => void }
+
+/** Frame a fake game document and connect it to a real session. */
+async function framed(t: Context, overrides: Partial<SessionOptions> = {}) {
+  const recorded = recordingServices()
+  const session: ArcadeSession = createSession(sessionOptions({ services: recorded.services, ...overrides }))
+  const listeners = new Set<Listener>()
+  const ready: unknown[] = []
+  const parent = {
+    postMessage(data: unknown) {
+      ready.push(data)
+      const channel = new MessageChannel()
+      const message = session.open(channel.port1)
+      queueMicrotask(() => {
+        for (const listener of [...listeners]) listener({ data: message, ports: [channel.port2] })
+      })
+    },
+  }
+  ;(globalThis as { window?: unknown }).window = {
+    parent,
+    addEventListener: (type: string, listener: Listener) => {
+      if (type === "message") listeners.add(listener)
+    },
+    removeEventListener: (_type: string, listener: Listener) => listeners.delete(listener),
+  }
+  t.after(() => {
+    session.dispose()
+    delete (globalThis as { window?: unknown }).window
+  })
+  const arcade = await connect(null, { timeoutMs: 1_000 })
+  assert.ok(arcade, "the game did not connect")
+  return { ...recorded, session, arcade: arcade as Arcade, ready }
+}
+
+test("connect says ready with the arcade contract and returns a client holding the host's state", async (t) => {
+  const { arcade, ready } = await framed(t)
+  assert.deepEqual(ready, [{ event: "ready", protocol: 1, contract: "arcade/1" }])
+  assert.equal(arcade.game, "test-game")
+  assert.deepEqual(arcade.avatar, ["skin-2", "hair-5"])
+  assert.equal(arcade.settings.scheme, "dark")
+  assert.deepEqual(arcade.clock, { remaining: 300, rate: 1, grace: false })
+  assert.equal(arcade.wallet.balance, 100)
+  assert.equal(arcade.wallet.price("magnet"), 30)
+  assert.equal(arcade.wallet.price("gold"), null)
+  assert.equal(arcade.problems.available, true)
+  assert.equal(arcade.problems.remaining, 3)
+  assert.equal(arcade.saves.available, true)
+  assert.deepEqual(arcade.rooms.scopes, ["class", "everyone"])
+  assert.equal(arcade.paused, false)
+  assert.equal(arcade.over, false)
+})
+
+test("outside a host, connect resolves null and says why in the console", async (t) => {
+  const self: Record<string, unknown> = { addEventListener() {}, removeEventListener() {} }
+  self["parent"] = self
+  ;(globalThis as { window?: unknown }).window = self
+  t.after(() => {
+    delete (globalThis as { window?: unknown }).window
+  })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  assert.equal(await connect(null, { timeoutMs: 100 }), null)
+  assert.equal(logged.length, 1)
+})
+
+test("host events update what the game reads and reach its listeners", async (t) => {
+  const { arcade, session } = await framed(t)
+  const heard: string[] = []
+  arcade.on("pause", () => heard.push("pause"))
+  arcade.on("resume", () => heard.push("resume"))
+  arcade.on("settings", (settings) => heard.push(`settings:${settings.sound}`))
+  arcade.on("wallet", (balance) => heard.push(`wallet:${balance}`))
+  arcade.on("warning", (seconds) => heard.push(`warning:${seconds}`))
+  arcade.on("clock", (clock) => heard.push(`clock:${clock.remaining}`))
+  arcade.on("time-up", () => heard.push("time-up"))
+
+  session.pause()
+  await flush()
+  assert.equal(arcade.paused, true)
+  session.resume()
+  session.setSettings({ sound: false })
+  session.setBalance(42)
+  session.setRemaining(55)
+  await flush()
+  assert.equal(arcade.settings.sound, false)
+  assert.equal(arcade.wallet.balance, 42)
+  assert.equal(arcade.clock.remaining, 55)
+  session.timeUp()
+  await flush()
+  assert.equal(arcade.over, true)
+  // Nothing resumes after time-up.
+  session.pause()
+  session.resume()
+  await flush()
+  assert.deepEqual(heard, ["pause", "resume", "settings:false", "wallet:42", "clock:55", "warning:60", "time-up"])
+})
+
+test("a listener that throws is logged and the others still hear the event", async (t) => {
+  const { arcade, session } = await framed(t)
+  t.mock.method(console, "error", () => {})
+  let heard = false
+  arcade.on("pause", () => {
+    throw new Error("boom")
+  })
+  arcade.on("pause", () => {
+    heard = true
+  })
+  session.pause()
+  await flush()
+  assert.equal(heard, true)
+})
+
+test("a problem round-trips, and the game learns the outcome and the seconds added", async (t) => {
+  const { arcade, session } = await framed(t)
+  const events: string[] = []
+  arcade.on("pause", () => events.push("pause"))
+  arcade.on("resume", () => events.push("resume"))
+  assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "correct", secondsAdded: 60 })
+  await flush()
+  assert.deepEqual(events, ["pause", "resume"])
+  assert.equal(arcade.clock.remaining, 360)
+  assert.equal(arcade.problems.remaining, 2)
+  assert.equal(session.state().problems.asked, 1)
+})
+
+test("a problem for an undeclared reason resolves unavailable and is logged", async (t) => {
+  const { arcade } = await framed(t)
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  assert.deepEqual(await arcade.problems.ask("chest"), { outcome: "unavailable", secondsAdded: 0 })
+  assert.equal(logged.length, 1)
+})
+
+test("a method the game's manifest does not open is refused locally, without a round trip", async (t) => {
+  const { arcade, calls } = await framed(t, { manifest: testManifest({ problems: [], skus: {}, awards: {} }) })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  assert.equal(arcade.problems.available, false)
+  assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "unavailable", secondsAdded: 0 })
+  assert.deepEqual(await arcade.wallet.spend("magnet"), { ok: false, code: "unavailable" })
+  assert.equal(arcade.wallet.balance, null)
+  assert.equal(calls.length, 0)
+  assert.equal(logged.length, 2)
+})
+
+test("spend, award and saves round-trip with the host's results", async (t) => {
+  const { arcade, answers } = await framed(t)
+  assert.deepEqual(await arcade.wallet.spend("magnet"), { ok: true, balance: 70 })
+  await flush()
+  assert.equal(arcade.wallet.balance, 70)
+  answers.confirm = false
+  assert.deepEqual(await arcade.wallet.spend("magnet"), { ok: false, code: "declined" })
+  assert.deepEqual(await arcade.wallet.award("first-clear"), { ok: true, amount: 20, balance: 90 })
+
+  assert.deepEqual(await arcade.saves.load(), { ok: true, save: null })
+  assert.deepEqual(await arcade.saves.store({ best: 9 }, 0), { ok: true, revision: 1 })
+  assert.deepEqual(await arcade.saves.store({ best: 10 }, 0), { ok: false, code: "stale", save: { data: { best: 9 }, revision: 1 } })
+})
+
+test("rounds and events reach the host's record", async (t) => {
+  const { arcade, session, calls } = await framed(t)
+  arcade.round.begin()
+  arcade.report("round-over", { stars: 3, ending: "missed" })
+  arcade.round.end(3)
+  await flush()
+  await flush()
+  assert.deepEqual(session.state().round, { open: false, begun: 1, ended: 1, lastScore: 3 })
+  assert.deepEqual(calls.find((c) => c.method === "report")?.input, { name: "round-over", fields: { stars: 3, ending: "missed" } })
+})
+
+test("a room carries members and state both ways, and closes at time-up", async (t) => {
+  const { arcade, session, hub } = await framed(t)
+  const room = await arcade.rooms.join("class")
+  assert.ok(room)
+  const bot = hub.join("class", { avatar: ["skin-1"], label: "Bot 1" })
+  const botHeard: number[][] = []
+  bot.onState((_from, state) => botHeard.push([...state]))
+  const gameHeard: number[][] = []
+  const memberCounts: number[] = []
+  room.onState((_from, state) => gameHeard.push([...state]))
+  room.onMembers((members) => memberCounts.push(members.length))
+  await flush()
+  await flush()
+
+  room.send([1, 2])
+  bot.send([7])
+  await flush()
+  await flush()
+  assert.deepEqual(botHeard, [[1, 2]])
+  assert.deepEqual(gameHeard, [[7]])
+  assert.equal(memberCounts.at(-1), 2)
+  assert.ok(room.members.some((member) => member.label === "Bot 1"))
+  assert.equal(await arcade.rooms.join("class"), null)
+
+  let closed = false
+  room.onClosed(() => {
+    closed = true
+  })
+  session.timeUp()
+  await flush()
+  assert.equal(closed, true)
+  assert.equal(room.closed, true)
+})
+
+test("dispose from the host closes the client: every later call fails closed", async (t) => {
+  const { arcade, session } = await framed(t)
+  t.mock.method(console, "error", () => {})
+  session.dispose()
+  await flush()
+  assert.equal(arcade.over, true)
+  assert.deepEqual(await arcade.problems.ask("revive"), { outcome: "unavailable", secondsAdded: 0 })
+})

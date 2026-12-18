@@ -1,0 +1,28 @@
+{
+  "name": "@corpora/arcade-kit",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The interface reward games are written against: connect, settings, clock, rounds, problems, wallet, saves, events, rooms. And the host's side of it.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./host": "./src/host.ts",
+    "./manifest": "./src/manifest.ts",
+    "./rooms": "./src/rooms.ts"
+  },
+  "scripts": {
+    "lint": "biome lint . && node bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\" \"bin/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

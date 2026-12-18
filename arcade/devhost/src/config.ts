@@ -1,0 +1,134 @@
+// What the development host pretends: every dial on its panel, as one plain
+// object. A page address can set any of them (`?remaining=30&sound=0`), which
+// is how a Playwright script starts a game exactly where it wants it.
+
+import { ROOM_SCOPES, type RoomScope } from "../../kit/src/contract.ts"
+import { VIEWPORTS } from "./viewports.ts"
+
+export type Config = {
+  /** Only the game's frame, filling the window: for scripts and screenshots. */
+  layout: "panel" | "frame"
+  /** One of VIEWPORTS by name, or "fill" for the whole stage. */
+  viewport: string
+  /** 1 is off; 2, 4 or 6 times slower. */
+  slow: number
+
+  metered: boolean
+  remaining: number
+  /** "manifest" is the game's own burn class. */
+  rate: "manifest" | "1" | "0.5" | "0"
+  grace: number
+
+  /** No wallet at all: an adult trying the game, a public page. */
+  wallet: boolean
+  balance: number
+  /** "ask" shows the confirmation; "yes" and "no" answer it at once. */
+  confirm: "ask" | "yes" | "no"
+
+  problems: boolean
+  /** Problems left this session; 0 or less is no cap. */
+  cap: number
+  /** "ask" shows a sample problem; the others resolve the next one at once. */
+  next: "ask" | "correct" | "incorrect" | "declined"
+  /** Seconds added for a right answer when play is metered. */
+  secondsPerRight: number
+
+  sound: boolean
+  reducedMotion: boolean
+  scheme: "dark" | "light"
+  locale: string
+
+  avatar: boolean
+  saves: boolean
+  rooms: RoomScope[]
+  bots: number
+}
+
+export const DEFAULTS: Config = {
+  layout: "panel",
+  viewport: "390x844",
+  slow: 1,
+  metered: true,
+  remaining: 600,
+  rate: "manifest",
+  grace: 20,
+  wallet: true,
+  balance: 120,
+  confirm: "ask",
+  problems: true,
+  cap: 0,
+  next: "ask",
+  secondsPerRight: 60,
+  sound: true,
+  reducedMotion: false,
+  scheme: "dark",
+  locale: "en",
+  avatar: true,
+  saves: true,
+  rooms: ["class"],
+  bots: 3,
+}
+
+const CHOICES: Partial<Record<keyof Config, readonly string[]>> = {
+  layout: ["panel", "frame"],
+  viewport: ["fill", ...VIEWPORTS.map((viewport) => viewport.name)],
+  rate: ["manifest", "1", "0.5", "0"],
+  confirm: ["ask", "yes", "no"],
+  next: ["ask", "correct", "incorrect", "declined"],
+  scheme: ["dark", "light"],
+}
+
+const LIMITS: Partial<Record<keyof Config, readonly [number, number]>> = {
+  slow: [1, 10],
+  remaining: [0, 24 * 3600],
+  grace: [0, 600],
+  balance: [0, 1_000_000],
+  cap: [0, 100],
+  secondsPerRight: [0, 3600],
+  bots: [0, 5],
+}
+
+/** One value from text, as a page address or a stored panel gives it, or undefined when it does not fit. */
+function read<K extends keyof Config>(key: K, raw: unknown): Config[K] | undefined {
+  const fallback = DEFAULTS[key]
+  if (typeof fallback === "boolean") {
+    if (raw === true || raw === "1" || raw === "true") return true as Config[K]
+    if (raw === false || raw === "0" || raw === "false") return false as Config[K]
+    return undefined
+  }
+  if (typeof fallback === "number") {
+    const value = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : Number.NaN
+    const [min, max] = LIMITS[key] ?? [Number.NEGATIVE_INFINITY, Number.POSITIVE_INFINITY]
+    return Number.isFinite(value) && value >= min && value <= max ? (value as Config[K]) : undefined
+  }
+  if (Array.isArray(fallback)) {
+    const items = Array.isArray(raw) ? raw : typeof raw === "string" ? raw.split(",").filter(Boolean) : null
+    if (!items?.every((item) => (ROOM_SCOPES as readonly unknown[]).includes(item))) return undefined
+    return [...new Set(items)].sort((a, b) => ROOM_SCOPES.indexOf(a) - ROOM_SCOPES.indexOf(b)) as Config[K]
+  }
+  if (typeof raw !== "string") return undefined
+  if (key === "locale") return /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(raw) ? (raw as Config[K]) : undefined
+  const choices = CHOICES[key]
+  return choices?.includes(raw) ? (raw as Config[K]) : undefined
+}
+
+/** The defaults, then a stored panel, then the page address. What does not fit is reported and skipped. */
+export function configFrom(sources: { stored?: unknown; params?: URLSearchParams }): { config: Config; problems: string[] } {
+  const config: Config = { ...DEFAULTS, rooms: [...DEFAULTS.rooms] }
+  const problems: string[] = []
+  const take = (key: string, raw: unknown, from: string) => {
+    if (!(key in DEFAULTS)) {
+      problems.push(`${from}: no setting ${key}`)
+      return
+    }
+    const value = read(key as keyof Config, raw)
+    if (value === undefined) problems.push(`${from}: ${key} cannot be ${JSON.stringify(raw)}`)
+    else (config as Record<string, unknown>)[key] = value
+  }
+  const stored = sources.stored
+  if (typeof stored === "object" && stored !== null) {
+    for (const [key, raw] of Object.entries(stored)) if (key !== "layout") take(key, raw, "stored panel")
+  }
+  for (const [key, raw] of sources.params ?? []) take(key, raw, "page address")
+  return { config, problems }
+}
