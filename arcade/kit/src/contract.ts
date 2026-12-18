@@ -2,7 +2,7 @@
 // limit, and the guards both sides run on what arrives.
 //
 // The envelope, the handshake and the call deadlines are the pack SDK's
-// (`dynawalla/packs/sdk`): one `MessagePort`, handed over after `ready`, with
+// (`dynawalla/packs/sdk`, as `wire.ts` holds it): one `MessagePort`, handed over after `ready`, with
 // `{ id, method, params }` requests and `{ id, ok, result | error }` replies.
 // What is new here is the method table. A game imports this file only through
 // `index.ts`; a host imports it through `host.ts`.
@@ -17,8 +17,8 @@
 //   * No free text. Every value a game sends is a number, a boolean, a declared
 //     name, or opaque save data that only its own game reads back.
 
-import type { ErrorCode } from "../../../dynawalla/packs/sdk/src/index.ts"
-import { MAX_REQUESTS_PER_SECOND } from "../../../dynawalla/packs/sdk/src/index.ts"
+import type { ErrorCode } from "./wire.ts"
+import { MAX_REQUESTS_PER_SECOND } from "./wire.ts"
 
 /** Names this method surface. Changes only when an old game would misread it. */
 export const CONTRACT = "arcade/1"

@@ -5,7 +5,7 @@
 // file. The parser reports every problem rather than the first, and refuses
 // unknown fields so that a typo cannot pass as a setting.
 
-import { isSemver } from "../../../dynawalla/packs/sdk/src/index.ts"
+import { isSemver } from "./wire.ts"
 import type { BurnRate, Feature, ProblemReason } from "./contract.ts"
 import { PROBLEM_REASONS } from "./contract.ts"
 

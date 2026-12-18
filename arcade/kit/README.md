@@ -9,10 +9,18 @@ The interface reward games are written against, both sides of it.
 | `src/rooms.ts` | host | `createRoomHub`: rooms in one process, the seam a network service fills later. |
 | `src/manifest.ts` | both | `parseManifest`: `game.json`, every problem listed. |
 | `src/contract.ts` | both | The wire: method table, events, limits, and the guards both sides run. |
+| `src/wire.ts` | host | The pack SDK's envelope (request, response, error codes, the request limit) with no import. |
 | `bin/rules.ts` | tooling | The arcade's lint rules. |
 
 A game imports the source by path (`../../../kit/src/index.ts`); there is
-nothing to install. `npm run build` writes plain JavaScript and declarations
+nothing to install.
+
+The game's side (`guest.ts`) is built on the pack SDK's transport
+(`dynawalla/packs/sdk`). The host's side (`host.ts`, `contract.ts`,
+`manifest.ts`, `wire.ts`) imports nothing outside this directory, because AMP
+runs it and builds from its own: `wire.ts` holds the few lines of the SDK's
+envelope it needs, and `wire.test.ts` pins them to the SDK and checks that the
+host's side reaches nothing else. `npm run build` writes plain JavaScript and declarations
 to `dist/` for a host that does not compile TypeScript.
 
 ## A game's start-up

@@ -15,8 +15,8 @@
 // The game never learns who the child is. Nothing here sends a name or an id
 // the host did not invent for the room.
 
-import type { RequestOf, Response } from "../../../dynawalla/packs/sdk/src/index.ts"
-import { PROTOCOL_VERSION, parseRequestWith } from "../../../dynawalla/packs/sdk/src/index.ts"
+import type { RequestOf, Response } from "./wire.ts"
+import { PROTOCOL_VERSION, parseRequestWith } from "./wire.ts"
 import type {
   AwardRefusal,
   BurnRate,
