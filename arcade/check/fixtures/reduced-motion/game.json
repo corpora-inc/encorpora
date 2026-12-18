@@ -25,6 +25,7 @@
   "saves": false,
   "multiplayer": "none",
   "stage": "internal",
+  "orientation": "any",
   "problems": [],
   "skus": {},
   "awards": {},

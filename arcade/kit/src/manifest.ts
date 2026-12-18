@@ -19,7 +19,19 @@ export const CATEGORIES = ["action", "racing", "puzzle", "calm", "building", "ma
 export const BANDS = ["k-2", "3-5", "6-8", "9-12"] as const
 export const CONTENT_NOTES = ["cartoon-combat", "mild-peril", "flashing-lights", "loud-sounds", "time-pressure"] as const
 export const MULTIPLAYER = ["none", "optional", "required"] as const
-export const STAGES = ["internal", "panel", "released", "retired"] as const
+/**
+ * Who may see a game: `sample`, the template every game starts from, on no
+ * shelf; `internal`, the people building it; `panel`, a tester panel;
+ * `released`, everyone; `retired`, no one new (saves and purchases stay).
+ */
+export const STAGES = ["sample", "internal", "panel", "released", "retired"] as const
+/** The stages a host's shelf may carry. A sample and a retired game are on none. */
+export const SHELF_STAGES = ["internal", "panel", "released"] as const satisfies readonly (typeof STAGES)[number][]
+/**
+ * How the screen must be held to play: `any`, either way; `landscape` or
+ * `portrait`, that way only. The host reads it; a game never turns the screen.
+ */
+export const ORIENTATIONS = ["any", "landscape", "portrait"] as const
 export const BURN_CLASSES = { standard: 1, half: 0.5, free: 0 } as const satisfies Record<string, BurnRate>
 export const REPEATS = ["once", "daily", "session"] as const
 
@@ -58,6 +70,7 @@ export type GameManifest = {
   readonly saves: boolean
   readonly multiplayer: (typeof MULTIPLAYER)[number]
   readonly stage: (typeof STAGES)[number]
+  readonly orientation: (typeof ORIENTATIONS)[number]
   readonly problems: readonly ProblemReason[]
   /** Price in seconds of play. The host shows it in its own points. */
   readonly skus: Readonly<Record<string, { readonly price: number }>>
@@ -146,7 +159,7 @@ export function parseManifest(input: unknown): ManifestResult {
 
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
-    "roundSeconds", "inputs", "saves", "multiplayer", "stage", "problems", "skus", "awards", "events",
+    "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
     "media", "burn", "stress", "budget",
   ])
 
@@ -191,6 +204,9 @@ export function parseManifest(input: unknown): ManifestResult {
   if (typeof input["saves"] !== "boolean") fail("saves must be true or false")
   oneOf("multiplayer", input["multiplayer"], MULTIPLAYER)
   oneOf("stage", input["stage"], STAGES)
+  // Written out like stress: "any" is a statement too.
+  if (input["orientation"] === undefined) fail('orientation is missing: write "orientation": "any" if the game plays either way')
+  else oneOf("orientation", input["orientation"], ORIENTATIONS)
   subset("problems", input["problems"], PROBLEM_REASONS, false)
 
   named("skus", input["skus"], MAX_SKUS, (name, entry) => {
@@ -287,6 +303,11 @@ export function parseManifest(input: unknown): ManifestResult {
 
   if (problems.length > 0) return { ok: false, problems }
   return { ok: true, manifest: input as unknown as GameManifest }
+}
+
+/** Whether a host's shelf may carry this game: not the sample, not retired. */
+export function onShelf(manifest: GameManifest): boolean {
+  return (SHELF_STAGES as readonly string[]).includes(manifest.stage)
 }
 
 /** What a game may use, from what it declares. */

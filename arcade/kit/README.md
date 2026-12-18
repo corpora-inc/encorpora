@@ -142,7 +142,8 @@ refused.
 | `roundSeconds` | A typical round, 5 to 3600. |
 | `inputs` | `touch`, `mouse`, `keyboard`: all true, or a `reason`. |
 | `saves`, `multiplayer` | Boolean; `none`, `optional` or `required`. |
-| `stage` | `internal`, `panel`, `released` or `retired`. |
+| `stage` | `sample` (the template; on no shelf), `internal`, `panel`, `released` or `retired` (on no shelf; saves and purchases stay). `onShelf` says which a host's shelf carries. |
+| `orientation` | `any`, `landscape` or `portrait`: how the screen must be held to play. The host reads it; a game never turns the screen. |
 | `problems` | The reasons it asks with. |
 | `skus` | `{ name: { price } }`, seconds, 1 to 3600. `{}` when it sells nothing. |
 | `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. `{}` when it pays none. |
@@ -152,8 +153,8 @@ refused.
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 
-`skus`, `awards`, `events` and `stress` are required even when empty or
-false, and a missing one is refused with what to write (`write "skus": {} if
+`skus`, `awards`, `events`, `stress` and `orientation` are required even when empty,
+false or `any`, and a missing one is refused with what to write (`write "skus": {} if
 the game sells nothing`). They are the money, the data and the checking a game
 asks of the host: an empty `{}` or a `false` is a statement a reviewer reads,
 where a missing field could be one nobody thought about. The one optional

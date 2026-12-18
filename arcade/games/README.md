@@ -8,7 +8,8 @@ nothing else registers it.
 1. Copy [`hello/`](hello) to `games/<id>/`. The id is lower-case words joined
    by hyphens, and `game.json`'s `id` must be the same.
 2. In `game.json`, set the id, title, both pitches, kind of play, categories,
-   grade bands, and everything the game uses: its problem reasons, skus,
+   grade bands, `stage` (`internal`: the sample's `sample` keeps a game off
+   every shelf), `orientation`, and everything the game uses: its problem reasons, skus,
    awards, events, saves and rooms. What it does not declare, it cannot use.
 3. In `package.json` and `project.json`, change the name.
 4. Write the game. `src/main.ts` connects and starts it; `src/game.ts` shows

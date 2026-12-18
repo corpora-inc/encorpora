@@ -32,6 +32,7 @@ export function testManifest(overrides: Record<string, unknown> = {}): GameManif
     saves: true,
     multiplayer: "optional",
     stage: "internal",
+    orientation: "any",
     problems: ["revive", "extend-time"],
     skus: { magnet: { price: 30 } },
     awards: { "first-clear": { amount: 20, repeat: "once" } },
