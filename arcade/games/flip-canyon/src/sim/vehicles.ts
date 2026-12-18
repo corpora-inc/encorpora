@@ -139,6 +139,8 @@ export const VEHICLES: readonly Vehicle[] = [
     name: "Mammoth",
     unlock: 34,
     blurb: "Giant wheels climb anything.",
+    // Big wheels are heavy to spin up: more drive keeps it as quick as the Scout.
+    drive: 2.9,
     wheelRadius: [0.58, 0.58],
     wheelMass: 0.2,
     mounts: [

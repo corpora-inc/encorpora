@@ -88,7 +88,7 @@
         ["boost", 8], ["kicker", 8, 2, 22], ["gap", 26, 0, -14], ["down", 30, 2], ["flat", 10], ["hill", 24, 4],
         ["flat", 4], ["checkpoint"], ["down", 20, 6], ["kicker", 8, 2.2, 26], ["gap", 15, -4, -20], ["down", 29, 4],
         ["spring", 8, 15], ["gap", 14, 1, 0], ["flat", 8], ["boost", 8], ["flat", 4], ["kicker", 8, 3, 32],
-        ["gap", 27, -14, -30], ["down", 43, 9], ["flat", 10], ["checkpoint"], ["bumps", 24, 1, 4], ["flat", 6],
+        ["gap", 27, -14, -30], ["down", 43, 9], ["flat", 10], ["checkpoint"], ["bumps", 24, 0.7, 4], ["flat", 12],
         ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 8], ["down", 18, 6], ["boost", 8], ["flat", 4],
         ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14], ["flat", 16], ["finish"]
       ]

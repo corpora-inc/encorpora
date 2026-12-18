@@ -62,15 +62,21 @@ test("level 1 is won by holding gas, with a big jump in the first five seconds",
   assert.ok(firstJump > 0 && firstJump <= 5.5 * TICK_HZ, `first big landing at ${(firstJump / TICK_HZ).toFixed(2)} s`)
 })
 
-test("no level is a wall: holding gas with the Scout finishes every one", async () => {
+test("every buggy is a real buggy: holding gas, each finishes every level, with a respawn or two at most", async () => {
   const { createSim, step, GAS } = await import("./sim/sim.ts")
-  for (const level of LEVELS) {
-    const sim = createSim(trackOf(level), scout)
-    for (let t = 0; t < 90 * TICK_HZ && sim.status !== "finished"; t++) {
-      step(sim, GAS)
-      sim.events.length = 0
-      if (sim.status === "crashed" && sim.checkpoint < 0) break
+  for (const vehicle of VEHICLES) {
+    for (const level of LEVELS) {
+      const sim = createSim(trackOf(level), vehicle)
+      let crashes = 0
+      for (let t = 0; t < 90 * TICK_HZ && sim.status !== "finished"; t++) {
+        step(sim, GAS)
+        for (const event of sim.events) if (event.kind === "crash") crashes += 1
+        sim.events.length = 0
+        if (sim.status === "crashed" && sim.checkpoint < 0) break
+      }
+      const what = `${vehicle.name} on level ${level.number}`
+      assert.equal(sim.status, "finished", what)
+      assert.ok(crashes <= 2, `${what}: ${crashes} crashes`)
     }
-    assert.equal(sim.status, "finished", `level ${level.number}`)
   }
 })

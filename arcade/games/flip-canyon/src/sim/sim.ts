@@ -42,6 +42,8 @@ const SPRING_MAX_VX = 16
 const RESPAWN_TICKS = 26
 const STUCK_TICKS = 2 * TICK_HZ
 const MAX_SPEED = 38
+/** How fast a buggy over its top speed slows back to it with gas held (m/s²). */
+const OVER_DRAG = 25
 
 const SLOP = 0.008
 const BAUMGARTE = 0.25
@@ -116,8 +118,10 @@ export type Sim = {
   stuck: number
   finishTick: number
   planks: Float64Array
-  /** Per moving platform: the tick it set off (it waits until touched), or -1. */
+  /** Per moving platform: how far through its trip it is (0 to 1), or -1 while it waits to be touched. */
   movers: Float64Array
+  /** Per moving platform: how fast it went this tick (1, or RIDE_BOOST while a boosting buggy rides it). */
+  moverPace: Float64Array
   /** The platform both wheels stood on last substep, or -1: its deck holds the buggy while it moves. */
   onMover: number
   /** Per seesaw: c, s, w. */
@@ -195,6 +199,7 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     finishTick: -1,
     planks: new Float64Array(track.planks.length).fill(-1),
     movers: new Float64Array(track.movers.length).fill(-1),
+    moverPace: new Float64Array(track.movers.length).fill(1),
     onMover: -1,
     seesaws: seesawState(track),
     springCool: new Float64Array(track.springs.length),
@@ -234,6 +239,7 @@ export function cloneSim(sim: Sim): Sim {
     wheels: [copyBody(sim.wheels[0]), copyBody(sim.wheels[1])],
     planks: sim.planks.slice(),
     movers: sim.movers.slice(),
+    moverPace: sim.moverPace.slice(),
     seesaws: sim.seesaws.slice(),
     springCool: sim.springCool.slice(),
     slip: [sim.slip[0], sim.slip[1]],
@@ -275,6 +281,14 @@ function physicsTick(sim: Sim, input: Input, live: boolean): void {
   sim.ground[0] = sim.ground[1] = sim.ground[2] = sim.ground[3] = 0
   sim.onBoostPad = false
   for (let i = 0; i < SUBSTEPS; i++) substep(sim, input, live)
+  // Platforms on their way travel on; boost carries the platform it rides faster.
+  for (let i = 0; i < sim.movers.length; i++) {
+    const u = sim.movers[i] as number
+    if (u < 0 || u >= 1) continue
+    const pace = sim.onMover === i && sim.boost > 0 ? RIDE_BOOST : 1
+    sim.moverPace[i] = pace
+    sim.movers[i] = Math.min(1, u + pace / ((sim.track.movers[i] as Track["movers"][number]).period * TICK_HZ))
+  }
   // Contacts are judged over the whole tick.
   const touchingWheel = (sim.touching & 3) !== 0
   sim.wheelAir = touchingWheel ? 0 : sim.wheelAir + 1
@@ -675,14 +689,33 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     torque = v.brake
   }
   const maxMotor = torque * H
+  // Gas drives the wheels and never brakes them: braking a front wheel at
+  // speed tips a light buggy onto its nose.
+  const driving = live && sim.status === "running" && gas
+  const lo = -maxMotor
+  const hi = driving ? 0 : maxMotor
 
   // The solver.
   for (let it = 0; it < ITERATIONS; it++) {
     for (let i = 0; i < 2; i++) {
       solveSuspension(sim, i)
-      solveMotor(sim, i, target, maxMotor)
+      solveMotor(sim, i, target, lo, hi)
     }
     for (let k = 0; k < used; k++) solveContact(sim, pool[k] as Contact)
+  }
+
+  // Above its top speed on the ground with gas held, the buggy eases back to
+  // it: every body slows alike, so nothing pitches.
+  if (driving && sim.wheelAir === 0) {
+    const top = v.topSpeed * (boosting ? BOOST_SPEED : 1)
+    const now = Math.sqrt(ch.vx * ch.vx + ch.vy * ch.vy)
+    if (now > top) {
+      const f = Math.max(top, now - OVER_DRAG * H) / now
+      for (const b of [ch, sim.wheels[0], sim.wheels[1]]) {
+        b.vx *= f
+        b.vy *= f
+      }
+    }
   }
 
   // Integrate.
@@ -775,7 +808,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   for (let i = 0; i < sim.movers.length; i++) {
     if (moverTouch[i] !== 3) continue
     sim.onMover = i
-    if (live && (sim.movers[i] as number) < 0) sim.movers[i] = sim.tick
+    if (live && (sim.movers[i] as number) < 0) sim.movers[i] = 0
   }
   for (let i = 0; i < sim.springCool.length; i++) {
     if ((sim.springCool[i] as number) > 0) sim.springCool[i] = (sim.springCool[i] as number) - H
@@ -789,19 +822,20 @@ const moverTouch: number[] = []
 const LIP = 0.75
 /** How hard a moving deck holds the buggy to its own speed (1/s). */
 const MAGNET = 10
+/** How much faster a platform travels while the buggy on it boosts. */
+export const RIDE_BOOST = 2.5
 
 /**
  * Where a moving platform is: it waits at its start until a wheel touches it,
- * then travels to its end in its period (eased), and stays there.
+ * then travels to its end in its period (eased; faster while a boosting
+ * buggy rides it), and stays there.
  */
 export function moverAt(sim: Sim, index: number): { x: number; y: number; vx: number; vy: number; f: number } {
   const m = sim.track.movers[index] as Track["movers"][number]
-  const started = sim.movers[index] as number
-  if (started < 0) return { x: m.x, y: m.y, vx: 0, vy: 0, f: 0 }
-  let u = (sim.tick - started) / (m.period * TICK_HZ)
-  if (u > 1) u = 1
+  const u = sim.movers[index] as number
+  if (u < 0) return { x: m.x, y: m.y, vx: 0, vy: 0, f: 0 }
   const f = u * u * (3 - 2 * u)
-  const rate = (6 * u * (1 - u)) / m.period
+  const rate = (6 * u * (1 - u) * (sim.moverPace[index] as number)) / m.period
   return { x: m.x + m.dx * f, y: m.y + m.dy * f, vx: m.dx * rate, vy: m.dy * rate, f }
 }
 
@@ -970,7 +1004,7 @@ function solveSuspension(sim: Sim, i: number): void {
 }
 
 /** The motor drives the wheel's spin against the chassis, up to its torque. */
-function solveMotor(sim: Sim, i: number, target: number, max: number): void {
+function solveMotor(sim: Sim, i: number, target: number, lo: number, hi: number): void {
   const ch = sim.chassis
   const w = sim.wheels[i] as Body
   const reaction = sim.vehicle.reaction
@@ -978,7 +1012,7 @@ function solveMotor(sim: Sim, i: number, target: number, max: number): void {
   const k = w.ii + ch.ii * reaction
   let lambda = (target - rate) / k
   const old = motorImpulse[i] as number
-  motorImpulse[i] = Math.max(-max, Math.min(max, old + lambda))
+  motorImpulse[i] = Math.max(lo, Math.min(hi, old + lambda))
   lambda = (motorImpulse[i] as number) - old
   w.w += w.ii * lambda
   ch.w -= ch.ii * reaction * lambda
@@ -1019,6 +1053,7 @@ function respawn(sim: Sim): void {
   for (let i = 0; i < planks.length; i++) if ((planks[i] as Track["planks"][number]).ax > point.x) sim.planks[i] = -1
   const movers = sim.track.movers
   for (let i = 0; i < movers.length; i++) if ((movers[i] as Track["movers"][number]).x > point.x) sim.movers[i] = -1
+  sim.moverPace.fill(1)
   sim.onMover = -1
   sim.layer = 1
   sim.status = "running"
