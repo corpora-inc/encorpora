@@ -136,6 +136,7 @@ test.each([
   "parents-social",
   "world-search",
   "growth-pmax",
+  "aln-pilot",
 ])(
   "the home page records a %s ad's Google click, never its campaign as funded attribution",
   (campaign) => {

@@ -238,14 +238,15 @@ A library page records an ad's campaign with the visitor's arrival when the
 label is in AMP's fixed vocabulary (`CAMPAIGN_NAMES` in
 `src/analytics/campaign-names.ts`), and its source and medium when each is
 a known one, so a search ad's visitors show as `ad:lessons-search`; an
-unknown label is dropped. Nine campaigns have no funding program:
+unknown label is dropped. Ten campaigns have no funding program:
 `lessons-search` (ads to the library's lesson and film pages),
 `compare-search` (ads to the comparison pages), and `programs-search`,
 `free-search`, `research-search`, `parents-video` and `parents-social` (ads
 to the home page and the skill map, `/pathways`), `world-search` (search
-ads outside the US, to the home page), and `growth-pmax` (the nationwide
+ads outside the US, to the home page), `growth-pmax` (the nationwide
 Performance Max campaign, to the home page and the study's page,
-`/research/pilot`). They never become funded
+`/research/pilot`), and `aln-pilot` (a partner network's link to the study's
+page, with no source or medium; docs/research-join.md). They never become funded
 attribution, which takes only the three program campaigns
 (`FUNDED_CAMPAIGN_NAMES`). On the home page, a program-less ad's Google click
 is kept without its labels like any other click there, so a verified signup
