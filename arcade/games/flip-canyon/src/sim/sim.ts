@@ -30,7 +30,7 @@ export const FLIP_BOOST = 0.8
 const MAX_BOOST_TICKS = 4 * TICK_HZ
 /** Air time that counts as a jump, and that a perfect landing needs. */
 const JUMP_TICKS = 36
-const PERFECT_AIR_TICKS = 54
+const PERFECT_AIR_TICKS = 66
 /** After touching down: how long both wheels have to land, and a crash still cancels the stunt. */
 const LANDING_TICKS = 22
 /** A flip is a turn short of a full one by at most this much. */

@@ -1,13 +1,106 @@
 {
   "id": "frost",
-  "name": "Snowcap Pass",
+  "name": "Snowcap Peaks",
   "look": "frost",
   "gravity": 1,
   "levels": [
     {
-      "name": "Slip and Slide",
-      "stars": [12, 16],
-      "track": [["flat", 6], ["down", 20, 5, {"ice": true}], ["flat", 20], ["loop", 5], ["flat", 10], ["finish"]]
+      "name": "Slippy Slopes",
+      "stars": [24, 30],
+      "track": [
+        ["flat", 4], ["down", 24, 6], ["flat", 8], ["down", 20, 5, {"ice": true}], ["flat", 16, {"ice": true}],
+        ["up", 18, 4, {"ice": true}], ["flat", 8], ["kicker", 8, 2, 24], ["gap", 18, -5, -20],
+        ["down", 22, 6, {"ice": true}], ["flat", 10, {"ice": true}], ["hill", 24, 3, {"ice": true}], ["flat", 8],
+        ["down", 18, 5], ["flat", 6, {"ice": true}], ["up", 14, 5, {"ice": true}], ["flat", 6], ["kicker", 8, 2, 26],
+        ["gap", 20, -6, -24], ["down", 26, 7, {"ice": true}], ["flat", 12], ["bumps", 20, 0.7, 3], ["flat", 10],
+        ["down", 16, 4, {"ice": true}], ["flat", 20], ["finish"]
+      ]
+    },
+    {
+      "name": "Ice Rink",
+      "stars": [26, 32],
+      "track": [
+        ["flat", 4], ["down", 20, 6, {"ice": true}], ["flat", 20, {"ice": true}], ["kicker", 8, 2, 26],
+        ["gap", 22, -6, -24], ["down", 22, 6, {"ice": true}], ["bumps", 24, 0.8, 4, {"ice": true}], ["flat", 6],
+        ["up", 16, 5], ["flat", 4], ["down", 14, 5, {"ice": true}], ["up", 12, 4, {"ice": true}], ["flat", 6],
+        ["checkpoint"], ["down", 18, 6, {"ice": true}], ["flat", 6, {"ice": true}], ["kicker", 8, 2.5, 30],
+        ["gap", 26, -10, -28], ["down", 26, 9, {"ice": true}], ["flat", 8], ["hill", 26, 4, {"ice": true}],
+        ["flat", 6], ["dip", 20, 3, {"ice": true}], ["flat", 6], ["down", 14, 4], ["kicker", 8, 2, 24],
+        ["gap", 20, -4, -20], ["down", 18, 4, {"ice": true}], ["flat", 22], ["finish"]
+      ]
+    },
+    {
+      "name": "Crumble Crossing",
+      "stars": [24, 30],
+      "track": [
+        ["flat", 4], ["down", 18, 4], ["flat", 10], ["bridge", 16], ["flat", 12], ["down", 14, 3], ["flat", 4],
+        ["bridge", 22], ["flat", 10], ["kicker", 8, 2, 24], ["gap", 18, -5, -20], ["down", 20, 5], ["flat", 8],
+        ["bridge", 14, 0.25], ["flat", 6], ["up", 10, 3], ["bridge", 18, 0.3], ["flat", 12], ["hill", 22, 3],
+        ["flat", 6], ["down", 16, 5, {"ice": true}], ["bridge", 28, 0.25], ["flat", 22], ["finish"]
+      ]
+    },
+    {
+      "name": "Shaky Planks",
+      "stars": [26, 32],
+      "track": [
+        ["flat", 4], ["down", 20, 6], ["flat", 4], ["bridge", 20, 0.25], ["kicker", 8, 2, 24], ["gap", 16, -4, -20],
+        ["down", 16, 4, {"ice": true}], ["bridge", 18, 0.25], ["flat", 8], ["up", 14, 4], ["flat", 4],
+        ["bridge", 12, 0.2], ["flat", 2], ["bridge", 12, 0.2], ["flat", 8], ["checkpoint"],
+        ["down", 18, 6, {"ice": true}], ["flat", 6, {"ice": true}], ["kicker", 8, 2.5, 28], ["gap", 22, -8, -26],
+        ["bridge", 20, 0.25], ["flat", 6], ["down", 12, 3], ["bridge", 26, 0.22], ["flat", 8], ["kicker", 8, 2, 22],
+        ["gap", 14, -2, -14], ["down", 12, 2], ["flat", 20], ["finish"]
+      ]
+    },
+    {
+      "name": "Loop-de-Loop",
+      "stars": [24, 30],
+      "track": [
+        ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["loop", 4], ["flat", 12], ["down", 14, 4],
+        ["kicker", 8, 2, 24], ["gap", 18, -5, -20], ["down", 20, 5], ["flat", 6], ["boost", 8], ["loop", 4.5],
+        ["flat", 10], ["up", 14, 4], ["flat", 4], ["down", 18, 6, {"ice": true}], ["flat", 4], ["boost", 8],
+        ["loop", 5], ["flat", 8], ["kicker", 8, 2.5, 28], ["gap", 22, -8, -26], ["down", 24, 7], ["flat", 22],
+        ["finish"]
+      ]
+    },
+    {
+      "name": "Double Twist",
+      "stars": [26, 32],
+      "track": [
+        ["flat", 4], ["down", 22, 6], ["boost", 8], ["loop", 4.5], ["flat", 4], ["boost", 6], ["loop", 4.5],
+        ["flat", 10], ["bridge", 18, 0.25], ["flat", 8], ["kicker", 8, 2.5, 28], ["gap", 24, -8, -26],
+        ["down", 24, 7, {"ice": true}], ["flat", 6], ["checkpoint"], ["up", 16, 5], ["flat", 4],
+        ["down", 16, 5, {"ice": true}], ["boost", 8], ["loop", 5], ["flat", 4], ["bridge", 16, 0.22], ["flat", 6],
+        ["down", 14, 4], ["kicker", 8, 3, 32], ["gap", 28, -12, -30], ["down", 28, 10], ["flat", 22], ["finish"]
+      ]
+    },
+    {
+      "name": "Avalanche Run",
+      "stars": [30, 38],
+      "track": [
+        ["flat", 4], ["down", 30, 9, {"ice": true}], ["flat", 10, {"ice": true}], ["kicker", 8, 2.5, 28],
+        ["gap", 24, -8, -26], ["down", 24, 7, {"ice": true}], ["bridge", 20, 0.25], ["flat", 6], ["boost", 8],
+        ["loop", 4.5], ["flat", 8], ["up", 16, 5], ["checkpoint"], ["flat", 6], ["down", 18, 6, {"ice": true}],
+        ["bumps", 20, 0.8, 3, {"ice": true}], ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 6],
+        ["kicker", 8, 2.5, 28], ["gap", 26, -10, -28], ["down", 26, 9], ["flat", 6], ["checkpoint"], ["boost", 8],
+        ["loop", 5], ["flat", 6], ["up", 12, 4, {"ice": true}], ["flat", 6], ["down", 16, 5], ["bridge", 24, 0.22],
+        ["flat", 8], ["kicker", 8, 3, 32], ["gap", 30, -14, -32], ["down", 30, 11, {"ice": true}], ["flat", 22],
+        ["finish"]
+      ]
+    },
+    {
+      "name": "Summit",
+      "stars": [38, 48],
+      "track": [
+        ["flat", 4], ["down", 24, 7], ["boost", 8], ["loop", 4.5], ["flat", 8], ["up", 20, 7, {"ice": true}],
+        ["flat", 6], ["kicker", 8, 2.5, 28], ["gap", 26, -9, -26], ["down", 24, 7, {"ice": true}],
+        ["bridge", 18, 0.22], ["flat", 6], ["checkpoint"], ["down", 16, 5], ["boost", 8], ["loop", 5], ["flat", 4],
+        ["boost", 6], ["loop", 4.5], ["flat", 8], ["bumps", 24, 1, 4, {"ice": true}], ["flat", 6], ["up", 18, 6],
+        ["checkpoint"], ["flat", 4], ["bridge", 14, 0.2], ["flat", 2], ["bridge", 14, 0.2], ["flat", 2],
+        ["bridge", 14, 0.2], ["flat", 8], ["down", 20, 7, {"ice": true}], ["kicker", 8, 3, 32], ["gap", 30, -14, -32],
+        ["down", 30, 11], ["flat", 8], ["checkpoint"], ["boost", 8], ["loop", 5.5], ["flat", 6], ["flat", 6],
+        ["down", 18, 6], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 28, -10, -28], ["down", 28, 9, {"ice": true}],
+        ["flat", 24], ["finish"]
+      ]
     }
   ]
 }

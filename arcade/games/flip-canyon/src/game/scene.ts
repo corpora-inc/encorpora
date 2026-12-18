@@ -162,7 +162,11 @@ export function drawScene(input: SceneInput): void {
     const ch = backdrop.clouds.height * scale
     for (let x = offset * scale; x < DW; x += cw * scale) ctx.drawImage(backdrop.clouds, x, DH * 0.06, cw * scale, ch)
   }
-  const horizon = DH * 0.7 + (track.start.y - cy) * ppm * dpr * 0.1
+  // The far hills rise and sink a little with the buggy's height on this
+  // track, never off the screen: high up, we look down on them.
+  const span = Math.max(8, track.maxY - track.minY)
+  const height = Math.max(0, Math.min(1, (cy - track.minY) / span)) - 0.5
+  const horizon = DH * (0.7 + height * 0.1)
   for (const layer of backdrop.layers) {
     const lw = layer.canvas.width
     const lh = layer.canvas.height
@@ -170,7 +174,7 @@ export function drawScene(input: SceneInput): void {
     const sw = lw * scale
     const sh = lh * scale
     const offset = -((((cx * ppm * dpr * layer.factor) % sw) + sw) % sw)
-    const top = horizon - sh + (track.start.y - cy) * ppm * dpr * layer.lift
+    const top = horizon - sh + height * DH * layer.lift * 1.6
     for (let x = offset; x < DW; x += sw) ctx.drawImage(layer.canvas, x, top, sw + 1, sh)
     if (top + sh < DH) {
       ctx.fillStyle = backdrop.palette.layers[backdrop.layers.indexOf(layer)] as string

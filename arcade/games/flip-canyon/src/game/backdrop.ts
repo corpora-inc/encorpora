@@ -132,18 +132,21 @@ export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: 
       const x = ((i + 0.3 + rnd() * 0.4) / n) * c.width
       const y = c.height * (0.25 + rnd() * 0.5)
       const r = unit * (0.05 + rnd() * 0.04)
-      cx.beginPath()
-      for (const [dx, dy, k] of [
-        [-1.4, 0.3, 0.7],
-        [-0.6, -0.1, 1],
-        [0.4, -0.25, 1.15],
-        [1.3, 0.2, 0.8],
-      ] as const) {
-        cx.moveTo(x + dx * r + r * k, y + dy * r)
-        cx.arc(x + dx * r, y + dy * r, r * k, 0, Math.PI * 2)
+      // Drawn twice, a strip apart, so the strip tiles without a seam.
+      for (const at of [x, x - c.width]) {
+        cx.beginPath()
+        for (const [dx, dy, k] of [
+          [-1.4, 0.3, 0.7],
+          [-0.6, -0.1, 1],
+          [0.4, -0.25, 1.15],
+          [1.3, 0.2, 0.8],
+        ] as const) {
+          cx.moveTo(at + dx * r + r * k, y + dy * r)
+          cx.arc(at + dx * r, y + dy * r, r * k, 0, Math.PI * 2)
+        }
+        cx.rect(at - 1.4 * r, y + 0.1 * r, 2.7 * r, r * 0.75)
+        cx.fill()
       }
-      cx.rect(x - 1.4 * r, y + 0.1 * r, 2.7 * r, r * 0.75)
-      cx.fill()
     }
     clouds = c
   }

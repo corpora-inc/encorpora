@@ -310,7 +310,9 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
         const [, radius] = piece
         // Lead in, then the loop's bottom at cx. See the README: the rising
         // half is layer 1, the falling half and the way out are layer 2.
-        hermite(radius + 2, 0, 0, SURFACE.ground)
+        // Loops carry their own boost: the run-in and the ring push, so a loop
+        // never asks for more speed than holding gas gives.
+        hermite(radius + 2, 0, 0, SURFACE.boost)
         const cx = x
         const cy = y + radius
         features.push({ kind: "loop", x: cx, y: cy })
@@ -320,11 +322,14 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
           const angle = -PI / 2 + (2 * PI * i) / n
           ring.push(cx + radius * dcos(angle), cy + radius * dsin(angle))
         }
+        // The rising half is layer 1 and the falling half layer 2; the top
+        // third of the ring is on both, so the switch happens on track.
         for (let i = 0; i < n; i++) {
-          const layer: Layer = i < n / 2 ? 1 : 2
-          segment(ring[i * 2] as number, ring[i * 2 + 1] as number, ring[i * 2 + 2] as number, ring[i * 2 + 3] as number, layer)
+          const middle = (360 * (i + 0.5)) / n - 90
+          const layer: Layer = middle < 60 ? 1 : middle <= 120 ? 0 : 2
+          segment(ring[i * 2] as number, ring[i * 2 + 1] as number, ring[i * 2 + 2] as number, ring[i * 2 + 3] as number, layer, SURFACE.boost)
         }
-        chains.push({ points: ring, kind: "ring", surfaces: new Array(n).fill(SURFACE.ground) })
+        chains.push({ points: ring, kind: "ring", surfaces: new Array(n).fill(SURFACE.boost) })
         track(cy + radius)
         // The way out, on layer 2, then common ground again. The ground chain
         // continues underneath for drawing.
@@ -335,7 +340,7 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
         flatRun(out, SURFACE.ground)
         for (let i = before; i < segments.length; i++) (segments[i] as Segment).layer = 2
         gates.push({ x0: cx - radius - 6, x1: cx - radius - 1, y0: y - 3, y1: y + 4, layer: 1 })
-        gates.push({ x0: cx - radius - 1, x1: cx - radius * 0.15, y0: cy, y1: cy + radius + 3, layer: 2 })
+        gates.push({ x0: cx - radius - 1, x1: cx + radius * 0.2, y0: cy + radius * 0.4, y1: cy + radius + 3, layer: 2 })
         gates.push({ x0: cx + radius + 1, x1: cx + radius + 6, y0: y - 3, y1: y + 6, layer: 1 })
         break
       }
