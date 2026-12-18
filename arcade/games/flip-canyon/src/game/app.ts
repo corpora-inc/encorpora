@@ -73,7 +73,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   // This visit, for the end card.
   const visit = { finished: 0, stars: 0, flips: 0, perfects: 0, bestLevel: -1 }
-  let sinceOffer = OFFER_EVERY - 1
+  let sinceOffer = 1
   let extendPending = false
   let extendOffered = false
   let chestsOpened = 0
@@ -379,12 +379,27 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const g = c.getContext("2d")
     if (g) {
       const p = paletteOf(level.worldData.look, arcade.settings.scheme)
+      // The surface's own range: cliffs reach far down and would flatten the picture.
+      let lo = Number.POSITIVE_INFINITY
+      let hi = Number.NEGATIVE_INFINITY
+      for (const chain of track.chains) {
+        for (let i = 1; i < chain.points.length; i += 2) {
+          const py = chain.points[i] as number
+          lo = Math.min(lo, py)
+          hi = Math.max(hi, py)
+        }
+      }
       const x0 = -4
       const x1 = track.finishX + 4
-      const y0 = track.minY - 2
-      const y1 = Math.max(track.maxY + 2, y0 + 12)
+      const y0 = lo - Math.max(3, (hi - lo) * 0.25)
+      const y1 = Math.max(hi + 3, y0 + 14)
+      const sky = g.createLinearGradient(0, 0, 0, hh * 2)
+      sky.addColorStop(0, p.sky[0])
+      sky.addColorStop(1, p.sky[2])
+      g.fillStyle = sky
+      g.fillRect(0, 0, w * 2, hh * 2)
       const sx = (w * 2) / (x1 - x0)
-      const sy = Math.min(sx * 2.2, (hh * 2 - 8) / (y1 - y0))
+      const sy = Math.min(sx * 2.5, (hh * 2 - 8) / (y1 - y0))
       const X = (x: number) => (x - x0) * sx
       const Y = (y: number) => hh * 2 - 4 - (y - y0) * sy
       for (const chain of track.chains) {
@@ -643,9 +658,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-actions" },
-        after ? h("button", { class: "primary", on: () => startLevel(after) }, h("span", { class: "play-icon small" }), h("span", { text: "Next" })) : null,
+        h("button", { class: "secondary round", on: () => leaveLevel("map"), label: "Levels" }, h("span", { class: "icon map-icon small" })),
         h("button", { class: after ? "secondary" : "primary", on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" }), h("span", { text: "Again" })),
-        h("button", { class: "secondary", on: () => leaveLevel("map"), label: "Levels" }, h("span", { class: "icon map-icon small" })),
+        after ? h("button", { class: "primary", on: () => startLevel(after) }, h("span", { text: "Next" }), h("span", { class: "play-icon small" })) : null,
       ),
       offer && !refresh
         ? h(
@@ -859,7 +874,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         save.hint |= HINT_DRIVE
         void store()
       }
-      if (run.airborne && (save.hint & HINT_AIR) === 0) {
+      if (run.airborne && run.airTicks > 30 && (save.hint & HINT_AIR) === 0) {
         save.hint |= HINT_AIR
         hud.say("In the air: ◀ ▶ to flip", now, 2600)
         void store()
@@ -878,10 +893,16 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     draw(now)
   })
 
+  function applySettings(): void {
+    const root = document.documentElement
+    root.toggleAttribute("data-calm", arcade.settings.reducedMotion)
+    root.setAttribute("data-scheme", arcade.settings.scheme)
+  }
+
   // ─── Host events ───────────────────────────────────────────────────────────
 
   arcade.on("settings", () => {
-    document.documentElement.toggleAttribute("data-calm", arcade.settings.reducedMotion)
+    applySettings()
     resize()
     thumbs.clear()
     if (screen === "map") showMap()
@@ -923,7 +944,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   // ─── Start ─────────────────────────────────────────────────────────────────
 
   new ResizeObserver(resize).observe(canvas)
-  document.documentElement.toggleAttribute("data-calm", arcade.settings.reducedMotion)
+  applySettings()
   resize()
   showHome()
   draw(performance.now())

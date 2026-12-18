@@ -8,21 +8,22 @@
       "name": "First Flight",
       "stars": [20, 26],
       "track": [
-        ["flat", 4], ["down", 28, 8], ["flat", 3], ["kicker", 10, 3, 30], ["gap", 24, -9, -26], ["down", 30, 9],
-        ["flat", 16], ["hill", 26, 3], ["flat", 8], ["down", 14, 3], ["kicker", 8, 1.8, 22], ["gap", 16, -4, -20],
-        ["down", 28, 7], ["flat", 12], ["bumps", 24, 0.6, 4], ["flat", 8], ["down", 10, 2], ["kicker", 8, 2, 24],
-        ["gap", 22, -8, -24], ["down", 32, 9], ["flat", 20], ["finish"]
+        ["flat", 4], ["down", 28, 8], ["flat", 3], ["kicker", 10, 3, 30], ["gap", 18, -9, -26], ["down", 46, 9],
+        ["flat", 16], ["hill", 26, 3], ["flat", 8], ["down", 14, 3], ["kicker", 8, 1.8, 22], ["gap", 12, -4, -20],
+        ["down", 42, 7], ["flat", 12], ["bumps", 24, 0.6, 4], ["flat", 8], ["down", 10, 2], ["kicker", 8, 2, 24],
+        ["gap", 16, -8, -24], ["down", 48, 9], ["flat", 20], ["finish"]
       ]
     },
     {
       "name": "Big Drop",
       "stars": [22, 28],
       "track": [
-        ["flat", 4], ["down", 20, 5], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 16, -4, -18], ["down", 14, 4],
-        ["flat", 10], ["up", 20, 6], ["flat", 6], ["kicker", 7, 1.5, 20], ["gap", 26, -14, -30], ["down", 26, 10],
-        ["flat", 14], ["hill", 30, 4], ["flat", 6], ["kicker", 8, 2, 26], ["gap", 22, -6, -22], ["down", 18, 5],
-        ["flat", 8], ["bumps", 20, 0.8, 3], ["up", 16, 4], ["kicker", 6, 1.5, 18], ["gap", 28, -16, -32],
-        ["down", 28, 12], ["flat", 18], ["finish"]
+        ["flat", 4], ["down", 20, 5], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 12, -4, -18], ["down", 28, 4],
+        ["flat", 10], ["up", 20, 6], ["flat", 6], ["kicker", 7, 1.5, 20], ["gap", 20, -14, -30], ["down", 42, 10],
+        ["flat", 14], ["hill", 30, 4], ["flat", 6], ["kicker", 8, 2, 26], ["gap", 16, -6, -22], ["down", 34, 5],
+        ["flat", 8], ["bumps", 20, 0.8, 3], ["up", 16, 4], ["kicker", 6, 1.5, 18], ["gap", 21, -16, -32],
+        ["down", 45, 12], ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8],
+        ["flat", 12], ["flat", 18], ["finish"]
       ]
     },
     {
@@ -32,9 +33,11 @@
         ["flat", 4], ["down", 16, 3], ["flat", 10], ["spring", 8, 15], ["flat", 2], ["up", 2.5, 4], ["flat", 20],
         ["down", 16, 4], ["flat", 10], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 14], ["hill", 24, 3],
         ["flat", 8], ["spring", 8, 15], ["flat", 1.5], ["up", 2.5, 4.5], ["flat", 10], ["kicker", 8, 2, 24],
-        ["gap", 20, -8, -24], ["down", 20, 6], ["flat", 12], ["spring", 8, 17], ["flat", 1.5], ["up", 3, 5.5],
-        ["flat", 16], ["down", 14, 4], ["flat", 6], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 10],
-        ["kicker", 8, 2.2, 26], ["gap", 22, -6, -22], ["down", 24, 6], ["flat", 14], ["finish"]
+        ["gap", 15, -8, -24], ["down", 35, 6], ["flat", 12], ["spring", 8, 17], ["flat", 1.5], ["up", 3, 5.5],
+        ["flat", 16], ["down", 14, 4], ["flat", 6], ["spring", 8, 16], ["gap", 14, 0, 0], ["flat", 30],
+        ["down", 16, 5], ["flat", 14], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5],
+        ["flat", 8], ["hill", 26, 4], ["flat", 6], ["bumps", 20, 0.8, 3], ["flat", 8], ["flat", 14], ["spring", 8, 16],
+        ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5], ["flat", 8], ["flat", 14], ["finish"]
       ]
     },
     {
@@ -42,21 +45,25 @@
       "stars": [24, 30],
       "track": [
         ["flat", 4], ["down", 18, 4], ["flat", 8], ["spring", 8, 16], ["gap", 16, 2, 0], ["flat", 12], ["down", 14, 4],
-        ["flat", 6], ["kicker", 8, 2, 24], ["gap", 18, -3, -18], ["down", 14, 3], ["flat", 8], ["spring", 6, 15],
-        ["gap", 10, 0, 0], ["spring", 6, 16], ["gap", 12, 1, 0], ["flat", 14], ["bumps", 18, 0.7, 3], ["flat", 6],
-        ["checkpoint"], ["down", 16, 6], ["kicker", 8, 2.2, 26], ["gap", 22, -6, -22], ["down", 18, 5], ["flat", 10],
-        ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 10], ["down", 16, 5], ["flat", 14], ["finish"]
+        ["flat", 6], ["kicker", 8, 2, 24], ["gap", 14, -3, -18], ["down", 28, 3], ["flat", 8], ["spring", 6, 15],
+        ["gap", 8, 0, 0], ["flat", 16], ["spring", 6, 16], ["gap", 12, 1, 0], ["flat", 14], ["bumps", 18, 0.7, 3],
+        ["flat", 6], ["checkpoint"], ["down", 16, 6], ["kicker", 8, 2.2, 26], ["gap", 16, -6, -22], ["down", 34, 5],
+        ["flat", 10], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 10], ["down", 16, 5], ["flat", 14],
+        ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5], ["flat", 8], ["flat", 8],
+        ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["flat", 14],
+        ["finish"]
       ]
     },
     {
       "name": "Rocket Road",
       "stars": [20, 26],
       "track": [
-        ["flat", 4], ["boost", 10], ["flat", 14], ["kicker", 8, 2, 22], ["gap", 30, -4, -18], ["down", 16, 4],
+        ["flat", 4], ["boost", 10], ["flat", 14], ["kicker", 8, 2, 22], ["gap", 22, -4, -18], ["down", 34, 4],
         ["flat", 10], ["up", 24, 8], ["flat", 4], ["boost", 8], ["flat", 8], ["kicker", 8, 2, 24],
-        ["gap", 34, -6, -22], ["down", 18, 5], ["flat", 12], ["hill", 26, 4], ["flat", 6], ["boost", 8], ["flat", 4],
-        ["kicker", 8, 2.5, 28], ["gap", 34, -10, -26], ["down", 50, 12], ["flat", 30], ["up", 20, 6], ["flat", 4],
-        ["boost", 8], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 40, -4, -16], ["down", 14, 3], ["flat", 20],
+        ["gap", 26, -6, -22], ["down", 36, 5], ["flat", 12], ["hill", 26, 4], ["flat", 6], ["boost", 8], ["flat", 4],
+        ["kicker", 8, 2.5, 28], ["gap", 26, -10, -26], ["down", 68, 12], ["flat", 30], ["up", 20, 6], ["flat", 4],
+        ["boost", 8], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 30, -4, -16], ["down", 34, 3], ["boost", 8],
+        ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14], ["flat", 20],
         ["finish"]
       ]
     },
@@ -64,12 +71,13 @@
       "name": "Flip Flop",
       "stars": [24, 30],
       "track": [
-        ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 30, -14, -30],
-        ["down", 24, 9], ["flat", 12], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30], ["gap", 24, -12, -32],
-        ["down", 22, 8], ["flat", 10], ["checkpoint"], ["boost", 8], ["flat", 4], ["up", 24, 10], ["kicker", 6, 2, 30],
-        ["gap", 34, -22, -36], ["down", 30, 14], ["flat", 12], ["bumps", 20, 0.8, 3], ["flat", 20], ["checkpoint"],
-        ["up", 22, 8], ["flat", 4], ["kicker", 8, 3, 34], ["gap", 30, -16, -32], ["down", 28, 12], ["flat", 18],
-        ["finish"]
+        ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 22, -14, -30],
+        ["down", 42, 9], ["flat", 12], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30], ["gap", 18, -12, -32],
+        ["down", 38, 8], ["flat", 10], ["checkpoint"], ["boost", 8], ["flat", 4], ["up", 24, 10], ["kicker", 6, 2, 30],
+        ["gap", 26, -22, -36], ["down", 48, 14], ["flat", 12], ["bumps", 20, 0.8, 3], ["flat", 20], ["checkpoint"],
+        ["up", 22, 8], ["flat", 4], ["kicker", 8, 3, 34], ["gap", 22, -16, -32], ["down", 46, 12], ["flat", 8],
+        ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["hill", 26, 4],
+        ["flat", 6], ["bumps", 20, 0.8, 3], ["flat", 8], ["flat", 18], ["finish"]
       ]
     },
     {
@@ -77,25 +85,29 @@
       "stars": [28, 36],
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 8],
-        ["boost", 8], ["kicker", 8, 2, 22], ["gap", 34, 0, -14], ["down", 12, 2], ["flat", 10], ["hill", 24, 4],
-        ["flat", 4], ["checkpoint"], ["down", 20, 6], ["kicker", 8, 2.2, 26], ["gap", 20, -4, -20], ["down", 14, 4],
+        ["boost", 8], ["kicker", 8, 2, 22], ["gap", 26, 0, -14], ["down", 30, 2], ["flat", 10], ["hill", 24, 4],
+        ["flat", 4], ["checkpoint"], ["down", 20, 6], ["kicker", 8, 2.2, 26], ["gap", 15, -4, -20], ["down", 29, 4],
         ["spring", 8, 15], ["gap", 14, 1, 0], ["flat", 8], ["boost", 8], ["flat", 4], ["kicker", 8, 3, 32],
-        ["gap", 36, -14, -30], ["down", 24, 9], ["flat", 10], ["checkpoint"], ["bumps", 24, 1, 4], ["flat", 6],
-        ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 8], ["down", 18, 6], ["flat", 16], ["finish"]
+        ["gap", 27, -14, -30], ["down", 43, 9], ["flat", 10], ["checkpoint"], ["bumps", 24, 1, 4], ["flat", 6],
+        ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 8], ["down", 18, 6], ["boost", 8], ["flat", 4],
+        ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14], ["flat", 16], ["finish"]
       ]
     },
     {
       "name": "Grand Canyon",
       "stars": [36, 46],
       "track": [
-        ["flat", 4], ["down", 30, 9], ["flat", 4], ["kicker", 9, 2.5, 26], ["gap", 26, -8, -24], ["down", 22, 7],
+        ["flat", 4], ["down", 30, 9], ["flat", 4], ["kicker", 9, 2.5, 26], ["gap", 20, -8, -24], ["down", 38, 7],
         ["flat", 10], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 6], ["boost", 8], ["flat", 4],
-        ["kicker", 8, 2.5, 28], ["gap", 36, -10, -26], ["down", 22, 7], ["flat", 8], ["checkpoint"], ["hill", 28, 5],
-        ["flat", 4], ["spring", 6, 15], ["gap", 10, 0, 0], ["spring", 6, 16], ["gap", 12, 1, 0], ["flat", 10],
-        ["up", 26, 10], ["flat", 4], ["kicker", 6, 2, 30], ["gap", 36, -26, -38], ["down", 32, 16], ["flat", 10],
-        ["checkpoint"], ["boost", 8], ["flat", 6], ["kicker", 8, 2.5, 26], ["gap", 40, -6, -22], ["down", 16, 4],
-        ["bumps", 24, 1, 4], ["flat", 8], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 6],
-        ["down", 22, 8], ["kicker", 8, 2.5, 28], ["gap", 28, -10, -26], ["down", 22, 7], ["flat", 24], ["finish"]
+        ["kicker", 8, 2.5, 28], ["gap", 27, -10, -26], ["down", 41, 7], ["flat", 8], ["checkpoint"], ["hill", 28, 5],
+        ["flat", 4], ["spring", 6, 15], ["gap", 8, 0, 0], ["flat", 16], ["spring", 6, 16], ["gap", 12, 1, 0],
+        ["flat", 10], ["up", 26, 10], ["flat", 4], ["kicker", 6, 2, 30], ["gap", 27, -26, -38], ["down", 51, 16],
+        ["flat", 10], ["checkpoint"], ["boost", 8], ["flat", 6], ["kicker", 8, 2.5, 26], ["gap", 30, -6, -22],
+        ["down", 36, 4], ["bumps", 24, 1, 4], ["flat", 8], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5],
+        ["flat", 6], ["down", 22, 8], ["kicker", 8, 2.5, 28], ["gap", 21, -10, -26], ["down", 39, 7], ["checkpoint"],
+        ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12],
+        ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14],
+        ["flat", 24], ["finish"]
       ]
     }
   ]

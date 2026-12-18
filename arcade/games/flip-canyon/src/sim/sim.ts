@@ -35,6 +35,8 @@ const PERFECT_AIR_TICKS = 66
 const LANDING_TICKS = 22
 /** A flip is a turn short of a full one by at most this much. */
 const FLIP_SLACK = 0.75
+/** The fastest a spring lets the buggy go forward as it throws it up. */
+const SPRING_MAX_VX = 16
 const RESPAWN_TICKS = 26
 const STUCK_TICKS = 2 * TICK_HZ
 const MAX_SPEED = 38
@@ -757,8 +759,11 @@ function substep(sim: Sim, input: Input, live: boolean): void {
 function launch(sim: Sim, pad: number): void {
   const spring = sim.track.springs[pad] as Track["springs"][number]
   sim.springCool[pad] = 0.5
+  // A spring throws the buggy up and soaks up extra speed, so a launch is
+  // much the same arc however fast it arrives: the ledge it serves is reachable.
   for (const b of [sim.chassis, sim.wheels[0], sim.wheels[1]]) {
     if (b.vy < spring.power) b.vy = spring.power
+    if (b.vx > SPRING_MAX_VX) b.vx = SPRING_MAX_VX
   }
   sim.events.push({ kind: "spring", index: pad })
 }

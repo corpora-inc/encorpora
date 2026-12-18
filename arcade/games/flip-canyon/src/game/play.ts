@@ -143,6 +143,11 @@ export class LevelRun {
     return this.sim.status === "running" && this.sim.wheelAir > 6
   }
 
+  /** Ticks since the wheels last touched. */
+  get airTicks(): number {
+    return this.sim.wheelAir
+  }
+
   get progress(): number {
     return Math.max(0, Math.min(1, this.sim.chassis.x / this.track.finishX))
   }

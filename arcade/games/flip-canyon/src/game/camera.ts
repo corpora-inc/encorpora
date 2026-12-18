@@ -23,7 +23,7 @@ export class Camera {
   /** The base scale for a screen: about 15 m across a phone held upright, more on a laptop. */
   static basePpm(frame: Frame): number {
     const usable = frame.height - frame.safeTop - frame.safeBottom
-    return Math.min(frame.width / 15, usable / 17)
+    return Math.min(frame.width / 13.5, usable / 16)
   }
 
   snap(x: number, y: number, frame: Frame): void {

@@ -2,7 +2,7 @@
 // strata and crust, the track's moving parts, props, buggies, particles.
 // Reads the simulation; never changes it.
 
-import { SURFACE, type Track } from "../sim/track.ts"
+import { groundAt, SURFACE, type Track } from "../sim/track.ts"
 import type { Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
 import { type Art, drawSprite, type PropKind } from "./art.ts"
@@ -246,6 +246,39 @@ export function drawScene(input: SceneInput): void {
     ctx.closePath()
   }
   ctx.fill()
+  // Deeper rock, a shade darker, following the surface's shape.
+  ctx.fillStyle = p.strata[0]
+  ctx.globalAlpha = 0.55
+  ctx.beginPath()
+  for (const v of visible) {
+    trace(v.pts, v.from, v.to, -6.5)
+    ctx.lineTo(v.pts[v.to * 2] as number, bottom)
+    ctx.lineTo(v.pts[v.from * 2] as number, bottom)
+    ctx.closePath()
+  }
+  ctx.fill()
+  ctx.globalAlpha = 1
+  // Pebbles in the rock, one or two per stretch, always the same ones.
+  for (let cell = Math.floor(left / 2.5); cell <= Math.ceil(right / 2.5); cell++) {
+    let h = (cell * 2654435761) >>> 0
+    const next = () => {
+      h = (h ^ (h >>> 15)) >>> 0
+      h = Math.imul(h, 2246822519) >>> 0
+      h = (h ^ (h >>> 13)) >>> 0
+      return h / 4294967296
+    }
+    const x = cell * 2.5 + next() * 2.5
+    const surface = groundAt(track, x)
+    if (surface === null) continue
+    const depth = 1.4 + next() * 7
+    const y = surface - depth
+    if (y < bottom - 1) continue
+    const r = 0.12 + next() * 0.22
+    ctx.fillStyle = depth > 6.5 ? p.strata[1] : p.strata[0]
+    ctx.beginPath()
+    ctx.ellipse(x, y, r * 1.5, r, next() * 0.6 - 0.3, 0, Math.PI * 2)
+    ctx.fill()
+  }
   // Strata: the surface's shape, repeated deeper.
   ctx.lineWidth = 0.34
   ctx.strokeStyle = p.strata[0]
