@@ -19,7 +19,8 @@
     "test": "node --test \"src/**/*.test.ts\" \"bin/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
-    "vendor": "node bin/vendor.ts"
+    "vendor": "node bin/vendor.ts",
+    "shelf": "node bin/shelf.ts"
   },
   "nx": {
     "includedScripts": []

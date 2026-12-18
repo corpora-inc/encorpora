@@ -231,6 +231,20 @@ inputs:
 The development host does each of these with pretend services
 ([`../devhost`](../devhost/README.md)).
 
+## The shelf
+
+    npm run shelf -- <out dir>      or: node arcade/kit/bin/shelf.ts <out dir>
+
+Builds every game under `arcade/games/` that a shelf carries (`onShelf`: its
+stage is `internal`, `panel` or `released`; never the sample) and writes
+`<out>/<id>/<hash>/` (the built files and the manifest's media) and
+`<out>/shelf.json`, listing each game's manifest, content hash and entry
+(`<id>/<hash>/index.html`). A path names one build forever, so a host caches
+it for good and a new build is a new path. Earlier builds stay; `shelf.json`
+names the newest. A game that does not build, or whose `game.json` is not
+valid, stops the command. AMP reads the shelf at start (`AMP_ARCADE_SHELF`,
+`amp/docs/rewards.md`).
+
 ## AMP's copy
 
 AMP's images build from `amp/` alone, so AMP cannot import this directory. It
@@ -250,3 +264,4 @@ edit the copy; AMP's formatter leaves it alone (`amp/.prettierignore`).
     npm run lint        Biome and the arcade's own rules
     npm run build       dist/: JavaScript and declarations
     npm run vendor      AMP's copy of the host's side (above)
+    npm run shelf       build the shelf (above)
