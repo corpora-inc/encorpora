@@ -5,7 +5,7 @@ import { test } from "node:test"
 
 import { BACK, cloneSim, createSim, GAS, type Sim, step, TICK_HZ } from "./sim.ts"
 import { decodeTape, encodeTape, Recorder, runTape } from "./tape.ts"
-import { buildTrack, type LevelData, type WorldData } from "./track.ts"
+import { buildTrack, LIP_RUN, type LevelData, type WorldData } from "./track.ts"
 import { VEHICLES, type Vehicle } from "./vehicles.ts"
 
 const scout = VEHICLES[0] as Vehicle
@@ -133,4 +133,64 @@ test("holding gas through the air does not flip the buggy; pressing again leans"
     flipper.events.length = 0
   }
   assert.ok(flipped || flipper.stats.crashes > 0, "leaning back in a long jump turns the buggy over")
+})
+
+test("a short landing rolls up over the lip or drops into the gap; it is never thrown back", () => {
+  // Holding gas over a kicker at every speed from a crawl to flat out, onto
+  // each kind of gap, in every buggy. Wherever a wheel first meets the
+  // landing side: with the buggy's middle already past the foot of the lip it
+  // must get over; short of that it may drop, but not be flung back.
+  const kinds: [string, LevelData["track"]][] = [
+    ["down", [["kicker", 8, 2, 26], ["gap", 15, -6, -24], ["down", 30, 6]]],
+    ["level", [["kicker", 8, 2, 24], ["gap", 12, -2, 0], ["flat", 30]]],
+    ["up", [["kicker", 8, 3, 30], ["gap", 10, 2, 0], ["flat", 30]]],
+  ]
+  let overs = 0
+  for (const vehicle of VEHICLES) {
+    for (const [kind, pieces] of kinds) {
+      const track = buildTrack(level([["flat", 40], ...pieces, ["finish"]]), world())
+      const kicker = pieces[0] as readonly [string, number, number]
+      const gap = pieces[1] as readonly [string, number, number]
+      const lipX = 40 + kicker[1] + gap[1]
+      const lipY = kicker[2] + gap[2]
+      for (let speed = 6; speed <= 24; speed += 1) {
+        const sim = createSim(track, vehicle)
+        step(sim, GAS)
+        for (const b of [sim.chassis, ...sim.wheels]) {
+          b.x += 34
+          b.vx = speed
+        }
+        let metAt: number | null = null
+        let back = 0
+        let outcome = "none"
+        for (let t = 0; t < 8 * TICK_HZ; t++) {
+          step(sim, GAS)
+          sim.events.length = 0
+          const c = sim.chassis
+          if (metAt === null) {
+            for (let i = 0; i < 2; i++) {
+              const w = sim.wheels[i] as Sim["wheels"][number]
+              if (sim.touching & (i + 1) && w.x > lipX - LIP_RUN - 0.8 && w.x < lipX + 0.5) metAt = c.x
+            }
+          }
+          if (metAt !== null) back = Math.max(back, metAt - c.x)
+          if (c.x > lipX + 5) {
+            outcome = "over"
+            break
+          }
+          if (c.y < lipY - 6) {
+            outcome = "dropped"
+            break
+          }
+          if (sim.status !== "running") break
+        }
+        if (outcome === "over") overs++
+        if (metAt === null) continue
+        const what = `${vehicle.name}, ${kind} gap, ${speed} m/s`
+        if (metAt > lipX - LIP_RUN) assert.notEqual(outcome, "dropped", `${what}: past the foot of the lip and still dropped`)
+        assert.ok(back < 3, `${what}: thrown back ${back.toFixed(2)} m`)
+      }
+    }
+  }
+  assert.ok(overs > 150, `only ${overs} runs got over`)
 })

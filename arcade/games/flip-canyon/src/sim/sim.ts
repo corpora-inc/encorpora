@@ -25,9 +25,11 @@ export const BACK = 2
 export type Input = number
 
 /** How the stunts pay, in seconds of boost. */
-export const PERFECT_BOOST = 0.45
-export const FLIP_BOOST = 0.8
+export const PERFECT_BOOST = 0.25
+export const FLIP_BOOST = 1.3
 const MAX_BOOST_TICKS = 4 * TICK_HZ
+/** How much faster than top speed the motor drives while boosting. */
+const BOOST_SPEED = 1.6
 /** Air time that counts as a jump, and that a perfect landing needs. */
 const JUMP_TICKS = 36
 const PERFECT_AIR_TICKS = 66
@@ -658,7 +660,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   let torque = v.drive * 0.05
   if (live && sim.status === "running") {
     if (gas) {
-      target = -(v.topSpeed * (boosting ? 1.35 : 1)) / (v.wheelRadius[0] as number)
+      target = -(v.topSpeed * (boosting ? BOOST_SPEED : 1)) / (v.wheelRadius[0] as number)
       torque = v.drive * (boosting ? 1.5 : 1)
     } else if (back) {
       if (forward > 1) {

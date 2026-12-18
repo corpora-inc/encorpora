@@ -111,7 +111,13 @@ export type Spring = { readonly x: number; readonly y: number; readonly power: n
 /** Entering the box sets the vehicle's layer. */
 export type Gate = { readonly x0: number; readonly x1: number; readonly y0: number; readonly y1: number; readonly layer: 1 | 2 }
 
-export type Feature = { readonly kind: "gap" | "loop" | "bridge" | "ferry" | "lift" | "seesaw" | "spring" | "boost" | "kicker"; readonly x: number; readonly y: number }
+export type Feature = {
+  readonly kind: "gap" | "loop" | "bridge" | "ferry" | "lift" | "seesaw" | "spring" | "boost" | "kicker"
+  readonly x: number
+  readonly y: number
+  /** For a crossing (gap, ferry, lift): where the far side begins. */
+  readonly to?: { readonly x: number; readonly y: number }
+}
 
 export type Track = {
   readonly segments: readonly Segment[]
@@ -138,6 +144,9 @@ export type Track = {
 }
 
 export const CELL = 4
+/** How far a landing's lip reaches back into its gap, and how far down. */
+export const LIP_RUN = 3
+export const LIP_DROP = 1.5
 export const GRAVITY = 20
 const STEP = 0.5
 
@@ -195,9 +204,17 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
     surfaces = []
   }
 
-  const startChain = (px: number, py: number, withCliff: boolean) => {
+  const startChain = (px: number, py: number, withCliff: boolean, lip = false) => {
     points = []
     surfaces = []
+    if (lip) {
+      // A landing's lip leans back into the gap: a wheel that comes in a
+      // little short meets a slope and rolls up, instead of a wall.
+      push(px - LIP_RUN, py - LIP_DROP, SURFACE.ground)
+      if (withCliff) cliff(px - LIP_RUN, py - LIP_DROP)
+      push(px, py, SURFACE.ground)
+      return
+    }
     points.push(px, py)
     track(py)
     if (withCliff) cliff(px, py)
@@ -298,12 +315,12 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
       }
       case "gap": {
         const [, length, dy, landing = 0] = piece
-        features.push({ kind: "gap", x, y })
+        features.push({ kind: "gap", x, y, to: { x: x + length, y: y + dy } })
         endChain(true)
         x += length
         y += dy
         m = dtan(degrees(landing))
-        startChain(x, y, true)
+        startChain(x, y, true, true)
         break
       }
       case "loop": {
@@ -359,7 +376,7 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
       }
       case "ferry": {
         const [, gap, width, period] = piece
-        features.push({ kind: "ferry", x, y })
+        features.push({ kind: "ferry", x, y, to: { x: x + gap, y } })
         endChain(true)
         movers.push({ x, y, width, dx: gap - width, dy: 0, period })
         x += gap
@@ -370,7 +387,7 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
       case "lift": {
         // A shaft as wide as the platform: it carries the buggy up to the ground beyond.
         const [, width, rise, period] = piece
-        features.push({ kind: "lift", x, y })
+        features.push({ kind: "lift", x, y, to: { x: x + width, y: y + rise } })
         endChain(true)
         movers.push({ x, y, width, dx: 0, dy: rise, period })
         x += width
