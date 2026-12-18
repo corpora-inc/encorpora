@@ -188,10 +188,15 @@ fn add(repo: &Path, dir: &Path, slug: &str, read_only: bool) -> Result<()> {
 }
 
 /// Directories and files a build makes again.
-const REGENERABLE: [&str; 18] = [
+const REGENERABLE: [&str; 21] = [
     "node_modules",
     "target",
     "dist",
+    // Dynawalla's pack build: each game's packed output, and all of them together.
+    "dist-pack",
+    "dist-packs",
+    // Ignored, so not the lockfile of record: `npm install` wrote it and writes it again.
+    "package-lock.json",
     ".nx",
     ".venv",
     "__pycache__",
@@ -456,7 +461,16 @@ mod tests {
 
     #[test]
     fn only_build_outputs_are_regenerable() {
-        for p in ["node_modules/", "a/b/target/", "x/__pycache__/", "y/z.tsbuildinfo", "arcade/games/hello/.check/"] {
+        for p in [
+            "node_modules/",
+            "a/b/target/",
+            "x/__pycache__/",
+            "y/z.tsbuildinfo",
+            "arcade/games/hello/.check/",
+            "dynawalla/games/slice/dist-pack/",
+            "dynawalla/dist-packs/",
+            "dynawalla/games/slice/package-lock.json",
+        ] {
             assert!(regenerable(p), "{p}");
         }
         for p in [".env", "data/capture.sqlite", "secrets/", "corpan/targets.csv"] {
