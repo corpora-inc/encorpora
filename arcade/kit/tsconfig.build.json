@@ -1,0 +1,14 @@
+{
+  // Plain JavaScript and declarations in dist/, for a host that does not
+  // compile TypeScript itself. Games import the source and need none of it.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "rewriteRelativeImportExtensions": true,
+    "rootDir": "../..",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts", "src/testing.ts"]
+}

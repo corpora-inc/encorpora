@@ -188,7 +188,7 @@ fn add(repo: &Path, dir: &Path, slug: &str, read_only: bool) -> Result<()> {
 }
 
 /// Directories and files a build makes again.
-const REGENERABLE: [&str; 17] = [
+const REGENERABLE: [&str; 18] = [
     "node_modules",
     "target",
     "dist",
@@ -203,6 +203,8 @@ const REGENERABLE: [&str; 17] = [
     "coverage",
     "test-results",
     "playwright-report",
+    // What a check wrote to look at afterwards: soma's `tools/check`, the arcade's acceptance check.
+    ".check",
     ".DS_Store",
     ".tsbuildinfo",
     ".uni-lock",
@@ -454,7 +456,7 @@ mod tests {
 
     #[test]
     fn only_build_outputs_are_regenerable() {
-        for p in ["node_modules/", "a/b/target/", "x/__pycache__/", "y/z.tsbuildinfo"] {
+        for p in ["node_modules/", "a/b/target/", "x/__pycache__/", "y/z.tsbuildinfo", "arcade/games/hello/.check/"] {
             assert!(regenerable(p), "{p}");
         }
         for p in [".env", "data/capture.sqlite", "secrets/", "corpan/targets.csv"] {

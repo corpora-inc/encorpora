@@ -33,15 +33,10 @@ import type {
   SoundCue,
   TransitionKind,
 } from "./protocol.ts"
-import {
-  isConnect,
-  isOrientation,
-  isResponse,
-  isStreamEnd,
-  isStreamUpdate,
-  PROTOCOL_VERSION,
-} from "./protocol.ts"
-import { installTapZoomGuard } from "./tapzoom.ts"
+import { isConnect, isOrientation, isStreamEnd, isStreamUpdate, PROTOCOL_VERSION } from "./protocol.ts"
+import { PackError, awaitPort, createCaller } from "./port.ts"
+
+export { PackError }
 
 /**
  * Say something to whoever is building this pack, once, and loudly.
@@ -101,15 +96,6 @@ export type TiltReader = {
    * costing a battery for nothing.
    */
   start(onSample: (sample: Orientation) => void): () => void
-}
-
-export class PackError extends Error {
-  readonly code: string
-  constructor(code: string, message: string) {
-    super(message)
-    this.name = "PackError"
-    this.code = code
-  }
 }
 
 /**
@@ -256,13 +242,6 @@ export type HostClient = {
   dispose(): void
 }
 
-type Pending = {
-  resolve: (value: unknown) => void
-  reject: (error: PackError) => void
-  /** Armed from `budgetOf(method)`. See `call`. */
-  timer: ReturnType<typeof setTimeout>
-}
-
 /** One open stream, from the pack's side. */
 type Sink = {
   /** The highest `seq` delivered. A repeat or a reordering is dropped. */
@@ -279,45 +258,23 @@ const DEFAULT_TIMEOUT_MS = 15_000
  * directly in a browser, say — should say so on its own surface instead of
  * showing a frozen loading state forever.
  */
-export function connect(options: { timeoutMs?: number } = {}): Promise<HostClient> {
-  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS
-  // Before the handshake, not after it. A pack draws a loading state while it
-  // waits for a port, and a child tapping at that is exactly as able to zoom
-  // the host as one tapping at a running game. See `tapzoom.ts` for why this
-  // belongs to the pack and cannot belong to the host.
-  installTapZoomGuard()
-  return new Promise<HostClient>((resolve, reject) => {
-    if (typeof window === "undefined" || window.parent === window) {
-      reject(new PackError("no_host", "this document is not framed by a Dynawalla host"))
-      return
-    }
-
-    const timer = setTimeout(() => {
-      window.removeEventListener("message", onMessage)
-      reject(new PackError("timeout", `no host connect within ${timeoutMs}ms`))
-    }, timeoutMs)
-
-    const onMessage = (event: MessageEvent) => {
-      if (!isConnect(event.data)) return
-      const port = event.ports[0]
-      if (!port) return
-      clearTimeout(timer)
-      window.removeEventListener("message", onMessage)
-      resolve(makeClient(event.data, port))
-    }
-
-    window.addEventListener("message", onMessage)
-    // The host is listening for this before it frames anything.
-    window.parent.postMessage({ event: "ready", protocol: PROTOCOL_VERSION }, "*")
+export async function connect(options: { timeoutMs?: number } = {}): Promise<HostClient> {
+  // `awaitPort` installs the double-tap guard before the handshake, not after
+  // it: a child tapping at a loading state can zoom the host as easily as one
+  // tapping at a running game. See `tapzoom.ts`.
+  const { message, port } = await awaitPort({
+    accept: isConnect,
+    ready: { event: "ready", protocol: PROTOCOL_VERSION },
+    timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS,
+    noHost: "this document is not framed by a Dynawalla host",
   })
+  return makeClient(message, port)
 }
 
 function makeClient(connectMessage: Connect, port: MessagePort): HostClient {
-  const pending = new Map<number, Pending>()
+  const caller = createCaller(port)
   const streams = new Map<number, Sink>()
   const listeners = new Map<HostEventName, Set<(data: unknown) => void>>()
-  let nextId = 1
-  let closed = false
 
   const settings: { current: Settings } = { current: connectMessage.settings }
   const announce = makeAnnouncer()
@@ -357,13 +314,7 @@ function makeClient(connectMessage: Connect, port: MessagePort): HostClient {
       }
       return
     }
-    if (isResponse(data)) {
-      const entry = settle(data.id)
-      if (!entry) return
-      if (data.ok) entry.resolve(data.result)
-      else entry.reject(new PackError(data.error.code, data.error.message))
-      return
-    }
+    if (caller.settle(data)) return
     if (typeof data === "object" && data !== null && "event" in data) {
       const name = (data as { event: HostEventName }).event
       const payload = (data as { data?: unknown }).data
@@ -376,30 +327,9 @@ function makeClient(connectMessage: Connect, port: MessagePort): HostClient {
   }
   port.start()
 
-  /**
-   * Take a pending call off the book and disarm its deadline.
-   *
-   * One function, so that no path can resolve a promise and leave its timer
-   * armed. A timer that fires after its promise settled is harmless today —
-   * `pending` no longer has the id — but it is harmless by luck rather than by
-   * construction, and a leaked timer per call is a leak per call.
-   */
-  const settle = (id: number): Pending | null => {
-    const entry = pending.get(id)
-    if (!entry) return null
-    pending.delete(id)
-    clearTimeout(entry.timer)
-    return entry
-  }
-
   const close = () => {
-    if (closed) return
-    closed = true
-    for (const id of [...pending.keys()]) {
-      const entry = settle(id)
-      entry?.reject(new PackError("closed", "the host closed this pack"))
-    }
-    pending.clear()
+    if (caller.closed) return
+    caller.close()
     // Not cancelled over the wire: the port is about to close and the host ends
     // every stream it opened for this pack at teardown. Dropping the sinks is
     // what stops a late sample reaching a game that has already been torn down.
@@ -409,30 +339,17 @@ function makeClient(connectMessage: Connect, port: MessagePort): HostClient {
   }
 
   const call = (method: Method, params: Record<string, unknown> = {}): Promise<unknown> => {
-    if (closed) return Promise.reject(new PackError("closed", "the host closed this pack"))
+    if (caller.closed) return Promise.reject(new PackError("closed", "the host closed this pack"))
     if (!permits(connectMessage.granted, method)) {
       // Locally, without a round trip: the host would refuse this anyway, and a
       // pack should not be able to tell the difference between a capability it
       // did not declare and one the parent declined.
       return Promise.reject(new PackError("denied", `${method} was not granted to this pack`))
     }
-    const id = nextId++
-    const budget = budgetOf(method)
-    return new Promise<unknown>((resolve, reject) => {
-      // The deadline. Before this, a host that never answered left the pack
-      // holding a promise that never settled — no error, no log, and a game
-      // stuck on a loading state forever. The budget is the capability's own,
-      // declared in `capabilities.ts`, because "how long may this take" is part
-      // of the contract and not something a pack should have to guess: two
-      // seconds for a store read, ten for something that may have to ask a
-      // person for permission first.
-      const timer = setTimeout(() => {
-        pending.delete(id)
-        reject(new PackError("timeout", `${method} did not answer within ${String(budget)}ms`))
-      }, budget)
-      pending.set(id, { resolve, reject, timer })
-      port.postMessage({ id, method, params })
-    })
+    // The budget is the capability's own, declared in `capabilities.ts`: two
+    // seconds for a store read, ten for something that may have to ask a
+    // person for permission first. `createCaller` arms the deadline.
+    return caller.call(method, params, budgetOf(method))
   }
 
   /**
@@ -504,7 +421,7 @@ function makeClient(connectMessage: Connect, port: MessagePort): HostClient {
         }
         // Stopped while the start was still in flight. The host has an open
         // stream it does not know is unwanted, so it is told.
-        if (stopped || closed) {
+        if (stopped || caller.closed) {
           cancel(handle)
           return
         }

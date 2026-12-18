@@ -1,0 +1,32 @@
+{
+  "name": "@corpora/arcade-check",
+  "version": "1.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "The arcade's acceptance check: one command against a game's directory, a clear list of what fails.",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "arcade-check": "./bin/check.ts"
+  },
+  "scripts": {
+    "lint": "biome lint . && node ../kit/bin/rules.ts .",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "nx": {
+    "includedScripts": []
+  },
+  "dependencies": {
+    "playwright": "1.66.1",
+    "vite": "8.4.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

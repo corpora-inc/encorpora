@@ -1,0 +1,187 @@
+# Arcade kit
+
+The interface reward games are written against, both sides of it.
+
+| File | Side | What it holds |
+|---|---|---|
+| `src/guest.ts` | game | `connect(root)`: the one call a game makes. Returns the `Arcade` client, or draws the "can't start here" card and returns `null`. |
+| `src/host.ts` | host | `createSession`: one game's session, checking every message and owning the clock. `mountGame`: the sandboxed frame. `gamePolicy`: the frame's Content Security Policy. |
+| `src/rooms.ts` | host | `createRoomHub`: rooms in one process, the seam a network service fills later. |
+| `src/manifest.ts` | both | `parseManifest`: `game.json`, every problem listed. |
+| `src/contract.ts` | both | The wire: method table, events, limits, and the guards both sides run. |
+| `bin/rules.ts` | tooling | The arcade's lint rules. |
+
+A game imports the source by path (`../../../kit/src/index.ts`); there is
+nothing to install. `npm run build` writes plain JavaScript and declarations
+to `dist/` for a host that does not compile TypeScript.
+
+## A game's start-up
+
+```ts
+import { connect } from "../../../kit/src/index.ts"
+
+const arcade = await connect(document.getElementById("app")!)
+if (arcade) start(arcade)   // null: the card is drawn and the reason logged
+```
+
+## The interface
+
+| Name | What it does |
+|---|---|
+| `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." |
+| `arcade.game` | The manifest id the host started. |
+| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets. Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
+| `arcade.on("settings")` | Settings changed. |
+| `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
+| `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
+| `arcade.on("clock")` | The clock changed: each second while it runs, and on any change of rate or grace. |
+| `arcade.on("warning")` | 60 and 10 seconds left, once each per crossing. |
+| `arcade.on("pause")` / `("resume")` | Stop every motion and sound / carry on. The host pauses for its own problems and confirmations and when the page is hidden. |
+| `arcade.on("time-up")` | Play is over. End any open round with its score; nothing resumes. |
+| `arcade.paused`, `arcade.over` | The current state, for a game that reads rather than listens. |
+| `arcade.round.begin()` / `.end(score?)` | Rounds. A round open when time runs out gets a grace (default 20 s); ending it then, or the grace running out, brings `time-up`. |
+| `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). `on("problems")` when either changes. |
+| `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }`. Never rejects. A game must let a child retry a failed level without one. |
+| `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
+| `arcade.wallet.price(sku)` | A declared sku's price in display points. |
+| `arcade.wallet.spend(sku)` | The host asks the child, then spends. `{ ok: true, balance }` or `{ ok: false, code: declined, insufficient or unavailable }`. |
+| `arcade.wallet.award(name)` | Claims a declared award: the host applies its amount and repeat rule. `{ ok: true, amount, balance }` or `{ ok: false, code: repeat, capped or unavailable }`: `repeat` when its repeat rule says it was paid, `capped` when the server's daily cap on awards is reached. A game never names an amount. |
+| `arcade.saves.load()` / `.store(data, revision)` | One save per game, plain JSON up to 32 KB. A store over a stale revision is refused with the newer save. `available` is false with no child to keep it for. |
+| `arcade.report(name, fields)` | A declared event: integer, number or one of a declared set of names per field, nothing else. |
+| `arcade.rooms.scopes` | The room scopes the adults allow now (`solo`, `class`, `school`, `everyone`), widest last. |
+| `arcade.rooms.join(scope)` | A `Room`, or `null`. Members are an opaque id, an avatar, and a label only when the host shows one. |
+| `room.send(numbers)` | At most 64 finite numbers, at most 10 a second, to every other member. No text. |
+| `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
+| `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
+| `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. |
+| `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
+
+Every call a manifest does not declare is refused locally with one logged
+error, and again by the host.
+
+## The wire
+
+The pack SDK's transport, unchanged:
+
+1. The game posts `{ event: "ready", protocol, contract: "arcade/1" }` to its parent.
+2. The host checks the message came from its own frame (origin `"null"`,
+   `source` its frame's window), then transfers a `MessagePort` with
+   `{ event: "connect", ... }`: contract, kit version, game id, granted
+   features, settings, avatar, clock, paused, over, wallet (balance and
+   prices) or `null`, problems, saves, room scopes.
+3. Requests `{ id, method, params }`; answers `{ id, ok: true, result }` or
+   `{ id, ok: false, error: { code, message } }`; events `{ event, data }`.
+
+| Method | Feature | Guest waits |
+|---|---|---|
+| `round.begin`, `round.end`, `game.end` | every game | 5 s |
+| `problem.ask` | `problems` | 15 min |
+| `wallet.spend` | `wallet` | 5 min |
+| `wallet.award` | `wallet` | 10 s |
+| `save.load`, `save.store` | `saves` | 10 s |
+| `event.report` | `events` | 5 s |
+| `room.join` | `rooms` | 10 s |
+| `room.send`, `room.leave` | `rooms` | 5 s |
+
+Events: `settings`, `pause`, `resume`, `clock`, `warning`, `time-up`,
+`wallet`, `problems`, `room` (members, state, closed), `dispose`.
+
+At most 120 requests a second. Expected outcomes (a declined spend, a stale
+save) are results, not errors; errors are for a game that broke the contract.
+
+## game.json
+
+Validated by `parseManifest`, with every problem listed. Unknown fields are
+refused.
+
+| Field | Holds |
+|---|---|
+| `schema` | `1` |
+| `id`, `version` | The directory's name; semver. |
+| `title`, `pitch.child`, `pitch.adult` | 40, 80 and 160 characters at most. |
+| `play` | `rounds`, `levels`, `endless` or `idle`. |
+| `categories`, `bands` | From `action racing puzzle calm building math strategy`; from `k-2 3-5 6-8 9-12`. |
+| `math`, `contentNotes` | Whether it contains math; from `cartoon-combat mild-peril flashing-lights loud-sounds time-pressure`. |
+| `roundSeconds` | A typical round, 5 to 3600. |
+| `inputs` | `touch`, `mouse`, `keyboard`: all true, or a `reason`. |
+| `saves`, `multiplayer` | Boolean; `none`, `optional` or `required`. |
+| `stage` | `internal`, `panel`, `released` or `retired`. |
+| `problems` | The reasons it asks with. |
+| `skus` | `{ name: { price } }`, seconds, 1 to 3600. |
+| `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. |
+| `events` | `{ name: { field: { type: integer or number, min, max } or { type: enum, values } } }`, at most 8 fields. |
+| `media` | `image` (png, webp, jpg, svg) and an optional short `clip` (webm, mp4), inside the directory. |
+| `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
+| `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
+
+## Why not pack capabilities
+
+The arcade reuses the SDK's handshake, envelope, call book (`port.ts`,
+extracted for this) and tap-zoom guard, and keeps its own method table:
+
+- Dynawalla's app answers pack calls with an exhaustive switch over the SDK's
+  method type. New capabilities there break that app's typecheck until it
+  answers them.
+- Pack `items` let a pack render and judge its own math. An arcade game must
+  never see a problem.
+- Pack settings (quality, text scale, haptics, soundscape) and events
+  (settings, pause, resume, dispose) do not carry a play clock, warnings,
+  grace or time-up.
+
+## What a host must do
+
+AMP's arcade page runs `createSession` and `mountGame` from this kit, so the
+checks on every message and the clock are the same code there and in the
+development host. What AMP supplies is `HostServices` and the session's
+inputs:
+
+1. **Serve each game** from its own directory, every response with
+   `Content-Security-Policy: gamePolicy(<that directory's URL>)`,
+   `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`
+   (the frame's origin is opaque, so its module scripts are cross-origin).
+   Nothing else on that path.
+2. **Mount** with `mountGame` (sandbox `allow-scripts` only, `allow=""`, no referrer).
+3. **Start the session** with: the parsed manifest; settings, safe-area insets
+   included (measured from the host's own chrome and the device); the
+   avatar's catalog ids or `null`; remaining seconds from the server or
+   `null` when unmetered; the burn rate, any number from 0 to 4 (the
+   manifest's class unless an adult or an experiment set another; anything
+   outside 0 to 4 throws); the balance in display points or `null` with no child's
+   wallet; saves on or off; problems on or off and the session cap; the room
+   scopes adults allow; the grace; `points(seconds)` when display points are
+   not one a second.
+4. **Pause** with `session.pause("hidden")` when the page is hidden, and resume.
+5. **Keep the clock honest**: call `setRemaining` when the server's number
+   differs (another device spent time), `setRate`, `setBalance`,
+   `setProblems`, `setSettings` when they change. Send play-time burn to the
+   server from the session's state; the game is never trusted with it. The
+   session charges at most one second for any one reading of its clock, so a
+   stall in the page's timers (a laptop asleep, a throttled background tab)
+   costs the child nothing.
+6. **`askProblem`**: show an AMP problem over the paused game; resolve
+   `correct`, `incorrect` or `declined` and the seconds the server added.
+7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own
+   dialog. **`spend`**: the server spends the sku's declared seconds and
+   checks the balance again.
+8. **`award`**: the server pays the declared amount under its repeat rule,
+   once per child, and refuses with `capped` when its daily cap on awards is
+   reached. Any other refusal reaches the game as `unavailable`, logged.
+9. **`loadSave`** / **`storeSave`**: one save per child per game, with
+   revisions; refuse a stale base with the newer save.
+10. **`report`**: record the declared event; it is already validated.
+11. **`joinRoom`**: a `RoomLink` for the scope, or `null`. Class scope
+    labels are the host's to choose; beyond it, avatar only.
+12. **`ended`**: the game finished or the child quit: take the screen back.
+    Called once per session, however often the game says it.
+13. **After `time-up`**: take the screen back once the game has drawn its
+    last frame; nothing resumes.
+
+The development host does each of these with pretend services
+([`../devhost`](../devhost/README.md)).
+
+## Commands
+
+    npm test            unit tests: manifest, session, guest and session together, rooms, lint rules
+    npm run typecheck
+    npm run lint        Biome and the arcade's own rules
+    npm run build       dist/: JavaScript and declarations

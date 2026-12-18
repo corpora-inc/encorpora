@@ -154,6 +154,22 @@ def test_native_change_runs_the_native_job(tmp_path, repo, event, path):
         assert values['amp'] == values['amp_core'] == values['amp_database'] == 'false'
 
 
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit(['arcade/kit/src/host.ts', 'arcade/games/hello/game.json', 'arcade/README.md'])
+    values = repo.select(tmp_path, event, base, head)
+    assert on(values) == {'arcade'}
+
+
+@pytest.mark.parametrize('path', ['dynawalla/packs/sdk/src/port.ts', 'dynawalla/packs/sdk/package.json'])
+def test_a_pack_sdk_change_runs_the_arcade_kit_that_compiles_it(tmp_path, repo, path):
+    base = repo.git('rev-parse', 'HEAD')
+    head = repo.commit([path])
+    values = repo.select(tmp_path, 'pull_request', base, head)
+    assert on(values) == {'arcade', 'dynawalla_packs'}
+
+
 def test_pull_request_behind_main_is_compared_from_its_fork_point(tmp_path, repo):
     fork = repo.git('rev-parse', 'HEAD')
     repo.git('checkout', '-q', '-b', 'feature')
