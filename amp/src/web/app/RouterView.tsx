@@ -3,7 +3,7 @@ import { LoadingScreen } from "../ui/LoadingScreen";
 import { homeRouteId, router } from "./router";
 import { useLayoutEffect } from "react";
 import type { HomeScreen } from "../../analytics/page-titles";
-import { applyRouteHead, routeHead } from "./route-head";
+import { applyRouteHead, ownDocumentTitle, routeHead } from "./route-head";
 
 /** Keep the bootstrap frame until the router can render its first match. */
 export function RouterView() {
@@ -31,8 +31,7 @@ export function RouterView() {
           (match.loaderData as { pitch?: unknown } | undefined)?.pitch === true,
       );
       // A screen named by what it shows (a film) brings its own title.
-      const title =
-        (leaf.loaderData as { title?: string } | undefined)?.title ?? "";
+      const title = ownDocumentTitle(leaf.loaderData);
       return `${pitch ? "pitch" : "app"}\n${resolved.pathname}${resolved.searchStr}\n${title}`;
     },
   });

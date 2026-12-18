@@ -85,6 +85,14 @@ export function routeHead(
   };
 }
 
+/** A screen named by what it shows (a lesson film) hands its document title
+ * to the head from its route's loader, under this key alone. Other loaders'
+ * data has titles of its own (the scope and sequence names its PDF "AMP scope
+ * and sequence"); those never rename the page. */
+export type OwnDocumentTitle = { documentTitle?: string };
+export const ownDocumentTitle = (loaderData: unknown) =>
+  (loaderData as OwnDocumentTitle | undefined)?.documentTitle ?? "";
+
 /** The skill map's index writes its own head when it mounts
  * (features/pathways/pathways-metadata.ts). Until then a document that isn't
  * its prerendered page (the old `/lessons` address, which lands on the map;
