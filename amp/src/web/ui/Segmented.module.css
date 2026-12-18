@@ -171,6 +171,8 @@
   height: calc(var(--field-height) - 4px);
   min-height: 0;
   padding: 0 var(--space-2);
+  /* Names alone: centred at every width, the narrowest phones too. */
+  align-content: center;
 }
 
 /* Four or more longer names on a phone: two rows, never one squeezed row. */
