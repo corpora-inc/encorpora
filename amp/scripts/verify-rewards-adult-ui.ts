@@ -239,9 +239,9 @@ async function seedRewards(classId: string) {
     );
     await db.query(
       `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,
-         last_seen_at,charged,active_seconds,game_seconds,ended_at,end_reason,ledger_id)
+         last_seen_at,tab_id,tab_seq,charged,active_seconds,game_seconds,ended_at,end_reason,ledger_id)
        VALUES($1,$2,repeat('0',64),'time-bank-v1',(now() AT TIME ZONE amp_learner_zone($2))::date,
-         now()-make_interval(mins=>$3+1),'hub',true,now()-interval '1 minute',180,$3*60,180,
+         now()-make_interval(mins=>$3+1),'hub',true,now()-interval '1 minute','fixture',1,180,$3*60,180,
          now()-interval '1 minute','saved',$4)`,
       [session, learner, minutes, ledger],
     );

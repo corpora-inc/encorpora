@@ -194,7 +194,7 @@ async function run(page: Page, name: string) {
   // The market opens: the line becomes the time left, in the same box.
   await page.getByRole("button", { name: "Open the market" }).click();
   await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
-  await page.getByRole("button", { name: "Save my time" }).waitFor();
+  await page.getByRole("button", { name: "Save time" }).waitFor();
   await settle(page);
   seen = await steady(page, `${name} the market opens`, seen);
 

@@ -8,10 +8,12 @@
  * frame and agrees with the server's bank after a wrong answer (nothing)
  * and after right ones (+60 each); when the bank reaches the entry minimum
  * the badge becomes the way in. It opens a session and lands on the hub;
- * browser Back returns to practice, which saves the open session at once.
+ * browser Back returns to practice, and the hub says on its way out that
+ * the learner is not there: the session stays open and spends nothing, and
+ * the badge goes back in to the same session, under the minimum or not.
  * Hub → studio → hub → arcade (its shelf empty, said kindly), the time
- * left and "Save my time" in the same box on each; a refresh restores the
- * screen and the same session; "Save my time" ends it, keeps the exact
+ * left and "Save time" in the same box on each; a refresh restores the
+ * screen and the same session; "Save time" ends it, keeps the exact
  * rest, and returns to the same practice address and problem. A second
  * session runs the bank out on the hub: "Time's up", kindly, returns to the
  * same problem too.
@@ -81,11 +83,14 @@ async function rewardsSwitch(enabled: boolean) {
     [classId, enabled],
   );
 }
+/** The bank as the server shows it: the ledger less an open session's
+ * charge. */
 const balance = async () =>
   Number(
     (
       await fixture.pool.query(
-        "SELECT COALESCE(sum(amount),0)::int AS b FROM amp_reward_ledger WHERE learner_id=$1",
+        `SELECT COALESCE((SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1),0)::int
+           -COALESCE((SELECT floor(charged) FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL),0)::int AS b`,
         [learner],
       )
     ).rows[0].b,
@@ -125,7 +130,9 @@ async function spend(charged: number) {
   const client = await fixture.pool.connect();
   try {
     await client.query("BEGIN");
-    await client.query("SELECT 1 FROM amp_learners WHERE id=$1 FOR UPDATE", [learner]);
+    await client.query("SELECT 1 FROM amp_learners WHERE id=$1 FOR UPDATE", [
+      learner,
+    ]);
     const { rowCount } = await client.query(
       "UPDATE amp_reward_sessions SET charged=$2 WHERE learner_id=$1 AND ended_at IS NULL",
       [learner, charged],
@@ -183,17 +190,18 @@ async function noOverflow(page: Page, label: string) {
     width <= page.viewportSize()!.width + 1,
     `${label}: page is ${width}px wide`,
   );
-  const outside = await page.evaluate(() =>
-    [
-      ...document.querySelectorAll(
-        "main *, [data-app-bar] *, dialog[open] *, [role=dialog] *",
-      ),
-    ]
-      .map((node) => node.getBoundingClientRect())
-      .filter(
-        (box) =>
-          box.width > 0 && (box.left < -0.5 || box.right > innerWidth + 0.5),
-      ).length,
+  const outside = await page.evaluate(
+    () =>
+      [
+        ...document.querySelectorAll(
+          "main *, [data-app-bar] *, dialog[open] *, [role=dialog] *",
+        ),
+      ]
+        .map((node) => node.getBoundingClientRect())
+        .filter(
+          (box) =>
+            box.width > 0 && (box.left < -0.5 || box.right > innerWidth + 0.5),
+        ).length,
   );
   assert.equal(outside, 0, `${label}: something reaches past the screen`);
 }
@@ -223,11 +231,14 @@ const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
 async function underTheBar(page: Page, label: string) {
   const covered = await page.evaluate(() => {
     window.scrollTo(0, 0);
-    const bar = document.querySelector("[data-app-bar]")!.getBoundingClientRect();
+    const bar = document
+      .querySelector("[data-app-bar]")!
+      .getBoundingClientRect();
     return [...document.querySelectorAll("main *")]
       .map((node) => ({ node, box: node.getBoundingClientRect() }))
       .filter(
-        ({ box }) => box.width > 0 && box.height > 0 && box.top < bar.bottom - 0.5,
+        ({ box }) =>
+          box.width > 0 && box.height > 0 && box.top < bar.bottom - 0.5,
       )
       .map(({ node, box }) => `${node.tagName}.${node.className} ${box.top}`);
   });
@@ -290,7 +301,8 @@ async function next(page: Page) {
 /** The market's status line: its box on this screen. */
 const statusBox = (page: Page) =>
   page.locator("[data-session-status]").boundingBox();
-const timeLeft = (page: Page) => page.getByRole("timer", { name: /^Time left:/ });
+const timeLeft = (page: Page) =>
+  page.getByRole("timer", { name: /^Time left:/ });
 
 async function run(page: Page, name: string) {
   await reset(ENTRY - 2 * PER_ANSWER);
@@ -313,7 +325,8 @@ async function run(page: Page, name: string) {
     await page.evaluate(
       () =>
         [...document.querySelectorAll("[class*=chip]")].filter(
-          (node) => getComputedStyle(node).display !== "none" &&
+          (node) =>
+            getComputedStyle(node).display !== "none" &&
             (node as HTMLElement).offsetWidth > 0 &&
             /Celebration/.test(node.className),
         ).length,
@@ -379,8 +392,7 @@ async function run(page: Page, name: string) {
   await page.waitForURL(`${fixture.origin}${market}`);
   await page.getByRole("heading", { name: "Market", level: 1 }).waitFor();
   await timeLeft(page).waitFor();
-  await page.getByRole("button", { name: "Save my time" }).waitFor();
-  await page.getByText(/^Save \S+ points? and go back to math$/).waitFor();
+  await page.getByRole("button", { name: "Save time" }).waitFor();
   assert.equal(await sessions(), before + 1, `${name}: one session started`);
   await settle(page, 700);
   seen = (await shifts(page)).length;
@@ -390,23 +402,44 @@ async function run(page: Page, name: string) {
   const hubStatus = await statusBox(page);
   await page.screenshot({ path: `${shots}/hub-${name}.png`, ...still });
 
-  // Back: practice saves the open session at once; it spends nothing more.
+  // Back: practice leaves the session open (a return within the resume
+  // window costs no minimum); the hub's last word says the learner is not
+  // there, so nothing more is spent.
+  const opened = await sessions();
   await page.goBack();
   await page.locator(".question").waitFor();
-  assert.equal(await shownProblem(page), left, `${name}: Back kept the problem`);
-  for (let i = 0; i < 40 && (await sessions(true)) > 0; i++)
+  assert.equal(
+    await shownProblem(page),
+    left,
+    `${name}: Back kept the problem`,
+  );
+  const away = async () =>
+    (
+      await fixture.pool.query(
+        "SELECT active FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+        [learner],
+      )
+    ).rows[0]?.active as boolean | undefined;
+  for (let i = 0; i < 40 && (await away()) !== false; i++)
     await page.waitForTimeout(100);
-  assert.equal(await sessions(true), 0, `${name}: Back saved the session`);
-  const kept = (
-    await fixture.pool.query(
-      "SELECT floor(charged)::int AS c,end_reason FROM amp_reward_sessions WHERE learner_id=$1 ORDER BY started_at DESC LIMIT 1",
-      [learner],
-    )
-  ).rows[0] as { c: number; end_reason: string };
-  assert.equal(kept.end_reason, "saved");
-  assert.equal(await balance(), ENTRY - kept.c, `${name}: the exact rest kept`);
+  assert.equal(await away(), false, `${name}: the hub said the learner left`);
+  assert.equal(
+    await sessions(true),
+    1,
+    `${name}: practice left the session open`,
+  );
   await agrees(page, `${name} back from the market`);
-  await page.screenshot({ path: `${shots}/practice-return-${name}.png`, ...still });
+  await page.screenshot({
+    path: `${shots}/practice-return-${name}.png`,
+    ...still,
+  });
+  // The badge goes back in to the same session.
+  await page.getByRole("button", { name: /^Open the market/ }).click();
+  await page.waitForURL(`${fixture.origin}${market}`);
+  await timeLeft(page).waitFor();
+  assert.equal(await sessions(), opened, `${name}: the same session`);
+  await page.goBack();
+  await page.locator(".question").waitFor();
 
   // Plenty in the bank, and in again.
   await reset(5000);
@@ -441,7 +474,10 @@ async function run(page: Page, name: string) {
     ...still,
   });
   await page.evaluate(() =>
-    window.scrollTo(0, (document.documentElement.scrollHeight - innerHeight) / 2),
+    window.scrollTo(
+      0,
+      (document.documentElement.scrollHeight - innerHeight) / 2,
+    ),
   );
   await settle(page, 300);
   await page.screenshot({
@@ -475,11 +511,15 @@ async function run(page: Page, name: string) {
   await page.reload();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
   await timeLeft(page).waitFor();
-  assert.equal(await sessions(), open, `${name}: a refresh is the same session`);
+  assert.equal(
+    await sessions(),
+    open,
+    `${name}: a refresh is the same session`,
+  );
 
-  // Save my time: the session ends, the exact rest is kept, practice is
+  // Save time: the session ends, the exact rest is kept, practice is
   // where it was left.
-  await page.getByRole("button", { name: "Save my time" }).click();
+  await page.getByRole("button", { name: "Save time" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   assert.equal(
@@ -497,7 +537,11 @@ async function run(page: Page, name: string) {
     )
   ).rows[0] as { c: number; end_reason: string; ledger: number };
   assert.equal(saved.end_reason, "saved");
-  assert.equal(saved.ledger, -saved.c, `${name}: one ledger row, the session's charge`);
+  assert.equal(
+    saved.ledger,
+    -saved.c,
+    `${name}: one ledger row, the session's charge`,
+  );
   assert.equal(await balance(), 5000 - saved.c, `${name}: the exact rest kept`);
   await badge(page).waitFor();
   await page.waitForFunction(
@@ -584,7 +628,8 @@ async function balances(page: Page, name: string) {
     assert.ok(box, `${name}: a badge at ${text}`);
     first ??= box;
     assert.ok(
-      Math.abs(box.x - first.x) < 0.5 && Math.abs(box.width - first.width) < 0.5,
+      Math.abs(box.x - first.x) < 0.5 &&
+        Math.abs(box.width - first.width) < 0.5,
       `${name}: the badge is one box at ${text} ${JSON.stringify(first)} -> ${JSON.stringify(box)}`,
     );
     await noOverflow(page, `${name} practice at ${text}`);
@@ -678,7 +723,9 @@ async function off(page: Page, name: string) {
         .map((node) => node.getBoundingClientRect())
         .filter((box) => box.width > 0 && box.height > 0)
         .map((box) =>
-          [box.x, box.y, box.width, box.height].map((n) => Math.round(n * 10) / 10).join(","),
+          [box.x, box.y, box.width, box.height]
+            .map((n) => Math.round(n * 10) / 10)
+            .join(","),
         ),
     };
   });
@@ -748,6 +795,8 @@ try {
           await page
             .screenshot({ path: `${shots}/failed-${name}.png` })
             .catch(() => undefined);
+          // And what the page said before it failed.
+          for (const said of errors) console.error(said);
           throw error;
         });
         await assertLookOnScreen(page, look, name);

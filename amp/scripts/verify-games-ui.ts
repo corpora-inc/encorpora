@@ -6,7 +6,7 @@
  * yet (src/rewards/games.ts): the arcade opens the market, says kindly that
  * games are on their way, and offers the way back to the market, with no
  * dead button. A game's address the server doesn't list is not found.
- * "Save my time" from the arcade lands on practice. Every state is checked
+ * "Save time" from the arcade lands on practice. Every state is checked
  * for horizontal overflow, small targets and layout shift at 320, 390, 768
  * and 1280 px in light and dark; screenshots go to `--shots` (default
  * artifacts/games). `--port` moves the web server (the API takes the next
@@ -136,7 +136,7 @@ async function targets(page: Page, scope: string, label: string) {
 const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
 
 /** One run: practice → arcade → the market opens → the empty shelf →
- * an unlisted game → Save my time → practice. */
+ * an unlisted game → Save time → practice. */
 async function run(page: Page, name: string) {
   await reset();
   await page.goto(`${fixture.origin}${practice}`);
@@ -181,10 +181,10 @@ async function run(page: Page, name: string) {
   await page.getByText(/not found|isn.t here|can.t find/i).first().waitFor();
   await page.screenshot({ path: `${shots}/game-not-found-${name}.png`, ...still });
 
-  // Back in the arcade, Save my time ends the session and lands on practice.
+  // Back in the arcade, Save time ends the session and lands on practice.
   await page.goBack();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await page.getByRole("button", { name: "Save my time" }).click();
+  await page.getByRole("button", { name: "Save time" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   const open = (
