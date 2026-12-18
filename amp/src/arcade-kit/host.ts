@@ -883,6 +883,11 @@ export function mountGame(options: MountOptions): MountedGame {
  * else, so a game cannot reach the network. `'self'` cannot be used: the frame
  * is opaque and `'self'` would match nothing.
  *
+ * A host served at several origins passes the game's directory at each of
+ * them (at least one), so the frame loads wherever the host was reached;
+ * every directive that names the directory names all of them, and nothing
+ * more. Each is checked as one is.
+ *
  * The policy sandboxes the document as its frame does (`GAME_SANDBOX`): a
  * game's file opened on its own, as a page in a tab, still runs at an opaque
  * origin, never the host's, so it cannot read the host's storage or call its
@@ -891,17 +896,21 @@ export function mountGame(options: MountOptions): MountedGame {
  * One gap a policy cannot close: Chromium has no directive for WebRTC. The
  * acceptance check fails a game that constructs an `RTCPeerConnection`.
  */
-export function gamePolicy(base: string): string {
-  if (!/^https?:\/\/[^\s;,']+\/$/.test(base)) throw new Error(`a game's base must be an http(s) URL ending in /: ${base}`)
+export function gamePolicy(base: string | readonly string[]): string {
+  const bases = typeof base === "string" ? [base] : [...base]
+  if (bases.length === 0) throw new Error("a game's policy needs at least one base")
+  for (const one of bases)
+    if (!/^https?:\/\/[^\s;,']+\/$/.test(one)) throw new Error(`a game's base must be an http(s) URL ending in /: ${one}`)
+  const at = [...new Set(bases)].join(" ")
   return [
     "default-src 'none'",
-    `script-src ${base} 'wasm-unsafe-eval'`,
-    `style-src ${base} 'unsafe-inline'`,
-    `img-src ${base} data: blob:`,
-    `media-src ${base} data: blob:`,
-    `font-src ${base} data:`,
-    `connect-src ${base} data: blob:`,
-    `worker-src ${base} blob:`,
+    `script-src ${at} 'wasm-unsafe-eval'`,
+    `style-src ${at} 'unsafe-inline'`,
+    `img-src ${at} data: blob:`,
+    `media-src ${at} data: blob:`,
+    `font-src ${at} data:`,
+    `connect-src ${at} data: blob:`,
+    `worker-src ${at} blob:`,
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'none'",

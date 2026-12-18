@@ -9,6 +9,7 @@ import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { GAME_SANDBOX, gamePolicy } from "../src/arcade-kit/host.ts";
+import { REFUSED_POLICY } from "../src/rewards/game-files.js";
 import { meteredGame, gameRate } from "../src/rewards/games.js";
 import {
   arcadeShelf,
@@ -281,29 +282,78 @@ test("a game's files: the game's policy, any origin may read, cached for good, n
   }
 });
 
-test("a game's policy names an origin AMP is served at, never one a request makes up", async () => {
+test("a game's policy names its directory at every origin AMP is served at, never one a request makes up", async () => {
   const shelf = writeTestShelf([testManifest("origin-canyon")]);
   const hash = shelf.hashes["origin-canyon"]!;
   const app = await serving(shelf.directory, [
     "https://amp.example.test",
-    "https://preview.example.test",
+    "http://127.0.0.1:4860/",
   ]);
   try {
-    const url = `/api/arcade/origin-canyon/${hash}/index.html`;
-    const policyFor = async (host: string) =>
-      (await app.inject({ method: "GET", url, headers: { host } })).headers[
-        "content-security-policy"
-      ];
-    // inject speaks http: only a configured http origin would match, so
-    // every host here falls back to the first configured origin.
+    const directory = `/api/arcade/origin-canyon/${hash}/`;
+    const both = gamePolicy([
+      `https://amp.example.test${directory}`,
+      `http://127.0.0.1:4860${directory}`,
+    ]);
+    // Reached through proxies, a request's host matches neither origin;
+    // the policy names both directories, the same for every host.
+    for (const host of ["evil.example", "localhost:4862", "amp.example.test"]) {
+      const response = await app.inject({
+        method: "GET",
+        url: `${directory}index.html`,
+        headers: { host },
+      });
+      assert.equal(response.statusCode, 200, host);
+      assert.equal(response.headers["content-security-policy"], both, host);
+      assert.doesNotMatch(
+        String(response.headers["content-security-policy"]),
+        /evil|localhost/,
+      );
+      // The policy is the same whatever the host: no Vary on it.
+      assert.equal(response.headers.vary, undefined, host);
+    }
+    // A refusal, of a path that names a directory or of one that names
+    // none: a policy that allows nothing, at no origin.
+    for (const url of [
+      `/api/arcade/unknown/${hash}/index.html`,
+      `${directory}missing.js`,
+      "/api/arcade/shelf.json",
+    ]) {
+      const refused = await app.inject({
+        method: "GET",
+        url,
+        headers: { host: "evil.example" },
+      });
+      assert.equal(refused.statusCode, 404, url);
+      assert.equal(
+        refused.headers["content-security-policy"],
+        REFUSED_POLICY,
+        url,
+      );
+      assert.doesNotMatch(REFUSED_POLICY, /https?:/);
+    }
+  } finally {
+    await app.close();
+    shelf.remove();
+  }
+});
+
+test("with no origin configured, a game's policy names the request's own and varies by host", async () => {
+  const shelf = writeTestShelf([testManifest("local-canyon")]);
+  const hash = shelf.hashes["local-canyon"]!;
+  const app = await serving(shelf.directory);
+  try {
+    const directory = `/api/arcade/local-canyon/${hash}/`;
+    const response = await app.inject({
+      method: "GET",
+      url: `${directory}index.html`,
+      headers: { host: "localhost:5173" },
+    });
     assert.equal(
-      await policyFor("evil.example"),
-      gamePolicy(`https://amp.example.test/api/arcade/origin-canyon/${hash}/`),
+      response.headers["content-security-policy"],
+      gamePolicy(`http://localhost:5173${directory}`),
     );
-    assert.equal(
-      await policyFor("amp.example.test"),
-      gamePolicy(`https://amp.example.test/api/arcade/origin-canyon/${hash}/`),
-    );
+    assert.equal(response.headers.vary, "Host");
   } finally {
     await app.close();
     shelf.remove();

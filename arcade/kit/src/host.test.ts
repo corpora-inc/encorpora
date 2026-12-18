@@ -477,6 +477,25 @@ test("the game's policy names only its own directory", () => {
   assert.throws(() => gamePolicy("http://a.test/x/; script-src *"))
 })
 
+test("a host at several origins: the policy names the game's directory at each, and nothing more", () => {
+  const one = "https://amp.example.test/api/arcade/g/abc/"
+  const two = "http://127.0.0.1:4860/api/arcade/g/abc/"
+  const policy = gamePolicy([one, two])
+  for (const name of ["script-src", "style-src", "img-src", "media-src", "font-src", "connect-src", "worker-src"]) {
+    const directive = policy.split("; ").find((d) => d.startsWith(`${name} `)) ?? ""
+    const named = directive.split(" ").filter((source) => /^https?:/.test(source))
+    assert.deepEqual(named, [one, two], name)
+  }
+  assert.doesNotMatch(policy, /'self'|\*/)
+  assert.ok(policy.split("; ").includes(`sandbox ${GAME_SANDBOX}`))
+  // One base given in a list is the policy of that base; a repeat is named once.
+  assert.equal(gamePolicy([one]), gamePolicy(one))
+  assert.equal(gamePolicy([one, one]), gamePolicy(one))
+  assert.throws(() => gamePolicy([]))
+  assert.throws(() => gamePolicy([one, "http://a.test/x/; script-src *"]))
+  assert.throws(() => gamePolicy([one, "http://a.test/x"]))
+})
+
 test("stress reaches a game only when it declares it and the host names the check", (t) => {
   const stressOf = (manifest: Record<string, unknown>, extra: Record<string, unknown>) => {
     const session = createSession(
