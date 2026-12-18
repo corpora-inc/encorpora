@@ -1413,6 +1413,26 @@ test(
       "rewards are in the family's export and go with deletion",
       async () => {
         const families = new FamilyRepository(db);
+        // Game time as the server records it: no game is on the shelf yet,
+        // so the rows are written here.
+        const gameTime = randomUUID();
+        await db.query(
+          `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version)
+           VALUES($1::uuid,$2,-1,'game-time',$1::text,'rewards-default-v1')`,
+          [gameTime, maya.learnerId],
+        );
+        const visit = randomUUID();
+        await db.query(
+          `INSERT INTO amp_market_visits(id,learner_id,policy_version,started_at,ends_at,ended_at)
+           VALUES($1,$2,'rewards-default-v1',now()-interval '1 hour',now()-interval '50 minutes',now()-interval '50 minutes')`,
+          [visit, maya.learnerId],
+        );
+        await db.query(
+          `INSERT INTO amp_game_sessions(id,learner_id,visit_id,purchase_id,game_id,minutes,day,started_at,ends_at,ended_at)
+           VALUES($1,$2::text,$3,$4,'a-game',1,((now()-interval '1 hour') AT TIME ZONE amp_learner_zone($2::text))::date,
+             now()-interval '59 minutes',now()-interval '58 minutes',now()-interval '58 minutes')`,
+          [randomUUID(), maya.learnerId, visit, gameTime],
+        );
         let exported = "";
         for await (const chunk of families.export(maya.parent))
           exported += chunk;
