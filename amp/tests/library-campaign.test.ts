@@ -148,6 +148,7 @@ for (const campaign of [
   "parents-social",
   "world-search",
   "growth-pmax",
+  "aln-pilot",
 ])
   test(`a ${campaign} label is known too; its click is still nowhere`, () => {
     const page = visit(`${click}&utm_campaign=${campaign}&utm_source=google&utm_medium=cpc`);
