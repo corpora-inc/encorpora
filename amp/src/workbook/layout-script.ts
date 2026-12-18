@@ -117,6 +117,21 @@ export const workbookLayoutScript = String.raw`(function () {
           append(unit);
           if (shrink(unit)) return;
           detach(unit);
+          // Still too tall, and ending in a pair of problems: the first
+          // takes a row alone and starts here, and the second follows in a
+          // row of its own, rather than the page holding the cover alone.
+          var pair = unit[unit.length - 1];
+          if (pair.classList.contains("wb-row") && pair.children.length > 1) {
+            var second = pair.cloneNode(false);
+            second.appendChild(pair.children[1]);
+            append(unit);
+            if (fits(current) || shrink(unit)) {
+              place([second], false);
+              return;
+            }
+            detach(unit);
+            pair.appendChild(second.firstChild);
+          }
         }
         current = newPage("student");
         append(unit);
