@@ -1377,9 +1377,13 @@ html[data-input="pointer"] :focus-visible {
   margin: 10px 0 6px;
 }
 @media (max-width: 400px), (max-height: 620px) {
+  .shell .progress-empty .progress-path {
+    flex-basis: 40px;
+    width: 110px;
+    height: 40px;
+  }
   .shell .progress-empty svg {
     width: 110px;
-    max-height: 40px;
   }
   .shell .progress-empty {
     padding: 8px 12px;
@@ -1390,7 +1394,7 @@ html[data-input="pointer"] :focus-visible {
   container-type: size;
 }
 @container (max-height: 200px) {
-  .progress-empty svg {
+  .progress-empty .progress-path {
     display: none;
   }
 }

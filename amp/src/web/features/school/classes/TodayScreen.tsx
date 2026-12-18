@@ -260,7 +260,11 @@ export function TodayScreen() {
                 // The board, projected, is opened from the code: the bar's
                 // Start class starts the session (#2465).
                 board
-                manage={presence.data?.canManage ?? false}
+                // New code, from the class's own actions: known before the
+                // slot first paints (the code's read comes after), so its
+                // width never grows under the person (premium rule 1). The
+                // server answers both with the same check (`signin.code`).
+                manage={can.has("signin.code")}
                 locked={!!presence.data?.class.joinLockedUntil}
                 live={live}
               />

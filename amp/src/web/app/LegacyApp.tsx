@@ -2474,7 +2474,12 @@ function LegacyScreen({ owner }: { owner: string | null }) {
       ) : (
         <ProgressWorkspace
           key={`${accountId}:${learner.id}`}
-          snapshot={progress?.learnerId === learner.id ? progress : null}
+          // The history shows once the catalog that names its ideas is in
+          // too: without it every idea is dropped, and the screen said
+          // "None yet" (and moved) before the cards replaced it.
+          snapshot={
+            catalog && progress?.learnerId === learner.id ? progress : null
+          }
           skills={catalog?.skills ?? []}
           templates={catalog?.templates ?? []}
           lessons={catalog?.lessons ?? []}
@@ -2485,7 +2490,7 @@ function LegacyScreen({ owner }: { owner: string | null }) {
             setProgressView(update);
           }}
           busy={busy}
-          loading={progressLoading}
+          loading={progressLoading || (!catalog && !catalogFailed)}
           error={progressError}
           onRetry={() => void refreshProgress()}
           onPractice={(templateId) =>

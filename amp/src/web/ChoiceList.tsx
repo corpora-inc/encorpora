@@ -79,16 +79,31 @@ export function ChoiceList({
       setOverflow(scrolled());
     };
     update();
+    // Inside an answer sheet that opens in its dialog's own layout effect,
+    // after this one: measured as soon as it is open, in the same task, so
+    // the sheet's first frame already has its columns (ChoiceSheetContext
+    // decides its fold from them before that frame). The ResizeObserver
+    // alone would bring them a rendering step later, after the sheet had
+    // been laid out once without them.
+    let live = true;
+    if (!el.clientWidth)
+      queueMicrotask(() => {
+        if (live && el.clientWidth) update();
+      });
     el.addEventListener("scroll", scrolled, { passive: true });
     if (typeof ResizeObserver === "undefined") {
       // No later measure: one statement a row, never left unseen.
       el.dataset.columns ??= "1";
-      return () => el.removeEventListener("scroll", scrolled);
+      return () => {
+        live = false;
+        el.removeEventListener("scroll", scrolled);
+      };
     }
     const observer = new ResizeObserver(update);
     observer.observe(el);
     for (const option of el.children) observer.observe(option);
     return () => {
+      live = false;
       el.removeEventListener("scroll", scrolled);
       observer.disconnect();
     };

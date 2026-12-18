@@ -202,7 +202,11 @@ export function PracticeSlot({
       }
     >
       <div className={styles.codeSlotHold} aria-hidden="true" inert>
-        <SignInCode {...props} code={WIDEST} />
+        {/* Whoever may make a new code holds room for its wider form, the
+            button sign-in shows while paused by guessing: that pause is
+            read with the code, after the slot paints, and comes and goes
+            during a visit. */}
+        <SignInCode {...props} locked={props.manage} code={WIDEST} />
       </div>
       <div className={styles.codeSlotShown}>{shown}</div>
     </div>
