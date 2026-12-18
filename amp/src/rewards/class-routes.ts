@@ -243,11 +243,12 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
              COALESCE(v.game_seconds,0)::float8 AS game_seconds,
              COALESCE(a.ms,0)::float8 AS practice_ms
            FROM unnest($1::uuid[],$2::text[]) AS r(person_id,learner_id)
-           -- Earned, and bought, on the day the ledger row was written.
+           -- Earned, and bought, on the learner's day the ledger row was
+           -- written (its stored day, read from its index).
            LEFT JOIN LATERAL (SELECT sum(amount) FILTER (WHERE amount>0) AS earned,
                -sum(amount) FILTER (WHERE amount<0 AND reason<>'market') AS bought
              FROM amp_reward_ledger WHERE learner_id=r.learner_id
-               AND (created_at AT TIME ZONE amp_learner_zone(r.learner_id))::date BETWEEN $3::date AND $4::date) l ON true
+               AND day BETWEEN $3::date AND $4::date) l ON true
            -- The bank as the learner sees it: the ledger less an open session's charge.
            LEFT JOIN LATERAL (SELECT sum(amount) AS ledger FROM amp_reward_ledger WHERE learner_id=r.learner_id) b ON true
            LEFT JOIN LATERAL (SELECT floor(charged) AS charged FROM amp_reward_sessions

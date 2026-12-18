@@ -1776,6 +1776,31 @@ test(
             rewardShare: 0.25,
           },
         );
+        // A row stays on the day it was written, as the export reads it,
+        // even if the learner's zone changes after.
+        const written = (
+          await db.query(
+            "SELECT day::text AS day,created_at FROM amp_reward_ledger WHERE learner_id=$1 AND source_id LIKE 'seed:%'",
+            [learnerId],
+          )
+        ).rows[0] as { day: string; created_at: Date };
+        const moved = (
+          await db.query(
+            `SELECT z FROM unnest(ARRAY['Etc/GMT-14','Etc/GMT+12']) z
+             WHERE ($1::timestamptz AT TIME ZONE z)::date<>$2::date LIMIT 1`,
+            [written.created_at, written.day],
+          )
+        ).rows[0].z as string;
+        await db.query(
+          "UPDATE amp_people SET timezone=$2 WHERE learner_id=$1",
+          [learnerId, moved],
+        );
+        const thatDay = await get(
+          `${settings(rosa.classId)}/students?from=${written.day}&to=${written.day}`,
+          rosa.parent,
+        );
+        assert.equal(thatDay.statusCode, 200, thatDay.body);
+        assert.equal(thatDay.json().students[0].earnedSeconds, 1800);
       },
     );
 
