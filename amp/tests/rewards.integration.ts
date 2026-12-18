@@ -1111,14 +1111,32 @@ test(
         assert.equal(game.json().error, "not-enough-time");
         // The hub costs nothing here: it opens on an empty bank.
         assert.equal((await start(nia.learnerId, nia.parent)).statusCode, 200);
-        // From it, a game: the session ends at once, with no round's grace.
+        // From it, a game: refused, with no round's grace, and the free
+        // hub goes on.
         const into = await checkIn(nia.learnerId, nia.parent, "game:test-sums");
-        assert.equal(into.statusCode, 200, into.body);
-        assert.equal(into.json().session, null);
-        assert.equal(into.json().ended, "bank");
+        assert.equal(into.statusCode, 409, into.body);
+        assert.equal(into.json().error, "not-enough-time");
+        const still = await state(nia.learnerId, nia.parent);
+        assert.equal(still.session.activity, "hub");
+        assert.equal(still.session.standing, "running");
+        assert.equal(still.ended, null);
+        assert.deepEqual(
+          (await sessions(nia.learnerId)).map((row) => row.end_reason),
+          [null],
+        );
+        // A bank run dry earlier, then saved with nothing to charge: no
+        // ledger row of its own. Practice since then makes it old news.
+        await save(nia.learnerId, nia.parent);
+        await db.query(
+          "UPDATE amp_reward_sessions SET end_reason='bank',ended_at=clock_timestamp()-interval '30 seconds' WHERE learner_id=$1",
+          [nia.learnerId],
+        );
+        assert.equal((await state(nia.learnerId, nia.parent)).ended, "bank");
+        await seed(nia.learnerId, 60);
         assert.equal(
-          (await sessions(nia.learnerId)).at(-1)!.end_reason,
-          "bank",
+          (await state(nia.learnerId, nia.parent)).ended,
+          null,
+          "time earned since it ran out: not shown as just run out",
         );
       },
     );

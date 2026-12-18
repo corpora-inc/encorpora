@@ -887,15 +887,16 @@ export class RewardStore {
    * window: what a screen says when its session is gone. A bank that ran
    * out is old news once practice has added time since the session's own
    * ledger row (written when it closed; `ended_at` is when time ran out,
-   * which can be earlier). */
+   * which can be earlier), or since it ended, when it charged nothing and
+   * wrote no row. */
   private async lastEnded(context: RewardContext) {
     const row = (
       await this.db.query(
         `SELECT s.end_reason FROM amp_reward_sessions s WHERE s.learner_id=$1 AND s.ended_at IS NOT NULL
            AND s.ended_at>clock_timestamp()-make_interval(secs=>$2)
            AND NOT (s.end_reason='bank' AND EXISTS (
-             SELECT 1 FROM amp_reward_ledger l JOIN amp_reward_ledger spent ON spent.id=s.ledger_id
-             WHERE l.learner_id=s.learner_id AND l.amount>0 AND l.created_at>spent.created_at))
+             SELECT 1 FROM amp_reward_ledger l WHERE l.learner_id=s.learner_id AND l.amount>0
+               AND l.created_at>COALESCE((SELECT spent.created_at FROM amp_reward_ledger spent WHERE spent.id=s.ledger_id),s.ended_at)))
          ORDER BY s.ended_at DESC LIMIT 1`,
         [this.learnerId, context.values["session.resumeSeconds"]],
       )
@@ -1141,12 +1142,11 @@ export class RewardStore {
       session.ranOutAt === null &&
       (rateOf(word.activity, session.values) ?? 0) > 0 &&
       (await this.ledger()) - session.charged < 1
-    ) {
+    )
       // An empty bank opens no place that spends time: no round, and no
-      // round's grace.
-      await this.close(session, session.lastSeenAt, "bank");
-      return this.closedView(context);
-    }
+      // round's grace. The session where the learner is goes on (the
+      // refusal undoes nothing it keeps: the next word charges the time).
+      throw new ApiError(409, "not-enough-time");
     const next: OpenSession = {
       ...session,
       activity: word.activity,
