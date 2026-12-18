@@ -30,7 +30,7 @@ export type Piece =
   | readonly ["loop", number]
   | readonly ["bridge", number, number?]
   | readonly ["ferry", number, number, number]
-  | readonly ["lift", number, number, number, number]
+  | readonly ["lift", number, number, number]
   | readonly ["seesaw", number]
   | readonly ["spring", number, number]
   | readonly ["boost", number]
@@ -368,11 +368,12 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
         break
       }
       case "lift": {
-        const [, gap, width, rise, period] = piece
+        // A shaft as wide as the platform: it carries the buggy up to the ground beyond.
+        const [, width, rise, period] = piece
         features.push({ kind: "lift", x, y })
         endChain(true)
-        movers.push({ x: x + (gap - width) / 2, y, width, dx: 0, dy: rise, period })
-        x += gap
+        movers.push({ x, y, width, dx: 0, dy: rise, period })
+        x += width
         y += rise
         m = 0
         startChain(x, y, true)

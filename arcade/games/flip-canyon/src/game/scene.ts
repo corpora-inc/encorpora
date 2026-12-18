@@ -3,7 +3,7 @@
 // Reads the simulation; never changes it.
 
 import { groundAt, SURFACE, type Track } from "../sim/track.ts"
-import type { Sim } from "../sim/sim.ts"
+import { moverAt, type Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
 import { type Art, drawSprite, type PropKind } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
@@ -385,11 +385,11 @@ export function drawScene(input: SceneInput): void {
     const width = plank.bx - plank.ax - 0.06
     drawSprite(ctx, art.pickup("plank", p), plank.ax + 0.03 + shake, plank.y + dy, Math.cos(turn), Math.sin(turn), width, 1.4)
   }
-  const t = sim.tick / 120
-  for (const m of track.movers) {
-    const f = moverPhase(t, m.period)
-    const x = m.x + m.dx * f
-    const y = m.y + m.dy * f
+  for (let i = 0; i < track.movers.length; i++) {
+    const m = track.movers[i] as Track["movers"][number]
+    const at = moverAt(sim, i)
+    const x = at.x
+    const y = at.y
     if (x + m.width < left || x > right) continue
     if (m.dy !== 0) {
       // A piston below a lift.
@@ -410,6 +410,19 @@ export function drawScene(input: SceneInput): void {
       ctx.stroke()
     }
     drawSprite(ctx, art.pickup("platform", p), x, y, 1, 0, m.width, 1)
+    // The lips: up while it travels (the front one also while it waits).
+    ctx.fillStyle = p.accent
+    ctx.strokeStyle = p.outline
+    ctx.lineWidth = 0.07
+    const lips: number[] = []
+    if (at.f < 1) lips.push(x + m.width - 0.22)
+    if (at.f > 0 && at.f < 1) lips.push(x - 0.02)
+    for (const lx of lips) {
+      ctx.beginPath()
+      ctx.roundRect(lx, y - 0.05, 0.24, 0.8, 0.08)
+      ctx.fill()
+      ctx.stroke()
+    }
   }
   for (let i = 0; i < track.seesaws.length; i++) {
     const saw = track.seesaws[i] as Track["seesaws"][number]
@@ -435,11 +448,6 @@ export function drawScene(input: SceneInput): void {
   ctx.setTransform(1, 0, 0, 1, 0, 0)
 }
 
-export function moverPhase(t: number, period: number): number {
-  const f = t / period - Math.floor(t / period)
-  const tri = f < 0.5 ? f * 2 : 2 - f * 2
-  return tri * tri * (3 - 2 * tri)
-}
 
 function drawIce(ctx: CanvasRenderingContext2D, pts: number[], from: number, to: number, p: Palette): void {
   const trace = (dy: number) => {

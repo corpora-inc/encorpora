@@ -9,7 +9,7 @@
 //
 // No allocation in a tick after the first: contacts come from a pool.
 
-import { TAU, pingPong, pingPongRate } from "./dmath.ts"
+import { TAU } from "./dmath.ts"
 import { CELL, type Segment, SURFACE, type Surface, type Track } from "./track.ts"
 import type { Vehicle } from "./vehicles.ts"
 
@@ -114,6 +114,10 @@ export type Sim = {
   stuck: number
   finishTick: number
   planks: Float64Array
+  /** Per moving platform: the tick it set off (it waits until touched), or -1. */
+  movers: Float64Array
+  /** The platform both wheels stood on last substep, or -1: its deck holds the buggy while it moves. */
+  onMover: number
   /** Per seesaw: c, s, w. */
   seesaws: Float64Array
   springCool: Float64Array
@@ -188,6 +192,8 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     stuck: 0,
     finishTick: -1,
     planks: new Float64Array(track.planks.length).fill(-1),
+    movers: new Float64Array(track.movers.length).fill(-1),
+    onMover: -1,
     seesaws: seesawState(track),
     springCool: new Float64Array(track.springs.length),
     onBoostPad: false,
@@ -225,6 +231,7 @@ export function cloneSim(sim: Sim): Sim {
     chassis: copyBody(sim.chassis),
     wheels: [copyBody(sim.wheels[0]), copyBody(sim.wheels[1])],
     planks: sim.planks.slice(),
+    movers: sim.movers.slice(),
     seesaws: sim.seesaws.slice(),
     springCool: sim.springCool.slice(),
     slip: [sim.slip[0], sim.slip[1]],
@@ -472,23 +479,20 @@ function collideCircle(sim: Sim, cx: number, cy: number, r: number, who: number,
     if (touched >= 0 && sim.tick - touched >= p.delay * TICK_HZ) continue
     consider(cx, cy, r, p.ax, p.y, p.bx, p.y, Kind.Plank, i, SURFACE.ground, -1, 0, 0)
   }
-  // Moving platforms: a box, top and sides.
+  // Moving platforms: the deck, its sides, and lips that hold the buggy on
+  // while it travels (the front lip also stops it when it drives on).
   const movers = track.movers
-  if (movers.length > 0) {
-    const t = sim.tick * TICK
-    for (let i = 0; i < movers.length; i++) {
-      const m = movers[i] as Track["movers"][number]
-      const f = pingPong(t / m.period)
-      const rate = pingPongRate(t / m.period) / m.period
-      const x0 = m.x + m.dx * f
-      const y0 = m.y + m.dy * f
-      if (cx + r < x0 - 0.2 || cx - r > x0 + m.width + 0.2) continue
-      const vx = m.dx * rate
-      const vy = m.dy * rate
-      consider(cx, cy, r, x0, y0, x0 + m.width, y0, Kind.Mover, i, SURFACE.ground, -1, vx, vy)
-      consider(cx, cy, r, x0, y0 - 0.7, x0, y0, Kind.Mover, i, SURFACE.ground, -1, vx, vy)
-      consider(cx, cy, r, x0 + m.width, y0, x0 + m.width, y0 - 0.7, Kind.Mover, i, SURFACE.ground, -1, vx, vy)
-    }
+  for (let i = 0; i < movers.length; i++) {
+    const m = movers[i] as Track["movers"][number]
+    const at = moverAt(sim, i)
+    const x0 = at.x
+    const y0 = at.y
+    if (cx + r < x0 - 0.2 || cx - r > x0 + m.width + 0.2) continue
+    consider(cx, cy, r, x0, y0, x0 + m.width, y0, Kind.Mover, i, SURFACE.ground, -1, at.vx, at.vy)
+    consider(cx, cy, r, x0, y0 - 0.7, x0, y0, Kind.Mover, i, SURFACE.ground, -1, at.vx, at.vy)
+    consider(cx, cy, r, x0 + m.width, y0, x0 + m.width, y0 - 0.7, Kind.Mover, i, SURFACE.ground, -1, at.vx, at.vy)
+    if (at.f < 1) consider(cx, cy, r, x0 + m.width, y0 + LIP, x0 + m.width, y0, Kind.Mover, i, SURFACE.ground, -1, at.vx, at.vy)
+    if (at.f > 0 && at.f < 1) consider(cx, cy, r, x0, y0, x0, y0 + LIP, Kind.Mover, i, SURFACE.ground, -1, at.vx, at.vy)
   }
   // Seesaws.
   const saws = track.seesaws
@@ -611,6 +615,17 @@ function substep(sim: Sim, input: Input, live: boolean): void {
     }
   }
 
+  // A platform's deck holds the buggy (a magnet, as far as a child can tell)
+  // from the moment it is on until the platform arrives.
+  if (sim.onMover >= 0) {
+    const at = moverAt(sim, sim.onMover)
+    if (at.f < 1) {
+      const k = Math.min(1, MAGNET * H)
+      for (const b of [ch, sim.wheels[0], sim.wheels[1]]) b.vx += (at.vx - b.vx) * k
+      for (const w of sim.wheels) w.w -= w.w * k
+    }
+  }
+
   // Boost: thrust along the chassis.
   if (sim.boost > 0) {
     const thrust = v.boost * H
@@ -719,6 +734,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   }
 
   // What touched what.
+  for (let i = 0; i < moverTouch.length; i++) moverTouch[i] = 0
   for (let k = 0; k < used; k++) {
     const contact = pool[k] as Contact
     if (contact.gap > 0.01) continue
@@ -746,14 +762,45 @@ function substep(sim: Sim, input: Input, live: boolean): void {
         launch(sim, contact.pad)
       }
     }
+    if (contact.kind === Kind.Mover && contact.who > 0 && contact.ny > 0.7) moverTouch[contact.ref] = (moverTouch[contact.ref] ?? 0) | contact.who
     if (live && contact.kind === Kind.Plank && (sim.planks[contact.ref] as number) < 0) {
       sim.planks[contact.ref] = sim.tick
       sim.events.push({ kind: "plank", index: contact.ref })
     }
   }
+  // A platform sets off once both wheels are on its deck.
+  sim.onMover = -1
+  for (let i = 0; i < sim.movers.length; i++) {
+    if (moverTouch[i] !== 3) continue
+    sim.onMover = i
+    if (live && (sim.movers[i] as number) < 0) sim.movers[i] = sim.tick
+  }
   for (let i = 0; i < sim.springCool.length; i++) {
     if ((sim.springCool[i] as number) > 0) sim.springCool[i] = (sim.springCool[i] as number) - H
   }
+}
+
+/** Per platform, this substep: which wheels stand on its deck (bits 1 and 2). Scratch, reset every substep. */
+const moverTouch: number[] = []
+
+/** How high a moving platform's lips stand: more than a wheel can climb. */
+const LIP = 0.75
+/** How hard a moving deck holds the buggy to its own speed (1/s). */
+const MAGNET = 10
+
+/**
+ * Where a moving platform is: it waits at its start until a wheel touches it,
+ * then travels to its end in its period (eased), and stays there.
+ */
+export function moverAt(sim: Sim, index: number): { x: number; y: number; vx: number; vy: number; f: number } {
+  const m = sim.track.movers[index] as Track["movers"][number]
+  const started = sim.movers[index] as number
+  if (started < 0) return { x: m.x, y: m.y, vx: 0, vy: 0, f: 0 }
+  let u = (sim.tick - started) / (m.period * TICK_HZ)
+  if (u > 1) u = 1
+  const f = u * u * (3 - 2 * u)
+  const rate = (6 * u * (1 - u)) / m.period
+  return { x: m.x + m.dx * f, y: m.y + m.dy * f, vx: m.dx * rate, vy: m.dy * rate, f }
 }
 
 function launch(sim: Sim, pad: number): void {
@@ -965,6 +1012,12 @@ function respawn(sim: Sim): void {
     w.y = ch.y + my - v.rest + 0.1
     w.vx = w.vy = w.w = 0
   }
+  // What lies ahead is set back as it was: planks whole, platforms waiting.
+  const planks = sim.track.planks
+  for (let i = 0; i < planks.length; i++) if ((planks[i] as Track["planks"][number]).ax > point.x) sim.planks[i] = -1
+  const movers = sim.track.movers
+  for (let i = 0; i < movers.length; i++) if ((movers[i] as Track["movers"][number]).x > point.x) sim.movers[i] = -1
+  sim.onMover = -1
   sim.layer = 1
   sim.status = "running"
   sim.air = 0

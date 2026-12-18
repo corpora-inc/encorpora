@@ -120,15 +120,21 @@ starts where the last ended, at its slope:
 | `["gap", length, dy, landingDegrees?]` | | a chasm; the far side starts `dy` higher or lower, at that slope |
 | `["loop", radius]` | | a loop-the-loop with its own boost |
 | `["bridge", length, delay?]` | | planks over a chasm that fall `delay` s after a wheel touches them |
-| `["ferry", gap, width, period]` | | a platform shuttling across a chasm |
-| `["lift", gap, width, rise, period]` | | a platform carrying the buggy up to higher ground |
+| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s |
+| `["lift", width, rise, period]` | | the same, upward: a shaft `width` wide up to ground `rise` higher |
 | `["seesaw", length]` | | a plank on a pivot over a chasm |
-| `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s |
+| `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s (and slows it to 16 m/s forward, so the arc is the same however fast it came) |
 | `["boost", length]` | | a boost pad |
 | `["checkpoint"]` | | crashes after here restart here |
 | `["finish"]` | | the flag, then a run-out and a wall |
 
 `opts` is `{ "ice": true }` or `{ "boost": true }`.
+
+Moving platforms have lips at both ends while they travel (the front one
+also while they wait), and their deck holds the buggy to its own speed until
+it arrives, so a child who keeps holding gas is carried across rather than
+thrown off. A crash sends the buggy back to the last checkpoint and sets what
+lies ahead back as it was: bridges whole, platforms waiting.
 
 Gaps want long landing ramps: a buggy that has earned boost from flips flies
 further than one holding gas, and a stunt should never be punished by landing
@@ -146,7 +152,10 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
    search, then hundreds of small seeded changes kept when faster). They are
    written to `src/levels/replays.json`; `--stars` also sets the level's star
    times from them (three stars: most of the way from the calm run to the fast
-   one; two: the calm run with room to spare).
+   one; two: the calm run with room to spare). One level per run, two minutes
+   at most (`--budget 60` for one): a run starts from the replays already
+   kept, so running it again only makes the fast run faster. A level that
+   will not solve in a few short runs needs a simpler level.
 4. `npm test` replays every level's two runs: one must finish, the other must
    earn three stars. A level without passing replays cannot ship.
 

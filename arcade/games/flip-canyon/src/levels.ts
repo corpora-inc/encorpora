@@ -32,7 +32,7 @@ const PIECE_ARITY: Record<Piece[0], [number, number]> = {
   loop: [1, 1],
   bridge: [1, 2],
   ferry: [3, 3],
-  lift: [4, 4],
+  lift: [3, 3],
   seesaw: [1, 1],
   spring: [2, 2],
   boost: [1, 1],
