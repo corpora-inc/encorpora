@@ -27,7 +27,7 @@ A directory with a `Cargo.toml`, `package.json`, `pyproject.toml` or Nx `project
 
 It gets `lint`, `test`, `typecheck`, `build` and `dev` from its manifest, and `check`, which runs the first three. To change or add a target, put an Nx [`project.json`](https://nx.dev/reference/project-configuration) beside the manifest with `"name"` set to the project's name.
 
-`uni new rust|ts|python <path>` starts one.
+`uni new rust|ts|python <path>` starts one. `uni new contract <path>` starts a contract's directory.
 
 ## License and provenance
 
@@ -44,6 +44,14 @@ agents = ["claude", "codex"]   # which AI wrote it; exact models where known
 Put one at a repository's root and in each directory that differs. `uni check` fails when a `LICENSE` file or a manifest contradicts it, and when GPL or AGPL code would ship in something we license ourselves. For that it reads npm, pnpm, Cargo and uv lock files; a project without one is not covered. GPL material that is a work of its own, such as data served beside an app, says why next to its license: `separate = "map data loaded at run time"`. `uni provenance <path>` lists everything a directory is built from.
 
 Every project has a `README.md` that says what it is for. Code that other projects import is in a project too: where there is no manifest, a `project.json` with a name is enough.
+
+## Working across repositories
+
+- `uni sync` always works on the universe itself, from wherever it is run: it fast-forwards the universe and each repository that is clean and on `main`, and clones the ones missing. It never fills or moves a worktree set. It reinstalls `uni` only from `main`.
+- `uni work <slug> <repository>...` opens a worktree set: a branch named `<slug>` in each repository named, and a read-only checkout of what those build against. The slug is a branch name in every one of them, so keep private names out of it when a public repository is in the set.
+- `uni pins bump` moves pins only in the repositories on a branch where you run it. A checkout of `main` and a read-only one are never edited.
+- `uni snapshot <name>` records every repository's commit. Code must be committed; a repository of records with work in progress is noted beside its commit.
+- `uni done <slug>` removes a set once nothing in it can be lost.
 
 ## Known findings
 

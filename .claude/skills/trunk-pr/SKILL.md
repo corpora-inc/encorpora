@@ -111,6 +111,8 @@ purpose (`AGENTS.md`).
 
 ## 3. Worktree
 
+**In the universe, skip this block:** `uni work <branch> encorpora` (§0) made the worktree, and `$WT` is the path §0 gave. Running the block below there would put a worktree inside the universe's own directory.
+
 ```bash
 BR=<verb>-<short-slug>            # e.g. fix-catalog-dedupe, add-stargate-zh
 WT="$WT_ROOT/$BR"                 # $REPO/$WT_ROOT from §0

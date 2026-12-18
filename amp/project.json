@@ -1,0 +1,15 @@
+{
+  "name": "encorpora/amp",
+  "targets": {
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["default", "^default", { "runtime": "node --version" }],
+      "options": {
+        "commands": ["uni exec --install -- npm run test:core"],
+        "cwd": "{projectRoot}",
+        "parallel": false
+      }
+    }
+  }
+}
