@@ -211,6 +211,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const startLevel = (level: LevelRef) => {
     if (arcade.over) return
+    settleOffer()
     closeMenu()
     const boost = save.boost
     if (boost > 0) {
@@ -231,6 +232,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   }
 
   const leaveLevel = (to: "map" | "home") => {
+    settleOffer()
     if (run) {
       endRound(0)
       mapWorld = run.level.world
@@ -299,15 +301,30 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   const offerKind = (): "chest" | "extend-time" | null => {
     if (!arcade.problems.available || arcade.over || arcade.clock.grace) return null
-    if (extendPending && !extendOffered) return "extend-time"
+    // More time, once, when the minute warning has come; never straight after another offer.
+    if (extendPending && !extendOffered && sinceOffer >= 1) return "extend-time"
     if (sinceOffer >= OFFER_EVERY) return "chest"
     return null
   }
 
+  /** An offer on the results card not yet taken: leaving the card without it is a "declined". */
+  let pendingOffer: "chest" | "extend-time" | null = null
+  const settleOffer = () => {
+    if (pendingOffer) arcade.report("offer", { reason: pendingOffer, outcome: "declined" })
+    pendingOffer = null
+  }
+
+  let asking = false
   const takeOffer = async (kind: "chest" | "extend-time") => {
-    sinceOffer = 0
-    if (kind === "extend-time") extendOffered = true
-    const result: ProblemResult = await arcade.problems.ask(kind)
+    if (asking || pendingOffer !== kind) return
+    asking = true
+    pendingOffer = null
+    let result: ProblemResult
+    try {
+      result = await arcade.problems.ask(kind)
+    } finally {
+      asking = false
+    }
     arcade.report("offer", { reason: kind, outcome: result.outcome })
     if (!lastResult) return
     lastResult.secondsAdded = result.secondsAdded
@@ -630,8 +647,12 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const seconds = finish.ticks / TICK_HZ
     const recs = records()
     const after = levelAfter(recs, level)
-    const offer = offerKind()
-    if (offer && !refresh) sinceOffer = 0
+    const offer = refresh ? null : offerKind()
+    if (offer) {
+      sinceOffer = 0
+      if (offer === "extend-time") extendOffered = true
+      pendingOffer = offer
+    }
     const starsEl = h("div", { class: `big-stars${refresh ? " still" : ""}` })
     for (let i = 0; i < 3; i++) starsEl.append(h("span", { class: `big-star${i < stars ? " on" : ""}`, text: "★", attrs: { style: `--i:${i}` } }))
     const delta = previous !== null && previous !== finish.ticks ? (finish.ticks - previous) / TICK_HZ : null
@@ -662,7 +683,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         h("button", { class: after ? "secondary" : "primary", on: () => startLevel(level), label: "Again" }, h("span", { class: "again-icon" }), h("span", { text: "Again" })),
         after ? h("button", { class: "primary", on: () => startLevel(after) }, h("span", { text: "Next" }), h("span", { class: "play-icon small" })) : null,
       ),
-      offer && !refresh
+      offer
         ? h(
             "button",
             { class: `offer ${offer}`, on: () => void takeOffer(offer) },
@@ -676,6 +697,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   }
 
   function showEnd(): void {
+    settleOffer()
     hud.hide()
     closeMenu()
     const next = nextLevel(records())
