@@ -39,6 +39,12 @@ of the reaction turning the chassis (wheelies). Wheels and hull circles touch
 the track's line segments with friction; the hull's roof circles touching
 anything is a crash.
 
+Gas drives the wheels up to the buggy's top speed and never brakes them
+(braking a front wheel at speed would tip a light buggy onto its nose). Over
+its top speed on the ground with gas held, the buggy eases back to it: every
+body slows alike (`OVER_DRAG`), so nothing pitches. Every buggy has the same
+top speed; they differ in how they get there and how they fly.
+
 One tick is 1/120 s in two substeps. Each substep applies forces (gravity,
 springs, air control, boost), finds contacts (speculative, so nothing
 tunnels), runs eight passes of sequential impulses over the joints, motors,
@@ -76,6 +82,9 @@ The handling lives in `src/sim/vehicles.ts` (per buggy) and at the top of
 | `reaction` | vehicle | share of motor torque that tips the chassis |
 | `boost`, `stuntBoost` | vehicle | boost thrust (m/s²); multiplier on stunt rewards |
 | `PERFECT_BOOST`, `FLIP_BOOST` | sim.ts | seconds of boost for a perfect landing, per flip |
+| `BOOST_SPEED` | sim.ts | how far over top speed the motor drives while boosting |
+| `OVER_DRAG` | sim.ts | how fast a buggy over its top speed slows back to it (m/s²) |
+| `RIDE_BOOST` | sim.ts | how much faster a platform travels when the buggy arrives on it boosting |
 | `JUMP_TICKS`, `PERFECT_AIR_TICKS` | sim.ts | air time that counts as a jump, that a perfect landing needs |
 | `AIM` | sim.ts | how hard the nose turns toward the flight path when nobody leans |
 | `RESPAWN_TICKS`, `STUCK_TICKS` | sim.ts | crash to checkpoint; seconds stopped before it counts as stuck |
@@ -117,10 +126,10 @@ starts where the last ended, at its slope:
 | `["hill", length, height, opts?]`, `["dip", ...]` | | a hump or a hollow |
 | `["bumps", length, height, count, opts?]` | | a row of round bumps |
 | `["kicker", length, height, degrees]` | | a ramp that ends steep: a jump's lip |
-| `["gap", length, dy, landingDegrees?]` | | a chasm; the far side starts `dy` higher or lower, at that slope |
+| `["gap", length, dy, landingDegrees?]` | | a chasm; the far side starts `dy` higher or lower, at that slope, behind a rounded lip |
 | `["loop", radius]` | | a loop-the-loop with its own boost |
 | `["bridge", length, delay?]` | | planks over a chasm that fall `delay` s after a wheel touches them |
-| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s |
+| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s (half that if the buggy arrives boosting) |
 | `["lift", width, rise, period]` | | the same, upward: a shaft `width` wide up to ground `rise` higher |
 | `["seesaw", length]` | | a plank on a pivot over a chasm |
 | `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s (and slows it to 16 m/s forward, so the arc is the same however fast it came) |
@@ -130,10 +139,17 @@ starts where the last ended, at its slope:
 
 `opts` is `{ "ice": true }` or `{ "boost": true }`.
 
+Every landing across a gap has a lip that leans back into the chasm
+(`LIP_RUN` by `LIP_DROP` in `track.ts`): a buggy that comes up a little short
+rolls up and over it, or drops into the gap, and is never thrown backwards off
+a sharp corner. `sim.test.ts` lands short on each kind of gap with every buggy.
+
 Moving platforms have lips at both ends while they travel (the front one
 also while they wait), and their deck holds the buggy to its own speed until
 it arrives, so a child who keeps holding gas is carried across rather than
-thrown off. A crash sends the buggy back to the last checkpoint and sets what
+thrown off. A buggy that arrives boosting sets the platform off at twice the
+pace, on jets; its boost goes into the platform, not into the lips. So a flip
+just before a ferry or a lift is where speed pays on the moon. A crash sends the buggy back to the last checkpoint and sets what
 lies ahead back as it was: bridges whole, platforms waiting.
 
 Gaps want long landing ramps: a buggy that has earned boost from flips flies
@@ -148,19 +164,37 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
    drawn over the track.
 3. `npm run solve -- 9 --stars` searches for two runs through the real
    physics: a calm one (holding gas if that finishes, otherwise a beam search
-   that judges each choice by what follows it) and a fast one (a finer beam
-   search, then hundreds of small seeded changes kept when faster). They are
-   written to `src/levels/replays.json`; `--stars` also sets the level's star
-   times from them (three stars: most of the way from the calm run to the fast
-   one; two: the calm run with room to spare). One level per run, two minutes
-   at most (`--budget 60` for one): a run starts from the replays already
-   kept, so running it again only makes the fast run faster. A level that
-   will not solve in a few short runs needs a simpler level.
+   that leans toward plain gas) and a fast one (a beam search that judges each
+   choice by holding gas after it, or by finishing a flip begun in the air,
+   then 500 small seeded changes for each of seeds 1, 2 and 3, kept when
+   faster). They are written to `src/levels/replays.json`; `--stars` also
+   sets the level's star times from them.
 4. `npm test` replays every level's two runs: one must finish, the other must
-   earn three stars. A level without passing replays cannot ship.
+   earn three stars. It also holds gas through every level with every buggy:
+   each must finish, with two respawns at most. A level without passing
+   replays cannot ship.
 
-Every level is the same each time: the solver is seeded, and so is everything
-else.
+The solver works in stages (calm, beam, then one stage per polish seed) and
+keeps each in `tools/.solve-cache/`, under a hash of the level, its world's
+gravity, the first buggy and `PHYSICS_VERSION`. A run stops between stages
+once it has worked for `--budget` seconds (150 by default) and says so; run it
+again to go on. The budget changes how many runs it takes, never the result.
+`--quick` gives a rough skill gap for tuning a level and writes nothing.
+
+### Star times
+
+Star times come from the solver's runs, and only from them:
+
+- **Three stars**: the best of the seeded runs, plus a third of the way back
+  to the calm run, plus 0.3 s, rounded up to the half second; never slower
+  than half a second under the calm run.
+- **Two stars**: the calm run with a quarter to spare, and at least 3 s more
+  than three stars, rounded up to the second.
+
+Every search is deterministic and every random change is seeded, so the same
+commit always gives the same runs and the same star times. Holding gas
+therefore earns two stars at most; three need flips, boost and clean
+landings. A level's calm and fastest runs should differ by at least 15 percent.
 
 ## Feel and finish
 
@@ -169,8 +203,18 @@ world, terrain with strata and a crust, props seeded per level. The buggy,
 wheels, pickups and props come from `src/game/art.ts` behind the `Art`
 interface, baked once into sprites; a sprite atlas can replace them without
 touching the game. Sound is synthesized (`src/game/sound.ts`): an engine whose
-pitch follows the wheels, tyre hiss on slip, wind with speed, thumps, springs,
-stunts, the finish.
+pitch follows the buggy's speed on the ground and the wheels in the air, tyre
+hiss on slip, wind with speed, thumps, springs, stunts, the finish.
+`node tools/listen.ts` renders ten seconds of level 1 held on gas through the
+same sound graph in an `OfflineAudioContext` and prints its peak, DC offset,
+whether the engine's pitch follows the speed, and how far each one-shot rises
+over the engine; the audio lands in `.check/listen-level-1.wav`.
+
+The camera leads the buggy and pulls back as speed builds. Before a gap, a
+ferry or a lift it pulls back and leads until the far side is on screen, so a
+child sees where a platform goes, and where to land, before committing; on an
+upright phone too. Platforms are thick decks in the world's own rock, with
+chevrons at their ends and a shadow under them.
 
 Reduced motion: no screen shake, no flashes, a calmer camera. Sound off is
 silence. Light and dark schemes for every world.
