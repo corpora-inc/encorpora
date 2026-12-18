@@ -129,7 +129,7 @@ starts where the last ended, at its slope:
 | `["gap", length, dy, landingDegrees?]` | | a chasm; the far side starts `dy` higher or lower, at that slope, behind a rounded lip |
 | `["loop", radius]` | | a loop-the-loop with its own boost |
 | `["bridge", length, delay?]` | | planks over a chasm that fall `delay` s after a wheel touches them |
-| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s (half that if the buggy arrives boosting) |
+| `["ferry", gap, width, period]` | | a platform across a chasm: it waits until both wheels are on it, then carries the buggy over in `period` s (as little as half that if the buggy arrives boosting) |
 | `["lift", width, rise, period]` | | the same, upward: a shaft `width` wide up to ground `rise` higher |
 | `["seesaw", length]` | | a plank on a pivot over a chasm |
 | `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s (and slows it to 16 m/s forward, so the arc is the same however fast it came) |
@@ -147,10 +147,13 @@ a sharp corner. `sim.test.ts` lands short on each kind of gap with every buggy.
 Moving platforms have lips at both ends while they travel (the front one
 also while they wait), and their deck holds the buggy to its own speed until
 it arrives, so a child who keeps holding gas is carried across rather than
-thrown off. A buggy that arrives boosting sets the platform off at twice the
-pace, on jets; its boost goes into the platform, not into the lips. So a flip
-just before a ferry or a lift is where speed pays on the moon. A crash sends the buggy back to the last checkpoint and sets what
-lies ahead back as it was: bridges whole, platforms waiting.
+thrown off. A buggy that arrives boosting sets the platform off faster, on
+jets: a second or more of boost left doubles its pace. The boost goes into
+the platform, not into the lips. So a flip just before a ferry or a lift is
+where speed pays on the moon.
+
+A crash sends the buggy back to the last checkpoint and sets what lies ahead
+back as it was: bridges whole, platforms waiting.
 
 Gaps want long landing ramps: a buggy that has earned boost from flips flies
 further than one holding gas, and a stunt should never be punished by landing
