@@ -538,6 +538,47 @@ test(
     );
 
     await t.test(
+      "Skip over the game is practice's Skip: no answer, nothing paid, and the problem is no longer open",
+      async () => {
+        const sky = await family("Sky Fixture");
+        const session = randomUUID();
+        const id = (await offered(sky, session)).problems[0]!.id;
+        await settle(sky);
+        const skipped = await post(
+          `/api/v1/learners/${sky.learnerId}/skips`,
+          sky.parent,
+          { problemId: id },
+        );
+        assert.equal(skipped.statusCode, 200, skipped.body);
+        assert.equal(skipped.json().skipped, true);
+        assert.equal(skipped.json().reward, undefined);
+        assert.equal((await saved(id))!.skipped, true);
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*)::int AS n FROM amp_attempts WHERE learner_id=$1",
+              [sky.learnerId],
+            )
+          ).rows[0].n,
+          0,
+        );
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*)::int AS n FROM amp_reward_ledger WHERE learner_id=$1",
+              [sky.learnerId],
+            )
+          ).rows[0].n,
+          0,
+        );
+        // Asked again in the same session, the next problem, never the
+        // skipped one.
+        const next = await offered(sky, session, id);
+        assert.notEqual(next.problems[0]!.id, id);
+      },
+    );
+
+    await t.test(
       "an answer over the game writes what the same answer in practice writes, plus the game",
       async () => {
         const fay = await family("Fay Fixture");

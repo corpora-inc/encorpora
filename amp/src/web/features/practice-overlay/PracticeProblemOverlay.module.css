@@ -1,0 +1,133 @@
+/* A practice problem over a paused game (PracticeProblemOverlay.tsx): the
+   one scrim over the game, and a sheet holding practice's own screen under
+   a bar of its own. Full screen on a phone; from 768 px a wide sheet with
+   the game dimmed around it. The sheet contains its fixed layers (the
+   answer's docked sheet, the calculator, the film), so practice's screen
+   lays out inside it exactly as it does under the app bar. */
+.root {
+  --overlay-bar: calc(56px + env(safe-area-inset-top, 0px));
+  --overlay-inset: 0px;
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.scrim {
+  position: absolute;
+  inset: 0;
+  animation: overlay-fade 160ms ease-out;
+}
+.guard {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  outline: none;
+}
+.sheet {
+  position: absolute;
+  inset: var(--practice-top, 0px) 0 auto;
+  display: block;
+  box-sizing: border-box;
+  height: var(--practice-height, 100dvh);
+  overflow: hidden;
+  /* The containing block of everything fixed inside it. */
+  contain: layout;
+  background: var(--color-surface);
+  color: var(--color-on-surface);
+  outline: none;
+  animation: overlay-rise 220ms var(--ease-standard);
+}
+@media (min-width: 768px) {
+  .root {
+    --overlay-bar: 56px;
+    --overlay-inset: var(--space-5);
+  }
+  .sheet {
+    inset: calc(var(--practice-top, 0px) + var(--overlay-inset)) 0 auto;
+    width: min(1180px, calc(100% - 2 * var(--overlay-inset)));
+    height: calc(var(--practice-height, 100dvh) - 2 * var(--overlay-inset));
+    margin-inline: auto;
+    border-radius: var(--radius-panel);
+    box-shadow: var(--shadow-overlay);
+  }
+}
+@media (min-width: 1024px) {
+  .root {
+    --overlay-inset: var(--space-6);
+  }
+}
+
+/* Its bar: practice's tools where the app bar has them, and the ✕. */
+.bar.bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "tools action";
+}
+@media (min-width: 768px) {
+  .bar.bar {
+    padding-top: 0;
+  }
+}
+
+/* Practice's screen, under the bar, edge to edge in the sheet. */
+.body {
+  position: absolute;
+  inset: var(--overlay-bar) 0 0;
+  contain: layout;
+}
+.body.body :global(.shell.app-shell.immersive) {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  max-width: none;
+  margin: 0;
+  padding-top: 0;
+}
+
+.wait,
+.note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--space-5);
+}
+.note {
+  place-content: center;
+  gap: var(--space-4);
+  text-align: center;
+}
+.note p {
+  margin: 0;
+  max-width: 32ch;
+  font-size: var(--text-body);
+  line-height: 1.5;
+}
+
+@keyframes overlay-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes overlay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scrim,
+  .sheet {
+    animation: none;
+  }
+}
+
+/* Colorful's celebration is the page's one stage (practice/celebration/
+   stage.ts), drawn over practice; over a game it plays over this sheet. */
+:global(html:has([data-practice-overlay]) [data-celebration]) {
+  z-index: 1002;
+}

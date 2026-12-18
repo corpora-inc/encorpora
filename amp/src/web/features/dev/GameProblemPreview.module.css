@@ -1,0 +1,70 @@
+/* The development view of a problem over a game (GameProblemPreview.tsx): a
+   stand-in playfield, paused while the problem is open. */
+.page {
+  box-sizing: border-box;
+  max-width: var(--width-content-wide);
+  margin: 0 auto;
+  padding: var(--space-5);
+  color: var(--color-on-surface);
+}
+.game {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-on-surface);
+  color: var(--color-surface);
+}
+.field {
+  position: absolute;
+  inset: 0;
+}
+.ship,
+.rock {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--color-primary);
+}
+.ship {
+  left: 46%;
+  top: 60%;
+  width: 8%;
+  aspect-ratio: 1;
+}
+.rock {
+  width: 5%;
+  aspect-ratio: 1;
+  background: var(--color-surface);
+  opacity: 0.6;
+}
+.rock:nth-child(2) {
+  left: 18%;
+  top: 22%;
+}
+.rock:nth-child(3) {
+  left: 70%;
+  top: 14%;
+}
+.rock:nth-child(4) {
+  left: 84%;
+  top: 54%;
+}
+.state {
+  position: absolute;
+  left: var(--space-4);
+  top: var(--space-3);
+  margin: 0;
+  font-weight: 700;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.session,
+.ended {
+  margin: var(--space-3) 0 0;
+  color: var(--color-muted-text);
+  overflow-wrap: anywhere;
+}
