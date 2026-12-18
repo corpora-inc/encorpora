@@ -27,5 +27,6 @@
     }
   },
   "media": { "image": "media/card.svg" },
-  "burn": "standard"
+  "burn": "standard",
+  "stress": false
 }

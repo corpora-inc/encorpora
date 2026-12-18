@@ -240,11 +240,14 @@ export function safeVar(side: SideName): string {
 }
 
 /** The four of them, for a stylesheet that wants all four sides. */
+// Marked pure so a bundle that never reads these drops them: the arcade frame
+// may not ship any `env(safe-area-inset-*)` text at all (see
+// `games/horde/src/shell.ts`). Every pack that reads them keeps them as before.
 export const SAFE_VARS: Readonly<Record<SideName, string>> = {
-  top: safeVar("top"),
-  right: safeVar("right"),
-  bottom: safeVar("bottom"),
-  left: safeVar("left"),
+  top: /* @__PURE__ */ safeVar("top"),
+  right: /* @__PURE__ */ safeVar("right"),
+  bottom: /* @__PURE__ */ safeVar("bottom"),
+  left: /* @__PURE__ */ safeVar("left"),
 }
 
 /** What `installSafeArea` hands back. */

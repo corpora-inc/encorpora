@@ -17,7 +17,7 @@ import { startDevhost } from "../../devhost/src/server.ts"
 import { VIEWPORTS, type Viewport, viewportNamed } from "../../devhost/src/viewports.ts"
 import { type Finding, gzipBytes, isFile, kb, readManifest, safeArea, totalSize } from "./files.ts"
 import { colours, decodePng, difference } from "./png.ts"
-import { clippingInFrame, frameTimesInFrame, type Probe, PROBE_SCRIPT } from "./probe.ts"
+import { clippingInFrame, frameTimesInFrame, type Probe, PROBE_SCRIPT, workInFrame } from "./probe.ts"
 
 export const RULES = [
   "manifest",
@@ -43,6 +43,10 @@ export const LIMITS = {
   minFps: 30,
   /** How long an input has to start play. */
   startMs: 2_500,
+  /** Under stress, how long the load has to build before frames are timed. */
+  stressWarmUpMs: 5_000,
+  /** The share of the slowdown the game's own thread must be measured to feel. */
+  throttleFelt: 0.75,
 } as const
 
 export type Result = { readonly rule: Rule; readonly ok: boolean; readonly detail: string; readonly problems: readonly string[] }
@@ -281,7 +285,10 @@ export async function runCheck(options: { gameDir: string; only?: readonly Rule[
       const initialOk = initial <= budget.initial
       record("size", {
         ok: initialOk && total.ok,
-        detail: `initial ${kb(initial)} of ${kb(budget.initial)}; ${total.detail}`,
+        detail:
+          `initial ${kb(initial)} of ${kb(budget.initial)} (fetched by the first frame); ${total.detail}` +
+          `${initial === total.bytes ? "; the game loads all of dist/ before its first frame" : ""}` +
+          "; the card's media count in neither",
         problems: [
           ...(initialOk
             ? []
@@ -431,31 +438,86 @@ export async function runCheck(options: { gameDir: string; only?: readonly Rule[
     // ─── Frame rate on a slow device ─────────────────────────────────────────
 
     if (wanted.has("frame-rate")) {
-      say(`playing on a CPU ${LIMITS.throttle}× slower`)
-      const session = await open({}, phone)
-      await until(5_000, () => drawn(session))
-      const problems: string[] = []
-      if (!(await startPlay(session, phone))) problems.push("play could not be started to time its frames")
-      const throttle = async (target: Page | Frame) => {
-        const cdp = await session.context.newCDPSession(target)
+      // Timed twice when the game declares a stress mode: the first seconds of
+      // ordinary play, and then its heaviest representative load after a
+      // warm-up. Both must hold the rate.
+      const sample = async (label: string, params: Record<string, string>, warmUpMs: number) => {
+        const session = await open(params, phone)
+        await until(5_000, () => drawn(session))
+        const problems: string[] = []
+        if (!(await startPlay(session, phone))) problems.push(`${label}: play could not be started to time its frames`)
+        // The baseline for the slowdown, before slowing: the best of three
+        // runs of a fixed loop in the game's own frame.
+        const before = await session.game.frame.evaluate(workInFrame, { ms: 100 })
+        const cdp = await session.context.newCDPSession(session.page)
         await cdp.send("Emulation.setCPUThrottlingRate", { rate: LIMITS.throttle })
+        // A game frame in a process of its own would need its own session.
+        // Playwright refuses one for a frame that shares the page's process,
+        // and then the page's throttle is the game's; the loop below says which.
+        const ownProcess = await session.context.newCDPSession(session.game.frame).then(
+          async (own) => {
+            await own.send("Emulation.setCPUThrottlingRate", { rate: LIMITS.throttle })
+            return "a process of its own, throttled on its own session"
+          },
+          (error: unknown) => `the page's process (${error instanceof Error ? error.message.split("\n")[0] : String(error)})`,
+        )
+        await sleep(warmUpMs)
+        // What the main thread did over the timed window, whatever the game is.
+        await cdp.send("Performance.enable")
+        const busy = async () => {
+          const { metrics } = await cdp.send("Performance.getMetrics")
+          return (metrics.find((metric) => metric.name === "TaskDuration")?.value ?? 0) * 1000
+        }
+        const round = () => session.page.evaluate(() => window.devhost.state()?.round ?? null)
+        const roundBefore = await round()
+        const busyBefore = await busy()
+        const times = await session.game.frame.evaluate(frameTimesInFrame, 3_000)
+        const busyMs = (await busy()) - busyBefore
+        const roundAfter = await round()
+        // A game must be in play while it is timed: a round that ended (the
+        // diver fell, a menu came up) would time a lighter screen.
+        if (!roundAfter?.open) problems.push(`${label}: no round was open at the end of the timed window`)
+        else if (roundBefore && roundAfter.ended !== roundBefore.ended) problems.push(`${label}: a round ended while frames were timed`)
+        // The slowed loop only now, after the frames: it holds the game's thread.
+        const after = await session.game.frame.evaluate(workInFrame, { rounds: before.rounds, ms: 0 })
+        const felt = after.ms / Math.max(before.ms, 0.001)
+        if (felt < LIMITS.throttle * LIMITS.throttleFelt) {
+          problems.push(
+            `${label}: the game's frame ran ${felt.toFixed(1)}× slower, not ${LIMITS.throttle}×: the CPU slowdown did not reach it ` +
+              `(the game's frame is in ${ownProcess})`,
+          )
+        }
+        const seconds = times.reduce((sum, time) => sum + time, 0) / 1000
+        const fps = times.length / Math.max(seconds, 0.001)
+        const sorted = [...times].sort((a, b) => a - b)
+        const p90 = sorted[Math.floor(sorted.length * 0.9)] ?? 0
+        if (fps < LIMITS.minFps) {
+          problems.push(`${label}: ${fps.toFixed(0)} frames a second on a CPU ${LIMITS.throttle}× slower; at least ${LIMITS.minFps}`)
+        }
+        problems.push(...session.errors.map((error) => `${label}: ${error}`))
+        await close(session)
+        const perFrame = busyMs / Math.max(times.length, 1)
+        return {
+          problems,
+          felt,
+          perFrame,
+          detail:
+            `${label} ${fps.toFixed(0)} fps, 90th percentile frame ${p90.toFixed(0)} ms, ` +
+            `main thread busy ${perFrame.toFixed(1)} ms a frame, CPU ${felt.toFixed(1)}× slower in the game`,
+        }
       }
-      await throttle(session.page)
-      // A frame in a process of its own is throttled on its own session.
-      await throttle(session.game.frame).catch((error: unknown) => {
-        // Expected when the frame shares the page's process: the page's throttle covers it.
-        console.warn(`[check] the game's frame has no session of its own: ${error instanceof Error ? error.message : String(error)}`)
-      })
-      await sleep(500)
-      const times = await session.game.frame.evaluate(frameTimesInFrame, 3_000)
-      const seconds = times.reduce((sum, time) => sum + time, 0) / 1000
-      const fps = times.length / Math.max(seconds, 0.001)
-      const sorted = [...times].sort((a, b) => a - b)
-      const p90 = sorted[Math.floor(sorted.length * 0.9)] ?? 0
-      if (fps < LIMITS.minFps) problems.push(`${fps.toFixed(0)} frames a second on a CPU ${LIMITS.throttle}× slower; at least ${LIMITS.minFps}`)
-      problems.push(...session.errors)
-      await close(session)
-      record("frame-rate", { ok: problems.length === 0, detail: `${fps.toFixed(0)} fps, 90th percentile frame ${p90.toFixed(0)} ms`, problems })
+      say(`playing on a CPU ${LIMITS.throttle}× slower`)
+      const runs = [await sample("play", {}, 500)]
+      if (manifest.stress === true) {
+        say(`playing under stress on a CPU ${LIMITS.throttle}× slower`)
+        runs.push(await sample("stress", { stress: "1" }, LIMITS.stressWarmUpMs))
+      }
+      const problems = runs.flatMap((run) => run.problems)
+      const [play, stress] = runs
+      // Shown, not judged: a stress mode no heavier than play is the reviewer's to see.
+      const heavier =
+        play && stress ? `; stress is ${(stress.perFrame / Math.max(play.perFrame, 0.001)).toFixed(1)}× play's main-thread work` : ""
+      record("frame-rate", { ok: problems.length === 0, detail: runs.map((run) => run.detail).join("; ") + heavier, problems })
     }
 
     record("network", { ok: network.length === 0, detail: "", problems: [...new Set(network)] })

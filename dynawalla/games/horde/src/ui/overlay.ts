@@ -4,6 +4,7 @@
  */
 import type { Card } from "../game/loadout.ts"
 import type { Question } from "../contract.ts"
+import type { Shell } from "../shell.ts"
 import { applyCardVars } from "./cards.ts"
 import { applyChromeVars, watchChromeVars } from "./layout.ts"
 import { shuffleWithAnswer } from "./shuffle.ts"
@@ -21,6 +22,26 @@ const rgb = (c: [number, number, number]) =>
   `rgb(${Math.round(Math.min(1, c[0]) * 255)},${Math.round(Math.min(1, c[1]) * 255)},${Math.round(Math.min(1, c[2]) * 255)})`
 
 export type SealedResult = { correct: boolean; ms: number; answered: string }
+
+/**
+ * The fourth card where the game does not draw the arithmetic itself (the
+ * arcade). `offer`: open it by solving the host's problem. `carry`: take it in
+ * place of a plain card, and it opens on its own as the run goes on.
+ */
+export type SealOffer = { kind: "offer" | "carry" }
+
+/** One starting weapon on the title screen: earned or not yet. */
+export type LoadoutChoice = { key: string; name: string; unlocked: boolean; chosen: boolean }
+
+/** What the arcade's end-of-run panel adds to the plain one. */
+export type OverExtras = {
+  /** Lines worth a cheer: a new best, a weapon earned. */
+  news?: string[]
+  /** Offer a revive through the host's problem. */
+  revive?: boolean
+  /** The free restart. `null` when play is over and nothing restarts. */
+  again?: string | null
+}
 
 export class Overlay {
   readonly root: HTMLElement
@@ -51,6 +72,7 @@ export class Overlay {
   private overModal: HTMLElement
   private overStats: HTMLElement
   private overTitle: HTMLElement
+  private bannerHeld = 0
 
   private titleModal: HTMLElement
 
@@ -60,6 +82,19 @@ export class Overlay {
   /** How many cards are on screen, so a rotation can re-cut them to fit. */
   private dealt = 3
   private sealedDealt = false
+  private shell: Shell
+  /** The arcade: no sound or pause of our own, offers instead of sums. */
+  private arcade: boolean
+
+  private overNews: HTMLElement
+  private overButtons: HTMLElement
+  private againBtn: HTMLButtonElement
+  private reviveBtn: HTMLButtonElement
+  private titleBest: HTMLElement
+  private titleLoadout: HTMLElement
+  private cache: HTMLElement
+  private cacheFill: HTMLElement
+  private sealCard: HTMLButtonElement | null = null
 
   onPickCard: (i: number) => void = () => {}
   onSealed: (r: SealedResult) => void = () => {}
@@ -68,9 +103,16 @@ export class Overlay {
   onRestart: () => void = () => {}
   onToggleSound: () => void = () => {}
   onTogglePause: () => void = () => {}
+  /** The arcade's sealed card was chosen. */
+  onSealOffer: () => void = () => {}
+  onRevive: () => void = () => {}
+  onChooseLoadout: (key: string) => void = () => {}
 
-  constructor(root: HTMLElement) {
+  constructor(root: HTMLElement, shell: Shell, arcade = false) {
     this.root = root
+    this.shell = shell
+    this.arcade = arcade
+    root.dataset["hzHost"] = arcade ? "arcade" : "dynawalla"
 
     // The stylesheet is a static file and cannot be asserted about, so the
     // numbers that keep this HUD out of the host's two corners live in
@@ -83,9 +125,9 @@ export class Overlay {
     // zeros on precisely the devices that have a notch. The host's measurement
     // arrives through `safeInsets()`; `watchChromeVars` keeps it current
     // through a rotation.
-    applyChromeVars(root)
-    applyCardVars(root, 3, false)
-    this.unwatch = watchChromeVars(root)
+    applyChromeVars(root, shell.insets.current(), shell.chromeTop, shell.publish)
+    applyCardVars(root, 3, false, shell.insets.current(), shell.chromeTop)
+    this.unwatch = watchChromeVars(root, shell.insets, shell.publish)
 
     const hud = h("div", "hz-hud")
     const xp = h("div", "hz-xpbar")
@@ -127,7 +169,20 @@ export class Overlay {
     this.pauseBtn.onclick = (e) => { e.stopPropagation(); this.onTogglePause() }
     corner.append(this.soundBtn, this.pauseBtn)
 
-    hud.append(xp, top, life, this.weps, this.banner, this.subBanner, this.fps, corner)
+    // A sealed cache the child chose to carry, filling as the run goes on.
+    this.cache = h("div", "hz-cache")
+    this.cache.appendChild(h("span", "", "CACHE"))
+    const cacheBar = h("i", "hz-cachebar")
+    this.cacheFill = h("b")
+    cacheBar.appendChild(this.cacheFill)
+    this.cache.appendChild(cacheBar)
+    this.cache.hidden = true
+
+    // The arcade's host owns sound and pausing: two buttons of our own would
+    // be a mute that disagrees with the host's and a pause that the play clock
+    // does not honour.
+    hud.append(xp, top, life, this.weps, this.banner, this.subBanner, this.fps, this.cache)
+    if (!arcade) hud.appendChild(corner)
 
     /* ---- level-up ---- */
     // `hz-picks` is what carries the host-chrome clearance and the computed
@@ -162,7 +217,16 @@ export class Overlay {
     const again = h("button", "hz-btn", "DIVE AGAIN")
     again.type = "button"
     again.onclick = () => this.onRestart()
-    this.overModal.append(this.overTitle, this.overStats, again)
+    this.againBtn = again
+    this.overNews = h("div", "hz-news")
+    this.reviveBtn = h("button", "hz-btn hz-gold", "RISE AGAIN")
+    this.reviveBtn.type = "button"
+    this.reviveBtn.onclick = () => this.onRevive()
+    this.reviveBtn.hidden = true
+    this.overButtons = h("div", "hz-overbtns")
+    this.overButtons.append(this.reviveBtn, again)
+    if (arcade) this.overModal.append(this.overTitle, this.overStats, this.overNews, this.overButtons)
+    else this.overModal.append(this.overTitle, this.overStats, again)
 
     /* ---- title ---- */
     this.titleModal = h("div", "hz-modal hz-open")
@@ -172,11 +236,26 @@ export class Overlay {
     go.type = "button"
     go.onclick = () => this.onStart()
     const hint = h("div", "hz-hint")
-    hint.innerHTML =
-      "<b>DRAG</b> anywhere to swim &nbsp;·&nbsp; <b>WASD</b> or <b>ARROWS</b> on a keyboard<br>" +
-      "Your weapons fire themselves. All you do is move.<br>" +
-      "Swim into a golden <b>CORE</b> — time slows, three numbers ring the spot, and the one you swim to decides what happens next."
-    this.titleModal.append(big, tag, go, hint)
+    this.titleBest = h("div", "hz-best")
+    this.titleLoadout = h("div", "hz-loadout")
+    if (arcade) {
+      // No reading needed to start: the whole screen is the DIVE button, and
+      // the one line under it is how to move.
+      hint.innerHTML = "<b>DRAG</b> to swim &nbsp;·&nbsp; <b>ARROWS</b> or <b>WASD</b><br>Your light fires by itself."
+      this.titleModal.classList.add("hz-tapstart")
+      this.titleModal.onclick = (e) => {
+        if ((e.target as HTMLElement).closest(".hz-loadout")) return
+        this.onStart()
+      }
+      go.onclick = null
+      this.titleModal.append(big, tag, go, hint, this.titleBest, this.titleLoadout)
+    } else {
+      hint.innerHTML =
+        "<b>DRAG</b> anywhere to swim &nbsp;·&nbsp; <b>WASD</b> or <b>ARROWS</b> on a keyboard<br>" +
+        "Your weapons fire themselves. All you do is move.<br>" +
+        "Swim into a golden <b>CORE</b> — time slows, three numbers ring the spot, and the one you swim to decides what happens next."
+      this.titleModal.append(big, tag, go, hint)
+    }
 
     root.append(hud, this.cardModal, this.riftModal, this.overModal, this.titleModal)
   }
@@ -222,7 +301,14 @@ export class Overlay {
     this.fps.textContent = text
   }
 
-  say(text: string, sub: string, colour: string): void {
+  /**
+   * Show a banner. While one said with `holdMs` is up, others wait their turn
+   * out (they are dropped): the finale's words are not cut by a kill it made.
+   */
+  say(text: string, sub: string, colour: string, holdMs = 0): void {
+    const now = performance.now()
+    if (holdMs === 0 && now < this.bannerHeld) return
+    this.bannerHeld = holdMs > 0 ? now + holdMs : 0
     this.banner.textContent = text
     this.banner.style.color = colour
     this.banner.classList.remove("hz-on")
@@ -245,15 +331,16 @@ export class Overlay {
 
   /* --------------------------------------------------------------- cards */
 
-  showCards(cards: Card[], sealed: Question | null, level: number): void {
+  showCards(cards: Card[], sealed: Question | SealOffer | null, level: number): void {
     this.cardTitle.textContent = `LEVEL ${level}`
     this.cardRow.textContent = ""
+    this.sealCard = null
     // How tall a card may be depends on how many are being dealt and on the
     // band the host's chrome leaves behind, so the sizes are worked out here
     // and not by the stylesheet. Kept for the rotation: see `relayout`.
     this.dealt = cards.length + (sealed ? 1 : 0)
     this.sealedDealt = sealed !== null
-    applyCardVars(this.root, this.dealt, this.sealedDealt)
+    this.relayout()
 
     cards.forEach((c, i) => {
       const el = h("button", `hz-card hz-card-r${c.rarity}`)
@@ -272,7 +359,7 @@ export class Overlay {
       this.cardRow.appendChild(el)
     })
 
-    if (sealed) this.cardRow.appendChild(this.buildSealed(sealed))
+    if (sealed) this.cardRow.appendChild("prompt" in sealed ? this.buildSealed(sealed) : this.buildOffer(sealed))
     this.cardModal.classList.add("hz-open")
     const first = this.cardRow.querySelector("button")
     if (first) (first as HTMLElement).focus({ preventScroll: true })
@@ -310,6 +397,51 @@ export class Overlay {
     return el
   }
 
+  /**
+   * The arcade's sealed card. Laid out exactly like the one with a sum on it
+   * (title, a big line, a row, a note), so `cards.ts` budgets it the same way;
+   * the row holds one word where the sum held three answers.
+   */
+  private buildOffer(offer: SealOffer): HTMLElement {
+    const el = h("button", `hz-card hz-sealed hz-card-r2 hz-seal-${offer.kind}`)
+    el.type = "button"
+    el.appendChild(h("div", "hz-card-rarity", "SEALED"))
+    el.appendChild(h("div", "hz-card-title", "SEALED CACHE"))
+    el.appendChild(h("div", "hz-seal-prompt", "?"))
+    const row = h("div", "hz-seal-orbs")
+    row.appendChild(h("span", "hz-orb hz-seal-action", offer.kind === "offer" ? "OPEN" : "KEEP"))
+    el.appendChild(row)
+    el.appendChild(h("div", "hz-seal-note", offer.kind === "offer" ? "SOLVE ONE TO OPEN" : "OPENS AS YOU SURVIVE"))
+    el.onclick = () => this.onSealOffer()
+    this.sealCard = el
+    return el
+  }
+
+  /** The child tried the seal and it stayed shut: no penalty, no second ask. */
+  shutSeal(): void {
+    const el = this.sealCard
+    if (!el) return
+    el.disabled = true
+    el.classList.add("hz-shut")
+    const action = el.querySelector(".hz-seal-action")
+    if (action) action.textContent = "SHUT"
+    const note = el.querySelector(".hz-seal-note")
+    if (note) note.textContent = "PICK A CARD"
+    const first = this.cardRow.querySelector<HTMLElement>("button:not(:disabled)")
+    first?.focus({ preventScroll: true })
+  }
+
+  /** The host could not show a problem: the sealed card becomes a cache to keep. */
+  sealAsCache(): void {
+    const el = this.sealCard
+    if (!el) return
+    el.classList.replace("hz-seal-offer", "hz-seal-carry")
+    const action = el.querySelector(".hz-seal-action")
+    if (action) action.textContent = "KEEP"
+    const note = el.querySelector(".hz-seal-note")
+    if (note) note.textContent = "OPENS AS YOU SURVIVE"
+  }
+
   hideCards(): void {
     this.cardModal.classList.remove("hz-open")
   }
@@ -323,7 +455,7 @@ export class Overlay {
    * from the same `ResizeObserver` that resizes the canvas.
    */
   relayout(): void {
-    applyCardVars(this.root, this.dealt, this.sealedDealt)
+    applyCardVars(this.root, this.dealt, this.sealedDealt, this.shell.insets.current(), this.shell.chromeTop)
   }
 
   /* ---------------------------------------------------------------- rift */
@@ -379,7 +511,7 @@ export class Overlay {
 
   /* ---------------------------------------------------------------- over */
 
-  showOver(stats: { label: string; value: string }[], title: string): void {
+  showOver(stats: { label: string; value: string }[], title: string, extras?: OverExtras): void {
     this.overTitle.textContent = title
     this.overStats.textContent = ""
     for (const s of stats) {
@@ -387,7 +519,98 @@ export class Overlay {
       d.innerHTML = `<b>${s.value}</b><span>${s.label}</span>`
       this.overStats.appendChild(d)
     }
+    if (extras) {
+      // No news given: what the card already says stays (time-up after a run
+      // was counted keeps that run's news).
+      if (extras.news !== undefined) {
+        this.overNews.textContent = ""
+        for (const line of extras.news) this.overNews.appendChild(h("div", "hz-newsline", line))
+        this.overNews.hidden = this.overNews.childElementCount === 0
+      }
+      this.reviveBtn.hidden = extras.revive !== true
+      this.reviveBtn.disabled = false
+      this.againBtn.hidden = extras.again === null
+      if (extras.again) this.againBtn.textContent = extras.again
+    }
     this.overModal.classList.add("hz-open")
+    if (this.arcade) {
+      const first = this.overButtons.querySelector<HTMLElement>("button:not([hidden])")
+      first?.focus({ preventScroll: true })
+    }
+  }
+
+  /** The revive was tried, taken or declined: it is not offered again this run. */
+  withdrawRevive(): void {
+    this.reviveBtn.hidden = true
+    if (!this.againBtn.hidden) this.againBtn.focus({ preventScroll: true })
+  }
+
+  /** While the host's problem is up, the button cannot be pressed twice. */
+  holdRevive(): void {
+    this.reviveBtn.disabled = true
+  }
+
+  /** The host could not show a problem: the revive is offered again. */
+  releaseRevive(): void {
+    this.reviveBtn.disabled = false
+    this.reviveBtn.focus({ preventScroll: true })
+  }
+
+  get overOpen(): boolean {
+    return this.overModal.classList.contains("hz-open")
+  }
+
+  /* -------------------------------------------------------------- arcade */
+
+  /** The play clock: time left to play, from the host. `null` shows the run's own clock. */
+  setTimeLeft(seconds: number | null, warn: boolean): void {
+    this.clock.classList.toggle("hz-left", seconds !== null)
+    this.clock.classList.toggle("hz-warn", warn)
+    if (seconds !== null) this.setClock(seconds)
+  }
+
+  /** A right answer added time: the clock glows for a moment. */
+  celebrateTime(): void {
+    this.clock.classList.remove("hz-gain")
+    void this.clock.offsetWidth
+    this.clock.classList.add("hz-gain")
+  }
+
+  /** The best run and the weapons a child can start with. */
+  setTitleInfo(best: string | null, loadout: readonly LoadoutChoice[]): void {
+    this.titleBest.textContent = best ?? ""
+    this.titleBest.hidden = best === null
+    this.titleLoadout.textContent = ""
+    // Shown from the first one earned: the reward of the last run, waiting.
+    if (!loadout.some((l) => l.unlocked)) {
+      this.titleLoadout.hidden = true
+      return
+    }
+    this.titleLoadout.hidden = false
+    this.titleLoadout.appendChild(h("div", "hz-loadout-label", "BONUS WEAPON"))
+    const row = h("div", "hz-loadout-row")
+    for (const choice of loadout) {
+      if (!choice.unlocked) continue
+      const b = h("button", `hz-chipbtn${choice.chosen ? " hz-chosen" : ""}`, choice.name)
+      b.type = "button"
+      b.setAttribute("aria-pressed", String(choice.chosen))
+      b.onclick = (e) => {
+        e.stopPropagation()
+        this.onChooseLoadout(choice.key)
+      }
+      row.appendChild(b)
+    }
+    this.titleLoadout.appendChild(row)
+  }
+
+  showTitle(): void {
+    this.titleModal.classList.add("hz-open")
+  }
+
+  /** A carried cache, 0 to 1 full; `null` when there is none. */
+  setCache(frac: number | null): void {
+    this.cache.hidden = frac === null
+    if (frac !== null) this.cacheFill.style.width = `${Math.round(Math.max(0, Math.min(1, frac)) * 100)}%`
   }
 
   hideOver(): void {

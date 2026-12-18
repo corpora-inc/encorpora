@@ -62,3 +62,24 @@ test("a dial set to what does not fit keeps the value it had, not the default", 
   assert.deepEqual(problems, ["panel: rate cannot be 9"])
   assert.equal(now.remaining, 30, "the config given is not changed")
 })
+
+test("?play=1 is the player's page: ten metered minutes, 3,000 points, sample problems, kept saves, the whole window", () => {
+  const { config, problems } = configFrom({ stored: { remaining: 30, balance: 5 }, params: new URLSearchParams("play=1") })
+  assert.deepEqual(problems, [])
+  assert.equal(config.layout, "play")
+  assert.equal(config.viewport, "fill")
+  assert.equal(config.metered, true)
+  assert.equal(config.remaining, 600)
+  assert.equal(config.balance, 3000)
+  assert.equal(config.problems, true)
+  assert.equal(config.next, "ask")
+  assert.equal(config.saves, true)
+  // The address still sets any dial on top.
+  assert.equal(configFrom({ params: new URLSearchParams("play=1&remaining=90&scheme=light") }).config.remaining, 90)
+  assert.equal(configFrom({ params: new URLSearchParams("play=0") }).config.layout, "panel")
+})
+
+test("stress is off unless asked for", () => {
+  assert.equal(DEFAULTS.stress, false)
+  assert.equal(configFrom({ params: new URLSearchParams("stress=1") }).config.stress, true)
+})

@@ -67,6 +67,12 @@ export type GameManifest = {
   /** Paths inside the game's directory. */
   readonly media: { readonly image: string; readonly clip?: string }
   readonly burn: keyof typeof BURN_CLASSES
+  /**
+   * The game has a heaviest-representative-load mode, entered when the host's
+   * `settings.stress` is true. The acceptance check times frames in it too.
+   * Written out either way.
+   */
+  readonly stress: boolean
   /** Raised size limits, in compressed bytes, with the reason. */
   readonly budget?: { readonly initial?: number; readonly total?: number; readonly reason: string }
 }
@@ -113,7 +119,19 @@ export function parseManifest(input: unknown): ManifestResult {
   const oneOf = <T extends string>(field: string, value: unknown, allowed: readonly T[]) => {
     if (!allowed.includes(value as T)) fail(`${field} must be one of: ${allowed.join(", ")}`)
   }
+  // skus, awards and events are required even when empty, so that "sells
+  // nothing" is a statement a reviewer reads, not an omission nobody notices:
+  // the kit grants a game only what it declares.
+  const NONE: Record<string, string> = {
+    skus: "the game sells nothing",
+    awards: "the game pays no awards",
+    events: "the game reports no events",
+  }
   const named = (field: string, value: unknown, max: number, each: (name: string, entry: unknown) => void) => {
+    if (value === undefined) {
+      fail(`${field} is missing: write "${field}": {} if ${NONE[field] ?? "there are none"}`)
+      return
+    }
     if (!isRecord(value)) {
       fail(`${field} must be an object, {} for none`)
       return
@@ -129,7 +147,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "problems", "skus", "awards", "events",
-    "media", "burn", "budget",
+    "media", "burn", "stress", "budget",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -245,6 +263,10 @@ export function parseManifest(input: unknown): ManifestResult {
   }
 
   if (!Object.hasOwn(BURN_CLASSES, input["burn"] as string)) fail(`burn must be one of: ${Object.keys(BURN_CLASSES).join(", ")}`)
+
+  // Written out like skus, awards and events: false is a statement too.
+  if (input["stress"] === undefined) fail('stress is missing: write "stress": false if the game has no heaviest-load mode')
+  else if (typeof input["stress"] !== "boolean") fail("stress must be true or false")
 
   const budget = input["budget"]
   if (budget !== undefined) {

@@ -15,6 +15,10 @@ export type Break =
   | "viewports"
   | "inputs"
   | "frame-rate"
+  /** Light in play, too heavy under its declared stress load. */
+  | "frame-rate-stress"
+  /** Ends its round a second after it begins: out of play while timed. */
+  | "frame-rate-idle"
 
 const ROUND_SECONDS = 20
 
@@ -104,13 +108,14 @@ export async function startFixture(broken: Break): Promise<void> {
   // A heavy frame: about 12 ms of real work here, fine on this machine and
   // too slow on one four times slower. Counted in work, not in wall time: a
   // throttled CPU stretches work, but a wait on the clock stays the same length.
-  const workPerFrame = broken === "frame-rate" ? calibrate(12) : 0
+  const heavy = broken === "frame-rate" || (broken === "frame-rate-stress" && arcade.settings.stress)
+  const workPerFrame = heavy ? calibrate(12) : 0
 
   const own = broken === "pause" || broken === "time-up"
   const step = (dt: number) => {
     t += dt
-    if (playing && t - started >= ROUND_SECONDS) endRound()
-    if (broken === "frame-rate" && playing) heavyWork(workPerFrame)
+    if (playing && t - started >= (broken === "frame-rate-idle" ? 1 : ROUND_SECONDS)) endRound()
+    if (heavy && playing) heavyWork(workPerFrame)
     draw()
   }
   if (own) {

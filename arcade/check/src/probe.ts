@@ -87,3 +87,36 @@ export function frameTimesInFrame(ms: number): Promise<number[]> {
     requestAnimationFrame(tick)
   })
 }
+
+/**
+ * Milliseconds a fixed amount of work takes in the game's frame. With no
+ * `rounds`, finds how many rounds take about `ms` here and now. Run before and
+ * after the CPU is slowed, the ratio is the slowdown the game itself feels.
+ * One synchronous loop: nothing else runs on the thread while it is timed.
+ */
+export function workInFrame(arg: { rounds?: number; ms: number }): { rounds: number; ms: number } {
+  const work = (rounds: number) => {
+    let x = 1
+    for (let i = 0; i < rounds; i++) x = (x * 1_103_515_245 + 12_345) % 2_147_483_648
+    return x
+  }
+  const time = (rounds: number) => {
+    const start = performance.now()
+    ;(globalThis as { __sink?: number }).__sink = work(rounds)
+    return performance.now() - start
+  }
+  // The best of three: anything else on the thread (a timer, a frame) only
+  // ever adds. Each loop is long enough to span many of the throttler's
+  // slices, so a slowed thread cannot run one whole between them.
+  const best = (rounds: number) => Math.min(time(rounds), time(rounds), time(rounds))
+  if (arg.rounds !== undefined) return { rounds: arg.rounds, ms: best(arg.rounds) }
+  let rounds = 10_000
+  for (;;) {
+    const spent = time(rounds)
+    if (spent >= arg.ms / 4) {
+      const scaled = Math.round((rounds * arg.ms) / spent)
+      return { rounds: scaled, ms: best(scaled) }
+    }
+    rounds *= 2
+  }
+}
