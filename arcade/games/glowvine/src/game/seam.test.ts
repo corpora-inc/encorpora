@@ -35,7 +35,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
   let revision = 0
   const arcade: Arcade = {
     game: "glowvine",
-    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false },
+    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false, hostClock: true },
     avatar: null,
     get clock() {
       return { remaining: 100, rate: 1, grace: state.grace }
