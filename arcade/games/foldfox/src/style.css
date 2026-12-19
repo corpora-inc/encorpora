@@ -383,12 +383,15 @@ button:focus-visible {
 .title-row {
   margin-top: auto;
   display: flex;
+  justify-content: center;
   gap: 12px;
+  max-width: 100%;
 }
 .tile {
   position: relative;
   display: inline-flex;
   align-items: center;
+  min-width: 0;
   gap: 8px;
   min-height: 52px;
   padding: 6px 16px;
@@ -1484,8 +1487,16 @@ button:focus-visible {
     gap: 8px;
   }
   .tile {
+    gap: 6px;
     padding: 4px 10px;
     font-size: 15px;
+  }
+  .tile .icon {
+    width: 22px;
+    height: 22px;
+  }
+  .tile .dots {
+    display: none;
   }
   .shelf {
     grid-template-columns: repeat(3, 1fr);
