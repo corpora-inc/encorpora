@@ -100,8 +100,12 @@ function band(f: Facets, pts: THREE.Vector2[], zScale: number, y0: number, y1: n
   });
   const end = at(y1);
   if (end) slice.push(end);
-  const g = new THREE.LatheGeometry(slice, Math.max(10, Math.round(f.seg * 1.1)));
-  g.scale(1, 1, zScale);
+  const segments = Math.max(10, Math.round(f.seg * 1.1));
+  const g = new THREE.LatheGeometry(slice, segments);
+  // A coarse lathe's flat sides cut inside its round; on the low tier it is
+  // drawn round its round instead, so nothing worn under it shows through.
+  const out = f.seg <= 8 ? 1 / Math.cos(Math.PI / segments) : 1;
+  g.scale(out, 1, zScale * out);
   return soft(g);
 }
 
@@ -913,8 +917,6 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
   const second = art.colors.second ?? shade(main, -0.1).getStyle();
   const accent = art.colors.accent ?? second;
   const A = trimMat(context, ticks, accent, art.glow);
-  /** Tilted back: the front of a band rides higher than the back. */
-  const TILT = -0.3;
   const tilted = new THREE.Group();
   tilted.rotation.x = TILT;
   g.add(tilted);
@@ -943,32 +945,33 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
       break;
     }
     case "cap": {
-      const reach = Math.PI * 0.42;
-      const r = R * 1.07;
-      tilted.add(new THREE.Mesh(dome(r, reach, 1.0), mat(context, { color: main, stuff: "cloth", side: THREE.DoubleSide })));
-      const e = edge(r, reach);
+      const reach = CAP.reach;
+      const r = R * CAP.r;
+      tilted.add(new THREE.Mesh(dome(r, reach, CAP.tall), mat(context, { color: main, stuff: "cloth", side: THREE.DoubleSide })));
+      const e = edge(r, reach, CAP.tall);
       const band2 = new THREE.Mesh(rib(FINE, e.r * 1.01, 0.008, [1.04, 1, 1]), cloth(context, second));
       band2.position.y = e.y + 0.004;
       tilted.add(band2);
       const button = new THREE.Mesh(ball(FINE, 0.014, [1, 0.6, 1]), cloth(context, second));
-      button.position.y = r * 1.0;
+      button.position.y = r * CAP.tall;
       tilted.add(button);
       // The brim: a soft curved bill.
       const bill = new THREE.Shape();
-      bill.absellipse(0, 0, R * 0.78, R * 0.7, 0, Math.PI, false, 0);
+      // Narrower than the crown and reaching forward.
+      bill.absellipse(0, 0, R * 0.64, R * 0.78, 0, Math.PI, false, 0);
       const brimGeo = puffed(FINE, bill, 0.006, 0.004);
       brimGeo.rotateX(Math.PI / 2);
       const p = brimGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < p.count; i++) p.setY(i, p.getY(i) - p.getX(i) * p.getX(i) * 0.9);
       brimGeo.computeVertexNormals();
       const brim = new THREE.Mesh(brimGeo, cloth(context, second));
-      brim.position.set(0, e.y + 0.004, e.r * 0.78);
-      brim.rotation.x = 0.12;
+      brim.position.set(0, e.y + 0.004, e.r * 0.8);
+      brim.rotation.x = 0.16;
       tilted.add(brim);
       if (art.trim === "stars" || art.glow > 0) {
         const pin = new THREE.Mesh(starGeo(FINE, 0.03, 0.008), A);
         const a = 0.75;
-        pin.position.set(0, r * Math.cos(a), r * Math.sin(a) + 0.006);
+        pin.position.set(0, r * Math.cos(a) * CAP.tall, r * Math.sin(a) + 0.006);
         pin.rotation.x = a - Math.PI / 2;
         tilted.add(pin);
         if (art.glow) {
@@ -1134,7 +1137,85 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
 
 /** How high a dome hat's crown stands over its band, in head radii,
  * tilt included (`buildHeadwear`). */
-const DOME_TOP: Record<string, number> = { beanie: 1.18, cap: 1.02 };
+const DOME_TOP: Record<string, number> = { beanie: 1.18 };
+
+/** Tilted back: the front of a band rides higher than the back. */
+const TILT = -0.3;
+/** The cap's crown: a deep dome (radius `r` × head radius, down to `reach`
+ * from the top, `tall` times as high as wide), so it can sit into big hair. */
+const CAP = { r: 1.07, reach: Math.PI * 0.46, tall: 1.1 };
+
+/** Where a cap sits, in the skull's space, and the hair under it settled.
+ * On a short cut the cap rests on the head. On big hair it sits a little
+ * into it, as a real cap does: the hair's own form is squashed, evenly,
+ * down to a soft ring under the band (so it keeps its round, curly shape),
+ * and whatever is still under the crown lies on the inside of the dome,
+ * where nobody sees it. The cap never rides on top like a bowl. */
+function seatCap(rig: Rig, R: number, scale: number, crownY: number) {
+  const r = R * CAP.r * scale;
+  const tall = CAP.tall * r;
+  const bandY = r * Math.cos(CAP.reach) * CAP.tall;
+  const bandR = r * Math.sin(CAP.reach);
+  const shrink = 1 - 0.03;
+  rig.root.updateMatrixWorld(true);
+  const toSkull = rig.skull.matrixWorld.clone().invert();
+  // Its top a little into the hair.
+  const y = Math.max(R * 0.02, crownY - 0.2 * Math.max(0, crownY - R) - tall);
+  // Skull space to the cap's own (untilted) space.
+  const toCap = new THREE.Matrix4().makeRotationX(-TILT).multiply(new THREE.Matrix4().makeTranslation(0, -y, 0));
+  const q = new THREE.Vector3();
+  const meshes: { mesh: THREE.Mesh; m: THREE.Matrix4 }[] = [];
+  rig.skull.traverseVisible((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.userData.slot !== "hair" || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+    meshes.push({ mesh, m: new THREE.Matrix4().multiplyMatrices(toCap, toSkull).multiply(mesh.matrixWorld) });
+  });
+  // The highest hair beside the crown.
+  let side = -Infinity;
+  for (const { mesh, m } of meshes) {
+    const p = mesh.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      q.fromBufferAttribute(p, i).applyMatrix4(m);
+      if (Math.hypot(q.x, q.z) > bandR && q.y > side) side = q.y;
+    }
+  }
+  // Squash everything above `from` so that hair tops out at the band.
+  const from = bandY - R * 0.4;
+  const top = bandY + R * 0.02;
+  const squash = side > top ? (top - from) / (side - from) : 1;
+  for (const { mesh, m } of meshes) {
+    const back = m.clone().invert();
+    let geometry = mesh.geometry;
+    let p = geometry.attributes.position as THREE.BufferAttribute;
+    let moved = false;
+    for (let i = 0; i < p.count; i++) {
+      q.fromBufferAttribute(p, i).applyMatrix4(m);
+      let change = false;
+      if (squash < 1 && q.y > from) {
+        q.y = from + (q.y - from) * squash;
+        change = true;
+      }
+      if (q.y > bandY && Math.hypot(q.x, q.z) <= bandR) {
+        const k = Math.sqrt((q.x / (1.04 * r)) ** 2 + (q.y / tall) ** 2 + (q.z / r) ** 2);
+        if (k > shrink) {
+          q.multiplyScalar(shrink / k);
+          change = true;
+        }
+      }
+      if (!change) continue;
+      if (!moved) {
+        // Its own copy: the shape may be shared.
+        geometry = mesh.geometry = geometry.clone();
+        p = geometry.attributes.position as THREE.BufferAttribute;
+        moved = true;
+      }
+      q.applyMatrix4(back);
+      p.setXYZ(i, q.x, q.y, q.z);
+    }
+    if (moved) geometry.computeVertexNormals();
+  }
+  return y;
+}
 
 /** The highest hair (still shown) within `within` of the head's axis, in
  * the skull's space. */
@@ -1164,6 +1245,12 @@ export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) 
   if (item.art.shape === "headphones") {
     // Cups stay on the ears; the band rises over the hair.
     g.scale.set(Math.max(1, scale * 0.98), Math.max(1, y / (R * 0.98)), Math.max(1, scale * 0.98));
+  } else if (item.art.shape === "cap") {
+    // A cap grows only part of the way with big hair and sits into it.
+    for (const o of rig.hairTop) o.visible = false;
+    const capScale = 1 + (scale - 1) * 0.65;
+    g.scale.setScalar(capScale);
+    g.position.y = seatCap(rig, R, capScale, y);
   } else {
     g.scale.setScalar(scale);
     g.position.y = y - R * 0.98 * scale;
