@@ -53,6 +53,6 @@
     }
   },
   "stress": true,
-  "media": { "image": "media/card.webp" },
+  "media": { "image": "media/card.webp", "clip": "media/clip.webm" },
   "burn": "standard"
 }
