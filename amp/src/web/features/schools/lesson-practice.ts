@@ -317,7 +317,8 @@ export function lessonFor(key = "5-3-3") {
   if (!book) return null;
   const at = book.groups.findIndex(([last]) => lesson <= last);
   if (at < 0) return null;
-  const [last, target, review, question, explanation, teachingStep] = book.groups[at];
+  const [last, target, review, question, explanation, teachingStep] =
+    book.groups[at];
   return {
     grade,
     unit,

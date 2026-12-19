@@ -224,12 +224,24 @@ function noParentCalls(requests: string[]) {
 
 async function verifyLessonGuide() {
   if (process.env.VITE_AMP_LESSON_GUIDE !== "1") {
-    const {page,close}=await open(fresh(),{guest:true,path:"/schools/lesson-practice/5-3-3"});
-    try{
-      await page.waitForFunction(()=>"ampRouteTable" in window);
-      assert.equal(await page.evaluate(()=> (window as unknown as {ampRouteTable:()=>{path:string}[]}).ampRouteTable().some(r=>r.path.startsWith("/schools/lesson-practice"))),false);
-      assert.equal(await page.locator("[data-share-url]").count(),0);
-    }finally{await close();}
+    const { page, close } = await open(fresh(), {
+      guest: true,
+      path: "/schools/lesson-practice/5-3-3",
+    });
+    try {
+      await page.waitForFunction(() => "ampRouteTable" in window);
+      assert.equal(
+        await page.evaluate(() =>
+          (window as unknown as { ampRouteTable: () => { path: string }[] })
+            .ampRouteTable()
+            .some((r) => r.path.startsWith("/schools/lesson-practice")),
+        ),
+        false,
+      );
+      assert.equal(await page.locator("[data-share-url]").count(), 0);
+    } finally {
+      await close();
+    }
     return;
   }
   // A teacher can prepare a lesson before creating an account.
@@ -317,9 +329,7 @@ async function verifyLessonGuide() {
             .click();
           const csv = await readFile(await (await download).path(), "utf8");
           assert.equal(csv.split("\r\n").length, 303);
-          assert.ok(
-            csv.includes(origin+"/schools/lesson-practice/4-5-3"),
-          );
+          assert.ok(csv.includes(origin + "/schools/lesson-practice/4-5-3"));
         }
       } finally {
         await close();
@@ -714,8 +724,11 @@ async function verifyStudentScreens() {
 }
 try {
   await verifyLessonGuide();
-  console.log("Lesson guide verified",process.env.VITE_AMP_LESSON_GUIDE==="1"?"on":"off");
-  if(!process.argv.includes("--guide-only")) await verifyStudentScreens();
+  console.log(
+    "Lesson guide verified",
+    process.env.VITE_AMP_LESSON_GUIDE === "1" ? "on" : "off",
+  );
+  if (!process.argv.includes("--guide-only")) await verifyStudentScreens();
 } finally {
   await browser.close();
   await vite.close();

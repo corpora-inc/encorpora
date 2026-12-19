@@ -25,7 +25,14 @@ test("all grade 4 and 5 lesson numbers reach live AMP activities", () => {
     books[grade].forEach((book, i) => {
       const unit = i + 1;
       let previous = 0;
-      for (const [end, target, review, question, explanation, step] of book.groups) {
+      for (const [
+        end,
+        target,
+        review,
+        question,
+        explanation,
+        step,
+      ] of book.groups) {
         assert.ok(end > previous);
         assert.notEqual(target, review);
         assert.ok(question && explanation);
@@ -77,9 +84,11 @@ test("a shared address never silently substitutes the default lesson", () => {
   assert.equal(lessonFor("4-5-3")?.target.id, "unit-fraction-multiple-blanks");
 });
 
-
 test("a partial match carries the teacher step and the direct example stands alone", () => {
   assert.equal(lessonFor("5-3-3")?.teachingStep, undefined);
   assert.match(lessonFor("5-2-25")!.teachingStep!, /place the decimal/);
-  assert.equal(lessonFor("5-2-25")?.teachingStep, lessonFor("5-2-27")?.teachingStep);
+  assert.equal(
+    lessonFor("5-2-25")?.teachingStep,
+    lessonFor("5-2-27")?.teachingStep,
+  );
 });

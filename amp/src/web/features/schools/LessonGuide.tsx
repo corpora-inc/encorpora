@@ -15,12 +15,7 @@ import { Select } from "../../ui/Select";
 import { CopyButton } from "../school/parts";
 import { practiceParams } from "../spaces/identity";
 import { PublicFrame } from "./PublicFrame";
-import {
-  books,
-  lessonCount,
-  lessonFor,
-  type Grade,
-} from "./lesson-practice";
+import { books, lessonCount, lessonFor, type Grade } from "./lesson-practice";
 import styles from "./LessonGuide.module.css";
 
 const guide = "/schools/lesson-practice/{-$lesson}";
@@ -81,7 +76,10 @@ const numbers = (count: number) =>
 
 // Keep a measurement together at the end of a line on a phone.
 const measure = (s: string) =>
-  s.replace(/(\d) (km|cm|m|kg|g|mL|L|ft|in|lb|oz)(?=[²³]?[^a-zA-Z]|$)/g, "$1\u00a0$2");
+  s.replace(
+    /(\d) (km|cm|m|kg|g|mL|L|ft|in|lb|oz)(?=[²³]?[^a-zA-Z]|$)/g,
+    "$1\u00a0$2",
+  );
 
 export function LessonGuide() {
   const {
@@ -123,9 +121,9 @@ export function LessonGuide() {
         <div className={styles.intro}>
           <h1 className={styles.title}>Math practice by lesson</h1>
           <p>
-            For the original 2015 Eureka Math sequence in grades 4 and 5.
-            AMP created this guide independently. Check the topic before using
-            it with a different edition.
+            For the original 2015 Eureka Math sequence in grades 4 and 5. AMP
+            created this guide independently. Check the topic before using it
+            with a different edition.
           </p>
         </div>
         <div className={styles.choices}>
@@ -155,7 +153,11 @@ export function LessonGuide() {
               {first === last ? `Lesson ${first}` : `Lessons ${first}–${last}`}
             </p>
             <h2>{target.title}</h2>
-            {teachingStep && !student && <p><strong>Partial fit.</strong> {teachingStep}</p>}
+            {teachingStep && !student && (
+              <p>
+                <strong>Partial fit.</strong> {teachingStep}
+              </p>
+            )}
             <div className={styles.actions}>
               {learnerId ? (
                 <Link
@@ -260,7 +262,8 @@ const guideSheet = (() => {
     books[grade].forEach((book, i) => {
       for (let lesson = 1; lesson <= lessonCount(book); lesson++) {
         const id = `${grade}-${i + 1}-${lesson}`;
-        const { target, review, question, explanation, teachingStep } = lessonFor(id)!;
+        const { target, review, question, explanation, teachingStep } =
+          lessonFor(id)!;
         rows.push([
           String(grade),
           String(i + 1),
