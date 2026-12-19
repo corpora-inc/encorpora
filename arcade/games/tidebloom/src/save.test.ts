@@ -3,10 +3,10 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { SPECIES } from "./core/creatures.ts"
+import { GLOW, SPECIES } from "./core/creatures.ts"
 import { Game } from "./core/game.ts"
 import { LEVELS, type LevelRef, levelSetup } from "./core/levels.ts"
-import { dayBefore, emptySave, endlessOpen, levelOpen, mergeSaves, nextLevelIndex, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells } from "./save.ts"
+import { addFriend, dayBefore, emptySave, endlessOpen, friendsFound, glowsFound, levelOpen, meetGoal, mergeSaves, nextLevelIndex, readSave, recordDaily, recordWin, START_PEARLS, today, totalShells, turnGoals } from "./save.ts"
 
 test("anything unreadable reads as a fresh save, never a throw", () => {
   for (const junk of [null, undefined, 3, "x", [], [1, 2], { lv: 5 }, { lv: { 0: "x" } }, { cove: "no" }, { resume: { mode: "warp" } }]) {
@@ -118,4 +118,33 @@ test("today's pool: a streak grows day after day, and a missed day starts it aga
   assert.equal(save.daily.shells, 3, "a second win the same day keeps the best")
   recordDaily(save, "2027-03-03", 2)
   assert.deepEqual(save.daily, { date: "2027-03-03", shells: 2, streak: 1, days: 4 })
+})
+
+test("a shimmering friend counts as its friend and as a shimmer; goals turn when a run ends", () => {
+  const save = emptySave()
+  addFriend(save, 2)
+  addFriend(save, 2 + GLOW)
+  assert.equal(save.cove[2], 2)
+  assert.equal(save.glow[2], 1)
+  assert.equal(friendsFound(save), 1)
+  assert.equal(glowsFound(save), 1)
+  addFriend(save, 999)
+  assert.equal(friendsFound(save), 1)
+
+  const before = save.goals.list.map((g) => ({ ...g }))
+  assert.equal(meetGoal(save, 1), true)
+  assert.equal(meetGoal(save, 1), false, "a goal pays once")
+  assert.equal(save.goals.done, 1)
+  assert.equal(turnGoals(save), 1)
+  assert.deepEqual(save.goals.list[0], before[0])
+  assert.deepEqual(save.goals.list[2], before[2])
+  assert.notDeepEqual(save.goals.list[1], before[1])
+  assert.deepEqual(save.goals.met, [false, false, false])
+
+  const back = readSave(JSON.parse(JSON.stringify(save)))
+  assert.deepEqual(back.glow, save.glow)
+  assert.deepEqual(back.goals, save.goals)
+  const merged = mergeSaves(emptySave(), save)
+  assert.equal(merged.glow[2], 1)
+  assert.equal(merged.goals.done, 1)
 })

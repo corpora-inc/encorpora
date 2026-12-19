@@ -7,20 +7,21 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Board } from "../core/board.ts"
-import { SPECIES, type Species } from "../core/creatures.ts"
+import { friendOf, GLOW, SPECIES, type Species } from "../core/creatures.ts"
 import { type Daily, dailyMaker, dailyShells } from "../core/daily.ts"
 import { Game, type MoveResult, type Over } from "../core/game.ts"
+import { GOAL_PEARLS, goalProgress, goalText } from "../core/goals.ts"
 import { LEVELS, LEVELS_PER_WORLD, type LevelRef, levelSetup, type Look, shellsFor, WORLDS } from "../core/levels.ts"
 import { parsePool } from "../core/pool.ts"
 import { carefulMove, carelessMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
-import { endlessOpen, friendsFound, levelOpen, nextLevelIndex, OPEN_AFTER, type Resume, today, totalShells } from "../save.ts"
+import { endlessOpen, friendsFound, glowsFound, levelOpen, nextLevelIndex, OPEN_AFTER, type Resume, today, totalShells } from "../save.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawCreature } from "./creatures-art.ts"
 import { h, icon } from "./dom.ts"
 import type { SplashKind } from "./fx.ts"
-import { Hud } from "./hud.ts"
+import { Hud, RUN_GOAL_ICON } from "./hud.ts"
 import { ic, paintIcon } from "./icons.ts"
 import type { Insets } from "./layout.ts"
 import { PlayView } from "./play.ts"
@@ -127,7 +128,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     canvas.width = Math.max(1, Math.round(w * dpr))
     canvas.height = Math.max(1, Math.round(hh * dpr))
     view.resize(w, hh, dpr, insets())
-    hud.place(view.layout.hud, view.layout.wide)
+    hud.place(view.layout.hud, view.layout.wide, view.layout.roomy)
     const b = view.layout.board
     const rs = root.style
     rs.setProperty("--bx", `${b.x}px`)
@@ -210,6 +211,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     screen = "play"
     screenEl.replaceChildren()
     screenEl.hidden = true
+    if (c.kind === "endless") hud.setRunGoals(seam.save.goals.list, seam.save.goals.met)
     hud.show(g)
     refreshHud(0)
     seam.beginRound()
@@ -296,8 +298,22 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       all.flatMap((o) => o.freed.map((f) => f.who)),
       all.reduce((n, o) => n + o.pearls.length, 0),
     )
+    if (current?.kind === "endless") checkRunGoals()
     if (!game.over) seam.keepResume(resumeOf())
     refreshHud(0)
+  }
+
+  /** Endless: a goal met pays its pearls at once, with a word in the pool. */
+  function checkRunGoals(): void {
+    if (!game) return
+    const goals = seam.save.goals
+    for (const [i, goal] of goals.list.entries()) {
+      if (goals.met[i] || goalProgress(game, goal.key) < goal.need) continue
+      if (!seam.meetGoal(i)) continue
+      hud.setRunGoals(goals.list, goals.met)
+      view.goalMet(goalText(goal))
+      sound.good()
+    }
   }
 
   function useHint(): void {
@@ -564,7 +580,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         }
         const u = board.under[i]
         if (u === 1) {
-          const sp = SPECIES[(board.who[i] as number) - 1]
+          const sp = friendOf((board.who[i] as number) - 1)
           if (sp) drawCreature(g, sp, px + cell / 2, py + cell / 2, cell * 0.42, "sleep")
         } else if (u === 2) drawBud(g, px, py, cell, "#ff6fa8")
         else if (u === 3) drawPearl(g, px, py, cell)
@@ -632,9 +648,11 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   function showCove(): void {
     hud.hide()
     const save = seam.save
-    const caption = h("div", { class: "bar-title", text: `${friendsFound(save)} of ${SPECIES.length} friends` })
+    const glows = glowsFound(save)
+    const caption = h("div", { class: "bar-title", text: glows > 0 ? `${friendsFound(save)} of ${SPECIES.length} friends · ${glows} shimmering` : `${friendsFound(save)} of ${SPECIES.length} friends` })
     const portrait = (sp: Species) => {
       const n = save.cove[sp.id] ?? 0
+      const shimmer = (save.glow[sp.id] ?? 0) > 0
       const c = icon(52, (g, s) => {
         if (n > 0) drawCreature(g, sp, s / 2, s / 2 + s * 0.04, s * 0.4, "happy")
         else {
@@ -649,31 +667,71 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       return h(
         "button",
         {
-          class: `friend${n > 0 ? " found" : ""}`,
-          label: n > 0 ? `${sp.name}, freed ${n}` : `A friend not found yet, in ${WORLDS[sp.world]?.name ?? ""}`,
+          class: `friend${n > 0 ? " found" : ""}${shimmer ? " shimmer" : ""}`,
+          label: n > 0 ? `${sp.name}, freed ${n}${shimmer ? ", shimmering found" : ""}` : `A friend not found yet, in ${WORLDS[sp.world]?.name ?? ""}`,
           on: () => {
-            if (n > 0) {
-              sound.freed()
-              caption.textContent = `${sp.name} · ${format(n)}`
-            } else {
-              sound.click()
-              caption.textContent = `Sleeps in ${WORLDS[sp.world]?.name ?? "the sea"}`
-            }
-            const el = screenEl.querySelector(`[data-friend="${sp.id}"]`)
-            el?.classList.remove("wiggle")
-            void (el as HTMLElement | null)?.offsetWidth
-            el?.classList.add("wiggle")
+            if (n > 0) sound.freed()
+            else sound.click()
+            openFriend(sp)
           },
           attrs: { "data-friend": String(sp.id) },
         },
         c,
         n > 1 ? h("span", { class: "friend-count", text: n > 99 ? "99+" : String(n) }) : null,
+        shimmer ? icon(18, (g, s) => drawCreature(g, friendOf(sp.id + GLOW) as Species, s / 2, s / 2, s * 0.22, "happy"), "friend-glow") : null,
       )
     }
     const rows = WORLDS.map((w, i) => h("div", { class: `cove-row ${w.look}` }, ...SPECIES.filter((s) => s.world === i).map(portrait)))
     showDemo("shallows")
     setScreen("cove", h("div", { class: "bar" }, caption, closeX(() => showHome())), h("div", { class: "fill" }, h("div", { class: "cove-grid" }, ...rows)))
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
+  }
+
+  /** A friend's page: who it is, where it sleeps, how often freed, one true thing about it, and its shimmering form. */
+  function openFriend(sp: Species): void {
+    const save = seam.save
+    const n = save.cove[sp.id] ?? 0
+    const shimmer = (save.glow[sp.id] ?? 0) > 0
+    const world = WORLDS[sp.world]?.name ?? "the sea"
+    const big = icon(120, (g, s) => {
+      if (n > 0) drawCreature(g, sp, s / 2, s * 0.54, s * 0.36, "happy", 0.4)
+      else {
+        g.globalAlpha = 0.25
+        g.filter = "brightness(0) invert(1)"
+        drawCreature(g, sp, s / 2, s * 0.54, s * 0.36, "sleep")
+        g.filter = "none"
+        g.globalAlpha = 1
+      }
+    }, "friend-big")
+    const glowArt = icon(64, (g, s) => {
+      const form = friendOf(sp.id + GLOW) as Species
+      if (shimmer) drawCreature(g, form, s / 2, s * 0.54, s * 0.3, "happy", 1.2)
+      else {
+        g.globalAlpha = 0.18
+        g.filter = "brightness(0) invert(1)"
+        drawCreature(g, sp, s / 2, s * 0.54, s * 0.3, "sleep")
+        g.filter = "none"
+        g.globalAlpha = 1
+      }
+    }, "friend-glow-big")
+    menuOpen = true
+    menuEl.hidden = false
+    menuEl.replaceChildren(
+      h(
+        "div",
+        { class: "sheet-card friend-page" },
+        closeX(() => closeMenu()),
+        h("div", { class: "friend-art" }, big, h("div", { class: `friend-form${shimmer ? " found" : ""}`, label: shimmer ? `${sp.name}, shimmering: found` : "Shimmering form: not found yet" }, glowArt)),
+        h(
+          "div",
+          { class: "friend-words" },
+          h("div", { class: "friend-name", text: n > 0 ? sp.name : "Not found yet" }),
+          h("div", { class: "friend-where" }, h("span", { class: "chip-stat", text: world }), n > 0 ? h("span", { class: "chip-stat", text: n === 1 ? "Freed once" : `Freed ${format(n)} times` }) : null),
+          n > 0 ? h("div", { class: "friend-fact", text: sp.fact }) : h("div", { class: "friend-fact", text: `Asleep somewhere in ${world}.` }),
+        ),
+      ),
+    )
+    menuEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
 
   // ─── The wardrobe ──────────────────────────────────────────────────────────
@@ -878,7 +936,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   const friendsRow = (list: readonly number[]) => {
     if (list.length === 0) return null
     const unique = [...new Set(list)].slice(0, 6)
-    return h("div", { class: "friends-row", label: `${list.length} friends freed` }, ...unique.map((id) => ic("friend", 34, "icon friend-face", SPECIES[id])))
+    return h("div", { class: "friends-row", label: `${list.length} friends freed` }, ...unique.map((id) => ic("friend", 34, "icon friend-face", friendOf(id))))
   }
 
   function showWon(result: { shells: number; pearls: number; newShells: number }): void {
@@ -1023,7 +1081,9 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   function showSummary(): void {
     const g = game
     if (!g) return
+    const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
     const r = seam.finishRun(g.score)
+    const pearls = r.pearls + met.length * GOAL_PEARLS
     hud.hide()
     view.interactive = false
     const card = h(
@@ -1038,8 +1098,9 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-stats" },
           r.best && g.score > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : h("span", { class: "chip-stat", text: `Best ${format(seam.save.best)}` }),
-          r.pearls > 0 ? h("span", { class: "chip-stat" }, ic("pearl", 18), h("span", { text: `+${r.pearls}` })) : null,
+          pearls > 0 ? h("span", { class: "chip-stat" }, ic("pearl", 18), h("span", { text: `+${pearls}` })) : null,
         ),
+        met.length > 0 ? h("div", { class: "goals-met", label: `Goals met: ${met.map(goalText).join(", ")}` }, ...met.map((goal) => h("span", { class: "chip-stat goal-met" }, ic(RUN_GOAL_ICON[goal.key], 18), h("span", { text: "✓" })))) : null,
         friendsRow(g.friends),
       ),
       h(
@@ -1185,11 +1246,13 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     relayout?: () => void
     aim?: (touch: boolean) => { from: { x: number; y: number }; to: { x: number; y: number } } | null
     level?: (n: number) => void
+    endless?: () => void
   }
   const holder = globalThis as { tidebloomTest?: Test }
   const test: Test = holder.tidebloomTest ?? {}
   holder.tidebloomTest = test
   test.relayout = () => resize()
+  test.endless = () => startEndless()
   test.level = (n) => {
     const level = LEVELS[n - 1]
     if (level) startLevel(level)

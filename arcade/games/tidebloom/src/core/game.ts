@@ -9,7 +9,7 @@
 // clear into every tray.
 
 import { Board, type Cell, type Outcome, PEARL, SLEEPER } from "./board.ts"
-import { SPECIES, WILD_WEIGHT } from "./creatures.ts"
+import { friendOf, GLOW, glowChance, SPECIES, WILD_WEIGHT } from "./creatures.ts"
 import { canPlaceAll, type DealKind, deal } from "./dealer.ts"
 import { Rng } from "./rng.ts"
 import { CRUST, type Pool, POOLS, SHAPES } from "./shapes.ts"
@@ -97,6 +97,8 @@ type Snapshot = {
   kelp: number
   pearls: number
   tides: number
+  topSwell: number
+  bestLines: number
   over: Over | null
   friends: number[]
 }
@@ -127,6 +129,9 @@ export class Game {
   pearls = 0
   /** Times the tide came in because nothing fit (each costs a shell). */
   tides = 0
+  /** The highest swell reached, and the most lines cleared at once (endless goals). */
+  topSwell = 0
+  bestLines = 0
   over: Over | null = null
   /** A wave was called this game (a revive). */
   revived = false
@@ -228,8 +233,10 @@ export class Game {
     const cleared = lineCount > 0 || outcome.removed.length > 0 || outcome.cracked.length > 0
     const before = this.swell
     let clearPoints = 0
+    this.bestLines = Math.max(this.bestLines, lineCount)
     if (cleared) {
       this.swell = Math.min(SWELL_MAX, this.swell + 1)
+      this.topSwell = Math.max(this.topSwell, this.swell)
       this.tide = TIDE
       clearPoints = lineCount > 0 ? 10 * lineCount * lineCount * this.swell : 3 * (outcome.removed.length + outcome.cracked.length) * this.swell
     } else {
@@ -288,7 +295,9 @@ export class Game {
     if (open.length === 0) return out
     if (b.count(SLEEPER) < 2 && this.rng.next() < 0.5) {
       const cell = this.rng.pick(open)
-      const who = wildSpecies(this.rng)
+      const wild = wildSpecies(this.rng)
+      // Deep in a run a friend may wash in shimmering.
+      const who = this.rng.next() < glowChance(this.score) ? wild + GLOW : wild
       b.setUnder(cell.x, cell.y, SLEEPER, who)
       out.push({ ...cell, kind: SLEEPER, who })
     }
@@ -423,6 +432,8 @@ export class Game {
       kelp: s.kelp,
       pearls: s.pearls,
       tides: s.tides,
+      topSwell: s.topSwell,
+      bestLines: s.bestLines,
       over: s.over,
       friends: s.friends,
     })
@@ -453,6 +464,8 @@ export class Game {
       kelp: this.kelp,
       pearls: this.pearls,
       tides: this.tides,
+      topSwell: this.topSwell,
+      bestLines: this.bestLines,
       over: this.over,
       friends: [...this.friends],
     }
@@ -486,6 +499,8 @@ export class Game {
     this.kelp = s.kelp
     this.pearls = s.pearls
     this.tides = s.tides
+    this.topSwell = s.topSwell
+    this.bestLines = s.bestLines
     this.over = s.over
     this.friends = s.friends
     return true
@@ -510,6 +525,8 @@ export class Game {
       kelp: this.kelp,
       pearls: this.pearls,
       tides: this.tides,
+      topSwell: this.topSwell,
+      bestLines: this.bestLines,
       revived: this.revived,
       friends: [...this.friends],
     }
@@ -544,9 +561,11 @@ export class Game {
     this.kelp = n("kelp")
     this.pearls = n("pearls")
     this.tides = n("tides", 999)
+    this.topSwell = n("topSwell", SWELL_MAX)
+    this.bestLines = n("bestLines", 32)
     this.revived = d["revived"] === true
     const friends = d["friends"]
-    this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && f >= 0 && f < SPECIES.length).slice(0, 200) : []
+    this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && friendOf(f) !== undefined).slice(0, 200) : []
     this.undoStack.length = 0
     this.over = null
     if (this.tray.every((x) => x === null)) this.refill()
@@ -575,6 +594,8 @@ export type GameData = {
   kelp: number
   pearls: number
   tides?: number
+  topSwell?: number
+  bestLines?: number
   revived: boolean
   friends: number[]
 }

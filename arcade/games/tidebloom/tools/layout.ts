@@ -7,7 +7,7 @@
 //
 // Mounts the built game in the development host, as AMP mounts it, in the
 // check's Chromium. Walks the screens a child sees (the title, the levels,
-// the cove, the wardrobe and each of its shelves, a pool in play, held by
+// the cove and a friend's page, the wardrobe and each of its shelves, a pool in play, held by
 // the host's pause, its menu, a level won with the treasure clam, the moment
 // after a problem, the card after it, no room with the wave on offer, a pool
 // carried on after a wave, the endless summary, a level won carelessly with
@@ -102,7 +102,9 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
   }
   const px = (n: number) => Math.round(n)
   const problems: string[] = []
-  const controls = [...document.querySelectorAll("button")].filter(shown)
+  // An open sheet takes every touch: the controls behind it cannot be reached, so only its own count.
+  const modal = [...document.querySelectorAll("[data-modal]")].find(shown)
+  const controls = [...(modal ?? document).querySelectorAll("button")].filter(shown)
   for (const el of controls) {
     const rect = el.getBoundingClientRect()
     const clip = box(el)
@@ -241,6 +243,10 @@ async function main(): Promise<void> {
     await click(".tile.cove")
     await game().waitForSelector(".screen.cove")
     await sweep("cove")
+    await click(".friend >> nth=0")
+    await game().waitForSelector(".friend-page")
+    await sweep("friend, not found")
+    await page.keyboard.press("Escape")
     await page.keyboard.press("Escape")
 
     await click(".tile.style")
@@ -333,10 +339,19 @@ async function main(): Promise<void> {
     await page.waitForTimeout(400)
     await sweep("won, careless")
 
-    // A new endless run, played carelessly until nothing fits; the wave's problem missed.
+    // A friend's page in the cove.
     await click(".result-card.won .round")
     await game().waitForSelector(".screen.map")
     await page.keyboard.press("Escape")
+    await click(".tile.cove")
+    await game().waitForSelector(".screen.cove")
+    await click(".friend.found >> nth=0")
+    await game().waitForSelector(".friend-page")
+    await sweep("friend")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+
+    // A new endless run, played carelessly until nothing fits; the wave's problem missed.
     await click(".tile.endless")
     await game().waitForSelector(".hud:not([hidden])")
     await pilot("careless")

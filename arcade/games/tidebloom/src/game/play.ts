@@ -12,7 +12,7 @@
 // move, and only what moves is drawn each frame.
 
 import { BUD, type Outcome, PEARL, SLEEPER } from "../core/board.ts"
-import { SPECIES } from "../core/creatures.ts"
+import { friendOf, SPECIES, type Species } from "../core/creatures.ts"
 import { type Game, type MoveResult, type Over, SWELL_MAX } from "../core/game.ts"
 import type { Look } from "../core/levels.ts"
 import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
@@ -246,7 +246,7 @@ export class PlayView {
         if (b.grid.isSolid(x, y) && !skip.has(i)) continue
         const u = b.under[i]
         if (u === SLEEPER) {
-          const sp = SPECIES[(b.who[i] as number) - 1]
+          const sp = friendOf((b.who[i] as number) - 1)
           if (sp) drawSleeper(g, sp, x * cell, y * cell, cell, looks.pool.sand[1], false)
         } else if (u === BUD) drawBud(g, x * cell, y * cell, cell, "#ff6fa8")
         else if (u === PEARL) drawPearl(g, x * cell, y * cell, cell)
@@ -272,7 +272,7 @@ export class PlayView {
         const mask = mat === CRUST ? 0 : maskOf(same(i), x, y)
         g.drawImage(this.sprites.tile(looks.pieces, mat, mask, cell * this.dpr, b.isHard(x, y)), x * cell, y * cell, cell, cell)
         if (b.under[i] === SLEEPER) {
-          const sp = SPECIES[(b.who[i] as number) - 1]
+          const sp = friendOf((b.who[i] as number) - 1)
           if (sp) drawSleeper(g, sp, x * cell, y * cell, cell, looks.pool.sand[1], true)
         } else if (b.under[i] === BUD) {
           g.fillStyle = "rgba(255,120,180,0.9)"
@@ -573,12 +573,19 @@ export class PlayView {
     this.trayFit = { w, h }
   }
 
-  /** A piece's cell in the tray: as big as the hand allows, never bigger than most of a pool cell. */
-  private traySize(): number {
+  /**
+   * A piece's cell in the tray: as big as its own slot allows, up to most of a
+   * pool cell, so small fingers have something to hold. Without a slot: the
+   * size that fits every piece in the tray.
+   */
+  private traySize(slot?: number): number {
     const l = this.layout
-    const r = l.slots[0] as Rect
-    const room = Math.min((r.w - 14) / this.trayFit.w, (r.h - 14) / this.trayFit.h)
-    return Math.max(8, Math.min(l.cell * 0.74, room))
+    const r = l.slots[slot ?? 0] as Rect
+    const id = slot === undefined ? undefined : this.game?.tray[slot]
+    const shape = id === null || id === undefined ? undefined : SHAPES[id]
+    const fit = shape ? { w: Math.max(2, shape.w), h: Math.max(2, shape.h) } : this.trayFit
+    const room = Math.min((r.w - 14) / fit.w, (r.h - 14) / fit.h)
+    return Math.max(8, Math.min(l.cell * 0.9, room))
   }
 
   private slotOrigin(slot: number, shape: Shape, size: number): { x: number; y: number } {
@@ -593,11 +600,15 @@ export class PlayView {
     // The title's pool plays itself: its pieces drop in from above, with no tray.
     if (this.demo) return
     // A shallow dish of light under each piece.
-    const unit = this.traySize()
     for (let i = 0; i < 3; i++) {
       const r = l.slots[i] as Rect
-      const rw = Math.min(r.w / 2 - 3, (this.trayFit.w * unit) / 2 + unit * 0.55)
-      const rh = Math.min(r.h / 2 - 3, (this.trayFit.h * unit) / 2 + unit * 0.55)
+      const unit = this.traySize(i)
+      const id = game.tray[i]
+      const shape = id === null || id === undefined ? undefined : SHAPES[id]
+      const fw = Math.max(2, shape?.w ?? 2)
+      const fh = Math.max(2, shape?.h ?? 2)
+      const rw = Math.min(r.w / 2 - 3, (fw * unit) / 2 + unit * 0.55)
+      const rh = Math.min(r.h / 2 - 3, (fh * unit) / 2 + unit * 0.55)
       const cx = r.x + r.w / 2
       const cy = r.y + r.h / 2
       const glow = g.createRadialGradient(cx, cy, 2, cx, cy, Math.max(rw, rh))
@@ -614,7 +625,7 @@ export class PlayView {
       if (this.keySlot === i) continue
       const shape = SHAPES[id] as Shape
       const fits = game.canPlace(i)
-      const size = this.traySize()
+      const size = this.traySize(i)
       const o = this.slotOrigin(i, shape, size)
       const wash = Math.min(1, (this.dealt[i] as number) / 0.35)
       const dx = this.calm ? 0 : (1 - easeBack(Math.max(0, wash))) * l.cell * 2.5
@@ -636,7 +647,7 @@ export class PlayView {
     if (!d) {
       for (const gl of this.glides) {
         const p = easeBack(Math.min(1, gl.t / gl.life))
-        const size = this.traySize()
+        const size = this.traySize(gl.slot)
         const home = this.slotOrigin(gl.slot, gl.shape, size)
         const s = gl.scale + (size - gl.scale) * p
         const x = gl.x + (home.x - gl.x) * p
@@ -647,7 +658,7 @@ export class PlayView {
     }
     const l = this.layout
     const grow = ease(Math.min(1, d.t / 0.12))
-    const size = this.traySize() + (l.cell * 0.96 - this.traySize()) * grow
+    const size = this.traySize(d.slot) + (l.cell * 0.96 - this.traySize(d.slot)) * grow
     const { x, y } = this.dragOrigin(d, size)
     // Shadow, then the piece, lifted.
     g.fillStyle = "rgba(0, 20, 40, 0.25)"
@@ -782,7 +793,7 @@ export class PlayView {
 
     // Friends wake and swim to the cove; buds bloom; pearls and kelp.
     for (const f of out.freed) {
-      const sp = SPECIES[f.who]
+      const sp = friendOf(f.who)
       if (!sp) continue
       const r = this.cellRect(f.x + 0.5, f.y + 0.5)
       const d = Math.abs(f.x - centre.x) + Math.abs(f.y - centre.y)
@@ -828,7 +839,7 @@ export class PlayView {
   }
 
   private pendingNotes: { at: number; i: number }[] = []
-  private pendingFlights: { at: number; sp: (typeof SPECIES)[number]; x: number; y: number; tx: number; ty: number }[] = []
+  private pendingFlights: { at: number; sp: Species; x: number; y: number; tx: number; ty: number }[] = []
   private pendingSounds: { at: number; play: () => void }[] = []
   private pendingSwell: { at: number; level: number } | null = null
 
@@ -885,6 +896,14 @@ export class PlayView {
     this.dirty = true
   }
 
+  /** Endless: a run goal met. Its words rise over the pool. */
+  goalMet(text: string): void {
+    const l = this.layout
+    this.fx.float(`Goal! ${text}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, "#ffe27a", Math.min(l.board.w / 13, l.cell * 0.55), true, "goal")
+    this.fx.ripple(l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, l.cell * 1.6, "rgba(255, 226, 122, 0.9)", 0.7)
+    this.dirty = true
+  }
+
   /** A wave (a revive) came in. */
   showWave(out: Outcome): void {
     this.refresh()
@@ -910,7 +929,7 @@ export class PlayView {
     this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float("The tide!", l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word") })
     const target = this.hooks.flyTarget()
     for (const f of out.freed) {
-      const sp = SPECIES[f.who]
+      const sp = friendOf(f.who)
       if (!sp) continue
       const r = this.cellRect(f.x + 0.5, f.y + 0.5)
       this.pendingFlights.push({ at: this.time + at + lead(f) * 0.03 + 0.05, sp, x: r.x, y: r.y, tx: target.x, ty: target.y })
@@ -1100,7 +1119,7 @@ export class PlayView {
 
   private glideHome(d: Drag): void {
     const l = this.layout
-    const size = this.traySize() + (l.cell * 0.96 - this.traySize()) * ease(Math.min(1, d.t / 0.12))
+    const size = this.traySize(d.slot) + (l.cell * 0.96 - this.traySize(d.slot)) * ease(Math.min(1, d.t / 0.12))
     const o = this.dragOrigin(d, size)
     this.glides.push({ slot: d.slot, shape: d.shape, x: o.x, y: o.y, scale: size, t: 0, life: GLIDE_LIFE })
     if (d.moved) this.sound.back()
@@ -1249,7 +1268,7 @@ export class PlayView {
     if (!m) return
     const shape = SHAPES[game.tray[m[0]] ?? -1]
     if (!shape) return
-    this.demoFly = { move: m, t: 0, from: this.slotOrigin(m[0], shape, this.traySize()) }
+    this.demoFly = { move: m, t: 0, from: this.slotOrigin(m[0], shape, this.traySize(m[0])) }
   }
 
   /**

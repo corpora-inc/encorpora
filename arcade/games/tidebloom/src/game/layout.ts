@@ -11,6 +11,8 @@ export type Insets = { top: number; right: number; bottom: number; left: number 
 
 export type Layout = {
   readonly wide: boolean
+  /** Upright with height to spare: a larger bar. */
+  readonly roomy: boolean
   readonly board: Rect
   readonly cell: number
   readonly hud: Rect
@@ -24,6 +26,8 @@ export type Layout = {
 export const MAX_CELL = 68
 /** The bar: one row and a strip of goals upright; a column when wide. */
 export const HUD_TALL = 96
+/** On a tall phone, where the pool is as wide as it can be, the bar takes some of the spare height. */
+export const HUD_ROOMY = 116
 export const HUD_WIDE_MIN = 136
 
 /**
@@ -42,10 +46,13 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
   const wide = width > height * 1.15
 
   if (!wide) {
-    const hud: Rect = { x: left, y: top, w: W, h: HUD_TALL }
-    // The tray takes about a fifth of what is left, at least enough to grab.
-    const avail = H - HUD_TALL - pad
-    const trayH = Math.max(96, Math.min(190, Math.round(avail * 0.25)))
+    // A tall phone: the pool is as wide as the screen, so the spare height goes to the bar and the tray.
+    const roomy = H - W - HUD_ROOMY - 190 > 40
+    const hudH = roomy ? HUD_ROOMY : HUD_TALL
+    const hud: Rect = { x: left, y: top, w: W, h: hudH }
+    // The tray takes about a quarter of what is left, at least enough to grab.
+    const avail = H - hudH - pad
+    const trayH = Math.max(96, Math.min(roomy ? 240 : 190, Math.round(avail * (roomy ? 0.3 : 0.25))))
     const boardMax = avail - trayH - pad
     const cell = Math.max(10, Math.min(MAX_CELL, Math.floor(Math.min(W / cols, boardMax / rows))))
     const bw = cell * cols
@@ -58,7 +65,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
     const x0 = left + (W - slotW * 3) / 2
     const slots = [0, 1, 2].map((i) => ({ x: x0 + i * slotW, y: tray.y, w: slotW, h: tray.h }))
     const trayCell = Math.max(8, Math.min(cell * 0.62, (slotW - 8) / 5, (tray.h - 8) / 5))
-    return { wide, board, cell, hud, tray, slots, trayCell }
+    return { wide, roomy, board, cell, hud, tray, slots, trayCell }
   }
 
   if (mode === "title") {
@@ -71,7 +78,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
     const hud: Rect = { x: left, y: top, w: uiW, h: H }
     const tray: Rect = { x: right, y: top, w: 0, h: H }
     const slots = [0, 1, 2].map(() => ({ ...tray }))
-    return { wide, board, cell, hud, tray, slots, trayCell: cell * 0.6 }
+    return { wide, roomy: false, board, cell, hud, tray, slots, trayCell: cell * 0.6 }
   }
 
   // Wide: bar | pool | tray.
@@ -88,7 +95,7 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
   const slotH = tray.h / 3
   const slots = [0, 1, 2].map((i) => ({ x: tray.x, y: tray.y + i * slotH, w: tray.w, h: slotH }))
   const trayCell = Math.max(8, Math.min(cell * 0.62, (tray.w - 8) / 5, (slotH - 6) / 5))
-  return { wide, board, cell, hud, tray, slots, trayCell }
+  return { wide, roomy: false, board, cell, hud, tray, slots, trayCell }
 }
 
 /** Board cell under a point, fractional. */

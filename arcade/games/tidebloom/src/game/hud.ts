@@ -3,8 +3,9 @@
 // buttons. No clock: the host's bar shows the time left. Upright it is a bar
 // over the pool; wide it is a column beside it.
 
-import { SPECIES } from "../core/creatures.ts"
+import { friendOf } from "../core/creatures.ts"
 import { type Game, type GoalKind, TIDE } from "../core/game.ts"
+import { type GoalKey, goalProgress, goalText, type RunGoal } from "../core/goals.ts"
 import { shellsByLines, twoLine } from "../core/levels.ts"
 import { h } from "./dom.ts"
 import { ic, type IconName } from "./icons.ts"
@@ -36,6 +37,8 @@ export class Hud {
   private readonly lineShells: HTMLElement[]
   private readonly clockNum: HTMLElement
   private chips = new Map<GoalKind, { el: HTMLElement; num: HTMLElement; shown: number }>()
+  /** Endless: the three run goals. */
+  private runGoals: { goal: RunGoal; el: HTMLElement; num: HTMLElement; met: boolean; shown: string }[] = []
   private shownScore = -1
   private scoreTarget = 0
   private scoreShown = 0
@@ -67,7 +70,7 @@ export class Hud {
     )
   }
 
-  place(rect: Rect, wide: boolean): void {
+  place(rect: Rect, wide: boolean, roomy = false): void {
     const s = this.root.style
     s.left = `${Math.round(rect.x)}px`
     s.top = `${Math.round(rect.y)}px`
@@ -75,12 +78,38 @@ export class Hud {
     s.height = `${Math.round(rect.h)}px`
     this.root.classList.toggle("wide", wide)
     this.root.classList.toggle("tall", !wide)
+    this.root.classList.toggle("roomy", roomy)
+    this.fit()
+  }
+
+  /** Endless: the run's three goals, and which are met. Call before `show`, and again when one is met. */
+  setRunGoals(list: readonly RunGoal[], met: readonly boolean[]): void {
+    const same = this.runGoals.length === list.length && this.runGoals.every((r, i) => r.goal === list[i])
+    if (same) {
+      for (const [i, r] of this.runGoals.entries()) {
+        const now = met[i] === true
+        if (now && !r.met) {
+          r.el.classList.add("done")
+          r.el.classList.remove("bump")
+          void r.el.offsetWidth
+          r.el.classList.add("bump")
+        }
+        r.met = now
+      }
+      return
+    }
+    this.runGoals = list.map((goal, i) => {
+      const num = h("span", { class: "chip-num" })
+      const el = h("div", { class: `chip run-goal${met[i] ? " done" : ""}`, label: goalText(goal) }, ic(RUN_GOAL_ICON[goal.key], 20, "icon chip-icon"), num)
+      return { goal, el, num, met: met[i] === true, shown: "" }
+    })
   }
 
   show(game: Game): void {
     this.root.hidden = false
     this.goals.replaceChildren()
     this.chips.clear()
+    if (game.mode === "endless") for (const r of this.runGoals) this.goals.append(r.el)
     for (const goal of game.goals) {
       const num = h("span", { class: "chip-num" })
       const first = game.mode === "level" && goal.kind === "free" ? firstFriend(game) : undefined
@@ -92,12 +121,35 @@ export class Hud {
     this.scoreShown = game.score
     this.scoreTarget = game.score
     this.update(game, 0)
+    this.fit()
   }
 
   /** The time left, when the host does not show it; null hides it. */
   clock(text: string | null): void {
-    this.clockEl.hidden = text === null
+    const hide = text === null
+    if (this.clockEl.hidden !== hide) {
+      this.clockEl.hidden = hide
+      this.fit()
+    }
     if (text !== null && this.clockNum.textContent !== text) this.clockNum.textContent = text
+  }
+
+  /** When the bar is crowded (endless goals and a clock on a small screen), the goals drop their pictures. */
+  private fit(): void {
+    if (this.root.hidden) return
+    this.root.classList.remove("tight")
+    const row = this.goals.parentElement as HTMLElement
+    const over = this.root.classList.contains("wide") ? this.root.scrollHeight > this.root.clientHeight + 1 || this.crowdedColumn() : row.scrollWidth > row.clientWidth + 1 || this.goals.scrollWidth > this.goals.clientWidth + 1
+    if (over) this.root.classList.add("tight")
+  }
+
+  /** Wide: whether the column's chips reach down into the tools at its foot. */
+  private crowdedColumn(): boolean {
+    const tools = this.hintButton.parentElement as HTMLElement
+    const top = tools.getBoundingClientRect().top
+    let bottom = 0
+    for (const el of [this.goals, this.swell, this.clockEl, this.pearls, this.moves]) if (!el.hidden) bottom = Math.max(bottom, el.getBoundingClientRect().bottom)
+    return bottom > top - 4
   }
 
   hide(): void {
@@ -164,6 +216,16 @@ export class Hud {
         chip.el.classList.toggle("done", have >= goal.need)
       }
     }
+    if (game.mode === "endless") {
+      for (const r of this.runGoals) {
+        const have = Math.min(r.goal.need, goalProgress(game, r.goal.key))
+        const text = r.met ? "✓" : `${short(have)}/${short(r.goal.need)}`
+        if (text !== r.shown) {
+          r.shown = text
+          r.num.textContent = text
+        }
+      }
+    }
     this.swellNum.textContent = `×${Math.max(1, game.swell)}`
     this.swell.classList.toggle("live", game.swell >= 1)
     this.swell.classList.toggle("high", game.swell >= 3)
@@ -177,8 +239,26 @@ export class Hud {
   }
 }
 
+export const RUN_GOAL_ICON: Record<GoalKey, IconName> = {
+  friends: "friend",
+  swell: "wave",
+  score: "score",
+  lines: "lines",
+  multi: "lines",
+  kelp: "kelp",
+  barnacles: "crust",
+  pearls: "pearl",
+}
+
+/** A number for a small chip: 2500 → "2.5k". */
+function short(n: number): string {
+  if (n < 1000) return String(n)
+  const k = n / 1000
+  return `${k >= 10 ? Math.floor(k) : Math.floor(k * 10) / 10}k`
+}
+
 function firstFriend(game: Game) {
   const b = game.board
-  for (let i = 0; i < b.who.length; i++) if ((b.who[i] as number) > 0) return SPECIES[(b.who[i] as number) - 1]
+  for (let i = 0; i < b.who.length; i++) if ((b.who[i] as number) > 0) return friendOf((b.who[i] as number) - 1)
   return undefined
 }

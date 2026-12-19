@@ -3,8 +3,9 @@
 // JSON, read defensively (a damaged or newer save never breaks the game),
 // merged field by field when two devices both saved.
 
-import { SPECIES } from "./core/creatures.ts"
+import { baseOf, GLOW, SPECIES } from "./core/creatures.ts"
 import type { GameData } from "./core/game.ts"
+import { firstGoals, nextGoal, readGoal, type RunGoal } from "./core/goals.ts"
 import { LEVELS } from "./core/levels.ts"
 
 /** One level: shells (0: never won), fewest moves to win. */
@@ -21,8 +22,11 @@ export type SaveData = {
   /** Endless: the best score and runs played. */
   best: number
   runs: number
-  /** Friends freed, by species. */
+  /** Friends freed, by species; and how many of each were shimmering. */
   cove: number[]
+  glow: number[]
+  /** Endless goals: the three now, which of them this run has met (replaced when it ends), and how many have been done. */
+  goals: { list: RunGoal[]; met: boolean[]; done: number }
   pearls: number
   /** The daily pool: the last day won (YYYY-MM-DD), its shells, the streak of days, days won ever. */
   daily: { date: string; shells: number; streak: number; days: number }
@@ -44,6 +48,8 @@ export const emptySave = (): SaveData => ({
   best: 0,
   runs: 0,
   cove: SPECIES.map(() => 0),
+  glow: SPECIES.map(() => 0),
+  goals: { list: firstGoals(), met: [false, false, false], done: 0 },
   pearls: START_PEARLS,
   daily: { date: "", shells: 0, streak: 0, days: 0 },
   own: [],
@@ -98,6 +104,15 @@ export function readSave(data: unknown): SaveData {
   save.runs = int(d["runs"])
   const cove = d["cove"]
   if (Array.isArray(cove)) save.cove = SPECIES.map((_, i) => int(cove[i], 1e6))
+  const glow = d["glow"]
+  if (Array.isArray(glow)) save.glow = SPECIES.map((_, i) => int(glow[i], 1e6))
+  const goals = d["goals"]
+  if (typeof goals === "object" && goals !== null) {
+    const g = goals as Record<string, unknown>
+    const list = Array.isArray(g["list"]) ? g["list"].map(readGoal) : []
+    const met = Array.isArray(g["met"]) ? [0, 1, 2].map((i) => (g["met"] as unknown[])[i] === true) : [false, false, false]
+    if (list.length === 3 && list.every((x) => x !== null)) save.goals = { list: list as RunGoal[], met, done: int(g["done"], 1e6) }
+  }
   save.pearls = typeof d["pearls"] === "number" ? int(d["pearls"], 9999) : START_PEARLS
   const daily = d["daily"]
   if (typeof daily === "object" && daily !== null) {
@@ -125,6 +140,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.best = Math.max(mine.best, theirs.best)
   out.runs = Math.max(mine.runs, theirs.runs)
   out.cove = mine.cove.map((n, i) => Math.max(n, theirs.cove[i] ?? 0))
+  out.glow = mine.glow.map((n, i) => Math.max(n, theirs.glow[i] ?? 0))
+  out.goals = mine.goals.done >= theirs.goals.done ? mine.goals : theirs.goals
   out.pearls = Math.max(mine.pearls, theirs.pearls)
   out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days: Math.max(mine.daily.days, theirs.daily.days) } : { ...theirs.daily, days: Math.max(mine.daily.days, theirs.daily.days) }
   out.own = [...new Set([...mine.own, ...theirs.own])]
@@ -146,6 +163,36 @@ export function recordWin(save: SaveData, index: number, shells: number, moves: 
 
 export const totalShells = (save: SaveData): number => Object.values(save.lv).reduce((n, r) => n + r.s, 0)
 export const friendsFound = (save: SaveData): number => save.cove.filter((n) => n > 0).length
+export const glowsFound = (save: SaveData): number => save.glow.filter((n) => n > 0).length
+
+/** A friend freed: its count, and the shimmering count when it shimmered. */
+export function addFriend(save: SaveData, id: number): void {
+  const base = baseOf(id)
+  if (base < 0 || base >= save.cove.length) return
+  save.cove[base] = (save.cove[base] ?? 0) + 1
+  if (id >= GLOW) save.glow[base] = (save.glow[base] ?? 0) + 1
+}
+
+/** An endless goal met in this run: true the first time. */
+export function meetGoal(save: SaveData, slot: number): boolean {
+  if (slot < 0 || slot > 2 || save.goals.met[slot]) return false
+  save.goals.met[slot] = true
+  save.goals.done += 1
+  return true
+}
+
+/** A run ended: each goal it met makes way for the next. */
+export function turnGoals(save: SaveData): number {
+  let turned = 0
+  for (let i = 0; i < 3; i++) {
+    if (!save.goals.met[i]) continue
+    const others = save.goals.list.filter((_, j) => j !== i)
+    save.goals.list[i] = nextGoal(save.goals.done + i, others)
+    save.goals.met[i] = false
+    turned += 1
+  }
+  return turned
+}
 export const won = (save: SaveData, index: number) => (save.lv[String(index)]?.s ?? 0) > 0
 
 /** A level is open when it is the first or the one before it is won. */

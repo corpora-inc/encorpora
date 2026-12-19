@@ -16,8 +16,9 @@
 //     An offer not taken stays on offer; nothing is reported after time-up.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
+import { GOAL_PEARLS } from "../core/goals.ts"
 import type { LevelRef } from "../core/levels.ts"
-import { emptySave, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData } from "../save.ts"
+import { addFriend, emptySave, meetGoal, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData, turnGoals } from "../save.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -191,9 +192,7 @@ export class Seam {
 
   /** Friends freed join the cove at once, and pearls picked up are kept, whatever ends the puzzle. */
   bank(friends: readonly number[], pearls: number): void {
-    for (const f of friends) {
-      if (f >= 0 && f < this.save.cove.length) this.save.cove[f] = (this.save.cove[f] ?? 0) + 1
-    }
+    for (const f of friends) addFriend(this.save, f)
     this.visit.friends += friends.length
     if (pearls > 0) this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     if (friends.length > 0 || pearls > 0) void this.store()
@@ -237,11 +236,20 @@ export class Seam {
     const pearls = Math.floor(s / POINTS_PER_PEARL)
     this.save.pearls = Math.min(9999, this.save.pearls + pearls)
     this.save.resume = null
+    turnGoals(this.save)
     this.visit.best = Math.max(this.visit.best, s)
     void this.store()
     if (!this.arcade.over) this.arcade.report("endless-run", { points: Math.min(10_000_000, s) })
     this.endRound(s)
     return { best, pearls }
+  }
+
+  /** An endless goal met: its pearls now; a new goal comes when the run ends. False if it was met already. */
+  meetGoal(slot: number): boolean {
+    if (!meetGoal(this.save, slot)) return false
+    this.save.pearls = Math.min(9999, this.save.pearls + GOAL_PEARLS)
+    void this.store()
+    return true
   }
 
   /** The daily pool won. */

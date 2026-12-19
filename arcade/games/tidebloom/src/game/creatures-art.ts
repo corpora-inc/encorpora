@@ -73,6 +73,44 @@ function shine(g: Ctx, x: number, y: number, r: number): void {
 
 /** A friend at cx, cy, about r in radius. `t` sways the moving parts. */
 export function drawCreature(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: Mood, t = 0): void {
+  if (sp.glow) aura(g, cx, cy, r)
+  drawBody(g, sp, cx, cy, r, mood, t)
+  if (sp.glow) sparkles(g, cx, cy, r, t)
+}
+
+/** A shimmering friend's light. */
+function aura(g: Ctx, cx: number, cy: number, r: number): void {
+  const grad = g.createRadialGradient(cx, cy, r * 0.2, cx, cy, r * 1.45)
+  grad.addColorStop(0, "rgba(255, 244, 190, 0.85)")
+  grad.addColorStop(0.55, "rgba(255, 214, 120, 0.35)")
+  grad.addColorStop(1, "rgba(255, 214, 120, 0)")
+  g.fillStyle = grad
+  g.beginPath()
+  g.arc(cx, cy, r * 1.45, 0, Math.PI * 2)
+  g.fill()
+}
+
+function sparkles(g: Ctx, cx: number, cy: number, r: number, t: number): void {
+  g.save()
+  g.fillStyle = "#fff8d6"
+  for (let k = 0; k < 3; k++) {
+    const a = k * 2.1 + t * 0.8
+    const d = r * (1.05 + 0.1 * Math.sin(t * 3 + k))
+    const x = cx + Math.cos(a) * d
+    const y = cy + Math.sin(a) * d * 0.85
+    const s = r * (0.16 + 0.05 * Math.sin(t * 5 + k * 2))
+    g.beginPath()
+    g.moveTo(x, y - s)
+    g.quadraticCurveTo(x, y, x + s, y)
+    g.quadraticCurveTo(x, y, x, y + s)
+    g.quadraticCurveTo(x, y, x - s, y)
+    g.quadraticCurveTo(x, y, x, y - s)
+    g.fill()
+  }
+  g.restore()
+}
+
+function drawBody(g: Ctx, sp: Species, cx: number, cy: number, r: number, mood: Mood, t: number): void {
   const [a, b, c] = sp.colors
   const wob = Math.sin(t * 6) * 0.08
   g.save()
@@ -544,22 +582,38 @@ export function drawSleeper(g: Ctx, sp: Species, x: number, y: number, c: number
     g.stroke()
     return
   }
+  // Big enough to read at a glance: most of the friend shows above a low mound, with a soft light behind.
+  const glow = g.createRadialGradient(x + c / 2, y + c * 0.5, c * 0.1, x + c / 2, y + c * 0.5, c * 0.55)
+  glow.addColorStop(0, "rgba(255, 255, 255, 0.55)")
+  glow.addColorStop(1, "rgba(255, 255, 255, 0)")
+  g.fillStyle = glow
+  g.fillRect(x, y, c, c)
   g.save()
   g.beginPath()
-  g.rect(x, y, c, c * 0.72)
+  g.rect(x - c * 0.1, y - c * 0.1, c * 1.2, c * 0.9)
   g.clip()
-  drawCreature(g, sp, x + c / 2, y + c * 0.62, c * 0.38, "sleep")
+  drawCreature(g, sp, x + c / 2, y + c * 0.56, c * 0.44, "sleep")
   g.restore()
   g.fillStyle = sand
   g.beginPath()
-  g.ellipse(x + c / 2, y + c * 0.78, c * 0.44, c * 0.17, 0, 0, Math.PI * 2)
+  g.ellipse(x + c / 2, y + c * 0.84, c * 0.48, c * 0.13, 0, 0, Math.PI * 2)
   g.fill()
   g.fillStyle = "rgba(255,255,255,0.35)"
   g.beginPath()
-  g.ellipse(x + c * 0.4, y + c * 0.72, c * 0.2, c * 0.05, 0, 0, Math.PI * 2)
+  g.ellipse(x + c * 0.4, y + c * 0.8, c * 0.2, c * 0.04, 0, 0, Math.PI * 2)
   g.fill()
-  g.fillStyle = "rgba(40, 30, 80, 0.6)"
-  g.font = `800 ${Math.round(c * 0.22)}px ui-rounded, system-ui, sans-serif`
+  // "z z": white with a dark edge, so it reads on any floor.
   g.textAlign = "center"
-  g.fillText("z", x + c * 0.84, y + c * 0.26)
+  g.lineJoin = "round"
+  for (const [dx, dy, size] of [
+    [0.82, 0.2, 0.26],
+    [0.97, 0.04, 0.18],
+  ] as const) {
+    g.font = `900 ${Math.round(c * size)}px ui-rounded, system-ui, sans-serif`
+    g.lineWidth = Math.max(1.5, c * 0.05)
+    g.strokeStyle = "rgba(30, 40, 80, 0.75)"
+    g.strokeText("z", x + c * dx, y + c * dy)
+    g.fillStyle = "#ffffff"
+    g.fillText("z", x + c * dx, y + c * dy)
+  }
 }
