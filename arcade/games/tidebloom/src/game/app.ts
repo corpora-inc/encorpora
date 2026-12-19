@@ -490,8 +490,14 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       ic("play", 28),
       h("span", { class: "play-text" }, h("span", { class: "play-label", text: r ? "Continue" : "Play" }), h("span", { class: "play-sub", text: resumeText ?? `${next.number} · ${next.data.name}` })),
     )
-    const tile = (cls: string, label: string, name: Parameters<typeof ic>[0], text: string, on: () => void, enabled = true) =>
-      h("button", { class: `tile ${cls}${enabled ? "" : " locked"}`, label, disabled: !enabled, on }, enabled ? ic(name, 30) : ic("lock", 30), h("span", { class: "tile-text", text }))
+    const tile = (cls: string, label: string, name: Parameters<typeof ic>[0], text: string, on: () => void, lock: number | null = null, enabled = true) =>
+      h(
+        "button",
+        { class: `tile ${cls}${lock === null ? "" : " locked"}`, label, disabled: lock !== null || !enabled, on },
+        ic(name, 30),
+        h("span", { class: "tile-text", text }),
+        lock === null ? null : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 14), h("span", { text: String(lock) })),
+      )
     setScreen(
       "home",
       h(
@@ -508,8 +514,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "home-row" },
           tile("levels", "Levels", "map", "Levels", () => showMap(next.world)),
-          tile("endless", open ? "Endless" : `Endless: win level ${OPEN_AFTER}`, "endless", open ? (seam.save.best > 0 ? format(seam.save.best) : "Endless") : `Level ${OPEN_AFTER}`, () => startEndless(), open),
-          tile("today", open ? "Today's pool" : `Today's pool: win level ${OPEN_AFTER}`, "today", open ? (dailyDone ? "Done" : "Today") : `Level ${OPEN_AFTER}`, () => startDaily(), open && daily !== null && daily.date === today()),
+          tile("endless", open ? "Endless" : `Endless: win level ${OPEN_AFTER}`, "endless", open && seam.save.best > 0 ? format(seam.save.best) : "Endless", () => startEndless(), open ? null : OPEN_AFTER),
+          tile("today", open ? "Today's pool" : `Today's pool: win level ${OPEN_AFTER}`, "today", open && dailyDone ? "Done" : "Today", () => startDaily(), open ? null : OPEN_AFTER, daily !== null && daily.date === today()),
           tile("cove", "Cove", "cove", `${friendsFound(seam.save)}/${SPECIES.length}`, () => showCove()),
           tile("style", "Wardrobe", "style", "Style", () => showWardrobe()),
         ),

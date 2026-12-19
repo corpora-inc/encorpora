@@ -2,6 +2,8 @@
 // Every screen fits every frame: a phone held either way, a tablet, a laptop.
 //
 //     node tools/layout.ts          (after npm run build)
+//     node tools/layout.ts --wide   the same, in a wide font: Linux runners'
+//                                   fonts are wider than a Mac's
 //
 // Mounts the built game in the development host, as AMP mounts it, in the
 // check's Chromium. Walks the screens a child sees (the title, the levels,
@@ -187,6 +189,9 @@ async function main(): Promise<void> {
       const frame = page.frames().find((f) => f !== page.mainFrame())
       if (!frame) throw new Error("no game frame")
       return frame
+    }
+    if (process.argv.includes("--wide")) {
+      await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
     }
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
     type Test = { pilot?: string | null; lose?: () => void }
