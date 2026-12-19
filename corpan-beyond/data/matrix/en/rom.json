@@ -113,7 +113,31 @@
       ]
     }
   ],
-  "falseFriendSets": [],
+  "falseFriendSets": [
+    {
+      "id": "es-en-classic-1",
+      "items": [
+        "embarazada ≠ embarrassed — embarazada: pregnant; embarrassed: avergonzado/a",
+        "actual ≠ actual — actual (es): current; actual (en): real, verdadero",
+        "asistir ≠ assist — asistir a: to attend; to assist: ayudar",
+        "éxito ≠ exit — éxito: success; exit: salida",
+        "sensible ≠ sensible — sensible (es): sensitive; sensible (en): sensato",
+        "librería ≠ library — librería: bookstore; library: biblioteca",
+        "constipado ≠ constipated — constipado: having a cold; constipated: estreñido",
+        "realizar ≠ realize — realizar: to carry out; to realize (notice): darse cuenta"
+      ],
+      "members": [
+        "es"
+      ],
+      "refs": [
+        {
+          "source": "internal corpus: foundations/multilingualism-transfer.md",
+          "locator": "§3 lexicon — false-friend interference (T2, beginner-weighted); teach as paired contrasts"
+        }
+      ],
+      "note": "Editorial seed inventory of classic pairs; the full es→en inventory is content-PR work. Contrast density tapers with proficiency [MT§3]."
+    }
+  ],
   "fastTrack": false,
   "evidenceGrade": "A",
   "evidenceRefs": [

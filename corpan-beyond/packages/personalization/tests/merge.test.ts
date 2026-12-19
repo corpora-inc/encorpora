@@ -117,3 +117,46 @@ describe("mergeProfile", () => {
     expect(frIds).toContain("vowel-tense-lax");
   });
 });
+
+describe("false-friend inventories", () => {
+  it("are member-scoped: es gets the es→en set, fr gets nothing", () => {
+    const es = plan({ native: "es", known: [], target: "en" });
+    const fr = plan({ native: "fr", known: [], target: "en" });
+    expect(es.falseFriends.map((s) => s.setId)).toContain("es-en-classic-1");
+    expect(fr.falseFriends).toHaveLength(0);
+    const set = es.falseFriends.find((s) => s.setId === "es-en-classic-1");
+    expect(set?.donor).toBe("es");
+    expect(set?.donorGroup).toBe("rom");
+    expect(set?.weight).toBe(1);
+    expect(set?.items.some((i) => i.includes("embarazada"))).toBe(true);
+    expect(set?.refs.length).toBeGreaterThan(0);
+  });
+
+  it("follow donor weight and the noise floor", () => {
+    const strong = plan({
+      native: "ja",
+      known: [{ code: "es", proficiency: "B2", recency: "active" }],
+      target: "en",
+    });
+    const faded = plan({
+      native: "ja",
+      known: [{ code: "es", proficiency: "A1", recency: "dormant" }],
+      target: "en",
+    });
+    const strongSet = strong.falseFriends.find((s) => s.donor === "es");
+    expect(strongSet?.weight).toBeCloseTo(
+      DEFAULT_MERGE_CONFIG.proficiencyWeight.B2 * DEFAULT_MERGE_CONFIG.recencyWeight.active,
+    );
+    // 0.2 × 0.4 = 0.08 sits below the 0.15 noise floor.
+    expect(faded.falseFriends.find((s) => s.donor === "es")).toBeUndefined();
+    // But a heritage language keeps its lexicon weight (E3 floor).
+    const heritage = plan({
+      native: "ja",
+      known: [{ code: "es", proficiency: "A1", recency: "dormant", heritage: true }],
+      target: "en",
+    });
+    expect(heritage.falseFriends.find((s) => s.donor === "es")?.weight).toBe(
+      DEFAULT_MERGE_CONFIG.heritagePhonologyLexiconFloor,
+    );
+  });
+});

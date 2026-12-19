@@ -149,10 +149,38 @@ export function validateCell(cell: TransferCell): string[] {
   for (const [i, p] of cell.negativeProperties.entries()) {
     validateProperty(p, `${pair} negative[${i}]`, errors);
   }
+  const setIds = new Set<string>();
   for (const [i, set] of cell.falseFriendSets.entries()) {
     const where = `${pair} falseFriendSets[${i}]`;
     if (set.id.trim() === "") errors.push(`${where}: empty id`);
+    if (setIds.has(set.id)) errors.push(`${where}: duplicate set id "${set.id}"`);
+    setIds.add(set.id);
     if (set.items.length < 1) errors.push(`${where}: empty item list`);
+    for (const item of set.items) {
+      if (item.trim() === "") errors.push(`${where}: empty item`);
+    }
+    if (set.members !== undefined) {
+      if (set.members.length === 0) {
+        errors.push(`${where}: members present but empty`);
+      }
+      for (const member of set.members) {
+        if (member === cell.target) {
+          errors.push(`${where}: target "${member}" listed as a member`);
+        } else if (
+          member !== cell.l1 &&
+          !(cell.l1Members ?? []).includes(member)
+        ) {
+          errors.push(`${where}: member "${member}" is not in this cell's group`);
+        }
+      }
+    }
+    if (set.refs !== undefined) {
+      for (const ref of set.refs) {
+        if (ref.source.trim() === "") {
+          errors.push(`${where}: evidence ref with empty source`);
+        }
+      }
+    }
   }
   return errors;
 }
