@@ -19,8 +19,9 @@
  * This file imports three.js for types only.
  */
 import type * as THREE from "three";
-import type { RewardItem } from "../rewards/catalog";
+import type { RewardItem, Slot } from "../rewards/catalog";
 import type { Outfit } from "../rewards/outfit";
+import type { AnchorName, FaceState } from "./motion/types";
 
 /** Quality tiers, from a frame-time probe (engine.ts). */
 export type Tier = "high" | "medium" | "low";
@@ -51,17 +52,88 @@ export type LookContext = {
   readonly pixelRatio: { value: number };
 };
 
+/**
+ * The bones a character is moved by (motion/performer.ts). Every look
+ * builds its child on the same plan, so every reaction plays on every look:
+ *
+ * - y is up and the child faces +z. `L` is the screen's left (-x).
+ * - `root` stands on the floor; `pelvis` is its child at the hips; `spine`
+ *   (the chest) hangs from the pelvis; `neck` and `head` above it.
+ * - An arm hangs along -y from its `shoulder`; the `elbow` is at
+ *   `arm.upper` below it and bends the forearm forward about its local x
+ *   (negative angles); the palm's centre is `arm.reach` below the elbow.
+ * - A leg hangs along -y from its `hip`; the `knee` is `leg.upper` below
+ *   and bends the shin back about local x (positive); the `ankle` is
+ *   `leg.lower` below the knee and carries the shoe.
+ */
+export type BoneName =
+  | "root"
+  | "pelvis"
+  | "spine"
+  | "neck"
+  | "head"
+  | "shoulderL"
+  | "elbowL"
+  | "handL"
+  | "shoulderR"
+  | "elbowR"
+  | "handR"
+  | "hipL"
+  | "kneeL"
+  | "ankleL"
+  | "hipR"
+  | "kneeR"
+  | "ankleR";
+
+/** The face's controls: the look draws `FaceState` however it draws a face. */
+export interface FaceRig {
+  set(face: Readonly<FaceState>): void;
+}
+
+/**
+ * Something that moves on its own when the body does (secondary motion):
+ * hair, a ponytail, a hat's brim, wings swing on springs; a companion
+ * trails behind as the child hops.
+ */
+export type Dangle = {
+  readonly node: THREE.Object3D;
+  readonly kind: "swing" | "follow";
+  /** Spring stiffness (per second squared) and damping (per second). */
+  readonly stiffness: number;
+  readonly damping: number;
+  /** How strongly motion pushes it. */
+  readonly gain: number;
+  /** How far it hangs toward the ground as its parent tilts, 0..1. */
+  readonly hang?: number;
+  /** Radians (swing) or metres (follow) it may move. */
+  readonly limit?: number;
+};
+
+export interface Puppet {
+  readonly bones: Readonly<Record<BoneName, THREE.Object3D>>;
+  readonly arm: { readonly upper: number; readonly reach: number };
+  readonly leg: { readonly upper: number; readonly lower: number; readonly foot: number };
+  /** Places on the body, each in a bone's space: where a palm's centre
+   * goes to touch it, or where the eyes look. */
+  readonly anchors: Readonly<Record<AnchorName, { readonly bone: THREE.Object3D; readonly at: THREE.Vector3 }>>;
+  readonly face: FaceRig;
+  readonly dangles: readonly Dangle[];
+  /** A companion is worn (the `friend` anchor is where it floats). */
+  readonly friend: boolean;
+  /** The meshes that draw one slot's item, for its arrival. */
+  parts(slot: Slot): THREE.Object3D[];
+}
+
 /** A built character, ready to add to a scene. */
 export interface CharacterHandle {
   readonly root: THREE.Object3D;
   /** Height of the top of the head, for framing. */
   readonly height: number;
-  /** Advance idle motion: breathing, blink, weight shift, items' motion. */
+  /** What the motion system moves. */
+  readonly puppet: Puppet;
+  /** Advance items' own motion (glows, wings, companions); the body is
+   * moved by the performer. */
   update(t: number, dt: number): void;
-  /** A happy moment: something new went on. `small` for a try-on. */
-  react(size: "small" | "big"): void;
-  /** A still, pleasant pose for reduced motion and thumbnails. */
-  pose(t: number): void;
   dispose(): void;
 }
 

@@ -19,9 +19,11 @@ import type {
   TierSettings,
   ViewKind,
 } from "../../look";
-import { bakeStatic, disposeGeometries, seeded, sphere } from "../../kit/shapes";
+import type { Slot } from "../../../rewards/catalog";
+import { bakeStatic, disposeGeometries, sphere } from "../../kit/shapes";
 import { disposeFx, glowSprite, sparkles } from "../../kit/fx";
 import { buildFace, buildRig, HEAD, skinSpec, type Rig } from "./body";
+import { makePuppet } from "./puppet";
 import { browColor, buildHair } from "./hair";
 import {
   accessoryAlone,
@@ -43,87 +45,48 @@ const tiers: Record<Tier, TierSettings> = {
   low: { pixelRatio: 1, particles: 0.4, pbr: false, pointLights: false, antialias: false },
 };
 
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
+type Dressed = { rig: Rig; extras: Animated[]; friend: THREE.Group; hasFriend: boolean };
 
-/** Stars that burst from the chest when something new goes on. */
-function burst(context: LookContext) {
-  const n = 28;
-  const random = seeded(77);
-  const dir = new Float32Array(n * 3);
-  const col = new Float32Array(n * 3);
-  const palette = ["#ffd76a", "#43f0ff", "#ff7ad9", "#ffffff"].map((c) => new THREE.Color(c));
-  for (let i = 0; i < n; i++) {
-    const u = random() * Math.PI * 2;
-    const v = Math.acos(2 * random() - 1);
-    const s = 0.6 + random() * 0.5;
-    dir.set([Math.sin(v) * Math.cos(u) * s, Math.abs(Math.cos(v)) * s * 0.9 + 0.2, Math.sin(v) * Math.sin(u) * s * 0.6 + 0.25], i * 3);
-    const c = palette[i % palette.length]!;
-    col.set([c.r, c.g, c.b], i * 3);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.BufferAttribute(dir, 3));
-  g.setAttribute("aColor", new THREE.BufferAttribute(col, 3));
-  const progress = { value: 0 };
-  const m = new THREE.ShaderMaterial({
-    uniforms: { uP: progress, uPR: context.pixelRatio },
-    vertexShader: /* glsl */ `
-      attribute vec3 aColor; uniform float uP, uPR; varying vec3 vC; varying float vA;
-      void main(){
-        float e = 1.0 - pow(1.0 - uP, 3.0);
-        vec3 p = position * e * 0.75;
-        p.y -= uP * uP * 0.25;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_Position = projectionMatrix * mv;
-        vC = aColor; vA = 1.0 - smoothstep(0.55, 1.0, uP);
-        gl_PointSize = 0.09 * uPR * (300.0 / -mv.z) * (1.0 - 0.4 * uP);
-      }`,
-    fragmentShader: /* glsl */ `
-      varying vec3 vC; varying float vA;
-      void main(){
-        vec2 p = gl_PointCoord * 2.0 - 1.0;
-        float arms = max(smoothstep(0.18, 0.0, abs(p.x)) * (1.0 - abs(p.y)), smoothstep(0.18, 0.0, abs(p.y)) * (1.0 - abs(p.x)));
-        float a = clamp(arms * 1.3 + pow(max(0.0, 1.0 - length(p) * 2.2), 1.5), 0.0, 1.0) * vA;
-        if (a < 0.01) discard;
-        gl_FragColor = vec4(vC * a, a);
-      }`,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
+/** Run `build`, and tag everything it added with `slot`, so the slot's
+ * item can be found after baking (its arrival moves it). */
+function tagged(rig: Rig, slot: Slot, build: () => void) {
+  const before = new Set<THREE.Object3D>();
+  rig.root.traverse((o) => before.add(o));
+  build();
+  rig.root.traverse((o) => {
+    if (!before.has(o)) o.userData.slot = slot;
   });
-  m.userData.own = true;
-  const points = new THREE.Points(g, m);
-  points.renderOrder = 7;
-  points.frustumCulled = false;
-  points.visible = false;
-  return { points, progress };
 }
-
-type Dressed = { rig: Rig; extras: Animated[] };
 
 /** A child in an outfit, before baking. */
 function dress(context: LookContext, outfit: Outfit, small = false): Dressed {
   const rig = buildRig(context, outfit.skin, outfit.build);
   buildFace(context, rig, outfit.face, browColor(outfit.hair));
-  buildHair(context, rig, outfit.hair);
-  wearBottom(context, rig, outfit.bottom);
-  wearTop(context, rig, outfit.top);
-  wearShoes(context, rig, outfit.shoes);
-  if (outfit.headwear) wearHeadwear(context, rig, outfit.headwear);
-  if (outfit.accessory) wearAccessory(context, rig, outfit.accessory);
+  tagged(rig, "hair", () => buildHair(context, rig, outfit.hair));
+  tagged(rig, "bottom", () => wearBottom(context, rig, outfit.bottom));
+  tagged(rig, "top", () => wearTop(context, rig, outfit.top));
+  tagged(rig, "shoes", () => wearShoes(context, rig, outfit.shoes));
+  if (outfit.headwear) tagged(rig, "headwear", () => wearHeadwear(context, rig, outfit.headwear!));
+  if (outfit.accessory) tagged(rig, "accessory", () => wearAccessory(context, rig, outfit.accessory!));
   const extras: Animated[] = [];
+  // Where a companion floats: it trails the child on a spring.
+  const friend = new THREE.Group();
+  friend.name = "dangle:friend";
+  friend.position.set(-0.44, rig.dims.hipY + rig.dims.neckY + 0.12, 0.12);
+  rig.world.add(friend);
+  rig.keep.add(friend);
+  const hasFriend = !!outfit.companion && !small;
   if (outfit.companion && !small) {
-    const friend = buildCompanion(context, outfit.companion);
-    const anchor = new THREE.Group();
-    anchor.position.set(-0.44, rig.dims.hipY + rig.dims.neckY + 0.12, 0.12);
-    anchor.add(friend.group);
-    rig.world.add(anchor);
-    extras.push(friend);
+    const companion = buildCompanion(context, outfit.companion);
+    companion.group.userData.slot = "companion";
+    companion.group.traverse((o) => (o.userData.slot = "companion"));
+    friend.add(companion.group);
+    extras.push(companion);
+    rig.dangles.push({ node: friend, kind: "follow", stiffness: 26, damping: 5.5, gain: 1, limit: 0.16 });
   }
   if (outfit.aura && !small) {
     const aura = buildAura(context, outfit.aura);
+    aura.group.traverse((o) => (o.userData.slot = "aura"));
     rig.world.add(aura.group);
     extras.push(aura);
   }
@@ -143,7 +106,7 @@ function dress(context: LookContext, outfit: Outfit, small = false): Dressed {
     });
     rig.world.add(sp);
   }
-  return { rig, extras };
+  return { rig, extras, friend, hasFriend };
 }
 
 function pivots(rig: Rig) {
@@ -177,122 +140,21 @@ function bake(rig: Rig) {
 }
 
 function buildCharacter(outfit: Outfit, context: LookContext, kind?: ViewKind): CharacterHandle {
-  const { rig, extras } = dress(context, outfit, kind === "badge");
+  const { rig, extras, friend, hasFriend } = dress(context, outfit, kind === "badge");
   bake(rig);
   const d = rig.dims;
   const root = new THREE.Group();
   root.position.y = DAIS_TOP;
   root.add(rig.root);
-  const pop = burst(context);
-  pop.points.position.y = d.hipY + d.shoulderY * 0.7;
-  root.add(pop.points);
   const height = DAIS_TOP + d.hipY + d.neckY + 0.02 + d.headY + rig.crown.y;
-  const armRest = 0.1 + 0.07 * d.b;
-  const legLength = d.kneeDrop + d.ankleDrop;
-  let reaction: { start: number; size: "small" | "big" } | null = null;
-  let blinkAt = 1.2;
-  let blinkTwice = false;
-  let last = 0;
-
-  const animate = (t: number, dt: number, still: boolean) => {
-    const breath = still ? 0 : Math.sin(t * 2.1);
-    const shift = still ? 0.25 : Math.sin(t * 0.72);
-    const dx = 0.016 * shift;
-    rig.torso.scale.set(1 + 0.006 * breath, 1 + 0.011 * breath, 1 + 0.008 * breath);
-    rig.pelvis.position.set(dx, d.hipY, 0);
-    rig.pelvis.rotation.z = -0.025 * shift;
-    rig.torso.rotation.z = 0.045 * shift;
-    // Weight on one foot: the legs angle to keep the feet planted, and the
-    // free knee softens.
-    for (const [leg, side] of [[rig.legL, -1], [rig.legR, 1]] as const) {
-      leg.root.rotation.z = -dx / legLength + 0.025 * shift;
-      const free = side < 0 ? Math.max(0, shift) : Math.max(0, -shift);
-      leg.mid.rotation.x = 0.16 * free;
-      leg.root.rotation.x = -0.07 * free;
-      leg.end.rotation.x = -(leg.mid.rotation.x + leg.root.rotation.x);
-      leg.end.rotation.z = -(leg.root.rotation.z + rig.pelvis.rotation.z);
-    }
-    rig.head.rotation.set(
-      still ? -0.03 : Math.sin(t * 0.8) * 0.04 - 0.02,
-      still ? 0.12 : Math.sin(t * 0.41) * 0.2 + Math.sin(t * 1.3) * 0.035,
-      still ? 0.02 : -0.035 * shift + Math.sin(t * 0.6 + 1) * 0.03,
-    );
-    rig.armL.root.rotation.set(Math.sin(t * 0.72) * 0.05, 0, -armRest - 0.02 * breath - 0.03 * shift);
-    rig.armR.root.rotation.set(-Math.sin(t * 0.72) * 0.05, 0, armRest + 0.02 * breath - 0.03 * shift);
-    rig.armL.mid.rotation.x = -0.14 - 0.04 * Math.sin(t * 0.9);
-    rig.armR.mid.rotation.x = -0.14 - 0.04 * Math.sin(t * 0.9 + 1);
-    rig.root.position.y = 0;
-
-    // Blink, now and then twice.
-    let open = 1;
-    if (!still) {
-      const tb = t % 4.2;
-      if (tb > blinkAt && tb < blinkAt + 0.13) open = 0.1;
-      if (blinkTwice && tb > blinkAt + 0.26 && tb < blinkAt + 0.37) open = 0.1;
-      if (tb < last % 4.2) {
-        blinkAt = 0.8 + ((t * 7.3) % 2.6);
-        blinkTwice = (t * 13.1) % 1 < 0.25;
-      }
-    }
-    for (const eye of rig.face.eyes) eye.scale.y = open;
-
-    // The happy reaction: a crouch, a hop with both arms up, a big smile,
-    // a burst of stars; a try-on gets a little bounce.
-    let happy = false;
-    if (reaction) {
-      const big = reaction.size === "big";
-      const span = big ? 1.25 : 0.75;
-      const p = (t - reaction.start) / span;
-      if (p >= 1 || p < 0) {
-        reaction = null;
-        pop.points.visible = false;
-      } else {
-        happy = p < (big ? 0.88 : 0.8);
-        if (big) {
-          const crouch = p < 0.16 ? Math.sin((Math.PI * p) / 0.16) : 0;
-          const hop = p > 0.16 && p < 0.58 ? Math.sin((Math.PI * (p - 0.16)) / 0.42) : 0;
-          const land = p > 0.58 && p < 0.72 ? Math.sin((Math.PI * (p - 0.58)) / 0.14) : 0;
-          rig.root.position.y = hop * 0.1 - crouch * 0.03 - land * 0.018;
-          for (const leg of [rig.legL, rig.legR]) {
-            leg.mid.rotation.x += (crouch + land * 0.6) * 0.35;
-            leg.root.rotation.x -= (crouch + land * 0.6) * 0.18;
-            leg.end.rotation.x = -(leg.mid.rotation.x + leg.root.rotation.x);
-          }
-          const up = smooth(0.08, 0.3, p) * (1 - smooth(0.7, 1, p));
-          rig.armL.root.rotation.z -= up * 2.25;
-          rig.armR.root.rotation.z += up * 2.25;
-          rig.armL.mid.rotation.x -= up * 0.35;
-          rig.armR.mid.rotation.x -= up * 0.35;
-          rig.head.rotation.x -= up * 0.14;
-          rig.head.rotation.y *= 1 - up;
-          pop.points.visible = p > 0.18;
-          pop.progress.value = smooth(0.18, 1, p);
-        } else {
-          const b = Math.sin(Math.PI * p);
-          rig.root.position.y = b * 0.035;
-          rig.armL.root.rotation.z -= b * 0.4;
-          rig.armR.root.rotation.z += b * 0.4;
-          rig.head.rotation.z += b * 0.08;
-        }
-      }
-    }
-    rig.face.idle.visible = !happy;
-    rig.face.happy.visible = happy;
-    last = t;
-    for (const tick of rig.tick) tick(t, dt);
-    for (const extra of extras) extra.update(t, dt);
-  };
-  animate(0, 0, true);
+  const puppet = makePuppet(rig, friend, hasFriend);
   return {
     root,
     height,
-    update: (t, dt) => animate(t, dt, false),
-    pose: (t) => {
-      if (reaction && t - reaction.start > 1.3) reaction = null;
-      animate(t, 0, true);
-    },
-    react: (size) => {
-      reaction = { start: context.time.value, size };
+    puppet,
+    update: (t, dt) => {
+      for (const tick of rig.tick) tick(t, dt);
+      for (const extra of extras) extra.update(t, dt);
     },
     dispose: () => disposeGeometries(root),
   };

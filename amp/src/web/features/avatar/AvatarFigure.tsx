@@ -1,19 +1,25 @@
 import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from "react";
 import type { ViewKind } from "../../../avatar/look";
-import { currentLook } from "../../../avatar/registry";
+import { currentLook, type LookEntry } from "../../../avatar/registry";
 import type { AvatarView } from "../../../avatar/engine";
+import type { Cue, SoundCue } from "../../../avatar/motion/types";
 import { outfitKey, resolveOutfit, type Outfit } from "../../../rewards/outfit";
 import styles from "./Avatar.module.css";
 
-/** A happy moment: a new `id` plays it once, at this size. */
-export type Cheer = { id: number; size: "small" | "big" };
+/** Something to react to: a new `id` plays it once (docs/avatar.md,
+ * "Motion"). */
+export type Cheer = { id: number; cue: Cue };
 
 /** The engine and the look's 3D half: their own chunks, loaded on first
  * use, never with the app's entry (docs/avatar.md, "Rendering"). */
-export const loadEngine = () =>
+export const loadEngine = (look: LookEntry = currentLook) =>
   import("../../../avatar/engine").then((module) =>
-    module.avatarEngine(() => resolveOutfit({}, null)),
+    module.avatarEngine(() => resolveOutfit({}, null), look),
   );
+
+/** A press that barely moved and was quick is a tap, not a turn. */
+const TAP_MOVE_PX = 8;
+const TAP_MS = 350;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const MAX_RATIO = 2;
@@ -34,6 +40,10 @@ export function AvatarFigure({
   cheer,
   turnable = false,
   flat = false,
+  look = currentLook,
+  seed,
+  onSound,
+  reduced: forceReduced,
   className = "",
 }: {
   outfit: Outfit;
@@ -46,6 +56,14 @@ export function AvatarFigure({
   /** The flat drawing only: no WebGL and no three.js, for a small avatar
    * on a screen that is about something else (practice's points badge). */
   flat?: boolean;
+  /** Another look than the current one (the development page). */
+  look?: LookEntry;
+  /** Makes its motion repeatable (contact sheets, the development page). */
+  seed?: number;
+  /** A reaction asks for a sound, with the cue it answers (sound.ts). */
+  onSound?: (cue: SoundCue, about: Cue) => void;
+  /** Reduced motion whatever the system says (the development page). */
+  reduced?: boolean;
   className?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
@@ -54,15 +72,22 @@ export function AvatarFigure({
   const latest = useRef(outfit);
   latest.current = outfit;
   const visible = useRef(false);
-  const drag = useRef<{ x: number; id: number } | null>(null);
+  const drag = useRef<{ x: number; x0: number; y0: number; at: number; id: number } | null>(null);
   const cheered = useRef(cheer?.id ?? 0);
+  const sound = useRef(onSound);
+  sound.current = onSound;
+  const forced = useRef(forceReduced);
+  forced.current = forceReduced;
+  useEffect(() => {
+    if (forceReduced !== undefined) view.current?.setReducedMotion(forceReduced);
+  }, [forceReduced]);
 
   // The flat drawing: first paint, and the fallback.
   const drawFlat = useRef(() => {});
   drawFlat.current = () => {
     const element = canvas.current;
     if (!element || view.current?.painted) return;
-    void currentLook
+    void look
       .loadFlat()
       .then((flat) => {
         const context = element.getContext("2d");
@@ -103,22 +128,29 @@ export function AvatarFigure({
       view.current?.setVisible(visible.current);
     });
     seen.observe(holder);
-    const motion = () => view.current?.setReducedMotion(reduced.matches);
+    const motion = () => view.current?.setReducedMotion(forced.current ?? reduced.matches);
     reduced.addEventListener("change", motion);
 
     if (!flat)
-      void loadEngine()
+      void loadEngine(look)
         .then((engine) => {
           if (cancelled || !engine) return;
-          const created = engine.createView(element, kind, latest.current, () => {
-            view.current = null;
-            element.dataset.avatar = "flat";
-            drawFlat.current();
-          });
+          const created = engine.createView(
+            element,
+            kind,
+            latest.current,
+            () => {
+              view.current = null;
+              element.dataset.avatar = "flat";
+              drawFlat.current();
+            },
+            seed,
+          );
+          created.onSound = (cue, reaction) => sound.current?.(cue, reaction.cue);
           view.current = created;
           element.dataset.avatar = "3d";
           size();
-          created.setReducedMotion(reduced.matches);
+          created.setReducedMotion(forced.current ?? reduced.matches);
           created.setVisible(visible.current);
         })
         .catch((error) => console.error("The avatar's 3D view failed to load", error));
@@ -131,37 +163,56 @@ export function AvatarFigure({
       view.current?.dispose();
       view.current = null;
     };
-    // One view per mounted figure; its kind never changes.
-  }, [kind, flat]);
+    // One view per mounted figure; its kind and look never change.
+  }, [kind, flat, look, seed]);
 
   // A new outfit, and the happy moment that comes with one.
   const key = outfitKey(outfit);
   useEffect(() => {
     const id = cheer?.id ?? 0;
-    const react = id !== cheered.current ? cheer?.size : undefined;
+    const cue = id !== cheered.current ? cheer?.cue : undefined;
     cheered.current = id;
-    view.current?.setOutfit(latest.current, react);
+    view.current?.setOutfit(latest.current, cue);
     drawFlat.current();
-  }, [key, cheer?.id, cheer?.size]);
+    // The cue goes with its id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, cheer?.id]);
+
+  /** -1..1 across and up, for the view's camera. */
+  const at = (event: PointerEvent<HTMLDivElement>) => {
+    const r = event.currentTarget.getBoundingClientRect();
+    return [((event.clientX - r.left) / (r.width || 1)) * 2 - 1, 1 - ((event.clientY - r.top) / (r.height || 1)) * 2] as const;
+  };
 
   const turn = turnable
     ? {
         tabIndex: 0,
         onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
           event.currentTarget.setPointerCapture(event.pointerId);
-          drag.current = { x: event.clientX, id: event.pointerId };
+          drag.current = { x: event.clientX, x0: event.clientX, y0: event.clientY, at: event.timeStamp, id: event.pointerId };
         },
         onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
           const from = drag.current;
+          // Eyes follow a mouse that hovers.
+          if (!from && event.pointerType === "mouse") view.current?.pointer(...at(event));
           if (!from || from.id !== event.pointerId) return;
           const width = event.currentTarget.clientWidth || 1;
+          if (Math.abs(event.clientX - from.x0) < TAP_MOVE_PX && Math.abs(event.clientY - from.y0) < TAP_MOVE_PX) return;
           view.current?.drag(((event.clientX - from.x) / width) * Math.PI * 1.4);
           from.x = event.clientX;
         },
-        onPointerUp: () => {
+        onPointerUp: (event: PointerEvent<HTMLDivElement>) => {
+          const from = drag.current;
           drag.current = null;
-          view.current?.release();
+          const still =
+            from &&
+            Math.abs(event.clientX - from.x0) < TAP_MOVE_PX &&
+            Math.abs(event.clientY - from.y0) < TAP_MOVE_PX &&
+            event.timeStamp - from.at < TAP_MS;
+          if (still) view.current?.tap(...at(event));
+          else view.current?.release();
         },
+        onPointerLeave: () => view.current?.pointer(null),
         onPointerCancel: () => {
           drag.current = null;
           view.current?.release();
