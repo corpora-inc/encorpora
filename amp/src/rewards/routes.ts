@@ -158,10 +158,19 @@ export function registerRewardRoutes(
       );
     },
   );
-  /** The game asked for a problem: the meter stops while it is open. */
+  /** The game asked for a problem: the meter stops while it is open. The
+   * page names its tab and its place in the tab's order: the hold is that
+   * page's (docs/rewards.md, "Problems inside a game"). A page from before
+   * sends nothing. */
   app.post(`${games}/:gameId/problem`, (request) => {
-    empty.parse(request.body ?? {});
-    return withRewards(request, (r) => r.openGameProblem(gameOf(request)));
+    const body = z
+      .strictObject({ tab: tab.tab.optional(), seq: tab.seq.optional() })
+      .parse(request.body ?? {});
+    const word =
+      body.tab !== undefined && body.seq !== undefined
+        ? { tab: body.tab, seq: body.seq }
+        : undefined;
+    return withRewards(request, (r) => r.openGameProblem(gameOf(request), word));
   });
   /** The problem is done: the meter runs again. */
   app.post(`${games}/:gameId/problem/end`, (request) => {

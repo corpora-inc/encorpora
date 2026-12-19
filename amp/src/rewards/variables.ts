@@ -383,7 +383,51 @@ const definitions = {
     max: 3600,
     inEffect: true,
     description:
-      "While a problem a game asked for is open and the page still says the learner is in the game, the meter stops for at most this long. The page says away while a problem is open, which costs nothing however long it takes.",
+      "The most seconds one problem a game asked for holds the meter stopped. After it, the problem no longer holds the meter or refuses the game's next ask.",
+  },
+  "games.problemHoldSecondsPerDay": {
+    type: "integer",
+    unit: "seconds",
+    setBy: "fixed",
+    default: 1800,
+    min: 60,
+    max: 14400,
+    inEffect: true,
+    description:
+      "The most seconds problems a game asked for may hold the meter stopped in a learner's day. Past it, a problem no longer stops the meter: its time is away time, then play.",
+  },
+  "games.unansweredGivenBack": {
+    type: "integer",
+    unit: "count",
+    setBy: "fixed",
+    default: 3,
+    min: 0,
+    max: 100,
+    inEffect: true,
+    description:
+      "Problems closed with no answer that a visit gives back to its cap. Past it, a problem closed with no answer counts toward games.maxProblemsPerSession.",
+  },
+  "games.awaySecondsPerDay": {
+    type: "integer",
+    unit: "seconds",
+    setBy: "fixed",
+    default: 600,
+    min: 0,
+    max: 7200,
+    inEffect: true,
+    description:
+      "Seconds in a learner's day that a game's page may say the learner is away (paused, hidden, loading) and pay nothing. Past it, away time in an open game is charged at the game's rate. A problem's time is not counted here.",
+  },
+  "games.idleSeconds": {
+    type: "integer",
+    unit: "seconds",
+    setBy: "fixed",
+    default: 120,
+    min: 30,
+    max: 900,
+    inEffect: true,
+    description:
+      "Seconds with no touch, click, key or gamepad in a game before the page pauses it and asks whether the learner is still playing. A game's manifest may ask for longer, up to the kit's limit.",
   },
   "games.secondsPerRightAnswer": {
     type: "integer",
@@ -481,7 +525,7 @@ const definitions = {
     max: 300,
     inEffect: true,
     description:
-      "No check-in for this long: the visit pauses. The gap costs this window once, at the rate of the page's last word (nothing if it said the learner had left), when the page returns or the visit closes.",
+      "No check-in for this long: the visit pauses, and the bar's count stops. The gap is still charged in full at the page's last word, up to session.resumeSeconds, when the page returns or the visit closes.",
   },
   "session.resumeSeconds": {
     type: "integer",

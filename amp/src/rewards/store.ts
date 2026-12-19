@@ -21,10 +21,12 @@ import {
   charge,
   chargedSeconds,
   endOf,
+  holdEndsAt,
   isActivity,
   isGame,
   rateOf,
   standingOf,
+  type DayUse,
   type MeterSession,
   type Standing,
 } from "./meter.js";
@@ -151,6 +153,30 @@ export function termsIdOf(version: string, values: RewardValues): string {
     .update(JSON.stringify([version, ordered]))
     .digest("hex");
 }
+/**
+ * What the learner's terms were chosen from: the policy's version and the
+ * adults' dials, never the code's defaults. Two releases serving at once
+ * (one with a variable the other lacks, or another default) agree on it,
+ * so a visit splits for "terms" only when an adult or the policy changed
+ * something (docs/rewards.md, "Check-ins"). A policy never changes once
+ * published, and dials are read from the database.
+ */
+export function termsSourceOf(
+  context: Pick<RewardContext, "policy" | "settings">,
+): string {
+  const dials = context.settings.dials
+    .map((dials) =>
+      JSON.stringify(
+        Object.keys(dials)
+          .sort()
+          .map((id) => [id, dials[id as keyof typeof dials]]),
+      ),
+    )
+    .sort();
+  return createHash("sha256")
+    .update(JSON.stringify([context.policy.version, dials]))
+    .digest("hex");
+}
 /** The values a terms row holds, by id. */
 const termsValues = (values: RewardValues) =>
   Object.fromEntries(termIds.map((id) => [id, values[id]]));
@@ -177,6 +203,11 @@ type SessionRow = {
   problems_asked: number;
   problem_opened_at: Date | null;
   problem_earned_before: number | null;
+  terms_source: string | null;
+  problem_tab: string | null;
+  problems_given_back: number;
+  held_seconds: string;
+  away_seconds: string;
 };
 /** An open session as the meter reads it, with what the store needs. */
 type OpenSession = MeterSession & {
@@ -195,6 +226,14 @@ type OpenSession = MeterSession & {
   problemsAsked: number;
   /** The seconds earned, ever, when the open problem opened. */
   problemEarnedBefore: number | null;
+  /** The tab that opened the problem: the hold is that page's. */
+  problemTab: string | null;
+  /** Problems closed with no answer that this visit gave back to its cap
+   * (`games.unansweredGivenBack`). */
+  problemsGivenBack: number;
+  /** What the terms were chosen from (`termsSourceOf`); null on a session
+   * opened before the server kept it, which never splits for terms. */
+  termsSource: string | null;
 };
 /** A terms row's values over today's defaults: a session opened before a
  * release added a variable reads that variable's default, never nothing. */
@@ -224,6 +263,11 @@ const sessionOf = (row: SessionRow): OpenSession => ({
   problemsAsked: row.problems_asked,
   problemOpenedAt: row.problem_opened_at?.getTime() ?? null,
   problemEarnedBefore: row.problem_earned_before,
+  problemTab: row.problem_tab,
+  problemsGivenBack: row.problems_given_back,
+  heldSeconds: Number(row.held_seconds),
+  awaySeconds: Number(row.away_seconds),
+  termsSource: row.terms_source,
 });
 type EndReason =
   | "saved"
@@ -730,17 +774,27 @@ export class RewardStore {
       )
     ).rows[0].answers as number;
   }
+  /** What the learner's sessions of `day` but `except` used, in one read:
+   * the whole seconds they charged, the seconds problems held their meter
+   * and their free away time in games (meter.ts, `DayUse`). */
+  private async dayUse(day: string, except?: string): Promise<DayUse> {
+    const row = (
+      await this.db.query(
+        `SELECT COALESCE(sum(floor(charged)),0)::int AS spent,COALESCE(sum(held_seconds),0)::float8 AS held,
+           COALESCE(sum(away_seconds),0)::float8 AS away FROM amp_reward_sessions
+         WHERE learner_id=$1 AND day=$2::date AND id<>COALESCE($3::uuid,'00000000-0000-0000-0000-000000000000')`,
+        [this.learnerId, day, except ?? null],
+      )
+    ).rows[0];
+    return {
+      spentToday: Number(row.spent),
+      heldToday: Number(row.held),
+      awayToday: Number(row.away),
+    };
+  }
   /** Whole seconds the learner's sessions of `day` charged, but `except`. */
   private async spentOn(day: string, except?: string): Promise<number> {
-    return Number(
-      (
-        await this.db.query(
-          `SELECT COALESCE(sum(floor(charged)),0)::int AS spent FROM amp_reward_sessions
-           WHERE learner_id=$1 AND day=$2::date AND id<>COALESCE($3::uuid,'00000000-0000-0000-0000-000000000000')`,
-          [this.learnerId, day, except ?? null],
-        )
-      ).rows[0].spent,
-    );
+    return (await this.dayUse(day, except)).spentToday;
   }
 
   /** Rewards in force, or a refusal the client can act on. */
@@ -757,6 +811,7 @@ export class RewardStore {
       await this.db.query(
         `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
            s.tab_id,s.tab_seq,s.tab_since,s.last_seen_at,s.last_active_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,s.problems_asked,s.problem_opened_at,s.problem_earned_before,
+           s.terms_source,s.problem_tab,s.problems_given_back,s.held_seconds,s.away_seconds,
            ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
          FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
          WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
@@ -770,7 +825,8 @@ export class RewardStore {
     await this.db.query(
       `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
          active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11,last_active_at=$12,
-         problems_asked=$13,problem_opened_at=$14,problem_earned_before=$15,tab_since=$16 WHERE id=$1`,
+         problems_asked=$13,problem_opened_at=$14,problem_earned_before=$15,tab_since=$16,
+         problem_tab=$17,problems_given_back=$18,held_seconds=$19,away_seconds=$20 WHERE id=$1`,
       [
         session.id,
         session.activity,
@@ -790,6 +846,10 @@ export class RewardStore {
           : new Date(session.problemOpenedAt),
         session.problemOpenedAt == null ? null : session.problemEarnedBefore,
         session.tabSince === null ? null : new Date(session.tabSince),
+        session.problemOpenedAt == null ? null : session.problemTab,
+        session.problemsGivenBack,
+        session.heldSeconds ?? 0,
+        session.awaySeconds ?? 0,
       ],
     );
   }
@@ -842,29 +902,27 @@ export class RewardStore {
     return null;
   }
   /**
-   * A session charged to where it ends if it closes at `now`: to now while
-   * it runs; past the lapse window, the window once, at the rate the page
-   * last said (a page whose last word was that the learner had left pays
-   * nothing); out of time, nothing more. A gap is charged once: a return
-   * after the lapse window charged it already, and moved the last word on.
+   * A session charged to where it ends if it closes at `now`: to now, or,
+   * gone past resuming with no word, to `session.resumeSeconds` after the
+   * last one, at what the page said last (meter.ts); out of time, nothing
+   * more.
    */
   private async chargedToEnd(
     session: OpenSession,
     now: number,
   ): Promise<OpenSession> {
-    const standing = standingOf(session, now, session.values);
     if (session.ranOutAt !== null) return session;
-    const until =
-      standing === "running"
-        ? now
-        : session.lastSeenAt +
-          session.values["session.lapseSeconds"] * MS_PER_SECOND;
+    const until = Math.min(
+      session.lastSeenAt + session.values["session.resumeSeconds"] * MS_PER_SECOND,
+      now,
+      session.dayEnd,
+    );
     return {
       ...session,
-      ...charge(session, Math.min(until, now, session.dayEnd), {
+      ...charge(session, until, {
         values: session.values,
         ledger: await this.ledger(),
-        spentToday: await this.spentOn(session.day, session.id),
+        ...(await this.dayUse(session.day, session.id)),
       }),
     };
   }
@@ -885,15 +943,19 @@ export class RewardStore {
        * problems: the count, and one still open. */
       problems?: Pick<
         OpenSession,
-        "problemsAsked" | "problemOpenedAt" | "problemEarnedBefore"
+        | "problemsAsked"
+        | "problemOpenedAt"
+        | "problemEarnedBefore"
+        | "problemTab"
+        | "problemsGivenBack"
       >;
     },
   ): Promise<OpenSession> {
     const id = randomUUID();
     const termsId = await this.termsFor(context);
     await this.db.query(
-      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq,problems_asked,problem_opened_at,problem_earned_before,tab_since)
-       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10,$11,$12,$13,$14)`,
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq,problems_asked,problem_opened_at,problem_earned_before,tab_since,terms_source,problem_tab,problems_given_back)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
       [
         id,
         this.learnerId,
@@ -913,6 +975,11 @@ export class RewardStore {
           ? null
           : input.problems.problemEarnedBefore,
         input.tabSince === null ? null : new Date(input.tabSince ?? input.at),
+        termsSourceOf(context),
+        input.problems?.problemOpenedAt == null
+          ? null
+          : input.problems.problemTab,
+        input.problems?.problemsGivenBack ?? 0,
       ],
     );
     return (await this.openRow())!;
@@ -937,7 +1004,7 @@ export class RewardStore {
       const before = charge(open, open.dayEnd, {
         values: open.values,
         ledger: await this.ledger(),
-        spentToday: await this.spentOn(open.day, open.id),
+        ...(await this.dayUse(open.day, open.id)),
       });
       if (before.ranOutAt !== null) {
         const over = { ...open, ...before };
@@ -968,7 +1035,7 @@ export class RewardStore {
       ...charge(open, now, {
         values: open.values,
         ledger: await this.ledger(),
-        spentToday: await this.spentOn(open.day, open.id),
+        ...(await this.dayUse(open.day, open.id)),
       }),
     };
     if (
@@ -1026,7 +1093,9 @@ export class RewardStore {
     now: number,
   ) {
     const limit = session.values["limit.dailySeconds"];
-    const spent = await this.spentOn(session.day, session.id);
+    const day = await this.dayUse(session.day, session.id);
+    const spent = day.spentToday;
+    const holdEnds = this.holding(session, now, day.heldToday ?? 0);
     const grace = isGame(session.activity)
       ? session.values["round.graceSeconds"]
       : 0;
@@ -1060,20 +1129,11 @@ export class RewardStore {
        * Null on a session opened before the server kept it. */
       heldSince: session.tabSince,
       /** A problem open over the game: the seconds from now it still holds
-       * the meter stopped (at most `games.problemMaxSeconds` from when it
-       * opened). Null: none open. */
+       * the meter stopped (meter.ts, `holdEndsAt`). Null: none holds it. */
       problemHoldSeconds:
-        session.problemOpenedAt == null || !isGame(session.activity)
+        holdEnds === null
           ? null
-          : Math.max(
-              0,
-              Math.floor(
-                (session.problemOpenedAt +
-                  session.values["games.problemMaxSeconds"] * MS_PER_SECOND -
-                  now) /
-                  MS_PER_SECOND,
-              ),
-            ),
+          : Math.floor((holdEnds - now) / MS_PER_SECOND),
     };
   }
   /** How the learner's latest session ended, if it ended within the resume
@@ -1271,37 +1331,40 @@ export class RewardStore {
     clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
   ) {
+    const held = open.session;
     // A word from the holding tab older than one already counted: nothing
     // changes. Another tab where the learner is takes the session over,
     // unless its word was said before the last takeover it could have seen
     // (`since`): a late request from a page that has gone on, or gone,
     // never undoes a newer page's word. Another tab, hidden: nothing.
+    // And a cheaper place in another tab (the hub beside a game) never
+    // takes the session from a page that said the learner is there within
+    // the last check-in: two windows never make a game cost the hub's
+    // rate. Once that page says the learner left, or goes quiet past one
+    // check-in, the other tab takes it.
     const stale =
-      open.session.tabId === word.tab
-        ? word.seq <= open.session.tabSeq
+      held.tabId === word.tab
+        ? word.seq <= held.tabSeq
         : !word.active ||
           (word.since !== undefined &&
-            open.session.tabSince !== null &&
-            word.since < open.session.tabSince);
+            held.tabSince !== null &&
+            word.since < held.tabSince) ||
+          (held.active &&
+            clock.now - held.lastSeenAt <=
+              held.values["session.checkInSeconds"] * MS_PER_SECOND &&
+            (rateOf(word.activity, held.values) ?? 0) <
+              (rateOf(held.activity, held.values) ?? 0));
     if (stale)
       return {
-        ...(await this.view(open.session, open.standing, clock.now)),
+        ...(await this.view(held, open.standing, clock.now)),
         counted: false,
       };
-    let session: OpenSession | null = open.session;
-    if (open.standing === "running")
+    let session: OpenSession | null = held;
+    // The time since the last word, at what it said (meter.ts): a gap past
+    // the lapse window is charged in full, as it would be had the page
+    // checked in.
+    if (open.standing === "running" || open.standing === "paused")
       session = await this.advance(context, session, clock.now, clock);
-    else if (open.standing === "paused")
-      // Back after the lapse window: the gap costs the window, once, at
-      // what the page said last. A page that checks in less often than
-      // the window pays for it as if it had.
-      session = await this.advance(
-        context,
-        session,
-        session.lastSeenAt +
-          session.values["session.lapseSeconds"] * MS_PER_SECOND,
-        clock,
-      );
     if (session && session.day !== clock.day) {
       // Back after midnight: yesterday's session ends where it was left,
       // and the next goes on if today's schedule opens the market.
@@ -1326,11 +1389,14 @@ export class RewardStore {
     if (!session) return this.closedView(context);
     if (
       session.ranOutAt === null &&
-      termsIdOf(context.policy.version, context.values) !== session.termsId
+      session.termsSource !== null &&
+      termsSourceOf(context) !== session.termsSource
     ) {
       // An adult changed something (or the policy did): the time so far
       // stays under the terms it was charged under, and the session goes
-      // on under the new ones, with no entry minimum.
+      // on under the new ones, with no entry minimum. Another release's
+      // defaults are no change (`termsSourceOf`): the session runs to its
+      // end on the terms it opened with.
       await this.close(session, session.lastSeenAt, "terms");
       session = await this.continued(context, session, word, clock);
     }
@@ -1345,13 +1411,17 @@ export class RewardStore {
       // round's grace. The session where the learner is goes on (the
       // refusal undoes nothing it keeps: the next word charges the time).
       throw new ApiError(409, "not-enough-time");
+    // A problem's hold is the page's that opened it, while it works the
+    // problem: a word that the learner is here, from any page (a second
+    // window, a console), or leaving the game, ends it. The page says away
+    // while a problem is open, so "here" means someone is playing.
+    if (
+      session.problemOpenedAt != null &&
+      (word.active || word.activity !== session.activity)
+    )
+      session = await this.endProblem(session);
     const next: OpenSession = {
       ...session,
-      // A problem belongs to the game it was asked in: leaving it ends it.
-      problemOpenedAt:
-        word.activity === session.activity ? session.problemOpenedAt : null,
-      problemEarnedBefore:
-        word.activity === session.activity ? session.problemEarnedBefore : null,
       activity: word.activity,
       active: word.active,
       tabId: word.tab,
@@ -1362,11 +1432,11 @@ export class RewardStore {
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
       // A word that the learner is here keeps the session alive; one that
       // they are not keeps nothing past the resume window, but while they
-      // work a problem this game asked for (the page says away, so the
-      // game's rate is never charged) the visit stays as long as it checks in.
+      // work a problem this game asked for (the page says away) the visit
+      // stays as long as that page checks in. Its time is free only while
+      // the problem holds the meter; after that it is away time, then play.
       lastActiveAt:
-        word.active ||
-        (word.activity === session.activity && session.problemOpenedAt != null)
+        word.active || session.problemOpenedAt != null
           ? Math.max(session.lastActiveAt, clock.now)
           : session.lastActiveAt,
     };
@@ -1418,10 +1488,7 @@ export class RewardStore {
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (open) {
-      const session =
-        open.standing === "running"
-          ? await this.advance(context, open.session, clock.now, clock)
-          : open.session;
+      const session = await this.chargedNow(context, open, clock);
       if (session)
         await this.close(
           session,
@@ -1441,29 +1508,34 @@ export class RewardStore {
     return open.session;
   }
   /**
-   * What a spend may use: the open session charged to this moment first,
-   * so a price is never paid from seconds the meter is about to take. A
-   * running session is charged to now and saved (the next check-in starts
-   * from here); one between check-ins past the lapse window is checked as
-   * it would close, its window charged once, and left for its return to
-   * charge. Every spend, an avatar's and a game's, reads the bank here.
+   * What a spend may use: the open session charged to this moment first
+   * (and saved: the next check-in starts from here), so a price is never
+   * paid from seconds the meter is about to take. Every spend, an avatar's
+   * and a game's, reads the bank here.
    */
   private async spendable(context: RewardContext) {
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     if (!open) throw new ApiError(409, "session-needed");
-    let session: OpenSession | null = open.session;
-    let charged = session.charged;
-    if (open.standing === "running") {
-      session = await this.advance(context, open.session, clock.now, clock);
-      if (!session) throw new ApiError(409, "session-needed");
-      await this.persist(session);
-      charged = session.charged;
-    } else charged = (await this.chargedToEnd(session, clock.now)).charged;
+    const session = await this.chargedNow(context, open, clock);
+    if (!session) throw new ApiError(409, "session-needed");
+    await this.persist(session);
     return {
       session,
-      balance: Math.max(0, (await this.ledger()) - chargedSeconds({ charged })),
+      balance: Math.max(0, (await this.ledger()) - chargedSeconds(session)),
     };
+  }
+  /** The open session charged to now (`advance`), running or paused: a
+   * gap is charged before anything moves `lastSeenAt` on. In its grace,
+   * as it stands. */
+  private async chargedNow(
+    context: RewardContext,
+    open: { session: OpenSession; standing: Standing },
+    clock: { now: number; day: string; weekday: number },
+  ): Promise<OpenSession | null> {
+    return open.standing === "running" || open.standing === "paused"
+      ? this.advance(context, open.session, clock.now, clock)
+      : open.session;
   }
 
   /** Buys an item with banked seconds: price and balance checked here,
@@ -1591,14 +1663,83 @@ export class RewardStore {
     ).rows.map((row) => row.sku as string);
   }
   /** Problems a game may still ask for in the open visit: the adult's
-   * switch, and the visit's cap less those asked. */
-  private async problemsLeft(values: RewardValues) {
-    const open = await this.openRow();
+   * switch, and the visit's cap less those asked; and whether one holds
+   * the meter now (`holding`). `open`: the session, when the caller has
+   * read it already. */
+  private async problemsLeft(
+    values: RewardValues,
+    now: number,
+    open?: OpenSession | null,
+  ) {
+    const session = open === undefined ? await this.openRow() : open;
     const cap = values["games.maxProblemsPerSession"] as number;
     return {
       enabled: values["games.problemsAllowed"],
-      cap: Math.max(0, cap - (open?.problemsAsked ?? 0)),
-      open: open?.problemOpenedAt != null,
+      cap: Math.max(0, cap - (session?.problemsAsked ?? 0)),
+      open:
+        !!session &&
+        session.problemOpenedAt != null &&
+        this.holding(
+          session,
+          now,
+          (await this.dayUse(session.day, session.id)).heldToday ?? 0,
+        ) !== null,
+    };
+  }
+  /**
+   * When the open problem stops holding the meter, if it holds it at
+   * `now`: opened by the page that holds the visit, in the game it was
+   * asked in, and within its time (meter.ts, `holdEndsAt`). Otherwise
+   * null: a problem left open by a page that closed, or whose time is up,
+   * no longer refuses the game's next ask.
+   */
+  private holding(
+    session: OpenSession,
+    now: number,
+    heldToday: number,
+  ): number | null {
+    if (session.problemOpenedAt == null) return null;
+    if (session.problemTab !== null && session.problemTab !== session.tabId)
+      return null;
+    const ends = holdEndsAt(session, session.values, heldToday);
+    return ends !== null && now < ends ? ends : null;
+  }
+  /** Whether a problem was answered in this game since `since`: the
+   * server's record of attempts, never the page's word. */
+  private async answeredSince(gameId: string, since: number) {
+    return !!(
+      await this.db.query(
+        `SELECT 1 FROM amp_attempts WHERE learner_id=$1 AND created_at>=$2
+           AND outcome->'context'->>'kind'='game' AND outcome->'context'->>'gameId'=$3 LIMIT 1`,
+        [this.learnerId, new Date(since), gameId],
+      )
+    ).rowCount;
+  }
+  /**
+   * Ends the open problem (closed, taken over, left, or replaced once its
+   * time is up). Only an answered problem counts toward the visit's cap,
+   * and a visit gives back at most `games.unansweredGivenBack` with no
+   * answer: a child may decline one now and then without losing their
+   * count, and opening and closing problems never pays for play.
+   */
+  private async endProblem(session: OpenSession): Promise<OpenSession> {
+    if (session.problemOpenedAt == null) return session;
+    const answered = await this.answeredSince(
+      session.activity.slice("game:".length),
+      session.problemOpenedAt,
+    );
+    const giveBack =
+      !answered &&
+      session.problemsGivenBack < session.values["games.unansweredGivenBack"];
+    return {
+      ...session,
+      problemsAsked: giveBack
+        ? Math.max(0, session.problemsAsked - 1)
+        : session.problemsAsked,
+      problemsGivenBack: session.problemsGivenBack + (giveBack ? 1 : 0),
+      problemOpenedAt: null,
+      problemEarnedBefore: null,
+      problemTab: null,
     };
   }
 
@@ -1648,7 +1789,11 @@ export class RewardStore {
       rate: gameRate(game, values),
       graceSeconds: values["round.graceSeconds"],
       owned: await this.owned(gameId),
-      problems: await this.problemsLeft(values),
+      problems: await this.problemsLeft(values, (await this.clock()).now),
+      /** Seconds with no input before the page asks whether the learner is
+       * still playing (the kit's idle allowance; the manifest may ask for
+       * longer). */
+      idleSeconds: values["games.idleSeconds"],
     };
   }
 
@@ -1823,34 +1968,53 @@ export class RewardStore {
   /**
    * A game asks for a problem: the adult's switch (`games.problemsAllowed`)
    * and the visit's cap (`games.maxProblemsPerSession`) are checked here,
-   * one problem at a time. The session is charged to now, and from here
-   * the meter stops (`problemOpenedAt`, at most `games.problemMaxSeconds`)
-   * while the page goes on checking in that the learner is there, so the
-   * visit neither spends nor lapses. Refused: `unavailable`, and the game
-   * plays on without one.
+   * one problem at a time. The session is charged to now (a gap included),
+   * and from here the meter stops (`holdEndsAt`) while the page that asked
+   * works the problem and checks in away, so the visit neither spends nor
+   * lapses. The hold is that page's: `word` names its tab (and its place
+   * in the tab's order, so a word it made before the ask never ends the
+   * hold). A page from before the server kept it sends none: the holding
+   * tab's. Refused: `unavailable`, and the game plays on without one.
    */
-  async openGameProblem(gameId: string) {
+  async openGameProblem(
+    gameId: string,
+    word?: { tab: string; seq: number },
+  ) {
     const context = await this.required();
     await this.shelved(gameId);
-    const left = await this.problemsLeft(context.values);
-    if (!left.enabled || left.cap === 0 || left.open)
-      return { ok: false as const, code: "unavailable" as const };
     const clock = await this.clock();
     const open = await this.settle(clock.now);
-    if (!open || open.session.activity !== `game:${gameId}`)
+    if (!open || open.session.activity !== `game:${gameId}`) {
+      const left = await this.problemsLeft(context.values, clock.now, null);
+      if (!left.enabled || left.cap === 0)
+        return { ok: false as const, code: "unavailable" as const };
       throw new ApiError(409, "game-not-running");
-    const session =
-      open.standing === "running"
-        ? await this.advance(context, open.session, clock.now, clock)
-        : open.session;
+    }
+    const left = await this.problemsLeft(
+      context.values,
+      clock.now,
+      open.session,
+    );
+    if (
+      !left.enabled ||
+      left.cap === 0 ||
+      left.open ||
+      (word !== undefined && word.tab !== open.session.tabId)
+    )
+      return { ok: false as const, code: "unavailable" as const };
+    let session = await this.chargedNow(context, open, clock);
     if (!session || session.ranOutAt !== null)
       return { ok: false as const, code: "unavailable" as const };
+    // One left behind whose time is up ends first, as a close would.
+    session = await this.endProblem(session);
     const next: OpenSession = {
       ...session,
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
+      tabSeq: word ? Math.max(session.tabSeq, word.seq) : session.tabSeq,
       problemsAsked: session.problemsAsked + 1,
       problemOpenedAt: Math.max(session.lastSeenAt, clock.now),
       problemEarnedBefore: await this.earned(),
+      problemTab: session.tabId,
     };
     await this.persist(next);
     return {
@@ -1858,7 +2022,7 @@ export class RewardStore {
       /** The visit the problem belongs to: what the page names when it
        * asks practice for the problem (rewards/game-problems.ts). */
       sessionId: next.id,
-      problems: await this.problemsLeft(context.values),
+      problems: await this.problemsLeft(context.values, clock.now, next),
       /** The session as the page shows it, the meter now held. */
       view: await this.view(
         next,
@@ -1881,18 +2045,20 @@ export class RewardStore {
       !!open &&
       open.session.id === sessionId &&
       open.session.activity === `game:${gameId}` &&
-      open.session.problemOpenedAt !== null
+      this.holding(
+        open.session,
+        clock.now,
+        (await this.dayUse(open.session.day, open.session.id)).heldToday ?? 0,
+      ) !== null
     );
   }
   /**
    * The problem is done (answered, declined, or not there to show): the
-   * meter runs again from now. Answers the seconds practice added while it
-   * was open, which the game is told; nothing here pays. Only an answered
-   * problem counts toward the visit's cap: the cap bounds interruptions
-   * that cost the child play and pay them, and a problem declined, skipped
-   * or never shown did neither, so its count is given back. Answered is the
-   * server's own record (an attempt in this game since the problem opened),
-   * never the page's word.
+   * session is charged to now (a gap included) and the meter runs again
+   * from here. Answers the seconds practice added while it was open, which
+   * the game is told; nothing here pays. Only an answered problem counts
+   * toward the visit's cap, and only so many unanswered ones are given back
+   * (`endProblem`).
    */
   async closeGameProblem(gameId: string) {
     const context = await this.required();
@@ -1900,43 +2066,36 @@ export class RewardStore {
     const clock = await this.clock();
     const open = await this.settle(clock.now);
     const before = open?.session.problemEarnedBefore ?? null;
-    const opened = open?.session.problemOpenedAt ?? null;
-    if (!open || before === null || opened === null)
+    if (
+      !open ||
+      before === null ||
+      open.session.problemOpenedAt == null ||
+      open.session.activity !== `game:${gameId}`
+    )
       return {
         secondsAdded: 0,
         balance: await this.balance(),
-        problems: await this.problemsLeft(context.values),
+        problems: await this.problemsLeft(
+          context.values,
+          clock.now,
+          open?.session ?? null,
+        ),
         view: open
           ? await this.view(open.session, open.standing, clock.now)
           : await this.closedView(context),
       };
-    const answered = !!(
-      await this.db.query(
-        `SELECT 1 FROM amp_attempts WHERE learner_id=$1 AND created_at>=$2
-           AND outcome->'context'->>'kind'='game' AND outcome->'context'->>'gameId'=$3 LIMIT 1`,
-        [this.learnerId, new Date(opened), gameId],
-      )
-    ).rowCount;
-    const session =
-      open.standing === "running"
-        ? await this.advance(context, open.session, clock.now, clock)
-        : open.session;
+    const session = await this.chargedNow(context, open, clock);
     const next: OpenSession | null = session
       ? {
-          ...session,
+          ...(await this.endProblem(session)),
           lastSeenAt: Math.max(session.lastSeenAt, clock.now),
-          problemsAsked: answered
-            ? session.problemsAsked
-            : Math.max(0, session.problemsAsked - 1),
-          problemOpenedAt: null,
-          problemEarnedBefore: null,
         }
       : null;
     if (next) await this.persist(next);
     return {
       secondsAdded: Math.max(0, (await this.earned()) - before),
       balance: await this.balance(),
-      problems: await this.problemsLeft(context.values),
+      problems: await this.problemsLeft(context.values, clock.now, next),
       /** The session as the page shows it, the meter running again. */
       view: next
         ? await this.view(

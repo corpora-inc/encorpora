@@ -5,6 +5,7 @@ import {
   charge,
   chargedSeconds,
   endOf,
+  holdEndsAt,
   problemSeconds,
   rateOf,
   standingOf,
@@ -205,4 +206,71 @@ test("a problem a game asked for stops the meter, for at most games.problemMaxSe
   });
   assert.equal(short.charged, 40);
   assert.equal(short.ranOutAt, at(max + 40));
+});
+
+test("away in a game is free up to the day's allowance, then charged at the game's rate", () => {
+  const budget = DEFAULT_VALUES["games.awaySecondsPerDay"];
+  const away = session({ activity: "game:meter-balloons", active: false });
+  // Within the allowance: nothing charged, the allowance used.
+  const free = charge(away, at(100), plenty);
+  assert.equal(free.charged, 0);
+  assert.equal(free.awaySeconds, 100);
+  assert.equal(free.gameSeconds, 0);
+  // Other visits of the day used all but 30 s of it: the rest is play.
+  const past = charge(away, at(100), {
+    ...plenty,
+    awayToday: budget - 30,
+  });
+  assert.equal(past.charged, 70);
+  assert.equal(past.gameSeconds, 70);
+  // Charged away time never keeps the visit alive.
+  assert.equal(past.lastActiveAt, at(0));
+  // Out of time while away past the allowance: where the room ran out.
+  const short = charge(away, at(100), {
+    ...plenty,
+    awayToday: budget - 30,
+    ledger: 20,
+  });
+  assert.equal(short.ranOutAt, at(50));
+  // Away in the hub or the studio is free, as before.
+  assert.equal(
+    charge(session({ active: false }), at(100), {
+      ...plenty,
+      awayToday: budget,
+    }).charged,
+    0,
+  );
+});
+
+test("a problem holds the meter only within the day's held allowance", () => {
+  const allowance = DEFAULT_VALUES["games.problemHoldSecondsPerDay"];
+  const open = session({
+    activity: "game:meter-balloons",
+    active: false,
+    problemOpenedAt: at(0),
+  });
+  // 60 s of the day's allowance left: held that long, then away time.
+  const held = charge(open, at(100), {
+    ...plenty,
+    heldToday: allowance - 60,
+  });
+  assert.equal(held.heldSeconds, 60);
+  assert.equal(held.awaySeconds, 40);
+  assert.equal(held.charged, 0);
+  assert.equal(
+    problemSeconds(open, at(100), DEFAULT_VALUES, allowance - 60),
+    60,
+  );
+  // And past the away allowance too: play.
+  const spent = charge(open, at(100), {
+    ...plenty,
+    heldToday: allowance - 60,
+    awayToday: DEFAULT_VALUES["games.awaySecondsPerDay"],
+  });
+  assert.equal(spent.charged, 40);
+  assert.equal(holdEndsAt(open, DEFAULT_VALUES, allowance - 60), at(60));
+  assert.equal(
+    holdEndsAt(open, DEFAULT_VALUES, 0),
+    at(DEFAULT_VALUES["games.problemMaxSeconds"]),
+  );
 });
