@@ -127,9 +127,9 @@ const deviceRow: Row<"deviceMode"> = {
   ],
   describe: { shared: DEVICE_LINE, personal: DEVICE_LINE },
 };
-/** One line whatever it's set to: what students get, and what is sent. */
+/** The same description for both values keeps the row steady. */
 const AI_LINE =
-  "After an answer, students can tap for a live AI explanation. Nothing that identifies them is sent.";
+  "Students can ask for an explanation after answering. In school classes, teachers can ask for teaching ideas. Neither request sends names or IDs.";
 const aiHelpRow: Row<"aiHelp"> = {
   key: "aiHelp",
   title: "AI help",

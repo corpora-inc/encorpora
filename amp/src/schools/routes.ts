@@ -104,6 +104,7 @@ export type SchoolRouteContext<T extends SchoolTarget = SchoolTarget> = {
 };
 /** What school routes need from the server around them. */
 export type SchoolServices = {
+  classInsights?: import("../ai/insights/class.js").ClassInsights;
   /** Derives invitation links; never leaves the server. */
   secret: string;
   /** Where links in mail and on screen point. */

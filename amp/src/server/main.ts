@@ -1,6 +1,7 @@
 import { bedrockClient } from "../ai/client.js";
 import { aiConfiguration } from "../ai/config.js";
 import { explainService } from "../ai/explain/service.js";
+import { classInsights } from "../ai/insights/class.js";
 import { insightService } from "../ai/insights/service.js";
 import { userSchema } from "../schools/clever/model.js";
 import { registerSchoolAdoptionRoutes } from "../schools/adoption-routes.js";
@@ -298,6 +299,7 @@ await registerSchoolRoutes(app, {
   authenticate,
   services: {
     ...(schoolNow ? { now: schoolNow } : {}),
+    ...(ai ? { classInsights: classInsights(ai) } : {}),
     ...(cleverConfig && lmsConnect
       ? { lms: { environment: cleverConfig.environment } }
       : {}),

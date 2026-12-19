@@ -19,7 +19,9 @@ import { SchoolError } from "./contracts.js";
 import { fileName, paperQuery, renderReportPdf } from "../reports/print.js";
 import { progressReportHtml } from "../reports/progress-report.js";
 import { reportCardsHtml } from "../reports/report-cards.js";
-import type { defineSchoolRoute } from "./routes.js";
+import { classQuestion } from "../ai/insights/class-contracts.js";
+import { classAiEnabled } from "./classroom-settings.js";
+import type { SchoolServices, defineSchoolRoute } from "./routes.js";
 import {
   closeTerm,
   classContext,
@@ -86,6 +88,27 @@ const download = (
     .header("Content-Disposition", `attachment; filename="${filename}"`)
     .send(body);
 
+async function teacherInsights(
+  pool: Pool,
+  actor: Actor,
+  target: Extract<SchoolTarget, { kind: "class" }>,
+  services: SchoolServices,
+) {
+  const insights = services.classInsights;
+  if (
+    !insights ||
+    target.demo ||
+    !actor.classes.some(
+      (c) => c.classId === target.classId && c.role === "teacher" && !c.family,
+    )
+  )
+    return null;
+  return (await insights.available(actor.accountId)) &&
+    (await classAiEnabled(pool, target))
+    ? insights
+    : null;
+}
+
 /** The teacher's screens: reads over rollups and level days for the class's own
  * roster, and the few writes a teacher makes. Registered beside every other
  * school route, so the cross-tenant walk covers them all. */
@@ -95,14 +118,34 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
     url: `${CLASS}/today`,
     action: "students.read",
     target: classParam,
-    handler: async ({ actor, target, pool, services }) => ({
-      ...(await readToday(
+    handler: async ({ actor, target, pool, services }) => {
+      const context = await classContext(
         pool,
-        await classContext(pool, target.classId, services.now?.()),
-        actorPerson(actor, target),
-      )),
-      canPrint: can(actor, "workbooks.write", target) && !!services.learning,
-    }),
+        target.classId,
+        services.now?.(),
+      );
+      const [today, insights] = await Promise.all([
+        readToday(pool, context, actorPerson(actor, target)),
+        teacherInsights(pool, actor, target, services),
+      ]);
+      return {
+        ...today,
+        canAsk: !!insights,
+        canPrint: can(actor, "workbooks.write", target) && !!services.learning,
+      };
+    },
+  });
+  define({
+    method: "POST",
+    url: `${CLASS}/insights`,
+    action: "students.read",
+    target: classParam,
+    bodyLimit: 1024,
+    handler: async ({ request, actor, target, pool, services }) => {
+      const insights = await teacherInsights(pool, actor, target, services);
+      if (!insights) throw new SchoolError(404, "not_found");
+      return insights.ask(actor.accountId, classQuestion.parse(request.body));
+    },
   });
   define({
     method: "GET",

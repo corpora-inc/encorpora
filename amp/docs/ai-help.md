@@ -3,18 +3,19 @@
 Two surfaces use a language model while people use AMP:
 
 - **Explain**, for learners. After an answer or a skip, a learner taps a fixed question ("Why is mine wrong?") or one of up to three follow-ups the model wrote. They never type.
-- **Insights**, for parents and teachers. They ask about practice records and get an answer built from those records.
+- **Insights**, for parents and teachers. Parents can ask questions about practice records. Teachers can pair a class fact with a suggested teaching activity.
 
-Prebaked hints, lessons and films stay the default. Any failure shows them instead.
+Learners can always use AMP’s hints, lessons and films. Teachers can read the class facts even if a suggestion fails.
 
 ## What leaves AMP
 
-| Surface  | Sent                                                                                                                 | Never sent                                                                                          |
-| -------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| Explain  | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed                            |
-| Insights | A table of practice records with people as "Student 1", and the question with names replaced                         | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
+| Surface          | Sent                                                                                                                 | Never sent                                                                                          |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Explain          | The problem, its figure, worked steps, method, correct answer, and the answer given when the math engine can read it | Name, learner or account ID, birth year, date, history, problem ID, seed                            |
+| Parent Insights  | A table of practice records with people as "Student 1", and the question with names replaced                         | Names, in any order, case or spelling of accents; IDs; typed emails, phone numbers, dates and years |
+| Teacher Insights | A teaching task and, for a math question, a skill title and description from the public catalog                      | Student records, names, IDs, dates, school or class details, teacher text                           |
 
-`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts`, `tests/ai-family-sheet.test.ts` and `tests/ai-family-insights.integration.ts` check the second.
+`tests/ai-explain.test.ts` checks the first row over every problem type; `tests/ai-insights.test.ts`, `tests/ai-family-sheet.test.ts` and `tests/ai-family-insights.integration.ts` check the second. `tests/ai-help-school.integration.ts` checks the third.
 
 ## Why it is built this way
 
@@ -53,7 +54,7 @@ An opened explanation is recorded as help of kind `ai`. It follows the answer, s
 
 The school decides. "AI help" is one of the settings that cascade district → school → class ([schools](schools.md#student-experience-is-the-schools-choice)): on until someone turns it off, and a district or school can lock it either way. A student in two classes has it only if both do. The server reads it at every answer and every tap.
 
-It starts on because nothing requires otherwise. A tap sends no name, ID, grade or date, so it discloses no personally identifiable information from an education record (FERPA, 34 CFR 99.3 and 99.30), and it isn't "student data" under our [agreement](../src/schools/agreement.ts), which covers information about an identifiable student. Teacher Insights would send student records, so it needs its own look before it is built.
+It starts on because nothing requires otherwise. A tap sends no name, ID, grade or date, so it discloses no personally identifiable information from an education record (FERPA, 34 CFR 99.3 and 99.30), and it isn't "student data" under our [agreement](../src/schools/agreement.ts), which covers information about an identifiable student.
 
 `tests/ai-help-school.integration.ts` checks each level, the lock, two classes and what is sent.
 
@@ -61,7 +62,17 @@ It starts on because nothing requires otherwise. A tap sends no name, ID, grade 
 
 In the warm-up before an account (`/try-it`), Explain shows after an answer too. It opens a short panel: what they could ask, "Create a free account" and "Sign in". No model is called. The server names the questions with the answer (`explain` on `/visit/attempt`) only where a new account has AI help (`AMP_AI_AUDIENCE=all`). A new account keeps the answers given so far. `visit_keep_click` carries `from: explain` when it was chosen there.
 
-## Insights in the app
+## Teacher Insights
+
+On the web, a teacher opens **Ask AMP** on a class’s Today. The questions depend on the work available. A teacher can check who has yet to answer this week and review the week’s practice. For the first repeated difficulty on Today, they can ask how to reteach the skill or get a short exit question.
+
+**From class records** comes from the authorized Today view in the teacher’s browser. The **AI suggestion** is a teaching prompt and a response to listen for. The model receives only a fixed task and, for a math question, public curriculum text. It has no class records to analyze. `POST /api/v1/school/classes/:class/insights` accepts a task key and, where needed, a catalog key. The server rejects extra fields and unknown skills.
+
+The server checks the current teaching assignment, AI audience and district, school and class AI settings for each question. Family classes, demo classes and staff without a teaching assignment do not get the action. Teacher questions have a separate daily allowance of 20 per account across classes and use the shared AI budget. A failed or paused suggestion leaves the class facts visible.
+
+With a disposable `AMP_TEST_DATABASE_URL`, run `npx tsx scripts/verify-school-teacher-ui.ts --engine chromium --insights-only` for the browser checks with synthetic records and a local model stand-in.
+
+## Parent Insights
 
 A parent opens it from the question mark at the end of the family's bar (`/family/<family>/ask`). It has the whole window: its own bar with a cross back, the thread, which alone scrolls, and the question box at the foot. One call answers each question; there is no tool loop.
 
@@ -81,11 +92,11 @@ The store apps don't show it yet. Theirs need a way to report an answer (Google 
 
 ## Replies are shown as written
 
-A reply shows word by word while the model writes it. The server sends the text so far as `part` events and the whole answer last (`src/server/answer-stream.ts`). `src/ai/so-far.ts` holds back a half-written word, formula, bold phrase or label until it is complete. A kept reply, or none, is one plain JSON answer.
+Explain and Parent Insights show replies word by word while the model writes them. Teacher Insights shows the suggestion once both parts arrive. The server sends the text so far as `part` events and the whole answer last (`src/server/answer-stream.ts`). `src/ai/so-far.ts` holds back a half-written word, formula, bold phrase or label until it is complete. A kept reply, or none, is one plain JSON answer.
 
 No check or filter stands between the model and the reader. Tried on 100 replies to made-up cases from Sonnet 5.5, checks stopped 10 and every one was a false alarm. Under each reply: "Live AI may have errors."
 
-In Insights the model cites a record's ID and AMP puts in the value and the child's name, because neither is sent as such.
+In Parent Insights the model cites a record's ID and AMP puts in the value and the child's name, because neither is sent as such.
 
 ## Choosing a model
 

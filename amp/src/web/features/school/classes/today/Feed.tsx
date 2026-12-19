@@ -25,7 +25,8 @@ export type FeedEntry = {
   links?: ReactNode;
 };
 
-const PEOPLE_SHOWN = 8;
+// Six faces leave room for the additional count beside them at 320 px.
+const PEOPLE_SHOWN = 6;
 
 function FeedItem({
   entry,

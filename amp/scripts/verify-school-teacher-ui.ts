@@ -32,6 +32,8 @@ import { secureChromium } from "../browser-security.mjs";
 import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
+import { classInsights } from "../src/ai/insights/class";
+import { noUsage } from "../src/ai/models";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import { buildApp } from "../src/server/app";
@@ -101,7 +103,38 @@ const schools = new SchoolRepository(db);
 const authenticate = refuseStudentTokens(developmentAuth());
 const api = buildApp({ repository: learning, authenticate });
 await registerFamilyRoutes(api, { pool: db, authenticate });
-await registerSchoolRoutes(api, { pool: db, authenticate });
+await registerSchoolRoutes(api, {
+  pool: db,
+  authenticate,
+  services: {
+    origin: "",
+    secret: randomUUID(),
+    classInsights: classInsights({
+      pool: db,
+      config: {
+        audience: "all",
+        dailyBudgetMicros: 1_000_000,
+        models: { explain: "claude-sonnet-4-6", insights: "claude-sonnet-4-6" },
+      },
+      client: {
+        ask: async (request) => {
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          return {
+            ok: true,
+            value: request.schema.parse({
+              try: "Mark ½ on a strip split into sixths. How far do you get if you move another ⅓ of the strip?",
+              listen:
+                "Three sixths plus two sixths makes five sixths. The pieces must be the same size to count them together.",
+            }),
+            costMicros: 10,
+            usage: noUsage,
+            ms: 250,
+          };
+        },
+      },
+    }),
+  },
+});
 await registerUnavailableBilling(api, authenticate);
 await registerAnalyticsRoutes(api, { pool: db, authenticate });
 api.get("/api/v1/auth-config", async () => ({ mode: "development" }));
@@ -384,7 +417,7 @@ const shot = async (
 };
 async function geometry(page: Page, label: string) {
   const result = await probe(page);
-  check(`${label} overflow`, result.overflow === 0, result.overflow);
+  check(`${label} overflow`, result.overflow === 0, result.overflowing);
   check(
     `${label} targets`,
     result.smallTargets.length === 0,
@@ -844,6 +877,61 @@ async function sweep(browser: Browser, engine: string) {
       for (const screen of screens) {
         const label = `${engine} ${screen.id} ${width}-${theme}`;
         await open(page, screen.path, screen.heading, screen.id === "student");
+        if (screen.id === "today") {
+          const entry = page.getByRole("button", { name: "Ask AMP" });
+          await geometry(page, label + " with entry");
+          await entry.click();
+          const panel = page.getByRole("dialog", { name: "Ask AMP" });
+          const ask = panel.getByRole("button", { name: "Reteach" });
+          await ask.waitFor();
+          await settle(page, 350);
+          const before = await ask.boundingBox();
+          await ask.click();
+          await panel.getByText("AI suggestion", { exact: true }).waitFor();
+          assert.match(await panel.innerText(), /Noor|Diego|Lena/);
+          assert.match(await panel.innerText(), /Three sixths/);
+          assert.deepEqual(await ask.boundingBox(), before);
+          await geometry(page, label + " insights");
+          await shot(page, "class-insights", width, theme);
+          if (width === 320 && theme === "light") {
+            await page.route(
+              "**/insights",
+              (route) => route.fulfill({ json: { status: "limit" } }),
+              { times: 1 },
+            );
+            await panel.getByRole("button", { name: "This week" }).click();
+            await panel.getByText(/AI suggestions are paused/).waitFor();
+            assert.match(await panel.innerText(), /Class total/);
+            await page.route("**/insights", (route) => route.abort(), {
+              times: 1,
+            });
+            await panel.getByRole("button", { name: "Exit question" }).click();
+            await panel.getByRole("alert").waitFor();
+            assert.match(await panel.innerText(), /Noor|Diego|Lena/);
+            assert.deepEqual(await ask.boundingBox(), before);
+            await page.route(
+              "**/insights",
+              (route) =>
+                route.fulfill({ status: 404, json: { error: "not_found" } }),
+              { times: 1 },
+            );
+            await panel.getByRole("button", { name: "Reteach" }).click();
+            await panel.getByText(/no longer available/).waitFor();
+            assert.doesNotMatch(await panel.innerText(), /Noor|Diego|Lena/);
+          }
+          await page.goBack();
+          await panel.waitFor({ state: "hidden" });
+          await settle(page, 250);
+          if (flag("--insights-only")) {
+            await shot(page, "class-entry", width, theme);
+            await open(page, classUrl("settings"), "Settings");
+            await page
+              .getByText(/teachers can ask for teaching ideas/)
+              .waitFor();
+            await geometry(page, label + " AI setting");
+            break;
+          }
+        }
         if (screen.id === "student") {
           assert.equal(
             new URL(page.url()).pathname,
@@ -861,6 +949,10 @@ async function sweep(browser: Browser, engine: string) {
         await geometry(page, label);
         await stable(page, label);
         await shot(page, screen.id, width, theme, width >= 1024);
+      }
+      if (flag("--insights-only")) {
+        await context.close();
+        continue;
       }
       // Sheets are real screens too.
       const sheet = page.getByRole("dialog");
@@ -1037,13 +1129,14 @@ try {
         await warmPage.waitForTimeout(2500);
       }
       await warm.close();
-      if (!flag("--skip-journeys"))
+      if (!flag("--insights-only") && !flag("--skip-journeys"))
         for (const width of engine === "chromium"
           ? [1280, 390, 768, 320]
           : [1280, 390])
           await journey(browser, engine, width);
       if (!flag("--skip-sweep")) await sweep(browser, engine);
-      if (engine === "chromium") await printing(browser);
+      if (!flag("--insights-only") && engine === "chromium")
+        await printing(browser);
     } finally {
       await browser.close();
     }

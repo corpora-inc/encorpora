@@ -4,6 +4,8 @@ import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { assertTestDatabaseTarget } from "../scripts/test-database-preflight.js";
+import { classInsights } from "../src/ai/insights/class.js";
+import { skills } from "../src/curriculum/catalog.js";
 import { explainService } from "../src/ai/explain/service.js";
 import { noUsage } from "../src/ai/models.js";
 import { generateProblem } from "../src/math/engine.js";
@@ -67,7 +69,50 @@ test(
         },
       }),
     });
-    await registerSchoolRoutes(app, { pool: db, authenticate });
+    const prompts: string[] = [];
+    let refuse = false;
+    await registerSchoolRoutes(app, {
+      pool: db,
+      authenticate,
+      services: {
+        secret: randomUUID(),
+        origin: "",
+        classInsights: classInsights({
+          pool: db,
+          config: {
+            audience: "all",
+            dailyBudgetMicros: 1_000_000,
+            models: {
+              explain: "claude-sonnet-4-6",
+              insights: "claude-sonnet-4-6",
+            },
+          },
+          client: {
+            ask: async (request) => {
+              prompts.push(JSON.stringify([request.system, request.messages]));
+              if (refuse)
+                return {
+                  ok: false,
+                  reason: "refused",
+                  costMicros: 12,
+                  usage: noUsage,
+                  ms: 12,
+                };
+              return {
+                ok: true,
+                value: request.schema.parse({
+                  try: "Count them.",
+                  listen: "One number for each item.",
+                }),
+                costMicros: 10,
+                usage: noUsage,
+                ms: 12,
+              };
+            },
+          },
+        }),
+      },
+    });
     await app.ready();
     t.after(async () => {
       await app.close();
@@ -198,7 +243,77 @@ test(
     ])
       assert.ok(!asked.join().includes(secret), secret);
 
+    const path = `school/classes/${period.id}`;
+    const canAsk = async (account: string) =>
+      (
+        await app.inject({
+          method: "GET",
+          url: `/api/v1/${path}/today`,
+          headers: { authorization: `Bearer ${account}` },
+        })
+      ).json().canAsk;
+    const question = { task: "reteach", skill: skills[0]!.id };
+    const ask = (account: string, body: object = question) =>
+      post(`${path}/insights`, account, body);
+    assert.equal(await canAsk(teacher), true);
+    assert.equal(await canAsk(districtAdmin), false);
+    assert.equal((await ask(supportTeacher)).status, 404);
+    assert.equal((await ask(districtAdmin)).status, 404);
+    assert.equal((await ask(ada.token)).status, 401);
+    assert.equal(
+      (await ask(teacher, { ...question, question: "Zebulon" })).status,
+      400,
+    );
+    assert.equal(
+      (await ask(teacher, { ...question, skill: "Zebulon" })).status,
+      400,
+    );
+    const answer = await ask(teacher);
+    assert.equal(answer.status, 200, JSON.stringify(answer.body));
+    assert.equal(answer.body.idea.try, "Count them.");
+    assert.equal(prompts.length, 1);
+    assert.ok(prompts[0]!.includes(skills[0]!.title));
+    for (const secret of [
+      period.id,
+      school.id,
+      "Zebulon",
+      "Quillfeather",
+      "Grace",
+      teacher,
+      "Grade 5",
+      "Alder",
+      ada.learnerId,
+      ada.personId,
+    ])
+      assert.ok(!prompts[0]!.includes(secret), secret);
+    assert.equal(
+      (await ask(teacher, { task: "practice", skill: question.skill })).status,
+      400,
+    );
+    for (const body of [
+      { task: "check", skill: question.skill },
+      { task: "practice" },
+      { task: "reflect" },
+    ])
+      assert.equal((await ask(teacher, body)).body.status, "answered");
+    assert.equal(prompts.length, 4);
+    assert.equal(new Set(prompts).size, 4);
+    assert.ok(prompts[1]!.includes(skills[0]!.title));
+    assert.ok(!prompts[2]!.includes(skills[0]!.title));
+    assert.ok(!prompts[3]!.includes(skills[0]!.title));
+    refuse = true;
+    assert.equal((await ask(teacher)).body.status, "unavailable");
+    refuse = false;
+    const usage = (
+      await db.query(
+        "SELECT calls, unshown FROM amp_ai_usage WHERE owner=$1 AND surface='class'",
+        [teacher],
+      )
+    ).rows;
+    assert.deepEqual(usage, [{ calls: 4, unshown: 1 }]);
     const off = await inClass("off");
+    assert.equal(await canAsk(teacher), false);
+    assert.equal((await ask(teacher)).status, 404);
     assert.equal(off.status, 200, JSON.stringify(off.body));
     assert.equal(off.body.settings.aiHelp.setBy.name, "Grade 5");
     assert.equal(await tap(ada), false, "a teacher turns it off");
@@ -214,10 +329,19 @@ test(
     assert.equal(held.status, 200, JSON.stringify(held.body));
     assert.equal(await tap(ada), false, "a lock above wins");
     assert.equal((await inClass("on")).status, 409);
+    assert.equal(await canAsk(teacher), false);
+    assert.equal((await ask(teacher)).status, 404);
+    assert.equal(prompts.length, 5);
     await inDistrict({ values: { aiHelp: null }, locks: { aiHelp: false } });
 
     // In two classes, off in either is off.
     assert.equal(await tap(both), true);
+    await db.query(
+      "UPDATE amp_ai_usage SET calls=99 WHERE owner=$1 AND surface='class'",
+      [teacher],
+    );
+    assert.equal((await ask(teacher)).body.status, "limit");
+    assert.equal(prompts.length, 5);
     await set(`classes/${support.id}`, supportTeacher, {
       values: { aiHelp: "off" },
     });
