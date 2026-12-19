@@ -540,7 +540,7 @@ try {
               const header = document.querySelector(bar)!;
               return {
                 marks: header.querySelectorAll(
-                  "[data-session-mark], [data-session-name], [data-session-sign-out], [data-student-sign-out], [data-handed-home]",
+                  "[data-session-mark], [data-session-name], [data-session-sign-out], [data-handed-home]",
                 ).length,
                 named: (header.textContent ?? "").includes(name),
                 signOut: /sign out/i.test(header.textContent ?? ""),

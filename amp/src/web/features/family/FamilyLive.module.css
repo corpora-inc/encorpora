@@ -1,6 +1,12 @@
 /* A family's live section (FamilyLive.tsx): above the children, one
    column, a short list. At rest it is one 56 px bar. */
 .slot {
+  /* The column's width, wherever it sits: the session control holds its
+     inline size (a container), so it never sizes itself from its contents.
+     In day 0's centred column it took none, and Start live session hung
+     off the column's middle. */
+  justify-self: stretch;
+  width: 100%;
   min-width: 0;
   margin-bottom: var(--space-5);
 }
