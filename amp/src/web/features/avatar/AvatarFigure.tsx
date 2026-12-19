@@ -60,8 +60,8 @@ export function AvatarFigure({
   look?: LookEntry;
   /** Makes its motion repeatable (contact sheets, the development page). */
   seed?: number;
-  /** Hook: a reaction asks for a sound. No audio ships yet. */
-  onSound?: (cue: SoundCue) => void;
+  /** A reaction asks for a sound, with the cue it answers (sound.ts). */
+  onSound?: (cue: SoundCue, about: Cue) => void;
   /** Reduced motion whatever the system says (the development page). */
   reduced?: boolean;
   className?: string;
@@ -146,7 +146,7 @@ export function AvatarFigure({
             },
             seed,
           );
-          created.onSound = (cue) => sound.current?.(cue);
+          created.onSound = (cue, reaction) => sound.current?.(cue, reaction.cue);
           view.current = created;
           element.dataset.avatar = "3d";
           size();

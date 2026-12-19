@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { catalog, rarities, slots, type Rarity, type Slot } from "../../../rewards/catalog";
 import { resolveOutfit, withItem, type Outfit } from "../../../rewards/outfit";
-import { looks } from "../../../avatar/registry";
+import { currentLook, looks, storeLook } from "../../../avatar/registry";
 import { gestures } from "../../../avatar/motion/library";
 import type { Cue } from "../../../avatar/motion/types";
 import { AvatarFigure, type Cheer } from "../avatar/AvatarFigure";
@@ -20,7 +20,8 @@ const kinds = ["try", "wear", "buy", "tap", "spin", "idle"] as const;
  * the same outfit and moving the same way. Play any reaction by its id or a
  * seed, as a try-on, wearing or a purchase, at any rarity; step through the
  * slots item by item; turn reduced motion on to see it as those learners
- * do. Not in a production build.
+ * do; choose the look the studio and the market draw on this device. Not in
+ * a production build.
  */
 export function AvatarLab() {
   const [outfit, setOutfit] = useState<Outfit>(() => resolveOutfit({}, null));
@@ -120,6 +121,22 @@ export function AvatarLab() {
             Play
           </Button>
           <Switch label="Reduced motion" checked={reduced} onChange={setReduced} />
+          <SelectField
+            label="Look in the app"
+            value={currentLook.id}
+            onValueChange={(value) => {
+              // The studio and the market read it as the page loads.
+              storeLook(value);
+              location.reload();
+            }}
+            hideEmpty
+          >
+            {looks.map((look) => (
+              <option key={look.id} value={look.id}>
+                {look.name}
+              </option>
+            ))}
+          </SelectField>
           <p className={styles.heard} aria-live="polite">
             {heard.join(" · ")}
           </p>

@@ -16,6 +16,7 @@ import {
   type Outfit,
 } from "../../../rewards/outfit";
 import { useSession } from "../../lib/session";
+import { reactionSound, studioSound } from "./sound";
 import { Button } from "../../ui/Button";
 import { Meter } from "../../ui/Meter";
 import { Page } from "../../ui/Page";
@@ -116,11 +117,13 @@ export function StudioScreen() {
   const [cheer, setCheer] = useState<Cheer>({ id: 0, cue: { kind: "try" } });
   // The avatar reacts to what changed: a try-on, wearing, a purchase
   // (bigger), and how rare the item is (docs/avatar.md, "Motion").
-  const celebrate = (kind: "try" | "wear" | "buy", item: RewardItem) =>
+  const celebrate = (kind: "try" | "wear" | "buy", item: RewardItem) => {
+    studioSound(kind, item.slot, item.rarity);
     setCheer((before) => ({
       id: before.id + 1,
       cue: { kind, slot: item.slot, rarity: item.rarity, shape: item.art.shape },
     }));
+  };
   // The item just bought: wearing it next is the purchase's moment.
   const purchased = useRef<string | null>(null);
 
@@ -236,6 +239,7 @@ export function StudioScreen() {
                 label={changed ? "Your avatar, trying something on" : "Your avatar"}
                 cheer={cheer}
                 turnable
+                onSound={reactionSound}
                 className={styles.figure}
               />
               {changed && (
