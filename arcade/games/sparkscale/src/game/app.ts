@@ -1216,7 +1216,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           h(
             "div",
             { class: "move-left" },
-            h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, h("span", { class: "move-gain-row" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` })), h("span", { class: "move-gain-text", text: `Dragons pay +${short(after)}%` }))),
+            h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, h("span", { class: "move-gain-row" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` })), h("span", { class: "move-gain-text", text: after < 100 ? `Dragons pay +${after}%` : `Dragons pay ×${short(1 + after / 100, true)}` }))),
             h("div", { class: "move-keep" }, h("span", { class: "keep" }, h("span", { class: "check on" }), h("span", { text: "Keep friends, book, decor" })), h("span", { class: "keep" }, h("span", { class: "again-icon" }), h("span", { text: "Start the springs again" }))),
             h("div", { class: "move-buttons" }, h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Stay" })), h("button", { class: "primary", on: () => doMove() }, h("span", { text: "Move!" }))),
           ),
@@ -1592,12 +1592,13 @@ export function stressState(s: State): void {
   s.scales = 900
   s.charms = { soap: 3, paws: 3, rocks: 2, nest: 2 }
   s.run.lv = [320, 260, 210, 160, 120]
-  s.run.ot = [180, 160, 150, 120, 100]
+  s.run.ot = [72, 70, 68, 66, 64]
   s.run.bought = [...s.run.ot]
   s.run.gl = [120, 90, 60]
   s.run.gf = [0.5, 0.3, 0.8]
-  s.run.pearls = 3e21
-  s.run.earned = 4e22
+  // Enough for the next of everything, so every button is lit.
+  s.run.pearls = 3 * Math.max(...[0, 1, 2, 3, 4].flatMap((i) => [priceOf(s, { kind: "level", station: i }) ?? 0, priceOf(s, { kind: "otter", station: i }) ?? 0]))
+  s.run.earned = s.run.pearls * 10
   s.run.rush = 30
   for (const sp of SPECIES) s.book[sp.id] = 400
   s.nests = ["golden", "moss", "frost", "cloud", "rainbow", "crystal", "storm", "night", "prince"].slice(0, roomCount(s))
