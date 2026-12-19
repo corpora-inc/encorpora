@@ -1,0 +1,22 @@
+{
+  "name": "@corpan-beyond/engine-placement",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E8 assessment and placement: onboarding profile routing (beginner/returning/heritage), plan-driven probes with exposure checks and prior-informed starts, deterministic staircase, and savings credit that seeds the scheduler with relearned rather than new items",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/personalization": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
