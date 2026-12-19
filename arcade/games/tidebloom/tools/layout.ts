@@ -56,6 +56,7 @@ type Frame = {
   evaluate<T>(fn: () => T): Promise<T>
   waitForSelector(selector: string, options?: { timeout?: number; state?: "visible" | "attached" }): Promise<unknown>
   click(selector: string, options?: { force?: boolean }): Promise<void>
+  addStyleTag(options: { content: string }): Promise<unknown>
 }
 type Page = {
   goto(url: string): Promise<unknown>
