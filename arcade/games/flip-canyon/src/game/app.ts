@@ -14,7 +14,7 @@ import { VEHICLES, type Vehicle, vehicleById } from "../sim/vehicles.ts"
 import { drawSprite, ProceduralArt } from "./art.ts"
 import { type Backdrop, makeBackdrop } from "./backdrop.ts"
 import type { Frame } from "./camera.ts"
-import { h, starRow, timeText } from "./dom.ts"
+import { gainText, h, starRow, timeText } from "./dom.ts"
 import { Hud } from "./hud.ts"
 import { createControls } from "./input.ts"
 import { type Finish, type Ghost, LevelRun, type Look3, type Stunt } from "./play.ts"
@@ -78,6 +78,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   const backdrops = new Map<string, Backdrop>()
 
   let lastResult: { level: LevelRef; finish: Finish; result: FinishResult; answer: OfferAnswer | null } | null = null
+  /** Until when the card's answer is news: it pops in once, not on every refresh after. */
+  let answerFreshUntil = 0
 
   const records = () => seam.records()
   const currentVehicle = () => seam.currentVehicle()
@@ -260,8 +262,13 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   const takeOffer = async () => {
     const answer = await seam.takeOffer()
     if (!answer) return
+    // What the problem meant here, on the card the child asked from: the chest
+    // opened and what it gave, or it stayed shut; the time the host added.
+    // Closed or never shown, the offer is back as it was.
     if (answer.outcome === "correct") sound.chest()
+    else if (answer.outcome === "incorrect") sound.latch()
     if (lastResult) lastResult.answer = answer
+    answerFreshUntil = performance.now() + 700
     if (screen === "results") showResults(true)
   }
 
@@ -598,6 +605,9 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     const targets = level.data.stars
     const nextStar = stars === 3 ? null : stars === 2 ? targets[0] : targets[1]
     const reward = answer?.reward ? (answer.reward.kind === "sticker" ? `New sticker: ${answer.reward.sticker.name}` : "Start boost for your next level") : null
+    const gained = answer ? gainText(answer.secondsAdded) : ""
+    const fresh = performance.now() < answerFreshUntil ? " fresh" : ""
+    const stayed = answer?.outcome === "incorrect" ? (answer.kind === "chest" ? "The chest stays shut" : "The clock runs on as it was") : null
     const card = h(
       "div",
       { class: "result-card" },
@@ -621,8 +631,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-      reward ? h("div", { class: "reward", text: reward }) : null,
-      answer?.moreTime ? h("div", { class: "reward time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: "More time!" })) : null,
+      reward ? h("div", { class: `reward${fresh}`, text: reward }) : null,
+      gained
+        ? h("div", { class: `reward time${fresh}` }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${gained} more time` }))
+        : null,
+      stayed && !offer ? h("div", { class: `offer-result${fresh}`, text: stayed }) : null,
       h(
         "div",
         { class: "result-actions" },

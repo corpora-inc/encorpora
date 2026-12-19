@@ -34,6 +34,7 @@ import { Curriculum } from "./curriculum.ts"
 import { LevelUps } from "./levelup.ts"
 import { ORB_RADIUS, type Orb, advance as advanceOrbs, place as placeOrbs, reached } from "./orbs.ts"
 import { Bullets, Enemies, Gems, Grid, Numbers, Particles, Shocks } from "./world.ts"
+import { MOMENT_GUARD_SECONDS, type Moment, momentFor, planReturn } from "./returns.ts"
 import { Overlay } from "../ui/overlay.ts"
 
 const STEP = 1 / 60
@@ -99,6 +100,14 @@ export class Game {
   private seal: "offer" | "carry" | null = null
   /** Seconds of survival left before a carried cache opens; -1 for none. */
   private carry = -1
+  /**
+   * The moment on screen after the host's problem (`returns.ts`): what to do
+   * when it ends, and when it opened on the game's clock. `null` for none.
+   */
+  private moment: { id: number; at: number; then: () => void } | null = null
+  private moments = 0
+  /** The host shows the time left in its own bar: no clock of ours beside it. */
+  private hostClock = false
   /** The arcade's opening shoal has come this run. */
   private shoaled = false
   /** The opening burst has gone off this run. */
@@ -397,6 +406,7 @@ export class Game {
     this.ui.onRiftAnswer = (res) => this.riftAnswer(res)
     this.ui.onSealOffer = () => void this.takeSeal()
     this.ui.onRevive = () => void this.askRevive()
+    this.ui.onMomentSkip = () => this.skipMoment()
     this.ui.onChooseLoadout = (key) => {
       const chosen = BONUS_WEAPONS.find((w) => w.key === key)
       if (!chosen || !this.play) return
@@ -477,6 +487,7 @@ export class Game {
     this.feel.reset()
     this.ui.hideCards()
     this.ui.hideRift()
+    this.dropMoment()
     this.ui.setPaused(false)
     this.seal = null
     this.carry = -1
@@ -596,6 +607,12 @@ export class Game {
 
   /** Desktop is deliberate: a keyboard plays the whole game, menus included. */
   private keyboard(): void {
+    if (this.moment) {
+      // The moment after a problem: a key ends it sooner, and reaches nothing under it.
+      if (this.input.pressed("enter") || this.input.pressed(" ") || this.input.pressed("escape")) this.skipMoment()
+      this.input.takeAnyPress()
+      return
+    }
     if (this.input.pressed("escape") || this.input.pressed("p")) {
       // The arcade's host owns pausing: a pause of our own would stop the
       // swarm and not the play clock.
@@ -1847,7 +1864,8 @@ export class Game {
 
   /**
    * The sealed cache opens: a rare card, at once, and the panel closes on it.
-   * Reached by a right answer under either host.
+   * Reached by a right answer to the card's own sum, under Dynawalla. The
+   * arcade's cache opens in `openSeal`.
    */
   private openCache(): void {
     this.audio.evolve()
@@ -1977,7 +1995,8 @@ export class Game {
     this.feel.shake(0.85)
     this.feel.punch(0.7)
     this.feel.flash(1, 0.95, 0.8, 0.34, 2.6)
-    this.ui.say("RISEN", this.play ? "THE LIGHT RETURNS" : "THE RIFT HELD", "#ffe6a8")
+    // In the arcade the moment before this said it (`askRevive`).
+    if (!this.play) this.ui.say("RISEN", "THE RIFT HELD", "#ffe6a8")
     this.shock(this.px, this.py, Math.max(this.halfW, this.halfH) * 1.7, 9999, 0.9, 1, 1, 0.95, 0.7, 900)
     for (let k = 0; k < Math.round(160 * this.T.particleScale); k++) {
       const a = this.rng() * Math.PI * 2
@@ -2368,6 +2387,8 @@ export class Game {
 
   private applySettings(s: PlaySettings): void {
     this.audio.setEnabled(s.sound)
+    this.hostClock = s.hostClock === true
+    if (this.play) this.showClock(this.play.clock)
     if (s.reducedMotion !== this.reduced) {
       this.reduced = s.reducedMotion
       this.feel.reduced = this.reduced
@@ -2482,21 +2503,35 @@ export class Game {
     if (!this.roundOpen || this.play.over) return
     this.report({ name: "seal", kind: "revive", step: result.outcome })
     if (this.mode !== "over") return
-    if (result.outcome === "unavailable") {
-      // The host could not show a problem: the offer stands, to try again.
+    const step = planReturn("revive", result, { offersOpen: this.play.offersOpen, carrying: false })
+    if (step === "offer-again") {
+      // Nothing happened: RISE AGAIN and DIVE AGAIN both stand, both work.
       this.ui.releaseRevive()
       return
     }
-    if (result.outcome === "opened") {
-      this.ui.hideOver()
-      this.revive()
-      this.celebrateTime(result.secondsAdded)
+    if (step === "withdrawn") {
+      // No problem can be shown now: the run counts as it stood, and DIVE AGAIN is the way on.
+      this.ui.withdrawRevive()
+      const { news } = this.closeRun("fell")
+      this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" })
       return
     }
-    // Shut or declined: no second ask, no lecture. The run counts as it stood.
+    // Answered: the fallen card goes at once, and the moment says what it meant.
+    this.ui.hideOver()
     this.ui.withdrawRevive()
+    if (step === "risen") {
+      this.audio.coreOpen()
+      this.celebrateTime(result.secondsAdded)
+      this.showMoment(momentFor(step, result.secondsAdded), () => this.revive())
+      return
+    }
+    // The dark holds: no second ask, no lecture. The run counts as it stood.
+    this.audio.sealHolds()
     const { news } = this.closeRun("fell")
-    this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" })
+    this.celebrateTime(result.secondsAdded)
+    this.showMoment(momentFor(step, result.secondsAdded), () =>
+      this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" }),
+    )
   }
 
   /** The sealed card was chosen: ask for the problem, or carry the cache. */
@@ -2522,16 +2557,96 @@ export class Game {
     if (!this.roundOpen || this.play.over) return
     this.report({ name: "seal", kind: "chest", step: result.outcome })
     if (this.levelUps !== panel || this.mode !== "levelup") return
-    if (result.outcome === "opened") {
-      this.openCache()
-      this.celebrateTime(result.secondsAdded)
-    } else if (result.outcome === "unavailable" && this.carry < 0) {
-      // The host could not show a problem: the cache is the child's to carry.
-      this.seal = "carry"
-      this.ui.sealAsCache()
-    } else {
-      this.ui.shutSeal()
+    const step = planReturn("chest", result, { offersOpen: this.play.offersOpen, carrying: this.carry >= 0 })
+    switch (step) {
+      case "opened":
+        this.openSeal(result.secondsAdded)
+        return
+      case "stays-sealed":
+        // The cards go at once; after the moment the three plain ones are
+        // dealt again, and the seal is not among them: nothing on screen
+        // that does nothing.
+        this.ui.hideCards()
+        this.ui.dropSeal()
+        this.audio.sealHolds()
+        this.celebrateTime(result.secondsAdded)
+        this.showMoment(momentFor(step, result.secondsAdded), () => this.ui.reopenCards())
+        return
+      case "offer-again":
+        // The child closed the problem: the seal is still there to open, or not.
+        this.seal = "offer"
+        this.ui.releaseSeal()
+        break
+      case "keep":
+        // The host could not show a problem: the cache is the child's to carry.
+        this.seal = "carry"
+        this.ui.sealAsCache()
+        break
+      default:
+        this.ui.shutSeal()
     }
+    this.celebrateTime(result.secondsAdded)
+  }
+
+  /**
+   * The arcade's sealed cache bursts open: the cards go at once, the rare card
+   * is the child's, and the moment shows it, with any time the host added.
+   * Then play goes on by itself.
+   */
+  private openSeal(secondsAdded: number): void {
+    this.ui.hideCards()
+    const reward = rollCards(this.build, this.rng, 1, (this.runT * this.pace) / 60, true, true)[0]
+    reward.apply()
+    this.syncHud()
+    this.audio.evolve()
+    this.feel.flash(1, 0.88, 0.5, 0.28, 3.6)
+    this.feel.punch(0.5)
+    this.feel.shake(0.4)
+    this.celebrateTime(secondsAdded)
+    this.showMoment(momentFor("opened", secondsAdded, reward), () => this.backToPlay())
+  }
+
+  private backToPlay(): void {
+    this.mode = "play"
+    this.lastT = performance.now()
+    this.acc = 0
+  }
+
+  /**
+   * Show what a problem meant in the water, for about a second, on the game's
+   * own clock (a host pause holds it too). A tap or a key ends it sooner; then
+   * `then` carries on by itself.
+   */
+  private showMoment(moment: Moment | null, then: () => void): void {
+    if (!moment) {
+      then()
+      return
+    }
+    const id = ++this.moments
+    this.moment = { id, at: this.wallT, then }
+    this.ui.showMoment(moment)
+    this.after(moment.seconds, () => this.endMoment(id))
+  }
+
+  private endMoment(id: number): void {
+    const moment = this.moment
+    if (!moment || moment.id !== id) return
+    this.moment = null
+    this.ui.hideMoment()
+    moment.then()
+  }
+
+  private skipMoment(): void {
+    const moment = this.moment
+    if (!moment || this.wallT - moment.at < MOMENT_GUARD_SECONDS) return
+    this.endMoment(moment.id)
+  }
+
+  /** Time ran out, or a new run: the moment goes without carrying on. */
+  private dropMoment(): void {
+    if (!this.moment) return
+    this.moment = null
+    this.ui.hideMoment()
   }
 
   /** The arcade's opening: a full ring of drifters, close, all at once. */
@@ -2602,17 +2717,29 @@ export class Game {
     }
   }
 
-  /** A right answer added play time: the clock glows. The host owns the amount. */
+  /**
+   * The host added play time: our clock glows, where it is shown. The moment
+   * says how much; the host owns the amount.
+   */
   private celebrateTime(seconds: number): void {
     if (seconds <= 0) return
     this.ui.celebrateTime()
-    this.ui.say("MORE TIME", "", "#7dffd0")
+  }
+
+  /**
+   * Our own clock shows the time left only where the host's bar does not: two
+   * clocks is one too many. Unmetered, it shows the run's own time, which the
+   * host's bar does not.
+   */
+  private showClock(clock: PlayClock): void {
+    this.ui.setClockHidden(this.hostClock && clock.remaining !== null)
   }
 
   private onClock(clock: PlayClock): void {
     const left = clock.remaining
     this.windDown = left !== null && left <= 10 && this.roundOpen
     this.ui.setTimeLeft(left, left !== null && left <= 10)
+    this.showClock(clock)
     // Time ran out with a run in progress: close it in light, quickly.
     if (clock.grace && this.roundOpen && this.finale <= 0) this.startFinale()
   }
@@ -2628,6 +2755,7 @@ export class Game {
    * light clears the water, every gem comes home, and then the run is counted.
    */
   private startFinale(): void {
+    this.dropMoment()
     if (this.mode === "over") {
       // Fallen, with the revive still on offer: count the run as it stood.
       const { news } = this.closeRun("fell")
@@ -2662,6 +2790,7 @@ export class Game {
    * and nothing moves again.
    */
   private timeUp(): void {
+    this.dropMoment()
     if (this.roundOpen) {
       const fell = this.mode === "over"
       this.finale = 0

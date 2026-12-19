@@ -3,7 +3,7 @@
 // kit feature the game uses passes through here and nowhere else.
 //
 //   kit                          game
-//   settings, on("settings")     PlaySettings: sound, reduced motion, scheme, safe area
+//   settings, on("settings")     PlaySettings: sound, reduced motion, scheme, safe area, the host's clock
 //   pause / resume               held: nothing steps, draws or sounds
 //   clock, warning, time-up      the play clock, the wind-down, the finale, the end
 //   round.begin / round.end      a run is a round; its score is everything slain
@@ -44,6 +44,7 @@ export function playSettings(settings: Settings): PlaySettings {
     scheme: settings.scheme,
     insets: settings.safeArea,
     stress: settings.stress,
+    hostClock: settings.hostClock,
   }
 }
 

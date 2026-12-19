@@ -4,7 +4,7 @@
 //
 // Scripts drive it through `window.devhost` (see the README).
 
-import type { HostSettings, Json, ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
+import type { HostSettings, Json, ProblemOutcome, ProblemReason, Save, Settings, WarningSeconds } from "../../kit/src/contract.ts"
 import { MAX_BURN_RATE, ROOM_SCOPES, type BurnRate } from "../../kit/src/contract.ts"
 import { type ArcadeSession, createSession, type HostServices, type MountedGame, mountGame, type RoomLink, type WireEntry } from "../../kit/src/host.ts"
 import { burnRateOf, type GameManifest, parseManifest } from "../../kit/src/manifest.ts"
@@ -145,8 +145,8 @@ const REASONS: Record<ProblemReason, string> = {
   "extend-time": "Solve one for more time",
 }
 
-function askProblem(reason: ProblemReason): Promise<{ outcome: "correct" | "incorrect" | "declined"; secondsAdded: number }> {
-  const added = (outcome: "correct" | "incorrect" | "declined") => ({
+function askProblem(reason: ProblemReason): Promise<{ outcome: ProblemOutcome; secondsAdded: number }> {
+  const added = (outcome: ProblemOutcome) => ({
     outcome,
     secondsAdded: outcome === "correct" && config.metered ? config.secondsPerRight : 0,
   })
@@ -303,6 +303,8 @@ function settings(): HostSettings {
     scheme: config.scheme,
     locale: config.locale,
     safeArea: viewportSettings(),
+    // The player's page draws the time left in its bar, as AMP does.
+    hostClock: playMode,
   }
 }
 
@@ -612,6 +614,7 @@ function renderPanel(): void {
         ["correct", "correct"],
         ["incorrect", "incorrect"],
         ["declined", "declined"],
+        ["unavailable", "unavailable"],
       ]),
     ),
     row("Seconds if right", numberInput("secondsPerRight")),

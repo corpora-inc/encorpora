@@ -250,11 +250,16 @@ clamped, so a bad message draws nothing strange.
 - Nothing is stored before the load resolves, and the save's revision never
   goes down.
 - Offers come only between levels. One not answered goes quietly; nothing is
-  reported after time-up; an `unavailable` answer gives the offer back.
+  reported after time-up; a `declined` or `unavailable` answer gives the offer
+  back. On return the results card says what the answer meant, popping in
+  once: the sticker or start boost, the time the host added (`+1:00 more
+  time`), or, for a wrong answer, "The chest stays shut" (or "The clock runs on
+  as it was") where the offer was.
 - At time-up a run already past its flag is kept at once (saved, reported, its
   round ended with its stars), then the end card shows.
-- The game names no amount of time or points: more time is "More time!" with a
-  clock; prices and the balance are the host's bare numbers beside the coin.
+- The game names no amount of time or points of its own: added time is the
+  host's `secondsAdded` with a clock; prices and the balance are the host's
+  bare numbers beside the coin.
 - The game draws no play clock: the host's bar always shows the time left.
   The game reacts to the warnings and to time-up only.
 - The levels map and the garage open over home and close with one ✕ in the

@@ -39,6 +39,11 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
   let rounds = 0
   let revision = 0
   let lastScore: number | null = null
+  /**
+   * What the last problem meant here, for the panel the child comes back to:
+   * never that panel again unchanged with choices that do nothing.
+   */
+  let said = { revive: [] as string[], chest: [] as string[] }
   let warnUntil = 0
   let dirty = true
   const held = { left: false, right: false }
@@ -93,6 +98,7 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     world = newWorld({ roundSeconds: options.roundSeconds, magnet: next.magnet, wide: next.wide, random: seeded(Date.now()) })
     world.basket = world.target = 0.5
     next = { magnet: false, wide: false }
+    said = { revive: [], chest: [] }
     phase = "playing"
     arcade.round.begin()
     showPanel()
@@ -118,21 +124,38 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     showPanel()
   }
 
+  // After a problem, the panel says what it meant in the game (the round goes
+  // on, the chest opens or stays shut, the time added), or, when the child
+  // closed it or none could be shown, offers the same choices again, each one
+  // that still works.
+  const added = (seconds: number) => (seconds > 0 ? [`+${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")} more time`] : [])
+
   const keepGoing = async () => {
     const result = await arcade.problems.ask("revive")
     if (phase !== "down") return
     if (result.outcome === "correct") {
+      // Straight back to play: the stars falling again say it.
       revive(world)
       phase = "playing"
       showPanel()
-    } else {
+    } else if (result.outcome === "incorrect") {
       finish("missed")
+      said.revive = ["The stars stay down this round.", ...added(result.secondsAdded)]
+      showPanel()
+    } else {
+      showPanel()
     }
   }
 
   const openChest = async () => {
     const result = await arcade.problems.ask("chest")
-    if (result.outcome === "correct") next.wide = true
+    if (phase !== "over") return
+    if (result.outcome === "correct") {
+      next.wide = true
+      said.chest = ["The chest opens: a wide basket for the next round.", ...added(result.secondsAdded)]
+    } else if (result.outcome === "incorrect") {
+      said.chest = ["The chest stays shut.", ...added(result.secondsAdded)]
+    }
     showPanel()
   }
 
@@ -177,9 +200,12 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
       const stars = lastScore ?? 0
       line(`${format(stars)} ${stars === 1 ? "star" : "stars"}`, "title")
       line(`Best: ${format(best)}`)
+      for (const text of [...said.revive, ...said.chest]) line(text)
       parts.push(button("Play again", play, true))
-      if (next.wide) line("A wide basket is ready.")
-      else if (arcade.problems.available) parts.push(button("Open the chest", () => void openChest()))
+      const chestDone = said.chest.length > 0
+      if (next.wide) {
+        if (!chestDone) line("A wide basket is ready.")
+      } else if (!chestDone && arcade.problems.available) parts.push(button("Open the chest", () => void openChest()))
       const price = arcade.wallet.price("magnet")
       const balance = arcade.wallet.balance
       if (next.magnet) line("A magnet is ready.")
@@ -279,7 +305,8 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
 
     ctx.textAlign = "right"
     const clock = arcade.clock
-    if (clock.remaining !== null) {
+    // The host's bar shows the time left where it says so: one clock, not two.
+    if (clock.remaining !== null && !arcade.settings.hostClock) {
       ctx.fillStyle = now < warnUntil ? colors.accent : colors.text
       const rate = clock.rate === 0.5 ? "  ½" : clock.rate === 0 ? "  free" : ""
       ctx.fillText(`${clockText(clock.remaining)}${rate}`, area.x + area.w - pad, area.y + pad)

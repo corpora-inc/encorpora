@@ -9,7 +9,7 @@ import type { Arcade } from "./guest.ts"
 import { connect } from "./guest.ts"
 import type { ArcadeSession, SessionOptions } from "./host.ts"
 import { createSession } from "./host.ts"
-import { flush, recordingServices, sessionOptions, testManifest } from "./testing.ts"
+import { flush, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
 type Listener = (event: { data: unknown; ports: readonly MessagePort[] }) => void
 type Context = { after: (fn: () => void) => void }
@@ -275,6 +275,19 @@ test("a game always reads stress as a boolean: false unless the session is the c
   checked.session.setSettings({ sound: false })
   await flush()
   assert.equal(checked.arcade.settings.stress, true)
+})
+
+test("a game reads whether the host shows the clock: false when the host says nothing, and hears it change", async (t) => {
+  const { arcade, session } = await framed(t)
+  assert.equal(arcade.settings.hostClock, false)
+  const shown = await framed(t, { settings: { ...SETTINGS, hostClock: true } })
+  assert.equal(shown.arcade.settings.hostClock, true)
+  const heard: boolean[] = []
+  arcade.on("settings", (s) => heard.push(s.hostClock))
+  session.setSettings({ hostClock: true })
+  await flush()
+  assert.equal(arcade.settings.hostClock, true)
+  assert.deepEqual(heard, [true])
 })
 
 // ─── What the child owns ─────────────────────────────────────────────────────

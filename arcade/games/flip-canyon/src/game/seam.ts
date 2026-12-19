@@ -65,8 +65,8 @@ export type FinishResult = {
 export type OfferAnswer = {
   readonly kind: Offer
   readonly outcome: ProblemOutcome
-  /** The host added time; the game names no amount. */
-  readonly moreTime: boolean
+  /** Seconds the host added to the play clock; 0 for none. The host owns the amount. */
+  readonly secondsAdded: number
   readonly reward: { readonly kind: "sticker"; readonly sticker: Decal } | { readonly kind: "boost" } | null
 }
 
@@ -310,11 +310,11 @@ export class Seam {
     this.asking = true
     this.pending = null
     let outcome: ProblemOutcome = "unavailable"
-    let moreTime = false
+    let secondsAdded = 0
     try {
       const result = await this.arcade.problems.ask(kind)
       outcome = result.outcome
-      moreTime = result.secondsAdded > 0
+      secondsAdded = Math.max(0, result.secondsAdded)
     } catch (error) {
       console.error("[flip-canyon] the problem could not be asked", error)
     } finally {
@@ -324,10 +324,12 @@ export class Seam {
       // Not asked: the offer comes back, and more time is still to offer.
       if (!this.arcade.over) this.pending = kind
       if (kind === "extend-time") this.extendUsed = false
-      return { kind, outcome, moreTime: false, reward: null }
+      return { kind, outcome, secondsAdded: 0, reward: null }
     }
     if (kind === "extend-time") this.extendUsed = true
     if (!this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
+    // Closed without an answer: nothing happened, and the offer stays on the card to take or leave.
+    if (outcome === "declined" && !this.arcade.over) this.pending = kind
     let reward: OfferAnswer["reward"] = null
     if (outcome === "correct" && kind === "chest") {
       this.chests += 1
@@ -342,7 +344,7 @@ export class Seam {
       }
       void this.store()
     }
-    return { kind, outcome, moreTime, reward }
+    return { kind, outcome, secondsAdded, reward }
   }
 
   // ─── Ownership and the shop ────────────────────────────────────────────────

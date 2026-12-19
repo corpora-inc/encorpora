@@ -162,6 +162,9 @@ function GameStage({
           : "light",
         locale: document.documentElement.lang || "en-US",
         safeArea: safeArea(container),
+        // The bar above the game shows the time left: the game draws no
+        // second clock of its own.
+        hostClock: true,
       },
       avatar: null,
       remaining: on ? bankLeft(on) : 0,

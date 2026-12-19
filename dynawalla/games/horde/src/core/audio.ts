@@ -17,7 +17,7 @@ import { createSafetyBus } from "../../../../packs/shared/game-audio/index.ts"
 type Voice =
   | "hit" | "kill" | "killBig" | "pickup" | "levelup" | "card"
   | "coreOpen" | "answerRight" | "answerWrong" | "overcharge" | "nova"
-  | "hurt" | "death" | "riftOpen" | "revive" | "tick" | "warn" | "evolve"
+  | "hurt" | "death" | "riftOpen" | "revive" | "tick" | "warn" | "evolve" | "sealHolds"
 
 const PENT = [0, 2, 4, 7, 9]
 
@@ -323,6 +323,18 @@ export class Audio {
     this.tone(t, "sine", 150, 84, 0.004, 0.3, 0.17)
     this.tone(t, "triangle", 149, 82, 0.004, 0.26, 0.07)
     this.burst(t, "lowpass", 900, 220, 0.003, 0.2, 0.09)
+  }
+
+  /**
+   * The arcade's cache stays sealed, or the dark holds: a heavy lid settling
+   * back, low and soft. Nothing a child would hear as a wrong-answer buzzer.
+   */
+  sealHolds(): void {
+    if (!this.gate("sealHolds", 12, 300)) return
+    const t = this.ctx!.currentTime
+    this.tone(t, "sine", 196, 98, 0.01, 0.55, 0.14)
+    this.tone(t + 0.04, "triangle", 294, 247, 0.02, 0.5, 0.035)
+    this.burst(t, "lowpass", 700, 160, 0.004, 0.32, 0.08)
   }
 
   overcharge(): void {

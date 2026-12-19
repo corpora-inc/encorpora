@@ -31,13 +31,13 @@ const before = (text: string, first: string, second: string) => {
 
 test("an unavailable chest becomes a cache to keep, not a shut seal", () => {
   const seal = body(GAME, "takeSeal")
-  assert.match(seal, /result\.outcome === "unavailable"[^\n]*\n(\s*\/\/[^\n]*\n)?\s*this\.seal = "carry"\s*\n\s*this\.ui\.sealAsCache\(\)/)
+  assert.match(seal, /case "keep":\n(\s*\/\/[^\n]*\n)?\s*this\.seal = "carry"\s*\n\s*this\.ui\.sealAsCache\(\)/)
   assert.match(body(OVERLAY, "sealAsCache"), /hz-seal-carry/)
 })
 
-test("an unavailable revive stays on offer", () => {
+test("a closed or unshown revive stays on offer while the host can show one", () => {
   const revive = body(GAME, "askRevive")
-  assert.match(revive, /result\.outcome === "unavailable"\) \{\s*\n[^\n]*\n\s*this\.ui\.releaseRevive\(\)\s*\n\s*return/)
+  assert.match(revive, /if \(step === "offer-again"\) \{\s*\n(\s*\/\/[^\n]*\n)?\s*this\.ui\.releaseRevive\(\)\s*\n\s*return/)
   assert.ok(before(revive, "this.ui.releaseRevive()", "this.ui.withdrawRevive()"))
   assert.match(body(OVERLAY, "releaseRevive"), /this\.reviveBtn\.disabled = false/)
 })
