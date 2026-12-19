@@ -58,6 +58,7 @@ export { family as lineFromPointSteps } from "./line-from-point-steps";
 export { family as lineGraphRead } from "./line-graph-read";
 export { family as linePlotBuild } from "./line-plot-build";
 export { family as linkedEquations } from "./linked-equations";
+export { family as loanPayment } from "./loan-payment";
 export { family as matrixEquationSystem } from "./matrix-equation-system";
 export { family as mcasWrittenWork } from "./mcas-written-work";
 export { family as measureFractionPlot } from "./measure-fraction-plot";
