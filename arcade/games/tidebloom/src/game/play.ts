@@ -169,6 +169,7 @@ export class PlayView {
     this.busyUntil = 0
     this.fx.clear()
     this.dealt = [0, 0.06, 0.12]
+    this.fitTray()
     this.relayout()
   }
 
@@ -190,7 +191,7 @@ export class PlayView {
 
   private relayout(): void {
     const b = this.game?.board
-    this.layout = computeLayout(this.width, this.height, this.insets, b?.w ?? 8, b?.h ?? 8)
+    this.layout = computeLayout(this.width, this.height, this.insets, b?.w ?? 8, b?.h ?? 8, this.demo ? "title" : "play")
     this.back = null
     this.layerDirty = true
     this.dirty = true
@@ -552,6 +553,30 @@ export class PlayView {
     g.globalAlpha = 1
   }
 
+  /** The widest and tallest piece of the hand just dealt: the tray's scale holds until the next deal. */
+  private trayFit = { w: 3, h: 3 }
+
+  private fitTray(): void {
+    const game = this.game
+    let w = 2
+    let h = 2
+    for (const id of game?.tray ?? []) {
+      const shape = id === null || id === undefined ? undefined : SHAPES[id]
+      if (!shape) continue
+      w = Math.max(w, shape.w)
+      h = Math.max(h, shape.h)
+    }
+    this.trayFit = { w, h }
+  }
+
+  /** A piece's cell in the tray: as big as the hand allows, never bigger than most of a pool cell. */
+  private traySize(): number {
+    const l = this.layout
+    const r = l.slots[0] as Rect
+    const room = Math.min((r.w - 14) / this.trayFit.w, (r.h - 14) / this.trayFit.h)
+    return Math.max(8, Math.min(l.cell * 0.74, room))
+  }
+
   private slotOrigin(slot: number, shape: Shape, size: number): { x: number; y: number } {
     const r = this.layout.slots[slot] as Rect
     return { x: r.x + (r.w - shape.w * size) / 2, y: r.y + (r.h - shape.h * size) / 2 }
@@ -561,12 +586,21 @@ export class PlayView {
     const game = this.game
     if (!game) return
     const l = this.layout
-    // A soft shelf of sand for the tray.
-    g.fillStyle = "rgba(255,255,255,0.12)"
+    // The title's pool plays itself: its pieces drop in from above, with no tray.
+    if (this.demo) return
+    // A shallow dish of light under each piece.
+    const unit = this.traySize()
     for (let i = 0; i < 3; i++) {
       const r = l.slots[i] as Rect
-      const inset = Math.min(r.w, r.h) * 0.06
-      roundRect(g, r.x + inset, r.y + inset, r.w - inset * 2, r.h - inset * 2, Math.min(r.w, r.h) * 0.18)
+      const rw = Math.min(r.w / 2 - 3, (this.trayFit.w * unit) / 2 + unit * 0.55)
+      const rh = Math.min(r.h / 2 - 3, (this.trayFit.h * unit) / 2 + unit * 0.55)
+      const cx = r.x + r.w / 2
+      const cy = r.y + r.h / 2
+      const glow = g.createRadialGradient(cx, cy, 2, cx, cy, Math.max(rw, rh))
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.16)")
+      glow.addColorStop(1, "rgba(255, 255, 255, 0.05)")
+      g.fillStyle = glow
+      roundRect(g, cx - rw, cy - rh, rw * 2, rh * 2, unit * 0.9)
       g.fill()
     }
     for (let i = 0; i < 3; i++) {
@@ -576,7 +610,7 @@ export class PlayView {
       if (this.keySlot === i) continue
       const shape = SHAPES[id] as Shape
       const fits = game.canPlace(i)
-      const size = l.trayCell
+      const size = this.traySize()
       const o = this.slotOrigin(i, shape, size)
       const wash = Math.min(1, (this.dealt[i] as number) / 0.35)
       const dx = this.calm ? 0 : (1 - easeBack(Math.max(0, wash))) * l.cell * 2.5
@@ -598,7 +632,7 @@ export class PlayView {
     if (!d) {
       for (const gl of this.glides) {
         const p = easeBack(Math.min(1, gl.t / gl.life))
-        const size = this.layout.trayCell
+        const size = this.traySize()
         const home = this.slotOrigin(gl.slot, gl.shape, size)
         const s = gl.scale + (size - gl.scale) * p
         const x = gl.x + (home.x - gl.x) * p
@@ -609,7 +643,7 @@ export class PlayView {
     }
     const l = this.layout
     const grow = ease(Math.min(1, d.t / 0.12))
-    const size = l.trayCell + (l.cell * 0.96 - l.trayCell) * grow
+    const size = this.traySize() + (l.cell * 0.96 - this.traySize()) * grow
     const { x, y } = this.dragOrigin(d, size)
     // Shadow, then the piece, lifted.
     g.fillStyle = "rgba(0, 20, 40, 0.25)"
@@ -651,12 +685,13 @@ export class PlayView {
     const shape = SHAPES[game.tray[f.move[0]] ?? -1]
     if (!shape) return
     const l = this.layout
+    // Dropped in from above, out of the light, settling to its cells.
     const p = ease(Math.min(1, f.t / 0.45))
     const to = this.cellRect(f.move[1], f.move[2])
-    const size = l.trayCell + (l.cell - l.trayCell) * p
-    const x = f.from.x + (to.x - f.from.x) * p
-    const y = f.from.y + (to.y - f.from.y) * p - Math.sin(p * Math.PI) * l.cell * 1.2
-    this.drawShape(g, shape, x, y, size)
+    const size = l.cell * (1.3 - 0.3 * p)
+    const x = to.x - ((size - l.cell) * shape.w) / 2
+    const y = to.y - ((size - l.cell) * shape.h) / 2 - (1 - p) * l.cell * 1.6
+    this.drawShape(g, shape, x, y, size, Math.min(1, p * 1.6))
   }
 
   // ─── Moves and their show ────────────────────────────────────────────────
@@ -769,6 +804,7 @@ export class PlayView {
     if (result.dealt) {
       const at = Math.max(0, last - 0.05)
       this.dealt = [-at, -at - 0.06, -at - 0.12]
+      this.fitTray()
       this.pendingSounds.push({ at: this.time + at, play: () => this.sound.deal() })
     }
     this.layerDirty = true
@@ -829,6 +865,7 @@ export class PlayView {
     this.pendingFlights = []
     this.hintMove = null
     this.dealt = [0, 0.06, 0.12]
+    this.fitTray()
     this.layerDirty = true
     this.dirty = true
   }
@@ -995,11 +1032,19 @@ export class PlayView {
 
   private glideHome(d: Drag): void {
     const l = this.layout
-    const size = l.trayCell + (l.cell * 0.96 - l.trayCell) * ease(Math.min(1, d.t / 0.12))
+    const size = this.traySize() + (l.cell * 0.96 - this.traySize()) * ease(Math.min(1, d.t / 0.12))
     const o = this.dragOrigin(d, size)
     this.glides.push({ slot: d.slot, shape: d.shape, x: o.x, y: o.y, scale: size, t: 0, life: GLIDE_LIFE })
     if (d.moved) this.sound.back()
     this.dirty = true
+  }
+
+  /** Place a piece from outside, as a drop would (the checks' pilot). */
+  place(slot: number, x: number, y: number): boolean {
+    if (!this.canHandle() || !this.game?.fits(slot, x, y)) return false
+    this.release()
+    this.commit(slot, x, y)
+    return true
   }
 
   /** Drop whatever is held (a pause, a screen change). */
@@ -1123,7 +1168,7 @@ export class PlayView {
     if (!m) return
     const shape = SHAPES[game.tray[m[0]] ?? -1]
     if (!shape) return
-    this.demoFly = { move: m, t: 0, from: this.slotOrigin(m[0], shape, this.layout.trayCell) }
+    this.demoFly = { move: m, t: 0, from: this.slotOrigin(m[0], shape, this.traySize()) }
   }
 
   /**

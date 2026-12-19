@@ -35,7 +35,7 @@ export class Hud {
   private scoreShown = 0
 
   constructor(actions: HudActions) {
-    const menu = h("button", { class: "hud-btn menu", label: "Menu", on: actions.menu }, ic("menu", 26))
+    const menu = h("button", { class: "hud-btn menu-btn", label: "Menu", on: actions.menu }, ic("menu", 26))
     this.movesNum = h("span", { class: "moves-num", text: "0" })
     this.movesLabel = h("span", { class: "moves-label", text: "moves" })
     this.moves = h("div", { class: "moves" }, this.movesNum, this.movesLabel)
@@ -108,7 +108,7 @@ export class Hud {
       this.movesNum.textContent = String(left)
       this.movesLabel.textContent = left === 1 ? "move" : "moves"
       this.moves.classList.toggle("low", left <= 3)
-      this.moves.hidden = false
+      this.moves.style.visibility = ""
     } else if (game.mode !== "level") {
       this.scoreTarget = game.score
       if (this.scoreShown < this.scoreTarget) this.scoreShown = Math.min(this.scoreTarget, this.scoreShown + Math.max(1, (this.scoreTarget - this.scoreShown) * Math.min(1, dt * 8)))
@@ -120,8 +120,8 @@ export class Hud {
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
       this.moves.classList.remove("low")
-      this.moves.hidden = false
-    } else this.moves.hidden = true
+      this.moves.style.visibility = ""
+    } else this.moves.style.visibility = "hidden"
     for (const goal of game.goals) {
       const chip = this.chips.get(goal.kind)
       if (!chip) continue

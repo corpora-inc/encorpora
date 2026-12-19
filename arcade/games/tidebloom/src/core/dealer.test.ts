@@ -6,7 +6,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { Board } from "./board.ts"
+import type { Board } from "./board.ts"
 import { canPlaceAll, deal } from "./dealer.ts"
 import { Game } from "./game.ts"
 import { carelessMove } from "./players.ts"

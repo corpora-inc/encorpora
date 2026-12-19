@@ -67,8 +67,8 @@ function readResume(v: unknown): Resume | null {
   const game = r["game"]
   if (typeof game !== "object" || game === null) return null
   if (r["mode"] === "level") {
-    const level = int(r["level"], LEVELS.length)
-    if (level < 1) return null
+    const level = r["level"]
+    if (typeof level !== "number" || !Number.isInteger(level) || level < 1 || level > LEVELS.length) return null
     return { mode: "level", level, game: game as GameData }
   }
   if (r["mode"] === "endless") return { mode: "endless", seed: int(r["seed"], 0xffffffff), game: game as GameData }

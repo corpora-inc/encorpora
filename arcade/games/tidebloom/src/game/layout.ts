@@ -26,7 +26,12 @@ export const MAX_CELL = 68
 export const HUD_TALL = 96
 export const HUD_WIDE_MIN = 136
 
-export function computeLayout(width: number, height: number, inset: Insets, cols: number, rows: number): Layout {
+/**
+ * `title`: the pool that plays itself behind the title and the menus. Upright
+ * it sits where a pool in play does; wide it moves right, so the left half
+ * holds the name and the buttons.
+ */
+export function computeLayout(width: number, height: number, inset: Insets, cols: number, rows: number, mode: "play" | "title" = "play"): Layout {
   const pad = Math.max(8, Math.min(18, Math.round(Math.min(width, height) * 0.025)))
   const left = inset.left + pad
   const right = width - inset.right - pad
@@ -54,6 +59,19 @@ export function computeLayout(width: number, height: number, inset: Insets, cols
     const slots = [0, 1, 2].map((i) => ({ x: x0 + i * slotW, y: tray.y, w: slotW, h: tray.h }))
     const trayCell = Math.max(8, Math.min(cell * 0.62, (slotW - 8) / 5, (tray.h - 8) / 5))
     return { wide, board, cell, hud, tray, slots, trayCell }
+  }
+
+  if (mode === "title") {
+    const uiW = Math.round(W * 0.5)
+    const roomW = W - uiW - pad
+    const cell = Math.max(10, Math.min(MAX_CELL, Math.floor(Math.min(roomW / cols, H / rows))))
+    const bw = cell * cols
+    const bh = cell * rows
+    const board: Rect = { x: Math.round(left + uiW + pad + (roomW - bw) / 2), y: Math.round(top + (H - bh) / 2), w: bw, h: bh }
+    const hud: Rect = { x: left, y: top, w: uiW, h: H }
+    const tray: Rect = { x: right, y: top, w: 0, h: H }
+    const slots = [0, 1, 2].map(() => ({ ...tray }))
+    return { wide, board, cell, hud, tray, slots, trayCell: cell * 0.6 }
   }
 
   // Wide: bar | pool | tray.

@@ -289,7 +289,7 @@ export class Seam {
   /** Ask the host for a problem. `null` if nothing could be asked. A declined chest stays on offer. */
   async ask(kind: Offer): Promise<OfferAnswer | null> {
     if (kind === "chest" && this.pending !== "chest") return null
-    if (this.asking || this.arcade.over) return null
+    if (!this.canAsk) return null
     this.asking = true
     let outcome: ProblemOutcome = "unavailable"
     let moreTime = false
