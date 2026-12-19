@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "foldfox",
+  "version": "0.1.0",
+  "title": "Foldfox",
+  "pitch": {
+    "child": "Run as a paper fox through folded lands. Jump, slide, dodge and grab stars!",
+    "adult": "An endless runner in a world of folded paper: swipe to change lanes, jump and slide. Missions, five lands, and a wardrobe earned by play."
+  },
+  "play": "endless",
+  "categories": ["action"],
+  "bands": ["k-2", "3-5", "6-8"],
+  "math": false,
+  "contentNotes": ["mild-peril"],
+  "roundSeconds": 90,
+  "inputs": { "touch": true, "mouse": true, "keyboard": true },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": ["revive", "chest"],
+  "skus": {
+    "animal-frog": { "price": 300 },
+    "animal-bunny": { "price": 300 },
+    "animal-penguin": { "price": 450 },
+    "animal-tiger": { "price": 600 },
+    "animal-dragon": { "price": 1500 },
+    "paper-sky": { "price": 120 },
+    "paper-mint": { "price": 120 },
+    "paper-dots": { "price": 180 },
+    "paper-stripes": { "price": 180 },
+    "paper-washi": { "price": 240 },
+    "paper-news": { "price": 240 },
+    "paper-night": { "price": 600 },
+    "paper-gold": { "price": 900 },
+    "trail-confetti": { "price": 150 },
+    "trail-petals": { "price": 200 },
+    "trail-sparkle": { "price": 300 },
+    "trail-ribbon": { "price": 600 }
+  },
+  "awards": {},
+  "events": {
+    "run-ended": {
+      "distance": { "type": "integer", "min": 0, "max": 1000000 },
+      "stars": { "type": "integer", "min": 0, "max": 1000000 },
+      "biome": { "type": "integer", "min": 0, "max": 1000 },
+      "ending": { "type": "enum", "values": ["crash", "time-up"] },
+      "revived": { "type": "integer", "min": 0, "max": 1 }
+    },
+    "offer": {
+      "reason": { "type": "enum", "values": ["revive", "chest"] },
+      "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined", "unavailable"] }
+    }
+  },
+  "stress": true,
+  "media": { "image": "media/card.webp", "clip": "media/clip.webm" },
+  "burn": "standard"
+}

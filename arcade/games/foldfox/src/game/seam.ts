@@ -1,0 +1,456 @@
+// The game's side of the kit, apart from the screens: the save and its store,
+// rounds, the problems a run may offer, missions and rank, and the wardrobe's
+// shop. No DOM here; seam.test.ts drives it against a fake Arcade in every
+// configuration an adult can choose.
+//
+// Rules this keeps:
+//   * The game is whole with points or problems off. Every piece of the
+//     wardrobe is earned by play; points only open one sooner.
+//   * A purchase is never lost. Where the host has a record of what was
+//     bought, that record is what the child owns. Where it has none, the save
+//     is stored after a spend until kept, and no spend is offered meanwhile.
+//     No spend is offered where saves are not kept.
+//   * Nothing is stored before the load resolves; the revision never goes down.
+//   * Problems only at pauses: after a crash (carry on) and after a run (a
+//     gift). One not answered goes quietly; an `unavailable` answer changes
+//     nothing; nothing is reported after time-up.
+
+import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
+import { endRun, checkLive, MAX_RANK, type Mission, multiplierOf, newMission, PER_RANK } from "../missions.ts"
+import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData } from "../save.ts"
+import type { Move } from "../sim/physics.ts"
+import type { World } from "../sim/world.ts"
+import { ANIMALS, type AnimalId, type Earn, earned, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
+
+export type Offer = "revive" | "chest"
+
+/** Runs between offers of a gift. */
+export const GIFT_EVERY = 3
+
+/** Waits between tries to keep a purchase, growing to the last. */
+const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+
+export type ShopItem = {
+  readonly id: string
+  readonly name: string
+  /** Earned or bought. */
+  readonly have: boolean
+  readonly chosen: boolean
+  /** What play earns it by; null for what every child starts with. */
+  readonly earn: Earn | null
+  /** The host's price, only where a spend could be offered now. */
+  readonly price: number | null
+  /** What a tap does. null: nothing yet (play earns it; the price shows when there is one). */
+  readonly action: "choose" | "buy" | null
+}
+
+export type OfferAnswer = {
+  readonly kind: Offer
+  readonly outcome: ProblemOutcome
+  /** Seconds the host added to the play clock; 0 for none. The host owns the amount. */
+  readonly seconds: number
+  /** A gift opened: a paper-plane start for the next run. */
+  readonly gift: boolean
+}
+
+export type RunResult = {
+  readonly score: number
+  readonly distance: number
+  readonly stars: number
+  /** A new best score (not the very first run). */
+  readonly best: boolean
+  readonly previous: number
+  readonly completed: readonly Mission[]
+  /** The new rank, when it rose. */
+  readonly rankUp: number | null
+  /** Pieces of the wardrobe this run earned. */
+  readonly unlocked: readonly Piece[]
+}
+
+export type RunStart = { readonly seed: number; readonly headStart: boolean; readonly learned: Move[]; readonly multiplier: number }
+
+export type Look = { readonly animal: AnimalId; readonly paper: PaperId; readonly trail: TrailId; readonly pal: PalId }
+
+export type SeamOptions = {
+  /** How the store waits between tries. A timer by default; tests pass their own. */
+  readonly wait?: (ms: number) => Promise<void>
+  /** Seeds for runs. Random by default; tests pass their own. */
+  readonly seed?: () => number
+}
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+export class Seam {
+  save: SaveData = emptySave()
+  /** This visit, for the end card. */
+  readonly visit = { runs: 0, stars: 0, far: 0, missions: 0, best: false }
+
+  private readonly arcade: Arcade
+  private readonly wait: (ms: number) => Promise<void>
+  private readonly seed: () => number
+
+  // The store.
+  private revision = 0
+  private loaded = false
+  private readonly loading: Promise<void>
+  private markLoaded: () => void = () => {}
+  private dirty = false
+  private draining: Promise<void> | null = null
+  private readonly unkept = new Set<string>()
+
+  // Rounds and runs.
+  private roundOpen = false
+  private runCompleted: Mission[] = []
+  private revived = false
+
+  // Offers.
+  /** Runs since the last gift: the first run of a visit ends with one. */
+  private sinceGift = GIFT_EVERY - 1
+  private asking = false
+  /** The gift on the results card, not yet taken. The card renders from it. */
+  pending: Offer | null = null
+
+  // The shop.
+  private buying = false
+
+  constructor(arcade: Arcade, options: SeamOptions = {}) {
+    this.arcade = arcade
+    this.wait = options.wait ?? sleep
+    this.seed = options.seed ?? (() => Math.floor(Math.random() * 2 ** 31) + 1)
+    this.loading = new Promise<void>((resolve) => {
+      this.markLoaded = resolve
+    })
+  }
+
+  // ─── The save ──────────────────────────────────────────────────────────────
+
+  /** Load the save once. Resolves whether it changed what we hold. Stores wait for this. */
+  async load(): Promise<boolean> {
+    let changed = false
+    try {
+      if (!this.arcade.saves.available) return false
+      const loaded = await this.arcade.saves.load()
+      if (!loaded.ok) console.error(`[foldfox] the save could not be loaded (${loaded.code})`)
+      else if (loaded.save) {
+        this.save = mergeSaves(readSave(loaded.save.data), this.save)
+        this.revision = Math.max(this.revision, loaded.save.revision)
+        changed = true
+      }
+    } catch (error) {
+      console.error("[foldfox] the save could not be loaded", error)
+    } finally {
+      this.loaded = true
+      this.markLoaded()
+    }
+    return changed
+  }
+
+  /** Store what we hold, after the load. Changes made meanwhile are stored after. */
+  store(): Promise<void> {
+    if (!this.arcade.saves.available) return Promise.resolve()
+    this.dirty = true
+    if (!this.draining) {
+      this.draining = this.drain().finally(() => {
+        this.draining = null
+      })
+    }
+    return this.draining
+  }
+
+  /** Resolves when nothing is waiting to be stored. */
+  async settled(): Promise<void> {
+    while (this.draining) await this.draining
+  }
+
+  private async drain(): Promise<void> {
+    await this.loading
+    let tries = 0
+    while (this.dirty) {
+      this.dirty = false
+      const kept = await this.storeOnce()
+      if (kept) {
+        for (const sku of [...this.unkept]) if (kept.own.includes(sku)) this.unkept.delete(sku)
+        tries = 0
+        continue
+      }
+      // An ordinary change waits for the next; a purchase is tried until kept.
+      if (this.unkept.size === 0) return
+      this.dirty = true
+      await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
+      tries += 1
+    }
+  }
+
+  /** One store, merging a newer save from another device. The data kept, or null. */
+  private async storeOnce(): Promise<SaveData | null> {
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const data = fitSave(this.save)
+        const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
+        if (result.ok) {
+          this.revision = Math.max(this.revision, result.revision)
+          return data
+        }
+        if (result.code !== "stale") {
+          console.error(`[foldfox] the save was not kept (${result.code})`)
+          return null
+        }
+        // Another device saved first: keep the better of each and store over it.
+        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.revision = Math.max(this.revision, result.save.revision)
+      }
+      console.error("[foldfox] the save was not kept (stale three times)")
+      return null
+    } catch (error) {
+      console.error("[foldfox] the save was not kept", error)
+      return null
+    }
+  }
+
+  // ─── Rounds and runs: one run is one round ─────────────────────────────────
+
+  get multiplier(): number {
+    return multiplierOf(this.save.rank)
+  }
+
+  get roundIsOpen(): boolean {
+    return this.roundOpen
+  }
+
+  /** A run starts: its round opens, and a waiting gift becomes a paper-plane start. */
+  startRun(): RunStart | null {
+    if (this.arcade.over) return null
+    this.dropOffer()
+    if (!this.roundOpen) {
+      this.arcade.round.begin()
+      this.roundOpen = true
+    }
+    this.runCompleted = []
+    this.revived = false
+    const headStart = this.save.heads > 0
+    if (headStart) {
+      this.save.heads -= 1
+      void this.store()
+    }
+    return { seed: this.seed(), headStart, learned: learnedMoves(this.save), multiplier: this.multiplier }
+  }
+
+  /** A move taught by play: never taught again. */
+  learned(move: Move): void {
+    if (learn(this.save, move)) void this.store()
+  }
+
+  /** Missions the run has finished so far, newly. */
+  liveMissions(world: World): Mission[] {
+    const out = checkLive(this.save.missions, world.counts, world.distance)
+    this.runCompleted.push(...out)
+    return out
+  }
+
+  progress(): Progress {
+    return { rank: this.save.rank, stars: this.save.stars, far: this.save.far, pals: this.save.pals }
+  }
+
+  /** The run is over: keep its records, finish its missions, end its round with its score. */
+  finishRun(world: World, ending: "crash" | "time-up"): RunResult {
+    const s = this.save
+    const before = this.progress()
+    const score = world.score
+    const distance = Math.floor(world.distance)
+    const previous = s.best
+    const best = score > s.best && s.runs > 0
+    s.best = Math.max(s.best, score)
+    s.far = Math.max(s.far, distance)
+    s.stars += world.counts.stars
+    s.pals += world.counts.pals
+    s.runs += 1
+    s.planes += world.counts.planes
+    s.biome = Math.max(s.biome, world.counts.biome)
+    const completed = [...this.runCompleted, ...endRun(s.missions, world.counts, world.distance)]
+    this.runCompleted = []
+    const rankBefore = s.rank
+    if (completed.length > 0) {
+      s.done += completed.length
+      s.missions = s.missions.map((m, i) => {
+        if (!m.d) return m
+        const others = s.missions.filter((_, j) => j !== i)
+        return newMission(s.ms++, s.done, others)
+      })
+      s.rank = Math.min(MAX_RANK, Math.floor(s.done / PER_RANK))
+    }
+    const after = this.progress()
+    const unlocked = [...ANIMALS, ...PAPERS, ...TRAILS, ...PALS].filter((p) => p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(p.sku && this.owned().has(p.sku)))
+    this.visit.runs += 1
+    this.visit.stars += world.counts.stars
+    this.visit.far = Math.max(this.visit.far, distance)
+    this.visit.missions += completed.length
+    this.visit.best ||= best
+    void this.store()
+    if (!this.arcade.over || ending === "time-up") {
+      this.arcade.report("run-ended", {
+        distance: Math.min(1_000_000, distance),
+        stars: Math.min(1_000_000, world.counts.stars),
+        biome: Math.min(1000, world.counts.biome),
+        ending,
+        revived: this.revived ? 1 : 0,
+      })
+    }
+    this.endRound(score)
+    this.sinceGift += 1
+    return { score, distance, stars: world.counts.stars, best, previous, completed, rankUp: s.rank > rankBefore ? s.rank : null, unlocked }
+  }
+
+  endRound(score: number): void {
+    if (!this.roundOpen) return
+    this.arcade.round.end(score)
+    this.roundOpen = false
+  }
+
+  // ─── Problems: only at pauses ──────────────────────────────────────────────
+
+  /** After a crash: whether to offer carrying on. Once a run, never in the grace. */
+  canRevive(): boolean {
+    return !this.revived && this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace
+  }
+
+  /** Ask for carrying on. The host shows its problem over the paused game. */
+  async askRevive(): Promise<OfferAnswer> {
+    const answer = await this.ask("revive")
+    // Only an answered problem uses the run's one chance.
+    if (answer.outcome === "correct" || answer.outcome === "incorrect") this.revived = true
+    return answer
+  }
+
+  /** After a run: the gift for its results card, if one is due. */
+  offerAfterRun(): Offer | null {
+    this.pending = null
+    if (!this.arcade.problems.available || this.arcade.over || this.arcade.clock.grace) return null
+    if (this.sinceGift < GIFT_EVERY || this.save.heads >= MAX_HEADS) return null
+    this.sinceGift = 0
+    this.pending = "chest"
+    return "chest"
+  }
+
+  /** The child left the card without the gift: drop it, report nothing. */
+  dropOffer(): void {
+    this.pending = null
+  }
+
+  /** Open the pending gift. null when there is none to take. */
+  async takeGift(): Promise<OfferAnswer | null> {
+    if (this.pending !== "chest" || this.asking || this.arcade.over) return null
+    this.pending = null
+    const answer = await this.ask("chest")
+    if (answer.outcome === "unavailable" || answer.outcome === "declined") {
+      // Nothing happened: the gift stays on the card while a problem can still be shown.
+      if (!this.arcade.over && this.arcade.problems.available) this.pending = "chest"
+      return answer
+    }
+    if (answer.gift) {
+      this.save.heads = Math.min(MAX_HEADS, this.save.heads + 1)
+      void this.store()
+    }
+    return answer
+  }
+
+  private async ask(kind: Offer): Promise<OfferAnswer> {
+    if (this.asking) return { kind, outcome: "unavailable", seconds: 0, gift: false }
+    this.asking = true
+    let outcome: ProblemOutcome = "unavailable"
+    let seconds = 0
+    try {
+      const result = await this.arcade.problems.ask(kind)
+      outcome = result.outcome
+      seconds = Math.max(0, result.secondsAdded)
+    } catch (error) {
+      console.error(`[foldfox] the problem (${kind}) could not be asked`, error)
+    } finally {
+      this.asking = false
+    }
+    if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
+    return { kind, outcome, seconds, gift: kind === "chest" && outcome === "correct" }
+  }
+
+  // ─── The wardrobe ──────────────────────────────────────────────────────────
+
+  /**
+   * The skus this child owns. Every ownership read goes through here: the
+   * host's record when it can say (it records every spend, on any device),
+   * else the game's own save.
+   */
+  owned(): ReadonlySet<string> {
+    const wallet = this.arcade.wallet
+    return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
+  }
+
+  has(piece: Piece): boolean {
+    return earned(piece.earn, this.progress()) || (piece.sku !== null && this.owned().has(piece.sku))
+  }
+
+  /** Whether a spend can be offered now. */
+  private canSpend(): boolean {
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && !this.arcade.over && !this.buying && this.unkept.size === 0
+  }
+
+  look(): Look {
+    const l = this.save.look
+    const pick = <T extends Piece>(list: readonly T[], id: string): T => {
+      const p = list.find((x) => x.id === id)
+      return p && this.has(p) ? p : (list[0] as T)
+    }
+    return { animal: pick(ANIMALS, l.a).id, paper: pick(PAPERS, l.p).id, trail: pick(TRAILS, l.t).id, pal: pick(PALS, l.l).id }
+  }
+
+  shop(shelf: Shelf): ShopItem[] {
+    const look = this.look()
+    const chosen = shelf === "animals" ? look.animal : shelf === "papers" ? look.paper : shelf === "trails" ? look.trail : look.pal
+    const balance = this.arcade.wallet.balance
+    return SHELVES[shelf].map((p) => {
+      const have = this.has(p)
+      const price = !have && p.sku !== null && this.canSpend() ? this.arcade.wallet.price(p.sku) : null
+      const action = have ? "choose" : price !== null && balance !== null && balance >= price ? "buy" : null
+      return { id: p.id, name: p.name, have, chosen: p.id === chosen, earn: p.earn, price, action }
+    })
+  }
+
+  /** Choose a piece the child has. Whether it changed anything. */
+  choose(shelf: Shelf, id: string): boolean {
+    if (this.arcade.over) return false
+    const p = SHELVES[shelf].find((x) => x.id === id)
+    if (!p || !this.has(p)) return false
+    if (shelf === "animals") this.save.look.a = id as AnimalId
+    else if (shelf === "papers") this.save.look.p = id as PaperId
+    else if (shelf === "trails") this.save.look.t = id as TrailId
+    else this.save.look.l = id as PalId
+    void this.store()
+    return true
+  }
+
+  /**
+   * Open a piece sooner than play earns it. null when no spend could be
+   * offered (busy, over, unaffordable, not for sale here); else the host's
+   * answer. A bought piece is chosen, and stored until kept.
+   */
+  async buy(shelf: Shelf, id: string): Promise<"bought" | "declined" | "insufficient" | "unavailable" | null> {
+    const p = SHELVES[shelf].find((x) => x.id === id)
+    if (!p?.sku || this.shop(shelf).find((x) => x.id === id)?.action !== "buy") return null
+    const sku = p.sku
+    this.buying = true
+    try {
+      const result = await this.arcade.wallet.spend(sku)
+      if (!result.ok) return result.code
+      // The host has recorded the spend: keep it, whatever happens next.
+      if (!this.save.own.includes(sku)) this.save.own.push(sku)
+      if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
+      this.buying = false
+      this.choose(shelf, id)
+      void this.store()
+      return "bought"
+    } catch (error) {
+      console.error(`[foldfox] the spend on ${sku} failed`, error)
+      return "unavailable"
+    } finally {
+      this.buying = false
+    }
+  }
+}
