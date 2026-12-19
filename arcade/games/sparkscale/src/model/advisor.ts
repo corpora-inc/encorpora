@@ -33,8 +33,8 @@ export function advise(s: State): Advice[] {
   const out: Advice[] = []
   for (const { id, price } of purchases(s)) {
     let gain = gainOf(s, id, before)
-    // A garden place that pays in its own way (fireworks to catch, wishes) is worth opening when cheap.
-    if (gain <= 0 && id.kind === "wing" && (s.run.wl[id.wing] ?? 0) <= 0) gain = before * 0.05
+    // A garden place that pays in its own way (fireworks to catch, wishes) is worth opening, and growing, when cheap.
+    if (gain <= 0 && id.kind === "wing") gain = before * ((s.run.wl[id.wing] ?? 0) <= 0 ? 0.05 : 0.005)
     const wait = Math.max(0, price - s.run.pearls) / income
     const score = gain > 0 ? wait + price / gain : Number.POSITIVE_INFINITY
     out.push({ id, price, gain, score })
