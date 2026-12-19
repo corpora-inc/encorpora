@@ -2,7 +2,7 @@ import test, { mock } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { exportPKCS8, exportSPKI, generateKeyPair } from "jose";
-import { Pool } from "pg";
+import { Pool, type PoolClient } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import type { LinkedMessage } from "../src/email/email.js";
 import { FamilyRepository } from "../src/family/repository.js";
@@ -13,7 +13,7 @@ import { generateProblem } from "../src/math/engine.js";
 import { catalogItem } from "../src/rewards/catalog.js";
 import type { RewardsAvailability } from "../src/rewards/availability.js";
 import { listMeteredGame } from "../src/rewards/games.js";
-import { assignRewardPolicy } from "../src/rewards/store.js";
+import { assignRewardPolicy, RewardStore } from "../src/rewards/store.js";
 import {
   DEFAULT_VALUES,
   resolveRewardValues,
@@ -243,6 +243,9 @@ test(
         /** Answer this many seconds after the problem was served, by the
          * server's clock (pinned), rather than a minute later. */
         after?: number;
+        /** The answer comes this many seconds (more than 60) after its
+         * problem was served and after the answer before it. */
+        took?: number;
       } = {},
     ) => {
       const problem = await serve(
@@ -250,6 +253,12 @@ test(
         learnerId,
         options.after === undefined && (options.settle ?? true),
       );
+      if (options.took !== undefined)
+        for (const table of ["amp_instances", "amp_attempts"])
+          await db.query(
+            `UPDATE ${table} SET created_at=created_at-make_interval(secs=>$2) WHERE learner_id=$1`,
+            [learnerId, options.took - 60],
+          );
       if (options.hint) {
         const hint = await post(
           `/api/v1/learners/${learnerId}/hints`,
@@ -1759,52 +1768,72 @@ test(
       },
     );
 
+    /** Minutes of active practice on the learner's record, in their day
+     * (`daysAgo` before today), as the page's heartbeat credits them. */
+    const practiced = (
+      learnerId: string,
+      minutes: number,
+      surface = "practice",
+      daysAgo = 0,
+    ) =>
+      db.query(
+        `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
+         VALUES($1,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-$4::int,$2,'',$3)
+         ON CONFLICT(learner_id,day,surface,skill_id) DO UPDATE SET active_ms=amp_active_days.active_ms+EXCLUDED.active_ms`,
+        [learnerId, surface, minutes * 60_000, daysAgo],
+      );
+    const byActiveTime = async (child: { classId: string; parent: string }) =>
+      assert.equal(
+        (
+          await post(settings(child.classId), child.parent, {
+            dials: { "earn.basis": "active-time" },
+          })
+        ).statusCode,
+        200,
+      );
+
     await t.test(
       "earning by active practice: a slow, careful child earns per minute what a fast one does",
       async () => {
         const slow = await onFamily("Sol Fixture", "Sami");
         const fast = await onFamily("Fen Fixture", "Finn");
-        for (const child of [slow, fast])
-          assert.equal(
-            (
-              await post(settings(child.classId), child.parent, {
-                dials: { "earn.basis": "active-time" },
-              })
-            ).statusCode,
-            200,
-          );
-        const practiced = (
-          learnerId: string,
-          minutes: number,
-          surface = "practice",
-        ) =>
-          db.query(
-            `INSERT INTO amp_active_days(learner_id,day,surface,skill_id,active_ms)
-             VALUES($1,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date,$2,'',$3)
-             ON CONFLICT(learner_id,day,surface,skill_id) DO UPDATE SET active_ms=amp_active_days.active_ms+EXCLUDED.active_ms`,
-            [learnerId, surface, minutes * 60_000],
-          );
-        // Ten minutes each: the slow child answers 3 problems, one wrong;
-        // the fast one 12.
-        await practiced(slow.learnerId, 9);
+        for (const child of [slow, fast]) await byActiveTime(child);
+        // Ten minutes each, as they go: the slow child answers 3 problems,
+        // one wrong, three or four minutes apart; the fast one 12, under a
+        // minute apart (and half an hour on the map, which is not practice).
+        let total = 0;
+        await practiced(slow.learnerId, 3);
         await practiced(slow.learnerId, 1, "lesson");
-        await practiced(fast.learnerId, 10);
+        for (const [i, minutes] of [4, 3, 3].entries()) {
+          if (i > 0) await practiced(slow.learnerId, minutes);
+          total += (
+            await answer(slow.parent, slow.learnerId, {
+              correct: i !== 1,
+              took: minutes * 60 + 20,
+            })
+          ).body.reward.earned as number;
+        }
+        assert.equal(total, 600);
+        total = 0;
         await practiced(fast.learnerId, 30, "map");
-        const earned = async (child: typeof slow, answers: number) => {
-          let total = 0;
-          for (let i = 0; i < answers; i++)
-            total += (
-              await answer(child.parent, child.learnerId, { correct: i !== 1 })
-            ).body.reward.earned as number;
-          return total;
-        };
-        assert.equal(await earned(slow, 3), 600);
-        assert.equal(await earned(fast, 12), 600);
+        for (let i = 0; i < 12; i++) {
+          if (i < 10) await practiced(fast.learnerId, 1);
+          total += (
+            await answer(fast.parent, fast.learnerId, {
+              correct: i !== 1,
+              took: 61,
+            })
+          ).body.reward.earned as number;
+        }
+        assert.equal(total, 600);
         assert.equal((await state(slow.learnerId, slow.parent)).balance, 600);
         assert.equal((await state(fast.learnerId, fast.parent)).balance, 600);
         // Paid once: another answer with no new minute pays nothing; a new
         // minute pays a minute's worth, right or wrong.
-        assert.equal(await earned(slow, 1), 0);
+        assert.equal(
+          (await answer(slow.parent, slow.learnerId)).body.reward.earned,
+          0,
+        );
         await practiced(slow.learnerId, 1.5);
         const wrong = await answer(slow.parent, slow.learnerId, {
           correct: false,
@@ -1819,6 +1848,234 @@ test(
           ).rows[0].n,
           0,
           "a right answer pays nothing more on this basis",
+        );
+      },
+    );
+
+    await t.test(
+      "earning by active practice: time with no answers earns nothing; an answer pays for five minutes at most, and the rest never",
+      async () => {
+        const ira = await onFamily("Ida Fixture", "Ira");
+        await byActiveTime(ira);
+        // Practice left open for three hours, touched now and then (or a
+        // heartbeat made up), then one slow answer.
+        await practiced(ira.learnerId, 180);
+        const one = await answer(ira.parent, ira.learnerId, { took: 3 * 3600 });
+        assert.equal(
+          one.body.reward.earned,
+          DEFAULT_VALUES["integrity.activeMinutesPerAnswer"] * 60,
+          "one answer pays for five minutes",
+        );
+        // The rest is never paid, however many answers follow.
+        for (let i = 0; i < 3; i++)
+          assert.equal(
+            (await answer(ira.parent, ira.learnerId, { took: 600 })).body.reward
+              .earned,
+            0,
+          );
+        // A pile of answers tapped through first carries only the moments
+        // they took, so an hour left open after them still pays one
+        // answer's five minutes. Yesterday's minutes and today's share the
+        // same answers.
+        for (let i = 0; i < 6; i++)
+          await answer(ira.parent, ira.learnerId, { after: 3, correct: false });
+        await practiced(ira.learnerId, 60, "practice", 1);
+        await practiced(ira.learnerId, 60);
+        assert.equal(
+          (await answer(ira.parent, ira.learnerId, { took: 3600 })).body.reward
+            .earned,
+          DEFAULT_VALUES["integrity.activeMinutesPerAnswer"] * 60,
+        );
+        // An answer at a guess's pace pays for nothing.
+        await practiced(ira.learnerId, 10);
+        assert.equal(
+          (await answer(ira.parent, ira.learnerId, { after: 1 })).body.reward
+            .earned,
+          0,
+        );
+      },
+    );
+
+    /** A learner's reward store on one connection, in a transaction rolled
+     * back after, with every query it ran. */
+    type Seen = { text: string; values: unknown[] }[];
+    const recording = async <T>(
+      learnerId: string,
+      run: (store: RewardStore, seen: Seen, client: PoolClient) => Promise<T>,
+    ) => {
+      const client = await db.connect();
+      const seen: Seen = [];
+      const recorder = {
+        query: (text: string, values?: unknown[]) => {
+          seen.push({ text, values: values ?? [] });
+          return client.query(text, values);
+        },
+      };
+      try {
+        await client.query("BEGIN");
+        return await run(
+          new RewardStore(recorder as unknown as PoolClient, learnerId, "all"),
+          seen,
+          client,
+        );
+      } finally {
+        await client.query("ROLLBACK");
+        client.release();
+      }
+    };
+    const afterPractice = (classId: string, answers: number) =>
+      db.query(
+        "UPDATE amp_reward_class_settings SET market_opens='after-practice',practice_answers=$2 WHERE class_id=$1",
+        [classId, answers],
+      );
+
+    await t.test(
+      "a learner's day is one index range: no read of their answers works out the day row by row",
+      async () => {
+        const ro = await onFamily("Rhea Fixture", "Ro");
+        await byActiveTime(ro);
+        await afterPractice(ro.classId, 1);
+        await answer(ro.parent, ro.learnerId);
+        const attempt = (
+          await db.query(
+            "SELECT id,problem_id FROM amp_attempts WHERE learner_id=$1 ORDER BY created_at DESC LIMIT 1",
+            [ro.learnerId],
+          )
+        ).rows[0] as { id: string; problem_id: string };
+        await practiced(ro.learnerId, 3);
+        const plans = await recording(
+          ro.learnerId,
+          async (store, seen, client) => {
+            // The market's gate counts the day's answers; active time reads
+            // the answers that carry it.
+            await store.state();
+            await store.creditAnswer({
+              attemptId: attempt.id,
+              problemId: attempt.problem_id,
+              correct: true,
+              source: "app",
+            });
+            // A small table: say what the plan is with an index, as a
+            // learner with years of answers gets.
+            await client.query("SET LOCAL enable_seqscan=off");
+            const out: { text: string; plan: unknown }[] = [];
+            for (const { text, values } of seen)
+              if (text.includes("FROM amp_attempts"))
+                out.push({
+                  text,
+                  plan: (
+                    await client.query(`EXPLAIN (FORMAT JSON) ${text}`, values)
+                  ).rows[0]["QUERY PLAN"],
+                });
+            return out;
+          },
+        );
+        type Node = Record<string, unknown> & { Plans?: Node[] };
+        const scans = (node: Node): Node[] => [
+          ...(node["Relation Name"] === "amp_attempts" ? [node] : []),
+          ...(node.Plans ?? []).flatMap(scans),
+        ];
+        const days = plans.filter(({ text }) =>
+          text.includes("amp_learner_zone"),
+        );
+        assert.equal(days.length, 2, "the day's answers, and active time's");
+        for (const { text, plan } of plans)
+          for (const scan of scans((plan as [{ Plan: Node }])[0].Plan))
+            assert.doesNotMatch(
+              String(scan.Filter ?? ""),
+              /amp_learner_zone|clock_timestamp/,
+              `a filter row by row: ${text}`,
+            );
+        for (const { text, plan } of days) {
+          const [scan] = scans((plan as [{ Plan: Node }])[0].Plan);
+          assert.equal(scan?.["Index Name"], "amp_attempts_recent_idx", text);
+          assert.match(String(scan?.["Index Cond"]), /created_at >=/, text);
+        }
+      },
+    );
+
+    await t.test(
+      "after practice: the learner's day starts at their own midnight; an answer at 23:59 is yesterday's, one at 00:01 today's",
+      async () => {
+        const dee = await onFamily("Dina Fixture", "Dee");
+        await seed(dee.learnerId, 1200);
+        await afterPractice(dee.classId, 1);
+        // A zone where it is past two in the morning, so 00:01 has passed.
+        const zone = (
+          await db.query(
+            `SELECT z FROM unnest(ARRAY['Etc/GMT+12','Etc/GMT+8','Etc/GMT+4','Etc/GMT','Etc/GMT-4','Etc/GMT-8','Etc/GMT-12']) z
+             WHERE extract(hour FROM clock_timestamp() AT TIME ZONE z) BETWEEN 2 AND 21 LIMIT 1`,
+          )
+        ).rows[0].z as string;
+        await db.query(
+          "UPDATE amp_people SET timezone=$2 WHERE learner_id=$1",
+          [dee.learnerId, zone],
+        );
+        await answer(dee.parent, dee.learnerId);
+        /** The answer, at this long after the learner's midnight. */
+        const at = (local: string) =>
+          db.query(
+            `UPDATE amp_attempts SET created_at=((clock_timestamp() AT TIME ZONE $2)::date::timestamp+$3::interval) AT TIME ZONE $2
+             WHERE learner_id=$1`,
+            [dee.learnerId, zone, local],
+          );
+        const market = async () =>
+          (await state(dee.learnerId, dee.parent)).market;
+        await at("-1 minute");
+        assert.deepEqual(await market(), {
+          open: false,
+          reason: "market-closed",
+        });
+        await at("1 minute");
+        assert.deepEqual(await market(), { open: true, reason: null });
+        await at("0 seconds");
+        assert.deepEqual(await market(), { open: true, reason: null });
+        await at("-1 second");
+        assert.equal((await market()).open, false);
+      },
+    );
+
+    await t.test(
+      "the ledger is summed once a request, and again only after a row is written",
+      async () => {
+        const lu = await onFamily("Luz Fixture", "Lu");
+        await seed(lu.learnerId, 3000);
+        const sums = (seen: Seen) =>
+          seen.filter(({ text }) =>
+            /sum\(amount\)[^;]*FROM amp_reward_ledger WHERE learner_id=\$1(?!\s*AND)/.test(
+              text,
+            ),
+          ).length;
+        const count = (run: (store: RewardStore) => Promise<unknown>) =>
+          recording(lu.learnerId, async (store, seen) => {
+            await run(store);
+            return sums(seen);
+          });
+        // No visit open: the gate and the bank read one sum.
+        assert.equal(await count((store) => store.state()), 1);
+        assert.equal(
+          (await start(lu.learnerId, lu.parent, "hub")).statusCode,
+          200,
+        );
+        // A check-in charges the meter and answers the bank: one sum.
+        assert.equal(
+          await count((store) =>
+            store.checkIn({
+              activity: "hub",
+              active: true,
+              tab: "tab-a",
+              seq: ++said,
+            }),
+          ),
+          1,
+        );
+        assert.equal(await count((store) => store.state()), 1);
+        // A purchase: one to check the price, one for the bank after it.
+        assert.equal(
+          await count((store) =>
+            store.purchase(randomUUID(), "headwear-star-cap"),
+          ),
+          2,
         );
       },
     );
@@ -1862,11 +2119,12 @@ test(
         );
         assert.equal(
           (await answer(teo.parent, teo.learnerId)).body.reward.earned,
-          20,
-          "two minutes, ten of their twelve answers tapped fast: a sixth",
+          0,
+          "two minutes while the floor trips: nothing, as a right answer then",
         );
-        // Two slow answers in ten no longer buy the minute whole: it pays
-        // the share of its answers that were not guess-paced.
+        // Eight answers tapped through and two careful ones do not trip the
+        // floor; the tapped ones carry no time, the careful ones carry the
+        // two minutes.
         const kit = await onFamily("Kay Fixture", "Kit");
         await post(settings(kit.classId), kit.parent, {
           dials: { "earn.basis": "active-time" },
@@ -1882,8 +2140,8 @@ test(
         );
         assert.equal(
           (await answer(kit.parent, kit.learnerId)).body.reward.earned,
-          32,
-          "three careful answers in eleven: 120 s times 3/11",
+          120,
+          "three careful answers, a minute each, carry two minutes",
         );
       },
     );
