@@ -2,6 +2,8 @@ import { notFound } from "@tanstack/react-router";
 import { queryClient, sessionOptions } from "../../lib/query";
 import { ifNotFound } from "../../lib/report-error";
 import { rewardsCatalogOptions, rewardsStateOptions } from "../market/api";
+import { arcadeShelfOptions, shelvedGameOptions } from "./api";
+import { loadGameScreen } from "./game-screen";
 import { isStudioSlot } from "../avatar/model";
 
 /** The market's screens: the router names only this module, so their
@@ -31,16 +33,30 @@ async function rewardsOn(learnerId: string) {
   return session;
 }
 
-/** The arcade's one route. The shelf is empty until the game kit brings
- * its games, so a game's address is not found; the arcade needs only the
- * state, which says rewards are on. */
+/** The arcade's one route: the shelf, or one game on it. Rewards on, and
+ * what the screen paints first, before it paints: the shelf's cards, or
+ * the game (its manifest, what the learner owns) with the game page's own
+ * code (a chunk of its own, with the kit's host side). A game not on this
+ * learner's shelf is not found. */
 export async function arcadeRouteLoader({
   params,
 }: {
   params: { learnerId: string; gameId?: string };
 }) {
-  await rewardsOn(params.learnerId);
-  if (params.gameId !== undefined) throw notFound();
+  const session = await rewardsOn(params.learnerId);
+  if (params.gameId === undefined) {
+    await queryClient.ensureQueryData(
+      arcadeShelfOptions(session, params.learnerId),
+    );
+    return;
+  }
+  const [game] = await Promise.all([
+    queryClient
+      .fetchQuery(shelvedGameOptions(session, params.learnerId, params.gameId))
+      .catch(ifNotFound(null)),
+    loadGameScreen(),
+  ]);
+  if (!game) throw notFound();
 }
 
 /** The avatar studio (`/learners/<learner>/studio/<slot>`): rewards on, the

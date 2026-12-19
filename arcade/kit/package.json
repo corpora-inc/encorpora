@@ -18,7 +18,9 @@
     "lint": "biome lint . && node bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\" \"bin/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "vendor": "node bin/vendor.ts",
+    "shelf": "node bin/shelf.ts ../games"
   },
   "nx": {
     "includedScripts": []

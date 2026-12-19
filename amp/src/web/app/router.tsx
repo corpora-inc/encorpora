@@ -1987,6 +1987,22 @@ const devPersonas = import.meta.env.DEV
       ),
     })
   : null;
+/** Development only: practice's problem over a stand-in paused game, for
+ * the learner in the address (features/dev/GameProblemPreview.tsx, docs/
+ * rewards.md "A problem inside a game"). Kept out of a build as
+ * `/dev/personas` is. */
+const devGameProblem = import.meta.env.DEV
+  ? createRoute({
+      getParentRoute: () => root,
+      path: "/learners/$learnerId/dev/game-problem",
+      staticData: { space: "learner" },
+      beforeLoad: ({ location }) => requireSignedIn(location, { web: true }),
+      component: lazyRouteComponent(
+        () => import("../features/dev/GameProblemPreview"),
+        "GameProblemPreview",
+      ),
+    })
+  : null;
 const history = nativeRuntime
   ? createMemoryHistory({ initialEntries: ["/"] })
   : createBrowserHistory();
@@ -2090,6 +2106,7 @@ export const router = createRouter({
     ...(familyRoutes(root) as unknown as []),
     ...payAddresses(root),
     ...((devPersonas ? [devPersonas] : []) as unknown as []),
+    ...((devGameProblem ? [devGameProblem] : []) as unknown as []),
   ]),
   history,
   // One change per navigation (docs/design/ia.md, "Smoothness"): a link

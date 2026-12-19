@@ -9,10 +9,18 @@ The interface reward games are written against, both sides of it.
 | `src/rooms.ts` | host | `createRoomHub`: rooms in one process, the seam a network service fills later. |
 | `src/manifest.ts` | both | `parseManifest`: `game.json`, every problem listed. |
 | `src/contract.ts` | both | The wire: method table, events, limits, and the guards both sides run. |
+| `src/wire.ts` | host | The pack SDK's envelope (request, response, error codes, the request limit) with no import. |
 | `bin/rules.ts` | tooling | The arcade's lint rules. |
 
 A game imports the source by path (`../../../kit/src/index.ts`); there is
-nothing to install. `npm run build` writes plain JavaScript and declarations
+nothing to install.
+
+The game's side (`guest.ts`) is built on the pack SDK's transport
+(`dynawalla/packs/sdk`). The host's side (`host.ts`, `contract.ts`,
+`manifest.ts`, `wire.ts`) imports nothing outside this directory, because AMP
+runs it and builds from its own: `wire.ts` holds the few lines of the SDK's
+envelope it needs, and `wire.test.ts` pins them to the SDK and checks that the
+host's side reaches nothing else. `npm run build` writes plain JavaScript and declarations
 to `dist/` for a host that does not compile TypeScript.
 
 ## A game's start-up
@@ -40,7 +48,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.on("time-up")` | Play is over. End any open round with its score; nothing resumes. |
 | `arcade.paused`, `arcade.over` | The current state, for a game that reads rather than listens. |
 | `arcade.round.begin()` / `.end(score?)` | Rounds. A round open when time runs out gets a grace (default 20 s); ending it then, or the grace running out, brings `time-up`. |
-| `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). `on("problems")` when either changes. |
+| `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). Only an answered problem (`correct` or `incorrect`) counts: one declined or never shown leaves `remaining` as it was. `on("problems")` when either changes. |
 | `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }`. Never rejects. A game must let a child retry a failed level without one. |
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
@@ -134,7 +142,8 @@ refused.
 | `roundSeconds` | A typical round, 5 to 3600. |
 | `inputs` | `touch`, `mouse`, `keyboard`: all true, or a `reason`. |
 | `saves`, `multiplayer` | Boolean; `none`, `optional` or `required`. |
-| `stage` | `internal`, `panel`, `released` or `retired`. |
+| `stage` | `sample` (the template; on no shelf), `internal`, `panel`, `released` or `retired` (on no shelf; saves and purchases stay). `onShelf` says which a host's shelf carries. |
+| `orientation` | `any`, `landscape` or `portrait`: how the screen must be held to play. The host reads it; a game never turns the screen. |
 | `problems` | The reasons it asks with. |
 | `skus` | `{ name: { price } }`, seconds, 1 to 3600. `{}` when it sells nothing. |
 | `awards` | `{ name: { amount, repeat } }`, seconds 1 to 600; `once`, `daily` or `session`. `{}` when it pays none. |
@@ -144,8 +153,8 @@ refused.
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 
-`skus`, `awards`, `events` and `stress` are required even when empty or
-false, and a missing one is refused with what to write (`write "skus": {} if
+`skus`, `awards`, `events`, `stress` and `orientation` are required even when empty,
+false or `any`, and a missing one is refused with what to write (`write "skus": {} if
 the game sells nothing`). They are the money, the data and the checking a game
 asks of the host: an empty `{}` or a `false` is a statement a reviewer reads,
 where a missing field could be one nobody thought about. The one optional
@@ -199,7 +208,8 @@ inputs:
    stall in the page's timers (a laptop asleep, a throttled background tab)
    costs the child nothing.
 6. **`askProblem`**: show an AMP problem over the paused game; resolve
-   `correct`, `incorrect` or `declined` and the seconds the server added.
+   `correct`, `incorrect` or `declined` and the seconds the server added, or
+   `unavailable` (adding nothing) when the host had none to show after all.
 7. **`confirmSpend`**: ask the child, over the paused game, in AMP's own
    dialog. **`spend`**: the server spends the sku's declared seconds, checks
    the balance again, and records the purchase; it answers with every sku
@@ -211,7 +221,9 @@ inputs:
    reached. Any other refusal reaches the game as `unavailable`, logged.
 9. **`loadSave`** / **`storeSave`**: one save per child per game, with
    revisions; refuse a stale base with the newer save.
-10. **`report`**: record the declared event; it is already validated.
+10. **`report`**: the declared event, already validated, for a host that
+    keeps events. AMP keeps none: its adults' report reads play from its
+    meter.
 11. **`joinRoom`**: a `RoomLink` for the scope, or `null`. Class scope
     labels are the host's to choose; beyond it, avatar only.
 12. **`ended`**: the game finished or the child quit: take the screen back.
@@ -222,9 +234,39 @@ inputs:
 The development host does each of these with pretend services
 ([`../devhost`](../devhost/README.md)).
 
+## The shelf
+
+    npm run shelf -- <out dir>      or: node arcade/kit/bin/shelf.ts <games dir> <out dir>
+
+The kit is told where the games are, as `check` and the development host
+are; its `npm run shelf` names the arcade's own (`arcade/games/`). Builds
+every game there that a shelf carries (`onShelf`: its
+stage is `internal`, `panel` or `released`; never the sample) and writes
+`<out>/<id>/<hash>/` (the built files and the manifest's media) and
+`<out>/shelf.json`, listing each game's manifest, content hash and entry
+(`<id>/<hash>/index.html`). A path names one build forever, so a host caches
+it for good and a new build is a new path. Earlier builds stay; `shelf.json`
+names the newest. A game that does not build, or whose `game.json` is not
+valid, stops the command. AMP reads the shelf at start (`AMP_ARCADE_SHELF`,
+`amp/docs/rewards.md`).
+
+## AMP's copy
+
+AMP's images build from `amp/` alone, so AMP cannot import this directory. It
+carries a generated copy of the host's side in `amp/src/arcade-kit/`, written
+by one command:
+
+    npm run vendor      write amp/src/arcade-kit/ from src/ (host.ts and what it imports)
+
+`bin/vendor.test.ts` builds the copy in memory and compares it with AMP's, byte
+for byte: a change here without `npm run vendor` fails the kit's test. Never
+edit the copy; AMP's formatter leaves it alone (`amp/.prettierignore`).
+
 ## Commands
 
     npm test            unit tests: manifest, session, guest and session together, rooms, lint rules
     npm run typecheck
     npm run lint        Biome and the arcade's own rules
     npm run build       dist/: JavaScript and declarations
+    npm run vendor      AMP's copy of the host's side (above)
+    npm run shelf       build the shelf (above)

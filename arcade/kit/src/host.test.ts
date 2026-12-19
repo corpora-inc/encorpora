@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
-import { createSession, gamePolicy } from "./host.ts"
+import { createSession, GAME_SANDBOX, gamePolicy } from "./host.ts"
 import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
 type Opened = ReturnType<typeof recordingServices> & {
@@ -274,6 +274,28 @@ test("a problem pauses the game, adds the host's seconds, and counts against the
   assert.equal(opened.events().length, before)
 })
 
+test("a problem declined or never shown does not count toward the cap", async (t) => {
+  const opened = open(t, { remaining: 100, problems: { enabled: true, cap: 1 } })
+  for (const outcome of ["declined", "unavailable"] as const) {
+    opened.answers.problem = { outcome, secondsAdded: 0 }
+    assert.deepEqual((await opened.ask("problem.ask", { reason: "revive" })).result, { outcome, secondsAdded: 0 })
+    assert.deepEqual(opened.session.state().problems, { available: true, remaining: 1, asked: 0 })
+  }
+  opened.answers.problem = { outcome: "incorrect", secondsAdded: 0 }
+  await opened.ask("problem.ask", { reason: "revive" })
+  assert.deepEqual(opened.session.state().problems, { available: false, remaining: 0, asked: 1 })
+})
+
+test("a host with no problem to show after all says unavailable, and adds nothing", async (t) => {
+  const opened = open(t, { remaining: 100, problems: { enabled: true, cap: 3 } })
+  opened.answers.problem = { outcome: "unavailable", secondsAdded: 60 }
+  const reply = await opened.ask("problem.ask", { reason: "revive" })
+  assert.deepEqual(reply.result, { outcome: "unavailable", secondsAdded: 0 })
+  assert.equal(clockOf(opened).remaining, 100)
+  // The game was paused while the host looked, and runs again.
+  assert.deepEqual(opened.session.state().paused, [])
+})
+
 test("a problem for a reason the manifest does not declare is refused", async (t) => {
   const opened = open(t)
   assert.equal((await opened.ask("problem.ask", { reason: "chest" })).error?.code, "invalid_params")
@@ -448,8 +470,30 @@ test("the game's policy names only its own directory", () => {
   assert.match(policy, /default-src 'none'/)
   assert.match(policy, /connect-src http:\/\/127\.0\.0\.1:4310\/game\/ data: blob:/)
   assert.doesNotMatch(policy, /'self'|\*/)
+  // Opened on its own, a game's document is sandboxed as its frame is.
+  assert.ok(policy.split("; ").includes(`sandbox ${GAME_SANDBOX}`))
+  assert.equal(GAME_SANDBOX, "allow-scripts")
   assert.throws(() => gamePolicy("http://127.0.0.1:4310/game"))
   assert.throws(() => gamePolicy("http://a.test/x/; script-src *"))
+})
+
+test("a host at several origins: the policy names the game's directory at each, and nothing more", () => {
+  const one = "https://amp.example.test/api/arcade/g/abc/"
+  const two = "http://127.0.0.1:4860/api/arcade/g/abc/"
+  const policy = gamePolicy([one, two])
+  for (const name of ["script-src", "style-src", "img-src", "media-src", "font-src", "connect-src", "worker-src"]) {
+    const directive = policy.split("; ").find((d) => d.startsWith(`${name} `)) ?? ""
+    const named = directive.split(" ").filter((source) => /^https?:/.test(source))
+    assert.deepEqual(named, [one, two], name)
+  }
+  assert.doesNotMatch(policy, /'self'|\*/)
+  assert.ok(policy.split("; ").includes(`sandbox ${GAME_SANDBOX}`))
+  // One base given in a list is the policy of that base; a repeat is named once.
+  assert.equal(gamePolicy([one]), gamePolicy(one))
+  assert.equal(gamePolicy([one, one]), gamePolicy(one))
+  assert.throws(() => gamePolicy([]))
+  assert.throws(() => gamePolicy([one, "http://a.test/x/; script-src *"]))
+  assert.throws(() => gamePolicy([one, "http://a.test/x"]))
 })
 
 test("stress reaches a game only when it declares it and the host names the check", (t) => {

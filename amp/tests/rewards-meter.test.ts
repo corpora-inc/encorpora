@@ -5,6 +5,7 @@ import {
   charge,
   chargedSeconds,
   endOf,
+  problemSeconds,
   rateOf,
   standingOf,
   type MeterSession,
@@ -166,4 +167,42 @@ test("the day's limit caps what is spent across the day's sessions", () => {
   });
   assert.equal(free.charged, 0);
   assert.equal(free.ranOutAt, null);
+});
+
+test("a problem a game asked for stops the meter, for at most games.problemMaxSeconds", () => {
+  const max = DEFAULT_VALUES["games.problemMaxSeconds"];
+  const open = session({
+    activity: "game:meter-balloons",
+    problemOpenedAt: at(0),
+  });
+  // Within the window: nothing charged, and the time is the learner's.
+  const working = charge(open, at(120), plenty);
+  assert.equal(working.charged, 0);
+  assert.equal(working.gameSeconds, 0);
+  assert.equal(working.activeSeconds, 120);
+  // Past it: only the seconds past it are charged.
+  const past = charge(working, at(max + 30), plenty);
+  assert.equal(past.charged, 30);
+  assert.equal(past.gameSeconds, 30);
+  assert.equal(
+    problemSeconds(working, at(max + 30), DEFAULT_VALUES),
+    max - 120,
+  );
+  // Not in a game: no problem holds the meter.
+  assert.equal(
+    problemSeconds(session({ problemOpenedAt: at(0) }), at(60), DEFAULT_VALUES),
+    0,
+  );
+  assert.equal(
+    charge(session({ problemOpenedAt: at(0) }), at(60), plenty).charged,
+    15,
+  );
+  // Out of time after the window: it ran out when the room was spent,
+  // counted from where the window closed.
+  const short = charge(open, at(max + 100), {
+    ...plenty,
+    ledger: 40,
+  });
+  assert.equal(short.charged, 40);
+  assert.equal(short.ranOutAt, at(max + 40));
 });

@@ -26,12 +26,17 @@ export function FilmLink({
   templateId,
   film,
   onOpen,
+  play,
   problemId,
   button,
 }: {
   templateId: string;
   film: Pick<LessonFilm, "duration" | "teacher">;
   onOpen?: () => void;
+  /** Plays it here instead (a problem over a paused game, which going to
+   * the film's address would end). A modified click still opens the
+   * address in a new tab. */
+  play?: () => void;
   /** The problem the lesson was opened for: the film is help for it. */
   problemId?: string;
   /** A secondary button in an action row: its class, from the caller that
@@ -48,7 +53,20 @@ export function FilmLink({
             params: { templateId, problem: problemId },
           }
         : { to: "/lessons/$templateId/watch", params: { templateId } })}
-      onClick={onOpen}
+      onClick={(event) => {
+        onOpen?.();
+        if (
+          !play ||
+          event.button !== 0 ||
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        play();
+      }}
       data-film-link={templateId}
     >
       {button ? (

@@ -1,25 +1,49 @@
 /**
  * The arcade (features/games), in a real browser against the real app and
- * API (app-shell-fixture.ts) on a test database.
+ * API (app-shell-fixture.ts) on a test database, with a real shelf of
+ * games (`AMP_ARCADE_SHELF`, built by the arcade kit's `npm run shelf`).
  *
- * Rewards on for the learner's class, time in the bank. No game is listed
- * yet (src/rewards/games.ts): the arcade opens the market, says kindly that
- * games are on their way, and offers the way back to the market, with no
- * dead button. A game's address the server doesn't list is not found.
- * "Save time" from the arcade lands on practice. Every state is checked
- * for horizontal overflow, small targets and layout shift at 320, 390, 768
- * and 1280 px in light and dark; screenshots go to `--shots` (default
- * artifacts/arcade). `--port` moves the web server (the API takes the next
- * port); `--widths 390,1280` narrows the run.
+ * Rewards on for the learner's class, time in the bank. The arcade shows
+ * each game on the shelf by its picture and name; a card opens the game's
+ * page: AMP's bar and the game's frame. Each game connects (the kit's
+ * handshake) and draws. A request from inside a game's frame to AMP's API
+ * is stopped before it leaves (the game's policy), and carries nothing.
+ * The bar's pause holds the game and the meter; play resumes both. A game
+ * the server doesn't list is not found. Once: Flip Canyon sells a paint for
+ * banked time, owned after a reload; its save comes back; time running out
+ * in a game ends play and shows "Time's up". A game's entry opened as a
+ * page of its own runs at an opaque origin (the policy's `sandbox`). At
+ * 390 px in each look, Deepswarm asks for a problem (its sealed cache, or
+ * rising again after a fall): practice's problem opens over the paused game, its Hint, Lesson and film
+ * leave the meter stopped, a right answer adds practice's minute to the
+ * bar's clock, and the game goes on. Every state is checked for
+ * horizontal overflow, small targets and layout shift at 320, 390, 768 and
+ * 1280 px in Colorful and in Calm light and dark (lib/fixture-look.ts);
+ * screenshots go to `--shots` (default artifacts/arcade). `--shelf <dir>`
+ * names a shelf already built (default artifacts/arcade-shelf, built here
+ * when missing); `--port` moves the web server (the API takes the next
+ * port); `--widths 390,1280` narrows the run; `--only problem` runs the
+ * problem pass alone.
  */
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
-import { chromium as rawChromium, type Page } from "playwright";
+import { resolve } from "node:path";
+import {
+  chromium as rawChromium,
+  type FrameLocator,
+  type Page,
+} from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { startShellFixture } from "./app-shell-fixture";
+import { lookThemes, wearLook } from "./lib/fixture-look";
 import { practicePath } from "../src/web/features/spaces/identity";
 import { GLOBAL_RATE_LIMIT } from "../src/server/app";
+import { generateProblem } from "../src/math/engine";
+import type { SavedProblem } from "../src/server/repository";
+import { DEFAULT_VALUES } from "../src/rewards/variables";
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -27,8 +51,28 @@ const argument = (key: string) => {
 };
 const shots = argument("shots") ?? "artifacts/arcade";
 await mkdir(shots, { recursive: true });
-// The fixture's API reads it: rewards offered to every class and family.
+
+// The shelf: every shippable game, built as AMP serves it.
+const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
+if (!existsSync(`${shelfDir}/shelf.json`))
+  execFileSync("npm", ["run", "-s", "shelf", "--", shelfDir], {
+    cwd: "../arcade/kit",
+    stdio: "inherit",
+  });
+const shelf = JSON.parse(readFileSync(`${shelfDir}/shelf.json`, "utf8")) as {
+  games: { id: string; manifest: { title: string } }[];
+};
+const titles = shelf.games.map((game) => game.manifest.title);
+assert.ok(shelf.games.length >= 2, "the shelf holds at least two games");
+assert.ok(
+  shelf.games.some((game) => game.id === "flip-canyon"),
+  "Flip Canyon is on the shelf",
+);
+
+// The fixture's API reads them: rewards offered to every class and family,
+// and the shelf.
 process.env.AMP_REWARDS = "all";
+process.env.AMP_ARCADE_SHELF = shelfDir;
 const fixture = await startShellFixture({
   webPort: Number(argument("port") ?? 4986),
   production: process.argv.includes("--production"),
@@ -53,17 +97,28 @@ await fixture.pool.query(
 
 /** A fresh start for each run: no session open, and time enough to open
  * the market, as answers would have paid it. */
-async function reset() {
+async function reset(seconds = 900) {
   await fixture.pool.query(
     "UPDATE amp_reward_sessions SET charged=0,ended_at=clock_timestamp(),end_reason='saved' WHERE learner_id=$1 AND ended_at IS NULL",
     [learner],
   );
   await fixture.pool.query(
     `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
-     VALUES($1,$2,900,'correct',$3,'time-bank-v1',repeat('0',64))`,
-    [randomUUID(), learner, `fixture:${randomUUID()}`],
+     VALUES($1,$2,$3,'correct',$4,'time-bank-v1',repeat('0',64))`,
+    [randomUUID(), learner, seconds, `fixture:${randomUUID()}`],
   );
 }
+const openSession = async () =>
+  (
+    await fixture.pool.query<{
+      activity: string;
+      active: boolean;
+      problems_asked: number;
+    }>(
+      "SELECT activity,active,problems_asked FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+      [learner],
+    )
+  ).rows[0];
 
 /** Every layout shift since the page loaded, input or not. */
 const shiftProbe = `(() => {
@@ -104,7 +159,11 @@ async function noOverflow(page: Page, label: string) {
   );
   const outside = await page.evaluate(
     () =>
-      [...document.querySelectorAll("main *, dialog[open] *, [role=dialog] *")]
+      [
+        ...document.querySelectorAll(
+          "main *, dialog[open] *, [role=dialog] *, [data-game-page] *",
+        ),
+      ]
         .map((node) => node.getBoundingClientRect())
         .filter(
           (box) =>
@@ -135,14 +194,12 @@ async function targets(page: Page, scope: string, label: string) {
   assert.deepEqual(small, [], `${label}: small targets`);
 }
 const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
+const still = { animations: "disabled", caret: "hide" } as const;
 
-/** One run: practice → arcade → the market opens → the empty shelf →
- * an unlisted game → Save time → practice. */
-async function run(page: Page, name: string) {
-  await reset();
+/** Practice, then the arcade opened from it, as the market's door does. */
+async function toArcade(page: Page) {
   await page.goto(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
-  // Opened from practice, as the market's door does.
   await page.evaluate((to) => {
     const state = (history.state ?? {}) as Record<string, unknown>;
     history.pushState(
@@ -159,25 +216,121 @@ async function run(page: Page, name: string) {
   }, arcade);
   await page.reload();
   await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await page.locator("[data-arcade-empty]").waitFor();
+}
+
+const gameFrame = (page: Page): FrameLocator =>
+  page.frameLocator("[data-game-page] iframe");
+
+/** The game connected (the kit's handshake) and is drawing: two pictures
+ * of its frame a moment apart differ. */
+async function running(page: Page, label: string) {
+  await page.locator("[data-game-page][data-phase=playing]").waitFor();
+  const frame = page.locator("[data-game-page] iframe");
+  const deadline = Date.now() + 10_000;
+  let first = await frame.screenshot();
+  for (;;) {
+    await page.waitForTimeout(400);
+    const next = await frame.screenshot();
+    if (!next.equals(first)) return;
+    assert.ok(Date.now() < deadline, `${label}: the game draws no frames`);
+    first = next;
+  }
+}
+
+/** From inside the game's frame, AMP's API: stopped before it leaves. */
+async function sealed(page: Page, label: string) {
+  const child = page
+    .frames()
+    .find((frame) => frame.url().includes("/api/arcade/"));
+  assert.ok(child, `${label}: the game's frame`);
+  const reached: string[] = [];
+  const watch = (request: { url(): string; frame(): unknown }) => {
+    if (request.frame() === child && request.url().includes("/api/v1/"))
+      reached.push(request.url());
+  };
+  page.on("request", watch);
+  const tried = await child.evaluate(async (path) => {
+    const said: string[] = [];
+    for (const url of [path, new URL(path, location.href).href])
+      try {
+        const response = await fetch(url, { credentials: "include" });
+        said.push(`answered ${response.status}`);
+      } catch {
+        said.push("blocked");
+      }
+    return { said, origin: self.origin };
+  }, `/api/v1/learners/${learner}/rewards`);
+  page.off("request", watch);
+  assert.equal(tried.origin, "null", `${label}: the frame's origin is opaque`);
+  assert.deepEqual(tried.said, ["blocked", "blocked"], `${label}: fetches`);
+  assert.deepEqual(reached, [], `${label}: nothing reached the API`);
+}
+
+/** One layout run: the shelf, each game's page, pause and back. */
+async function run(page: Page, name: string) {
+  await reset();
+  await toArcade(page);
   await page.getByRole("button", { name: "Open the market" }).click();
   await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  const cards = page.locator("[data-arcade-shelf] [data-game-card]");
+  await cards.first().waitFor();
+  // Every game by its name, never its id; every picture painted.
+  assert.deepEqual(
+    (await cards.allTextContents()).map((text) => text.trim()).sort(),
+    [...titles].sort(),
+    `${name}: the shelf's cards`,
+  );
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("[data-game-card] img")].every(
+      (image) => (image as HTMLImageElement).naturalWidth > 0,
+    ),
+  );
   await settle(page, 700);
   let seen = await steady(page, `${name} arcade`, 0);
-  await page.getByText("New games are on their way.").waitFor();
-  // The way back to the market, and nothing that would be refused.
-  assert.equal(
-    await page.locator("[data-arcade-empty] a[href]").count(),
-    1,
-    `${name}: one way on from the empty shelf`,
-  );
   await noOverflow(page, `${name} arcade`);
   await targets(page, "main", `${name} arcade`);
-  await page.screenshot({
-    path: `${shots}/arcade-empty-${name}.png`,
-    ...still,
-  });
-  seen = await steady(page, `${name} arcade settled`, seen);
+  await page.screenshot({ path: `${shots}/arcade-${name}.png`, ...still });
+
+  for (const game of shelf.games) {
+    await page.locator(`[data-game-card="${game.id}"]`).click();
+    await page.locator(`[data-game-page="${game.id}"]`).waitFor();
+    await running(page, `${name} ${game.id}`);
+    assert.equal(
+      (await openSession())?.activity,
+      `game:${game.id}`,
+      `${name}: the meter knows the game`,
+    );
+    await settle(page);
+    seen = await steady(page, `${name} ${game.id}`, seen);
+    await noOverflow(page, `${name} ${game.id}`);
+    await targets(page, "[data-game-bar]", `${name} ${game.id}`);
+    await page.screenshot({
+      path: `${shots}/game-${game.id}-${name}.png`,
+      ...still,
+    });
+    // The bar's pause: the game held, and the meter told the learner is
+    // away; play resumes both.
+    await page.locator("[data-game-pause]").click();
+    await page.locator("[data-game-held]").waitFor();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector("[data-game-pause]")
+          ?.getAttribute("aria-label") === "Play",
+    );
+    await expectActive(false, `${name} ${game.id} paused`);
+    await page.screenshot({
+      path: `${shots}/game-${game.id}-paused-${name}.png`,
+      ...still,
+    });
+    await page.locator("[data-game-held]").getByRole("button").click();
+    await page.locator("[data-game-held]").waitFor({ state: "detached" });
+    await expectActive(true, `${name} ${game.id} resumed`);
+    // The one ✕: back to the arcade.
+    await page.locator("[data-game-close]").click();
+    await page.locator("[data-arcade-shelf]").waitFor();
+    seen = (await shifts(page)).length;
+  }
 
   // A game the server doesn't list: not found.
   await page.goto(`${fixture.origin}${arcade}/not-a-game`);
@@ -185,69 +338,409 @@ async function run(page: Page, name: string) {
     .getByText(/not found|isn.t here|can.t find/i)
     .first()
     .waitFor();
-  await page.screenshot({
-    path: `${shots}/game-not-found-${name}.png`,
-    ...still,
-  });
-
-  // Back in the arcade, Save time ends the session and lands on practice.
-  await page.goBack();
-  await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
-  await page.getByRole("button", { name: "Save time" }).click();
-  await page.waitForURL(`${fixture.origin}${practice}`);
-  await page.locator(".question").waitFor();
-  const open = (
-    await fixture.pool.query(
-      "SELECT count(*)::int AS n FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
-      [learner],
-    )
-  ).rows[0].n as number;
-  assert.equal(open, 0, `${name}: the session was saved`);
 }
 
-const still = { animations: "disabled", caret: "hide" } as const;
+/** The meter's record of whether the learner is here, once the page's
+ * word reaches it. */
+async function expectActive(active: boolean, label: string) {
+  const deadline = Date.now() + 20_000;
+  while ((await openSession())?.active !== active) {
+    assert.ok(Date.now() < deadline, `${label}: active=${active}`);
+    await new Promise((done) => setTimeout(done, 250));
+  }
+}
+
+/** Once: buy in Flip Canyon, its save, a sealed frame, and time's up. */
+async function journey(page: Page, name: string) {
+  await reset(2400);
+  await toArcade(page);
+  await page.getByRole("button", { name: "Open the market" }).click();
+  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await page.locator('[data-game-card="flip-canyon"]').click();
+  await running(page, `${name} flip-canyon`);
+  await sealed(page, `${name} flip-canyon`);
+  const entry = page
+    .frames()
+    .find((frame) => frame.url().includes("/api/arcade/"))!
+    .url();
+
+  // The garage: Lime is for sale. AMP asks the child, the server sells.
+  const game = gameFrame(page);
+  await game.getByRole("button", { name: "Garage" }).click();
+  await game.getByRole("button", { name: /^Lime, / }).click();
+  const ask = page.getByRole("dialog");
+  await ask.getByRole("button", { name: "Spend" }).waitFor();
+  await page.screenshot({ path: `${shots}/spend-${name}.png`, ...still });
+  await ask.getByRole("button", { name: "Spend" }).click();
+  await game.getByRole("button", { name: "Lime", exact: true }).waitFor();
+  const bought = await fixture.pool.query(
+    "SELECT sku FROM amp_game_purchases WHERE learner_id=$1 AND game_id='flip-canyon'",
+    [learner],
+  );
+  assert.deepEqual(
+    bought.rows.map((row) => row.sku),
+    ["paint-lime"],
+    `${name}: the server recorded the purchase`,
+  );
+  // Wear it: the game stores its save on the server.
+  await game.getByRole("button", { name: "Lime", exact: true }).click();
+  const deadline = Date.now() + 15_000;
+  for (;;) {
+    const saved = await fixture.pool.query(
+      "SELECT data FROM amp_game_saves WHERE learner_id=$1 AND game_id='flip-canyon'",
+      [learner],
+    );
+    if (JSON.stringify(saved.rows[0]?.data ?? {}).includes("lime")) break;
+    assert.ok(Date.now() < deadline, `${name}: the save reached the server`);
+    await page.waitForTimeout(250);
+  }
+
+  // A reload, as another device would open it: owned, and worn.
+  await page.reload();
+  await running(page, `${name} flip-canyon again`);
+  await gameFrame(page).getByRole("button", { name: "Garage" }).click();
+  const lime = gameFrame(page).getByRole("button", {
+    name: "Lime",
+    exact: true,
+  });
+  await lime.waitFor();
+  assert.match(
+    (await lime.getAttribute("class")) ?? "",
+    /\bon\b/,
+    `${name}: the save came back: Lime is worn`,
+  );
+
+  // Time runs out: the meter's charge reaches the bank. Play ends after
+  // the round's grace, and the note says so.
+  await fixture.pool.query(
+    `UPDATE amp_reward_sessions SET charged=GREATEST(0,(SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1)-3)
+     WHERE learner_id=$1 AND ended_at IS NULL`,
+    [learner],
+  );
+  await page
+    .locator("[data-time-up]")
+    .waitFor({ timeout: 90_000 })
+    .catch(async (error: unknown) => {
+      await page.screenshot({ path: `${shots}/failed-time-up-${name}.png` });
+      throw error;
+    });
+  await page.getByRole("heading", { name: "Time’s up" }).waitFor();
+  await noOverflow(page, `${name} time's up`);
+  await page.screenshot({ path: `${shots}/time-up-${name}.png`, ...still });
+  await page.getByRole("button", { name: "Return to practice" }).click();
+  await page.waitForURL(`${fixture.origin}${practice}`);
+  // Last, so no page beside the game's takes it off screen while it plays.
+  await alone(page, entry, `${name} flip-canyon`);
+}
+
+/** The game's entry opened as a page of its own, outside AMP's frame: the
+ * policy's `sandbox` still gives it an opaque origin. Its own errors there
+ * (no host to connect to) are not this check's. */
+async function alone(page: Page, entry: string, label: string) {
+  const top = await page.context().newPage();
+  try {
+    const response = await top.goto(entry);
+    assert.match(
+      response?.headers()["content-security-policy"] ?? "",
+      /(^|;)\s*sandbox allow-scripts\s*(;|$)/,
+      `${label}: the entry's policy`,
+    );
+    assert.equal(
+      await top.evaluate(() => self.origin),
+      "null",
+      `${label}: the entry opened alone has an opaque origin`,
+    );
+  } finally {
+    await top.close();
+  }
+}
+
+/** The clock in the game's bar, in seconds (`clockText`: m:ss or h:mm:ss). */
+async function clock(page: Page) {
+  const text =
+    (await page.locator("[data-game-bar] [role=timer]").textContent()) ?? "";
+  const parts = text.trim().split(":").map(Number);
+  assert.ok(
+    parts.length >= 2 && parts.every(Number.isFinite),
+    `the clock reads "${text}"`,
+  );
+  return parts.reduce((total, part) => total * 60 + part, 0);
+}
+const visit = async () =>
+  (
+    await fixture.pool.query<{
+      id: string;
+      charged: number;
+      problems_asked: number;
+      open: boolean;
+    }>(
+      "SELECT id,charged,problems_asked,problem_opened_at IS NOT NULL AS open FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+      [learner],
+    )
+  ).rows[0];
+/** A typed-number problem with a lesson film (count-objects), left open
+ * in practice so the game's ask resumes it: its answer is known. */
+async function leaveFilmedOpen() {
+  let problem = generateProblem("count-objects", randomUUID());
+  while (problem.public.response.kind !== "number")
+    problem = generateProblem("count-objects", randomUUID());
+  await fixture.repository.transaction(
+    fixture.paid.account,
+    learner,
+    async (tx) => {
+      const settings = await tx.practiceSettings();
+      await tx.saveProblem({
+        ...problem,
+        practiceEpoch: settings.epoch,
+        practiceRevision: settings.revision,
+        selection: { reason: "fixture", strand: "operations" },
+      } as SavedProblem);
+    },
+  );
+  return problem;
+}
+
+/** Deepswarm on a phone: the game asks, the child answers practice's
+ * problem right, and plays on with the time it added. */
+async function problemPass(page: Page, name: string) {
+  await reset(2400);
+  await toArcade(page);
+  await page.getByRole("button", { name: "Open the market" }).click();
+  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await page.locator('[data-game-card="deepswarm"]').click();
+  await running(page, `${name} deepswarm`);
+  // The problem the overlay will resume, as practice leaves one open.
+  const problem = await leaveFilmedOpen();
+  await page.evaluate(([key, id]) => sessionStorage.setItem(key, id), [
+    `amp.open-problem.${learner}`,
+    problem.public.id,
+  ] as const);
+  // Dive and play on, taking an upgrade at each level, until the game
+  // asks: the sealed cache every third level, or rising again after a fall.
+  const game = gameFrame(page);
+  await game.getByRole("button", { name: "DIVE" }).click();
+  const seal = game.locator("button.hz-seal-offer");
+  const rise = game.getByRole("button", { name: "RISE AGAIN" });
+  const upgrade = game.locator(".hz-open button.hz-card:not(.hz-sealed)");
+  const askBy = Date.now() + 200_000;
+  let asks: "chest" | "revive" | null = null;
+  while (!asks) {
+    assert.ok(Date.now() < askBy, `${name}: the game never asked`);
+    if (await seal.isVisible()) asks = "chest";
+    else if (await rise.isVisible()) asks = "revive";
+    else if (await upgrade.first().isVisible()) await upgrade.first().click();
+    else await page.waitForTimeout(400);
+  }
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-1-offer-${name}.png`,
+    ...still,
+  });
+  // The bar's clock as the game asks; the problem stops it.
+  const before = await clock(page);
+  await (asks === "chest" ? seal : rise).click();
+  const sheet = page.locator("[data-practice-overlay] [role=dialog]");
+  await page.locator('[data-practice-overlay="problem"]').waitFor();
+  await sheet.locator(".question").waitFor();
+  assert.equal(
+    await sheet.locator(".problem-content").getAttribute("data-problem-id"),
+    problem.public.id,
+    `${name}: practice's open problem`,
+  );
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-2-asked-${name}.png`,
+    ...still,
+  });
+  const opened = (await visit())!;
+  assert.equal(opened.open, true, `${name}: the problem is open`);
+  // The bar and the game's own clock hold still while it is open, and the
+  // bar says so.
+  const held = async () => ({
+    bar: await clock(page),
+    label: await page
+      .locator("[data-game-bar] [role=timer]")
+      .getAttribute("aria-label"),
+    game: await game.locator(".hz-clock").textContent(),
+  });
+  const first = await held();
+  await page.waitForTimeout(5_000);
+  const second = await held();
+  assert.equal(second.bar, first.bar, `${name}: the bar's time holds`);
+  assert.match(second.label ?? "", /^Paused:/, `${name}: the bar says paused`);
+  assert.equal(second.game, first.game, `${name}: the game's clock holds`);
+  assert.equal(opened.problems_asked, 1, `${name}: one asked`);
+
+  // Hint, Lesson and the film: the meter stays stopped through all three.
+  await sheet.getByRole("button", { name: "Hint", exact: true }).click();
+  await page.locator("dialog[open]").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-3-hint-${name}.png`,
+    ...still,
+  });
+  await page.keyboard.press("Escape");
+  await page.locator("dialog[open]").waitFor({ state: "detached" });
+  await sheet.getByRole("button", { name: "Lesson", exact: true }).click();
+  await page.locator("dialog[open]").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-4-lesson-${name}.png`,
+    ...still,
+  });
+  await page.locator("dialog[open] [data-film-link]").click();
+  await sheet.locator(".film-route").waitFor();
+  await sheet.locator(".live").waitFor({ timeout: 20_000 });
+  await settle(page, 800);
+  await page.screenshot({
+    path: `${shots}/problem-5-film-${name}.png`,
+    ...still,
+  });
+  // Longer than a check-in's spacing, on the film.
+  await page.waitForTimeout(6_000);
+  await page.keyboard.press("Escape");
+  await sheet.locator(".film-route").waitFor({ state: "detached" });
+  const helped = (await visit())!;
+  assert.equal(helped.open, true, `${name}: still open after the help`);
+  assert.equal(
+    helped.charged,
+    opened.charged,
+    `${name}: nothing charged while it was open`,
+  );
+
+  // The right answer, after the pace floor; then back to the game.
+  await page.waitForTimeout(2300);
+  const compact = sheet.locator(".compact-answer-action");
+  if (await compact.isVisible()) await compact.click();
+  const field = sheet.locator("#answer:visible");
+  await field.fill(String(problem.answer));
+  await field.press("Enter");
+  await sheet.locator(".feedback").waitFor();
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-6-right-${name}.png`,
+    ...still,
+  });
+  const attempt = (
+    await fixture.pool.query(
+      "SELECT outcome FROM amp_attempts WHERE problem_id=$1",
+      [problem.public.id],
+    )
+  ).rows[0]?.outcome as
+    | { correct: boolean; context?: { gameId: string; sessionId: string } }
+    | undefined;
+  assert.equal(attempt?.correct, true, `${name}: answered right`);
+  assert.deepEqual(
+    attempt?.context,
+    { kind: "game", gameId: "deepswarm", sessionId: opened.id },
+    `${name}: the game and the visit are named on the answer`,
+  );
+  await sheet.getByRole("button", { name: "Keep playing" }).click();
+  await page.locator("[data-practice-overlay]").waitFor({ state: "detached" });
+  // The game hears the outcome once the server has closed the problem
+  // (the learner's requests are paced here, so it can take a moment): the
+  // cache opens, or the child rises.
+  await (asks === "chest" ? seal : rise).waitFor({ state: "hidden" });
+  await settle(page);
+  await page.screenshot({
+    path: `${shots}/problem-7-playing-${name}.png`,
+    ...still,
+  });
+  const closed = (await visit())!;
+  assert.equal(closed.open, false, `${name}: the problem is closed`);
+  assert.equal(closed.problems_asked, 1, `${name}: an answer counts`);
+  // The bar's clock shows the minute practice paid.
+  const pay = DEFAULT_VALUES["earn.secondsPerRightAnswer"];
+  const deadline = Date.now() + 15_000;
+  let after = await clock(page);
+  while (after < before + pay - 10) {
+    assert.ok(
+      Date.now() < deadline,
+      `${name}: the clock went from ${before} to ${after}`,
+    );
+    await page.waitForTimeout(250);
+    after = await clock(page);
+  }
+  // Never more than the pay: the meter was held while the problem was open,
+  // and runs again only for what is played after it.
+  assert.ok(
+    after <= before + pay,
+    `${name}: the clock went from ${before} to ${after}, more than ${pay} added`,
+  );
+  // The game goes on: drawing, the meter running.
+  await running(page, `${name} deepswarm after the problem`);
+  await expectActive(true, `${name} deepswarm after the problem`);
+}
+
 let nextApiAt = 0;
 const requestSpacing = Math.ceil(60000 / (GLOBAL_RATE_LIMIT * 0.8));
+const widths = [
+  { width: 320, height: 640 },
+  { width: 390, height: 844 },
+  { width: 768, height: 1024 },
+  { width: 1280, height: 800 },
+].filter(
+  (viewport) =>
+    !argument("widths") ||
+    argument("widths")!.split(",").includes(String(viewport.width)),
+);
 
 const errors: string[] = [];
+async function open(
+  name: string,
+  viewport: { width: number; height: number },
+  theme: "light" | "dark",
+) {
+  const context = await fixture.context(browser, "paid", {
+    viewport,
+    colorScheme: theme,
+  });
+  await context.addInitScript(shiftProbe);
+  // Every view is the same learner's credential: keep the real limiter on
+  // and pace the learner's API calls below its one-minute cap, as
+  // verify-choice-ui.ts does. A game's files carry no credential.
+  await context.route("**/api/**", async (route) => {
+    if (route.request().url().includes("/api/arcade/")) return route.continue();
+    const now = Date.now();
+    const wait = Math.max(0, nextApiAt - now);
+    nextApiAt = Math.max(now, nextApiAt) + requestSpacing;
+    if (wait) await new Promise((done) => setTimeout(done, wait));
+    await route.continue();
+  });
+  const page = await context.newPage();
+  page.setDefaultTimeout(30000);
+  page.on("pageerror", (error) => {
+    // The fixture's own start-up scripts run in every frame, the game's
+    // too, where a sandboxed document has no storage: theirs, not the
+    // app's or the game's.
+    if (
+      /sandboxed and lacks the 'allow-same-origin' flag/.test(error.message) &&
+      /^\s+at <anonymous>/m.test(error.stack ?? "")
+    )
+      return;
+    errors.push(`${name}: ${error.message} ${error.stack ?? ""}`);
+  });
+  page.on("console", (message) => {
+    // The not-found address answers 404 by design (and AMP logs the
+    // refusal); the sealed frame's refused fetches are the policy at work.
+    if (
+      message.type() === "error" &&
+      !/404|code: game-not-found|Content Security Policy|Failed to fetch/.test(
+        message.text(),
+      )
+    )
+      errors.push(`${name}: ${message.text()}`);
+  });
+  return { context, page };
+}
+
+const only = argument("only");
 try {
-  for (const theme of ["light", "dark"] as const)
-    for (const viewport of [
-      { width: 320, height: 640 },
-      { width: 390, height: 844 },
-      { width: 768, height: 1024 },
-      { width: 1280, height: 800 },
-    ].filter(
-      (viewport) =>
-        !argument("widths") ||
-        argument("widths")!.split(",").includes(String(viewport.width)),
-    )) {
-      const name = `${viewport.width}-${theme}`;
-      const context = await fixture.context(browser, "paid", {
-        viewport,
-        colorScheme: theme,
-      });
-      await context.addInitScript(shiftProbe);
-      // Every view is the same learner's credential, and a view takes about
-      // three seconds: keep the real limiter on and pace the runs below its
-      // one-minute cap, as verify-choice-ui.ts does.
-      await context.route("**/api/**", async (route) => {
-        const now = Date.now();
-        const wait = Math.max(0, nextApiAt - now);
-        nextApiAt = Math.max(now, nextApiAt) + requestSpacing;
-        if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
-        await route.continue();
-      });
-      const page = await context.newPage();
-      page.setDefaultTimeout(30000);
-      page.on("pageerror", (error) =>
-        errors.push(`${name}: ${error.message} ${error.stack ?? ""}`),
-      );
-      page.on("console", (message) => {
-        // The not-found address answers 404 by design.
-        if (message.type() === "error" && !/404/.test(message.text()))
-          errors.push(`${name}: ${message.text()}`);
-      });
+  for (const { look, theme, name: lookName } of lookThemes())
+    for (const viewport of only === "problem" ? [] : widths) {
+      const name = `${viewport.width}-${lookName}`;
+      await wearLook(fixture.repository, fixture.paid.account, learner, look);
+      const { context, page } = await open(name, viewport, theme);
       await run(page, name).catch(async (error: unknown) => {
         await page
           .screenshot({ path: `${shots}/failed-${name}.png` })
@@ -257,6 +750,38 @@ try {
       await context.close();
       console.log(`ok ${name}`);
     }
+  // The problem pass: a phone, in each look.
+  if (widths.some((viewport) => viewport.width === 390))
+    for (const { look, theme, name: lookName } of lookThemes()) {
+      const name = `390-${lookName}`;
+      await wearLook(fixture.repository, fixture.paid.account, learner, look);
+      const { context, page } = await open(
+        `${name} problem`,
+        { width: 390, height: 844 },
+        theme,
+      );
+      await problemPass(page, name).catch(async (error: unknown) => {
+        await page
+          .screenshot({ path: `${shots}/failed-problem-${name}.png` })
+          .catch(() => undefined);
+        throw error;
+      });
+      await context.close();
+      console.log(`ok ${name} problem`);
+    }
+  if (only !== "problem") {
+    const viewport = widths.at(-1)!;
+    const name = `${viewport.width}-journey`;
+    const { context, page } = await open(name, viewport, "light");
+    await journey(page, name).catch(async (error: unknown) => {
+      await page
+        .screenshot({ path: `${shots}/failed-${name}.png` })
+        .catch(() => undefined);
+      throw error;
+    });
+    await context.close();
+    console.log(`ok ${name}`);
+  }
   assert.deepEqual(errors, [], "no page errors");
   console.log(`arcade verified; screenshots in ${shots}`);
 } finally {

@@ -48,29 +48,31 @@ import { ResearchFrame } from "./ResearchFrame";
 import styles from "./Pilot.module.css";
 
 /** `/research/pilot`: the way into the AMP study (docs/research-join.md).
- * One centred column: the title, what taking part means, then one card
- * that holds the step the person is at: the application; once signed in
- * (the existing sign-up and confirmation), the data-sharing choice; once
- * joined, the way to practice. The words live in `src/research/report.ts`
- * (`pilotPage`) and the sharing words in `src/research/join-terms.ts`. */
+ * The application starts on the first screen: the title, one line, then one
+ * card that holds the step the person is at: the application; once signed
+ * in (the existing sign-up and confirmation), the data-sharing choice; once
+ * joined, the way to practice. What the study is and what taking part means
+ * follow the card, under it on a phone and a tablet, beside it on a wide
+ * screen, and in that order for a keyboard and a screen reader. The words
+ * live in `src/research/report.ts` (`pilotPage`) and the sharing words in
+ * `src/research/join-terms.ts`. */
 export function PilotScreen() {
   return (
     <ResearchFrame>
       <div className={styles.column}>
         <div className={styles.intro}>
           <h1 className={styles.title}>{page.title}</h1>
-          <p className={styles.lede}>{page.lede}</p>
-          <p className={styles.status}>
-            {page.status} <Link to="/research">The research behind AMP</Link>
-          </p>
-          <p className={styles.status}>
-            For a whole school or district,{" "}
-            <Link to="/schools/study">join the study</Link>.
-          </p>
+          <p className={styles.lede}>{page.lead}</p>
         </div>
+
+        <JoinCard />
 
         <section className={styles.section} aria-labelledby="pilot-exchange">
           <h2 id="pilot-exchange">{page.exchange.heading}</h2>
+          <p>{page.about}</p>
+          <p className={styles.status}>
+            {page.status} <Link to="/research">The research behind AMP</Link>
+          </p>
           {[page.exchange.receive, page.exchange.provide].map((side) => (
             <div key={side.label} className={styles.side}>
               <h3>{side.label}</h3>
@@ -81,9 +83,11 @@ export function PilotScreen() {
               </ul>
             </div>
           ))}
+          <p className={styles.status}>
+            For a whole school or district,{" "}
+            <Link to="/schools/study">join the study</Link>.
+          </p>
         </section>
-
-        <JoinCard />
       </div>
     </ResearchFrame>
   );
@@ -126,7 +130,7 @@ function JoinCard() {
           : "apply";
   const card = useRef<HTMLElement>(null);
   // Arriving back from sign-up, or sending the application while signed in:
-  // the choice is where the person is looking, below what taking part means.
+  // the choice is where the person is looking, its heading at the top.
   const reached = useRef(false);
   useEffect(() => {
     if (step !== "agree" || reached.current) return;

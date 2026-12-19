@@ -13,6 +13,7 @@
     "test:arcade-ui": "tsx scripts/verify-arcade-ui.ts",
     "test:avatar-ui": "tsx scripts/verify-avatar-ui.ts",
     "test:practice-loop-ui": "tsx scripts/verify-practice-loop-ui.ts",
+    "test:game-problem-ui": "tsx scripts/verify-game-problem-ui.ts",
     "film:test": "vitest run --config film/vitest.config.ts",
     "film:build": "vite build --config film/vite.live.config.ts",
     "test:film-review": "tsx scripts/verify-film-review.ts",

@@ -187,6 +187,17 @@ async function application(page: Page, as: "parent" | "learner", tag: string) {
   await measured(page, `${tag} application`);
   await shot(page, `${tag}-1-page`);
   const card = page.locator("[data-join-step=apply]");
+  // The application starts on the first screen: its first question's
+  // answers are in full view before any scroll (docs/research-join.md).
+  const first = await card
+    .getByRole("radiogroup", { name: "I am" })
+    .boundingBox();
+  const fold = page.viewportSize()!.height;
+  check(
+    `${tag} first question above the fold`,
+    !!first && first.y >= 0 && first.y + first.height <= fold,
+    { first, fold },
+  );
   await card.scrollIntoViewIfNeeded();
   await card
     .getByRole("radio", {

@@ -70,6 +70,16 @@ PROTECTED_DATABASE = {
 }
 
 
+# The arcade kit's host side, which AMP carries a generated copy of
+# (amp/src/arcade-kit, `npm run vendor` in arcade/kit): a kit change is AMP
+# runtime code, checked as a change to that copy, with the tests that read
+# the copy and the shelf named so quick plans keep them.
+ARCADE_KIT = 'arcade/kit/'
+ARCADE_COPY = 'amp/src/arcade-kit/'
+ARCADE_TESTS = dict(core=['tests/no-dynawalla.test.ts', 'tests/rewards-shelf.test.ts'],
+                    database=['tests/rewards-games.integration.ts'])
+
+
 FILM_MANIFEST = 'amp/src/content/films/manifest.json'
 FILM_MANIFEST_TEST = 'tests/lesson-films.test.ts'
 # The frontend architecture ratchet (amp/AGENTS.md, "Frontend architecture"):
@@ -379,6 +389,10 @@ def plan(paths, root=ROOT, full=False, quick=False):
             result['core'].append('tests/brand.test.ts')
             reasons.append('Product manifest contract')
             continue
+        if path.startswith(ARCADE_KIT) or path.startswith(ARCADE_COPY):
+            for lane, names in ARCADE_TESTS.items():
+                targeted[lane].extend(names)
+            path = ARCADE_COPY + path.removeprefix(ARCADE_KIT).removeprefix(ARCADE_COPY)
         if not path.startswith('amp/'):
             continue
         # The published lesson films: data that src/content/lesson-films.ts

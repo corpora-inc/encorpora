@@ -97,7 +97,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { useShellTools } from "./lib/shell-slots";
+import { useShellTools } from "./lib/shell-tools";
 import type { PublicProblem, TemplateMetadata } from "../math/contracts";
 import type { Outcome } from "../server/repository";
 import type { Lesson } from "../content/lessons";
@@ -185,6 +185,12 @@ type Props = {
   busy: boolean;
   submit: () => void;
   next: () => void;
+  /** What the way on after the answer says, where it is not the next
+   * problem ("Keep playing"). */
+  nextLabel?: ReactNode;
+  /** Plays the lesson's film here, instead of at its own address (over a
+   * paused game, which leaving would end). */
+  playFilm?: (templateId: string) => void;
   requestHint: () => void;
   /** A neutral pass: shows the worked answer with no credit or penalty.
    * Absent where the route is unavailable (the native bridge). */
@@ -2348,7 +2354,11 @@ export function PracticeWorkspace(props: Props) {
                     if (!busy) advance();
                   }}
                 >
-                  Next <span aria-hidden="true">→</span>
+                  {props.nextLabel ?? (
+                    <>
+                      Next <span aria-hidden="true">→</span>
+                    </>
+                  )}
                 </button>
               </div>
             )}
@@ -2436,6 +2446,7 @@ export function PracticeWorkspace(props: Props) {
               setExplaining(false);
               advance();
             }}
+            nextLabel={props.nextLabel}
           />
         </FocusDialog>
       )}
@@ -2546,6 +2557,7 @@ export function PracticeWorkspace(props: Props) {
               <ProblemLesson
                 lesson={problemLessonView}
                 onWatchFilm={() => setPanel(null)}
+                playFilm={props.playFilm}
                 help={{ source: "practice", problemId: problem.id }}
               />
               <button className="lesson-return" onClick={() => setPanel(null)}>

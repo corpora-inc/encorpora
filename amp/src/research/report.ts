@@ -195,7 +195,11 @@ export function researchComponent(id: ResearchComponentId) {
  * from tests learners already take. The data-sharing words are `join-terms.ts`'s. */
 export const pilotPage = {
   title: "Join the AMP pilot study",
-  lede: "The pilot measures how much learners’ math scores grow with AMP, on the tests they already take. Apply to take part. Learners in the study use AMP free, starting today.",
+  /** Under the title, above the application's first question. */
+  lead: "Learners in the study use AMP free, starting today.",
+  /** What the study is, under the application with what taking part means. */
+  about:
+    "The pilot measures how much learners’ math scores grow with AMP, on the tests they already take.",
   status:
     "Testing and surveys begin once the study’s ethics review is complete.",
   exchange: {

@@ -15,8 +15,8 @@
 // The game never learns who the child is. Nothing here sends a name or an id
 // the host did not invent for the room.
 
-import type { RequestOf, Response } from "../../../dynawalla/packs/sdk/src/index.ts"
-import { PROTOCOL_VERSION, parseRequestWith } from "../../../dynawalla/packs/sdk/src/index.ts"
+import type { RequestOf, Response } from "./wire.ts"
+import { PROTOCOL_VERSION, parseRequestWith } from "./wire.ts"
 import type {
   AwardRefusal,
   BurnRate,
@@ -29,6 +29,7 @@ import type {
   Json,
   Member,
   Method,
+  ProblemOutcome,
   ProblemReason,
   ProblemResult,
   ProblemsState,
@@ -80,10 +81,12 @@ export type RoomLink = {
 export type HostServices = {
   /**
    * Show one of the host's own problems over the paused game and resolve when
-   * the child is done with it. The game never sees the problem.
+   * the child is done with it. The game never sees the problem. `unavailable`
+   * when the host had none to show after all (its server refused, or nothing
+   * was ready): the game plays on as if it had been told so at once.
    */
   askProblem(input: { reason: ProblemReason }): Promise<{
-    outcome: "correct" | "incorrect" | "declined"
+    outcome: ProblemOutcome
     secondsAdded: number
   }>
   /** Ask the child, over the paused game, whether to spend. */
@@ -442,11 +445,14 @@ export function createSession(options: SessionOptions): ArcadeSession {
         const none: ProblemResult = { outcome: "unavailable", secondsAdded: 0 }
         if (!problemsState().available || busy !== null) return ok(id, none)
         busy = "problem"
-        asked += 1
         pause("problem")
         try {
           const answer = await services.askProblem({ reason: reason as ProblemReason })
-          const added = remaining === null || over ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
+          // Only an answered problem counts toward the cap: the cap bounds
+          // interruptions that took the child's play and paid them, and one
+          // declined or never shown did neither.
+          if (answer.outcome === "correct" || answer.outcome === "incorrect") asked += 1
+          const added = remaining === null || over || answer.outcome === "unavailable" ? 0 : Math.max(0, Math.floor(answer.secondsAdded))
           if (added > 0 && remaining !== null) {
             remaining += added
             checkWarnings()
@@ -799,9 +805,15 @@ export type MountedGame = {
 }
 
 /**
+ * The sandbox a game runs in, the same on its frame (`mountGame`) and in its
+ * documents' policy (`gamePolicy`): scripts, and nothing else.
+ */
+export const GAME_SANDBOX = "allow-scripts"
+
+/**
  * Frame a game and connect it.
  *
- * `sandbox="allow-scripts"` and nothing else: the frame's origin is opaque, so
+ * `sandbox="allow-scripts"` (`GAME_SANDBOX`) and nothing else: the frame's origin is opaque, so
  * it cannot read the host page, keep storage or cookies, open windows, or
  * navigate the page. `allow=""` turns off every device permission. The game's
  * document must also be served with a Content Security Policy that names only
@@ -811,7 +823,7 @@ export type MountedGame = {
 export function mountGame(options: MountOptions): MountedGame {
   const frame = document.createElement("iframe")
   frame.title = options.title
-  frame.setAttribute("sandbox", "allow-scripts")
+  frame.setAttribute("sandbox", GAME_SANDBOX)
   frame.setAttribute("allow", "")
   frame.setAttribute("referrerpolicy", "no-referrer")
   frame.style.cssText = "display:block;width:100%;height:100%;border:0"
@@ -870,23 +882,38 @@ export function mountGame(options: MountOptions): MountedGame {
  * else, so a game cannot reach the network. `'self'` cannot be used: the frame
  * is opaque and `'self'` would match nothing.
  *
+ * A host served at several origins passes the game's directory at each of
+ * them (at least one), so the frame loads wherever the host was reached;
+ * every directive that names the directory names all of them, and nothing
+ * more. Each is checked as one is.
+ *
+ * The policy sandboxes the document as its frame does (`GAME_SANDBOX`): a
+ * game's file opened on its own, as a page in a tab, still runs at an opaque
+ * origin, never the host's, so it cannot read the host's storage or call its
+ * API with the host's credentials.
+ *
  * One gap a policy cannot close: Chromium has no directive for WebRTC. The
  * acceptance check fails a game that constructs an `RTCPeerConnection`.
  */
-export function gamePolicy(base: string): string {
-  if (!/^https?:\/\/[^\s;,']+\/$/.test(base)) throw new Error(`a game's base must be an http(s) URL ending in /: ${base}`)
+export function gamePolicy(base: string | readonly string[]): string {
+  const bases = typeof base === "string" ? [base] : [...base]
+  if (bases.length === 0) throw new Error("a game's policy needs at least one base")
+  for (const one of bases)
+    if (!/^https?:\/\/[^\s;,']+\/$/.test(one)) throw new Error(`a game's base must be an http(s) URL ending in /: ${one}`)
+  const at = [...new Set(bases)].join(" ")
   return [
     "default-src 'none'",
-    `script-src ${base} 'wasm-unsafe-eval'`,
-    `style-src ${base} 'unsafe-inline'`,
-    `img-src ${base} data: blob:`,
-    `media-src ${base} data: blob:`,
-    `font-src ${base} data:`,
-    `connect-src ${base} data: blob:`,
-    `worker-src ${base} blob:`,
+    `script-src ${at} 'wasm-unsafe-eval'`,
+    `style-src ${at} 'unsafe-inline'`,
+    `img-src ${at} data: blob:`,
+    `media-src ${at} data: blob:`,
+    `font-src ${at} data:`,
+    `connect-src ${at} data: blob:`,
+    `worker-src ${at} blob:`,
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
+    `sandbox ${GAME_SANDBOX}`,
   ].join("; ")
 }

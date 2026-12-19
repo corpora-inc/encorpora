@@ -247,7 +247,8 @@ async function rewardsInExport(
            AND (EXISTS(SELECT 1 FROM amp_reward_ledger r WHERE r.learner_id=p.learner_id)
              OR EXISTS(SELECT 1 FROM amp_reward_sessions s WHERE s.learner_id=p.learner_id)
              OR EXISTS(SELECT 1 FROM amp_market_visits v WHERE v.learner_id=p.learner_id)
-             OR EXISTS(SELECT 1 FROM amp_game_sessions g WHERE g.learner_id=p.learner_id))) AS included`,
+             OR EXISTS(SELECT 1 FROM amp_game_sessions g WHERE g.learner_id=p.learner_id)
+             OR EXISTS(SELECT 1 FROM amp_game_saves g WHERE g.learner_id=p.learner_id))) AS included`,
     [org.orgId, org.path[0], availability ? [...availability] : []],
   );
   return rows[0]!.included;
@@ -504,6 +505,24 @@ function exportTables(
       from: "amp_game_sessions",
       columns: `game_id,minutes,to_char(started_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS started_at`,
       key: "id::text",
+    }),
+    // The arcade's games (migration 0190): what a student bought in a game
+    // and each game's save, on the student's own day.
+    dayTable(pool, org, {
+      included: rewards,
+      name: "game_purchases.csv",
+      header: ["person_id", "day", "game_id", "sku", "acquired_at"],
+      from: "amp_game_purchases",
+      columns: `game_id,sku,to_char(acquired_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS acquired_at`,
+      key: "game_id||'/'||sku",
+    }),
+    dayTable(pool, org, {
+      included: rewards,
+      name: "game_saves.csv",
+      header: ["person_id", "day", "game_id", "revision", "updated_at", "data"],
+      from: "amp_game_saves",
+      columns: `game_id,revision,to_char(updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS updated_at,data::text AS data`,
+      key: "game_id",
     }),
     // The time bank (migration 0189): each market session, and the terms
     // (the policy and every reward variable's value) each ledger row was

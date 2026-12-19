@@ -49,8 +49,6 @@ export function useHeroAction(active: boolean) {
   }, [active]);
 }
 
-/** The bar's tools slot while the frame shows practice; otherwise null. */
-export const useShellTools = () => useShellSlots((state) => state.tools);
 /** The open drawer's settings slot; null while the drawer is closed. */
 export const useShellDrawerSettings = () =>
   useShellSlots((state) => state.drawerSettings);
