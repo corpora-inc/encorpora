@@ -13,12 +13,13 @@ name: AMP production check
 # newest green AMP commit, or the merge queue rejecting green changes. While
 # one holds it keeps one issue open; when it clears it comments and closes it.
 #
-# GitHub's schedule is best effort. The original `*/10` poll (minute 0 among
-# its slots, the busiest time of the hour) produced no scheduled run at all,
-# and this repository's daily 06:23 deep-check schedule fires 5 to 10 hours
-# late. So the poll runs twice an hour away from the top of the hour, and each
-# `main` CI completion is a second trigger that does not depend on the
-# scheduler. Both only check a release not yet checked.
+# Triggers. GitHub's schedule is best effort: the :17/:47 poll starts about
+# twice a day (#2947). Each `main` CI completion is a second trigger, but a
+# stuck merge queue completes none. A machine job dispatching this workflow
+# every 30 minutes with `poll=true` is the timekeeper that makes the stall
+# alarm timely. The schedule, CI completions and `poll=true` dispatches check
+# each release once; a manual dispatch without it, and a pull request, always
+# load the pages. `pipeline` runs on every trigger.
 on:
   schedule:
     - cron: '17,47 * * * *'
@@ -26,7 +27,12 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      poll:
+        description: Check the live release only if no run has checked it yet (the timekeeper's dispatch)
+        type: boolean
+        default: false
   pull_request:
     paths:
       - '.github/workflows/amp-production-check.yml'
@@ -113,9 +119,9 @@ jobs:
 
   entry:
     needs: release
-    # Each release once on the poll and after CI; every dispatch, PR and
-    # manual run checks.
-    if: needs.release.outputs.checked != 'true' || (github.event_name != 'schedule' && github.event_name != 'workflow_run')
+    # Each release once on the schedule, after CI and on a `poll=true`
+    # dispatch; every other dispatch, and a PR, checks.
+    if: needs.release.outputs.checked != 'true' || (github.event_name != 'schedule' && github.event_name != 'workflow_run' && !inputs.poll)
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
@@ -271,9 +277,9 @@ jobs:
             const issue = issues.find(i => !i.pull_request && i.title === title);
             const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
             const body = `${top}\n\n---\n\nFiled by the AMP production check (\`.github/workflows/amp-production-check.yml\`, last run ${run}). It updates this issue while the pipeline stays stalled, and comments and closes it when it clears. The rules: \`amp/docs/deployment.md\`, Releases.`;
+            // The top block says when this run looked, so each run rewrites it.
             if (stalled && !issue) await github.rest.issues.create({...context.repo, title, body, labels: ['bug']});
-            // Rewrite only when the state changed, not for each run's link.
-            else if (stalled && !issue.body.startsWith(top)) await github.rest.issues.update({...context.repo, issue_number: issue.number, body});
+            else if (stalled) await github.rest.issues.update({...context.repo, issue_number: issue.number, body});
             else if (!stalled && issue) {
               await github.rest.issues.createComment({...context.repo, issue_number: issue.number, body: `Cleared: ${note}. ${run}`});
               await github.rest.issues.update({...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed'});
