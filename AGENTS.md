@@ -118,34 +118,35 @@ run the deletion preflight in
 Never force-remove a worktree. If cleanup is blocked, report the path, reason,
 and next action explicitly; do not silently leave it behind or call the task done.
 
-## The board: Next → Doing → Done
+## The board: Todo → Doing → Done
 
-One Project board, [Trunk Stream](https://github.com/orgs/corpora-inc/projects/4), with the
-same columns as every Corpora board. It is a fast-draining queue, **not an archive**.
+One Project board, [Trunk Stream](https://github.com/orgs/corpora-inc/projects/4). It is a
+fast-draining queue, **not an archive**. It exists for throughput: work reaching
+production.
 
-- **Next**: anyone (a human after an hour of Juice Squeeze, or an ideation agent)
-  drops issues here using the one Task template. Keep it short: it is what a worker
-  should pull today.
+- **Todo**: anyone (a human after an hour of Juice Squeeze, or an ideation agent)
+  drops issues here using the one Task template. **Priority is the order of the
+  column**: the top card is what to pull next.
 - **Doing**: a worker pulls exactly one issue here. **WIP = 1.** You own it to done.
 - **Waiting**: blocked on someone or something outside. Say on what, in the issue.
-- **Later**: not now. Old ideas live here so Next stays a real queue. Close what will
-  never be done; backlog that just sits is overproduction.
 - **Done**: merging the PR moves it here.
 
-Read and move cards with `uni pm` ([tools/universe](tools/universe/README.md)):
-`uni pm ls trunk -s next`, `uni pm set encorpora#123 --status doing`. Do not list the
-board with `gh project item-list`: it returns every issue body.
+Before you pull, look at the top of Todo: is the top card still the most important,
+and is it ready? Reorder lightly if not, then take the top one. Close what will never
+be done; backlog that just sits is overproduction.
 
-Priority, Owner and Due are there for the rare issue that must jump the queue or has
-a date. Leave them empty otherwise. No estimates, no `area:*`/`risk:*`/`type:*`
-namespaces, no dependency fields. **Order your own work by bonsai judgment**: pick the
-lowest-hanging fruit and whatever unblocks collaborators. Labels are near-zero:
-default `bug`/`enhancement`, plus `pack` (content/app-pack surface, for filtering)
-and `needs-human` (the rare item parked for the device/CDP sweep). That's it.
+Read and move cards with `uni pm` ([tools/universe](tools/universe/README.md)):
+`uni pm next trunk`, `uni pm set encorpora#123 --status doing`. Do not list the board
+with `gh project item-list`: it returns every issue body.
+
+No priority field, no estimates, no due dates, no `area:*`/`risk:*`/`type:*`
+namespaces, no dependency fields. Labels are near-zero: default `bug`/`enhancement`,
+plus `pack` (content/app-pack surface, for filtering) and `needs-human` (the rare item
+parked for the device/CDP sweep). That's it.
 
 ## The worker loop
 
-1. **Claim** one Next issue → move it to Doing. WIP = 1.
+1. **Claim** the top Todo issue → move it to Doing. WIP = 1.
 2. **Worktree.** Work in your own git worktree off the latest `main`:
    `uni work <branch> encorpora` from the [universe](tools/universe/README.md). On a machine
    without the universe: `git worktree add ../wt-<issue> -b <branch> origin/main`.

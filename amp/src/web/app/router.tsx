@@ -1987,6 +1987,20 @@ const devPersonas = import.meta.env.DEV
       ),
     })
   : null;
+/** Development only: every avatar look side by side, any reaction by id
+ * or seed, slot by slot (features/dev/AvatarLab.tsx). Kept out of a build
+ * as `/dev/personas` is. */
+const devAvatar = import.meta.env.DEV
+  ? createRoute({
+      getParentRoute: () => root,
+      path: "/dev/avatar",
+      staticData: { space: "public" },
+      component: lazyRouteComponent(
+        () => import("../features/dev/AvatarLab"),
+        "AvatarLab",
+      ),
+    })
+  : null;
 /** Development only: practice's problem over a stand-in paused game, for
  * the learner in the address (features/dev/GameProblemPreview.tsx, docs/
  * rewards.md "A problem inside a game"). Kept out of a build as
@@ -2107,6 +2121,7 @@ export const router = createRouter({
     ...payAddresses(root),
     ...((devPersonas ? [devPersonas] : []) as unknown as []),
     ...((devGameProblem ? [devGameProblem] : []) as unknown as []),
+    ...((devAvatar ? [devAvatar] : []) as unknown as []),
   ]),
   history,
   // One change per navigation (docs/design/ia.md, "Smoothness"): a link

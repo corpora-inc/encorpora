@@ -9,7 +9,8 @@
  */
 import * as THREE from "three";
 import type { ItemFor } from "../../../rewards/catalog";
-import type { LookContext } from "../../look";
+import type { Dangle, FaceRig, LookContext } from "../../look";
+import { neutralFace, type FaceState } from "../../motion/types";
 import {
   capsule,
   cyl,
@@ -117,7 +118,9 @@ export type Rig = {
   head: THREE.Group;
   /** At the head's centre: hair, hats, glasses. */
   skull: THREE.Group;
-  face: { idle: THREE.Group; happy: THREE.Group; eyes: THREE.Object3D[] };
+  /** The face's moving features (eyes, brows, mouths), and how to move
+   * them. */
+  face: { idle: THREE.Group; rig: FaceRig };
   /** Shoulder, elbow, hand. */
   armL: Limb;
   armR: Limb;
@@ -132,8 +135,10 @@ export type Rig = {
   skin: THREE.Color;
   /** Objects that move on their own: never merged. */
   keep: Set<THREE.Object3D>;
-  /** Per-frame behaviours of items (sway, spin, pulse). */
+  /** Per-frame behaviours of items (spin, pulse). */
   tick: ((t: number, dt: number) => void)[];
+  /** Things that swing on springs when the body moves. */
+  dangles: Dangle[];
   /** Things that hide when a hat covers the head's top. */
   hairTop: THREE.Object3D[];
   /** Where a hat sits on this hair: height above the head's centre, and
@@ -270,7 +275,7 @@ export function buildRig(
     neck,
     head,
     skull,
-    face: { idle: new THREE.Group(), happy: new THREE.Group(), eyes: [] },
+    face: { idle: new THREE.Group(), rig: { set() {} } },
     armL,
     armR,
     legL,
@@ -281,6 +286,7 @@ export function buildRig(
     skin: skinColor,
     keep,
     tick: [],
+    dangles: [],
     hairTop: [],
     crown: { y: R * 0.98, scale: 1 },
   };
@@ -291,8 +297,12 @@ export function onFace(R: number, x: number, y: number, inset = 0) {
   return 0.95 * Math.sqrt(Math.max(0, R * R - x * x - y * y)) - inset;
 }
 
-/** Eyes, brows, nose, mouth and cheeks, from the face item; and the happy
- * face the reaction shows. */
+/**
+ * Eyes, brows, nose, mouth and cheeks, from the face item, and the controls
+ * that move them (`FaceState`, motion/types.ts): eyes that look and blink,
+ * brows that rise and knit, a mouth with seven shapes, cheeks that warm.
+ * The item's shape is the resting personality.
+ */
 export function buildFace(
   context: LookContext,
   rig: Rig,
@@ -305,12 +315,9 @@ export function buildFace(
   const shape = art.shape;
   const glow = art.glow;
   const accent = art.colors.accent ?? "#ff6f86";
-  const idle = rig.face.idle;
-  const happy = rig.face.happy;
-  skull.add(idle, happy);
-  happy.visible = false;
-  rig.keep.add(idle);
-  rig.keep.add(happy);
+  const features = rig.face.idle;
+  skull.add(features);
+  rig.keep.add(features);
 
   const white = mat(context, { color: "#fbf6ef", rough: 0.4, smooth: true });
   const iris = mat(context, { color: art.colors.main, rough: 0.25, shiny: true, smooth: true });
@@ -318,23 +325,34 @@ export function buildFace(
   const ink = mat(context, { color: "#3a1a22", rough: 0.6 });
   const brow = mat(context, { color: browColor, rough: 0.9 });
   const lidColor = mat(context, skinSpec(rig.skin, -0.04));
+  const tongueMat = mat(context, { color: "#ff7d8c", rough: 0.6 });
+  const teeth = mat(context, { color: "#fffaf2", rough: 0.4 });
 
   const eyeX = 0.074;
   const eyeY = -0.004;
   const sleepy = shape === "sleepy";
   const gentle = shape === "gentle";
   const starEyes = shape === "star-eyes";
+  const grinning = shape === "cheeky" || shape === "star-eyes";
+  const tall = sleepy ? 0.7 : gentle ? 0.88 : 1;
+  type Eye = { group: THREE.Group; look: THREE.Group; arc: THREE.Mesh; side: -1 | 1 };
+  const eyes: Eye[] = [];
+  type Brow = { holder: THREE.Group; turn: THREE.Group; y: number; z: number; side: -1 | 1 };
+  const brows: Brow[] = [];
+  const blushes: THREE.Mesh[] = [];
   for (const side of [-1, 1] as const) {
     const ex = side * eyeX;
     const eye = new THREE.Group();
     eye.position.set(ex, eyeY, onFace(R, ex, eyeY, 0.012));
     eye.rotation.y = Math.atan2(ex, 0.2);
-    const tall = sleepy ? 0.7 : gentle ? 0.88 : 1;
     const sclera = new THREE.Mesh(sphere(FINE, 1, [0.036, 0.045 * tall, 0.018], 1.2), white);
     eye.add(sclera);
+    // The iris and its glints move together inside the white.
+    const look = new THREE.Group();
+    eye.add(look);
     const pupil = new THREE.Mesh(sphere(FINE, 1, [0.03, 0.039 * tall, 0.02], 1.2), iris);
     pupil.position.set(0, -0.003, 0.004);
-    eye.add(pupil);
+    look.add(pupil);
     if (starEyes) {
       const sparkle = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.016, 0),
@@ -342,33 +360,46 @@ export function buildFace(
       );
       sparkle.scale.set(1, 1.3, 0.4);
       sparkle.position.set(0.006, 0.008, 0.02);
-      eye.add(sparkle);
+      look.add(sparkle);
     } else {
       const glint = new THREE.Mesh(sphere(FINE, 0.0105, [1, 1, 0.5]), shine);
       glint.position.set(0.01, 0.014, 0.019);
-      eye.add(glint);
+      look.add(glint);
     }
     const glint2 = new THREE.Mesh(sphere(FINE, 0.005, [1, 1, 0.5]), shine);
     glint2.position.set(-0.01, -0.013, 0.02);
-    eye.add(glint2);
+    look.add(glint2);
     if (sleepy) {
       // A heavy, contented lid.
       const lid = new THREE.Mesh(sphere(FINE, 1, [0.039, 0.024, 0.022], 1.2), lidColor);
       lid.position.set(0, 0.022, 0.004);
       eye.add(lid);
     }
-    idle.add(eye);
-    rig.face.eyes.push(eye);
+    features.add(eye);
+    // The happy face: eyes squeezed into arcs.
+    const arc = new THREE.Mesh(torus(FINE, 0.026, 0.0075, Math.PI, 1.2), mat(context, { color: art.colors.main, rough: 0.4 }));
+    arc.position.set(ex, eyeY - 0.006, onFace(R, ex, eyeY, 0.002));
+    arc.rotation.set(0, Math.atan2(ex, 0.2), 0);
+    arc.visible = false;
+    features.add(arc);
+    eyes.push({ group: eye, look, arc, side });
 
-    // Brows: hair-coloured, set by the face's mood.
-    const b = new THREE.Mesh(capsule(FINE, 0.0085, 0.036, 0.6), brow);
+    // Brows: hair-coloured, set by the face's mood, and they move.
     const raise = shape === "cheeky" && side === 1 ? 0.016 : 0;
     const by = 0.07 + raise;
-    b.position.set(side * 0.078, by, onFace(R, side * 0.078, by, 0.002));
-    b.rotation.set(0, Math.atan2(side * 0.078, 0.2), Math.PI / 2 + side * (sleepy ? -0.1 : gentle ? 0.05 : 0.14) - (raise ? 0.2 : 0));
-    skull.add(b);
+    const holder = new THREE.Group();
+    holder.position.set(side * 0.078, by, onFace(R, side * 0.078, by, 0.002));
+    holder.rotation.set(0, Math.atan2(side * 0.078, 0.2), 0);
+    const turn = new THREE.Group();
+    turn.rotation.z = side * (sleepy ? -0.1 : gentle ? 0.05 : 0.14) - (raise ? 0.2 : 0);
+    const b = new THREE.Mesh(capsule(FINE, 0.0085, 0.036, 0.6), brow);
+    b.rotation.z = Math.PI / 2;
+    turn.add(b);
+    holder.add(turn);
+    features.add(holder);
+    brows.push({ holder, turn, y: by, z: turn.rotation.z, side });
 
-    // Cheeks: a warm blush every tone shows.
+    // Cheeks: a warm blush every tone shows, warmer when happy.
     const bx = side * 0.112;
     const byc = -0.05;
     const blush = new THREE.Mesh(
@@ -377,13 +408,8 @@ export function buildFace(
     );
     blush.position.set(bx, byc, onFace(R, bx, byc, 0.006));
     blush.rotation.y = Math.atan2(bx, 0.16);
-    skull.add(blush);
-
-    // The happy face: eyes squeezed into arcs.
-    const arc = new THREE.Mesh(torus(FINE, 0.026, 0.0075, Math.PI, 1.2), mat(context, { color: art.colors.main, rough: 0.4 }));
-    arc.position.set(ex, eyeY - 0.006, onFace(R, ex, eyeY, 0.002));
-    arc.rotation.set(0, Math.atan2(ex, 0.2), 0);
-    happy.add(arc);
+    features.add(blush);
+    blushes.push(blush);
   }
 
   // Freckles and face paint.
@@ -421,30 +447,105 @@ export function buildFace(
   nose.position.set(0, -0.032, onFace(R, 0, -0.032, -0.006));
   skull.add(nose);
 
-  // Mouth: a smile, a grin or a small soft one; the happy mouth is open.
+  // The mouths: one shows at a time.
   const my = -0.082;
-  if (shape === "cheeky" || shape === "star-eyes") {
-    const g = new THREE.CircleGeometry(0.028, 10, Math.PI, Math.PI);
-    const grin = new THREE.Mesh(g, ink);
-    grin.position.set(0.008, my + 0.01, onFace(R, 0.008, my, -0.002));
+  const mouthAt = (m: THREE.Object3D, x: number, y: number, inset: number) => {
+    m.position.set(x, y, onFace(R, x, my, inset));
+    features.add(m);
+    m.visible = false;
+    return m;
+  };
+  const smileWidth = gentle || sleepy ? 0.022 : 0.029;
+  const smile = new THREE.Mesh(torus(FINE, smileWidth, 0.0068, Math.PI, 1.2), ink);
+  smile.rotation.set(-0.3, 0, Math.PI);
+  mouthAt(smile, 0, my + 0.012, 0.003);
+  const grin = new THREE.Group();
+  {
+    const g = new THREE.Mesh(new THREE.CircleGeometry(0.028, 10, Math.PI, Math.PI), ink);
+    const t = new THREE.Mesh(new THREE.CircleGeometry(0.015, 8, 0, Math.PI), tongueMat);
+    t.position.set(0, -0.026, -0.002);
+    grin.add(g, t);
     grin.rotation.z = shape === "cheeky" ? -0.12 : 0;
-    idle.add(grin);
-    const tongue = new THREE.Mesh(new THREE.CircleGeometry(0.015, 8, 0, Math.PI), mat(context, { color: "#ff7d8c", rough: 0.6 }));
-    tongue.position.set(0.008, my - 0.016, onFace(R, 0.008, my - 0.012, -0.004));
-    tongue.rotation.z = grin.rotation.z;
-    idle.add(tongue);
-  } else {
-    const width = gentle || sleepy ? 0.022 : 0.029;
-    const smile = new THREE.Mesh(torus(FINE, width, 0.0068, Math.PI, 1.2), ink);
-    smile.rotation.set(-0.3, 0, Math.PI);
-    smile.position.set(0, my + 0.012, onFace(R, 0, my, 0.003));
-    idle.add(smile);
+    mouthAt(grin, 0.008, my + 0.01, -0.002);
   }
-  const open = new THREE.Mesh(new THREE.CircleGeometry(0.036, 12, Math.PI, Math.PI), ink);
-  open.position.set(0, my + 0.012, onFace(R, 0, my, -0.003));
-  open.scale.y = 1.25;
-  happy.add(open);
-  const tongue = new THREE.Mesh(new THREE.CircleGeometry(0.018, 10, 0, Math.PI), mat(context, { color: "#ff7d8c", rough: 0.6 }));
-  tongue.position.set(0, my - 0.026, onFace(R, 0, my - 0.02, -0.004));
-  happy.add(tongue);
+  const open = new THREE.Group();
+  {
+    const o = new THREE.Mesh(new THREE.CircleGeometry(0.036, 12, Math.PI, Math.PI), ink);
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(0.044, 0.007), teeth);
+    top.position.set(0, -0.004, 0.0005);
+    const t = new THREE.Mesh(new THREE.CircleGeometry(0.018, 10, 0, Math.PI), tongueMat);
+    t.position.set(0, -0.038, 0.0004);
+    open.add(o, top, t);
+    mouthAt(open, 0, my + 0.012, -0.003);
+  }
+  const round = new THREE.Group();
+  {
+    const o = new THREE.Mesh(new THREE.CircleGeometry(0.017, 14), ink);
+    o.scale.y = 1.25;
+    round.add(o);
+    mouthAt(round, 0, my - 0.002, -0.003);
+  }
+  const flat = new THREE.Mesh(capsule(FINE, 0.0062, 0.026, 0.6), ink);
+  flat.rotation.z = Math.PI / 2;
+  mouthAt(flat, 0, my, 0.002);
+  const smirk = new THREE.Mesh(torus(FINE, 0.024, 0.0066, Math.PI * 0.75, 1.2), ink);
+  smirk.rotation.set(-0.3, 0, Math.PI * 1.1);
+  mouthAt(smirk, 0.01, my + 0.008, 0.003);
+  const tongueOut = new THREE.Group();
+  {
+    const o = new THREE.Mesh(new THREE.CircleGeometry(0.03, 12, Math.PI, Math.PI), ink);
+    const t = new THREE.Mesh(sphere(FINE, 0.017, [1, 1.3, 0.5]), tongueMat);
+    t.position.set(0.004, -0.03, 0.006);
+    tongueOut.add(o, t);
+    mouthAt(tongueOut, 0, my + 0.01, -0.003);
+  }
+  const mouths = [smile, grin, open, round, flat, smirk, tongueOut];
+
+  rig.face.rig = {
+    set(f: Readonly<FaceState>) {
+      const arcs = f.squint > 0.55;
+      for (const e of eyes) {
+        const blink = e.side < 0 ? f.blinkL : f.blinkR;
+        const shut = Math.max(0, Math.min(1, blink));
+        const wide = blink < 0 ? -blink * 0.6 : 0;
+        e.group.visible = !arcs && shut < 0.92;
+        e.group.scale.set(1 + wide * 0.3, Math.max(0.08, (1 - shut) * (1 - 0.35 * f.squint)) * (1 + wide), 1);
+        e.arc.visible = arcs || shut >= 0.92;
+        e.arc.scale.y = arcs ? 1 : -0.6;
+        // Inward for a cross-eyed boop: the left eye looks right.
+        e.look.position.set(
+          Math.max(-1, Math.min(1, f.gazeX - e.side * f.cross)) * 0.008,
+          f.gazeY * 0.009,
+          0,
+        );
+      }
+      for (const b of brows) {
+        const raise = b.side < 0 ? f.browL : f.browR;
+        b.holder.position.y = b.y + raise * 0.016 - Math.max(0, -f.browKnit) * 0.006;
+        b.turn.rotation.z = b.z - b.side * f.browKnit * 0.32;
+      }
+      for (const m of mouths) m.visible = false;
+      let shown: THREE.Object3D;
+      if (f.tongue > 0.5) shown = tongueOut;
+      else if (f.round > 0.5) {
+        shown = round;
+        round.scale.setScalar(0.7 + 0.6 * f.open);
+      } else if (f.open > 0.3 || f.wide > 0.5) {
+        shown = open;
+        open.scale.set(0.85 + 0.25 * f.wide, 0.55 + 0.75 * Math.max(f.open, f.wide * 0.6), 1);
+      } else if (Math.abs(f.side) > 0.4) {
+        shown = smirk;
+        smirk.scale.x = f.side < 0 ? -1 : 1;
+        smirk.position.x = 0.01 * Math.sign(f.side);
+      } else if (f.smile < 0.2) shown = flat;
+      else if (grinning && f.smile < 0.95) shown = grin;
+      else {
+        shown = smile;
+        smile.scale.set(0.8 + 0.35 * f.smile, 0.7 + 0.5 * f.smile, 1);
+      }
+      shown.visible = true;
+      for (const b of blushes) b.scale.setScalar(1 + 0.55 * Math.max(0, f.blush));
+    },
+  };
+  rig.face.rig.set(neutralFace);
 }

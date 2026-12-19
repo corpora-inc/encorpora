@@ -1,0 +1,43 @@
+/* The development page for avatars (AvatarLab.tsx): every look side by
+   side, the controls beside them (below on a phone). */
+.lab {
+  display: grid;
+  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .lab {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+}
+.looks {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+.look {
+  margin: 0;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: center;
+}
+.figure {
+  width: 100%;
+  aspect-ratio: 3 / 4.6;
+  border-radius: var(--radius-panel);
+  overflow: hidden;
+}
+.controls {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+.heard {
+  min-height: 2.6em;
+  margin: 0;
+  color: var(--color-muted-text);
+}

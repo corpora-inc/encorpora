@@ -412,10 +412,9 @@ pub mod tests {
         json!({ "__typename": kind, "projectV2": { "id": "P1", "title": "Sample", "fields": { "nodes": [
             { "id": "F0", "name": "Title", "dataType": "TITLE" },
             { "id": "FS", "name": "Status", "dataType": "SINGLE_SELECT", "options": [
-                { "id": "s1", "name": "Next" }, { "id": "s2", "name": "Doing" }, { "id": "s3", "name": "Done" } ] },
-            { "id": "FP", "name": "Priority", "dataType": "SINGLE_SELECT", "options": [
-                { "id": "p0", "name": "P0" }, { "id": "p1", "name": "P1" } ] },
-            { "id": "FD", "name": "Due", "dataType": "DATE" },
+                { "id": "s1", "name": "Todo" }, { "id": "s2", "name": "Doing" }, { "id": "s3", "name": "Waiting" },
+                { "id": "s4", "name": "Done" } ] },
+            { "id": "FT", "name": "Track", "dataType": "SINGLE_SELECT", "options": [ { "id": "ta", "name": "A" } ] },
             {}
         ] } } })
     }
@@ -485,27 +484,27 @@ pub mod tests {
         let cfg = Config::parse("[[board]]\nkey = \"k\"\nowner = \"o\"\nnumber = 2\n", None).unwrap();
         let dir = tempfile::tempdir().unwrap();
         let mut second = board_reply("User");
-        second["projectV2"]["fields"]["nodes"][2]["options"].as_array_mut().unwrap().push(json!({ "id": "p2", "name": "P2" }));
+        second["projectV2"]["fields"]["nodes"][2]["options"].as_array_mut().unwrap().push(json!({ "id": "tb", "name": "B" }));
         let fake = Fake::new(vec![json!({ "b0": board_reply("Organization") }), json!({ "b0": second })]);
         let store = Store::new(&fake, dir.path().to_path_buf());
         let b = cfg.board("k").unwrap();
         let m = store.meta(b).unwrap();
-        assert_eq!((m.owner_kind.as_str(), m.fields.len()), ("organization", 4));
+        assert_eq!((m.owner_kind.as_str(), m.fields.len()), ("organization", 3));
         assert!(dir.path().join("o-2.json").is_file());
         // A second store reads the file, not GitHub.
         let again = Store::new(&fake, dir.path().to_path_buf());
         assert_eq!(again.meta(b).unwrap().id, "P1");
         assert_eq!(fake.asked.borrow().len(), 1);
-        // P2 is not cached: refresh once, then it is found.
-        let id = again.with_meta(b, |m| Ok(m.select_field("k", "priority")?.need("k", "p2")?.id.clone())).unwrap();
-        assert_eq!(id, "p2");
+        // B is not cached: refresh once, then it is found.
+        let id = again.with_meta(b, |m| Ok(m.select_field("k", "track")?.need("k", "b")?.id.clone())).unwrap();
+        assert_eq!(id, "tb");
         assert_eq!(fake.asked.borrow().len(), 2);
         let e = again.meta(b).unwrap().select_field("k", "Owner").unwrap_err();
         assert!(
-            is_unknown(&e) && e.to_string().contains("board k has no Owner field; its single-select fields are Status, Priority")
+            is_unknown(&e) && e.to_string().contains("board k has no Owner field; its single-select fields are Status, Track")
         );
         let e = again.meta(b).unwrap().select_field("k", "Status").unwrap().need("k", "Later").unwrap_err();
-        assert_eq!(e.to_string(), "board k: Status has no option \"Later\"; it has Next, Doing, Done");
+        assert_eq!(e.to_string(), "board k: Status has no option \"Later\"; it has Todo, Doing, Waiting, Done");
         assert_eq!(again.clear().unwrap(), 1);
     }
 

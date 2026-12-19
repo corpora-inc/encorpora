@@ -61,12 +61,27 @@ export interface MergedAction {
   refs: EvidenceRef[];
 }
 
+/** A false-friend inventory a donor language brings to this learner. */
+export interface MergedFalseFriendSet {
+  setId: string;
+  donor: LanguageCode;
+  donorGroup: string;
+  weight: number;
+  /** Each item pairs the trap with its correct translation. */
+  items: string[];
+  refs: EvidenceRef[];
+  note?: string;
+}
+
 export interface MergedPlan {
   target: LanguageCode;
   mergeVersion: string;
   /** Pack versions pinned for the decision trace. */
   cellsUsed: Record<string, string>;
   actions: MergedAction[];
+  /** Scoped false-friend inventories from every donor above the noise
+   * floor; strong languages intrude most, so weight follows the donor. */
+  falseFriends: MergedFalseFriendSet[];
   /** Ids of actions gated behind experiment flags (C / C* grades). */
   experimentFlags: string[];
   /** From the native language's cell; expectation copy only, never gating. */
@@ -123,6 +138,7 @@ export function mergeProfile(
   ];
 
   const best = new Map<string, MergedAction>();
+  const falseFriends = new Map<string, MergedFalseFriendSet>();
   const cellsUsed: Record<string, string> = {};
   let paceModifier = 1;
 
@@ -131,6 +147,32 @@ export function mergeProfile(
     if (!cell || cell.target !== profile.target) continue;
     cellsUsed[cell.l1] = cell.memberScope;
     if (donor.code === profile.native) paceModifier = cell.paceModifier;
+
+    for (const set of cell.falseFriendSets) {
+      // A pair-specific inventory never fires for a sibling language.
+      if (set.members && !set.members.includes(donor.code)) continue;
+      // False friends are lexicon (E3): heritage floor applies.
+      const weight = donorWeight(
+        config,
+        donor.proficiency,
+        donor.recency,
+        donor.heritage,
+        ["E3"],
+      );
+      if (weight < config.minWeight) continue;
+      const key = `${donor.code}:${set.id}`;
+      const existing = falseFriends.get(key);
+      if (existing && existing.weight >= weight) continue;
+      falseFriends.set(key, {
+        setId: set.id,
+        donor: donor.code,
+        donorGroup: cell.l1,
+        weight,
+        items: [...set.items],
+        refs: set.refs ? [...set.refs] : [],
+        ...(set.note !== undefined ? { note: set.note } : {}),
+      });
+    }
 
     const properties: Array<[MergedAction["kind"], TransferProperty]> = [
       ...cell.positiveProperties.map(
@@ -171,11 +213,18 @@ export function mergeProfile(
   const actions = [...best.values()].sort(
     (a, b) => b.weight - a.weight || a.propertyId.localeCompare(b.propertyId),
   );
+  const mergedFalseFriends = [...falseFriends.values()].sort(
+    (a, b) =>
+      b.weight - a.weight ||
+      a.donor.localeCompare(b.donor) ||
+      a.setId.localeCompare(b.setId),
+  );
   return {
     target: profile.target,
     mergeVersion: config.version,
     cellsUsed,
     actions,
+    falseFriends: mergedFalseFriends,
     experimentFlags: actions
       .filter((a) => a.shipMode === "experiment-flag")
       .map((a) => a.propertyId),

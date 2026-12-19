@@ -6,34 +6,101 @@
 .studio {
   gap: var(--space-5);
 }
-
-/* The market's line is the visit's own: features/market/Visit.module.css. */
-
-.layout {
-  display: grid;
-  gap: var(--space-5);
-  align-items: start;
-}
-@media (min-width: 900px) {
-  .layout {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+/* A phone's shelf ends close to the screen's foot, so at its end two full
+   rows still show under the pinned dock. */
+@media (max-width: 699px) {
+  .studio {
+    /* The page's foot is on <main> (ui/Page.module.css): take back all
+       but a small space of it. */
+    margin-bottom: calc(var(--space-4) - var(--page-bottom));
   }
 }
 
-.stageColumn {
+/* The market's line is the visit's own: features/market/Visit.module.css. */
+
+/* Phones (and any narrow window): the dock (stage, the chosen item, the
+   kinds) is pinned under the app's bar and only the shelf scrolls under
+   it, so every reaction plays in view. Nothing above the dock is needed:
+   the header and the visit's line may be any height, zero included. */
+.layout {
+  --strip: calc(var(--target-size) + 2 * var(--space-1) + 2px);
   display: grid;
-  gap: var(--space-4);
+  gap: var(--space-3);
+  align-items: start;
+}
+.dock {
+  position: sticky;
+  top: var(--shell-bar, 56px);
+  z-index: 1;
+  display: grid;
+  gap: var(--space-2);
+  /* The page's own colour under the pinned dock, edge to edge, so the
+     shelf passes beneath it cleanly. */
+  margin-inline: calc(-1 * var(--page-gutter));
+  padding: var(--space-2) var(--page-gutter);
+  background: var(--color-surface);
+}
+.stageBox {
+  display: grid;
+  gap: var(--space-2);
 }
 .stage {
   position: relative;
-  height: clamp(300px, 52svh, 460px);
+  /* Short enough on a phone that two full rows of the shelf show under
+     the pinned dock (390x844: two rows and a little). */
+  height: clamp(200px, 33svh, 440px);
   border-radius: var(--radius-panel);
   overflow: hidden;
   background: var(--color-brand-arcade-night);
 }
-@media (min-width: 900px) {
+
+/* Tablets and desktops, and a short wide window: side by side, filling
+   the screen under the bar. The stage holds its side at the full height;
+   the kinds and the shelf take the other, and only the shelf scrolls. A
+   window too short for that gives the two a floor and the page scrolls. */
+@media (min-width: 700px) {
+  .studio {
+    display: flex;
+    flex-direction: column;
+    min-height: calc(100svh - var(--shell-bar, 56px) - var(--page-top) - var(--space-4));
+  }
+  .layout {
+    flex: 1 0 420px;
+    min-height: 0;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "stage slots"
+      "stage shelf";
+    align-items: stretch;
+    column-gap: var(--space-5);
+    row-gap: var(--space-4);
+  }
+  .dock {
+    display: contents;
+  }
+  .stageBox {
+    grid-area: stage;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--space-3);
+  }
   .stage {
-    height: clamp(460px, 62svh, 600px);
+    height: auto;
+    min-height: 0;
+  }
+  .slots {
+    grid-area: slots;
+  }
+  .items {
+    grid-area: shelf;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* Room for a chosen tile's ring and focus outline. */
+    padding: var(--space-2);
+    margin: calc(-1 * var(--space-2));
+    align-content: start;
   }
 }
 .figure {
@@ -47,41 +114,65 @@
   right: var(--space-3);
 }
 
-/* The shown item and its one step. Three fixed rows. */
+/* The shown item and its one step, in one compact row under the stage.
+   The step has a fixed width at the row's end, so a longer name or
+   another state never moves it. */
 .action {
+  height: var(--strip);
+  box-sizing: border-box;
   display: grid;
-  grid-template-rows: auto calc(var(--target-size) + var(--space-1)) 4.5rem;
-  gap: var(--space-2);
-  padding: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  grid-template-rows: var(--target-size);
+  grid-template-areas: "name step";
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface-raised);
   color: var(--color-on-surface-raised);
 }
-.actionHead {
-  min-width: 0;
-}
 .actionName {
-  min-height: 1.3em;
+  grid-area: name;
+  min-width: 0;
+  max-width: 100%;
   margin: 0;
   font-family: var(--font-display);
-  font-size: var(--text-heading-3);
-  line-height: 1.3;
+  font-size: var(--text-body);
+  font-weight: 600;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The colour's name under the item's, so both fit the one row. */
 .variant {
-  margin-left: var(--space-2);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--color-muted-text);
   font-family: inherit;
-  font-size: var(--text-dense);
+  font-size: var(--text-small);
+  font-weight: 400;
 }
+/* The colours: a rail down the stage's left edge, scrolling when a group
+   has more than fit. */
 .swatches {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-2);
+  max-height: calc(100% - 2 * var(--space-3));
   display: flex;
-  gap: var(--space-1);
-  overflow-x: auto;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
+  border-radius: calc(var(--target-size) / 2);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.swatches::-webkit-scrollbar {
+  display: none;
 }
 .swatch {
   flex: none;
@@ -96,8 +187,8 @@
   cursor: pointer;
 }
 .swatchColor {
-  width: 32px;
-  height: 32px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   box-shadow: 0 0 0 1px var(--color-border-strong);
 }
@@ -108,50 +199,81 @@
 }
 .swatch:focus-visible {
   outline: 3px solid var(--color-focus-ring);
-  outline-offset: 0;
+  /* Inside the rail, which clips what overflows it. */
+  outline-offset: -3px;
 }
 .step {
+  grid-area: step;
+  /* The whole row, whatever it holds: a note or a button. */
+  align-self: stretch;
+  justify-self: stretch;
+  min-width: 0;
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  padding-inline-end: var(--space-1);
 }
+/* One line at the target height: the strip's rows are fixed. */
+.step > button {
+  flex: 1;
+  height: var(--target-size);
+  padding-block: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* One line, always: a new note sits exactly where the old one did. */
 .note {
+  min-width: 0;
   margin: 0;
   color: var(--color-muted-text);
-  font-size: var(--text-dense);
+  font-size: var(--text-small);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .saving {
+  min-width: 0;
   flex: 1;
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  padding-inline-end: var(--space-2);
+  font-size: var(--text-small);
 }
 .saving p {
   margin: 0;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.panel {
-  display: grid;
-  gap: var(--space-4);
-  min-width: 0;
-}
 .slots {
   /* Not the old global nav rule's rule and gap below. */
   margin: 0;
   border: 0;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: var(--space-2);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
 }
-@media (min-width: 600px) {
+.slots::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 700px) {
   .slots {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(6rem, 1fr));
+    overflow: visible;
   }
 }
 .slot {
+  flex: none;
   min-height: var(--target-size);
   display: grid;
   place-items: center;
-  padding: 0 var(--space-1);
+  padding: 0 var(--space-3);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   background: var(--color-surface-raised);
@@ -174,7 +296,7 @@
 .items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -184,7 +306,7 @@
   display: grid;
   justify-items: start;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface-raised);

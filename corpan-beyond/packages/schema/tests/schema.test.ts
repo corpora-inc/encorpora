@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isLanguageCode,
   mayShipAsDefault,
   toSrsBenchmarkRows,
   validateCell,
@@ -193,5 +194,37 @@ describe("mayShipAsDefault", () => {
     for (const grade of ["T4", "T5", "T6", "C*", "C"] as const) {
       expect(mayShipAsDefault(grade)).toBe(false);
     }
+  });
+});
+
+describe("isLanguageCode", () => {
+  it("accepts lowercase codes and rejects everything else", () => {
+    for (const code of ["en", "cmn", "pt-br", "zh-hant"]) {
+      expect(isLanguageCode(code)).toBe(true);
+    }
+    for (const value of ["EN", "e", "", 42, null, undefined]) {
+      expect(isLanguageCode(value)).toBe(false);
+    }
+  });
+});
+
+describe("validateCell: false-friend sets", () => {
+  it("rejects out-of-group members, target as member, and empty items", () => {
+    const cell = fixtureCell();
+    cell.falseFriendSets = [
+      { id: "ok", items: ["a ≠ b"], members: [cell.l1Members?.[0] ?? cell.l1] },
+      { id: "bad-member", items: ["a ≠ b"], members: ["xx"] },
+      { id: "bad-target", items: ["a ≠ b"], members: [cell.target] },
+      { id: "bad-items", items: [" "] },
+      { id: "", items: ["a ≠ b"] },
+      { id: "ok", items: ["dup id"] },
+    ];
+    const errors = validateCell(cell);
+    expect(errors.some((e) => e.includes('member "xx"'))).toBe(true);
+    expect(errors.some((e) => e.includes("listed as a member"))).toBe(true);
+    expect(errors.some((e) => e.includes("empty item"))).toBe(true);
+    expect(errors.some((e) => e.includes("empty id"))).toBe(true);
+    expect(errors.some((e) => e.includes("duplicate set id"))).toBe(true);
+    expect(errors.some((e) => e.includes("falseFriendSets[0]"))).toBe(false);
   });
 });

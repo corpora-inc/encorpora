@@ -44,6 +44,9 @@ import { generateProblem } from "../src/math/engine";
 import { changePractice } from "../src/server/practice-settings";
 import type { SavedProblem } from "../src/server/repository";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { timeLimit } from "./lib/time-limit";
+
+timeLimit("game problem", 20);
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -614,3 +617,6 @@ try {
   await browser.close();
   await fixture.close();
 }
+// Every case passed (a failure above has already thrown): leave now, whatever
+// handle a close left open, as the other fixture checks do.
+process.exit(0);

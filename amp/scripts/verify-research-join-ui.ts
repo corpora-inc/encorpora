@@ -13,9 +13,15 @@
  *      ends too, stops it, ends the child's study grant within minutes (an
  *      answer in flight still counts) and offers the way back.
  *   2. A learner who says they are 13 to 17: the page sends them to a
- *      parent and offers no way on.
+ *      parent and offers no way on. On the way, the answers given as a
+ *      parent are kept through the change of role, and an educator is asked
+ *      about their students.
  *   3. An adult learner, signed out: the application, sign-up, sharing,
  *      their birth year, their first problem.
+ *
+ * The application asks one thing at a time: "I am" alone, then the
+ * questions that answer needs opening under it, with nothing above them
+ * moving, and Continue waiting faintly until every required answer is in.
  *
  * Chromium at 390 and 1280. Screenshots of each step go to --shots
  * (default artifacts/research-join).
@@ -198,13 +204,9 @@ async function application(page: Page, as: "parent" | "learner", tag: string) {
     !!first && first.y >= 0 && first.y + first.height <= fold,
     { first, fold },
   );
+  await asksOnlyWhoTheyAre(page, tag);
   await card.scrollIntoViewIfNeeded();
-  await card
-    .getByRole("radio", {
-      name: as === "parent" ? "Parent" : "Learner",
-      exact: true,
-    })
-    .click();
+  await answerWho(page, as === "parent" ? "Parent" : "Learner", tag);
   if (as === "parent") {
     await card.getByLabel("How many children").fill("1");
     await card.getByRole("button", { name: "3–5" }).click();
@@ -215,9 +217,67 @@ async function application(page: Page, as: "parent" | "learner", tag: string) {
     "At home (including ESA families)",
   );
   await pick(page, "State", "Arizona");
+  check(
+    `${tag} Continue ready once every answer is in`,
+    (await continueButton(page).getAttribute("data-waiting")) === null,
+  );
   await shot(page, `${tag}-2-application`);
   await shot(page, `${tag}-2-application-full`, true);
   await card.getByRole("button", { name: "Continue", exact: true }).click();
+}
+
+const continueButton = (page: Page) =>
+  page
+    .locator("[data-join-step=apply]")
+    .getByRole("button", { name: "Continue", exact: true });
+
+/** Before "I am" is answered it is the only question: nothing else is
+ * shown, and nothing can be sent. */
+async function asksOnlyWhoTheyAre(page: Page, tag: string) {
+  const card = page.locator("[data-join-step=apply]");
+  const shown = await card
+    .locator("[role=radiogroup], [role=group], input, button[aria-haspopup]")
+    .evaluateAll((nodes) =>
+      nodes
+        .filter((node) =>
+          (node as HTMLElement).checkVisibility({ visibilityProperty: true }),
+        )
+        .map(
+          (node) =>
+            node.getAttribute("aria-label") ??
+            node.getAttribute("aria-labelledby"),
+        ),
+    );
+  check(`${tag} only I am before an answer`, shown.join() === "I am", shown);
+  check(
+    `${tag} no Continue before an answer`,
+    !(await continueButton(page).isVisible()),
+  );
+}
+
+/** Answers "I am": the questions it opens appear under it, and nothing the
+ * person is touching moves. Continue, if it is asked yet, waits. */
+async function answerWho(
+  page: Page,
+  who: "Parent" | "Educator" | "Learner",
+  tag: string,
+) {
+  const card = page.locator("[data-join-step=apply]");
+  const question = card.getByRole("radiogroup", { name: "I am" });
+  const before = await question.boundingBox();
+  await card.getByRole("radio", { name: who, exact: true }).click();
+  await settle(page, 400);
+  const after = await question.boundingBox();
+  check(
+    `${tag} ${who}: I am stays where it was`,
+    !!before && !!after && before.y === after.y && before.x === after.x,
+    { before, after },
+  );
+  if (await continueButton(page).isVisible())
+    check(
+      `${tag} ${who}: Continue waits for the answers`,
+      (await continueButton(page).getAttribute("data-waiting")) !== null,
+    );
 }
 
 /** The existing sign-up, with its password option, as any new account. */
@@ -423,8 +483,20 @@ try {
       await page.goto(`${origin}/research/pilot`);
       const card = page.locator("[data-join-step=apply]");
       await card.waitFor();
+      await asksOnlyWhoTheyAre(page, tag);
       await card.scrollIntoViewIfNeeded();
-      await card.getByRole("radio", { name: "Learner" }).click();
+      // First as a parent, with one answer given.
+      await answerWho(page, "Parent", tag);
+      await card.getByLabel("How many children").fill("4");
+      await answerWho(page, "Learner", tag);
+      check(
+        `${tag} a learner is asked their age, nothing else yet`,
+        (await card
+          .getByRole("radiogroup", { name: "Your age" })
+          .isVisible()) &&
+          !(await card.getByLabel("How many children").isVisible()) &&
+          !(await continueButton(page).isVisible()),
+      );
       await card.getByRole("radio", { name: "13–17" }).click();
       await page.locator("[data-join-minor]").waitFor();
       await page.locator("[data-join-minor]").scrollIntoViewIfNeeded();
@@ -434,6 +506,22 @@ try {
       );
       await measured(page, `${tag} minor`);
       await shot(page, `${tag}-1-ask-a-parent`);
+      // Back to a parent: the answer given as one is still there. As an
+      // educator, the same answer counts students.
+      await answerWho(page, "Parent", tag);
+      check(
+        `${tag} answers kept through a change of role`,
+        (await card.getByLabel("How many children").inputValue()) === "4",
+      );
+      await answerWho(page, "Educator", tag);
+      check(
+        `${tag} an educator counts students`,
+        (await card.getByLabel("How many students").inputValue()) === "4" &&
+          (await card
+            .getByRole("button", { name: "Where they learn math" })
+            .isVisible()),
+      );
+      await measured(page, `${tag} educator`);
       await page.context().close();
     }
     // 3. An adult learner.

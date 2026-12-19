@@ -645,6 +645,9 @@ export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) 
   }
   rig.skull.add(g);
   rig.keep.add(g);
+  // A hat settles after a hop.
+  g.name = "dangle:hat";
+  rig.dangles.push({ node: g, kind: "swing", stiffness: 240, damping: 13, gain: 0.16, limit: 0.07 });
 }
 
 /* ---------- accessories ---------- */

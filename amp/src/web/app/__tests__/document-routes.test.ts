@@ -22,6 +22,7 @@ const NOT_DOCUMENTS: Record<string, string> = {
   // is never in a production build.
   "/dev/personas": "development only",
   "/learners/$learnerId/dev/game-problem": "development only",
+  "/dev/avatar": "development only",
 };
 
 /** An address for a route: each `$param` filled with a plausible id. A

@@ -6,6 +6,14 @@
 
 The application starts on the first screen (founder, 2026-12-18): the title, one line ("Learners in the study use AMP free, starting today."), then the card with the application's first question, "I am", in full view at 320 × 568 and wider. What the study measures, when testing begins, what taking part means and the way in for a whole school follow the card: under it on a phone and a tablet, beside it from 1100 px. The card comes first in the markup too, so a keyboard and a screen reader meet it in the order it is seen. The words are `pilotPage` in `src/research/report.ts`; `features/research/__tests__/pilot-first-screen.test.tsx` checks the order on the prerendered first paint.
 
+The application asks one thing at a time, in one card on one page (founder, 2026-12-18). Until "I am" is answered it is the only question. The answer opens, under it, only what that role is asked, in its words:
+
+- **Parent:** how many children, grades, where they learn math, state, math tests they already take (optional), how they heard (optional), Continue.
+- **Educator:** the same, counting students.
+- **Learner:** their age. Under 18, the line sending them to a parent and nothing else; 18 or older, where you learn math, state, math tests you already take (optional), how you heard (optional), Continue.
+
+A question not asked yet, or no longer asked, is folded away with its answer kept (`ui/Reveal`), so changing "I am" keeps every answer that still applies, and nothing above the question just answered moves. Continue waits faintly until every required answer is in; pressed early, each missing answer says so in its own line and the first takes the focus. The first paint (prerendered) and the app's first render are the same: "I am" alone. `features/research/__tests__/pilot-form-steps.test.tsx` checks what each role is asked, answers kept across a change of role and the funnel steps; `npm run test:research-join-ui` walks it in a browser.
+
 ## The steps
 
 1. **Apply.** The application (`src/research/join-terms.ts`, `joinApplicationSchema`): who they are (parent or guardian, teacher or tutor, or the learner), how many children or students, their grades, where they learn, the state, any normed tests, and how they heard. No name or address: the account holds those. A learner gives their age instead of a count and grades. Sent, it is held in this browser (`features/research/join-draft.ts`, 14 days) and the person goes on.

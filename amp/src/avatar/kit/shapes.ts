@@ -213,7 +213,9 @@ export function seeded(seed: number) {
 /**
  * Merge every static mesh under `root` into one mesh per material: a rigid
  * part of forty meshes becomes a few draw calls. Parts that move on their
- * own are listed in `skip` and stay as they are.
+ * own are listed in `skip` and stay as they are. Meshes tagged with a slot
+ * (`userData.slot`) merge only with their own slot's, so an item's parts
+ * can still be found and moved as it arrives.
  */
 export function bakeStatic(
   root: THREE.Object3D,
@@ -222,8 +224,8 @@ export function bakeStatic(
   root.updateMatrixWorld(true);
   const inverse = root.matrixWorld.clone().invert();
   const groups = new Map<
-    THREE.Material,
-    { geometries: THREE.BufferGeometry[]; order: number }
+    string,
+    { material: THREE.Material; slot: unknown; geometries: THREE.BufferGeometry[]; order: number }
   >();
   const remove: THREE.Mesh[] = [];
   const visit = (object: THREE.Object3D) => {
@@ -242,10 +244,12 @@ export function bakeStatic(
       g.applyMatrix4(inverse.clone().multiply(mesh.matrixWorld));
       for (const key of Object.keys(g.attributes))
         if (key !== "position" && key !== "normal") g.deleteAttribute(key);
-      let entry = groups.get(material);
+      const slot = mesh.userData.slot;
+      const key = `${material.uuid}|${slot ?? ""}`;
+      let entry = groups.get(key);
       if (!entry) {
-        entry = { geometries: [], order: mesh.renderOrder };
-        groups.set(material, entry);
+        entry = { material, slot, geometries: [], order: mesh.renderOrder };
+        groups.set(key, entry);
       }
       entry.geometries.push(g);
       remove.push(mesh);
@@ -261,12 +265,13 @@ export function bakeStatic(
     mesh.parent?.remove(mesh);
     mesh.geometry.dispose();
   }
-  for (const [material, entry] of groups) {
+  for (const entry of groups.values()) {
     const merged = mergeGeometries(entry.geometries, false);
     for (const g of entry.geometries) g.dispose();
     if (!merged) continue;
-    const mesh = new THREE.Mesh(merged, material);
+    const mesh = new THREE.Mesh(merged, entry.material);
     mesh.renderOrder = entry.order;
+    if (entry.slot) mesh.userData.slot = entry.slot;
     root.add(mesh);
   }
   return root;
