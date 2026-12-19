@@ -41,7 +41,13 @@ const post = (path: string, body: unknown) =>
  * (`destination.ts`, what sign-in opens): never `/`, which would only offer
  * it. `home` is a persona's fixed screen, when it has one. */
 async function openFresh(home: string) {
+  // A development setting (`amp.dev.*`: the look picked in /dev/avatar) is
+  // the developer's, not the person's: it outlives a change of persona.
+  const kept = Object.entries(localStorage).filter(([key]) =>
+    key.startsWith("amp.dev."),
+  );
   localStorage.clear();
+  for (const [key, value] of kept) localStorage.setItem(key, value);
   sessionStorage.clear();
   location.assign(home === "/" ? await destination() : home);
 }

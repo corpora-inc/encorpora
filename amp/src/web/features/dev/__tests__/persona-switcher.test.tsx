@@ -11,6 +11,7 @@ let calls: string[];
 beforeEach(() => {
   calls = [];
   localStorage.setItem("amp:last-learner", "pip");
+  localStorage.setItem("amp.dev.avatar-look", "bloom");
   vi.stubGlobal(
     "fetch",
     vi.fn(async (input: RequestInfo | URL) => {
@@ -31,4 +32,6 @@ test("Signed out: the pitch signs the current persona out, then opens fresh", as
   await waitFor(() => expect(calls).toContain("/api/auth/sign-out"));
   // This device's memory of the last person goes with them.
   await waitFor(() => expect(localStorage.getItem("amp:last-learner")).toBeNull());
+  // A development setting is the developer's, not the person's: it stays.
+  expect(localStorage.getItem("amp.dev.avatar-look")).toBe("bloom");
 });
