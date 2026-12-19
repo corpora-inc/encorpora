@@ -23,8 +23,10 @@ A first round on Picnic Green against Gobbo alone, the gentlest rival. A
 thumb picture shows where to drag; it goes once the child has steered. When
 Gobbo carries three or more and is near, a second picture presses the bonk
 button; it goes once the child has bonked. No text tutorial. Gobbo never
-starts a fight, and the round leans the jelly drops toward the child, so
-the first round is almost always a win (100% for every simulated player).
+starts a fight, leaves the jellies near the child alone, and dawdles while
+ahead, and most new jellies drop near the child. Every simulated player
+wins it; so does a child who only pushes the stick round in circles, in 13
+of 20 rounds (`bots.test.ts` requires 11).
 The results card then opens Scramble, and the next rounds bring in Fizz,
 then Bonko, one new rival at a time.
 
