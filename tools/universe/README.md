@@ -59,13 +59,19 @@ Every project has a `README.md` that says what it is for. Code that other projec
 
 ## Boards: `uni pm`
 
-Reads and moves cards on GitHub Projects boards in a few hundred bytes. **Never list a board with `gh project item-list`: it returns every card's whole body.** `uni pm` filters on GitHub's side, prints one line per card and never a body in a list.
+Reads and moves cards on GitHub Projects boards in a few hundred bytes. **Never list a board with `gh project item-list`: it returns every card's whole body.** `uni pm` filters on GitHub's side and prints one line per card.
+
+- Four statuses: Todo, Doing, Waiting, Done.
+- A card's place on its board is its priority: the top of Todo goes next.
+- A card assigned to the founder needs the founder.
+- A project is a parent issue; its parts are sub-issues.
+- Pull the top card into Doing and keep it there until it has delivered; then Done.
 
 `pm.toml` lists the boards. `UNI_PM_CONFIG` names the file; otherwise it is the universe's own, beside `repos.toml` (from a worktree set, the universe the set belongs to), then the workspace root, then the nearest one above the current directory.
 
 ```toml
 org = "acme"                # the owner a bare name means: tools#9 is acme/tools#9 (default: repos.toml's org)
-founder = ["Ana", "Both"]   # Owner values for `uni pm decisions` (default: Skylar, Both)
+founder = "ana"             # the founder's GitHub login
 
 [[board]]
 key = "ops"                 # its name on the command line
@@ -73,28 +79,23 @@ owner = "acme"              # an organization or a user
 number = 3
 repos = ["tools"]           # issues here belong on this board by default
 [board.status]              # optional: this board's option names for the standard statuses
-next = "Inbox"
+todo = "Inbox"
 ```
 
-The standard statuses are `doing, next, waiting, later, done`; a board's options match them case-insensitively. The standard fields are Status, Priority (P0 to P3), Owner and Due; a board may lack Priority, Owner or Due. A board's ids are cached in `~/.cache/universe/pm/<owner>-<number>.json` and fetched again once when a value is missing.
+    uni pm ls [board...] [-s todo,doing,waiting|all] [-n 10] [--repo R] [-q FILTER] [--closed]   Doing, Todo, Waiting, in board order
+    uni pm next [board...]                         the top Todo card of each board
+    uni pm decisions [-n 5]                        open cards assigned to the founder
+    uni pm show <repo#n> [--full] [--comments K]   status on each board, assignees, the body's top block
+    uni pm set <repo#n> [-s S] [--top|--bottom|--after repo#n] [--board K] [--parent repo#n|none] [--founder|--no-founder]
+    uni pm note <repo#n> [-m TEXT]                 replaces the top block; the old one becomes a comment
+    uni pm new <repo> -t TITLE [-m BODY] [--board K] [-s todo] [--top] [--parent repo#n] [--founder] [--label L]
+    uni pm sub <repo#n> [--all]                    open sub-issues
+    uni pm check [board...]                        what needs grooming; exits 1 when anything is found
+    uni pm adopt [board...|repo#n...] [--dry-run]  open issues on no board, to the bottom of Todo on their home board
+    uni pm boards                                  open cards by status on each board
+    uni pm refresh                                 forgets the cached board ids
 
-    uni pm ls [board...] [-s doing,next|all] [-o owner] [-p p0,p1] [--due 7d|DATE] [--stale DAYS] [--repo R] [-q FILTER] [-n 30] [--field NAME] [--closed]
-    uni pm decisions [-n 5]                      Owner a founder, doing or next, by priority, due, oldest update
-    uni pm show <repo#n> [--full] [--comments K] fields on each board, then the body's top block
-    uni pm set <repo#n> [-s] [-p] [-o] [--due DATE|none] [--board K] [--parent repo#n|none] [--field NAME=VALUE]
-    uni pm note <repo#n> [-m TEXT]               replaces the top block; the old one becomes a comment
-    uni pm new <repo> -t TITLE [-m BODY] [--board K] [-s next] [-p] [-o] [--due] [--parent] [--label L]...
-    uni pm sub <repo#n> [--all]                  open sub-issues
-    uni pm check [board...] [-n 10] [--bodies]   what needs grooming; exits 1 when anything is found
-    uni pm adopt [board...|repo#n...] [--dry-run] puts open issues that are on no board on their home board
-    uni pm boards                                open cards by status on each board
-    uni pm refresh                               forgets the cached ids
-
-`ls` shows doing and next unless `-s`, `--due`, `--stale` or `-q` says otherwise, and leaves closed issues out unless `-s done` or `--closed`. `-q` takes [GitHub's filter syntax](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects). Reads take `--json`: one object per line, the same fields. `<repo#n>` is also `owner/repo#n` or the issue's URL.
-
-A card's body is its current state, then a line `---`, then its brief. `show` prints only the state (at most 40 lines or 2,000 characters); `note` replaces it and keeps the old one as a comment that starts `State until <date>:`. `set --status done` closes the issue; any other status reopens a closed one.
-
-GitHub lists an issue's cards only on its own owner's boards, so a user's board is asked from the board's side: that costs `show`, `check`, `adopt` and a `set` on such a board one more request. `sub` does not ask, and shows `-` for a card only such a board holds. GitHub's filter index lags a change by a few seconds.
+A card new to a board, or moved into Todo, goes to the bottom; a card moved into Doing keeps its place. `set --status done` closes the issue; any other status reopens a closed one. A card's body is its current state, a line `---`, then its brief: `show` prints only the state, and `note` replaces it, keeping the old one as a comment. `-q` takes [GitHub's filter syntax](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects); `<repo#n>` is also `owner/repo#n` or a URL. Board ids are cached in `~/.cache/universe/pm/`. A user's board does not show from an organization's issue, so `show`, `check`, `adopt` and `set` ask it from the board's side; `sub` does not. GitHub's filter index lags a change by a few seconds.
 
 ## How it is built
 

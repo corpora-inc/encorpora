@@ -7,55 +7,40 @@ mod write;
 
 use anyhow::{Result, bail};
 use clap::Subcommand;
-use item::{Filter, Ref, add_days, due_by, repo_name};
+use item::{Ref, repo_name};
 use std::io::{IsTerminal, Read};
 use std::path::Path;
 
 #[derive(Subcommand)]
 pub enum PmCmd {
-    /// List cards: doing and next on every board unless told otherwise
+    /// Doing, then Todo, then Waiting, each in board order: the top of each board's queue
     Ls {
         /// Board keys from pm.toml (default: all)
         boards: Vec<String>,
-        /// Statuses, such as doing,next (standard names or the board's own options), or all
+        /// Statuses (todo, doing, waiting, done or the board's own options), or all
         #[arg(short, long, value_delimiter = ',')]
         status: Vec<String>,
-        #[arg(short, long, value_delimiter = ',')]
-        owner: Vec<String>,
-        /// Priorities, such as p0,p1
-        #[arg(short, long, value_delimiter = ',')]
-        priority: Vec<String>,
-        /// Due within N days or overdue (7d), or on or before a date; not done
-        #[arg(long)]
-        due: Option<String>,
-        /// Not updated in this many days
-        #[arg(long)]
-        stale: Option<i64>,
+        /// Cards per board
+        #[arg(short = 'n', default_value_t = 10)]
+        limit: usize,
         /// Only issues in this repository
         #[arg(long)]
         repo: Option<String>,
         /// A raw Projects filter, added to the rest
         #[arg(short = 'q')]
         query: Option<String>,
-        #[arg(short = 'n', default_value_t = 30)]
-        limit: usize,
-        /// Also show this single-select field
-        #[arg(long)]
-        field: Option<String>,
         /// Include closed issues
         #[arg(long)]
         closed: bool,
-        #[arg(long)]
-        json: bool,
     },
-    /// The founder's queue: Owner is a founder, doing or next, by priority, due, oldest update
+    /// The top Todo card of each board: the next thing to pull
+    Next { boards: Vec<String> },
+    /// Open cards assigned to the founder: Doing, then Todo, then Waiting, in board order
     Decisions {
         #[arg(short = 'n', default_value_t = 5)]
         limit: usize,
-        #[arg(long)]
-        json: bool,
     },
-    /// One card: its fields on each board, then the top block of its body
+    /// One card: its status on each board, then the top block of its body
     Show {
         /// repo#n, owner/repo#n or a URL
         issue: String,
@@ -65,29 +50,32 @@ pub enum PmCmd {
         /// The last K comments
         #[arg(long, default_value_t = 0)]
         comments: usize,
-        #[arg(long)]
-        json: bool,
     },
-    /// Move a card: put it on its board if needed and set its fields
+    /// Move a card: put it on its board if needed, set its status, its place, its parent
     Set {
         issue: String,
         #[arg(short, long)]
         status: Option<String>,
-        #[arg(short, long)]
-        priority: Option<String>,
-        #[arg(short, long)]
-        owner: Option<String>,
-        /// YYYY-MM-DD, or none
+        /// To the top of the board
+        #[arg(long, conflicts_with_all = ["bottom", "after"])]
+        top: bool,
+        /// To the bottom of the board
+        #[arg(long, conflicts_with = "after")]
+        bottom: bool,
+        /// Just below this card (repo#n)
         #[arg(long)]
-        due: Option<String>,
+        after: Option<String>,
         #[arg(long)]
         board: Option<String>,
         /// repo#n, or none
         #[arg(long)]
         parent: Option<String>,
-        /// Another single-select field: name=value (value none clears it)
+        /// Assign the founder: it needs them
+        #[arg(long, conflicts_with = "no_founder")]
+        founder: bool,
+        /// Unassign the founder
         #[arg(long)]
-        field: Vec<String>,
+        no_founder: bool,
     },
     /// Replace a card's top block; the old one becomes a comment
     Note {
@@ -96,7 +84,7 @@ pub enum PmCmd {
         #[arg(short = 'm')]
         message: Option<String>,
     },
-    /// Open an issue and put it on its board
+    /// Open an issue and put it at the bottom of Todo on its board
     New {
         /// repo or owner/repo
         repo: String,
@@ -107,16 +95,16 @@ pub enum PmCmd {
         message: Option<String>,
         #[arg(long)]
         board: Option<String>,
-        #[arg(short, long, default_value = "next")]
+        #[arg(short, long, default_value = "todo")]
         status: String,
-        #[arg(short, long)]
-        priority: Option<String>,
-        #[arg(short, long)]
-        owner: Option<String>,
+        /// At the top of the board
         #[arg(long)]
-        due: Option<String>,
+        top: bool,
         #[arg(long)]
         parent: Option<String>,
+        /// Assign the founder
+        #[arg(long)]
+        founder: bool,
         #[arg(long)]
         label: Vec<String>,
     },
@@ -126,22 +114,10 @@ pub enum PmCmd {
         /// Closed ones too
         #[arg(long)]
         all: bool,
-        #[arg(long)]
-        json: bool,
     },
     /// What needs grooming; exits 1 when anything is found
-    Check {
-        boards: Vec<String>,
-        /// Lines per finding
-        #[arg(short = 'n', default_value_t = 10)]
-        limit: usize,
-        /// Also read every open card's body for top blocks over 2,000 characters
-        #[arg(long)]
-        bodies: bool,
-        #[arg(long)]
-        json: bool,
-    },
-    /// Put the open issues that are on no board on their repository's board
+    Check { boards: Vec<String> },
+    /// Put open issues that are on no board at the bottom of Todo on their home board
     Adopt {
         /// Board keys (default: all), or issues (repo#n) to adopt just those
         boards: Vec<String>,
@@ -149,11 +125,7 @@ pub enum PmCmd {
         dry_run: bool,
     },
     /// Each configured board and its open cards by status
-    Boards {
-        boards: Vec<String>,
-        #[arg(long)]
-        json: bool,
-    },
+    Boards { boards: Vec<String> },
     /// Forget the cached board ids
     Refresh,
 }
@@ -176,71 +148,55 @@ fn stdin_text(required: bool) -> Result<String> {
     Ok(s)
 }
 
-fn field_pairs(v: &[String]) -> Result<Vec<(String, String)>> {
-    v.iter()
-        .map(|f| match f.split_once('=') {
-            Some((k, val)) if !k.trim().is_empty() && !val.trim().is_empty() => Ok((k.trim().into(), val.trim().into())),
-            _ => bail!("--field {f:?}: write name=value"),
-        })
-        .collect()
-}
-
 /// Runs one `uni pm` command. `ws_root` is the workspace uni found, if any; false means findings.
 pub fn run(cmd: PmCmd, ws_root: Option<&Path>, fallback_org: Option<&str>) -> Result<bool> {
     let here = std::env::current_dir()?;
-    let path = config::locate(ws_root, &here)?;
-    let cfg = config::load(&path, fallback_org)?;
+    let cfg = config::load(&config::locate(ws_root, &here)?, fallback_org)?;
     let api = gh::Gh;
     let store = gh::Store::new(&api, gh::Store::default_dir());
     let org = cfg.org.as_deref();
     let r = |s: &str| Ref::parse(s, org);
     match cmd {
-        PmCmd::Ls { boards, status, owner, priority, due, stale, repo, query, limit, field, closed, json } => {
-            let today = read::today()?;
-            let filtered = due.is_some() || stale.is_some() || query.is_some();
-            let statuses = if status.is_empty() && !filtered { vec!["doing".into(), "next".into()] } else { status };
-            let f = Filter {
-                statuses,
-                owners: owner,
-                priorities: priority,
-                due_by: due.map(|d| due_by(&d, &today)).transpose()?,
-                stale_before: stale.map(|n| add_days(&today, -n)).transpose()?,
-                repo: repo.map(|x| repo_name(&x, org)).transpose()?,
-                raw: query,
-                closed,
+        PmCmd::Ls { boards, status, limit, repo, query, closed } => {
+            let status = if status.is_empty() && query.is_none() {
+                ["doing", "todo", "waiting"].map(String::from).to_vec()
+            } else {
+                status
             };
-            let o = read::ListOpts { limit, extra: field, json, decisions: false };
-            print(read::list(&cfg, &store, &cfg.select(&boards)?, &f, &o, &today)?);
+            let mut rest = Vec::new();
+            if let Some(x) = repo {
+                rest.push(format!("repo:{}", repo_name(&x, org)?));
+            }
+            rest.extend(query);
+            print(read::ls(&cfg, &store, &cfg.select(&boards)?, &status, &rest.join(" "), closed, limit)?);
         }
-        PmCmd::Decisions { limit, json } => {
-            let today = read::today()?;
-            let f = Filter { statuses: vec!["doing".into(), "next".into()], owners: cfg.founder.clone(), ..Default::default() };
-            let o = read::ListOpts { limit, extra: None, json, decisions: true };
-            print(read::list(&cfg, &store, &cfg.select(&[])?, &f, &o, &today)?);
-        }
-        PmCmd::Show { issue, full, comments, json } => {
-            let o = read::ShowOpts { full, comments, json };
-            print(read::show(&cfg, &store, &r(&issue)?, &o, &read::today()?)?);
-        }
-        PmCmd::Set { issue, status, priority, owner, due, board, parent, field } => {
-            let changes = write::Changes { status, priority, owner, due, fields: field_pairs(&field)? };
+        PmCmd::Next { boards } => print(read::next(&cfg, &store, &cfg.select(&boards)?)?),
+        PmCmd::Decisions { limit } => print(read::decisions(&cfg, &store, limit)?),
+        PmCmd::Show { issue, full, comments } => print(read::show(&cfg, &store, &r(&issue)?, full, comments, &read::today()?)?),
+        PmCmd::Set { issue, status, top, bottom, after, board, parent, founder, no_founder } => {
+            let place = match (top, bottom, after) {
+                (true, _, _) => Some(write::Place::Top),
+                (_, true, _) => Some(write::Place::Bottom),
+                (_, _, Some(x)) => Some(write::Place::After(r(&x)?)),
+                _ => None,
+            };
             let parent = match parent.as_deref() {
                 None => None,
                 Some(p) if p.eq_ignore_ascii_case("none") => Some(None),
                 Some(p) => Some(Some(r(p)?)),
             };
-            if changes.status.is_none()
-                && changes.priority.is_none()
-                && changes.owner.is_none()
-                && changes.due.is_none()
-                && changes.fields.is_empty()
-                && parent.is_none()
-                && board.is_none()
-            {
-                bail!("nothing to set: pass --status, --priority, --owner, --due, --field, --parent or --board");
+            let founder = if founder {
+                Some(true)
+            } else if no_founder {
+                Some(false)
+            } else {
+                None
+            };
+            if status.is_none() && place.is_none() && parent.is_none() && founder.is_none() && board.is_none() {
+                bail!("nothing to set: pass --status, --top, --bottom, --after, --parent, --founder, --no-founder or --board");
             }
-            let a = write::SetArgs { changes, board: board.as_deref(), parent };
-            println!("{}", write::set(&cfg, &store, &r(&issue)?, &a, &read::today()?)?);
+            let a = write::SetArgs { status, place, board: board.as_deref(), parent, founder };
+            println!("{}", write::set(&cfg, &store, &r(&issue)?, &a)?);
         }
         PmCmd::Note { issue, message } => {
             let text = match message {
@@ -249,34 +205,31 @@ pub fn run(cmd: PmCmd, ws_root: Option<&Path>, fallback_org: Option<&str>) -> Re
             };
             println!("{}", write::note(&cfg, &api, &r(&issue)?, &text, &read::today()?)?);
         }
-        PmCmd::New { repo, title, message, board, status, priority, owner, due, parent, label } => {
-            let body = match message {
-                Some(m) => m,
-                None => stdin_text(false)?,
-            };
+        PmCmd::New { repo, title, message, board, status, top, parent, founder, label } => {
             let a = write::NewArgs {
                 repo: repo_name(&repo, org)?,
                 title,
-                body,
+                body: match message {
+                    Some(m) => m,
+                    None => stdin_text(false)?,
+                },
                 board: board.as_deref(),
-                changes: write::Changes { status: Some(status), priority, owner, due, fields: vec![] },
+                status,
+                top,
                 parent: parent.as_deref().map(r).transpose()?,
+                founder,
                 labels: label,
             };
             println!("{}", write::new(&cfg, &store, &a)?);
         }
-        PmCmd::Sub { issue, all, json } => print(read::sub(&cfg, &api, &r(&issue)?, all, json, &read::today()?)?),
-        PmCmd::Check { boards, limit, bodies, json } => {
-            let o = read::CheckOpts { limit, bodies, json };
-            let findings = read::check(&cfg, &store, &boards, &o, &read::today()?)?;
-            let mut clean = true;
+        PmCmd::Sub { issue, all } => print(read::sub(&cfg, &api, &r(&issue)?, all)?),
+        PmCmd::Check { boards } => {
+            let findings = read::check(&cfg, &store, &boards, &read::today()?)?;
+            let clean = findings.iter().all(|f| f.count == 0);
             for f in findings {
-                clean &= f.count == 0;
-                if !json {
-                    println!("{}: {}", f.name, f.count);
-                }
+                println!("{}: {}", f.name, f.count);
                 for l in f.lines {
-                    println!("{}{l}", if json { "" } else { "  " });
+                    println!("  {l}");
                 }
             }
             return Ok(clean);
@@ -284,9 +237,9 @@ pub fn run(cmd: PmCmd, ws_root: Option<&Path>, fallback_org: Option<&str>) -> Re
         PmCmd::Adopt { boards, dry_run } => {
             let (refs, keys): (Vec<String>, Vec<String>) = boards.into_iter().partition(|a| a.contains('#') || a.contains('/'));
             let refs = refs.iter().map(|s| r(s)).collect::<Result<Vec<_>>>()?;
-            print(write::adopt(&cfg, &store, &keys, &refs, dry_run, &read::today()?)?)
+            print(write::adopt(&cfg, &store, &keys, &refs, dry_run)?)
         }
-        PmCmd::Boards { boards, json } => print(read::boards(&cfg, &store, &boards, json)?),
+        PmCmd::Boards { boards } => print(read::boards(&cfg, &store, &boards)?),
         PmCmd::Refresh => println!("cleared {} cached boards", store.clear()?),
     }
     Ok(true)

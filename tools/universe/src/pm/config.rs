@@ -8,22 +8,18 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// The standard statuses, in the order lists sort by.
-pub const STATUSES: [&str; 5] = ["doing", "next", "waiting", "later", "done"];
+pub const STATUSES: [&str; 4] = ["doing", "todo", "waiting", "done"];
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Config {
     /// The owner a bare repository name means: `tools#9` is `<org>/tools#9`.
     pub org: Option<String>,
-    /// Owner values that put an item in `uni pm decisions`.
-    #[serde(default = "founder")]
-    pub founder: Vec<String>,
+    /// The GitHub login whose assigned cards are `uni pm decisions`. Read as a value so the old list
+    /// of Owner names gets a clear message.
+    founder: Option<toml::Value>,
     #[serde(default)]
     pub board: Vec<Board>,
-}
-
-fn founder() -> Vec<String> {
-    vec!["Skylar".into(), "Both".into()]
 }
 
 #[derive(Debug, Deserialize)]
@@ -70,6 +66,18 @@ impl Config {
             }
         }
         Ok(c)
+    }
+
+    /// The founder's GitHub login.
+    pub fn founder(&self) -> Result<&str> {
+        match &self.founder {
+            Some(toml::Value::String(s)) if !s.trim().is_empty() => Ok(s.trim()),
+            Some(toml::Value::Array(_)) => {
+                bail!("pm.toml: founder is now one GitHub login (founder = \"login\"), not a list of Owner names")
+            }
+            Some(_) => bail!("pm.toml: founder is one GitHub login (founder = \"login\")"),
+            None => bail!("pm.toml has no founder (founder = \"<GitHub login>\")"),
+        }
     }
 
     pub fn board(&self, key: &str) -> Result<&Board> {
@@ -149,7 +157,7 @@ mod tests {
 
     const SAMPLE: &str = r#"
 org = "acme"
-founder = ["Ana"]
+founder = "ana"
 
 [[board]]
 key = "ops"
@@ -157,7 +165,7 @@ owner = "acme"
 number = 3
 repos = ["tools", "other/site"]
 [board.status]
-next = "Inbox"
+todo = "Inbox"
 
 [[board]]
 key = "me"
@@ -170,10 +178,10 @@ number = 1
         let c = Config::parse(SAMPLE, None).unwrap();
         assert_eq!(c.org.as_deref(), Some("acme"));
         assert_eq!(c.board[0].repos, ["acme/tools", "other/site"]);
-        assert_eq!(c.board[0].status["next"], "Inbox");
+        assert_eq!(c.board[0].status["todo"], "Inbox");
         assert_eq!(c.home("ACME/tools").unwrap().key, "ops");
         assert!(c.home("acme/nothing").is_none());
-        assert_eq!(c.founder, ["Ana"]);
+        assert_eq!(c.founder().unwrap(), "ana");
         assert_eq!(c.keys(), "ops, me");
         assert!(c.board("x").unwrap_err().to_string().contains("ops, me"));
     }
@@ -181,7 +189,7 @@ number = 1
     #[test]
     fn defaults() {
         let c = Config::parse("[[board]]\nkey = \"a\"\nowner = \"o\"\nnumber = 1\nrepos = [\"r\"]\n", Some("o")).unwrap();
-        assert_eq!(c.founder, ["Skylar", "Both"]);
+        assert!(c.founder().unwrap_err().to_string().contains("has no founder"));
         assert_eq!(c.org.as_deref(), Some("o"));
         assert_eq!(c.board[0].repos, ["o/r"]);
     }
@@ -195,5 +203,7 @@ number = 1
         let bare = "[[board]]\nkey = \"a\"\nowner = \"o\"\nnumber = 1\nrepos = [\"r\"]\n";
         assert!(Config::parse(bare, None).unwrap_err().to_string().contains("needs an owner"));
         assert!(Config::parse("colour = 1\n", None).is_err());
+        let old = Config::parse("founder = [\"Ana\", \"Both\"]\n", None).unwrap();
+        assert!(old.founder().unwrap_err().to_string().contains("not a list of Owner names"));
     }
 }

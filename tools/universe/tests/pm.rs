@@ -44,18 +44,21 @@ fn show_prints_the_header_and_only_the_top_block() {
         tmp.path(),
         r#"{"data":{"repository":{"issueOrPullRequest":{"__typename":"Issue","id":"I_1","number":9,"title":"A sample card",
         "state":"OPEN","url":"https://github.com/acme/tools/issues/9","body":"Current state.\n\n---\n\nThe long brief.",
-        "updatedAt":"2026-12-01T10:00:00Z","labels":{"nodes":[{"name":"bug"}]},"comments":{"totalCount":2},
+        "updatedAt":"2026-12-01T10:00:00Z","labels":{"nodes":[{"name":"bug"}]},"assignees":{"nodes":[{"login":"ana"}]},"comments":{"totalCount":2},
         "parent":{"number":8,"repository":{"nameWithOwner":"acme/tools"}},"subIssuesSummary":{"total":3,"completed":1},
         "projectItems":{"nodes":[{"id":"PVTI_1","project":{"id":"P1","number":1,"owner":{"login":"acme"}},
-        "fieldValues":{"nodes":[{"name":"Doing","field":{"name":"Status"}},{"date":"2026-12-23","field":{"name":"Due"}},{}]}}]}}}}}"#,
+        "fieldValues":{"nodes":[{"name":"Doing","field":{"name":"Status"}},{"name":"A","field":{"name":"Track"}},{}]}}]}}}}}"#,
     );
     let (ok, out) = uni(&tmp, tmp.path(), &["pm", "show", "tools#9"], Some(&cfg));
     assert!(ok, "{out}");
     let lines: Vec<&str> = out.lines().collect();
     assert_eq!(lines[0], "tools#9  open  A sample card");
-    assert!(lines[1].starts_with("  ops  doing  -  "), "{out}");
+    assert_eq!(lines[1], "  ops  doing  track=A", "{out}");
     assert!(
-        lines[2].contains("labels bug") && lines[2].contains("parent tools#8") && lines[2].contains("sub-issues 2 open of 3")
+        lines[2].contains("assigned ana")
+            && lines[2].contains("labels bug")
+            && lines[2].contains("parent tools#8")
+            && lines[2].contains("sub-issues 2 open of 3")
     );
     assert_eq!(lines[4], "Current state.");
     assert!(lines[5].starts_with("(+") && lines[5].ends_with("more characters: --full)"), "{out}");
