@@ -836,7 +836,7 @@ test(
     );
 
     await t.test(
-      "a lost connection: paused, resumed within the window with no minimum for the lapse window once, closed after it with the lapse window once more",
+      "a lost connection: paused, resumed within the window with no minimum and the gap charged, closed after it charged to the resume window",
       async () => {
         const lily = await onFamily("Lior Fixture", "Lily");
         await seed(lily.learnerId, 620);
@@ -856,44 +856,45 @@ test(
           "paused",
         );
         // Back within the window, under the minimum now: the same session,
-        // and the gap costs the lapse window once (45 s at a quarter is
-        // 11.25), never the whole 100 s.
+        // and the gap is charged in full at what the page said last (100 s
+        // at a quarter is 25): a page that goes quiet pays what it would
+        // have paid checking in.
         const resumed = await checkIn(lily.learnerId, lily.parent, "hub");
         assert.equal(resumed.json().session.standing, "running");
-        assert.equal(
-          resumed.json().balance,
-          599,
-          "21.25 in all, rounded in the child's favor",
-        );
+        assert.equal(resumed.json().balance, 585, "35 in all");
         assert.equal((await sessions(lily.learnerId)).length, 1);
         // A refresh (a start from the badge again) goes on with it too.
         await ago(lily.learnerId, 30);
         const refreshed = await start(lily.learnerId, lily.parent);
         assert.equal(refreshed.statusCode, 200, refreshed.body);
-        assert.equal(refreshed.json().balance, 592, "28.75 in all");
+        assert.equal(
+          refreshed.json().balance,
+          578,
+          "42.5 in all, rounded in the child's favor",
+        );
         // A page that never checks in again, its last word that the learner
-        // was there: closed, the lapse window charged once (45 s at a
+        // was there: closed, charged to the resume window (120 s at a
         // quarter), and that gap never again.
         await ago(lily.learnerId, 200);
         const after = await state(lily.learnerId, lily.parent);
         assert.equal(after.session, null);
         assert.equal(
           after.ended,
-          null,
-          "it ended long ago, as far as the page knows",
+          "lapsed",
+          "it ended where the charge ended: the resume window after the last word, 80 s ago",
         );
         const [only] = await sessions(lily.learnerId);
         assert.equal(only!.end_reason, "lapsed");
-        assert.equal(only!.charged, 40);
-        assert.equal(only!.ledger, -40);
-        assert.equal(after.balance, 580);
+        assert.equal(only!.charged, 72);
+        assert.equal(only!.ledger, -72);
+        assert.equal(after.balance, 548);
         // A check-in to a closed session says so and charges nothing.
         const late = await checkIn(lily.learnerId, lily.parent, "hub");
         assert.equal(late.statusCode, 200, late.body);
         assert.equal(late.json().session, null);
-        assert.equal(late.json().balance, 580);
-        // Paused, back (the window charged), gone again: the second gap's
-        // window, not the first's twice.
+        assert.equal(late.json().balance, 548);
+        // Paused, back (the gap charged), gone again: the second gap to
+        // the resume window, not the first's twice.
         await seed(lily.learnerId, 400);
         assert.equal(
           (await start(lily.learnerId, lily.parent)).statusCode,
@@ -902,12 +903,12 @@ test(
         await ago(lily.learnerId, 100);
         assert.equal(
           (await checkIn(lily.learnerId, lily.parent, "hub")).json().balance,
-          969,
-          "the window once: 11.25, rounded in the child's favor",
+          923,
+          "the gap: 100 s at a quarter",
         );
         await ago(lily.learnerId, 200);
-        assert.equal((await state(lily.learnerId, lily.parent)).balance, 958);
-        assert.equal((await sessions(lily.learnerId)).at(-1)!.charged, 22);
+        assert.equal((await state(lily.learnerId, lily.parent)).balance, 893);
+        assert.equal((await sessions(lily.learnerId)).at(-1)!.charged, 55);
         // Gone honestly: the page's last word was that the learner had
         // left, and the close charges nothing for the gap.
         assert.equal(
@@ -917,7 +918,7 @@ test(
         await ago(lily.learnerId, 20);
         await checkIn(lily.learnerId, lily.parent, "hub", false);
         await ago(lily.learnerId, 200);
-        assert.equal((await state(lily.learnerId, lily.parent)).balance, 953);
+        assert.equal((await state(lily.learnerId, lily.parent)).balance, 888);
         const honest = (await sessions(lily.learnerId)).at(-1)!;
         assert.deepEqual([honest.end_reason, honest.charged], ["lapsed", 5]);
       },
@@ -1070,7 +1071,7 @@ test(
     );
 
     await t.test(
-      "a page that checks in once a minute pays the lapse window of every minute, not nothing",
+      "a page that checks in once a minute pays every minute in full",
       async () => {
         const ivo = await onFamily("Ines Fixture", "Ivo");
         await seed(ivo.learnerId, 1000);
@@ -1078,7 +1079,7 @@ test(
           (await start(ivo.learnerId, ivo.parent, "game:test-sums")).statusCode,
           200,
         );
-        // Four minutes, a check-in each: 45 s of each at half is 22.5.
+        // Four minutes, a check-in each: each minute at half is 30.
         for (let minute = 0; minute < 4; minute++) {
           await ago(ivo.learnerId, 60);
           const word = await checkIn(
@@ -1088,7 +1089,7 @@ test(
           );
           assert.equal(word.statusCode, 200, word.body);
         }
-        assert.equal((await state(ivo.learnerId, ivo.parent)).balance, 910);
+        assert.equal((await state(ivo.learnerId, ivo.parent)).balance, 880);
         assert.equal((await save(ivo.learnerId, ivo.parent)).statusCode, 200);
       },
     );
@@ -1150,8 +1151,27 @@ test(
         assert.equal((await state(dev.learnerId, dev.parent)).balance, 970);
         assert.deepEqual(await now(), ["game:test-sums", true]);
         assert.equal((await sessions(dev.learnerId)).length, 1);
-        // The learner goes to the other tab: it takes the session over, and
-        // the game's tab, hidden now, changes nothing.
+        // The other tab, a cheaper place, cannot take the session from the
+        // game's page while it checks in that the learner is there.
+        const beside = await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "studio",
+          true,
+          "hub-tab",
+        );
+        assert.equal(beside.json().counted, false);
+        assert.deepEqual(await now(), ["game:test-sums", true]);
+        // The learner goes to the other tab: the game's tab, hidden, says
+        // so; the other takes the session over, and the game's tab changes
+        // nothing after.
+        await checkIn(
+          dev.learnerId,
+          dev.parent,
+          "game:test-sums",
+          false,
+          "game-tab",
+        );
         const taken = await checkIn(
           dev.learnerId,
           dev.parent,
@@ -1313,7 +1333,8 @@ test(
         const last = (await sessions(ada.learnerId)).at(-1)!;
         assert.deepEqual([last.end_reason, last.charged], ["rewards-off", 5]);
         // Read from practice's side, the session long gone quiet: closed as
-        // turned off, charged the lapse window once, not left to lapse.
+        // turned off, charged to the resume window (120 s at a quarter),
+        // not left to lapse.
         await post(settings(ada.classId), ada.parent, { enabled: true });
         assert.equal((await start(ada.learnerId, ada.parent)).statusCode, 200);
         await post(settings(ada.classId), ada.parent, { enabled: false });
@@ -1326,7 +1347,7 @@ test(
         const fromPractice = (await sessions(ada.learnerId)).at(-1)!;
         assert.deepEqual(
           [fromPractice.end_reason, fromPractice.charged],
-          ["rewards-off", 11],
+          ["rewards-off", 30],
         );
       },
     );

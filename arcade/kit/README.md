@@ -44,7 +44,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
 | `arcade.on("clock")` | The clock changed: each second while it runs, and on any change of rate or grace. |
 | `arcade.on("warning")` | 60 and 10 seconds left, once each per crossing. |
-| `arcade.on("pause")` / `("resume")` | Stop every motion and sound / carry on. The host pauses for its own problems and confirmations and when the page is hidden. |
+| `arcade.on("pause")` / `("resume")` | Stop every motion and sound / carry on. The host pauses for its own problems and confirmations, when the page is hidden, when no one has touched the game for a while (it asks "Still playing?"), and when its visit ends under the game. |
 | `arcade.on("time-up")` | Play is over. End any open round with its score; nothing resumes. |
 | `arcade.paused`, `arcade.over` | The current state, for a game that reads rather than listens. |
 | `arcade.round.begin()` / `.end(score?)` | Rounds. A round open when time runs out gets a grace (default 20 s); ending it then, or the grace running out, brings `time-up`. |
@@ -126,18 +126,22 @@ but it never offers the child a second pause or mute control beside the host's.
 
 The pack SDK's transport, unchanged:
 
-1. The game posts `{ event: "ready", protocol, contract: "arcade/1" }` to its parent.
+1. The game posts `{ event: "ready", protocol, contract: "arcade/1", input: true }`
+   to its parent. `input: true` says this kit reports input (below); a game
+   built before it leaves it out.
 2. The host checks the message came from its own frame (origin `"null"`,
    `source` its frame's window), then transfers a `MessagePort` with
    `{ event: "connect", ... }`: contract, kit version, game id, granted
    features, settings, avatar, clock, paused, over, wallet (balance, prices,
-   `owned` and `ownedKnown`) or `null`, problems, saves, room scopes.
+   `owned` and `ownedKnown`) or `null`, problems, saves, room scopes, and
+   `idle`: whether the host pauses a game no one is touching.
 3. Requests `{ id, method, params }`; answers `{ id, ok: true, result }` or
    `{ id, ok: false, error: { code, message } }`; events `{ event, data }`.
 
 | Method | Feature | Guest waits |
 |---|---|---|
 | `round.begin`, `round.end`, `game.end` | every game | 5 s |
+| `input.activity` | every game | 5 s |
 | `problem.ask` | `problems` | 15 min |
 | `wallet.spend` | `wallet` | 5 min |
 | `wallet.award` | `wallet` | 10 s |
@@ -151,6 +155,11 @@ Events: `settings`, `pause`, `resume`, `clock`, `warning`, `time-up`,
 state, closed), `dispose`. `owned` and `ownedKnown` are additive in
 `arcade/1`: a guest reads their absence as "unknown", and a game that
 ignores them works as before.
+
+`input.activity` carries nothing: only that there was a touch, click, key,
+wheel or gamepad press inside the frame. The kit sends it itself, to a host
+whose connect said `idle`, at most every 2 seconds and once more after the
+last input of a burst. A game does nothing for it.
 
 At most 120 requests a second. Expected outcomes (a declined spend, a stale
 save) are results, not errors; errors are for a game that broke the contract.
@@ -181,13 +190,14 @@ refused.
 | `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
+| `idleSeconds` | Optional. Seconds with no input before the host pauses the game and asks "Still playing?", when the game needs longer than the host's own: an idle builder, where watching is play. 1 to 900 (`IDLE_MAX_SECONDS`). The host's own number wins when it is longer. |
 
 `skus`, `awards`, `events`, `stress` and `orientation` are required even when empty,
 false or `any`, and a missing one is refused with what to write (`write "skus": {} if
 the game sells nothing`). They are the money, the data and the checking a game
 asks of the host: an empty `{}` or a `false` is a statement a reviewer reads,
-where a missing field could be one nobody thought about. The one optional
-field, `budget`, only ever asks for more room, with a reason.
+where a missing field could be one nobody thought about. The optional
+fields, `budget` and `idleSeconds`, only ever ask for more room.
 
 ## Why not pack capabilities
 
@@ -229,6 +239,13 @@ inputs:
    scopes adults allow; the grace; `points(seconds)` when display points are
    not one a second.
 4. **Pause** with `session.pause("hidden")` when the page is hidden, and resume.
+   Name `idleSeconds` to have the session pause a game no one is touching
+   (reason `idle`); cover it, ask, and `resume("idle")` on the child's word.
+   Only a game whose `ready` said `input: true` is idled: one built before
+   cannot report input, and a host cannot see input inside the sandboxed
+   frame, so it is never paused as idle. When the host's visit ends under
+   the game for any reason, `pause("closed")` and silence it
+   (`setSettings({ sound: false })`) or `timeUp()`, and cover it with one way on.
 5. **Keep the clock honest**: call `setRemaining` when the server's number
    differs (another device spent time), `setRate`, `setBalance`, `setOwned`
    (a purchase on another device), `setProblems`, `setSettings` when they
