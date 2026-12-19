@@ -44,6 +44,8 @@ def responses(head_run, older_run=None):
             commit(HEAD_OF_PUSH, 'feat(uni): pm (#2949)'), commit(AMP, 'feat(amp): aln-pilot (#2948)'),
             commit(OLDER, 'fix(amp): the class header (#2932)')],
         f'repos/corpora-inc/encorpora/compare/{AMP}...main?per_page=10': {'commits': [{'sha': HEAD_OF_PUSH}]},
+        f'repos/corpora-inc/encorpora/commits/{AMP}/pulls': [{'number': 2948, 'merged_at': '2026-12-18T23:02:52Z'}],
+        f'repos/corpora-inc/encorpora/commits/{HEAD_OF_PUSH}/pulls': [{'number': 2949, 'merged_at': '2026-12-18T23:02:52Z'}],
         # The queue's run reports `amp-quick`, never `amp`.
         f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&per_page=20': ci(1),
         'repos/corpora-inc/encorpora/check-suites/1/check-runs?filter=latest&per_page=100': checks(
@@ -124,6 +126,15 @@ def test_a_red_commit_keeps_its_own_verdict(tmp_path):
         ('amp', 'failure', '2026-12-18T23:30:00Z'), ('ci-gate', 'failure', '2026-12-18T23:31:00Z'))
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
     assert status['head_verdict'] == 'red: amp failure, ci-gate failure'
+    assert status['green']['commit'] == OLDER
+
+
+def test_a_later_push_never_judges_a_commit(tmp_path):
+    # Its CI chose tests by its own changes, not the commit's.
+    api = responses(GREEN_HEAD)
+    api[f'repos/corpora-inc/encorpora/commits/{HEAD_OF_PUSH}/pulls'] = [{'number': 2949, 'merged_at': '2026-12-18T23:29:17Z'}]
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['head_verdict'] == 'not run: cancelled, skipped or superseded'
     assert status['green']['commit'] == OLDER
 
 

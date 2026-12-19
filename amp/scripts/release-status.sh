@@ -15,10 +15,11 @@
 # workflow on that commit concluded `amp` and `ci-gate`
 # SUCCESS at their latest attempt. Cancelled, superseded, skipped or missing
 # runs are not green. One commit is judged by another: the merge queue lands a
-# group of pull requests in one push and CI runs only on the push's head, so a
-# commit with no CI result of its own ("not run") takes the verdict of the
-# nearest later main commit with the same amp/ tree that has one (the commits
-# after it up to the next commit touching amp/; main's history is linear):
+# group of pull requests in one push and CI runs only on the push's head, over
+# the whole push. A commit with no CI result of its own ("not run") takes the
+# verdict of the nearest later main commit of the same push (its pull request
+# merged at the same moment) with the same amp/ tree (before the next commit
+# touching amp/; main's history is linear) that has one:
 #   green (via b68d85f51ed4, same amp/ tree)
 # A red or pending commit keeps its own verdict.
 set -euo pipefail
@@ -88,12 +89,16 @@ verdict() {
         then "pending: CI running or queued"
       else "not run: cancelled, skipped or superseded" end | . + "\t"' <<<"$collected"
 }
-# judge <sha>: verdict, or for a commit not run, that of the push's head.
+# merged <sha>: when its pull request merged, which names its push.
+merged() { api "repos/$repo/commits/$1/pulls" | jq -r 'map(select(.merged_at))[0].merged_at // empty'; }
+# judge <sha>: verdict, or for a commit not run, that of its push's head.
 judge() {
-  local own other standin
+  local own other standin push
   own=$(verdict "$1")
   [[ $own == "not run"* ]] || { echo "$own"; return; }
+  push=$(merged "$1")
   for standin in $(later "$1"); do
+    [ -n "$push" ] && [ "$(merged "$standin")" = "$push" ] || break
     other=$(verdict "$standin")
     [[ $other == "not run"* ]] && continue
     if [[ $other == green$'\t'* ]]; then printf 'green (via %s, same amp/ tree)\t%s\n' "${standin:0:12}" "${other#*$'\t'}"
