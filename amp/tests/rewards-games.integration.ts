@@ -1252,12 +1252,17 @@ test(
         await ago(kid.learnerId, 60);
         await checkIn(kid, "game:canyon-run");
         const after = (await visitOf(kid.learnerId))!;
-        near(after.charged - before, 60 * funRate, "a minute of play is charged");
+        near(
+          after.charged - before,
+          60 * funRate,
+          "a minute of play is charged",
+        );
         assert.equal(after.problem_opened_at, null, "the hold is over");
         // Nothing open now: the game may ask again.
         assert.equal(
-          (await call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent))
-            .json().problems.open,
+          (
+            await call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent)
+          ).json().problems.open,
           false,
         );
       },
@@ -1364,13 +1369,18 @@ test(
         // Gone past the resume window: the visit closes, charged that window.
         const charged = (await visitOf(kid.learnerId))!.charged;
         await ago(kid.learnerId, 200);
-        assert.equal((await checkIn(kid, "game:canyon-run")).json().session, null);
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run")).json().session,
+          null,
+        );
         const spent = (await ledger(kid.learnerId)).find(
           (row) => row.reason === "market",
         )!;
         near(
           -spent.amount,
-          Math.floor(charged + DEFAULT_VALUES["session.resumeSeconds"] * funRate),
+          Math.floor(
+            charged + DEFAULT_VALUES["session.resumeSeconds"] * funRate,
+          ),
           "the visit's row",
         );
       },
@@ -1418,7 +1428,10 @@ test(
         await play(kid);
         const hub = await say(kid, "tab-b", "hub", true);
         assert.equal(hub.json().counted, false, hub.body);
-        assert.equal((await visitOf(kid.learnerId))!.activity, "game:canyon-run");
+        assert.equal(
+          (await visitOf(kid.learnerId))!.activity,
+          "game:canyon-run",
+        );
         // The game page went quiet past one check-in: the hub takes it.
         await ago(kid.learnerId, DEFAULT_VALUES["session.checkInSeconds"] + 1);
         const later = await say(kid, "tab-b", "hub", true);

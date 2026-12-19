@@ -32,7 +32,7 @@ import type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-import { CONTRACT, METHODS, isAwardResult, isConnect, isSkuList, ownedAmong, parseHostEvent, permits, withDefaults } from "./contract.ts"
+import { CONTRACT, INPUT_EVERY_MS, METHODS, isAwardResult, isConnect, isSkuList, ownedAmong, parseHostEvent, permits, withDefaults } from "./contract.ts"
 
 /** What a game can listen for. */
 export type ArcadeEvents = {
@@ -179,7 +179,9 @@ export async function connect(root: HTMLElement | null, options: { timeoutMs?: n
   try {
     const { message, port } = await awaitPort({
       accept: isConnect,
-      ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT },
+      // `input`: this side says when there was input, for a host that
+      // pauses a game no one is touching (`input.activity`).
+      ready: { event: "ready", protocol: PROTOCOL_VERSION, contract: CONTRACT, input: true },
       timeoutMs,
       noHost: "this game is not framed by an arcade host",
     })
@@ -346,6 +348,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
         return
       case "dispose":
         over = true
+        stopInput()
         syncAudio()
         caller.close()
         port.onmessage = null
@@ -359,6 +362,64 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
   // tap before the game first asks for its context still counts.
   if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
     for (const type of ["pointerdown", "keydown", "touchend"]) window.addEventListener(type, unlock, { capture: true })
+  }
+
+  // ─── Input ─────────────────────────────────────────────────────────────────
+  //
+  // A host that pauses a game no one is touching (the connect's `idle`) is
+  // told that there was input: a touch, click, key, wheel or gamepad press
+  // inside the frame. No content, only that. At most every `INPUT_EVERY_MS`,
+  // and once more at the end of a window that had input, so the host's
+  // count starts from the last of it.
+
+  let inputSent = Number.NEGATIVE_INFINITY
+  let inputLater: ReturnType<typeof setTimeout> | null = null
+  let padWatch: ReturnType<typeof setInterval> | null = null
+  const sayInput = () => {
+    inputSent = Date.now()
+    send("input.activity", {})
+  }
+  const noteInput = () => {
+    if (over) return
+    const wait = inputSent + INPUT_EVERY_MS - Date.now()
+    if (wait <= 0) {
+      if (inputLater !== null) clearTimeout(inputLater)
+      inputLater = null
+      sayInput()
+    } else
+      inputLater ??= setTimeout(() => {
+        inputLater = null
+        sayInput()
+      }, wait)
+  }
+  const stopInput = () => {
+    if (inputLater !== null) clearTimeout(inputLater)
+    inputLater = null
+    if (padWatch !== null) clearInterval(padWatch)
+    padWatch = null
+  }
+  if (connect.idle === true && typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    for (const type of ["pointerdown", "pointermove", "keydown", "touchstart", "wheel"]) {
+      window.addEventListener(type, noteInput, { capture: true, passive: true })
+    }
+    // A gamepad fires no event for a press: its timestamp moves.
+    const pads = typeof navigator === "undefined" ? undefined : navigator.getGamepads?.bind(navigator)
+    if (pads) {
+      let padAt = 0
+      padWatch = setInterval(() => {
+        try {
+          for (const pad of pads()) {
+            if (pad && pad.timestamp > padAt) {
+              if (padAt > 0) noteInput()
+              padAt = pad.timestamp
+            }
+          }
+        } catch (error) {
+          console.error("[arcade] gamepads cannot be read here; their presses do not count as input", error)
+          stopInput()
+        }
+      }, INPUT_EVERY_MS)
+    }
   }
 
   // ─── Rooms ─────────────────────────────────────────────────────────────────

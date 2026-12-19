@@ -170,7 +170,9 @@ export function registerRewardRoutes(
       body.tab !== undefined && body.seq !== undefined
         ? { tab: body.tab, seq: body.seq }
         : undefined;
-    return withRewards(request, (r) => r.openGameProblem(gameOf(request), word));
+    return withRewards(request, (r) =>
+      r.openGameProblem(gameOf(request), word),
+    );
   });
   /** The problem is done: the meter runs again. */
   app.post(`${games}/:gameId/problem/end`, (request) => {

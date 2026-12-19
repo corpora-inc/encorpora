@@ -7,7 +7,8 @@ import { mock, test } from "node:test"
 
 import type { Arcade } from "./guest.ts"
 import { connect } from "./guest.ts"
-import type { ArcadeSession, SessionOptions } from "./host.ts"
+import type { ArcadeSession, SessionOptions, WireEntry } from "./host.ts"
+import { INPUT_EVERY_MS } from "./contract.ts"
 import { createSession } from "./host.ts"
 import { flush, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
@@ -19,12 +20,14 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
   const recorded = recordingServices()
   const session: ArcadeSession = createSession(sessionOptions({ services: recorded.services, ...overrides }))
   const listeners = new Set<Listener>()
+  /** The game's own listeners on its window, by type: input and audio. */
+  const others = new Map<string, (() => void)[]>()
   const ready: unknown[] = []
   const parent = {
     postMessage(data: unknown) {
       ready.push(data)
       const channel = new MessageChannel()
-      const message = wire(session.open(channel.port1))
+      const message = wire(session.open(channel.port1, { input: (data as { input?: unknown }).input === true }))
       queueMicrotask(() => {
         for (const listener of [...listeners]) listener({ data: message, ports: [channel.port2] })
       })
@@ -34,6 +37,7 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
     parent,
     addEventListener: (type: string, listener: Listener) => {
       if (type === "message") listeners.add(listener)
+      else others.set(type, [...(others.get(type) ?? []), listener as unknown as () => void])
     },
     removeEventListener: (_type: string, listener: Listener) => listeners.delete(listener),
   }
@@ -43,12 +47,16 @@ async function framed(t: Context, overrides: Partial<SessionOptions> = {}, wire:
   })
   const arcade = await connect(null, { timeoutMs: 1_000 })
   assert.ok(arcade, "the game did not connect")
-  return { ...recorded, session, arcade: arcade as Arcade, ready }
+  /** The child does something inside the frame. */
+  const touch = (type: string) => {
+    for (const listener of others.get(type) ?? []) listener()
+  }
+  return { ...recorded, session, arcade: arcade as Arcade, ready, touch }
 }
 
 test("connect says ready with the arcade contract and returns a client holding the host's state", async (t) => {
   const { arcade, ready } = await framed(t)
-  assert.deepEqual(ready, [{ event: "ready", protocol: 1, contract: "arcade/1" }])
+  assert.deepEqual(ready, [{ event: "ready", protocol: 1, contract: "arcade/1", input: true }])
   assert.equal(arcade.game, "test-game")
   assert.deepEqual(arcade.avatar, ["skin-2", "hair-5"])
   assert.equal(arcade.settings.scheme, "dark")
@@ -360,4 +368,42 @@ test("owned skus outside the contract make ownership unknown, never a guess", as
   const { arcade } = await framed(t, { manifest: SHOP }, forged)
   assert.equal(arcade.wallet.ownedKnown, false)
   assert.deepEqual(arcade.wallet.owned, [])
+})
+
+test("input: a host that pauses idle games hears that there was input, at most every few seconds, and nothing more", async (t) => {
+  const wire: WireEntry[] = []
+  const { session, touch } = await framed(t, { idleSeconds: 120, observe: (entry) => wire.push(entry) })
+  assert.equal(session.state().input, true, "ready said the game reports input")
+  const inputs = () => wire.filter((entry) => entry.from === "game" && (entry.data as { method?: unknown }).method === "input.activity")
+  const realNow = Date.now
+  let clock = realNow()
+  Date.now = () => clock
+  t.after(() => {
+    Date.now = realNow
+  })
+  const logged: unknown[] = []
+  t.mock.method(console, "error", (...args: unknown[]) => logged.push(args))
+  for (const type of ["pointerdown", "keydown", "touchstart", "pointermove", "wheel"]) touch(type)
+  await flush()
+  assert.equal(inputs().length, 1, "five kinds of input at once: one message")
+  const [first] = inputs()
+  assert.ok(first)
+  assert.deepEqual((first.data as { params?: unknown }).params, {}, "no content: only that there was input")
+  clock += INPUT_EVERY_MS
+  touch("keydown")
+  await flush()
+  assert.equal(inputs().length, 2, "the next, a few seconds on")
+  assert.deepEqual(logged, [])
+})
+
+test("input: a host that does not pause idle games is sent nothing", async (t) => {
+  const wire: WireEntry[] = []
+  const { touch } = await framed(t, { observe: (entry) => wire.push(entry) })
+  touch("pointerdown")
+  touch("keydown")
+  await flush()
+  assert.deepEqual(
+    wire.filter((entry) => entry.from === "game"),
+    [],
+  )
 })

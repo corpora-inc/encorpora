@@ -464,6 +464,7 @@ export async function runCheck(options: {
       await part(["inputs"], async () => {
         const problems: string[] = []
         const worked: string[] = []
+        let reports = false
         for (const input of ["touch", "mouse", "keyboard"] as const) {
           if (!manifest.inputs[input]) {
             worked.push(`${input} not offered`)
@@ -473,6 +474,14 @@ export async function runCheck(options: {
           const viewport = input === "touch" ? phone : desktop
           const session = await open({}, viewport, { hasTouch: input === "touch" })
           await until(5_000, () => drawn(session))
+          // A game that cannot say there was input is never paused as idle,
+          // so a child's bank would run under a screen no one is touching
+          // in a host that idles games. The kit says so in its ready.
+          if (!reports) {
+            reports = true
+            if ((await session.page.evaluate(() => window.devhost.state()?.input)) !== true)
+              problems.push("the game's ready did not say it reports input: build it with the current arcade kit")
+          }
           await press(session, input, viewport)
           const ok = await until(LIMITS.startMs, async () => (await begun(session)) > 0)
           if (ok) worked.push(input)

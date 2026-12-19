@@ -913,7 +913,8 @@ export class RewardStore {
   ): Promise<OpenSession> {
     if (session.ranOutAt !== null) return session;
     const until = Math.min(
-      session.lastSeenAt + session.values["session.resumeSeconds"] * MS_PER_SECOND,
+      session.lastSeenAt +
+        session.values["session.resumeSeconds"] * MS_PER_SECOND,
       now,
       session.dayEnd,
     );
@@ -1131,9 +1132,7 @@ export class RewardStore {
       /** A problem open over the game: the seconds from now it still holds
        * the meter stopped (meter.ts, `holdEndsAt`). Null: none holds it. */
       problemHoldSeconds:
-        holdEnds === null
-          ? null
-          : Math.floor((holdEnds - now) / MS_PER_SECOND),
+        holdEnds === null ? null : Math.floor((holdEnds - now) / MS_PER_SECOND),
     };
   }
   /** How the learner's latest session ended, if it ended within the resume
@@ -1976,10 +1975,7 @@ export class RewardStore {
    * hold). A page from before the server kept it sends none: the holding
    * tab's. Refused: `unavailable`, and the game plays on without one.
    */
-  async openGameProblem(
-    gameId: string,
-    word?: { tab: string; seq: number },
-  ) {
+  async openGameProblem(gameId: string, word?: { tab: string; seq: number }) {
     const context = await this.required();
     await this.shelved(gameId);
     const clock = await this.clock();

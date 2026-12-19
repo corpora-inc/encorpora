@@ -131,7 +131,9 @@ export function problemSeconds(
 ): number {
   const ends = holdEndsAt(session, values, heldToday);
   if (ends === null) return 0;
-  return Math.max(0, Math.min(until, ends) - session.lastSeenAt) / MS_PER_SECOND;
+  return (
+    Math.max(0, Math.min(until, ends) - session.lastSeenAt) / MS_PER_SECOND
+  );
 }
 
 /** How a session stands at `now`, before anything is charged. */

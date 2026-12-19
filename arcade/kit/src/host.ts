@@ -10,7 +10,10 @@
 //   * the play clock: it counts down only while the game runs, sends the
 //     warnings, lets an open round finish for a short grace, then sends
 //     `time-up`, which nothing undoes;
-//   * pausing: the game is paused while a problem or a spend is on screen.
+//   * pausing: the game is paused while a problem or a spend is on screen,
+//     and, where the host names idle seconds, when no one has touched it for
+//     that long (the game's side reports input; a game built before it is
+//     never idled).
 //
 // The game never learns who the child is. Nothing here sends a name or an id
 // the host did not invent for the room.
@@ -45,6 +48,7 @@ import {
   CONTRACT,
   ownedAmong,
   DEFAULT_GRACE_SECONDS,
+  IDLE_MAX_SECONDS,
   KIT_VERSION,
   MAX_REQUESTS,
   METHODS,
@@ -140,6 +144,14 @@ export type SessionOptions = {
   readonly problems: { readonly enabled: boolean; readonly cap: number | null }
   readonly rooms: readonly RoomScope[]
   readonly graceSeconds?: number
+  /**
+   * Seconds with no input (a touch, click, key or gamepad press inside the
+   * frame) before the session pauses the game as `idle`, for the host to
+   * cover and ask. The manifest's `idleSeconds` may ask for longer; neither
+   * passes `IDLE_MAX_SECONDS`. Only a game whose side said, as it got ready,
+   * that it reports input is idled. Left out or null: never.
+   */
+  readonly idleSeconds?: number | null
   /** Display points for seconds of play. One point a second unless a host says otherwise. */
   readonly points?: (seconds: number) => number
   /** Every message, both ways. */
@@ -156,10 +168,18 @@ export type SessionOptions = {
   readonly now?: () => number
 }
 
-export type PauseReason = "host" | "problem" | "spend" | "hidden"
+/**
+ * Why play is paused. `idle`: no input for the idle seconds (`idleSeconds`);
+ * the host covers the game and resumes it when the child says so.
+ * `closed`: the host's visit ended under the game (it closed for a reason
+ * other than time running out).
+ */
+export type PauseReason = "host" | "problem" | "spend" | "hidden" | "idle" | "closed"
 
 export type SessionState = {
   readonly connected: boolean
+  /** The game said, as it got ready, that it reports input. */
+  readonly input: boolean
   readonly clock: Clock
   readonly paused: readonly PauseReason[]
   readonly over: boolean
@@ -173,9 +193,15 @@ export type SessionState = {
   readonly room: { readonly id: string; readonly scope: RoomScope; readonly members: readonly Member[] } | null
 }
 
+/** What the game said as it got ready, beyond the contract. */
+export type Hello = { readonly input?: boolean }
+
 export type ArcadeSession = {
-  /** Attach the host's end of the port; returns the connect message to send with the other end. */
-  open(port: MessagePort): Connect
+  /**
+   * Attach the host's end of the port; returns the connect message to send
+   * with the other end. `hello`: what the game's `ready` said it can do.
+   */
+  open(port: MessagePort, hello?: Hello): Connect
   /** Answer one message. Exposed for tests and for hosts with no port. */
   handle(message: unknown): Promise<Response | null>
   pause(reason?: PauseReason): void
@@ -271,6 +297,9 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let room: { link: RoomLink; scope: RoomScope; members: readonly Member[]; sends: number[] } | null = null
   const requests: number[] = []
   let lastTick = now()
+  /** The game reports input (its `ready` said so), and when it last did. */
+  let input = false
+  let lastInput = now()
   let ticker: ReturnType<typeof setInterval> | null = null
   let lastClock = ""
 
@@ -342,11 +371,26 @@ export function createSession(options: SessionOptions): ArcadeSession {
     if (graceLeft <= 0) timeUp()
   }
 
+  /** Seconds with no input before play pauses as idle, or null: never. */
+  const idleLimit = (): number | null => {
+    if (!input || options.idleSeconds == null) return null
+    return Math.min(IDLE_MAX_SECONDS, Math.max(options.idleSeconds, manifest.idleSeconds ?? 0))
+  }
+  /** No one touched the game for its idle seconds: paused for the host. */
+  const goIdle = () => {
+    const was = paused.size
+    paused.add("idle")
+    if (was === 0 && !over) emit({ event: "pause" })
+    changed()
+  }
+
   const tick = () => {
     const at = now()
     const elapsed = Math.min(MAX_TICK_SECONDS, Math.max(0, (at - lastTick) / 1000))
     lastTick = at
     if (!running()) return
+    const idle = idleLimit()
+    if (idle !== null && at - lastInput >= idle * 1000) return goIdle()
     if (graceLeft !== null) {
       graceLeft -= elapsed
       checkExpiry()
@@ -436,6 +480,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
         // A round that ends in its grace is the kind ending the grace was for.
         if (graceLeft !== null) timeUp()
         changed()
+        return ok(id, null)
+      }
+
+      case "input.activity": {
+        lastInput = now()
         return ok(id, null)
       }
 
@@ -676,6 +725,8 @@ export function createSession(options: SessionOptions): ArcadeSession {
     if (!paused.has(reason)) return
     paused.delete(reason)
     lastTick = now()
+    // Idle time counts only while the game runs: from the moment it does.
+    if (paused.size === 0) lastInput = now()
     if (paused.size === 0 && !over) emit({ event: "resume" })
     changed()
   }
@@ -694,9 +745,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
   const setBalance = (value: number | null) => setWallet(value, owned)
 
   return {
-    open(given) {
+    open(given, hello = {}) {
       if (port) throw new Error("this session is already open")
       port = given
+      input = hello.input === true
+      lastInput = now()
       port.onmessage = (event: MessageEvent) => {
         options.observe?.({ at: now(), from: "game", data: event.data })
         void respond(event.data).then((response) => {
@@ -732,6 +785,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
         problems: problemsState(),
         saves: options.saves && !stress && features.includes("saves"),
         rooms: features.includes("rooms") ? [...options.rooms] : [],
+        idle: options.idleSeconds != null,
       }
       options.observe?.({ at: now(), from: "host", data: connect })
       // The warnings and an already-empty clock apply from the first moment.
@@ -785,6 +839,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
     timeUp,
     state: () => ({
       connected: port !== null,
+      input,
       clock: clock(),
       paused: [...paused],
       over,
@@ -875,7 +930,8 @@ export function mountGame(options: MountOptions): MountedGame {
     connected = true
     clearTimeout(timer)
     const channel = new MessageChannel()
-    const connect = options.session.open(channel.port1)
+    const hello = data as { input?: unknown }
+    const connect = options.session.open(channel.port1, { input: hello.input === true })
     frame.contentWindow?.postMessage(connect, "*", [channel.port2])
     // Keys go to the game without a first click.
     frame.focus()
