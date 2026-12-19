@@ -11,11 +11,21 @@ import {
 } from "./cell.js";
 import { isEvidenceGrade, type EvidenceRef, type Graded } from "./evidence.js";
 import { isEngineId, PACK_SCOPES, type ParameterPack } from "./pack.js";
-import { CEFR_LEVELS, RECENCY, type LearnerProfile } from "./profile.js";
+import {
+  CEFR_LEVELS,
+  RECENCY,
+  type LanguageCode,
+  type LearnerProfile,
+} from "./profile.js";
 import type { ReviewEvent, SrsBenchmarkRow } from "./telemetry.js";
 
 const LANGUAGE_CODE = /^[a-z]{2,3}(-[a-z0-9]{2,8})*$/;
 const SEMVER = /^\d+\.\d+\.\d+$/;
+
+/** True when the value is a lowercase language code this system accepts. */
+export function isLanguageCode(value: unknown): value is LanguageCode {
+  return typeof value === "string" && LANGUAGE_CODE.test(value);
+}
 
 function checkRefs(refs: EvidenceRef[], where: string, errors: string[]): void {
   if (refs.length === 0) {

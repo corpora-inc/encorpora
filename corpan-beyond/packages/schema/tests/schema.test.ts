@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  isLanguageCode,
   mayShipAsDefault,
   toSrsBenchmarkRows,
   validateCell,
@@ -192,6 +193,17 @@ describe("mayShipAsDefault", () => {
     }
     for (const grade of ["T4", "T5", "T6", "C*", "C"] as const) {
       expect(mayShipAsDefault(grade)).toBe(false);
+    }
+  });
+});
+
+describe("isLanguageCode", () => {
+  it("accepts lowercase codes and rejects everything else", () => {
+    for (const code of ["en", "cmn", "pt-br", "zh-hant"]) {
+      expect(isLanguageCode(code)).toBe(true);
+    }
+    for (const value of ["EN", "e", "", 42, null, undefined]) {
+      expect(isLanguageCode(value)).toBe(false);
     }
   });
 });
