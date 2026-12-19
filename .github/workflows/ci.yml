@@ -2500,33 +2500,147 @@ jobs:
       - name: The acceptance check's browser suite
         working-directory: arcade/check
         run: npm test
-      # Each game's own `npm run accept`, games by glob, as its author runs it.
-      # Every game is checked even after one fails, so the log names them all.
-      # The sample game is accepted in one place, the check's own suite above.
-      - name: Each game's acceptance check
-        run: |
-          set -uo pipefail
-          shopt -s nullglob
-          games=(arcade/games/*/package.json)
-          failed=()
-          for game in "${games[@]%/package.json}"; do
-            if [ "${game}" = arcade/games/hello ]; then continue; fi
-            echo "::group::${game}"
-            if ! npm run --prefix "${game}" accept; then failed+=("${game}"); fi
-            echo "::endgroup::"
-          done
-          if [ "${#failed[@]}" -gt 0 ]; then
-            echo "::error::the acceptance check failed for: ${failed[*]}"
-            exit 1
-          fi
+      # Each game's own acceptance check runs in `arcade-accept`, one job a game.
       - name: Keep the check's screenshots and clips
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: arcade-check
-          path: |
-            arcade/games/*/.check/
-            arcade/check/fixtures/*/.check/
+          path: arcade/check/fixtures/*/.check/
+          # .check/ is a hidden directory: without this the step finds nothing.
+          include-hidden-files: true
+          retention-days: 7
+
+  arcade-games:
+    # The games under arcade/games/, by glob, for `arcade-accept`: a new game
+    # is covered by existing. The sample game is accepted in one place, the
+    # check's own suite in `arcade`.
+    name: arcade · list the games
+    needs: changes
+    if: needs.changes.outputs.arcade == 'true'
+    timeout-minutes: 5
+    runs-on: ubuntu-24.04
+    outputs:
+      games: ${{ steps.list.outputs.games }}
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: arcade/games
+      - id: list
+        name: List the games
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          games=(arcade/games/*/package.json)
+          if [ "${#games[@]}" -eq 0 ]; then
+            echo "::error::no game under arcade/games/: this glob has gone stale."
+            exit 1
+          fi
+          names=()
+          for game in "${games[@]%/package.json}"; do
+            name="${game#arcade/games/}"
+            if [ "${name}" != hello ]; then names+=("${name}"); fi
+          done
+          echo "games=$(printf '%s\n' "${names[@]}" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
+
+  arcade-accept:
+    # Each game's own `npm run accept`, as its author runs it, one job a game
+    # side by side. One after another in one job, the games outgrew its 20
+    # minutes. Every game is checked even after one fails.
+    name: arcade · accept ${{ matrix.game }}
+    needs: [changes, arcade-games]
+    if: needs.changes.outputs.arcade == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.arcade-games.outputs.games) }}
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.23.4"
+          cache: "npm"
+          cache-dependency-path: |
+            arcade/*/package-lock.json
+            arcade/games/${{ matrix.game }}/package-lock.json
+      - name: Install
+        run: |
+          set -euo pipefail
+          for dir in arcade/kit arcade/devhost arcade/check "arcade/games/${{ matrix.game }}"; do
+            npm ci --no-audit --no-fund --prefix "${dir}"
+          done
+      - id: playwright
+        name: Read the check's Playwright version
+        run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' arcade/check/package-lock.json)" >> "$GITHUB_OUTPUT"
+      - id: chromium-cache
+        name: Cache Chromium
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: arcade-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Install Chromium's system libraries
+        working-directory: arcade/check
+        run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium
+      - name: Install Chromium
+        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        working-directory: arcade/check
+        run: npx playwright install --only-shell chromium
+      - name: The game's acceptance check
+        run: npm run --prefix "arcade/games/${{ matrix.game }}" accept
+      - name: Keep the check's screenshots and clips
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arcade-check-${{ matrix.game }}
+          path: arcade/games/${{ matrix.game }}/.check/
           # .check/ is a hidden directory: without this the step finds nothing.
           include-hidden-files: true
           retention-days: 7
@@ -2559,6 +2673,8 @@ jobs:
         dynawalla-engine,
         dynawalla-packs,
         arcade,
+        arcade-games,
+        arcade-accept,
       ]
     if: ${{ always() }}
     permissions:
