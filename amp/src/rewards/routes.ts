@@ -77,7 +77,7 @@ export function registerRewardRoutes(
       .parse(request.body);
     return withRewards(request, (r) => r.checkIn(body));
   });
-  /** "Save time": the session ends now. */
+  /** The way back to practice ("Earn more"): the session ends now. */
   app.post(`${base}/session/end`, (request) => {
     empty.parse(request.body ?? {});
     return withRewards(request, (r) => r.endSession());

@@ -12,11 +12,15 @@
  * the learner is not there: the session stays open and spends nothing, and
  * the badge goes back in to the same session, under the minimum or not.
  * Hub → studio → hub → arcade (its shelf empty, said kindly), the time
- * left and "Save time" in the same box on each; a refresh restores the
- * screen and the same session; "Save time" ends it, keeps the exact
- * rest, and returns to the same practice address and problem. A second
- * session runs the bank out on the hub: "Time's up", kindly, returns to the
- * same problem too.
+ * left and "Earn more" at the app bar's end, in the same box on each, with
+ * no Sign out beside them and nothing of them in the screen's own content;
+ * a refresh restores the screen and the same session; "Earn more" ends it,
+ * keeps the exact rest, and returns to the same practice address and
+ * problem. A second session runs the bank out on the hub: "Time's up",
+ * kindly, returns to the same problem too. Then, on each of the hub, the
+ * studio and the arcade, the bar's end in each state the server can say
+ * (counting, paused, the last round, free, no visit open): the button holds
+ * one box through all of them, on the bar's one row.
  *
  * Rewards off for the class: practice has no badge, asks for no rewards,
  * loads none of the market's code and its practice-state is as before.
@@ -301,9 +305,87 @@ async function next(page: Page) {
   await page.locator(".question").waitFor();
 }
 
-/** The market's status line: its box on this screen. */
+/** The market's end of the app bar: its box on this screen. */
 const statusBox = (page: Page) =>
-  page.locator("[data-session-status]").boundingBox();
+  page.locator("header[data-app-bar] [data-market-bar]").boundingBox();
+/** The way back to practice, at the bar's end. */
+const backButton = (page: Page) =>
+  page.locator("header[data-app-bar] [data-market-back]");
+
+/** A screen of the market: the time and the way back are the bar's end,
+ * on its one row, with no Sign out and no family icon beside them;
+ * nothing of them is in the screen's own content. */
+async function marketBar(page: Page, label: string) {
+  const found = await page.evaluate(() => {
+    const bar = document.querySelector("header[data-app-bar]")!;
+    const main = document.querySelector("main")!;
+    const end = bar.querySelector("[data-market-bar]");
+    const back = bar.querySelector("[data-market-back]");
+    return {
+      frame: bar.getAttribute("data-bar"),
+      ends: bar.querySelectorAll("[data-market-bar]").length,
+      signOut: /Sign out/.test(bar.textContent ?? ""),
+      ways: bar.querySelectorAll(
+        "[data-session-sign-out], [data-handed-home], [data-session-mark]",
+      ).length,
+      inMain: main.querySelectorAll(
+        "[data-market-bar], [data-market-back], [role=timer], [data-session-status]",
+      ).length,
+      height: bar.getBoundingClientRect().height,
+      top: getComputedStyle(bar).paddingTop,
+      endRow: end
+        ? [end.getBoundingClientRect().top, end.getBoundingClientRect().bottom]
+        : null,
+      barRow: [
+        bar.getBoundingClientRect().top,
+        bar.getBoundingClientRect().bottom,
+      ],
+      // The logo's mark and words, and a shown name, end at least 8 px
+      // before the market's end begins.
+      crowded: end
+        ? [
+            ...bar.querySelectorAll("[data-navigation-trigger] > *"),
+            bar.querySelector("[data-place-name] [data-shown]"),
+          ]
+            .filter((node): node is Element => !!node)
+            .filter((node) => getComputedStyle(node).visibility !== "hidden")
+            .some((node) => {
+              const range = document.createRange();
+              range.selectNodeContents(node);
+              const right = Math.max(
+                node.getBoundingClientRect().right *
+                  Number(node.tagName.toLowerCase() === "svg"),
+                range.getBoundingClientRect().right,
+              );
+              return right + 8 > end.getBoundingClientRect().left + 0.5;
+            })
+        : null,
+      wraps: back
+        ? back.getBoundingClientRect().height > 44.5 ||
+          (back as HTMLElement).scrollWidth > (back as HTMLElement).clientWidth
+        : null,
+    };
+  });
+  assert.equal(found.frame, "market", `${label}: the market's bar`);
+  assert.equal(found.ends, 1, `${label}: one end of the market in the bar`);
+  assert.equal(found.signOut, false, `${label}: no Sign out in the bar`);
+  assert.equal(found.ways, 0, `${label}: no other way out in the bar`);
+  assert.equal(found.inMain, 0, `${label}: nothing of it in the screen`);
+  assert.equal(
+    found.height - parseFloat(found.top),
+    56,
+    `${label}: the bar is one row`,
+  );
+  assert.ok(
+    found.endRow &&
+      found.endRow[0]! >= found.barRow[0]! - 0.5 &&
+      found.endRow[1]! <= found.barRow[1]! + 0.5,
+    `${label}: the market's end sits inside the bar ${JSON.stringify(found)}`,
+  );
+  assert.equal(found.wraps, false, `${label}: the button's words never wrap`);
+  assert.equal(found.crowded, false, `${label}: nothing runs into it`);
+  await targets(page, "[data-app-bar]", `${label} bar`);
+}
 const timeLeft = (page: Page) =>
   page.getByRole("timer", { name: /^Time left:/ });
 
@@ -395,13 +477,21 @@ async function run(page: Page, name: string) {
   await page.waitForURL(`${fixture.origin}${market}`);
   await page.getByRole("heading", { name: "Market", level: 1 }).waitFor();
   await timeLeft(page).waitFor();
-  await page.getByRole("button", { name: "Save time" }).waitFor();
+  await page.getByRole("button", { name: "Earn more" }).waitFor();
   assert.equal(await sessions(), before + 1, `${name}: one session started`);
   await settle(page, 700);
   seen = (await shifts(page)).length;
   await noOverflow(page, `${name} hub`);
   await targets(page, "main", `${name} hub`);
   await underTheBar(page, `${name} hub`);
+  await marketBar(page, `${name} hub`);
+  // The child's own market keeps the device handed to them: their sign-in,
+  // their menu (lib/family-practice-history.ts).
+  assert.equal(
+    await page.evaluate(() => sessionStorage.getItem("amp.student.handed")),
+    "1",
+    `${name}: the hub is still the child's sign-in`,
+  );
   const hubStatus = await statusBox(page);
   await page.screenshot({ path: `${shots}/hub-${name}.png`, ...still });
 
@@ -461,10 +551,13 @@ async function run(page: Page, name: string) {
   assert.ok(
     hubStatus &&
       studioStatus &&
+      Math.abs(hubStatus.x - studioStatus.x) < 0.5 &&
       Math.abs(hubStatus.y - studioStatus.y) < 0.5 &&
+      Math.abs(hubStatus.width - studioStatus.width) < 1 &&
       Math.abs(hubStatus.height - studioStatus.height) < 0.5,
-    `${name}: the status line's box is the hub's in the studio`,
+    `${name}: the bar's end is the hub's in the studio ${JSON.stringify([hubStatus, studioStatus])}`,
   );
+  await marketBar(page, `${name} studio`);
   await noOverflow(page, `${name} studio`);
   await page.screenshot({ path: `${shots}/studio-${name}.png`, ...still });
   await underTheBar(page, `${name} studio`);
@@ -501,10 +594,13 @@ async function run(page: Page, name: string) {
   assert.ok(
     hubStatus &&
       arcadeStatus &&
+      Math.abs(hubStatus.x - arcadeStatus.x) < 0.5 &&
       Math.abs(hubStatus.y - arcadeStatus.y) < 0.5 &&
+      Math.abs(hubStatus.width - arcadeStatus.width) < 1 &&
       Math.abs(hubStatus.height - arcadeStatus.height) < 0.5,
-    `${name}: the status line's box is the hub's in the arcade`,
+    `${name}: the bar's end is the hub's in the arcade ${JSON.stringify([hubStatus, arcadeStatus])}`,
   );
+  await marketBar(page, `${name} arcade`);
   await noOverflow(page, `${name} arcade`);
   await targets(page, "main", `${name} arcade`);
   await page.screenshot({ path: `${shots}/arcade-${name}.png`, ...still });
@@ -520,9 +616,9 @@ async function run(page: Page, name: string) {
     `${name}: a refresh is the same session`,
   );
 
-  // Save time: the session ends, the exact rest is kept, practice is
+  // Earn more: the session ends, the exact rest is kept, practice is
   // where it was left.
-  await page.getByRole("button", { name: "Save time" }).click();
+  await page.getByRole("button", { name: "Earn more" }).click();
   await page.waitForURL(`${fixture.origin}${practice}`);
   await page.locator(".question").waitFor();
   assert.equal(
@@ -584,6 +680,135 @@ async function run(page: Page, name: string) {
     again,
     `${name}: the same problem after time's up`,
   );
+  await barStates(page, name);
+}
+
+/** What the server can say of a visit, as the page reads it (its state and
+ * each check-in's answer), for the bar's end in each. */
+const barModes = {
+  counting: (session: Record<string, unknown>) => session,
+  paused: (session: Record<string, unknown>) => ({
+    ...session,
+    problemHoldSeconds: 900,
+  }),
+  "last-round": (session: Record<string, unknown>) => ({
+    ...session,
+    standing: "grace",
+    graceSeconds: 14,
+  }),
+  free: (session: Record<string, unknown>) => ({ ...session, rate: 0 }),
+  closed: () => null,
+} as const;
+const barLabels: Record<keyof typeof barModes, string | null> = {
+  counting: "Time left",
+  paused: "Paused",
+  "last-round": "Last round",
+  free: "Time here",
+  closed: null,
+};
+
+/** On the hub, the studio and the arcade: the bar's end in each state, its
+ * button in one box through all of them (the count's box holds its place,
+ * unseen with no visit), on the bar's one row, and a screenshot of each. */
+async function barStates(page: Page, name: string) {
+  await reset(5000);
+  await page.goto(`${fixture.origin}${practice}`);
+  await page.locator(".question").waitFor();
+  await page.getByRole("button", { name: /^Open the market/ }).click();
+  await page.waitForURL(`${fixture.origin}${market}`);
+  await timeLeft(page).waitFor();
+  let first: { x: number; y: number; width: number; height: number } | null =
+    null;
+  for (const [screen, heading] of [
+    ["market", "Market"],
+    ["studio", "Studio"],
+    ["arcade", "Arcade"],
+  ] as const)
+    for (const mode of Object.keys(barModes) as (keyof typeof barModes)[]) {
+      const rewrite = barModes[mode];
+      await page.unrouteAll({ behavior: "wait" });
+      await page.route(
+        /\/api\/v1\/learners\/[^/]+\/rewards(\/session(\/check-in)?)?$/,
+        async (route) => {
+          const response = await route.fetch();
+          const body = await response.json().catch(() => null);
+          if (!body || !("session" in body) || !body.session)
+            return route.fulfill({ response });
+          const session = rewrite(body.session);
+          return route.fulfill({
+            response,
+            json: { ...body, session, ...(session ? {} : { ended: null }) },
+          });
+        },
+      );
+      await page.goto(`${fixture.origin}/learners/${learner}/${screen}`);
+      // By its element: with no visit, the overlay hides the screen from
+      // the accessibility tree.
+      await page.locator("main h1", { hasText: heading }).waitFor();
+      const label = barLabels[mode];
+      if (label)
+        await page
+          .locator("header[data-app-bar] [data-market-time='']")
+          .getByText(label, { exact: true })
+          .waitFor();
+      else await page.getByRole("dialog", { name: "Market" }).waitFor();
+      await settle(page, 500);
+      const tag = `${name} ${screen} ${mode}`;
+      const box = await backButton(page).boundingBox();
+      assert.ok(box, `${tag}: the way back is there`);
+      first ??= box;
+      assert.ok(
+        Math.abs(box.x - first.x) < 0.5 &&
+          Math.abs(box.y - first.y) < 0.5 &&
+          Math.abs(box.width - first.width) < 0.5,
+        `${tag}: the way back holds its box ${JSON.stringify([first, box])}`,
+      );
+      if (mode !== "closed") await marketBar(page, tag);
+      else await targets(page, "[role=dialog]", tag);
+      await noOverflow(page, tag);
+      await page.screenshot({
+        path: `${shots}/bar-${screen}-${mode}-${name}.png`,
+        ...still,
+      });
+    }
+  // Each of the experiment's words (`copy.backToPractice`) fits the bar's
+  // one row beside the longest count, at every width.
+  for (const words of ["Earn more", "Back to earning", "Save time"]) {
+    await page.unrouteAll({ behavior: "wait" });
+    await page.route(
+      /\/api\/v1\/learners\/[^/]+\/rewards(\/session(\/check-in)?)?$/,
+      async (route) => {
+        const response = await route.fetch();
+        const body = await response.json().catch(() => null);
+        if (!body?.session) return route.fulfill({ response });
+        return route.fulfill({
+          response,
+          json: {
+            ...body,
+            ...("copy" in body ? { copy: { backToPractice: words } } : {}),
+            // The longest count a visit shows: hours.
+            balance: Math.max(body.balance, 35_999),
+            session: { ...body.session, rate: 1 },
+          },
+        });
+      },
+    );
+    await page.goto(`${fixture.origin}${market}`);
+    await page.locator("main h1", { hasText: "Market" }).waitFor();
+    await backButton(page).filter({ hasText: words }).waitFor();
+    await settle(page, 300);
+    const tag = `${name} "${words}"`;
+    await marketBar(page, tag);
+    await noOverflow(page, tag);
+    await page.screenshot({
+      path: `${shots}/bar-words-${words.replaceAll(" ", "-").toLowerCase()}-${name}.png`,
+      ...still,
+    });
+  }
+  await page.unrouteAll({ behavior: "wait" });
+  // Back to practice, where the run's look is read.
+  await backButton(page).click();
+  await page.locator(".question").waitFor();
 }
 
 /** Every balance the badge can draw fits inside its number's box, and the

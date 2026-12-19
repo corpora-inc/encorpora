@@ -37,11 +37,20 @@ export type ShellFrame =
     }
   | { kind: "practice" }
   /** `practice`: a learning screen (lessons, books) whose bar keeps the
-   * one way to practice, as the Progress tabs do. */
-  | { kind: "plain"; practice?: true };
+   * one way to practice, as the Progress tabs do. `market`: a screen of
+   * the market, whose bar's end is the market's own (the time left and the
+   * way back to practice). */
+  | { kind: "plain"; practice?: true; market?: true };
 
 const under = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
+
+/** The learner whose market a path is (its hub, the studio, the arcade and
+ * a game's page), or nothing. */
+export const marketLearner = (path: string) =>
+  path.match(
+    /^\/learners\/([^/]+)\/(?:arcade|studio|market)(?:\/[^/]+)?$/,
+  )?.[1];
 
 /** The frame for a signed-in screen at `pathname`, or null for its own. */
 export function shellFrame(
@@ -131,11 +140,10 @@ export function shellFrame(
   // quiet button (docs/design/ia.md): the Progress tabs stay, Overview marked.
   if (/^\/learners\/[^/]+\/workbooks(?:\/|$)/.test(path))
     return { kind: "progress", active: "overview" };
-  // The market's screens (its hub, the studio, the arcade): the way back
-  // to practice is the session's own "Save time" (features/market/
-  // session.tsx), so the bar holds no second one.
-  if (/^\/learners\/[^/]+\/(arcade|studio|market)(\/[^/]+)?$/.test(path))
-    return { kind: "plain" };
+  // The market's screens (its hub, the studio, the arcade): the bar's end
+  // is the market's own, the time left and the one way back to practice
+  // (features/market/session.tsx, `MarketBar`), and nothing else.
+  if (marketLearner(path)) return { kind: "plain", market: true };
   // Practice at a level: its hub (saved profiles), the level step, a new
   // profile and a profile's levels; each way back is the bar's.
   if (path === "/me/level") return { kind: "plain" };

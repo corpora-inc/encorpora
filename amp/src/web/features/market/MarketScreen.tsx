@@ -8,7 +8,7 @@ import { studioPath } from "../avatar/model";
 import { arcadePath, PRACTICE_FROM } from "./paths";
 import {
   RewardsOffNotice,
-  SessionStatus,
+  MarketBar,
   useMarketSession,
   type MarketView,
 } from "./session";
@@ -17,10 +17,10 @@ import styles from "./Market.module.css";
 
 /**
  * The market's hub (`/learners/<learner>/market`, docs/rewards.md "The
- * market"): practice's badge opens it. The time left and "Save time"
- * sit in the status line every screen of the market shares; under it, the
- * learner's avatar and the two doors, each one tap: the studio and the
- * arcade.
+ * market"): practice's badge opens it. The time left and the way back to
+ * practice ("Earn more") are the app bar's end on every screen of the
+ * market (`MarketBar`); the screen is the learner's avatar and the two
+ * doors, each one tap: the studio and the arcade.
  *
  * `MarketFloor` below is the seam the 3D market replaces: it receives the
  * learner, their outfit and where practice was, and must offer the same two
@@ -45,7 +45,7 @@ export function MarketScreen() {
           view.on.display,
         )}
       />
-      <SessionStatus view={view} />
+      <MarketBar view={view} />
       <MarketFloor view={view} />
     </Page>
   );

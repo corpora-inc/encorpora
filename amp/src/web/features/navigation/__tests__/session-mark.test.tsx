@@ -5,9 +5,10 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { SignedInMe } from "../../../../account/contracts";
 
 /*
- * One header pattern for every school session (Clever certification: who is
- * signed in, and a visible way out). A student and Clever-signed-in staff
- * see their name and Sign out in the bar; a parent's bar is unchanged.
+ * Clever-signed-in staff see their name and Sign out in the bar (a shared
+ * school computer: who is signed in, and the way out). A student's name is
+ * the bar's own and their Sign out the menu's (founder, 2026-12-18); a
+ * parent's bar is unchanged.
  */
 vi.mock("@tanstack/react-router", async (original) => {
   const actual = await original<typeof import("@tanstack/react-router")>();
@@ -59,16 +60,15 @@ function mark(accountId: string, me: object, named?: string) {
   );
 }
 
-test("a student sees their name and Sign out", async () => {
+test("a student's bar holds no Sign out: the menu's is their way out", async () => {
   mark("school:student", {
     account: { id: "school:student", kind: "student", email: null },
     learners: [{ id: "l", name: "Angelo Sawayn", birthYear: 2015 }],
   });
-  expect(await screen.findByText("Angelo Sawayn")).toBeTruthy();
-  expect(
-    screen.getByRole("button", { name: "Sign out Angelo Sawayn" }),
-  ).toBeTruthy();
-  expect(screen.getByText("Sign out")).toBeTruthy();
+  await Promise.resolve();
+  expect(document.querySelector("[data-session-mark]")).toBeNull();
+  expect(screen.queryByText("Sign out")).toBeNull();
+  expect(screen.queryByRole("button")).toBeNull();
 });
 
 test("Clever-signed-in staff see their name and Sign out", async () => {
@@ -87,7 +87,7 @@ test("Clever-signed-in staff see their name and Sign out", async () => {
   ).toBeTruthy();
 });
 
-test("a student's Sign out holds its place before their account loads", async () => {
+test("before a student's account loads, the bar holds no Sign out either", async () => {
   vi.stubGlobal("fetch", () => new Promise<never>(() => {}));
   // Their page's first load: a tab takes the sign-in its browser remembers
   // once per load (lib/student-device.ts).
@@ -104,7 +104,7 @@ test("a student's Sign out holds its place before their account loads", async ()
         <SessionMark />
       </QueryClientProvider>,
     );
-    expect(screen.getByRole("button", { name: "Sign out" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Sign out/ })).toBeNull();
   } finally {
     localStorage.removeItem("amp.student");
     sessionStorage.clear();
@@ -113,17 +113,22 @@ test("a student's Sign out holds its place before their account loads", async ()
 
 test("a name the bar already shows is not repeated", async () => {
   mark(
-    "school:student",
+    "amp|teacher",
     {
-      account: { id: "school:student", kind: "student", email: null },
-      learners: [{ id: "l", name: "Angelo Sawayn", birthYear: 2015 }],
+      account: {
+        id: "amp|teacher",
+        kind: "provider",
+        email: null,
+        emailVerified: false,
+        displayName: "Haley Hahn",
+      },
     },
-    "Angelo Sawayn",
+    "Haley Hahn",
   );
   expect(
-    await screen.findByRole("button", { name: "Sign out Angelo Sawayn" }),
+    await screen.findByRole("button", { name: "Sign out Haley Hahn" }),
   ).toBeTruthy();
-  expect(screen.queryByText("Angelo Sawayn")).toBeNull();
+  expect(screen.queryByText("Haley Hahn")).toBeNull();
 });
 
 test("a parent's bar is unchanged", async () => {

@@ -123,6 +123,8 @@ const PASSWORD = "synthetic long fixture passphrase";
 const KIDS = ["Pip", "Theo", "Wren"] as const;
 type Kid = (typeof KIDS)[number];
 const last: { page: Page | null } = { page: null };
+/** The journey's step under way, named in a failure. */
+let step = "";
 
 // ---- who a tab is ------------------------------------------------------------
 /** Whose sign-in a bearer token is, as the server says: "the parent", or the
@@ -201,7 +203,7 @@ const shown = (page: Page) =>
   page.evaluate(() => ({
     path: location.pathname,
     student: !!document.querySelector(
-      '[data-session-mark="student"], [data-student-sign-out]',
+      '[data-session-mark="student"], [data-handed-home]',
     ),
     names: [...document.querySelectorAll("[data-session-name]")].map(
       (element) => element.textContent?.trim() ?? "",
@@ -382,6 +384,7 @@ async function journey(width: number) {
     ).rows[0].join_code as string;
     const link = `${origin}/join/${code.slice(0, 3)}-${code.slice(3)}`;
 
+    step = `1 at ${width}px`;
     // 1. The parent: Today, Pip the child last looked at, a session running.
     await openHome(parent, origin);
     await parent.waitForURL(/\/family\/[0-9a-f-]{36}$/);
@@ -402,6 +405,7 @@ async function journey(width: number) {
       .click();
     await parent.locator('[data-cockpit="live"] [data-live-roster]').waitFor();
 
+    step = `2 at ${width}px`;
     // 2. Theo, in a second tab of the same browser, through the family's link.
     const theo = await openTab(context);
     let parentFrom = mark(parent);
@@ -410,6 +414,7 @@ async function journey(width: number) {
     await theo.reload();
     await isTheChilds(theo, "Theo", `${label} Theo's tab, reloaded`, theoFrom);
 
+    step = `3 at ${width}px`;
     // 3. The parent's tab is still the parent's. Stop is its next screen
     //    change: the session's report, never practice.
     await parent.bringToFront();
@@ -496,6 +501,7 @@ async function journey(width: number) {
       { asked: false },
     );
 
+    step = `4 at ${width}px`;
     // 4. The parent hands this tab to Wren and takes it back.
     await todayTitle(parent);
     if (
@@ -590,6 +596,7 @@ async function journey(width: number) {
       theoFrom,
     );
 
+    step = `5 at ${width}px`;
     // 5. Wren signs in on a third tab: hers is hers, Theo's is Theo's.
     const wren = await openTab(context);
     await signInWithPictures(wren, link, "Wren");
@@ -615,6 +622,7 @@ async function journey(width: number) {
       parentFrom,
     );
 
+    step = `6 at ${width}px`;
     // 6. A new tab of this browser starts as the child it remembers (the
     //    one who signed in last), and so does the browser opened again later.
     const fresh = await openTab(context);
@@ -631,21 +639,23 @@ async function journey(width: number) {
     await isTheChilds(again, "Wren", `${label} the browser, opened again`, 0);
     await later.close();
 
-    // 7. Theo signs out in his tab; nobody else moves.
+    step = `7 at ${width}px`;
+    // 7. Theo signs out in his tab, from the menu (a student's one way
+    // out), and says yes when asked; nobody else moves.
     await theo.bringToFront();
-    const signOut = theo
-      .locator("[data-session-sign-out]")
-      .filter({ visible: true });
-    if (!(await signOut.count()))
-      await theo
-        .getByRole("button", { name: "Open AMP menu" })
-        .filter({ visible: true })
-        .first()
-        .click();
+    await theo
+      .getByRole("button", { name: "Open AMP menu" })
+      .filter({ visible: true })
+      .first()
+      .click();
     await theo
       .getByRole("button", { name: /^Sign out/ })
       .filter({ visible: true })
       .first()
+      .click();
+    await theo
+      .getByRole("dialog", { name: "Sign out?" })
+      .getByRole("button", { name: "Sign out" })
       .click();
     await theo.waitForURL(/\/join/);
     theoFrom = mark(theo);
@@ -681,9 +691,10 @@ async function journey(width: number) {
 try {
   for (const width of [1280, 390]) await journey(width);
 } catch (error) {
-  console.error(`Stopped at ${last.page?.url()}`);
+  console.error(`Stopped in step ${step} at ${last.page?.url()}`);
+  console.error(error);
   console.error((last.page && recent.get(last.page))?.join("\n") ?? "");
-  failures.push(`stopped: ${(error as Error).message.split("\n")[0]}`);
+  failures.push(`stopped in step ${step}: ${(error as Error).message}`);
 } finally {
   await writeFile(
     `${scratch}/failures.json`,

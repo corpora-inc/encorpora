@@ -240,3 +240,11 @@
   margin: var(--space-3) 0 var(--space-1);
   padding-inline: var(--space-2);
 }
+
+/* A learner's Sign out asks first: the safe choice, then Sign out. */
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}

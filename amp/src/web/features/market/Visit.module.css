@@ -1,7 +1,6 @@
-/* The market session's one status line (session.tsx): the same box, in the
-   same place, on the hub, the studio and the arcade. Its height is fixed for
-   every state (the time left, what opens the market), so opening or saving
-   moves nothing below it. */
+/* The market's line in a box (session.tsx): over a game whose visit closed
+   (ClosedVisit), and where rewards were turned off under a screen. Its
+   height is fixed for every state, so nothing below it moves. */
 .status {
   box-sizing: border-box;
   /* The tallest state on a phone: a line of words over a button, as a
@@ -70,14 +69,80 @@
   line-height: 1.1;
 }
 
-/* An open session: the time left, and "Save time" at the end of the
-   line. The count's box is sized for its longest value, so it never moves
-   the button. */
-.sessionRow {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+/* The end of the app's bar on the market's screens (MarketBar): the time
+   left, then the way back to practice, on the bar's one row at every
+   width. Both hold their size in every state (counting, paused, the last
+   round, free, no visit), so nothing beside them moves. */
+.barEnd {
+  display: flex;
+  flex: none;
   align-items: center;
   gap: var(--space-3);
+}
+.barTime {
+  display: grid;
+  justify-items: end;
+  min-width: 7ch;
+}
+.barTime[data-market-time="none"] {
+  visibility: hidden;
+}
+.barTime .countdown {
+  gap: 0;
+  justify-items: end;
+  text-align: end;
+}
+.barTime .countdownLabel {
+  font-size: 12px;
+  line-height: 1.2;
+}
+.barTime .countdownTime {
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.2;
+}
+.barButton.barButton {
+  flex: none;
+  min-height: 44px;
+  height: 44px;
+  padding-block: 0;
+  padding-inline: var(--space-4);
+  white-space: nowrap;
+}
+@media (max-width: 389px) {
+  .barEnd {
+    gap: var(--space-2);
+  }
+  .barButton.barButton {
+    padding-inline: var(--space-3);
+  }
+}
+/* The narrowest phones: the longest words beside the longest count (hours)
+   still fit beside the logo on the one row. */
+@media (max-width: 359px) {
+  .barEnd {
+    gap: 6px;
+  }
+  .barTime {
+    min-width: 6ch;
+  }
+  .barTime .countdownLabel {
+    font-size: 11px;
+  }
+  .barTime .countdownTime {
+    font-size: 15px;
+  }
+  .barButton.barButton {
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+
+/* No visit open: the overlay's line and its one step. */
+.closed {
+  display: grid;
+  gap: var(--space-4);
 }
 
 /* Words a screen reader hears beside a button, where the screen has no

@@ -547,10 +547,14 @@ try {
     });
     await studentHome(page);
     await drawer(page);
-    // The drawer's Sign out (the bar's own sits behind the open drawer).
+    // The drawer's Sign out, a student's one way out: asked first, and yes.
     await page
       .getByRole("dialog")
       .getByRole("button", { name: /^Sign out/ })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Sign out?" })
+      .getByRole("button", { name: "Sign out" })
       .click();
     await page.waitForURL("**/join");
     // Nothing of the student's stays on the shared device: their session,

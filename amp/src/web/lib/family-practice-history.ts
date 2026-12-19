@@ -2,6 +2,7 @@ import { z } from "zod";
 import { studentGrantResource } from "../../schools/contracts";
 import { accessSession, notifyDeviceSessionChanged } from "../auth";
 import { isLearningPath } from "../features/profiles/practice-mode";
+import { marketLearner } from "../features/navigation/shell-frame";
 import {
   addressedIdentity,
   namesLearnerByPath,
@@ -167,9 +168,21 @@ async function reconcile(
         false,
       );
   }
+  // The handed child's own market (the hub, the studio, the arcade) is
+  // theirs, as their practice is: the device stays handed, and the menu and
+  // its Sign out stay the child's (founder, 2026-12-18).
+  const market = handed && student ? marketLearner(location.pathname) : null;
+  let ownMarket = false;
+  if (market && student) {
+    const me = await queryClient.ensureQueryData(meOptions(student));
+    signal.throwIfAborted();
+    ownMarket =
+      me.signedIn && me.learners[0]?.id === decodeURIComponent(market);
+  }
   // A parent landing on their own screen ends the device handoff. A school's
   // independent student session does not gain the parent's cookie this way.
-  const leaving = handed && (!isLearningPath(location.pathname) || !!wanted);
+  const leaving =
+    handed && !ownMarket && (!isLearningPath(location.pathname) || !!wanted);
   const interruptedReturn =
     !student &&
     queryClient

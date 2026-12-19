@@ -28,6 +28,8 @@ import {
   clearPurchaseReturn,
 } from "../../purchase-return";
 import styles from "./Navigation.module.css";
+import { Button } from "../../ui/Button";
+import { Dialog } from "../../ui/Dialog";
 import { ProfilePlace } from "../profiles/ProfileBar";
 import {
   handedReturnName,
@@ -392,6 +394,8 @@ export function DrawerFooter({ close }: { close: () => void }) {
   const view = useLearningView({ records: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  // A learner's Sign out asks first (founder, 2026-12-18); an adult's never.
+  const [asking, setAsking] = useState(false);
   const session = view.session.data;
   if (!session)
     return view.session.isPending || view.session.error ? null : (
@@ -425,6 +429,37 @@ export function DrawerFooter({ close }: { close: () => void }) {
     student && handedStudentDevice()
       ? `Back to ${handedReturnName() ?? "family"}`
       : "Sign out";
+  const leave = () => {
+    clearInitialConsentChallenge();
+    clearOwnedPurchaseReturn();
+    clearPurchaseReturn();
+    // A handed device going back to the very screen it was handed
+    // from, the entry before this one: Back to it, as the browser's
+    // Back does. The parent is where they were on that screen (its
+    // scroll, what was open), never at its top after a fresh load
+    // (QA 2026-11-23), and the move hands the device back on its
+    // way (lib/family-practice-history.ts). From anywhere else,
+    // the sign-out below opens the screen afresh.
+    if (student && handedStudentDevice()) {
+      const from = handedReturnPath();
+      if (closesBack(router.history.location, from, from)) {
+        close();
+        closeTo(router, from, from);
+        return;
+      }
+    }
+    setBusy(true);
+    setError("");
+    void import("../../auth")
+      .then(({ signOut }) => signOut())
+      .then(close)
+      .catch((failure) => {
+        console.error("Sign out did not finish", failure);
+        setError("Sign out did not finish. Try again.");
+        setAsking(false);
+      })
+      .finally(() => setBusy(false));
+  };
   return (
     <section
       className={styles.footer}
@@ -445,34 +480,10 @@ export function DrawerFooter({ close }: { close: () => void }) {
           disabled={busy}
           aria-busy={busy || undefined}
           onClick={() => {
-            clearInitialConsentChallenge();
-            clearOwnedPurchaseReturn();
-            clearPurchaseReturn();
-            // A handed device going back to the very screen it was handed
-            // from, the entry before this one: Back to it, as the browser's
-            // Back does. The parent is where they were on that screen (its
-            // scroll, what was open), never at its top after a fresh load
-            // (QA 2026-11-23), and the move hands the device back on its
-            // way (lib/family-practice-history.ts). From anywhere else,
-            // the sign-out below opens the screen afresh.
-            if (student && handedStudentDevice()) {
-              const from = handedReturnPath();
-              if (closesBack(router.history.location, from, from)) {
-                close();
-                closeTo(router, from, from);
-                return;
-              }
-            }
-            setBusy(true);
-            setError("");
-            void import("../../auth")
-              .then(({ signOut }) => signOut())
-              .then(close)
-              .catch((failure) => {
-                console.error("Sign out did not finish", failure);
-                setError("Sign out did not finish. Try again.");
-              })
-              .finally(() => setBusy(false));
+            // A student on a device is asked before their sign-in ends; a
+            // handed device's "Back to …" and an adult's Sign out are not.
+            if (student && !handedStudentDevice()) setAsking(true);
+            else leave();
           }}
         >
           <NavIcon kind="out" />
@@ -480,6 +491,32 @@ export function DrawerFooter({ close }: { close: () => void }) {
         </button>
         <p role={error ? "alert" : undefined}>{error}</p>
       </div>
+      <Dialog
+        aboveNavigation
+        open={asking}
+        title="Sign out?"
+        onOpenChange={(next) => {
+          if (!busy) setAsking(next);
+        }}
+      >
+        <div className={styles.confirm} data-sign-out-question="">
+          <Button
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setAsking(false)}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            aria-busy={busy || undefined}
+            disabled={busy}
+            onClick={leave}
+          >
+            Sign out
+          </Button>
+        </div>
+      </Dialog>
     </section>
   );
 }

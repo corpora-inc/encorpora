@@ -230,9 +230,10 @@ export type FamilyRelation = "holder" | "second-parent" | "co-teacher";
 export type ClassRole = "teacher" | "admin" | "viewer" | "aide" | "staff";
 
 type Frame = {
-  /** The bar: a row of tabs, practice's tools, the logo alone, or none (the
-   * screen keeps a frame of its own). */
-  bar: "tabs" | "practice" | "plain" | null;
+  /** The bar: a row of tabs, practice's tools, the logo alone, the logo
+   * and the market's own end (its time left and the way back to practice),
+   * or none (the screen keeps a frame of its own). */
+  bar: "tabs" | "practice" | "plain" | "market" | null;
   tabs: readonly TabItem[];
   /** The open tab. */
   active: string | null;
@@ -458,7 +459,9 @@ function resolveOnce(
       : frame.kind === "practice"
         ? "practice"
         : frame.kind === "plain"
-          ? "plain"
+          ? frame.market
+            ? "market"
+            : "plain"
           : "tabs",
     tabs: [],
     active: frame && "active" in frame ? frame.active : null,

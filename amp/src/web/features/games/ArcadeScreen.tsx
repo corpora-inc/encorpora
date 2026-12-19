@@ -7,7 +7,7 @@ import { arcadePath, PRACTICE_FROM } from "../market/paths";
 import {
   goWithinMarket,
   RewardsOffNotice,
-  SessionStatus,
+  MarketBar,
   ToMarket,
   useMarketSession,
   type MarketView,
@@ -18,9 +18,9 @@ import styles from "./Games.module.css";
 
 /**
  * The arcade (`/learners/<learner>/arcade`, docs/rewards.md "Games"): the
- * games on AMP's shelf, each by its picture and name, under the market's
- * status line, so "Save time" is always on screen. A card opens the game's
- * page. An empty shelf says so and offers the way back to the market.
+ * games on AMP's shelf, each by its picture and name; the time left and
+ * the way back to practice are the app bar's end (`MarketBar`). A card
+ * opens the game's page. An empty shelf says so and offers the way back to the market.
  */
 export function ArcadeScreen() {
   const { learnerId } = useParams({ strict: false }) as { learnerId: string };
@@ -46,7 +46,7 @@ export function ArcadeScreen() {
         )}
         actions={<ToMarket view={view} />}
       />
-      <SessionStatus view={view} />
+      <MarketBar view={view} />
       {games.length > 0 ? (
         <ul className={styles.shelf} aria-label="Games" data-arcade-shelf>
           {games.map((game) => (
