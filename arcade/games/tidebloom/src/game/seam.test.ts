@@ -320,6 +320,7 @@ test("a clam solved gives the next wardrobe gift and says time was added", async
   assert.ok(answer?.gift)
   assert.equal(seam.pending, null)
   assert.ok(seam.save.gifts.includes(`${answer.gift.shelf}:${answer.gift.id}`))
+  assert.equal(seam.wearing(answer.gift.shelf), answer.gift.id, "a gift is worn at once")
   assert.deepEqual(of("report").at(-1)?.input, { name: "offer", reason: "chest", outcome: "correct" })
 })
 

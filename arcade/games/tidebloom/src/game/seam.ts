@@ -310,7 +310,11 @@ export class Seam {
     if (outcome === "correct" && kind === "chest") {
       this.save.chests += 1
       gift = nextGift(this.save, this.owned())
-      if (gift) this.save.gifts.push(itemKey(gift))
+      if (gift) {
+        // Given, and worn at once: the next pool shows it.
+        this.save.gifts.push(itemKey(gift))
+        this.save[gift.shelf] = gift.id
+      }
       else {
         pearls = CHEST_PEARLS
         this.save.pearls = Math.min(9999, this.save.pearls + pearls)

@@ -349,6 +349,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (lastWin) lastWin.answer = answer
+    if (answer.gift) view.repaint()
     showMoment(answer, () => showWonAgain())
   }
 

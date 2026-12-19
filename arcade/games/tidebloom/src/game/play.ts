@@ -775,7 +775,7 @@ export class PlayView {
       if (result.swell >= 3) {
         const top = result.swell >= SWELL_MAX
         const color = top ? "#ffe27a" : result.swell >= 6 ? "#c6f7ff" : "#9ff7ff"
-        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.72), true, "swell")
+        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 11, l.cell * 0.6), true, "swell")
       }
       this.pendingSwell = { at: this.time + last + 0.1, level: result.swell }
     }
