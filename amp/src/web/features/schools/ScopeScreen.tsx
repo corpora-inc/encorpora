@@ -1,4 +1,4 @@
-import { useLoaderData, useRouter } from "@tanstack/react-router";
+import { Link, useLoaderData, useRouter } from "@tanstack/react-router";
 import { useEffect } from "react";
 import type {
   ScopeAndSequence,
@@ -175,6 +175,13 @@ export function ScopeScreen() {
                 </h1>
                 <p className={styles.lead}>{scope.lead}</p>
                 <Downloads />
+                <Link
+                  to="/schools/eureka-math/{-$lesson}"
+                  params={{ lesson: undefined }}
+                  className={styles.guide}
+                >
+                  Practice by Eureka Math lesson · Grades 4 and 5 →
+                </Link>
                 <ul className={styles.points}>
                   {scope.points.map((point) => (
                     <li key={point}>{point}</li>

@@ -2,7 +2,7 @@ import { practiceStateFixture } from "./lib/practice-state-fixture";
 import { readLearner } from "./lib/learner-seed";
 import { secureChromium } from "../browser-security.mjs";
 import assert from "node:assert/strict";
-import { mkdir } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import { chromium as rawChromium, webkit, type Page } from "playwright";
 const chromium = secureChromium(rawChromium);
 import { createServer } from "vite";
@@ -112,6 +112,7 @@ async function open(
   options: {
     width?: number;
     dark?: boolean;
+    guest?: boolean;
     path?: string;
     /** Milliseconds before the sign-in screens' code arrives. */
     slowJoin?: number;
@@ -168,11 +169,12 @@ async function open(
     return route.fulfill({ status: 404, json: { error: "Not found" } });
   });
   // Once per tab, so signing out can clear it.
-  await context.addInitScript((saved) => {
-    if (sessionStorage.getItem("fixture-seeded")) return;
-    sessionStorage.setItem("fixture-seeded", "1");
-    sessionStorage.setItem("amp.student", saved);
-  }, JSON.stringify(session));
+  if (!options.guest)
+    await context.addInitScript((saved) => {
+      if (sessionStorage.getItem("fixture-seeded")) return;
+      sessionStorage.setItem("fixture-seeded", "1");
+      sessionStorage.setItem("amp.student", saved);
+    }, JSON.stringify(session));
   if (options.slowJoin)
     await context.route(
       /\/src\/web\/features\/school\/join\//,
@@ -221,6 +223,138 @@ function noParentCalls(requests: string[]) {
 }
 
 try {
+  // A teacher can prepare a lesson before creating an account.
+  for (const width of [320, 390, 768, 1280])
+    for (const dark of [false, true]) {
+      const { page, requests, close } = await open(fresh(), {
+        guest: true,
+        width,
+        dark,
+        path: "/schools/eureka-math",
+      });
+      try {
+        const link = page.locator("[data-share-url]");
+        await link.waitFor({ timeout: 12000 }).catch(async (error) => {
+          console.log(
+            page.url(),
+            (await page.locator("body").innerText()).slice(0, 420),
+          );
+          throw error;
+        });
+        assert.equal(
+          await link.getAttribute("data-share-url"),
+          origin + "/schools/eureka-math/5-3-3",
+        );
+        const explore = page.getByRole("link", { name: "Explore the skill" });
+        assert.equal(
+          await explore.getAttribute("href"),
+          "/pathways/fraction-addition",
+        );
+        await page.evaluate(() => document.fonts.ready);
+        const frame = () =>
+          page
+            .getByRole("button", { name: "Grade", exact: true })
+            .evaluate((el) => {
+              const r = el.getBoundingClientRect();
+              return { top: r.top + scrollY, width: r.width, height: r.height };
+            });
+        const start = await frame();
+        assert.ok(start.width >= 44 && start.height >= 44);
+        await noOverflow(page, "Eureka Math, grade 5");
+        await page.screenshot({
+          animations: "disabled",
+          path: `${shots}/guide-${width}-${dark ? "dark" : "light"}.png`,
+          fullPage: true,
+        });
+        await page.getByText("Check the reasoning").click();
+        await page.getByText(/Twelfths fit both lengths/).waitFor();
+        for (const [name, value] of [
+          ["Grade", "4"],
+          ["Module", "5"],
+          ["Lesson", "3"],
+        ]) {
+          await page.getByRole("button", { name, exact: true }).click();
+          await page
+            .getByRole("listbox", { name, exact: true })
+            .getByRole("option", { name: value, exact: true })
+            .click();
+          await page
+            .getByRole("listbox", { name, exact: true })
+            .waitFor({ state: "hidden" });
+        }
+        await page
+          .getByRole("heading", { name: "Unit fraction copies" })
+          .waitFor();
+        assert.equal(
+          new URL(page.url()).pathname,
+          "/schools/eureka-math/4-5-3",
+        );
+        assert.equal(await link.getAttribute("data-share-url"), page.url());
+        assert.deepEqual(await frame(), start);
+        assert.equal(await page.locator("details[open]").count(), 0);
+        await noOverflow(page, "Eureka Math, grade 4");
+        assert.ok(!requests.includes("/api/v1/me"));
+        if (width === 390 && !dark) {
+          await page.goBack();
+          await page.waitForURL("**/schools/eureka-math/4-5-1");
+          await page.goForward();
+          await page.reload();
+          await page
+            .getByRole("heading", { name: "Unit fraction copies" })
+            .waitFor();
+          const download = page.waitForEvent("download");
+          await page
+            .getByRole("link", { name: "Download both grades (CSV)" })
+            .click();
+          const csv = await readFile(await (await download).path(), "utf8");
+          assert.equal(csv.split("\r\n").length, 303);
+          assert.ok(
+            csv.includes("https://amp.corpora.inc/schools/eureka-math/4-5-3"),
+          );
+        }
+      } finally {
+        await close();
+      }
+    }
+  // A shared guide link holds a lesson, never a student identifier. The
+  // receiving student's own session gives Practice its address.
+  for (const seated of [true, false]) {
+    const { page, requests, close } = await open(fresh({ seated }), {
+      path: "/schools/eureka-math/5-3-3",
+    });
+    try {
+      await page.getByRole("heading", { name: "Add fractions" }).waitFor();
+      assert.ok(requests.includes("/api/v1/me"));
+      assert.equal(await page.locator("[data-share-url]").count(), 0);
+      const practice = page.getByRole("link", {
+        name: "Practice",
+        exact: true,
+      });
+      if (seated) {
+        await practice.waitFor();
+        assert.equal(
+          await page
+            .getByRole("link", { name: /Rename with smaller pieces/ })
+            .getAttribute("href"),
+          `/practice/${learnerId}/types/equivalent-numerator`,
+        );
+        await page.screenshot({
+          animations: "disabled",
+          path: `${shots}/guide-student.png`,
+          fullPage: true,
+        });
+        assert.equal(
+          await practice.getAttribute("href"),
+          `/practice/${learnerId}/types/add-fractions`,
+        );
+      } else {
+        assert.equal(await practice.count(), 0);
+      }
+      noParentCalls(requests);
+    } finally {
+      await close();
+    }
+  }
   for (const width of [320, 390, 768, 1280])
     for (const dark of [false, true]) {
       const name = "Alexandria Cedar-River Learning";

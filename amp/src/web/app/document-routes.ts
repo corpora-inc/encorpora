@@ -171,6 +171,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/school/start/students/?$",
   "^/schools/?$",
   "^/schools/continue/?$",
+  "^/schools/eureka-math(?:/[^/]+)?/?$",
   "^/schools/scope-and-sequence/?$",
   "^/schools/trust/?$",
   "^/schools/study/?$",
