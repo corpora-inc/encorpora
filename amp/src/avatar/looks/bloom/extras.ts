@@ -16,10 +16,53 @@ import type { ItemFor, RewardItem } from "../../../rewards/catalog";
 import type { LookContext } from "../../look";
 import { glowSprite, groundGlow, sparkles } from "../../kit/fx";
 import { box, seeded } from "../../kit/shapes";
-import { ball, limb, puffed, ring, stroke, turned } from "./forms";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
+import { ball, limb, puffed, ring, soft, stroke, turned } from "./forms";
 import { facets, mat, shade } from "./materials";
 
 export type Animated = { group: THREE.Group; update(t: number, dt: number): void };
+
+/* A companion is small on screen: on the low tier its parts are built
+   from a handful of triangles each, the whole friend a few hundred. */
+
+/** A round part: a body, a part (an eye, a fin) or a tiny one (a glint). */
+function orb(context: LookContext, r: number, scale: readonly [number, number, number] = [1, 1, 1], size: "body" | "part" | "tiny" = "part", segMul = 1) {
+  if (context.tier !== "low") return ball(facets(context, "fine"), r, scale, segMul);
+  const g = size === "tiny" ? new THREE.IcosahedronGeometry(r, 0) : size === "part" ? new THREE.SphereGeometry(r, 7, 5) : new THREE.SphereGeometry(r, 9, 6);
+  g.scale(...scale);
+  return soft(g);
+}
+/** A thin drawn line: a smile, a stalk. */
+function line(context: LookContext, points: THREE.Vector3[], radius: number) {
+  if (context.tier !== "low") return stroke(facets(context, "fine"), points, radius);
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 5, radius, 4, false);
+}
+/** A flat shape with soft edges: a wing, a fluke, a star. */
+function slab(context: LookContext, shape: THREE.Shape, depth: number, bevel: number) {
+  if (context.tier !== "low") return puffed(facets(context, "fine"), shape, depth, bevel);
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel * 0.8, bevelSegments: 1, curveSegments: 3 });
+  g.translate(0, 0, -depth / 2);
+  g.computeVertexNormals();
+  return g;
+}
+/** A tapered rod from radius r0 at the origin to r1 at `length` up. */
+function stick(context: LookContext, r0: number, r1: number, length: number, segMul = 1) {
+  if (context.tier !== "low") return limb(facets(context, "fine"), r0, r1, length, segMul);
+  const g = new THREE.CylinderGeometry(r1, r0, length, 6);
+  g.translate(0, length / 2, 0);
+  return soft(g);
+}
+/** A flat shape with no thickness on the low tier: a screen, a small star. */
+function face(context: LookContext, shape: THREE.Shape, depth: number, bevel: number) {
+  return context.tier === "low" ? new THREE.ShapeGeometry(shape, 2) : puffed(facets(context, "fine"), shape, depth, bevel);
+}
+/** A thin hoop: a lantern's rib or handle. */
+function hoop(context: LookContext, r: number, tube: number, arc = Math.PI * 2) {
+  if (context.tier !== "low") return ring(facets(context, "fine"), r, tube, [1, 1, 1], arc);
+  const g = new THREE.TorusGeometry(r, tube, 3, 8, arc);
+  g.rotateX(Math.PI / 2);
+  return g;
+}
 
 type Ctx = LookContext;
 type Companion = ItemFor<"companion">;
@@ -28,14 +71,13 @@ type Aura = ItemFor<"aura">;
 /** Two glossy eyes with glints, looking along +z from `at`. Returns the
  * eye groups (scale their y to blink). */
 function eyes(context: Ctx, parent: THREE.Object3D, at: THREE.Vector3, gap: number, r: number, color = "#1b1020") {
-  const FINE = facets(context, "fine");
   const dark = mat(context, { color, stuff: "gloss", rough: 0.15 });
   const shine = mat(context, { color: "#ffffff", stuff: "flat" });
   return [-1, 1].map((side) => {
     const eye = new THREE.Group();
     eye.position.set(at.x + side * gap, at.y, at.z);
-    eye.add(new THREE.Mesh(ball(FINE, r, [1, 1.15, 0.55]), dark));
-    const glint = new THREE.Mesh(ball(FINE, r * 0.34, [1, 1, 0.5], 0.6), shine);
+    eye.add(new THREE.Mesh(orb(context, r, [1, 1.15, 0.55]), dark));
+    const glint = new THREE.Mesh(orb(context, r * 0.34, [1, 1, 0.5], "tiny", 0.6), shine);
     glint.position.set(r * 0.32, r * 0.4, r * 0.42);
     eye.add(glint);
     parent.add(eye);
@@ -69,20 +111,22 @@ function paperBird(context: Ctx, item: Companion): Animated {
   const paper = mat(context, { color: c.main, stuff: "cloth", rough: 0.8 });
   const fold = mat(context, { color: shade(c.main, -0.08), stuff: "cloth", rough: 0.8 });
   const beakColor = mat(context, { color: c.second ?? "#ff8f6b", stuff: "plastic", rough: 0.45 });
-  const chest = new THREE.Mesh(ball(FINE, 0.06, [0.85, 0.8, 1.15]), paper);
+  const chest = new THREE.Mesh(orb(context, 0.06, [0.85, 0.8, 1.15], "body"), paper);
   body.add(chest);
   const head = new THREE.Group();
   head.position.set(0, 0.05, 0.045);
   body.add(head);
-  head.add(new THREE.Mesh(ball(FINE, 0.042), paper));
-  const beak = new THREE.Mesh(limb(FINE, 0.014, 0.002, 0.028), beakColor);
+  head.add(new THREE.Mesh(orb(context, 0.042, [1, 1, 1], "body"), paper));
+  const beak = new THREE.Mesh(stick(context, 0.014, 0.002, 0.028), beakColor);
   beak.rotation.x = Math.PI / 2;
   beak.position.set(0, -0.004, 0.034);
   head.add(beak);
-  const lids = eyes(context, head, new THREE.Vector3(0, 0.01, 0.034), 0.019, 0.0085);
+  // On the head's surface, turned out a little: seen from the side too.
+  const lids = eyes(context, head, new THREE.Vector3(0, 0.01, 0.036), 0.021, 0.0092);
+  for (const e of lids) e.rotation.y = e.position.x > 0 ? 0.5 : -0.5;
   // Cheeks: a warm dot each side.
   for (const s of [-1, 1]) {
-    const cheek = new THREE.Mesh(ball(FINE, 0.007, [1, 0.7, 0.4]), beakColor);
+    const cheek = new THREE.Mesh(orb(context, 0.007, [1, 0.7, 0.4], "tiny"), beakColor);
     cheek.position.set(s * 0.027, -0.008, 0.03);
     head.add(cheek);
   }
@@ -95,7 +139,7 @@ function paperBird(context: Ctx, item: Companion): Animated {
   const wings = [-1, 1].map((s) => {
     const hinge = new THREE.Group();
     hinge.position.set(s * 0.04, 0.01, 0);
-    const wing = new THREE.Mesh(puffed(FINE, wingShape, 0.007, 0.005), s < 0 ? fold : paper);
+    const wing = new THREE.Mesh(slab(context, wingShape, 0.007, 0.005), s < 0 ? fold : paper);
     // Tilted toward the viewer, so the wing reads as a shape, not an edge.
     wing.rotation.set(Math.PI / 2 - 0.9, 0, 0);
     wing.scale.x = s;
@@ -110,7 +154,7 @@ function paperBird(context: Ctx, item: Companion): Animated {
   tailShape.quadraticCurveTo(0, -0.07, 0.03, -0.06);
   tailShape.lineTo(0.012, 0);
   tailShape.closePath();
-  const tail = new THREE.Mesh(puffed(FINE, tailShape, 0.005, 0.003), fold);
+  const tail = new THREE.Mesh(slab(context, tailShape, 0.005, 0.003), fold);
   tail.rotation.x = -Math.PI / 2 - 0.5;
   tail.position.set(0, 0.0, -0.06);
   body.add(tail);
@@ -138,9 +182,9 @@ function firefly(context: Ctx, item: Companion): Animated {
   const c = item.art.colors;
   const accent = c.accent ?? "#fff27a";
   const shell = mat(context, { color: c.main, stuff: "plastic", rough: 0.35 });
-  body.add(new THREE.Mesh(ball(FINE, 0.05, [1, 0.95, 1]), shell));
+  body.add(new THREE.Mesh(orb(context, 0.05, [1, 0.95, 1], "body"), shell));
   const glowMat = mat(context, { color: accent, emissive: accent, glow: 1.6 + item.art.glow * 0.4, stuff: "plastic" });
-  const tail = new THREE.Mesh(ball(FINE, 0.042, [0.95, 0.9, 1.1]), glowMat);
+  const tail = new THREE.Mesh(orb(context, 0.042, [0.95, 0.9, 1.1], "body"), glowMat);
   tail.position.set(0, -0.012, -0.055);
   body.add(tail);
   const halo = glowSprite(accent, 0.34, 0.55);
@@ -148,28 +192,64 @@ function firefly(context: Ctx, item: Companion): Animated {
   body.add(halo);
   const lids = eyes(context, body, new THREE.Vector3(0, 0.012, 0.044), 0.02, 0.011);
   const smile = new THREE.Mesh(
-    stroke(FINE, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.008, -0.004 * (1 - u * u), 0)), 0.0022),
+    line(context, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.008, -0.004 * (1 - u * u), 0)), 0.0022),
     mat(context, { color: "#1b1020", stuff: "plastic" }),
   );
   smile.position.set(0, -0.01, 0.049);
   body.add(smile);
   for (const s of [-1, 1]) {
     const stalk = new THREE.Mesh(
-      stroke(FINE, [new THREE.Vector3(s * 0.012, 0.045, 0.02), new THREE.Vector3(s * 0.022, 0.07, 0.03), new THREE.Vector3(s * 0.03, 0.082, 0.02)], 0.0025),
+      line(context, [new THREE.Vector3(s * 0.012, 0.045, 0.02), new THREE.Vector3(s * 0.022, 0.07, 0.03), new THREE.Vector3(s * 0.03, 0.082, 0.02)], 0.0025),
       shell,
     );
     body.add(stalk);
-    const tip = new THREE.Mesh(ball(FINE, 0.007), glowMat);
+    const tip = new THREE.Mesh(orb(context, 0.007, [1, 1, 1], "tiny"), glowMat);
     tip.position.set(s * 0.03, 0.082, 0.02);
     body.add(tip);
   }
-  const wingMat = mat(context, { color: "#e8f4ff", stuff: "gloss", opacity: 0.45, side: THREE.DoubleSide });
+  // Wings of light: two teardrops a side, see-through and glowing faintly
+  // in the tail's colour, brighter where they overlap.
+  // Clear in the middle, bright at the rim, a vein down the centre: the
+  // light reads as a wing, the child shows through it.
+  const wingMat = new THREE.ShaderMaterial({
+    uniforms: { uC: { value: new THREE.Color(accent).lerp(new THREE.Color("#ffffff"), 0.6) }, uO: { value: 1 } },
+    vertexShader: `varying vec2 vS; void main(){ vS = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uC; uniform float uO; varying vec2 vS;
+      void main(){
+        vec2 q = (vS - vec2(0.024, 0.036)) / vec2(0.022, 0.036);
+        float r = length(q);
+        float rim = smoothstep(0.5, 0.95, r);
+        float vein = exp(-pow((q.x - q.y * 0.35) * 7.0, 2.0)) * smoothstep(1.0, 0.2, r);
+        float a = (0.14 + 0.55 * rim + 0.4 * vein) * uO;
+        gl_FragColor = vec4(uC, a);
+        #include <colorspace_fragment>
+      }`,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  wingMat.userData.own = true;
+  const teardrop = new THREE.Shape();
+  teardrop.moveTo(0, 0);
+  teardrop.bezierCurveTo(0.032, 0.004, 0.056, 0.046, 0.032, 0.066);
+  teardrop.bezierCurveTo(0.012, 0.078, -0.006, 0.034, 0, 0);
+  const wingGeo = new THREE.ShapeGeometry(teardrop, context.tier === "low" ? 3 : 8).rotateX(-Math.PI / 2);
   const wings = [-1, 1].map((s) => {
     const hinge = new THREE.Group();
-    hinge.position.set(s * 0.02, 0.04, -0.01);
-    const wing = new THREE.Mesh(ball(FINE, 0.04, [0.55, 0.12, 1]), wingMat);
-    wing.position.set(s * 0.022, 0.004, -0.02);
-    hinge.add(wing);
+    hinge.position.set(s * 0.02, 0.042, -0.006);
+    for (const [size, sweep, tilt] of [[1.4, 0.35, 0.25], [1, 0.95, 0.1]] as const) {
+      const wing = new THREE.Mesh(wingGeo, wingMat);
+      wing.scale.set(s * size, size, size);
+      wing.rotation.set(tilt, s * sweep, 0);
+      wing.renderOrder = 3;
+      hinge.add(wing);
+    }
+    // A soft light around each pair, so the wings read as glowing.
+    const shine = glowSprite(accent, 0.2, 0.35);
+    shine.position.set(s * 0.05, 0.02, -0.03);
+    hinge.add(shine);
     body.add(hinge);
     return { hinge, s };
   });
@@ -178,6 +258,7 @@ function firefly(context: Ctx, item: Companion): Animated {
     group: g,
     update(t) {
       for (const w of wings) w.hinge.rotation.z = w.s * (0.3 + 0.4 * Math.sin(t * 24));
+      wingMat.uniforms.uO!.value = 0.85 + 0.15 * Math.sin(t * 3 + 1);
       body.position.set(Math.sin(t * 0.9) * 0.02, Math.sin(t * 2.6) * 0.014, 0);
       body.rotation.y = Math.sin(t * 0.6) * 0.4;
       const pulse = 0.5 + 0.5 * Math.sin(t * 3);
@@ -198,7 +279,7 @@ function cubeBot(context: Ctx, item: Companion): Animated {
   const c = item.art.colors;
   const accent = c.accent ?? "#43f0ff";
   const shellMat = mat(context, { color: c.main, stuff: "plastic", rough: 0.32 });
-  const head = new THREE.Mesh(box({ seg: FINE.seg, flat: false }, 0.12, 0.1, 0.1, 0.03), shellMat);
+  const head = new THREE.Mesh(context.tier === "low" ? new RoundedBoxGeometry(0.12, 0.1, 0.1, 1, 0.0299) : box({ seg: FINE.seg, flat: false }, 0.12, 0.1, 0.1, 0.03), shellMat);
   body.add(head);
   const screenShape = new THREE.Shape();
   screenShape.moveTo(-0.04, -0.028);
@@ -210,29 +291,29 @@ function cubeBot(context: Ctx, item: Companion): Animated {
   screenShape.quadraticCurveTo(-0.048, 0.028, -0.048, 0.02);
   screenShape.lineTo(-0.048, -0.02);
   screenShape.quadraticCurveTo(-0.048, -0.028, -0.04, -0.028);
-  const screen = new THREE.Mesh(puffed(FINE, screenShape, 0.003, 0.002), mat(context, { color: c.second ?? "#2a2350", stuff: "gloss" }));
+  const screen = new THREE.Mesh(face(context, screenShape, 0.003, 0.002), mat(context, { color: c.second ?? "#2a2350", stuff: "gloss" }));
   screen.position.z = 0.05;
   body.add(screen);
   const glow = mat(context, { color: accent, emissive: accent, glow: 1.5 + item.art.glow * 0.4, stuff: "plastic" });
   const lights = [-1, 1].map((s) => {
-    const e = new THREE.Mesh(ball(FINE, 0.009, [1, 1.3, 0.5]), glow);
+    const e = new THREE.Mesh(orb(context, 0.009, [1, 1.3, 0.5]), glow);
     e.position.set(s * 0.019, 0.004, 0.055);
     body.add(e);
     return e;
   });
-  const mouth = new THREE.Mesh(stroke(FINE, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.01, -0.004 * (1 - u * u), 0)), 0.0026), glow);
+  const mouth = new THREE.Mesh(line(context, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.01, -0.004 * (1 - u * u), 0)), 0.0026), glow);
   mouth.position.set(0, -0.013, 0.055);
   body.add(mouth);
   for (const s of [-1, 1]) {
-    const ear = new THREE.Mesh(limb(FINE, 0.016, 0.016, 0.01), mat(context, { color: shade(c.main, -0.15), stuff: "plastic" }));
+    const ear = new THREE.Mesh(stick(context, 0.016, 0.016, 0.01), mat(context, { color: shade(c.main, -0.15), stuff: "plastic" }));
     ear.rotation.z = (s * Math.PI) / 2;
     ear.position.set(s * 0.06, 0, 0);
     body.add(ear);
   }
-  const antenna = new THREE.Mesh(limb(FINE, 0.004, 0.004, 0.035), shellMat);
+  const antenna = new THREE.Mesh(stick(context, 0.004, 0.004, 0.035), shellMat);
   antenna.position.y = 0.05;
   body.add(antenna);
-  const bulb = new THREE.Mesh(ball(FINE, 0.011), glow);
+  const bulb = new THREE.Mesh(orb(context, 0.011), glow);
   bulb.position.y = 0.09;
   body.add(bulb);
   const halo = glowSprite(accent, 0.16, 0.6);
@@ -266,38 +347,42 @@ function lantern(context: Ctx, item: Companion): Animated {
   const accent = c.accent ?? "#ff9a3c";
   const paper = mat(context, { color: c.main, emissive: accent, glow: 0.6 + item.art.glow * 0.25, stuff: "plastic", rough: 0.7 });
   const trim = mat(context, { color: c.second ?? "#3b2a5a", stuff: "plastic", rough: 0.5 });
-  body.add(new THREE.Mesh(ball(FINE, 0.07, [1, 0.88, 1], 1.2), paper));
+  body.add(new THREE.Mesh(orb(context, 0.07, [1, 0.88, 1], "body", 1.2), paper));
   // Ribs round the paper.
   for (let i = 0; i < 3; i++) {
     const y = -0.03 + i * 0.03;
     const r = Math.sqrt(Math.max(0, 1 - (y / (0.07 * 0.88)) ** 2)) * 0.071;
-    const rib = new THREE.Mesh(ring(FINE, r, 0.0028), mat(context, { color: shade(c.main, -0.12), stuff: "plastic" }));
+    const rib = new THREE.Mesh(hoop(context, r, 0.0028), mat(context, { color: shade(c.main, -0.12), stuff: "plastic" }));
     rib.position.y = y;
     body.add(rib);
   }
   for (const s of [-1, 1]) {
-    const cap = new THREE.Mesh(turned(FINE, [[0, 0], [0.034, 0.0], [0.036, 0.012], [0, 0.014]], 1, 0.8, 6), trim);
+    const cap = new THREE.Mesh(
+      context.tier === "low" ? new THREE.CylinderGeometry(0.036, 0.034, 0.014, 8).translate(0, 0.007, 0) : turned(FINE, [[0, 0], [0.034, 0.0], [0.036, 0.012], [0, 0.014]], 1, 0.8, 6),
+      trim,
+    );
     cap.position.y = s > 0 ? 0.056 : -0.07;
     body.add(cap);
   }
-  const handle = new THREE.Mesh(ring(FINE, 0.02, 0.0035, [1, 1, 1], Math.PI), trim);
+  const handle = new THREE.Mesh(hoop(context, 0.02, 0.0035, Math.PI), trim);
   handle.rotation.set(Math.PI / 2, 0, 0);
   handle.position.y = 0.07;
   body.add(handle);
-  const tassel = new THREE.Mesh(limb(FINE, 0.008, 0.003, 0.03), mat(context, { color: accent, stuff: "cloth" }));
+  const tassel = new THREE.Mesh(stick(context, 0.008, 0.003, 0.03), mat(context, { color: accent, stuff: "cloth" }));
   tassel.position.y = -0.1;
   body.add(tassel);
   const ink = mat(context, { color: c.second ?? "#3b2a5a", stuff: "plastic" });
   // Content, closed eyes and a small smile, drawn on the paper.
   const arcs = [-1, 1].map((s) => {
-    const a = new THREE.Mesh(stroke(FINE, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.008, 0.004 * (1 - u * u), 0)), 0.0022), ink);
-    a.position.set(s * 0.02, 0.008, 0.062);
+    const a = new THREE.Mesh(line(context, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.008, 0.004 * (1 - u * u), 0)), 0.0022), ink);
+    // On the paper's surface (an ellipsoid 0.07 round, 0.88 tall).
+    a.position.set(s * 0.02, 0.008, 0.0685);
     a.rotation.y = s * 0.3;
     body.add(a);
     return a;
   });
-  const smile = new THREE.Mesh(stroke(FINE, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.009, -0.005 * (1 - u * u), 0)), 0.0022), ink);
-  smile.position.set(0, -0.012, 0.064);
+  const smile = new THREE.Mesh(line(context, [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.009, -0.005 * (1 - u * u), 0)), 0.0022), ink);
+  smile.position.set(0, -0.012, 0.0705);
   body.add(smile);
   const halo = glowSprite(accent, 0.42, 0.5);
   body.add(halo);
@@ -323,15 +408,15 @@ function starWhale(context: Ctx, item: Companion): Animated {
   const accent = c.accent ?? "#ffe27a";
   const skin = mat(context, { color: c.main, stuff: "plastic", rough: 0.4 });
   const belly = mat(context, { color: c.second ?? "#9fd8ff", stuff: "plastic", rough: 0.45 });
-  const main = new THREE.Mesh(ball(FINE, 0.065, [0.9, 0.82, 1.35], 1.2), skin);
+  const main = new THREE.Mesh(orb(context, 0.065, [0.9, 0.82, 1.35], "body", 1.2), skin);
   body.add(main);
-  const under = new THREE.Mesh(ball(FINE, 0.058, [0.78, 0.62, 1.2]), belly);
+  const under = new THREE.Mesh(orb(context, 0.058, [0.78, 0.62, 1.2], "body"), belly);
   under.position.set(0, -0.018, 0.012);
   body.add(under);
   const tail = new THREE.Group();
   tail.position.set(0, 0.006, -0.08);
   body.add(tail);
-  const stem = new THREE.Mesh(limb(FINE, 0.026, 0.014, 0.04), skin);
+  const stem = new THREE.Mesh(stick(context, 0.026, 0.014, 0.04), skin);
   stem.rotation.x = -Math.PI / 2;
   tail.add(stem);
   const fluke = new THREE.Shape();
@@ -340,12 +425,12 @@ function starWhale(context: Ctx, item: Companion): Animated {
   fluke.quadraticCurveTo(0.03, 0.03, 0, 0.012);
   fluke.quadraticCurveTo(-0.03, 0.03, -0.05, 0.03);
   fluke.quadraticCurveTo(-0.03, 0.006, 0, 0);
-  const flukes = new THREE.Mesh(puffed(FINE, fluke, 0.006, 0.004), skin);
+  const flukes = new THREE.Mesh(slab(context, fluke, 0.006, 0.004), skin);
   flukes.rotation.x = -Math.PI / 2;
   flukes.position.z = -0.035;
   tail.add(flukes);
   const fins = [-1, 1].map((s) => {
-    const fin = new THREE.Mesh(ball(FINE, 0.022, [1.3, 0.25, 0.7]), skin);
+    const fin = new THREE.Mesh(orb(context, 0.022, [1.3, 0.25, 0.7]), skin);
     fin.position.set(s * 0.06, -0.02, 0.02);
     fin.rotation.z = s * -0.5;
     body.add(fin);
@@ -363,7 +448,7 @@ function starWhale(context: Ctx, item: Companion): Animated {
   }
   const random = seeded(12);
   for (let i = 0; i < 5; i++) {
-    const s = new THREE.Mesh(puffed(FINE, starShape, 0.002, 0.0015), starMat);
+    const s = new THREE.Mesh(face(context, starShape, 0.002, 0.0015), starMat);
     const a = -0.6 + random() * 1.2;
     const z = -0.05 + i * 0.025;
     s.position.set(Math.sin(a) * 0.05, 0.048 - Math.abs(a) * 0.01, z);
@@ -406,19 +491,24 @@ function starWhale(context: Ctx, item: Companion): Animated {
 
 export function buildCompanion(context: Ctx, item: RewardItem): Animated {
   const friend = item as Companion;
-  switch (friend.art.shape) {
-    case "firefly":
-      return firefly(context, friend);
-    case "cube-bot":
-      return cubeBot(context, friend);
-    case "lantern":
-      return lantern(context, friend);
-    case "star-whale":
-      return starWhale(context, friend);
-    case "paper-bird":
-    default:
-      return paperBird(context, friend);
-  }
+  const made = (() => {
+    switch (friend.art.shape) {
+      case "firefly":
+        return firefly(context, friend);
+      case "cube-bot":
+        return cubeBot(context, friend);
+      case "lantern":
+        return lantern(context, friend);
+      case "star-whale":
+        return starWhale(context, friend);
+      case "paper-bird":
+      default:
+        return paperBird(context, friend);
+    }
+  })();
+  // A size up from a hand's span: a friend's face reads on a phone.
+  made.group.scale.multiplyScalar(1.15);
+  return made;
 }
 
 /* ---------- auras ---------- */
@@ -459,8 +549,8 @@ function column(context: Ctx, a: THREE.ColorRepresentation, b: THREE.ColorRepres
 function crystals(context: Ctx, count: number, radius: number, colors: THREE.ColorRepresentation[], seed: number) {
   const n = Math.max(4, Math.round(count * context.settings.particles));
   const FINE = facets(context, "fine");
-  const geometry = limb(FINE, 0.03, 0.004, 0.08, 0.6);
-  geometry.translate(0, -0.04, 0);
+  // On low a cut gem of eight faces; above it a smooth, rounded one.
+  const geometry = context.tier === "low" ? new THREE.OctahedronGeometry(0.03, 0).scale(0.9, 1.4, 0.9) : limb(FINE, 0.03, 0.004, 0.08, 0.6).translate(0, -0.04, 0);
   const material = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.15, metalness: 0.1, emissive: new THREE.Color(colors[0]!), emissiveIntensity: 0.6, transparent: true, opacity: 0.9 });
   material.userData.own = true;
   const inst = new THREE.InstancedMesh(geometry, material, n);

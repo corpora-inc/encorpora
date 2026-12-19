@@ -458,14 +458,15 @@ export class AvatarView {
     let dist = base.dist;
     let lift = 0;
     // A tall stage (a tablet's, a desktop's) shows the whole child and cuts
-    // in for a change. A short one (a phone's pinned stage: wider than
-    // tall and under 360 px) frames spans of the child that fill its
-    // height: head to knees, the face large, as it rests; the whole child
-    // for bottoms, shoes and places; head and shoulders for hair, hats,
-    // faces and glasses (span below).
+    // in for a change. A wide one frames spans of the child that fill its
+    // height (span below): the whole child for bottoms, shoes and places;
+    // head and shoulders for hair, hats, faces and glasses; and at rest,
+    // on a short stage (a phone's pinned one, under 360 px), head to knees
+    // with the face large, on a larger one the whole child.
     const tall = aspect < 0.9;
-    const focus: Focus = shot.active ? shot.focus : "full";
-    const short = !tall && this.cssHeight < 360 && this.span(focus, tanV, aspect, tmpV);
+    let focus: Focus = shot.active ? shot.focus : "full";
+    if (!tall && focus === "full" && this.cssHeight >= 360) focus = "wide";
+    const short = !tall && this.span(focus, tanV, aspect, tmpV);
     if (short) {
       target = tmpV;
       dist = this.spanDist;
@@ -601,7 +602,7 @@ export class AvatarView {
       case "feet":
       case "legs":
       case "wide":
-        low = feet - 0.06;
+        low = feet - 0.11; // the soles and their shadow clear the edge
         break;
       case "friend": {
         if (!character.puppet.friend) break;
