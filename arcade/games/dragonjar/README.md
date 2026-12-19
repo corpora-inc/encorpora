@@ -30,7 +30,8 @@ meets its twin counts twice, then three times) plus one for every three
 drops in a row that each made a merge (the **streak**). Merges fill the
 **magic** ring, faster in a chain. A full ring gives one power: **pop** (the
 creature it lands on is gone), **rainbow** (it becomes the creature it lands
-on, and the two merge), or **shrink** (one kind smaller). Tap the ring to put
+on, and the two merge), or **shrink** (one kind smaller). While a Dragon Egg is in the
+jar, the power is always a rainbow: one rainbow on an egg hatches its dragon. Tap the ring to put
 the power in the cloud; tap again to take it back. Every creature in the jar
 watches the cloud, and its eyes go wide when the cloud is over its twin.
 

@@ -122,6 +122,18 @@ test("magic fills with merges and gives one power; holding it, magic waits", () 
   assert.equal(game.magic, 0)
 })
 
+test("an egg in the jar calls a rainbow", () => {
+  for (const seed of [1, 2, 3, 4, 5]) {
+    const game = new Game({ jar: pantry, seed })
+    place(game, EGG, pantry.width - radiusOf(EGG) - 0.1)
+    game.magic = MAGIC_FULL - 1
+    place(game, 0, 1)
+    place(game, 0, 1 + radiusOf(0) * 2 + 0.01)
+    run(game, 1)
+    assert.equal(game.held, "rainbow", `seed ${seed}`)
+  }
+})
+
 test("a power is put in the dropper and taken back; the creature that waited comes back", () => {
   const game = new Game({ jar: pantry, seed: 2 })
   game.held = "pop"

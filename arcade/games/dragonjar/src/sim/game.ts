@@ -361,7 +361,9 @@ export class Game {
       this.magic = Math.min(MAGIC_FULL, this.magic + this.chain)
       if (this.magic >= MAGIC_FULL && this.held === null && !this.armed) {
         this.magic = 0
-        this.held = POWERS[this.rng.pick(POWER_WEIGHTS)] as PowerKind
+        // An egg in the jar calls a rainbow: one rainbow on an egg hatches its dragon.
+        const egg = this.phys.bodies.some((b) => !b.dead && b.tier === EGG)
+        this.held = egg ? "rainbow" : (POWERS[this.rng.pick(POWER_WEIGHTS)] as PowerKind)
         this.events.push({ type: "power-ready", power: this.held })
       }
     }
