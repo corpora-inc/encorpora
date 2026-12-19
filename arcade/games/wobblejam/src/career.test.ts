@@ -160,8 +160,8 @@ test("arenas, modes and rivals open as rounds are played; rivals rank up as they
 })
 
 test("every trophy can be won, and the book has a stamp for each rival in each arena", () => {
-  assert.equal(TROPHIES.length, 16)
-  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 16)
+  assert.equal(TROPHIES.length, 17)
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 17)
   assert.equal(BOOK_SIZE, RIVAL_ORDER.length * ARENA_ORDER.length)
 })
 

@@ -3,7 +3,7 @@
 // come to know. Their bodies live here (the simulation reads them); how each
 // one thinks is in bots.ts.
 
-export type CastId = "you" | "gobbo" | "fizz" | "bonko" | "clank" | "zigzag" | "gloop" | "snoot" | "wob"
+export type CastId = "you" | "gobbo" | "fizz" | "bonko" | "clank" | "zigzag" | "gloop" | "snoot" | "wob" | "pip"
 
 export type Body = {
   /** Radius in metres. */
@@ -122,6 +122,14 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
     body: body({ r: 0.54, mass: 1, speed: 1.04 }),
     mind: mind({ greed: 0.8, aggression: 0.9, fear: 0.45, scavenge: 1.4, grudge: 2, memory: 30, cunning: 0.6, windup: 0.5, counter: 0.4, shadow: 1.4 }),
     colors: { body: "#f08ab4", belly: "#ffe0ee", accent: "#b04a7a", dark: "#4a1430" },
+  },
+  pip: {
+    id: "pip",
+    name: "Pip",
+    line: "A moon moth. Only out for the daily. Jellies drift to it.",
+    body: body({ r: 0.5, mass: 0.9, speed: 1.06 }),
+    mind: mind({ greed: 1.5, aggression: 0.5, fear: 0.9, scavenge: 1.2, grudge: 0.5, memory: 6, cunning: 0.5, windup: 0.35, counter: 0.3 }),
+    colors: { body: "#c9b8ff", belly: "#f4efff", accent: "#7a5ad8", dark: "#2c1a66" },
   },
   wob: {
     id: "wob",

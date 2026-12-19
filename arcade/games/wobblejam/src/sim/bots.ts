@@ -24,6 +24,8 @@ import { type Personality, RIVALS, type CastId } from "./cast.ts"
 import type { InputSource } from "./match.ts"
 import { range, rand, type Stream } from "./rng.ts"
 import {
+  AGAIN_COOL,
+  AGAIN_WINDOW,
   arenaOf,
   CHARGE_FULL,
   type Critter,
@@ -38,6 +40,7 @@ import {
   type State,
   standings,
   TICK_HZ,
+  windy,
   worth,
 } from "./sim.ts"
 
@@ -96,6 +99,12 @@ export type BotMemory = {
   rest: number
   /** Bonks landed, to see a new one. */
   bonks: number
+  /** A trick under way: ticks left of it, and its heading (Fizz's hop, Gobbo's slurp). */
+  trick: number
+  tx: number
+  ty: number
+  /** Zigzag means to bank this dash off a wall. */
+  bank: boolean
 }
 
 export type BotOptions = {
@@ -110,6 +119,8 @@ export type BotOptions = {
   readonly gentle?: boolean
   /** How far it pushes the stick, 0 to 1 (a young child's pilot pushes less). */
   readonly pace?: number
+  /** How readily it uses its trick, 0 to 1 (rank 3: always). 0 or absent: it has none. */
+  readonly trick?: number
 }
 
 export type Intent = { readonly target: number; readonly kind: Goal["kind"]; readonly fresh: boolean }
@@ -138,14 +149,22 @@ export class Bot implements InputSource {
       stomping: false,
       rest: 0,
       bonks: 0,
+      trick: 0,
+      tx: 0,
+      ty: 0,
+      bank: false,
     }
+    this.memory.trick ??= 0
+    this.memory.tx ??= 0
+    this.memory.ty ??= 0
+    this.memory.bank ??= false
   }
 
-  static forRival(cast: CastId, level: number, seed: number, child: number, assist: number, gentle = false): Bot {
+  static forRival(cast: CastId, level: number, seed: number, child: number, assist: number, gentle = false, trick = false): Bot {
     const rival = RIVALS[cast as Exclude<CastId, "you">]
     if (!rival) throw new Error(`no rival called ${cast}`)
     // The first round's rival ambles: the child should win it, and learn.
-    return new Bot({ mind: rival.mind, skill: rivalSkill(level), seed, child, assist, gentle, ...(gentle ? { pace: 0.55 } : {}) })
+    return new Bot({ mind: rival.mind, skill: rivalSkill(level), seed, child, assist, gentle, ...(gentle ? { pace: 0.55 } : {}), ...(trick ? { trick: trickUse(level) } : {}) })
   }
 
   save(): unknown {
@@ -181,7 +200,14 @@ export class Bot implements InputSource {
     // A bonk landed on the one it had a grudge against: even now.
     if (me.st.bonks > m.bonks) {
       m.bonks = me.st.bonks
-      if (m.goal.kind === "hunt") m.grudge[m.goal.target] = (m.grudge[m.goal.target] ?? 0) * 0.2
+      const again = me.trick && me.cast === "bonko" && me.tt > AGAIN_COOL - 10 && m.goal.kind === "hunt" && rand(m.rng) < (o.trick ?? 0)
+      if (again && m.goal.kind === "hunt") {
+        // Bonko's trick: straight back in for a second bonk.
+        m.goal = { kind: "hunt", target: m.goal.target, charge: 10 }
+        m.rest = 0
+        m.locked = 0
+        m.think = AGAIN_WINDOW
+      } else if (m.goal.kind === "hunt") m.grudge[m.goal.target] = (m.grudge[m.goal.target] ?? 0) * 0.2
     }
     const fade = Math.exp(-1 / (o.mind.memory * TICK_HZ))
     for (let i = 0; i < m.grudge.length; i++) m.grudge[i] = (m.grudge[i] as number) * fade
@@ -198,8 +224,21 @@ export class Bot implements InputSource {
       m.seenIn = Math.max(4, o.skill.react + (childAttack ? Math.round(o.assist * 18) : 0) + Math.round(range(m.rng, 0, 6)))
     } else if (threat < 0) m.seen = -1
     if (m.seen >= 0 && m.seenIn > 0) m.seenIn -= 1
+    if (m.seen >= 0 && m.seenIn === 0 && me.trick && me.cast === "fizz" && me.tt === 0 && me.cool === 0 && me.charge === 0 && rand(m.rng) < (o.trick ?? 0)) {
+      // Fizz's trick: a hop sideways, out of the line of the charge.
+      const f = state.cs[m.seen] as Critter
+      const side = f.fx * (me.y - f.y) - f.fy * (me.x - f.x) >= 0 ? 1 : -1
+      m.tx = -f.fy * side
+      m.ty = f.fx * side
+      m.trick = 2
+      m.seenIn = -1
+    }
     if (m.seen >= 0 && m.seenIn === 0 && m.goal.kind !== "flee" && !(m.goal.kind === "hunt" && m.goal.target === m.seen && me.charge > 0)) {
-      if (rand(m.rng) < o.mind.counter * 0.6 && me.cool === 0 && !o.gentle) {
+      if (me.trick && me.cast === "clank" && me.cool === 0 && rand(m.rng) < (o.trick ?? 0)) {
+        // Clank's trick: shell up, facing the charge, and hold it until the bonk comes.
+        m.goal = { kind: "hunt", target: m.seen, charge: CHARGE_FULL + 6 }
+        m.locked = 0
+      } else if (rand(m.rng) < o.mind.counter * 0.6 && me.cool === 0 && !o.gentle) {
         m.goal = { kind: "hunt", target: m.seen, charge: 6 + Math.round(range(m.rng, 0, 6)) }
         m.locked = 0
       } else if (o.mind.fear + 0.3 + (state.left < 15 * TICK_HZ && standings(state)[0]?.id === me.id ? (o.skill.clutch ?? 0) : 0) > rand(m.rng) * 1.6) {
@@ -349,7 +388,7 @@ export class Bot implements InputSource {
       let near = 0
       for (const c of state.cs) if (c.team !== me.team && inPlay(c) && Math.hypot(c.x - me.x, c.y - me.y) - c.r - me.r < 2.8) near += c.stack.length >= 3 ? 1 : 0
       // Not in the first seconds: the stomp reaches all round, and a new child may walk into it.
-      m.stomping = (near >= 2 || (near === 1 && rand(m.rng) < 0.2)) && (o.child < 0 || played >= SAFE_START)
+      m.stomping = (near >= 2 || (near === 1 && rand(m.rng) < (state.angry ? 0.55 : 0.2))) && (o.child < 0 || played >= SAFE_START)
     }
 
     // Snoot's habit: with nothing better on, keep close behind the tallest tower.
@@ -359,6 +398,7 @@ export class Bot implements InputSource {
 
     if (best.kind === "hunt" && (m.goal.kind !== "hunt" || m.goal.target !== best.target)) {
       m.locked = 0
+      m.bank = me.trick && me.cast === "zigzag" && rand(m.rng) < 0.6 * (o.trick ?? 0)
       const childTarget = best.target === o.child
       m.aimErr = range(m.rng, -1, 1) * Math.max(0.03, o.skill.aim + (childTarget ? o.assist * 0.3 : 0))
       m.fumble = rand(m.rng) < (childTarget ? Math.max(0.03, 0.12 + o.assist * 0.25) : 0.1)
@@ -378,6 +418,22 @@ export class Bot implements InputSource {
     let charge = false
     let pace = 1
     const g = m.goal
+
+    if (m.trick > 0) {
+      m.trick -= 1
+      if (me.cast === "fizz") return { x: m.tx, y: m.ty, charge: m.trick > 0 }
+      // Gobbo's slurp: stand and breathe in, then let go toward the nearest jelly.
+      const p = nearestLoose(state, me)
+      if (m.trick === 0 || this.threat(state, me) >= 0) {
+        m.trick = 0
+        return { x: p ? (p.x - me.x) * 0.3 : 0, y: p ? (p.y - me.y) * 0.3 : 0, charge: false }
+      }
+      return { x: p ? (p.x - me.x) * 0.05 : 0, y: p ? (p.y - me.y) * 0.05 : 0, charge: true }
+    }
+    if (me.trick && me.cast === "gobbo" && played >= SAFE_START && me.cool === 0 && me.charge === 0 && (g.kind === "grab" || g.kind === "roam") && rand(m.rng) < 0.04 * (o.trick ?? 0) && looseNear(state, me, 3.2) >= 3) {
+      m.trick = Math.round(range(m.rng, 45, 70))
+      return { x: 0, y: 0, charge: true }
+    }
 
     if (me.boss && m.stomping && me.cool === 0) {
       // Rise up and stomp: a long, plain tell.
@@ -438,15 +494,23 @@ export class Bot implements InputSource {
         const err = m.aimErr
         const cos = Math.cos(err)
         const sin = Math.sin(err)
-        const aimX = (c.x + c.vx * lead - me.x) * cos - (c.y + c.vy * lead - me.y) * sin
-        const aimY = (c.x + c.vx * lead - me.x) * sin + (c.y + c.vy * lead - me.y) * cos
+        let gx = c.x + c.vx * lead
+        let gy = c.y + c.vy * lead
+        // Zigzag's trick: aim at the target's reflection in a wall, and bank the dash off it.
+        const banked = m.bank ? bankPoint(state, arena, me, gx, gy, range0) : null
+        if (banked) {
+          gx = banked[0]
+          gy = banked[1]
+        }
+        const aimX = (gx - me.x) * cos - (gy - me.y) * sin
+        const aimY = (gx - me.x) * sin + (gy - me.y) * cos
         if (me.charge > 0) {
           // Winding up: face the target, creep on, let go at the planned moment.
           tx = aimX
           ty = aimY
           pace = 0.5
           const ready = me.charge >= g.charge || (m.fumble && me.charge >= g.charge * 0.5)
-          const inRange = d < range0 * 0.95 + c.r
+          const inRange = (banked ? Math.hypot(gx - me.x, gy - me.y) : d) < range0 * 0.95 + c.r
           const giveUp = d > range0 * 2.2 + 2 || me.charge > g.charge + 50
           const safe = this.lineSafe(state, me, aimX, aimY, played, g.target, range0)
           charge = !((ready && inRange && safe) || giveUp)
@@ -508,7 +572,7 @@ export class Bot implements InputSource {
         ty += s.ny * 1.2 * care
       }
     }
-    if (arena.wind && state.wind.phase > 0 && arena.edge !== "wall" && e > -5) {
+    if (state.wind.phase > 0 && arena.edge !== "wall" && e > -5 && windy(state)) {
       tx -= state.wind.x * (0.6 + care) * (state.wind.phase === 2 ? 1.2 : 0.5)
       ty -= state.wind.y * (0.6 + care) * (state.wind.phase === 2 ? 1.2 : 0.5)
     }
@@ -599,6 +663,61 @@ export function dashRange(me: Critter, charge: number): number {
   const pow = 0.25 + 0.75 * Math.min(1, charge / CHARGE_FULL)
   const speed = (8.5 + 7.5 * pow) * (me.boss ? 0.75 : 1)
   return (speed * (9 + 9 * pow)) / TICK_HZ + me.r
+}
+
+/** How readily a rival at a rank uses its trick. */
+export function trickUse(level: number): number {
+  return level >= 3 ? 1 : level === 2 ? 0.6 : 0.35
+}
+
+function nearestLoose(state: State, me: Critter): Piece | null {
+  let best: Piece | null = null
+  let bestD = 99
+  for (const p of state.ps) {
+    if (p.wash > 0 || p.z > 0.3) continue
+    const d = Math.hypot(p.x - me.x, p.y - me.y)
+    if (d < bestD) {
+      bestD = d
+      best = p
+    }
+  }
+  return best
+}
+
+function looseNear(state: State, me: Critter, within: number): number {
+  let n = 0
+  for (const p of state.ps) if (p.wash === 0 && p.z < 0.3 && Math.hypot(p.x - me.x, p.y - me.y) < within) n += 1
+  return n
+}
+
+/**
+ * Where to aim to bank a dash off a straight wall into (gx, gy): the target
+ * mirrored in the wall, when that path is within reach and the target is near
+ * enough the wall for the glance to find it. Null when no wall serves.
+ */
+function bankPoint(state: State, arena: Arena, me: Critter, gx: number, gy: number, reach: number): [number, number] | null {
+  if (arena.edge !== "wall") return null
+  const hw = (arena.w / 2) * state.shrink - me.r
+  const hd = (arena.d / 2) * state.shrink - me.r
+  let best: [number, number] | null = null
+  let bestD = reach * 1.05
+  for (const [axis, wall] of [
+    ["x", hw],
+    ["x", -hw],
+    ["y", hd],
+    ["y", -hd],
+  ] as const) {
+    const near = axis === "x" ? Math.abs(wall - gx) : Math.abs(wall - gy)
+    if (near > 3) continue
+    const mx = axis === "x" ? 2 * wall - gx : gx
+    const my = axis === "y" ? 2 * wall - gy : gy
+    const d = Math.hypot(mx - me.x, my - me.y)
+    if (d < bestD && d > 2) {
+      bestD = d
+      best = [mx, my]
+    }
+  }
+  return best
 }
 
 function solidNear(state: State, c: Critter): boolean {

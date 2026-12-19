@@ -19,6 +19,52 @@ export const RIVAL_AFTER: Record<string, number> = { gobbo: 0, fizz: 1, bonko: 2
 /** Stars before each perk opens. */
 export const PERK_AFTER: Record<Perk, number> = { sticky: 0, zoomies: 0, bigbonk: 5, magnet: 12, quick: 22, bouncy: 34 }
 
+/**
+ * After the last arena opens (round 11), the rounds keep changing: something
+ * new to meet at least every three rounds through round 30. Rounds finished
+ * before each opens; the round after is the first to have it.
+ */
+export type LaterId =
+  | "rain"
+  | "trick-gobbo"
+  | "night"
+  | "star"
+  | "trick-fizz"
+  | "trick-bonko"
+  | "layouts"
+  | "squeeze"
+  | "trick-clank"
+  | "wob2"
+  | "trick-zigzag"
+  | "breezy"
+  | "trick-gloop"
+  | "trick-snoot"
+
+export const LATER: readonly { readonly id: LaterId; readonly after: number; readonly name: string }[] = [
+  { id: "rain", after: 11, name: "Jelly rain" },
+  { id: "trick-gobbo", after: 12, name: "Gobbo's slurp" },
+  // After 13: Snoot joins (RIVAL_AFTER).
+  { id: "night", after: 14, name: "Night rounds" },
+  { id: "star", after: 15, name: "The big gold jelly" },
+  { id: "trick-fizz", after: 16, name: "Fizz's hop" },
+  { id: "trick-bonko", after: 18, name: "Bonko's double bonk" },
+  { id: "layouts", after: 19, name: "New layouts" },
+  { id: "squeeze", after: 20, name: "The squeeze" },
+  { id: "trick-clank", after: 21, name: "Clank's shell" },
+  { id: "wob2", after: 22, name: "Big Wob gets cross" },
+  { id: "trick-zigzag", after: 24, name: "Zigzag's bank shot" },
+  { id: "breezy", after: 25, name: "Breezy days" },
+  { id: "trick-gloop", after: 27, name: "Gloop's jam" },
+  { id: "trick-snoot", after: 29, name: "Snoot's swipe" },
+]
+
+const LATER_AFTER = new Map(LATER.map((l) => [l.id, l.after]))
+export const laterOpen = (save: SaveData, id: LaterId) => save.rounds >= (LATER_AFTER.get(id) ?? 99)
+/** The round just after this opened: the one where it is sure to show up. */
+export const laterFresh = (save: SaveData, id: LaterId) => save.rounds === LATER_AFTER.get(id)
+/** A rival has learned its trick. */
+export const trickOpen = (save: SaveData, id: string) => LATER_AFTER.has(`trick-${id}` as LaterId) && laterOpen(save, `trick-${id}` as LaterId)
+
 export const arenaOpen = (save: SaveData, id: ArenaId) => save.rounds >= ARENA_AFTER[id]
 export const modeOpen = (save: SaveData, id: ModeId) => save.rounds >= MODE_AFTER[id]
 export const perkOpen = (save: SaveData, id: Perk) => save.rounds >= 1 && save.stars >= PERK_AFTER[id]
@@ -69,6 +115,7 @@ export type TrophyId =
   | "smartest"
   | "comeback"
   | "stars"
+  | "pip"
 
 export const TROPHIES: readonly { readonly id: TrophyId; readonly name: string; readonly how: string }[] = [
   { id: "first-win", name: "First win", how: "Win a round" },
@@ -87,6 +134,7 @@ export const TROPHIES: readonly { readonly id: TrophyId; readonly name: string; 
   { id: "smartest", name: "Top rank", how: "Bring a rival to rank 3" },
   { id: "comeback", name: "Comeback", how: "Win from last at half time" },
   { id: "stars", name: "Starry", how: "Earn 60 stars" },
+  { id: "pip", name: "Moonlit", how: "Beat Pip in the daily" },
 ]
 
 export const trophyBit = (id: TrophyId) => 1 << TROPHIES.findIndex((t) => t.id === id)
@@ -126,7 +174,7 @@ export type News = {
   readonly stamps: readonly { readonly rival: CastId; readonly arena: ArenaId; readonly gold: boolean }[]
   readonly ranks: readonly { readonly rival: CastId; readonly rank: number }[]
   readonly trophies: readonly TrophyId[]
-  readonly opened: readonly { readonly kind: "arena" | "mode" | "rival" | "perk" | "item"; readonly id: string }[]
+  readonly opened: readonly { readonly kind: "arena" | "mode" | "rival" | "perk" | "item" | "later"; readonly id: string }[]
   readonly dailyBest: boolean
   readonly bestScore: boolean
 }
@@ -148,6 +196,7 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
     perks: PERKS.filter((p) => perkOpen(save, p)),
     items: haveKeys(save, owned),
     ranks: new Map(RIVAL_ORDER.map((r) => [r, rankOf(save, r)])),
+    later: LATER.filter((l) => laterOpen(save, l.id)).map((l) => l.id),
   }
 
   // Goals and stars: one a goal, one a win.
@@ -175,7 +224,7 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   const arenaBit = ARENA_ORDER.indexOf(summary.arena)
   let nemesis = ""
   for (const c of state.cs) {
-    if (c.id === child || c.cast === "you" || c.cast === "wob" || c.team === me.team) continue
+    if (c.id === child || c.cast === "you" || c.cast === "wob" || c.cast === "pip" || c.team === me.team) continue
     save.rivals[c.cast] ??= { beats: 0, lost: 0, met: 0 }
     const rec = save.rivals[c.cast] as RivalRecord
     rec.met += 1
@@ -256,9 +305,12 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   award("smartest", RIVAL_ORDER.some((r) => rankOf(save, r) === 3))
   award("comeback", won && log.halfPlace > 0 && log.halfPlace === log.halfOf && log.halfOf > 1)
   award("stars", save.stars >= 60)
+  const pip = state.cs.find((c) => c.cast === "pip")
+  award("pip", pip !== undefined && pip.team !== me.team && (team ? won : placeOf(state, pip.id) > place))
 
   // What opened.
-  const opened: { kind: "arena" | "mode" | "rival" | "perk" | "item"; id: string }[] = []
+  const opened: { kind: "arena" | "mode" | "rival" | "perk" | "item" | "later"; id: string }[] = []
+  for (const l of LATER) if (laterOpen(save, l.id) && !before.later.includes(l.id)) opened.push({ kind: "later", id: l.id })
   for (const id of ARENA_ORDER) if (arenaOpen(save, id) && !before.arenas.includes(id)) opened.push({ kind: "arena", id })
   for (const id of ["scramble", "daily", "buddies", "boss", "splash"] as const) if (modeOpen(save, id) && !before.modes.includes(id)) opened.push({ kind: "mode", id })
   for (const id of rivalsMet(save)) if (!before.rivals.includes(id)) opened.push({ kind: "rival", id })

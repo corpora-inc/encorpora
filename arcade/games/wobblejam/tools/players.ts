@@ -8,7 +8,7 @@
 //   middle   a child who has the idea.
 //   skilled  quick, aims well, lines towers up against walls.
 //
-//     node tools/players.ts [rounds=30] [careers=8]
+//     node tools/players.ts [rounds=30] [careers=8] [clumsy|middle|skilled]
 //
 // Prints, for each, win rate and place by stretch of rounds, the round of the
 // first win, how long the child keeps a tower before the first bonk taken,
@@ -171,5 +171,6 @@ function report(profile: Profile, rounds: number, careers: number): void {
 if (import.meta.main) {
   const rounds = Number(process.argv[2] ?? 30)
   const careers = Number(process.argv[3] ?? 8)
-  for (const p of Object.values(PROFILES)) report(p, rounds, careers)
+  const only = process.argv[4]
+  for (const p of Object.values(PROFILES)) if (!only || p.name === only) report(p, rounds, careers)
 }

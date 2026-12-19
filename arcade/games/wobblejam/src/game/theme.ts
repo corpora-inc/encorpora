@@ -120,4 +120,5 @@ export const MODIFIER_NAMES: Record<Modifier, string> = {
   rain: "Jelly storm",
   quick: "Quick bonks",
   steady: "Steady towers",
+  breezy: "Breezy",
 }

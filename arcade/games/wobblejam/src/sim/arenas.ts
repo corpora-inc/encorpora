@@ -130,6 +130,67 @@ export const ARENAS: Record<ArenaId, Arena> = {
 
 export const ARENA_ORDER: readonly ArenaId[] = ["green", "bloom", "pond", "clouds", "factory"]
 
+/** Each arena's second layout: what changes from the first. Same edge, same rule, a new shape to play. */
+const SECOND: Record<ArenaId, Partial<Arena>> = {
+  // Four stumps in a diamond: more to be pinned on, in the middle of the field.
+  green: {
+    obstacles: [
+      { x: -3.8, y: 0, r: 0.85, kind: "stump" },
+      { x: 3.8, y: 0, r: 0.85, kind: "stump" },
+      { x: 0, y: -3.6, r: 0.85, kind: "stump" },
+      { x: 0, y: 3.6, r: 0.85, kind: "stump" },
+    ],
+  },
+  // A ring of mushrooms round an open middle.
+  bloom: {
+    obstacles: [
+      { x: -3.4, y: 0, r: 0.85, kind: "bumper" },
+      { x: 3.4, y: 0, r: 0.85, kind: "bumper" },
+      { x: 0, y: -3.2, r: 0.85, kind: "bumper" },
+      { x: 0, y: 3.2, r: 0.85, kind: "bumper" },
+      { x: -7.6, y: 0, r: 0.7, kind: "bumper" },
+      { x: 7.6, y: 0, r: 0.7, kind: "bumper" },
+    ],
+  },
+  // Two snowmen out on the ice: something to be pinned on, on a pond.
+  pond: {
+    obstacles: [
+      { x: -4.6, y: 0.6, r: 0.8, kind: "stump" },
+      { x: 4.6, y: -0.6, r: 0.8, kind: "stump" },
+    ],
+  },
+  // Three posts in a triangle.
+  clouds: {
+    obstacles: [
+      { x: -4, y: -2.4, r: 0.7, kind: "stump" },
+      { x: 4, y: -2.4, r: 0.7, kind: "stump" },
+      { x: 0, y: 3.4, r: 0.7, kind: "stump" },
+    ],
+  },
+  // The belts run the other way, along the short sides, and the spoon is shorter.
+  factory: {
+    belts: [
+      { x: -7.2, y: 0, w: 2.2, d: 10, vx: 0, vy: 2.6 },
+      { x: 7.2, y: 0, w: 2.2, d: 10, vx: 0, vy: -2.6 },
+    ],
+    spoon: 3,
+  },
+}
+
+const SECONDS_CACHE = new Map<ArenaId, Arena>()
+
+/** An arena in one of its layouts (0 the first, 1 the second). */
+export function arenaFor(id: ArenaId, layout: 0 | 1 = 0): Arena {
+  const first = ARENAS[id]
+  if (layout === 0) return first
+  let second = SECONDS_CACHE.get(id)
+  if (!second) {
+    second = { ...first, ...SECOND[id] }
+    SECONDS_CACHE.set(id, second)
+  }
+  return second
+}
+
 /**
  * Signed distance from the arena's edge: negative inside, positive outside.
  * `scale` shrinks the arena about its middle (Splash Out closes in).
