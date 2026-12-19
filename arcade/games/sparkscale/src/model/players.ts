@@ -14,14 +14,39 @@
 
 import { advise, best } from "./advisor.ts"
 import { SPECIES } from "./dragons.ts"
-import { awayEarnings, buy, collectAway, greet, metSpecies, move, moveChoices, moveReady, newState, priceOf, purchases, rates, roomCount, type State, setNest, startSession, tick } from "./state.ts"
+import { stationTier } from "./economy.ts"
+import {
+  awayEarnings,
+  buy,
+  catchFirework,
+  collectAway,
+  greet,
+  makeWish,
+  metSpecies,
+  move,
+  moveChoices,
+  moveReady,
+  newState,
+  priceOf,
+  purchases,
+  rates,
+  roomCount,
+  type State,
+  setNest,
+  type TickEvent,
+  startSession,
+  tick,
+} from "./state.ts"
+import { WINGS } from "./wings.ts"
 
 export type Kind = "careless" | "middle" | "careful"
 
 export type SessionReport = {
   session: number
-  /** Longest stretch in the session with nothing affordable, seconds. */
+  /** Longest stretch in the session with nothing affordable, seconds; when it began to end, and what it waited for. */
   longestDry: number
+  dryAt: number
+  dryNext: string
   bought: number
   mountain: number
   scales: number
@@ -32,6 +57,8 @@ export type SessionReport = {
   book: number
   goalsDone: number
   awaySeconds: number
+  /** Things seen for the first time ever this session: a garden place, a kind, a sparkle, a station's new look. */
+  news: string[]
 }
 
 export type PlayerReport = {
@@ -60,6 +87,30 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
   const mark = (key: string, session: number) => {
     if (!firsts[key]) firsts[key] = { session, minute: Math.round(playMinute * 10) / 10 }
   }
+  // What has been seen ever, and what was new in each session.
+  const ever = new Set<string>()
+  const awaySparkles: string[] = []
+  let news: string[] = []
+  const saw = (key: string) => {
+    if (ever.has(key)) return
+    ever.add(key)
+    news.push(key)
+  }
+  const look = () => {
+    s.run.lv.forEach((lv, i) => {
+      const tier = stationTier(lv)
+      if (tier > 0) saw(`station ${i + 1} look ${tier}`)
+    })
+    s.run.wl.forEach((lv, i) => {
+      const w = WINGS[i]
+      if (!w || lv <= 0) return
+      saw(`opened ${w.id}`)
+      for (const m of [10, 25, 50, 100]) if (lv >= m) saw(`${w.id} look ${m}`)
+    })
+    s.run.gl.forEach((lv, i) => {
+      if (lv > 0) saw(`geyser ${i + 1}`)
+    })
+  }
 
   for (let n = 1; n <= sessions; n++) {
     let awaySeconds = 0
@@ -69,11 +120,17 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       clock += hours * 3600 * 1000
       const away = awayEarnings(s, then, clock)
       awaySeconds = away.counted
-      collectAway(s, away)
+      const met: TickEvent[] = []
+      collectAway(s, away, 1, met)
+      for (const e of met) if (e.kind === "sparkle") awaySparkles.push(e.species)
     }
     startSession(s)
+    news = []
+    for (const id of awaySparkles.splice(0)) saw(`sparkle ${id}`)
     let dry = 0
     let longestDry = 0
+    let dryAt = 0
+    let dryNext: ReturnType<typeof purchases>[number] | null = null
     let bought = 0
     let goalsDone = 0
     let since = 0
@@ -90,18 +147,37 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       }
       const geyserTaps = s.run.gl.map((lv) => (lv > 0 && kind !== "careful" ? taps * 0.3 : 0))
       const events = tick(s, step, { taps, geyserTaps, crates: false })
-      for (const e of events) if (e.kind === "goal") goalsDone++
+      for (const e of events) {
+        if (e.kind === "goal") goalsDone++
+        if (e.kind === "met") saw(`met ${e.species}`)
+        if (e.kind === "sparkle") saw(`sparkle ${e.species}`)
+        if (e.kind === "festival") saw("festival night")
+      }
+      // Fireworks and wishes: the careless child catches some, the others all.
+      if (s.fireworks > 0 && s.festival > 0 && (kind !== "careless" || i % 3 === 0)) catchFirework(s)
+      if (s.wish && (kind !== "careless" || i % 20 === 0)) {
+        const w = makeWish(s)
+        if (w) saw("a wish")
+        if (w?.kind === "sparkle" && w.sparkled) saw(`sparkle ${w.species}`)
+      }
       // Visitors.
       if (s.visitor) {
         const greetNow = kind === "careless" ? (i % 40 === 0) : kind === "middle" ? i % 12 === 0 : true
-        if (greetNow) greet(s)
+        if (greetNow) {
+          const g = greet(s)
+          if (g?.sparkled) saw(`sparkle ${g.species}`)
+        }
       }
       // Buying.
       since += step
       const affordable = purchases(s).filter((p) => p.price <= s.run.pearls)
       if (affordable.length === 0) {
         dry += step
-        longestDry = Math.max(longestDry, dry)
+        if (dry > longestDry) {
+          longestDry = dry
+          dryAt = t
+          dryNext = purchases(s).reduce((a, b) => (b.price < a.price ? b : a), { id: { kind: "level", station: 0 }, price: Number.POSITIVE_INFINITY } as ReturnType<typeof purchases>[number])
+        }
       } else dry = 0
       if (kind === "careless") {
         if (affordable.length > 0) {
@@ -121,7 +197,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         since = 0
         // The best by payback when it can be afforded; meanwhile anything
         // affordable that pays itself back within ten minutes, best first.
-        for (let k = 0; k < 50; k++) {
+        for (let k = 0; k < 12; k++) {
           const top = best(s)
           if (top && (priceOf(s, top.id) ?? Number.POSITIVE_INFINITY) <= s.run.pearls && buy(s, top.id)) {
             bought++
@@ -142,11 +218,13 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
         const pick = kind === "careless" ? choices[0] : (choices.find((c) => c.id === "soap") ?? choices.find((c) => c.id === "paws") ?? choices[0])
         if (move(s, pick?.id ?? "")) {
           mark(`move ${s.mountain}`, n)
+          saw(`mountain ${s.mountain}`)
         }
       }
       if (s.run.gl[0] as number) mark("geysers", n)
       if ((s.run.lv[4] as number) > 0) mark("shine bench", n)
       if ((s.run.lv[2] as number) > 0) mark("rinse falls", n)
+      if (i % 8 === 0) look()
       playMinute += step / 60
     }
     if (roomCount(s) > 0) mark("nests", n)
@@ -155,6 +233,8 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
     reports.push({
       session: n,
       longestDry,
+      dryAt,
+      dryNext: dryNext ? `${dryNext.id.kind} ${"station" in dryNext.id ? dryNext.id.station : "geyser" in dryNext.id ? dryNext.id.geyser : dryNext.id.wing} at ${Math.round(dryNext.price)}` : "",
       bought,
       mountain: s.mountain,
       scales: s.scales,
@@ -165,6 +245,7 @@ export function simulate(kind: Kind, options: SimOptions = {}): PlayerReport {
       book: metSpecies(s).length,
       goalsDone,
       awaySeconds,
+      news,
     })
   }
   return { kind, sessions: reports, firsts, state: s }

@@ -139,13 +139,22 @@ export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: 
 
 export const RAINBOW = ["#ff6b6b", "#ffb36b", "#ffe36b", "#7ee08a", "#6bc8ff", "#9a8cff"] as const
 
-/** Station tiers by level: plain wood, painted, gilded, crystal, starlit. */
-export function stationTier(level: number): number {
-  if (level >= 200) return 4
-  if (level >= 100) return 3
-  if (level >= 50) return 2
-  if (level >= 25) return 1
-  return 0
+/** Station tiers by level (the model's STATION_TIERS): plain wood (0), painted (10), tiled (25), gilded (50), canopied (100), starlit (200). */
+export { STATION_TIERS, stationTier } from "../model/economy.ts"
+
+export const TIER_TRIM = ["#c9915c", "#e86a5a", "#4fc6b0", "#f2c03a", "#9ff0ff", "#d8b8ff"] as const
+
+/** Crew sizes where a station's otters get a towel rack, a bigger one, a bench, a hut. */
+export const CREW_TIERS = [10, 25, 50, 100] as const
+export function crewTier(otters: number): number {
+  let n = 0
+  for (const m of CREW_TIERS) if (otters >= m) n++
+  return n
 }
 
-export const TIER_TRIM = ["#c9915c", "#e86a5a", "#f2c03a", "#9ff0ff", "#d8b8ff"] as const
+/** A garden place's tiers by level: 10, 25, 50, 100. */
+export function wingTier(level: number): number {
+  let n = 0
+  for (const m of [10, 25, 50, 100]) if (level >= m) n++
+  return n
+}

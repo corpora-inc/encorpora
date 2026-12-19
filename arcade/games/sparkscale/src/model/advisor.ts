@@ -7,7 +7,7 @@ import { type BuyId, buy, purchases, rates, type Run, type State } from "./state
 export type Advice = { id: BuyId; price: number; gain: number; score: number }
 
 function copyRun(r: Run): Run {
-  return { ...r, lv: [...r.lv], ot: [...r.ot], bought: [...r.bought], gl: [...r.gl], gf: [...r.gf] }
+  return { ...r, lv: [...r.lv], ot: [...r.ot], bought: [...r.bought], gl: [...r.gl], gf: [...r.gf], wl: [...r.wl] }
 }
 
 /** How much more a second (on average, nobody tapping) a purchase would earn. */
@@ -32,7 +32,9 @@ export function advise(s: State): Advice[] {
   const income = Math.max(before, 1e-9)
   const out: Advice[] = []
   for (const { id, price } of purchases(s)) {
-    const gain = gainOf(s, id, before)
+    let gain = gainOf(s, id, before)
+    // A garden place that pays in its own way (fireworks to catch, wishes) is worth opening when cheap.
+    if (gain <= 0 && id.kind === "wing" && (s.run.wl[id.wing] ?? 0) <= 0) gain = before * 0.05
     const wait = Math.max(0, price - s.run.pearls) / income
     const score = gain > 0 ? wait + price / gain : Number.POSITIVE_INFINITY
     out.push({ id, price, gain, score })

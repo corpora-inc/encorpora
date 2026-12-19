@@ -4,7 +4,7 @@
 
 import { bubble, glow, heart, pearl, soot, sparkle, steam } from "./sprites.ts"
 
-export type Kind = "bubble" | "steam" | "soot" | "sparkle" | "heart" | "drop" | "pearl" | "confetti" | "ring"
+export type Kind = "bubble" | "steam" | "soot" | "sparkle" | "heart" | "drop" | "pearl" | "confetti" | "ring" | "spark"
 
 type P = { kind: Kind; x: number; y: number; vx: number; vy: number; life: number; max: number; size: number; color: string; rot: number; spin: number }
 
@@ -59,6 +59,11 @@ export class Particles {
           break
         case "heart":
           p.vx *= 1 - 1.5 * dt
+          break
+        case "spark":
+          // A firework's spark: slows in the air, then droops.
+          p.vx *= 1 - 1.8 * dt
+          p.vy = p.vy * (1 - 1.8 * dt) + 90 * dt
           break
         default:
           break
@@ -116,6 +121,12 @@ export class Particles {
           g.fillStyle = p.color
           g.fillRect(-s / 2, -s / 4, s, s / 2)
           g.restore()
+          break
+        case "spark":
+          g.globalAlpha = Math.min(1, k * 1.6)
+          g.drawImage(glow(p.color), p.x - s, p.y - s, s * 2, s * 2)
+          g.fillStyle = "#ffffff"
+          g.fillRect(p.x - s * 0.15, p.y - s * 0.15, s * 0.3, s * 0.3)
           break
         case "ring":
           g.globalAlpha = k

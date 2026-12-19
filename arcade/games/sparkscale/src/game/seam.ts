@@ -21,7 +21,7 @@
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { emptySave, mergeSaves, readSave, type SaveData, writeSave } from "../model/save.ts"
 import { AWAY_MIN_SECONDS } from "../model/economy.ts"
-import { awayEarnings, collectAway, move, openCrate, startSession } from "../model/state.ts"
+import { awayEarnings, collectAway, move, openCrate, startSession, type TickEvent } from "../model/state.ts"
 import { findItem, has, type Item, ITEMS, type Shelf } from "../model/wardrobe.ts"
 
 export type Offer = "chest" | "boost"
@@ -59,6 +59,8 @@ export class Seam {
   save: SaveData
   /** This visit, for the end card and the round's score. */
   readonly visit = { dragons: 0, bought: 0, pearls: 0 }
+  /** What happened while away (kinds met, kinds come to sparkle), for the game to show once play goes on. */
+  readonly awayEvents: TickEvent[] = []
   /** Away pearls waiting on the welcome card. */
   away: Away | null = null
   /** The away pearls last taken (doubled or not), for the moment that shows them. */
@@ -135,7 +137,7 @@ export class Seam {
     const away = this.away
     if (!away) return 0
     this.away = null
-    const pearls = collectAway(this.save.state, away, boost)
+    const pearls = collectAway(this.save.state, away, boost, this.awayEvents)
     this.awayTaken = pearls
     this.visit.dragons += away.dragons
     void this.store(true)
@@ -246,6 +248,8 @@ export class Seam {
   /** Move to the next mountain with a charm: reported, and kept at once. */
   move(charm: string): boolean {
     if (this.arcade.over || !move(this.save.state, charm)) return false
+    // A move builds a whole new springs: it counts with the rest of the visit's building.
+    this.visit.bought += 1
     if (!this.arcade.settings.stress) this.arcade.report("move", { mountain: Math.min(10_000, this.save.state.mountain) })
     void this.store(true)
     return true
@@ -356,6 +360,7 @@ export class Seam {
       if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
       this.buying = false
       this.wear(shelf, id)
+      this.visit.bought += 1
       void this.store(true)
       return "bought"
     } catch (error) {

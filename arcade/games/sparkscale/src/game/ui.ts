@@ -383,3 +383,145 @@ export function paintAway(g: CanvasRenderingContext2D, s: number, doubled: boole
   }
   drawDragon(g, s * 0.3, s * 0.88, s * 0.5, pip, { f: 1, t: 0.2, mood: doubled ? "wow" : "happy", soot: 0, flap: 0, shine: doubled ? 0.6 : 0, squash: 1 })
 }
+
+/** A garden place's icon (WINGS order): tea house, mud, roof, kitchen, snow, festival, shop, star pool, well. */
+export function paintWing(g: CanvasRenderingContext2D, s: number, i: number): void {
+  const c = s / 2
+  const pool = (water: string, rim: string, dots: string) => {
+    g.fillStyle = rim
+    g.beginPath()
+    g.ellipse(c, s * 0.66, s * 0.42, s * 0.2, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = water
+    g.beginPath()
+    g.ellipse(c, s * 0.64, s * 0.33, s * 0.13, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = dots
+    for (const [x, y, r] of [
+      [0.4, 0.6, 0.05],
+      [0.58, 0.66, 0.04],
+      [0.5, 0.4, 0.06],
+      [0.62, 0.3, 0.04],
+    ] as const) {
+      g.beginPath()
+      g.arc(s * x, s * y, s * r, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+  const hut = (wall: string, roof: string) => {
+    g.fillStyle = wall
+    g.fillRect(s * 0.2, s * 0.45, s * 0.6, s * 0.4)
+    g.fillStyle = roof
+    g.beginPath()
+    g.moveTo(s * 0.08, s * 0.5)
+    g.lineTo(c, s * 0.16)
+    g.lineTo(s * 0.92, s * 0.5)
+    g.closePath()
+    g.fill()
+    g.fillStyle = "rgba(60,30,20,0.55)"
+    g.fillRect(s * 0.42, s * 0.6, s * 0.16, s * 0.25)
+  }
+  switch (i) {
+    case 0: {
+      hut("#f2dcb0", "#4a8a5a")
+      g.fillStyle = "#e8604a"
+      g.beginPath()
+      g.ellipse(s * 0.75, s * 0.78, s * 0.12, s * 0.09, 0, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = "rgba(255,255,255,0.8)"
+      g.lineWidth = s * 0.04
+      g.beginPath()
+      g.moveTo(s * 0.75, s * 0.62)
+      g.quadraticCurveTo(s * 0.8, s * 0.55, s * 0.74, s * 0.48)
+      g.stroke()
+      break
+    }
+    case 1:
+      pool("#8a6a44", "#5e4528", "#c9a878")
+      break
+    case 2: {
+      g.fillStyle = "#c95a4a"
+      g.beginPath()
+      g.moveTo(s * 0.06, s * 0.7)
+      g.lineTo(c, s * 0.42)
+      g.lineTo(s * 0.94, s * 0.7)
+      g.closePath()
+      g.fill()
+      g.fillStyle = "#7fd36a"
+      for (const x of [0.3, 0.5, 0.7]) {
+        g.beginPath()
+        g.arc(s * x, s * 0.42 + Math.abs(x - 0.5) * s * 0.5 - s * 0.08, s * 0.08, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.fillStyle = "#ffb0c8"
+      g.beginPath()
+      g.arc(c, s * 0.26, s * 0.1, 0, Math.PI * 2)
+      g.fill()
+      break
+    }
+    case 3: {
+      hut("#fff0d8", "#b85a3a")
+      g.fillStyle = "#8a8a8a"
+      g.fillRect(s * 0.64, s * 0.16, s * 0.1, s * 0.2)
+      g.fillStyle = "rgba(255,255,255,0.7)"
+      g.beginPath()
+      g.arc(s * 0.7, s * 0.1, s * 0.07, 0, Math.PI * 2)
+      g.fill()
+      break
+    }
+    case 4:
+      pool("#bfe8ff", "#e8f4ff", "#ffffff")
+      break
+    case 5: {
+      for (const [x, y, col] of [
+        [0.3, 0.3, "#ff7a8a"],
+        [0.66, 0.24, "#ffe36a"],
+        [0.5, 0.52, "#8ad8ff"],
+      ] as const) {
+        g.strokeStyle = col
+        g.lineWidth = s * 0.04
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4
+          g.beginPath()
+          g.moveTo(s * x + Math.cos(a) * s * 0.04, s * y + Math.sin(a) * s * 0.04)
+          g.lineTo(s * x + Math.cos(a) * s * 0.13, s * y + Math.sin(a) * s * 0.13)
+          g.stroke()
+        }
+      }
+      g.fillStyle = "#c8405a"
+      g.fillRect(s * 0.15, s * 0.78, s * 0.7, s * 0.1)
+      break
+    }
+    case 6: {
+      hut("#ffe8f0", "#e86a9a")
+      g.fillStyle = "#7fd3f5"
+      g.beginPath()
+      g.arc(s * 0.32, s * 0.72, s * 0.08, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#ffcc33"
+      g.beginPath()
+      g.arc(s * 0.68, s * 0.72, s * 0.08, 0, Math.PI * 2)
+      g.fill()
+      break
+    }
+    case 7:
+      pool("#3a2a80", "#6a5ad0", "#ffe36a")
+      break
+    default: {
+      g.fillStyle = "#8a8aa0"
+      g.beginPath()
+      g.ellipse(c, s * 0.72, s * 0.3, s * 0.12, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillRect(s * 0.2, s * 0.5, s * 0.6, s * 0.22)
+      g.fillStyle = "#5ad0ff"
+      g.beginPath()
+      g.ellipse(c, s * 0.5, s * 0.3, s * 0.08, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#b85a3a"
+      g.fillRect(s * 0.2, s * 0.14, s * 0.04, s * 0.36)
+      g.fillRect(s * 0.76, s * 0.14, s * 0.04, s * 0.36)
+      g.fillRect(s * 0.14, s * 0.12, s * 0.72, s * 0.06)
+      starShape(g, c, s * 0.32, s * 0.08, "#ffe36a")
+    }
+  }
+}

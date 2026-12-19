@@ -5,16 +5,19 @@
 // front of the slowest station, each station's speed comes from its crew, and
 // the pearls a leaving dragon shows are what the place earned since the last.
 
-import { COMMONS, commonsAt, friendship, type Species, speciesById } from "../model/dragons.ts"
+import { COMMONS, commonsAt, friendship, guestsOf, SPECIES, type Species, sparkling, speciesById } from "../model/dragons.ts"
 import { GEYSERS, STATIONS } from "../model/economy.ts"
 import { short } from "../model/numbers.ts"
 import type { Rates, State } from "../model/state.ts"
-import { type Rect, drawBathhouse, drawCliff, drawGarden, drawSky } from "./backdrop.ts"
+import { found, nextWing, roofSeats, WINGS } from "../model/wings.ts"
+import { type Eave, type Rect, drawBathhouse, drawCliff, drawGarden, drawSky } from "./backdrop.ts"
 import { type DragonLook, drawDragon, type Mood, star } from "./dragon.ts"
+import { drawGardenGround, drawPoolGuests, paintFlag, paintShut, paintSite, SITE_BOX, type SiteMode } from "./garden.ts"
 import { drawOtter } from "./otter.ts"
 import { Particles } from "./particles.ts"
 import { glow, mix, pearl, withAlpha } from "./sprites.ts"
-import { LANTERNS, PALETTES, type Palette, PIPS, RAINBOW, stationTier, TIER_TRIM } from "./theme.ts"
+import { animStation, deckRadius, guestSpot, paintStationBack, paintStationFront, STATION_BOX } from "./stations.ts"
+import { crewTier, LANTERNS, PALETTES, type Palette, PIPS, RAINBOW, stationTier, TIER_TRIM, wingTier } from "./theme.ts"
 
 export type { Rect }
 
@@ -25,6 +28,8 @@ export type Hit =
   | { kind: "visitor" }
   | { kind: "crate" }
   | { kind: "pip" }
+  | { kind: "wing"; index: number }
+  | { kind: "firework"; index: number }
   | { kind: "ground" }
 
 export type Target = { area: number; index: number } | null
@@ -69,6 +74,49 @@ type VD = {
   shine: number
   vx: number
   vy: number
+  /** Its place in its station's line (0 is next), or -1. */
+  qk: number
+}
+
+/** A firework to catch in a festival night: it rises, blooms, and hangs a while. */
+type Firework = { live: boolean; x: number; y: number; ty: number; age: number; color: string; cool: number }
+
+/** A dragon shown big over the place for a moment: a wish come true, a kind that sparkles now. */
+type Moment = { sp: Species | null; life: number }
+
+/** Dragons in a line drawn at most; the rest wait behind a pennant. */
+const QUEUE_SHOWN = 4
+
+const FIREWORK_COLORS = ["#ff6b8a", "#ffe36b", "#6bc8ff", "#9ff0a0", "#c9a8ff", "#ffb36b"] as const
+
+const FW_RISE = 0.9
+const FW_HANG = 4.5
+
+/** Where the shown otters stand round a station, in units of its size: two behind, one in front. */
+const CREW_SPOTS = [
+  [-0.4, -0.06],
+  [0.42, -0.08],
+  [-0.32, 0.12],
+] as const
+
+const NONE: readonly DragonLook[] = []
+
+const GOLD_LOOK: DragonLook = { body: "#f2c03a", belly: "#fff0a0", wing: "#d4a020", horn: "#fff6d0", feature: "gem" }
+
+const byY = (a: VD, b: VD): number => a.y - b.y
+
+/** Stations drawn back to front: the higher row first. */
+const WIDE_ORDER = [1, 3, 0, 2, 4] as const
+const TALL_ORDER = [0, 1, 2, 3, 4] as const
+
+/** A canvas to paint once and copy each frame. */
+function offscreen(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const c = document.createElement("canvas")
+  c.width = Math.max(1, Math.ceil(w))
+  c.height = Math.max(1, Math.ceil(h))
+  const g = c.getContext("2d")
+  if (!g) throw new Error("sparkscale needs a 2D canvas")
+  return [c, g]
 }
 
 type Popup = { x: number; y: number; text: string; life: number; max: number; big: boolean; color: string }
@@ -106,7 +154,22 @@ export class Scene {
   private flock: { x: number; y: number; v: number; s: number; sp: Species }[] = []
   private caches = new Map<string, HTMLCanvasElement>()
   private ridgeY = 0
-  private eaveY = 0
+  private seats: Eave = { x0: 0, x1: 0, y: 0 }
+  private eaves: Eave[] = []
+  private drawList: VD[] = []
+  private fireworks: Firework[] = [0, 1, 2].map(() => ({ live: false, x: 0, y: 0, ty: 0, age: 0, color: "#ffffff", cool: 0 }))
+  private skyBurstIn = 0
+  private wingBump: number[] = WINGS.map(() => 0)
+  private moment: Moment = { sp: null, life: 0 }
+  /** Kinds that sparkle now, and their statues; looked at once a second. */
+  private sparkSet = new Set<string>()
+  private statues: Species[] = []
+  private sparkCheck = 0
+  /** The line that is longest now: where the Kitchen's chef walks. */
+  private slowQ = 0
+  /** Kinds met, for the Gift Shop's shelves. */
+  private met: Species[] = []
+  private readonly isSparkling = (sp: Species): boolean => this.sparkSet.has(sp.id)
   private lastInput: SceneInput | null = null
   /** The governor's share of the busy bits (ambient drift, flocks). */
   effects = 1
@@ -138,41 +201,67 @@ export class Scene {
   /** The size of a station: everything else in the baths is measured from it. */
   get stationSize(): number {
     const r = this.rect
-    return this.wide ? Math.min(r.w * 0.16, r.h * 0.34) : Math.min(r.w * 0.27, r.h * 0.25)
+    return this.wide ? Math.min(r.w * 0.15, r.h * 0.28) : Math.min(r.w * 0.34, r.h * 0.17)
   }
 
   get dragonSize(): number {
     return this.stationSize * 0.46
   }
 
-  /** Where station i stands (its floor), in the baths' own coordinates. */
-  stationPos(i: number): { x: number; y: number } {
-    const r = this.rect
-    if (this.wide) return { x: r.x + r.w * (0.19 + i * 0.165), y: r.y + r.h * 0.8 }
-    if (i < 3) return { x: r.x + r.w * (0.22 + i * 0.29), y: r.y + r.h * 0.6 }
-    return { x: r.x + r.w * (i === 3 ? 0.71 : 0.42), y: r.y + r.h * 0.9 }
+  /** Where the deck begins, under the bathhouse. */
+  private get deckTop(): number {
+    return this.rect.y + this.rect.h * (this.wide ? 0.47 : 0.3)
   }
 
-  /** Where the k-th dragon waits for station i. */
+  /**
+   * Where station i stands (its floor), in the baths' own coordinates. Wide:
+   * a zigzag along the deck. Tall: an S down the whole deck, from the gate at
+   * the top left to the way out at the bottom.
+   */
+  stationPos(i: number): { x: number; y: number } {
+    const r = this.rect
+    if (this.wide) return { x: r.x + r.w * (0.13 + i * 0.185), y: r.y + r.h * (i % 2 === 0 ? 0.91 : 0.66) }
+    return { x: r.x + r.w * (i % 2 === 0 ? 0.3 : 0.72), y: r.y + r.h * (0.42 + i * 0.123) }
+  }
+
+  /** Where the dragons for station i come from: the gate, or the station before. */
+  private queueFrom(i: number): { x: number; y: number } {
+    return i === 0 ? this.gate() : this.stationPos(i - 1)
+  }
+
+  /** Which way the line flows at station i: 1 rightward, -1 leftward. */
+  private flowDir(i: number): number {
+    return this.stationPos(i).x >= this.queueFrom(i).x ? 1 : -1
+  }
+
+  /** Where the k-th dragon waits for station i: back along the path, a little smaller and higher further back. */
   private queueSpot(i: number, k: number): { x: number; y: number } {
     const p = this.stationPos(i)
+    const from = this.queueFrom(i)
+    const dx = from.x - p.x
+    const dy = from.y - p.y
+    const d = Math.hypot(dx, dy) || 1
     const s = this.dragonSize
-    const leftward = this.wide || i < 3
-    const dir = leftward ? -1 : 1
     const first = this.stationSize * 0.52
-    return { x: p.x + dir * (first + k * s * 0.55), y: p.y + s * 0.06 * ((k % 2) * 2 - 1) - s * 0.03 }
+    const step = Math.max(s * 0.3, Math.min(s * 0.5, (d * 0.82 - first) / QUEUE_SHOWN))
+    const kk = Math.min(k, QUEUE_SHOWN)
+    const along = first + kk * step
+    return { x: p.x + (dx / d) * along, y: p.y + (dy / d) * along - kk * s * 0.06 + (kk % 2) * s * 0.04 }
+  }
+
+  /** How big a dragon in line is drawn: smaller further back. */
+  private queueScale(k: number): number {
+    return 1 - Math.min(k, QUEUE_SHOWN) * 0.06
   }
 
   private gate(): { x: number; y: number } {
     const r = this.rect
-    return this.wide ? { x: r.x + r.w * 0.04, y: r.y + r.h * 0.8 } : { x: r.x + r.w * 0.05, y: r.y + r.h * 0.6 }
+    return this.wide ? { x: r.x + r.w * 0.03, y: r.y + r.h * 0.62 } : { x: r.x + r.w * 0.07, y: r.y + r.h * 0.34 }
   }
 
   private exit(last: number): { x: number; y: number } {
     const p = this.stationPos(last)
-    const s = this.stationSize
-    if (this.wide || last < 3) return { x: p.x + s * 0.7, y: p.y }
-    return { x: p.x - s * 0.75, y: p.y }
+    return { x: p.x + this.flowDir(last) * this.stationSize * 0.72, y: p.y }
   }
 
   geyserPos(i: number): { x: number; y: number; s: number } {
@@ -199,13 +288,13 @@ export class Scene {
 
   private visitorPos(): { x: number; y: number } {
     const r = this.rect
-    return this.wide ? { x: r.x + r.w * 0.07, y: r.y + r.h * 0.58 } : { x: r.x + r.w * 0.11, y: r.y + r.h * 0.4 }
+    return this.wide ? { x: r.x + r.w * 0.06, y: r.y + r.h * 0.5 } : { x: r.x + r.w * 0.11, y: r.y + r.h * 0.54 }
   }
 
   private cratePos(): { x: number; y: number; s: number } {
     const r = this.rect
     const s = this.stationSize * 0.42
-    return this.wide ? { x: r.x + r.w * 0.94, y: r.y + r.h * 0.6, s } : { x: r.x + r.w * 0.9, y: r.y + r.h * 0.41, s }
+    return this.wide ? { x: r.x + r.w * 0.95, y: r.y + r.h * 0.56, s } : { x: r.x + r.w * 0.89, y: r.y + r.h * 0.37, s }
   }
 
   private pipPos(): { x: number; y: number } {
@@ -226,6 +315,9 @@ export class Scene {
     this.occupant = [null, null, null, null, null]
     this.popups = []
     this.flock = []
+    for (const f of this.fireworks) f.live = false
+    this.moment.life = 0
+    this.sparkCheck = 0
     this.pending = 0
     this.spawnIn = 0.3
     this.caches.clear()
@@ -297,6 +389,62 @@ export class Scene {
     }
   }
 
+  /** A garden place opened or levelled up. */
+  wingBought(index: number): void {
+    const p = this.sitePos(index)
+    const ox = this.areaOffset(3)
+    this.wingBump[index] = 1
+    const lv = this.lastInput?.state.run.wl[index] ?? 0
+    this.particles.burst("sparkle", p.x + ox, p.y - p.s * 0.4, lv <= 1 ? 24 : 10, p.s * (lv <= 1 ? 2.2 : 1.4), p.s * 0.2, "#fff3a0")
+    if (lv <= 1) this.particles.burst("confetti", p.x + ox, p.y - p.s * 0.6, 26, p.s * 2.4, p.s * 0.08, RAINBOW[index % 6] as string, 1.4)
+    this.sparkCheck = 0
+  }
+
+  /** A firework caught in a festival night: it pops in sparks and shows the pearls. */
+  fireworkCaught(index: number, pearls: number): void {
+    const f = this.fireworks[index]
+    if (!f) return
+    const s = this.dragonSize
+    this.particles.burst("spark", f.x, f.y, 30, s * 4, s * 0.22, f.color, 1.2)
+    this.particles.burst("sparkle", f.x, f.y, 10, s * 2.5, s * 0.4, "#fff3a0", 1)
+    this.particles.add("ring", f.x, f.y, 0, 0, 0.5, s * 1.2, "#ffffff")
+    if (pearls > 0) this.pop(f.x, f.y - s * 0.6, `+${short(pearls)}`, true, "#fff6c8")
+    f.live = false
+    f.cool = 0.5
+  }
+
+  /** A wish made at the well: a shower of sparkles there, and the kind it made sparkle, if any. */
+  wished(species: string | null): void {
+    const s = this.dragonSize
+    const w = WINGS.findIndex((d) => d.kind === "well")
+    const at = this.onArea(3) && w >= 0 ? this.sitePos(w) : null
+    const x = at ? at.x + this.areaOffset(3) : this.rect.x + this.rect.w / 2
+    const y = at ? at.y - at.s * 0.4 : this.rect.y + this.rect.h * 0.45
+    this.particles.burst("sparkle", x, y, 26, s * 3.5, s * 0.4, "#fff3a0", 1.4)
+    this.particles.burst("spark", x, y, 16, s * 3, s * 0.18, "#c9a8ff", 1.2)
+    if (species) this.sparkled(species)
+  }
+
+  /** A kind sparkles now: it shows big over the place for a moment, and a statue goes up. */
+  sparkled(species: string): void {
+    const sp = speciesById(species)
+    if (!sp) return
+    this.moment.sp = sp
+    this.moment.life = 2.6
+    this.sparkCheck = 0
+    const s = this.dragonSize
+    const x = this.rect.x + this.rect.w / 2
+    const y = this.rect.y + this.rect.h * 0.42
+    this.particles.burst("sparkle", x, y, 22, s * 3, s * 0.4, "#fff3a0", 1.4)
+    this.particles.burst("confetti", x, y, 18, s * 3, s * 0.12, "#ffd23a", 1.4)
+  }
+
+  /** A festival night began: a volley in the sky. */
+  festivalStarted(): void {
+    for (let k = 0; k < 5; k++) this.skyBurst()
+    this.skyBurstIn = 0.3
+  }
+
   cheerPip(): void {
     this.pipCheer = 1.2
     const p = this.pipPos()
@@ -343,9 +491,13 @@ export class Scene {
         w.goal = "queue"
         w.station = i
         w.soot = i === 0 ? 1 : (SOOT_AFTER[i - 1] as number)
+        w.qk = k
         ;(this.queues[i] as number[]).push(w.id)
       }
     }
+    // The garden and the sky: fireworks up if a festival is on.
+    if (state.festival > 0 && state.fireworks > 0) for (let k = 0; k < Math.min(this.fireworks.length, state.fireworks); k++) this.launch(k, Math.random() * 0.8)
+    this.sparkCheck = 0
   }
 
   // ─── Moving on ───────────────────────────────────────────────────────────
@@ -363,7 +515,7 @@ export class Scene {
   }
 
   private makeDragon(sp: Species, x: number, y: number): VD {
-    const d: VD = { id: this.nextId++, sp, x, y, tx: x, ty: y, state: "walk", goal: "queue", station: 0, timer: 0, dur: 1, soot: 1, mood: "wait", f: 1, t: Math.random() * 10, shine: 0, vx: 0, vy: 0 }
+    const d: VD = { id: this.nextId++, sp, x, y, tx: x, ty: y, state: "walk", goal: "queue", station: 0, timer: 0, dur: 1, soot: 1, mood: "wait", f: 1, t: Math.random() * 10, shine: 0, vx: 0, vy: 0, qk: -1 }
     this.dragons.push(d)
     return d
   }
@@ -382,6 +534,7 @@ export class Scene {
         const d = this.dragons.find((x) => x.id === q[k])
         if (!d) continue
         const spot = this.queueSpot(i, k)
+        d.qk = k
         d.tx = spot.x
         d.ty = spot.y
         if (snap || d.state === "queue") {
@@ -440,6 +593,7 @@ export class Scene {
       const head = this.dragons.find((x) => x.id === q[0])
       if (head?.state !== "queue") continue
       q.shift()
+      head.qk = -1
       this.occupant[i] = head.id
       const p = this.stationPos(i)
       head.tx = p.x
@@ -454,6 +608,9 @@ export class Scene {
       const d = this.dragons[k] as VD
       d.t += dt
       d.shine = Math.max(0, d.shine - dt * 0.6)
+      if (this.sparkSet.has(d.sp.id) && !(d.state === "queue" && d.qk >= QUEUE_SHOWN) && Math.random() < dt * 1.2 * this.effects && this.onArea(0)) {
+        this.particles.add("sparkle", d.x + (Math.random() - 0.5) * s * 0.6, d.y - s * (0.3 + Math.random() * 0.6), 0, -s * 0.3, 0.6, s * 0.22, "#fff3a0")
+      }
       switch (d.state) {
         case "fly": {
           const dx = d.tx - d.x
@@ -489,11 +646,11 @@ export class Scene {
               d.timer = 0
               d.dur = durs[d.station] as number
               d.mood = "calm"
-              d.f = this.wide || d.station < 3 ? 1 : -1
+              d.f = this.flowDir(d.station)
             } else {
               d.state = "leave"
               d.mood = "happy"
-              d.vx = (this.wide || d.station < 3 ? 1 : -1) * s * 2.2
+              d.vx = this.flowDir(d.station) * s * 2.2
               d.vy = -s * 4.2
               d.f = d.vx >= 0 ? 1 : -1
               this.leaving(d)
@@ -546,6 +703,9 @@ export class Scene {
       this.geyserBump[i] = Math.max(0, (this.geyserBump[i] as number) - dt * 3)
       this.bursting[i] = Math.max(0, (this.bursting[i] as number) - dt)
     }
+    for (let i = 0; i < this.wingBump.length; i++) this.wingBump[i] = Math.max(0, (this.wingBump[i] as number) - dt * 3)
+    this.moment.life = Math.max(0, this.moment.life - dt)
+    this.updateGarden(dt, state)
     this.pipCheer = Math.max(0, this.pipCheer - dt)
     this.visitorPop = Math.max(0, this.visitorPop - dt * 2)
     this.sinceExit += dt
@@ -567,11 +727,121 @@ export class Scene {
     this.particles.update(dt)
   }
 
+  /** Where garden place i stands (its floor) and its size, in the garden's own coordinates. */
+  sitePos(i: number): { x: number; y: number; s: number } {
+    const r = this.rect
+    if (this.wide) {
+      const s = Math.min(r.w * 0.17, r.h * 0.3)
+      if (i < 5) return { x: r.x + r.w * (0.1 + i * 0.2), y: r.y + r.h * 0.62, s }
+      return { x: r.x + r.w * (0.2 + (i - 5) * 0.2), y: r.y + r.h * 0.93, s }
+    }
+    const s = Math.min(r.w * 0.3, r.h * 0.2)
+    const row = Math.floor(i / 3)
+    const col = row === 1 ? 2 - (i % 3) : i % 3
+    return { x: r.x + r.w * (0.18 + col * 0.32), y: r.y + r.h * (0.46 + row * 0.235), s }
+  }
+
+  /** The top of the garden's lawn. */
+  private get lawnTop(): number {
+    return this.rect.y + this.rect.h * (this.wide ? 0.36 : 0.25)
+  }
+
+  /** Sparkling kinds, statues, the busiest line, festival nights and fireworks. */
+  private updateGarden(dt: number, state: State): void {
+    this.sparkCheck -= dt
+    if (this.sparkCheck <= 0) {
+      this.sparkCheck = 1
+      this.sparkSet.clear()
+      this.statues.length = 0
+      this.met.length = 0
+      for (const sp of SPECIES) {
+        const visits = state.book[sp.id] ?? 0
+        if (visits > 0) this.met.push(sp)
+        if (sparkling(sp, visits)) {
+          this.sparkSet.add(sp.id)
+          this.statues.push(sp)
+        }
+      }
+    }
+    let best = 0
+    for (let i = 1; i < 5; i++) if ((this.queues[i] as number[]).length > (this.queues[best] as number[]).length) best = i
+    this.slowQ = best
+    const fest = state.festival > 0
+    if (fest) {
+      this.skyBurstIn -= dt
+      if (this.skyBurstIn <= 0) {
+        this.skyBurstIn = (0.45 + Math.random() * 0.6) / Math.max(0.35, this.effects)
+        this.skyBurst()
+      }
+    }
+    const want = fest ? Math.min(this.fireworks.length, state.fireworks) : 0
+    let live = 0
+    for (const f of this.fireworks) if (f.live) live++
+    const ds = this.dragonSize
+    for (let k = 0; k < this.fireworks.length; k++) {
+      const f = this.fireworks[k] as Firework
+      if (!f.live) {
+        f.cool -= dt
+        if (live < want && f.cool <= 0) {
+          this.launch(k, 0)
+          live++
+        }
+        continue
+      }
+      if (!fest || live > want) {
+        f.live = false
+        live--
+        continue
+      }
+      const before = f.age
+      f.age += dt
+      if (f.age < 0) continue
+      const y0 = this.rect.y + this.rect.h
+      const k2 = Math.min(1, f.age / FW_RISE)
+      f.y = y0 + (f.ty - y0) * (1 - (1 - k2) * (1 - k2))
+      if (before < FW_RISE && f.age >= FW_RISE) {
+        this.particles.burst("spark", f.x, f.y, Math.round(22 * this.effects) + 6, ds * 3.2, ds * 0.18, f.color, 1.3)
+        this.particles.add("ring", f.x, f.y, 0, 0, 0.5, ds * 1.4, f.color)
+      } else if (f.age < FW_RISE && Math.random() < dt * 30 * this.effects) this.particles.add("spark", f.x, f.y + ds * 0.2, (Math.random() - 0.5) * ds, ds * 0.5, 0.35, ds * 0.1, "#ffe8b0")
+      if (f.age > FW_RISE + FW_HANG) {
+        // Not caught: it fizzles, and another goes up a moment later.
+        this.particles.burst("spark", f.x, f.y, 8, ds * 1.2, ds * 0.12, f.color, 0.8)
+        f.live = false
+        f.cool = 0.4
+        live--
+      }
+    }
+  }
+
+  /** Send firework k up, after `delay` seconds. */
+  private launch(k: number, delay: number): void {
+    const f = this.fireworks[k]
+    if (!f) return
+    const r = this.rect
+    f.live = true
+    f.age = -delay
+    f.x = r.x + r.w * (0.2 + 0.3 * k + (Math.random() - 0.5) * 0.14)
+    f.ty = r.y + r.h * (0.1 + Math.random() * 0.2)
+    f.y = r.y + r.h
+    f.color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)] as string
+  }
+
+  /** A firework that is only for looking at, high in the sky. */
+  private skyBurst(): void {
+    const r = this.rect
+    const ds = this.dragonSize
+    const color = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)] as string
+    const x = r.x + r.w * (0.08 + Math.random() * 0.84)
+    const y = r.y + r.h * (0.04 + Math.random() * 0.18)
+    this.particles.burst("spark", x, y, Math.round(14 * this.effects) + 4, ds * 2.2, ds * 0.13, color, 1.1)
+  }
+
   private joinQueue(d: VD, i: number): void {
     const q = this.queues[i] as number[]
     q.push(d.id)
     d.station = i
     const spot = this.queueSpot(i, q.length - 1)
+    d.qk = q.length - 1
     d.tx = spot.x
     d.ty = spot.y
     d.state = "walk"
@@ -651,6 +921,8 @@ export class Scene {
   private cached(key: string, make: () => HTMLCanvasElement): HTMLCanvasElement {
     let c = this.caches.get(key)
     if (!c) {
+      // Tiers and sizes change over a long game: start again rather than grow without end.
+      if (this.caches.size > 160) this.caches.clear()
       c = make()
       this.caches.set(key, c)
     }
@@ -667,20 +939,84 @@ export class Scene {
     g.drawImage(this.cached(`sky:${input.look}:${flags}`, () => drawSky(pal, W * dpr, H * dpr, flags)), 0, 0)
     g.setTransform(dpr, 0, 0, dpr, 0, 0)
     this.drawDrift(g, pal)
-    for (let a = 0; a < 3; a++) {
+    for (let a = 0; a < 4; a++) {
       const off = this.areaOffset(a)
       if (Math.abs(off) >= W) continue
       g.save()
       g.translate(off, 0)
       if (a === 0) this.drawBaths(g, input, pal)
       else if (a === 1) this.drawGeysers(g, input, pal)
-      else this.drawNests(g, input, pal)
+      else if (a === 2) this.drawNests(g, input, pal)
+      else this.drawGardenArea(g, input, pal)
       g.restore()
     }
     // Flock of a rush, over everything.
     for (const f of this.flock) drawDragon(g, f.x, f.y, f.s, f.sp, { f: 1, t: this.time + f.x * 0.01, mood: "happy", soot: 0.8, flap: 1, shine: 0, squash: 1 })
+    this.drawFireworks(g)
     this.particles.draw(g)
+    this.drawMoment(g)
     this.drawPopups(g)
+  }
+
+  /** Fireworks to catch: a rising spark, then a big bloom that hangs and pulses. */
+  private drawFireworks(g: CanvasRenderingContext2D): void {
+    const ds = this.dragonSize
+    const t = this.time
+    for (const f of this.fireworks) {
+      if (!f.live || f.age < 0) continue
+      if (f.age < FW_RISE) {
+        g.strokeStyle = withAlpha("#ffe8b0", 0.6)
+        g.lineWidth = Math.max(1.5, ds * 0.05)
+        g.beginPath()
+        g.moveTo(f.x, f.y)
+        g.lineTo(f.x, f.y + ds * 0.7)
+        g.stroke()
+        g.drawImage(glow("#fff3c0"), f.x - ds * 0.4, f.y - ds * 0.4, ds * 0.8, ds * 0.8)
+        continue
+      }
+      const k = f.age - FW_RISE
+      const fade = Math.min(1, (FW_HANG - k) / 0.8)
+      const pulse = 1 + Math.sin(t * 6 + f.x) * 0.08
+      const R = ds * 0.95 * pulse * Math.min(1, 0.4 + k * 3)
+      g.globalAlpha = Math.max(0, fade)
+      g.drawImage(glow(f.color), f.x - R * 1.6, f.y - R * 1.6, R * 3.2, R * 3.2)
+      g.strokeStyle = f.color
+      g.lineWidth = Math.max(2, ds * 0.07)
+      g.lineCap = "round"
+      g.beginPath()
+      const spin = t * 0.8
+      for (let a = 0; a < 10; a++) {
+        const ang = spin + (a * Math.PI) / 5
+        g.moveTo(f.x + Math.cos(ang) * R * 0.35, f.y + Math.sin(ang) * R * 0.35)
+        g.lineTo(f.x + Math.cos(ang) * R, f.y + Math.sin(ang) * R)
+      }
+      g.stroke()
+      star(g, f.x, f.y, R * 0.36, "#ffffff")
+      // A ring that says "tap me".
+      const ring = (t * 1.3 + f.x * 0.01) % 1
+      g.globalAlpha = Math.max(0, fade) * (1 - ring) * 0.8
+      g.strokeStyle = "#ffffff"
+      g.lineWidth = Math.max(1.5, ds * 0.04)
+      g.beginPath()
+      g.arc(f.x, f.y, R * (0.9 + ring * 0.6), 0, Math.PI * 2)
+      g.stroke()
+      g.globalAlpha = 1
+    }
+  }
+
+  /** A kind that sparkles now (or a wish come true), big over the place for a moment. */
+  private drawMoment(g: CanvasRenderingContext2D): void {
+    const m = this.moment
+    if (m.life <= 0 || !m.sp) return
+    const ds = this.dragonSize
+    const k = m.life / 2.6
+    const x = this.rect.x + this.rect.w / 2
+    const y = this.rect.y + this.rect.h * 0.5 - (1 - k) * ds * 1.2
+    const s = ds * 1.9
+    g.globalAlpha = Math.min(1, k * 3)
+    g.drawImage(glow("#fff3a0"), x - s * 1.2, y - s * 1.7, s * 2.4, s * 2.4)
+    drawDragon(g, x, y, s, m.sp, { f: 1, t: this.time, mood: "wow", soot: 0, flap: 1, shine: 1, squash: 1 })
+    g.globalAlpha = 1
   }
 
   private drawDrift(g: CanvasRenderingContext2D, pal: Palette): void {
@@ -721,50 +1057,79 @@ export class Scene {
     const r = this.rect
     const state = input.state
     const S = this.stationSize
-    const top = r.y + r.h * 0.04
-    const bottom = this.wide ? r.y + r.h * 0.6 : r.y + r.h * 0.34
-    const deckTop = this.wide ? r.y + r.h * 0.6 : r.y + r.h * 0.34
-    const key = `bath:${input.look}:${input.roof}:${r.w}x${r.h}`
+    const dpr = this.dpr
+    const top = r.y + r.h * 0.02
+    const deckTop = this.deckTop
+    // The bathhouse grows with the springs: floors, wings, a pagoda, gold.
+    const grand = Math.min(10, state.mountain)
+    const key = `bath:${input.look}:${input.roof}:${grand}:${r.x}:${r.w}x${r.h}`
     const house = this.cached(key, () => {
-      const out = drawBathhouse(pal, input.roof, this.full.w * this.dpr, this.full.h * this.dpr, top * this.dpr, bottom * this.dpr, deckTop * this.dpr)
-      this.ridgeY = out.ridgeY / this.dpr
-      this.eaveY = out.eaveY / this.dpr
+      const out = drawBathhouse(pal, input.roof, this.full.w * dpr, this.full.h * dpr, top * dpr, deckTop * dpr, deckTop * dpr, grand, r.x * dpr, (r.x + r.w) * dpr)
+      this.ridgeY = out.ridgeY / dpr
+      this.seats = { x0: out.seats.x0 / dpr, x1: out.seats.x1 / dpr, y: out.seats.y / dpr }
+      this.eaves = out.eaves.map((e) => ({ x0: e.x0 / dpr, x1: e.x1 / dpr, y: e.y / dpr }))
       return out.canvas
     })
     g.drawImage(house, 0, 0, this.full.w, this.full.h)
-    this.drawLanterns(g, input, r.x + r.w * 0.12, r.x + r.w * 0.88, this.eaveY + S * 0.05)
+    for (let k = 0; k < this.eaves.length; k++) {
+      const e = this.eaves[k] as Eave
+      this.drawLanterns(g, input, e.x0, e.x1, e.y + S * 0.03, k === 0 ? 1 : 0.75)
+    }
+    this.drawRoofSeats(g, state)
     this.drawPip(g, input)
 
     const open = this.openCount(state)
-    // Paths between stations.
+    // The path, from the gate past every station.
     g.strokeStyle = withAlpha(pal.deckDark, 0.5)
     g.lineWidth = S * 0.18
     g.lineCap = "round"
+    g.lineJoin = "round"
     g.beginPath()
     const gate = this.gate()
-    g.moveTo(gate.x, gate.y + S * 0.05)
+    let px = gate.x
+    let py = gate.y + S * 0.05
+    g.moveTo(px, py)
     for (let i = 0; i < 5; i++) {
       const p = this.stationPos(i)
-      if (!this.wide && i === 3) {
-        const p2 = this.stationPos(2)
-        g.lineTo(p2.x + S * 0.45, p2.y + S * 0.05)
-        g.lineTo(p.x + S * 0.6, p.y + S * 0.05)
-      }
-      g.lineTo(p.x, p.y + S * 0.05)
+      const mx = (px + p.x) / 2
+      const my = (py + p.y + S * 0.05) / 2
+      g.quadraticCurveTo(px, py, mx, my)
+      px = p.x
+      py = p.y + S * 0.05
     }
+    const out = this.exit(4)
+    g.quadraticCurveTo(px, py, out.x, out.y + S * 0.05)
     g.stroke()
 
-    // Stations back to front: the row further up first.
-    const order = this.wide ? [0, 1, 2, 3, 4] : [0, 1, 2, 3, 4]
+    // Stations back to front.
+    const order = this.wide ? WIDE_ORDER : TALL_ORDER
     for (const i of order) this.drawStation(g, i, input, pal, i < open)
 
-    // Dragons not at a station, nearest last.
-    const free = this.dragons.filter((d) => d.state !== "serve").sort((a, b) => a.y - b.y)
-    const ds = this.dragonSize
-    for (const d of free) {
-      const flying = d.state === "fly" || d.state === "leave"
-      drawDragon(g, d.x, d.y, ds, d.sp, { f: d.f, t: d.t, mood: d.mood, soot: d.soot, flap: flying ? 1 : 0, shine: d.shine, squash: d.state === "walk" ? 1 + Math.sin(d.t * 14) * 0.03 : 1 })
+    // Dragons not at a station, nearest last; a line shows its first few, the rest wait behind a pennant.
+    const list = this.drawList
+    list.length = 0
+    for (const d of this.dragons) {
+      if (d.state === "serve") continue
+      if (d.state === "queue" && d.qk >= QUEUE_SHOWN) continue
+      list.push(d)
     }
+    list.sort(byY)
+    const ds = this.dragonSize
+    const tea = (state.run.wl[0] ?? 0) > 0
+    const t = this.time
+    for (const d of list) {
+      const flying = d.state === "fly" || d.state === "leave"
+      const inLine = d.goal === "queue" && d.qk >= 0 && !flying
+      const size = inLine ? ds * this.queueScale(d.qk) : ds
+      const shine = this.sparkSet.has(d.sp.id) ? Math.max(d.shine, 0.45 + Math.sin(t * 3 + d.id) * 0.2) : d.shine
+      drawDragon(g, d.x, d.y, size, d.sp, { f: d.f, t: d.t, mood: d.mood, soot: d.soot, flap: flying ? 1 : 0, shine, squash: d.state === "walk" ? 1 + Math.sin(d.t * 14) * 0.03 : 1 })
+      if (tea && d.state === "queue") this.drawTeaCup(g, d.x + d.f * size * 0.3, d.y - size * 0.3, size, d.t)
+    }
+    for (let i = 0; i < 5; i++) {
+      const n = (this.queues[i] as number[]).length - QUEUE_SHOWN
+      if (n > 0) this.drawPennant(g, i, n)
+    }
+    if ((state.run.wl[3] ?? 0) > 0 && open > 0) this.drawChef(g)
 
     // A special visitor at the gate.
     if (state.visitor) {
@@ -785,14 +1150,101 @@ export class Scene {
 
     this.drawMarks(g, input, 0, (i) => {
       const p = this.stationPos(i)
-      return { x: p.x, y: p.y - S * 1.05, s: S }
+      const high = stationTier(state.run.lv[i] ?? 0) >= 4
+      return { x: p.x, y: p.y - S * (high ? 1.32 : 1.05), s: S }
     })
   }
 
-  private drawLanterns(g: CanvasRenderingContext2D, input: SceneInput, x0: number, x1: number, y: number): void {
-    const look = LANTERNS[input.lantern] ?? (LANTERNS["paper"] as (typeof LANTERNS)[string])
+  /** Clean dragons sitting on the Roof Garden's rail along the hall's ridge, waving now and then. */
+  private drawRoofSeats(g: CanvasRenderingContext2D, state: State): void {
+    const n = Math.min(8, roofSeats(state.run.wl[2] ?? 0))
+    if (n <= 0) return
+    const pool = commonsAt(state.mountain)
+    const s = this.dragonSize * 0.55
+    const span = this.seats.x1 - this.seats.x0
+    const t = this.time
+    for (let k = 0; k < n; k++) {
+      const x = this.seats.x0 + (span * (k + 0.5)) / n
+      const sp = pool[(k * 3) % pool.length] as Species
+      const wave = Math.sin(t * 0.9 + k * 1.9) > 0.82
+      drawDragon(g, x, this.seats.y - s * 0.02, s, sp, { f: k % 2 ? -1 : 1, t: t + k, mood: wave ? "happy" : "calm", soot: 0, flap: wave ? 0.6 : 0, shine: this.sparkSet.has(sp.id) ? 0.5 : 0, squash: 1 })
+    }
+  }
+
+  /** A cup of tea from the Tea House, held by a dragon in line. */
+  private drawTeaCup(g: CanvasRenderingContext2D, x: number, y: number, s: number, t: number): void {
+    const c = s * 0.13
+    g.fillStyle = "#fff8ee"
+    g.beginPath()
+    g.moveTo(x - c, y - c * 0.5)
+    g.lineTo(x + c, y - c * 0.5)
+    g.lineTo(x + c * 0.7, y + c * 0.6)
+    g.lineTo(x - c * 0.7, y + c * 0.6)
+    g.closePath()
+    g.fill()
+    g.fillStyle = "#8fbf5a"
+    g.fillRect(x - c * 0.85, y - c * 0.55, c * 1.7, c * 0.25)
+    g.strokeStyle = withAlpha("#ffffff", 0.55)
+    g.lineWidth = Math.max(1, s * 0.025)
+    const w = Math.sin(t * 3) * c * 0.4
+    g.beginPath()
+    g.moveTo(x, y - c * 0.8)
+    g.quadraticCurveTo(x + w + c * 0.5, y - c * 1.5, x - w, y - c * 2.3)
+    g.stroke()
+  }
+
+  /** A pennant at the back of a long line: how many more wait. */
+  private drawPennant(g: CanvasRenderingContext2D, i: number, n: number): void {
+    const p = this.queueSpot(i, QUEUE_SHOWN)
     const S = this.stationSize
-    const n = Math.max(4, Math.round((x1 - x0) / (S * 0.6)))
+    const h = S * 0.5
+    g.fillStyle = "#6a4028"
+    g.fillRect(p.x - S * 0.012, p.y - h, S * 0.024, h)
+    g.fillStyle = "#ffcf5a"
+    g.beginPath()
+    g.moveTo(p.x + S * 0.012, p.y - h)
+    g.lineTo(p.x + S * 0.3, p.y - h + S * 0.08)
+    g.lineTo(p.x + S * 0.012, p.y - h + S * 0.17)
+    g.closePath()
+    g.fill()
+    g.fillStyle = "#4a2a1a"
+    g.font = `900 ${Math.round(S * 0.1)}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    g.fillText(`+${n}`, p.x + S * 0.12, p.y - h + S * 0.085)
+  }
+
+  /** The Kitchen's chef, walking the longest line with a tray of dumplings. */
+  private drawChef(g: CanvasRenderingContext2D): void {
+    const i = this.slowQ
+    const len = Math.min(QUEUE_SHOWN, (this.queues[i] as number[]).length)
+    const a = this.queueSpot(i, 0)
+    const b = this.queueSpot(i, Math.max(1, len - 1))
+    const ds = this.dragonSize
+    const k = (Math.sin(this.time * 0.6) + 1) / 2
+    const x = a.x + (b.x - a.x) * k
+    const y = a.y + (b.y - a.y) * k + ds * 0.32
+    const s = this.stationSize * 0.3
+    const f = Math.cos(this.time * 0.6) >= 0 ? (b.x >= a.x ? 1 : -1) : b.x >= a.x ? -1 : 1
+    drawOtter(g, x, y, s, { f, t: this.time, working: false, towel: "#ffffff", cheer: 0 })
+    // The tray over its head, with dumplings.
+    const ty = y - s * 0.92
+    g.fillStyle = "#c98a4a"
+    g.beginPath()
+    g.ellipse(x, ty, s * 0.3, s * 0.07, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = "#fff4e0"
+    for (let d = 0; d < 3; d++) {
+      g.beginPath()
+      g.ellipse(x + (d - 1) * s * 0.16, ty - s * 0.06, s * 0.08, s * 0.065, 0, Math.PI, 0)
+      g.fill()
+    }
+  }
+
+  private drawLanterns(g: CanvasRenderingContext2D, input: SceneInput, x0: number, x1: number, y: number, scale = 1): void {
+    const look = LANTERNS[input.lantern] ?? (LANTERNS["paper"] as (typeof LANTERNS)[string])
+    const S = this.stationSize * scale
+    const n = Math.max(2, Math.round((x1 - x0) / (S * 0.6)))
     g.strokeStyle = "rgba(40,24,20,0.6)"
     g.lineWidth = Math.max(1, S * 0.015)
     g.beginPath()
@@ -857,7 +1309,7 @@ export class Scene {
     const state = input.state
     const lv = state.run.lv[i] as number
     if (!open) {
-      // Not open yet: a dashed spot with a little building sign.
+      // Not open yet: a dashed spot; the next one has a sign with a plus.
       const next = i === this.openCount(state)
       g.strokeStyle = withAlpha("#ffffff", next ? 0.55 : 0.25)
       g.setLineDash([S * 0.06, S * 0.05])
@@ -871,199 +1323,53 @@ export class Scene {
         g.beginPath()
         g.ellipse(p.x, p.y - S * 0.05, S * 0.42, S * 0.15, 0, 0, Math.PI * 2)
         g.fill()
-        // A signpost with a plus.
-        g.fillStyle = pal.deckDark
-        g.fillRect(p.x - S * 0.02, p.y - S * 0.45, S * 0.04, S * 0.4)
-        g.fillStyle = "#fff4e0"
-        g.beginPath()
-        g.roundRect(p.x - S * 0.14, p.y - S * 0.62, S * 0.28, S * 0.2, S * 0.04)
-        g.fill()
-        g.fillStyle = "#e8604a"
-        g.fillRect(p.x - S * 0.07, p.y - S * 0.53, S * 0.14, S * 0.03)
-        g.fillRect(p.x - S * 0.015, p.y - S * 0.59, S * 0.03, S * 0.14)
+        this.drawPlusSign(g, p.x, p.y, S, pal)
       }
       return
     }
     const bump = 1 + (this.bumped[i] as number) * 0.08
     const tier = stationTier(lv)
-    const trim = TIER_TRIM[tier] as string
-    g.save()
-    g.translate(p.x, p.y)
-    g.scale(bump, bump)
-    // A round deck under every station, trimmed by its tier.
-    g.fillStyle = mix(pal.deckDark, "#000000", 0.15)
-    g.beginPath()
-    g.ellipse(0, S * 0.02, S * 0.5, S * 0.17, 0, 0, Math.PI * 2)
-    g.fill()
-    g.fillStyle = trim
-    g.beginPath()
-    g.ellipse(0, 0, S * 0.48, S * 0.15, 0, 0, Math.PI * 2)
-    g.fill()
-    g.fillStyle = mix(pal.deck, "#ffffff", 0.12)
-    g.beginPath()
-    g.ellipse(0, -S * 0.01, S * 0.43, S * 0.12, 0, 0, Math.PI * 2)
-    g.fill()
-    g.restore()
+    const crew = state.run.ot[i] as number
+    const ct = crewTier(crew)
+    const B = STATION_BOX
+    const bw = (B.right - B.left) * S * bump
+    const bh = (B.bottom - B.top) * S * bump
+    const bx = p.x + B.left * S * bump
+    const by = p.y + B.top * S * bump
+    g.drawImage(this.stationLayer(i, tier, ct, pal, input.roof, false), bx, by, bw, bh)
 
     const id = this.occupant[i]
-    const d = id === null ? undefined : this.dragons.find((x) => x.id === id && x.state === "serve")
+    let d: VD | undefined
+    if (id !== null) {
+      for (const x of this.dragons) {
+        if (x.id === id && x.state === "serve") {
+          d = x
+          break
+        }
+      }
+    }
     const ds = this.dragonSize
-    const working = d !== undefined && (state.run.ot[i] ?? 0) > 0
+    const busy = d !== undefined
+    const working = busy && crew > 0
     const t = this.time
-    // The otters behind.
-    const crew = state.run.ot[i] as number
-    const shown = crew <= 0 ? 0 : crew < 3 ? 1 : crew < 10 ? 2 : crew < 25 ? 3 : 4
-    const spots: [number, number][] = [
-      [-0.38, -0.06],
-      [0.4, -0.08],
-      [-0.3, 0.1],
-      [0.34, 0.11],
-    ]
-    const os = S * 0.34
-    const towel = trim
-    const drawCrew = (front: boolean) => {
-      for (let k = 0; k < shown; k++) {
-        const [ox, oy] = spots[k] as [number, number]
-        if (oy > 0 !== front) continue
-        drawOtter(g, p.x + ox * S, p.y + oy * S, os, { f: ox < 0 ? 1 : -1, t: t + k * 0.7 + i, working, towel, cheer: this.bumped[i] as number })
-      }
+    // At most three otters; the badge says how many there are.
+    const shown = crew <= 0 ? 0 : crew < 3 ? 1 : crew < 10 ? 2 : 3
+    const towel = TIER_TRIM[tier] as string
+    this.drawCrew(g, i, p.x, p.y, S, shown, false, working, towel)
+    const flowing = busy || crew > 0
+    const over = i === 1 || i === 2
+    if (!over) animStation(g, i, tier, S, p.x, p.y, t, working, busy, flowing)
+    if (d) {
+      const gs = guestSpot(i, tier)
+      this.drawServed(g, d, p.x + gs.x * S, p.y + gs.y * S, ds, input)
     }
-    drawCrew(false)
-
-    switch (i) {
-      case 0: {
-        // Soak Pool: a stone ring of steaming water. The dragon sits in it.
-        g.fillStyle = pal.stoneDark
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.08, S * 0.4, S * 0.17, 0, 0, Math.PI * 2)
-        g.fill()
-        g.fillStyle = pal.waterDeep
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.1, S * 0.33, S * 0.12, 0, 0, Math.PI * 2)
-        g.fill()
-        if (d) this.drawServed(g, d, p.x, p.y - S * 0.0, ds, input)
-        g.fillStyle = withAlpha(pal.water, 0.78)
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.06, S * 0.34, S * 0.1, 0, 0, Math.PI)
-        g.fill()
-        g.fillStyle = withAlpha("#ffffff", 0.35)
-        g.beginPath()
-        g.ellipse(p.x - S * 0.12, p.y - S * 0.07, S * 0.08, S * 0.015, 0, 0, Math.PI * 2)
-        g.fill()
-        g.strokeStyle = pal.stone
-        g.lineWidth = S * 0.06
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.08, S * 0.37, S * 0.14, 0, 0.05 * Math.PI, 0.95 * Math.PI)
-        g.stroke()
-        if (Math.random() < 0.06 * this.effects && this.onArea(0)) this.particles.add("steam", p.x + (Math.random() - 0.5) * S * 0.5, p.y - S * 0.15, (Math.random() - 0.5) * 8, -S * 0.35, 1.8, S * 0.3)
-        break
-      }
-      case 1: {
-        // Scrub Brushes: a frame with two spinning round brushes.
-        g.fillStyle = pal.deckDark
-        g.fillRect(p.x - S * 0.36, p.y - S * 0.62, S * 0.05, S * 0.6)
-        g.fillRect(p.x + S * 0.31, p.y - S * 0.62, S * 0.05, S * 0.6)
-        g.fillRect(p.x - S * 0.38, p.y - S * 0.66, S * 0.76, S * 0.06)
-        if (d) this.drawServed(g, d, p.x, p.y, ds, input)
-        const spin = working || (d && (state.run.ot[i] ?? 0) <= 0) ? t * 8 : 0
-        for (const side of [-1, 1]) {
-          const bx = p.x + side * S * 0.27
-          const by = p.y - S * 0.3
-          g.fillStyle = side < 0 ? "#ff8a6a" : "#6ac8ff"
-          g.beginPath()
-          g.arc(bx, by, S * 0.12, 0, Math.PI * 2)
-          g.fill()
-          g.strokeStyle = "rgba(255,255,255,0.8)"
-          g.lineWidth = S * 0.02
-          for (let k = 0; k < 4; k++) {
-            const a = spin * side + (k * Math.PI) / 4
-            g.beginPath()
-            g.moveTo(bx + Math.cos(a) * S * 0.11, by + Math.sin(a) * S * 0.11)
-            g.lineTo(bx - Math.cos(a) * S * 0.11, by - Math.sin(a) * S * 0.11)
-            g.stroke()
-          }
-        }
-        break
-      }
-      case 2: {
-        // Rinse Falls: a bamboo spout pouring over the dragon.
-        g.fillStyle = "#7fb04a"
-        g.fillRect(p.x + S * 0.28, p.y - S * 0.85, S * 0.07, S * 0.82)
-        g.save()
-        g.translate(p.x + S * 0.3, p.y - S * 0.8)
-        g.rotate(0.12)
-        g.fillRect(-S * 0.36, -S * 0.03, S * 0.38, S * 0.06)
-        g.restore()
-        g.fillStyle = "#5a8a34"
-        g.fillRect(p.x + S * 0.28, p.y - S * 0.6, S * 0.07, S * 0.015)
-        if (d) this.drawServed(g, d, p.x, p.y, ds, input)
-        if (d || crew > 0) {
-          const k = working ? 1 : 0.4
-          g.fillStyle = withAlpha("#cff8ff", 0.55 * k)
-          const wob = Math.sin(t * 20) * S * 0.01
-          g.fillRect(p.x - S * 0.06 + wob, p.y - S * 0.84, S * 0.07, S * 0.82)
-          g.fillStyle = withAlpha("#ffffff", 0.5 * k)
-          g.fillRect(p.x - S * 0.04 - wob, p.y - S * 0.84, S * 0.02, S * 0.82)
-        }
-        break
-      }
-      case 3: {
-        // Fluff Fans: a big round fan, blowing.
-        const fx = p.x - S * 0.34
-        const fy = p.y - S * 0.42
-        g.fillStyle = pal.deckDark
-        g.fillRect(fx - S * 0.025, fy, S * 0.05, S * 0.42)
-        g.strokeStyle = mix(pal.deck, "#ffffff", 0.3)
-        g.lineWidth = S * 0.03
-        g.beginPath()
-        g.arc(fx, fy, S * 0.17, 0, Math.PI * 2)
-        g.stroke()
-        const a0 = working ? t * 14 : t * 0.5
-        for (let k = 0; k < 4; k++) {
-          g.fillStyle = k % 2 ? "#fff4e0" : "#7fd3f5"
-          g.beginPath()
-          g.ellipse(fx + Math.cos(a0 + (k * Math.PI) / 2) * S * 0.08, fy + Math.sin(a0 + (k * Math.PI) / 2) * S * 0.08, S * 0.08, S * 0.035, a0 + (k * Math.PI) / 2, 0, Math.PI * 2)
-          g.fill()
-        }
-        if (d) this.drawServed(g, d, p.x + S * 0.05, p.y, ds, input)
-        if (working) {
-          g.strokeStyle = withAlpha("#ffffff", 0.5)
-          g.lineWidth = S * 0.015
-          for (let k = 0; k < 3; k++) {
-            const y = fy - S * 0.08 + k * S * 0.08
-            const o = ((t * 2 + k * 0.3) % 1) * S * 0.25
-            g.beginPath()
-            g.moveTo(fx + S * 0.2 + o, y)
-            g.lineTo(fx + S * 0.32 + o, y)
-            g.stroke()
-          }
-        }
-        break
-      }
-      case 4: {
-        // Shine Bench: a velvet cushion and a lamp.
-        g.fillStyle = "#c8405a"
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.05, S * 0.26, S * 0.08, 0, 0, Math.PI * 2)
-        g.fill()
-        g.fillStyle = "#e8607a"
-        g.beginPath()
-        g.ellipse(p.x, p.y - S * 0.08, S * 0.22, S * 0.06, 0, 0, Math.PI * 2)
-        g.fill()
-        g.fillStyle = pal.deckDark
-        g.fillRect(p.x + S * 0.34, p.y - S * 0.8, S * 0.035, S * 0.78)
-        g.globalAlpha = 0.6 + Math.sin(t * 3) * 0.2
-        g.drawImage(glow("#fff3a0"), p.x + S * 0.12, p.y - S * 1.05, S * 0.5, S * 0.5)
-        g.globalAlpha = 1
-        g.fillStyle = "#ffe08a"
-        g.beginPath()
-        g.arc(p.x + S * 0.36, p.y - S * 0.82, S * 0.06, 0, Math.PI * 2)
-        g.fill()
-        if (d) this.drawServed(g, d, p.x, p.y - S * 0.06, ds, input)
-        break
-      }
+    if (over) animStation(g, i, tier, S, p.x, p.y, t, working, busy, flowing)
+    g.drawImage(this.stationLayer(i, tier, ct, pal, input.roof, true), bx, by, bw, bh)
+    this.drawCrew(g, i, p.x, p.y, S, shown, true, working, towel)
+    if (i === 0 && Math.random() < (0.05 + tier * 0.025) * this.effects && this.onArea(0)) {
+      this.particles.add("steam", p.x + (Math.random() - 0.5) * S * 0.5, p.y - S * 0.15, (Math.random() - 0.5) * 8, -S * 0.35, 1.8, S * (0.3 + tier * 0.03))
     }
-    drawCrew(true)
+    if (crew > 0) this.drawCrewBadge(g, p.x + S * 0.34, p.y + S * 0.2, S, crew)
 
     // The station's sign: its level, in the tier's colours.
     const sx = p.x - S * 0.42
@@ -1071,7 +1377,7 @@ export class Scene {
     g.fillStyle = pal.deckDark
     g.fillRect(sx - S * 0.01, sy, S * 0.02, S * 0.25)
     g.fillStyle = "#fff4e0"
-    g.strokeStyle = trim
+    g.strokeStyle = towel
     g.lineWidth = Math.max(1, S * 0.025)
     g.beginPath()
     g.roundRect(sx - S * 0.12, sy - S * 0.1, S * 0.24, S * 0.14, S * 0.04)
@@ -1083,16 +1389,78 @@ export class Scene {
     g.textBaseline = "middle"
     g.fillText(String(lv), sx, sy - S * 0.03)
     if (input.selected && input.selected.area === 0 && input.selected.index === i) {
+      const { rx, ry } = deckRadius(tier)
       g.strokeStyle = withAlpha("#ffffff", 0.7 + Math.sin(t * 5) * 0.2)
       g.lineWidth = Math.max(2, S * 0.025)
       g.beginPath()
-      g.ellipse(p.x, p.y, S * 0.54, S * 0.19, 0, 0, Math.PI * 2)
+      g.ellipse(p.x, p.y, S * (rx + 0.04), S * (ry + 0.02), 0, 0, Math.PI * 2)
       g.stroke()
     }
   }
 
+  /** The still parts of a station at a tier, painted once: behind the guest, or in front. */
+  private stationLayer(i: number, tier: number, ct: number, pal: Palette, roof: string, front: boolean): HTMLCanvasElement {
+    const S = this.stationSize
+    const key = `st:${i}:${tier}:${front ? "f" : `b${ct}`}:${pal.deck}:${roof}`
+    return this.cached(key, () => {
+      const B = STATION_BOX
+      const [c, g] = offscreen((B.right - B.left) * S * this.dpr, (B.bottom - B.top) * S * this.dpr)
+      g.scale(this.dpr, this.dpr)
+      g.translate(-B.left * S, -B.top * S)
+      if (front) paintStationFront(g, i, tier, S, pal, roof)
+      else paintStationBack(g, i, tier, ct, S, pal, roof)
+      return c
+    })
+  }
+
+  private drawCrew(g: CanvasRenderingContext2D, i: number, x: number, y: number, S: number, shown: number, front: boolean, working: boolean, towel: string): void {
+    for (let k = 0; k < shown; k++) {
+      const spot = CREW_SPOTS[k] as readonly [number, number]
+      if (spot[1] > 0 !== front) continue
+      drawOtter(g, x + spot[0] * S, y + spot[1] * S, S * 0.34, { f: spot[0] < 0 ? 1 : -1, t: this.time + k * 0.7 + i, working, towel, cheer: this.bumped[i] as number })
+    }
+  }
+
+  /** A little badge with an otter's face and the crew's size. */
+  private drawCrewBadge(g: CanvasRenderingContext2D, x: number, y: number, S: number, crew: number): void {
+    const h = S * 0.15
+    const text = String(crew)
+    g.font = `900 ${Math.round(h * 0.68)}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
+    const w = h * 1.15 + g.measureText(text).width
+    g.fillStyle = "rgba(42,20,40,0.78)"
+    g.beginPath()
+    g.roundRect(x - h * 0.5, y - h / 2, w, h, h / 2)
+    g.fill()
+    g.fillStyle = "#8a5a3c"
+    g.beginPath()
+    g.arc(x, y, h * 0.36, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = "#f2dcc0"
+    g.beginPath()
+    g.ellipse(x + h * 0.06, y + h * 0.08, h * 0.22, h * 0.16, 0, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = "#fff6e0"
+    g.textAlign = "left"
+    g.textBaseline = "middle"
+    g.fillText(text, x + h * 0.5, y + h * 0.04)
+  }
+
+  /** A signpost with a plus: something to build here. */
+  private drawPlusSign(g: CanvasRenderingContext2D, x: number, y: number, S: number, pal: Palette): void {
+    g.fillStyle = pal.deckDark
+    g.fillRect(x - S * 0.02, y - S * 0.45, S * 0.04, S * 0.4)
+    g.fillStyle = "#fff4e0"
+    g.beginPath()
+    g.roundRect(x - S * 0.14, y - S * 0.62, S * 0.28, S * 0.2, S * 0.04)
+    g.fill()
+    g.fillStyle = "#e8604a"
+    g.fillRect(x - S * 0.07, y - S * 0.53, S * 0.14, S * 0.03)
+    g.fillRect(x - S * 0.015, y - S * 0.59, S * 0.03, S * 0.14)
+  }
+
   private drawServed(g: CanvasRenderingContext2D, d: VD, x: number, y: number, s: number, input: SceneInput): void {
-    drawDragon(g, x, y, s, d.sp, { f: d.f, t: d.t, mood: d.station === 4 || d.station === 0 ? "happy" : "calm", soot: d.soot, flap: d.station === 3 && (input.state.run.ot[3] ?? 0) > 0 ? 0.6 : 0, shine: d.shine, squash: 1 + Math.sin(d.t * 6) * 0.02 })
+    const shine = this.sparkSet.has(d.sp.id) ? Math.max(d.shine, 0.45 + Math.sin(this.time * 3 + d.id) * 0.2) : d.shine
+    drawDragon(g, x, y, s, d.sp, { f: d.f, t: d.t, mood: d.station === 4 || d.station === 0 ? "happy" : "calm", soot: d.soot, flap: d.station === 3 && (input.state.run.ot[3] ?? 0) > 0 ? 0.6 : 0, shine, squash: 1 + Math.sin(d.t * 6) * 0.02 })
   }
 
   private drawBubble(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -1350,6 +1718,205 @@ export class Scene {
     })
   }
 
+  /** The garden: a place for every wing found, the next one's outline, and statues of the kinds that sparkle. */
+  private drawGardenArea(g: CanvasRenderingContext2D, input: SceneInput, pal: Palette): void {
+    const r = this.rect
+    const state = input.state
+    const dpr = this.dpr
+    const top = this.lawnTop
+    const key = `lawn:${input.look}:${r.x}:${r.w}x${r.h}`
+    g.drawImage(
+      this.cached(key, () => {
+        const spots = WINGS.map((_, i) => {
+          const p = this.sitePos(i)
+          return { x: p.x * dpr, y: p.y * dpr }
+        })
+        return drawGardenGround(pal, this.full.w * dpr, this.full.h * dpr, top * dpr, spots, this.sitePos(0).s * dpr)
+      }),
+      0,
+      0,
+      this.full.w,
+      this.full.h,
+    )
+    this.drawStatues(g, top)
+    const next = nextWing(state.mountain)
+    const t = this.time
+    const ox = this.areaOffset(3)
+    const here = this.onArea(3)
+    for (let i = 0; i < WINGS.length; i++) {
+      const def = WINGS[i] as (typeof WINGS)[number]
+      const p = this.sitePos(i)
+      const s = p.s
+      const lv = state.run.wl[i] ?? 0
+      const isFound = found(def, state.mountain)
+      if (!isFound && def !== next) {
+        // A plot for later.
+        g.strokeStyle = withAlpha("#ffffff", 0.18)
+        g.setLineDash([s * 0.05, s * 0.05])
+        g.lineWidth = Math.max(1, s * 0.015)
+        g.beginPath()
+        g.ellipse(p.x, p.y, s * 0.42, s * 0.11, 0, 0, Math.PI * 2)
+        g.stroke()
+        g.setLineDash([])
+        continue
+      }
+      const mode: SiteMode = !isFound ? "ghost" : lv <= 0 ? "shut" : "open"
+      const tier = mode === "open" ? wingTier(lv) : 0
+      const bump = 1 + (this.wingBump[i] as number) * 0.08
+      const B = SITE_BOX
+      if (mode === "ghost") g.globalAlpha = 0.5
+      g.drawImage(this.siteBitmap(def.id, tier, mode, s, pal), p.x + B.left * s * bump, p.y + B.top * s * bump, (B.right - B.left) * s * bump, (B.bottom - B.top) * s * bump)
+      g.globalAlpha = 1
+      if (mode === "ghost") {
+        g.save()
+        g.translate(p.x + s * 0.28, p.y)
+        paintFlag(g, s * 0.9)
+        g.restore()
+        continue
+      }
+      if (mode === "shut") {
+        g.fillStyle = withAlpha("#ffffff", 0.18 + 0.08 * Math.sin(t * 3 + i))
+        g.beginPath()
+        g.ellipse(p.x, p.y, s * 0.44, s * 0.12, 0, 0, Math.PI * 2)
+        g.fill()
+        this.drawPlusSign(g, p.x + s * 0.3, p.y + s * 0.04, s * 0.9, pal)
+      } else this.drawSiteLive(g, def.id, def.kind, p.x, p.y, s, tier, state, ox, here)
+      if (input.selected && input.selected.area === 3 && input.selected.index === i) {
+        g.strokeStyle = withAlpha("#ffffff", 0.7 + Math.sin(t * 5) * 0.2)
+        g.lineWidth = Math.max(2, s * 0.025)
+        g.beginPath()
+        g.ellipse(p.x, p.y, s * 0.56, s * 0.16, 0, 0, Math.PI * 2)
+        g.stroke()
+      }
+    }
+    this.drawMarks(g, input, 3, (i) => {
+      const p = this.sitePos(i)
+      return { x: p.x, y: p.y - p.s * 1.0, s: p.s }
+    })
+  }
+
+  /** A garden place's still picture at a tier: open, shuttered and dim, or a faint outline. */
+  private siteBitmap(id: string, tier: number, mode: SiteMode, s: number, pal: Palette): HTMLCanvasElement {
+    const plush = id === "shop" && mode === "open" ? this.met.length : 0
+    const key = `site:${id}:${tier}:${mode}:${pal.deck}:${plush}`
+    return this.cached(key, () => {
+      const B = SITE_BOX
+      const [c, g] = offscreen((B.right - B.left) * s * this.dpr, (B.bottom - B.top) * s * this.dpr)
+      g.scale(this.dpr, this.dpr)
+      g.translate(-B.left * s, -B.top * s)
+      paintSite(g, id, tier, s, pal, plush > 0 ? this.met : NONE)
+      if (mode !== "open") {
+        g.globalCompositeOperation = "source-atop"
+        g.fillStyle = mode === "ghost" ? withAlpha(mix(pal.near, "#000000", 0.2), 0.94) : "rgba(28,18,44,0.5)"
+        g.fillRect(B.left * s, B.top * s, (B.right - B.left) * s, (B.bottom - B.top) * s)
+        g.globalCompositeOperation = "source-over"
+      }
+      if (mode === "shut") paintShut(g, s, pal)
+      return c
+    })
+  }
+
+  /** What moves at an open garden place: guests in the pools, steam, smoke, a chef, a drummer, the well's glow. */
+  private drawSiteLive(g: CanvasRenderingContext2D, id: string, kind: string, x: number, y: number, s: number, tier: number, state: State, ox: number, here: boolean): void {
+    const t = this.time
+    const fx = this.effects
+    switch (kind) {
+      case "tea":
+        if (here && Math.random() < 0.05 * fx) this.particles.add("steam", x - s * 0.05 + ox, y - s * 0.1, (Math.random() - 0.5) * 6, -s * 0.25, 1.4, s * 0.12)
+        break
+      case "pool": {
+        const n = Math.min(3, 1 + tier)
+        drawPoolGuests(g, id, x, y, s, tier, guestsOf(id), n, t, this.isSparkling)
+        if (here && Math.random() < 0.04 * fx) {
+          const k = id === "mud" ? "bubble" : id === "star" ? "sparkle" : "steam"
+          this.particles.add(k, x + (Math.random() - 0.5) * s * 0.5 + ox, y - s * 0.08, 0, -s * 0.2, 0.9, s * (k === "steam" ? 0.2 : 0.08), "#fff6c8")
+        }
+        break
+      }
+      case "roof": {
+        const pool = commonsAt(state.mountain)
+        const w = s * (0.7 + tier * 0.03)
+        const ds = s * 0.24
+        for (let k = 0; k < 2; k++) {
+          const sp = pool[(k * 2 + 1) % pool.length] as Species
+          const wave = Math.sin(t * 1.1 + k * 2.3) > 0.75
+          drawDragon(g, x + (k === 0 ? -w * 0.2 : w * 0.22), y - s * 0.38, ds, sp, { f: k ? -1 : 1, t: t + k, mood: wave ? "happy" : "calm", soot: 0, flap: wave ? 0.6 : 0, shine: this.sparkSet.has(sp.id) ? 0.5 : 0, squash: 1 })
+        }
+        break
+      }
+      case "kitchen": {
+        const w = s * (0.6 + tier * 0.03)
+        drawOtter(g, x - w * 0.33, y + s * 0.02, s * 0.28, { f: 1, t, working: true, towel: "#ffffff", cheer: 0 })
+        if (here && Math.random() < 0.06 * fx) this.particles.add("steam", x + w * 0.22 + s * 0.04 + ox, y - s * 0.74, s * 0.05, -s * 0.3, 1.6, s * 0.18)
+        break
+      }
+      case "festival": {
+        if (state.festival > 0) {
+          g.globalAlpha = 0.45 + Math.sin(t * 6) * 0.15
+          g.drawImage(glow("#ffcf7a"), x - s * 0.6, y - s * 1.0, s * 1.2, s * 1.0)
+          g.globalAlpha = 1
+          drawOtter(g, x + s * 0.2, y - s * 0.16, s * 0.26, { f: -1, t, working: true, towel: "#ff6b6b", cheer: 0.5 })
+          if (here && Math.random() < 0.1 * fx) this.particles.add("confetti", x + (Math.random() - 0.5) * s * 0.7 + ox, y - s * 0.8, (Math.random() - 0.5) * s, -s * 0.5, 1.2, s * 0.05, FIREWORK_COLORS[Math.floor(Math.random() * 6)] as string)
+        }
+        break
+      }
+      case "well": {
+        const wish = state.wish
+        const a = wish ? 0.75 + Math.sin(t * 4) * 0.25 : 0.18 + Math.sin(t * 1.5) * 0.06
+        g.globalAlpha = Math.max(0, a)
+        g.drawImage(glow(wish ? "#fff3a0" : "#c9a8ff"), x - s * 0.6, y - s * 0.75, s * 1.2, s * 1.0)
+        if (wish) {
+          // Light rising from the water.
+          g.fillStyle = withAlpha("#fff6c8", 0.35 + Math.sin(t * 4) * 0.15)
+          g.beginPath()
+          g.moveTo(x - s * 0.16, y - s * 0.16)
+          g.lineTo(x - s * 0.06, y - s * 0.9)
+          g.lineTo(x + s * 0.06, y - s * 0.9)
+          g.lineTo(x + s * 0.16, y - s * 0.16)
+          g.closePath()
+          g.fill()
+        }
+        g.globalAlpha = 1
+        if (wish && here && Math.random() < 0.15 * fx) this.particles.add("sparkle", x + (Math.random() - 0.5) * s * 0.4 + ox, y - s * 0.2, 0, -s * 0.5, 0.9, s * 0.12, "#fff3a0")
+        break
+      }
+      default:
+        break
+    }
+    if (tier >= 4 && here && Math.random() < 0.03 * fx) this.particles.add("sparkle", x + (Math.random() - 0.5) * s + ox, y - s * Math.random() * 0.9, 0, -s * 0.15, 0.8, s * 0.1, "#fff3a0")
+  }
+
+  /** A gold statue on a pedestal for every kind that sparkles, along the hedge. */
+  private drawStatues(g: CanvasRenderingContext2D, top: number): void {
+    const n = this.statues.length
+    if (n === 0) return
+    const r = this.rect
+    const ss = Math.min(this.wide ? r.h * 0.085 : r.w * 0.075, 32)
+    const per = Math.max(1, Math.floor((r.w * 0.92) / (ss * 1.25)))
+    for (let k = 0; k < n; k++) {
+      const sp = this.statues[k] as Species
+      const row = Math.floor(k / per)
+      const inRow = Math.min(per, n - row * per)
+      const col = k % per
+      const x = r.x + r.w / 2 + (col - (inRow - 1) / 2) * ss * 1.25
+      const y = top - ss * 0.1 + row * ss * 0.55
+      g.fillStyle = "#b8a898"
+      g.fillRect(x - ss * 0.36, y - ss * 0.18, ss * 0.72, ss * 0.2)
+      g.fillStyle = "#d8ccc0"
+      g.fillRect(x - ss * 0.42, y - ss * 0.24, ss * 0.84, ss * 0.07)
+      g.drawImage(this.statueBitmap(sp, ss), x - ss, y - ss * 1.62, ss * 2, ss * 1.4)
+    }
+  }
+
+  private statueBitmap(sp: Species, ss: number): HTMLCanvasElement {
+    return this.cached(`statue:${sp.feature}:${sp.id}`, () => {
+      const [c, g] = offscreen(ss * 2 * this.dpr, ss * 1.4 * this.dpr)
+      g.scale(this.dpr, this.dpr)
+      drawDragon(g, ss, ss * 1.34, ss, { ...GOLD_LOOK, feature: sp.feature }, { f: 1, t: 0.4, mood: "happy", soot: 0, flap: 0, shine: 0.5, squash: 1 })
+      return c
+    })
+  }
+
   /** The arrow over the best purchase, and the "tap here" ring for the first steps. */
   private drawMarks(g: CanvasRenderingContext2D, input: SceneInput, area: number, at: (i: number) => { x: number; y: number; s: number }): void {
     const t = this.time
@@ -1421,6 +1988,15 @@ export class Scene {
   /** What is at (x, y) in the area on screen. */
   hit(x: number, y: number): Hit {
     const r = this.rect
+    // A firework to catch comes before anything else, on any area.
+    const st = this.lastInput?.state
+    if (st && st.festival > 0 && st.fireworks > 0) {
+      const reach = Math.max(30, this.dragonSize * 1.3)
+      for (let k = 0; k < this.fireworks.length; k++) {
+        const f = this.fireworks[k] as Firework
+        if (f.live && f.age >= 0 && Math.hypot(x - f.x, y - f.y) < reach) return { kind: "firework", index: k }
+      }
+    }
     if (x < r.x || x > r.x + r.w || y < r.y || y > r.y + r.h) return { kind: "ground" }
     const state = this.lastInput?.state
     if (this.area === 0) {
@@ -1440,6 +2016,13 @@ export class Scene {
       for (let i = 0; i < 3; i++) {
         const p = this.geyserPos(i)
         if (Math.abs(x - p.x) < p.s * 0.6 && y > p.y - p.s * 0.9 && y < p.y + p.s * 0.45) return { kind: "geyser", index: i }
+      }
+    } else if (this.area === 3) {
+      const m = state?.mountain ?? 0
+      for (let i = 0; i < WINGS.length; i++) {
+        if (!found(WINGS[i] as (typeof WINGS)[number], m)) continue
+        const p = this.sitePos(i)
+        if (Math.abs(x - p.x) < p.s * 0.56 && y > p.y - p.s * 0.95 && y < p.y + p.s * 0.22) return { kind: "wing", index: i }
       }
     } else {
       const slots = this.nestSlots(this.lastInput?.rooms ?? 0)

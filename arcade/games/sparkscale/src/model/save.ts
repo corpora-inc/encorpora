@@ -6,6 +6,7 @@
 
 import { SPECIES } from "./dragons.ts"
 import { CHARMS, GEYSERS, STATIONS } from "./economy.ts"
+import { found, WINGS } from "./wings.ts"
 import { newRun, newState, type Run, type State } from "./state.ts"
 
 export const SAVE_VERSION = 1
@@ -54,6 +55,7 @@ function readRun(v: unknown): Run {
   run.gl = nums(d["gl"], GEYSERS.length, 100000, true)
   for (let g = 1; g < run.gl.length; g++) if ((run.gl[g - 1] as number) <= 0) run.gl[g] = 0
   run.gf = nums(d["gf"], GEYSERS.length, 0.999, false)
+  run.wl = nums(d["wl"], WINGS.length, 100000, true)
   run.rush = 0
   run.hurry = 0
   return run
@@ -99,6 +101,13 @@ export function readSave(data: unknown): SaveData {
   const vid = visitor ? str(visitor["species"], "") : ""
   s.visitor = SPECIES.some((sp) => sp.id === vid && sp.rare) ? { species: vid } : null
   s.visitorIn = Math.min(600, num(st["visitorIn"], 600)) || 60
+  // A garden place is open only where it has been found.
+  s.run.wl = s.run.wl.map((lv, w) => (found(WINGS[w] as (typeof WINGS)[number], s.mountain) ? lv : 0))
+  s.festival = 0
+  s.fireworks = 0
+  s.festivalIn = Math.min(600, num(st["festivalIn"], 600)) || 60
+  s.wish = st["wish"] === true
+  s.wishIn = Math.min(600, num(st["wishIn"], 600)) || 60
   s.crate = st["crate"] === true
   s.crateIn = Math.min(600, num(st["crateIn"], 600)) || 120
   s.seed = (int(st["seed"], 4294967295) >>> 0) || 1

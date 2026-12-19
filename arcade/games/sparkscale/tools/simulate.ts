@@ -31,4 +31,18 @@ for (const kind of (only ? [only] : ["careless", "middle", "careful"]) as Kind[]
   console.log(`  longest dry stretch: sessions 1-3 ${early.toFixed(1)} s, sessions 4-${sessions} ${late.toFixed(1)} s`)
   console.log(`  every session bought something: ${report.sessions.every((r) => r.bought > 0)}`)
   console.log(`  firsts: ${Object.entries(report.firsts).map(([k, v]) => `${k} s${v.session} (${v.minute} min)`).join(", ")}`)
+  const moves = report.sessions.map((r) => r.mountain)
+  console.log(`  mountain by session: ${moves.join(" ")}`)
+  const later = report.sessions.filter((r) => r.session > 10)
+  let gap = 0
+  let longest = 0
+  for (const r of later) {
+    gap = r.news.length > 0 ? 0 : gap + 1
+    longest = Math.max(longest, gap)
+  }
+  console.log(`  sessions 11-${sessions} with something new: ${later.filter((r) => r.news.length > 0).length} of ${later.length}; most in a row with nothing new: ${longest}`)
+  for (const r of report.sessions) {
+    if (!all && ![10, 15, 20, 25, 30].includes(r.session)) continue
+    console.log(`  new in s${r.session}: ${r.news.length ? r.news.join(", ") : "(nothing)"}`)
+  }
 }

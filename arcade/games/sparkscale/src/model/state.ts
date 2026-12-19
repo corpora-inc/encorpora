@@ -5,7 +5,7 @@
 // players pass them in faster.
 
 import { gainOf } from "./advisor.ts"
-import { commonsAt, friendship, perkPower, raresAt, type Species, SPECIES, speciesById } from "./dragons.ts"
+import { commonsAt, friendship, guestsOf, perkPower, raresAt, type Species, SPECIES, sparkleProgress, sparkling, speciesById } from "./dragons.ts"
 import {
   AWAY_HOURS,
   charmChoices,
@@ -18,7 +18,8 @@ import {
   HURRY_FALL,
   HURRY_TAP,
   levelCost,
-  MOVE_MIN_SCALES,
+  mountainPay,
+  moveNeed,
   nestRooms,
   otterCost,
   RUSH_CAP,
@@ -31,6 +32,22 @@ import {
   TAP_WORK,
 } from "./economy.ts"
 import { emptyCounts, GOAL_SETS, type Goal, goalDone, makeGoals, type SessionCounts } from "./goals.ts"
+import {
+  FESTIVAL_SECONDS,
+  festivalEvery,
+  fireworksFor,
+  found,
+  kitchenMult,
+  poolGuests,
+  poolShare,
+  roofMult,
+  shopMult,
+  teaMult,
+  WING_COUNT,
+  WINGS,
+  wingCost,
+  wishEvery,
+} from "./wings.ts"
 
 export const STATION_COUNT = STATIONS.length
 
@@ -57,6 +74,8 @@ export type Run = {
   rush: number
   /** The splash gauge, 0..1. */
   hurry: number
+  /** Garden places' levels on this mountain; 0 is not open (or not found). */
+  wl: number[]
 }
 
 export type Visitor = { readonly species: string }
@@ -81,6 +100,13 @@ export type State = {
   /** A crate waiting on the dock. */
   crate: boolean
   crateIn: number
+  /** Seconds of festival night left, seconds until the next, and fireworks left to catch. */
+  festival: number
+  festivalIn: number
+  fireworks: number
+  /** A wish waiting at the Wishing Well, and seconds until the next. */
+  wish: boolean
+  wishIn: number
   goals: Goal[]
   counts: SessionCounts
   /** The random seed. */
@@ -97,6 +123,7 @@ export const newRun = (): Run => ({
   gf: [0, 0, 0],
   rush: 0,
   hurry: 0,
+  wl: WINGS.map(() => 0),
 })
 
 export function newState(seed = 1): State {
@@ -113,6 +140,11 @@ export function newState(seed = 1): State {
     visitorIn: 75,
     crate: false,
     crateIn: 120,
+    festival: 0,
+    festivalIn: 60,
+    fireworks: 0,
+    wish: false,
+    wishIn: 60,
     goals: [],
     counts: emptyCounts(),
     seed: seed >>> 0 || 1,
@@ -170,11 +202,13 @@ export type Mults = {
   away: number
   awayHours: number
   visitors: number
+  /** The Tea House's tips: the baths pay this many times as much. */
+  tea: number
 }
 
 export function mults(s: State): Mults {
   const m: Mults = {
-    all: (1 + SCALE_BONUS * s.scales) * (1 + charm(s, "soap")),
+    all: (1 + SCALE_BONUS * s.scales) * (1 + charm(s, "soap")) * mountainPay(s.mountain),
     station: [1, 1, 1, 1, 1],
     otters: 1.5 ** charm(s, "paws"),
     geyserSpeed: 1.5 ** charm(s, "rocks"),
@@ -184,6 +218,18 @@ export function mults(s: State): Mults {
     away: 1,
     awayHours: AWAY_HOURS + 3 * charm(s, "warm"),
     visitors: 2 ** charm(s, "lantern"),
+    tea: 1,
+  }
+  // The garden's places on this mountain.
+  const wl = s.run.wl
+  for (let w = 0; w < WING_COUNT; w++) {
+    const lv = wl[w] ?? 0
+    if (lv <= 0) continue
+    const def = WINGS[w] as (typeof WINGS)[number]
+    if (def.kind === "tea") m.tea *= teaMult(lv)
+    else if (def.kind === "roof") m.all *= roofMult(lv)
+    else if (def.kind === "kitchen") m.otters *= kitchenMult(lv)
+    else if (def.kind === "shop") m.all *= shopMult(lv, collection(s))
   }
   for (const { species, k } of friends(s)) {
     const p = species.perk
@@ -232,8 +278,10 @@ export type Rates = {
   slowest: number
   /** Pearls a dragon pays, multipliers included (not rush or splash). */
   perDragon: number
-  /** Pearls a second from the bathhouse, without rush or splash. */
+  /** Pearls a second from the bathhouse, without rush or splash (the garden's pools included). */
   baths: number
+  /** Of that, pearls a second from the garden's pools. */
+  pools: number
   /** Pearls a second from the geysers' bursts, on average. */
   geysers: number
   /** The share of the time a rush is on, on average. */
@@ -272,8 +320,13 @@ export function rates(s: State, m: Mults = mults(s)): Rates {
   // the slowest: a power mean leaning to the minimum, so every otter hired
   // helps and help at the queue helps most.
   const flow = open > 0 && Number.isFinite(inverse) ? (inverse / open) ** (-1 / LINE_SHAPE) : 0
-  perDragon *= m.all
-  const baths = flow * perDragon
+  perDragon *= m.all * m.tea
+  const line = flow * perDragon
+  // The garden's pools: their own guests, beside the main line.
+  let share = 0
+  for (let w = 0; w < WING_COUNT; w++) if ((WINGS[w] as (typeof WINGS)[number]).kind === "pool") share += poolShare(r.wl[w] ?? 0)
+  const pools = line * share
+  const baths = line + pools
   let geysers = 0
   let rushPerSecond = 0
   for (let g = 0; g < GEYSER_COUNT; g++) {
@@ -284,9 +337,13 @@ export function rates(s: State, m: Mults = mults(s)): Rates {
     geysers += (geyserLump(def, lv) * m.geyserLump * m.all) / period
     rushPerSecond += (def.rush * m.rushLength) / period
   }
+  // Festival nights are a rush too.
+  const fest = WINGS.findIndex((w) => w.kind === "festival")
+  const festLv = r.wl[fest] ?? 0
+  if (festLv > 0) rushPerSecond += FESTIVAL_SECONDS / festivalEvery(festLv)
   const rushShare = Math.min(1, rushPerSecond)
   const average = baths * (1 + (RUSH_MULT - 1) * rushShare) + geysers
-  return { caps, flow, slowest: flow > 0 ? slowest : -1, perDragon, baths, geysers, rushShare, average, mults: m }
+  return { caps, flow, slowest: flow > 0 ? slowest : -1, perDragon, baths, pools, geysers, rushShare, average, mults: m }
 }
 
 /** Pearls a second right now: rush and splash included. */
@@ -304,6 +361,9 @@ export type TickEvent =
   | { readonly kind: "goal"; readonly index: number; readonly pearls: number }
   | { readonly kind: "goals" }
   | { readonly kind: "met"; readonly species: string }
+  | { readonly kind: "sparkle"; readonly species: string }
+  | { readonly kind: "festival" }
+  | { readonly kind: "wish" }
 
 export type TickInput = {
   /** Taps on the place this step (each a splash). */
@@ -383,10 +443,73 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
     }
   }
 
+  // The garden: pool guests, festival nights, wishes.
+  for (let w = 0; w < WING_COUNT; w++) {
+    const def = WINGS[w] as (typeof WINGS)[number]
+    const lv = r.wl[w] ?? 0
+    if (lv <= 0) continue
+    if (def.kind === "pool") countGuests(s, def.id, poolGuests(lv) * dt, events)
+    else if (def.kind === "festival") {
+      if (s.festival > 0) {
+        s.festival = Math.max(0, s.festival - dt)
+        r.rush = Math.max(r.rush, Math.min(RUSH_CAP, s.festival))
+        if (s.festival <= 0) s.fireworks = 0
+      } else {
+        s.festivalIn -= dt
+        if (s.festivalIn <= 0) {
+          s.festival = FESTIVAL_SECONDS
+          s.festivalIn = festivalEvery(lv)
+          s.fireworks = fireworksFor(lv)
+          r.rush = Math.max(r.rush, FESTIVAL_SECONDS)
+          events.push({ kind: "festival" })
+        }
+      }
+    } else if (def.kind === "well" && !s.wish) {
+      s.wishIn -= dt
+      if (s.wishIn <= 0) {
+        s.wish = true
+        events.push({ kind: "wish" })
+      }
+    }
+  }
+
   checkGoals(s, events)
   if (rt.average > s.life.best) s.life.best = rt.average
   return events
 }
+
+/** A pool's guests bathed: into the book, each kind by its weight. */
+function countGuests(s: State, pool: string, guests: number, events: TickEvent[]): void {
+  if (!(guests > 0)) return
+  s.life.dragons += guests
+  s.counts.dragons += guests
+  const kinds = guestsOf(pool)
+  let total = 0
+  for (const sp of kinds) total += sp.weight
+  for (const sp of kinds) addVisits(s, sp, (guests * sp.weight) / total, events)
+}
+
+/** Visits to a kind: met at one, sparkling at its mark. */
+function addVisits(s: State, sp: Species, visits: number, events: TickEvent[]): void {
+  const before = s.book[sp.id] ?? 0
+  const after = before + visits
+  s.book[sp.id] = after
+  if (before < 1 && after >= 1) events.push({ kind: "met", species: sp.id })
+  if (!sparkling(sp, before) && sparkling(sp, after)) events.push({ kind: "sparkle", species: sp.id })
+}
+
+/** Kinds in the book, a sparkling kind counting twice: what the Gift Shop sells. */
+export function collection(s: State): number {
+  let n = 0
+  for (const sp of SPECIES) {
+    const v = s.book[sp.id] ?? 0
+    if (v >= 1) n += sparkling(sp, v) ? 2 : 1
+  }
+  return n
+}
+
+/** The kinds that sparkle. */
+export const sparklingSpecies = (s: State): Species[] => SPECIES.filter((sp) => sparkling(sp, s.book[sp.id] ?? 0))
 
 function countVisits(s: State, dragons: number, events: TickEvent[]): void {
   if (!(dragons > 0)) return
@@ -395,12 +518,7 @@ function countVisits(s: State, dragons: number, events: TickEvent[]): void {
   const pool = commonsAt(s.mountain)
   let total = 0
   for (const sp of pool) total += sp.weight
-  for (const sp of pool) {
-    const before = s.book[sp.id] ?? 0
-    const after = before + (dragons * sp.weight) / total
-    s.book[sp.id] = after
-    if (before < 1 && after >= 1) events.push({ kind: "met", species: sp.id })
-  }
+  for (const sp of pool) addVisits(s, sp, (dragons * sp.weight) / total, events)
 }
 
 // ─── Goals ───────────────────────────────────────────────────────────────────
@@ -432,8 +550,9 @@ export type BuyId =
   | { readonly kind: "otter"; readonly station: number }
   | { readonly kind: "open"; readonly station: number }
   | { readonly kind: "geyser"; readonly geyser: number }
+  | { readonly kind: "wing"; readonly wing: number }
 
-export const buyKey = (b: BuyId): string => (b.kind === "geyser" ? `geyser:${b.geyser}` : `${b.kind}:${b.station}`)
+export const buyKey = (b: BuyId): string => (b.kind === "geyser" ? `geyser:${b.geyser}` : b.kind === "wing" ? `wing:${b.wing}` : `${b.kind}:${b.station}`)
 
 /** The price of a purchase now, or null when it cannot be bought (not open yet, or already open). */
 export function priceOf(s: State, b: BuyId): number | null {
@@ -464,6 +583,11 @@ export function priceOf(s: State, b: BuyId): number | null {
       }
       return geyserLevelCost(def, lv)
     }
+    case "wing": {
+      const def = WINGS[b.wing]
+      if (!def || !found(def, s.mountain)) return null
+      return wingCost(def, r.wl[b.wing] ?? 0)
+    }
   }
 }
 
@@ -480,6 +604,7 @@ export function purchases(s: State): { id: BuyId; price: number }[] {
     add({ kind: "otter", station: i })
   }
   for (let g = 0; g < GEYSER_COUNT; g++) add({ kind: "geyser", geyser: g })
+  for (let w = 0; w < WING_COUNT; w++) add({ kind: "wing", wing: w })
   return out
 }
 
@@ -508,6 +633,11 @@ export function buy(s: State, b: BuyId): boolean {
       else s.counts.levels += 1
       r.gl[b.geyser] = (r.gl[b.geyser] as number) + 1
       break
+    case "wing":
+      if ((r.wl[b.wing] ?? 0) <= 0) s.counts.opened += 1
+      else s.counts.levels += 1
+      r.wl[b.wing] = (r.wl[b.wing] ?? 0) + 1
+      break
   }
   return true
 }
@@ -534,20 +664,23 @@ export const VISITOR_GIFT_SECONDS = 60
 export const VISITOR_EVERY = [120, 200] as const
 
 /** Greet the visitor at the gate: its gift, into the book. The pearls given. */
-export function greet(s: State): { species: string; pearls: number; first: boolean } | null {
+export function greet(s: State): { species: string; pearls: number; first: boolean; sparkled: boolean } | null {
   const v = s.visitor
   if (!v) return null
   const rt = rates(s)
   const pearls = Math.max(25, rt.average * VISITOR_GIFT_SECONDS * (1 + charm(s, "lantern")))
   const first = (s.book[v.species] ?? 0) < 1
-  s.book[v.species] = (s.book[v.species] ?? 0) + 1
+  const sp = speciesById(v.species)
+  const events: TickEvent[] = []
+  if (sp) addVisits(s, sp, 1, events)
+  else s.book[v.species] = (s.book[v.species] ?? 0) + 1
   earn(s, pearls)
   s.life.visitors += 1
   s.counts.greeted += 1
   s.visitor = null
   const [lo, hi] = VISITOR_EVERY
   s.visitorIn = (lo + random(s) * (hi - lo)) / rt.mults.visitors
-  return { species: v.species, pearls, first }
+  return { species: v.species, pearls, first, sparkled: events.some((e) => e.kind === "sparkle") }
 }
 
 /** Seconds of pearls a crate opened by a right answer holds, and seconds between crates. */
@@ -565,6 +698,58 @@ export function openCrate(s: State, correct: boolean): number {
   earn(s, pearls)
   s.life.crates += 1
   return pearls
+}
+
+// ─── The garden ──────────────────────────────────────────────────────────────
+
+/** Seconds of pearls a caught firework holds. */
+export const FIREWORK_SECONDS = 6
+
+/** A firework caught in a festival night: its pearls, or 0 when none are left. */
+export function catchFirework(s: State): number {
+  if (s.festival <= 0 || s.fireworks <= 0) return 0
+  s.fireworks -= 1
+  const pearls = Math.max(10, rates(s).average * FIREWORK_SECONDS)
+  earn(s, pearls)
+  return pearls
+}
+
+export type Wish = { readonly kind: "sparkle"; readonly species: string; readonly sparkled: boolean } | { readonly kind: "pearls"; readonly pearls: number }
+
+/** Seconds of pearls a wish gives when no kind is left to sparkle. */
+export const WISH_SECONDS = 90
+/** A wish brings the kind nearest to sparkling this much nearer: its visits times this. */
+export const WISH_BOOST = 1.2
+
+/**
+ * The wish at the well: the met kind nearest to sparkling comes nearer (and
+ * sparkles when that is enough); with none left to sparkle, pearls.
+ */
+export function makeWish(s: State): Wish | null {
+  if (!s.wish) return null
+  s.wish = false
+  const well = WINGS.findIndex((w) => w.kind === "well")
+  s.wishIn = wishEvery(s.run.wl[well] ?? 1)
+  let pick: Species | null = null
+  let nearest = -1
+  for (const sp of SPECIES) {
+    const v = s.book[sp.id] ?? 0
+    if (v < 1 || sparkling(sp, v)) continue
+    const k = sparkleProgress(sp, v)
+    if (k > nearest) {
+      nearest = k
+      pick = sp
+    }
+  }
+  if (pick) {
+    const events: TickEvent[] = []
+    const v = s.book[pick.id] ?? 0
+    addVisits(s, pick, Math.max(1, v * (WISH_BOOST - 1)), events)
+    return { kind: "sparkle", species: pick.id, sparkled: events.some((e) => e.kind === "sparkle") }
+  }
+  const pearls = Math.max(25, rates(s).average * WISH_SECONDS)
+  earn(s, pearls)
+  return { kind: "pearls", pearls }
 }
 
 // ─── Nests ───────────────────────────────────────────────────────────────────
@@ -594,7 +779,7 @@ export const metSpecies = (s: State): Species[] => SPECIES.filter((sp) => (s.boo
 export const scalesNow = (s: State): number => scalesFor(s.run.earned)
 
 /** Whether the move can be made now. */
-export const canMove = (s: State): boolean => scalesNow(s) >= MOVE_MIN_SCALES
+export const canMove = (s: State): boolean => scalesNow(s) >= moveNeed(s.mountain, s.scales)
 
 export const moveChoices = (s: State) => charmChoices(s.mountain, s.charms)
 
@@ -607,8 +792,7 @@ export const moveChoices = (s: State) => charmChoices(s.mountain, s.charms)
 export function moveReady(s: State, share = 1): boolean {
   if (!canMove(s)) return false
   const gain = scalesNow(s)
-  if (gain >= Math.max(MOVE_MIN_SCALES, Math.ceil(s.scales * share))) return true
-  if (gain < Math.max(MOVE_MIN_SCALES, Math.ceil(s.scales * 0.25))) return false
+  if (gain >= Math.max(moveNeed(s.mountain, s.scales), Math.ceil(s.scales * share))) return true
   const rt = rates(s)
   let cheapest = Number.POSITIVE_INFINITY
   let quickest = Number.POSITIVE_INFINITY
@@ -632,6 +816,8 @@ export function move(s: State, charmId: string): boolean {
   s.visitor = null
   s.visitorIn = 40
   s.crateIn = Math.min(s.crateIn, 90)
+  s.festival = 0
+  s.fireworks = 0
   while (s.nests.length < roomCount(s)) s.nests.push("")
   s.goals = makeGoals(s)
   return true
@@ -656,10 +842,9 @@ export function awayEarnings(s: State, then: number, now: number): { seconds: nu
 }
 
 /** Take the away pearls into the place (times `boost` for a problem answered on the welcome card). */
-export function collectAway(s: State, away: { pearls: number; dragons: number }, boost = 1): number {
+export function collectAway(s: State, away: { pearls: number; dragons: number }, boost = 1, events: TickEvent[] = []): number {
   const pearls = away.pearls * boost
   earn(s, pearls)
-  const events: TickEvent[] = []
   countVisits(s, away.dragons, events)
   return pearls
 }

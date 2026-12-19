@@ -32,7 +32,7 @@ export const STATIONS: readonly StationDef[] = [
   { id: "scrub", name: "Scrub Brushes", open: 400, value: 8, levelCost: 480, cap: 0.4, otterCost: 10 },
   { id: "rinse", name: "Rinse Falls", open: 40e3, value: 90, levelCost: 22e3, cap: 0.4, otterCost: 10 },
   { id: "fluff", name: "Fluff Fans", open: 8e6, value: 1100, levelCost: 1e6, cap: 0.4, otterCost: 10 },
-  { id: "shine", name: "Shine Bench", open: 3e9, value: 15e3, levelCost: 45e6, cap: 0.4, otterCost: 10 },
+  { id: "shine", name: "Shine Bench", open: 1.2e9, value: 15e3, levelCost: 45e6, cap: 0.4, otterCost: 10 },
 ]
 
 export const LEVEL_GROWTH = 1.17
@@ -74,19 +74,27 @@ export const HURRY_BONUS = 0.5
 /** Before the first otter, a tap washes this share of a dragon. */
 export const TAP_WORK = 0.25
 
-/** Levels where a station's price doubles. */
+/** The levels where a station takes a new look in the scene: a bigger basin, fittings, steam, gold, a canopy. */
+export const STATION_TIERS = [10, 25, 50, 100, 200] as const
+/** How many new looks a station of this level has had (0 to 5). */
+export const stationTier = (level: number): number => STATION_TIERS.filter((m) => level >= m).length
+
+/** Levels where a station's price doubles: 10, 25, 50, 75, 100, then every LATE_MILESTONE. */
 export function levelMilestones(level: number): number {
   const fixed = [10, 25, 50, 75, 100]
   let n = 0
   for (const m of fixed) if (level >= m) n++
-  if (level >= 150) n += Math.floor((level - 100) / 50)
+  if (level >= 125) n += Math.floor((level - 100) / LATE_MILESTONE)
   return n
 }
+
+/** Past level 100, a station's price doubles every this many levels. */
+export const LATE_MILESTONE = 25
 
 /** The next level where a station's price doubles. */
 export function nextLevelMilestone(level: number): number {
   for (const m of [10, 25, 50, 75, 100]) if (level < m) return m
-  return 100 + 50 * (Math.floor((level - 100) / 50) + 1)
+  return 100 + LATE_MILESTONE * (Math.floor((level - 100) / LATE_MILESTONE) + 1)
 }
 
 /** Otter counts where a station's crew works twice as fast. */
@@ -122,17 +130,37 @@ export const geyserPeriod = (g: GeyserDef, level: number): number => g.period / 
 
 // ─── Moving to a new mountain ─────────────────────────────────────────────────
 
+/** Pearls a run earns for each golden scale. */
+export const SCALE_PEARLS = 3.375e11
+export const SCALE_POWER = 1 / 3
+
 /** Golden scales a run's pearls earn, all told. */
 export function scalesFor(runEarned: number): number {
   if (!(runEarned > 0)) return 0
-  return Math.floor(2 * Math.cbrt(runEarned / 1e11))
+  return Math.floor(MOVE_MIN_SCALES * (runEarned / SCALE_PEARLS) ** SCALE_POWER + 1e-9)
 }
 
 /** Pearls a run must earn for `scales` scales. */
-export const earnedForScales = (scales: number): number => (scales / 2) ** 3 * 1e11
+export const earnedForScales = (scales: number): number => SCALE_PEARLS * (scales / MOVE_MIN_SCALES) ** (1 / SCALE_POWER)
 
 /** The first move needs this many scales; a later one, at least this many new. */
 export const MOVE_MIN_SCALES = 3
+
+/**
+ * A move must bring at least MOVE_GROW times the scales already held, and each
+ * mountain pays MOUNTAIN_PAY times more than the last. So a mountain is a
+ * place to live in for a few visits, each new one is worth the trip, and the
+ * next is always within reach: the richer mountain makes up for the bigger
+ * ask. (Simulated: tools/simulate.ts.)
+ */
+export const MOVE_GROW = 20
+export const MOUNTAIN_PAY = 40
+
+/** New scales a move needs now: three for the first, then MOVE_GROW times those held. */
+export const moveNeed = (_mountain: number, scales: number): number => Math.max(MOVE_MIN_SCALES, Math.ceil(scales * MOVE_GROW))
+
+/** Everything pays this much more on a mountain: the mountains' riches. */
+export const mountainPay = (mountain: number): number => MOUNTAIN_PAY ** mountain
 
 /** Each golden scale: everything pays this much more. */
 export const SCALE_BONUS = 0.1

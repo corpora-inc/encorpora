@@ -8,29 +8,31 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Advice, advise } from "../model/advisor.ts"
-import { friendship, SPECIES, type Species, speciesById } from "../model/dragons.ts"
+import { friendship, SPECIES, type Species, sparkleProgress, sparkling, speciesById } from "../model/dragons.ts"
 import {
   CHARMS,
   earnedForScales,
   GEYSERS,
   geyserLump,
   geyserPeriod,
-  MOVE_MIN_SCALES,
   mountainLook,
+  moveNeed,
   mountainName,
   nextLevelMilestone,
   SCALE_BONUS,
   STATIONS,
 } from "../model/economy.ts"
 import { goalProgress, goalText } from "../model/goals.ts"
-import { duration, short } from "../model/numbers.ts"
+import { duration, NAMES, nameAt, short, stepOf } from "../model/numbers.ts"
 import {
   awayEarnings,
   type BuyId,
   buy,
   buyKey,
   canMove,
+  catchFirework,
   greet,
+  makeWish,
   incomeNow,
   metSpecies,
   moveChoices,
@@ -41,11 +43,13 @@ import {
   roomCount,
   scalesNow,
   setNest,
+  sparklingSpecies,
   type State,
   type TickEvent,
   tick,
 } from "../model/state.ts"
 import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../model/wardrobe.ts"
+import { found, foundWings, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
 import { type Hit, Scene, type SceneInput, type Target } from "./scene.ts"
 import { type OfferAnswer, Seam } from "./seam.ts"
@@ -61,6 +65,7 @@ import {
   paintNest,
   paintScale,
   paintStation,
+  paintWing,
   pearlIcon,
   picture,
   setText,
@@ -77,11 +82,12 @@ const SEEN_VISITOR = 2
 const SEEN_CRATE = 4
 const SEEN_GEYSER = 8
 const SEEN_NEST = 16
+const SEEN_GARDEN = 32
 
 /** How long a problem's answer shows before play goes on (a tap ends it). */
 const MOMENT_MS = 1400
 
-const AREAS = ["Baths", "Geysers", "Nests"] as const
+const AREAS = ["Baths", "Geysers", "Nests", "Garden"] as const
 const SHELF_NAMES: Readonly<Record<Shelf, string>> = { roof: "Roof", lantern: "Lamps", pip: "Pip" }
 
 export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
@@ -112,7 +118,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   let screen: Screen = "title"
   let sheet: Sheet = null
   let area = 0
-  const selected = [0, 0, 0]
+  const selected = [0, 0, 0, 0]
   let wide = false
   let dpr = 1
   let pendingTaps = 0
@@ -223,9 +229,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (!seam.seen(SEEN_OTTER) && (s.run.ot[0] as number) <= 0 && s.run.pearls < (priceOf(s, { kind: "otter", station: 0 }) ?? 0)) teach = { area: 0, index: 0 }
     let arrow: Target = null
     const top = advice[0]
-    if (top && top.price <= s.run.pearls && teach === null) arrow = top.id.kind === "geyser" ? { area: 1, index: top.id.geyser } : { area: 0, index: top.id.station }
+    if (top && top.price <= s.run.pearls && teach === null) {
+      const id = top.id
+      arrow = id.kind === "geyser" ? { area: 1, index: id.geyser } : id.kind === "wing" ? { area: 3, index: id.wing } : { area: 0, index: id.station }
+    }
     if (arrow && arrow.area === 1 && (s.run.gl[arrow.index] as number) <= 0) arrow = null
-    if (arrow && arrow.area === 0 && top?.id.kind === "open") arrow = { area: 0, index: arrow.index }
     return { arrow, teach }
   }
 
@@ -316,7 +324,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     }
     const item = nextItem()
     if (item) return { text: earnText(item.earn), have: nearness(seam.save, item.earn), need: 1, count: "" }
-    return { text: "Move to a new mountain", have: Math.min(1, s.run.earned / earnedForScales(MOVE_MIN_SCALES)), need: 1, count: "" }
+    return { text: "Move to a new mountain", have: Math.min(1, s.run.earned / earnedForScales(moveNeed(s.mountain, s.scales))), need: 1, count: "" }
   }
 
   const nextItem = (): Item | null => {
@@ -354,7 +362,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     // The move: scales it would bring, or how near the first three are.
     const gain = scalesNow(s)
     setText(moveScales, canMove(s) ? `+${short(gain)}` : `${short(s.scales)}`)
-    moveFill.style.width = `${Math.round(Math.min(1, s.run.earned / earnedForScales(Math.max(MOVE_MIN_SCALES, gain + 1))) * 100)}%`
+    moveFill.style.width = `${Math.round(Math.min(1, s.run.earned / earnedForScales(Math.max(moveNeed(s.mountain, s.scales), gain + 1))) * 100)}%`
     toggle(moveBtn, "ready", moveIsReady)
   }
 
@@ -377,6 +385,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     if (i === 0) return true
     if (i === 1) return (s.run.gl[0] as number) > 0 || s.run.earned >= (GEYSERS[0] as { open: number }).open * 0.25 || s.mountain > 0
+    if (i === 3) return foundWings(s.mountain).length > 0
     return roomCount(s) > 0
   }
 
@@ -386,6 +395,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     scene.setArea(i, calm())
     if (i === 1) seam.see(SEEN_GEYSER)
     if (i === 2) seam.see(SEEN_NEST)
+    if (i === 3) seam.see(SEEN_GARDEN)
     buildChips()
     buildCard()
   }
@@ -496,6 +506,19 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           ),
         )
       })
+    } else if (area === 3) {
+      WINGS.forEach((def, i) => {
+        if (!found(def, s.mountain)) return
+        const lv = s.run.wl[i] ?? 0
+        chips.push(
+          h(
+            "button",
+            { class: `chip${lv > 0 ? "" : " next"}`, label: def.name, on: () => select(i), attrs: { "data-i": String(i) } },
+            picture(30, "chip-pic", (g, sz) => paintWing(g, sz, i)),
+            h("span", { class: "chip-num", text: lv > 0 ? String(lv) : "+" }),
+          ),
+        )
+      })
     } else {
       const rooms = roomCount(s)
       for (let i = 0; i < rooms; i++) {
@@ -504,8 +527,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       }
     }
     chipsEl.replaceChildren(...chips)
-    const count = chips.length
-    if ((selected[area] as number) >= count + (area === 0 ? 0 : 0)) selected[area] = Math.max(0, count - 1)
+    // The selection is a chip shown: the first one if it is not.
+    const shown = chips.map((c) => Number(c.dataset["i"]))
+    if (!shown.includes(selected[area] as number)) selected[area] = shown[0] ?? 0
     updateChips()
   }
 
@@ -517,13 +541,16 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       toggle(el, "on", i === selected[area])
       let best = false
       if (top && top.price <= s.run.pearls) {
-        if (area === 0 && top.id.kind !== "geyser" && top.id.station === i) best = true
-        if (area === 1 && top.id.kind === "geyser" && top.id.geyser === i) best = true
+        const id = top.id
+        if (area === 0 && (id.kind === "level" || id.kind === "otter" || id.kind === "open") && id.station === i) best = true
+        if (area === 1 && id.kind === "geyser" && id.geyser === i) best = true
+        if (area === 3 && id.kind === "wing" && id.wing === i) best = true
       }
       toggle(el, "best", best)
       const num = el.querySelector(".chip-num")
       if (num && area === 0 && (s.run.lv[i] as number) > 0) setText(num as HTMLElement, String(s.run.lv[i]))
       if (num && area === 1 && (s.run.gl[i] as number) > 0) setText(num as HTMLElement, String(s.run.gl[i]))
+      if (num && area === 3 && (s.run.wl[i] ?? 0) > 0) setText(num as HTMLElement, String(s.run.wl[i]))
     }
   }
 
@@ -597,6 +624,30 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         const lump = geyserLump(def, shown) * rt.mults.geyserLump * rt.mults.all
         setText(info, `Every ${duration(period)}: +${short(lump)} & a rush`)
       }
+    } else if (area === 3) {
+      const def = WINGS[i]
+      if (!def || !found(def, s.mountain)) {
+        cardEl.replaceChildren()
+        return
+      }
+      const lv0 = s.run.wl[i] ?? 0
+      cardKey = `3:${i}:${lv0 > 0}`
+      const lvText = h("span", { class: "card-lv" })
+      const b = buyButton(
+        () => ((st().run.wl[i] ?? 0) > 0 ? "Level up" : "Open"),
+        () => ({ kind: "wing", wing: i }),
+        "wide-buy",
+      )
+      buys.push(b)
+      cardEl.replaceChildren(
+        h("div", { class: "card-head" }, h("span", { class: "card-name", text: def.name }), lvText),
+        h("div", { class: "card-row" }, h("span", { class: "card-info", text: def.text })),
+        h("div", { class: "card-buys" }, b.el),
+      )
+      cardUpdate = () => {
+        const lv = st().run.wl[i] ?? 0
+        setText(lvText, lv > 0 ? `Lv ${lv}` : "")
+      }
     } else {
       const rooms = roomCount(s)
       if (rooms <= 0) {
@@ -643,9 +694,13 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       const dot = tab.querySelector(".dot") as HTMLElement
       let flag = false
       const top = advice[0]
-      if (i !== area && top && top.price <= s.run.pearls) flag = i === 1 ? top.id.kind === "geyser" : i === 0 ? top.id.kind !== "geyser" : false
+      if (i !== area && top && top.price <= s.run.pearls) {
+        const k = top.id.kind
+        flag = i === 1 ? k === "geyser" : i === 0 ? k === "level" || k === "otter" || k === "open" : i === 3 ? k === "wing" : false
+      }
       if (i === 1 && !seam.seen(SEEN_GEYSER) && open) flag = true
       if (i === 2 && !seam.seen(SEEN_NEST) && open) flag = true
+      if (i === 3 && !seam.seen(SEEN_GARDEN) && open) flag = true
       if (dot.hidden === flag) dot.hidden = !flag
     })
     const showTabs = openCount > 1
@@ -655,7 +710,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     }
     // The card follows what can be bought: rebuild when a station opens.
     const i = selected[area] as number
-    const key = area === 0 ? `0:${i}:${(s.run.lv[i] as number) > 0}` : area === 1 ? `1:${i}:${(s.run.gl[i] as number) > 0}` : `2:${i}:${s.nests[i] ?? ""}`
+    const key =
+      area === 0 ? `0:${i}:${(s.run.lv[i] as number) > 0}` : area === 1 ? `1:${i}:${(s.run.gl[i] as number) > 0}` : area === 3 ? `3:${i}:${(s.run.wl[i] ?? 0) > 0}` : `2:${i}:${s.nests[i] ?? ""}`
     if (key !== cardKey) {
       buildChips()
       buildCard()
@@ -671,18 +727,20 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   function purchase(id: BuyId): boolean {
     if (screen !== "play" || sheet !== null || arcade.over || arcade.paused) return false
     const s = st()
-    const wasOpen = id.kind === "open" || (id.kind === "geyser" && (s.run.gl[id.geyser] as number) <= 0)
+    const wasOpen = id.kind === "open" || (id.kind === "geyser" && (s.run.gl[id.geyser] as number) <= 0) || (id.kind === "wing" && (s.run.wl[id.wing] ?? 0) <= 0)
     if (!buy(s, id)) return false
     seam.visit.bought += 1
     rt = rates(s)
     advice = advise(s)
     adviceAt = performance.now()
     if (id.kind === "geyser") scene.bought("geyser", id.geyser)
+    else if (id.kind === "wing") scene.wingBought(id.wing)
     else scene.bought(id.kind, id.station)
     if (id.kind === "otter") seam.see(SEEN_OTTER)
     if (wasOpen) {
       sound.open()
-      const name = id.kind === "geyser" ? (GEYSERS[id.geyser] as { name: string }).name : (STATIONS[id.station] as { name: string }).name
+      const name =
+        id.kind === "geyser" ? (GEYSERS[id.geyser] as { name: string }).name : id.kind === "wing" ? (WINGS[id.wing] as { name: string }).name : (STATIONS[id.station] as { name: string }).name
       toast(`${name} is open!`, "big")
       buildChips()
       void seam.store(true)
@@ -697,6 +755,22 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     const hit: Hit = scene.hit(x, y)
     switch (hit.kind) {
+      case "firework": {
+        const pearls = catchFirework(s)
+        if (pearls > 0) {
+          scene.fireworkCaught(hit.index, pearls)
+          sound.pop()
+        }
+        return
+      }
+      case "wing": {
+        if (area === 3 && selected[3] !== hit.index) select(hit.index)
+        const def = WINGS[hit.index]
+        if (def?.kind === "well" && s.wish && (s.run.wl[hit.index] ?? 0) > 0) wish()
+        else if ((s.run.wl[hit.index] ?? 0) <= 0) purchase({ kind: "wing", wing: hit.index })
+        else scene.splash(x, y)
+        return
+      }
       case "visitor":
         greetVisitor()
         return
@@ -709,6 +783,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         return
       case "station":
         if (area === 0 && selected[0] !== hit.index) select(hit.index)
+        // The "+" of the next station: a tap opens it when the pearls are there.
+        if ((s.run.lv[hit.index] as number) <= 0) {
+          purchase({ kind: "open", station: hit.index })
+          return
+        }
         splash(x, y)
         return
       case "geyser":
@@ -740,6 +819,23 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
+  function wish(): void {
+    const s = st()
+    const w = makeWish(s)
+    if (!w) return
+    sound.bell()
+    if (w.kind === "sparkle") {
+      const sp = speciesById(w.species)
+      scene.wished(w.species)
+      if (w.sparkled) onEvent({ kind: "sparkle", species: w.species })
+      else if (sp) toast(`${sp.name}: nearer to sparkling!`, "big")
+    } else {
+      scene.wished(null)
+      toast(`+${short(w.pearls)}`, "pearls")
+    }
+    void seam.store(true)
+  }
+
   function greetVisitor(): void {
     const s = st()
     const g = greet(s)
@@ -749,7 +845,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     scene.greeted()
     sound.bell()
     toast(`+${short(g.pearls)}`, "pearls")
-    if (sp) toast(g.first ? `${sp.name}: new in your book!` : `${sp.name} says thank you!`, "big")
+    if (g.sparkled) onEvent({ kind: "sparkle", species: g.species })
+    else if (sp) toast(g.first ? `${sp.name}: new in your book!` : `${sp.name} says thank you!`, "big")
     void seam.store(true)
   }
 
@@ -783,6 +880,21 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         if (sp) toast(`New in your book: ${sp.name}`)
         return 0
       }
+      case "sparkle": {
+        const sp = speciesById(e.species)
+        scene.sparkled(e.species)
+        sound.good()
+        if (sp) toast(`${sp.name} sparkles! A statue for the springs`, "big")
+        return 0
+      }
+      case "festival":
+        scene.festivalStarted()
+        sound.burst()
+        toast("Festival night! Tap the fireworks", "big")
+        return 0
+      case "wish":
+        toast("A wish is ready at the well")
+        return 0
     }
   }
 
@@ -828,6 +940,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     pendingGeyser.fill(0)
     let eventPearls = 0
     for (const e of events) eventPearls += onEvent(e)
+    // What came while away (a kind met, a kind come to sparkle), once the welcome is closed.
+    if (sheet === null && seam.awayEvents.length > 0) for (const e of seam.awayEvents.splice(0)) onEvent(e)
     seam.visit.dragons += s.life.dragons - dragons
     seam.visit.pearls += s.run.earned - earnedBefore
     scene.income(s.run.earned - earnedBefore - eventPearls)
@@ -991,29 +1105,56 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     bookPage = page
     const s = st()
     const met = metSpecies(s).length
-    const shown = SPECIES.filter((sp) => sp.rare === (page === 1))
-    const cards = shown.map((sp) => {
-      const visits = s.book[sp.id] ?? 0
-      const known = visits >= 1
-      return h(
-        "div",
-        { class: `book-card${known ? "" : " unknown"}${sp.rare ? " rare" : ""}` },
-        portrait(sp, known, 48),
-        h("span", { class: "book-name", text: known ? sp.name : "???" }),
-        known ? hearts(friendship(sp, visits)) : h("span", { class: "book-where", text: sp.rare ? "Visits sometimes" : sp.from > s.mountain ? mountainName(sp.from) : "Soon!" }),
+    const shine = sparklingSpecies(s).length
+    const pageTabs = ["Bathers", "Visitors", "Sizes"].map((name, i) => h("button", { class: `tab${i === page ? " on" : ""}`, on: () => showBook(i) }, h("span", { class: "tab-word", text: name })))
+    let body: HTMLElement
+    if (page === 2) body = sizeLadder()
+    else {
+      const shown = SPECIES.filter((sp) => sp.rare === (page === 1))
+      const cards = shown.map((sp) => {
+        const visits = s.book[sp.id] ?? 0
+        const known = visits >= 1
+        const shines = known && sparkling(sp, visits)
+        // The second layer: once every kind is met, each one can come to sparkle.
+        const toward = known && !shines && met >= SPECIES.length ? h("span", { class: "shine-bar" }, h("span", { class: "shine-fill", attrs: { style: `width:${Math.round(sparkleProgress(sp, visits) * 100)}%` } })) : null
+        return h(
+          "div",
+          { class: `book-card${known ? "" : " unknown"}${sp.rare ? " rare" : ""}${shines ? " shines" : ""}`, ...(shines ? { label: `${sp.name}, sparkling` } : {}) },
+          portrait(sp, known, 48),
+          h("span", { class: "book-name", text: known ? sp.name : "???" }),
+          known ? hearts(friendship(sp, visits)) : h("span", { class: "book-where", text: sp.rare ? "Visits sometimes" : sp.from > s.mountain ? mountainName(sp.from) : "Soon!" }),
+          toward,
+          shines ? h("span", { class: "shine-star" }) : null,
+        )
+      })
+      body = h("div", { class: "book-grid" }, ...cards)
+    }
+    const title = met >= SPECIES.length ? `Dragon Book ✦ ${shine}/${SPECIES.length}` : `Dragon Book ${met}/${SPECIES.length}`
+    setSheet("book", h("div", { class: "sheet-card wide-card book-sheet" }, closeX(), h("div", { class: "sheet-head" }, h("h2", { text: title }), h("div", { class: "tabs" }, ...pageTabs)), body))
+    if (page === 2) sheetEl.querySelector(".size-row.here")?.scrollIntoView({ block: "center" })
+  }
+
+  /** The ladder of big numbers, each a thousand times the last, with the springs' place on it. */
+  function sizeLadder(): HTMLElement {
+    const s = st()
+    const top = Math.max(s.life.earned, s.run.pearls)
+    const here = stepOf(top)
+    const rows: HTMLElement[] = []
+    const last = Math.max(NAMES.length - 1, here + 2)
+    for (let i = 1; i <= last; i++) {
+      const name = nameAt(i)
+      const below = nameAt(i - 1).short.trim()
+      rows.push(
+        h(
+          "div",
+          { class: `size-row${i === here ? " here" : i < here ? " past" : ""}` },
+          h("span", { class: "size-num", text: `1${name.short}` }),
+          h("span", { class: "size-word", text: below ? `= 1,000 ${below}` : "= 1,000" }),
+          i === here ? h("span", { class: "size-here" }, pearlIcon(), h("span", { text: short(top) })) : null,
+        ),
       )
-    })
-    const pageTabs = ["Bathers", "Visitors"].map((name, i) => h("button", { class: `tab${i === page ? " on" : ""}`, on: () => showBook(i) }, h("span", { class: "tab-word", text: name })))
-    setSheet(
-      "book",
-      h(
-        "div",
-        { class: "sheet-card wide-card book-sheet" },
-        closeX(),
-        h("div", { class: "sheet-head" }, h("h2", { text: `Dragon Book ${met}/${SPECIES.length}` }), h("div", { class: "tabs" }, ...pageTabs)),
-        h("div", { class: "book-grid" }, ...cards),
-      ),
-    )
+    }
+    return h("div", { class: "size-ladder" }, ...rows.reverse())
   }
 
   // ─── Nests ─────────────────────────────────────────────────────────────────
@@ -1167,8 +1308,14 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const next = s.mountain + 1
     const gain = scalesNow(s)
     const art = picture(120, "mountain-pic", (g, sz) => paintMountain(g, sz, sz, mountainLook(next)))
+    // What the next mountain brings that is new: the nests, then a garden place.
+    const brings = next === 1 ? { name: "Nests for friends", icon: picture(18, "keep-pic", (g, sz) => paintNest(g, sz, null)) } : null
+    const wingThere = WINGS.findIndex((w) => w.at === next)
+    const bringsWing = wingThere >= 0 ? { name: (WINGS[wingThere] as { name: string }).name, icon: picture(18, "keep-pic", (g, sz) => paintWing(g, sz, wingThere)) } : null
+    const newThere = brings ?? bringsWing
+    const newLine = newThere ? h("span", { class: "keep new" }, newThere.icon, h("span", { text: `New: ${newThere.name}` })) : null
     if (!canMove(s)) {
-      const need = earnedForScales(MOVE_MIN_SCALES)
+      const need = earnedForScales(moveNeed(s.mountain, s.scales))
       setSheet(
         "move",
         h(
@@ -1177,6 +1324,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           closeX(),
           h("h2", { text: `Next: ${mountainName(next)}` }),
           art,
+          newLine ? h("p", { class: "move-line" }, newLine) : null,
           h("p", { class: "move-line" }, h("span", { text: `Earn ${short(need)} pearls here to move.` })),
           h("span", { class: "goal-bar big" }, h("span", { class: "goal-fill", attrs: { style: `width:${Math.round(Math.min(1, s.run.earned / need) * 100)}%` } })),
           h("p", { class: "move-line small" }, h("span", { text: `${short(s.run.earned)} / ${short(need)}` })),
@@ -1216,8 +1364,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           h(
             "div",
             { class: "move-left" },
-            h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, h("span", { class: "move-gain-row" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` })), h("span", { class: "move-gain-text", text: after < 100 ? `Dragons pay +${after}%` : `Dragons pay ×${short(1 + after / 100, true)}` }))),
-            h("div", { class: "move-keep" }, h("span", { class: "keep" }, h("span", { class: "check on" }), h("span", { text: "Keep friends, book, decor" })), h("span", { class: "keep" }, h("span", { class: "again-icon" }), h("span", { text: "Start the springs again" }))),
+            h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, h("span", { class: "move-gain-row" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` })), h("span", { class: "move-gain-text", text: after < 100 ? `Dragons pay +${after}%` : `Dragons pay ×${times(1 + after / 100)}` }))),
+            h("div", { class: "move-keep" }, h("span", { class: "keep" }, h("span", { class: "check on" }), h("span", { text: "Keep friends, book, decor" })), h("span", { class: "keep" }, h("span", { class: "again-icon" }), h("span", { text: "Start the springs again" })), newLine),
             h("div", { class: "move-buttons" }, h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Stay" })), h("button", { class: "primary", on: () => doMove() }, h("span", { text: "Move!" }))),
           ),
           charmCards.length > 0 ? h("div", { class: "charms" }, ...charmCards) : null,
@@ -1225,6 +1373,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       ),
     )
   }
+
+  /** A multiplier a child can say: ×2.5, ×21.6, ×340. */
+  const times = (x: number): string => (x < 100 ? String(Math.floor(x * 10) / 10) : short(x))
 
   function doMove(): void {
     if (!seam.move(charmPick)) return

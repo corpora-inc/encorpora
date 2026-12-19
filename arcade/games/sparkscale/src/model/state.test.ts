@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { advise, best } from "./advisor.ts"
-import { CHARM_MAX, CHARMS, charmChoices, earnedForScales, levelCost, MOVE_MIN_SCALES, NEST_MAX, nestRooms, otterCost, STATIONS, scalesFor } from "./economy.ts"
+import { CHARM_MAX, CHARMS, charmChoices, earnedForScales, levelCost, MOUNTAIN_PAY, MOVE_GROW, MOVE_MIN_SCALES, moveNeed, NEST_MAX, nestRooms, otterCost, STATIONS, scalesFor } from "./economy.ts"
 import { goalDone, goalText } from "./goals.ts"
 import {
   awayEarnings,
@@ -242,8 +242,23 @@ test("charms stop at their most, and the offer runs out only when every charm is
   assert.ok(move(s, "rush"))
   for (const c of CHARMS) taken[c.id] = CHARM_MAX
   s.charms = taken
-  s.run.earned = earnedForScales(10)
+  s.run.earned = earnedForScales(moveNeed(s.mountain, s.scales))
   assert.ok(move(s, ""), "with every charm full the move is made without one")
+})
+
+test("a later move asks many times the scales held, and the new mountain pays that much more to make up for it", () => {
+  const s = busy()
+  s.run.earned = earnedForScales(MOVE_MIN_SCALES)
+  assert.ok(move(s, "soap"))
+  const need = moveNeed(s.mountain, s.scales)
+  assert.equal(need, s.scales * MOVE_GROW)
+  s.run.earned = earnedForScales(need - 1)
+  assert.equal(canMove(s), false, "a mountain is a place to live in for a while")
+  s.run.earned = earnedForScales(need)
+  assert.ok(canMove(s))
+  const before = rates(s).mults.all
+  assert.ok(move(s, moveChoices(s)[0]?.id ?? ""))
+  assert.ok(rates(s).mults.all >= before * MOUNTAIN_PAY, "the next mountain is richer")
 })
 
 test("nests: rooms come with moves, a friend must be met, and lives in one nest at a time", () => {

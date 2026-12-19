@@ -1776,3 +1776,87 @@ button:disabled {
     font-size: 18px;
   }
 }
+
+/* Sparkling kinds: the book's second layer. */
+.book-card {
+  position: relative;
+}
+.book-card.shines {
+  background: linear-gradient(160deg, #fffbe8, #fff1c4);
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 10px rgba(255, 210, 90, 0.55);
+}
+.shine-star {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+  background: var(--gold);
+  clip-path: polygon(50% 0, 61% 38%, 100% 50%, 61% 62%, 50% 100%, 39% 62%, 0 50%, 39% 38%);
+}
+.shine-bar {
+  width: 80%;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+.shine-fill {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* The ladder of big numbers. */
+.size-ladder {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.size-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 30px;
+  padding: 2px 10px;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--paper-deep) inset;
+  opacity: 0.6;
+}
+.size-row.past {
+  opacity: 1;
+}
+.size-row.here {
+  opacity: 1;
+  background: #fff6d8;
+  box-shadow: 0 0 0 3px var(--gold) inset;
+}
+.size-num {
+  min-width: 92px;
+  font-weight: 900;
+  font-size: 16px;
+}
+.size-word {
+  flex: 1;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.size-here {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 900;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.keep.new {
+  font-weight: 900;
+  color: var(--teal-deep, #1a7f74);
+}
+.keep-pic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}

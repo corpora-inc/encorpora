@@ -123,105 +123,280 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number): HTML
   return c
 }
 
-/** The bathhouse behind the baths: a long hall with a curved roof and warm windows. Returns where the roof's ridge is. */
-export function drawBathhouse(pal: Palette, roof: string, w: number, h: number, top: number, bottom: number, deckTop: number): { canvas: HTMLCanvasElement; ridgeY: number; eaveY: number } {
-  const [c, g] = canvas(w, h)
-  const colors = ROOFS[roof] ?? (ROOFS["cedar"] as { tile: string; edge: string; trim: string })
-  const wallTop = top + (bottom - top) * 0.42
-  const left = w * 0.04
-  const right = w * 0.96
+/** A lantern line along an eave, in device pixels. */
+export type Eave = { x0: number; x1: number; y: number }
+
+export type House = {
+  canvas: HTMLCanvasElement
+  /** The highest ridge (where Pip sits). */
+  ridgeY: number
+  /** The main hall's eave (its lantern line). */
+  eaveY: number
+  /** The main hall's ridge, from x0 to x1: where washed dragons sit when there is a Roof Garden. */
+  seats: Eave
+  /** Every eave that hangs lanterns. */
+  eaves: Eave[]
+}
+
+type RoofColors = { tile: string; edge: string; trim: string }
+
+/** One building: a wall with posts and warm windows under a sweeping roof with turned-up ends. */
+function block(g: CanvasRenderingContext2D, pal: Palette, colors: RoofColors, x0: number, x1: number, ridgeY: number, eaveY: number, floorY: number, gold: boolean): void {
+  const w = x1 - x0
+  const H = floorY - ridgeY
+  const wallTop = eaveY - H * 0.04
   // Wall.
   g.fillStyle = mix(pal.deck, "#ffffff", 0.35)
-  g.fillRect(left + w * 0.03, wallTop, right - left - w * 0.06, bottom - wallTop)
+  g.fillRect(x0 + w * 0.04, wallTop, w * 0.92, floorY - wallTop)
   g.fillStyle = mix(pal.deckDark, pal.near, 0.3)
-  const posts = Math.max(4, Math.round(w / 140))
+  const posts = Math.max(2, Math.round(w / Math.max(60, H * 0.9)))
   for (let i = 0; i <= posts; i++) {
-    const x = left + w * 0.03 + ((right - left - w * 0.06) * i) / posts
-    g.fillRect(x - w * 0.006, wallTop, w * 0.012, bottom - wallTop)
+    const x = x0 + w * 0.04 + (w * 0.92 * i) / posts
+    g.fillRect(x - w * 0.006 - 1, wallTop, w * 0.012 + 2, floorY - wallTop)
   }
   // Warm windows.
   for (let i = 0; i < posts; i++) {
-    const x0 = left + w * 0.03 + ((right - left - w * 0.06) * i) / posts
-    const ww = (right - left - w * 0.06) / posts
-    const wy = wallTop + (bottom - wallTop) * 0.22
-    const wh = (bottom - wallTop) * 0.42
-    g.drawImage(glow(pal.glow), x0 + ww * 0.05, wy - wh * 0.6, ww * 0.9, wh * 2.2)
+    const wx = x0 + w * 0.04 + (w * 0.92 * i) / posts
+    const ww = (w * 0.92) / posts
+    const wy = wallTop + (floorY - wallTop) * 0.22
+    const wh = (floorY - wallTop) * 0.46
+    g.drawImage(glow(pal.glow), wx + ww * 0.05, wy - wh * 0.6, ww * 0.9, wh * 2.2)
     g.fillStyle = mix(pal.glow, "#ffffff", 0.35)
-    g.fillRect(x0 + ww * 0.22, wy, ww * 0.56, wh)
+    g.fillRect(wx + ww * 0.22, wy, ww * 0.56, wh)
     g.strokeStyle = mix(pal.deckDark, "#000000", 0.2)
     g.lineWidth = Math.max(1, ww * 0.03)
-    g.strokeRect(x0 + ww * 0.22, wy, ww * 0.56, wh)
+    g.strokeRect(wx + ww * 0.22, wy, ww * 0.56, wh)
     g.beginPath()
-    g.moveTo(x0 + ww * 0.5, wy)
-    g.lineTo(x0 + ww * 0.5, wy + wh)
-    g.moveTo(x0 + ww * 0.22, wy + wh / 2)
-    g.lineTo(x0 + ww * 0.78, wy + wh / 2)
+    g.moveTo(wx + ww * 0.5, wy)
+    g.lineTo(wx + ww * 0.5, wy + wh)
+    g.moveTo(wx + ww * 0.22, wy + wh / 2)
+    g.lineTo(wx + ww * 0.78, wy + wh / 2)
     g.stroke()
   }
-  // Roof: a sweeping curve with turned-up ends.
-  const ridgeY = top + (bottom - top) * 0.06
-  const eaveY = wallTop + (bottom - top) * 0.04
+  // Roof.
+  const lift = (eaveY - ridgeY) * 0.28
   g.fillStyle = colors.tile
   g.beginPath()
-  g.moveTo(left - w * 0.02, eaveY - (bottom - top) * 0.1)
-  g.quadraticCurveTo(left + w * 0.06, eaveY, left + w * 0.14, eaveY)
-  g.lineTo(right - w * 0.14, eaveY)
-  g.quadraticCurveTo(right - w * 0.06, eaveY, right + w * 0.02, eaveY - (bottom - top) * 0.1)
-  g.quadraticCurveTo(right - w * 0.12, ridgeY + (bottom - top) * 0.12, right - w * 0.2, ridgeY)
-  g.lineTo(left + w * 0.2, ridgeY)
-  g.quadraticCurveTo(left + w * 0.12, ridgeY + (bottom - top) * 0.12, left - w * 0.02, eaveY - (bottom - top) * 0.1)
+  g.moveTo(x0 - w * 0.03, eaveY - lift)
+  g.quadraticCurveTo(x0 + w * 0.05, eaveY, x0 + w * 0.13, eaveY)
+  g.lineTo(x1 - w * 0.13, eaveY)
+  g.quadraticCurveTo(x1 - w * 0.05, eaveY, x1 + w * 0.03, eaveY - lift)
+  g.quadraticCurveTo(x1 - w * 0.11, ridgeY + (eaveY - ridgeY) * 0.35, x1 - w * 0.19, ridgeY)
+  g.lineTo(x0 + w * 0.19, ridgeY)
+  g.quadraticCurveTo(x0 + w * 0.11, ridgeY + (eaveY - ridgeY) * 0.35, x0 - w * 0.03, eaveY - lift)
   g.closePath()
   g.fill()
-  // Tile rows.
   g.strokeStyle = withAlpha(colors.edge, 0.55)
-  g.lineWidth = Math.max(1, (bottom - top) * 0.012)
+  g.lineWidth = Math.max(1, (eaveY - ridgeY) * 0.035)
   for (let i = 1; i < 4; i++) {
     const y = ridgeY + ((eaveY - ridgeY) * i) / 4
     g.beginPath()
-    g.moveTo(left + w * 0.1, y)
-    g.lineTo(right - w * 0.1, y)
+    g.moveTo(x0 + w * (0.17 - i * 0.02), y)
+    g.lineTo(x1 - w * (0.17 - i * 0.02), y)
     g.stroke()
   }
+  const band = Math.max(2, (eaveY - ridgeY) * 0.1)
+  g.fillStyle = gold ? "#f2c03a" : colors.edge
+  g.fillRect(x0 + w * 0.11, eaveY - band * 0.6, w * 0.78, band)
+  g.fillStyle = gold ? "#fff0a0" : colors.trim
+  g.fillRect(x0 + w * 0.19, ridgeY - band * 0.5, w * 0.62, band)
+  if (gold) {
+    // Gilded ridge ends.
+    for (const ex of [x0 + w * 0.19, x1 - w * 0.19]) {
+      g.beginPath()
+      g.arc(ex, ridgeY, band * 0.9, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+}
+
+/** The steam sign on the main ridge. */
+function sign(g: CanvasRenderingContext2D, colors: RoofColors, cx: number, y: number, sw: number, sh: number): void {
   g.fillStyle = colors.edge
-  g.fillRect(left + w * 0.12, eaveY - (bottom - top) * 0.025, right - left - w * 0.24, (bottom - top) * 0.04)
-  g.fillStyle = colors.trim
-  g.fillRect(left + w * 0.2, ridgeY - (bottom - top) * 0.02, right - left - w * 0.4, (bottom - top) * 0.035)
-  // The sign board in the middle of the ridge.
-  const sw = Math.min(w * 0.3, (bottom - top) * 1.1)
-  const sh = (bottom - top) * 0.16
-  g.fillStyle = colors.edge
-  g.fillRect(w / 2 - sw / 2, ridgeY + (eaveY - ridgeY) * 0.25, sw, sh)
+  g.fillRect(cx - sw / 2, y, sw, sh)
   g.strokeStyle = colors.trim
   g.lineWidth = Math.max(1, sh * 0.08)
-  g.strokeRect(w / 2 - sw / 2, ridgeY + (eaveY - ridgeY) * 0.25, sw, sh)
-  // Three steam marks on the sign: ♨-like waves, drawn not written.
-  g.strokeStyle = colors.trim
+  g.strokeRect(cx - sw / 2, y, sw, sh)
   g.lineWidth = Math.max(1, sh * 0.1)
   for (let i = -1; i <= 1; i++) {
-    const x = w / 2 + i * sh * 0.5
-    const y0 = ridgeY + (eaveY - ridgeY) * 0.25 + sh * 0.8
+    const x = cx + i * sh * 0.5
+    const y0 = y + sh * 0.8
     g.beginPath()
     g.moveTo(x, y0)
     g.bezierCurveTo(x - sh * 0.15, y0 - sh * 0.2, x + sh * 0.15, y0 - sh * 0.35, x, y0 - sh * 0.6)
     g.stroke()
   }
+}
+
+/**
+ * The bathhouse behind the baths. It grows with the springs (`grand`, the
+ * mountains moved to, 0..10): a small hall at first; then the full hall, an
+ * upper floor, a west wing, an east wing with a roof garden rail, a kitchen
+ * chimney, a pagoda top, festival bunting, gilded roofs, a great gate, a star.
+ */
+export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: number, top: number, bottom: number, deckTop: number, grand = 0, x0 = 0, x1 = fullW): House {
+  const [c, g] = canvas(fullW, h)
+  // The building stands over the baths' own width (x0..x1); the deck runs the whole canvas.
+  const w = x1 - x0
+  g.save()
+  g.translate(x0, 0)
+  const colors = ROOFS[roof] ?? (ROOFS["cedar"] as RoofColors)
+  const B = bottom - top
+  const gold = grand >= 8
+  const eaves: Eave[] = []
+  // The hall: small at first, then wide, then lower to make room for floors above.
+  const hx0 = grand <= 0 ? w * 0.22 : w * 0.07
+  const hx1 = grand <= 0 ? w * 0.78 : w * 0.93
+  const hallRidge = top + B * (grand <= 0 ? 0.34 : grand === 1 ? 0.18 : 0.4)
+  const hallEave = top + B * (grand <= 0 ? 0.58 : grand === 1 ? 0.48 : 0.62)
+  // Wings, behind the hall's ends.
+  const wingRidge = top + B * 0.52
+  const wingEave = top + B * 0.7
+  if (grand >= 3) {
+    block(g, pal, colors, -w * 0.02, w * 0.2, wingRidge, wingEave, bottom, gold)
+    eaves.push({ x0: w * 0.01, x1: w * 0.17, y: wingEave })
+  }
+  if (grand >= 4) {
+    block(g, pal, colors, w * 0.8, w * 1.02, wingRidge, wingEave, bottom, gold)
+    eaves.push({ x0: w * 0.83, x1: w * 0.99, y: wingEave })
+  }
+  if (grand >= 5) {
+    // The kitchen's chimney on the east wing.
+    const cx = w * 0.92
+    g.fillStyle = mix(pal.stoneDark, "#000000", 0.1)
+    g.fillRect(cx - B * 0.035, wingRidge - B * 0.16, B * 0.07, B * 0.22)
+    g.fillStyle = pal.stone
+    g.fillRect(cx - B * 0.045, wingRidge - B * 0.17, B * 0.09, B * 0.03)
+  }
+  let ridgeY = hallRidge
+  if (grand >= 2) {
+    // The upper floor (and, later, a pagoda top above it).
+    const ur = top + B * (grand >= 6 ? 0.2 : 0.08)
+    const ue = top + B * (grand >= 6 ? 0.33 : 0.27)
+    block(g, pal, colors, w * 0.3, w * 0.7, ur, ue, hallRidge + B * 0.06, gold)
+    eaves.push({ x0: w * 0.36, x1: w * 0.64, y: ue })
+    ridgeY = ur
+    if (grand >= 6) {
+      block(g, pal, colors, w * 0.42, w * 0.58, top + B * 0.03, top + B * 0.13, ur + B * 0.03, gold)
+      ridgeY = top + B * 0.03
+    }
+  }
+  block(g, pal, colors, hx0, hx1, hallRidge, hallEave, bottom, gold)
+  eaves.unshift({ x0: hx0 + (hx1 - hx0) * 0.06, x1: hx1 - (hx1 - hx0) * 0.06, y: hallEave })
+  const sw = Math.min((hx1 - hx0) * 0.32, B * 0.9)
+  const sh = (hallEave - hallRidge) * 0.38
+  sign(g, colors, w / 2, hallRidge + (hallEave - hallRidge) * 0.22, sw, sh)
+  const seats: Eave = { x0: hx0 + (hx1 - hx0) * 0.2, x1: hx1 - (hx1 - hx0) * 0.2, y: hallRidge }
+  if (grand >= 4) {
+    // The roof garden's rail and pots along the hall's ridge.
+    g.strokeStyle = mix(colors.trim, "#ffffff", 0.2)
+    g.lineWidth = Math.max(1, B * 0.008)
+    const railY = hallRidge - B * 0.03
+    g.beginPath()
+    g.moveTo(seats.x0, railY)
+    g.lineTo(seats.x1, railY)
+    for (let x = seats.x0; x <= seats.x1 + 1; x += (seats.x1 - seats.x0) / 10) {
+      g.moveTo(x, railY)
+      g.lineTo(x, hallRidge)
+    }
+    g.stroke()
+    for (const k of [0.04, 0.96]) {
+      const px = seats.x0 + (seats.x1 - seats.x0) * k
+      g.fillStyle = "#b8643a"
+      g.fillRect(px - B * 0.02, hallRidge - B * 0.04, B * 0.04, B * 0.04)
+      g.fillStyle = "#6fcf6a"
+      g.beginPath()
+      g.arc(px, hallRidge - B * 0.06, B * 0.035, 0, Math.PI * 2)
+      g.fill()
+    }
+  }
+  if (grand >= 7) {
+    // Festival bunting from the hall's corners to the upper floor.
+    const flags = ["#ff6b6b", "#ffe36b", "#6bc8ff", "#7ee08a", "#ff9ad0"]
+    const lines: [number, number, number, number][] = [
+      [hx0 + (hx1 - hx0) * 0.05, hallEave - B * 0.12, w * 0.36, ridgeY + B * 0.12],
+      [w * 0.64, ridgeY + B * 0.12, hx1 - (hx1 - hx0) * 0.05, hallEave - B * 0.12],
+    ]
+    for (const [ax, ay, bx, by] of lines) {
+      g.strokeStyle = "rgba(255,255,255,0.6)"
+      g.lineWidth = Math.max(1, B * 0.005)
+      g.beginPath()
+      g.moveTo(ax, ay)
+      g.quadraticCurveTo((ax + bx) / 2, Math.max(ay, by) + B * 0.06, bx, by)
+      g.stroke()
+      for (let i = 1; i < 9; i++) {
+        const k = i / 9
+        const x = ax + (bx - ax) * k
+        const y = (1 - k) * (1 - k) * ay + 2 * (1 - k) * k * (Math.max(ay, by) + B * 0.06) + k * k * by
+        g.fillStyle = flags[i % flags.length] as string
+        g.beginPath()
+        g.moveTo(x - B * 0.018, y)
+        g.lineTo(x + B * 0.018, y)
+        g.lineTo(x, y + B * 0.045)
+        g.closePath()
+        g.fill()
+      }
+    }
+  }
+  if (grand >= 10) {
+    // A star on the very top.
+    g.drawImage(glow("#fff3a0"), w / 2 - B * 0.12, ridgeY - B * 0.16, B * 0.24, B * 0.24)
+    g.fillStyle = "#ffe36a"
+    g.beginPath()
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5
+      const r = i % 2 === 0 ? B * 0.05 : B * 0.02
+      g.lineTo(w / 2 + Math.cos(a) * r, ridgeY - B * 0.04 + Math.sin(a) * r)
+    }
+    g.closePath()
+    g.fill()
+  }
+  g.restore()
   // The deck.
   const deck = g.createLinearGradient(0, deckTop, 0, h)
   deck.addColorStop(0, pal.deck)
   deck.addColorStop(1, pal.deckDark)
   g.fillStyle = deck
-  g.fillRect(0, deckTop, w, h - deckTop)
+  g.fillRect(0, deckTop, fullW, h - deckTop)
   g.strokeStyle = withAlpha(pal.deckDark, 0.6)
   g.lineWidth = Math.max(1, h * 0.003)
   for (let y = deckTop + h * 0.04; y < h; y += h * 0.045) {
     g.beginPath()
     g.moveTo(0, y)
-    g.lineTo(w, y)
+    g.lineTo(fullW, y)
     g.stroke()
   }
   g.fillStyle = withAlpha("#ffffff", 0.12)
-  g.fillRect(0, deckTop, w, Math.max(1, h * 0.006))
-  return { canvas: c, ridgeY, eaveY }
+  g.fillRect(0, deckTop, fullW, Math.max(1, h * 0.006))
+  g.save()
+  g.translate(x0, 0)
+  if (grand >= 9) {
+    // The great gate where dragons land.
+    const gx = w * 0.09
+    const gw = B * 0.5
+    const gy = deckTop + (h - deckTop) * 0.02
+    const gh = B * 0.42
+    g.fillStyle = "#d8402a"
+    g.fillRect(gx - gw / 2 + gw * 0.08, gy - gh, gw * 0.08, gh)
+    g.fillRect(gx + gw / 2 - gw * 0.16, gy - gh, gw * 0.08, gh)
+    g.fillRect(gx - gw / 2, gy - gh * 0.8, gw, gh * 0.07)
+    g.fillStyle = "#2a1d1a"
+    g.beginPath()
+    g.moveTo(gx - gw * 0.62, gy - gh * 0.98)
+    g.quadraticCurveTo(gx, gy - gh * 1.08, gx + gw * 0.62, gy - gh * 0.98)
+    g.lineTo(gx + gw * 0.56, gy - gh * 0.9)
+    g.lineTo(gx - gw * 0.56, gy - gh * 0.9)
+    g.closePath()
+    g.fill()
+  }
+  g.restore()
+  for (const e of eaves) {
+    e.x0 += x0
+    e.x1 += x0
+  }
+  seats.x0 += x0
+  seats.x1 += x0
+  return { canvas: c, ridgeY, eaveY: hallEave, seats, eaves }
 }
 
 /** The geyser garden: rocks, moss and warm pools. */
