@@ -44,6 +44,8 @@ def responses(head_run, older_run=None):
             commit(HEAD_OF_PUSH, 'feat(uni): pm (#2949)'), commit(AMP, 'feat(amp): aln-pilot (#2948)'),
             commit(OLDER, 'fix(amp): the class header (#2932)')],
         f'repos/corpora-inc/encorpora/compare/{AMP}...main?per_page=10': {'commits': [{'sha': HEAD_OF_PUSH}]},
+        f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&event=push&per_page=20': {'workflow_runs': []},
+        f'repos/corpora-inc/encorpora/actions/runs?head_sha={HEAD_OF_PUSH}&event=push&per_page=20': ci(2),
         f'repos/corpora-inc/encorpora/commits/{AMP}/pulls': [{'number': 2948, 'merged_at': '2026-12-18T23:02:52Z'}],
         f'repos/corpora-inc/encorpora/commits/{HEAD_OF_PUSH}/pulls': [{'number': 2949, 'merged_at': '2026-12-18T23:02:52Z'}],
         # The queue's run reports `amp-quick`, never `amp`.
@@ -133,6 +135,15 @@ def test_a_later_push_never_judges_a_commit(tmp_path):
     # Its CI chose tests by its own changes, not the commit's.
     api = responses(GREEN_HEAD)
     api[f'repos/corpora-inc/encorpora/commits/{HEAD_OF_PUSH}/pulls'] = [{'number': 2949, 'merged_at': '2026-12-18T23:29:17Z'}]
+    status = json.loads(run(tmp_path, api, LIVE, '--json'))
+    assert status['head_verdict'] == 'not run: cancelled, skipped or superseded'
+    assert status['green']['commit'] == OLDER
+
+
+def test_the_head_of_a_push_is_never_judged_by_another(tmp_path):
+    # Its own run, cancelled, is its verdict.
+    api = responses(GREEN_HEAD)
+    api[f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&event=push&per_page=20'] = ci(1)
     status = json.loads(run(tmp_path, api, LIVE, '--json'))
     assert status['head_verdict'] == 'not run: cancelled, skipped or superseded'
     assert status['green']['commit'] == OLDER
