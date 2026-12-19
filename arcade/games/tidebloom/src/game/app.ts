@@ -277,7 +277,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   const hintFree = () => current?.kind === "level" && current.level.data.teach === true
 
   const refreshHud = (dt: number) => {
-    if (game) hud.update(game, dt, seam.save.pearls, hintFree())
+    if (game) hud.update(game, dt, seam.save.pearls, hintFree(), hintFree())
   }
 
   function onMove(r: MoveResult): void {
@@ -894,7 +894,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "result-stats" },
-          h("span", { class: "chip-stat", label: "Moves" }, h("span", { text: `${g.moves} moves` })),
+          h("span", { class: "chip-stat", label: "Moves" }, h("span", { text: g.moves === 1 ? "1 move" : `${g.moves} moves` })),
           shown.pearls > 0 ? h("span", { class: "chip-stat", label: "Pearls" }, ic("pearl", 18), h("span", { text: `+${shown.pearls}` })) : null,
           c.kind === "daily" ? h("span", { class: "chip-stat", text: `Streak ${seam.save.daily.streak}` }) : null,
         ),
@@ -1187,11 +1187,27 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   // ─── The loop ──────────────────────────────────────────────────────────────
 
   // The checks' pilot (tools/layout.ts, tools/shots.ts): plays for the script, as a careful or careless child.
-  type Test = { pilot?: "careful" | "careless" | null; lose?: () => void; relayout?: () => void }
+  type Test = {
+    pilot?: "careful" | "careless" | null
+    lose?: () => void
+    relayout?: () => void
+    aim?: (touch: boolean) => { from: { x: number; y: number }; to: { x: number; y: number } } | null
+    level?: (n: number) => void
+  }
   const holder = globalThis as { tidebloomTest?: Test }
   const test: Test = holder.tidebloomTest ?? {}
   holder.tidebloomTest = test
   test.relayout = () => resize()
+  test.level = (n) => {
+    const level = LEVELS[n - 1]
+    if (level) startLevel(level)
+  }
+  // The careful player's next move, as a drag: from its tray slot to where to let go.
+  test.aim = (touch) => {
+    if (!game || game.over) return null
+    const m = carefulMove(game)
+    return m ? view.aim(m[0], m[1], m[2], touch) : null
+  }
   test.lose = () => {
     if (game && screen === "play") showLost()
   }

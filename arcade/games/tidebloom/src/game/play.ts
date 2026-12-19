@@ -412,15 +412,19 @@ export class PlayView {
     const l = this.layout
     const grid = game.board.grid.clone()
     grid.place(shape, target.x, target.y)
-    const pulse = 0.55 + 0.25 * Math.sin(this.time * 8)
-    g.fillStyle = `rgba(255, 255, 220, ${0.32 * pulse})`
+    // The lines this drop would wash away glow, so a child sees the splash coming.
+    const pulse = 0.7 + 0.3 * Math.sin(this.time * 9)
+    g.fillStyle = `rgba(255, 252, 215, ${0.5 * pulse})`
+    g.strokeStyle = `rgba(255, 255, 255, ${0.95 * pulse})`
+    g.lineWidth = Math.max(2, l.cell * 0.06)
     for (let y = 0; y < game.board.h; y++) {
       const row = grid.cleared[y] as number
       for (let x = 0; x < game.board.w; x++) {
         if (!((row >> x) & 1)) continue
         const r = this.cellRect(x, y)
-        roundRect(g, r.x + 1, r.y + 1, r.w - 2, r.h - 2, l.cell * 0.2)
+        roundRect(g, r.x + 2, r.y + 2, r.w - 4, r.h - 4, l.cell * 0.22)
         g.fill()
+        g.stroke()
       }
     }
     // The ghost.
@@ -1037,6 +1041,19 @@ export class PlayView {
     this.glides.push({ slot: d.slot, shape: d.shape, x: o.x, y: o.y, scale: size, t: 0, life: GLIDE_LIFE })
     if (d.moved) this.sound.back()
     this.dirty = true
+  }
+
+  /** Where a finger (or a mouse) must let go for the piece in `slot` to land at x, y: the checks drag with it. */
+  aim(slot: number, x: number, y: number, touch: boolean): { from: { x: number; y: number }; to: { x: number; y: number } } | null {
+    const id = this.game?.tray[slot]
+    const shape = id === null || id === undefined ? undefined : SHAPES[id]
+    if (!shape) return null
+    const l = this.layout
+    const r = l.slots[slot] as Rect
+    const lift = touch ? (shape.h * l.cell) / 2 + l.cell * 0.9 + 14 : l.cell * 0.25
+    const cx = l.board.x + (x + shape.w / 2) * l.cell
+    const cy = l.board.y + (y + shape.h / 2) * l.cell
+    return { from: { x: r.x + r.w / 2, y: r.y + r.h / 2 }, to: { x: cx, y: cy + lift } }
   }
 
   /** Place a piece from outside, as a drop would (the checks' pilot). */

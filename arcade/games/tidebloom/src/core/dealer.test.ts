@@ -60,6 +60,7 @@ test("over 80 careless endless runs, every unplaceable tray had no placeable alt
   let deals = 0
   let unplaceable = 0
   let searched = 0
+  let stuck = 0
   for (let seed = 1; seed <= 80; seed++) {
     const rng = new Rng(seed * 977)
     const g = new Game({ mode: "endless", board: empty8(), goals: [], budget: null, pool: POOLS.easy, seed })
@@ -78,11 +79,12 @@ test("over 80 careless endless runs, every unplaceable tray had no placeable alt
       if (r.dealKind === "searched") searched++
       if (r.dealt) check()
     }
+    if (g.over === "stuck") stuck++
   }
-  console.log(`deals ${deals}, unplaceable ${unplaceable}, searched ${searched}`)
+  console.log(`deals ${deals}, unplaceable ${unplaceable}, searched ${searched}, runs ended with no room ${stuck}`)
   assert.ok(deals > 600, `${deals} deals checked`)
-  // Some runs must reach the hard part, or the test proves nothing.
-  assert.ok(unplaceable + searched > 0, `unplaceable ${unplaceable}, searched ${searched}`)
+  // The runs must reach full boards, or the test proves nothing (crowded boards below reach the search itself).
+  assert.ok(stuck > 40, `${stuck} runs ended with no room`)
 })
 
 test("a deal is three pieces from the pool, and a seed deals the same every time", () => {

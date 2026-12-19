@@ -9,9 +9,16 @@
 //   Moonlit Kelp     kelp that blocks a cell until a clear beside it cuts it,
 //                    and the puffer, which sweeps a patch clean.
 //
-// Every level is proven: `levels/proofs.json` holds a winning line of play
-// the solver found (`tools/solve.ts`), `levels.test.ts` replays each one, and
-// the move budget is the solver's moves plus honest slack (`slackFor`).
+// Every level is proven twice over, in `proofs.json` (`tools/solve.ts`):
+//
+//   par    the beam solver's winning line: three shells for matching it.
+//   hint   how many moves the careful player takes, who always plays the
+//          hint's move. Following the hints always wins.
+//
+// The move budget is the larger of par plus slack and the hint's moves plus
+// slack (`budgetFor`), so a child who follows the hints wins, and one who
+// plans wins with room to spare. `levels.test.ts` replays both lines. The
+// first world has no budget at all: its pools end only when nothing fits.
 
 import type { Goal, Setup } from "./game.ts"
 import { parsePool } from "./pool.ts"
@@ -109,7 +116,7 @@ const DEFS: readonly LevelDef[] = [
     art: ["#.....#", ".......", "..@....", "...#...", "....@..", ".......", "#.....#"],
     who: ["snail", "goby"],
     goals: [free],
-    pool: "easy",
+    pool: "tiny",
     seed: 16,
   },
   {
@@ -121,8 +128,8 @@ const DEFS: readonly LevelDef[] = [
   },
   {
     name: "Shallows Party",
-    art: ["........", ".@....@.", "........", "...33...", "...33...", "........", ".@....@.", "...@...."],
-    who: ["crab", "star", "shrimp", "hatchling", "goby"],
+    art: ["........", ".@....@.", "........", "...33...", "...33...", "........", ".@....@.", "........"],
+    who: ["crab", "star", "shrimp", "hatchling"],
     goals: [free],
     pool: "easy",
     seed: 18,
@@ -240,13 +247,13 @@ const DEFS: readonly LevelDef[] = [
   {
     name: "Tide Lines",
     art: ["#......#", "........", "...xx...", "..x..x..", "..x..x..", "...xx...", "........", "#......#"],
-    goals: [lines(14)],
+    goals: [lines(10)],
     pool: "full",
     seed: 37,
   },
   {
     name: "Bay Party",
-    art: ["X......X", ".c....c.", "...XX...", "..*..*..", "..*..*..", "...XX...", ".c....c.", "X......X"],
+    art: ["x......x", ".c....c.", "...xx...", "..*..*..", "..*..*..", "...xx...", ".c....c.", "x......x"],
     who: ["octopus", "eel", "sealion", "sculpin"],
     goals: [crust, bloom, free],
     pool: "full",
@@ -291,7 +298,7 @@ const DEFS: readonly LevelDef[] = [
   {
     name: "Deep Lines",
     art: ["........", ".~.~~.~.", "........", "........", "........", "........", ".~.~~.~.", "........"],
-    goals: [lines(16), kelp],
+    goals: [lines(10), kelp],
     pool: "full",
     puffer: 0.1,
     seed: 45,
@@ -307,7 +314,7 @@ const DEFS: readonly LevelDef[] = [
   },
   {
     name: "Night Bay",
-    art: ["X~....~X", "........", "..xc~x..", "........", "........", "..x~cx..", "........", "X~....~X"],
+    art: ["x~....~x", "........", "..xc~x..", "........", "........", "..x~cx..", "........", "x~....~x"],
     who: ["otter", "narwhal"],
     goals: [crust, kelp, free],
     pool: "full",
@@ -332,22 +339,32 @@ export type LevelRef = {
   readonly data: LevelDef
   /** The solver's moves; null if this level has no proof yet. */
   readonly par: number | null
-  /** Placements allowed; null for a teaching pool. */
+  /** The careful player's moves, always taking the hint. */
+  readonly hint: number | null
+  /** Placements allowed; null in the first world and before a proof. */
   readonly budget: number | null
 }
 
-type ProofFile = Record<string, { moves: number[][]; score: number }>
+export type Proof = { moves: number[][]; score: number; hint: number }
+type ProofFile = Record<string, Proof>
 
 /** Honest slack over the solver's moves: a child is not a beam search. */
-export function slackFor(par: number, world: number): number {
-  return Math.max(4, Math.ceil(par * (world === 0 ? 0.6 : 0.45)))
+export function slackFor(moves: number): number {
+  return Math.max(3, Math.ceil(moves * 0.35))
+}
+
+/** Room for a child who plans (par plus slack) and for one who follows the hints (their moves plus slack). */
+export function budgetFor(world: number, par: number, hint: number): number | null {
+  if (world === 0) return null
+  return Math.max(par + slackFor(par), hint + Math.max(2, Math.ceil(hint * 0.15)))
 }
 
 export const LEVELS: readonly LevelRef[] = DEFS.map((data, index) => {
   const proof = (PROOFS as ProofFile)[String(index + 1)]
-  const par = proof ? proof.moves.length : null
   const world = Math.floor(index / LEVELS_PER_WORLD)
-  return { index, number: index + 1, world, data, par, budget: data.teach || par === null ? null : par + slackFor(par, world) }
+  const par = proof ? proof.moves.length : null
+  const hint = proof ? proof.hint : null
+  return { index, number: index + 1, world, data, par, hint, budget: par === null || hint === null ? null : budgetFor(world, par, hint) }
 })
 
 export function goalsOf(data: LevelDef, board: ReturnType<typeof parsePool>): Goal[] {
@@ -385,8 +402,8 @@ export function levelSetup(level: LevelRef, budget: number | null = level.budget
 
 /** Shells for a win: one for the win, two within half the slack, three at the solver's pace or near it. */
 export function shellsFor(level: LevelRef, moves: number): 1 | 2 | 3 {
-  if (level.par === null || level.budget === null) return 3
+  if (level.par === null) return 3
   if (moves <= level.par + 1) return 3
-  if (moves <= level.par + Math.ceil(slackFor(level.par, level.world) / 2)) return 2
+  if (moves <= level.par + Math.max(2, Math.ceil(((level.budget ?? level.par * 2) - level.par) / 2))) return 2
   return 1
 }

@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Prove the levels: the solver plays each one, dealer and all, and its
-// winning line goes to src/core/proofs.json. A level's move budget is then
-// its moves plus slack (`slackFor` in levels.ts). `npm test` replays every
-// proof.
+// winning line goes to src/core/proofs.json as the par. The careful player
+// (always the hint's move) plays it too, and its count is kept as `hint`.
+// The move budget comes from both (`budgetFor` in levels.ts). `npm test`
+// replays both lines.
 //
 //     node tools/solve.ts            every level
 //     node tools/solve.ts 3 7 12     only these (the rest of the file is kept)
@@ -12,7 +13,8 @@ import { writeFileSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 
 import { Game } from "../src/core/game.ts"
-import { LEVELS, levelSetup, slackFor } from "../src/core/levels.ts"
+import { budgetFor, LEVELS, levelSetup, type Proof } from "../src/core/levels.ts"
+import { carefulMove } from "../src/core/players.ts"
 import PROOFS from "../src/core/proofs.json" with { type: "json" }
 import { solve } from "../src/core/solver.ts"
 
@@ -26,7 +28,7 @@ for (let i = 0; i < args.length; i++) {
   else only.add(Number(args[i]))
 }
 
-const proofs: Record<string, { moves: number[][]; score: number }> = { ...(PROOFS as Record<string, { moves: number[][]; score: number }>) }
+const proofs: Record<string, Proof> = { ...(PROOFS as Record<string, Proof>) }
 let failed = 0
 for (const level of LEVELS) {
   if (only.size > 0 && !only.has(level.number)) continue
@@ -45,8 +47,20 @@ for (const level of LEVELS) {
     continue
   }
   const par = found.moves.length
-  proofs[String(level.number)] = { moves: found.moves.map((m) => [...m]), score: found.score }
-  console.log(`  ${String(level.number).padStart(2)}  ${level.data.name.padEnd(18)} par ${String(par).padStart(2)}  budget ${level.data.teach ? "none" : par + slackFor(par, level.world)}  score ${found.score}  (${ms} ms)`)
+  const careful = new Game(levelSetup(level, null))
+  for (let i = 0; i < 300 && !careful.over; i++) {
+    const m = carefulMove(careful)
+    if (!m) break
+    careful.playAhead(m[0], m[1], m[2])
+  }
+  if (careful.over !== "won") {
+    console.log(`  ${String(level.number).padStart(2)}  ${level.data.name.padEnd(18)} the hints do not win it (${careful.over ?? "unfinished"})`)
+    failed++
+    continue
+  }
+  const hint = careful.moves
+  proofs[String(level.number)] = { moves: found.moves.map((m) => [...m]), score: found.score, hint }
+  console.log(`  ${String(level.number).padStart(2)}  ${level.data.name.padEnd(18)} par ${String(par).padStart(2)}  hint ${String(hint).padStart(2)}  budget ${budgetFor(level.world, par, hint) ?? "none"}  (${ms} ms)`)
 }
 const sorted: typeof proofs = {}
 for (const key of Object.keys(proofs).sort((a, b) => Number(a) - Number(b))) sorted[key] = proofs[key] as (typeof proofs)[string]

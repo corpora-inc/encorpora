@@ -101,7 +101,7 @@ export class Hud {
     chip.el.classList.add("bump")
   }
 
-  update(game: Game, dt: number, pearls = 0, hintFree = false): void {
+  update(game: Game, dt: number, pearls = 0, hintFree = false, teach = false): void {
     // Moves left, or the score rolling up.
     const left = game.movesLeft()
     if (left !== null) {
@@ -119,6 +119,12 @@ export class Hud {
         this.movesNum.textContent = n.toLocaleString()
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
+      this.moves.classList.remove("low")
+      this.moves.style.visibility = ""
+    } else if (!teach && game.moves > 0) {
+      // No budget (the first world): the moves made, counting up, for the shells.
+      this.movesNum.textContent = String(game.moves)
+      this.movesLabel.textContent = game.moves === 1 ? "move" : "moves"
       this.moves.classList.remove("low")
       this.moves.style.visibility = ""
     } else this.moves.style.visibility = "hidden"

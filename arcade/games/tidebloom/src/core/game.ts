@@ -35,6 +35,22 @@ export type Setup = {
 
 export type Over = "won" | "moves" | "stuck"
 
+/** Endless: barnacles start drifting in at this score, hard ones later, and kelp takes root after that. */
+export const BARNACLES_FROM = 300
+export const HARD_FROM = 2500
+export const KELP_FROM = 1500
+export const KELP_STEP = 2500
+/** A spawned cell that is kelp (the others are SLEEPER, PEARL, or a CRUST tile). */
+export const KELP_ROOT = 9
+
+/** What drifts in with a new hand in endless. */
+export function driftFor(score: number, rng: Rng): { barnacles: number; kelp: number } {
+  const barnacles = score >= BARNACLES_FROM && rng.next() < 0.45 ? 1 : 0
+  // Kelp: one more every so many points, so a long run always meets its tide.
+  const kelp = score < KELP_FROM ? 0 : Math.min(5, Math.floor((score - KELP_FROM) / KELP_STEP)) + (rng.next() < 0.5 ? 1 : 0)
+  return { barnacles, kelp }
+}
+
 export const SWELL_MAX = 8
 /** Placements without a clear before the swell falls. */
 export const TIDE = 3
@@ -276,6 +292,20 @@ export class Game {
         const cell = this.rng.pick(free)
         b.setUnder(cell.x, cell.y, PEARL)
         out.push({ ...cell, kind: PEARL, who: 0 })
+      }
+    }
+    // The tide rises with the score: barnacles settle on open sand, and kelp takes root.
+    const drift = driftFor(this.score, this.rng)
+    for (let k = 0; k < drift.barnacles + drift.kelp; k++) {
+      const sand = open.filter((c) => !b.grid.isSolid(c.x, c.y) && !b.grid.isKelp(c.x, c.y) && b.under[b.index(c.x, c.y)] === 0)
+      if (sand.length <= 10) break
+      const cell = this.rng.pick(sand)
+      if (k < drift.barnacles) {
+        b.setTile(cell.x, cell.y, CRUST, b.nextPid++, this.score >= HARD_FROM && this.rng.next() < 0.3)
+        out.push({ ...cell, kind: CRUST, who: 0 })
+      } else {
+        b.setKelp(cell.x, cell.y)
+        out.push({ ...cell, kind: KELP_ROOT, who: 0 })
       }
     }
     return out
