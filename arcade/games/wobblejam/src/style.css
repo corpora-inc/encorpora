@@ -466,12 +466,14 @@ button:disabled {
   display: flex;
   font-weight: 900;
   font-size: clamp(44px, 13vmin, 96px);
-  letter-spacing: -0.02em;
+  letter-spacing: 0;
   line-height: 1;
   margin-top: -1vmin;
 }
 .logo-letter {
   display: inline-block;
+  /* Room for each letter to sway without leaning on the next. */
+  margin: 0 0.04em;
   color: hsl(calc(340deg + var(--i) * 32deg), 92%, 64%);
   -webkit-text-stroke: 0.06em #ffffff;
   paint-order: stroke fill;
@@ -526,6 +528,25 @@ button:disabled {
   font-weight: 900;
   font-size: 17px;
   box-shadow: 0 5px 0 rgba(42, 24, 64, 0.25);
+}
+@media (max-width: 360px) {
+  .home-row {
+    gap: 8px;
+  }
+  .tile {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 12px;
+    font-size: 15px;
+  }
+  .bar {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  .tab {
+    padding: 0 10px;
+    font-size: 15px;
+  }
 }
 @media (max-height: 420px) {
   .logo {
@@ -657,6 +678,9 @@ button:disabled {
   .pick-caption span {
     font-size: 12px;
     max-width: 120px;
+    /* Two short lines beside the chips, never cut. */
+    white-space: normal;
+    line-height: 1.15;
   }
   .pick-chips {
     flex-wrap: nowrap;
@@ -842,8 +866,10 @@ button:disabled {
 .swatch .price,
 .swatch .earn {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 3px;
+  line-height: 16px;
   font-weight: 900;
   font-size: 12px;
   white-space: nowrap;
@@ -880,7 +906,7 @@ button:disabled {
   }
   .swatch {
     width: 64px;
-    height: 74px;
+    height: 76px;
   }
   .wardrobe-hero canvas {
     width: 96px !important;
@@ -1285,6 +1311,8 @@ button:disabled {
   display: flex;
   gap: 5px;
   min-width: 0;
+  overflow: hidden;
+  padding-bottom: 3px;
 }
 .chip-face {
   width: 30px;
@@ -1292,6 +1320,7 @@ button:disabled {
 }
 .hud-board .chip {
   display: flex;
+  flex: none;
   align-items: center;
   gap: 2px;
   min-width: 0;
@@ -1301,6 +1330,29 @@ button:disabled {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.86);
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+}
+@media (max-width: 360px) {
+  .hud-top {
+    gap: 6px;
+  }
+  .chip-face {
+    width: 24px;
+    height: 24px;
+  }
+  .hud-board .chip {
+    height: 32px;
+    padding: 0 6px 0 2px;
+  }
+  .chip-num {
+    font-size: 15px;
+  }
+  .hud-goals {
+    padding: 4px 6px;
+  }
+  .hud-goals .goal-star {
+    width: 14px;
+    height: 14px;
+  }
 }
 .hud-board .chip.mine {
   background: #fff3b8;

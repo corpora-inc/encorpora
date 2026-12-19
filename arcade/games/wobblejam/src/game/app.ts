@@ -162,6 +162,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     root.setProperty("--right", `${inset.right}px`)
     frame = { width: w, height: hh, top: inset.top + 58, bottom: inset.bottom + 8, left: inset.left, right: inset.right }
     for (const r of [round, attract]) r?.snap(frame)
+    // Turned or resized, even while paused under a card: the board fits as many chips as it can.
+    if (round && !hud.root.hidden) hud.update(round.state, round.child, round.fraction, performance.now())
     still = null
     draw()
   }
@@ -230,6 +232,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     still = null
     screenEl.replaceChildren()
     screenEl.hidden = true
+    screenEl.removeAttribute("data-modal")
     overlay.hidden = false
     controls.release()
     hud.show(round.state, looks, lineup.goals, lineup.child)
@@ -244,6 +247,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     attract = null
     screen = "play"
     screenEl.hidden = true
+    screenEl.removeAttribute("data-modal")
     overlay.hidden = true
     hud.show(round.state, looks, [], 0)
     seam.beginRound()
@@ -291,6 +295,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const r = round
     if (!r || r.state.phase === "done") return
     hurry(r.state, 0.02)
+  }
+
+  test.splash = () => {
+    const r = round
+    if (r) onSplashed(8, r.state.cfg.mode === "splash")
   }
 
   /** What Play plays after a round: a newly opened arena once, else the same again. */
@@ -376,6 +385,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     still = null
     screenEl.replaceChildren()
     screenEl.hidden = true
+    screenEl.removeAttribute("data-modal")
     overlay.hidden = false
     hud.root.hidden = false
     backIn = BACK_IN_S
@@ -468,6 +478,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     still = null
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
+    // A second chance and a problem's answer are laid over the frozen round: they take every touch.
+    screenEl.toggleAttribute("data-modal", next === "revive" || next === "moment")
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
     draw()
@@ -752,8 +764,11 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   function swatch(entry: ShopItem, on: boolean): HTMLElement {
     const { item } = entry
-    const art = canvasFor(56)
-    if (art.g) paintItem(art.g, item.shelf, item.id, lookOf("you"), 28, 28, 22)
+    // Room under the picture for a price and the bar toward earning it.
+    const marks = (entry.have || entry.price === null ? 0 : 1) + (entry.have || !item.earn ? 0 : 1)
+    const size = marks === 2 ? 42 : marks === 1 ? 50 : 56
+    const art = canvasFor(size)
+    if (art.g) paintItem(art.g, item.shelf, item.id, lookOf("you"), size / 2, size / 2, (size * 22) / 56)
     const label = entry.have ? item.name : [item.name, earnLabel(item), entry.price !== null ? `${format(entry.price)} points` : null].filter((x) => x).join(", ")
     const parts: (HTMLElement | null)[] = [
       art.c,

@@ -88,23 +88,31 @@ export class Hud {
     this.teach(null)
   }
 
+  private room = 0
+
   private buildBoard(state: State, child: number): void {
     this.board.replaceChildren()
     this.chips = []
     const room = this.root.clientWidth || window.innerWidth
-    const slots = this.team ? 2 : Math.max(2, Math.min(5, Math.floor((room - 200) / 60)))
-    for (let i = 0; i < Math.min(slots, this.team ? 2 : state.cs.length); i++) {
+    this.room = room
+    const slots = this.team ? 2 : Math.min(5, state.cs.length)
+    for (let i = 0; i < slots; i++) {
       const face = h("canvas", { class: "chip-face" })
-      const num = h("span", { class: "chip-num", text: "0" })
+      const num = h("span", { class: "chip-num", text: "88" })
       const root = h("div", { class: "chip" }, face, num)
       this.board.append(root)
       this.chips.push({ root, face, num, id: -2, shown: -1 })
     }
+    // As many as fit beside the menu, the bell and the goals (never fewer than two: the leader and the child).
+    while (this.chips.length > 2 && this.board.scrollWidth > this.board.clientWidth + 1) this.chips.pop()?.root.remove()
+    for (const chip of this.chips) chip.num.textContent = "0"
     void child
   }
 
   /** Each frame: the bell, the board, the hearts, the count-in. */
   update(state: State, child: number, fraction: number, now: number): void {
+    // Turned or resized: as many chips as fit.
+    if (this.root.clientWidth !== this.room && this.root.clientWidth > 0) this.buildBoard(state, child)
     this.bell.style.setProperty("--left", fraction.toFixed(3))
     const closing = state.phase === "play" && state.left < 10 * 60
     this.bell.classList.toggle("ring", closing)
