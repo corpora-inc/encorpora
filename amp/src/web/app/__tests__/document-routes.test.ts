@@ -126,3 +126,11 @@ test("every watch page is served, and nothing deeper", () => {
   for (const path of ["/films/count-objects/more", "/filmsx/count-objects", "/films//"])
     expect(knownDocumentPath(path), path).toBe(false);
 });
+
+test("the lesson guide is opt-in for both the app and the static host", () => {
+  const enabled = import.meta.env.VITE_AMP_LESSON_GUIDE === "1";
+  expect(routes.includes("/schools/lesson-practice/{-$lesson}")).toBe(enabled);
+  for (const path of ["/schools/lesson-practice", "/schools/lesson-practice/4-5-3"])
+    expect(knownDocumentPath(path)).toBe(enabled);
+  expect(knownDocumentPath("/schools/lesson-practice/4-5-3/more")).toBe(false);
+});

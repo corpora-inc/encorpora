@@ -1748,6 +1748,19 @@ const schoolsScope = createRoute({
   loader: loadScope,
   component: lazyRouteComponent(schoolsPublic, "ScopeScreen"),
 });
+const lessonGuide = () => import("../features/schools/LessonGuide");
+const schoolsPracticeGuide =
+  import.meta.env.VITE_AMP_LESSON_GUIDE === "1"
+    ? createRoute({
+        getParentRoute: () => root,
+        path: "/schools/lesson-practice/{-$lesson}",
+        staticData: { space: "public" },
+        beforeLoad: notInTheApp,
+        loader: async ({ params }) =>
+          (await lessonGuide()).loadGuide(params.lesson),
+        component: lazyRouteComponent(lessonGuide, "LessonGuide"),
+      })
+    : null;
 const schoolsTrust = createRoute({
   getParentRoute: () => root,
   path: "/schools/trust",
@@ -2065,6 +2078,7 @@ export const router = createRouter({
     editProfile,
     schoolsHome,
     schoolsScope,
+    ...(schoolsPracticeGuide ? [schoolsPracticeGuide] : []),
     schoolsTrust,
     schoolsStudy,
     research,

@@ -1,5 +1,11 @@
 /** A pay overlay's own addresses under its host (app/pay-routes.tsx). */
 const pay = "(?:/done|/invoice/[^/]+)?/?$";
+// The Node document builder reads the same build flag as Vite.
+const lessonGuide =
+  (import.meta.env
+    ? import.meta.env.VITE_AMP_LESSON_GUIDE
+    : process.env.VITE_AMP_LESSON_GUIDE) === "1";
+
 /** Browser documents that have a registered screen or a retained client redirect.
  * This controls the static web server's SPA fallback, never account authorization.
  * Unknown route shapes return 404. Every route in the app's router must match
@@ -171,6 +177,7 @@ export const documentRoutePatterns: readonly string[] = [
   "^/school/start/students/?$",
   "^/schools/?$",
   "^/schools/continue/?$",
+  ...(lessonGuide ? ["^/schools/lesson-practice(?:/[^/]+)?/?$"] : []),
   "^/schools/scope-and-sequence/?$",
   "^/schools/trust/?$",
   "^/schools/study/?$",

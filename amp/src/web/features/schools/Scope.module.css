@@ -258,3 +258,13 @@
 .end {
   padding-top: var(--space-2);
 }
+
+.guide {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  min-height: var(--target-size);
+  color: var(--color-primary);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
