@@ -8,6 +8,11 @@ name: AMP production check
 # this workflow and files or updates one issue. It never rolls back or gates a
 # deploy (fail forward). Read-only: page loads only.
 #
+# Each run also asks whether the pipeline from merge to production has stalled
+# (`pipeline`, .github/scripts/amp_pipeline_stall.py): production behind the
+# newest green AMP commit, or the merge queue rejecting green changes. While
+# one holds it keeps one issue open; when it clears it comments and closes it.
+#
 # GitHub's schedule is best effort. The original `*/10` poll (minute 0 among
 # its slots, the busiest time of the hour) produced no scheduled run at all,
 # and this repository's daily 06:23 deep-check schedule fires 5 to 10 hours
@@ -22,13 +27,12 @@ on:
     types: [completed]
     branches: [main]
   workflow_dispatch: {}
-  # The deploy can ask for a check the moment a rollout finishes.
-  repository_dispatch:
-    types: [amp-web-deployed]
   pull_request:
     paths:
       - '.github/workflows/amp-production-check.yml'
       - 'amp/scripts/check-production-entry.mjs'
+      - 'amp/scripts/release-status.sh'
+      - '.github/scripts/amp_pipeline_stall.py'
 
 permissions:
   contents: read
@@ -53,6 +57,9 @@ jobs:
     timeout-minutes: 5
     outputs:
       id: ${{ steps.release.outputs.id }}
+      commit: ${{ steps.release.outputs.commit }}
+      web-built: ${{ steps.release.outputs.web-built }}
+      seen: ${{ steps.release.outputs.seen }}
       checked: ${{ steps.seen.outputs.cache-hit }}
     steps:
       - name: Initialize verified client trust
@@ -88,7 +95,12 @@ jobs:
           modified=$(curl --fail --silent --show-error --max-time 20 --retry 2 --head "$AMP_ORIGIN/" | tr -d '\r' | sed -n 's/^last-modified: //Ip')
           id="${commit}-$(date -u -d "$modified" +%Y%m%dT%H%M%SZ)"
           echo "Live web release: $id"
-          echo "id=$id" >> "$GITHUB_OUTPUT"
+          {
+            echo "id=$id"
+            echo "commit=$commit"
+            echo "web-built=$(date -u -d "$modified" +%FT%TZ)"
+            echo "seen=$(date -u +%FT%TZ)"
+          } >> "$GITHUB_OUTPUT"
           # The cache lookup needs its path to exist.
           mkdir -p "$RUNNER_TEMP/checked"
       - id: seen
@@ -109,6 +121,7 @@ jobs:
     permissions:
       contents: read
       issues: write
+      pull-requests: read
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -133,6 +146,23 @@ jobs:
           finally:
               pathlib.Path(name).unlink()
           PY
+      # This release's merge to live, in the run summary only: from its merge
+      # on main to production serving it, which happened between the web
+      # image's build and the first check that saw it live.
+      - name: Merge to live
+        if: needs.release.outputs.checked != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.release.outputs.commit }}
+          WEB_BUILT: ${{ needs.release.outputs.web-built }}
+          SEEN: ${{ needs.release.outputs.seen }}
+        run: |
+          merged=$(gh api "repos/$GITHUB_REPOSITORY/commits/$COMMIT/pulls" \
+            --jq 'map(select(.merged_at))[0] // empty | "\(.merged_at) #\(.number)"') || merged=""
+          if [ -z "$merged" ]; then echo "Release ${COMMIT:0:12}: no merged pull request found." >> "$GITHUB_STEP_SUMMARY"; exit 0; fi
+          read -r at pr <<<"$merged"
+          minutes() { echo $((($(date -u -d "$1" +%s) - $(date -u -d "$at" +%s)) / 60)); }
+          echo "Release ${COMMIT:0:12} ($pr): merged ${at:11:5} UTC, web image built ${WEB_BUILT:11:5}, first seen live ${SEEN:11:5}. Merge to live: $(minutes "$WEB_BUILT") to $(minutes "$SEEN") min." >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
         with:
           sparse-checkout: |
@@ -181,3 +211,70 @@ jobs:
             if (said) core.info('This release is already reported.');
             else if (issue) await github.rest.issues.createComment({...context.repo, issue_number: issue.number, body});
             else await github.rest.issues.create({...context.repo, title, body, labels: ['bug']});
+
+  pipeline:
+    # Has the pipeline from merge to production stalled? Files or updates one
+    # issue while it has, and comments and closes it when it clears. Thresholds
+    # and the evidence they read: .github/scripts/amp_pipeline_stall.py.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+      pull-requests: read
+      issues: write
+    steps:
+      - name: Initialize verified client trust
+        id: ci-trust
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          python3 -I - <<'PY'
+          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
+          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
+          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+          with opener.open(url, timeout=30) as response:
+              if response.url != url:
+                  raise SystemExit('Unexpected CI trust helper redirect')
+              source = response.read(50001)
+          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
+              raise SystemExit('CI trust helper checksum mismatch')
+          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
+          try:
+              with os.fdopen(descriptor, 'wb') as output:
+                  output.write(source)
+              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
+          finally:
+              pathlib.Path(name).unlink()
+          PY
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            amp/scripts/release-status.sh
+            .github/scripts/amp_pipeline_stall.py
+          sparse-checkout-cone-mode: false
+      - name: Is the pipeline stalled?
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/scripts/amp_pipeline_stall.py > "$RUNNER_TEMP/stall.json"
+      - name: File, update or close the stall issue
+        if: github.event_name != 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const {stalled, top, note} = JSON.parse(fs.readFileSync(`${process.env.RUNNER_TEMP}/stall.json`, 'utf8'));
+            const title = 'AMP release pipeline stalled';
+            const issues = await github.paginate(github.rest.issues.listForRepo, {...context.repo, state: 'open', labels: 'bug'});
+            const issue = issues.find(i => !i.pull_request && i.title === title);
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = `${top}\n\n---\n\nFiled by the AMP production check (\`.github/workflows/amp-production-check.yml\`, last run ${run}). It updates this issue while the pipeline stays stalled, and comments and closes it when it clears. The rules: \`amp/docs/deployment.md\`, Releases.`;
+            if (stalled && !issue) await github.rest.issues.create({...context.repo, title, body, labels: ['bug']});
+            // Rewrite only when the state changed, not for each run's link.
+            else if (stalled && !issue.body.startsWith(top)) await github.rest.issues.update({...context.repo, issue_number: issue.number, body});
+            else if (!stalled && issue) {
+              await github.rest.issues.createComment({...context.repo, issue_number: issue.number, body: `Cleared: ${note}. ${run}`});
+              await github.rest.issues.update({...context.repo, issue_number: issue.number, state: 'closed', state_reason: 'completed'});
+            }

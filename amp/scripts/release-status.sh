@@ -3,7 +3,9 @@
 # only: no cluster access, no secrets. Uses an authenticated `gh` when there is
 # one (higher rate limit), otherwise anonymous GitHub API requests.
 #
-# Usage: amp/scripts/release-status.sh
+# Usage: amp/scripts/release-status.sh [--json]
+#   --json prints the same facts as one JSON object (the AMP production check
+#   reads it); see `json` at the end.
 #   Env: AMP_PROD_URL (default https://amp.corpora.inc),
 #        AMP_STAGE_URL (default https://amp-stage.corpora.inc),
 #        AMP_STATUS_SCAN (amp commits searched for the newest green; default
@@ -12,17 +14,25 @@
 # "Green" is the deploy rule (docs/deployment.md, Releases): some run of the CI
 # workflow on that commit concluded `amp` and `ci-gate`
 # SUCCESS at their latest attempt. Cancelled, superseded, skipped or missing
-# runs are not green.
+# runs are not green. One commit is judged by another: the merge queue lands a
+# group of pull requests in one push and CI runs only on the push's head, so a
+# commit with no CI result of its own ("not run") takes the verdict of the
+# nearest later main commit with the same amp/ tree that has one (the commits
+# after it up to the next commit touching amp/; main's history is linear):
+#   green (via b68d85f51ed4, same amp/ tree)
+# A red or pending commit keeps its own verdict.
 set -euo pipefail
 repo=corpora-inc/encorpora
 prod=${AMP_PROD_URL:-https://amp.corpora.inc}
 stage=${AMP_STAGE_URL:-https://amp-stage.corpora.inc}
 scan=${AMP_STATUS_SCAN:-}
 required='["amp", "ci-gate"]'
+format=text
+[ "${1:-}" != --json ] || format=json
 
 # About two requests per commit searched: anonymous requests (60 an hour)
 # search fewer.
-if command -v gh > /dev/null && gh auth status > /dev/null 2>&1; then
+if command -v gh > /dev/null && { [ -n "${GH_TOKEN:-}" ] || gh auth status > /dev/null 2>&1; }; then
   api() { gh api "$1"; }
   scan=${scan:-30}
 else
@@ -31,23 +41,43 @@ else
 fi
 
 commits=$(api "repos/$repo/commits?sha=main&path=amp&per_page=100")
+main=$(api "repos/$repo/commits?sha=main&per_page=100")
 sha_at() { jq -r ".[$1].sha // empty" <<<"$commits"; }
 subject() { jq -r --arg s "$1" '.[] | select(.sha == $s) | .commit.message | split("\n")[0] | if length > 60 then .[0:59] + "…" else . end' <<<"$commits"; }
 index_of() { jq -r --arg s "$1" '[.[].sha] | index($s) // empty' <<<"$commits"; }
+# amp_index_of <sha>: index_of, or for a main commit that does not touch amp/
+# (a manual deploy of main's head) the newest amp commit before it: same tree.
+amp_index_of() {
+  jq -r --arg s "$1" --argjson amp "$(jq -c '[.[].sha]' <<<"$commits")" '
+    [.[].sha] | index($s) as $i | if $i == null then empty
+    else first(.[$i:][] as $c | $amp | index($c) // empty) end' <<<"$main"
+}
+# later <sha>: the main commits after it up to the next commit touching amp/,
+# nearest first, at most 10 (a merge queue push holds at most 5).
+later() {
+  local i next=""
+  i=$(index_of "$1")
+  [ -n "$i" ] || return 0
+  [ "$i" -eq 0 ] || next=$(sha_at $((i - 1)))
+  jq -r --arg s "$1" --arg next "$next" '[.[].sha] | index($s) as $a
+    | (if $next == "" then 0 else index($next) | if . == null then null else . + 1 end end) as $b
+    | if $a == null or $b == null then empty else .[$b:$a] | reverse | .[0:10][] end' <<<"$main"
+}
 
-# verdict <sha>: "green", or "red: …", "pending: …", "not run: …".
+# verdict <sha>: "green", or "red: …", "pending: …", "not run: …"; then a tab
+# and, when green, the time it went green (its later required check).
 verdict() {
   local runs suite results collected='[]'
   runs=$(api "repos/$repo/actions/runs?head_sha=$1&per_page=20" |
     jq -c '[.workflow_runs[] | select(.name == "CI") | {suite: .check_suite_id, status}]')
-  [ "$(jq length <<<"$runs")" -gt 0 ] || { echo "not run: no CI run"; return; }
+  [ "$(jq length <<<"$runs")" -gt 0 ] || { printf 'not run: no CI run\t\n'; return; }
   for suite in $(jq -r '.[].suite' <<<"$runs"); do
     results=$(api "repos/$repo/check-suites/$suite/check-runs?filter=latest&per_page=100" |
       jq --argjson required "$required" '[.check_runs[] | select(.name as $n | $required | index($n))
-        | {name, result: (.conclusion // .status)}]')
+        | {name, result: (.conclusion // .status), at: .completed_at}]')
     if jq -e --argjson required "$required" \
       'map(select(.result == "success") | .name) | unique == ($required | sort)' <<<"$results" > /dev/null; then
-      echo green; return
+      printf 'green\t%s\n' "$(jq -r 'map(.at) | max' <<<"$results")"; return
     fi
     collected=$(jq -c --argjson more "$results" '. + $more' <<<"$collected")
   done
@@ -57,7 +87,21 @@ verdict() {
     | if ($failed | length) > 0 then "red: \($failed | join(", "))"
       elif any($runs[]; .status != "completed") or any(.[]; .result | IN("queued", "in_progress", "pending", "waiting", "requested"))
         then "pending: CI running or queued"
-      else "not run: cancelled, skipped or superseded" end' <<<"$collected"
+      else "not run: cancelled, skipped or superseded" end | . + "\t"' <<<"$collected"
+}
+# judge <sha>: verdict, or for a commit not run, that of the push's head.
+judge() {
+  local own other standin
+  own=$(verdict "$1")
+  [[ $own == "not run"* ]] || { echo "$own"; return; }
+  for standin in $(later "$1"); do
+    other=$(verdict "$standin")
+    [[ $other == "not run"* ]] && continue
+    if [[ $other == green$'\t'* ]]; then printf 'green (via %s, same amp/ tree)\t%s\n' "${standin:0:12}" "${other#*$'\t'}"
+    else printf '%s, via %s, same amp/ tree\t\n' "${other%%$'\t'*}" "${standin:0:12}"; fi
+    return
+  done
+  echo "$own"
 }
 
 # health <base url>: "<commit> <builtAt>", or "- -" when the release reports none.
@@ -67,43 +111,65 @@ health() {
 }
 
 head_sha=$(sha_at 0)
-head_verdict=$(verdict "$head_sha")
-green_sha=""
-if [ "$head_verdict" = green ]; then green_sha=$head_sha; else
+IFS=$'\t' read -r head_verdict head_green_at < <(judge "$head_sha")
+green_sha="" green_verdict="" green_at=""
+if [[ $head_verdict == green* ]]; then green_sha=$head_sha green_verdict=$head_verdict green_at=$head_green_at; else
   for ((i = 1; i < scan; i++)); do
     sha=$(sha_at "$i"); [ -n "$sha" ] || break
-    if [ "$(verdict "$sha")" = green ]; then green_sha=$sha; break; fi
+    IFS=$'\t' read -r v at < <(judge "$sha")
+    if [[ $v == green* ]]; then green_sha=$sha green_verdict=$v green_at=$at; break; fi
   done
 fi
 
-row() { printf '%-13s %-13s %s\n' "$1" "$2" "$3"; }
-echo "AMP release status: $repo main, commits touching amp/"
-echo
-row "main head" "${head_sha:0:12}" "$head_verdict · $(subject "$head_sha")"
-if [ -n "$green_sha" ]; then row "newest green" "${green_sha:0:12}" "$(subject "$green_sha")"
-else row "newest green" "none" "in the newest $scan amp commits; production holds"; fi
-
-behind() { # <env> <commit>
+# behind <env> <commit>: sets `line`, and `lag` (amp commits behind green;
+# negative when ahead of it, empty when unknown).
+behind() {
   local live=$2 i g
-  i=$(index_of "$live")
+  lag=""
+  i=$(amp_index_of "$live")
   if [ -z "$i" ]; then
-    echo "$1 runs a commit outside the newest 100 amp commits on main (or not on main)."
+    line="$1 runs a commit outside the newest 100 amp commits on main (or not on main)."
     return
   fi
-  if [ -z "$green_sha" ]; then echo "$1 is $i amp commits behind main; no green commit to compare."; return; fi
+  if [ -z "$green_sha" ]; then line="$1 is $i amp commits behind main; no green commit to compare."; return; fi
   g=$(index_of "$green_sha")
-  if [ "$i" -ge "$g" ]; then echo "$1 is $i amp commits behind main and $((i - g)) behind green."
-  else echo "$1 is $i amp commits behind main and $((g - i)) ahead of green: it runs an unverified commit."; fi
+  lag=$((i - g))
+  if [ "$i" -ge "$g" ]; then line="$1 is $i amp commits behind main and $((i - g)) behind green."
+  else line="$1 is $i amp commits behind main and $((g - i)) ahead of green: it runs an unverified commit."; fi
 }
-summary=()
+row() { printf '%-13s %-13s %s\n' "$1" "$2" "$3"; }
+summary=() rows=() envs='{}'
 for env in prod stage; do
   if [ "$env" = prod ]; then url=$prod; else url=$stage; fi
   read -r commit built < <(health "$url")
+  lag="" line=""
   case "$commit" in
-    "?") row "$env" "unreachable" "$url"; summary+=("$env is unreachable.") ;;
-    "-") row "$env" "unknown" "$url reports no build commit (image predates commit stamping)" ;;
-    *) row "$env" "${commit:0:12}" "built $built · $url"; summary+=("$(behind "$env" "$commit")") ;;
+    "?") rows+=("$(row "$env" "unreachable" "$url")"); line="$env is unreachable." ;;
+    "-") rows+=("$(row "$env" "unknown" "$url reports no build commit (image predates commit stamping)")") ;;
+    *) rows+=("$(row "$env" "${commit:0:12}" "built $built · $url")"); behind "$env" "$commit" ;;
   esac
+  [ -z "$line" ] || summary+=("$line")
+  envs=$(jq -c --arg env "$env" --arg url "$url" --arg commit "$commit" --arg built "$built" --arg lag "$lag" \
+    '.[$env] = {url: $url, commit: (if $commit | IN("?", "-") then null else $commit end),
+      built: (if $built | IN("?", "-") then null else $built end), reachable: ($commit != "?"),
+      behind_green: (if $lag == "" then null else ($lag | tonumber) end)}' <<<"$envs")
 done
+
+if [ "$format" = json ]; then
+  jq -n --arg head "$head_sha" --arg head_verdict "$head_verdict" --arg green "$green_sha" \
+    --arg green_verdict "$green_verdict" --arg green_at "$green_at" --argjson envs "$envs" \
+    --argjson scan "$scan" '{main_head: $head, head_verdict: $head_verdict, scan: $scan,
+      green: (if $green == "" then null else {commit: $green, verdict: $green_verdict,
+        at: (if $green_at == "" then null else $green_at end)} end)} + $envs'
+  exit
+fi
+
+echo "AMP release status: $repo main, commits touching amp/"
+echo
+row "main head" "${head_sha:0:12}" "$head_verdict · $(subject "$head_sha")"
+via=${green_verdict#green}
+if [ -n "$green_sha" ]; then row "newest green" "${green_sha:0:12}" "${via:+${via# } · }$(subject "$green_sha")"
+else row "newest green" "none" "in the newest $scan amp commits; production holds"; fi
+printf '%s\n' "${rows[@]}"
 echo
 [ "${#summary[@]}" -eq 0 ] || printf '%s\n' "${summary[@]}"
