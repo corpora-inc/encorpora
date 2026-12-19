@@ -10,7 +10,7 @@ A standard build omits the guide route, its data and the link on Scope and Seque
 VITE_AMP_LESSON_GUIDE=1 npm run dev
 ```
 
-Open [grade 5, module 3, lesson 3](http://127.0.0.1:4310/schools/lesson-practice/5-3-3). For a preview deployment, run `VITE_AMP_LESSON_GUIDE=1 npm run build` so Vite and the static server’s document list get the same setting. A change requires a new build. Leave the variable unset to omit the preview.
+Open [grade 5, module 3, lesson 3](http://127.0.0.1:4310/schools/lesson-practice/5-3-3). Use the flag for local preview only. The enabled bundle exceeds the release limit for entry JavaScript. Leave the flag unset for standard builds.
 
 ## Use the guide
 
