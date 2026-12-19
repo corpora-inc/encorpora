@@ -10,11 +10,17 @@ type Kind = "spark" | "drop" | "dust" | "bit" | "confetti" | "star"
 type Particle = { kind: Kind; x: number; y: number; z: number; vx: number; vy: number; vz: number; life: number; max: number; size: number; color: string; spin: number }
 type Ring = { x: number; y: number; r: number; grow: number; life: number; max: number; color: string; width: number }
 type Word = { text: string; x: number; y: number; z: number; life: number; max: number; color: string; size: number; big: boolean }
+type Pow = { x: number; y: number; z: number; size: number; life: number; max: number; color: string; spin: number }
 
 export class Fx {
   private particles: Particle[] = []
   private rings: Ring[] = []
   private words: Word[] = []
+  private pows: Pow[] = []
+  /** A white flash over everything (a pin), 0 to 1; never with reduced motion. */
+  flash = 0
+  /** Words stay below this (the HUD's strip). */
+  top = 0
   /** 0..1: fewer particles on a slow device or with reduced motion. */
   budget = 1
   calm = false
@@ -29,6 +35,14 @@ export class Fx {
     this.particles = []
     this.rings = []
     this.words = []
+    this.pows = []
+    this.flash = 0
+  }
+
+  /** A comic starburst behind a big word: the shape of a hit. */
+  pow(x: number, y: number, z: number, size: number, color: string, life = 0.5): void {
+    if (this.pows.length > 6) this.pows.shift()
+    this.pows.push({ x, y, z, size, life, max: life, color, spin: this.rand() * 6 })
   }
 
   burst(kind: Kind, x: number, y: number, z: number, n: number, colors: readonly string[], speed = 3, up = 4): void {
@@ -94,6 +108,9 @@ export class Fx {
       w.z += dt * (w.big ? 0.6 : 1.2)
     }
     this.words = this.words.filter((w) => w.life > 0)
+    for (const p of this.pows) p.life -= dt
+    this.pows = this.pows.filter((p) => p.life > 0)
+    this.flash = Math.max(0, this.flash - dt * 6)
   }
 
   /** Floor-level effects: rings. Drawn under the critters. */
@@ -137,15 +154,46 @@ export class Fx {
       }
     }
     g.globalAlpha = 1
+    this.drawWords(g, v)
+  }
+
+  /** Starbursts: behind what stands, so the hit critters show in front of them. */
+  drawPows(g: CanvasRenderingContext2D, v: View): void {
+    const s = v.scale
+    for (const p of this.pows) {
+      const [px, py] = project(v, p.x, p.y, p.z)
+      const t = 1 - p.life / p.max
+      const grow = t < 0.2 ? 0.5 + (t / 0.2) * 0.7 : 1.2 - (t - 0.2) * 0.25
+      const r = p.size * s * grow
+      g.globalAlpha = Math.min(1, (p.life / p.max) * 2.2)
+      g.fillStyle = p.color
+      star(g, px, py, r, r * 0.55, 11, p.spin)
+      g.fill()
+      g.lineWidth = Math.max(2, r * 0.06)
+      g.strokeStyle = "rgba(30,20,50,0.85)"
+      g.stroke()
+      g.fillStyle = "#ffffff"
+      star(g, px, py, r * 0.62, r * 0.36, 11, p.spin + 0.15)
+      g.fill()
+    }
+    g.globalAlpha = 1
+  }
+
+  private drawWords(g: CanvasRenderingContext2D, v: View): void {
+    const s = v.scale
     g.textAlign = "center"
     g.textBaseline = "middle"
     for (const w of this.words) {
-      const [px, py] = project(v, w.x, w.y, w.z)
+      const [wx, wy] = project(v, w.x, w.y, w.z)
       const t = 1 - w.life / w.max
       const pop = t < 0.15 ? 0.6 + (t / 0.15) * 0.5 : t < 0.25 ? 1.1 - ((t - 0.15) / 0.1) * 0.1 : 1
-      const size = Math.max(13, Math.min(34, s * w.size * 0.85)) * pop
+      const size = Math.max(13, Math.min(w.big ? 42 : 30, s * w.size * 0.85)) * pop
       g.globalAlpha = Math.min(1, w.life / (w.max * 0.3))
       g.font = `900 ${size}px "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif`
+      // A word never runs off the screen's edge.
+      const half = g.measureText(w.text).width / 2 + size * 0.2
+      const px = Math.max(half + 4, Math.min(v.width - half - 4, wx))
+      const py = Math.max(this.top + size, Math.min(v.height - size, wy))
       g.lineWidth = Math.max(3, size * 0.22)
       g.strokeStyle = "rgba(30,20,50,0.85)"
       g.strokeText(w.text, px, py)
@@ -153,9 +201,13 @@ export class Fx {
       g.fillText(w.text, px, py)
     }
     g.globalAlpha = 1
+    if (this.flash > 0 && !this.calm) {
+      g.fillStyle = `rgba(255,252,235,${this.flash * 0.45})`
+      g.fillRect(0, 0, v.width, v.height)
+    }
   }
 
   get busy(): boolean {
-    return this.particles.length > 0 || this.rings.length > 0 || this.words.length > 0
+    return this.particles.length > 0 || this.rings.length > 0 || this.words.length > 0 || this.pows.length > 0
   }
 }

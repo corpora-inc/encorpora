@@ -58,17 +58,22 @@ function scatter(seed: number, n: number, f: (rand: () => number, i: number) => 
   for (let i = 0; i < n; i++) f(rand, i)
 }
 
-export type Floor = { readonly canvas: HTMLCanvasElement; readonly a0: number; readonly b0: number; readonly scale: number; readonly turned: boolean; readonly ratio: number; readonly id: ArenaId }
+export type Floor = { readonly canvas: HTMLCanvasElement; readonly a0: number; readonly b0: number; readonly scale: number; readonly turned: boolean; readonly ratio: number; readonly id: ArenaId; readonly arena: Arena }
 
-const MARGIN = 9
+const MARGIN = 8
 
 /** The still floor for a zoom: the arena, its edge and what lies around it. */
+/**
+ * The still floor, painted once at the closest zoom the camera uses and drawn
+ * scaled for any zoom between (the camera moves in and out with the fight).
+ */
 export function makeFloor(arena: Arena, scale: number, turned: boolean, ratio: number): Floor {
   const pal = PLACES[arena.id]
   const across = (turned ? arena.d : arena.w) + MARGIN * 2
   const down = (turned ? arena.w : arena.d) + MARGIN * 2
   const canvas = document.createElement("canvas")
-  const r = Math.min(ratio, 4096 / (across * scale), 4096 / (down * scale * TILT))
+  // Soft grass and ice lose nothing at a lower resolution; a phone's memory is spared.
+  const r = Math.min(ratio, 1.6, 4096 / (across * scale), 4096 / (down * scale * TILT))
   canvas.width = Math.ceil(across * scale * r)
   canvas.height = Math.ceil(down * scale * TILT * r)
   const g = canvas.getContext("2d") as CanvasRenderingContext2D
@@ -141,7 +146,7 @@ export function makeFloor(arena: Arena, scale: number, turned: boolean, ratio: n
       g.stroke()
     }
   }
-  return { canvas, a0, b0, scale, turned, ratio: r, id: arena.id }
+  return { canvas, a0, b0, scale, turned, ratio: r, id: arena.id, arena }
 }
 
 function paintSurround(g: CanvasRenderingContext2D, arena: Arena, pal: Palette, W: number, H: number, scale: number, map: (x: number, y: number) => [number, number]): void {
@@ -356,5 +361,6 @@ function paintFloor(g: CanvasRenderingContext2D, arena: Arena, pal: Palette, sca
 export function drawFloor(g: CanvasRenderingContext2D, floor: Floor, view: View): void {
   const [ox, oy] = project(view, 0, 0)
   const [a0px, b0px] = [ox + floor.a0 * view.scale, oy + floor.b0 * view.scale * TILT]
-  g.drawImage(floor.canvas, a0px, b0px, floor.canvas.width / floor.ratio, floor.canvas.height / floor.ratio)
+  const k = view.scale / floor.scale
+  g.drawImage(floor.canvas, a0px, b0px, (floor.canvas.width / floor.ratio) * k, (floor.canvas.height / floor.ratio) * k)
 }

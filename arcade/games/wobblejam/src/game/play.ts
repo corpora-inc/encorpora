@@ -5,16 +5,16 @@
 import type { Goal } from "../goals.ts"
 import { RoundLog } from "../goals.ts"
 import { botsFor, type Lineup } from "../lineup.ts"
-import { ARENAS } from "../sim/arenas.ts"
-import { Bot, type Intent, rivalSkill } from "../sim/bots.ts"
+import { arenaFor } from "../sim/arenas.ts"
+import { Bot, dashRange, type Intent, rivalSkill } from "../sim/bots.ts"
 import { RIVALS } from "../sim/cast.ts"
 import { HeldInput, type InputSource, Match } from "../sim/match.ts"
-import { CHARGE_FULL, createRound, DT, type Event, IDLE, type Input, type RoundConfig, type State, TICK_HZ } from "../sim/sim.ts"
-import { JELLIES, type Look } from "./art.ts"
+import { CHARGE_FULL, createRound, DT, type Event, IDLE, type Input, inPlay, type RoundConfig, STAR, type State, TICK_HZ } from "../sim/sim.ts"
+import { JELLIES, type Look, towerHeight, towerLayers } from "./art.ts"
 import { Fx } from "./fx.ts"
 import { Renderer } from "./render.ts"
 import type { Sound } from "./sound.ts"
-import { follow, type Frame, type View, zoomFor } from "./view.ts"
+import { follow, type Frame, framing, project, TILT, toAxes, type View, zoomRange } from "./view.ts"
 
 export type RoundHooks = {
   /** A word to call out big, over the arena. */
@@ -61,6 +61,19 @@ export class Round {
   private view: View | null = null
   private intents: (Intent | null)[] = []
   private lastDt = 1 / 60
+  /** Hit-stop: the round holds still for a moment when a bonk lands. Then a pin plays slow. */
+  private hold = 0
+  private slow = 0
+  /** The screen kicked the way a hit went: direction on screen, and how long ago. */
+  private kickX = 0
+  private kickY = 0
+  private kickT = 9
+  private kickAmp = 0
+  private zoom = 0
+  /** The child's splash plays out on screen before the round asks anything. */
+  private pendingSplash: { t: number; lost: number; gone: boolean } | null = null
+  /** Where the child went over, and when: the camera stays to watch the splash. */
+  private splashSpot: { x: number; y: number; at: number } | null = null
 
   constructor(kind: RoundKind, lineup: Lineup, looks: Look[], hooks: RoundHooks, sound: Sound, calm: () => boolean) {
     this.kind = kind
@@ -100,16 +113,32 @@ export class Round {
     this.fx.calm = this.calm()
     this.fx.update(dt)
     this.shake = Math.max(0, this.shake - dt * 2.5)
-    if (this.frozen || this.state.phase === "done") return
+    this.kickT += dt
+    if (this.frozen) return
+    if (this.pendingSplash) {
+      this.pendingSplash.t -= dt
+      if (this.pendingSplash.t <= 0 || this.state.phase === "done") {
+        const p = this.pendingSplash
+        this.pendingSplash = null
+        this.hooks.splashed(p.lost, p.gone)
+        if (this.frozen) return
+      }
+    }
+    if (this.state.phase === "done") return
+    if (this.hold > 0) {
+      this.hold = Math.max(0, this.hold - dt)
+      return
+    }
+    this.slow = Math.max(0, this.slow - dt)
     const done = () => this.state.phase === "done"
-    this.acc = Math.min(this.acc + dt, 0.1)
+    this.acc = Math.min(this.acc + dt * (this.slow > 0 ? 0.3 : 1), 0.1)
     while (this.acc >= DT) {
       this.acc -= DT
       this.you.set(this.kind === "play" ? input() : IDLE)
       const events = this.match.tick()
       this.log.add(this.state, events)
       this.react(events)
-      if (done() || this.frozen) break
+      if (done() || this.frozen || this.hold > 0) break
     }
     this.intents = this.bots.map((b) => b?.intent() ?? null)
   }
@@ -161,19 +190,40 @@ export class Round {
         case "bonk": {
           const mine = e.a === me
           const hit = e.v === me
+          const involved = mine || hit
           const power = Math.min(1.4, 0.4 + e.pow)
-          this.fx.burst("spark", e.x, e.y, 0.9, 8 + Math.round(e.k * 1.5), ["#fff6a8", "#ffffff", "#ffb03a"], 3.5 * power, 3)
+          const seen = involved || this.onScreen(e.x, e.y)
+          const calm = this.calm()
+          this.renderer.hit(s, this.view, e.a, e.v, e.nx, e.ny, e.pow, e.pinned, e.snatched)
+          this.fx.burst("spark", e.x, e.y, 0.9, 10 + Math.round(e.k * 1.5), ["#fff6a8", "#ffffff", "#ffb03a"], 4 * power, 3.5)
           this.fx.ring(e.x, e.y, 0.4, 9 * power, e.pinned ? "#ff6a3d" : "#ffffff", 0.35, 4)
-          this.renderer.shake(e.v, 0.5 + e.pow, "oof")
-          this.renderer.shake(e.a, 0.2, "proud")
           if (e.pinned) {
-            this.fx.word("PINNED!", e.x, e.y, 2.4, "#ffcf3a", true, 1.1)
-            this.fx.ring(e.x, e.y, 0.6, 14, "#ffcf3a", 0.5, 6)
-          } else if (mine || hit || e.k >= 4) this.fx.word(e.k >= 6 ? "BONK!!" : "BONK!", e.x, e.y, 2, "#ffffff", e.k >= 4)
+            // The moment the game is for: everything stops, a burst, slow motion, the crowd gasps.
+            this.fx.pow(e.x, e.y, 1, 1.5, "#ffcf3a", 0.7)
+            this.fx.word("PINNED!", e.x, e.y, this.renderer.topOf(e.v) + 1.1, "#ffcf3a", true, 1.3)
+            this.fx.ring(e.x, e.y, 0.6, 16, "#ffcf3a", 0.55, 7)
+            this.fx.burst("star", e.x, e.y, 1.4, 14, ["#ffcf3a", "#ffffff", "#ff8a3d"], 5, 4)
+            this.renderer.pinAt(s, this.arena, e.x, e.y, e.nx, e.ny)
+            this.renderer.cheer(e.x, e.y, 1.4, 18)
+            if (seen) {
+              this.hold = Math.max(this.hold, 0.14)
+              if (!calm) {
+                this.slow = 0.5
+                this.fx.flash = 1
+              }
+            }
+          } else {
+            if (involved || e.k >= 4) {
+              this.fx.pow(e.x, e.y, 1, e.k >= 6 ? 1.1 : 0.85, "#ffffff", 0.4)
+              this.fx.word(e.k >= 6 ? "BONK!!" : "BONK!", e.x, e.y, this.renderer.topOf(e.v) + 0.9, "#ffffff", e.k >= 4)
+            }
+            this.renderer.cheer(e.x, e.y, 0.5 + e.pow * 0.4)
+            if (seen) this.hold = Math.max(this.hold, (involved ? 0.06 : 0.035) + 0.04 * e.pow)
+          }
           if (mine && e.snatched > 0) this.fx.word(`+${e.snatched}`, e.x, e.y, 1.2, "#9dff8a", false, 0.9)
           if (hit && e.k > 0) this.fx.word(`-${e.k}`, e.x, e.y, 0.6, "#ff9aa8", false, 0.9)
-          if ((mine || hit) && !this.calm()) this.shake = Math.min(1, this.shake + (e.pinned ? 0.8 : 0.45))
-          this.sound.bonk(e.k, e.pinned, mine || hit ? 1 : near(e.x, e.y))
+          if (seen && !calm) this.kick(e.nx, e.ny, e.pinned ? 1 : involved ? 0.6 : 0.3)
+          this.sound.bonk(e.k, e.pinned, involved ? 1 : near(e.x, e.y))
           break
         }
         case "clash":
@@ -202,16 +252,18 @@ export class Round {
           break
         }
         case "splash": {
-          const arena = ARENAS[s.cfg.arena]
-          const water = arena.edge === "water"
-          this.fx.burst("drop", e.x, e.y, 0.2, 22, water ? ["#bfe6ff", "#ffffff", "#5fb6ff"] : ["#ffffff", "#e6eeff"], 4, 6)
-          this.fx.ring(e.x, e.y, 0.5, 6, "#ffffff", 0.6, 3)
-          this.fx.word(water ? "SPLASH!" : "WHOOSH!", e.x, e.y, 1.6, "#ffffff", true)
+          const water = this.arena.edge === "water"
+          // The tumble, the splash and the bob in a rubber ring play out in the renderer.
+          this.renderer.fall(s, this.arena, e.c, this.looks[e.c] as Look, e.x, e.y, e.lost)
+          this.fx.burst("drop", e.x, e.y, 0.2, 8, water ? ["#bfe6ff", "#ffffff"] : ["#ffffff", "#e6eeff"], 2.5, 4)
           this.sound.splash(water, e.c === me)
           if (e.c === me) {
             if (!this.calm()) this.shake = Math.min(1, this.shake + 0.5)
             const gone = s.cs[e.c]?.gone ?? false
-            this.hooks.splashed(e.lost, gone)
+            // Let the splash be seen before anything is asked; at once if it ends the round.
+            if (s.phase === "done") this.hooks.splashed(e.lost, gone)
+            else this.pendingSplash = { t: 1.3, lost: e.lost, gone }
+            this.splashSpot = { x: e.x, y: e.y, at: this.time }
           }
           break
         }
@@ -257,7 +309,59 @@ export class Round {
           break
         case "land":
           if (near(e.x, e.y) > 0.5) this.sound.land()
+          if (e.k === STAR) {
+            this.fx.burst("star", e.x, e.y, 0.3, 14, ["#ffd84a", "#ffffff"], 3.5, 4)
+            this.fx.ring(e.x, e.y, 0.5, 8, "#ffd84a", 0.6, 5)
+          }
           break
+        case "soon":
+          if (big) {
+            this.sound.soon(e.kind)
+            this.hooks.call(e.kind === "rain" ? "Jelly rain!" : e.kind === "star" ? "Big gold jelly!" : "Squeeze!", e.kind === "star" ? "gold" : "good")
+          }
+          break
+        case "happen":
+          if (e.kind === "squeeze") this.renderer.cheer(0, 0, 0.6, 99)
+          break
+        case "hop": {
+          const c = s.cs[e.c]
+          if (!c) break
+          this.fx.burst("drop", c.x, c.y, 0.2, 8, ["#d4fff2", "#ffffff"], 2, 2)
+          this.fx.word("Hop!", c.x, c.y, 2.2, "#d4fff2", false, 0.7)
+          this.sound.zip(true)
+          break
+        }
+        case "again": {
+          const c = s.cs[e.c]
+          if (c) this.fx.word("Again!", c.x, c.y, 2.6, "#e3d4ff", true, 0.9)
+          break
+        }
+        case "block":
+          this.fx.burst("spark", e.x, e.y, 1, 12, ["#bfe9ff", "#ffffff"], 4, 3)
+          this.fx.pow(e.x, e.y, 1.6, 0.8, "#bfe9ff", 0.4)
+          this.fx.word("CLANG!", e.x, e.y, 2, "#bfe9ff", true)
+          this.renderer.cheer(e.x, e.y, 0.8)
+          if (e.a === me || this.onScreen(e.x, e.y)) this.hold = Math.max(this.hold, 0.08)
+          this.sound.clang()
+          break
+        case "bank":
+          this.fx.burst("spark", e.x, e.y, 0.6, 8, ["#ffb03a", "#ffffff"], 3, 2)
+          this.fx.word("Zing!", e.x, e.y, 1.6, "#fff0dc", false, 0.7)
+          this.sound.zip(false)
+          break
+        case "jam":
+          this.fx.burst("drop", e.x, e.y, 0.3, 12, ["#e0306e", "#b0174e"], 3, 3)
+          this.fx.word("SPLAT!", e.x, e.y, 1.4, "#ffb0c8", false, 0.8)
+          this.sound.splat()
+          break
+        case "angry": {
+          const c = s.cs[e.c]
+          if (big) this.hooks.call("Big Wob is cross!", "bad")
+          if (c) this.fx.burst("dust", c.x, c.y, 0.2, 16, ["#ffffff", "#ffc0b0"], 4, 1)
+          if (!this.calm()) this.shake = Math.min(1, this.shake + 0.6)
+          this.sound.growl()
+          break
+        }
       }
     }
     // Goals met as they happen.
@@ -279,6 +383,28 @@ export class Round {
 
   // ─── Drawing ───────────────────────────────────────────────────────────────
 
+  private get arena() {
+    return arenaFor(this.state.cfg.arena, this.state.cfg.layout ?? 0)
+  }
+
+  /** Is a world point on screen now? */
+  private onScreen(x: number, y: number): boolean {
+    const v = this.view
+    if (!v) return true
+    const [px, py] = project(v, x, y)
+    return px > -20 && px < v.width + 20 && py > -20 && py < v.height + 20
+  }
+
+  /** The screen jolts the way a hit went, and settles. */
+  private kick(nx: number, ny: number, amount: number): void {
+    const [a, b] = toAxes(this.view?.turned ?? false, nx, ny)
+    const len = Math.hypot(a, b * TILT) || 1
+    this.kickX = a / len
+    this.kickY = (b * TILT) / len
+    this.kickT = 0
+    this.kickAmp = Math.max(this.kickT < 0.2 ? this.kickAmp : 0, amount)
+  }
+
   /** Snap the camera to where it should be (a new round, a new size). */
   snap(frame: Frame): void {
     void frame
@@ -288,39 +414,87 @@ export class Round {
 
   draw(ctx: CanvasRenderingContext2D, dpr: number, frame: Frame): void {
     const s = this.state
-    const arena = ARENAS[s.cfg.arena]
-    const { scale, turned } = zoomFor(arena, frame)
-    // The camera follows the child (the title: the leader), eased.
+    const arena = this.arena
+    const range = zoomRange(arena, frame)
+    const calm = this.calm()
+    // The camera follows the child (the title: the middle), and comes in close
+    // enough that the child and the critter nearest it fill the screen.
     const focus = this.kind === "attract" ? null : s.cs[this.child]
     let fx = 0
     let fy = 0
+    let want = range.scale
+    let lift = 0
+    let reach = 0
     if (focus) {
-      fx = focus.out > 0 && !focus.gone ? focus.hx * s.shrink : focus.x + focus.vx * 0.25
-      fy = focus.out > 0 && !focus.gone ? focus.hy * s.shrink : focus.y + focus.vy * 0.25
+      const home = focus.out > 0 && !focus.gone
+      const watching = this.splashSpot && this.time - this.splashSpot.at < 1.9 ? this.splashSpot : null
+      reach = watching ? 2.6 : 0
+      fx = watching ? watching.x : home ? focus.hx * s.shrink : focus.x + focus.vx * 0.25
+      fy = watching ? watching.y : home ? focus.hy * s.shrink : focus.y + focus.vy * 0.25
+      const points: [number, number][] = [[fx, fy]]
+      // The nearest critter, and any winding up at the child: what the child must see.
+      let nearest: { x: number; y: number } | null = null
+      let best = 9
+      for (const c of s.cs) {
+        if (c === focus || !inPlay(c)) continue
+        const d = Math.hypot(c.x - fx, c.y - fy)
+        if (d < best) {
+          best = d
+          nearest = c
+        }
+        if (c.charge > 0 && d < dashRange(c, c.charge) + 2.5) points.push([c.x, c.y])
+      }
+      if (nearest) {
+        points.push([nearest.x, nearest.y])
+        fx += (nearest.x - fx) * 0.3
+        fy += (nearest.y - fy) * 0.3
+      }
+      want = this.kind === "play" ? framing(range, frame, points) : range.scale
+      if (!home) lift = towerHeight(towerLayers(focus.stack), this.zoom || range.scale) * 0.45
     }
+    if (calm) want = (range.scale + range.near) / 2
     if (!this.camReady) {
       this.camX = fx
       this.camY = fy
+      this.zoom = want
       this.camReady = true
     } else {
       const k = 1 - Math.exp(-this.lastDt * 5)
       this.camX += (fx - this.camX) * k
       this.camY += (fy - this.camY) * k
+      // Out quickly when something comes near, in slowly when it is quiet.
+      const z = 1 - Math.exp(-this.lastDt * (want < this.zoom ? 3.2 : 1.1))
+      this.zoom += (want - this.zoom) * z
     }
-    const view = follow(arena, frame, scale, turned, this.camX, this.camY)
+    this.zoom = Math.max(range.scale, Math.min(range.near, this.zoom))
+    const view = follow(arena, frame, this.zoom, range.turned, this.camX, this.camY, lift, reach)
     this.view = view
+    this.fx.top = frame.top
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = "#3f8a3a"
     ctx.fillRect(0, 0, frame.width, frame.height)
-    if (this.shake > 0 && !this.calm()) {
-      const a = this.shake * this.shake * 7
-      ctx.translate(Math.sin(this.time * 71) * a, Math.cos(this.time * 53) * a)
+    if (!calm) {
+      let ox = 0
+      let oy = 0
+      if (this.shake > 0) {
+        const a = this.shake * this.shake * 7
+        ox += Math.sin(this.time * 71) * a
+        oy += Math.cos(this.time * 53) * a
+      }
+      if (this.kickT < 0.5) {
+        // A kick the way the hit went, ringing out.
+        const k = this.kickAmp * 10 * Math.exp(-this.kickT * 9) * Math.cos(this.kickT * 40)
+        ox += this.kickX * k
+        oy += this.kickY * k
+      }
+      if (ox !== 0 || oy !== 0) ctx.translate(ox, oy)
     }
     this.renderer.ratio = dpr
     this.renderer.draw(
       ctx,
       {
         state: s,
+        arena,
         view,
         looks: this.looks,
         intents: this.intents,
@@ -330,7 +504,9 @@ export class Round {
         names: s.phase === "count" && this.kind === "play",
         ceiling: this.kind === "attract" ? frame.top - 50 : frame.top,
         hasChild: this.kind === "play",
-        calm: this.calm(),
+        calm,
+        floorScale: range.near,
+        lean: this.fx.budget < 0.7,
       },
       this.fx,
     )

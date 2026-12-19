@@ -3,7 +3,7 @@
 // already scaled the context for the device.
 
 import { type CastId, RIVALS } from "../sim/cast.ts"
-import { GOLD } from "../sim/sim.ts"
+import { GOLD, STAR } from "../sim/sim.ts"
 
 export type Paint = { readonly base: string; readonly light: string; readonly dark: string }
 
@@ -16,7 +16,7 @@ export const JELLIES: readonly Paint[] = [
   { base: "#a874ff", light: "#d8c0ff", dark: "#6331bd" },
 ]
 export const GOLD_PAINT: Paint = { base: "#ffc21f", light: "#fff4b0", dark: "#b67b00" }
-export const paintOf = (k: number): Paint => (k === GOLD ? GOLD_PAINT : (JELLIES[k % JELLIES.length] as Paint))
+export const paintOf = (k: number): Paint => (k === GOLD || k === STAR ? GOLD_PAINT : (JELLIES[k % JELLIES.length] as Paint))
 
 export const COATS: Record<string, { body: string; belly: string; dark: string; pattern?: "stripes" | "stars" | "shine" }> = {
   sunny: { body: "#ffd04a", belly: "#fff1c2", dark: "#b07a12" },
@@ -75,16 +75,43 @@ function ellipse(g: CanvasRenderingContext2D, x: number, y: number, rx: number, 
 }
 
 /** The soft shadow a thing casts on the floor. */
+let shadowSprite: HTMLCanvasElement | null = null
+
+/** A soft shadow under something standing at (x, y), `rx` wide either way. */
 export function shadow(g: CanvasRenderingContext2D, x: number, y: number, rx: number, alpha = 0.22): void {
-  g.fillStyle = `rgba(20,30,40,${alpha})`
-  ellipse(g, x, y, rx, rx * 0.42)
-  g.fill()
+  if (typeof document === "undefined") {
+    g.fillStyle = `rgba(20,30,40,${alpha})`
+    ellipse(g, x, y, rx, rx * 0.42)
+    g.fill()
+    return
+  }
+  if (!shadowSprite) {
+    shadowSprite = document.createElement("canvas")
+    shadowSprite.width = 64
+    shadowSprite.height = 64
+    const sg = shadowSprite.getContext("2d") as CanvasRenderingContext2D
+    const grad = sg.createRadialGradient(32, 32, 0, 32, 32, 32)
+    grad.addColorStop(0, "rgba(16,26,40,1)")
+    grad.addColorStop(0.5, "rgba(16,26,40,0.75)")
+    grad.addColorStop(1, "rgba(16,26,40,0)")
+    sg.fillStyle = grad
+    sg.fillRect(0, 0, 64, 64)
+  }
+  const w = rx * 2.5
+  const h = rx * 0.42 * 2.5
+  const was = g.globalAlpha
+  g.globalAlpha = was * Math.min(1, alpha * 1.7)
+  g.drawImage(shadowSprite, x - w / 2, y - h / 2, w, h)
+  g.globalAlpha = was
 }
 
 // ─── Jellies ─────────────────────────────────────────────────────────────────
 
-/** One jelly, its bottom middle at (x, y), `w` wide. */
-export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: number, w: number, squashX = 1, squashY = 1): void {
+/**
+ * One jelly, its bottom middle at (x, y), `w` wide. A tier above 0 is a big
+ * one set from ten (1) or fifty (2): taller, with ridges where they set.
+ */
+export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: number, w: number, squashX = 1, squashY = 1, tier = 0): void {
   const p = paintOf(k)
   const ww = w * squashX
   const hh = w * 0.46 * squashY
@@ -118,13 +145,38 @@ export function drawJelly(g: CanvasRenderingContext2D, k: number, x: number, y: 
   g.moveTo(x - bw * 0.62, y - hh * 0.28)
   g.lineTo(x + bw * 0.62, y - hh * 0.28)
   g.stroke()
+  if (tier > 0) {
+    // Where the ten (or fifty) set into one: ridges, and a darker band below each.
+    const ridges = tier === 1 ? 2 : 4
+    for (let i = 1; i <= ridges; i++) {
+      const ry = y - (hh * i) / (ridges + 1)
+      const rw = bw - (bw - tw) * (i / (ridges + 1))
+      g.strokeStyle = "rgba(0,0,0,0.16)"
+      g.lineWidth = Math.max(1, w * 0.035)
+      g.beginPath()
+      g.moveTo(x - rw * 0.92, ry + w * 0.02)
+      g.quadraticCurveTo(x, ry + hh * 0.06, x + rw * 0.92, ry + w * 0.02)
+      g.stroke()
+      g.strokeStyle = "rgba(255,255,255,0.4)"
+      g.beginPath()
+      g.moveTo(x - rw * 0.85, ry)
+      g.quadraticCurveTo(x, ry + hh * 0.05, x + rw * 0.85, ry)
+      g.stroke()
+    }
+  }
   g.fillStyle = "rgba(255,255,255,0.75)"
-  ellipse(g, x - bw * 0.48, top + hh * 0.52, ww * 0.07, hh * 0.2, -0.3)
+  ellipse(g, x - bw * 0.48, top + hh * (tier > 0 ? 0.3 : 0.52), ww * 0.07, hh * (tier > 0 ? 0.12 : 0.2), -0.3)
   g.fill()
-  if (k === GOLD) {
+  if (k === GOLD || k === STAR || tier === 2) {
     g.fillStyle = "#fffbe0"
-    star(g, x + bw * 0.3, top + hh * 0.45, w * 0.13, w * 0.05)
+    const big = k === STAR ? 2.1 : tier === 2 ? 1.6 : 1
+    star(g, x + (k === STAR ? 0 : bw * 0.3), top + hh * 0.45, w * 0.13 * big, w * 0.05 * big)
     g.fill()
+    if (k === STAR) {
+      g.strokeStyle = GOLD_PAINT.dark
+      g.lineWidth = Math.max(1, w * 0.03)
+      g.stroke()
+    }
   }
 }
 
@@ -141,33 +193,42 @@ export function star(g: CanvasRenderingContext2D, x: number, y: number, outer: n
   g.closePath()
 }
 
-/** Cached jelly sprites, one per kind, for the many drawn every frame. */
+/** How tall a jelly of each tier is, for its width. */
+const TIER_TALL = [1, 1.75, 2.3] as const
+
+/**
+ * Cached jelly sprites, by kind, tier and width (to the half pixel), for the
+ * many drawn every frame. Pieces on the floor, towers of every size and the
+ * falling gold one each keep their own.
+ */
 export class JellySprites {
-  private readonly sprites = new Map<number, HTMLCanvasElement>()
-  private width = 0
+  private readonly sprites = new Map<string, HTMLCanvasElement>()
   private ratio = 0
-  get(k: number, width: number, ratio: number): HTMLCanvasElement {
-    if (Math.abs(width - this.width) > 0.25 || ratio !== this.ratio) {
+  get(k: number, width: number, ratio: number, tier = 0): HTMLCanvasElement {
+    if (ratio !== this.ratio || this.sprites.size > 400) {
       this.sprites.clear()
-      this.width = width
       this.ratio = ratio
     }
-    let c = this.sprites.get(k)
+    const w2 = Math.max(4, Math.round(width * 2))
+    const key = `${k}:${tier}:${w2}`
+    let c = this.sprites.get(key)
     if (!c) {
+      const w = w2 / 2
+      const tall = TIER_TALL[tier as 0 | 1 | 2] ?? 1
       c = document.createElement("canvas")
       const pad = 3
-      c.width = Math.ceil((width + pad * 2) * ratio)
-      c.height = Math.ceil((width * 0.5 + pad * 2) * ratio)
+      c.width = Math.ceil((w + pad * 2) * ratio)
+      c.height = Math.ceil((w * 0.5 * tall + pad * 2) * ratio)
       const g = c.getContext("2d") as CanvasRenderingContext2D
       g.scale(ratio, ratio)
-      drawJelly(g, k, width / 2 + pad, width * 0.5 + pad - 1, width)
-      this.sprites.set(k, c)
+      drawJelly(g, k, w / 2 + pad, w * 0.5 * tall + pad - 1, w, 1, tall, tier)
+      this.sprites.set(key, c)
     }
     return c
   }
   /** Draw a cached jelly: bottom middle at (x, y). */
-  draw(g: CanvasRenderingContext2D, k: number, x: number, y: number, width: number, ratio: number, sx = 1, sy = 1): void {
-    const c = this.get(k, width, ratio)
+  draw(g: CanvasRenderingContext2D, k: number, x: number, y: number, width: number, ratio: number, sx = 1, sy = 1, tier = 0): void {
+    const c = this.get(k, width, ratio, tier)
     const w = c.width / ratio
     const h = c.height / ratio
     const pad = 3
@@ -175,10 +236,44 @@ export class JellySprites {
   }
 }
 
-/** Height of the i-th jelly in a tower (they press down a little as the tower grows). */
-export function layerHeight(i: number, unit: number): number {
-  // Each jelly a little thinner than the one below: a tall tower stays on screen.
-  return (unit * 0.27) / (1 + i / 24)
+/**
+ * A tower as it is drawn: every fifty jellies set into one huge jelly, every
+ * ten of the rest into one big one, and the rest stand small on top. A tower
+ * of 47 is four big ones and seven small; its number still shows above it.
+ * A bonk that takes the small ones off cracks the top big one back into ten.
+ */
+export type Layer = { readonly k: number; readonly tier: 0 | 1 | 2; readonly from: number }
+
+export function towerLayers(stack: readonly number[]): Layer[] {
+  const n = stack.length
+  const out: Layer[] = []
+  const kind = (from: number, len: number) => {
+    let gold = false
+    for (let i = from; i < from + len; i++) if (stack[i] === GOLD || stack[i] === STAR) gold = true
+    return gold ? GOLD : (stack[from] as number)
+  }
+  let i = 0
+  const megas = Math.floor(n / 50)
+  for (let m = 0; m < megas; m++, i += 50) out.push({ k: kind(i, 50), tier: 2, from: i })
+  const bigs = Math.floor((n - i) / 10)
+  for (let b = 0; b < bigs; b++, i += 10) out.push({ k: kind(i, 10), tier: 1, from: i })
+  for (; i < n; i++) out.push({ k: stack[i] as number, tier: 0, from: i })
+  return out
+}
+
+/** Width of a layer, for a tower `w` wide. */
+export const layerWidth = (tier: number, w: number) => w * (tier === 2 ? 1.45 : tier === 1 ? 1.26 : 1)
+
+/** Height of the j-th layer drawn, in pixels, for `unit` pixels a metre. */
+export function layerHeight(j: number, unit: number, tier = 0): number {
+  return (unit * (tier === 2 ? 0.62 : tier === 1 ? 0.44 : 0.25)) / (1 + j / 40)
+}
+
+/** A tower's whole height in pixels. */
+export function towerHeight(layers: readonly Layer[], unit: number): number {
+  let h = 0
+  for (let j = 0; j < layers.length; j++) h += layerHeight(j, unit, (layers[j] as Layer).tier)
+  return h
 }
 
 // ─── Trays and toppers ───────────────────────────────────────────────────────
@@ -433,6 +528,23 @@ export function drawCritter(g: CanvasRenderingContext2D, look: Look, pose: Pose,
     g.stroke()
   }
 
+  if (cast === "pip") {
+    // Moth wings, fluttering, with a moon on each.
+    const flap = 0.8 + Math.sin(pose.time * 14) * 0.2
+    for (const side of [-1, 1]) {
+      g.fillStyle = c.accent
+      g.beginPath()
+      g.ellipse(x + side * bodyW * 0.95, cy - bodyH * 0.35, r * 0.62 * flap, r * 0.82, side * 0.5, 0, TAU)
+      g.fill()
+      g.strokeStyle = c.dark
+      g.lineWidth = outline
+      g.stroke()
+      g.fillStyle = c.belly
+      ellipse(g, x + side * bodyW * 1.05, cy - bodyH * 0.45, r * 0.18 * flap, r * 0.18)
+      g.fill()
+    }
+  }
+
   // Arms up to the tray.
   const trayY = cy - bodyH * 1.05 - r * 0.1
   const trayW = r * (cast === "wob" ? 2.1 : 1.95)
@@ -571,6 +683,20 @@ export function drawCritter(g: CanvasRenderingContext2D, look: Look, pose: Pose,
       g.stroke()
       g.fillStyle = cast === "zigzag" ? c.dark : "#ffb3c1"
       ellipse(g, ex, earY + r * 0.02, r * 0.09, r * 0.11, side * 0.4)
+      g.fill()
+    }
+  }
+  if (cast === "pip") {
+    // Feathery antennae.
+    g.strokeStyle = c.dark
+    g.lineWidth = outline
+    for (const side of [-1, 1]) {
+      g.beginPath()
+      g.moveTo(x + side * bodyW * 0.25, cy - bodyH * 0.9)
+      g.quadraticCurveTo(x + side * bodyW * 0.4, cy - bodyH * 1.45, x + side * bodyW * 0.75, cy - bodyH * 1.5)
+      g.stroke()
+      g.fillStyle = c.belly
+      ellipse(g, x + side * bodyW * 0.75, cy - bodyH * 1.5, r * 0.11, r * 0.08)
       g.fill()
     }
   }

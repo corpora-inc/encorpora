@@ -138,20 +138,64 @@ export class Sound {
     this.hiss(500, 2400, 0.22, (mine ? 0.12 : 0.04) * (0.5 + power), 1.3)
   }
 
-  /** A bonk lands: a boing, and a thwack when pinned. Louder near the child. */
+  /**
+   * A bonk lands: a thump you feel, a boing, and the jellies scattering. A
+   * pin is a thwack on top, a crunch, and the crowd's gasp. Louder near the
+   * child.
+   */
   bonk(spilled: number, pinned: boolean, near: number): void {
     if (!this.ok("bonk", 0.05)) return
     const level = 0.12 + 0.18 * near
-    this.tone(160, 0.28, level, "sine", 0, 520)
+    // The thump: a low body hit, felt more than heard.
+    this.tone(110, 0.22, level * 1.4, "sine", 0, 42)
+    this.tone(160, 0.28, level, "sine", 0.01, 520)
     this.tone(90, 0.12, level * 0.8, "square", 0, 60)
     this.hiss(3000, 800, 0.12, level * 0.5, 0.8)
     if (pinned) {
-      this.tone(70, 0.3, level, "triangle", 0.02, 40)
-      this.hiss(1500, 300, 0.25, level * 0.6, 0.6, 0.02)
+      this.tone(70, 0.45, level * 1.5, "triangle", 0.02, 32)
+      this.hiss(1500, 200, 0.35, level * 0.9, 0.6, 0.02)
+      this.hiss(5000, 1800, 0.08, level * 0.7, 2, 0)
+      // The crowd: "ooh".
+      this.tone(330, 0.55, level * 0.22, "triangle", 0.12, 250)
+      this.tone(415, 0.55, level * 0.18, "triangle", 0.13, 300)
     }
     // Jellies flying: a little scatter of blips.
     const n = Math.min(6, spilled)
     for (let i = 0; i < n; i++) this.tone(600 + i * 120, 0.06, 0.05 * near + 0.02, "sine", 0.04 + i * 0.03, 900 + i * 150)
+  }
+
+  /** Clank's shell turns a bonk back: a bright clang. */
+  clang(): void {
+    if (!this.ok("clang", 0.1)) return
+    this.tone(880, 0.35, 0.12, "triangle", 0, 840)
+    this.tone(1320, 0.3, 0.08, "sine", 0, 1300)
+    this.tone(120, 0.15, 0.12, "sine", 0, 60)
+  }
+
+  /** Fizz hops, Zigzag glances off a wall: a quick zip. */
+  zip(up: boolean): void {
+    if (!this.ok("zip", 0.08)) return
+    this.tone(up ? 500 : 900, 0.14, 0.08, "sine", 0, up ? 1400 : 1800)
+  }
+
+  /** Gloop's jam lands: a splat. */
+  splat(): void {
+    if (!this.ok("splat", 0.1)) return
+    this.hiss(900, 200, 0.25, 0.12, 0.8)
+    this.tone(140, 0.2, 0.1, "sine", 0, 80)
+  }
+
+  /** Something is about to happen: the big gold jelly's chime, rain's patter, the squeeze's creak. */
+  soon(kind: "rain" | "star" | "squeeze"): void {
+    if (kind === "star") for (const [i, st] of [0, 4, 7, 12].entries()) this.tone(hz(st, ROOT * 2), 0.5, 0.09, "sine", i * 0.09)
+    else if (kind === "rain") for (let i = 0; i < 8; i++) this.tone(900 + ((i * 377) % 600), 0.05, 0.04, "sine", i * 0.11, 700)
+    else this.tone(140, 0.9, 0.1, "sawtooth", 0, 110)
+  }
+
+  /** Big Wob gets cross: a rumble. */
+  growl(): void {
+    this.tone(55, 0.9, 0.3, "sawtooth", 0, 40)
+    this.hiss(400, 120, 0.8, 0.12, 0.6)
   }
 
   clash(): void {

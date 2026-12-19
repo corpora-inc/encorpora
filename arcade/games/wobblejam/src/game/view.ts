@@ -48,6 +48,42 @@ export function arenaAxes(arena: Arena, turned: boolean): { across: number; down
 export type Frame = { readonly width: number; readonly height: number; readonly top: number; readonly bottom: number; readonly left: number; readonly right: number }
 
 /**
+ * How far the camera may zoom on a frame: out to the overview (`scale`, the
+ * zoom the title uses) and in close enough that the child's critter and the
+ * one it is facing fill a phone (`near`).
+ */
+export function zoomRange(arena: Arena, frame: Frame): { scale: number; near: number; turned: boolean } {
+  const { scale, turned } = zoomFor(arena, frame)
+  const w = frame.width - frame.left - frame.right
+  const h = frame.height - frame.top - frame.bottom
+  const near = Math.max(scale, Math.min(72, Math.min(w, h / TILT) / 6.4))
+  return { scale, near, turned }
+}
+
+/**
+ * The zoom that frames the child and the critters that matter (`points`, in
+ * the world), with room round them, between the range's two ends.
+ */
+export function framing(range: { scale: number; near: number; turned: boolean }, frame: Frame, points: readonly (readonly [number, number])[]): number {
+  if (points.length === 0) return range.scale
+  let a0 = Number.POSITIVE_INFINITY
+  let a1 = Number.NEGATIVE_INFINITY
+  let b0 = Number.POSITIVE_INFINITY
+  let b1 = Number.NEGATIVE_INFINITY
+  for (const [x, y] of points) {
+    const [a, b] = toAxes(range.turned, x, y)
+    a0 = Math.min(a0, a)
+    a1 = Math.max(a1, a)
+    b0 = Math.min(b0, b)
+    b1 = Math.max(b1, b)
+  }
+  const w = frame.width - frame.left - frame.right
+  const h = frame.height - frame.top - frame.bottom
+  const want = Math.min(w / (a1 - a0 + 4.2), h / ((b1 - b0 + 4.6) * TILT + 3.2))
+  return Math.max(range.scale, Math.min(range.near, want))
+}
+
+/**
  * The zoom for a frame: enough arena in view to see what is coming, a
  * critter never smaller than a fingertip, never so big that the arena
  * shrinks to a corner on a large screen.
@@ -65,21 +101,25 @@ export function zoomFor(arena: Arena, frame: Frame): { scale: number; turned: bo
 }
 
 /** The camera: follow a point, keep the arena's edge from leaving more than a margin of empty screen. */
-export function follow(arena: Arena, frame: Frame, scale: number, turned: boolean, fx: number, fy: number): View {
+export function follow(arena: Arena, frame: Frame, scale: number, turned: boolean, fx: number, fy: number, lift = 0, reach = 0): View {
   const w = frame.width - frame.left - frame.right
   const h = frame.height - frame.top - frame.bottom
   const ox = frame.left + w / 2
-  const oy = frame.top + h / 2 + scale * 0.6
+  // The focus sits a little low, more so under a tall tower, so the tower stays in view.
+  const oy = frame.top + h / 2 + scale * 0.6 + Math.min(lift, h * 0.18)
   const { across, down } = arenaAxes(arena, turned)
   const [fa, fb] = toAxes(turned, fx, fy)
   const halfA = w / 2 / scale
   const halfB = h / 2 / (scale * TILT)
-  const clampAxis = (value: number, half: number, extent: number, margin: number) => {
-    const room = extent / 2 + margin - half
-    return room <= 0 ? 0 : Math.max(-room, Math.min(room, value))
+  // How far past the edge the camera may look: more at the far edge, where towers stand up toward the HUD.
+  const clampAxis = (value: number, half: number, extent: number, near: number, far: number) => {
+    const lo = -(extent / 2 + far - half)
+    const hi = extent / 2 + near - half
+    return lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, value))
   }
-  const a = clampAxis(fa, halfA, across, 0.8)
-  const b = clampAxis(fb, halfB, down, 1.4)
+  // `reach`: extra room past every edge, to watch a splash out in the water.
+  const a = clampAxis(fa, halfA, across, 0.8 + reach, 0.8 + reach)
+  const b = clampAxis(fb, halfB, down, 1.4 + reach, 1.4 + reach + Math.min(4, 140 / scale))
   // Back from view axes to world.
   const [cx, cy] = turned ? [-b, a] : [a, b]
   return { width: frame.width, height: frame.height, scale, turned, cx, cy, ox, oy }
