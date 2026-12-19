@@ -1,0 +1,158 @@
+// The save: the place, the mountains, the book and the decor, as plain JSON
+// well under the host's 32 KB. Read defensively (a save from another version,
+// or a damaged one, never breaks the game and never throws), and merged when
+// two devices both saved: the further-along place wins, and the collections
+// (dragons met, decor bought, records) keep the best of both.
+
+import { SPECIES } from "./dragons.ts"
+import { CHARMS, GEYSERS, STATIONS } from "./economy.ts"
+import { newRun, newState, type Run, type State } from "./state.ts"
+
+export const SAVE_VERSION = 1
+
+export type Decor = { roof: string; lantern: string; pip: string }
+
+export type SaveData = {
+  v: number
+  /** When the save was written, by the device's clock (ms): away time counts from here. */
+  t: number
+  state: State
+  decor: Decor
+  /** Skus bought, as the game last heard (the host's record wins where it has one). */
+  own: string[]
+  /** Things a child has been shown once (bits). */
+  seen: number
+}
+
+export const defaultDecor = (): Decor => ({ roof: "cedar", lantern: "paper", pip: "teal" })
+
+export const emptySave = (seed = 1): SaveData => ({ v: SAVE_VERSION, t: 0, state: newState(seed), decor: defaultDecor(), own: [], seen: 0 })
+
+const num = (v: unknown, max = Number.MAX_VALUE) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, v)) : 0)
+const int = (v: unknown, max = 1e9) => Math.floor(num(v, max))
+const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{0,32}$/.test(v) ? v : fallback)
+const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9:-]{1,40}$/.test(x)))].slice(0, 64) : [])
+const obj = (v: unknown): Record<string, unknown> | null => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : null)
+const nums = (v: unknown, length: number, max: number, round: boolean): number[] => {
+  const a = Array.isArray(v) ? v : []
+  return Array.from({ length }, (_, i) => (round ? int(a[i], max) : num(a[i], max)))
+}
+
+function readRun(v: unknown): Run {
+  const run = newRun()
+  const d = obj(v)
+  if (!d) return run
+  run.pearls = num(d["pearls"])
+  run.earned = Math.max(num(d["earned"]), run.pearls)
+  run.lv = nums(d["lv"], STATIONS.length, 100000, true)
+  // The Soak Pool is always open.
+  run.lv[0] = Math.max(1, run.lv[0] as number)
+  // A station opens only after the one before it.
+  for (let i = 1; i < run.lv.length; i++) if ((run.lv[i - 1] as number) <= 0) run.lv[i] = 0
+  run.ot = nums(d["ot"], STATIONS.length, 100000, true).map((n, i) => ((run.lv[i] as number) > 0 ? n : 0))
+  run.bought = nums(d["bought"], STATIONS.length, 100000, true)
+  run.gl = nums(d["gl"], GEYSERS.length, 100000, true)
+  for (let g = 1; g < run.gl.length; g++) if ((run.gl[g - 1] as number) <= 0) run.gl[g] = 0
+  run.gf = nums(d["gf"], GEYSERS.length, 0.999, false)
+  run.rush = 0
+  run.hurry = 0
+  return run
+}
+
+/** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
+export function readSave(data: unknown): SaveData {
+  const save = emptySave()
+  const d = obj(data)
+  if (!d) return save
+  save.t = num(d["t"], 8.64e15)
+  save.seen = int(d["seen"], 2 ** 30)
+  save.own = strs(d["own"])
+  const decor = obj(d["decor"])
+  if (decor) save.decor = { roof: str(decor["roof"], "cedar"), lantern: str(decor["lantern"], "paper"), pip: str(decor["pip"], "teal") }
+  const st = obj(d["state"])
+  if (!st) return save
+  const s = save.state
+  s.run = readRun(st["run"])
+  s.mountain = int(st["mountain"], 100000)
+  s.scales = int(st["scales"], 1e15)
+  const charms = obj(st["charms"])
+  if (charms) for (const c of CHARMS) if (int(charms[c.id], 99) > 0) s.charms[c.id] = int(charms[c.id], 99)
+  const book = obj(st["book"])
+  if (book) for (const sp of SPECIES) if (num(book[sp.id]) > 0) s.book[sp.id] = num(book[sp.id])
+  s.nests = (Array.isArray(st["nests"]) ? (st["nests"] as unknown[]) : []).slice(0, 12).map((n) => {
+    const id = str(n, "")
+    return SPECIES.some((sp) => sp.id === id) && (s.book[id] ?? 0) >= 1 ? id : ""
+  })
+  // A friend lives in one nest at a time.
+  s.nests = s.nests.map((id, i) => (id !== "" && s.nests.indexOf(id) !== i ? "" : id))
+  const life = obj(st["life"])
+  if (life) {
+    s.life.earned = num(life["earned"])
+    s.life.dragons = num(life["dragons"])
+    s.life.goals = int(life["goals"])
+    s.life.visitors = int(life["visitors"])
+    s.life.crates = int(life["crates"])
+    s.life.eruptions = int(life["eruptions"])
+    s.life.best = num(life["best"])
+  }
+  const visitor = obj(st["visitor"])
+  const vid = visitor ? str(visitor["species"], "") : ""
+  s.visitor = SPECIES.some((sp) => sp.id === vid && sp.rare) ? { species: vid } : null
+  s.visitorIn = Math.min(600, num(st["visitorIn"], 600)) || 60
+  s.crate = st["crate"] === true
+  s.crateIn = Math.min(600, num(st["crateIn"], 600)) || 120
+  s.seed = (int(st["seed"], 4294967295) >>> 0) || 1
+  return save
+}
+
+/** The save as the host keeps it: a deep copy, numbers rounded so it stays small. */
+export function writeSave(save: SaveData, now: number): SaveData {
+  const copy = JSON.parse(JSON.stringify(save)) as SaveData
+  copy.v = SAVE_VERSION
+  copy.t = now
+  const s = copy.state
+  // What a session makes fresh is not kept.
+  s.goals = []
+  s.counts = { taps: 0, otters: 0, levels: 0, opened: 0, bursts: 0, greeted: 0, nested: 0, earned: 0, dragons: 0, sets: 1 }
+  s.run.rush = 0
+  s.run.hurry = 0
+  for (const [k, v] of Object.entries(s.book)) s.book[k] = v < 1000 ? Math.round(v * 100) / 100 : Math.round(v)
+  s.run.gf = s.run.gf.map((f) => Math.round(f * 1000) / 1000)
+  return copy
+}
+
+/** How far along a save is: mountains first, then pearls ever earned. */
+export const progress = (save: SaveData): number => save.state.mountain * 1e300 + Math.min(1e299, save.state.life.earned)
+
+/** Two saves of one child (another device saved first): the further place, with both collections. */
+export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
+  const lead = progress(theirs) > progress(mine) ? theirs : mine
+  const out: SaveData = JSON.parse(JSON.stringify(lead)) as SaveData
+  const a = mine.state
+  const b = theirs.state
+  for (const sp of SPECIES) {
+    const v = Math.max(a.book[sp.id] ?? 0, b.book[sp.id] ?? 0)
+    if (v > 0) out.state.book[sp.id] = v
+  }
+  out.state.scales = Math.max(a.scales, b.scales)
+  for (const c of CHARMS) {
+    const v = Math.max(a.charms[c.id] ?? 0, b.charms[c.id] ?? 0)
+    if (v > 0) out.state.charms[c.id] = v
+  }
+  const la = a.life
+  const lb = b.life
+  out.state.life = {
+    earned: Math.max(la.earned, lb.earned),
+    dragons: Math.max(la.dragons, lb.dragons),
+    goals: Math.max(la.goals, lb.goals),
+    visitors: Math.max(la.visitors, lb.visitors),
+    crates: Math.max(la.crates, lb.crates),
+    eruptions: Math.max(la.eruptions, lb.eruptions),
+    best: Math.max(la.best, lb.best),
+  }
+  out.own = [...new Set([...mine.own, ...theirs.own])]
+  out.seen = mine.seen | theirs.seen
+  out.decor = { ...mine.decor }
+  out.t = Math.max(mine.t, theirs.t)
+  return out
+}
