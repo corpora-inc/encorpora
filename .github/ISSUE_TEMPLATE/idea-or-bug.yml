@@ -1,5 +1,5 @@
 name: Idea / Bug
-description: Drop an idea, improvement, or bug into Next. Keep it short — a worker will pick it up.
+description: Drop an idea, improvement, or bug into Todo. Keep it short — a worker will pick it up.
 labels: []
 body:
   - type: textarea
