@@ -16,6 +16,8 @@ import { ClassMap, MapKey } from "./ClassMap";
 import { useSchoolNavigation } from "../../navigation/school-navigation";
 import { mapOptions, todayOptions } from "./teacher-api";
 import { classUrl, fullDay, LoadFailed } from "./teacher-shared";
+import { nativeRuntime } from "../../../native-runtime";
+import { ClassInsights } from "./today/ClassInsights";
 import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
 import { FamilyNotice } from "./today/FamilyNotice";
 import { Feed } from "./today/Feed";
@@ -237,8 +239,15 @@ export function TodayScreen() {
             {/* The title is the class's name: never a greeting or the
                 viewer's own name. */}
             <div className={todayStyles.title}>
-              <h1 data-today-title="">{data.class.name}</h1>
-              <p>{fullDay(data.today)}</p>
+              <div className={todayStyles.classTitle}>
+                <div>
+                  <h1 data-today-title="">{data.class.name}</h1>
+                  <p>{fullDay(data.today)}</p>
+                </div>
+                {data.canAsk && !!data.students.length && !nativeRuntime && (
+                  <ClassInsights today={data} />
+                )}
+              </div>
               {/* Days left in the pilot or its grace. Its line is always
                   held, so a pilot starting, its grace or the paywall never
                   moves the header (premium rule 1). */}

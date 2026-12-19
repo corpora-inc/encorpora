@@ -1,0 +1,49 @@
+button.entry {
+  --ask-orb: 30px;
+  padding: 0 var(--space-2);
+  font-size: var(--text-table);
+  white-space: nowrap;
+}
+@container (max-width: 328px) {
+  button.entry {
+    --ask-orb: 36px;
+    padding: 0;
+    min-width: var(--target-size);
+  }
+  .label {
+    display: none;
+  }
+}
+.body,
+.options,
+.response {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.options button {
+  padding-inline: var(--space-2);
+}
+.options button:only-child {
+  grid-column: 1/-1;
+}
+.body p,
+.body h3 {
+  margin: 0;
+}
+.response p {
+  line-height: 1.5;
+}
+.response h3 {
+  font-size: var(--text-heading-3);
+  margin-top: var(--space-3);
+}
+.note {
+  color: var(--color-muted-text);
+  line-height: 1.4;
+  font-size: var(--text-table);
+}

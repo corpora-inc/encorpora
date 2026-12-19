@@ -66,6 +66,15 @@ async function chainFor(db: Database, target: Target) {
   return { above, here: here ?? null };
 }
 
+/** Shared by the class entry point and every subsequent request. */
+export async function classAiEnabled(
+  db: Database,
+  target: Extract<Target, { kind: "class" }>,
+) {
+  const { above, here } = await chainFor(db, target);
+  return resolveSettings(here ? [...above, here] : above).aiHelp.value === "on";
+}
+
 async function scopeNames(db: Database, target: Target) {
   const names = new Map<string, string>();
   const orgs = await db.query(

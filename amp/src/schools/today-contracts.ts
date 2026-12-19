@@ -131,6 +131,7 @@ export const todayResponse = z.object({
   teacherName: z.string().nullable(),
   /** This person can print workbooks for the class. */
   canPrint: z.boolean(),
+  canAsk: z.boolean().optional(),
   today: day,
   partOfDay: z.enum(["morning", "afternoon", "evening"]),
   todos: z.array(todayTodoResource),

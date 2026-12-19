@@ -16,6 +16,16 @@
   gap: var(--space-4);
   align-items: end;
 }
+.classTitle {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.classTitle > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .head h1 {
   line-height: 1.1;
 }

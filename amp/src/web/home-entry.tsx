@@ -11,8 +11,7 @@ import {
 } from "@tanstack/react-router";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createRoot, type Root } from "react-dom/client";
-import { errorDetails } from "../analytics/error-details";
-import { startDocumentRuntime } from "./app/document-runtime";
+import { reportRender, startDocumentRuntime } from "./app/document-runtime";
 import { loadBuyData } from "./features/pitch/BuyOptions";
 import { mayShowPitch, signedOutVisitor } from "./features/pitch/home-decision";
 import {
@@ -24,10 +23,8 @@ import { PitchPage } from "./features/pitch/PitchPage";
 import { pitchTarget } from "./features/pitch/targets";
 import { TRY_PLACE } from "./features/pitch/TryFree";
 import {
-  screenOf,
   setAnalyticsSession,
   setPitchShown,
-  trackClientError,
   trackGooglePage,
 } from "./lib/analytics";
 import { queryClient } from "./lib/query-client";
@@ -44,14 +41,6 @@ function bootApp() {
   // A failed import is the runtime's to recover (`lib/chunk-recovery.ts`).
   void loadApp().then((module) => module.bootApp());
 }
-
-const reportRender = (boundary: "caught" | "uncaught") => (error: unknown) =>
-  trackClientError({
-    ...errorDetails(error, undefined, location.origin),
-    kind: "render",
-    boundary,
-    screen: screenOf(location.pathname),
-  });
 
 function showPitch() {
   let root: Root | null = createRoot(container, {
@@ -96,7 +85,7 @@ function showPitch() {
       });
     } catch (error) {
       clearTimeout(pending);
-      console.error("The app didn't open from the pitch", error);
+      console.error("Pitch navigation failed", error);
       // Still a real address: the browser opens it as a page.
       location.assign(nav.href(place));
     }
@@ -122,7 +111,7 @@ async function start() {
     // loads them before it shows the pitch).
     [pitch] = await Promise.all([signedOutVisitor(), loadBuyData(search)]);
   } catch (error) {
-    console.warn("`/` is the app's to decide", error);
+    console.warn("Pitch load failed", error);
   }
   if (!pitch) return bootApp();
   // What the app's session check and `/` route record for a signed-out
@@ -135,15 +124,12 @@ async function start() {
   // The app loads while the visitor reads, so every way on opens at once.
   const idle = () =>
     void loadApp()
+      // Try without an available visit and Buy by card both open sign-up.
       .then((module) =>
-        module.prepareFromPitch([
-          TRY_PLACE,
-          pitchTarget("try", search),
-          pitchTarget("card", search),
-        ]),
+        module.prepareFromPitch([TRY_PLACE, pitchTarget("try", search)]),
       )
       .catch((error: unknown) =>
-        console.warn("The app will load when it's needed", error),
+        console.warn("App preload failed", error),
       );
   if (typeof requestIdleCallback === "function")
     requestIdleCallback(idle, { timeout: 2000 });

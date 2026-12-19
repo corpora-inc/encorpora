@@ -11,11 +11,9 @@ import "../consent-entry";
 import "../capability-entry";
 // Knows from the first moment when the page is being left (live reads).
 import "../lib/page-leave";
-import { errorDetails } from "../../analytics/error-details";
 import {
   screenOf,
   setAnalyticsSession,
-  trackClientError,
   trackGooglePage,
 } from "../lib/analytics";
 import { ChunkRecoveryNotice } from "../ui/ChunkRecoveryNotice";
@@ -31,7 +29,7 @@ import { changeSession } from "../lib/session-generation";
 import { authConfigOptions, queryClient, sessionOptions } from "../lib/query";
 import { fetchAuthConfig } from "../auth-config";
 import type { PitchPlace } from "../features/pitch/nav";
-import { startDocumentRuntime } from "./document-runtime";
+import { reportRender, startDocumentRuntime } from "./document-runtime";
 import { releaseOnFirstScreen } from "./static-paint";
 import { finishingSignIn } from "../features/school/join/finishing";
 import { logAhead } from "../lib/ahead";
@@ -67,20 +65,8 @@ function start() {
 
 function render() {
   createRoot(document.getElementById("root")!, {
-    onCaughtError: (error) =>
-      trackClientError({
-        ...errorDetails(error, undefined, location.origin),
-        kind: "render",
-        boundary: "caught",
-        screen: screenOf(location.pathname),
-      }),
-    onUncaughtError: (error) =>
-      trackClientError({
-        ...errorDetails(error, undefined, location.origin),
-        kind: "render",
-        boundary: "uncaught",
-        screen: screenOf(location.pathname),
-      }),
+    onCaughtError: reportRender("caught"),
+    onUncaughtError: reportRender("uncaught"),
   }).render(
     <Providers
       onAccountExit={(previous) => {
