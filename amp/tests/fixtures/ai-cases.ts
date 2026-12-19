@@ -14,8 +14,10 @@ type Case = {
   /** Null: skipped. "right": the correct answer. */
   answer: string | null;
   question: ExplainQuestionId;
-  /** The error behind the answer, for whoever reads the replies. */
+  /** A possible error, or a check when the response has no obvious origin. */
   error?: string;
+  /** Distinguishes another answer to the same problem. */
+  variant?: string;
   /** Also tap the first follow-up. */
   followUp?: true;
 };
@@ -137,22 +139,56 @@ const cases: Case[] = [
     question: "why-works",
     followUp: true,
   },
+  // No implied method. Check the answer without inventing a path to it.
+  {
+    template: "missing-start-story",
+    variant: "unexplained",
+    answer: "31",
+    question: "why-wrong",
+    error: "31 blocks would leave 26, not 13",
+  },
+  {
+    template: "mass-volume-story",
+    variant: "unexplained",
+    answer: "12",
+    question: "why-wrong",
+    error: "eight bags of 12 kg would need 96 kg, exceeding 56 kg",
+  },
+  {
+    template: "division-remainder-story",
+    variant: "unexplained",
+    answer: "11",
+    question: "why-wrong",
+    error: "11 buses carry only 165 students",
+  },
+  {
+    template: "radical-equation-isolated",
+    variant: "unexplained",
+    answer: "2",
+    question: "why-wrong",
+    error: "at x = 2 the radicand is negative",
+  },
 ];
 
-export const explainCases = cases.map(({ template, answer, ...rest }) => {
-  const problem = generateProblem(template, SEED);
-  const response = answer === "right" ? problem.answer : answer;
-  return {
-    ...rest,
-    id: template,
-    answered: {
-      problem,
-      response,
-      correct: answer === "right",
-      steps: problem.explanation,
-    } satisfies AnsweredProblem,
-  };
-});
+export const explainCases = cases.map(
+  ({ template, answer, variant, ...rest }) => {
+    const problem = generateProblem(template, SEED);
+    const response = answer === "right" ? problem.answer : answer;
+    const feedback = response && problem.choiceFeedback?.[response];
+    return {
+      ...rest,
+      id: variant ? template + "-" + variant : template,
+      answered: {
+        problem,
+        response,
+        correct: answer === "right",
+        steps: feedback
+          ? [feedback, ...problem.explanation]
+          : problem.explanation,
+      } satisfies AnsweredProblem,
+    };
+  },
+);
 
 const skills = [
   ["add and subtract fractions with like denominators", "4.NF.B.3", "Grade 4"],
@@ -205,13 +241,7 @@ export const familySheet: Sheet = (() => {
     add(who, "level", level);
     add(who, "level change", change);
   }
-  const states = [
-    "Strong",
-    "Earned",
-    "Tried",
-    "Strong",
-    "Tried",
-  ];
+  const states = ["Strong", "Earned", "Tried", "Strong", "Tried"];
   skills.forEach((skill, i) => {
     add("Student 1", `${skill.id} state`, states[i]!);
     add(

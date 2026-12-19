@@ -1,4 +1,5 @@
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 import assert from "node:assert/strict";
 import {
   explainContext,
@@ -108,4 +109,52 @@ test("every made-up case is marked as it says", () => {
         answered.correct,
         id,
       );
+});
+
+test("the model check refuses a serving environment even for a dry run", () => {
+  for (const flags of [
+    { NODE_ENV: "production" },
+    { NODE_ENV: "development", AMP_HOSTED_PILOT_READY: "true" },
+  ]) {
+    const result = spawnSync(
+      process.execPath,
+      ["--import", "tsx", "scripts/ai-check.ts", "--dry"],
+      {
+        env: { ...process.env, ...flags },
+        encoding: "utf8",
+      },
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(
+      result.stderr,
+      /Run the model check in an isolated development checkout/,
+    );
+    assert.equal(result.stdout, "");
+  }
+});
+
+test("the model check distinguishes alternatives without leaking reviewer notes", () => {
+  const ids = new Set(explainCases.map((c) => c.id));
+  assert.equal(ids.size, explainCases.length);
+  for (const c of explainCases) {
+    const { answered, question, error } = c;
+    const messages = explainMessages(answered, [], explainQuestions[question]);
+    const request = messages[0]!.content;
+    if (error) assert.ok(!request.includes(error), c.id);
+    const feedback =
+      answered.response && answered.problem.choiceFeedback?.[answered.response];
+    if (feedback) assert.ok(request.includes(feedback), c.id);
+    if (c.id.endsWith("-unexplained")) {
+      const other = explainCases.find(
+        (x) => x.id === answered.problem.public.templateId,
+      );
+      assert.ok(other);
+      assert.equal(
+        other.answered.problem.public.prompt,
+        answered.problem.public.prompt,
+      );
+      assert.notEqual(other.answered.response, answered.response);
+      assert.equal(question, "why-wrong");
+    }
+  }
 });
