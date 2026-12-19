@@ -11,18 +11,28 @@ Moon drops (three a level) sit on the risky lines: high over a bloom, low
 under a bramble. Berries mark the easy line between blooms. Red caps bounce
 Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
-Bobbin comes back at the last lily pad that was passed.
+Bobbin comes back at the last lily pad that was passed, in under a second.
 
 - **Levels**: 15 in three worlds of five: Dusk Meadow, Lantern Falls and
   Starfall Peaks. Each world brings in one new thing at a time and then mixes
-  them. Level 1 has caps under every gap, so a child who lets go at the wrong
+  them. A level is a journey of about 290 to 390 m with three or four lily
+  pads: a calm stretch, a tricky passage with a moon drop off the line, a
+  pad to rest on, another passage, a branch up to the last drop, and a climb
+  and a long glide into the lantern. A child who plays well takes 35 to
+  80 s; one still learning, from 45 s to about two and a half minutes. Level
+  1 has caps under nearly every gap, so a child who lets go at the wrong
   moment bounces back up. Until level 1 is first finished, a finger glyph
   shows "hold" on the pad and in the air, and "let go" at the moment for a
   sweet release. There are no text tutorials.
-- **Endless**: opens after level 3. The course grows as Bobbin goes, and it
-  gets harder up to 1,200 m. The best distance is kept and marked with a flag
-  in the world. A fall can be undone twice a run by a problem ("Float back
-  up").
+- **Endless**: opens after level 3. The course grows as Bobbin goes from a
+  pool of 14 patterns (runs, zigzags, waves, dips over caps, glides, high
+  branches with a ring of berries, bounces, climbs, puffs, drifting blooms,
+  brambles, gates, moving brambles), each laid with its own numbers, never
+  the same twice in a row. It gets harder up to 1,200 m. A signpost stands
+  every 100 m and lights as Bobbin passes it, with a chime and a call. The
+  best distance stands in the world as a pole of light with a star and a
+  "BEST" ribbon in the vine's glow; passing it calls "New best!". A fall can
+  be undone twice a run by a problem ("Float back up").
 - **Wardrobe**: 6 furs, 5 hats and 5 vine glows to earn, besides the ones
   every child starts with. Every one
   is earned by play: moon drops, berries gathered, or metres in endless.
@@ -38,7 +48,9 @@ Bobbin comes back at the last lily pad that was passed.
   level finished. `revive` is "Float back up" after a fall in endless. Neither
   is asked in the middle of a swing. Every outcome gets about a second of the
   game's own card, which a tap skips, and then play goes on: "A gift!",
-  "Up you float!", "Good try!", "Next time!", "No bubble now". A card never
+  "Up you float!", "Next time!", "The pod sleeps", "No bubbles now". The
+  card's picture shows what happened: Bobbin in a bubble only when Bobbin
+  floats back up, otherwise Bobbin resting on a lily pad. A card never
   reopens with a choice that no longer works. When the host adds time, a
   "More time!" chip shows. The game names no amount.
 - **Wallet**: the game reads prices from the host and spends through it. What
@@ -62,7 +74,9 @@ Bobbin comes back at the last lily pad that was passed.
   - `world.ts`: level data to blooms, caps, brambles, berries and drops.
   - `endless.ts`: the seeded course that grows for endless.
   - `pilot.ts`: a simple player. It flies the title screen and the stress
-    load, and it plays for scripted checks.
+    load, and it plays for scripted checks. `steady` and `learner` give it a
+    child's timing: late by a sixth or a quarter of a second, and a new idea
+    each swing of when to let go.
   - `tape.ts`: a run as button run-lengths, and its replay.
 - `src/levels.ts`: the 15 levels, written as beats along the way. A beat is a
   bloom so many metres on, a cap below the gap, berries on the flight, a drop
@@ -73,7 +87,9 @@ Bobbin comes back at the last lily pad that was passed.
   squash), `render.ts` the canvas, `sound.ts` the synthesised sound, and
   `seam.ts` the save, rounds, offers and the shop (tested against a fake
   `Arcade` in `seam.test.ts`).
-- `tools/solve.ts`: the level solver. `tools/layout.ts`: the layout test.
+- `tools/solve.ts`: the level solver. `tools/durations.ts`: how long each
+  level takes the solver, the pilot, a steady child and a learning child.
+  `tools/layout.ts`: the layout test.
 
 Commands: [`../README.md`](../README.md#commands).
 
@@ -109,9 +125,17 @@ Node, which is the engine the tests run on. The game stores no replays and
 shows no ghosts, so it does not need runs to match bit for bit across
 browsers.
 
+## The camera
+
+On an upright phone the world is wide and the screen is tall, so the camera
+shows at least 1.7 vine reaches across and leads Bobbin forward, more with
+speed, and always keeps one vine's reach ahead on screen. `camera.test.ts`
+proves it: at every release of every level's recorded runs, and along
+endless courses, the next bloom is on screen at 390x800 and 320x524.
+
 ## Checks
 
-    npm test          physics, levels (replayed), endless, save, wardrobe, seam
+    npm test          physics, levels (replayed, timed), endless, camera, save, wardrobe, seam
     npm run accept    the arcade check's 12 rules, then tools/layout.ts
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
@@ -120,4 +144,4 @@ nothing. The screens are the title, the levels, each wardrobe shelf, a run, a
 paused run, the menu, the results card with the seed pod, the moment after a
 problem, the revive card, the endless summary and the end card. For a script
 to reach a level's end, `window.glowvineAutopilot = true` in the game's frame
-lets the pilot fly.
+lets the pilot fly; a number (a seed) flies it with a steady child's timing.

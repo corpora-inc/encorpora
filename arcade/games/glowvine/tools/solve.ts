@@ -23,7 +23,7 @@ const WAITS = [1, 4, 8, 12, 17, 23, 30, 38, 48, 60, 75]
 /** Ticks held: from a quick catch to a long swing. */
 const HOLDS = [6, 10, 14, 18, 22, 26, 30, 35, 40, 46, 52, 59, 66, 74, 83, 93, 104, 116, 130, 150]
 const BEAM = 200
-const MAX_DEPTH = 40
+const MAX_DEPTH = 120
 
 type Node = { readonly snap: number[]; readonly tape: number[]; readonly score: number }
 type Goal = "finish" | "drops"

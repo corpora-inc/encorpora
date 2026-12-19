@@ -56,7 +56,7 @@ export const MIST_Y = -0.5
 export const PUFF_HOLD = 0.75
 export const PUFF_REGROW = 3
 /** Seconds between a pop and the respawn. */
-export const POP_TIME = 0.95
+export const POP_TIME = 0.75
 /** A cap's bounce: restitution, and the least speed a cap sends Bobbin up with. */
 export const BOUNCE = 0.9
 export const BOUNCE_MIN = 11.5

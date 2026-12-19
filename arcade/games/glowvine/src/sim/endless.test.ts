@@ -4,7 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { EndlessGrower, emptyWorld, type Pattern, rng } from "./endless.ts"
+import { EndlessGrower, emptyWorld, type Pattern, PATTERNS, rng } from "./endless.ts"
 import { pilot } from "./pilot.ts"
 import { Sim, TICK_HZ } from "./sim.ts"
 
@@ -40,12 +40,47 @@ test("the same seed lays the same course", () => {
   assert.equal(a.sim.x, b.sim.x)
 })
 
-for (const only of ["run", "caps", "puffs", "drift", "thorny", "climb"] as const) {
+for (const [only, from] of PATTERNS) {
   test(`the pilot flies far on ${only}`, () => {
-    const { sim } = fly(2, 25, only)
-    assert.ok(sim.maxX > 250, `reached ${Math.floor(sim.maxX)} m`)
+    // Patterns that open late are flown where they open.
+    const startAt = Math.ceil(from * 1200)
+    const grower = new EndlessGrower(2, { only, startAt })
+    const world = emptyWorld()
+    ;(world.perches[0] as { x: number }).x = startAt
+    const sim = new Sim(world, { respawn: false, grower })
+    for (let i = 0; i < 25 * TICK_HZ && sim.mode !== "fallen"; i++) sim.step(pilot(sim))
+    assert.ok(sim.maxX - startAt > 250, `reached ${Math.floor(sim.maxX - startAt)} m`)
   })
 }
+
+test("no two runs start alike: the first 300 m differ from seed to seed, and each mixes many patterns", () => {
+  const starts = new Set<string>()
+  let kinds = 0
+  const seeds = 24
+  for (let seed = 1; seed <= seeds; seed++) {
+    const grower = new EndlessGrower(seed)
+    grower.grow(emptyWorld(), 300)
+    const first = grower.laid.filter((_, i) => (grower.laidAt[i] ?? 0) < 300)
+    starts.add(first.join(","))
+    kinds += new Set(first).size
+    for (let i = 1; i < first.length; i++) assert.notEqual(first[i], first[i - 1], "never the same pattern twice in a row")
+  }
+  assert.equal(starts.size, seeds, "every seed starts its own way")
+  assert.ok(kinds / seeds >= 5, `${(kinds / seeds).toFixed(1)} kinds of pattern in the first 300 m on average`)
+})
+
+test("the same pattern differs by its numbers from one laying to the next", () => {
+  const a = new EndlessGrower(5, { only: "zigzag" })
+  const b = new EndlessGrower(6, { only: "zigzag" })
+  const wa = emptyWorld()
+  const wb = emptyWorld()
+  a.grow(wa, 100)
+  b.grow(wb, 100)
+  assert.notDeepEqual(
+    wa.anchors.slice(0, 6).map((x) => [x.x.toFixed(1), x.y.toFixed(1)]),
+    wb.anchors.slice(0, 6).map((x) => [x.x.toFixed(1), x.y.toFixed(1)]),
+  )
+})
 
 test("a mixed course gets harder, and the pilot still flies a long way", () => {
   const { sim, grower } = fly(1, 40)

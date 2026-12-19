@@ -9,7 +9,10 @@ export type Frame = { readonly width: number; readonly height: number; readonly 
 const MIN_WIDE = 28
 const MIN_TALL = 16
 /** On an upright phone: enough ahead to see the next bloom. */
-const MIN_WIDE_UPRIGHT = RANGE * 1.55
+const MIN_WIDE_UPRIGHT = RANGE * 1.7
+
+/** How stiffly the camera follows its target. */
+const FOLLOW_K = 9
 
 export class Camera {
   x = 0
@@ -31,7 +34,10 @@ export class Camera {
     const ppm = this.base(frame) / this.zoom
     const halfW = frame.width / ppm / 2
     const halfH = frame.height / ppm / 2
-    const lead = Math.max(-2, Math.min(halfW * 0.4, halfW * 0.22 + vx * 0.22))
+    // Room ahead, more with speed. The spring that follows this target lags it
+    // by about 2/k seconds of travel, so the lead carries that much again: at
+    // any speed, the next bloom is on screen before Bobbin lets go.
+    const lead = Math.max(-2, Math.min(halfW * 0.55, halfW * (frame.height > frame.width ? 0.36 : 0.22) + Math.max(0, vx) * (0.22 + 2 / FOLLOW_K)))
     // The mist's edge just above the bottom; a tall screen shows more of it, so
     // Bobbin's world sits in the middle rather than at the foot of a sky.
     const below = Math.max(0.3, Math.min(3, (halfH * 2 - 22) * 0.15))
@@ -56,7 +62,7 @@ export class Camera {
     this.zoom += (zoomTo - this.zoom) * Math.min(1, dt * 1.5)
     const [tx, ty] = this.targetOf(frame, hx, hy, vx)
     // A critically damped spring each way: smooth, never overshooting much.
-    const k = calm ? 6 : 9
+    const k = calm ? FOLLOW_K * 0.67 : FOLLOW_K
     const ax = (tx - this.x) * k * k - this.vx * 2 * k
     const ay = (ty - this.y) * k * k * 0.6 - this.vy * 2 * k * 0.8
     this.vx += ax * dt
@@ -68,6 +74,12 @@ export class Camera {
     const halfW = frame.width / ppm / 2
     const halfH = frame.height / ppm / 2
     if (hx > this.x + halfW * 0.7) this.x = hx - halfW * 0.7
+    // Going forward, always the vine's reach ahead on screen: the next bloom is never a surprise.
+    const ahead = Math.min(RANGE + 1.2, halfW * 1.6)
+    if (vx > 0 && this.x < hx + ahead - halfW) {
+      this.x = hx + ahead - halfW
+      this.vx = Math.max(this.vx, vx)
+    }
     if (hx < this.x - halfW * 0.8) this.x = hx + halfW * 0.8
     if (hy > this.y + halfH * 0.75) this.y = hy - halfH * 0.75
     this.ppm = ppm

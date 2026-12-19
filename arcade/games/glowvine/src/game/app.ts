@@ -291,24 +291,21 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const good = outcome === "correct"
     if (good) sound.good()
     else sound.soft()
+    // Plain and kind: what happened, never a grade.
     const word =
       kind === "revive"
         ? good
           ? "Up you float!"
-          : outcome === "incorrect"
-            ? "Good try!"
-            : outcome === "declined"
-              ? "Next time!"
-              : "No bubble now"
+          : outcome === "unavailable"
+            ? "No bubbles now"
+            : "Next time!"
         : good
           ? answer.gift
             ? "A gift!"
             : `+${answer.berries}`
-          : outcome === "incorrect"
-            ? "Good try!"
-            : outcome === "declined"
-              ? "Next time!"
-              : "The pod sleeps"
+          : outcome === "unavailable"
+            ? "The pod sleeps"
+            : "Next time!"
     const art = h("canvas", { class: "moment-art" })
     paintMoment(art, kind, good, answer.gift)
     let done = false
@@ -351,12 +348,30 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (kind === "revive") {
       const pose = restPose()
       pose.mood = good ? "happy" : "calm"
-      drawHero(g, size / 2, size / 2, size * 0.2, pose, heroLook())
-      g.strokeStyle = good ? "rgba(220, 250, 255, 0.95)" : "rgba(220, 230, 255, 0.5)"
-      g.lineWidth = 3
+      if (good) {
+        // Floating back up, in a bubble.
+        drawHero(g, size / 2, size / 2, size * 0.2, pose, heroLook())
+        g.strokeStyle = "rgba(220, 250, 255, 0.95)"
+        g.lineWidth = 3
+        g.beginPath()
+        g.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2)
+        g.stroke()
+        g.fillStyle = "rgba(255, 255, 255, 0.85)"
+        g.beginPath()
+        g.ellipse(size * 0.37, size * 0.3, size * 0.06, size * 0.035, -0.6, 0, Math.PI * 2)
+        g.fill()
+        return
+      }
+      // No revive: Bobbin resting on a lily pad, the run done.
+      g.fillStyle = "#4fae63"
       g.beginPath()
-      g.arc(size / 2, size / 2, size * 0.36, 0, Math.PI * 2)
-      g.stroke()
+      g.ellipse(size / 2, size * 0.7, size * 0.34, size * 0.09, 0, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#7fd08a"
+      g.beginPath()
+      g.ellipse(size / 2, size * 0.68, size * 0.3, size * 0.065, 0, 0, Math.PI * 2)
+      g.fill()
+      drawHero(g, size / 2, size * 0.52, size * 0.18, pose, heroLook())
       return
     }
     if (good && gift) {
@@ -695,7 +710,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-stats" },
           h("span", { class: "chip-stat" }, h("span", { class: "berry-mark" }), h("span", { text: format(berries) })),
-          h("span", { class: "chip-stat", text: timeText(ticks / TICK_HZ) }),
+          h("span", { class: "chip-stat", label: "Time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `${timeText(ticks / TICK_HZ)} s` })),
           shown.bestTime ? h("span", { class: "chip-stat best", text: "Best!" }) : null,
         ),
       ),
@@ -736,7 +751,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "result-stats" },
-          shown.best && shown.metres > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : h("span", { class: "chip-stat", text: `★ ${format(seam.save.best)} m` }),
+          shown.best && shown.metres > 0 ? h("span", { class: "chip-stat best", text: "New best!" }) : h("span", { class: "chip-stat" }, h("span", { class: "flag-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `Best ${format(seam.save.best)} m` })),
           h("span", { class: "chip-stat" }, h("span", { class: "berry-mark" }), h("span", { text: format(shown.berries) })),
         ),
       ),
@@ -761,7 +776,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const card = h(
       "div",
       { class: "result-card revive-card" },
-      h("div", { class: "result-main" }, h("div", { class: "big-far" }, h("span", { text: format(r?.metres ?? 0) }), h("span", { class: "unit", text: "m" }))),
+      h("div", { class: "result-main" }, h("div", { class: "result-level", text: "Endless" }), h("div", { class: "big-far" }, h("span", { text: format(r?.metres ?? 0) }), h("span", { class: "unit", text: "m" }))),
       h(
         "div",
         { class: "result-side" },
@@ -777,18 +792,20 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     closeMenu()
     const next = LEVELS[nextLevelIndex(seam.save)] as LevelRef
     const v = seam.visit
+    const row = (icon: string, label: string, value: string) =>
+      h("div", { class: "end-row" }, h("span", { class: icon, attrs: { "aria-hidden": "true" } }), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
     const lines: HTMLElement[] = []
-    if (v.finished > 0) lines.push(h("p", { text: `${v.finished} level${v.finished === 1 ? "" : "s"}` }))
-    if (v.drops > 0) lines.push(h("p", { class: "with-icon" }, h("span", { class: "moon on" }), h("span", { text: `+${v.drops}` })))
-    if (v.berries > 0) lines.push(h("p", { class: "with-icon" }, h("span", { class: "berry-mark" }), h("span", { text: `+${format(v.berries)}` })))
-    if (v.best > 0) lines.push(h("p", { text: `${format(v.best)} m` }))
+    if (v.finished > 0) lines.push(row("icon map-icon small", "Levels", format(v.finished)))
+    if (v.drops > 0) lines.push(row("moon on", "Moon drops", `+${v.drops}`))
+    if (v.berries > 0) lines.push(row("berry-mark", "Berries", `+${format(v.berries)}`))
+    if (v.best > 0) lines.push(row("icon loop-icon small", "Endless", `${format(v.best)} m`))
     setScreen(
       "end",
       h(
         "div",
         { class: "result-card end-card" },
         h("div", { class: "end-title", text: "Time’s up. Lovely swinging!" }),
-        ...lines,
+        lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null,
         h("div", { class: "end-next" }, h("span", { text: "Next time:" }), h("strong", { text: `${next.number} · ${next.data.name}` })),
       ),
     )

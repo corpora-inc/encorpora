@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { EndlessGrower, emptyWorld } from "../sim/endless.ts"
-import { pilot } from "../sim/pilot.ts"
+import { pilot, steady } from "../sim/pilot.ts"
 import { DT, GRAVITY, HERO_R, MIST_Y, Sim, type SimEvent } from "../sim/sim.ts"
 import { buildWorld, type Drop } from "../sim/world.ts"
 import type { Backdrop } from "./backdrop.ts"
@@ -40,12 +40,26 @@ export type Settings = { readonly calm: () => boolean }
 /**
  * For scripted checks only (tools/layout.ts, tools/play.ts): set
  * `window.glowvineAutopilot = true` inside the game's frame and the pilot flies
- * the child's run, so a script can reach a level's end without a person.
+ * the child's run, so a script can reach a level's end without a person; a
+ * number flies it with a child's timing instead (`steady`, that seed).
  */
-const autopilot = () => (globalThis as { glowvineAutopilot?: unknown }).glowvineAutopilot === true
+let steadySeed: number | null = null
+let steadyPress: ((sim: Sim) => boolean) | null = null
+function autopilot(sim: Sim): boolean | null {
+  const on = (globalThis as { glowvineAutopilot?: unknown }).glowvineAutopilot
+  if (on === true) return pilot(sim)
+  if (typeof on !== "number") return null
+  if (steadySeed !== on || !steadyPress) {
+    steadySeed = on
+    steadyPress = steady(on)
+  }
+  return steadyPress(sim)
+}
 
 /** Endless difficulty for the stress check: as hard as the course gets. */
 const STRESS_START = 1500
+/** Endless: a signpost, and a cheer, every this many metres. */
+const MILESTONE = 100
 
 export class Run {
   readonly sim: Sim
@@ -153,7 +167,7 @@ export class Run {
       steps++
       this.px = this.sim.x
       this.py = this.sim.y
-      const press = this.piloted || autopilot() ? pilot(this.sim) : hold
+      const press = this.piloted ? pilot(this.sim) : (autopilot(this.sim) ?? hold)
       this.sim.step(press)
       for (const e of this.sim.events) this.react(e)
       if (this.piloted && this.sim.mode === "fallen") {
@@ -163,6 +177,7 @@ export class Run {
       }
     }
     if (steps >= 12) this.acc = 0
+    this.milestones()
     const k = this.acc / DT
     const hx = this.px + (this.sim.x - this.px) * k
     const hy = this.py + (this.sim.y - this.py) * k
@@ -382,13 +397,38 @@ export class Run {
       s,
       hero,
       this.particles,
-      { every: endless && this.kind.kind === "endless" ? 50 : null, best: this.best, origin: this.origin },
+      { every: endless && this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string },
       s.mode === "air" || s.mode === "perch" ? s.target() : null,
     )
   }
 
-  /** Endless: the best distance, drawn as a flag. */
+  /** Endless: the best distance, drawn as a ribbon on a pole of light. */
   best: number | null = null
+  private nextMilestone = MILESTONE
+  private passedBest = false
+
+  /** Endless: a cheer at each hundred metres, and a bigger one passing the best. */
+  private milestones(): void {
+    if (this.kind.kind !== "endless") return
+    const m = this.metres
+    const s = this.sim
+    const p = this.particles
+    if (m >= this.nextMilestone) {
+      const at = this.nextMilestone
+      this.nextMilestone += MILESTONE
+      const big = at % 500 === 0
+      this.hooks.onCall(`${at} m`, big)
+      this.sound.star(big ? 3 : 1)
+      p.spawn(P.ring, s.x, s.y, 0, 0, 0.5, 2.2, "#ffe9a0")
+      p.burst(P.spark, s.x, s.y, big ? 26 : 14, 7, 0.8, 0.35, ["#ffe9a0", "#ffd25c", "#ffffff"], 0.3)
+    }
+    if (!this.passedBest && this.best !== null && this.best > 0 && m > this.best) {
+      this.passedBest = true
+      this.hooks.onCall("New best!", true)
+      this.sound.finish()
+      p.burst(P.confetti, s.x, s.y + 1, 40, 9, 1.4, 0.32, ["#ffd25c", "#ff7fb0", "#6ff3ff", "#b58cff", "#7be08a"], 1)
+    }
+  }
 
   /** Restart a level from its start. */
   static again(run: Run, hooks: RunHooks, sound: Sound, settings: Settings): Run {

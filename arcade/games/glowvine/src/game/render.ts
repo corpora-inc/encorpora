@@ -66,10 +66,14 @@ export type HeroDraw = {
 }
 
 export type Marks = {
-  /** Endless: a post every this many metres, and the best so far. */
+  /** Endless: a signpost every this many metres, and the best so far. */
   readonly every: number | null
   readonly best: number | null
   readonly origin: number
+  /** Metres flown this run: posts behind are lit. */
+  readonly reached: number
+  /** The vine's glow, for the best marker's ribbon. */
+  readonly glow: string
 }
 
 export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particles, marks: Marks, target: Anchor | null): void {
@@ -582,38 +586,104 @@ function drawMarks(g: CanvasRenderingContext2D, marks: Marks, view: View, X: (x:
   const every = marks.every
   if (every === null) return
   const ppm = view.camera.ppm
+  const time = view.time
   g.textAlign = "center"
   g.textBaseline = "middle"
-  g.font = `800 ${Math.round(Math.max(11, ppm * 0.55))}px ui-rounded, system-ui, sans-serif`
-  const first = Math.ceil((left - marks.origin) / every) * every
-  for (let m = Math.max(every, first); m + marks.origin < right; m += every) {
+  // Signposts: a stem out of the mist and a round lantern sign, lit once passed.
+  const first = Math.ceil((left - 2 - marks.origin) / every) * every
+  for (let m = Math.max(every, first); m + marks.origin < right + 2; m += every) {
+    const lit = marks.reached >= m
     const x = X(marks.origin + m)
-    const y = Y(1.6)
-    g.fillStyle = "rgba(255, 255, 255, 0.18)"
-    g.fillRect(x - 1, y, 2, Y(MIST_Y) - y)
-    g.fillStyle = "rgba(255, 255, 255, 0.75)"
-    g.fillText(`${m}`, x, y - ppm * 0.4)
+    const top = Y(3.2)
+    const r = ppm * 0.95
+    g.strokeStyle = lit ? "rgba(255, 230, 170, 0.8)" : "rgba(210, 200, 255, 0.35)"
+    g.lineWidth = Math.max(2, ppm * 0.14)
+    g.beginPath()
+    g.moveTo(x, Y(MIST_Y))
+    g.quadraticCurveTo(x + ppm * 0.4, (Y(MIST_Y) + top) / 2, x, top + r)
+    g.stroke()
+    if (lit) {
+      g.globalCompositeOperation = "lighter"
+      const s = r * 5 * (0.92 + 0.08 * Math.sin(time * 3 + m))
+      g.drawImage(glowSprite("#ffd25c"), x - s / 2, top - s / 2, s, s)
+      g.globalCompositeOperation = "source-over"
+    }
+    g.fillStyle = lit ? "#ffe3a0" : "rgba(60, 44, 110, 0.85)"
+    g.beginPath()
+    g.arc(x, top, r, 0, TAU)
+    g.fill()
+    g.strokeStyle = lit ? "#ffb53d" : "rgba(210, 200, 255, 0.5)"
+    g.lineWidth = Math.max(1.5, ppm * 0.08)
+    g.stroke()
+    g.fillStyle = lit ? "#3a2350" : "rgba(240, 235, 255, 0.85)"
+    g.font = `900 ${Math.round(Math.max(10, ppm * (m >= 1000 ? 0.5 : 0.62)))}px ui-rounded, system-ui, sans-serif`
+    g.fillText(`${m}`, x, top + ppm * 0.03)
   }
+  // The best so far: a pole of light, a star on top and a ribbon in the vine's glow.
   if (marks.best !== null && marks.best > 0) {
     const bx = marks.origin + marks.best
-    if (bx > left && bx < right) {
+    if (bx > left - 3 && bx < right + 3) {
       const x = X(bx)
-      const top = Y(18)
+      const top = Y(17.5)
       const bottom = Y(MIST_Y)
-      g.fillStyle = "rgba(255, 220, 120, 0.35)"
-      g.fillRect(x - 1.5, top, 3, bottom - top)
-      g.fillStyle = "#ffd25c"
+      const passed = marks.reached > marks.best
+      g.globalCompositeOperation = "lighter"
+      const beam = g.createLinearGradient(0, top, 0, bottom)
+      beam.addColorStop(0, "rgba(255, 220, 140, 0.55)")
+      beam.addColorStop(1, "rgba(255, 220, 140, 0)")
+      g.fillStyle = beam
+      g.fillRect(x - ppm * 0.35, top, ppm * 0.7, bottom - top)
+      g.fillStyle = "rgba(255, 240, 200, 0.9)"
+      g.fillRect(x - 1, top, 2, bottom - top)
+      const s = ppm * (passed ? 7 : 5.5) * (0.9 + 0.1 * Math.sin(time * 2.5))
+      g.drawImage(glowSprite("#ffd25c"), x - s / 2, top - s / 2, s, s)
+      // Sparkles circling the star.
+      g.fillStyle = "#fff6d6"
+      for (let i = 0; i < 5; i++) {
+        const a = time * 1.2 + (i / 5) * TAU
+        sparkle(g, x + Math.cos(a) * ppm * 1.4, top + Math.sin(a) * ppm * 0.8, ppm * (0.12 + 0.06 * Math.sin(time * 4 + i)))
+      }
+      g.globalCompositeOperation = "source-over"
+      // The ribbon, fluttering.
+      const rw = ppm * 3.2
+      const rh = ppm * 0.95
+      const ry = top + ppm * 1.3
+      g.fillStyle = marks.glow
       g.beginPath()
-      g.moveTo(x + 1.5, top)
-      g.lineTo(x + ppm * 1.6, top + ppm * 0.45)
-      g.lineTo(x + 1.5, top + ppm * 0.9)
+      g.moveTo(x, ry)
+      for (let i = 0; i <= 8; i++) {
+        const t = i / 8
+        g.lineTo(x + rw * t, ry + Math.sin(time * 4 - t * 4) * ppm * 0.18 * t)
+      }
+      g.lineTo(x + rw + ppm * 0.5, ry + rh / 2 + Math.sin(time * 4 - 4) * ppm * 0.18)
+      for (let i = 8; i >= 0; i--) {
+        const t = i / 8
+        g.lineTo(x + rw * t, ry + rh + Math.sin(time * 4 - t * 4) * ppm * 0.18 * t)
+      }
       g.closePath()
       g.fill()
-      g.fillStyle = "#3a2350"
-      g.font = `900 ${Math.round(Math.max(10, ppm * 0.42))}px ui-rounded, system-ui, sans-serif`
-      g.fillText("★", x + ppm * 0.65, top + ppm * 0.47)
+      g.fillStyle = "#2a1848"
+      g.font = `900 ${Math.round(Math.max(10, ppm * 0.55))}px ui-rounded, system-ui, sans-serif`
+      g.fillText("BEST", x + rw * 0.48, ry + rh / 2 + Math.sin(time * 4 - 2) * ppm * 0.09)
+      // The star.
+      g.fillStyle = "#ffe27a"
+      g.strokeStyle = "#ffb53d"
+      g.lineWidth = Math.max(1.5, ppm * 0.08)
+      star(g, x, top, ppm * 0.75, time * 0.6)
     }
   }
+}
+
+function star(g: CanvasRenderingContext2D, x: number, y: number, r: number, turn: number): void {
+  g.beginPath()
+  for (let i = 0; i < 10; i++) {
+    const a = turn + (i / 10) * TAU - Math.PI / 2
+    const rr = i % 2 === 0 ? r : r * 0.45
+    g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr)
+  }
+  g.closePath()
+  g.fill()
+  g.stroke()
 }
 
 // ─── The vine ────────────────────────────────────────────────────────────────

@@ -924,15 +924,47 @@ button:disabled {
   min-height: 60px;
   font-size: 19px;
 }
-.end-card p {
-  margin: 0;
-  font-weight: 800;
-  font-size: 18px;
-}
-.end-card .with-icon {
-  display: inline-flex;
+.end-rows {
+  display: grid;
+  grid-template-columns: auto auto auto;
   align-items: center;
-  gap: 6px;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+.end-row {
+  display: contents;
+}
+.end-row > :first-child {
+  justify-self: center;
+}
+.end-label {
+  color: var(--soft);
+  font-weight: 800;
+  font-size: 16px;
+}
+.end-row strong {
+  font-weight: 900;
+  font-size: 18px;
+  justify-self: end;
+  white-space: nowrap;
+}
+.flag-icon {
+  display: inline-block;
+  position: relative;
+  width: 14px;
+  height: 18px;
+  flex: none;
+  border-left: 3px solid currentColor;
+  box-sizing: border-box;
+}
+.flag-icon::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 1px;
+  border-left: 11px solid var(--honey);
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
 }
 .end-title {
   font-weight: 900;
@@ -970,6 +1002,10 @@ button:disabled {
 }
 
 /* A problem came back: what it meant, a moment, a tap to skip. */
+.screen.moment {
+  /* The busy scene behind steps back, so the card reads at a glance. */
+  background: rgba(10, 6, 30, 0.55);
+}
 .moment-card {
   display: flex;
   flex-direction: column;
@@ -977,18 +1013,26 @@ button:disabled {
   gap: 8px;
   padding: 18px 34px;
   border-radius: 30px;
-  background: var(--panel);
-  box-shadow: 0 0 0 2px var(--panel-edge) inset, 0 0 50px rgba(255, 210, 92, 0.3);
+  background: linear-gradient(#2c1d5e, #1d1342);
+  box-shadow: 0 0 0 3px rgba(255, 220, 160, 0.55) inset, 0 0 50px rgba(255, 210, 92, 0.35), 0 10px 0 rgba(0, 0, 0, 0.35);
   color: var(--cream);
-  animation: rise 240ms ease-out both;
+  animation: pop-in 180ms ease-out both;
 }
 .moment-card.soft {
-  box-shadow: 0 0 0 2px rgba(200, 210, 255, 0.4) inset, 0 0 40px rgba(180, 190, 255, 0.2);
+  background: linear-gradient(#262a5c, #1a1c44);
+  box-shadow: 0 0 0 3px rgba(200, 215, 255, 0.5) inset, 0 0 40px rgba(170, 190, 255, 0.25), 0 10px 0 rgba(0, 0, 0, 0.35);
+}
+@keyframes pop-in {
+  from {
+    transform: scale(0.86);
+  }
+  to {
+    transform: scale(1);
+  }
 }
 .moment-art {
   width: 96px;
   height: 96px;
-  animation: pop 500ms ease-out both;
 }
 .moment-word {
   font-weight: 900;
