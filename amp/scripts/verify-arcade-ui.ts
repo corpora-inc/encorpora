@@ -47,6 +47,9 @@ import { GLOBAL_RATE_LIMIT } from "../src/server/app";
 import { generateProblem } from "../src/math/engine";
 import type { SavedProblem } from "../src/server/repository";
 import { DEFAULT_VALUES } from "../src/rewards/variables";
+import { timeLimit } from "./lib/time-limit";
+
+timeLimit("arcade", 20);
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -524,7 +527,37 @@ async function problemPass(page: Page, name: string) {
   // Dive and play on, taking an upgrade at each level, until the game
   // asks: the sealed cache every third level, or rising again after a fall.
   const game = gameFrame(page);
-  await game.getByRole("button", { name: "DIVE" }).click();
+  const dive = game.getByRole("button", { name: "DIVE" });
+  await dive.click().catch(async (error: unknown) => {
+    // On CI's Linux runner (never on a Mac) the title's hint took this
+    // click (2026-12-19). Say where everything was, as drawn: the frame on
+    // the page, and inside it DIVE, the hint, and what is at DIVE's centre.
+    const frame = await page
+      .locator("[data-game-page] iframe")
+      .boundingBox()
+      .catch(() => null);
+    const inside = await dive
+      .evaluate((button) => {
+        const box = (element: Element | null) => {
+          if (!element) return "none";
+          const { x, y, width, height } = element.getBoundingClientRect();
+          return [x, y, width, height].map(Math.round).join(",");
+        };
+        const { x, y, width, height } = button.getBoundingClientRect();
+        const top = document.elementFromPoint(x + width / 2, y + height / 2);
+        return {
+          viewport: `${innerWidth}x${innerHeight}`,
+          button: box(button),
+          hint: box(document.querySelector(".hz-hint")),
+          modal: box(button.closest(".hz-modal")),
+          atCentre: top ? `${top.tagName}.${top.className}` : "none",
+        };
+      })
+      .catch(() => null);
+    throw new Error(
+      `${name}: DIVE was not clickable; frame ${JSON.stringify(frame)}; inside the frame ${JSON.stringify(inside)}\n${(error as Error).message}`,
+    );
+  });
   const seal = game.locator("button.hz-seal-offer");
   const rise = game.getByRole("button", { name: "RISE AGAIN" });
   const upgrade = game.locator(".hz-open button.hz-card:not(.hz-sealed)");
@@ -828,3 +861,6 @@ try {
   await browser.close();
   await fixture.close();
 }
+// Every case passed (a failure above has already thrown): leave now, whatever
+// handle a close left open, as the other fixture checks do.
+process.exit(0);

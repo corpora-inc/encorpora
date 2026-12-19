@@ -20,6 +20,9 @@ import { chromium as rawChromium, type Page } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
 import { startShellFixture } from "./app-shell-fixture";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { timeLimit } from "./lib/time-limit";
+
+timeLimit("avatar studio", 20);
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -319,3 +322,6 @@ try {
   await browser.close();
   await fixture.close();
 }
+// Every case passed (a failure above has already thrown): leave now, whatever
+// handle a close left open, as the other fixture checks do.
+process.exit(0);

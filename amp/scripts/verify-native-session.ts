@@ -770,7 +770,8 @@ try {
     ).rows[0].birth_year,
     2016,
   );
-  await startTopic(page, "add-within-20");
+  // Over the bridge: every /api/v1 request in the browser is refused above.
+  await startTopic(page, "add-within-20", { native: true });
   await page.locator(".problem-stage").waitFor();
   assert.deepEqual(browserApiRequests, []);
   await mkdir(new URL("../artifacts/native-session/", import.meta.url), {
