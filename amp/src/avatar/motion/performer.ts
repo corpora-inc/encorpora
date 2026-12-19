@@ -64,7 +64,9 @@ const tmpE = new THREE.Euler();
 const Y = new THREE.Vector3(0, 1, 0);
 const X = new THREE.Vector3(1, 0, 0);
 
-export type Shot = { focus: Focus; orbit: number; push: number; active: boolean };
+/** What the camera should frame: `focus` and how long it has held. A
+ * close shot of the feet or legs is the camera's to cut short (engine.ts). */
+export type Shot = { focus: Focus; orbit: number; push: number; active: boolean; held: number };
 
 function mergeFrame(dst: Frame, src: Frame, scale: number) {
   if (scale <= 0) return;
@@ -221,16 +223,14 @@ export class Performer {
   /** What the camera should frame. */
   shot(t: number): Shot {
     const p = this.playing;
-    if (!p || p.r.calm) return { focus: "full", orbit: 0, push: 0, active: false };
+    if (!p || p.r.calm) return { focus: "full", orbit: 0, push: 0, active: false, held: 0 };
     const local = t - p.start;
-    // Feet and legs are framed as the item lands, then the camera pulls
-    // back to see the whole child act.
-    const close = p.r.focus === "feet" || p.r.focus === "legs" ? Math.max(1.1, 0.45 * p.r.dur) : p.r.dur;
     return {
-      focus: local < close ? p.r.focus : "full",
+      focus: p.r.focus,
       orbit: p.r.orbit * Math.sin(Math.min(1, local / p.r.dur) * Math.PI),
       push: p.r.push,
       active: local < p.r.dur + 0.4,
+      held: local,
     };
   }
 

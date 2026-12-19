@@ -75,6 +75,13 @@ type Overlay = { kind: "flash" | "spotlight"; start: number; dur: number; color:
 const tmpV = new THREE.Vector3();
 const tmpV2 = new THREE.Vector3();
 const tmpBox = new THREE.Box3();
+const tmpA = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+const tmpC = new THREE.Vector3();
+const tmpD = new THREE.Vector3();
+const tmpLine = new THREE.Line3();
+/** How long a wide stage holds its close-up of the feet or legs, seconds. */
+const CLOSE_S = 0.35;
 
 /** What a slot changed between two outfits, first in the catalog's order. */
 function changedSlot(before: Outfit | null, after: Outfit): Slot | null {
@@ -427,7 +434,9 @@ export class AvatarView {
     const base = this.base;
     const character = this.character;
     if (!base || !character || this.kind !== "studio") return;
-    const shot = this.reduced ? { focus: "full" as Focus, orbit: 0, push: 0, active: false } : this.performer.shot(this.now);
+    const shot = this.reduced
+      ? { focus: "full" as Focus, orbit: 0, push: 0, active: false, held: 0 }
+      : this.performer.shot(this.now);
     const tanV = Math.tan((this.camera.fov * Math.PI) / 360);
     const aspect = this.camera.aspect;
     const fit = (height: number) => Math.max(height / 2 / tanV, (height * 0.45) / (tanV * aspect));
@@ -437,8 +446,14 @@ export class AvatarView {
     let target = tmpV.copy(base.target);
     let dist = base.dist;
     let lift = 0;
+    // The child wants to see the face react to new shoes. A tall stage
+    // frames feet to face, the face at the top; a wide one can't, so it
+    // cuts in close for a moment and pulls back to the whole child.
+    const tall = aspect < 0.9;
+    const focus: Focus =
+      (shot.focus === "feet" || shot.focus === "legs") && !tall && shot.held > CLOSE_S ? "full" : shot.focus;
     if (shot.active)
-      switch (shot.focus) {
+      switch (focus) {
         case "head":
           target = world("eyes", tmpV).add(tmpV2.set(0, 0.04, 0));
           dist = fit(0.78);
@@ -449,15 +464,25 @@ export class AvatarView {
           dist = fit(1.12);
           break;
         case "legs":
-          target = world("kneeL", tmpV).add(world("kneeR", tmpV2)).multiplyScalar(0.5).add(tmpV2.set(0, 0.06, 0));
-          dist = fit(0.95);
-          lift = 0.08;
+        case "feet": {
+          if (tall) {
+            const feet = world("footL", tmpV).add(world("footR", tmpV2)).multiplyScalar(0.5);
+            const top = world("eyes", tmpV2).y + 0.14;
+            const bottom = feet.y - 0.05;
+            target = feet.setY((top + bottom) / 2);
+            dist = fit((top - bottom) * 1.04);
+            lift = 0.1;
+          } else if (focus === "legs") {
+            target = world("kneeL", tmpV).add(world("kneeR", tmpV2)).multiplyScalar(0.5).add(tmpV2.set(0, 0.06, 0));
+            dist = fit(0.95);
+            lift = 0.08;
+          } else {
+            target = world("footL", tmpV).add(world("footR", tmpV2)).multiplyScalar(0.5).add(tmpV2.set(0, 0.13, -0.04));
+            dist = fit(0.72);
+            lift = 0.14;
+          }
           break;
-        case "feet":
-          target = world("footL", tmpV).add(world("footR", tmpV2)).multiplyScalar(0.5).add(tmpV2.set(0, 0.13, -0.04));
-          dist = fit(0.72);
-          lift = 0.14;
-          break;
+        }
         case "friend":
           target = world("eyes", tmpV).add(world("friend", tmpV2)).multiplyScalar(0.5);
           dist = fit(0.95);
@@ -470,12 +495,18 @@ export class AvatarView {
         default:
           break;
       }
-    if (shot.active && shot.focus !== "full" && shot.focus !== "wide") {
+    if (shot.active && focus !== "full" && focus !== "wide") {
       target.y -= hop * 0.7;
       dist = Math.min(base.dist * 1.1, dist);
     }
     // A purchase pushes in; a close shot is already close.
-    if (shot.active) dist *= 1 - (shot.focus === "full" || shot.focus === "wide" ? shot.push : Math.min(0.08, shot.push));
+    if (shot.active) dist *= 1 - (focus === "full" || focus === "wide" ? shot.push : Math.min(0.08, shot.push));
+    // Any shot that isn't a close-up keeps the whole head in, the face in
+    // the top of the frame: a push on a wide stage would crop it.
+    if (focus !== "feet" && focus !== "legs" && focus !== "head") {
+      const crown = world("crown", tmpC).y + 0.08;
+      target.y = Math.max(target.y, crown - dist * tanV);
+    }
     const cam = this.cam;
     const h = shot.active ? 0.3 : 0.5;
     cam.target.x = follow(cam.target.x, target.x, h, dt);
@@ -488,6 +519,23 @@ export class AvatarView {
     dir.y += cam.lift;
     dir.normalize();
     this.camera.position.copy(cam.target).addScaledVector(dir, cam.dist);
+    // Never inside or against the child, whatever it does (a hop, a turn,
+    // a lean toward the lens): back the camera off along its line until it
+    // clears the body.
+    const clear = character.height * 0.26 + 0.22;
+    const pelvis = character.puppet.bones.pelvis.getWorldPosition(tmpA);
+    const head = character.puppet.bones.head.getWorldPosition(tmpB);
+    const friend = character.puppet.friend ? world("friend", tmpD) : null;
+    for (let i = 0; i < 4; i++) {
+      const pos = this.camera.position;
+      const gap = tmpLine.set(pelvis, head).closestPointToPoint(pos, true, tmpC).distanceTo(pos) - clear;
+      // A companion flying around the child never brushes the lens.
+      const flyBy = friend ? friend.distanceTo(pos) - character.height * 0.4 : 1;
+      const short = -Math.min(gap, flyBy);
+      if (short <= 0) break;
+      cam.dist += short + 0.01;
+      pos.copy(cam.target).addScaledVector(dir, cam.dist);
+    }
     this.camera.lookAt(cam.target);
     this.camera.near = Math.max(0.05, cam.dist * 0.05);
     this.camera.updateProjectionMatrix();

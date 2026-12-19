@@ -153,21 +153,27 @@ async function main() {
     const per = Number(params.get("per") ?? 22);
     const page = Number(params.get("page") ?? 0);
     const frames = Number(params.get("frames") ?? 8);
-    const list = gestures.filter((g) => g.pools.length).slice(page * per, page * per + per);
+    // `only=shoes.heel-click,top.twirl` films just those; `w` and `h` set
+    // the stage's shape (the phone's pinned stage is wider than tall).
+    const only = params.get("only")?.split(",");
+    const w = Number(params.get("w") ?? 150);
+    const h = Number(params.get("h") ?? 220);
+    const playable = gestures.filter((g) => g.pools.length);
+    const list = only ? playable.filter((g) => only.includes(g.id)) : playable.slice(page * per, page * per + per);
     for (const [j, g] of list.entries()) {
-      const i = page * per + j;
+      const i = only ? playable.indexOf(g) : page * per + j;
       const cue = cueFor(g, i);
       row(`${g.id} · ${g.name} · ${cue.kind}${cue.rarity ? ` ${cue.rarity}` : ""}`);
       const strip = document.createElement("div");
       strip.className = "strip";
       root.append(strip);
-      const view = offscreen(personFor(g, i), "studio", 150, 220, i + 1);
+      const view = offscreen(personFor(g, i), "studio", w, h, i + 1);
       film(view, 0.4, [], []);
       view.play(cue);
       const reaction = view.performer.current!;
       const dur = reaction.dur;
       const at = Array.from({ length: frames }, (_, k) => ((k + 0.5) / frames) * dur);
-      const cells = at.map((t) => cell(150, 220, `${t.toFixed(2)} s`, strip));
+      const cells = at.map((t) => cell(w, h, `${t.toFixed(2)} s`, strip));
       film(view, dur + 0.05, at, cells);
       const info = document.createElement("p");
       info.className = "info";
