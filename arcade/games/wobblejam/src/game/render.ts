@@ -26,6 +26,8 @@ export type Scene = {
   readonly names: boolean
   /** Draw the child's ring and badge (not on the title's attract round). */
   readonly hasChild: boolean
+  /** The lowest a tower's number may hide: below the HUD's strip. */
+  readonly ceiling: number
   readonly calm: boolean
 }
 
@@ -509,12 +511,13 @@ export class Renderer {
       const v = this.vis[c.id] as Vis
       const [la] = toAxes(view.turned, c.lx, c.ly)
       const bx = px + Math.max(-1.2, Math.min(1.2, la * 1.5)) * (h - r * 2.35)
-      const by = py - h - s * 0.32
       const n = score(c)
       const mine = c.id === scene.child && scene.hasChild
+      const size = Math.max(11, Math.min(18, s * 0.42)) * (mine ? 1.15 : 1)
+      // A tower taller than the screen keeps its number in sight, below the HUD (and the crown above it).
+      const by = Math.max(py - h - s * 0.32, scene.ceiling + size * (c.id === lead ? 2.4 : 1))
       if (n > 0 || mine) {
         const text = String(n)
-        const size = Math.max(11, Math.min(18, s * 0.42)) * (mine ? 1.15 : 1)
         g.font = `900 ${size}px system-ui, sans-serif`
         const tw = g.measureText(text).width + size * 0.8
         g.fillStyle = mine ? "#fff6c9" : "rgba(255,255,255,0.92)"

@@ -455,6 +455,11 @@ button:disabled {
 
 .screen.home {
   justify-content: space-between;
+  /* The whole scene is a Play button: a touch anywhere but a button falls through to it. */
+  pointer-events: none;
+}
+.screen.home button {
+  pointer-events: auto;
 }
 .home-top {
   align-self: flex-end;

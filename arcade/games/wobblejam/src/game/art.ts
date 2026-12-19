@@ -177,7 +177,8 @@ export class JellySprites {
 
 /** Height of the i-th jelly in a tower (they press down a little as the tower grows). */
 export function layerHeight(i: number, unit: number): number {
-  return (unit * 0.27) / (1 + i / 55)
+  // Each jelly a little thinner than the one below: a tall tower stays on screen.
+  return (unit * 0.27) / (1 + i / 24)
 }
 
 // ─── Trays and toppers ───────────────────────────────────────────────────────

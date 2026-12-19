@@ -328,6 +328,7 @@ export class Round {
         time: this.time,
         dt: this.scenery ? 0 : this.lastDt,
         names: s.phase === "count" && this.kind === "play",
+        ceiling: this.kind === "attract" ? frame.top - 50 : frame.top,
         hasChild: this.kind === "play",
         calm: this.calm(),
       },
