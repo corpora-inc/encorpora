@@ -233,6 +233,11 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
   // In front: the glass walls, a rim, light streaks.
   f.lineJoin = "round"
   f.lineCap = "round"
+  // A soft dark edge first, so the glass reads on a bright sky as well as a dark room.
+  tracePath(f, pts, s, -0.05)
+  f.lineWidth = WALL * s + Math.max(2, 0.1 * s)
+  f.strokeStyle = jar.id === "teacup" ? "rgba(150, 70, 120, 0.45)" : "rgba(10, 0, 30, 0.25)"
+  f.stroke()
   tracePath(f, pts, s, -0.05)
   f.lineWidth = WALL * s
   if (glass === "rainbow") {
@@ -293,11 +298,14 @@ export function jarLayers(jar: Jar, glass: GlassId, scale: number): JarLayers {
     f.lineTo((jar.width + 0.02) * s, 0.05 * s)
     f.stroke()
     // The handle.
-    f.strokeStyle = look.edge
-    f.lineWidth = 0.34 * s
     f.beginPath()
     f.moveTo((jar.width - 0.25) * s, 2.2 * s)
     f.bezierCurveTo((jar.width + 1.5) * s, 1.8 * s, (jar.width + 1.6) * s, 6.2 * s, (jar.width - 0.8) * s, 6.6 * s)
+    f.strokeStyle = "rgba(150, 70, 120, 0.45)"
+    f.lineWidth = 0.34 * s + Math.max(2, 0.1 * s)
+    f.stroke()
+    f.strokeStyle = look.edge
+    f.lineWidth = 0.34 * s
     f.stroke()
     f.strokeStyle = "rgba(255,255,255,0.7)"
     f.lineWidth = 0.07 * s
@@ -463,15 +471,30 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
     sky.addColorStop(1, "#24163d")
     g.fillStyle = sky
     g.fillRect(0, 0, w, h)
-    g.fillStyle = "rgba(90, 70, 140, 0.55)"
-    for (let i = 0; i < 10; i++) {
-      const x = rand(i) * w
-      const y = rand(i + 11) * h * 0.35
-      const r = 30 + rand(i + 2) * 50
-      g.beginPath()
-      g.arc(x, y, r, 0, TAU)
-      g.fill()
+    // Two banks of storm cloud across the top: billows lit from above, dark beneath.
+    const bank = (base: number, size: number, top: string, under: string, seed: number) => {
+      const step = size * 0.9
+      g.save()
+      g.shadowColor = "rgba(10, 4, 30, 0.5)"
+      g.shadowBlur = size * 0.4
+      for (let x = -size + (rand(seed) - 0.5) * step; x < w + size; x += step * (0.7 + rand(x + seed) * 0.5)) {
+        const r = size * (0.7 + rand(x * 0.3 + seed) * 0.6)
+        const y = base - rand(x + seed * 3) * size * 0.5
+        const fill = g.createLinearGradient(0, y - r, 0, y + r)
+        fill.addColorStop(0, top)
+        fill.addColorStop(1, under)
+        g.fillStyle = fill
+        g.beginPath()
+        g.arc(x, y, r, 0, TAU)
+        g.fill()
+      }
+      g.fillStyle = under
+      g.fillRect(0, 0, w, base)
+      g.restore()
     }
+    const cloud = Math.max(40, Math.min(w, h) * 0.13)
+    bank(h * 0.05, cloud * 1.2, "#3a2c66", "#22173f", 3)
+    bank(h * 0.0, cloud, "#5a4a92", "#2e2152", 17)
     g.strokeStyle = "rgba(180, 190, 255, 0.18)"
     g.lineWidth = 1.2
     for (let i = 0; i < 70; i++) {
