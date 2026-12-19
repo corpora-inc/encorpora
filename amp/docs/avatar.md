@@ -9,14 +9,15 @@ A learner's avatar is drawn from what they wear: one item per slot, from the sha
 | Catalog | `src/rewards/catalog.ts` | ids, slots, prices, and a style-free art description: a shape family, colours, a trim, a glow level 0–3 |
 | Outfit | `src/rewards/outfit.ts` | an equipped set → what to draw; defaults for the body slots; try-on |
 | Look | `src/avatar/looks/<id>/` | how every shape, colour, trim and glow is drawn: the character, an item alone, the stages, the lighting, quality tiers, and a flat 2D half |
-| Engine | `src/avatar/engine.ts` | one WebGL renderer for the page, views, the frame loop, the tier probe, item thumbnails |
+| Motion | `src/avatar/motion/` | the reaction library, the chooser, idle moods and moments, the performer (FK, IK, gaze, blinks, springs), light accents. Look-independent |
+| Engine | `src/avatar/engine.ts` | one WebGL renderer for the page, views, the frame loop, the tier probe, item thumbnails, each view's camera and item arrivals |
 | Web | `src/web/features/avatar/` | `AvatarFigure` (any size; `flat` draws without WebGL, for practice's badge), `ItemThumb`, the studio |
 
 The catalog never names a look, and a look never names a price. Art palettes live under `src/avatar/`, outside `src/web/` and its colour-token rule: they are pictures, not interface roles.
 
 ## Swapping the look
 
-`src/avatar/look.ts` is the interface: `AvatarLook` (three.js) and `FlatLook` (canvas 2D). `src/avatar/registry.ts` lists the looks and names `currentLook`. A new look is a folder implementing both halves for every shape, trim and glow level in the catalog, and one line in the registry. Nothing else changes: the catalog, outfits, the engine, the studio and the tests read the interface. The contact sheet (`npx tsx scripts/avatar-sheet.ts`) draws every item and six outfits through the current look; review it before a swap.
+`src/avatar/look.ts` is the interface: `AvatarLook` (three.js) and `FlatLook` (canvas 2D). A look's character hands the motion system a `Puppet`: named bones, limb lengths, the anchors a hand reaches or an eye looks at, a face it can set, the parts that swing on springs, and each slot's parts. `src/avatar/registry.ts` lists the looks and names `currentLook`. A new look is a folder implementing both halves for every shape, trim and glow level in the catalog, and one line in the registry. Nothing else changes: the catalog, outfits, the engine, the studio and the tests read the interface. The contact sheet (`npx tsx scripts/avatar-sheet.ts`) draws every item and six outfits through the current look; review it before a swap.
 
 Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-coloured children at blue hour, lit by lanterns. Rarity shows as light: rare items glow, epic items pulse and trail sparkles, legendary items carry moving light.
 
@@ -24,11 +25,24 @@ Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-co
 
 - **One renderer.** Every avatar on a page is a view with its own scene and camera. The engine draws each view into the one WebGL canvas in turn and copies it to the view's own 2D canvas. A badge and the studio cost one context.
 - **Only what is seen.** A view draws while it is on screen (IntersectionObserver) and the tab is visible. Badges and still views draw only when something changes.
-- **Reduced motion.** No idle motion, no hop: the avatar stands still, and a new item shows the happy face for a moment.
+- **Reduced motion.** No idle motion, no hop, no camera move: the avatar stands still, a change cross-fades, and a new item shows a happy face for a moment.
 - **Tiers.** A ten-frame probe (GPU-synced) picks high, medium or low: pixel ratio, particle counts, lit materials, point lights, antialiasing. Three seconds of frames over 45 ms step down a tier.
 - **Never blank.** The flat drawing paints first. Without WebGL, or when the context is lost, it stays.
 - **Bundle.** `three`, the engine and the look's 3D half are their own chunks, loaded on first use. The app's entry carries the studio's route and nothing more.
 - `window.__ampAvatar()` reports the tier, the probe and frame times.
+
+## Motion
+
+The avatar is a performer, not a loop (`src/avatar/motion/`).
+
+- **Reactions are composed.** A reaction is a gesture (about 85, in `library.ts`: each slot has its own, from admiring new shoes to tipping a hat, plus taps, spins and idle moments), a flourish (a bob, a hop, a spin, a jump, a show), an expression (17), light accents (a puff, a ring of light, a burst, confetti, rising sparkles, hearts, a flash, a spotlight), a camera shot and sound cues. Side, size and timing vary with a seed. They multiply into thousands of distinct reactions.
+- **Chosen, never canned** (`chooser.ts`). Never the gesture just played and none of the last six; a slot's own gestures weigh most; shapes narrow them (glasses get pushed up, a backpack's straps get tugged); a companion must be worn to be greeted. Energy runs from a common try-on (0) to a legendary purchase (5): a purchase is a step bigger than a try-on, and a legendary purchase gets the show, a flash, a spotlight and confetti. A seed replays a choice exactly.
+- **Alive between reactions** (`idle.ts`). Breathing, weight shifts, moods that drift every 12 to 28 seconds, blinks (some double), and unprompted moments at irregular gaps: a stretch, a glance at what was just put on, a foot tap, a yawn late in a long visit.
+- **The body** (`performer.ts`). Each frame: rest pose, idle under the reaction, forward kinematics for spine, head and arms, two-bone IK so the feet stay planted under the hips and hands reach the places a gesture names (a big head leans into its hand), the eyes on the pointer, a gesture's target, the viewer or a wander, the head following part way, and springs for hair, hats and companions.
+- **Touch.** Drag turns with inertia; a hard spin gets a dizzy or delighted answer; a tap on the head, body or feet gets its own; a mouse hovering draws the eyes.
+- **Staging** (`engine.ts`). The camera eases to what changed (feet for shoes, the head for hair and hats, back for a place) and returns; big moments orbit, a purchase pushes in. Hats, accessories, companions and auras leave before the new one arrives; each slot arrives its own way (a hat drops in, shoes land with a squash, a companion flies in, an aura grows); a new place opens like an iris.
+- **Sound.** Reactions name cues (`SoundCue`: pop, whoosh, pat, fanfare...) at their moments; `AvatarFigure`'s `onSound` hears them. No audio ships yet.
+- **Development page.** `/dev/avatar` on the development server: every look side by side in one outfit, any reaction by id or seed, as a try-on, wearing or a purchase, at any rarity, slot by slot, with reduced motion. Not in a build.
 
 ## The studio
 
@@ -42,5 +56,6 @@ Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-co
 ## Checks
 
 - `tests/avatar-catalog.test.ts`: catalog validation, the free starters, outfit rules, the studio's slots.
+- `tests/avatar-motion.test.ts`: the chooser (no repeats, seeds, slot, shape and rarity weighting, needs, reduced motion, variety over a hundred try-ons) and the rig on the current look (every gesture finite, visible, distinct, feet planted, back to rest; every hand reaches its place on every build; puppets for every build and hair).
 - `npm run test:avatar-ui`: the studio in a real browser, software WebGL, at 320, 390, 768 and 1280 px, light and dark: the avatar draws, try on → buy → wear → refresh → back and forward → time's up → practice, with no overflow, no small targets and no layout shift.
-- `npx tsx scripts/avatar-sheet.ts`: contact sheets and frame timing (`--perf`, `--soft` for software GL) in `artifacts/avatar/`.
+- `npx tsx scripts/avatar-sheet.ts`: contact sheets and frame timing (`--perf`, `--soft` for software GL) in `artifacts/avatar/`. `--modes reactions` films every gesture as a strip of frames on a manual clock; `idle`, `camera` (each slot's change) and `sizes` likewise. `#avatar-tier=low` in a page's address forces a tier.

@@ -75,19 +75,19 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
     group.add(mesh);
     return mesh;
   };
+  // Hanging hair swings on a spring (motion/performer.ts): it lags a
+  // turn of the head and falls toward the ground as the head tips.
+  let hanging = 0;
   const swaying = (g: THREE.BufferGeometry, m: THREE.Material, pivotY: number, amount = 1) => {
     const pivot = new THREE.Group();
+    pivot.name = `dangle:hair:${hanging++}`;
     pivot.position.y = pivotY;
     const mesh = new THREE.Mesh(g, m);
     mesh.position.y = -pivotY;
     pivot.add(mesh);
     group.add(pivot);
     rig.keep.add(pivot);
-    const phase = Math.random() * 6;
-    rig.tick.push((t) => {
-      pivot.rotation.x = Math.sin(t * 1.5 + phase) * 0.03 * amount;
-      pivot.rotation.z = Math.sin(t * 1.1 + phase) * 0.025 * amount;
-    });
+    rig.dangles.push({ node: pivot, kind: "swing", stiffness: 70, damping: 8, gain: 0.55 * amount, hang: 0.35 * amount, limit: 0.4 });
     return pivot;
   };
   const crown = (y: number, scale = 1) => {
@@ -264,16 +264,14 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
       const tail = curly(0.085, [0.88, 1.9, 0.88], 6);
       tail.translate(0, -0.13, 0);
       const pivot = new THREE.Group();
+      pivot.name = "dangle:ponytail";
       pivot.position.set(0, 0.1, -0.21);
       pivot.rotation.x = 0.45;
       const mesh = new THREE.Mesh(tail, tailMat);
       pivot.add(mesh);
       group.add(pivot);
       rig.keep.add(pivot);
-      rig.tick.push((t) => {
-        pivot.rotation.z = Math.sin(t * 1.4) * 0.12;
-        pivot.rotation.x = 0.45 + Math.sin(t * 2.1) * 0.05;
-      });
+      rig.dangles.push({ node: pivot, kind: "swing", stiffness: 38, damping: 4.5, gain: 1.1, hang: 0.75, limit: 0.9 });
       if (comet) {
         const sp = sparkles({
           count: 26 * context.settings.particles,

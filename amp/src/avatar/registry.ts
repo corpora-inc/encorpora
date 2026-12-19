@@ -25,5 +25,9 @@ const lantern: LookEntry = {
     import("./looks/lantern/flat").then((module) => module.lanternFlat),
 };
 
+/** Every look, for comparing them side by side (the development page). */
+export const looks: readonly LookEntry[] = [lantern];
+export const lookById = (id: string) => looks.find((look) => look.id === id);
+
 /** The look every avatar is drawn in. */
 export const currentLook: LookEntry = lantern;

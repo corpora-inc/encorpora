@@ -7,21 +7,33 @@ import * as THREE from "three";
 import { seeded } from "./shapes";
 
 let glowTexture: THREE.Texture | null = null;
-/** A soft round falloff, drawn once. */
+/** A soft round falloff, computed once (no canvas: it builds anywhere,
+ * tests included). */
 export function glowTex() {
   if (glowTexture) return glowTexture;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = 128;
-  const g = canvas.getContext("2d")!;
-  const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.18, "rgba(255,255,255,0.75)");
-  grad.addColorStop(0.45, "rgba(255,255,255,0.22)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 128);
-  glowTexture = new THREE.CanvasTexture(canvas);
+  const n = 128;
+  const data = new Uint8Array(n * n * 4);
+  // The same stops as a radial gradient: 1 → 0.75 → 0.22 → 0.
+  const stops: [number, number][] = [[0, 1], [0.18, 0.75], [0.45, 0.22], [1, 0]];
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const r = Math.min(1, Math.hypot(x + 0.5 - n / 2, y + 0.5 - n / 2) / (n / 2));
+      let a = 0;
+      for (let i = 1; i < stops.length; i++) {
+        const [r0, a0] = stops[i - 1]!;
+        const [r1, a1] = stops[i]!;
+        if (r <= r1) {
+          a = a0 + ((a1 - a0) * (r - r0)) / (r1 - r0);
+          break;
+        }
+      }
+      data.set([255, 255, 255, Math.round(a * 255)], (y * n + x) * 4);
+    }
+  glowTexture = new THREE.DataTexture(data, n, n);
   glowTexture.colorSpace = THREE.SRGBColorSpace;
+  glowTexture.magFilter = THREE.LinearFilter;
+  glowTexture.minFilter = THREE.LinearFilter;
+  glowTexture.needsUpdate = true;
   return glowTexture;
 }
 

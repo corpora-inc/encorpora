@@ -7,6 +7,8 @@
  *   npx tsx scripts/avatar-sheet.ts --hash "mode=one&outfit=hair-afro-black"
  *   npx tsx scripts/avatar-sheet.ts --perf               # frame timing
  *   npx tsx scripts/avatar-sheet.ts --soft               # software GL
+ *   npx tsx scripts/avatar-sheet.ts --modes reactions --pages 4
+ *                                       # every reaction, 22 to a page
  *
  * Shots go to artifacts/avatar/sheet-<mode>.png (`--out` to move them).
  */
@@ -27,7 +29,10 @@ await mkdir(out, { recursive: true });
 const soft = process.argv.includes("--soft");
 const perf = process.argv.includes("--perf");
 const custom = argument("hash", "");
-const modes = custom ? ["custom"] : argument("modes", "avatars,react,badges,flat,items").split(",");
+const pages = Number(argument("pages", "4"));
+const modes = (custom ? ["custom"] : argument("modes", "avatars,react,badges,flat,items").split(",")).flatMap((m) =>
+  m === "reactions" ? Array.from({ length: pages }, (_, i) => `reactions-${i}`) : [m],
+);
 
 const server = await createServer({
   configFile: join(here, "vite.config.ts"),
@@ -45,7 +50,7 @@ const browser = await secureChromium(rawChromium).launch({
 try {
   for (const mode of modes) {
     const page = await browser.newPage({
-      viewport: { width: mode === "items" ? 1280 : 1640, height: 900 },
+      viewport: { width: mode === "items" ? 1280 : mode.startsWith("reactions") ? 1560 : 1640, height: 900 },
       deviceScaleFactor: perf ? 1 : 2,
     });
     const errors: string[] = [];
@@ -53,9 +58,9 @@ try {
     page.on("console", (m) => {
       if (m.type() === "error" || m.type() === "warning") errors.push(m.text());
     });
-    const hash = custom || `mode=${mode}`;
+    const hash = custom || (mode.startsWith("reactions-") ? `mode=reactions&page=${mode.slice(10)}` : `mode=${mode}`);
     await page.goto(`http://127.0.0.1:${port}/#${hash}`);
-    await page.waitForFunction(() => window.__sheet?.ready || window.__sheet?.error, null, { timeout: 180_000 });
+    await page.waitForFunction(() => window.__sheet?.ready || window.__sheet?.error, null, { timeout: 600_000 });
     const error = await page.evaluate(() => window.__sheet.error);
     if (error) throw new Error(error);
     if (perf) await page.waitForTimeout(5000);

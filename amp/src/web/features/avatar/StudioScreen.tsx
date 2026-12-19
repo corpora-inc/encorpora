@@ -113,9 +113,16 @@ export function StudioScreen() {
     return outfit;
   }, [worn, trying]);
   const changed = outfitKey(shown) !== outfitKey(worn);
-  const [cheer, setCheer] = useState<Cheer>({ id: 0, size: "small" });
-  const celebrate = (size: Cheer["size"]) =>
-    setCheer((before) => ({ id: before.id + 1, size }));
+  const [cheer, setCheer] = useState<Cheer>({ id: 0, cue: { kind: "try" } });
+  // The avatar reacts to what changed: a try-on, wearing, a purchase
+  // (bigger), and how rare the item is (docs/avatar.md, "Motion").
+  const celebrate = (kind: "try" | "wear" | "buy", item: RewardItem) =>
+    setCheer((before) => ({
+      id: before.id + 1,
+      cue: { kind, slot: item.slot, rarity: item.rarity, shape: item.art.shape },
+    }));
+  // The item just bought: wearing it next is the purchase's moment.
+  const purchased = useRef<string | null>(null);
 
   const priceOf = useMemo(
     () =>
@@ -152,7 +159,8 @@ export function StudioScreen() {
       }),
     onSuccess: ({ equipped }, item) => {
       worePut(equipped);
-      if (item) celebrate("big");
+      if (item) celebrate(purchased.current === item.id ? "buy" : "wear", item);
+      purchased.current = null;
     },
     onError: (error) => errors.report(error, "put that on"),
   });
@@ -171,6 +179,7 @@ export function StudioScreen() {
     },
     onSuccess: (bought, item) => {
       requests.current.delete(item.id);
+      purchased.current = item.id;
       setState((before) =>
         before.enabled
           ? {
@@ -200,7 +209,7 @@ export function StudioScreen() {
     );
   const tryOn = (item: RewardItem) => {
     setTrying((before) => ({ ...before, [slot]: item.id }));
-    celebrate("small");
+    celebrate("try", item);
   };
   const reset = () => setTrying({});
   const label = (s: string) =>
