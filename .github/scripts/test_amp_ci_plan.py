@@ -819,3 +819,20 @@ def test_a_file_longer_than_a_shared_shard_runs_alone():
     # The last shard is never given away: every other file still has one.
     assert split(['tests/a.test.ts', 'tests/b.test.ts'], {'tests/a.test.ts': 900}, 600, 2) == [
         ['tests/a.test.ts'], ['tests/b.test.ts']]
+
+
+@pytest.mark.parametrize('path', ['arcade/kit/src/host.ts', 'arcade/kit/src/manifest.ts', 'arcade/kit/bin/shelf.ts'])
+def test_an_arcade_kit_change_runs_amps_checks(path):
+    """AMP carries a copy of the kit's host side: a kit change is AMP runtime code."""
+    for quick in (False, True):
+        result = plan([path], quick=quick)
+        assert result['affected'] and result['typecheck'] and result['build'], result
+        assert 'tests/no-dynawalla.test.ts' in result['core'], result
+        assert 'tests/rewards-shelf.test.ts' in result['core'], result
+        assert 'tests/rewards-games.integration.ts' in result['database'], result
+    assert plan([path]) == plan(['amp/src/arcade-kit/' + path.removeprefix('arcade/kit/')])
+
+
+def test_the_rest_of_the_arcade_leaves_amp_alone():
+    for path in ('arcade/games/flip-canyon/src/main.ts', 'arcade/devhost/src/server.ts', 'arcade/README.md'):
+        assert not plan([path])['affected'], path

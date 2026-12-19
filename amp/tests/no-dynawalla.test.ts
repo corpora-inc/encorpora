@@ -2,7 +2,9 @@
  * AMP builds from its own directory only. Nothing under `amp/` imports a
  * file from the repository's `dynawalla/` tree, bundles one, or records a
  * hash of one, so a change in Dynawalla can never turn AMP's checks red
- * (docs/rewards.md, "Games").
+ * (docs/rewards.md, "Games"). Nothing under `src/` imports outside `amp/`
+ * at all: the images build from `amp/` alone. The arcade kit's host side is
+ * a generated copy (`src/arcade-kit`), checked here to reach only itself.
  */
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
@@ -72,4 +74,52 @@ test("nothing under amp/ imports, bundles or hashes a file under dynawalla/", ()
         found.push(`${at}: imports ${spec}`);
   }
   assert.deepEqual(found, []);
+});
+
+/** An import or export statement's specifier, statement by statement: the
+ * kit's code has no semicolons and reads `value["from"]`. */
+const statementSpecifier =
+  /^\s*(?:import|export)\s[^"'`;]*?\bfrom\s*["']([^"'\n]+)["']|\bimport\(\s*["']([^"'\n]+)["']/gm;
+
+/** AMP's copy of the arcade kit's host side (`npm run vendor` in arcade/kit). */
+const kitCopy = join(amp, "src", "arcade-kit") + sep;
+
+test("nothing under amp/src imports a file outside amp/: the images build from amp/ alone", () => {
+  const found: string[] = [];
+  for (const path of files(join(amp, "src"))) {
+    if (path === self) continue;
+    const text = readFileSync(path, "utf8");
+    for (const [, spec] of text.matchAll(specifier))
+      if (
+        spec.startsWith(".") &&
+        !resolve(dirname(path), spec).startsWith(amp + sep)
+      )
+        found.push(`${relative(amp, path)}: imports ${spec}`);
+  }
+  assert.deepEqual(found, []);
+});
+
+test("the arcade kit's copy reaches only itself, never dynawalla/", () => {
+  const seen = new Set<string>();
+  const queue = readdirSync(kitCopy)
+    .filter((name) => name.endsWith(".ts"))
+    .map((name) => join(kitCopy, name));
+  assert.ok(queue.length > 0, "src/arcade-kit holds the kit's host side");
+  const outside: string[] = [];
+  while (queue.length > 0) {
+    const path = queue.shift()!;
+    if (seen.has(path)) continue;
+    seen.add(path);
+    const text = readFileSync(path, "utf8");
+    if (dynawallaPath.test(text))
+      outside.push(`${relative(amp, path)}: names a dynawalla/ path`);
+    for (const [, statement, dynamic] of text.matchAll(statementSpecifier)) {
+      const spec = (statement ?? dynamic)!;
+      const target = resolve(dirname(path), spec);
+      if (!spec.startsWith(".") || !target.startsWith(kitCopy))
+        outside.push(`${relative(amp, path)}: imports ${spec}`);
+      else queue.push(target);
+    }
+  }
+  assert.deepEqual(outside, []);
 });

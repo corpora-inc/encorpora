@@ -1,26 +1,9 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useParams, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { z } from "zod";
-import { request } from "../../lib/api";
 import { skillCatalogOptions } from "../../lib/learning-view";
-import { filmClock, mountFilmPlayer } from "../../../../film/player";
-import { FocusDialog } from "../../FocusDialog";
-import { ReportForm } from "../../ReportForm";
-import { useSessionOrNull } from "../../lib/session";
-import { useFamilyCache } from "../../lib/family-cache";
-import { useCurrentLearner } from "../../learner-store";
-import { nativeRuntime } from "../../native-runtime";
-import {
-  filmFlagBody,
-  filmNoteAllowed,
-  filmReportReasons,
-  type FilmMoment,
-} from "./film-flag";
-import { filmDocumentTitle, lessonFilmOptions } from "./lesson-film";
+import { lessonFilmOptions } from "./lesson-film";
+import { LessonFilmPlayer } from "./LessonFilmPlayer";
 import { Loading } from "../../ui/Loading";
-import { noteHelp } from "../../lib/help-events";
-import { attendWhilePlaying, useHelpSurface } from "../../lib/use-help";
 import {
   closesBack,
   closeTo,
@@ -29,7 +12,6 @@ import {
   type ClosingRouter,
 } from "../../lib/return-to";
 import { OWN_MAP, skillOnMap } from "../../nav/map-sheet";
-import "./film-route.css";
 
 /** Where the film was opened (the entry before it in this tab's history):
  * a path inside this app, never a film itself (lib/return-to.ts). */
@@ -79,7 +61,6 @@ export function FilmScreen() {
   // app records each entry's predecessor, lib/return-to.ts), else its own
   // lesson. Closing goes Back there (closeTo).
   const opener = previousEntry(router.history.location.state);
-  const host = useRef<HTMLDivElement>(null);
   const metadata = useQuery(lessonFilmOptions(templateId));
   // The current server decides which edition is published, even in an older open tab.
   const film = metadata.data?.lesson.film;
@@ -93,138 +74,45 @@ export function FilmScreen() {
   const ready = !!film && (!!opener || !!film.skill || !catalog.isPending);
   const way = filmReturn(opener, skill);
   const back = way.href;
-  const problemId = problem;
-  // "Report this film": the moment the flag was pressed, while its sheet is
-  // open over the paused film.
-  const [reporting, setReporting] = useState<FilmMoment | null>(null);
-  const session = useSessionOrNull();
-  const family = useFamilyCache(session?.accountId ?? null);
-  const chosen = useCurrentLearner();
-  // A learner's session is for one learner: the one chosen, else its only one.
-  const learners = family?.learners.filter((entry) => !entry.deletedAt) ?? [];
-  const learner =
-    learners.find((entry) => entry.id === chosen) ??
-    (learners.length === 1 ? learners[0]! : null);
-  // A film is help: opening it is recorded, and its time is video time,
-  // counted while it plays even without a touch.
-  useHelpSurface(!!film, "video", problemId);
-  useEffect(() => {
-    if (film)
-      noteHelp({
-        kind: "video",
-        source: sourceOf(back),
-        ref: templateId,
-        problemId,
-      });
-  }, [!!film, templateId, problemId]);
-  // Before the film paints, so the title never lags a frame behind it.
-  const filmTitle = film?.title;
-  useLayoutEffect(() => {
-    if (!filmTitle) return;
-    const previous = document.title;
-    document.title = filmDocumentTitle(filmTitle);
-    return () => {
-      document.title = previous;
-    };
-  }, [filmTitle]);
-  useEffect(() => {
-    if (!film || !ready || !host.current) return;
-    let attending: (() => void) | null = null;
-    let played = false;
-    let completed = false;
-    // Its playback, once per opening: started, and played to the end.
-    const playback = (kind: "video_play" | "video_complete") =>
-      noteHelp({ kind, source: sourceOf(back), ref: templateId, problemId });
-    const dispose = mountFilmPlayer(host.current, {
-      ...film,
+  return (
+    <LessonFilmPlayer
+      templateId={templateId}
+      problemId={problem}
+      film={film}
+      ready={ready}
+      source={sourceOf(back)}
       // An overlay over where it was opened: ✕ closes to it, as the
       // browser's Back does.
-      close: {
+      close={{
         href: back,
         onClose: () => closeFilm(router, filmReturn(opener, skill)),
-      },
-      onPlayingChange: (playing) => {
-        attending?.();
-        attending = playing ? attendWhilePlaying() : null;
-        if (playing && !played) {
-          played = true;
-          playback("video_play");
-        }
-      },
-      onEnded: () => {
-        if (completed) return;
-        completed = true;
-        playback("video_complete");
-      },
-      // The native bridge has no report route; never offer one there.
-      ...(nativeRuntime ? {} : { report: setReporting }),
-    });
-    return () => {
-      attending?.();
-      dispose();
-    };
-  }, [film, ready, back, opener, skill, router, templateId, problemId]);
-  return (
-    <>
-      <main className="film-route" ref={host}>
-        {metadata.isPending || film ? (
-          <Loading>Opening lesson film…</Loading>
-        ) : (
-          <div className="film-unavailable">
-            <h1>Film unavailable</h1>
-            <p>
-              {metadata.isError
-                ? "The lesson could not load. Check your connection and retry."
-                : "You can read this problem type’s written lesson."}
-            </p>
-            {metadata.isError && (
-              <button onClick={() => void metadata.refetch()}>Retry</button>
-            )}
-            <a
-              href={back}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                event.preventDefault();
-                closeFilm(router, way);
-              }}
-            >
-              Close
-            </a>
-          </div>
-        )}
-      </main>
-      {reporting && film && (
-        <FocusDialog
-          className="report-dialog"
-          title="Report this film"
-          // Closing returns to the paused film; it never navigates.
-          close={() => setReporting(null)}
-        >
-          <ReportForm
-            label={`What’s wrong at ${filmClock(reporting.seconds)}?`}
-            reasons={filmReportReasons}
-            allowNote={filmNoteAllowed(session, learner)}
-            send={async (report, requestId) =>
-              request(
-                "/film-flags",
-                z.object({ id: z.string(), recorded: z.literal(true) }),
-                {
-                  token: session?.token ?? null,
-                  body: await filmFlagBody(
-                    { templateId, version: film.version, problemId },
-                    reporting,
-                    requestId,
-                    report,
-                  ),
-                },
-              )
-            }
-            thanks="Thank you. Your report was sent."
-            done={() => setReporting(null)}
-            what="film"
-          />
-        </FocusDialog>
+      }}
+    >
+      {metadata.isPending || film ? (
+        <Loading>Opening lesson film…</Loading>
+      ) : (
+        <div className="film-unavailable">
+          <h1>Film unavailable</h1>
+          <p>
+            {metadata.isError
+              ? "The lesson could not load. Check your connection and retry."
+              : "You can read this problem type’s written lesson."}
+          </p>
+          {metadata.isError && (
+            <button onClick={() => void metadata.refetch()}>Retry</button>
+          )}
+          <a
+            href={back}
+            onClick={(event) => {
+              if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+              event.preventDefault();
+              closeFilm(router, way);
+            }}
+          >
+            Close
+          </a>
+        </div>
       )}
-    </>
+    </LessonFilmPlayer>
   );
 }

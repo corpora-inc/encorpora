@@ -26,6 +26,9 @@
 export const SECONDS_PER_MINUTE = 60;
 export const MS_PER_SECOND = 1000;
 export const DAYS_PER_WEEK = 7;
+/** Room for the request around a game's save (its JSON is at most the
+ * kit's `SAVE_MAX_BYTES`). */
+export const BYTES_PER_KILOBYTE = 1024;
 /** How finely the adults' report rounds: minutes to a tenth, a share to a
  * thousandth. Display only. */
 export const REPORT_MINUTE_STEPS = 10;
@@ -338,9 +341,9 @@ const definitions = {
     unit: "yes or no",
     setBy: "adult",
     default: true,
-    inEffect: false,
+    inEffect: true,
     description:
-      "Whether a game may offer math problems. Not yet in effect: no game offers any.",
+      "Whether a game may offer math problems. No: a game's ask is answered unavailable, and the game plays on without one.",
     adult: {
       label: "Problems inside games",
       words: (on: boolean) =>
@@ -355,9 +358,20 @@ const definitions = {
     default: 10,
     min: 0,
     max: 100,
-    inEffect: false,
+    inEffect: true,
     description:
-      "The most problems a game may offer in one visit. Not yet in effect.",
+      "The most problems a game may offer in one visit to it. Past it, a game's ask is answered unavailable.",
+  },
+  "games.problemMaxSeconds": {
+    type: "integer",
+    unit: "seconds",
+    setBy: "fixed",
+    default: 900,
+    min: 60,
+    max: 3600,
+    inEffect: true,
+    description:
+      "While a learner works a problem a game asked for, the meter stops, for at most this long per problem.",
   },
   "games.secondsPerRightAnswer": {
     type: "integer",
@@ -367,9 +381,9 @@ const definitions = {
     min: 10,
     max: 1000,
     noneMeans: "the same as earn.secondsPerRightAnswer",
-    inEffect: false,
+    inEffect: true,
     description:
-      "Seconds a right answer inside a game adds. None: as in practice. Not yet in effect.",
+      "Seconds a right answer given over a paused game adds, in place of earn.secondsPerRightAnswer. None: as in practice. Every guard on an answer's pay applies the same.",
   },
   "games.dailyAwardSeconds": {
     type: "integer",
@@ -378,9 +392,9 @@ const definitions = {
     default: 600,
     min: 0,
     max: 3600,
-    inEffect: false,
+    inEffect: true,
     description:
-      "The most seconds a game's awards may add to a learner's bank in their day. The store caps awards by it; no game claims one yet.",
+      "The most seconds a game's awards may add to a learner's bank in their day. An award past it is refused as capped.",
   },
   "schedule.opens": {
     type: "choice",

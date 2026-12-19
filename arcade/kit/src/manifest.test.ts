@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { DEFAULT_BUDGET, budgetOf, burnRateOf, featuresOf, parseManifest } from "./manifest.ts"
+import { DEFAULT_BUDGET, ORIENTATIONS, STAGES, budgetOf, burnRateOf, featuresOf, onShelf, parseManifest } from "./manifest.ts"
 
 /** The smallest manifest that is valid. Each test breaks one thing. */
 const valid = () => ({
@@ -20,6 +20,7 @@ const valid = () => ({
   saves: false,
   multiplayer: "none",
   stage: "internal",
+  orientation: "any",
   problems: [],
   skus: {},
   awards: {},
@@ -153,6 +154,25 @@ test("an empty skus, awards or events is written out, and a missing one says exa
     assert.equal(problems.length, 1, problems.join())
     assert.match(problems[0] ?? "", new RegExp(`^${field} is missing: write "${field}": \\{\\} if the game`))
   }
+})
+
+test("orientation is written out, any, landscape or portrait, and a missing one says what to write", () => {
+  for (const orientation of ORIENTATIONS) assert.deepEqual(problemsOf({ ...valid(), orientation }), [])
+  assert.match(problemsOf({ ...valid(), orientation: "sideways" }).join(), /orientation must be one of: any, landscape, portrait/)
+  assert.match(problemsOf({ ...valid(), orientation: true }).join(), /orientation must be one of/)
+  const { orientation: _gone, ...rest } = valid()
+  assert.deepEqual(problemsOf(rest), ['orientation is missing: write "orientation": "any" if the game plays either way'])
+  const parsed = parseManifest({ ...valid(), orientation: "landscape" })
+  assert.equal(parsed.ok && parsed.manifest.orientation, "landscape")
+})
+
+test("a shelf carries internal, panel and released games: never the sample or a retired one", () => {
+  const shelved = STAGES.filter((stage) => {
+    const parsed = parseManifest({ ...valid(), stage })
+    assert.equal(parsed.ok, true, stage)
+    return parsed.ok && onShelf(parsed.manifest)
+  })
+  assert.deepEqual(shelved, ["internal", "panel", "released"])
 })
 
 test("stress is written out, true or false, and a missing one says what to write", () => {

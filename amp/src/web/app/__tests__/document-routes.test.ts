@@ -21,6 +21,7 @@ const NOT_DOCUMENTS: Record<string, string> = {
   // The development-only persona screen (router.tsx: import.meta.env.DEV)
   // is never in a production build.
   "/dev/personas": "development only",
+  "/learners/$learnerId/dev/game-problem": "development only",
 };
 
 /** An address for a route: each `$param` filled with a plausible id. A

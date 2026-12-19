@@ -25,6 +25,7 @@ const messages: Readonly<Record<string, string>> = {
   "daily-limit": "Today’s market time is used up. It opens again tomorrow.",
   "rewards-off": "Rewards are off right now. Practice is ready.",
   "game-not-found": "That game isn’t in the arcade.",
+  "game-not-running": "That game closed. Open it again from the arcade.",
   "already-owned": "That one is already yours. Choose it to wear it.",
   "not-owned": "That one isn’t yours yet. Its tile shows how to get it.",
   "item-not-found": "That item has left the market. Choose another.",
@@ -32,7 +33,7 @@ const messages: Readonly<Record<string, string>> = {
 };
 
 /** `request`, with the market's own words for the market's codes. */
-async function rewardsRequest<T>(
+export async function rewardsRequest<T>(
   path: string,
   schema: z.ZodType<T>,
   options: RequestOptions,
@@ -58,7 +59,7 @@ async function rewardsRequest<T>(
   }
 }
 
-const rewardsPath = (learnerId: string) =>
+export const rewardsPath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/rewards`;
 
 const endReason = z.enum([
@@ -83,6 +84,9 @@ const sessionSchema = z.object({
   ranOut: z.enum(["bank", "daily-limit"]).nullable(),
   graceSeconds: z.number().int().min(0).nullable(),
   checkInSeconds: z.number().int().positive(),
+  /** A problem open over the game: the seconds from the server's answer it
+   * still holds the meter stopped. Null: none open. */
+  problemHoldSeconds: z.number().int().min(0).nullable(),
 });
 export type MarketSession = z.infer<typeof sessionSchema>;
 
@@ -125,7 +129,7 @@ export type RewardsOn = Extract<RewardsState, { enabled: true }>;
 
 /** What a session request answers: the session (null once it closed), how
  * it ended if it just did, and the bank. */
-const sessionReply = z.object({
+export const sessionReply = z.object({
   session: sessionSchema.nullable(),
   ended: endReason.nullable(),
   balance: z.number().int().min(0),
@@ -143,8 +147,8 @@ const catalogSchema = z.object({
       starter: z.boolean(),
     }),
   ),
-  // The games the server meters come too; no screen reads them while the
-  // arcade's shelf is empty.
+  // The games the server meters come too; the arcade reads its own shelf
+  // (features/games/api.ts).
 });
 export type RewardsCatalog = z.infer<typeof catalogSchema>;
 

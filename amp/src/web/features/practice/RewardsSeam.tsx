@@ -9,6 +9,9 @@ type Props = {
   /** The answer on screen, once graded: with rewards on, the server's
    * answer carries the points it paid (`reward`). */
   outcome: { id: string; reward?: unknown } | null;
+  /** The badge opens the market when it may. False: a picture only (a
+   * problem over a paused game, which goes back to its game). */
+  way?: boolean;
 };
 
 /** Practice's points and the way to the market (features/market): fetched
@@ -33,9 +36,11 @@ export const preloadPracticePoints = points.preload;
 export function RewardsSeam({
   problemId,
   outcome,
+  way = true,
 }: {
   problemId: string;
   outcome: Props["outcome"];
+  way?: boolean;
 }) {
   const scope = usePracticeScope();
   const on =
@@ -56,5 +61,7 @@ export function RewardsSeam({
   if (settled.problemId !== problemId)
     setSettled({ problemId, shown: on && points.ready() });
   if (!settled.shown || !scope) return null;
-  return <points.Component learnerId={scope.learnerId} outcome={outcome} />;
+  return (
+    <points.Component learnerId={scope.learnerId} outcome={outcome} way={way} />
+  );
 }

@@ -55,42 +55,80 @@ export function useNow(active: boolean): number {
  * bank less what the server's rate has spent since its last answer, over
  * the rate; or the day's limit, if that is nearer. The count is only a
  * view: the server charges, and its next answer wins.
+ *
+ * It falls only while the server's meter runs: in a running session the
+ * learner is in, past what an open problem still holds
+ * (`problemHoldSeconds`). `local.held`: the page has asked the server to
+ * stop the meter and waits for its answer; nothing falls meanwhile.
+ * `counting` says whether it is falling now; `startsIn`, the seconds after
+ * the read at which it falls (null: not before the next answer).
  */
 export function timeLeftOf(
   on: RewardsOn,
   readAt: number,
   now: number,
-): { seconds: number | null; bank: number; grace: number | null } {
+  local: { held?: boolean } = {},
+): {
+  seconds: number | null;
+  bank: number;
+  grace: number | null;
+  counting: boolean;
+  startsIn: number | null;
+} {
   const open = on.session;
   const elapsed = Math.max(0, now - readAt) / MS_PER_SECOND;
-  if (!open) return { seconds: null, bank: on.balance, grace: null };
+  if (!open)
+    return {
+      seconds: null,
+      bank: on.balance,
+      grace: null,
+      counting: false,
+      startsIn: null,
+    };
   if (open.standing === "grace")
     return {
       seconds: 0,
       bank: 0,
       grace: Math.max(0, (open.graceSeconds ?? 0) - elapsed),
+      counting: false,
+      startsIn: null,
     };
-  const spending = open.standing === "running" && open.active;
-  const bank = Math.max(0, on.balance - (spending ? open.rate * elapsed : 0));
-  if (open.rate === 0) return { seconds: null, bank, grace: null };
+  const startsIn =
+    open.standing === "running" && open.active && !local.held
+      ? (open.problemHoldSeconds ?? 0)
+      : null;
+  const charged =
+    startsIn === null ? 0 : open.rate * Math.max(0, elapsed - startsIn);
+  const counting = startsIn !== null && elapsed >= startsIn;
+  const bank = Math.max(0, on.balance - charged);
+  if (open.rate === 0)
+    return { seconds: null, bank, grace: null, counting, startsIn };
   const limit =
     open.limitLeftSeconds === null
       ? Number.POSITIVE_INFINITY
-      : Math.max(
-          0,
-          open.limitLeftSeconds - (spending ? open.rate * elapsed : 0),
-        );
-  return { seconds: Math.min(bank, limit) / open.rate, bank, grace: null };
+      : Math.max(0, open.limitLeftSeconds - charged);
+  return {
+    seconds: Math.min(bank, limit) / open.rate,
+    bank,
+    grace: null,
+    counting,
+    startsIn,
+  };
 }
 
 /**
  * One market session as each of its screens runs it (docs/rewards.md, "The
  * meter"): the learner's state from the one cache, and a check-in now and
  * every `checkInSeconds`, saying where the learner is (`activity`) and
- * whether they are there (the page on screen). The server spends; this
- * only reports.
+ * whether they are there (the page on screen, and `here.active`: a game
+ * page says no while its game loads, is paused or has failed). The server
+ * spends; this only reports.
  */
-export function useMarketSession(learnerId: string, activity: string) {
+export function useMarketSession(
+  learnerId: string,
+  activity: string,
+  here: { active?: boolean; held?: boolean } = {},
+) {
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
@@ -98,7 +136,7 @@ export function useMarketSession(learnerId: string, activity: string) {
   const on = state.data?.enabled ? state.data : null;
   const open = on?.session ?? null;
   const visible = usePageVisible();
-  const active = visible;
+  const active = visible && (here.active ?? true);
   const now = useNow(!!open);
   const readAt = state.dataUpdatedAt;
 
@@ -155,13 +193,14 @@ export function useMarketSession(learnerId: string, activity: string) {
 
   // When this device's count reaches zero, ask the server at once rather
   // than at the next check-in.
-  const left = on ? timeLeftOf(on, readAt, now) : null;
-  const atRead = on ? timeLeftOf(on, readAt, readAt) : null;
+  const local = { held: here.held ?? false };
+  const left = on ? timeLeftOf(on, readAt, now, local) : null;
+  const atRead = on ? timeLeftOf(on, readAt, readAt, local) : null;
   const zeroAt =
     atRead?.grace != null
       ? readAt + Math.ceil(atRead.grace) * MS_PER_SECOND
-      : atRead?.seconds != null && open?.standing === "running" && open.active
-        ? readAt + Math.ceil(atRead.seconds) * MS_PER_SECOND
+      : atRead?.seconds != null && atRead.startsIn !== null
+        ? readAt + Math.ceil(atRead.startsIn + atRead.seconds) * MS_PER_SECOND
         : null;
   useEffect(() => {
     if (zeroAt === null || !sessionId) return;
@@ -271,7 +310,6 @@ export function SessionStatus({ view }: { view: MarketView }) {
     },
   });
   if (!on) return <RewardsOffNotice practice={practice} />;
-  const timeUp = !open && (on.ended === "bank" || on.ended === "daily-limit");
   const saveId = `${learnerId}-save-words`;
   const saveButton = (
     <Button
@@ -315,30 +353,43 @@ export function SessionStatus({ view }: { view: MarketView }) {
           />
         )}
       </section>
-      <Dialog open={timeUp} onOpenChange={back} title="Time’s up">
-        <div className={styles.timeUp}>
-          <p>
-            {on.ended === "daily-limit"
-              ? "That’s today’s market time. Your bank is saved for tomorrow."
-              : "You used all your time. Nice! Practice is right where you left it."}
-          </p>
-          <div className={styles.timeUpActions}>
-            <Button variant="primary" onClick={back}>
-              Return to practice
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <TimeUpNote view={view} />
       {errors.toast}
     </>
   );
 }
 
+/** When time runs out: "Time's up", kindly, and back to practice with the
+ * learner's place kept. Every screen of the market shows it, a game's
+ * page too (after the round's grace). */
+export function TimeUpNote({ view }: { view: MarketView }) {
+  const router = useRouter();
+  const { practice, on, open } = view;
+  const back = () => closeTo(router, practice, practice);
+  const timeUp =
+    !!on && !open && (on.ended === "bank" || on.ended === "daily-limit");
+  return (
+    <Dialog open={timeUp} onOpenChange={back} title="Time’s up">
+      <div className={styles.timeUp} data-time-up>
+        <p>
+          {on?.ended === "daily-limit"
+            ? "That’s today’s market time. Your bank is saved for tomorrow."
+            : "You used all your time. Nice! Practice is right where you left it."}
+        </p>
+        <div className={styles.timeUpActions}>
+          <Button variant="primary" onClick={back}>
+            Return to practice
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 /** The time left here: a countdown in fixed-width figures, or "Free here"
  * where nothing is spent, or the last round's grace. */
-function TimeLeft({ view }: { view: MarketView }) {
+export function TimeLeft({ view }: { view: MarketView }) {
   const left = view.left!;
-  const open = view.open!;
   if (left.grace !== null)
     return <Countdown seconds={left.grace} label="Last round" />;
   if (left.seconds === null)
@@ -351,9 +402,7 @@ function TimeLeft({ view }: { view: MarketView }) {
   return (
     <Countdown
       seconds={left.seconds}
-      label={
-        open.standing === "running" && open.active ? "Time left" : "Paused"
-      }
+      label={left.counting ? "Time left" : "Paused"}
     />
   );
 }

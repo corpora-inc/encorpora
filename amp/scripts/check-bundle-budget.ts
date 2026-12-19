@@ -140,7 +140,10 @@ const budget = {
    * 2026-12-16: 164,272 B, 22 B over 160.4 KB: the request helper's hook for
    * an answer that shows as it is written.
    * 2026-12-16: 164,333 B, +61 B: the document runtime leaves a public
-   * page's painted copy to the app (docs/seo.md, "First paint"). */
+   * page's painted copy to the app (docs/seo.md, "First paint").
+   * 2026-12-18: 164,333 B with practice's problem surface shared by a
+   * second host (features/practice/PracticeProblem.tsx) and the arcade's
+   * games wired to it: within 160.5 KB, so the budget stays. */
   pitchJs: 160.5 * KB,
   /** The global stylesheets, render-blocking everywhere (57 KB). */
   entryCss: 60 * KB,

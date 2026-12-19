@@ -17,6 +17,7 @@
   "saves": true,
   "multiplayer": "optional",
   "stage": "internal",
+  "orientation": "landscape",
   "problems": ["chest", "extend-time"],
   "skus": {
     "paint-lime": { "price": 120 },

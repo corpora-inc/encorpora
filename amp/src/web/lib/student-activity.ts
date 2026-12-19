@@ -34,8 +34,10 @@ type Surface =
   | "hint"
   | "video"
   | "example";
-/** What help is showing over the route, so its time is its own. */
-type HelpSurface = "lesson" | "hint" | "video" | "example";
+/** What is showing over the route, so its time is its own: help, or a
+ * practice problem over a paused game (features/practice-overlay), whose
+ * time is practice time. */
+type HelpSurface = "practice" | "lesson" | "hint" | "video" | "example";
 type Overlay = { surface: HelpSurface; problemId?: string; skillId?: string };
 /** Where the time goes now, or null to let it go uncounted. */
 type Destination = { url: string; token: string } | null;
@@ -73,7 +75,7 @@ const running = new Set<Watcher>();
 export function noteActiveProblem(problemId: string) {
   for (const clock of running) clock.noteProblem(problemId);
 }
-/** Help showing over the route, innermost last. */
+/** Help (or a practice problem) showing over the route, innermost last. */
 const overlays: Overlay[] = [];
 /** While help shows (a hint, a lesson, a video, a worked explanation), active
  * time counts under its surface, on its problem's skill: the same clock, idle

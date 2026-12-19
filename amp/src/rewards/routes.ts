@@ -3,6 +3,9 @@ import { z } from "zod";
 import type { Authenticator } from "../server/auth.js";
 import { ApiError, type Repository } from "../server/repository.js";
 import { ID_MAX } from "./catalog.js";
+import { GAME_ID } from "./shelf.js";
+import { SAVE_MAX_BYTES } from "../arcade-kit/contract.ts";
+import { BYTES_PER_KILOBYTE } from "./variables.js";
 import type { RewardStore } from "./store.js";
 
 /**
@@ -15,9 +18,18 @@ import type { RewardStore } from "./store.js";
  */
 export function registerRewardRoutes(
   app: FastifyInstance,
-  options: { repository: Repository; parent: Authenticator },
+  options: {
+    repository: Repository;
+    parent: Authenticator;
+    /** Rewards are offered somewhere (server/main.ts): the arcade's routes
+     * exist, its shelf empty without one. Otherwise they are not registered
+     * at all, so each answers as an unknown route does. */
+    arcade?: boolean;
+  },
 ) {
-  const params = z.strictObject({ learnerId: z.uuid() });
+  // The learner, from any route here; a game's routes name the game too
+  // (`game`, below).
+  const params = z.object({ learnerId: z.uuid() });
   const empty = z.strictObject({});
   const base = "/api/v1/learners/:learnerId/rewards";
   async function withRewards<T>(
@@ -85,5 +97,68 @@ export function registerRewardRoutes(
   app.post(`${base}/equipped`, (request) => {
     const { slot, itemId } = equip.parse(request.body);
     return withRewards(request, (r) => r.equip(slot, itemId));
+  });
+  if (!options.arcade) return;
+
+  // ─── The arcade (docs/rewards.md, "Games") ───────────────────────────────
+  const games = `${base}/games`;
+  const game = z.strictObject({
+    learnerId: z.uuid(),
+    gameId: z.string().max(ID_MAX).regex(GAME_ID),
+  });
+  const gameOf = (request: { params: unknown }) =>
+    game.parse(request.params).gameId;
+  /** The shelf this learner sees: each game's name, picture and rate. */
+  app.get(games, (request) => withRewards(request, (r) => r.arcade()));
+  /** One game as its page starts it. */
+  app.get(`${games}/:gameId`, (request) =>
+    withRewards(request, (r) => r.game(gameOf(request))),
+  );
+  const name = z.string().min(1).max(ID_MAX);
+  /** A declared sku, bought with banked time at the manifest's price. */
+  app.post(`${games}/:gameId/spend`, (request) => {
+    const body = z
+      .strictObject({ requestId: z.uuid(), sku: name })
+      .parse(request.body);
+    return withRewards(request, (r) =>
+      r.spendInGame({ gameId: gameOf(request), ...body }),
+    );
+  });
+  /** A declared award, paid under its repeat rule and the day's cap. */
+  app.post(`${games}/:gameId/award`, (request) => {
+    const { award } = z.strictObject({ award: name }).parse(request.body);
+    return withRewards(request, (r) =>
+      r.creditGameAward({ gameId: gameOf(request), award }),
+    );
+  });
+  /** The learner's save for the game. */
+  app.get(`${games}/:gameId/save`, (request) =>
+    withRewards(request, (r) => r.gameSave(gameOf(request))),
+  );
+  /** Store over a revision; a stale one is refused with the newer save. */
+  app.put(
+    `${games}/:gameId/save`,
+    { bodyLimit: SAVE_MAX_BYTES + BYTES_PER_KILOBYTE },
+    (request) => {
+      const body = z
+        .strictObject({
+          data: z.unknown(),
+          base: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+        })
+        .parse(request.body);
+      return withRewards(request, (r) =>
+        r.storeGameSave({ gameId: gameOf(request), ...body }),
+      );
+    },
+  );
+  /** The game asked for a problem: the meter stops while it is open. */
+  app.post(`${games}/:gameId/problem`, (request) => {
+    empty.parse(request.body ?? {});
+    return withRewards(request, (r) => r.openGameProblem(gameOf(request)));
+  });
+  /** The problem is done: the meter runs again. */
+  app.post(`${games}/:gameId/problem/end`, (request) => {
+    empty.parse(request.body ?? {});
+    return withRewards(request, (r) => r.closeGameProblem(gameOf(request)));
   });
 }

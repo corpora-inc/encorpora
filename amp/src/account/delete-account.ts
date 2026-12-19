@@ -250,6 +250,10 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // hold only a policy and its values, nothing about a person.
   amp_reward_sessions: "learner",
   amp_reward_terms: "none",
+  // The arcade's games (migration 0190): what a learner bought in a game
+  // and each game's save go with the learner.
+  amp_game_purchases: "learner",
+  amp_game_saves: "learner",
   amp_school_events: "place",
   amp_school_licenses: "place",
   amp_scope_settings: "place",
