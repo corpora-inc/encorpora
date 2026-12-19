@@ -34,6 +34,7 @@ import { Button } from "../../ui/Button";
 import { Checkbox } from "../../ui/Checkbox";
 import { Chips } from "../../ui/Chips";
 import { Form } from "../../ui/Form";
+import { Reveal } from "../../ui/Reveal";
 import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
 import { joinStudy } from "./api";
@@ -295,7 +296,14 @@ const places = Object.entries(pilotPlaces)
 /** The application. Sent, it is held in this browser and the person goes on
  * to the account step: signed out, the existing sign-up, which comes back
  * here; signed in, the sharing choice in this card. A learner under 18, or
- * who gives no age, is sent to a parent and can't go on. */
+ * who gives no age, is sent to a parent and can't go on.
+ *
+ * It asks one thing at a time (docs/research-join.md, "The page"): "I am"
+ * alone, then the questions that answer needs, in its words, opening under
+ * it. A learner gives their age next; only an adult learner is asked more.
+ * A question not asked yet, or no longer asked, is folded away with its
+ * answer kept (ui/Reveal), so changing "I am" keeps every answer that still
+ * applies, and nothing above what was just answered moves. */
 function ApplicationForm({
   initial,
   signedIn,
@@ -327,25 +335,49 @@ function ApplicationForm({
     started.current = true;
     trackJoin("start");
   };
+  const form = useRef<HTMLFormElement>(null);
   const learner = role === "learner";
+  /** A parent or an educator: they answer for their children or students. */
+  const adult = role !== null && !learner;
   const minor = learner && age !== null && !mayAgree("learner", age);
+  /** The questions every applicant who may go on answers. */
+  const rest = adult || (learner && age !== null && !minor);
   useEffect(() => {
     if (minor) trackJoin("ask-parent");
   }, [minor]);
 
+  const count = learner ? 1 : Number(learners.replace(/[,\s]/g, ""));
+  const missing: Partial<Record<Field, string>> = {};
+  if (!role) missing.role = "Choose one.";
+  if (learner && !age) missing.age = "Choose one.";
+  if (!learner && !(Number.isInteger(count) && count > 0 && count <= 100_000))
+    missing.learners = "Enter a number, like 2.";
+  if (!learner && !bands.length) missing.bands = "Choose at least one.";
+  if (!setting) missing.setting = "Choose one.";
+  if (!place) missing.place = "Choose one.";
+  /** Continue waits faintly until every required answer is in. */
+  const waiting = Object.keys(missing).length > 0;
+
   function submit(event: FormEvent) {
     event.preventDefault();
-    const count = learner ? 1 : Number(learners.replace(/[,\s]/g, ""));
-    const next: Partial<Record<Field, string>> = {};
-    if (!role) next.role = "Choose one.";
-    if (learner && !age) next.age = "Choose one.";
-    if (!learner && !(Number.isInteger(count) && count > 0 && count <= 100_000))
-      next.learners = "Enter a number, like 2.";
-    if (!learner && !bands.length) next.bands = "Choose at least one.";
-    if (!setting) next.setting = "Choose one.";
-    if (!place) next.place = "Choose one.";
-    setErrors(next);
-    if (Object.keys(next).length || !role || minor) return;
+    setErrors(missing);
+    if (waiting) {
+      // Asked early: each missing answer says so in its own line, and the
+      // first of them takes the focus, in view.
+      requestAnimationFrame(() => {
+        const first = form.current?.querySelector(
+          '[data-field-error], [aria-invalid="true"]',
+        );
+        const control = first?.matches("input")
+          ? first
+          : first?.querySelector<HTMLElement>(
+              'input, button:not([tabindex="-1"])',
+            );
+        (control as HTMLElement | null | undefined)?.focus();
+      });
+      return;
+    }
+    if (!role || minor) return;
     const parsed = joinApplicationSchema.safeParse({
       role,
       ...(learner ? { age } : {}),
@@ -373,62 +405,74 @@ function ApplicationForm({
   const whose = learner ? "you" : "they";
   return (
     <Form
+      ref={form}
       className={styles.form}
       onSubmit={submit}
       onChange={touched}
       data-join-study={JOIN_STUDY}
     >
-      <Group label="I am" error={errors.role}>
-        <Segmented
-          label="I am"
-          options={options(joinRoles)}
-          compact
-          value={role}
-          onChange={(value) => {
-            touched();
-            setRole(value);
-          }}
-        />
-      </Group>
-      {learner && (
-        <Group label="Your age" error={errors.age}>
+      <div className={styles.fields}>
+        <Group label="I am" error={errors.role}>
           <Segmented
-            label="Your age"
-            options={options(learnerAges)}
+            label="I am"
+            options={options(joinRoles)}
             compact
-            value={age}
-            onChange={setAge}
+            value={role}
+            onChange={(value) => {
+              touched();
+              setRole(value);
+            }}
           />
         </Group>
-      )}
-      {minor ? (
-        // Under 18, or no age: a parent applies. Nothing else is asked.
-        <p className={styles.minor} role="status" data-join-minor="">
-          {page.form.minor}
-        </p>
-      ) : (
-        <>
-          {!learner && (
-            <>
-              <TextField
-                label={counted}
-                inputMode="numeric"
-                placeholder="e.g. 2"
-                value={learners}
-                onChange={(event) => setLearners(event.target.value)}
-                maxLength={7}
-                error={errors.learners}
-              />
-              <Group label="Grades" error={errors.bands}>
-                <Chips
-                  label="Grades"
-                  options={options(pilotBands)}
-                  value={bands}
-                  onChange={setBands}
-                />
-              </Group>
-            </>
-          )}
+      </div>
+      <Reveal open={learner}>
+        <div className={styles.fields}>
+          <Group label="Your age" error={errors.age}>
+            <Segmented
+              label="Your age"
+              options={options(learnerAges)}
+              compact
+              value={age}
+              onChange={setAge}
+            />
+          </Group>
+        </div>
+      </Reveal>
+      <Reveal open={minor}>
+        <div className={styles.fields}>
+          {/* Under 18, or no age: a parent applies. Nothing else is asked. */}
+          <p
+            className={styles.minor}
+            role="status"
+            data-join-minor={minor ? "" : undefined}
+          >
+            {minor ? page.form.minor : ""}
+          </p>
+        </div>
+      </Reveal>
+      <Reveal open={adult}>
+        <div className={styles.fields}>
+          <TextField
+            label={counted}
+            inputMode="numeric"
+            placeholder="e.g. 2"
+            value={learners}
+            onChange={(event) => setLearners(event.target.value)}
+            maxLength={7}
+            error={errors.learners}
+          />
+          <Group label="Grades" error={errors.bands}>
+            <Chips
+              label="Grades"
+              options={options(pilotBands)}
+              value={bands}
+              onChange={setBands}
+            />
+          </Group>
+        </div>
+      </Reveal>
+      <Reveal open={rest}>
+        <div className={styles.fields}>
           <Choice
             label={`Where ${whose} learn math`}
             value={setting}
@@ -468,13 +512,19 @@ function ApplicationForm({
             maxLength={300}
           />
           <div className={styles.send}>
-            <Button type="submit" variant="primary">
+            <Button
+              type="submit"
+              variant="primary"
+              // Until every required answer is in it waits faintly in its
+              // place; pressed early, it says what's missing at each field.
+              data-waiting={waiting || undefined}
+            >
               Continue
             </Button>
             {!signedIn && <p className={styles.next}>{page.form.next}</p>}
           </div>
-        </>
-      )}
+        </div>
+      </Reveal>
     </Form>
   );
 }

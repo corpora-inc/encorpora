@@ -119,12 +119,27 @@
     padding: var(--space-6);
   }
 }
+/* "I am", then each set of questions it opens (ui/Reveal), one under the
+   other. A folded set takes no room at all, so each carries its own space
+   above it; and the form reaches a little past the card's column on each
+   side, its sets padded back in, so a focus ring is never cut off by the
+   fold's edge. */
 .form {
   display: grid;
-  gap: var(--space-2);
+  margin-inline: calc(-1 * var(--fold-room));
   color: var(--color-on-surface);
+  --fold-room: 6px;
+}
+.fields {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--fold-room) 0;
+}
+.form > .fields:first-child {
+  padding-top: 0;
 }
 .form > *,
+.fields > *,
 .form :global(input) {
   min-width: 0;
 }
@@ -135,6 +150,12 @@
 }
 .send button {
   width: 100%;
+  transition: opacity var(--motion-fast) var(--ease-standard);
+}
+/* Continue, until every required answer is in. */
+.form .send button[data-waiting] {
+  opacity: 0.38;
+  filter: none;
 }
 .failure {
   min-height: 1.4em;
@@ -194,9 +215,16 @@
   margin: 0;
 }
 
-/* A signed-in account being read: the card keeps a form's height, so
-   nothing below it moves when the step arrives. */
+/* A signed-in account being read: the card keeps the application's height
+   before its first answer (its heading, "I am" and the privacy line), so
+   nothing below it moves when that arrives; a later step only grows
+   downward. */
 .reading {
-  min-height: 420px;
+  min-height: 214px;
   border-radius: var(--radius-control, 8px);
+}
+@media (min-width: 720px) {
+  .reading {
+    min-height: 193px;
+  }
 }
