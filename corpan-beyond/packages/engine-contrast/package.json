@@ -1,0 +1,22 @@
+{
+  "name": "@corpan-beyond/engine-contrast",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E3 contrastive vocabulary: turns a merged plan into contrast drills (trap + correct translation in one item) and never-batch confusable sets for the E1 planner",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/personalization": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}

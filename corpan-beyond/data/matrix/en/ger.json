@@ -1,6 +1,14 @@
 {
   "l1": "ger",
-  "l1Members": ["de", "nl", "sv", "no", "da", "af", "is"],
+  "l1Members": [
+    "de",
+    "nl",
+    "sv",
+    "no",
+    "da",
+    "af",
+    "is"
+  ],
   "target": "en",
   "memberScope": "Row grade A; English-target studied pairing is de/nl → en (Rankin 2012). af/is are satellites by inference. en itself excluded (it is the target).",
   "paceModifier": 0.7,
@@ -8,10 +16,17 @@
     {
       "id": "germanic-cognate-core",
       "statement": "Dense shared Germanic core vocabulary and overall structural head start; largest head start of any L1 group.",
-      "engines": ["E3", "E12"],
+      "engines": [
+        "E3",
+        "E12"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row", "note": "row-level; pace symbol ↑↑" }
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GER row",
+          "note": "row-level; pace symbol ↑↑"
+        }
       ]
     }
   ],
@@ -19,18 +34,53 @@
     {
       "id": "v2-inversion-into-en",
       "statement": "V2 word order transferred into English produces non-question inversion; run suppression drills rather than assuming anglophone-like order.",
-      "engines": ["E10"],
+      "engines": [
+        "E10"
+      ],
       "grade": "B",
       "refs": [
-        { "source": "Rankin 2012", "note": "T4, de/nl-L1 → en" },
-        { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row" }
+        {
+          "source": "Rankin 2012",
+          "note": "T4, de/nl-L1 → en"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 GER row"
+        }
       ]
     }
   ],
-  "falseFriendSets": [],
+  "falseFriendSets": [
+    {
+      "id": "de-en-classic-1",
+      "items": [
+        "Gift ≠ gift — Gift: poison; gift: Geschenk",
+        "bekommen ≠ become — bekommen: to receive; to become: werden",
+        "aktuell ≠ actual — aktuell: current; actual: tatsächlich",
+        "eventuell ≠ eventually — eventuell: possibly; eventually: schließlich",
+        "Chef ≠ chef — Chef: boss; chef: Koch/Köchin",
+        "spenden ≠ spend — spenden: to donate; to spend: ausgeben",
+        "Rente ≠ rent — Rente: pension; rent: Miete",
+        "brav ≠ brave — brav: well-behaved; brave: mutig"
+      ],
+      "members": [
+        "de"
+      ],
+      "refs": [
+        {
+          "source": "internal corpus: foundations/multilingualism-transfer.md",
+          "locator": "§3 lexicon — false-friend interference (T2, beginner-weighted); teach as paired contrasts"
+        }
+      ],
+      "note": "Editorial seed inventory of classic pairs; the full de→en inventory is content-PR work."
+    }
+  ],
   "fastTrack": false,
   "evidenceGrade": "A",
   "evidenceRefs": [
-    { "source": "internal corpus: l1-transfer-matrix.md", "locator": "§2.2 GER row (English-target restriction)" }
+    {
+      "source": "internal corpus: l1-transfer-matrix.md",
+      "locator": "§2.2 GER row (English-target restriction)"
+    }
   ]
 }

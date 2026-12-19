@@ -31,6 +31,11 @@ recalibrated from telemetry once it exists.
 
 ## Deferred
 
-False-friend inventories (gairaigo semantic shifts, Konglish items, Latinate
-false friends) are itemized in the family briefs, not the matrix, and land
-with content PRs; `falseFriendSets` is empty here rather than invented.
+False-friend inventories land with content PRs rather than being invented
+wholesale. Seed sets exist for ja→en (gairaigo semantic shifts, Daulton
+2008), es→en, and de→en (classic pairs, marked as editorial seeds in their
+`note`); each set is member-scoped (`members`) so a pair-specific inventory
+never fires for a sibling language, and items pair the trap with its
+correct translation in one entry (paired-contrast rule, corpus MT§3).
+Remaining inventories (Konglish, intra-group pairs) stay empty here until
+their content PRs.

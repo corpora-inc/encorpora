@@ -36,6 +36,15 @@ for (const action of plan.actions) {
   console.log(`      ${action.statement}`);
 }
 
+if (plan.falseFriends.length > 0) {
+  console.log(`\n=== False friends to pre-empt (paired contrasts) ===`);
+  for (const set of plan.falseFriends) {
+    console.log(`  ${set.setId} (via ${set.donor}, w=${set.weight.toFixed(2)}, ${set.items.length} items)`);
+    for (const item of set.items.slice(0, 3)) console.log(`      ${item}`);
+    if (set.items.length > 3) console.log(`      … and ${set.items.length - 3} more`);
+  }
+}
+
 const contrastItems = plan.actions
   .filter((a) => a.kind === "contrast")
   .map((a) => `drill:${a.propertyId}`);

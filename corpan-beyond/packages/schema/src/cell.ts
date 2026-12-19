@@ -12,6 +12,11 @@ export interface FalseFriendSet {
   id: string;
   /** Lemmas or word pairs, in "l1-form ≠ target-form" or lemma form. */
   items: string[];
+  /** Donor members this inventory applies to; absent = the whole group.
+   * A pair-specific inventory must never fire for a sibling language. */
+  members?: LanguageCode[];
+  /** Optional provenance for the inventory. */
+  refs?: EvidenceRef[];
   note?: string;
 }
 
