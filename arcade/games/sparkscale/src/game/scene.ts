@@ -1167,7 +1167,20 @@ export class Scene {
       const x = this.seats.x0 + (span * (k + 0.5)) / n
       const sp = pool[(k * 3) % pool.length] as Species
       const wave = Math.sin(t * 0.9 + k * 1.9) > 0.82
-      drawDragon(g, x, this.seats.y - s * 0.02, s, sp, { f: k % 2 ? -1 : 1, t: t + k, mood: wave ? "happy" : "calm", soot: 0, flap: wave ? 0.6 : 0, shine: this.sparkSet.has(sp.id) ? 0.5 : 0, squash: 1 })
+      const f = k % 2 ? -1 : 1
+      const shine = this.sparkSet.has(sp.id) ? 0.5 : 0
+      if (wave) {
+        drawDragon(g, x, this.seats.y - s * 0.02, s, sp, { f, t: t + k, mood: "happy", soot: 0, flap: 0.6, shine, squash: 1 })
+        continue
+      }
+      // Sitting still: a picture painted once, so a full rail costs little.
+      const pic = this.cached(`seat:${sp.id}:${f}:${shine}:${Math.round(s)}`, () => {
+        const [c, cg] = offscreen(s * 2 * this.dpr, s * 2 * this.dpr)
+        cg.scale(this.dpr, this.dpr)
+        drawDragon(cg, s, s * 1.5, s, sp, { f, t: 0.3, mood: "calm", soot: 0, flap: 0, shine, squash: 1 })
+        return c
+      })
+      g.drawImage(pic, x - s, this.seats.y - s * 0.02 - s * 1.5, s * 2, s * 2)
     }
   }
 

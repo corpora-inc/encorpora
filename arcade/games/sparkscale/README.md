@@ -9,7 +9,17 @@ hired at a station stands there and washes, so the place runs by itself.
 
 A tap on a station splashes it: the dragon there gets a little cleaner, and
 the station hurries for a moment. Before the first otter, taps are all there
-is. After that, taps help and otters carry the place.
+is. After that, taps help and otters carry the place. A tap on the "+" sign
+of the next station opens it.
+
+The scene is the reward, and it shows what was bought, with no numbers. The
+five stations stand along a path that winds down the whole deck. Each station
+takes a new look at levels 10, 25, 50, 100 and 200 (a bigger basin, new
+fittings, steam, gold trim, a canopy, starlight). A crew is a few otters
+at work, a count badge, and a towel rack, bench or hut that grows with it.
+Dragons wait in a tidy line, at most four drawn, with a pennant for the rest.
+The bathhouse grows with the mountains: a full hall, an upper floor, two
+wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
 
 - **The baths** are a line. A station works only as fast as its crew lets it,
   and the slowest station holds up the queue. Dragons wait in a visible line
@@ -31,11 +41,30 @@ is. After that, taps help and otters carry the place.
   with a "!" and waits as long as it takes. A tap greets it: a gift of
   pearls, and its page in the Dragon Book. Eight rare dragons, five of them
   only from later mountains.
-- **The Dragon Book**: 18 kinds, ten bathers and eight visitors, each with
-  five friendship hearts.
+- **The garden** (from the second mountain): each of the first ten mountains
+  finds one new place, and it stays found. On each mountain it is opened again
+  with pearls and grown with levels, and it looks grander at 10, 25, 50 and
+  100. The Tea House (dragons in line hold cups and tip), the Mud Bath (bog
+  dragons, a line of its own), the Roof Garden (washed dragons sit on the
+  bathhouse roof and wave), the Kitchen (an otter chef carries dumplings down
+  the line: crews work faster), the Snow Plunge (snow dragons), the Festival
+  (fireworks nights every few minutes: a rush, and fireworks to tap and catch),
+  the Gift Shop (plush dragons of every kind met: the bigger the book, the
+  more everything pays), the Star Pool (star dragons) and the Wishing Well (a
+  wish every few minutes brings the kind nearest to sparkling nearer).
+- **The Dragon Book**: 30 kinds: sixteen bathers (six of them only on the
+  high mountains, past the tenth), six pool guests and eight visitors, each
+  with five friendship hearts. Its second layer: a kind met often enough
+  **sparkles** for good, glows when it bathes, and leaves a gold statue along
+  the garden hedge. The book pages, and its third page shows the ladder of
+  number names with the springs' place lit.
 - **Moving to a new mountain** (the restart) is one card. It shows the golden
-  scales the move earns, "Dragons pay +X%" (or "×N" later), what is kept
-  (friends, book, decor) and that the springs start again, and three charms
+  scales the move earns, "Dragons pay +X%" (or "×21.6" later), what is kept
+  (friends, book, decor), what the next mountain brings that is new (the
+  nests, a garden place, a new kind of guest), and that the springs start
+  again. A move asks twenty times the scales already held, and each mountain
+  pays forty times more than the last, so after the first few a mountain is a
+  place to live in for two or three visits. Three charms
   to pick one from (Golden Soap, Quick Paws, Hot Rocks, Big Splash, Cozy Nest
   and four more; each stacks three times). Each mountain has its own sky:
   Ember Peak, Frost Peak, Moss Hollow, Cloud Top, Star Summit, then round
@@ -56,10 +85,12 @@ the best purchase in the scene, its chip pulses, and its button glows.
 ## Numbers
 
 `src/model/numbers.ts` writes every number in three digits at most and then
-a name: 1.23K, 45.6M, 7.8B, 9T, then Qa, Qi, Sx, Sp, Oc, No, Dc and on to
-playful names (wowillion, kazillion, zillion-zillion). Numbers are rounded
-down, so a price never looks smaller than it is. Nothing is ever shown in
-scientific notation, which `numbers.test.ts` proves past 10^120.
+a name a child can say and put in order, each a thousand times the last:
+1.23K, 45.6M, 7.8B, 9T, then 3.4 Pond, Lake, Sea, Ocean, World, Sun, Galaxy,
+Universe, and round again with a "+": 1 Pond+ is a thousand Universes, then
+Pond++. The book's Sizes page shows the round the springs are in. Numbers
+are rounded down, so a price never looks smaller than it is. Nothing is ever
+shown in scientific notation, which `numbers.test.ts` proves past 10^120.
 
 ## Away time
 
@@ -97,7 +128,9 @@ problem can be asked. The pearls are given either way.
   once on a move, a purchase of decor and time-up.
 - **Reports**: `visit`, `offer`, `move`.
 - **Stress**: `settings.stress` starts on mountain 7 with every station, geyser
-  and nest full, a rush on and the Thunder King at the gate.
+  and nest full, the six garden places found so far grown, a festival night
+  with fireworks, six kinds sparkling, a rush on and the Thunder King at the
+  gate.
 - **Clock**: `hostClock` is true, and the game draws none. At time-up the
   springs close with "Time to rest!" and the save is written.
 
@@ -108,13 +141,15 @@ problem can be asked. The pearls are given either way.
   - `state.ts`: the springs as data, `rates` (the line as a power mean of
     station speeds, `LINE_SHAPE`), `tick`, buying, greeting, crates, away time
     and the move.
-  - `dragons.ts`: the 18 kinds and their perks. `goals.ts`, `advisor.ts` (what
-    is worth buying next), `wardrobe.ts`, `save.ts`, `numbers.ts`.
+  - `dragons.ts`: the 30 kinds, their perks and when each sparkles.
+    `wings.ts`: the garden's places. `goals.ts`, `advisor.ts` (what is worth
+    buying next), `wardrobe.ts`, `save.ts`, `numbers.ts`.
   - `players.ts`: three simulated players (careless, middle, careful).
 - `src/game/`: what is seen and heard. `app.ts` the screens and sheets,
-  `scene.ts` the canvas (the bathhouse, dragons in line, otters, geysers,
-  nests, visitors), `dragon.ts` and `otter.ts` the characters, `backdrop.ts`
-  the mountains and sky, `sound.ts` the synthesised sound, `seam.ts` the kit.
+  `scene.ts` the canvas (the path and its lines, otters, geysers, nests,
+  visitors, fireworks), `stations.ts` the stations' looks, `garden.ts` the
+  garden, `dragon.ts` and `otter.ts` the characters, `backdrop.ts` the
+  mountains, sky and bathhouse, `sound.ts` the synthesised sound, `seam.ts` the kit.
 - `tools/simulate.ts`: prints the three players' tables.
 - `tools/layout.ts`: the layout test.
 
@@ -122,15 +157,18 @@ Commands: [`../README.md`](../README.md#commands).
 
 ## Checks
 
-    npm test          numbers, economy, save, decor, the seam in four setups, three players
+    npm test          numbers, economy, garden, save, decor, the seam in four setups, three players
     npm run accept    the arcade check's 12 rules, then tools/layout.ts
     node tools/simulate.ts 30    the players' tables for thirty sessions
 
 `players.test.ts` plays each kind of child for thirty eight-minute sessions
 with two to twenty hours away between them. It proves that every session buys
-something, that the longest wait with nothing affordable is under 35 s in the
+something, that the longest wait with nothing affordable is under 30 s in the
 first three sessions and under 2 minutes after, that the place keeps growing,
-and that the careful player still has goals at session 30.
+that from the seventh session no session moves more than once, that the
+careful player still has goals at session 30, and that in sessions 11 to 30
+something new comes (a garden place, a kind, a sparkle, a new look, a
+mountain) in at least 14 of 20, never three in a row without.
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px, is not

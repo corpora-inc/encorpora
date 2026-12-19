@@ -8,7 +8,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Advice, advise } from "../model/advisor.ts"
-import { friendship, SPECIES, type Species, sparkleProgress, sparkling, speciesById } from "../model/dragons.ts"
+import { friendship, SPECIES, type Species, sparkleAt, sparkleProgress, sparkling, speciesById } from "../model/dragons.ts"
 import {
   CHARMS,
   earnedForScales,
@@ -925,6 +925,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     if (stress) {
       s.run.rush = 30
+      s.festival = Math.max(s.festival, 6)
+      s.fireworks = Math.max(s.fireworks, 6)
       pendingTaps += dt * 3
       stressBurst += dt
       if (stressBurst > 2.5) {
@@ -1787,5 +1789,10 @@ export function stressState(s: State): void {
   s.nests = ["golden", "moss", "frost", "cloud", "rainbow", "crystal", "storm", "night", "prince"].slice(0, roomCount(s))
   s.visitor = { species: "thunder" }
   s.life.dragons = 2e9
+  // The garden found so far, grown; a festival night on; kinds sparkling, with their statues.
+  s.run.wl = WINGS.map((w, i) => (found(w, s.mountain) ? 60 - i * 5 : 0))
+  s.festival = 14
+  s.fireworks = 8
+  for (const sp of SPECIES.slice(0, 6)) s.book[sp.id] = sparkleAt(sp)
   void CHARMS
 }
