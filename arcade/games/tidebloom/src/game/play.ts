@@ -13,7 +13,7 @@
 
 import { BUD, PEARL, SLEEPER } from "../core/board.ts"
 import { SPECIES } from "../core/creatures.ts"
-import type { Game, MoveResult, Over } from "../core/game.ts"
+import { type Game, type MoveResult, type Over, SWELL_MAX } from "../core/game.ts"
 import type { Look } from "../core/levels.ts"
 import { CRUST, SHAPES, type Shape } from "../core/shapes.ts"
 import { bestMove, type Move } from "../core/solver.ts"
@@ -771,7 +771,12 @@ export class PlayView {
       }
     }
     if (result.swellRose && result.swell >= 2) {
-      this.fx.float(`Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.6 : 0.45), "#9ff7ff", Math.min(l.board.w / 8, l.cell * 0.8), true)
+      // The swell grows with every clearing move: its word shows from three, one at a time, warmer as it climbs.
+      if (result.swell >= 3) {
+        const top = result.swell >= SWELL_MAX
+        const color = top ? "#ffe27a" : result.swell >= 6 ? "#c6f7ff" : "#9ff7ff"
+        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.72), true, "swell")
+      }
       this.pendingSwell = { at: this.time + last + 0.1, level: result.swell }
     }
 

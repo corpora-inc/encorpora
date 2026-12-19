@@ -19,7 +19,7 @@ const PETAL = 4
 
 const RAINBOW = ["#ff6f7a", "#ffb13b", "#ffe55c", "#6fe08a", "#5cc8ff", "#9a7bff"]
 
-type Float = { text: string; x: number; y: number; t: number; life: number; color: string; size: number; big: boolean }
+type Float = { text: string; x: number; y: number; t: number; life: number; color: string; size: number; big: boolean; key: string }
 type Ripple = { x: number; y: number; t: number; life: number; r: number; color: string }
 type Flyer = { sp: Species; x0: number; y0: number; x1: number; y1: number; t: number; life: number; r: number }
 
@@ -115,8 +115,10 @@ export class Fx {
     this.ripples.push({ x, y, t: 0, life: this.calm ? life * 0.6 : life, r, color })
   }
 
-  float(text: string, x: number, y: number, color: string, size: number, big = false): void {
-    this.floats.push({ text, x, y, t: 0, life: big ? 1.3 : 0.95, color, size, big })
+  /** A word that rises and fades. One with a `key` replaces the last with that key, so they never pile up. */
+  float(text: string, x: number, y: number, color: string, size: number, big = false, key = ""): void {
+    if (key) this.floats = this.floats.filter((f) => f.key !== key)
+    this.floats.push({ text, x, y, t: 0, life: big ? 1.3 : 0.95, color, size, big, key })
   }
 
   fly(sp: Species, x0: number, y0: number, x1: number, y1: number, r: number): void {
