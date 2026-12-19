@@ -222,7 +222,16 @@ function noParentCalls(requests: string[]) {
     );
 }
 
-try {
+async function verifyLessonGuide() {
+  if (process.env.VITE_AMP_LESSON_GUIDE !== "1") {
+    const {page,close}=await open(fresh(),{guest:true,path:"/schools/lesson-practice/5-3-3"});
+    try{
+      await page.waitForFunction(()=>"ampRouteTable" in window);
+      assert.equal(await page.evaluate(()=> (window as unknown as {ampRouteTable:()=>{path:string}[]}).ampRouteTable().some(r=>r.path.startsWith("/schools/lesson-practice"))),false);
+      assert.equal(await page.locator("[data-share-url]").count(),0);
+    }finally{await close();}
+    return;
+  }
   // A teacher can prepare a lesson before creating an account.
   for (const width of [320, 390, 768, 1280])
     for (const dark of [false, true]) {
@@ -230,7 +239,7 @@ try {
         guest: true,
         width,
         dark,
-        path: "/schools/eureka-math",
+        path: "/schools/lesson-practice",
       });
       try {
         const link = page.locator("[data-share-url]");
@@ -243,7 +252,7 @@ try {
         });
         assert.equal(
           await link.getAttribute("data-share-url"),
-          origin + "/schools/eureka-math/5-3-3",
+          origin + "/schools/lesson-practice/5-3-3",
         );
         const explore = page.getByRole("link", { name: "Explore the skill" });
         assert.equal(
@@ -260,7 +269,7 @@ try {
             });
         const start = await frame();
         assert.ok(start.width >= 44 && start.height >= 44);
-        await noOverflow(page, "Eureka Math, grade 5");
+        await noOverflow(page, "Practice guide, grade 5");
         await page.screenshot({
           animations: "disabled",
           path: `${shots}/guide-${width}-${dark ? "dark" : "light"}.png`,
@@ -287,16 +296,16 @@ try {
           .waitFor();
         assert.equal(
           new URL(page.url()).pathname,
-          "/schools/eureka-math/4-5-3",
+          "/schools/lesson-practice/4-5-3",
         );
         assert.equal(await link.getAttribute("data-share-url"), page.url());
         assert.deepEqual(await frame(), start);
         assert.equal(await page.locator("details[open]").count(), 0);
-        await noOverflow(page, "Eureka Math, grade 4");
+        await noOverflow(page, "Practice guide, grade 4");
         assert.ok(!requests.includes("/api/v1/me"));
         if (width === 390 && !dark) {
           await page.goBack();
-          await page.waitForURL("**/schools/eureka-math/4-5-1");
+          await page.waitForURL("**/schools/lesson-practice/4-5-1");
           await page.goForward();
           await page.reload();
           await page
@@ -309,7 +318,7 @@ try {
           const csv = await readFile(await (await download).path(), "utf8");
           assert.equal(csv.split("\r\n").length, 303);
           assert.ok(
-            csv.includes("https://amp.corpora.inc/schools/eureka-math/4-5-3"),
+            csv.includes(origin+"/schools/lesson-practice/4-5-3"),
           );
         }
       } finally {
@@ -320,7 +329,7 @@ try {
   // receiving student's own session gives Practice its address.
   for (const seated of [true, false]) {
     const { page, requests, close } = await open(fresh({ seated }), {
-      path: "/schools/eureka-math/5-3-3",
+      path: "/schools/lesson-practice/5-3-3",
     });
     try {
       await page.getByRole("heading", { name: "Add fractions" }).waitFor();
@@ -355,6 +364,9 @@ try {
       await close();
     }
   }
+}
+
+async function verifyStudentScreens() {
   for (const width of [320, 390, 768, 1280])
     for (const dark of [false, true]) {
       const name = "Alexandria Cedar-River Learning";
@@ -699,6 +711,11 @@ try {
     await close();
   }
   console.log("School student UI verified");
+}
+try {
+  await verifyLessonGuide();
+  console.log("Lesson guide verified",process.env.VITE_AMP_LESSON_GUIDE==="1"?"on":"off");
+  if(!process.argv.includes("--guide-only")) await verifyStudentScreens();
 } finally {
   await browser.close();
   await vite.close();

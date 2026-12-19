@@ -11,10 +11,9 @@ import {
   books,
   lessonCount,
   lessonFor,
-  studentBook,
-} from "../src/web/features/schools/eureka-math";
+} from "../src/web/features/schools/lesson-practice";
 
-test("original Eureka Math workbook lesson numbers reach live AMP activities", () => {
+test("all grade 4 and 5 lesson numbers reach live AMP activities", () => {
   const sizes = {
     4: [19, 5, 38, 16, 41, 16, 18],
     5: [16, 29, 16, 33, 21, 34],
@@ -25,19 +24,8 @@ test("original Eureka Math workbook lesson numbers reach live AMP activities", (
     assert.deepEqual(books[grade].map(lessonCount), sizes[grade]);
     books[grade].forEach((book, i) => {
       const unit = i + 1;
-      assert.equal(book.pages.length, lessonCount(book));
-      assert.ok(
-        book.pages.every(
-          (page, i) => page > 1 && (!i || page >= book.pages[i - 1]),
-        ),
-      );
-      assert.ok(
-        studentBook(grade, unit, 1).endsWith(
-          `/EM_G${grade}_M${unit}_StudentWorkbook.pdf#page=${book.pages[0]}`,
-        ),
-      );
       let previous = 0;
-      for (const [end, target, review, question, explanation] of book.groups) {
+      for (const [end, target, review, question, explanation, step] of book.groups) {
         assert.ok(end > previous);
         assert.notEqual(target, review);
         assert.ok(question && explanation);
@@ -46,12 +34,10 @@ test("original Eureka Math workbook lesson numbers reach live AMP activities", (
           const guide = lessonFor(id);
           assert.ok(guide, id);
           assert.equal(guide.first, previous + 1);
-          assert.ok(
-            studentBook(grade, unit, n).endsWith(`#page=${book.pages[n - 1]}`),
-          );
           assert.equal(guide.last, end);
           assert.equal(guide.target.id, target);
           assert.equal(guide.review.id, review);
+          assert.equal(guide.teachingStep, step);
           for (const { id, skill, title } of [guide.target, guide.review]) {
             const type = byId.get(id);
             const focus = practiceFocus(
@@ -89,4 +75,11 @@ test("a shared address never silently substitutes the default lesson", () => {
   assert.equal(lessonFor()?.target.id, "add-fractions");
   assert.equal(lessonFor("5-3-5")?.target.id, "unlike-fraction-difference");
   assert.equal(lessonFor("4-5-3")?.target.id, "unit-fraction-multiple-blanks");
+});
+
+
+test("a partial match carries the teacher step and the direct example stands alone", () => {
+  assert.equal(lessonFor("5-3-3")?.teachingStep, undefined);
+  assert.match(lessonFor("5-2-25")!.teachingStep!, /place the decimal/);
+  assert.equal(lessonFor("5-2-25")?.teachingStep, lessonFor("5-2-27")?.teachingStep);
 });

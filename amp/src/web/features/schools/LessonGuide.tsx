@@ -9,7 +9,6 @@ import { useSessionOrNull, forSession } from "../../lib/session";
 import { queryClient, meOptions, sessionOptions } from "../../lib/query";
 import { logAhead } from "../../lib/ahead";
 import { skillPagePath } from "../../nav/links";
-import { publicOrigin } from "../../app/route-head";
 import { buttonClass } from "../../ui/Button";
 import { Page } from "../../ui/Page";
 import { Select } from "../../ui/Select";
@@ -20,12 +19,11 @@ import {
   books,
   lessonCount,
   lessonFor,
-  studentBook,
   type Grade,
-} from "./eureka-math";
-import styles from "./EurekaGuide.module.css";
+} from "./lesson-practice";
+import styles from "./LessonGuide.module.css";
 
-const guide = "/schools/eureka-math/{-$lesson}";
+const guide = "/schools/lesson-practice/{-$lesson}";
 export async function loadGuide(key?: string) {
   const found = lessonFor(key);
   if (!found) throw notFound();
@@ -45,7 +43,7 @@ export async function loadGuide(key?: string) {
   }
   return {
     ...found,
-    documentTitle: `Grade ${grade}, Module ${unit}, Lesson ${lesson} · Eureka Math practice | AMP`,
+    documentTitle: `Grade ${grade}, Module ${unit}, Lesson ${lesson} · Math practice | AMP`,
   };
 }
 
@@ -85,7 +83,7 @@ const numbers = (count: number) =>
 const measure = (s: string) =>
   s.replace(/(\d) (km|cm|m|kg|g|mL|L|ft|in|lb|oz)(?=[²³]?[^a-zA-Z]|$)/g, "$1\u00a0$2");
 
-export function EurekaGuide() {
+export function LessonGuide() {
   const {
     grade,
     unit,
@@ -97,6 +95,7 @@ export function EurekaGuide() {
     review,
     question,
     explanation,
+    teachingStep,
   } = useLoaderData({ from: guide });
   const move = useNavigate();
   const session = useSessionOrNull();
@@ -117,15 +116,16 @@ export function EurekaGuide() {
       resetScroll: false,
     });
   const key = `${grade}-${unit}-${lesson}`;
-  const url = `${window.location.origin}/schools/eureka-math/${key}`;
+  const url = `${window.location.origin}/schools/lesson-practice/${key}`;
   return (
     <PublicFrame signIn={!session}>
       <Page width="full" className={styles.main}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>AMP alongside Eureka Math</h1>
+          <h1 className={styles.title}>Math practice by lesson</h1>
           <p>
-            Choose a lesson from the original 2015 edition to practice one skill
-            from class.
+            For the original 2015 Eureka Math sequence in grades 4 and 5.
+            AMP created this guide independently. Check the topic before using
+            it with a different edition.
           </p>
         </div>
         <div className={styles.choices}>
@@ -155,6 +155,7 @@ export function EurekaGuide() {
               {first === last ? `Lesson ${first}` : `Lessons ${first}–${last}`}
             </p>
             <h2>{target.title}</h2>
+            {teachingStep && !student && <p><strong>Partial fit.</strong> {teachingStep}</p>}
             <div className={styles.actions}>
               {learnerId ? (
                 <Link
@@ -226,15 +227,7 @@ export function EurekaGuide() {
               workbook. Ask the student to explain one problem to someone at
               home.
             </p>
-            <p>
-              Lesson numbers follow Great Minds’{" "}
-              <a href={studentBook(grade, unit, lesson)}>
-                Eureka Math student workbook, grade {grade}, module {unit},
-                lesson {lesson} (PDF)
-              </a>
-              . Eureka Math² has a different sequence.
-            </p>
-            <a href={guideSheet} download="amp-eureka-math-grades-4-5.csv">
+            <a href={guideSheet} download="amp-lesson-practice-grades-4-5.csv">
               Download both grades (CSV)
             </a>
           </section>
@@ -252,6 +245,8 @@ const guideSheet = (() => {
       "Module",
       "Lesson",
       "Module topic",
+      "Practice fit",
+      "Teacher step",
       "AMP skill",
       "Problem type",
       "Review",
@@ -259,27 +254,27 @@ const guideSheet = (() => {
       "Check",
       "Reasoning",
       "Guide",
-      "Original workbook",
     ],
   ];
   for (const grade of [4, 5] as const) {
     books[grade].forEach((book, i) => {
       for (let lesson = 1; lesson <= lessonCount(book); lesson++) {
         const id = `${grade}-${i + 1}-${lesson}`;
-        const { target, review, question, explanation } = lessonFor(id)!;
+        const { target, review, question, explanation, teachingStep } = lessonFor(id)!;
         rows.push([
           String(grade),
           String(i + 1),
           String(lesson),
           book.title,
+          teachingStep ? "Partial" : "Target skill",
+          teachingStep ?? "",
           target.skill,
           target.title,
           review.title,
           review.skill,
           question,
           explanation,
-          `${publicOrigin}/schools/eureka-math/${id}`,
-          studentBook(grade, i + 1, lesson),
+          `${window.location.origin}/schools/lesson-practice/${id}`,
         ]);
       }
     });

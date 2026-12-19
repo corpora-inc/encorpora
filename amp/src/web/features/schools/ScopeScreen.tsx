@@ -175,13 +175,15 @@ export function ScopeScreen() {
                 </h1>
                 <p className={styles.lead}>{scope.lead}</p>
                 <Downloads />
-                <Link
-                  to="/schools/eureka-math/{-$lesson}"
-                  params={{ lesson: undefined }}
-                  className={styles.guide}
-                >
-                  Practice by Eureka Math lesson · Grades 4 and 5 →
-                </Link>
+                {import.meta.env.VITE_AMP_LESSON_GUIDE === "1" && (
+                  <Link
+                    to="/schools/lesson-practice/{-$lesson}"
+                    params={{ lesson: undefined }}
+                    className={styles.guide}
+                  >
+                    Math practice by lesson · Grades 4 and 5 →
+                  </Link>
+                )}
                 <ul className={styles.points}>
                   {scope.points.map((point) => (
                     <li key={point}>{point}</li>
