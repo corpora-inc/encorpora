@@ -140,6 +140,16 @@ export class Grid {
     this.wash()
   }
 
+  /** The tide: clear an area as a clear would (a hard crust cracks, kelp beside it is cut). Fills `cleared`. */
+  sweep(area: Uint16Array): void {
+    this.cleared.fill(0)
+    this.rowsHit = 0
+    this.colsHit = 0
+    this.lines = 0
+    for (let r = 0; r < this.h; r++) this.cleared[r] = (area[r] as number) & this.full & ~(this.rock[r] as number)
+    this.wash()
+  }
+
   /** Apply `cleared`: tiles go (a hard crust cracks instead), kelp beside a cleared cell is cut. */
   private wash(): void {
     const h = this.h

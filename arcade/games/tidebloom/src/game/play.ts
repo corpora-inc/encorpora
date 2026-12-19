@@ -11,7 +11,7 @@
 // the world and the empty pool are painted once per size, the tiles once per
 // move, and only what moves is drawn each frame.
 
-import { BUD, PEARL, SLEEPER } from "../core/board.ts"
+import { BUD, type Outcome, PEARL, SLEEPER } from "../core/board.ts"
 import { SPECIES } from "../core/creatures.ts"
 import { type Game, type MoveResult, type Over, SWELL_MAX } from "../core/game.ts"
 import type { Look } from "../core/levels.ts"
@@ -809,16 +809,11 @@ export class PlayView {
       const r = this.cellRect(s.x + 0.5, s.y + 0.5)
       this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(255,255,255,0.8)", 0.8)
     }
-    if (result.washed.length > 0) {
-      // Nothing fit: the tide comes in, after the splash has played.
-      const at = last + 0.5
-      result.washed.forEach((c, n) => {
-        const delay = at + n * 0.012
-        last = Math.max(last, delay)
-        this.pops.push({ x: c.x, y: c.y, mat: c.mat, mask: 0, hard: false, delay, life: POP_LIFE, cracked: false })
-      })
-      const cells = result.washed
-      this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(cells) })
+    // Nothing fit: the tide comes in, after the splash has played.
+    let at = last + 0.5
+    for (const t of result.tide) {
+      last = Math.max(last, this.showTide(t, at))
+      at = last + 0.3
     }
     this.busyUntil = this.time + last + 0.3
     if (result.dealt) {
@@ -890,10 +885,57 @@ export class PlayView {
     this.dirty = true
   }
 
-  /** A wave washed cells clean: let them burst. */
-  showWave(cells: readonly { x: number; y: number }[]): void {
-    this.washNow(cells)
+  /** A wave (a revive) came in. */
+  showWave(out: Outcome): void {
     this.refresh()
+    this.busyUntil = this.time + this.showTide(out, 0.05) + 0.3
+  }
+
+  /**
+   * The tide washes its lines `at` seconds from now: the tiles burst from one
+   * side across, and what slept under them wakes. Returns when it is done.
+   */
+  private showTide(out: Outcome, at: number): number {
+    const l = this.layout
+    const cells = [...out.removed.map((c) => ({ ...c, cracked: false })), ...out.cracked.map((c) => ({ ...c, mat: CRUST, pid: 0, cracked: true }))]
+    const lead = (c: { x: number; y: number }) => c.x + c.y * 0.35
+    let last = at
+    for (const c of cells) {
+      const delay = at + lead(c) * 0.03
+      last = Math.max(last, delay)
+      this.pops.push({ x: c.x, y: c.y, mat: c.mat, mask: 0, hard: c.cracked, delay, life: POP_LIFE, cracked: c.cracked })
+    }
+    const swept = [...cells, ...out.freed, ...out.bloomed, ...out.pearls]
+    this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(swept) })
+    this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float("The tide!", l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word") })
+    const target = this.hooks.flyTarget()
+    for (const f of out.freed) {
+      const sp = SPECIES[f.who]
+      if (!sp) continue
+      const r = this.cellRect(f.x + 0.5, f.y + 0.5)
+      this.pendingFlights.push({ at: this.time + at + lead(f) * 0.03 + 0.05, sp, x: r.x, y: r.y, tx: target.x, ty: target.y })
+    }
+    for (const c of out.bloomed) {
+      const r = this.cellRect(c.x + 0.5, c.y + 0.5)
+      this.pendingSounds.push({ at: this.time + at + 0.1, play: () => {
+        this.fx.ripple(r.x, r.y, l.cell, "rgba(255, 160, 210, 0.9)", 0.7)
+        this.sound.bloom()
+      } })
+    }
+    for (const c of out.pearls) {
+      const r = this.cellRect(c.x + 0.5, c.y + 0.5)
+      this.pendingSounds.push({ at: this.time + at + 0.15, play: () => {
+        this.fx.float("+1", r.x, r.y, "#f4ecff", l.cell * 0.5)
+        this.sound.pearl()
+      } })
+    }
+    for (const c of out.kelpCut) {
+      const r = this.cellRect(c.x + 0.5, c.y + 0.5)
+      this.pendingSounds.push({ at: this.time + at + 0.1, play: () => this.fx.burst(r.x, r.y, l.cell, "#3fae5a", "petals", 0.6) })
+    }
+    this.layerDirty = true
+    this.dirty = true
+    return last
   }
 
   private washNow(cells: readonly { x: number; y: number }[]): void {

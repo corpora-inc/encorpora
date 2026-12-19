@@ -136,6 +136,22 @@ export class Board {
     const cols: number[] = []
     for (let r = 0; r < this.h; r++) if ((g.rowsHit >> r) & 1) rows.push(r)
     for (let c = 0; c < this.w; c++) if ((g.colsHit >> c) & 1) cols.push(c)
+    return this.collect(placed, rows, cols, hardBefore, kelpBefore, solidBefore, puff)
+  }
+
+  /** The tide washes an area (rows of cell bits) as a clear would: tiles go, friends wake, buds bloom. */
+  sweep(area: Uint16Array): Outcome {
+    const g = this.grid
+    const hardBefore = Uint16Array.from(g.hard)
+    const kelpBefore = Uint16Array.from(g.kelp)
+    const solidBefore = Uint16Array.from(g.solid)
+    g.sweep(area)
+    return this.collect([], [], [], hardBefore, kelpBefore, solidBefore, null)
+  }
+
+  /** After the grid cleared: what went, what woke. */
+  private collect(placed: Cell[], rows: number[], cols: number[], hardBefore: Uint16Array, kelpBefore: Uint16Array, solidBefore: Uint16Array, puff: Cell | null): Outcome {
+    const g = this.grid
     const removed: (Cell & { mat: number; pid: number })[] = []
     const cracked: Cell[] = []
     const freed: (Cell & { who: number })[] = []

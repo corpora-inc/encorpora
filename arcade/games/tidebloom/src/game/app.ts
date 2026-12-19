@@ -291,8 +291,11 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   function onMove(r: MoveResult): void {
     if (!game) return
-    const friends = r.outcome.freed.map((f) => f.who)
-    seam.bank(friends, r.outcome.pearls.length)
+    const all = [r.outcome, ...r.tide]
+    seam.bank(
+      all.flatMap((o) => o.freed.map((f) => f.who)),
+      all.reduce((n, o) => n + o.pearls.length, 0),
+    )
     if (!game.over) seam.keepResume(resumeOf())
     refreshHud(0)
   }
@@ -319,21 +322,21 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     if (over === "won") {
       sound.win()
       if (current.kind === "level") {
-        const shells = shellsFor(current.level, game.moves)
+        const shells = shellsFor(current.level, game.moves, game.tides)
         const r = seam.winLevel(current.level, shells, game.moves)
         seam.offerAfterWin()
         showWon({ shells, pearls: r.pearls, newShells: r.newShells })
       } else if (current.kind === "daily") {
-        const shells = dailyShells(current.daily.par, game.moves)
+        const shells = dailyShells(current.daily.par, game.moves, game.tides)
         const r = seam.winDaily(current.daily.date, shells, game.moves)
         seam.offerAfterWin()
         showWon({ shells, pearls: r.pearls, newShells: 0 })
       }
       return
     }
+    // Only endless ends with no room: a level or today's pool calls the tide.
     sound.over()
-    if (over === "stuck") showStuck()
-    else showLost()
+    showStuck()
   }
 
   // ─── Offers: a problem at a pause, never with a piece in hand ──────────────
@@ -911,6 +914,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "result-stats" },
           h("span", { class: "chip-stat", label: "Moves" }, h("span", { text: g.moves === 1 ? "1 move" : `${g.moves} moves` })),
+          g.tides > 0 ? h("span", { class: "chip-stat", label: g.tides === 1 ? "The tide helped once" : `The tide helped ${g.tides} times` }, ic("wave", 18), h("span", { text: `×${g.tides}` })) : null,
           shown.pearls > 0 ? h("span", { class: "chip-stat", label: "Pearls" }, ic("pearl", 18), h("span", { text: `+${shown.pearls}` })) : null,
           c.kind === "daily" ? h("span", { class: "chip-stat", text: `Streak ${seam.save.daily.streak}` }) : null,
         ),
@@ -947,31 +951,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         ),
       ),
     )
-  }
-
-  function showLost(): void {
-    const g = game
-    const c = current
-    if (!g || !c) return
-    seam.loseLevel()
-    hud.hide()
-    view.interactive = false
-    const card = h(
-      "div",
-      { class: "result-card lost" },
-      h("div", { class: "result-main" }, h("div", { class: "result-title", text: "Out of moves" }), goalsLine(g), friendsRow(g.friends)),
-      h(
-        "div",
-        { class: "result-side" },
-        h(
-          "div",
-          { class: "result-actions" },
-          h("button", { class: "secondary round", on: () => leave(c.kind === "level" ? "map" : "home"), label: c.kind === "level" ? "Levels" : "Home" }, ic(c.kind === "level" ? "map" : "home", 24)),
-          h("button", { class: "primary", on: () => retry() }, ic("again", 22), h("span", { text: "Try again" })),
-        ),
-      ),
-    )
-    setScreen("result", card)
   }
 
   const retry = () => {
@@ -1037,10 +1016,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   }
 
   function finishStuck(): void {
-    const c = current
-    if (!c || !game) return
-    if (c.kind === "endless") showSummary()
-    else showLost()
+    if (!current || !game) return
+    showSummary()
   }
 
   function showSummary(): void {
@@ -1205,7 +1182,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   // The checks' pilot (tools/layout.ts, tools/shots.ts): plays for the script, as a careful or careless child.
   type Test = {
     pilot?: "careful" | "careless" | null
-    lose?: () => void
     relayout?: () => void
     aim?: (touch: boolean) => { from: { x: number; y: number }; to: { x: number; y: number } } | null
     level?: (n: number) => void
@@ -1223,9 +1199,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     if (!game || game.over) return null
     const m = carefulMove(game)
     return m ? view.aim(m[0], m[1], m[2], touch) : null
-  }
-  test.lose = () => {
-    if (game && screen === "play") showLost()
   }
   const pilotRng = new Rng(99)
   let pilotClock = 0

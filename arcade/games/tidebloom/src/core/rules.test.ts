@@ -181,7 +181,31 @@ test("a wave washes three lines clean and leaves a tray that fits", () => {
   const art = Array.from({ length: 8 }, (_, y) => (y === 3 ? "1111.111" : "11111111".slice(0, 7) + (y % 2 ? "." : "1")))
   const g = game(art)
   const washed = g.wave()
-  assert.ok(washed.length >= 18)
+  assert.ok(washed.removed.length >= 18)
   assert.equal(g.revived, true)
   assert.equal(g.stuck(), false)
+})
+
+test("in a level the tide comes in when nothing fits: it wakes what sleeps under it, and is counted", () => {
+  // A full pool with holes no big piece fits, and a crab asleep in one hole.
+  const art = ["1111.111", "11111111", ".1111111", "1111111.", "@1111111", "11111.11", "11111111", "111.1111"]
+  const setup = () => {
+    const board = parsePool(art, ["crab"])
+    return new Game({ mode: "level", board, goals: [{ kind: "free", need: 1 }], budget: 20, pool: POOLS.full, seed: 3 })
+  }
+  const g = setup()
+  const big = shapeByName("big").id
+  g.tray = [big, big, big]
+  const fresh = setup()
+  fresh.restore(g.toData())
+  assert.equal(fresh.tides, 1, "the tide came in once")
+  assert.equal(fresh.freed, 1, "the crab woke")
+  assert.equal(fresh.over, "won", "a level is never lost: here the tide even finished it")
+  // Endless is different: nothing fits, the run ends.
+  const e = game(art, ["crab"])
+  e.tray = [big, big, big]
+  const ef = game(art, ["crab"])
+  ef.restore(e.toData())
+  assert.equal(ef.over, "stuck")
+  assert.equal(ef.tides, 0)
 })

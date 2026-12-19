@@ -43,9 +43,12 @@ test("a date always makes the same pool, and different dates make different ones
 })
 
 test("shells go by moves against the par", () => {
+  // par 12: three within 14, two within 21, then one; a tide costs a shell.
   assert.equal(dailyShells(12, 12), 3)
-  assert.equal(dailyShells(12, 13), 3)
-  assert.equal(dailyShells(12, 17), 2)
-  assert.equal(dailyShells(12, 18), 1)
-  assert.equal(dailyShells(9, 12), 2)
+  assert.equal(dailyShells(12, 14), 3)
+  assert.equal(dailyShells(12, 15), 2)
+  assert.equal(dailyShells(12, 21), 2)
+  assert.equal(dailyShells(12, 22), 1)
+  assert.equal(dailyShells(12, 12, 1), 2)
+  assert.equal(dailyShells(12, 12, 3), 1)
 })

@@ -60,7 +60,7 @@ for (const level of LEVELS) {
   }
   const hint = careful.moves
   proofs[String(level.number)] = { moves: found.moves.map((m) => [...m]), score: found.score, hint }
-  console.log(`  ${String(level.number).padStart(2)}  ${level.data.name.padEnd(18)} par ${String(par).padStart(2)}  hint ${String(hint).padStart(2)}  budget ${budgetFor(level.world, par, hint) ?? "none"}  (${ms} ms)`)
+  console.log(`  ${String(level.number).padStart(2)}  ${level.data.name.padEnd(18)} par ${String(par).padStart(2)}  hint ${String(hint).padStart(2)}  budget ${budgetFor(par, hint, level.data.room)}  (${ms} ms)`)
 }
 const sorted: typeof proofs = {}
 for (const key of Object.keys(proofs).sort((a, b) => Number(a) - Number(b))) sorted[key] = proofs[key] as (typeof proofs)[string]

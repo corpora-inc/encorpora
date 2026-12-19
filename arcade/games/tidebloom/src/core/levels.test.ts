@@ -7,7 +7,7 @@ import { test } from "node:test"
 
 import { SPECIES } from "./creatures.ts"
 import { Game } from "./game.ts"
-import { budgetFor, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, shellsFor, WORLDS } from "./levels.ts"
+import { budgetFor, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, shellsFor, twoLine, WORLDS } from "./levels.ts"
 import { carefulMove, carelessMove } from "./players.ts"
 import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
@@ -21,7 +21,7 @@ test(`${WORLDS.length} worlds of ${LEVELS_PER_WORLD}`, () => {
 })
 
 for (const level of LEVELS) {
-  test(`level ${level.number}, ${level.data.name}: the solver's line wins within the budget`, () => {
+  test(`level ${level.number}, ${level.data.name}: the solver's line wins three shells, with no tide`, () => {
     const proof = proofs[String(level.number)]
     assert.ok(proof, "a proof is recorded (node tools/solve.ts)")
     assert.equal(level.par, proof.moves.length)
@@ -32,13 +32,14 @@ for (const level of LEVELS) {
       game.play(slot, x, y)
     }
     assert.equal(game.over, "won")
+    assert.equal(game.tides, 0)
     assert.equal(game.score, proof.score)
-    assert.equal(level.budget, budgetFor(level.world, proof.moves.length, proof.hint))
-    if (level.budget !== null) assert.ok(proof.moves.length + 3 <= level.budget, "a planner has room to spare")
-    assert.equal(shellsFor(level, proof.moves.length), 3)
+    assert.equal(level.budget, budgetFor(proof.moves.length, proof.hint, level.data.room))
+    assert.ok(proof.moves.length + 3 <= (level.budget as number), "a planner has room to spare")
+    assert.equal(shellsFor(level, proof.moves.length, game.tides), 3)
   })
 
-  test(`level ${level.number}, ${level.data.name}: following the hints wins within the budget`, () => {
+  test(`level ${level.number}, ${level.data.name}: following the hints wins three shells, with no tide`, () => {
     const game = new Game(levelSetup(level))
     for (let i = 0; i < 300 && !game.over; i++) {
       const m = carefulMove(game)
@@ -46,25 +47,25 @@ for (const level of LEVELS) {
       game.play(m[0], m[1], m[2])
     }
     assert.equal(game.over, "won")
+    assert.equal(game.tides, 0, "the hints never need the tide")
     assert.equal(game.moves, proofs[String(level.number)]?.hint)
-    if (level.budget !== null) assert.ok(game.moves + 2 <= level.budget, `${game.moves} of ${level.budget}`)
+    assert.ok(game.moves + 2 <= (level.budget as number), `${game.moves} of ${level.budget}`)
+    assert.equal(shellsFor(level, game.moves, game.tides), 3)
   })
 }
 
-test("the first world cannot be lost: no budget, and when nothing fits the tide comes in", () => {
-  for (const level of LEVELS.filter((l) => l.world > 0)) assert.ok(level.budget !== null)
-  for (const level of LEVELS.filter((l) => l.world === 0)) {
-    assert.equal(level.budget, null)
-    // A careless young player, who drops pieces anywhere, finishes every time.
-    for (let r = 0; r < 12; r++) {
+test("no level can be lost: a careless young player finishes every one, the tide helping when nothing fits", () => {
+  for (const level of LEVELS) {
+    for (let r = 0; r < 3; r++) {
       const rng = new Rng(500 + r * 7919)
       const game = new Game(levelSetup(level))
       for (let i = 0; i < 400 && !game.over; i++) {
         const m = carelessMove(game, rng)
-        if (!m) break
+        assert.ok(m, `level ${level.number}: something always fits`)
         game.playAhead(m[0], m[1], m[2])
       }
       assert.equal(game.over, "won", `level ${level.number}, careless run ${r}`)
+      assert.ok(shellsFor(level, game.moves, game.tides) >= 1)
     }
   }
 })
@@ -78,9 +79,8 @@ test("every world's friends sleep in its own levels, and each world's levels fre
   }
 })
 
-test("the teaching levels have no budget and the first three need only a few moves", () => {
+test("the teaching levels need only a few moves", () => {
   for (const level of LEVELS.slice(0, 3)) {
-    assert.equal(level.budget, null)
     assert.ok((level.par ?? 99) <= 3)
   }
 })
@@ -93,14 +93,18 @@ test("the solver itself finds a line through a level from scratch", () => {
   assert.ok(found.moves.length <= (level.budget ?? 99))
 })
 
-test("shells: three near the solver's pace, two within half the room, one for any win", () => {
-  const level = LEVELS.find((l) => l.world > 0 && (l.budget ?? 0) - (l.par ?? 0) >= 8)
-  assert.ok(level?.par && level.budget)
-  const par = level.par
-  const half = Math.ceil((level.budget - par) / 2)
-  assert.equal(shellsFor(level, par + 1), 3)
-  assert.equal(shellsFor(level, par + 2), 2)
-  assert.equal(shellsFor(level, par + half), 2)
-  assert.equal(shellsFor(level, par + half + 1), 1)
-  assert.equal(shellsFor(level, level.budget), 1)
+test("shells: three within the line, two within half as much again, one for finishing at all; each tide costs one", () => {
+  const level = LEVELS.find((l) => (l.budget ?? 0) >= 12)
+  assert.ok(level?.budget)
+  const three = level.budget
+  const two = twoLine(three)
+  assert.ok(two >= three + 4)
+  assert.equal(shellsFor(level, three), 3)
+  assert.equal(shellsFor(level, three + 1), 2)
+  assert.equal(shellsFor(level, two), 2)
+  assert.equal(shellsFor(level, two + 1), 1)
+  assert.equal(shellsFor(level, 500), 1)
+  assert.equal(shellsFor(level, 1, 1), 2)
+  assert.equal(shellsFor(level, three + 1, 1), 1)
+  assert.equal(shellsFor(level, 1, 5), 1, "never fewer than one")
 })

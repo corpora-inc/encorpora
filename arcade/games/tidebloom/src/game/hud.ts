@@ -5,6 +5,7 @@
 
 import { SPECIES } from "../core/creatures.ts"
 import { type Game, type GoalKind, TIDE } from "../core/game.ts"
+import { shellsByLines, twoLine } from "../core/levels.ts"
 import { h } from "./dom.ts"
 import { ic, type IconName } from "./icons.ts"
 import type { Rect } from "./layout.ts"
@@ -30,6 +31,9 @@ export class Hud {
   private readonly pearls: HTMLElement
   private readonly pearlNum: HTMLElement
   private readonly clockEl: HTMLElement
+  /** Under the moves in a level: the shells still in reach. */
+  private readonly lineRow: HTMLElement
+  private readonly lineShells: HTMLElement[]
   private readonly clockNum: HTMLElement
   private chips = new Map<GoalKind, { el: HTMLElement; num: HTMLElement; shown: number }>()
   private shownScore = -1
@@ -40,7 +44,9 @@ export class Hud {
     const menu = h("button", { class: "hud-btn menu-btn", label: "Menu", on: actions.menu }, ic("menu", 26))
     this.movesNum = h("span", { class: "moves-num", text: "0" })
     this.movesLabel = h("span", { class: "moves-label", text: "moves" })
-    this.moves = h("div", { class: "moves" }, this.movesNum, this.movesLabel)
+    this.lineShells = [0, 1, 2].map(() => ic("shell", 13))
+    this.lineRow = h("span", { class: "moves-shells", attrs: { hidden: "" } }, ...this.lineShells)
+    this.moves = h("div", { class: "moves" }, this.movesNum, this.movesLabel, this.lineRow)
     this.goals = h("div", { class: "goals" })
     this.swellNum = h("span", { class: "swell-num", text: "×1" })
     this.tideDots = Array.from({ length: TIDE }, () => h("span", { class: "tide-dot" }))
@@ -112,12 +118,27 @@ export class Hud {
   }
 
   update(game: Game, dt: number, pearls = 0, hintFree = false, teach = false): void {
-    // Moves left, or the score rolling up.
-    const left = game.movesLeft()
-    if (left !== null) {
-      this.movesNum.textContent = String(left)
-      this.movesLabel.textContent = left === 1 ? "move" : "moves"
-      this.moves.classList.toggle("low", left <= 3)
+    // A level: the moves left before a shell slips away, and the shells still in reach. Endless: the score.
+    this.lineRow.hidden = true
+    this.movesLabel.hidden = false
+    if (game.mode !== "endless" && game.budget !== null && !teach) {
+      const three = game.budget
+      const reach = shellsByLines(three, game.moves + 1, game.tides)
+      for (const [i, el] of this.lineShells.entries()) el.classList.toggle("off", i >= reach)
+      this.lineRow.hidden = false
+      this.lineRow.setAttribute("aria-label", reach === 1 ? "One shell" : `${reach} shells in reach`)
+      if (reach > 1) {
+        const left = (reach === 3 ? three : twoLine(three)) - game.moves
+        this.movesNum.textContent = String(left)
+        this.movesLabel.hidden = true
+        this.moves.setAttribute("aria-label", `${left} ${left === 1 ? "move" : "moves"} for ${reach} shells`)
+        this.moves.classList.toggle("low", left <= 2)
+      } else {
+        this.movesNum.textContent = String(game.moves)
+        this.movesLabel.hidden = true
+        this.moves.setAttribute("aria-label", `${game.moves} moves`)
+        this.moves.classList.remove("low")
+      }
       this.moves.style.visibility = ""
     } else if (game.mode !== "level") {
       this.scoreTarget = game.score
@@ -129,12 +150,6 @@ export class Hud {
         this.movesNum.textContent = n.toLocaleString()
       }
       this.movesLabel.textContent = game.mode === "daily" ? `${game.moves} moves` : "points"
-      this.moves.classList.remove("low")
-      this.moves.style.visibility = ""
-    } else if (!teach && game.moves > 0) {
-      // No budget (the first world): the moves made, counting up, for the shells.
-      this.movesNum.textContent = String(game.moves)
-      this.movesLabel.textContent = game.moves === 1 ? "move" : "moves"
       this.moves.classList.remove("low")
       this.moves.style.visibility = ""
     } else this.moves.style.visibility = "hidden"

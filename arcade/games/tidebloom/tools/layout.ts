@@ -10,7 +10,8 @@
 // the cove, the wardrobe and each of its shelves, a pool in play, held by
 // the host's pause, its menu, a level won with the treasure clam, the moment
 // after a problem, the card after it, no room with the wave on offer, a pool
-// carried on after a wave, the endless summary, out of moves, the end card)
+// carried on after a wave, the endless summary, a level won carelessly with
+// the tide's help, the end card)
 // and at each frame size, with that device's safe-area insets, measures inside
 // the game's frame:
 //
@@ -195,7 +196,7 @@ async function main(): Promise<void> {
       await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
     }
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
-    type Test = { pilot?: string | null; lose?: () => void }
+    type Test = { pilot?: string | null }
     const pilot = (who: "careful" | "careless" | null) =>
       game().evaluate((v: string | null) => {
         ;((globalThis as { tidebloomTest?: Test }).tidebloomTest as Test).pilot = v
@@ -318,19 +319,22 @@ async function main(): Promise<void> {
     await game().waitForSelector(".result-card.summary")
     await sweep("summary")
 
-    // A level lost: out of moves, then a problem missed.
+    // A level played carelessly: never lost, the tide helping, a shell or two at the end.
     await click(".result-card .round")
     await click(".tile.levels")
     await game().waitForSelector(".screen.map")
     await click(".screen.map .level >> nth=3")
     await game().waitForSelector(".hud:not([hidden])")
     await page.waitForTimeout(300)
-    await game().evaluate(() => (globalThis as { tidebloomTest?: Test }).tidebloomTest?.lose?.())
-    await game().waitForSelector(".result-card.lost")
-    await sweep("out of moves")
+    await sweep("run, level")
+    await pilot("careless")
+    await game().waitForSelector(".result-card.won", { timeout: 120_000 })
+    await pilot(null)
+    await page.waitForTimeout(400)
+    await sweep("won, careless")
 
     // A new endless run, played carelessly until nothing fits; the wave's problem missed.
-    await click(".result-card.lost .round")
+    await click(".result-card.won .round")
     await game().waitForSelector(".screen.map")
     await page.keyboard.press("Escape")
     await click(".tile.endless")

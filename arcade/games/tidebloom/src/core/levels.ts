@@ -49,9 +49,11 @@ export type LevelDef = {
   readonly pool: keyof typeof POOLS
   readonly script?: readonly (readonly string[])[]
   readonly seed: number
-  /** A teaching pool: no move budget, a hand to show the way. */
+  /** A teaching pool: a hand shows the way when the child waits. */
   readonly teach?: true
   readonly puffer?: number
+  /** Moves added to the three-shell line where a child who has the idea needs them (tools/players.ts). */
+  readonly room?: number
 }
 
 const free = { kind: "free" } as const
@@ -151,6 +153,7 @@ const DEFS: readonly LevelDef[] = [
     goals: [bloom, free],
     pool: "easy",
     seed: 22,
+    room: 3,
   },
   {
     name: "Ring Pool",
@@ -158,6 +161,7 @@ const DEFS: readonly LevelDef[] = [
     goals: [bloom],
     pool: "easy",
     seed: 23,
+    room: 3,
   },
   {
     name: "Coral Steps",
@@ -239,8 +243,8 @@ const DEFS: readonly LevelDef[] = [
   },
   {
     name: "Busy Bay",
-    art: ["x......x", "........", "..xXXx..", "........", "........", "..xXXx..", "........", "x......x"],
-    goals: [crust, score(500)],
+    art: ["........", "........", "..xXXx..", "........", "........", "..xXXx..", "........", "........"],
+    goals: [crust, score(350)],
     pool: "full",
     seed: 36,
   },
@@ -253,7 +257,7 @@ const DEFS: readonly LevelDef[] = [
   },
   {
     name: "Bay Party",
-    art: ["x......x", ".c....c.", "...xx...", "..*..*..", "..*..*..", "...xx...", ".c....c.", "x......x"],
+    art: ["........", ".c....c.", "...xx...", "..*..*..", "..*..*..", "...xx...", ".c....c.", "........"],
     who: ["octopus", "eel", "sealion", "sculpin"],
     goals: [crust, bloom, free],
     pool: "full",
@@ -311,10 +315,11 @@ const DEFS: readonly LevelDef[] = [
     pool: "full",
     puffer: 0.15,
     seed: 46,
+    room: 3,
   },
   {
     name: "Night Bay",
-    art: ["x~....~x", "........", "..xc~x..", "........", "........", "..x~cx..", "........", "x~....~x"],
+    art: [".~....~.", "........", "..xc~x..", "........", "........", "..x~cx..", "........", ".~....~."],
     who: ["otter", "narwhal"],
     goals: [crust, kelp, free],
     pool: "full",
@@ -341,7 +346,7 @@ export type LevelRef = {
   readonly par: number | null
   /** The careful player's moves, always taking the hint. */
   readonly hint: number | null
-  /** Placements allowed; null in the first world and before a proof. */
+  /** The three-shell line (placements); null before a proof. It never ends a level. */
   readonly budget: number | null
 }
 
@@ -353,10 +358,20 @@ export function slackFor(moves: number): number {
   return Math.max(3, Math.ceil(moves * 0.35))
 }
 
-/** Room for a child who plans (par plus slack) and for one who follows the hints (their moves plus slack). */
-export function budgetFor(world: number, par: number, hint: number): number | null {
-  if (world === 0) return null
-  return Math.max(par + slackFor(par), hint + Math.max(2, Math.ceil(hint * 0.15)))
+/** The three-shell line: room for a child who plans (par plus slack) and one who follows the hints. */
+export function budgetFor(par: number, hint: number, room = 0): number {
+  return Math.max(par + slackFor(par), hint + Math.max(2, Math.ceil(hint * 0.15))) + room
+}
+
+/** The two-shell line: half as much again over the three-shell line. */
+export function twoLine(three: number): number {
+  return three + Math.max(4, Math.ceil(three * 0.5))
+}
+
+/** Shells for moves against the lines; each tide that had to come in costs one, never the last. */
+export function shellsByLines(three: number, moves: number, tides: number): 1 | 2 | 3 {
+  const byMoves = moves <= three ? 3 : moves <= twoLine(three) ? 2 : 1
+  return Math.max(1, byMoves - tides) as 1 | 2 | 3
 }
 
 export const LEVELS: readonly LevelRef[] = DEFS.map((data, index) => {
@@ -364,7 +379,7 @@ export const LEVELS: readonly LevelRef[] = DEFS.map((data, index) => {
   const world = Math.floor(index / LEVELS_PER_WORLD)
   const par = proof ? proof.moves.length : null
   const hint = proof ? proof.hint : null
-  return { index, number: index + 1, world, data, par, hint, budget: par === null || hint === null ? null : budgetFor(world, par, hint) }
+  return { index, number: index + 1, world, data, par, hint, budget: par === null || hint === null ? null : budgetFor(par, hint, data.room) }
 })
 
 export function goalsOf(data: LevelDef, board: ReturnType<typeof parsePool>): Goal[] {
@@ -400,10 +415,8 @@ export function levelSetup(level: LevelRef, budget: number | null = level.budget
   }
 }
 
-/** Shells for a win: one for the win, two within half the slack, three at the solver's pace or near it. */
-export function shellsFor(level: LevelRef, moves: number): 1 | 2 | 3 {
-  if (level.par === null) return 3
-  if (moves <= level.par + 1) return 3
-  if (moves <= level.par + Math.max(2, Math.ceil(((level.budget ?? level.par * 2) - level.par) / 2))) return 2
-  return 1
+/** Shells for a win: one for finishing at all, two near the line, three within it with no tide. */
+export function shellsFor(level: LevelRef, moves: number, tides = 0): 1 | 2 | 3 {
+  if (level.budget === null) return Math.max(1, 3 - tides) as 1 | 2 | 3
+  return shellsByLines(level.budget, moves, tides)
 }

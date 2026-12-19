@@ -1132,6 +1132,19 @@ button:disabled {
   color: var(--soft);
   white-space: nowrap;
 }
+.moves-shells {
+  display: inline-flex;
+  gap: 1px;
+  margin-top: 1px;
+}
+.moves-shells[hidden],
+.moves-label[hidden] {
+  display: none;
+}
+.moves-shells .off {
+  opacity: 0.25;
+  filter: grayscale(1);
+}
 .moves.low .moves-num {
   color: #ffc39a;
 }

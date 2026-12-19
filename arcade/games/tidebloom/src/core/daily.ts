@@ -1,7 +1,8 @@
 // Today's pool: one puzzle a day, the same for everyone on that date, made
 // on the device from the date alone (no network). Its shape and what sleeps
 // in it come from the date's seed; what it asks changes with the day of the
-// week. It has no move budget; its shells go by moves against a par.
+// week. Like a level it is never lost (the tide comes in when nothing fits);
+// its shells go by moves against lines set from a par.
 //
 // The par is the careful player's moves (`carefulMove`, one placement ahead,
 // the hint's choice): a careful child can match it. A draw the careful player
@@ -12,6 +13,7 @@
 
 import { Board, BUD, SLEEPER } from "./board.ts"
 import { Game, type Goal, type Setup, wildSpecies } from "./game.ts"
+import { shellsByLines } from "./levels.ts"
 import { carefulMove } from "./players.ts"
 import { hashSeed, Rng } from "./rng.ts"
 import { CRUST, POOLS } from "./shapes.ts"
@@ -100,7 +102,8 @@ export function dailyMaker(date: string): { step: () => Daily | null } {
       if (!game) game = new Game(dailySetup(date, seed))
       const m = carefulMove(game)
       if (m) game.playAhead(m[0], m[1], m[2])
-      if (game.over === "won") {
+      if (game.tides > 0) next()
+      else if (game.over === "won") {
         // Too quick is no puzzle: a daily asks for a little planning.
         if (game.moves >= MIN_PAR) {
           if (!best || game.moves < best.par) best = { seed, par: game.moves }
@@ -110,7 +113,7 @@ export function dailyMaker(date: string): { step: () => Daily | null } {
       } else if (!m || game.over || game.moves >= MAX_MOVES) next()
       if (best && (proven >= 3 || attempt >= 16)) {
         const { seed: chosen, par } = best
-        return { date, seed: chosen, par, setup: () => dailySetup(date, chosen) }
+        return { date, seed: chosen, par, setup: () => ({ ...dailySetup(date, chosen), budget: dailyLine(par) }) }
       }
       return null
     },
@@ -127,8 +130,12 @@ export function makeDaily(date: string): Daily {
   throw new Error(`tidebloom: no daily pool for ${date}`)
 }
 
-export function dailyShells(par: number, moves: number): 1 | 2 | 3 {
-  if (moves <= par + 1) return 3
-  if (moves <= par + Math.max(3, Math.ceil(par * 0.4))) return 2
-  return 1
+/** Today's three-shell line: the careful player's moves and a little room, as for a level's hints. */
+export function dailyLine(par: number): number {
+  return par + Math.max(2, Math.ceil(par * 0.15))
+}
+
+/** Shells for today's pool: by the lines, and each tide costs one. */
+export function dailyShells(par: number, moves: number, tides = 0): 1 | 2 | 3 {
+  return shellsByLines(dailyLine(par), moves, tides)
 }

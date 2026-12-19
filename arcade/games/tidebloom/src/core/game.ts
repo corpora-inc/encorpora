@@ -23,7 +23,7 @@ export type Setup = {
   readonly mode: Mode
   readonly board: Board
   readonly goals: readonly Goal[]
-  /** Placements allowed; null: as many as you like. */
+  /** The three-shell line: placements for three shells. It never ends a game; null: none. */
   readonly budget: number | null
   readonly pool: Pool
   readonly seed: number
@@ -33,7 +33,8 @@ export type Setup = {
   readonly puffer?: number
 }
 
-export type Over = "won" | "moves" | "stuck"
+/** A level or today's pool ends only when won: when nothing fits, the tide comes in. Endless ends stuck. */
+export type Over = "won" | "stuck"
 
 /** Endless: barnacles start drifting in at this score, hard ones later, and kelp takes root after that. */
 export const BARNACLES_FROM = 300
@@ -75,8 +76,8 @@ export type MoveResult = {
   readonly dealKind: DealKind | null
   /** Friends and pearls that washed in (endless). */
   readonly spawned: readonly (Cell & { readonly kind: number; readonly who: number })[]
-  /** The first world: nothing fit, so the tide washed these cells clean. */
-  readonly washed: readonly (Cell & { readonly mat: number })[]
+  /** A level or today's pool: nothing fit, so the tide came in (usually once) and did this. */
+  readonly tide: readonly Outcome[]
   readonly over: Over | null
 }
 
@@ -95,6 +96,7 @@ type Snapshot = {
   crusts: number
   kelp: number
   pearls: number
+  tides: number
   over: Over | null
   friends: number[]
 }
@@ -123,6 +125,8 @@ export class Game {
   crusts = 0
   kelp = 0
   pearls = 0
+  /** Times the tide came in because nothing fit (each costs a shell). */
+  tides = 0
   over: Over | null = null
   /** A wave was called this game (a revive). */
   revived = false
@@ -232,22 +236,14 @@ export class Game {
       this.tide = Math.max(0, this.tide - 1)
       if (this.tide === 0) this.swell = 0
     }
-    const crustsGone = outcome.removed.filter((c) => c.mat === CRUST).length
-    this.lines += lineCount
-    this.freed += outcome.freed.length
-    this.bloomed += outcome.bloomed.length
-    this.crusts += crustsGone
-    this.kelp += outcome.kelpCut.length
-    this.pearls += outcome.pearls.length
-    for (const f of outcome.freed) this.friends.push(f.who)
+    const bonus = this.tally(outcome, lineCount)
     const points = shape.special ? 0 : shape.cells.length
-    const bonus = outcome.freed.length * 25 + outcome.bloomed.length * 15 + crustsGone * 10 + outcome.kelpCut.length * 5 + outcome.pearls.length * 5
     this.score += points + clearPoints + bonus
 
     let dealt = false
     let dealKind: DealKind | null = null
     const spawned: (Cell & { kind: number; who: number })[] = []
-    const washed: (Cell & { mat: number })[] = []
+    const tide: Outcome[] = []
     if (this.goalsMet()) this.over = "won"
     else {
       if (this.tray.every((t) => t === null)) {
@@ -255,15 +251,13 @@ export class Game {
         dealKind = this.refill()
         dealt = true
       }
-      if (this.budget !== null && this.moves >= this.budget) this.over = "moves"
-      else if (this.stuck()) {
-        // The first world cannot be lost: the tide comes in by itself.
-        if (this.gentle && this.mode === "level") {
+      if (this.stuck()) {
+        // A level or today's pool is never lost: the tide comes in by itself.
+        if (this.mode !== "endless") {
           const tray = this.tray.join()
-          washed.push(...this.washIn())
+          tide.push(...this.tideIn())
           if (this.tray.join() !== tray) dealt = true
-        }
-        else this.over = "stuck"
+        } else this.over = "stuck"
       }
     }
     return {
@@ -280,7 +274,7 @@ export class Game {
       dealt,
       dealKind,
       spawned,
-      washed,
+      tide,
       over: this.over,
     }
   }
@@ -328,50 +322,75 @@ export class Game {
    * tiles wash clean (crusts stay, and nothing under the sand wakes), and if
    * the tray still cannot all be placed, a fair tray washes in.
    */
-  wave(): Cell[] {
+  wave(): Outcome {
     this.revived = true
     if (this.over === "stuck") this.over = null
     return this.washIn()
   }
 
+  /** The tide in a level: it washes until something fits, and counts. */
+  private tideIn(): Outcome[] {
+    this.tides += 1
+    const out: Outcome[] = []
+    for (let i = 0; i < 4; i++) {
+      if (this.over === "stuck") this.over = null
+      out.push(this.washIn())
+      if ((this.over as Over | null) !== "stuck") break
+    }
+    return out
+  }
+
   /** Three lines wash clean and, if the tray still cannot all be placed, a fair tray washes in. */
-  private washIn(): (Cell & { mat: number })[] {
+  private washIn(): Outcome {
     const b = this.board
     const g = b.grid
+    // The three neighbouring lines where the tide does most: tiles, and what sleeps under the sand.
+    const worth = (x: number, y: number) => {
+      if (g.isRock(x, y)) return 0
+      const i = b.index(x, y)
+      return (g.isSolid(x, y) ? 1 : 0) + (g.isKelp(x, y) ? 1 : 0) + ((b.under[i] as number) !== 0 ? 3 : 0)
+    }
     let best: { axis: "row" | "col"; at: number; n: number } | null = null
-    const tiles = (x: number, y: number) => (g.isSolid(x, y) && !g.isRock(x, y) && b.mat[b.index(x, y)] !== CRUST ? 1 : 0)
     for (const axis of ["row", "col"] as const) {
       const span = axis === "row" ? b.h : b.w
+      const across = axis === "row" ? b.w : b.h
       for (let at = 0; at + 3 <= span; at++) {
         let n = 0
-        for (let k = at; k < at + 3; k++) {
-          const across = axis === "row" ? b.w : b.h
-          for (let j = 0; j < across; j++) n += axis === "row" ? tiles(j, k) : tiles(k, j)
-        }
+        for (let k = at; k < at + 3; k++) for (let j = 0; j < across; j++) n += axis === "row" ? worth(j, k) : worth(k, j)
         if (!best || n > best.n) best = { axis, at, n }
       }
     }
-    const washed: (Cell & { mat: number })[] = []
+    const area = new Uint16Array(b.h)
     if (best) {
-      for (let k = best.at; k < best.at + 3; k++) {
-        const across = best.axis === "row" ? b.w : b.h
-        for (let j = 0; j < across; j++) {
-          const x = best.axis === "row" ? j : k
-          const y = best.axis === "row" ? k : j
-          if (!tiles(x, y)) continue
-          const i = b.index(x, y)
-          washed.push({ x, y, mat: b.mat[i] as number })
-          b.mat[i] = 0
-          b.pid[i] = 0
-          g.solid[y] = (g.solid[y] as number) & ~(1 << x)
-        }
+      for (let y = 0; y < b.h; y++) {
+        if (best.axis === "row") area[y] = y >= best.at && y < best.at + 3 ? 0xffff : 0
+        else area[y] = 0b111 << best.at
       }
     }
+    const outcome = b.sweep(area)
+    this.score += this.tally(outcome, 0)
     this.undoStack.length = 0
+    if (this.goalsMet()) {
+      this.over = "won"
+      return outcome
+    }
     const pieces = this.tray.filter((t): t is number => t !== null)
     if (pieces.length === 0 || !canPlaceAll(g, pieces)) this.refill()
     if (this.stuck()) this.over = "stuck"
-    return washed
+    return outcome
+  }
+
+  /** Count what an outcome did toward the goals; its bonus points. */
+  private tally(outcome: Outcome, lineCount: number): number {
+    const crustsGone = outcome.removed.filter((c) => c.mat === CRUST).length
+    this.lines += lineCount
+    this.freed += outcome.freed.length
+    this.bloomed += outcome.bloomed.length
+    this.crusts += crustsGone
+    this.kelp += outcome.kelpCut.length
+    this.pearls += outcome.pearls.length
+    for (const f of outcome.freed) this.friends.push(f.who)
+    return outcome.freed.length * 25 + outcome.bloomed.length * 15 + crustsGone * 10 + outcome.kelpCut.length * 5 + outcome.pearls.length * 5
   }
 
   /** A copy to search ahead with (no undo history). */
@@ -403,6 +422,7 @@ export class Game {
       crusts: s.crusts,
       kelp: s.kelp,
       pearls: s.pearls,
+      tides: s.tides,
       over: s.over,
       friends: s.friends,
     })
@@ -432,6 +452,7 @@ export class Game {
       crusts: this.crusts,
       kelp: this.kelp,
       pearls: this.pearls,
+      tides: this.tides,
       over: this.over,
       friends: [...this.friends],
     }
@@ -464,6 +485,7 @@ export class Game {
     this.crusts = s.crusts
     this.kelp = s.kelp
     this.pearls = s.pearls
+    this.tides = s.tides
     this.over = s.over
     this.friends = s.friends
     return true
@@ -487,6 +509,7 @@ export class Game {
       crusts: this.crusts,
       kelp: this.kelp,
       pearls: this.pearls,
+      tides: this.tides,
       revived: this.revived,
       friends: [...this.friends],
     }
@@ -520,6 +543,7 @@ export class Game {
     this.crusts = n("crusts")
     this.kelp = n("kelp")
     this.pearls = n("pearls")
+    this.tides = n("tides", 999)
     this.revived = d["revived"] === true
     const friends = d["friends"]
     this.friends = Array.isArray(friends) ? friends.filter((f): f is number => typeof f === "number" && Number.isInteger(f) && f >= 0 && f < SPECIES.length).slice(0, 200) : []
@@ -527,8 +551,10 @@ export class Game {
     this.over = null
     if (this.tray.every((x) => x === null)) this.refill()
     if (this.goalsMet()) this.over = "won"
-    else if (this.budget !== null && this.moves >= this.budget) this.over = "moves"
-    else if (this.stuck()) this.over = "stuck"
+    else if (this.stuck()) {
+      if (this.mode !== "endless") this.tideIn()
+      else this.over = "stuck"
+    }
     return true
   }
 }
@@ -548,6 +574,7 @@ export type GameData = {
   crusts: number
   kelp: number
   pearls: number
+  tides?: number
   revived: boolean
   friends: number[]
 }
