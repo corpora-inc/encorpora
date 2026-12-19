@@ -42,6 +42,9 @@ import { startShellFixture } from "./app-shell-fixture";
 import { lookThemes, wearLook, assertLookOnScreen } from "./lib/fixture-look";
 import { generateProblem } from "../src/math/engine";
 import { practicePath } from "../src/web/features/spaces/identity";
+import { timeLimit } from "./lib/time-limit";
+
+timeLimit("practice loop", 20);
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -819,3 +822,6 @@ try {
   await browser.close();
   await fixture.close();
 }
+// Every case passed (a failure above has already thrown): leave now, whatever
+// handle a close left open, as the other fixture checks do.
+process.exit(0);

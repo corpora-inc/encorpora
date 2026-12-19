@@ -25,8 +25,12 @@ export async function go(page: Page) {
 export async function openTopicLesson(
   page: Page,
   templateId: string,
-  // Kept for callers' signatures: every entry is the lesson's address now.
-  _options: { entry?: "library" | "lesson-url" } = {},
+  // `entry` is kept for callers' signatures: every entry is the lesson's
+  // address now. `native`: the app asks for the lesson over the native
+  // bridge (learning-transport.ts), never the network, so there is no
+  // response to wait for; the sheet is the evidence, and startTopic checks
+  // the template on the problem it opens.
+  options: { entry?: "library" | "lesson-url"; native?: boolean } = {},
 ) {
   assert.match(
     templateId,
@@ -35,6 +39,14 @@ export async function openTopicLesson(
   );
   const url = new URL("/pathways", page.url());
   url.searchParams.set("lesson", templateId);
+  if (options.native) {
+    await page.goto(url.href, {
+      waitUntil: "domcontentloaded",
+      timeout: 15_000,
+    });
+    await page.getByRole("dialog").locator(".problem-lesson").waitFor();
+    return;
+  }
   const [response] = await Promise.all([
     page.waitForResponse(
       (response) =>
@@ -58,15 +70,13 @@ export async function openTopicLesson(
 
 /** The sheet's way into practice for the problem type it shows. */
 export const practiceThis = (page: Page) =>
-  page
-    .getByRole("dialog")
-    .getByRole("link", { name: /^Practice/ });
+  page.getByRole("dialog").getByRole("link", { name: /^Practice/ });
 
 /** Practice one problem type from its short lesson. */
 export async function startTopic(
   page: Page,
   templateId: string,
-  options: { entry?: "library" | "lesson-url" } = {},
+  options: { entry?: "library" | "lesson-url"; native?: boolean } = {},
 ) {
   await openTopicLesson(page, templateId, options);
   await practiceThis(page).click();

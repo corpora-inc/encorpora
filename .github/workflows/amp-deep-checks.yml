@@ -253,8 +253,21 @@ jobs:
       # The time bank's screens, rewards offered to every class in their
       # fixture: the arcade, the avatar studio, practice to the market and
       # back, and the adult's controls and report.
+      # Each of its checks stops itself at 20 minutes (scripts/lib/time-limit.ts).
       - if: matrix.lane == 'rewards'
         run: npm run test:rewards-ui
+      - name: Preserve the rewards checks' pictures
+        if: failure() && matrix.lane == 'rewards'
+        uses: actions/upload-artifact@v4
+        with:
+          name: amp-rewards-${{ github.run_attempt }}
+          path: |
+            amp/artifacts/arcade/
+            amp/artifacts/avatar/
+            amp/artifacts/practice-loop/
+            amp/artifacts/rewards-adult/
+          if-no-files-found: ignore
+          retention-days: 7
       # No flash (amp/AGENTS.md): every route each person can reach, cold, on
       # a slow phone. One lane per person and width: a person's routes take
       # about 15 minutes at one width on a slow runner, so no lane nears a

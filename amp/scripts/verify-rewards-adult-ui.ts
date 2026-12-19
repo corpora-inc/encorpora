@@ -37,6 +37,9 @@ import {
   personaEmail,
 } from "../src/web/features/dev/persona-list";
 import { startPersonaStack } from "./persona-stack";
+import { timeLimit } from "./lib/time-limit";
+
+timeLimit("rewards adult UI", 20);
 
 const chromium = secureChromium(rawChromium);
 const argument = (name: string) => {
