@@ -36,6 +36,19 @@ test("the first question comes straight after the title and one short line", asy
   expect(pilotPage.lead.length).toBeLessThanOrEqual(60);
 });
 
+test("the first paint asks only I am; the rest is folded away until it's answered", async () => {
+  const root = await painted();
+  const card = root.querySelector("[data-join-step=apply]")!;
+  const asked = [
+    ...card.querySelectorAll(
+      "[role=radiogroup], [role=group], input, button[aria-haspopup], button[type=submit]",
+    ),
+  ].filter((node) => !node.closest("[inert]"));
+  expect(asked.map((node) => node.getAttribute("aria-label"))).toEqual([
+    "I am",
+  ]);
+});
+
 test("what taking part means, and every word of it, follows the application", async () => {
   const root = await painted();
   const main = root.querySelector("main")!;
