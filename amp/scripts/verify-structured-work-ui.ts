@@ -923,6 +923,133 @@ try {
       await context.close();
     }
 
+  // A skip fills the worked answer into the rows it was asked in, side by
+  // side and stacked: every entry holds a value and comes into view above
+  // the sheet, and nothing in the sheet needs a scroll to be read. The sheet
+  // beside the editor is only as tall as the editor's footer, so an answer
+  // listed there (five lines in a 75 px window, inside a scroller that kept
+  // the wheel) could not be read at all.
+  for (const [width, height] of [
+    [1280, 800],
+    [390, 844],
+  ] as const) {
+    const tag = `show-work-box-cost-${width}-skipped`;
+    const context = await browser.newContext({
+      viewport: { width, height },
+      hasTouch: width <= 1024,
+      isMobile: width <= 390,
+    });
+    await context.addInitScript("globalThis.__name = (f) => f");
+    const page = await context.newPage();
+    page.setDefaultTimeout(20_000);
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`${origin}/overview`);
+    await practiceHere(page, learner.id);
+    const problem = showWorkCases["show-work-box-cost"](`ui-skip-${width}`, {
+      mode: "fill",
+    }).problem;
+    await repository.transaction("development-household", learner.id, (tx) =>
+      tx.saveProblem(problem),
+    );
+    await page.route(`**/api/v1/learners/${learner.id}/batches`, (route) => {
+      const request = route.request();
+      if (
+        request.method() !== "POST" ||
+        request.postDataJSON()?.templateId !== "show-work-box-cost"
+      )
+        return route.continue();
+      return route.fulfill({
+        json: {
+          problems: [problem.public],
+          hints: { [problem.public.id]: { hint: problem.hint } },
+          selection: [
+            {
+              problemId: problem.public.id,
+              reason: "focus",
+              strand: "algebra",
+            },
+          ],
+          lesson: null,
+        },
+      });
+    });
+    await startTopic(page, "show-work-box-cost");
+    await page.locator(".work").waitFor();
+    await page.evaluate(() => document.fonts.ready.then(() => undefined));
+    const skip = page.locator(".skip-action");
+    await (width <= 1024 ? skip.tap() : skip.click());
+    await page.locator(".feedback.skipped").waitFor();
+    await page.waitForTimeout(400);
+    const seen = await page.evaluate(() => {
+      const sheet = document.querySelector(".feedback")!;
+      const top = sheet.getBoundingClientRect().top;
+      const entries = [
+        ...document.querySelectorAll<HTMLInputElement>(".work .work-input"),
+      ].map((input) => {
+        // Work taller than its scroller is read by scrolling it, as a
+        // marked answer is: each entry must come clear of the sheet.
+        input.scrollIntoView({ block: "center", behavior: "instant" });
+        const box = input.getBoundingClientRect();
+        const editor = input
+          .closest(".answer-editor, .problem-stage")!
+          .getBoundingClientRect();
+        return {
+          value: input.value,
+          inView:
+            box.top >= editor.top - 0.5 &&
+            box.bottom <= Math.min(editor.bottom, top) + 0.5,
+        };
+      });
+      const cut = [sheet, ...sheet.querySelectorAll<HTMLElement>("*")]
+        .filter((node) => !node.closest(".sr-only"))
+        .filter((node) => node.scrollHeight > node.clientHeight + 1)
+        .filter((node) => getComputedStyle(node).overflowY !== "visible")
+        .map(
+          (node) =>
+            `${node.className} ${node.scrollHeight}>${node.clientHeight}`,
+        );
+      const head = sheet.querySelector(".feedback-details .feedback-head");
+      return {
+        entries,
+        cut,
+        title: sheet.querySelector(".feedback-title")?.textContent ?? "",
+        nested: head ? getComputedStyle(head).overflowY : "visible",
+      };
+    });
+    await page.screenshot({ path: `${shots}/${tag}.png` });
+    assert.ok(seen.entries.length > 0, `${tag}: the rows are shown`);
+    for (const [i, entry] of seen.entries.entries()) {
+      assert.notEqual(
+        entry.value,
+        "",
+        `${tag}: entry ${i + 1} holds the answer`,
+      );
+      assert.ok(
+        entry.inView,
+        `${tag}: entry ${i + 1} comes into view above the sheet`,
+      );
+    }
+    assert.deepEqual(seen.cut, [], `${tag}: nothing in the sheet is cut`);
+    assert.equal(
+      seen.nested,
+      "visible",
+      `${tag}: the head does not scroll inside the scrolling details`,
+    );
+    assert.match(
+      seen.title,
+      /^The answer is filled in/,
+      `${tag}: the sheet says where the answer is`,
+    );
+    assert.ok(!/\[\[/.test(seen.title), `${tag}: transport format shown`);
+    assert.equal(
+      await page.locator(".work .work-mark[data-mark]").count(),
+      0,
+      `${tag}: a skip marks no step`,
+    );
+    await context.close();
+    checked++;
+  }
+
   // The lesson for a structured problem works another instance.
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },

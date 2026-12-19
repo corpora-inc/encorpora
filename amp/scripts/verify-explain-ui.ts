@@ -5,7 +5,8 @@
  * so every line of AMP's server runs as it ships and nothing is billed.
  *
  * At 320, 390, 768 and 1280, light and dark, Calm and Colorful:
- * - the answer's tools stay inside the screen with Explain among them;
+ * - the answer's tools stay inside the screen with Explain among them,
+ *   after an answer and after a skip (which adds Try easier);
  * - opening asks the first question; nothing in the panel but the thread
  *   moves as an answer comes, a follow-up is asked, or a report is sent;
  * - every button is at least 44 px tall and inside the panel;
@@ -304,6 +305,31 @@ try {
         await answered(page, 2);
         await settle(page);
         check(sent.length === asked, `${tag}: opening again asks nothing new`);
+        // A skip adds a tool: Try easier, beside Explain. The row of five
+        // fits too, each on one line ("Try easier" ran into "Lesson" at 390).
+        await page.keyboard.press("Escape");
+        await panel(page).waitFor({ state: "detached" });
+        await page.locator(".next-action").click();
+        await page.locator(".feedback").waitFor({ state: "detached" });
+        await page.locator(".skip-action").click();
+        await page.locator(".feedback.skipped").waitFor();
+        await explain(page).waitFor();
+        await settle(page);
+        check(
+          (await page
+            .locator(".feedback .practice-tools")
+            .getByRole("button", { name: "Try easier", exact: true })
+            .count()) === 1,
+          `${tag}: a skip offers Try easier beside Explain`,
+        );
+        await fits(
+          page,
+          `${tag}, tools after a skip`,
+          ".feedback .practice-tools",
+        );
+        await page.screenshot({
+          path: `${OUT}/tools-skipped-${look}-${width}-${scheme}.png`,
+        });
         await context.close();
       }
   }
