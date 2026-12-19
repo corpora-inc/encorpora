@@ -916,6 +916,9 @@
 /* No fade of its own: it takes the place of the dark panel asked from in the
    same frame, so the water never shows bare between them. What is in it moves. */
 .hz-moment.hz-on { display: flex; }
+/* A panel that takes the moment's place keeps its dim up from the first frame;
+   only what is on it moves in. */
+.hz-modal.hz-open.hz-swap { animation: none; }
 .hz-moment-sealed { --tone: #c9b07a; --tone-deep: rgba(40, 34, 22, 0.6); }
 .hz-moment-rise { --tone: #e6fbff; --tone-deep: rgba(40, 140, 170, 0.5); }
 .hz-moment-dark { --tone: #8fb6d8; --tone-deep: rgba(8, 18, 40, 0.7); }

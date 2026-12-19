@@ -2530,7 +2530,7 @@ export class Game {
     const { news } = this.closeRun("fell")
     this.celebrateTime(result.secondsAdded)
     this.showMoment(momentFor(step, result.secondsAdded), () =>
-      this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN" }),
+      this.ui.showOver(this.runStats(), "THE DARK TOOK YOU", { news, revive: false, again: "DIVE AGAIN", swap: true }),
     )
   }
 
@@ -2632,8 +2632,10 @@ export class Game {
     const moment = this.moment
     if (!moment || moment.id !== id) return
     this.moment = null
-    this.ui.hideMoment()
+    // What comes next first, then the moment goes: a panel that follows it is
+    // up in the same frame, so nothing bright shows between the two.
     moment.then()
+    this.ui.hideMoment()
   }
 
   private skipMoment(): void {

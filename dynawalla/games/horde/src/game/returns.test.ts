@@ -116,3 +116,13 @@ test("a moment ends by itself on the game's clock, a tap or a key ends it sooner
   assert.match(method("keyboard"), /if \(this\.moment\) \{[\s\S]*?this\.skipMoment\(\)[\s\S]*?return\s*\n\s*\}/)
   for (const name of ["timeUp", "startFinale", "reset"]) assert.match(method(name), /this\.dropMoment\(\)/, `${name} leaves a moment up`)
 })
+
+test("a panel that follows a moment is up before the moment goes, with its dim at once", () => {
+  const end = method("endMoment")
+  assert.ok(end.indexOf("moment.then()") < end.indexOf("this.ui.hideMoment()"), "the moment goes before what follows it is up")
+  const OVERLAY = readFileSync(fileURLToPath(new URL("../ui/overlay.ts", import.meta.url)), "utf8")
+  assert.match(OVERLAY, /reopenCards\(\): void \{\s*this\.cardModal\.classList\.add\("hz-open", "hz-swap"\)/)
+  assert.match(method("askRevive"), /again: "DIVE AGAIN", swap: true/)
+  const CSS = readFileSync(fileURLToPath(new URL("../style.css", import.meta.url)), "utf8")
+  assert.match(CSS, /\.hz-modal\.hz-open\.hz-swap \{ animation: none; \}/)
+})

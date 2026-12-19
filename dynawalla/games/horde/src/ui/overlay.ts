@@ -42,6 +42,8 @@ export type OverExtras = {
   revive?: boolean
   /** The free restart. `null` when play is over and nothing restarts. */
   again?: string | null
+  /** It takes the place of the moment after a problem: its dim is up at once, no fade over the bright water. */
+  swap?: boolean
 }
 
 export class Overlay {
@@ -487,15 +489,19 @@ export class Overlay {
     this.relayout()
   }
 
-  /** The panel again, as it stands: the cards deal in, the first takes focus. */
+  /**
+   * The panel again, as it stands, in the moment's place: its dim is up at
+   * once (no fade, so the bright water never shows between the two), and the
+   * cards deal in over it. The first takes focus.
+   */
   reopenCards(): void {
-    this.cardModal.classList.add("hz-open")
+    this.cardModal.classList.add("hz-open", "hz-swap")
     const first = this.cardRow.querySelector<HTMLElement>("button:not(:disabled)")
     first?.focus({ preventScroll: true })
   }
 
   hideCards(): void {
-    this.cardModal.classList.remove("hz-open")
+    this.cardModal.classList.remove("hz-open", "hz-swap")
   }
 
   /**
@@ -584,6 +590,7 @@ export class Overlay {
       this.againBtn.hidden = extras.again === null
       if (extras.again) this.againBtn.textContent = extras.again
     }
+    this.overModal.classList.toggle("hz-swap", extras?.swap === true)
     this.overModal.classList.add("hz-open")
     if (this.arcade) {
       const first = this.overButtons.querySelector<HTMLElement>("button:not([hidden])")
@@ -702,7 +709,7 @@ export class Overlay {
   }
 
   hideOver(): void {
-    this.overModal.classList.remove("hz-open")
+    this.overModal.classList.remove("hz-open", "hz-swap")
   }
 
   hideTitle(): void {
