@@ -39,6 +39,7 @@ export type Setter = "adult" | "experiment" | "fixed";
 export type Unit =
   | "seconds"
   | "seconds per minute"
+  | "minutes"
   | "bank seconds per second"
   | "times"
   | "share"
@@ -382,7 +383,7 @@ const definitions = {
     max: 3600,
     inEffect: true,
     description:
-      "While a learner works a problem a game asked for, the meter stops, for at most this long per problem.",
+      "While a problem a game asked for is open and the page still says the learner is in the game, the meter stops for at most this long. The page says away while a problem is open, which costs nothing however long it takes.",
   },
   "games.secondsPerRightAnswer": {
     type: "integer",
@@ -555,7 +556,18 @@ const definitions = {
     max: 1,
     inEffect: true,
     description:
-      "What a right answer earns while the guessing floor trips, times its usual pay. Earning by active time, what the guess-paced share of a new minute's answers earns.",
+      "What a right answer earns while the guessing floor trips, times its usual pay. Earning by active time, what new minutes earn while it trips.",
+  },
+  "integrity.activeMinutesPerAnswer": {
+    type: "integer",
+    unit: "minutes",
+    setBy: "experiment",
+    default: 5,
+    min: 1,
+    max: 60,
+    inEffect: true,
+    description:
+      "Earning by active time, the most practice one answer pays for: the time since the answer before it, up to this. A guess-paced answer pays integrity.paceMultiplier of that. Minutes no answer pays for are never paid.",
   },
 } as const satisfies Record<string, RewardVariable>;
 
