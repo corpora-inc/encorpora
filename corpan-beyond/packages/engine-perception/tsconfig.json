@@ -1,0 +1,15 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@corpan-beyond/schema": ["../schema/src/index.ts"],
+      "@corpan-beyond/personalization": ["../personalization/src/index.ts"],
+      "@corpan-beyond/engine-fsrs": ["../engine-fsrs/src/index.ts"],
+      "@corpan-beyond/telemetry": ["../telemetry/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests"]
+}

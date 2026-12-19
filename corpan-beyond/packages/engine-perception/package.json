@@ -1,0 +1,23 @@
+{
+  "name": "@corpan-beyond/engine-perception",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E2 perception training (HVPT): evidence-graded contrasts, identification-format trials with multi-talker slots, the variability dial as versioned policy, and the audio-bank manifest contract (the Spark/S3 seam)",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/engine-fsrs": "0.1.0",
+    "@corpan-beyond/personalization": "0.1.0",
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@corpan-beyond/telemetry": "0.1.0",
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
