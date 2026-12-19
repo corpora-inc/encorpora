@@ -345,8 +345,9 @@ function Action({
   let step;
   if (!item)
     step = <p className={styles.note}>Choose something to try on.</p>;
-  else if (!marketOpen)
-    step = <p className={styles.note}>Wearing and buying open with the market.</p>;
+  // No visit: the market's overlay says so over the studio, so the step
+  // holds its one empty line, and opening the market moves nothing.
+  else if (!marketOpen) step = <p className={styles.note}> </p>;
   else if (worn?.id === item.id)
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>
