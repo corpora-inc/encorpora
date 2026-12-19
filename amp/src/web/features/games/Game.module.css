@@ -7,10 +7,49 @@
   position: fixed;
   inset: 0;
   z-index: 900;
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  /* The screen below is sized by this box, its sides swapped when turned. */
+  container-type: size;
   background: var(--color-brand-arcade-night);
   color: var(--color-on-surface);
+  /* The device's insets at the screen's own sides. Turned, each side of
+     the screen lies along the phone's side a quarter turn round. */
+  --game-inset-top: env(safe-area-inset-top);
+  --game-inset-right: env(safe-area-inset-right);
+  --game-inset-bottom: env(safe-area-inset-bottom);
+  --game-inset-left: env(safe-area-inset-left);
+}
+/* The bar and the stage: one screen, turned whole. AMP's own sheets over
+   the game (a spend's question) open inside it; practice's problem opens
+   over the page, upright. */
+.screen {
+  position: absolute;
+  inset: 0;
+  container-type: size;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+/* A landscape game on an upright phone: portrait, and narrower than a
+   tablet (600 px, as the native app's TABLET_SMALLEST_WIDTH_DP). The
+   screen is drawn a quarter turn clockwise, filling the phone, and the
+   child turns the phone to the left: the bar runs along the phone's right
+   side, the notch ends up at the screen's left. Layout only, so the first
+   paint is already turned, nothing animates, and a phone held sideways, a
+   tablet or a desktop is never turned. features/games/__tests__/turn.test.ts
+   reads this block. */
+@media (orientation: portrait) and (max-width: 599px) {
+  .game[data-orientation="landscape"] {
+    --game-inset-top: env(safe-area-inset-right);
+    --game-inset-right: env(safe-area-inset-bottom);
+    --game-inset-bottom: env(safe-area-inset-left);
+    --game-inset-left: env(safe-area-inset-top);
+  }
+  .game[data-orientation="landscape"] .screen {
+    inset: 0 auto auto 0;
+    width: 100cqh;
+    height: 100cqw;
+    transform-origin: 0 0;
+    transform: translateX(100cqw) rotate(90deg);
+  }
 }
 
 .bar {
@@ -20,9 +59,9 @@
   justify-content: space-between;
   gap: var(--space-3);
   min-height: calc(var(--target-size) + 2 * var(--space-2));
-  padding: calc(var(--space-2) + env(safe-area-inset-top))
-    calc(var(--space-3) + env(safe-area-inset-right)) var(--space-2)
-    calc(var(--space-3) + env(safe-area-inset-left));
+  padding: calc(var(--space-2) + var(--game-inset-top))
+    calc(var(--space-3) + var(--game-inset-right)) var(--space-2)
+    calc(var(--space-3) + var(--game-inset-left));
   background: var(--color-surface-raised);
   color: var(--color-on-surface-raised);
   border-bottom: 1px solid var(--color-border);
@@ -103,7 +142,7 @@ button.control:disabled {
   text-align: center;
 }
 .status {
-  width: min(var(--width-content), calc(100vw - 2 * var(--page-gutter)));
+  width: min(var(--width-content), calc(100cqw - 2 * var(--page-gutter)));
 }
 .ask {
   display: flex;
@@ -111,12 +150,13 @@ button.control:disabled {
   gap: var(--space-3);
 }
 
-/* Read once by the page (`safeArea` in GameScreen.tsx): the device's
-   insets in pixels, which a framed game cannot read itself. */
+/* Read by the page (`safeArea` in GameScreen.tsx), inside the screen: the
+   device's insets in pixels at the screen's own sides, turned with it,
+   which a framed game cannot read itself. */
 .insets {
   position: fixed;
   visibility: hidden;
   pointer-events: none;
-  padding: env(safe-area-inset-top) env(safe-area-inset-right)
-    env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: var(--game-inset-top) var(--game-inset-right)
+    var(--game-inset-bottom) var(--game-inset-left);
 }

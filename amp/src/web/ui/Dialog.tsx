@@ -32,6 +32,7 @@ function ModalDialog({
   wide = false,
   compactHeader = false,
   initialFocus,
+  container,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -55,13 +56,16 @@ function ModalDialog({
   /** A selector inside the sheet to focus, and bring into view, on open (a
    * picker's chosen tile) in place of the first control. */
   initialFocus?: string;
+  /** Where the sheet opens, in place of the page's body: a screen of its
+   * own (a game's, turned on an upright phone) keeps it inside. */
+  container?: HTMLElement | null;
 }) {
   const opener = useRef<HTMLElement | null>(null);
   const escape = useLayerEscape();
   const content = useRef<HTMLDivElement | null>(null);
   return (
     <RadixDialog.Root open={open} onOpenChange={onOpenChange}>
-      <RadixDialog.Portal>
+      <RadixDialog.Portal {...(container ? { container } : {})}>
         <RadixDialog.Overlay
           className={`${styles.overlay} ${aboveNavigation ? styles.aboveNavigation : ""}`}
           data-scrim=""
