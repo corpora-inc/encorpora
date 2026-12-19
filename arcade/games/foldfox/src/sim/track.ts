@@ -8,7 +8,8 @@ import { Rng } from "./rng.ts"
 export type PowerKind = "plane" | "fan" | "crane" | "gold"
 export const POWERS: readonly PowerKind[] = ["plane", "fan", "crane", "gold"]
 
-export type Star = { readonly z: number; readonly lane: number; readonly y: number; taken: boolean }
+/** A star, or (`pal`) a piece of a paper pal: one a land, on a risky line. */
+export type Star = { readonly z: number; readonly lane: number; readonly y: number; taken: boolean; readonly pal?: true }
 export type Item = { readonly z: number; readonly lane: number; readonly y: number; readonly kind: PowerKind; taken: boolean }
 
 /** Metres of open running at the start of every run. */
@@ -17,6 +18,8 @@ export const RUNWAY = 50
 export const BIOME_LEN = 650
 export const BIOMES = 5
 export const biomeAt = (z: number): number => Math.floor(Math.max(0, z) / BIOME_LEN)
+/** A land's pal piece is laid on the first risky line this far into it, or later. */
+export const PAL_INTO = 160
 
 /** How much the rows of a piece spread out at a speed: a little less than the speed grows. */
 export const stretch = (speed: number): number => (speed / 12) ** 0.7
@@ -48,6 +51,8 @@ export type TrackOptions = {
   readonly noItems?: boolean
   /** Lay every piece mirrored, or never (tests prove both); at random by default. */
   readonly mirror?: boolean
+  /** No pal pieces (the stress load). */
+  readonly noPals?: boolean
 }
 
 export class Track {
@@ -63,6 +68,8 @@ export class Track {
   private readonly noItems: boolean
   private readonly mirror: boolean | null
   private nextItem: number
+  /** Where the next pal piece may go: one a land. */
+  private nextPal: number
   private nextId = 1
   /** The first obstacle that may still matter; everything before it is behind. */
   private first = 0
@@ -78,6 +85,7 @@ export class Track {
     const from = options.from ?? 0
     this.end = from + RUNWAY
     this.nextItem = from + 260
+    this.nextPal = options.noPals ? Number.POSITIVE_INFINITY : Math.max(from + RUNWAY + 40, biomeAt(from) * BIOME_LEN + PAL_INTO)
     // The runway: a line of stars down the middle.
     for (let z = from + 18; z < from + RUNWAY - 6; z += 2.6) this.stars.push({ z, lane: 1, y: 0.9, taken: false })
   }
@@ -226,7 +234,17 @@ export class Track {
   private placeStars(cell: Row["cells"][number], lane: number, z: number, k: number, block: Obstacle | null, laid: readonly Obstacle[]): number {
     const stars = cell.stars
     if (!stars) return z
-    const add = (sz: number, y: number) => this.stars.push({ z: sz, lane, y, taken: false })
+    // Risky lines (over a jump, along a rooftop) may carry the land's pal piece, in the middle.
+    const risky = stars.kind === "arc" || (stars.kind === "top" && block !== null)
+    const palHere = risky && z >= this.nextPal
+    let n = 0
+    const middle = stars.kind === "arc" ? 2 : 1
+    const add = (sz: number, y: number) => {
+      if (palHere && n++ === middle) {
+        this.stars.push({ z: sz, lane, y, taken: false, pal: true })
+        this.nextPal = (biomeAt(sz) + 1) * BIOME_LEN + PAL_INTO
+      } else this.stars.push({ z: sz, lane, y, taken: false })
+    }
     const speed = speedAt(z)
     if (stars.kind === "line") {
       const gap = 2.4 * k

@@ -20,7 +20,7 @@ import { endRun, checkLive, MAX_RANK, type Mission, multiplierOf, newMission, PE
 import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData } from "../save.ts"
 import type { Move } from "../sim/physics.ts"
 import type { World } from "../sim/world.ts"
-import { ANIMALS, type AnimalId, type Earn, earned, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
+import { ANIMALS, type AnimalId, type Earn, earned, PALS, type PalId, PAPERS, type PaperId, type Piece, type Progress, type Shelf, SHELVES, TRAILS, type TrailId } from "../wardrobe.ts"
 
 export type Offer = "revive" | "chest"
 
@@ -69,7 +69,7 @@ export type RunResult = {
 
 export type RunStart = { readonly seed: number; readonly headStart: boolean; readonly learned: Move[]; readonly multiplier: number }
 
-export type Look = { readonly animal: AnimalId; readonly paper: PaperId; readonly trail: TrailId }
+export type Look = { readonly animal: AnimalId; readonly paper: PaperId; readonly trail: TrailId; readonly pal: PalId }
 
 export type SeamOptions = {
   /** How the store waits between tries. A timer by default; tests pass their own. */
@@ -248,7 +248,7 @@ export class Seam {
   }
 
   progress(): Progress {
-    return { rank: this.save.rank, stars: this.save.stars, far: this.save.far }
+    return { rank: this.save.rank, stars: this.save.stars, far: this.save.far, pals: this.save.pals }
   }
 
   /** The run is over: keep its records, finish its missions, end its round with its score. */
@@ -262,6 +262,7 @@ export class Seam {
     s.best = Math.max(s.best, score)
     s.far = Math.max(s.far, distance)
     s.stars += world.counts.stars
+    s.pals += world.counts.pals
     s.runs += 1
     s.planes += world.counts.planes
     s.biome = Math.max(s.biome, world.counts.biome)
@@ -278,7 +279,7 @@ export class Seam {
       s.rank = Math.min(MAX_RANK, Math.floor(s.done / PER_RANK))
     }
     const after = this.progress()
-    const unlocked = [...ANIMALS, ...PAPERS, ...TRAILS].filter((p) => p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(p.sku && this.owned().has(p.sku)))
+    const unlocked = [...ANIMALS, ...PAPERS, ...TRAILS, ...PALS].filter((p) => p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(p.sku && this.owned().has(p.sku)))
     this.visit.runs += 1
     this.visit.stars += world.counts.stars
     this.visit.far = Math.max(this.visit.far, distance)
@@ -397,12 +398,12 @@ export class Seam {
       const p = list.find((x) => x.id === id)
       return p && this.has(p) ? p : (list[0] as T)
     }
-    return { animal: pick(ANIMALS, l.a).id, paper: pick(PAPERS, l.p).id, trail: pick(TRAILS, l.t).id }
+    return { animal: pick(ANIMALS, l.a).id, paper: pick(PAPERS, l.p).id, trail: pick(TRAILS, l.t).id, pal: pick(PALS, l.l).id }
   }
 
   shop(shelf: Shelf): ShopItem[] {
     const look = this.look()
-    const chosen = shelf === "animals" ? look.animal : shelf === "papers" ? look.paper : look.trail
+    const chosen = shelf === "animals" ? look.animal : shelf === "papers" ? look.paper : shelf === "trails" ? look.trail : look.pal
     const balance = this.arcade.wallet.balance
     return SHELVES[shelf].map((p) => {
       const have = this.has(p)
@@ -419,7 +420,8 @@ export class Seam {
     if (!p || !this.has(p)) return false
     if (shelf === "animals") this.save.look.a = id as AnimalId
     else if (shelf === "papers") this.save.look.p = id as PaperId
-    else this.save.look.t = id as TrailId
+    else if (shelf === "trails") this.save.look.t = id as TrailId
+    else this.save.look.l = id as PalId
     void this.store()
     return true
   }

@@ -170,6 +170,21 @@ export class Sound {
     this.hiss("highpass", 3000, 8000, t, 0.4, 0.08)
   }
 
+  /** A pal piece: a bright run up and a chime on top. */
+  pal(): void {
+    const t = this.now()
+    if (t === null) return
+    for (const [i, s] of [0, 4, 7, 9, 12].entries()) this.pluck(scale(76, s), t + i * 0.045, 0.12, this.master, 0.4)
+    this.tone("triangle", noteHz(scale(76, 14)), noteHz(scale(76, 14)), t + 0.25, 0.6, 0.08)
+  }
+
+  /** A power-up about to run out: a soft tick, higher as it nears its end. */
+  warn(left: number): void {
+    const t = this.now()
+    if (t === null) return
+    this.pluck(scale(84, left < 1 ? 4 : 2), t, 0.07, this.master, 0.12)
+  }
+
   powerEnd(): void {
     const t = this.now()
     if (t === null) return

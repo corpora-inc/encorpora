@@ -123,6 +123,10 @@ body {
   background: linear-gradient(160deg, #6ec6ff 50%, #1f5fae 50%);
   clip-path: polygon(0 45%, 100% 10%, 40% 100%, 38% 62%);
 }
+.i-pal {
+  background: conic-gradient(from 45deg, #b46cff 0 25%, #7d3fe0 0 50%, #ff5fa2 0 75%, #ff8fc0 0);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
 .i-map {
   background: linear-gradient(135deg, #7be08a 33%, #ffd23f 33% 66%, #4fb3ff 66%);
   clip-path: polygon(0 10%, 33% 0, 66% 10%, 100% 0, 100% 90%, 66% 100%, 33% 90%, 0 100%);
@@ -629,7 +633,7 @@ button:focus-visible {
   align-self: stretch;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  grid-auto-rows: minmax(84px, 116px);
+  grid-auto-rows: minmax(0, 128px);
   align-content: center;
   gap: 8px;
   max-width: 640px;
@@ -667,16 +671,24 @@ button:focus-visible {
   opacity: 0.92;
 }
 .swatch canvas {
-  width: 64px;
-  height: 64px;
-  margin: -6px 0 -4px;
-  flex: none;
+  width: 60px;
+  height: 60px;
+  flex: 0 1 auto;
+  min-height: 26px;
+  object-fit: contain;
 }
 .swatch-name {
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex: none;
+  line-height: 16px;
   white-space: nowrap;
+}
+.deal {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 7px;
+  line-height: 16px;
 }
 .price,
 .earn {
@@ -694,7 +706,8 @@ button:focus-visible {
 .trail-chip {
   width: 38px;
   height: 38px;
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 18px;
   border-radius: 8px;
   border: 2px solid var(--ink);
   background: linear-gradient(135deg, #ffb066 0 50%, var(--fox) 50% 100%);
@@ -772,7 +785,7 @@ button:focus-visible {
   width: 100%;
   white-space: normal;
   font-size: 19px;
-  padding: 8px 16px 8px 14px;
+  padding: 8px 16px 15px 14px;
   line-height: 1.15;
 }
 .carry-text {
@@ -1116,6 +1129,14 @@ button:focus-visible {
 .power-chip > span {
   scale: 0.8;
 }
+.power-chip.ending {
+  animation: chip-blink 0.3s steps(2, jump-none) infinite;
+}
+@keyframes chip-blink {
+  to {
+    opacity: 0.35;
+  }
+}
 
 /* Teaching by play: a finger shows the move. */
 .hint {
@@ -1271,6 +1292,7 @@ button:focus-visible {
 :root[data-calm] .fold-letter,
 :root[data-calm] .mission.fresh,
 :root[data-calm] .moment-card,
+:root[data-calm] .power-chip.ending,
 :root[data-calm] .count,
 :root[data-calm] .result-score,
 :root[data-calm] .reward,
@@ -1301,6 +1323,8 @@ button:focus-visible {
     margin-top: 0;
     grid-column: 1;
     grid-row: 2;
+    /* Up under the top row: the runner's head stays clear below it. */
+    align-self: start;
   }
   .fold-letter {
     width: clamp(30px, 6.4vw, 60px);
@@ -1342,37 +1366,33 @@ button:focus-visible {
   }
   .shelf {
     width: auto;
-    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-    grid-auto-rows: minmax(56px, 92px);
+    grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+    grid-auto-rows: minmax(0, 96px);
     gap: 6px;
   }
   .swatch {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-content: center;
-    gap: 0 5px;
-  }
-  .swatch-name {
-    flex-basis: 100%;
-    text-align: center;
-  }
-  .swatch.shop .swatch-name {
-    display: none;
+    gap: 0;
+    padding: 2px 4px;
+    font-size: 12px;
   }
   .swatch canvas {
     width: 44px;
     height: 44px;
-    margin: -4px 0;
+    min-height: 18px;
   }
   .paper-chip,
   .trail-chip {
     width: 30px;
     height: 30px;
+    min-height: 12px;
   }
-  .swatch.shop .price,
-  .swatch.shop .earn {
-    flex-basis: 100%;
-    justify-content: center;
+  .swatch-name,
+  .deal {
+    line-height: 14px;
+  }
+  .price,
+  .earn {
+    font-size: 11px;
   }
   .result-card {
     flex-direction: row;
@@ -1483,9 +1503,12 @@ button:focus-visible {
   }
 }
 @media (max-width: 360px) {
+  .screen.wardrobe .tabs {
+    gap: 4px;
+  }
   .tab {
-    padding: 4px 8px;
-    font-size: 15px;
+    padding: 4px 4px;
+    font-size: 14px;
   }
   .title-row {
     gap: 8px;

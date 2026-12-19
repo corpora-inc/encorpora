@@ -4,7 +4,7 @@
 
 import { type Mission, type MissionKind, startingMissions } from "./missions.ts"
 import type { Move } from "./sim/physics.ts"
-import { ANIMALS, type AnimalId, PAPERS, type PaperId, SKUS, TRAILS, type TrailId } from "./wardrobe.ts"
+import { ANIMALS, type AnimalId, PALS, type PalId, PAPERS, type PaperId, SKUS, TRAILS, type TrailId } from "./wardrobe.ts"
 
 export const SAVE_VERSION = 1
 /** Gifts held for a paper-plane start, at most. */
@@ -24,7 +24,7 @@ export type SaveData = {
   /** Seed for the next mission. */
   ms: number
   missions: Mission[]
-  look: { a: AnimalId; p: PaperId; t: TrailId }
+  look: { a: AnimalId; p: PaperId; t: TrailId; l: PalId }
   /** Skus bought, as this game last knew them. */
   own: string[]
   /** Paper-plane starts waiting, from gifts. */
@@ -35,6 +35,8 @@ export type SaveData = {
   planes: number
   /** The furthest land reached, as an index that keeps counting past the fifth. */
   biome: number
+  /** Pal pieces found ever. */
+  pals: number
 }
 
 export function emptySave(): SaveData {
@@ -48,12 +50,13 @@ export function emptySave(): SaveData {
     done: 0,
     ms: 1,
     missions: startingMissions(),
-    look: { a: "fox", p: "own", t: "none" },
+    look: { a: "fox", p: "own", t: "none", l: "none" },
     own: [],
     heads: 0,
     learned: 0,
     planes: 0,
     biome: 0,
+    pals: 0,
   }
 }
 
@@ -71,7 +74,7 @@ export function learn(save: SaveData, move: Move): boolean {
   return true
 }
 
-const KINDS: readonly MissionKind[] = ["hops", "ducks", "stars", "distance", "starsTotal", "roof", "powers", "planesTotal", "biome", "near", "streak", "carts", "runs"]
+const KINDS: readonly MissionKind[] = ["hops", "ducks", "stars", "distance", "starsTotal", "roof", "powers", "planesTotal", "biome", "near", "streak", "carts", "runs", "pals"]
 
 const int = (v: unknown, lo: number, hi: number, fallback: number): number => {
   if (typeof v !== "number" || !Number.isFinite(v)) return fallback
@@ -103,6 +106,7 @@ export function readSave(data: unknown): SaveData {
   save.learned = int(o.learned, 0, 7, 0)
   save.planes = int(o.planes, 0, 1e7, 0)
   save.biome = int(o.biome, 0, 1e5, 0)
+  save.pals = int(o.pals, 0, 1e6, 0)
   if (Array.isArray(o.missions)) {
     const list = o.missions.map(readMission).filter((m): m is Mission => m !== null)
     if (list.length === 3) save.missions = list
@@ -112,6 +116,7 @@ export function readSave(data: unknown): SaveData {
     if (ANIMALS.some((a) => a.id === l.a)) save.look.a = l.a as AnimalId
     if (PAPERS.some((p) => p.id === l.p)) save.look.p = l.p as PaperId
     if (TRAILS.some((t) => t.id === l.t)) save.look.t = l.t as TrailId
+    if (PALS.some((p) => p.id === l.l)) save.look.l = l.l as PalId
   }
   if (Array.isArray(o.own)) save.own = [...new Set(o.own.filter((s): s is string => typeof s === "string" && SKUS.includes(s)))]
   return save
@@ -145,5 +150,6 @@ export function mergeSaves(a: SaveData, b: SaveData): SaveData {
     learned: a.learned | b.learned,
     planes: Math.max(a.planes, b.planes),
     biome: Math.max(a.biome, b.biome),
+    pals: Math.max(a.pals, b.pals),
   }
 }

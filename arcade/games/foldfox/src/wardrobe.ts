@@ -1,11 +1,12 @@
-// The wardrobe: which paper animal runs, what paper it is folded from, and the
-// trail it leaves. Every piece is earned by play; where the host keeps a
-// wallet, its points open one sooner.
+// The wardrobe: which paper animal runs, what paper it is folded from, the
+// trail it leaves, and the paper pal that keeps it company. Every piece is
+// earned by play; where the host keeps a wallet, its points open one sooner.
+// Pals are only found: a piece of one lies on a risky line in each land.
 
-export type Shelf = "animals" | "papers" | "trails"
+export type Shelf = "animals" | "papers" | "trails" | "pals"
 
-/** How play earns a piece: fold rank, stars ever grabbed, or the furthest run. */
-export type Earn = { readonly rank: number } | { readonly stars: number } | { readonly far: number }
+/** How play earns a piece: fold rank, stars ever grabbed, the furthest run, or pal pieces found. */
+export type Earn = { readonly rank: number } | { readonly stars: number } | { readonly far: number } | { readonly pals: number }
 
 export type Piece = {
   readonly id: string
@@ -19,6 +20,7 @@ export type Piece = {
 export type AnimalId = "fox" | "frog" | "bunny" | "penguin" | "tiger" | "dragon"
 export type PaperId = "own" | "sky" | "mint" | "dots" | "stripes" | "washi" | "news" | "night" | "gold"
 export type TrailId = "none" | "confetti" | "petals" | "sparkle" | "ribbon"
+export type PalId = "none" | "butterfly" | "bird" | "fish" | "owl" | "whale"
 
 export const ANIMALS: readonly (Piece & { readonly id: AnimalId })[] = [
   { id: "fox", shelf: "animals", name: "Fox", sku: null, earn: null },
@@ -49,19 +51,40 @@ export const TRAILS: readonly (Piece & { readonly id: TrailId })[] = [
   { id: "ribbon", shelf: "trails", name: "Ribbon", sku: "trail-ribbon", earn: { far: 3500 } },
 ]
 
-export const SHELVES: Record<Shelf, readonly Piece[]> = { animals: ANIMALS, papers: PAPERS, trails: TRAILS }
+export const PALS: readonly (Piece & { readonly id: PalId })[] = [
+  { id: "none", shelf: "pals", name: "None", sku: null, earn: null },
+  { id: "butterfly", shelf: "pals", name: "Butterfly", sku: null, earn: { pals: 3 } },
+  { id: "bird", shelf: "pals", name: "Songbird", sku: null, earn: { pals: 8 } },
+  { id: "fish", shelf: "pals", name: "Sky fish", sku: null, earn: { pals: 15 } },
+  { id: "owl", shelf: "pals", name: "Owl", sku: null, earn: { pals: 24 } },
+  { id: "whale", shelf: "pals", name: "Whale", sku: null, earn: { pals: 35 } },
+]
 
-export const ALL_PIECES: readonly Piece[] = [...ANIMALS, ...PAPERS, ...TRAILS]
+export const SHELVES: Record<Shelf, readonly Piece[]> = { animals: ANIMALS, papers: PAPERS, trails: TRAILS, pals: PALS }
+
+export const ALL_PIECES: readonly Piece[] = [...ANIMALS, ...PAPERS, ...TRAILS, ...PALS]
+
+/** Pal pieces it takes to fold the next pal, from how many are found; null when every pal is folded. */
+export function nextPal(found: number): { readonly pal: (typeof PALS)[number]; readonly need: number; readonly from: number } | null {
+  let from = 0
+  for (const pal of PALS) {
+    if (pal.earn === null || !("pals" in pal.earn)) continue
+    if (found < pal.earn.pals) return { pal, need: pal.earn.pals, from }
+    from = pal.earn.pals
+  }
+  return null
+}
 
 /** Every sku the game sells, as in game.json. */
 export const SKUS: readonly string[] = ALL_PIECES.flatMap((p) => (p.sku ? [p.sku] : []))
 
-export type Progress = { readonly rank: number; readonly stars: number; readonly far: number }
+export type Progress = { readonly rank: number; readonly stars: number; readonly far: number; readonly pals: number }
 
 export function earned(earn: Earn | null, p: Progress): boolean {
   if (earn === null) return true
   if ("rank" in earn) return p.rank >= earn.rank
   if ("stars" in earn) return p.stars >= earn.stars
+  if ("pals" in earn) return p.pals >= earn.pals
   return p.far >= earn.far
 }
 

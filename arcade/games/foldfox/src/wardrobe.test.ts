@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
-import { ALL_PIECES, ANIMALS, earned, PAPERS, SKUS, TRAILS } from "./wardrobe.ts"
+import { ALL_PIECES, ANIMALS, earned, nextPal, PALS, PAPERS, SKUS, TRAILS } from "./wardrobe.ts"
 
 const manifest = JSON.parse(readFileSync(new URL("../game.json", import.meta.url), "utf8")) as {
   skus: Record<string, { price: number }>
@@ -21,23 +21,34 @@ test("the game declares no awards: it never invents play time", () => {
   assert.deepEqual(manifest.awards, {})
 })
 
-test("every piece but the starting three is earned by play, and the first of each shelf comes soon", () => {
+test("every piece but the starting four is earned by play, and the first of each shelf comes soon", () => {
   for (const p of ALL_PIECES) {
-    if (p.sku === null) assert.equal(p.earn, null, `${p.id} is everyone's`)
+    if (p.shelf === "pals") assert.ok(p.sku === null && (p.earn === null) === (p.id === "none"), `${p.id}: a pal is found, never sold`)
+    else if (p.sku === null) assert.equal(p.earn, null, `${p.id} is everyone's`)
     else assert.ok(p.earn !== null, `${p.id} can be earned`)
   }
-  const start = { rank: 0, stars: 0, far: 0 }
+  const start = { rank: 0, stars: 0, far: 0, pals: 0 }
   for (const shelf of [ANIMALS, PAPERS, TRAILS]) {
     assert.ok(earned(shelf[0]?.earn ?? null, start), "the first is owned from the start")
     const next = shelf[1]?.earn
     assert.ok(next)
     // A few good runs: rank 2 (six missions), 150 stars, a 500 m run.
-    assert.ok(earned(next, { rank: 2, stars: 150, far: 500 }), "the second is a few runs away")
+    assert.ok(earned(next, { rank: 2, stars: 150, far: 500, pals: 0 }), "the second is a few runs away")
   }
+  // Pals: the first after a couple of runs that reach the second land.
+  assert.ok(earned(PALS[1]?.earn ?? null, { rank: 0, stars: 0, far: 0, pals: 3 }))
+})
+
+test("pals take more pieces each, and the next one is always named", () => {
+  const needs = PALS.flatMap((p) => (p.earn && "pals" in p.earn ? [p.earn.pals] : []))
+  for (let i = 1; i < needs.length; i++) assert.ok((needs[i] as number) > (needs[i - 1] as number))
+  assert.equal(nextPal(0)?.pal.id, "butterfly")
+  assert.deepEqual(nextPal(4) && { id: nextPal(4)?.pal.id, need: nextPal(4)?.need, from: nextPal(4)?.from }, { id: "bird", need: 8, from: 3 })
+  assert.equal(nextPal(needs[needs.length - 1] as number), null)
 })
 
 test("everything is in reach of a child who keeps playing", () => {
-  const all = { rank: 15, stars: 6000, far: 3500 }
+  const all = { rank: 15, stars: 6000, far: 3500, pals: 35 }
   for (const p of ALL_PIECES) assert.ok(earned(p.earn, all), p.id)
 })
 

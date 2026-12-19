@@ -11,8 +11,8 @@ import { autopilot } from "../sim/autopilot.ts"
 import { laneX, type Move } from "../sim/physics.ts"
 import { BIOME_LEN } from "../sim/track.ts"
 import { emptyCounts, World } from "../sim/world.ts"
-import { type Earn, type Piece, type Shelf, SHELVES } from "../wardrobe.ts"
-import { drawRunner, type PaperLook, paperLook } from "./art.ts"
+import { type Earn, nextPal, type PalId, type Piece, type Shelf, SHELVES } from "../wardrobe.ts"
+import { drawPal, drawRunner, type PaperLook, paperLook } from "./art.ts"
 import { gainText, h } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
@@ -25,6 +25,7 @@ const SHELF_NAMES: readonly (readonly [Shelf, string])[] = [
   ["animals", "Animals"],
   ["papers", "Paper"],
   ["trails", "Trails"],
+  ["pals", "Pals"],
 ]
 
 /** Seconds the crumple plays before what comes next. */
@@ -76,7 +77,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   const look = (): SceneLook => {
     const l = seam.look()
     const paper = stress ? paperLook(l.animal, "gold") : paperLook(l.animal, l.paper)
-    return { animal: l.animal, paper, trail: stress ? "sparkle" : l.trail }
+    return { animal: l.animal, paper, trail: stress ? "sparkle" : l.trail, pal: stress ? "whale" : l.pal }
   }
 
   // ─── Size and quality ──────────────────────────────────────────────────────
@@ -117,6 +118,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   function resize(): void {
     const dpr = Math.max(0.5, Math.min(2, window.devicePixelRatio || 1) * quality)
+    // A slow device also gets less of the small detail (road grain, ground scatter, the air).
+    renderer.detail = quality
     const w = canvas.clientWidth || window.innerWidth
     const hh = canvas.clientHeight || window.innerHeight
     renderer.resize(w, hh, dpr)
@@ -241,8 +244,16 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // The wardrobe.
 
-  const earnText = (earn: Earn) => ("rank" in earn ? `×${earn.rank + 1}` : "stars" in earn ? `${format(earn.stars)}★` : `${format(earn.far)} m`)
-  const earnLabel = (earn: Earn) => ("rank" in earn ? `reach ×${earn.rank + 1}` : "stars" in earn ? `${format(earn.stars)} stars grabbed` : `run ${format(earn.far)} m`)
+  const earnText = (earn: Earn) =>
+    "rank" in earn ? `×${earn.rank + 1}` : "stars" in earn ? `${format(earn.stars)}★` : "pals" in earn ? `${Math.min(seam.save.pals, earn.pals)}/${earn.pals}` : `${format(earn.far)} m`
+  const earnLabel = (earn: Earn) =>
+    "rank" in earn
+      ? `reach ×${earn.rank + 1}`
+      : "stars" in earn
+        ? `${format(earn.stars)} stars grabbed`
+        : "pals" in earn
+          ? `${Math.min(seam.save.pals, earn.pals)} of ${earn.pals} pal pieces found`
+          : `run ${format(earn.far)} m`
 
   const previews = new Map<string, HTMLCanvasElement>()
   /** The runner, still, for a swatch or the hero spot. */
@@ -268,6 +279,18 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   }
 
   const trailFace = (id: string) => h("span", { class: `trail-chip ${id}` })
+  const palFace = (id: string) => {
+    if (id === "none") return h("span", { class: "trail-chip none" })
+    const c = document.createElement("canvas")
+    c.width = 88
+    c.height = 88
+    const g = c.getContext("2d")
+    if (g) {
+      g.translate(44, 46)
+      drawPal(g, id as Exclude<PalId, "none">, id === "whale" ? 28 : 34, 0.3)
+    }
+    return c
+  }
   const paperFace = (id: string) => h("span", { class: `paper-chip ${id}` })
 
   function showWardrobe(): void {
@@ -290,13 +313,21 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           ? preview(piece.id as SceneLook["animal"], paperLook(piece.id as SceneLook["animal"], l.paper), 44)
           : shelf === "papers"
             ? paperFace(piece.id)
-            : trailFace(piece.id)
+            : shelf === "trails"
+              ? trailFace(piece.id)
+              : palFace(piece.id)
       const label = item.have ? item.name : [item.name, item.earn ? earnLabel(item.earn) : null, item.price !== null ? `${format(item.price)} points` : null].filter((x) => x !== null).join(", ")
       const parts = [
         face,
         h("span", { class: "swatch-name", text: item.name }),
-        item.have || item.price === null ? null : h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(item.price) })),
-        item.have || !item.earn ? null : h("span", { class: "earn" }, h("span", { class: "lock" }), h("span", { text: earnText(item.earn) })),
+        item.have
+          ? null
+          : h(
+              "span",
+              { class: "deal" },
+              item.price === null ? null : h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(item.price) })),
+              item.earn ? h("span", { class: "earn" }, h("span", { class: "lock" }), h("span", { text: earnText(item.earn) })) : null,
+            ),
       ]
       const props = { class: `swatch${item.chosen ? " on" : ""}${item.have ? "" : " shop"}`, label }
       if (item.action === null) return h("div", { ...props, attrs: { role: "img" } }, ...parts)
@@ -343,7 +374,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "wardrobe-body" },
-        h("div", { class: "hero" }, preview(lk.animal, lk.paper, 60), h("div", { class: `hero-trail ${lk.trail}` })),
+        h("div", { class: "hero" }, shelf === "pals" && lk.pal !== "none" ? palFace(lk.pal) : preview(lk.animal, lk.paper, 60), h("div", { class: `hero-trail ${lk.trail}` })),
         h("div", { class: "shelf" }, ...swatches),
       ),
     )
@@ -440,7 +471,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       })
       sound.gift()
     } else if (answer.outcome === "incorrect") {
-      moment("Good try!", "soft", answer.seconds, "i-leaf", () => finish("crash"))
+      moment("Next time!", "soft", answer.seconds, "i-leaf", () => finish("crash"))
       sound.gentle()
     } else if (seam.canRevive()) {
       // Declined, or not shown: nothing happened. Back to the choice, which still works.
@@ -626,7 +657,10 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     for (const kind of active) {
       if (kind === "crane") continue
       const total = kind === "plane" ? 8.5 : kind === "fan" ? 9 : 10
-      powerChips.get(kind)?.style.setProperty("--t", String(Math.min(1, world.power[kind as "plane"] / total).toFixed(2)))
+      const left = world.power[kind as "plane"]
+      const chip = powerChips.get(kind)
+      chip?.style.setProperty("--t", String(Math.min(1, left / total).toFixed(2)))
+      chip?.classList.toggle("ending", left < 2)
     }
     if (!bestShown && seam.save.best > 0 && score > seam.save.best && seam.save.runs > 0) {
       bestShown = true
@@ -680,10 +714,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           break
         case "lane":
           sound.lane(e.dir)
+          renderer.bounce(0.9)
+          renderer.flutter(e.dir, r.x, r.y, r.z, [look().paper.base, look().paper.belly, "#ffffff"])
           break
         case "star":
           sound.star(e.streak)
           renderer.sparkle(e.x, e.y, e.z, e.pulled ? 3 : 5, "#ffe066")
+          if (!e.pulled) renderer.ring(e.x, e.y, e.z, e.streak >= 10 ? "#ffffff" : "#ffe066")
           starsEl.parentElement?.classList.remove("pop")
           void starsEl.parentElement?.offsetWidth
           starsEl.parentElement?.classList.add("pop")
@@ -718,8 +755,18 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           break
         case "near":
           sound.near()
-          renderer.sparkle(r.x, r.y + 1.2, r.z, 6, "#ffffff")
+          renderer.sparkle(r.x, r.y + 1.2, r.z, 8, "#ffffff")
+          renderer.label(`+${e.bonus}`, r.x, r.y + 2.1, r.z, "#ffffff")
           break
+        case "pal": {
+          sound.pal()
+          renderer.ring(e.x, e.y, e.z, "#c58bff")
+          renderer.burst(e.x, e.y, e.z, 16, ["#b46cff", "#ff5fa2", "#ffffff"], 4)
+          const found = seam.save.pals + world.counts.pals
+          const next = nextPal(found - 1)
+          toast(next ? `${next.pal.name} ${Math.min(found, next.need)}/${next.need}` : "Pal piece!", "pal")
+          break
+        }
         case "biome":
           if (!attract) {
             sound.biome()
@@ -736,6 +783,16 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
+  /** Half-seconds gone in the last two of every power-up running: each new one ticks. */
+  function endingTicks(): number {
+    let n = 0
+    for (const kind of ["plane", "fan", "gold"] as const) {
+      const left = world.power[kind]
+      if (left > 0 && left < 2) n += Math.floor((2 - left) * 2) + 1
+    }
+    return n
+  }
+
   // ─── The loop ──────────────────────────────────────────────────────────────
 
   arcade.loop((dt) => {
@@ -746,7 +803,9 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         const a = autopilot(world)
         if (a) world.input(a)
       }
+      const before = endingTicks()
       world.update(dt)
+      if (!stress && endingTicks() > before) sound.warn(Math.min(world.power.plane || 9, world.power.fan || 9, world.power.gold || 9))
       onEvents()
       sound.tick(world.speed)
       updateHud(now)

@@ -20,6 +20,7 @@ export type MissionKind =
   | "streak"
   | "carts"
   | "runs"
+  | "pals"
 
 /** A mission as saved: kind, target, progress kept between runs, finished. */
 export type Mission = { k: MissionKind; t: number; p: number; d: boolean }
@@ -52,6 +53,7 @@ const TEMPLATES: readonly Template[] = [
   { kind: "near", perRun: true, base: 3, grow: 0.1, max: 25, step: 1, from: 4 },
   { kind: "streak", perRun: true, base: 30, grow: 0.1, max: 300, step: 5, from: 3 },
   { kind: "carts", perRun: true, base: 3, grow: 0.08, max: 20, step: 1, from: 5 },
+  { kind: "pals", perRun: false, base: 2, grow: 0.05, max: 8, step: 1, from: 1 },
 ]
 
 const template = (kind: MissionKind): Template => TEMPLATES.find((t) => t.kind === kind) as Template
@@ -110,6 +112,8 @@ function runValue(kind: MissionKind, counts: RunCounts, distance: number): numbe
       return counts.carts
     case "runs":
       return 0
+    case "pals":
+      return counts.pals
   }
 }
 
@@ -182,9 +186,11 @@ export function missionText(m: Mission): string {
     case "streak":
       return `Grab ${n} stars in a row`
     case "carts":
-      return `Dodge ${n} carts in one run`
+      return `Dodge ${n} things rolling at you in one run`
     case "runs":
       return `Play ${n} runs`
+    case "pals":
+      return `Find ${n} pal pieces`
   }
 }
 
@@ -212,5 +218,7 @@ export function missionIcon(kind: MissionKind): string {
     case "near":
     case "carts":
       return "i-dodge"
+    case "pals":
+      return "i-pal"
   }
 }

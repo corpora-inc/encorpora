@@ -4,9 +4,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { autopilot } from "./autopilot.ts"
-import type { Action } from "./physics.ts"
+import { type Action, HALF_D } from "./physics.ts"
 import { BIOME_LEN } from "./track.ts"
-import { FLY_Y, World, type WorldEvent } from "./world.ts"
+import { FLY_Y, NEAR_BONUS, World, type WorldEvent } from "./world.ts"
 
 const FRAME = 1 / 60
 const ALL = ["jump", "slide", "lane"] as const
@@ -97,11 +97,61 @@ test("a jump pressed just before landing still happens", () => {
   assert.equal(seen.filter((e) => e.type === "jump").length, 1, "the held jump fired on landing")
 })
 
-test("score: metres times the rank's multiplier, ten a star", () => {
+test("score: metres and near misses times the rank's multiplier, ten a star", () => {
   const world = new World({ seed: 2, learned: [...ALL], multiplier: 3 })
   frames(world, 3)
-  assert.equal(world.score, Math.floor(world.distance) * 3 + world.counts.stars * 10)
+  assert.equal(world.score, (Math.floor(world.distance) + world.counts.near * NEAR_BONUS) * 3 + world.counts.stars * 10)
   assert.ok(world.counts.stars > 0, "the runway's stars")
+})
+
+test("a near miss: slipping past a wall at the last moment pays a bonus", () => {
+  const world = new World({ seed: 1, learned: [...ALL], multiplier: 2 })
+  world.track.extend(600)
+  const clear = (lane: number, z: number) => lane >= 0 && lane <= 2 && !world.track.near(z - 4, z + 4).some((o) => o.lane === lane)
+  const wall = world.track.obstacles.find((o) => o.kind === "wall" && o.z > 80 && (clear(o.lane - 1, o.z) || clear(o.lane + 1, o.z)))
+  assert.ok(wall)
+  const side = clear(wall.lane - 1, wall.z) ? "left" : "right"
+  const r = world.runner
+  r.lane = wall.lane
+  r.x = (wall.lane - 1) * 2
+  r.z = wall.z - 20
+  const seen: WorldEvent[] = []
+  let moved = false
+  while (r.z < wall.z + 6 && world.status === "running") {
+    if (!moved && wall.z - (r.z + HALF_D) <= 1.5) {
+      world.input(side)
+      moved = true
+    }
+    world.update(FRAME)
+    seen.push(...world.drain())
+  }
+  const near = seen.filter((e) => e.type === "near")
+  assert.equal(near.length, 1, "one near miss")
+  assert.deepEqual(near[0], { type: "near", bonus: NEAR_BONUS * 2 })
+  assert.equal(world.counts.near, 1)
+})
+
+test("a pal piece: taken by touch, counted apart from stars, never pulled by the fan", () => {
+  const world = new World({ seed: 6, learned: [...ALL] })
+  world.track.extend(900)
+  const pal = world.track.stars.find((s) => s.pal)
+  assert.ok(pal, "a pal piece in the first land")
+  const stars = world.counts.stars
+  // Put the runner on it with a fan running: it is the touch that takes it.
+  world.power.fan = 5
+  world.runner.lane = pal.lane
+  world.runner.x = (pal.lane - 1) * 2
+  world.runner.z = pal.z - 6
+  world.runner.y = pal.y - 0.6
+  world.runner.grounded = false
+  ;(world as unknown as { collect(): void }).collect()
+  assert.equal(pal.taken, false, "the fan leaves it where it is")
+  world.runner.z = pal.z
+  ;(world as unknown as { collect(): void }).collect()
+  assert.equal(pal.taken, true)
+  assert.equal(world.counts.pals, 1)
+  assert.ok(world.drain().some((e) => e.type === "pal"))
+  assert.ok(world.counts.stars - stars < 20, "a pal is not a star")
 })
 
 test("a crash stops the run; carrying on breaks what it hit and gives a moment of safety", () => {

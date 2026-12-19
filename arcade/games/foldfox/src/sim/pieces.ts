@@ -90,6 +90,12 @@ export const PIECES: readonly Piece[] = [
   { id: "storm", tiers: [4, 4], weight: 2, rows: "0  h  w  a\n12  w  a+u  h\n24  a  h+j  w\n36  .  w  ." },
   { id: "roof-carts", tiers: [4, 4], weight: 2, rows: "0  r44+t+i  c  .\n20  .  .  c" },
   { id: "long-tunnel", tiers: [4, 4], weight: 2, rows: "0  a  a+u  a\n8  a  a+u  a\n17  h  h+j  h" },
+  { id: "weave", tiers: [3, 4], weight: 2, rows: "0  h  w  h+j\n13  w  h+j  w\n26  h+j  w  h" },
+  { id: "chute", tiers: [3, 4], weight: 2, rows: "0  w  s4  w\n10  w  .  w\n20  w  h+j  w\n34  a  .  a" },
+  { id: "skyline", tiers: [3, 4], weight: 2, rows: "0  r34+t  r34+t+i  r34+t\n40  a  a+u  a" },
+  { id: "cart-hops", tiers: [3, 4], weight: 2, rows: "0  c  h+j  h\n18  h  h  c" },
+  { id: "arch-gates", tiers: [4, 4], weight: 2, rows: "0  a+u  w  a\n12  w  a+u  w\n24  a  w  a+u" },
+  { id: "roof-hop", tiers: [4, 4], weight: 2, rows: "0  r46+t  w  w\n22  .  h+j  .\n34  .  .  c" },
 ]
 
 // ─── Reading a piece ─────────────────────────────────────────────────────────

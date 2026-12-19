@@ -7,9 +7,10 @@ import { type Biome, BIOMES, mix, type Palette, paletteOf } from "../biomes.ts"
 import { ARCH_LOW, BLOCK_H, CART_H, cartZ, HEDGE_H, laneX, type Obstacle, OBST_HALF_W, WALL_H } from "../sim/physics.ts"
 import { BIOME_LEN, biomeAt, BIOMES as BIOME_COUNT, type PowerKind } from "../sim/track.ts"
 import type { World } from "../sim/world.ts"
-import type { AnimalId, TrailId } from "../wardrobe.ts"
-import { decorSprites, drawPowerIcon, drawRunner, type PaperLook, poly, type Pose, powerSprite, star } from "./art.ts"
+import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
+import { decorSprites, drawPal, drawPowerIcon, drawRunner, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
+import { Air, drawEdge, drawRails, drawRoadDetail, drawSet, hash, LANDS, streamAt, type View } from "./scenery.ts"
 
 type Ctx = CanvasRenderingContext2D
 
@@ -23,7 +24,7 @@ const RUNNER_DZ = 6
 const TRACK_HALF = 3.3
 const BAND = 3
 
-export type Look = { readonly animal: AnimalId; readonly paper: PaperLook; readonly trail: TrailId }
+export type Look = { readonly animal: AnimalId; readonly paper: PaperLook; readonly trail: TrailId; readonly pal: PalId }
 
 export type SceneInput = {
   readonly world: World
@@ -46,27 +47,42 @@ const K_ITEM = 2
 const K_DECOR = 3
 const K_RUNNER = 4
 const K_GATE = 5
+const K_EDGE = 6
+const K_SET = 7
+const K_RAILS = 8
 
-export class Renderer {
+/** Floating words (a near miss's bonus) and rings (a star taken), in the world. */
+type Label = { text: string; x: number; y: number; z: number; t: number; color: string }
+type Ring = { x: number; y: number; z: number; t: number; color: string }
+
+export class Renderer implements View {
   readonly particles = new Particles(320)
   private readonly canvas: HTMLCanvasElement
-  private readonly g: Ctx
-  private W = 1
-  private H = 1
-  private dpr = 1
+  readonly g: Ctx
+  W = 1
+  H = 1
+  dpr = 1
   // Projection.
   private f = 1
-  private hy = 0
+  hy = 0
   private cx = 0
   private camX = 0
   private camY = 3
-  private camZ = 0
+  camZ = 0
   private baseCamY = 3
   private bendX = 0
   private bendY = 0
-  private px = 0
-  private py = 0
-  private ps = 0
+  px = 0
+  py = 0
+  ps = 0
+  /** 1 for everything; lower, the governor's step down, draws less small detail. */
+  detail = 1
+  private readonly air = new Air()
+  private readonly labels: Label[] = []
+  private readonly rings: Ring[] = []
+  private dustT = 0
+  private palX = 1.2
+  private readonly glows = new Map<string, HTMLCanvasElement>()
   // Effects.
   private shakeT = 0
   private shakeMag = 0
@@ -109,6 +125,7 @@ export class Renderer {
     this.cx = W / 2
     this.vignette = null
     this.skies.clear()
+    this.glows.clear()
   }
 
   shake(mag: number, time = 0.35): void {
@@ -126,7 +143,7 @@ export class Renderer {
     this.squashV = 0
   }
 
-  private project(x: number, y: number, z: number): boolean {
+  project(x: number, y: number, z: number): boolean {
     // A point placed on the near plane (camZ + NEAR) can land a hair short of it in floating point.
     const dz = Math.max(NEAR, z - this.camZ)
     if (z - this.camZ < NEAR - 1e-6) return false
@@ -173,11 +190,21 @@ export class Renderer {
     const here = biomeAt(r.z)
     this.drawSky(input, here)
     this.drawGround(input)
+    drawRoadDetail(
+      this,
+      (z) => biomeAt(z) % BIOME_COUNT,
+      (z) => paletteOf(biomeAt(z) % BIOME_COUNT, input.scheme),
+      input.time,
+      this.detail,
+    )
     this.gather(input)
     this.drawItems(input)
     this.drawParticles(input)
+    this.drawMarks(input)
     g.setTransform(1, 0, 0, 1, 0, 0)
+    this.air.draw(this, here % BIOME_COUNT, w.status === "running" ? w.speed * w.timeScale : 0, input.dim ? 0 : dt, input.time, calm, this.detail)
     if (!calm && !input.dim) this.drawSpeedLines(input)
+    if (!input.dim) this.drawPowerGlow(input)
     this.drawVignette()
     if (this.flash > 0) {
       if (!calm) {
@@ -284,13 +311,21 @@ export class Renderer {
         g.fillStyle = color
         g.fill()
       }
-      // Sides: alternate strips, in this land's colour.
-      if (odd || biome !== (biomeAt(input.world.runner.z) % BIOME_COUNT)) {
+      // Sides: alternate strips, in this land's colour; water under a bridge.
+      const water = LANDS[biome]?.stream === true && streamAt(zFar - 0.1)
+      if (water) {
+        quad(0, 2, odd ? "#5bb8e8" : "#4aa8dc")
+        quad(7, 9, odd ? "#5bb8e8" : "#4aa8dc")
+      } else if (odd || biome !== (biomeAt(input.world.runner.z) % BIOME_COUNT)) {
         quad(0, 1, odd ? p.side[1] : p.side[0])
         quad(8, 9, odd ? p.side[1] : p.side[0])
       }
-      quad(1, 2, p.edge)
-      quad(7, 8, p.edge)
+      // The kerb: paper tape in two tones, so the edge streams past.
+      const kerb = odd ? p.edge : mix(p.edge, "#ffffff", 0.45)
+      if (!water) {
+        quad(1, 2, kerb)
+        quad(7, 8, kerb)
+      }
       quad(2, 7, odd ? p.ground[0] : p.ground[1])
       const dz = zFar - this.camZ
       if (dz < 80) {
@@ -346,16 +381,50 @@ export class Renderer {
       if (it.taken || it.z < z0) continue
       this.push(it.z, K_ITEM, it)
     }
-    // Things beside the track: one cell every 7 m each side, chosen by a hash.
-    const c0 = Math.floor(z0 / 7)
-    const c1 = Math.floor(z1 / 7)
+    // Things beside the track: a cell every 5 m each side, chosen by a hash; bigger ones further out.
+    const c0 = Math.floor(z0 / 5)
+    const c1 = Math.floor(z1 / 5)
     for (let c = c0; c <= c1; c++) {
       for (const side of [-1, 1]) {
         const h = hash(c * 2 + (side > 0 ? 1 : 0))
-        if (h % 10 >= 7) continue
-        const z = c * 7 + ((h >>> 5) % 5)
+        if (h % 10 >= 8) continue
+        const z = c * 5 + ((h >>> 5) % 4)
         if (z < z0 || z > z1) continue
-        this.push(z, K_DECOR, null, side * (5.2 + ((h >>> 9) % 6) * 1.25), h)
+        this.push(z, K_DECOR, null, side * (5.6 + ((h >>> 9) % 6) * 1.1), h)
+      }
+    }
+    const f0 = Math.floor(z0 / 9)
+    const f1 = Math.floor(z1 / 9)
+    for (let c = f0; c <= f1; c++) {
+      for (const side of [-1, 1]) {
+        const h = hash(c * 2 + (side > 0 ? 1 : 0) + 77777)
+        if (h % 10 >= 7) continue
+        const z = c * 9 + ((h >>> 5) % 6)
+        if (z < z0 + 6 || z > z1) continue
+        this.push(z, K_DECOR, null, side * (13 + ((h >>> 9) % 8) * 1.6), h)
+      }
+    }
+    // Close at the road's edge, every 4 m each side: these whip past and sell the speed.
+    const near = this.camZ + (this.detail < 1 ? 45 : 70)
+    for (let z = Math.ceil(z0 / 4) * 4; z <= near; z += 4) {
+      if (LANDS[biomeAt(z) % BIOME_COUNT]?.stream && streamAt(z)) continue
+      for (const side of [-1, 1]) this.push(z, K_EDGE, null, side, hash(Math.round(z) * 3 + side))
+    }
+    // Set pieces: bunting, lantern strings, leaping fish, ice and star arches, each land its own.
+    const zs = z0
+    for (let b = biomeAt(zs); b <= biomeAt(z1); b++) {
+      const land = LANDS[b % BIOME_COUNT]
+      if (!land) continue
+      const start = b * BIOME_LEN + 30
+      const end = (b + 1) * BIOME_LEN - 20
+      const every = land.setEvery
+      for (let z = start + Math.max(0, Math.ceil((zs - start) / every)) * every; z <= Math.min(end, z1); z += every) {
+        if (land.set === "ice-arches") {
+          for (let i = 0; i < 6; i++) if (z + i * 4 >= zs && z + i * 4 <= z1) this.push(z + i * 4, K_SET, null, b % BIOME_COUNT, i)
+        } else this.push(z, K_SET, null, b % BIOME_COUNT, hash(Math.round(z)))
+      }
+      if (land.stream) {
+        for (let z = Math.floor(Math.max(zs, b * BIOME_LEN) / 150) * 150 + 84; z <= Math.min(end, z1); z += 150) if (z + 6 >= zs && z >= b * BIOME_LEN) this.push(z, K_RAILS, null, z, z + 6)
       }
     }
     // A gate into each new land.
@@ -389,6 +458,13 @@ export class Renderer {
       else if (it.kind === K_ITEM) this.drawPower(it.ref as { z: number; lane: number; y: number; kind: PowerKind }, input)
       else if (it.kind === K_DECOR) this.drawDecor(it.z, it.a, it.b, input)
       else if (it.kind === K_GATE) this.drawGate(it.z, it.a, input)
+      else if (it.kind === K_EDGE) {
+        const land = LANDS[biomeAt(it.z) % BIOME_COUNT]
+        if (land) drawEdge(this, land.edge, it.a, it.z, it.b, paletteOf(biomeAt(it.z) % BIOME_COUNT, input.scheme), input.time)
+      } else if (it.kind === K_SET) {
+        const land = LANDS[it.a]
+        if (land) drawSet(this, land.set, it.z, it.b, input.time)
+      } else if (it.kind === K_RAILS) drawRails(this, it.a, it.b)
       else {
         g.globalAlpha = 1
         this.drawRunner(input)
@@ -502,6 +578,8 @@ export class Renderer {
     } else if (o.kind === "wall") {
       this.shadow(x, 0, o.z + o.len * 0.5, hw * 1.15, 1.2)
       this.drawWall(b, p, x, o)
+    } else if (o.kind === "cart" && (LANDS[biomeAt(o.z) % BIOME_COUNT]?.cart ?? "lantern") !== "lantern") {
+      this.drawRoller(LANDS[biomeAt(o.z) % BIOME_COUNT]?.cart ?? "hay", p, x, cartZ(o, input.world.runner.z), o, input)
     } else if (o.kind === "cart") {
       const z = cartZ(o, input.world.runner.z)
       this.shadow(x, 0, z + o.len * 0.5, hw, 1.2)
@@ -535,6 +613,142 @@ export class Renderer {
       }
     } else {
       this.drawBlock(p, x, o, input)
+    }
+  }
+
+  /** A cart in each land's own shape: a hay wagon, a barrel, a snowball, a comet. Same size, same rule: go round it. */
+  private drawRoller(skin: "hay" | "lantern" | "barrel" | "snowball" | "comet", p: Palette, x: number, z: number, o: Obstacle, input: SceneInput): void {
+    const g = this.g
+    const hw = OBST_HALF_W
+    this.shadow(x, 0, z + o.len * 0.5, hw, 1.2)
+    const spin = input.time * 9
+    if (skin === "hay") {
+      if (!this.box(x - hw * 0.9, x + hw * 0.9, 0.3, 0.75, z, z + o.len, "#c4882b", "#e0a84a", "#8f5f1c")) return
+      if (!this.box(x - hw * 0.85, x + hw * 0.85, 0.75, CART_H, z + 0.1, z + o.len - 0.1, "#f2d36b", "#ffe9a0", "#d4b04a")) return
+      // Straws sticking out, and the wheels turning.
+      if (this.project(x, CART_H, z + 0.1)) {
+        const s = this.ps
+        g.strokeStyle = "#c99a2e"
+        g.lineWidth = Math.max(1, 0.04 * s)
+        g.beginPath()
+        for (let i = 0; i < 7; i++) {
+          const dx = (i - 3) * 0.22 * s
+          g.moveTo(this.px + dx, this.py + 0.15 * s)
+          g.lineTo(this.px + dx * 1.15, this.py - 0.12 * s)
+        }
+        g.stroke()
+      }
+      this.wheels(x, z, "#5b3a1e", spin)
+    } else if (skin === "barrel") {
+      // Lying across the lane, rolling at you: the round end faces you.
+      if (!this.project(x, 0.78, z)) return
+      const s = this.ps
+      const r = 0.78 * s
+      const cx = this.px
+      const cy = this.py
+      if (this.project(x, 0.78, z + o.len)) {
+        g.fillStyle = "#7a4f2c"
+        g.beginPath()
+        g.moveTo(cx - r, cy)
+        g.lineTo(this.px - r * (this.ps / s), this.py)
+        g.lineTo(this.px + r * (this.ps / s), this.py)
+        g.lineTo(cx + r, cy)
+        g.closePath()
+        g.fill()
+      }
+      g.fillStyle = "#a8743f"
+      g.beginPath()
+      g.arc(cx, cy, r, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = "#5a3a1e"
+      g.lineWidth = Math.max(1, 0.08 * s)
+      g.beginPath()
+      g.arc(cx, cy, r * 0.92, 0, Math.PI * 2)
+      g.moveTo(cx + Math.cos(spin) * r * 0.9, cy + Math.sin(spin) * r * 0.9)
+      g.lineTo(cx - Math.cos(spin) * r * 0.9, cy - Math.sin(spin) * r * 0.9)
+      g.moveTo(cx + Math.cos(spin + 1.57) * r * 0.9, cy + Math.sin(spin + 1.57) * r * 0.9)
+      g.lineTo(cx - Math.cos(spin + 1.57) * r * 0.9, cy - Math.sin(spin + 1.57) * r * 0.9)
+      g.stroke()
+      g.fillStyle = "rgba(255,255,255,0.18)"
+      g.beginPath()
+      g.arc(cx - r * 0.3, cy - r * 0.3, r * 0.45, 0, Math.PI * 2)
+      g.fill()
+    } else if (skin === "snowball") {
+      if (!this.project(x, 0.8, z + 0.6)) return
+      const s = this.ps
+      const r = 0.85 * s
+      g.fillStyle = "#ffffff"
+      g.beginPath()
+      g.arc(this.px, this.py, r, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "rgba(120,150,210,0.35)"
+      g.beginPath()
+      g.arc(this.px + r * 0.25, this.py + r * 0.2, r * 0.8, -0.3, 2.2)
+      g.fill()
+      // Lumps of snow turning with it.
+      g.fillStyle = "#e3edff"
+      for (let i = 0; i < 4; i++) {
+        const a = spin * 0.6 + (i * Math.PI) / 2
+        const ry = Math.sin(a) * r * 0.55
+        if (Math.cos(a) < 0) continue
+        g.beginPath()
+        g.arc(this.px + (i - 1.5) * r * 0.35, this.py + ry, r * 0.16, 0, Math.PI * 2)
+        g.fill()
+      }
+      // Snow kicked up in front.
+      if (this.project(x, 0.05, z - 0.2)) {
+        g.fillStyle = "rgba(255,255,255,0.8)"
+        g.beginPath()
+        g.ellipse(this.px, this.py, r * 1.1, r * 0.18, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+    } else {
+      // A comet: a bright star on a tail of light, low over the road.
+      if (!this.project(x, 0.9, z)) return
+      const s = this.ps
+      const hx = this.px
+      const hy2 = this.py
+      if (this.project(x, 1.1, z + o.len + 2.5)) {
+        const grad = g.createLinearGradient(hx, hy2, this.px, this.py)
+        grad.addColorStop(0, "rgba(255,230,140,0.85)")
+        grad.addColorStop(1, "rgba(255,180,240,0)")
+        g.fillStyle = grad
+        g.beginPath()
+        g.moveTo(hx - 0.7 * s, hy2)
+        g.lineTo(this.px, this.py)
+        g.lineTo(hx + 0.7 * s, hy2)
+        g.closePath()
+        g.fill()
+      }
+      g.fillStyle = "rgba(255,240,170,0.35)"
+      g.beginPath()
+      g.arc(hx, hy2, 1.0 * s, 0, Math.PI * 2)
+      g.fill()
+      const size = 1.25 * s
+      g.save()
+      g.translate(hx, hy2)
+      g.rotate(spin * 0.3)
+      g.drawImage(star(), -size / 2, -size / 2, size, size)
+      g.restore()
+    }
+    void p
+  }
+
+  private wheels(x: number, z: number, color: string, a: number): void {
+    const g = this.g
+    for (const side of [-1, 1]) {
+      if (!this.project(x + side * OBST_HALF_W * 0.62, 0.28, z)) return
+      const r = 0.28 * this.ps
+      g.fillStyle = color
+      g.beginPath()
+      g.arc(this.px, this.py, r, 0, Math.PI * 2)
+      g.fill()
+      g.strokeStyle = "rgba(255,255,255,0.6)"
+      g.lineWidth = Math.max(1, r * 0.18)
+      g.beginPath()
+      g.moveTo(this.px + Math.cos(a) * r * 0.7, this.py + Math.sin(a) * r * 0.7)
+      g.lineTo(this.px - Math.cos(a) * r * 0.7, this.py - Math.sin(a) * r * 0.7)
+      g.stroke()
     }
   }
 
@@ -710,9 +924,22 @@ export class Renderer {
 
   // ─── Stars, power-ups, scenery, gates ──────────────────────────────────────
 
-  private drawStar(s: { z: number; lane: number; y: number }, input: SceneInput): void {
+  private drawStar(s: { z: number; lane: number; y: number; pal?: true }, input: SceneInput): void {
     const bob = Math.sin(input.time * 3 + s.z) * 0.08
     if (!this.project(laneX(s.lane), s.y + bob, s.z)) return
+    if (s.pal) {
+      // A pal piece: bigger, turning slowly, in a glow that breathes.
+      const g = this.g
+      const size = 0.95 * this.ps
+      const pulse = 1 + Math.sin(input.time * 5) * 0.12
+      g.fillStyle = "rgba(200,140,255,0.3)"
+      g.beginPath()
+      g.arc(this.px, this.py, size * 0.85 * pulse, 0, Math.PI * 2)
+      g.fill()
+      const w = size * (0.55 + 0.45 * Math.abs(Math.cos(input.time * 1.8)))
+      g.drawImage(palPiece(), this.px - w / 2, this.py - size / 2, w, size)
+      return
+    }
     const size = 0.66 * this.ps
     const spin = Math.cos(input.time * 3.2 + s.z * 0.7)
     const w = size * (0.35 + 0.65 * Math.abs(spin))
@@ -740,7 +967,7 @@ export class Renderer {
     const sp = list[(h >>> 13) % list.length]
     if (!sp) return
     if (!this.project(x, 0, z)) return
-    const scale = 0.9 + ((h >>> 17) % 5) * 0.08
+    const scale = (0.9 + ((h >>> 17) % 5) * 0.08) * (Math.abs(x) > 12 ? 1.6 : 1)
     const w = sp.w * this.ps * scale
     const hh = sp.h * this.ps * scale
     if (this.px + w / 2 < -20 || this.px - w / 2 > this.W + 20) return
@@ -844,13 +1071,43 @@ export class Renderer {
       drawPowerIcon(g, "fan", 18)
       g.restore()
     }
+    this.drawCompanion(input)
     this.emitTrail(input)
+  }
+
+  /** The paper pal: beside the runner, on the side with more room, bobbing. */
+  private drawCompanion(input: SceneInput): void {
+    const id = input.look.pal
+    if (id === "none" || input.crashed >= 0) return
+    const r = input.world.runner
+    const want = r.lane === 2 ? -1.25 : 1.25
+    this.palX += (want - this.palX) * Math.min(1, input.dt * 3)
+    // The whale swims high and wide, out of the way of what is ahead.
+    const big = id === "whale"
+    const bob = Math.sin(input.time * (big ? 1.6 : 3.2)) * (big ? 0.2 : 0.14)
+    const y = r.y + (big ? 3.6 : 1.75) + bob
+    if (!this.project(r.x + this.palX * (big ? 2.1 : 1), y, r.z + (big ? -0.5 : 0.4))) return
+    const g = this.g
+    g.save()
+    g.translate(this.px, this.py)
+    if (this.palX < 0) g.scale(-1, 1)
+    drawPal(g, id, this.ps * (big ? 0.8 : 0.55), input.time)
+    g.restore()
   }
 
   private emitTrail(input: SceneInput): void {
     const w = input.world
     if (w.status !== "running" || input.calm || w.timeScale < 0.5) return
     const r = w.runner
+    // Dust behind a slide, all the way along it.
+    if (r.slide > 0 && r.grounded) {
+      this.dustT -= input.dt
+      if (this.dustT <= 0) {
+        this.dustT = 0.045
+        const dust = biomeAt(r.z) % BIOME_COUNT === 3 ? "rgba(255,255,255,0.85)" : "rgba(235,215,185,0.75)"
+        this.particles.add(PUFF, r.x + (Math.random() - 0.5) * 0.7, r.support + 0.08, r.z - 0.5, (Math.random() - 0.5) * 1.5, 0.8, -3, 0.4, 0.17, dust, 0)
+      }
+    }
     this.trailT -= input.dt
     const gold = w.power.gold > 0
     const trail = input.look.trail
@@ -906,6 +1163,107 @@ export class Renderer {
       }
     }
     g.globalAlpha = 1
+  }
+
+  /** Words that float up from a point and fade (a near miss's bonus). */
+  label(text: string, x: number, y: number, z: number, color: string): void {
+    if (this.labels.length > 6) this.labels.shift()
+    this.labels.push({ text, x, y, z, t: 0, color })
+  }
+
+  /** A ring that opens out from a point and fades (a star or a pal piece taken). */
+  ring(x: number, y: number, z: number, color: string): void {
+    if (this.rings.length > 10) this.rings.shift()
+    this.rings.push({ x, y, z, t: 0, color })
+  }
+
+  /** A lane change: a flutter of paper off the far side. */
+  flutter(dir: -1 | 1, x: number, y: number, z: number, colors: readonly string[]): void {
+    for (let i = 0; i < 4; i++) this.particles.add(CONFETTI, x - dir * 0.4, y + 0.4 + Math.random() * 0.8, z - 0.2, -dir * (1.5 + Math.random() * 1.5), 0.6 + Math.random(), -2.5, 0.45, 0.08, colors[i % colors.length] as string, 4)
+  }
+
+  private drawMarks(input: SceneInput): void {
+    const g = this.g
+    const dt = input.dim ? 0 : input.dt
+    for (let i = this.rings.length - 1; i >= 0; i--) {
+      const ring = this.rings[i] as Ring
+      ring.t += dt
+      if (ring.t > 0.4) {
+        this.rings.splice(i, 1)
+        continue
+      }
+      if (!this.project(ring.x, ring.y, ring.z)) continue
+      const k = ring.t / 0.4
+      g.globalAlpha = 1 - k
+      g.strokeStyle = ring.color
+      g.lineWidth = Math.max(1, 0.1 * this.ps * (1 - k))
+      g.beginPath()
+      g.arc(this.px, this.py, (0.25 + k * 0.7) * this.ps, 0, Math.PI * 2)
+      g.stroke()
+    }
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    for (let i = this.labels.length - 1; i >= 0; i--) {
+      const l = this.labels[i] as Label
+      l.t += dt
+      if (l.t > 0.9) {
+        this.labels.splice(i, 1)
+        continue
+      }
+      // It rides along with the runner, rising.
+      const r = input.world.runner
+      if (!this.project(r.x + (l.x - r.x) * 0.3, l.y + l.t * 1.4, r.z + 0.3)) continue
+      const k = l.t / 0.9
+      const pop = l.t < 0.12 ? 0.6 + (l.t / 0.12) * 0.6 : 1.2 - Math.min(0.2, (l.t - 0.12) * 0.5)
+      const size = Math.max(10 * this.dpr, 0.5 * this.ps * pop)
+      g.globalAlpha = 1 - k * k
+      g.font = `900 ${Math.round(size)}px ui-rounded, system-ui, sans-serif`
+      g.lineWidth = Math.max(2, size * 0.18)
+      g.strokeStyle = "rgba(40,20,70,0.85)"
+      g.strokeText(l.text, this.px, this.py)
+      g.fillStyle = l.color
+      g.fillText(l.text, this.px, this.py)
+    }
+    g.globalAlpha = 1
+  }
+
+  /** A soft glow at the frame's edges in a power-up's colour while it runs; it blinks as it ends. */
+  private drawPowerGlow(input: SceneInput): void {
+    const w = input.world
+    if (w.status !== "running" || input.calm) return
+    let kind: "plane" | "fan" | "gold" | null = null
+    let left = 0
+    for (const k of ["plane", "gold", "fan"] as const) {
+      const t = w.power[k]
+      if (t > 0 && t < 1e6) {
+        kind = k
+        left = t
+        break
+      }
+    }
+    if (!kind) return
+    const color = kind === "plane" ? "110,198,255" : kind === "fan" ? "255,122,168" : "255,210,63"
+    let glow = this.glows.get(color)
+    if (!glow) {
+      glow = document.createElement("canvas")
+      glow.width = Math.max(1, Math.round(this.W / 4))
+      glow.height = Math.max(1, Math.round(this.H / 4))
+      const gg = glow.getContext("2d")
+      if (gg) {
+        const grad = gg.createRadialGradient(glow.width / 2, glow.height / 2, Math.min(glow.width, glow.height) * 0.42, glow.width / 2, glow.height / 2, Math.hypot(glow.width, glow.height) * 0.55)
+        grad.addColorStop(0, `rgba(${color},0)`)
+        grad.addColorStop(1, `rgba(${color},0.55)`)
+        gg.fillStyle = grad
+        gg.fillRect(0, 0, glow.width, glow.height)
+      }
+      this.glows.set(color, glow)
+    }
+    // Breathing while it runs; in its last two seconds it blinks, quicker towards the end.
+    const ending = left < 2
+    const a = ending ? (Math.sin(input.time * (10 + (2 - left) * 8)) > 0 ? 0.9 : 0.15) : 0.45 + 0.15 * Math.sin(input.time * 4)
+    this.g.globalAlpha = a
+    this.g.drawImage(glow, 0, 0, this.W, this.H)
+    this.g.globalAlpha = 1
   }
 
   /** A burst of paper at a point in the world. */
@@ -984,12 +1342,6 @@ export class Renderer {
 
 const CONFETTI_COLORS = ["#ff6b6b", "#ffd23f", "#4fb3ff", "#7be08a", "#ff7aa8"]
 
-function hash(n: number): number {
-  let x = (n | 0) ^ 0x9e3779b9
-  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b)
-  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35)
-  return (x ^ (x >>> 16)) >>> 0
-}
 
 function hexAlpha(color: string, a: number): string {
   const m = /^#([0-9a-f]{6})$/i.exec(color)
@@ -1128,11 +1480,194 @@ function paintSky(g: Ctx, W: number, H: number, hy: number, b: Biome, p: Palette
     g.fill()
   }
   const h = hy * 0.16
+  landmarks(g, W, hy, b, p, unit)
+  // A third fold, furthest and palest, for depth.
+  layer(mix(p.far[0], p.haze, 0.55), h * 1.9, b.farKind === "sea" ? "hills" : b.farKind, W / 6, 5)
   layer(p.far[0], h * 1.25, b.farKind, W / 9, 11)
   layer(p.far[1], h * 0.8, b.farKind, W / 14, 29)
   if (b.farKind === "peaks") {
     // Snow caps catch the light.
     g.fillStyle = "rgba(255,255,255,0.55)"
     g.fillRect(0, base - 2, W, 2)
+  }
+}
+
+/** What each land shows on its horizon, so it reads at a glance. */
+function landmarks(g: Ctx, W: number, hy: number, b: Biome, p: Palette, unit: number): void {
+  const base = hy + 1
+  if (b.farKind === "hills") {
+    // A paper balloon, striped, and windmills far off.
+    const bx = W * 0.3
+    const by = hy * 0.38
+    const r = unit * 7
+    for (let i = 0; i < 6; i++) {
+      const a0 = Math.PI + (i / 6) * Math.PI
+      const a1 = Math.PI + ((i + 1) / 6) * Math.PI
+      poly(
+        g,
+        [
+          [bx, by + r * 1.3],
+          [bx + Math.cos(a0) * r, by + Math.sin(a0) * r],
+          [bx + Math.cos(a1) * r, by + Math.sin(a1) * r],
+        ],
+        i % 2 === 0 ? "#ff6b6b" : "#ffd23f",
+      )
+    }
+    g.fillStyle = "#9a6a43"
+    g.fillRect(bx - r * 0.18, by + r * 1.45, r * 0.36, r * 0.3)
+    for (const [fx, fh] of [
+      [0.12, 0.22],
+      [0.78, 0.26],
+      [1.22, 0.2],
+    ] as const) {
+      const x = fx * W
+      const top = base - hy * fh
+      g.fillStyle = mix(p.far[0], "#ffffff", 0.25)
+      g.fillRect(x - unit * 0.6, top, unit * 1.2, base - top)
+      g.strokeStyle = mix(p.far[0], "#ffffff", 0.4)
+      g.lineWidth = Math.max(1, unit * 0.5)
+      g.beginPath()
+      for (let i = 0; i < 4; i++) {
+        const a = 0.4 + (i * Math.PI) / 2
+        g.moveTo(x, top)
+        g.lineTo(x + Math.cos(a) * unit * 5, top + Math.sin(a) * unit * 5)
+      }
+      g.stroke()
+    }
+  } else if (b.farKind === "roofs") {
+    // Sky lanterns rising, and kites.
+    let s = 3
+    const rnd = () => {
+      s = (s * 16807) % 2147483647
+      return s / 2147483647
+    }
+    for (let i = 0; i < 16; i++) {
+      const x = rnd() * W
+      const y = hy * (0.1 + rnd() * 0.65)
+      const r = unit * (0.7 + rnd() * 1.3)
+      g.fillStyle = "rgba(255,190,110,0.3)"
+      g.beginPath()
+      g.arc(x, y, r * 2.2, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = i % 3 === 0 ? "#ffcf7a" : "#ff9f5a"
+      g.fillRect(x - r * 0.7, y - r, r * 1.4, r * 2)
+    }
+    for (const [kx, ky, c] of [
+      [0.2, 0.2, "#ff6f61"],
+      [1.05, 0.15, "#4fb3ff"],
+    ] as const) {
+      const x = kx * W
+      const y = ky * hy
+      const r = unit * 3
+      poly(
+        g,
+        [
+          [x, y - r],
+          [x + r * 0.7, y],
+          [x, y + r * 1.3],
+          [x - r * 0.7, y],
+        ],
+        c,
+      )
+      g.strokeStyle = "rgba(60,30,60,0.4)"
+      g.lineWidth = 1
+      g.beginPath()
+      g.moveTo(x, y + r * 1.3)
+      g.quadraticCurveTo(x + r * 2, y + r * 4, x + r, y + r * 7)
+      g.stroke()
+    }
+  } else if (b.farKind === "sea") {
+    // An island with its lighthouse, sails on the line, a whale's tail.
+    const ix = W * 0.85
+    g.fillStyle = mix(p.far[1], "#2a6e4a", 0.5)
+    g.beginPath()
+    g.moveTo(ix - unit * 16, base)
+    g.quadraticCurveTo(ix, base - unit * 9, ix + unit * 16, base)
+    g.fill()
+    g.fillStyle = "#ffffff"
+    g.fillRect(ix - unit * 1.1, base - unit * 15, unit * 2.2, unit * 9)
+    g.fillStyle = "#e94e4e"
+    g.fillRect(ix - unit * 1.1, base - unit * 12.5, unit * 2.2, unit * 2)
+    g.fillRect(ix - unit * 1.4, base - unit * 16.5, unit * 2.8, unit * 1.6)
+    g.fillStyle = "rgba(255,250,200,0.7)"
+    g.beginPath()
+    g.moveTo(ix, base - unit * 15.7)
+    g.lineTo(ix - unit * 14, base - unit * 19)
+    g.lineTo(ix - unit * 14, base - unit * 13)
+    g.closePath()
+    g.fill()
+    for (const sx of [0.22, 0.48, 1.25]) {
+      const x = sx * W
+      poly(
+        g,
+        [
+          [x, base - unit * 6],
+          [x + unit * 3, base - unit * 1],
+          [x, base - unit * 1],
+        ],
+        "#ffffff",
+      )
+      g.fillStyle = "#8a6440"
+      g.fillRect(x - unit * 2, base - unit * 1, unit * 5, unit * 0.9)
+    }
+    const tx = W * 0.62
+    poly(
+      g,
+      [
+        [tx, base],
+        [tx - unit * 3.5, base - unit * 4],
+        [tx, base - unit * 2.2],
+        [tx + unit * 3.5, base - unit * 4],
+      ],
+      mix(p.far[1], "#1d3b5c", 0.4),
+    )
+  } else if (b.farKind === "peaks") {
+    // Birds over the peaks.
+    g.strokeStyle = "rgba(70,90,140,0.6)"
+    g.lineWidth = Math.max(1, unit * 0.4)
+    g.beginPath()
+    for (const [bx, by] of [
+      [0.25, 0.3],
+      [0.29, 0.34],
+      [0.33, 0.29],
+      [1.1, 0.25],
+    ] as const) {
+      const x = bx * W
+      const y = by * hy
+      g.moveTo(x - unit * 1.6, y - unit * 0.6)
+      g.quadraticCurveTo(x - unit * 0.6, y - unit * 1.2, x, y)
+      g.quadraticCurveTo(x + unit * 0.6, y - unit * 1.2, x + unit * 1.6, y - unit * 0.6)
+    }
+    g.stroke()
+  } else {
+    // Ribbons of light, and a ringed world.
+    for (const [y0, c] of [
+      [0.2, "rgba(120,255,200,0.16)"],
+      [0.3, "rgba(170,140,255,0.16)"],
+    ] as const) {
+      g.fillStyle = c
+      g.beginPath()
+      g.moveTo(0, hy * y0)
+      for (let x = 0; x <= W; x += W / 12) g.lineTo(x, hy * (y0 + 0.06 * Math.sin(x / (W / 5)) + 0.02 * Math.sin(x / (W / 23))))
+      for (let x = W; x >= 0; x -= W / 12) g.lineTo(x, hy * (y0 + 0.1 + 0.05 * Math.sin(x / (W / 5) + 0.6)))
+      g.closePath()
+      g.fill()
+    }
+    const px = W * 0.25
+    const py = hy * 0.3
+    const r = unit * 5
+    g.fillStyle = "#ff9ad5"
+    g.beginPath()
+    g.arc(px, py, r, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = "rgba(255,255,255,0.25)"
+    g.beginPath()
+    g.arc(px - r * 0.3, py - r * 0.3, r * 0.55, 0, Math.PI * 2)
+    g.fill()
+    g.strokeStyle = "#fff3b0"
+    g.lineWidth = Math.max(1, unit * 0.7)
+    g.beginPath()
+    g.ellipse(px, py, r * 1.8, r * 0.45, -0.3, 0, Math.PI * 2)
+    g.stroke()
   }
 }

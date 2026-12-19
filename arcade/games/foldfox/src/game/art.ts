@@ -3,7 +3,7 @@
 // what stands beside the track is baked once into sprites per land.
 
 import { type Biome, BIOMES, type DecorKind, mix, type Palette, paletteOf } from "../biomes.ts"
-import { ANIMAL_COLORS, type AnimalId, type PaperId } from "../wardrobe.ts"
+import { ANIMAL_COLORS, type AnimalId, type PalId, type PaperId } from "../wardrobe.ts"
 
 type Ctx = CanvasRenderingContext2D
 type Pt = readonly [number, number]
@@ -1150,4 +1150,114 @@ function dusk(s: Sprite): Sprite {
     g.fillRect(0, 0, c.width, c.height)
   }
   return { canvas: c, w: s.w, h: s.h }
+}
+
+// ─── Paper pals ──────────────────────────────────────────────────────────────
+
+/** A piece of a paper pal: a folded square in bright paper, a white fold across it. */
+export function palPiece(): HTMLCanvasElement {
+  if (palPieceSprite) return palPieceSprite
+  const c = document.createElement("canvas")
+  c.width = 112
+  c.height = 112
+  const g = c.getContext("2d")
+  if (g) {
+    g.translate(56, 56)
+    const R = 48
+    const top: Pt = [0, -R]
+    const right: Pt = [R, 0]
+    const bottom: Pt = [0, R]
+    const left: Pt = [-R, 0]
+    poly(g, [[0, 0], top, right], "#b46cff")
+    poly(g, [[0, 0], right, bottom], "#7d3fe0")
+    poly(g, [[0, 0], bottom, left], "#ff5fa2")
+    poly(g, [[0, 0], left, top], "#ff8fc0")
+    // The fold: a white flap turned down from the top.
+    poly(g, [[-R * 0.5, -R * 0.5], [R * 0.5, -R * 0.5], [0, R * 0.05]], "#ffffff")
+    poly(g, [[0, R * 0.05], [R * 0.5, -R * 0.5], [R * 0.18, -R * 0.12]], "#e9defc")
+    g.lineWidth = 4
+    g.strokeStyle = "rgba(40,10,70,0.55)"
+    g.beginPath()
+    g.moveTo(top[0], top[1])
+    g.lineTo(right[0], right[1])
+    g.lineTo(bottom[0], bottom[1])
+    g.lineTo(left[0], left[1])
+    g.closePath()
+    g.stroke()
+  }
+  palPieceSprite = c
+  return c
+}
+let palPieceSprite: HTMLCanvasElement | null = null
+
+/** A paper pal, centred at 0,0, about `r` pixels from middle to wingtip. `t` is seconds, for its flap. */
+export function drawPal(g: Ctx, id: Exclude<PalId, "none">, r: number, t: number): void {
+  if (id === "butterfly") {
+    const f = 0.25 + 0.75 * Math.abs(Math.cos(t * 11))
+    for (const side of [-1, 1]) {
+      poly(g, [[0, -r * 0.1], [side * r * f, -r * 0.85], [side * r * 0.95 * f, r * 0.05]], side < 0 ? "#ff8a3d" : "#ffb066")
+      poly(g, [[0, 0], [side * r * 0.8 * f, r * 0.15], [side * r * 0.45 * f, r * 0.75]], side < 0 ? "#ffd23f" : "#ffe680")
+    }
+    poly(g, [[-r * 0.07, -r * 0.45], [r * 0.07, -r * 0.45], [r * 0.05, r * 0.5], [-r * 0.05, r * 0.5]], "#3b2a2a")
+  } else if (id === "bird") {
+    const f = Math.sin(t * 14)
+    poly(g, [[-r * 0.55, 0], [0, -r * 0.35], [r * 0.6, -r * 0.05], [0, r * 0.35]], "#4fb3ff")
+    poly(g, [[0, r * 0.35], [r * 0.6, -r * 0.05], [-r * 0.55, 0]], "#2f86d6")
+    poly(g, [[r * 0.6, -r * 0.2], [r * 0.95, -r * 0.08], [r * 0.6, r * 0.04]], "#ffb03b")
+    poly(g, [[-r * 0.55, 0], [-r, -r * 0.35], [-r * 0.9, r * 0.2]], "#2f86d6")
+    poly(g, [[-r * 0.15, -r * 0.1], [r * 0.25, -r * 0.1], [-r * 0.1, -r * 0.1 - r * 0.85 * f]], "#bfe6ff")
+    g.fillStyle = "#1d2240"
+    g.fillRect(r * 0.32, -r * 0.2, r * 0.1, r * 0.1)
+  } else if (id === "fish") {
+    const w = Math.sin(t * 7) * r * 0.2
+    poly(g, [[-r * 0.6, w * 0.5], [0, -r * 0.45], [r * 0.75, 0], [0, r * 0.45]], "#ff7a59")
+    poly(g, [[-r * 0.6, w * 0.5], [r * 0.75, 0], [0, r * 0.45]], "#e0553a")
+    poly(g, [[-r * 0.55, w * 0.5], [-r * 1.05, -r * 0.45 + w], [-r * 0.95, r * 0.45 + w]], "#ffd23f")
+    poly(g, [[-r * 0.05, -r * 0.4], [r * 0.25, -r * 0.75], [r * 0.3, -r * 0.25]], "#ffd23f")
+    g.fillStyle = "#ffffff"
+    g.beginPath()
+    g.arc(r * 0.42, -r * 0.08, r * 0.12, 0, Math.PI * 2)
+    g.fill()
+    g.fillStyle = "#1d2240"
+    g.beginPath()
+    g.arc(r * 0.45, -r * 0.08, r * 0.06, 0, Math.PI * 2)
+    g.fill()
+  } else if (id === "owl") {
+    const f = Math.sin(t * 6) * 0.35
+    for (const side of [-1, 1]) poly(g, [[side * r * 0.45, -r * 0.2], [side * (r * 0.95 + f * r * 0.3), r * 0.1 - f * r], [side * r * 0.5, r * 0.6]], "#8a5a3c")
+    poly(g, [[-r * 0.5, -r * 0.55], [-r * 0.35, -r * 0.9], [0, -r * 0.6], [r * 0.35, -r * 0.9], [r * 0.5, -r * 0.55], [r * 0.5, r * 0.55], [0, r * 0.75], [-r * 0.5, r * 0.55]], "#b07a52")
+    poly(g, [[-r * 0.3, 0], [r * 0.3, 0], [r * 0.3, r * 0.5], [0, r * 0.62], [-r * 0.3, r * 0.5]], "#f6e4c8")
+    for (const side of [-1, 1]) {
+      g.fillStyle = "#ffffff"
+      g.beginPath()
+      g.arc(side * r * 0.22, -r * 0.3, r * 0.19, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#1d2240"
+      g.beginPath()
+      g.arc(side * r * 0.22, -r * 0.28, r * 0.09, 0, Math.PI * 2)
+      g.fill()
+    }
+    poly(g, [[-r * 0.07, -r * 0.16], [r * 0.07, -r * 0.16], [0, -r * 0.02]], "#ffb03b")
+  } else {
+    // The whale: a big folded body, the tail up, a spout now and then.
+    const tail = Math.sin(t * 3) * r * 0.12
+    poly(g, [[-r * 0.95, -r * 0.05], [-r * 0.2, -r * 0.45], [r * 0.85, -r * 0.2], [r * 0.95, r * 0.15], [r * 0.2, r * 0.4], [-r * 0.6, r * 0.3]], "#3fb6c6")
+    poly(g, [[-r * 0.6, r * 0.3], [r * 0.2, r * 0.4], [r * 0.95, r * 0.15], [r * 0.2, r * 0.12]], "#d8f4f6")
+    poly(g, [[-r * 0.9, -r * 0.05], [-r * 1.25, -r * 0.55 + tail], [-r * 1.05, -r * 0.05], [-r * 1.3, r * 0.3 + tail]], "#2a8fa3")
+    poly(g, [[-r * 0.2, -r * 0.45], [r * 0.85, -r * 0.2], [r * 0.2, r * 0.12]], "rgba(20,10,40,0.12)")
+    g.fillStyle = "#1d2240"
+    g.beginPath()
+    g.arc(r * 0.55, -r * 0.05, r * 0.06, 0, Math.PI * 2)
+    g.fill()
+    const spout = (t * 0.5) % 2
+    if (spout < 0.6) {
+      const h = Math.sin((spout / 0.6) * Math.PI) * r * 0.55
+      g.fillStyle = "rgba(220,245,255,0.9)"
+      for (const dx of [-0.12, 0, 0.12]) {
+        g.beginPath()
+        g.arc(r * (0.3 + dx), -r * 0.45 - h, r * 0.09, 0, Math.PI * 2)
+        g.fill()
+      }
+    }
+  }
 }

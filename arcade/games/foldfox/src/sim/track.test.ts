@@ -9,7 +9,7 @@ import { autopilot } from "./autopilot.ts"
 import { type Obstacle, speedAt } from "./physics.ts"
 import { PIECES, readPiece, tierAt } from "./pieces.ts"
 import { solve } from "./solver.ts"
-import { gapTime, RUNWAY, Track } from "./track.ts"
+import { BIOME_LEN, biomeAt, gapTime, PAL_INTO, RUNWAY, Track } from "./track.ts"
 import { World } from "./world.ts"
 
 const TIER_START = [0, 260, 720, 1400, 2400]
@@ -131,4 +131,32 @@ test("the autopilot (title screen and stress load) runs a long way untouched", (
     far = Math.max(far, world.distance)
   }
   assert.ok(far > 600, `best autopilot run ${far.toFixed(0)} m`)
+})
+
+test("each land holds at most one pal piece, on a risky line, and most lands hold one", () => {
+  let lands = 0
+  let found = 0
+  for (let seed = 1; seed <= 8; seed++) {
+    const track = new Track(seed)
+    track.extend(5 * BIOME_LEN + 200)
+    const pals = track.stars.filter((s) => s.pal)
+    const per = new Map<number, number>()
+    for (const p of pals) {
+      const land = biomeAt(p.z)
+      per.set(land, (per.get(land) ?? 0) + 1)
+      assert.ok(p.z >= land * BIOME_LEN + PAL_INTO, `seed ${seed}: a pal at ${p.z.toFixed(0)} m comes after the land's first stretch`)
+      // Risky: up in a jump's arc, or along a rooftop.
+      assert.ok(p.y > 1.4, `seed ${seed}: a pal at ${p.z.toFixed(0)} m is ${p.y.toFixed(2)} m up`)
+    }
+    for (const [land, n] of per) assert.equal(n, 1, `seed ${seed}: land ${land} has ${n}`)
+    lands += 5
+    found += per.size
+  }
+  assert.ok(found >= lands * 0.8, `${found} of ${lands} lands hold a pal piece`)
+})
+
+test("the stress load and the title's runner lay no pal pieces", () => {
+  const track = new Track(4, { noPals: true })
+  track.extend(3000)
+  assert.equal(track.stars.filter((s) => s.pal).length, 0)
 })

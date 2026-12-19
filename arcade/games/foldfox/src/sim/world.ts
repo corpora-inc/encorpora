@@ -33,7 +33,8 @@ export type WorldEvent =
   | { readonly type: "crash"; readonly obstacle: Obstacle }
   | { readonly type: "guard"; readonly obstacle: Obstacle }
   | { readonly type: "bump"; readonly obstacle: Obstacle }
-  | { readonly type: "near" }
+  | { readonly type: "near"; readonly bonus: number }
+  | { readonly type: "pal"; readonly x: number; readonly y: number; readonly z: number }
   | { readonly type: "cleared"; readonly kind: "hedge" | "arch" }
   | { readonly type: "biome"; readonly index: number }
   | { readonly type: "taught"; readonly move: Move }
@@ -52,9 +53,11 @@ export type RunCounts = {
   biome: number
   streak: number
   bestStreak: number
+  /** Pal pieces found. */
+  pals: number
 }
 
-export const emptyCounts = (): RunCounts => ({ stars: 0, hops: 0, ducks: 0, near: 0, lanes: 0, powers: 0, planes: 0, roof: 0, carts: 0, biome: 0, streak: 0, bestStreak: 0 })
+export const emptyCounts = (): RunCounts => ({ stars: 0, hops: 0, ducks: 0, near: 0, lanes: 0, powers: 0, planes: 0, roof: 0, carts: 0, biome: 0, streak: 0, bestStreak: 0, pals: 0 })
 
 /** How long each power-up lasts, seconds. The crane's guard lasts until it is used. */
 export const POWER_TIME: Record<PowerKind, number> = { plane: 6.5, fan: 9, gold: 10, crane: 0 }
@@ -63,6 +66,8 @@ export const FLY_Y = 4.3
 export const FAN_REACH = 26
 /** A press this long before it can happen still happens (a jump pressed just before landing). */
 export const BUFFER = 0.2
+/** Points for slipping past a wall or cart at the last moment, times the multiplier. */
+export const NEAR_BONUS = 25
 
 export type WorldOptions = {
   readonly seed: number
@@ -125,7 +130,7 @@ export class World {
     this.multiplier = options.multiplier ?? 1
     this.learned = new Set(options.learned ?? [])
     const intro = this.stress || this.learned.size >= 3 ? [] : (["hop-row", "duck-row", "side-step", "ramp-up"] as const).filter((id) => !this.learned.has(moveOf(id)))
-    this.track = new Track(options.seed, { intro, from: this.start, noItems: this.stress })
+    this.track = new Track(options.seed, { intro, from: this.start, noItems: this.stress, noPals: this.stress || (options.invincible ?? false) })
     this.runner = newRunner(this.start, 1)
     this.passedTo = this.start
     this.biome = biomeAt(this.start)
@@ -148,7 +153,7 @@ export class World {
   }
 
   get score(): number {
-    return Math.floor(this.distance) * this.multiplier + this.counts.stars * 10
+    return (Math.floor(this.distance) + this.counts.near * NEAR_BONUS) * this.multiplier + this.counts.stars * 10
   }
 
   get flying(): boolean {
@@ -305,7 +310,8 @@ export class World {
       const dx = Math.abs(laneX(s.lane) - r.x)
       const dz = s.z - r.z
       const close = Math.abs(dz) < 0.9 && dx < 0.95 && s.y > r.y - 0.4 && s.y < r.y + h + 0.5
-      const pulled = fan && !close && dz >= -0.5
+      // A pal piece is never pulled: it is taken on its risky line.
+      const pulled = fan && !close && dz >= -0.5 && !s.pal
       if (!close && !pulled) continue
       this.takeStar(s, pulled)
     }
@@ -318,6 +324,11 @@ export class World {
 
   private takeStar(s: Star, pulled: boolean): void {
     s.taken = true
+    if (s.pal) {
+      this.counts.pals += 1
+      this.events.push({ type: "pal", x: laneX(s.lane), y: s.y, z: s.z })
+      return
+    }
     const n = this.power.gold > 0 ? 2 : 1
     this.counts.stars += n
     this.counts.streak += 1
@@ -382,7 +393,7 @@ export class World {
         }
       } else if (!inLane && (o.kind === "wall" || o.kind === "cart") && this.lastLane.from === o.lane && this.time - this.lastLane.at < 0.5) {
         this.counts.near += 1
-        this.events.push({ type: "near" })
+        this.events.push({ type: "near", bonus: NEAR_BONUS * this.multiplier })
       }
       if (o.kind === "cart" && !inLane) this.counts.carts += 1
     }

@@ -99,7 +99,7 @@ export const BIOMES: readonly Biome[] = [
   {
     name: BIOME_NAMES[2],
     night: false,
-    decor: ["wave", "wave", "boat", "lighthouse"],
+    decor: ["wave", "boat", "wave", "boat", "wave", "boat", "wave", "lighthouse"],
     farKind: "sea",
     fringe: "net",
     wallSkin: "crates",

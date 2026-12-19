@@ -15,7 +15,9 @@
 //   * every control is at least 44 px each way;
 //   * no two controls overlap;
 //   * every piece of visible text lies inside the frame, and inside the
-//     control it belongs to.
+//     control it belongs to;
+//   * no text is cut by its own box (an ellipsis, a squeezed line) or by a
+//     box around it, and nothing else on the screen draws over it.
 //
 // Prints each screen at each size, and exits 1 if anything fails. A
 // screenshot of each lands in .check/layout/.
@@ -129,6 +131,69 @@ function measure(args: { minTarget: number; insets: Insets }): string[] {
       const o = owner.getBoundingClientRect()
       if (rect.left < o.left - 0.5 || rect.top < o.top - 0.5 || rect.right > o.right + 0.5 || rect.bottom > o.bottom + 0.5) {
         problems.push(`spills  "${text}" out of "${name(owner)}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
+      }
+    }
+  }
+  // Text is never cut by its own box (an ellipsis, a squeezed line) nor drawn
+  // over by anything beside it: a name under a price row, a label over an icon.
+  const textRect = (el: Element) => {
+    let l = Number.POSITIVE_INFINITY
+    let t = Number.POSITIVE_INFINITY
+    let r = Number.NEGATIVE_INFINITY
+    let b = Number.NEGATIVE_INFINITY
+    for (const n of el.childNodes) {
+      if (n.nodeType !== Node.TEXT_NODE || (n.textContent ?? "").trim() === "") continue
+      const range = document.createRange()
+      range.selectNodeContents(n)
+      for (const q of range.getClientRects()) {
+        if (q.width === 0 || q.height === 0) continue
+        l = Math.min(l, q.left)
+        t = Math.min(t, q.top)
+        r = Math.max(r, q.right)
+        b = Math.max(b, q.bottom)
+      }
+    }
+    return Number.isFinite(l) ? { l, t, r, b } : null
+  }
+  const ink: { el: Element; l: number; t: number; r: number; b: number; text: boolean }[] = []
+  for (const el of document.querySelectorAll(".screen:not([hidden]) *, .hud:not([hidden]) *")) {
+    if (!shown(el)) continue
+    const own = textRect(el)
+    if (own) {
+      ink.push({ el, ...own, text: true })
+      continue
+    }
+    if (el.children.length > 0) continue
+    const q = el.getBoundingClientRect()
+    if (q.width < 2 || q.height < 2) continue
+    const style = getComputedStyle(el)
+    const paints = el.tagName === "CANVAS" || style.backgroundImage !== "none" || (style.backgroundColor !== "rgba(0, 0, 0, 0)" && style.backgroundColor !== "transparent")
+    if (paints) ink.push({ el, l: q.left, t: q.top, r: q.right, b: q.bottom, text: false })
+  }
+  for (const a of ink) {
+    if (!a.text) continue
+    const label = (a.el.textContent ?? "").trim().slice(0, 28)
+    const style = getComputedStyle(a.el)
+    const clips = style.overflowX !== "visible" || style.overflowY !== "visible"
+    if (clips && (a.el.scrollWidth > a.el.clientWidth + 1 || a.el.scrollHeight > a.el.clientHeight + 1)) {
+      problems.push(`cut      "${label}": its box shows ${px(a.el.clientWidth)}x${px(a.el.clientHeight)} of ${px(a.el.scrollWidth)}x${px(a.el.scrollHeight)}`)
+    }
+    const clip = box(a.el)
+    const own = a.el.getBoundingClientRect()
+    const l = Math.max(clip.l, clips ? own.left : clip.l)
+    const t = Math.max(clip.t, clips ? own.top : clip.t)
+    const r = Math.min(clip.r, clips ? own.right : clip.r)
+    const b = Math.min(clip.b, clips ? own.bottom : clip.b)
+    if (a.l < l - 1 || a.t < t - 1 || a.r > r + 1 || a.b > b + 1) {
+      problems.push(`cut      "${label}" at ${px(a.l)},${px(a.t)} to ${px(a.r)},${px(a.b)}, shown ${px(l)},${px(t)} to ${px(r)},${px(b)}`)
+    }
+    for (const c of ink) {
+      if (c === a || c.el.contains(a.el) || a.el.contains(c.el)) continue
+      const w = Math.min(a.r, c.r) - Math.max(a.l, c.l)
+      const h = Math.min(a.b, c.b) - Math.max(a.t, c.t)
+      if (w > 1 && h > 1) {
+        const other = c.text ? `"${(c.el.textContent ?? "").trim().slice(0, 20)}"` : c.el.className.toString() || c.el.tagName.toLowerCase()
+        problems.push(`covered  "${label}" and ${other} by ${px(w)}x${px(h)}`)
       }
     }
   }

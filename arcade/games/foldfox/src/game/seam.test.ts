@@ -158,12 +158,14 @@ for (const config of CONFIGS) {
 
   test(`${name}: every piece is earned by play alone`, async () => {
     const { seam } = await ready({ ...config, balance: 0 })
-    const all = () => [...seam.shop("animals"), ...seam.shop("papers"), ...seam.shop("trails")]
+    const all = () => [...seam.shop("animals"), ...seam.shop("papers"), ...seam.shop("trails"), ...seam.shop("pals")]
     assert.equal(all().length, ALL_PIECES.length)
     for (const item of all()) assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
+    for (const item of seam.shop("pals")) assert.equal(item.price, null, `${item.id}: a pal is found, never sold`)
     seam.save.rank = 15
     seam.save.stars = 6000
     seam.save.far = 3500
+    seam.save.pals = 35
     for (const item of all()) {
       assert.ok(item.have, `${item.id} is earned`)
       assert.equal(item.action, "choose")
@@ -391,4 +393,18 @@ test("choosing needs the piece; the look falls back to what is owned", async () 
   seam.save.rank = 15
   assert.equal(seam.look().animal, "dragon")
   assert.equal(seam.choose("trails", "none"), true)
+})
+
+test("pal pieces found in a run are kept, and a pal is folded when enough are found", async () => {
+  const { seam } = await ready({ wallet: false, problems: false })
+  seam.save.pals = 2
+  seam.startRun()
+  const world = ranWorld()
+  world.counts.pals = 1
+  const result = seam.finishRun(world, "crash")
+  assert.equal(seam.save.pals, 3)
+  assert.ok(result.unlocked.some((p) => p.id === "butterfly"), "the butterfly is folded")
+  assert.equal(seam.choose("pals", "butterfly"), true)
+  assert.equal(seam.look().pal, "butterfly")
+  assert.equal(seam.choose("pals", "bird"), false, "not found yet")
 })
