@@ -1043,6 +1043,8 @@ export class RewardStore {
         unit: values["display.unit"],
         pointsPerSecond: values["display.pointsPerSecond"],
       },
+      // The words the page shows, where an experiment may choose them.
+      copy: { backToPractice: values["copy.backToPractice"] },
       earn: {
         basis: values["earn.basis"],
         secondsPerRightAnswer: values["earn.secondsPerRightAnswer"],
@@ -1316,7 +1318,7 @@ export class RewardStore {
       balance: await this.balance(),
     };
   }
-  /** "Save time": the session ends now, charged to this moment, and
+  /** The way back to practice: the session ends now, charged to this moment, and
    * nothing more is spent. */
   async endSession() {
     const context = await this.onOrOff();

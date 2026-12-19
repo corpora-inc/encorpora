@@ -65,9 +65,7 @@ test("the registry: every variable typed, bounded, described and frozen", () => 
   assert.equal(DEFAULT_VALUES["burn.mathGame"], 0.5);
   assert.equal(DEFAULT_VALUES["games.dailyAwardSeconds"], 600);
   // Not yet in effect, and saying why.
-  for (const id of [
-    "earn.difficultyWeight",
-  ] as const)
+  for (const id of ["earn.difficultyWeight"] as const)
     assert.equal(rewardVariables[id].inEffect, false, id);
   // A game's problems (docs/rewards.md, "Games"): the adult's switch and
   // the visit's cap are checked by the server; a problem stops the meter
@@ -99,6 +97,41 @@ test("the registry: every variable typed, bounded, described and frozen", () => 
     );
   }
   assert.ok(registryRows().length === variableIds.length);
+});
+
+test("the way back to practice's words: an experiment's choice of three, never an adult's", () => {
+  const words = rewardVariables["copy.backToPractice"];
+  assert.equal(words.type, "choice");
+  assert.equal(words.setBy, "experiment");
+  assert.equal(words.inEffect, true);
+  assert.deepEqual(words.type === "choice" && [...words.allowed], [
+    "Earn more",
+    "Back to earning",
+    "Save time",
+  ]);
+  assert.equal(DEFAULT_VALUES["copy.backToPractice"], "Earn more");
+  // Not a knob in an adult's controls: no dial takes it.
+  assert.ok(!(dialIds as string[]).includes("copy.backToPractice"));
+  assert.throws(
+    () => parseDials({ "copy.backToPractice": "Save time" }),
+    /not an adult's dial/,
+  );
+  // A policy may choose any of the three, and nothing else.
+  const make = (value: unknown) =>
+    createRewardPolicy({
+      version: "words-v1",
+      description: "A test.",
+      values: { "copy.backToPractice": value },
+    });
+  for (const value of ["Earn more", "Back to earning", "Save time"])
+    assert.equal(
+      resolveRewardValues({ policy: make(value).values, dials: [] })[
+        "copy.backToPractice"
+      ],
+      value,
+    );
+  assert.throws(() => make("Go back"), /Earn more/);
+  assert.throws(() => make("earn more"), /Earn more/);
 });
 
 test("the published policies: time-bank-v1 is the defaults, coins and none differ as named", () => {
