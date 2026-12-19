@@ -100,4 +100,9 @@ In Parent Insights the model cites a record's ID and AMP puts in the value and t
 
 ## Choosing a model
 
-`npx tsx scripts/ai-check.ts` runs made-up cases through two models side by side and writes `artifacts/ai-check/report.md`. `--dry` prints the requests and calls nothing. No learner's work is used to write or test a prompt.
+Run the comparison in a separate development checkout with its own memory budget. Never run evaluations or load another copy of the math catalog in a serving container. Use generated cases only. Keep learner records and production credentials out of the evaluation environment.
+
+1. Run `npx tsx scripts/ai-check.ts --dry` to inspect synthetic requests without making a model call. For a live run, supply the Bedrock key and region for the evaluation account. List available models with `--models`, separated by commas. Use `--only explain` or `--only insights` to limit the scope. The script checks `--max-usd` (default 2) before each request. The last request can take the estimate over that amount.
+2. Read `artifacts/ai-check/report.md` by model and surface. It records prompt versions, time to first complete words, completion time and estimated cost per 1,000 completed replies including the cost of failures. Compare the same initial questions across models. Follow-ups may differ.
+3. For each explanation check the calculations, claims about the submitted answer, correction and suggested questions. A final answer cannot establish the learner’s reasoning. Test both a common error and an unexpected answer to the same problem. For Insights, check each claim against the supplied records, including whose work it describes and when the evidence is sparse.
+4. Record errors by case, revise the prompt or model and rerun the same cases. Report failed calls separately. A completed reply can contain a false statement. The synthetic sample cannot estimate the error rate in classrooms.
