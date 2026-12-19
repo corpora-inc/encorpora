@@ -1497,15 +1497,17 @@ button:focus-visible {
   .screen.wardrobe .tabs {
     order: 3;
     flex-basis: 100%;
+    gap: 4px;
   }
+  /* Each tab grows from its own word, so a long one ("Animals") takes more room. */
   .tab {
-    flex: 1;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px 6px;
+    font-size: 15px;
   }
 }
 @media (max-width: 360px) {
-  .screen.wardrobe .tabs {
-    gap: 4px;
-  }
   .tab {
     padding: 4px 4px;
     font-size: 14px;
