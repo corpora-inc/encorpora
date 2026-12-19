@@ -46,6 +46,17 @@ English-from-any-L1, built on the spine:
 - **Telemetry store + export**: embedded local store, srs-benchmark export,
   consented sync contract.
 
+### Phase 2 status (2026-12-19)
+
+Engine cards merged: telemetry store + export (#2972), E3 contrast drills
+with the first member-scoped false-friend inventories (#2974), E10 article
+capsules (#2982), E2 perception core with the audio-bank manifest contract
+(#2984), E8 placement with savings credit (#2986), E14 generate-and-select
+gates (this PR). Parked, each awaiting its own go: multi-talker audio-bank
+generation on the Spark → S3 (needs cleared compute time and job specifics);
+probe item banks and full per-pair false-friend inventories land as content
+PRs.
+
 ## Phase 3 — hosts and the loop
 
 - **Web host** (AMP-style): accounts, consented sync, experiment
