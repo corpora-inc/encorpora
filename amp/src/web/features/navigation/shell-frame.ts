@@ -45,7 +45,6 @@ export type ShellFrame =
 const under = (pathname: string, path: string) =>
   pathname === path || pathname.startsWith(`${path}/`);
 
-/** The frame for a signed-in screen at `pathname`, or null for its own. */
 /** The learner whose market a path is (its hub, the studio, the arcade and
  * a game's page), or nothing. */
 export const marketLearner = (path: string) =>
@@ -53,6 +52,7 @@ export const marketLearner = (path: string) =>
     /^\/learners\/([^/]+)\/(?:arcade|studio|market)(?:\/[^/]+)?$/,
   )?.[1];
 
+/** The frame for a signed-in screen at `pathname`, or null for its own. */
 export function shellFrame(
   pathname: string,
   /** The class a screen was opened from (`?class=`): a student's record

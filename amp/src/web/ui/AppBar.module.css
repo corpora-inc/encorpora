@@ -141,7 +141,8 @@
 }
 /* An icon-only control at the edge sits with its mark on the bar's inset,
    as the logo's mark does at the other end; its target reaches past it. */
-.action :global([data-handed-home]) {
+.action :global([data-handed-home]),
+.action :global([data-handed-home-held]) {
   margin-inline-end: calc((22px - 44px) / 2);
 }
 

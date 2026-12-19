@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { signOut } from "../../auth";
 import { useAccountOnHand } from "../../lib/session";
-import { handedStudentDevice, studentSession } from "../../lib/student-device";
+import { studentSession } from "../../lib/student-device";
 import { FamilyWayHome } from "../practice/HandedHome";
 import styles from "./SessionMark.module.css";
 
@@ -20,8 +20,7 @@ export function SessionMark({ named }: { named?: string | null }) {
   // device already.
   const student = !!studentSession();
   const kind = account?.account.kind ?? (student ? "student" : undefined);
-  if (kind === "student")
-    return handedStudentDevice() ? <FamilyWayHome inBar /> : null;
+  if (kind === "student") return <FamilyWayHome inBar />;
   if (kind !== "provider") return null;
   const name = account?.account.displayName;
   // Named once: not again when the bar already shows it at the start.

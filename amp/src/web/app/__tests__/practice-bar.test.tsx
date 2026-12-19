@@ -20,6 +20,7 @@ import {
 } from "@tanstack/react-router";
 import { AppShell } from "../AppShell";
 import { Providers } from "../providers";
+import { knowStudentFirst } from "../sign-in-gate";
 import { meOptions, queryClient, sessionOptions } from "../../lib/query";
 import { forgetRetiredSessions } from "../../lib/session-generation";
 
@@ -83,6 +84,9 @@ async function open(
   queryClient.setQueryData(sessionOptions.queryKey, session);
   queryClient.setQueryData(meOptions(session).queryKey, me as never);
   const root = createRootRoute({
+    // As the app's root does: a student's account, and a handed device's
+    // way home, before any screen.
+    beforeLoad: () => knowStudentFirst(),
     component: () => (
       <AppShell>
         <Outlet />
