@@ -2,7 +2,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import type { Json } from "../../../arcade-kit/contract";
 import type { AuthSession } from "../../auth";
+import { keepaliveFetch } from "../../lib/keepalive";
 import { qk } from "../../lib/keys";
+import { requestFetch } from "../../lib/request-transport";
 import { rewardsPath, rewardsRequest, sessionReply } from "../market/api";
 
 /**
@@ -171,6 +173,27 @@ export const gameCalls = (
   loadSave: () => call(session, learnerId, gameId, "/save", loadReply, "GET"),
   storeSave: (input: { data: unknown; base: number }) =>
     call(session, learnerId, gameId, "/save", storeReply, "PUT", input),
+  /** The same store, sent so that it reaches the server as the page goes
+   * (`keepalive`): the save a page sends as it hides, pauses or closes. A
+   * browser that refuses it sends an ordinary request. */
+  storeSaveAtLeave: async (input: { data: unknown; base: number }) => {
+    const init = {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.token}`,
+      },
+      body: JSON.stringify(input),
+    };
+    const url = `/api/v1${gamePath(learnerId, gameId)}/save`;
+    const response = await keepaliveFetch(url, init).catch((error: unknown) => {
+      console.warn("A save sent to outlive the page was refused", error);
+      return requestFetch(url, init);
+    });
+    if (!response.ok)
+      throw new Error(`The server refused a save: ${response.status}`);
+    return storeReply.parse(await response.json());
+  },
   /** The game asked for a problem: the meter stops while it is open. */
   openProblem: () =>
     call(session, learnerId, gameId, "/problem", openReply, "POST", {}),

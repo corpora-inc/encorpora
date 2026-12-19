@@ -39,6 +39,7 @@ export type Setter = "adult" | "experiment" | "fixed";
 export type Unit =
   | "seconds"
   | "seconds per minute"
+  | "minutes"
   | "bank seconds per second"
   | "times"
   | "share"
@@ -555,7 +556,18 @@ const definitions = {
     max: 1,
     inEffect: true,
     description:
-      "What a right answer earns while the guessing floor trips, times its usual pay. Earning by active time, what the guess-paced share of a new minute's answers earns.",
+      "What a right answer earns while the guessing floor trips, times its usual pay. Earning by active time, what new minutes earn while it trips.",
+  },
+  "integrity.activeMinutesPerAnswer": {
+    type: "integer",
+    unit: "minutes",
+    setBy: "experiment",
+    default: 5,
+    min: 1,
+    max: 60,
+    inEffect: true,
+    description:
+      "Earning by active time, the most new minutes one answer pays for. A guess-paced answer counts integrity.paceMultiplier of one. Minutes past it are not paid later.",
   },
 } as const satisfies Record<string, RewardVariable>;
 

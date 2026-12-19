@@ -331,6 +331,7 @@ export class RewardStore {
       return context !== null && context !== "closed";
     } catch (error) {
       await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_on");
+      this.wrote();
       console.error("[rewards] whether rewards are on was not read", {
         learnerId: this.learnerId,
         error: error instanceof Error ? error.message : String(error),
@@ -362,8 +363,15 @@ export class RewardStore {
     return written;
   }
 
+  /**
+   * The ledger's sum, read once per store and again only after this store
+   * writes a row (`wrote`). A store lives for one transaction, which holds
+   * the learner's lock, and only this store writes the ledger, so nothing
+   * else can change the sum under it. A savepoint rolled back forgets it.
+   */
+  private ledgerSum: number | undefined;
   private async ledger(): Promise<number> {
-    return Number(
+    this.ledgerSum ??= Number(
       (
         await this.db.query(
           "SELECT COALESCE(sum(amount),0)::int AS sum FROM amp_reward_ledger WHERE learner_id=$1",
@@ -371,19 +379,23 @@ export class RewardStore {
         )
       ).rows[0].sum,
     );
+    return this.ledgerSum;
+  }
+  /** A ledger row was written (or undone): the next read sums again. */
+  private wrote() {
+    this.ledgerSum = undefined;
   }
   /** The bank: the ledger's sum less what an open session has charged so
    * far, in whole seconds rounded in the child's favor. What every reader
    * sees, and what a purchase checks. */
   async balance(): Promise<number> {
-    const row = (
+    const open = (
       await this.db.query(
-        `SELECT COALESCE((SELECT sum(amount) FROM amp_reward_ledger WHERE learner_id=$1),0)::int
-           -COALESCE((SELECT floor(charged) FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL),0)::int AS balance`,
+        `SELECT COALESCE((SELECT floor(charged) FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL),0)::int AS charged`,
         [this.learnerId],
       )
     ).rows[0];
-    return Math.max(0, Number(row.balance));
+    return Math.max(0, (await this.ledger()) - Number(open.charged));
   }
 
   /**
@@ -402,6 +414,7 @@ export class RewardStore {
       return credit;
     } catch (error) {
       await this.db.query("ROLLBACK TO SAVEPOINT amp_reward_credit");
+      this.wrote();
       console.error("[rewards] answer not credited", {
         learnerId: this.learnerId,
         problemId: answer.problemId,
@@ -453,7 +466,7 @@ export class RewardStore {
         );
     }
     if (values["earn.basis"] === "active-time")
-      earned += await this.payActiveTime(context);
+      earned += await this.payActiveTime(context, answer);
     return {
       earned,
       balance: await this.balance(),
@@ -490,46 +503,69 @@ export class RewardStore {
         await this.termsFor(context),
       ],
     );
+    this.wrote();
     return inserted.rowCount ? amount : 0;
   }
   /**
-   * Earning by active practice time: the whole minutes of active practice
-   * the learner's own record holds for today and yesterday (their days,
-   * the measure the time reports use: `amp_active_days`, credited by the
-   * page's heartbeat, visible and touched within the last minute, never
-   * more than the wall clock), less those already paid. One row per day
-   * and count reached (`<day>#<minutes>`), so a retry pays nothing twice,
-   * and minutes counted while the bank was full pay 0 and are not paid
-   * later.
+   * Earning by active practice time (docs/rewards.md, "Earning by active
+   * time"). The minutes are the whole minutes of active practice the
+   * learner's own record holds for today and yesterday (their days, the
+   * measure the time reports use: `amp_active_days`, credited by the page's
+   * heartbeat), less those already counted. They are paid only as far as
+   * answers carry them: each answer since minutes were last counted (this
+   * one included) pays for at most `integrity.activeMinutesPerAnswer`, one
+   * at a guess's pace counts `integrity.paceMultiplier` of an answer, and
+   * while the guessing floor trips what is paid is times
+   * `integrity.accuracyMultiplier`, as a right answer's pay is. Minutes past
+   * that are counted and never paid: time with no answers earns nothing,
+   * then or later. One row per day and count reached (`<day>#<minutes>`),
+   * so a retry pays nothing twice; minutes counted while the bank was full
+   * pay 0 and are not paid later either.
    */
-  private async payActiveTime(context: RewardContext): Promise<number> {
+  private async payActiveTime(
+    context: RewardContext,
+    answer: RewardAnswer,
+  ): Promise<number> {
+    const { values } = context;
+    const { day: today } = await this.clock();
     const days = (
       await this.db.query(
         `SELECT to_char(a.day,'YYYY-MM-DD') AS day,
-           floor(sum(a.active_ms)/$3::numeric/$4::numeric)::int AS minutes,
+           floor(sum(a.active_ms)/$4::numeric/$5::numeric)::int AS minutes,
            COALESCE((SELECT max(reverse(split_part(reverse(r.source_id),'#',1))::int) FROM amp_reward_ledger r
              WHERE r.learner_id=$1 AND r.reason='active-time'
                AND split_part(r.source_id,'#',1)=to_char(a.day,'YYYY-MM-DD')),0) AS paid
          FROM amp_active_days a
-         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[])
-           AND a.day>=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1
+         WHERE a.learner_id=$1 AND a.surface=ANY($2::text[]) AND a.day>=$3::date-1
          GROUP BY a.day ORDER BY a.day`,
-        [this.learnerId, PRACTICE_SURFACES, MS_PER_SECOND, SECONDS_PER_MINUTE],
+        [
+          this.learnerId,
+          PRACTICE_SURFACES,
+          today,
+          MS_PER_SECOND,
+          SECONDS_PER_MINUTE,
+        ],
       )
     ).rows as { day: string; minutes: number; paid: number }[];
+    const fresh = days.filter(({ minutes, paid }) => minutes > paid);
+    if (fresh.length === 0) return 0;
+    let carried = Math.floor(
+      (await this.answeredWork(values, today)) *
+        values["integrity.activeMinutesPerAnswer"],
+    );
+    const rate =
+      answer.source === "app" &&
+      answer.attemptId &&
+      (await this.guessing(values, answer.attemptId))
+        ? values["integrity.accuracyMultiplier"]
+        : 1;
     let earned = 0;
-    const rate = days.some(({ minutes, paid }) => minutes > paid)
-      ? await this.carefulShare(context.values)
-      : 1;
-    for (const { day, minutes, paid } of days) {
-      if (minutes <= paid) continue;
+    for (const { day, minutes, paid } of fresh) {
+      const paying = Math.min(minutes - paid, carried);
+      carried -= paying;
       const amount = Math.min(
-        Math.floor(
-          (minutes - paid) *
-            context.values["earn.secondsPerActiveMinute"] *
-            rate,
-        ),
-        await this.room(context.values),
+        Math.floor(paying * values["earn.secondsPerActiveMinute"] * rate),
+        await this.room(values),
       );
       const inserted = await this.db.query(
         `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
@@ -543,39 +579,43 @@ export class RewardStore {
           await this.termsFor(context),
         ],
       );
+      this.wrote();
       if (inserted.rowCount) earned += amount;
     }
     return earned;
   }
   /**
-   * What new active minutes pay, times their worth: the share of the
-   * answers since minutes were last paid (this one included) that did not
-   * come at a guess's pace (`integrity.paceSeconds` from the problem or the
-   * answer before it); the rest pay `integrity.accuracyMultiplier`. A slow,
-   * careful child's minutes pay in full; minutes of tapping fast pay as
-   * much of them as was not.
+   * The answers since active minutes were last counted (from the start of
+   * yesterday, the learner's day): each counts one, or
+   * `integrity.paceMultiplier` at a guess's pace (`integrity.paceSeconds`
+   * from its problem or the answer before it, the floors' own measure). The
+   * day's start is worked out once, so the read is a range of
+   * `amp_attempts_recent_idx`.
    */
-  private async carefulShare(values: RewardValues): Promise<number> {
-    const paceSeconds = values["integrity.paceSeconds"];
-    const multiplier = values["integrity.accuracyMultiplier"];
-    if (paceSeconds <= 0 || multiplier >= 1) return 1;
-    const row = (
-      await this.db.query(
-        `SELECT count(*)::int AS answers,
-           count(*) FILTER (WHERE seconds IS NULL OR seconds>=$2)::int AS careful
-         FROM (SELECT a.created_at,
-             EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER (ORDER BY a.created_at,a.id)))::float8 AS seconds
-           FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
-           WHERE a.learner_id=$1
-             AND a.created_at>=((clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date-1)::timestamp AT TIME ZONE amp_learner_zone($1)) paced
-         WHERE created_at>COALESCE((SELECT max(created_at) FROM amp_reward_ledger
-           WHERE learner_id=$1 AND reason='active-time'),'-infinity'::timestamptz)`,
-        [this.learnerId, paceSeconds],
-      )
-    ).rows[0] as { answers: number; careful: number };
-    if (row.answers === 0) return 1;
-    const share = row.careful / row.answers;
-    return share + (1 - share) * multiplier;
+  private async answeredWork(
+    values: RewardValues,
+    today: string,
+  ): Promise<number> {
+    return Number(
+      (
+        await this.db.query(
+          `SELECT COALESCE(sum(CASE WHEN $3::float8<=0 OR seconds IS NULL OR seconds>=$3::float8 THEN 1 ELSE $4::float8 END),0)::float8 AS work
+           FROM (SELECT a.created_at,
+               EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER (ORDER BY a.created_at,a.id)))::float8 AS seconds
+             FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
+             WHERE a.learner_id=$1
+               AND a.created_at>=(($2::date-1)::timestamp AT TIME ZONE amp_learner_zone($1))) paced
+           WHERE created_at>COALESCE((SELECT max(created_at) FROM amp_reward_ledger
+             WHERE learner_id=$1 AND reason='active-time'),'-infinity'::timestamptz)`,
+          [
+            this.learnerId,
+            today,
+            values["integrity.paceSeconds"],
+            values["integrity.paceMultiplier"],
+          ],
+        )
+      ).rows[0].work,
+    );
   }
   /** The product of the floors that trip for this answer (1: none). */
   private async integrityRate(
@@ -659,13 +699,18 @@ export class RewardStore {
     ).rows[0] as { now: Date; day: string; weekday: number };
     return { now: row.now.getTime(), day: row.day, weekday: row.weekday };
   }
-  /** Answers in the learner's day, for a market that opens after practice. */
-  private async answersToday(): Promise<number> {
+  /** Answers in the learner's day `day` (`clock().day`), for a market that
+   * opens after practice. The day's start and end are worked out once, in
+   * the learner's zone, so the count is a range read of
+   * `amp_attempts_recent_idx` (learner, time), never every answer they
+   * ever gave. */
+  private async answersOn(day: string): Promise<number> {
     return (
       await this.db.query(
         `SELECT count(*)::int AS answers FROM amp_attempts WHERE learner_id=$1
-           AND (created_at AT TIME ZONE amp_learner_zone($1))::date=(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date`,
-        [this.learnerId],
+           AND created_at>=($2::date::timestamp AT TIME ZONE amp_learner_zone($1))
+           AND created_at<(($2::date+1)::timestamp AT TIME ZONE amp_learner_zone($1))`,
+        [this.learnerId, day],
       )
     ).rows[0].answers as number;
   }
@@ -755,6 +800,7 @@ export class RewardStore {
           session.termsId,
         ],
       );
+      this.wrote();
     }
     await this.db.query(
       `UPDATE amp_reward_sessions SET ended_at=GREATEST(started_at,$2::timestamptz),end_reason=$3,ledger_id=$4 WHERE id=$1`,
@@ -917,21 +963,23 @@ export class RewardStore {
    * practice it asks first. Not the entry minimum. */
   private async scheduleOpen(
     context: RewardContext,
-    clock: { weekday: number },
+    clock: { day: string; weekday: number },
   ): Promise<boolean> {
     const needsAnswers = context.settings.schedules.some(
       (rule) => rule.marketOpens === "after-practice",
     );
     return marketScheduleOpen(context.settings, {
       weekday: clock.weekday,
-      answers: needsAnswers ? await this.answersToday() : 0,
+      answers: needsAnswers ? await this.answersOn(clock.day) : 0,
     });
   }
 
-  /** Whether a session could start now, and if not, why. */
+  /** Whether a session could start now, and if not, why. `balance`: the
+   * bank, when the caller has read it already. */
   private async gate(
     context: RewardContext,
     clock: { day: string; weekday: number },
+    balance?: number,
   ): Promise<MarketGate> {
     const needsAnswers = context.settings.schedules.some(
       (rule) => rule.marketOpens === "after-practice",
@@ -940,9 +988,9 @@ export class RewardStore {
       settings: context.settings,
       today: {
         weekday: clock.weekday,
-        answers: needsAnswers ? await this.answersToday() : 0,
+        answers: needsAnswers ? await this.answersOn(clock.day) : 0,
       },
-      balance: await this.balance(),
+      balance: balance ?? (await this.balance()),
       entrySeconds: context.values["bank.entrySeconds"],
       spentToday: await this.spentOn(clock.day),
       dailyLimit: context.values["limit.dailySeconds"],
@@ -1031,14 +1079,15 @@ export class RewardStore {
     const { values } = context;
     const clock = await this.clock();
     const open = await this.settle(clock.now);
+    const balance = await this.balance();
     const market: MarketGate = open
       ? { open: true, reason: null }
-      : await this.gate(context, clock);
+      : await this.gate(context, clock, balance);
     const limit = values["limit.dailySeconds"];
     return {
       enabled: true as const,
       policy: context.policy.version,
-      balance: await this.balance(),
+      balance,
       display: {
         unit: values["display.unit"],
         pointsPerSecond: values["display.pointsPerSecond"],
@@ -1165,9 +1214,10 @@ export class RewardStore {
         activity: where,
         active: true,
       });
-    const gate = await this.gate(context, clock);
+    const balance = await this.balance();
+    const gate = await this.gate(context, clock, balance);
     if (!gate.open) throw new ApiError(409, gate.reason);
-    if ((rateOf(where, context.values) ?? 0) > 0 && (await this.balance()) < 1)
+    if ((rateOf(where, context.values) ?? 0) > 0 && balance < 1)
       throw new ApiError(409, "not-enough-time");
     const session = await this.insertSession(context, {
       ...word,
@@ -1274,10 +1324,14 @@ export class RewardStore {
       tabSeq: word.seq,
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
       // A word that the learner is here keeps the session alive; one that
-      // they are not keeps nothing past the resume window.
-      lastActiveAt: word.active
-        ? Math.max(session.lastActiveAt, clock.now)
-        : session.lastActiveAt,
+      // they are not keeps nothing past the resume window, but while they
+      // work a problem this game asked for (the page says away, so the
+      // game's rate is never charged) the visit stays as long as it checks in.
+      lastActiveAt:
+        word.active ||
+        (word.activity === session.activity && session.problemOpenedAt != null)
+          ? Math.max(session.lastActiveAt, clock.now)
+          : session.lastActiveAt,
     };
     await this.persist(next);
     return this.view(next, standingOf(next, clock.now, next.values), clock.now);
@@ -1411,6 +1465,7 @@ export class RewardStore {
         await this.termsFor(context),
       ],
     );
+    this.wrote();
     await this.db.query(
       "INSERT INTO amp_reward_inventory(learner_id,item_id,purchase_id) VALUES($1,$2,$3)",
       [this.learnerId, itemId, id],
@@ -1611,6 +1666,7 @@ export class RewardStore {
         await this.termsFor(context),
       ],
     );
+    this.wrote();
     await this.db.query(
       `INSERT INTO amp_game_purchases(learner_id,game_id,sku,purchase_id,day)
        VALUES($1,$2,$3,$4,(clock_timestamp() AT TIME ZONE amp_learner_zone($1))::date)`,
