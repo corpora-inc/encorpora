@@ -437,9 +437,11 @@ export function backdrop(jarId: JarId, jar: Jar, layout: Layout, dpr: number): H
       g.arc(rand(i) * w, rand(i + 40) * h * 0.85, 0.5 + rand(i + 9) * 1.4, 0, TAU)
       g.fill()
     }
-    const mx = w > h ? w * 0.13 : w * 0.82
-    const my = h * 0.16
-    const mr = Math.min(w, h) * 0.1
+    // Upright, the moon hangs in the sky above the bowl; sideways the score is there, so it rises behind the bowl.
+    const wide = layout.mode === "wide"
+    const mx = wide ? cx + jar.width * 0.22 * s : w * 0.82
+    const my = wide ? layout.oy + 2.4 * s : h * 0.16
+    const mr = wide ? 1.7 * s : Math.min(w, h) * 0.1
     const moonGlow = g.createRadialGradient(mx, my, mr * 0.5, mx, my, mr * 3)
     moonGlow.addColorStop(0, "rgba(220, 230, 255, 0.35)")
     moonGlow.addColorStop(1, "rgba(220, 230, 255, 0)")

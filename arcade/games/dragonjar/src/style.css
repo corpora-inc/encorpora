@@ -1379,7 +1379,19 @@ button:disabled {
   display: block;
 }
 .hud-score.bump .hud-num {
-  animation: pop 240ms ease-out;
+  animation: bump 220ms ease-out;
+}
+.hud[data-mode="wide"] .hud-num {
+  transform-origin: left center;
+}
+@keyframes bump {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.12);
+  }
 }
 .hud-goals {
   display: flex;
