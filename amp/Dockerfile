@@ -119,24 +119,20 @@ HEALTHCHECK --interval=30s --timeout=6s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.AMP_RENDER_PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "main.mjs"]
 
-# The arcade's games (docs/rewards.md, "The shelf"). This build's context is
-# amp/, which cannot see them. A caller supplies encorpora's arcade/ and
-# dynawalla/ directories as the named contexts `arcade` and `dynawalla`
-# (`--build-context arcade=<checkout>/arcade`); a named context replaces the
-# empty stage of the same name. Without them the shelf has no games.
+# The arcade's games (docs/rewards.md, "The shelf in production"). This
+# build's context is amp/, which cannot see them. A caller passes the named
+# context `arcade`: a directory laid out as the repository, holding arcade/
+# and the directories its games import, and nothing of amp/
+# (`--build-context arcade=<dir>`). It replaces this empty stage of the same
+# name. Without it the shelf has no games.
 FROM scratch AS arcade
-FROM scratch AS dynawalla
 
-# Every game fit to ship, built by the arcade kit into /app/arcade-shelf. Only
-# the arcade's files and the Dynawalla code its kit and DEEPSWARM import are
-# copied, so a commit that changes neither reuses this stage. The bracketed
-# names are patterns, which match nothing in an empty context instead of failing.
+# Every game fit to ship, built by the arcade kit into /app/arcade-shelf. The
+# stage reads only the `arcade` context, so a commit that leaves it unchanged
+# reuses the built games.
 FROM node-base AS arcade-shelf
 WORKDIR /src
-COPY --from=arcade . arcade/
-COPY --from=dynawalla pack[s]/sdk dynawalla/packs/sdk/
-COPY --from=dynawalla pack[s]/shared dynawalla/packs/shared/
-COPY --from=dynawalla game[s]/horde dynawalla/games/horde/
+COPY --from=arcade . ./
 # The kit installs a game's dependencies only when it has none: a local
 # checkout's node_modules (another platform's binaries) never reach the build.
 RUN find /src -name node_modules -type d -prune -exec rm -rf {} + \
