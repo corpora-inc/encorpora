@@ -182,6 +182,7 @@ const MID = `(() => {
   s.run.lv = [80, 60, 44, 30, 0]; s.run.ot = [48, 40, 33, 26, 0]; s.run.bought = [48, 40, 33, 26, 0]
   s.run.gl = [22, 6, 0]; s.run.pearls = 3.4e9; s.run.earned = 9e11
   for (const id of ["ember", "moss", "sand", "coral", "frost", "storm", "night", "bloom", "golden", "granny", "moon"]) s.book[id] = 140
+  s.run.rush = 1e6
   s.nests = ["golden", ""]; s.visitor = { species: "snowball" }; s.crate = true
   s.life.dragons = 120000; s.life.goals = 7; s.life.visitors = 4
   window.sparkscale.refresh()
@@ -291,7 +292,6 @@ async function main(): Promise<void> {
     await host$("pause()")
     await sweep("moment, doubled")
     await host$("resume()")
-    await game().waitForSelector(".moment-card", { state: "attached", timeout: 1 }).catch(() => {})
     await hook("close()")
 
     await game().evaluate(`(() => { window.sparkscale.state().crate = true; window.sparkscale.sheet("crate") })()`)

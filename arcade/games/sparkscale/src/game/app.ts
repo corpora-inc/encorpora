@@ -155,7 +155,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     document.documentElement.setAttribute("data-shape", wide ? "wide" : "tall")
     const home = wide ? panelEl : hudEl
     if (goalsRow.parentElement !== home) home.append(goalsRow)
-    scene.setRect(sceneRect(), { w, h: hh }, dpr)
+    const rect = sceneRect()
+    scene.setRect(rect, { w, h: hh }, dpr)
+    rushBadge.style.top = `${Math.round(rect.y + 6)}px`
+    rushBadge.style.right = `${Math.round(w - rect.x - rect.w + 8)}px`
     still = false
   }
 
@@ -298,7 +301,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   )
   /** The goal and the move: under the pearls on a tall screen, at the foot of the panel on a wide one. */
   const goalsRow = h("div", { class: "hud-row goals-row" }, goalBtn, moveBtn)
-  hudEl.append(h("div", { class: "hud-row" }, purse, rushBadge, h("div", { class: "hud-meta" }, bookBtn, decorBtn)), goalsRow)
+  hudEl.append(h("div", { class: "hud-row" }, purse, h("div", { class: "hud-meta" }, bookBtn, decorBtn)), goalsRow)
+  // The rush shows in the springs' top corner, over the scene.
+  root.insertBefore(rushBadge, toastEl)
 
   /** The goal on the ribbon: the first open one; then a decor piece being earned; then the move. */
   const ribbonGoal = (): { text: string; have: number; need: number; count: string } => {
@@ -1409,6 +1414,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     hudEl.hidden = true
     panelEl.hidden = true
     titleEl.hidden = true
+    rushBadge.hidden = true
     toastEl.replaceChildren()
     const v = seam.visit
     const s = st()

@@ -372,6 +372,7 @@ button:disabled {
   color: #8ff4ff;
 }
 .rush {
+  position: absolute;
   flex: none;
   display: flex;
   flex-direction: column;
@@ -1564,6 +1565,13 @@ button:disabled {
   .book-card .portrait {
     width: 40px;
     height: 40px;
+  }
+}
+
+/* A wide frame with height to spare: the two buttons stack, bigger. */
+@media (min-height: 370px) {
+  :root[data-shape="wide"] .card-buys {
+    flex-direction: column;
   }
 }
 

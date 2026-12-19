@@ -19,6 +19,10 @@ export const NAMES: readonly { readonly short: string; readonly long: string }[]
   { short: "Mo", long: "moonillion" },
   { short: "Sr", long: "starillion" },
   { short: "Ga", long: "galaxillion" },
+  { short: "Wo", long: "wowillion" },
+  { short: "Bm", long: "boomillion" },
+  { short: "Kz", long: "kazillion" },
+  { short: "Gz", long: "gazillion" },
   { short: "Ze", long: "zillion-zillion" },
 ]
 
@@ -41,12 +45,12 @@ export function short(n: number, decimals = false): string {
   }
   const step = stepOf(n)
   let value = n / 1000 ** step
-  // Past the last name the number before it grows (1,500Ze): still readable.
-  if (step === NAMES.length - 1 && value >= 1000) return `${Math.floor(value).toLocaleString("en-US")}${(NAMES[step] as { short: string }).short}`
+  // Past the last name the number before it is short too (1.5KZe): still short, never scientific.
+  if (step === NAMES.length - 1 && value >= 1000) return `${short(value)}${(NAMES[step] as { short: string }).short}`
   // Round down, so a price never shows less than it is (a 999.9K price is not "1M").
   const digits = value >= 100 ? 0 : value >= 10 ? 1 : 2
   const scale = 10 ** digits
-  value = Math.floor(value * scale) / scale
+  value = Math.floor(value * scale + 1e-6) / scale
   let text = value.toFixed(digits)
   if (text.includes(".")) text = text.replace(/0+$/, "").replace(/\.$/, "")
   return `${text}${(NAMES[step] as { short: string }).short}`

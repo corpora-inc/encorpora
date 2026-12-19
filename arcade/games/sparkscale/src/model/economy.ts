@@ -180,7 +180,7 @@ export function charmChoices(mountain: number, taken: Readonly<Record<string, nu
   order.sort((a, b) => (taken[a.c.id] ?? 0) - (taken[b.c.id] ?? 0) || a.key - b.key)
   const out = order.slice(0, 3).map((o) => o.c)
   // Golden Soap is always offered at the first move: the clearest gain to understand.
-  if (mountain === 0 && !out.some((c) => c.id === "soap")) out[out.length - 1] = CHARMS[0] as CharmDef
+  if (mountain === 0 && out.length > 0 && (taken["soap"] ?? 0) < CHARM_MAX && !out.some((c) => c.id === "soap")) out[out.length - 1] = CHARMS[0] as CharmDef
   return out
 }
 
