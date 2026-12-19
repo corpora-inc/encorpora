@@ -399,6 +399,12 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
   const crown = (y: number, scale = 1) => {
     rig.crown = { y: R * y, scale };
   };
+  /** Hair drawn only when a hat hides the top (wear.ts `coverHair`). */
+  const underHat = <T extends THREE.Object3D>(o: T) => {
+    o.visible = false;
+    o.userData.underHat = true;
+    return o;
+  };
   const hideEars = () => {
     for (const ear of rig.ears) ear.visible = false;
   };
@@ -555,6 +561,14 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
         tie.lookAt(new THREE.Vector3(side * R * 1.4, R * 1.4, -R * 0.2));
         tie.rotateX(Math.PI / 2);
         rig.hairTop.push(tie);
+        // Under a beanie, cap or wizard's hat the puffs sit low at the
+        // sides, below the band, and peek out under it.
+        const low = underHat(add(clump(f * 0.75, R * 0.42, (d) => 1 + 0.12 * curls(d))));
+        low.position.set(side * R * 1.0, -R * 0.06, -R * 0.24);
+        const lowTie = underHat(add(ring({ seg: Math.max(8, f / 2), flat: false }, R * 0.21, R * 0.045), A));
+        lowTie.position.set(side * R * 0.78, R * 0.04, -R * 0.18);
+        lowTie.lookAt(new THREE.Vector3(side * R * 1.6, R * 0.1, -R * 0.4));
+        lowTie.rotateX(Math.PI / 2);
       }
       crown(1.08, 1.06);
       break;
@@ -570,6 +584,13 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
       tie.position.set(0, R * 0.8, -R * 0.26);
       tie.rotation.x = -0.5;
       rig.hairTop.push(bun, tie);
+      // Under a beanie, cap or wizard's hat: a low bun at the nape.
+      const nape = underHat(add(clump(f, R * 0.4, (d) => 1 + 0.06 * Math.sin(Math.atan2(d.x, d.z) * 2 + Math.acos(Math.max(-1, Math.min(1, d.y))) * 7))));
+      nape.position.set(0, -R * 0.56, -R * 0.8);
+      nape.rotation.x = 0.4;
+      const napeTie = underHat(add(ring({ seg: Math.max(8, f / 2), flat: false }, R * 0.24, R * 0.045), A));
+      napeTie.position.set(0, -R * 0.44, -R * 0.62);
+      napeTie.rotation.x = Math.PI / 2 - 0.9;
       crown(1.06, 1.06);
       break;
     }

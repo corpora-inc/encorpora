@@ -1179,10 +1179,17 @@ function seatCap(rig: Rig, R: number, scale: number, crownY: number) {
       if (Math.hypot(q.x, q.z) > bandR && q.y > side) side = q.y;
     }
   }
-  // Squash everything above `from` so that hair tops out at the band.
-  const from = bandY - R * 0.4;
-  const top = bandY + R * 0.02;
-  const squash = side > top ? (top - from) / (side - from) : 1;
+  // Squash everything above `from` so that hair tops out at the band
+  // beside the cap and rises up to `rise` over it further out: big hair
+  // stays a soft cloud round the cap, not a flat ring, and never covers
+  // the cap's own crown.
+  const from = bandY - R * 0.5;
+  const rise = R * 0.3;
+  const squashAt = (x: number, z: number) => {
+    const u = Math.min(1, Math.max(0, (Math.hypot(x, z) - bandR * 1.08) / (bandR * 0.4)));
+    const top = bandY + R * 0.02 + rise * u * u * (3 - 2 * u);
+    return side > top ? (top - from) / (side - from) : 1;
+  };
   for (const { mesh, m } of meshes) {
     const back = m.clone().invert();
     let geometry = mesh.geometry;
@@ -1191,7 +1198,8 @@ function seatCap(rig: Rig, R: number, scale: number, crownY: number) {
     for (let i = 0; i < p.count; i++) {
       q.fromBufferAttribute(p, i).applyMatrix4(m);
       let change = false;
-      if (squash < 1 && q.y > from) {
+      const squash = q.y > from ? squashAt(q.x, q.z) : 1;
+      if (squash < 1) {
         q.y = from + (q.y - from) * squash;
         change = true;
       }
@@ -1238,6 +1246,19 @@ function hairHeight(rig: Rig, within: number) {
   return top;
 }
 
+/** A hat that covers the top of the head hides the hair there; hair made
+ * for under a hat (hair.ts: puffs low at the sides, a bun at the nape)
+ * shows instead. */
+function coverHair(rig: Rig) {
+  for (const o of rig.hairTop) o.visible = false;
+  rig.skull.traverse((o) => {
+    if (o.userData.underHat) o.visible = true;
+  });
+}
+
+/** Circlets sit on the hair and hide nothing. */
+const CIRCLET = new Set(["tiara", "flower-crown"]);
+
 export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) {
   const R = rig.dims.headR;
   const g = buildHeadwear(context, item, R, rig.tick);
@@ -1247,15 +1268,16 @@ export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) 
     g.scale.set(Math.max(1, scale * 0.98), Math.max(1, y / (R * 0.98)), Math.max(1, scale * 0.98));
   } else if (item.art.shape === "cap") {
     // A cap grows only part of the way with big hair and sits into it.
-    for (const o of rig.hairTop) o.visible = false;
+    coverHair(rig);
     const capScale = 1 + (scale - 1) * 0.65;
     g.scale.setScalar(capScale);
     g.position.y = seatCap(rig, R, capScale, y);
   } else {
     g.scale.setScalar(scale);
     g.position.y = y - R * 0.98 * scale;
-    // Hair that a hat covers goes; hair that falls below it stays.
-    for (const o of rig.hairTop) o.visible = false;
+    // Hair that a hat covers goes; hair that falls below it stays. A
+    // circlet hides nothing.
+    if (!CIRCLET.has(item.art.shape)) coverHair(rig);
     // A dome hat rides on top of big, curly hair rather than through it:
     // its crown clears the highest hair under it.
     const dome = DOME_TOP[item.art.shape];

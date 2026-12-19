@@ -297,8 +297,11 @@ function market(context: LookContext, scene: THREE.Group, m: Mood, updates: ((t:
   const rand = seeded(7);
   const awnings = ["#ff8f8f", "#ffc477", "#8fd3c7", "#b9a2ff", "#ff9fc4"];
   const wood = mat(context, { color: "#5b3b4f", stuff: "plastic", rough: 0.8 });
+  // Inside a tall stage's frame (about 0.19 x (3.2 + depth) each side):
+  // one stall either side of the child, one behind with its awning over
+  // the child's head, then deeper ones toward the edges.
   const stalls: [number, number, number][] = [
-    [-2.4, -3.2, 0.35], [2.5, -3.4, -0.35], [-4.6, -5.6, 0.25], [4.8, -5.8, -0.25], [0, -7.5, 0], [-7.2, -8.5, 0.3], [7.4, -8.6, -0.3],
+    [-1.35, -4.6, 0.3], [1.5, -5.5, -0.3], [0, -7.8, 0], [-3.0, -7.6, 0.25], [3.3, -8.8, -0.25], [-5.8, -11.5, 0.3], [6.1, -12.5, -0.3],
   ];
   // Low keeps the four nearest; the far ones are mostly haze.
   for (const [i, [x, z, turn]] of stalls.slice(0, context.tier === "low" ? 4 : stalls.length).entries()) {
@@ -336,8 +339,8 @@ function market(context: LookContext, scene: THREE.Group, m: Mood, updates: ((t:
   // Strings of lights across the market, sagging between poles.
   const bulb = mat(context, { color: "#fff4d6", emissive: "#ffcf86", glow: 2.6, stuff: "plastic" });
   const strings: [THREE.Vector3, THREE.Vector3][] = [
-    [new THREE.Vector3(-4.5, 3.0, -2.2), new THREE.Vector3(4.5, 3.0, -2.6)],
-    [new THREE.Vector3(-5.5, 3.3, -4.8), new THREE.Vector3(5.5, 3.4, -5.2)],
+    [new THREE.Vector3(-4.2, 2.55, -3.6), new THREE.Vector3(4.2, 2.55, -4.0)],
+    [new THREE.Vector3(-5.5, 3.0, -6.6), new THREE.Vector3(5.5, 3.05, -7.0)],
   ];
   // Halos cost a draw each: every bulb on high, every other on medium,
   // none on low (the bulbs still glow).
@@ -448,8 +451,10 @@ function mound(context: LookContext, sx: number, sy: number, sz: number) {
  * them, small drifts by the dais. The light is in the sky shader. */
 function snowfield(context: LookContext, scene: THREE.Group) {
   const low = context.tier === "low";
-  const snow = mat(context, { color: "#a9b9e0", stuff: "cloth" });
-  const shadowed = mat(context, { color: "#8d9fcf", stuff: "cloth" });
+  // Low's matcap lights a colour brighter and less blue than high's lights
+  // do: its own colours land on the same moonlit blue.
+  const snow = mat(context, { color: low ? "#a0bcd4" : "#a9b9e0", stuff: "cloth" });
+  const shadowed = mat(context, { color: low ? "#8ea6c4" : "#8d9fcf", stuff: "cloth" });
   // [x, z, width, height, depth]
   const hills: [number, number, number, number, number][] = [
     [-1.3, -2.6, 0.9, 0.22, 0.5], [1.4, -3.0, 1.1, 0.28, 0.6],
