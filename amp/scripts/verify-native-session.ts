@@ -771,7 +771,19 @@ try {
     2016,
   );
   // Over the bridge: every /api/v1 request in the browser is refused above.
-  await startTopic(page, "add-within-20", { native: true });
+  await startTopic(page, "add-within-20", { native: true }).catch(
+    async (error: unknown) => {
+      // What the native app showed instead, and any request it sent past
+      // the bridge (refused above).
+      const text = await page
+        .locator("body")
+        .innerText()
+        .catch(() => "(no body)");
+      throw new Error(
+        `The lesson sheet did not open at ${page.url()}\nBrowser API requests: ${JSON.stringify(browserApiRequests)}\nOn screen: ${text.slice(0, 800)}\n${(error as Error).message}`,
+      );
+    },
+  );
   await page.locator(".problem-stage").waitFor();
   assert.deepEqual(browserApiRequests, []);
   await mkdir(new URL("../artifacts/native-session/", import.meta.url), {

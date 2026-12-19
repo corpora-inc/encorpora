@@ -37,6 +37,7 @@ import { resolve } from "node:path";
 import {
   chromium as rawChromium,
   type FrameLocator,
+  type Locator,
   type Page,
 } from "playwright";
 import { secureChromium } from "../browser-security.mjs";
@@ -227,6 +228,30 @@ async function toArcade(page: Page) {
 const gameFrame = (page: Page): FrameLocator =>
   page.frameLocator("[data-game-page] iframe");
 
+/** A tap on a control inside a game's frame. Playwright's pointer click
+ * cannot be used there on CI's Linux runner: its hit test in the sandboxed
+ * frame lands one frame-offset below the control (2026-12-19, run
+ * 50435766683: DIVE at y 389-431 in a frame 64 px down the page, the hint
+ * at y 449-481 reported "intercepts pointer events", while the element at
+ * DIVE's centre was DIVE). On a Mac it lands. This proves from inside the
+ * frame what that click's checks prove: the control is visible, enabled
+ * and the topmost thing at its centre. Then it clicks it. Every control
+ * here acts on click. Not proved: a trusted pointer sequence (pointerdown,
+ * pointerup), which no game control here listens for. */
+async function tapInGame(control: Locator, label: string) {
+  await control.waitFor();
+  assert.ok(await control.isEnabled(), `${label}: enabled`);
+  const covered = await control.evaluate((element) => {
+    element.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const { x, y, width, height } = element.getBoundingClientRect();
+    const top = document.elementFromPoint(x + width / 2, y + height / 2);
+    if (top && (top === element || element.contains(top))) return null;
+    return top ? `${top.tagName}.${top.className}` : "nothing";
+  });
+  assert.equal(covered, null, `${label}: nothing covers it at its centre`);
+  await control.dispatchEvent("click");
+}
+
 /** The game connected (the kit's handshake) and is drawing: two pictures
  * of its frame a moment apart differ. */
 async function running(page: Page, label: string) {
@@ -373,9 +398,15 @@ async function journey(page: Page, name: string) {
   // The garage: Lime is for sale on its Paint shelf. AMP asks the child,
   // the server sells.
   const game = gameFrame(page);
-  await game.getByRole("button", { name: "Garage" }).click();
-  await game.getByRole("tab", { name: "Paint" }).click();
-  await game.getByRole("button", { name: /^Lime, / }).click();
+  await tapInGame(
+    game.getByRole("button", { name: "Garage" }),
+    `${name} Garage`,
+  );
+  await tapInGame(game.getByRole("tab", { name: "Paint" }), `${name} Paint`);
+  await tapInGame(
+    game.getByRole("button", { name: /^Lime, / }),
+    `${name} Lime`,
+  );
   const ask = page.getByRole("dialog");
   await ask.getByRole("button", { name: "Spend" }).waitFor();
   await page.screenshot({ path: `${shots}/spend-${name}.png`, ...still });
@@ -391,7 +422,10 @@ async function journey(page: Page, name: string) {
     `${name}: the server recorded the purchase`,
   );
   // Wear it: the game stores its save on the server.
-  await game.getByRole("button", { name: "Lime", exact: true }).click();
+  await tapInGame(
+    game.getByRole("button", { name: "Lime", exact: true }),
+    `${name} wear Lime`,
+  );
   const deadline = Date.now() + 15_000;
   for (;;) {
     const saved = await fixture.pool.query(
@@ -406,8 +440,14 @@ async function journey(page: Page, name: string) {
   // A reload, as another device would open it: owned, and worn.
   await page.reload();
   await running(page, `${name} flip-canyon again`);
-  await gameFrame(page).getByRole("button", { name: "Garage" }).click();
-  await gameFrame(page).getByRole("tab", { name: "Paint" }).click();
+  await tapInGame(
+    gameFrame(page).getByRole("button", { name: "Garage" }),
+    `${name} Garage again`,
+  );
+  await tapInGame(
+    gameFrame(page).getByRole("tab", { name: "Paint" }),
+    `${name} Paint again`,
+  );
   const lime = gameFrame(page).getByRole("button", {
     name: "Lime",
     exact: true,
@@ -527,37 +567,7 @@ async function problemPass(page: Page, name: string) {
   // Dive and play on, taking an upgrade at each level, until the game
   // asks: the sealed cache every third level, or rising again after a fall.
   const game = gameFrame(page);
-  const dive = game.getByRole("button", { name: "DIVE" });
-  await dive.click().catch(async (error: unknown) => {
-    // On CI's Linux runner (never on a Mac) the title's hint took this
-    // click (2026-12-19). Say where everything was, as drawn: the frame on
-    // the page, and inside it DIVE, the hint, and what is at DIVE's centre.
-    const frame = await page
-      .locator("[data-game-page] iframe")
-      .boundingBox()
-      .catch(() => null);
-    const inside = await dive
-      .evaluate((button) => {
-        const box = (element: Element | null) => {
-          if (!element) return "none";
-          const { x, y, width, height } = element.getBoundingClientRect();
-          return [x, y, width, height].map(Math.round).join(",");
-        };
-        const { x, y, width, height } = button.getBoundingClientRect();
-        const top = document.elementFromPoint(x + width / 2, y + height / 2);
-        return {
-          viewport: `${innerWidth}x${innerHeight}`,
-          button: box(button),
-          hint: box(document.querySelector(".hz-hint")),
-          modal: box(button.closest(".hz-modal")),
-          atCentre: top ? `${top.tagName}.${top.className}` : "none",
-        };
-      })
-      .catch(() => null);
-    throw new Error(
-      `${name}: DIVE was not clickable; frame ${JSON.stringify(frame)}; inside the frame ${JSON.stringify(inside)}\n${(error as Error).message}`,
-    );
-  });
+  await tapInGame(game.getByRole("button", { name: "DIVE" }), `${name} DIVE`);
   const seal = game.locator("button.hz-seal-offer");
   const rise = game.getByRole("button", { name: "RISE AGAIN" });
   const upgrade = game.locator(".hz-open button.hz-card:not(.hz-sealed)");
@@ -567,7 +577,8 @@ async function problemPass(page: Page, name: string) {
     assert.ok(Date.now() < askBy, `${name}: the game never asked`);
     if (await seal.isVisible()) asks = "chest";
     else if (await rise.isVisible()) asks = "revive";
-    else if (await upgrade.first().isVisible()) await upgrade.first().click();
+    else if (await upgrade.first().isVisible())
+      await tapInGame(upgrade.first(), `${name} an upgrade`);
     else await page.waitForTimeout(400);
   }
   await settle(page);
@@ -577,7 +588,7 @@ async function problemPass(page: Page, name: string) {
   });
   // The bar's clock as the game asks; the problem stops it.
   const before = await clock(page);
-  await (asks === "chest" ? seal : rise).click();
+  await tapInGame(asks === "chest" ? seal : rise, `${name} the ${asks} ask`);
   const sheet = page.locator("[data-practice-overlay] [role=dialog]");
   await page.locator('[data-practice-overlay="problem"]').waitFor();
   await sheet.locator(".question").waitFor();
