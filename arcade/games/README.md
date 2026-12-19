@@ -69,10 +69,16 @@ The check tries each one.
 And these, which no check can see:
 
 - Never name an amount of time or points: the host owns them. Spend on a
-  declared sku; claim a declared award.
+  declared sku; claim a declared award. Showing what the host said (a
+  problem's `secondsAdded` as `+1:00`, a price from `wallet.price`) is fine.
 - No free text anywhere: not in events, not in room messages, no chat.
 - Retrying a failed level never requires a problem. Problems are offers.
 - No `window.alert`, `confirm` or `prompt`: the host draws every dialog.
 - No pause button and no sound or mute button: the host's bar has them
   ([`../kit`](../kit/README.md#what-the-host-owns)). Listen for `pause` and
   read `settings.sound`.
+  No clock of your own while `settings.hostClock` is true: the bar shows the
+  time left.
+- After a problem, show what it meant in the game, never the screen you asked
+  from with choices that do nothing
+  ([`../kit`](../kit/README.md#after-a-problem)).

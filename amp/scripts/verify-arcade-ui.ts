@@ -15,8 +15,11 @@
  * page of its own runs at an opaque origin (the policy's `sandbox`). At
  * 390 px in each look, Deepswarm asks for a problem (its sealed cache, or
  * rising again after a fall): practice's problem opens over the paused game, its Hint, Lesson and film
- * leave the meter stopped, a right answer adds practice's minute to the
- * bar's clock, and the game goes on. Every state is checked for
+ * leave the meter stopped, only the bar shows a clock (the game is told
+ * the bar shows the time and draws none of its own), a right answer adds
+ * practice's minute to the bar's clock, the game shows what the answer
+ * meant (the cache bursting open, or the light rising, with the minute)
+ * with the choices it asked from gone, and the game goes on. Every state is checked for
  * horizontal overflow, small targets and layout shift at 320, 390, 768 and
  * 1280 px in Colorful and in Calm light and dark (lib/fixture-look.ts);
  * screenshots go to `--shots` (default artifacts/arcade). `--shelf <dir>`
@@ -364,9 +367,11 @@ async function journey(page: Page, name: string) {
     .find((frame) => frame.url().includes("/api/arcade/"))!
     .url();
 
-  // The garage: Lime is for sale. AMP asks the child, the server sells.
+  // The garage: Lime is for sale on its Paint shelf. AMP asks the child,
+  // the server sells.
   const game = gameFrame(page);
   await game.getByRole("button", { name: "Garage" }).click();
+  await game.getByRole("tab", { name: "Paint" }).click();
   await game.getByRole("button", { name: /^Lime, / }).click();
   const ask = page.getByRole("dialog");
   await ask.getByRole("button", { name: "Spend" }).waitFor();
@@ -399,6 +404,7 @@ async function journey(page: Page, name: string) {
   await page.reload();
   await running(page, `${name} flip-canyon again`);
   await gameFrame(page).getByRole("button", { name: "Garage" }).click();
+  await gameFrame(page).getByRole("tab", { name: "Paint" }).click();
   const lime = gameFrame(page).getByRole("button", {
     name: "Lime",
     exact: true,
@@ -554,21 +560,26 @@ async function problemPass(page: Page, name: string) {
   });
   const opened = (await visit())!;
   assert.equal(opened.open, true, `${name}: the problem is open`);
-  // The bar and the game's own clock hold still while it is open, and the
-  // bar says so.
+  // The bar's clock holds still while it is open, and the bar says so. It
+  // is the only clock: AMP tells the game its bar shows the time
+  // (`settings.hostClock`), and the game draws none of its own.
   const held = async () => ({
     bar: await clock(page),
     label: await page
       .locator("[data-game-bar] [role=timer]")
       .getAttribute("aria-label"),
-    game: await game.locator(".hz-clock").textContent(),
+    gameClock: await game.locator(".hz-clock").isVisible(),
   });
   const first = await held();
   await page.waitForTimeout(5_000);
   const second = await held();
   assert.equal(second.bar, first.bar, `${name}: the bar's time holds`);
   assert.match(second.label ?? "", /^Paused:/, `${name}: the bar says paused`);
-  assert.equal(second.game, first.game, `${name}: the game's clock holds`);
+  assert.equal(
+    first.gameClock || second.gameClock,
+    false,
+    `${name}: the game draws a clock beside the bar's`,
+  );
   assert.equal(opened.problems_asked, 1, `${name}: one asked`);
 
   // Hint, Lesson and the film: the meter stays stopped through all three.
@@ -638,12 +649,41 @@ async function problemPass(page: Page, name: string) {
   await sheet.getByRole("button", { name: "Keep playing" }).click();
   await page.locator("[data-practice-overlay]").waitFor({ state: "detached" });
   // The game hears the outcome once the server has closed the problem
-  // (the learner's requests are paced here, so it can take a moment): the
-  // cache opens, or the child rises.
+  // (the learner's requests are paced here, so it can take a moment) and
+  // says what it meant, in a moment of its own: the cache bursts open with
+  // what it gave, or the light rises, with the minute added. The choices it
+  // asked from are gone by then, never on screen doing nothing.
+  const moment = game.locator(".hz-moment.hz-on");
+  await moment.waitFor();
+  const meant = {
+    title: await moment.locator(".hz-moment-title").textContent(),
+    kicker: await moment.locator(".hz-moment-kicker").allTextContents(),
+    time: await moment.locator(".hz-moment-time").textContent(),
+    seal: await seal.isVisible(),
+    rise: await rise.isVisible(),
+    cards: await game.locator(".hz-picks.hz-open").isVisible(),
+    fallen: await game.locator(".hz-modal.hz-open .hz-overbtns").isVisible(),
+  };
+  if (asks === "chest")
+    assert.deepEqual(meant.kicker, ["CACHE OPEN"], `${name}: the cache opens`);
+  else assert.equal(meant.title, "RISEN", `${name}: the child rises`);
+  assert.match(
+    meant.time ?? "",
+    /^\+\d+:\d\d$/,
+    `${name}: the moment shows the time added`,
+  );
+  assert.deepEqual(
+    [meant.seal, meant.rise, meant.cards, meant.fallen],
+    [false, false, false, false],
+    `${name}: the choices asked from are still on screen`,
+  );
+  await page.screenshot({
+    path: `${shots}/problem-7-meant-${name}.png`,
+  });
   await (asks === "chest" ? seal : rise).waitFor({ state: "hidden" });
   await settle(page);
   await page.screenshot({
-    path: `${shots}/problem-7-playing-${name}.png`,
+    path: `${shots}/problem-8-playing-${name}.png`,
     ...still,
   });
   const closed = (await visit())!;

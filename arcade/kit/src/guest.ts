@@ -32,7 +32,7 @@ import type {
   StoreResult,
   WarningSeconds,
 } from "./contract.ts"
-import { CONTRACT, METHODS, isAwardResult, isConnect, isSkuList, ownedAmong, parseHostEvent, permits, withStress } from "./contract.ts"
+import { CONTRACT, METHODS, isAwardResult, isConnect, isSkuList, ownedAmong, parseHostEvent, permits, withDefaults } from "./contract.ts"
 
 /** What a game can listen for. */
 export type ArcadeEvents = {
@@ -202,7 +202,7 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     console.error(`[arcade] ${message}`)
   }
 
-  let settings = withStress(connect.settings)
+  let settings = withDefaults(connect.settings)
   let clock = connect.clock
   let paused = connect.paused
   let over = connect.over

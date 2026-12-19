@@ -21,6 +21,7 @@ function fakeArcade(options: { saves?: boolean; problems?: ProblemResult } = {})
     locale: "en",
     safeArea: { top: 47, right: 0, bottom: 34, left: 0 },
     stress: false,
+    hostClock: false,
   }
   const arcade = {
     settings,
@@ -85,6 +86,12 @@ test("stress passes through, off unless the host turns it on", () => {
   const { arcade } = fakeArcade()
   assert.equal(playSettings(arcade.settings).stress, false)
   assert.equal(playSettings({ ...arcade.settings, stress: true }).stress, true)
+})
+
+test("the host's clock passes through: the game draws its own only when the host does not", () => {
+  const { arcade } = fakeArcade()
+  assert.equal(playSettings(arcade.settings).hostClock, false)
+  assert.equal(playSettings({ ...arcade.settings, hostClock: true }).hostClock, true)
 })
 
 test("the game's own Host never hands out a question in the arcade", () => {

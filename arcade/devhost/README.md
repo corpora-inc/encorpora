@@ -28,7 +28,9 @@ without the panel:
 
     cd arcade/games/<game> && npm run dev -- --play --host 0.0.0.0
 
-The bar has the time left (minutes and seconds), Pause, Sound and Close.
+The bar has the time left (minutes and seconds), Pause, Sound and Close. The
+game is told so (`settings.hostClock`), as AMP tells it, and draws no clock of
+its own; the developer's page has no bar, and there the game draws its own.
 Close ends the visit: the game is taken down and a card says it was played,
 with Play again. Time running out ends it the same way, a few seconds after the
 game's own last card. The bar is the host's, so a game draws no pause or sound
@@ -52,7 +54,7 @@ its `settings.safeArea`, updated when the device turns.
 | Now | Connected, clock, why paused, over, rounds and last score, balance, problems asked and left, room. Reload. |
 | Clock | Metered or not, seconds left, burn rate (any number from 0 to 4, with the game's own, 1×, ½× and free a click away), grace seconds. Pause, Resume, Warn 60, Warn 10, Time up. |
 | Wallet | Wallet or none, points, how a spend is answered (ask, always yes, always no), the server's daily award cap reached (every award refused as `capped`), forget awards already paid, forget purchases (the game hears it owns nothing). |
-| Problems | Available or not, a session cap, how the next one resolves (show a sample problem, correct, incorrect, declined), seconds added for a right answer (60). |
+| Problems | Available or not, a session cap, how the next one resolves (show a sample problem, correct, incorrect, declined, or unavailable: the host had none to show after all), seconds added for a right answer (60). |
 | Settings | Sound, reduced motion, light or dark, locale, avatar or none. |
 | Screen | Viewport (320×568, 390×844, 768×1024, 1280×800, 1366×768, each with its safe-area insets, or fill the stage); a slow device (2×, 4×, 6×). |
 | Saves | Saves on or off, the save kept for this game, "another device saved" (one revision newer), clear. |

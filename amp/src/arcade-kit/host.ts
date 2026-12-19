@@ -239,8 +239,11 @@ export function createSession(options: SessionOptions): ArcadeSession {
   let disposed = false
   /** Stress: the game declares it and the host named the check. Fixed for the session. */
   const stress = options.checkOnly?.stress === true && manifest.stress === true
-  /** The host's settings, with `stress` the session's own whatever a host wrote into them. */
-  const gameSettings = (given: HostSettings): Settings => ({ ...given, stress })
+  /**
+   * The host's settings, with `stress` the session's own whatever a host wrote
+   * into them, and `hostClock` false unless the host says it shows the time.
+   */
+  const gameSettings = (given: HostSettings): Settings => ({ ...given, stress, hostClock: given.hostClock === true })
   let settings = gameSettings(options.settings)
   let rate: BurnRate = checkedRate(options.rate ?? burnRateOf(manifest))
   /** Exact seconds left; the game is told the whole seconds, rounded up. */
@@ -384,6 +387,19 @@ export function createSession(options: SessionOptions): ArcadeSession {
 
   // ─── Requests ──────────────────────────────────────────────────────────────
 
+  /**
+   * Steps a request leaves for after its answer is on the wire, by request id.
+   * A problem or a spend resumes the game only once the game holds its answer:
+   * resumed first, it would move on the screen it asked from (choices that do
+   * nothing) before it could say what the answer meant.
+   */
+  const afterReply = new Map<number, () => void>()
+  const settle = (id: number) => {
+    const step = afterReply.get(id)
+    afterReply.delete(id)
+    step?.()
+  }
+
   const ok = (id: number, result: unknown): Response => ({ id, ok: true, result })
   const err = (id: number, code: ErrorCode, message: string): Response => ({ id, ok: false, error: { code, message } })
 
@@ -464,8 +480,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
           return ok(id, result)
         } finally {
           busy = null
-          resume("problem")
-          pushProblems()
+          afterReply.set(id, () => {
+            resume("problem")
+            pushProblems()
+          })
         }
       }
 
@@ -491,7 +509,7 @@ export function createSession(options: SessionOptions): ArcadeSession {
           return ok(id, { ok: true, balance: result.balance })
         } finally {
           busy = null
-          resume("spend")
+          afterReply.set(id, () => resume("spend"))
         }
       }
 
@@ -612,7 +630,14 @@ export function createSession(options: SessionOptions): ArcadeSession {
     }
   }
 
+  /** Answer one message, then take the steps its answer leaves (`afterReply`). */
   const handle = async (message: unknown): Promise<Response | null> => {
+    const response = await respond(message)
+    if (response) settle(response.id)
+    return response
+  }
+
+  const respond = async (message: unknown): Promise<Response | null> => {
     if (disposed) return null
     const parsed = parseRequestWith(message, isMethod)
     if (!parsed.ok) {
@@ -675,8 +700,10 @@ export function createSession(options: SessionOptions): ArcadeSession {
       port = given
       port.onmessage = (event: MessageEvent) => {
         options.observe?.({ at: now(), from: "game", data: event.data })
-        void handle(event.data).then((response) => {
-          if (response) post(response)
+        void respond(event.data).then((response) => {
+          if (!response) return
+          post(response)
+          settle(response.id)
         })
       }
       port.start()

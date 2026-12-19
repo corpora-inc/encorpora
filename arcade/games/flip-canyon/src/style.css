@@ -982,6 +982,56 @@ button:focus-visible {
   border-radius: 12px;
   padding: 4px 10px;
 }
+/* The answer, on the card it was asked from: it pops in once. */
+.reward.fresh {
+  animation: reward-pop 520ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.reward.time.fresh {
+  animation-delay: 140ms;
+}
+@keyframes reward-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  100% {
+    transform: none;
+    opacity: 1;
+  }
+}
+/* A wrong answer: said plainly in the offer's place, never a scold. */
+.offer-result {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  margin-top: 6px;
+  padding: 6px 16px;
+  border: 3px solid rgba(0, 0, 0, 0.18);
+  border-radius: 16px;
+  color: var(--soft);
+  font-weight: 800;
+  font-size: 16px;
+}
+.offer-result.fresh {
+  animation: latch 420ms ease-out both;
+}
+@keyframes latch {
+  0% {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(2px);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+:root[data-calm] .reward.fresh,
+:root[data-calm] .offer-result.fresh {
+  animation: none;
+}
 .result-actions {
   display: flex;
   /* Wider type (another system's fonts) wraps a button to a second row rather than off the card. */

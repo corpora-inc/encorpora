@@ -34,8 +34,11 @@ export type Config = {
   problems: boolean
   /** Problems left this session; 0 or less is no cap. */
   cap: number
-  /** "ask" shows a sample problem; the others resolve the next one at once. */
-  next: "ask" | "correct" | "incorrect" | "declined"
+  /**
+   * "ask" shows a sample problem; the others resolve the next one at once.
+   * "unavailable" is a host that had no problem to show after all.
+   */
+  next: "ask" | "correct" | "incorrect" | "declined" | "unavailable"
   /** Seconds added for a right answer when play is metered. */
   secondsPerRight: number
 
@@ -83,7 +86,7 @@ const CHOICES: Partial<Record<keyof Config, readonly string[]>> = {
   layout: ["panel", "frame", "play"],
   viewport: ["fill", ...VIEWPORTS.map((viewport) => viewport.name)],
   confirm: ["ask", "yes", "no"],
-  next: ["ask", "correct", "incorrect", "declined"],
+  next: ["ask", "correct", "incorrect", "declined", "unavailable"],
   scheme: ["dark", "light"],
 }
 

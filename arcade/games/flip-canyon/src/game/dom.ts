@@ -37,6 +37,13 @@ export function starRow(stars: number, of = 3): HTMLElement {
   return row
 }
 
+/** Play time the host added, as a clock reads it: 60 is "+1:00". "" for none. */
+export function gainText(seconds: number): string {
+  const s = Math.floor(seconds)
+  if (!(s > 0)) return ""
+  return `+${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
 export function timeText(seconds: number): string {
   const tenths = Math.floor(seconds * 10)
   const m = Math.floor(tenths / 600)

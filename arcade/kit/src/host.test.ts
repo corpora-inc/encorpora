@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
+import { isSettings } from "./contract.ts"
 import { createSession, GAME_SANDBOX, gamePolicy } from "./host.ts"
 import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
@@ -255,6 +256,34 @@ test("a round reports a whole-number score, and only one round is open at a time
   assert.equal((await opened.ask("round.end", { score: -1 })).error?.code, "invalid_params")
   assert.equal((await opened.ask("round.end", { score: 7 })).ok, true)
   assert.deepEqual(opened.session.state().round, { open: false, begun: 1, ended: 1, lastScore: 7 })
+})
+
+test("on the wire the game holds a problem's or a spend's answer before it is resumed", async (t) => {
+  const recorded = recordingServices()
+  const session = createSession(sessionOptions({ services: recorded.services, manifest: testManifest({ skus: { magnet: { price: 30 } } }) }))
+  t.after(() => session.dispose())
+  const { port, posted } = recordingPort()
+  session.open(port)
+  const order = () =>
+    posted.map((m) => {
+      const message = m as { event?: string; id?: number }
+      return message.event ?? `answer ${message.id}`
+    })
+  const send = async (id: number, method: string, params: Record<string, unknown>) => {
+    posted.length = 0
+    port.onmessage?.({ data: { id, method, params } } as MessageEvent)
+    await flush()
+    await flush()
+    return order()
+  }
+  for (const [id, method, params] of [
+    [901, "problem.ask", { reason: "revive" }],
+    [902, "wallet.spend", { sku: "magnet" }],
+  ] as const) {
+    const seen = await send(id, method, params)
+    assert.ok(seen.includes(`answer ${id}`), `${method}: no answer on the wire (${seen.join(", ")})`)
+    assert.ok(seen.indexOf(`answer ${id}`) < seen.indexOf("resume"), `${method}: resumed before its answer (${seen.join(", ")})`)
+  }
 })
 
 test("a problem pauses the game, adds the host's seconds, and counts against the cap", async (t) => {
@@ -512,6 +541,19 @@ test("stress reaches a game only when it declares it and the host names the chec
   // A host that writes it into settings (a production host's mistake) is not obeyed.
   assert.equal(stressOf(declared, { settings: { ...SETTINGS, stress: true } }), false)
   assert.equal(stressOf(declared, { checkOnly: { stress: true } }), true)
+})
+
+test("hostClock is false unless the host says it shows the time, and a host that predates it still connects", (t) => {
+  const clockOf = (settings: Record<string, unknown>) => {
+    const session = createSession(sessionOptions({ services: recordingServices().services, settings } as never))
+    t.after(() => session.dispose())
+    return session.open(recordingPort().port).settings.hostClock
+  }
+  const { hostClock: _, ...older } = SETTINGS
+  assert.equal(clockOf(older), false)
+  assert.equal(clockOf({ ...SETTINGS, hostClock: true }), true)
+  assert.equal(isSettings(older), true, "settings without hostClock are refused")
+  assert.equal(isSettings({ ...SETTINGS, hostClock: "yes" }), false)
 })
 
 test("a host cannot switch stress with setSettings", (t) => {
