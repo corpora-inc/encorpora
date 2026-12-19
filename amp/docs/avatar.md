@@ -36,7 +36,7 @@ Look B, Lantern Night (`looks/lantern/`), is the current look: faceted, jewel-co
 
 - The avatar on its stage, turned by drag or the arrow keys. Any item can be tried on, free, at any time; "Undo try-on" puts their own look back.
 - Wearing and buying happen while the market is open. The server decides each: the session, the price in seconds, the bank, what is owned. An item shows one step that will work: "Wear it", "Buy for 900 points" (in the learner's display unit), or how much more it takes, with a meter. Never a button that would be refused. Buying and wearing are two steps: a purchase that went through stays bought if putting it on fails, and a press while either is on its way does nothing.
-- Time in the studio spends the bank at `burn.studio` ([rewards.md](rewards.md), "The meter"). The time left shows in the market's status line, the same box as the hub's and the arcade's, beside "Save time". When time runs out, "Time's up" returns to practice, its place kept.
+- Time in the studio spends the bank at `burn.studio` ([rewards.md](rewards.md), "The meter"). The time left shows at the end of the app's bar, as on the hub and the arcade, beside the way back to practice ("Earn more"; [rewards.md](rewards.md), "The market's bar"). When time runs out, "Time's up" returns to practice, its place kept.
 - What is worn is the rewards state's `equipped`, in the one query cache: every avatar on every screen shows the change.
 
 ## Checks

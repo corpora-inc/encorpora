@@ -43,10 +43,10 @@ Run it again after a game changes. Without it the arcade's shelf is empty.
 
 1. Answer correctly. The badge shows "+60" and the ring fills. An answer given within two seconds of the problem appearing earns nothing, by design. Missing is never punished: a slow miss changes nothing, and only a run of fast misses (guessing) holds back the next right answer's pay.
 2. When the ring is full, the badge turns into the way in. Tap it: a session starts and the hub opens at `/learners/<learner>/market`.
-3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub, the studio and the arcade spend a quarter second of the bank each second, and nothing while the page is hidden; the status line counts the time left. The arcade shows the games on the shelf (section 3); without one it says new games are on their way.
+3. Studio and Arcade are one tap each from the hub. Each leads back to the hub with "Market". The hub, the studio and the arcade spend a quarter second of the bank each second, and nothing while the page is hidden; the bar's end counts the time left beside "Earn more". The arcade shows the games on the shelf (section 3); without one it says new games are on their way.
 4. A game's card opens it: AMP's bar on top (the time left, pause, sound, ✕ back to the arcade) and the game below. A game just for fun spends a second each second, a math game half that. Pause, a hidden page and a game still loading spend nothing. Flip Canyon's garage sells paints and wheels for banked time; AMP asks before it spends, and the purchase is there on any device.
 5. Browser Back to practice leaves the session open and spending nothing; the badge goes back in to the same session, with no entry minimum, for two minutes.
-6. "Save time" ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
+6. "Earn more" (the bar's end; its words are the experiment variable `copy.backToPractice`) ends the session and returns to the problem that was open, the rest of the bank kept. When the bank runs out, "Time's up" does the same.
 
 To skip the answers in a demo, give the learner nine minutes directly. The learner's id is in the practice address (`/learners/<learner>/…`):
 

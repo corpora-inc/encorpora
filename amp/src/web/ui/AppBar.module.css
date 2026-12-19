@@ -121,9 +121,27 @@
       "tabs tabs";
   }
 }
+/* The market's bar: the logo (and the place's name, where it fits), then
+   the market's own end (features/market/session.tsx, MarketBar), its time
+   and its way back to practice, sized by what they hold. The logo's column
+   takes what is left, so the end never pushes it and the name gives way
+   first. */
+.bar[data-bar="market"] {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "logo action";
+}
+.bar[data-bar="market"] > .tools {
+  display: none;
+}
+.marketEnd {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 0;
+}
 /* An icon-only control at the edge sits with its mark on the bar's inset,
    as the logo's mark does at the other end; its target reaches past it. */
-.action :global([data-student-sign-out]:not(:has(span))) {
+.action :global([data-handed-home]) {
   margin-inline-end: calc((22px - 44px) / 2);
 }
 

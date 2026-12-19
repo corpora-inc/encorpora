@@ -188,12 +188,17 @@ function ShellBar({
     }
   }, [pending, opening, placesLoading, setDrawerOpen]);
   const practice = space.bar === "practice";
-  // A school session names itself, with its way out, at the end of every
-  // bar but a problem's: that bar holds only the problem's tools, and the
-  // name and Sign out are the menu's first and last rows, one tap away.
-  const sessionMark = practice ? null : (
-    <SessionMark named={space.label ?? null} />
-  );
+  // The market's screens: the bar's end is the market's own, the time left
+  // and the one way back to practice (features/market/session.tsx), never
+  // a second way out beside it.
+  const market = space.bar === "market";
+  const setMarketEnd = useShellSlots((state) => state.setMarketEnd);
+  // A school session names itself at the end of every bar but a problem's
+  // and the market's (features/navigation/SessionMark.tsx): a problem's bar
+  // holds only the problem's tools, and the market's its own end.
+  const sessionMark =
+    practice || market ? null : <SessionMark named={space.label ?? null} />;
+  const actions = market ? [] : space.actions;
   const demo =
     (space.space === "classroom" || space.space === "school") && space.org.demo;
   const tabs =
@@ -248,7 +253,14 @@ function ShellBar({
         data-shell-tools={practice ? "" : undefined}
       />
       <div className={bar.action}>
-        {space.actions.map((action) => {
+        {market ? (
+          <div
+            className={bar.marketEnd}
+            ref={setMarketEnd}
+            data-market-end=""
+          />
+        ) : null}
+        {actions.map((action) => {
           switch (action) {
             case "demo-setup":
               return (

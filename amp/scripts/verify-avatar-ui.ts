@@ -184,17 +184,43 @@ async function run(page: Page, name: string) {
     );
   }, studio("top"));
   await page.reload();
-  await page.getByRole("heading", { name: "Studio", level: 1 }).waitFor();
+  // By its element: the closed visit's overlay hides the screen from the
+  // accessibility tree as soon as it opens.
+  await page.locator("main h1", { hasText: "Studio" }).waitFor();
   const colours = await drawn(page, `${name} studio`);
   let seen = await steady(page, `${name} the studio paints`, 0);
   await noOverflow(page, `${name} studio before the market opens`);
   await targets(page, "main", `${name} studio before the market opens`);
   await page.screenshot({ path: `${shots}/studio-closed-${name}.png`, fullPage: true });
 
-  // The market opens: the line becomes the time left, in the same box.
-  await page.getByRole("button", { name: "Open the market" }).click();
-  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
-  await page.getByRole("button", { name: "Save time" }).waitFor();
+  // No visit open: an overlay says so, with the one step that works. The
+  // market opens: the bar's end counts the time left, beside "Earn more",
+  // in the box it held unseen.
+  const closed = page.getByRole("dialog", { name: "Market" });
+  await closed.waitFor();
+  const bar = page.locator("header[data-app-bar]");
+  const backBefore = await bar.locator("[data-market-back]").boundingBox();
+  await closed.getByRole("button", { name: "Open the market" }).click();
+  await bar.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await bar.getByRole("button", { name: "Earn more" }).waitFor();
+  await closed.waitFor({ state: "detached" });
+  const backAfter = await bar.locator("[data-market-back]").boundingBox();
+  assert.ok(
+    backBefore && backAfter &&
+      Math.abs(backBefore.x - backAfter.x) < 0.5 &&
+      Math.abs(backBefore.width - backAfter.width) < 0.5,
+    `${name}: the way back holds its place as the market opens`,
+  );
+  assert.equal(
+    await page.locator("main [role=timer], main [data-market-bar]").count(),
+    0,
+    `${name}: nothing of the bar's end in the studio's own content`,
+  );
+  assert.doesNotMatch(
+    (await bar.textContent()) ?? "",
+    /Sign out/,
+    `${name}: no Sign out in the studio's bar`,
+  );
   await settle(page);
   seen = await steady(page, `${name} the market opens`, seen);
 

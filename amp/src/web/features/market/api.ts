@@ -6,6 +6,7 @@ import { request } from "../../lib/api";
 import { keepaliveFetch } from "../../lib/keepalive";
 import type { RequestOptions } from "../../lib/request-transport";
 import { qk } from "../../lib/keys";
+import { backToPracticeWords } from "../../../rewards/copy";
 
 /**
  * A learner's time bank as every screen of the market reads it
@@ -96,6 +97,10 @@ const displaySchema = z.object({
 });
 export type Display = z.infer<typeof displaySchema>;
 
+/** The words the page shows, as the learner's values choose them. */
+const copySchema = z.object({ backToPractice: z.enum(backToPracticeWords) });
+export type Copy = z.infer<typeof copySchema>;
+
 const gateReason = z.enum(["market-closed", "daily-limit", "market-locked"]);
 export type GateReason = z.infer<typeof gateReason>;
 
@@ -107,6 +112,7 @@ const rewardsStateSchema = z.discriminatedUnion("enabled", [
     /** Whole seconds in the bank, less what an open session has spent. */
     balance: z.number().int().min(0),
     display: displaySchema,
+    copy: copySchema,
     earn: z.object({
       basis: z.enum(["right-answers", "active-time"]),
       secondsPerRightAnswer: z.number(),
@@ -275,7 +281,8 @@ export function checkOut(
   );
 }
 
-/** "Save time": the session ends now; nothing more is spent. */
+/** The way back to practice ("Earn more"): the session ends now; nothing
+ * more is spent. */
 export const endSession = (session: AuthSession, learnerId: string) =>
   post(session, learnerId, "/session/end", sessionReply, {});
 

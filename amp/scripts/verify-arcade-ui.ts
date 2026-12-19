@@ -218,7 +218,22 @@ async function toArcade(page: Page) {
     );
   }, arcade);
   await page.reload();
-  await page.getByRole("heading", { name: "Arcade", level: 1 }).waitFor();
+  // By its element: with no visit open, the market's overlay hides the
+  // screen from the accessibility tree.
+  await page.locator("main h1", { hasText: "Arcade" }).waitFor();
+}
+
+/** No visit open: the overlay's one step opens it, and the bar's end
+ * counts the time left. */
+async function openMarket(page: Page) {
+  await page
+    .getByRole("dialog", { name: "Market" })
+    .getByRole("button", { name: "Open the market" })
+    .click();
+  await page
+    .locator("header[data-app-bar]")
+    .getByRole("timer", { name: /^Time left:/ })
+    .waitFor();
 }
 
 const gameFrame = (page: Page): FrameLocator =>
@@ -273,8 +288,7 @@ async function sealed(page: Page, label: string) {
 async function run(page: Page, name: string) {
   await reset();
   await toArcade(page);
-  await page.getByRole("button", { name: "Open the market" }).click();
-  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await openMarket(page);
   const cards = page.locator("[data-arcade-shelf] [data-game-card]");
   await cards.first().waitFor();
   // Every game by its name, never its id; every picture painted.
@@ -357,8 +371,7 @@ async function expectActive(active: boolean, label: string) {
 async function journey(page: Page, name: string) {
   await reset(2400);
   await toArcade(page);
-  await page.getByRole("button", { name: "Open the market" }).click();
-  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await openMarket(page);
   await page.locator('[data-game-card="flip-canyon"]').click();
   await running(page, `${name} flip-canyon`);
   await sealed(page, `${name} flip-canyon`);
@@ -511,8 +524,7 @@ async function leaveFilmedOpen() {
 async function problemPass(page: Page, name: string) {
   await reset(2400);
   await toArcade(page);
-  await page.getByRole("button", { name: "Open the market" }).click();
-  await page.getByRole("timer", { name: /^Time left:/ }).waitFor();
+  await openMarket(page);
   await page.locator('[data-game-card="deepswarm"]').click();
   await running(page, `${name} deepswarm`);
   // The problem the overlay will resume, as practice leaves one open.

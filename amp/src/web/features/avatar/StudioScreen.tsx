@@ -33,7 +33,7 @@ import {
 import { PRACTICE_FROM } from "../market/paths";
 import {
   RewardsOffNotice,
-  SessionStatus,
+  MarketBar,
   ToMarket,
   useMarketSession,
 } from "../market/session";
@@ -79,8 +79,9 @@ function tilesFor(slot: Slot, prices: ReadonlyMap<string, Price>): Tile[] {
  * the learner's avatar on a stage, a tab for each slot, and the items. Any
  * item can be tried on for free; buying and wearing happen while the market
  * is open, and the server decides each one (the price in seconds, the bank,
- * what is owned). Time here spends the bank at the studio's rate. "Save my
- * time" returns to practice, the learner's place kept.
+ * what is owned). Time here spends the bank at the studio's rate. The app
+ * bar's way back to practice ("Earn more", `MarketBar`) returns there, the
+ * learner's place kept.
  */
 export function StudioScreen() {
   const params = useParams({ strict: false }) as {
@@ -213,7 +214,7 @@ export function StudioScreen() {
         subtitle={shownWords(view.left?.bank ?? on.balance, on.display)}
         actions={<ToMarket view={view} />}
       />
-      <SessionStatus view={view} />
+      <MarketBar view={view} />
       <div className={styles.layout}>
         <div className={styles.stageColumn}>
           <div className={styles.stage}>

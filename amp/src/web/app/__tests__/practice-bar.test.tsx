@@ -1,8 +1,11 @@
 /**
- * A problem's bar holds only the problem's tools (founder, 2026-11-23): on
- * practice a school session's name and Sign out are the menu's, one tap
- * away; on every other screen they are at the bar's end, as before (shared
- * school computers: who is signed in, and the way out, always in view).
+ * A problem's bar holds only the problem's tools (founder, 2026-11-23), and
+ * a student's Sign out is the menu's alone on every screen (founder,
+ * 2026-12-18: Sign out in the bar read as the way back to practice). Staff
+ * signed in through their school keep their name and Sign out at the bar's
+ * end off a problem (shared school computers). The market's screens end
+ * the bar with the market's own time and way back to practice, and nothing
+ * else.
  * The shell is mounted whole, as app/__tests__/shell-mounted.test.tsx does.
  */
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -145,18 +148,39 @@ test("a student's practice bar holds no name and no Sign out", async () => {
   expect(bar().getAttribute("data-space")).toBe("student");
   expect(mark()).toBeNull();
   expect(signOut()).toBeNull();
-  expect(bar().querySelector("[data-student-sign-out]")).toBeNull();
   expect(bar().textContent).not.toContain("Angelo Sawayn");
   expect(bar().textContent).not.toContain("Sign out");
 });
 
-test("a student's other screens keep Sign out, with their name, at the bar's end", async () => {
+test("a student's other screens name them beside the logo, with no Sign out in the bar", async () => {
   sessionStorage.setItem("amp.student", JSON.stringify(student));
   await open(student, studentMe, "/overview");
   expect(bar().getAttribute("data-bar")).not.toBe("practice");
-  expect(mark()?.getAttribute("data-session-mark")).toBe("student");
-  expect(signOut()?.getAttribute("aria-label")).toBe("Sign out Angelo Sawayn");
+  expect(mark()).toBeNull();
+  expect(signOut()).toBeNull();
+  expect(bar().textContent).not.toContain("Sign out");
   expect(bar().textContent).toContain("Angelo Sawayn");
+});
+
+test("the market's screens end the bar with the market's own, and no way out", async () => {
+  sessionStorage.setItem("amp.student", JSON.stringify(student));
+  for (const screen of ["market", "studio", "studio/hair", "arcade"]) {
+    cleanup();
+    await open(student, studentMe, `/learners/${LEARNER}/${screen}`);
+    expect(bar().getAttribute("data-bar"), screen).toBe("market");
+    expect(bar().querySelectorAll("[data-market-end]"), screen).toHaveLength(1);
+    expect(mark(), screen).toBeNull();
+    expect(signOut(), screen).toBeNull();
+    expect(bar().textContent, screen).not.toContain("Sign out");
+  }
+});
+
+test("a handed device's market bar holds no family icon", async () => {
+  sessionStorage.setItem("amp.student", JSON.stringify(student));
+  sessionStorage.setItem("amp.student.handed", "1");
+  await open(student, studentMe, `/learners/${LEARNER}/market`);
+  expect(bar().querySelectorAll("[data-market-end]")).toHaveLength(1);
+  expect(bar().querySelector("[data-handed-home]")).toBeNull();
 });
 
 test("a handed device's practice bar holds no family icon; its other screens do", async () => {
