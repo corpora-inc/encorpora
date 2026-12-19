@@ -1,5 +1,7 @@
 import type { AuthSession } from "../auth";
-import { queryClient } from "../lib/query";
+import { meOptions, queryClient } from "../lib/query";
+import { approvalsOptions } from "../features/family-approval/api";
+import { secondParentOptions } from "../features/second-parent/api";
 import { classYearOptions, preload } from "../features/school/core-api";
 import { logAhead } from "../lib/ahead";
 
@@ -17,6 +19,28 @@ export async function classLive(session: AuthSession, place: Place) {
     import("../features/live/api"),
   ]);
   if (watching) await preload(liveOptions(session, place));
+}
+
+/** Today paints the feed, week and live session together. Only a family's
+ * own class needs the children from other families before its first paint. */
+export async function classToday(session: AuthSession, place: Place) {
+  const me = await queryClient
+    .ensureQueryData(meOptions(session))
+    .catch((error: unknown) =>
+      logAhead("The account didn’t load ahead", error),
+    );
+  await Promise.all([
+    me?.signedIn &&
+      me.familyClass?.classId === place.class &&
+      Promise.all([
+        preload(approvalsOptions(session)),
+        preload(secondParentOptions(session)),
+      ]),
+    import("../features/school/classes/teacher-api").then(({ todayOptions }) =>
+      preload(todayOptions(session, place)),
+    ),
+    classLive(session, place),
+  ]);
 }
 
 /** The class's sessions, at the Time report's foot. */

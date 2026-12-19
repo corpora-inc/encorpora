@@ -96,8 +96,6 @@ import { prepareBuyerHandoff } from "../features/school/pilots/buyer-session";
 import { prepareSchoolAdoption } from "../features/school/adoption-session";
 import { finishingSignIn } from "../features/school/join/finishing";
 import { SMALL_CLASS } from "../features/navigation/shell-frame";
-import { approvalsOptions } from "../features/family-approval/api";
-import { secondParentOptions } from "../features/second-parent/api";
 import {
   classYearOptions,
   orgsOptions,
@@ -1213,31 +1211,11 @@ const schoolClass = createRoute({
 const schoolClassToday = createRoute({
   getParentRoute: () => schoolClass,
   path: "today",
-  // A family's own class lists children from other families: there before
-  // the screen paints.
-  loader: async ({ context, params }) => {
-    const session = (context as { session: AuthSession }).session;
-    const place = { org: params.org, class: params.class };
-    const me = await queryClient
-      .ensureQueryData(meOptions(session))
-      .catch((error: unknown) =>
-        logAhead("The account didn’t load ahead", error),
-      );
-    await Promise.all([
-      me?.signedIn &&
-        me.familyClass?.classId === params.class &&
-        Promise.all([
-          preload(approvalsOptions(session)),
-          preload(secondParentOptions(session)),
-        ]),
-      // Today's feed and week, and its live session (#2465): the cockpit
-      // paints with the page, at rest or running, never after it.
-      import("../features/school/classes/teacher-api").then(
-        ({ todayOptions }) => preload(todayOptions(session, place)),
-      ),
-      liveLoaders().then((loaders) => loaders.classLive(session, place)),
-    ]);
-  },
+  loader: async ({ context, params }) =>
+    (await liveLoaders()).classToday(
+      (context as { session: AuthSession }).session,
+      { org: params.org, class: params.class },
+    ),
   component: lazyRouteComponent(classScreens, "TodayScreen"),
 });
 /** A class's live reads, fetched with its routes (app/class-live-loaders.ts),
