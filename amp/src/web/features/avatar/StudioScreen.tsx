@@ -243,6 +243,11 @@ export function StudioScreen() {
                   Undo try-on
                 </Button>
               )}
+              <Colours
+                item={selected}
+                tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
+                onPick={tryOn}
+              />
             </div>
             <Action
               slot={slot}
@@ -254,8 +259,6 @@ export function StudioScreen() {
               display={on.display}
               marketOpen={marketOpen}
               busy={busy}
-              tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
-              onPick={tryOn}
               onWear={(item) => {
                 if (!busy) wear.mutate(item);
               }}
@@ -347,9 +350,42 @@ function SlotTabs({
 }
 
 /**
- * What the shown item can do now: its colours, then one step that will
- * work. Wear it, buy it, or how much more it takes. One height for
- * every state, so the stage above never moves.
+ * The shown item's colours, a rail along the stage's edge: over the
+ * stage, so a group of any size moves nothing.
+ */
+function Colours({
+  item,
+  tile,
+  onPick,
+}: {
+  item: RewardItem | null;
+  tile: Tile | undefined;
+  onPick: (item: RewardItem) => void;
+}) {
+  const options = tile && tile.items.length > 1 ? tile.items : [];
+  if (!options.length) return null;
+  return (
+    <div className={styles.swatches} role="group" aria-label="Colours">
+      {options.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className={styles.swatch}
+          aria-label={option.variant ?? option.name}
+          aria-pressed={option.id === item?.id}
+          onClick={() => onPick(option)}
+        >
+          <span className={styles.swatchColor} style={{ background: option.art.colors.main }} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * What the shown item can do now, in one row: its name, then one step
+ * that will work. Wear it, buy it, or how much more it takes. One height
+ * for every state and a fixed place for the step, so nothing moves.
  */
 function Action({
   slot,
@@ -361,8 +397,6 @@ function Action({
   display,
   marketOpen,
   busy,
-  tile,
-  onPick,
   onWear,
   onBuy,
 }: {
@@ -375,16 +409,14 @@ function Action({
   display: Display;
   marketOpen: boolean;
   busy: boolean;
-  tile: Tile | undefined;
-  onPick: (item: RewardItem) => void;
   onWear: (item: RewardItem | null) => void;
   onBuy: (item: RewardItem) => void;
 }) {
   let step;
   if (!item)
-    step = <p className={styles.note}>Choose something to try on.</p>;
+    step = <p className={styles.note}>Pick one to try on</p>;
   else if (!marketOpen)
-    step = <p className={styles.note}>Wearing and buying open with the market.</p>;
+    step = <p className={styles.note}>Opens with the market</p>;
   else if (worn?.id === item.id)
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>
@@ -408,37 +440,18 @@ function Action({
   else if (price)
     step = (
       <div className={styles.saving}>
-        <p>{shownWords(price.price - balance, display)} more to get this</p>
+        <p>{shownWords(price.price - balance, display)} to go</p>
         <Meter value={balance} max={price.price} label="Toward this item" bare />
       </div>
     );
   else step = <p className={styles.note}> </p>;
-  const swatches = tile && tile.items.length > 1 ? tile.items : [];
   return (
     <div className={styles.action} data-studio-action>
       <p className={styles.actionName}>
-        {item ? item.name : " "}
-        {item?.variant ? <span className={styles.variant}>{item.variant}</span> : null}
+        {item ? item.name : "\u00a0"}
+        {/* Always a second line, so the name sits in one place. */}
+        <span className={styles.variant}>{item?.variant ?? "\u00a0"}</span>
       </p>
-      {/* Always there, so nothing moves; it scrolls sideways when a group
-          has more colours than fit. */}
-      <div className={styles.swatches} role="group" aria-label="Colours">
-        {swatches.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={styles.swatch}
-            aria-label={option.variant ?? option.name}
-            aria-pressed={option.id === item?.id}
-            onClick={() => onPick(option)}
-          >
-            <span
-              className={styles.swatchColor}
-              style={{ background: option.art.colors.main }}
-            />
-          </button>
-        ))}
-      </div>
       <div className={styles.step}>{step}</div>
     </div>
   );

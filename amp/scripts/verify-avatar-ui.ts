@@ -9,12 +9,14 @@
  * back and forward move between the slots. Then the bank runs out in the
  * studio: "Time's up" returns to the same practice address and its problem.
  * A press on Buy while the purchase is on its way buys once. After the
- * last item on a shelf is tried on, the whole stage is still on screen. Every
+ * last item on a shelf is tried on, the whole stage is still on screen, and
+ * on a phone of 390x844 or taller two full rows of the shelf show under it. Every
  * state is checked for horizontal overflow, small targets and layout shift
  * at 320, 390, 768 and 1280 px in light and dark. Screenshots go to
  * `--shots` (default artifacts/avatar), as the screen shows them: the studio
  * fits the window, and a full-page capture would resize it, moving what it
- * measures; `--widths 390,1280` narrows the run.
+ * measures; `--widths 390,1280` narrows the run; `--look bloom` draws the
+ * avatar in another look (src/avatar/registry.ts, `#avatar-look=`).
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -186,12 +188,32 @@ async function stageInView(page: Page, label: string) {
 /** Try on the last item on the shelf (the page scrolls to it): the stage
  * is still in full view. */
 async function lastTileKeepsStage(page: Page, label: string) {
+  // After a move between slots, the route's own scroll to the top first.
+  await settle(page);
   const last = page.locator("main ul[aria-label] > li").last().getByRole("button");
   await last.click();
   await settle(page, 300);
   await stageInView(page, label);
+  // On a phone the shelf scrolls under the pinned dock: at least two full
+  // rows of items show there (a common phone, 390x844, and taller), the
+  // avatar still in view above them.
+  const rows = await page.evaluate(() => {
+    if (innerWidth >= 700 || innerHeight < 800) return { count: 2, seen: "" };
+    const nav = document.querySelector("nav[aria-label='Kinds of items']")!.getBoundingClientRect();
+    const tops = new Set<number>();
+    const all: string[] = [];
+    for (const li of document.querySelectorAll("main ul[aria-label] > li")) {
+      const r = li.getBoundingClientRect();
+      all.push(`${Math.round(r.top)}-${Math.round(r.bottom)}`);
+      if (r.top >= nav.bottom - 0.5 && r.bottom <= innerHeight + 0.5) tops.add(Math.round(r.top));
+    }
+    return { count: tops.size, seen: `kinds end at ${Math.round(nav.bottom)}, tiles ${[...new Set(all)].join(" ")}` };
+  });
+  assert.ok(rows.count >= 2, `${label}: ${rows.count} full row(s) of the shelf show under the stage (${rows.seen})`);
 }
 const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
+/** The address, whatever `--look` put after the `#`. */
+const at = (path: string) => (url: URL) => url.href.split("#")[0] === `${fixture.origin}${path}`;
 const action = (page: Page) => page.locator("[data-studio-action]");
 
 async function run(page: Page, name: string) {
@@ -262,7 +284,7 @@ async function run(page: Page, name: string) {
 
   // Free glasses, from the extras.
   await page.getByRole("link", { name: "Extras" }).click();
-  await page.waitForURL(`${fixture.origin}${studio("accessory")}`);
+  await page.waitForURL(at(studio("accessory")));
   await lastTileKeepsStage(page, `${name} the last extra`);
   await page.getByRole("button", { name: /Round glasses/ }).click();
   await stageInView(page, `${name} round glasses`);
@@ -280,14 +302,14 @@ async function run(page: Page, name: string) {
   await page.reload();
   await page.getByRole("heading", { name: "Studio", level: 1 }).waitFor();
   await action(page).getByRole("button", { name: "Take it off" }).waitFor();
-  assert.ok(page.url().endsWith(studio("accessory")), `${name}: the slot survives a refresh`);
+  assert.ok(page.url().split("#")[0]!.endsWith(studio("accessory")), `${name}: the slot survives a refresh`);
   await drawn(page, `${name} after a refresh`);
   await page.screenshot({ path: `${shots}/studio-worn-${name}.png` });
   await page.goBack();
-  await page.waitForURL(`${fixture.origin}${studio("top")}`);
+  await page.waitForURL(at(studio("top")));
   await action(page).getByText("Wearing now").waitFor();
   await page.goForward();
-  await page.waitForURL(`${fixture.origin}${studio("accessory")}`);
+  await page.waitForURL(at(studio("accessory")));
 
   // The bank runs out in the studio: all but a second of it spent (four
   // seconds at a quarter a second), then time's up, back to practice.
@@ -314,7 +336,7 @@ async function run(page: Page, name: string) {
   await targets(page, "[role=dialog]", `${name} time's up`);
   await page.screenshot({ path: `${shots}/studio-time-up-${name}.png` });
   await note.getByRole("button", { name: "Return to practice" }).click();
-  await page.waitForURL(`${fixture.origin}${practice}`);
+  await page.waitForURL(at(practice));
   await question.waitFor();
   assert.equal((await question.textContent())?.trim(), problem, `${name}: practice is where it was left`);
   return colours;
@@ -335,6 +357,12 @@ try {
       const name = `${viewport.width}-${theme}`;
       const context = await fixture.context(browser, "paid", { viewport, colorScheme: theme });
       await context.addInitScript(shiftProbe);
+      const look = argument("look");
+      if (look)
+        await context.addInitScript((id) => {
+          if (!location.hash.includes("avatar-look"))
+            history.replaceState(history.state, "", `${location.href.split("#")[0]}#avatar-look=${id}`);
+        }, look);
       const page = await context.newPage();
       page.setDefaultTimeout(30000);
       page.on("pageerror", (error) => errors.push(`${name}: ${error.message} ${error.stack ?? ""}`));

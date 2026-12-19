@@ -6,6 +6,15 @@
 .studio {
   gap: var(--space-5);
 }
+/* A phone's shelf ends close to the screen's foot, so at its end two full
+   rows still show under the pinned dock. */
+@media (max-width: 699px) {
+  .studio {
+    /* The page's foot is on <main> (ui/Page.module.css): take back all
+       but a small space of it. */
+    margin-bottom: calc(var(--space-4) - var(--page-bottom));
+  }
+}
 
 /* The market's line is the visit's own: features/market/Visit.module.css. */
 
@@ -14,7 +23,7 @@
    it, so every reaction plays in view. Nothing above the dock is needed:
    the header and the visit's line may be any height, zero included. */
 .layout {
-  --strip: calc(2 * var(--target-size) + 3 * var(--space-1) + 2px);
+  --strip: calc(var(--target-size) + 2 * var(--space-1) + 2px);
   display: grid;
   gap: var(--space-3);
   align-items: start;
@@ -37,7 +46,9 @@
 }
 .stage {
   position: relative;
-  height: clamp(200px, 40svh, 440px);
+  /* Short enough on a phone that two full rows of the shelf show under
+     the pinned dock (390x844: two rows and a little). */
+  height: clamp(200px, 33svh, 440px);
   border-radius: var(--radius-panel);
   overflow: hidden;
   background: var(--color-brand-arcade-night);
@@ -103,21 +114,17 @@
   right: var(--space-3);
 }
 
-/* The shown item and its one step, in one compact strip under the stage:
-   the name and its colours, then the step. Fixed rows, so no state
-   moves anything. */
+/* The shown item and its one step, in one compact row under the stage.
+   The step has a fixed width at the row's end, so a longer name or
+   another state never moves it. */
 .action {
   height: var(--strip);
   box-sizing: border-box;
   display: grid;
-  /* Fixed columns: a longer name never moves the colours. */
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  grid-template-rows: var(--target-size) var(--target-size);
-  grid-template-areas:
-    "name swatches"
-    "step step";
+  grid-template-columns: minmax(0, 1fr) 12rem;
+  grid-template-rows: var(--target-size);
+  grid-template-areas: "name step";
   column-gap: var(--space-3);
-  row-gap: var(--space-1);
   align-items: center;
   padding: var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   border: 1px solid var(--color-border);
@@ -133,27 +140,39 @@
   font-family: var(--font-display);
   font-size: var(--text-body);
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.25;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* The colour's name under the item's, so both fit the one row. */
 .variant {
-  margin-left: var(--space-2);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
   color: var(--color-muted-text);
   font-family: inherit;
   font-size: var(--text-small);
   font-weight: 400;
 }
+/* The colours: a rail down the stage's left edge, scrolling when a group
+   has more than fit. */
 .swatches {
-  grid-area: swatches;
-  min-width: 0;
-  align-self: stretch;
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-2);
+  max-height: calc(100% - 2 * var(--space-3));
   display: flex;
-  align-items: center;
-  gap: var(--space-1);
-  overflow-x: auto;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
+  border-radius: calc(var(--target-size) / 2);
+  background: var(--color-surface-raised);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.swatches::-webkit-scrollbar {
+  display: none;
 }
 .swatch {
   flex: none;
@@ -180,7 +199,8 @@
 }
 .swatch:focus-visible {
   outline: 3px solid var(--color-focus-ring);
-  outline-offset: 0;
+  /* Inside the rail, which clips what overflows it. */
+  outline-offset: -3px;
 }
 .step {
   grid-area: step;
@@ -198,14 +218,22 @@
   height: var(--target-size);
   padding-block: 0;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+/* One line, always: a new note sits exactly where the old one did. */
 .note {
+  min-width: 0;
   margin: 0;
   color: var(--color-muted-text);
   font-size: var(--text-small);
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .saving {
+  min-width: 0;
   flex: 1;
   display: grid;
   gap: var(--space-1);
@@ -215,6 +243,9 @@
 .saving p {
   margin: 0;
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .slots {
@@ -265,7 +296,7 @@
 .items {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -275,7 +306,7 @@
   display: grid;
   justify-items: start;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) var(--space-3);
+  padding: var(--space-2);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
   background: var(--color-surface-raised);
