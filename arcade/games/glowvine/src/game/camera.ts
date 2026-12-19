@@ -1,0 +1,76 @@
+// The camera: Bobbin a little left of centre with room ahead, the mist at
+// the bottom, and the view pulled back a touch as speed builds.
+
+import { MIST_Y, RANGE } from "../sim/sim.ts"
+
+export type Frame = { readonly width: number; readonly height: number; readonly safeTop: number; readonly safeBottom: number }
+
+/** The least of the world a screen shows, in metres, before zoom. */
+const MIN_WIDE = 28
+const MIN_TALL = 16
+/** On an upright phone: enough ahead to see the next bloom. */
+const MIN_WIDE_UPRIGHT = RANGE * 1.55
+
+export class Camera {
+  x = 0
+  y = 8
+  /** Pixels (CSS) per metre. */
+  ppm = 30
+  zoom = 1
+  shake = 0
+  private vx = 0
+  private vy = 0
+
+  base(frame: Frame): number {
+    const upright = frame.height > frame.width
+    const wide = upright ? MIN_WIDE_UPRIGHT : MIN_WIDE
+    return Math.max(4, Math.min(frame.width / wide, frame.height / MIN_TALL))
+  }
+
+  private targetOf(frame: Frame, hx: number, hy: number, vx: number): readonly [number, number] {
+    const ppm = this.base(frame) / this.zoom
+    const halfW = frame.width / ppm / 2
+    const halfH = frame.height / ppm / 2
+    const lead = Math.max(-2, Math.min(halfW * 0.4, halfW * 0.22 + vx * 0.22))
+    // The mist's edge just above the bottom; a tall screen shows more of it, so
+    // Bobbin's world sits in the middle rather than at the foot of a sky.
+    const below = Math.max(0.3, Math.min(3, (halfH * 2 - 22) * 0.15))
+    const low = MIST_Y - below + halfH
+    const ty = Math.max(low, hy - halfH * 0.35)
+    return [hx + lead, ty]
+  }
+
+  snap(frame: Frame, hx: number, hy: number): void {
+    this.zoom = 1
+    const [tx, ty] = this.targetOf(frame, hx, hy, 0)
+    this.x = tx
+    this.y = ty
+    this.vx = 0
+    this.vy = 0
+    this.ppm = this.base(frame)
+  }
+
+  follow(frame: Frame, dt: number, hx: number, hy: number, vx: number, vy: number, calm: boolean): void {
+    const speed = Math.hypot(vx, vy)
+    const zoomTo = calm ? 1 : 1 + Math.min(0.14, Math.max(0, speed - 10) * 0.012)
+    this.zoom += (zoomTo - this.zoom) * Math.min(1, dt * 1.5)
+    const [tx, ty] = this.targetOf(frame, hx, hy, vx)
+    // A critically damped spring each way: smooth, never overshooting much.
+    const k = calm ? 6 : 9
+    const ax = (tx - this.x) * k * k - this.vx * 2 * k
+    const ay = (ty - this.y) * k * k * 0.6 - this.vy * 2 * k * 0.8
+    this.vx += ax * dt
+    this.vy += ay * dt
+    this.x += this.vx * dt
+    this.y += this.vy * dt
+    // Never let Bobbin leave the screen, however fast.
+    const ppm = this.base(frame) / this.zoom
+    const halfW = frame.width / ppm / 2
+    const halfH = frame.height / ppm / 2
+    if (hx > this.x + halfW * 0.7) this.x = hx - halfW * 0.7
+    if (hx < this.x - halfW * 0.8) this.x = hx + halfW * 0.8
+    if (hy > this.y + halfH * 0.75) this.y = hy - halfH * 0.75
+    this.ppm = ppm
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 2.5)
+  }
+}
