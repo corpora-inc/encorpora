@@ -201,7 +201,7 @@ const shown = (page: Page) =>
   page.evaluate(() => ({
     path: location.pathname,
     student: !!document.querySelector(
-      '[data-session-mark="student"], [data-student-sign-out]',
+      '[data-session-mark="student"], [data-handed-home]',
     ),
     names: [...document.querySelectorAll("[data-session-name]")].map(
       (element) => element.textContent?.trim() ?? "",
@@ -631,21 +631,22 @@ async function journey(width: number) {
     await isTheChilds(again, "Wren", `${label} the browser, opened again`, 0);
     await later.close();
 
-    // 7. Theo signs out in his tab; nobody else moves.
+    // 7. Theo signs out in his tab, from the menu (a student's one way
+    // out), and says yes when asked; nobody else moves.
     await theo.bringToFront();
-    const signOut = theo
-      .locator("[data-session-sign-out]")
-      .filter({ visible: true });
-    if (!(await signOut.count()))
-      await theo
-        .getByRole("button", { name: "Open AMP menu" })
-        .filter({ visible: true })
-        .first()
-        .click();
+    await theo
+      .getByRole("button", { name: "Open AMP menu" })
+      .filter({ visible: true })
+      .first()
+      .click();
     await theo
       .getByRole("button", { name: /^Sign out/ })
       .filter({ visible: true })
       .first()
+      .click();
+    await theo
+      .getByRole("dialog", { name: "Sign out?" })
+      .getByRole("button", { name: "Sign out" })
       .click();
     await theo.waitForURL(/\/join/);
     theoFrom = mark(theo);

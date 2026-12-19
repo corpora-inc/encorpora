@@ -794,7 +794,33 @@ try {
           0,
           `${tag}: a session runs, the menu has no hand`,
         );
+        // A student's Sign out asks first, in the app's own overlay, the
+        // safe choice first; Cancel keeps them signed in.
         await menu.getByRole("button", { name: /^Sign out/ }).click();
+        const question = page.getByRole("dialog", { name: "Sign out?" });
+        await question.waitFor();
+        await page.waitForTimeout(300);
+        assert.deepEqual(
+          (await question.getByRole("button").allTextContents())
+            .map((text) => text.trim())
+            .filter((text) => text === "Cancel" || text === "Sign out"),
+          ["Cancel", "Sign out"],
+          `${tag}: the safe choice first`,
+        );
+        await page.screenshot({
+          path: `${shots}/sign-out-question-${tag}.png`,
+        });
+        await question.getByRole("button", { name: "Cancel" }).click();
+        await question.waitFor({ state: "detached" });
+        assert.notEqual(
+          await page.evaluate(() => sessionStorage.getItem("amp.student")),
+          null,
+          `${tag}: Cancel keeps the student signed in`,
+        );
+        if (!(await menu.isVisible()))
+          await page.locator(`${BAR} [data-navigation-trigger]`).click();
+        await menu.getByRole("button", { name: /^Sign out/ }).click();
+        await question.getByRole("button", { name: "Sign out" }).click();
         await page.waitForURL("**/join");
         assert.equal(
           await page.evaluate(() => sessionStorage.getItem("amp.student")),

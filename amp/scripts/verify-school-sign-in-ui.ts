@@ -716,11 +716,16 @@ async function journeys(browser: Browser, engine: string) {
     const { cls } = await shellRecord(teacherBoard.page);
     check(`${engine} board CLS`, cls <= 0.01, cls);
 
-    // The menu's Sign out, back to /join, leaving nothing behind.
+    // The menu's Sign out, asked first and answered yes, back to /join,
+    // leaving nothing behind.
     await first.page.locator("header [data-navigation-trigger]").click();
     await first.page
       .getByRole("dialog")
       .getByRole("button", { name: /^Sign out/ })
+      .click();
+    await first.page
+      .getByRole("dialog", { name: "Sign out?" })
+      .getByRole("button", { name: "Sign out" })
       .click();
     await first.page.waitForURL("**/join");
     check(

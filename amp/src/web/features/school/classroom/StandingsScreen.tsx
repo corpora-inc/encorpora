@@ -8,7 +8,7 @@ import { Button, buttonClass } from "../../../ui/Button";
 import { Page } from "../../../ui/Page";
 import { Segmented } from "../../../ui/Segmented";
 import { NavigationDrawer } from "../../navigation/NavigationDrawer";
-import { StudentSignOut } from "../../practice/StudentSignOut";
+import { FamilyWayHome } from "../../practice/HandedHome";
 import { gradeLabel } from "../parts";
 import { useScreenView } from "../view-store";
 import { say, standingsBoardOptions, standingsBoardsOptions } from "./api";
@@ -233,8 +233,10 @@ export function StandingsScreen() {
           AMP
         </RootLink>
         <span className={styles.spacer} />
-        {/* The menu (the drawer) is the way to practice: no in-page Back. */}
-        <StudentSignOut inBar />
+        {/* The menu (the drawer) is the way to practice and the way out: no
+            in-page Back, and no Sign out beside it. A handed device keeps
+            its way home. */}
+        <FamilyWayHome inBar />
       </header>
       <Page className={styles.main}>
         {list.length > 1 && chosen && (
