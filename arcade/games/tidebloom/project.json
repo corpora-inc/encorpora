@@ -1,0 +1,11 @@
+{
+  "name": "encorpora/arcade/games/tidebloom",
+  "targets": {
+    "build": {
+      "cache": true,
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
+    }
+  }
+}

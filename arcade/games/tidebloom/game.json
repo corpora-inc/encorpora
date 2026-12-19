@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "id": "tidebloom",
+  "version": "0.1.0",
+  "title": "Tidebloom",
+  "pitch": {
+    "child": "Fill a line in the tide pool to splash it and free sleepy sea friends!",
+    "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 32 levels in four worlds, endless, a daily pool, a cove of 24 friends."
+  },
+  "play": "levels",
+  "categories": [
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 120,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "pieces-candy": {
+      "price": 150
+    },
+    "pieces-moonstone": {
+      "price": 200
+    },
+    "pieces-ember": {
+      "price": 300
+    },
+    "pieces-aurora": {
+      "price": 400
+    },
+    "pieces-gold": {
+      "price": 900
+    },
+    "pool-lagoon": {
+      "price": 150
+    },
+    "pool-twilight": {
+      "price": 200
+    },
+    "pool-frost": {
+      "price": 300
+    },
+    "pool-starry": {
+      "price": 600
+    },
+    "splash-sparkle": {
+      "price": 100
+    },
+    "splash-fish": {
+      "price": 120
+    },
+    "splash-petals": {
+      "price": 200
+    },
+    "splash-rainbow": {
+      "price": 600
+    }
+  },
+  "awards": {},
+  "events": {
+    "level-finished": {
+      "level": {
+        "type": "integer",
+        "min": 1,
+        "max": 32
+      },
+      "shells": {
+        "type": "integer",
+        "min": 0,
+        "max": 3
+      },
+      "moves": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "endless-run": {
+      "points": {
+        "type": "integer",
+        "min": 0,
+        "max": 10000000
+      }
+    },
+    "daily": {
+      "shells": {
+        "type": "integer",
+        "min": 1,
+        "max": 3
+      },
+      "moves": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}
