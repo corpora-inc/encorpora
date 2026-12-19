@@ -14,6 +14,16 @@ type P = (x: number, y: number) => [number, number];
 
 const DAIS = 0.12;
 const HEAD_R = 0.19;
+/** How far the child turns toward the viewer's left, as the 3D one
+ * stands: its far side (the viewer's left) narrows, its features shift
+ * that way, and the near ear shows. Small, so a 48 px badge still reads. */
+const TURN = 0.2;
+
+/** World to pixels for a turned body: the far half narrower. */
+const turned = (p: P): P => (x, y) => p(x < 0 ? x * (1 - 0.5 * TURN) : x * (1 + 0.12 * TURN), y);
+
+/** How far the turned face's features sit from the head's middle. */
+const faceShift = (hr: number) => -TURN * hr * 0.32;
 
 /** Lighter (k > 0) or darker (k < 0): mixed toward white or black. Hex
  * in, hex out, so a tint can be tinted again. */
@@ -96,16 +106,181 @@ function limb(c: C, p: P, s: (w: number) => number, x0: number, y0: number, x1: 
   c.fill();
 }
 
+/** Each place's colours as the 3D stage renders them (stage.ts `mood`,
+ * after its haze and lights): sky top and horizon, floor far and near,
+ * the dais rim and its ring. */
+const PLACES: Record<string, { top: string; mid: string; floor: string; near: string; dais: string; ring: string }> = {
+  "night-market": { top: "#3b2a60", mid: "#9a7493", floor: "#473263", near: "#5a4176", dais: "#f3dcc8", ring: "#ffc477" },
+  "crystal-cave": { top: "#06202b", mid: "#1e6474", floor: "#1d5864", near: "#256874", dais: "#e4f4f2", ring: "#7ff0ff" },
+  aurora: { top: "#141d46", mid: "#5a6f9e", floor: "#62769f", near: "#7d8fba", dais: "#eef3ff", ring: "#7dffb2" },
+  "lantern-festival": { top: "#3a1438", mid: "#a8506a", floor: "#57284f", near: "#6a345e", dais: "#f6e2cf", ring: "#ffb35a" },
+  galaxy: { top: "#08051f", mid: "#2a1a5c", floor: "#2b1b56", near: "#3a2766", dais: "#efe6ff", ring: "#ff8fe0" },
+};
+
+/** Scattered points, the same every frame. */
+const scatter = (n: number, seed: number) =>
+  Array.from({ length: n }, (_, i) => [((i * 0.6180339 + seed) % 1) * 2 - 1, (i * 0.3819661 + seed * 0.7) % 1] as const);
+
 function stage(c: C, outfit: Outfit, kind: ViewKind, w: number, h: number, p: P, s: (v: number) => number) {
-  const { main, second = main, accent = second } = outfit.background.art.colors;
-  // The 3D stage's sky: the place's colour lit by its lights toward the
-  // horizon, where the fog takes it.
-  const [, horizon] = p(0, 0.62);
+  const art = outfit.background.art;
+  const { main, second = main, accent = second } = art.colors;
+  const place = PLACES[art.shape] ?? {
+    top: tint(second, 0.08),
+    mid: mix(tint(second, 0.25), accent, 0.22),
+    floor: tint(second, -0.3),
+    near: tint(second, -0.12),
+    dais: "#e9d3c2",
+    ring: accent,
+  };
+  // The 3D camera looks a little down, so its floor meets the sky near the
+  // child's shoulders: about a third of the way down a studio stage.
+  const [, ground] = p(0, 0);
+  const horizon = h * (kind === "studio" ? 0.35 : 0.52);
+  const HORIZON = (ground - horizon) / s(1);
+  const H = HORIZON;
   const sky = c.createLinearGradient(0, 0, 0, Math.max(1, horizon));
-  sky.addColorStop(0, tint(second, 0.08));
-  sky.addColorStop(1, mix(tint(second, 0.25), accent, 0.22));
+  sky.addColorStop(0, place.top);
+  sky.addColorStop(1, place.mid);
   c.fillStyle = sky;
   c.fillRect(0, 0, w, h);
+  const fill = (color: string, path: () => void, alpha = 1) => {
+    c.globalAlpha = alpha;
+    c.fillStyle = color;
+    c.beginPath();
+    path();
+    c.fill();
+    c.globalAlpha = 1;
+  };
+  const ellipse = (x: number, y: number, rx: number, ry: number, rot = 0) => () => {
+    const [px, py] = p(x, y);
+    c.ellipse(px, py, Math.max(0.5, s(rx)), Math.max(0.5, s(ry)), rot, 0, Math.PI * 2);
+  };
+  const poly = (pts: [number, number][]) => () => {
+    for (const [i, [x, y]] of pts.entries()) {
+      const [px, py] = p(x, y);
+      if (i === 0) c.moveTo(px, py);
+      else c.lineTo(px, py);
+    }
+    c.closePath();
+  };
+  const stars = (n: number, color: string, low = HORIZON + 0.1) => {
+    for (const [i, [x, f]] of scatter(n, 0.13).entries()) fill(color, ellipse(x * 0.6, low + f * 0.6, 0.0035 + (i % 3) * 0.002, 0.0035 + (i % 3) * 0.002), 0.5 + (i % 4) * 0.12);
+  };
+  /** A sagging string of lights or lanterns across the sky. */
+  const garland = (y: number, sag: number, n: number, draw: (x: number, y: number, i: number) => void) => {
+    const at = (f: number) => [-0.62 + f * 1.24, y - sag * Math.sin(f * Math.PI)] as [number, number];
+    wline(c, p, s, Array.from({ length: 17 }, (_, i) => at(i / 16)), "#2a1a2e", 0.004, 0.8);
+    for (let i = 0; i < n; i++) draw(...at((i + 0.5) / n), i);
+  };
+  // What hangs in the sky.
+  switch (art.shape) {
+    case "night-market":
+      for (const [y, sag] of [[H + 0.56, 0.05], [H + 0.47, 0.04]] as [number, number][])
+        garland(y, sag, 9, (x, yy) => {
+          wglow(c, p, s, x, yy - 0.01, 0.04, "#ffcf86", 0.5);
+          fill("#fff4d6", ellipse(x, yy - 0.01, 0.008, 0.01));
+        });
+      break;
+    case "crystal-cave":
+      stars(36, "#bff6ff");
+      break;
+    case "aurora":
+      stars(30, "#e8f6ff");
+      // Curtains of light: green at the hem, violet above.
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      for (let i = 0; i < 44; i++) {
+        const x = -0.66 + i * 0.03;
+        const y0 = H + 0.3 + 0.05 * Math.sin(x * 5.5) + 0.02 * Math.sin(x * 14);
+        const [px, pb] = p(x, y0);
+        const [, pt] = p(x, y0 + 0.28 + 0.06 * Math.sin(x * 7));
+        const g = c.createLinearGradient(0, pb, 0, pt);
+        g.addColorStop(0, "rgba(125,255,178,0.55)");
+        g.addColorStop(0.5, "rgba(125,255,178,0.22)");
+        g.addColorStop(1, "rgba(180,156,255,0)");
+        c.fillStyle = g;
+        c.fillRect(px - s(0.017), pt, s(0.034), pb - pt);
+      }
+      c.restore();
+      break;
+    case "lantern-festival": {
+      for (const [i, [x, f]] of scatter(40, 0.31).entries()) fill("#ffe2b0", ellipse(x * 0.6, H + 0.05 + f * 0.5, 0.003, 0.003), 0.35 + (i % 3) * 0.2);
+      const lanterns = ["#ffe2b0", "#ffb35a", "#ff9fc4", "#ff8f6a"];
+      const lantern = (x: number, y: number, r: number, color: string) => {
+        wglow(c, p, s, x, y, r * 3, "#ffa05a", 0.5);
+        const [px, py] = p(x - r, y + r * 1.25);
+        const g = c.createLinearGradient(px, 0, px + s(r * 2), 0);
+        g.addColorStop(0, tint(color, 0.3));
+        g.addColorStop(1, tint(color, -0.12));
+        c.fillStyle = g;
+        c.beginPath();
+        c.roundRect(px, py, s(r * 2), s(r * 2.5), s(r * 0.7));
+        c.fill();
+        for (const dy of [1.25, -1.25]) fill("#5a2a3a", ellipse(x, y + r * dy, r * 0.6, r * 0.14));
+      };
+      for (const [x, y, r] of [[-0.46, H + 0.12, 0.013], [0.47, H + 0.2, 0.012], [0.4, H + 0.04, 0.015]] as [number, number, number][]) lantern(x, y, r, "#ffb35a");
+      for (const [row, y, sag] of [[0, H + 0.5, 0.04], [1, H + 0.42, 0.06]] as [number, number, number][])
+        garland(y, sag, 8, (x, yy, i) => {
+          if (Math.abs(x) < 0.2 && row === 1) return;
+          const drop = 0.02 + ((i * 7 + row * 3) % 4) * 0.014;
+          wline(c, p, s, [[x, yy], [x, yy - drop]], "#2a1a2e", 0.003);
+          lantern(x, yy - drop - 0.03, 0.024, lanterns[(i + row * 2) % 4]!);
+        });
+      break;
+    }
+    case "galaxy": {
+      stars(60, "#f2ecff", HORIZON);
+      // The nebula band, low left to high right.
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      for (const [i, [x, y]] of ([[-0.6, H + 0.12], [-0.3, H + 0.22], [0, H + 0.3], [0.3, H + 0.38], [0.6, H + 0.46]] as [number, number][]).entries()) {
+        const [px, py] = p(x, y);
+        const g = c.createRadialGradient(px, py, 0, px, py, s(0.28));
+        g.addColorStop(0, i % 2 ? "rgba(255,143,224,0.28)" : "rgba(180,156,255,0.3)");
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        c.fillStyle = g;
+        c.beginPath();
+        c.ellipse(px, py, s(0.3), s(0.09), -0.3, 0, Math.PI * 2);
+        c.fill();
+      }
+      c.restore();
+      const planet = (x: number, y: number, r: number, base: string, band: string, ring: boolean) => {
+        const ringPath = ellipse(x, y, r * 1.9, r * 0.42, -0.32);
+        const [px, py] = p(x, y);
+        c.save();
+        c.beginPath();
+        ellipse(x, y, r, r)();
+        c.clip();
+        const g = c.createRadialGradient(px - s(r * 0.4), py - s(r * 0.4), 0, px, py, s(r * 1.2));
+        g.addColorStop(0, tint(base, 0.35));
+        g.addColorStop(1, tint(base, -0.3));
+        c.fillStyle = g;
+        c.fillRect(px - s(r), py - s(r), s(r * 2), s(r * 2));
+        for (let i = -3; i <= 3; i++) {
+          c.save();
+          c.translate(px, py);
+          c.rotate(-0.32);
+          c.globalAlpha = 0.35;
+          c.fillStyle = band;
+          c.fillRect(-s(r), s(i * r * 0.28), s(r * 2), s(r * 0.1));
+          c.restore();
+        }
+        c.restore();
+        if (!ring) return;
+        c.strokeStyle = "rgba(232,214,255,0.7)";
+        c.lineWidth = Math.max(1, s(r * 0.12));
+        c.beginPath();
+        ringPath();
+        c.stroke();
+      };
+      planet(-0.5, H + 0.5, 0.17, "#b48ad8", "#f0c0e0", true);
+      planet(0.44, H + 0.46, 0.075, "#3f7fd8", "#9fd8ff", true);
+      planet(-0.28, H + 0.36, 0.025, "#e0a0b8", "#fff0f4", false);
+      planet(-0.48, H + 0.27, 0.02, "#5a4ab0", "#9a8ae0", false);
+      fill("#6a5a9a", ellipse(0.46, H + 0.18, 0.026, 0.022, 0.5));
+      break;
+    }
+  }
   // Out-of-focus lights.
   for (let i = 0; i < 7; i++) {
     const x = ((i * 0.37 + 0.11) % 1) * w;
@@ -114,37 +289,127 @@ function stage(c: C, outfit: Outfit, kind: ViewKind, w: number, h: number, p: P,
     const g = c.createRadialGradient(x, y, 0, x, y, r);
     g.addColorStop(0, i % 2 ? accent : "#ffe7c2");
     g.addColorStop(1, "rgba(255,255,255,0)");
-    c.globalAlpha = 0.28;
+    c.globalAlpha = 0.22;
     c.fillStyle = g;
     c.fillRect(x - r, y - r, r * 2, r * 2);
   }
   c.globalAlpha = 1;
   if (kind === "badge") return;
+  // On the horizon, behind the floor's edge.
+  if (art.shape === "crystal-cave")
+    for (const [x, wd] of [[-0.46, 0.16], [-0.14, 0.1], [0.2, 0.12], [0.48, 0.16]] as [number, number][]) {
+      const [px, py] = p(x - wd / 2, H + 1);
+      const g = c.createLinearGradient(px, 0, px + s(wd), 0);
+      g.addColorStop(0, "rgba(9,40,50,0.7)");
+      g.addColorStop(0.5, "rgba(20,70,84,0.55)");
+      g.addColorStop(1, "rgba(9,40,50,0.7)");
+      c.fillStyle = g;
+      c.fillRect(px, py, s(wd), horizon - py);
+    }
+  if (art.shape === "aurora") {
+    const hill = (x: number, y: number, rx: number, ry: number, color: string) => {
+      const [px, py] = p(x, y);
+      const g = c.createLinearGradient(0, py - s(ry), 0, py + s(ry));
+      g.addColorStop(0, tint(color, 0.2));
+      g.addColorStop(1, tint(color, -0.15));
+      c.fillStyle = g;
+      c.beginPath();
+      ellipse(x, y, rx, ry)();
+      c.fill();
+    };
+    hill(-0.42, H - 0.02, 0.5, 0.13, "#a9b8e0");
+    hill(0.45, H - 0.04, 0.55, 0.16, "#bfccf3");
+    for (const [x, y, ht] of [[-0.5, H + 0.06, 0.12], [-0.4, H + 0.08, 0.09], [0.46, H + 0.08, 0.13], [0.55, H + 0.05, 0.1]] as [number, number, number][]) {
+      for (const k of [0, 0.35, 0.65]) fill("#26385e", poly([[x - ht * (0.42 - k * 0.25), y + ht * k], [x, y + ht * (k + 0.5)], [x + ht * (0.42 - k * 0.25), y + ht * k]]));
+      fill("#eef3ff", poly([[x - ht * 0.1, y + ht * 1.0], [x, y + ht * 1.15], [x + ht * 0.1, y + ht * 1.0]]), 0.9);
+    }
+  }
+  if (art.shape === "aurora") {
+    // Snow below the hills: pale drifts on the floor.
+    const floor = c.createLinearGradient(0, horizon, 0, h);
+    floor.addColorStop(0, "#8f9fc8");
+    floor.addColorStop(1, place.near);
+    c.fillStyle = floor;
+    c.fillRect(0, horizon, w, h);
+    for (const [x, y, rx, ry] of [[-0.45, H - 0.2, 0.45, 0.07], [0.5, H - 0.32, 0.5, 0.08]] as [number, number, number, number][]) fill("#c9d4f4", ellipse(x, y, rx, ry), 0.55);
+  }
   const floor = c.createLinearGradient(0, horizon, 0, h);
-  floor.addColorStop(0, tint(second, -0.3));
-  floor.addColorStop(1, tint(second, -0.12));
+  floor.addColorStop(0, place.floor);
+  floor.addColorStop(1, place.near);
   c.fillStyle = floor;
-  c.fillRect(0, horizon, w, h);
-  // The dais: a cream rim round a top in the place's own dusk.
+  if (art.shape !== "aurora") c.fillRect(0, horizon, w, h);
+  // On the floor, either side of the child.
+  if (art.shape === "night-market") {
+    // Stalls as stage.ts places them: one behind the child, one either
+    // side; a counter, two posts, a puffed awning with a cream trim and a
+    // lamp under it.
+    for (const [x, y, wd, color] of [[0.03, H + 0.17, 0.14, "#8fd3c7"], [-0.46, H + 0.28, 0.21, "#ff8f8f"], [0.5, H + 0.25, 0.2, "#ffc477"]] as [number, number, number, string][]) {
+      const far = y < H + 0.2;
+      const base = far ? H - 0.02 : H - 0.12;
+      for (const sx of [-1, 1]) wline(c, p, s, [[x + sx * wd * 0.85, base], [x + sx * wd * 0.85, y]], "#5b3b4f", far ? 0.007 : 0.011);
+      const glowY = y - 0.05;
+      wglow(c, p, s, x, glowY, wd * 0.9, "#ffc477", 0.45);
+      fill("#fff0c8", ellipse(x, glowY, 0.012, 0.012));
+      const [cx, cy] = p(x, y);
+      const g = c.createLinearGradient(0, cy - s(0.07), 0, cy + s(0.03));
+      g.addColorStop(0, tint(color, 0.25));
+      g.addColorStop(1, tint(color, -0.25));
+      c.fillStyle = g;
+      c.beginPath();
+      c.ellipse(cx, cy, s(wd), s(wd * 0.36), 0, Math.PI, 0);
+      c.ellipse(cx, cy, s(wd), s(wd * 0.1), 0, 0, Math.PI);
+      c.fill();
+      c.strokeStyle = "#fff3e6";
+      c.lineWidth = Math.max(1, s(0.01));
+      c.beginPath();
+      c.ellipse(cx, cy, s(wd), s(wd * 0.1), 0, 0, Math.PI);
+      c.stroke();
+      // The counter, rounded, lit from the lamp above.
+      const [kx, ky] = p(x, base + 0.05);
+      const k = c.createRadialGradient(kx, ky - s(0.04), 0, kx, ky, s(wd));
+      k.addColorStop(0, "#c482a8");
+      k.addColorStop(1, "#6b4a62");
+      c.fillStyle = k;
+      c.beginPath();
+      c.ellipse(kx, ky, s(wd * 0.85), s(far ? 0.04 : 0.075), 0, 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+  if (art.shape === "crystal-cave") {
+    const tones = ["#b9abf4", "#8fffd6", "#7ff0ff", "#c3a6ff"];
+    for (const side of [-1, 1])
+      for (let i = 0; i < 5; i++) {
+        const x = side * (0.4 + i * 0.045 - (i % 2) * 0.04);
+        const y = H - 0.3 + (i % 3) * 0.04;
+        const ht = 0.22 + ((i * 7) % 5) * 0.06;
+        const wd = 0.045 + (i % 2) * 0.02;
+        const lean = side * (0.15 + (i % 3) * 0.1) * (i % 2 ? -1 : 1);
+        const tone = tones[(i + (side > 0 ? 2 : 0)) % 4]!;
+        wglow(c, p, s, x, y + ht * 0.4, ht * 0.7, tone, 0.25);
+        const tip: [number, number] = [x + lean * ht * 0.5, y + ht];
+        fill(tone, poly([[x - wd, y], [x - wd * 0.9, y + ht * 0.72], tip, [x + wd * 0.9, y + ht * 0.72], [x + wd, y]]), 0.85);
+        fill("#ffffff", poly([[x - wd * 0.3, y + 0.01], [x - wd * 0.25, y + ht * 0.7], tip]), 0.35);
+      }
+  }
+  // The dais: a rim in the place's pale stone round a top of its floor.
   const [dx, dy] = p(0, DAIS);
-  // Its side, thin: the 3D camera looks down on it.
   const [, side] = p(0, DAIS - 0.03);
-  c.fillStyle = tint("#e9d3c2", -0.15);
+  c.fillStyle = tint(place.dais, -0.15);
   c.beginPath();
   c.ellipse(dx, side, s(0.7), s(0.14), 0, 0, Math.PI * 2);
   c.fill();
-  c.fillStyle = "#e9d3c2";
+  c.fillStyle = place.dais;
   c.beginPath();
   c.ellipse(dx, dy, s(0.7), s(0.14), 0, 0, Math.PI * 2);
   c.fill();
   const top = c.createRadialGradient(dx, dy, 0, dx, dy, s(0.66));
-  top.addColorStop(0, tint(second, -0.12));
-  top.addColorStop(1, tint(second, -0.32));
+  top.addColorStop(0, tint(place.near, 0.04));
+  top.addColorStop(1, tint(place.floor, -0.15));
   c.fillStyle = top;
   c.beginPath();
   c.ellipse(dx, dy, s(0.64), s(0.12), 0, 0, Math.PI * 2);
   c.fill();
-  c.strokeStyle = accent;
+  c.strokeStyle = place.ring;
   c.lineWidth = Math.max(1, s(0.01));
   c.beginPath();
   c.ellipse(dx, dy, s(0.67), s(0.13), 0, 0, Math.PI * 2);
@@ -157,7 +422,10 @@ function hair(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
   const color = outfit.hair.art.colors.main;
   const b = (x: number, y: number, rx: number, ry: number) => blob(c, p, s, x, y, rx, ry, color);
   if (!front) {
-    if (shape === "straight" || shape === "wavy") b(0, head - 0.12, R * 1.08, R * 1.15);
+    if (shape === "straight" || shape === "wavy") {
+      b(0, head - R * 0.3, R * 1.12, R * 1.05);
+      for (const side of [-1, 1]) limb(c, p, s, side * R * 1.0, head - R * 1.85, side * R * 0.82, head + R * 0.3, R * 0.3, R * 0.36, color);
+    }
     if (shape === "ponytail") limb(c, p, s, 0.12, head + 0.05, 0.2, head - 0.25, 0.05, 0.03, color);
     if (shape === "headscarf") b(0, head - 0.02, R * 1.24, R * 1.22);
     if (shape === "afro") b(0, head + 0.04, R * 1.45, R * 1.3);
@@ -192,8 +460,16 @@ function hair(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
       break;
     }
     default:
-      // Straight, wavy, bob, crop, locs, braids, ponytail: a cap and a fringe.
+      // Straight, wavy, bob, crop, locs, braids, ponytail: a cap and a
+      // fringe swept from a side part.
       b(0, head + R * 0.5, R * 1.06, R * 0.62);
+      if (shape === "straight" || shape === "wavy") {
+        blob(c, p, s, -R * 0.28, head + R * 0.36, R * 0.78, R * 0.3, color, 0.18);
+        blob(c, p, s, R * 0.6, head + R * 0.42, R * 0.42, R * 0.26, color, -0.3);
+        // The sides frame the face down to the jaw.
+        for (const side of [-1, 1]) blob(c, p, s, side * R * 0.95, head - R * 0.15, R * 0.2, R * 0.62, color);
+        break;
+      }
       b(-R * 0.5, head + R * 0.25, R * 0.5, R * 0.3);
       b(R * 0.45, head + R * 0.3, R * 0.55, R * 0.28);
       if (shape === "bob") {
@@ -206,10 +482,11 @@ function hair(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
 function face(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number, hr: number) {
   const k = hr / 0.172;
   const shape = outfit.face.art.shape;
-  const ew = 0.034 * k;
+  const dx = faceShift(hr);
   const eh = (shape === "sleepy" ? 0.026 : shape === "gentle" ? 0.04 : 0.044) * k;
   for (const side of [-1, 1]) {
-    const [ex, ey] = p(side * 0.064 * k, head - 0.012 * k);
+    const ew = 0.034 * k * (side < 0 ? 1 - TURN * 0.6 : 1);
+    const [ex, ey] = p(dx + side * 0.064 * k, head - 0.012 * k);
     c.fillStyle = "#fffdf8";
     c.beginPath();
     c.ellipse(ex, ey, s(ew), s(eh), 0, 0, Math.PI * 2);
@@ -233,7 +510,7 @@ function face(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
     c.ellipse(ex, ey, s(ew * 1.05), s(eh * 1.03), 0, Math.PI * 1.08, Math.PI * 1.92);
     c.stroke();
     // Brows.
-    const [bx, by] = p(side * 0.068 * k, head + (-0.012 + 0.044 + 0.024) * k);
+    const [bx, by] = p(dx + side * 0.068 * k, head + (-0.012 + 0.044 + 0.024) * k);
     c.strokeStyle = tint(outfit.hair.art.shape === "headscarf" ? "#2e1c16" : outfit.hair.art.colors.main, -0.15);
     c.lineWidth = Math.max(1, s(0.01));
     c.beginPath();
@@ -241,14 +518,20 @@ function face(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
     c.quadraticCurveTo(bx, by - s(0.004), bx + s(0.02), by + s(0.003));
     c.stroke();
     // Blush.
-    const [cx, cy] = p(side * 0.1 * k, head - 0.058 * k);
+    const [cx, cy] = p(dx + side * 0.1 * k, head - 0.058 * k);
     const g = c.createRadialGradient(cx, cy, 0, cx, cy, s(0.035));
     g.addColorStop(0, "rgba(255,90,120,0.45)");
     g.addColorStop(1, "rgba(255,90,120,0)");
     c.fillStyle = g;
     c.fillRect(cx - s(0.04), cy - s(0.04), s(0.08), s(0.08));
   }
-  const [mx, my] = p(0, head - 0.074 * k);
+  // A soft nose, then the mouth.
+  const [nx, ny] = p(dx * 1.4, head - 0.04 * k);
+  c.fillStyle = "rgba(120,50,40,0.22)";
+  c.beginPath();
+  c.ellipse(nx, ny, s(0.008 * k), s(0.006 * k), 0, 0, Math.PI * 2);
+  c.fill();
+  const [mx, my] = p(dx, head - 0.074 * k);
   c.strokeStyle = "#2a1622";
   c.lineWidth = Math.max(1, s(0.007));
   c.beginPath();
@@ -445,8 +728,9 @@ function shoe(c: C, outfit: Outfit, p: P, s: (v: number) => number, x: number, m
   }
 }
 
-function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath: number) {
+function drawChild(c: C, outfit: Outfit, flatP: P, s: (v: number) => number, breath: number) {
   const m = measures(outfit);
+  const p = turned(flatP);
   const skin = outfit.skin.art.colors.main;
   const top = outfit.top.art.colors.main;
   const bottom = outfit.bottom.art.colors.main;
@@ -472,7 +756,9 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
     }
     if (outfit.accessory.art.glow > 0) wglow(c, p, s, 0, m.shoulder, 0.3, main, 0.3);
   }
-  hair(c, outfit, p, s, head, false, m.hr);
+  // Hair turns with the head: centred a little toward the back.
+  const hp: P = (x, y) => p(x + TURN * m.hr * 0.1, y);
+  hair(c, outfit, hp, s, head, false, m.hr);
   if (strung) strands(c, outfit, p, s, head, m.hr, false);
   // Legs: trousers, shorts or a skirt over skin.
   const legShape = outfit.bottom.art.shape;
@@ -496,6 +782,20 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
     c.quadraticCurveTo((l + r) / 2, b1 + s(0.02), ll, b1);
     c.closePath();
     c.fill();
+    if (outfit.bottom.art.trim === "stars") {
+      const color = outfit.bottom.art.colors.accent ?? "#ffd76a";
+      for (const [x, y] of [[-0.09, 0.35], [0.05, 0.6], [0.11, 0.25], [-0.03, 0.15], [-0.13, 0.7], [0.14, 0.75]] as [number, number][]) {
+        const [sx, sy] = p(x * (1 + 0.4 * y), m.knee + 0.04 + (m.hip - m.knee - 0.02) * (1 - y));
+        c.fillStyle = color;
+        c.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = s(i % 2 ? 0.006 : 0.014);
+          c.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+        }
+        c.fill();
+      }
+    }
   } else blob(c, p, s, 0, m.hip - 0.02, m.waist + 0.012, 0.08, bottom);
   // Arms behind the body's edge, then the torso.
   const shoulderX = 0.148 + 0.055 * m.b + 0.012 * m.older;
@@ -520,7 +820,13 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
     const strap = tint(outfit.accessory.art.colors.main, -0.08);
     for (const side of [-1, 1]) limb(c, p, s, side * 0.1, m.hip + 0.12 * m.t, side * 0.105, m.shoulder + 0.03, 0.016, 0.018, strap);
   }
-  if (outfit.hair.art.shape === "headscarf") blob(c, p, s, 0, m.neck - 0.035, m.hr * 1.25, 0.1, outfit.hair.art.colors.main);
+  if (outfit.hair.art.shape === "headscarf") {
+    const scarf = outfit.hair.art.colors.main;
+    blob(c, p, s, 0, m.shoulder - 0.065, 0.2 + 0.05 * m.b, 0.145, scarf);
+    blob(c, p, s, 0, m.neck - 0.01, m.hr * 1.1, 0.08, scarf);
+    wline(c, p, s, [[-0.1, m.shoulder - 0.02], [-0.05, m.shoulder - 0.13], [-0.06, m.shoulder - 0.19]], tint(scarf, -0.2), 0.008, 0.6);
+    wline(c, p, s, [[0.12, m.shoulder - 0.03], [0.08, m.shoulder - 0.15]], tint(scarf, -0.2), 0.008, 0.6);
+  }
   limb(c, p, s, 0, m.neck - 0.03, 0, m.neck + 0.03, 0.05, 0.045, skin);
   if (outfit.accessory?.art.shape === "scarf") {
     const { main, second = main } = outfit.accessory.art.colors;
@@ -530,9 +836,10 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
     for (const x of [-0.05, 0, 0.05]) wline(c, p, s, [[x, m.neck - 0.05], [x, m.neck + 0.02]], second, 0.012, 0.9);
   }
   // The head, ears, then hair over it, then the face.
-  for (const side of [-1, 1]) blob(c, p, s, side * m.hr * 1.02, head - 0.02, 0.022, 0.036, skin);
-  blob(c, p, s, 0, head, m.hr * 1.05, m.hr * 0.97, skin);
-  hair(c, outfit, p, s, head, true, m.hr);
+  blob(c, p, s, -m.hr * 0.98, head - 0.02, 0.016, 0.032, skin);
+  blob(c, p, s, m.hr * 0.95, head - 0.025, 0.024, 0.037, skin);
+  blob(c, p, s, TURN * m.hr * 0.08, head, m.hr * 1.05, m.hr * 0.97, skin);
+  hair(c, outfit, hp, s, head, true, m.hr);
   if (strung) strands(c, outfit, p, s, head, m.hr, true);
   face(c, outfit, p, s, head, m.hr);
 }
@@ -1552,7 +1859,7 @@ export const bloomFlat: FlatLook = {
     drawChild(c, outfit, p, s, breath);
     const k = m.hr / 0.172;
     const head = m.head + breath;
-    if (outfit.accessory?.art.shape === "visor") accessoryIcon(at(0, head - 0.02 * k, 2.6 * m.hr), outfit.accessory, outfit.skin.art.colors.main);
+    if (outfit.accessory?.art.shape === "visor") accessoryIcon(at(faceShift(m.hr) * 0.9, head - 0.02 * k, 2.6 * m.hr), outfit.accessory, outfit.skin.art.colors.main);
     if (outfit.headwear) {
       // Each hat drawn with its tile's art, sized to the head and set on
       // the hair's own height.
@@ -1575,7 +1882,7 @@ export const bloomFlat: FlatLook = {
     // What the 3D figure wears or keeps beside it that reads at a glance:
     // glasses on the eyes, the companion by the shoulder (where index.ts
     // floats it), drawn with the tiles' own art.
-    if (outfit.accessory?.art.shape.startsWith("glasses")) accessoryIcon(at(0, head - 0.012 * k, 0.376 * k), outfit.accessory, outfit.skin.art.colors.main);
+    if (outfit.accessory?.art.shape.startsWith("glasses")) accessoryIcon(at(faceShift(m.hr) * 0.9, head - 0.012 * k, 0.376 * k), outfit.accessory, outfit.skin.art.colors.main);
     if (friend && outfit.companion) companionIcon(at(-0.42, m.neck + 0.1 + breath, 0.36), outfit.companion);
     c.restore();
   },
