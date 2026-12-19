@@ -66,6 +66,8 @@ export const OVERFLOW_TICKS = Math.round(TICK_HZ * 2.2)
 const POWER_LIFE = Math.round(TICK_HZ * 1.6)
 /** The line a sweep clears down to, below the danger line. */
 const SWEEP_DEPTH = 3.4
+/** What a filled jar starts with: mostly small kinds. */
+const FILL_WEIGHTS = [2, 3, 4, 4, 3, 2, 1]
 
 export type Stats = {
   score: number
@@ -226,7 +228,7 @@ export class Game {
   }
 
   /** The creature set aside while a power is in the dropper. */
-  private waiting: number | null = null
+  waiting: number | null = null
 
   /** Put the held power in the dropper, or take it back out. Whether anything changed. */
   togglePower(): boolean {
@@ -501,33 +503,57 @@ export class Game {
 
   // ─── Setting up ────────────────────────────────────────────────────────────
 
-  /** Creatures already in the jar, settled, before the run starts. Nothing they do scores. */
+  /**
+   * Creatures already in the jar, before the run starts: rained in one by one
+   * until the pile reaches its line, then settled. Nothing they do scores.
+   */
   private fill(count: number): void {
     if (count <= 0) return
     const jar = this.jar
-    let placed = 0
-    let y = jar.depth - 0.6
-    while (placed < count && y > jar.danger + 3.5) {
-      let x = 0.6
-      let rowTall = 0.6
-      while (x < jar.width - 0.6 && placed < count) {
-        const tier = Math.min(6, this.rng.pick([5, 5, 4, 3, 2, 2, 1]))
-        const r = radiusOf(tier)
-        const [lo, hi] = this.spanFor(y - r, r)
-        const cx = Math.max(lo, x + r)
-        if (cx > hi) break
-        this.phys.add(tier, cx, y - r, r)
-        x = cx + r + 0.05
-        rowTall = Math.max(rowTall, r * 2)
-        placed++
-      }
-      y -= rowTall
-    }
-    for (let i = 0; i < TICK_HZ * 2; i++) {
+    // A full stress jar runs close to the line; a half-full daily jar leaves room.
+    const line = jar.danger + (this.stress ? 2.2 : 4)
+    // No merges while it fills: a pile of rain would merge itself down to a few big ones.
+    const settle = () => {
       this.weather()
       this.phys.step()
-      this.resolve()
+    }
+    for (let placed = 0; placed < count; placed++) {
+      const tier = this.rng.pick(FILL_WEIGHTS)
+      const r = radiusOf(tier)
+      const y = line + r
+      const [lo, hi] = this.spanFor(y, r + 0.02)
+      if (!(hi > lo)) break
+      let spot: number | null = null
+      // Wait for the last ones to fall clear; still no room after a second: the pile is at the line.
+      for (let wait = 0; wait < 12 && spot === null; wait++) {
+        for (let k = 0; k < 8 && spot === null; k++) {
+          const x = lo + this.rng.next() * (hi - lo)
+          if (!this.phys.bodies.some((b) => !b.dead && Math.hypot(b.x - x, b.y - y) < b.r + r + 0.05)) spot = x
+        }
+        if (spot === null) for (let i = 0; i < 10; i++) settle()
+      }
+      if (spot === null) break
+      this.phys.add(tier, spot, y, r)
+      for (let i = 0; i < 10; i++) settle()
+    }
+    for (let i = 0; i < TICK_HZ * 2; i++) settle()
+    // Kin left touching would merge on the first tick: one of each pair shrinks a kind
+    // (shrinking never pushes into a neighbour), and the pile settles again.
+    for (let round = 0; round < 6; round++) {
+      let changed = false
+      for (const t of this.phys.touches) {
+        if (t.a.dead || t.b.dead || t.a.tier !== t.b.tier) continue
+        const b = t.a.id > t.b.id ? t.a : t.b
+        if (b.tier === 0) b.dead = true
+        else {
+          b.tier -= 1
+          b.r = b.target = radiusOf(b.tier)
+        }
+        changed = true
+      }
       this.phys.sweep()
+      if (!changed) break
+      for (let i = 0; i < TICK_HZ / 2; i++) settle()
     }
     for (const b of this.phys.bodies) {
       b.age = SETTLE_TICKS

@@ -1,0 +1,333 @@
+#!/usr/bin/env node
+// Every screen fits every frame: a phone held either way, a tablet, a laptop.
+//
+//     node tools/layout.ts          (builds first)
+//
+// Mounts the built game in the development host, as AMP mounts it, in the
+// check's Chromium. Walks the screens a child sees (the title, the jars,
+// today's jar, the Book, each wardrobe shelf, a run with its HUD, a run held
+// by the host's pause, the in-run menu, the full jar with its sweep offer, the
+// moment after a problem, the run's card with the gift, the end) and at each
+// frame size measures, inside the game's frame:
+//
+//   * every control lies wholly inside the frame and inside every box that
+//     clips it, and is at least 44 px each way; no two controls overlap;
+//   * every run of visible text lies inside the frame, inside the box it is
+//     written in (not cut off, not spilling out of a chip, a card or a tile),
+//     and inside the control it belongs to;
+//   * no text is covered by a sibling: no two pieces of text overlap, and no
+//     text lies under a control it is not part of.
+//
+// Text is measured by its own glyph box (a Range), not its element's, so a
+// word wider than its tile is caught. CI's fonts run wider than a Mac's, so a
+// box must hold its text with room to spare: text may come no nearer than
+// SLACK px to the edge of a box that clips it.
+//
+// Prints each screen at each size, and exits 1 if anything fails. A
+// screenshot of each lands in .check/layout/.
+
+import { spawnSync } from "node:child_process"
+import { mkdirSync } from "node:fs"
+import { join } from "node:path"
+import { fileURLToPath } from "node:url"
+
+import { startDevhost } from "../../../devhost/src/server.ts"
+
+const HERE = fileURLToPath(new URL("..", import.meta.url))
+const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
+
+/** The game's frame: phones sideways and upright, small and large, a tablet, a laptop. */
+export const SIZES: readonly (readonly [number, number])[] = [
+  [832, 384],
+  [667, 331],
+  [568, 276],
+  [390, 844],
+  [320, 568],
+  [768, 1024],
+  [1280, 800],
+]
+
+const MIN_TARGET = 44
+/** Room CI's wider fonts need: text keeps this far from a clipping edge, and words grow by this share. */
+const SLACK = { px: 2, grow: 0.06 }
+const SHOTS = join(HERE, ".check", "layout")
+
+type Frame = {
+  evaluate<T, A>(fn: (arg: A) => T, arg: A): Promise<T>
+  evaluate<T>(fn: (() => T) | string): Promise<T>
+  waitForSelector(selector: string, options?: { timeout?: number; state?: "visible" | "attached" | "hidden" }): Promise<unknown>
+  click(selector: string): Promise<void>
+}
+type Page = {
+  goto(url: string): Promise<unknown>
+  frames(): Frame[]
+  mainFrame(): Frame
+  setViewportSize(size: { width: number; height: number }): Promise<void>
+  screenshot(options: { path: string }): Promise<unknown>
+  waitForTimeout(ms: number): Promise<void>
+  evaluate<T>(fn: () => T): Promise<T>
+  waitForFunction(fn: () => unknown, arg?: unknown, options?: { timeout?: number }): Promise<unknown>
+  keyboard: { down(key: string): Promise<void>; up(key: string): Promise<void>; press(key: string): Promise<void> }
+  on(event: "pageerror", listener: (error: Error) => void): void
+  on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
+}
+type Browser = { newContext(options: { viewport: { width: number; height: number } }): Promise<{ newPage(): Promise<Page> }>; close(): Promise<void> }
+
+/** Runs inside the game's frame: what does not fit. */
+function measure(rules: { minTarget: number; slack: number; grow: number }): string[] {
+  const W = window.innerWidth
+  const H = window.innerHeight
+  const shown = (el: Element) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && Number(getComputedStyle(el).opacity) > 0.05
+  const name = (el: Element) => {
+    const label = el.getAttribute("aria-label") ?? el.textContent?.trim() ?? ""
+    return (label || el.className.toString()).replace(/\s+/g, " ").slice(0, 28)
+  }
+  type Box = { l: number; t: number; r: number; b: number }
+  /** The part of the frame an element can show in: the frame, cut by every ancestor that clips. */
+  const clipOf = (el: Element): Box => {
+    let l = 0
+    let t = 0
+    let r = W
+    let b = H
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      const style = getComputedStyle(a)
+      if (style.overflowX === "visible" && style.overflowY === "visible") continue
+      const ar = a.getBoundingClientRect()
+      l = Math.max(l, ar.left)
+      t = Math.max(t, ar.top)
+      r = Math.min(r, ar.right)
+      b = Math.min(b, ar.bottom)
+    }
+    return { l, t, r, b }
+  }
+  const inside = (a: Box, o: Box, pad = 0.5) => a.l >= o.l - pad && a.t >= o.t - pad && a.r <= o.r + pad && a.b <= o.b + pad
+  const boxOf = (r: DOMRect): Box => ({ l: r.left, t: r.top, r: r.right, b: r.bottom })
+  const overlap = (a: Box, c: Box) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 1 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1
+  const px = (n: number) => Math.round(n)
+  const at = (b: Box) => `${px(b.l)},${px(b.t)} to ${px(b.r)},${px(b.b)}`
+  const problems: string[] = []
+
+  // Controls.
+  const controls = [...document.querySelectorAll("button")].filter(shown)
+  for (const el of controls) {
+    const rect = boxOf(el.getBoundingClientRect())
+    const clip = clipOf(el)
+    if (!inside(rect, clip)) problems.push(`clipped  "${name(el)}" at ${at(rect)}, visible box ${at(clip)}`)
+    if (rect.r - rect.l < rules.minTarget - 0.5 || rect.b - rect.t < rules.minTarget - 0.5) problems.push(`small    "${name(el)}" ${px(rect.r - rect.l)}x${px(rect.b - rect.t)}`)
+  }
+  for (let i = 0; i < controls.length; i++) {
+    for (let j = i + 1; j < controls.length; j++) {
+      const a = boxOf((controls[i] as Element).getBoundingClientRect())
+      const c = boxOf((controls[j] as Element).getBoundingClientRect())
+      if (overlap(a, c)) problems.push(`overlap  "${name(controls[i] as Element)}" and "${name(controls[j] as Element)}"`)
+    }
+  }
+
+  // Text, by its glyphs.
+  type Run = { el: Element; box: Box; text: string }
+  const runs: Run[] = []
+  for (const el of document.querySelectorAll("body *")) {
+    if (!shown(el)) continue
+    for (const node of el.childNodes) {
+      if (node.nodeType !== Node.TEXT_NODE || (node.textContent ?? "").trim() === "") continue
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      const r = range.getBoundingClientRect()
+      if (r.width === 0 || r.height === 0) continue
+      // A wider font: the run grows about its middle.
+      const extra = (r.width * rules.grow) / 2
+      const box = { l: r.left - extra, t: r.top, r: r.right + extra, b: r.bottom }
+      runs.push({ el, box, text: (node.textContent ?? "").trim().slice(0, 28) })
+    }
+  }
+  for (const run of runs) {
+    const { el, box, text } = run
+    const clip = clipOf(el)
+    const s = rules.slack
+    if (!inside(box, { l: clip.l + s, t: clip.t, r: clip.r - s, b: clip.b })) problems.push(`text off "${text}" at ${at(box)}, visible box ${at(clip)}`)
+    // Its own element, when that element draws a box (a chip, a pill, a tile).
+    const style = getComputedStyle(el)
+    const boxed = style.backgroundColor !== "rgba(0, 0, 0, 0)" || style.backgroundImage !== "none" || style.boxShadow !== "none"
+    if (boxed && !inside(box, boxOf(el.getBoundingClientRect()), 1)) problems.push(`spills  "${text}" out of its box at ${at(box)}`)
+    // The nearest ancestor that draws a box: a chip, a card, a page of the Book.
+    for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+      const st = getComputedStyle(a)
+      if (st.backgroundColor === "rgba(0, 0, 0, 0)" && st.backgroundImage === "none" && st.boxShadow === "none") continue
+      if (a.classList.contains("screen") || a.classList.contains("menu") || a.classList.contains("hud")) break
+      if (!inside(box, boxOf(a.getBoundingClientRect()), 1)) problems.push(`spills  "${text}" out of "${name(a)}" at ${at(box)}`)
+      break
+    }
+    const owner = el.closest("button")
+    if (owner && !inside(box, boxOf(owner.getBoundingClientRect()), 1)) problems.push(`spills  "${text}" out of "${name(owner)}" at ${at(box)}`)
+    // Covered: a control it is not part of lies over it.
+    for (const c of controls) {
+      if (c.contains(el)) continue
+      if (overlap(box, boxOf(c.getBoundingClientRect()))) problems.push(`covered  "${text}" by "${name(c)}"`)
+    }
+  }
+  for (let i = 0; i < runs.length; i++) {
+    for (let j = i + 1; j < runs.length; j++) {
+      const a = runs[i] as Run
+      const c = runs[j] as Run
+      if (a.el === c.el) continue
+      if (overlap(a.box, c.box)) problems.push(`covered  "${a.text}" and "${c.text}" overlap`)
+    }
+  }
+  // Marks drawn without text must stay inside their control too.
+  for (const el of document.querySelectorAll("button .lock, button .stars, button canvas, button .earn, button .icon, button .price")) {
+    if (!shown(el)) continue
+    const owner = el.closest("button") as Element
+    const rect = boxOf(el.getBoundingClientRect())
+    if (!inside(rect, boxOf(owner.getBoundingClientRect()))) problems.push(`spills  ${el.className.toString() || el.tagName.toLowerCase()} out of "${name(owner)}" at ${at(rect)}`)
+  }
+  return problems
+}
+
+async function main(): Promise<void> {
+  const built = spawnSync("npm", ["run", "build"], { cwd: HERE, encoding: "utf8" })
+  if (built.status !== 0) throw new Error(`the build failed:\n${built.stdout}\n${built.stderr}`)
+
+  mkdirSync(SHOTS, { recursive: true })
+  const { chromium } = (await import(PLAYWRIGHT)) as { chromium: { launch(): Promise<Browser> } }
+  const host = await startDevhost({ gameDir: HERE, port: 0 })
+  const browser = await chromium.launch()
+  const failures: string[] = []
+  let checked = 0
+  try {
+    const [w0, h0] = SIZES[3] as readonly [number, number]
+    const page = await (await browser.newContext({ viewport: { width: w0, height: h0 } })).newPage()
+    page.on("pageerror", (error) => failures.push(`the game threw: ${error.message}`))
+    page.on("console", (message) => {
+      if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)
+    })
+    // The whole frame is the game's, as on the player's page; motion is calm so a still frame is measured.
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=900`)
+    await page.waitForFunction(() => (window as unknown as { devhost?: { state(): { connected: boolean } } }).devhost?.state().connected === true, null, { timeout: 20_000 })
+    const game = () => {
+      const frame = page.frames().find((f) => f !== page.mainFrame())
+      if (!frame) throw new Error("no game frame")
+      return frame
+    }
+    const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
+    /** The pilot plays for the script: "fill" drops at the walls until the jar is full. */
+    const autopilot = (style: string | null) => game().evaluate((v: string | null) => ((globalThis as { dragonjarAutopilot?: unknown }).dragonjarAutopilot = v ?? undefined), style)
+
+    /** Measure the screen as it is now at every size. */
+    const sweep = async (screen: string) => {
+      for (const [width, height] of SIZES) {
+        await page.setViewportSize({ width, height })
+        await page.waitForTimeout(250)
+        const problems = await game().evaluate(measure, { minTarget: MIN_TARGET, slack: SLACK.px, grow: SLACK.grow })
+        await page.screenshot({ path: join(SHOTS, `${screen.replace(/[^a-z]+/g, "-")}-${width}x${height}.png`) })
+        checked += 1
+        const where = `${screen.padEnd(16)} ${`${width}x${height}`.padEnd(9)}`
+        if (problems.length === 0) console.log(`  ok    ${where}`)
+        else {
+          console.log(`  FAIL  ${where}`)
+          for (const p of [...new Set(problems)]) console.log(`          ${p}`)
+          failures.push(`${screen} at ${width}x${height}: ${problems.length}`)
+        }
+      }
+      await page.setViewportSize({ width: w0, height: h0 })
+      await page.waitForTimeout(200)
+    }
+    /** Fill the jar until it overflows. */
+    const overflow = async () => {
+      await autopilot("fill")
+      await game().waitForSelector(".screen.revive, .screen.summary", { timeout: 90_000 })
+      await autopilot(null)
+    }
+
+    await game().waitForSelector(".screen.home .play")
+    await sweep("title")
+
+    await game().click(".home-row .tile:nth-child(1)")
+    await game().waitForSelector(".screen.jars")
+    await sweep("jars")
+    await page.keyboard.press("Escape")
+
+    await game().click(".home-row .tile:nth-child(2)")
+    await game().waitForSelector(".screen.daily")
+    await sweep("today")
+    await page.keyboard.press("Escape")
+
+    await game().click(".home-row .tile:nth-child(3)")
+    await game().waitForSelector(".screen.book")
+    await sweep("book")
+    await page.keyboard.press("Escape")
+
+    await game().click(".home-row .tile:nth-child(4)")
+    await game().waitForSelector(".screen.wardrobe")
+    const shelves = await game().evaluate(() => document.querySelectorAll(".screen.wardrobe [role=tab]").length)
+    for (let i = 0; i < shelves; i++) {
+      await game().click(`.screen.wardrobe [role=tab] >> nth=${i}`)
+      const label = await game().evaluate((n: number) => document.querySelectorAll(".screen.wardrobe [role=tab]")[n]?.textContent?.trim() ?? String(n), i)
+      await sweep(`wardrobe ${label.toLowerCase()}`)
+    }
+    await page.keyboard.press("Escape")
+
+    // A run: the careful pilot plays a while so the jar has creatures and the HUD numbers.
+    await game().click(".screen.home .play")
+    await game().waitForSelector(".hud:not([hidden])")
+    await autopilot("careful")
+    await page.waitForTimeout(6000)
+    await autopilot(null)
+    await page.waitForTimeout(3600)
+    await sweep("run")
+    await host$("pause()")
+    await sweep("run, paused")
+    await host$("resume()")
+    await game().click(".hud-menu")
+    await game().waitForSelector(".menu:not([hidden])")
+    await sweep("menu")
+    await page.keyboard.press("Escape")
+
+    // The jar overflows: the sweep offer. Declined: back to the same card.
+    await overflow()
+    await game().waitForSelector(".revive-card .offer")
+    await sweep("full jar")
+    await host$(`set({ next: "declined" })`)
+    await game().click(".revive-card .offer")
+    await game().waitForSelector(".revive-card .offer", { timeout: 5_000 })
+    // Right: the moment, held by the host's pause while it is measured, then the run goes on.
+    await host$(`set({ next: "correct" })`)
+    await game().click(".revive-card .offer")
+    await game().waitForSelector(".moment-card")
+    await host$("pause()")
+    await sweep("moment")
+    await host$("resume()")
+    await game().waitForSelector(".hud:not([hidden])", { timeout: 5_000 })
+
+    // Runs until a card carries the gift.
+    for (let i = 0; i < 4; i++) {
+      await overflow()
+      if (await game().evaluate(() => document.querySelector(".screen.revive") !== null)) await game().click(".revive-card .secondary, .revive-card .primary")
+      await game().waitForSelector(".screen.summary .result-card")
+      if (await game().evaluate(() => document.querySelector(".result-card .offer") !== null)) break
+      await game().click(".result-card .again")
+      await game().waitForSelector(".hud:not([hidden])")
+    }
+    await game().waitForSelector(".result-card .offer")
+    await sweep("card, gift offer")
+    await host$(`set({ next: "correct" })`)
+    await game().click(".result-card .offer")
+    await game().waitForSelector(".moment-card")
+    await game().click(".moment-card")
+    await game().waitForSelector(".screen.summary .result-card .reward", { timeout: 5_000 })
+    await sweep("card, gift")
+
+    await host$("timeUp()")
+    await game().waitForSelector(".end-card")
+    await sweep("end")
+  } finally {
+    await browser.close()
+    await host.close()
+  }
+  console.log(failures.length === 0 ? `layout: ${checked} screens and sizes, all fit.` : `layout: ${failures.length} of ${checked} do not fit.`)
+  if (failures.length > 0) process.exit(1)
+}
+
+main().catch((error: unknown) => {
+  console.error("[layout] failed", error)
+  process.exit(1)
+})

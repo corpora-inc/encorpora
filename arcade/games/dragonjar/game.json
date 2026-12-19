@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "dragonjar",
+  "version": "0.1.0",
+  "title": "Dragonjar",
+  "pitch": {
+    "child": "Drop squishy critters in a jar. Two alike grow into the next. Hatch a dragon!",
+    "adult": "A merge-drop puzzle: two alike creatures merge into the next of ten, up to a dragon. Four jars with their own physics, goals, a daily jar, a Book to fill."
+  },
+  "play": "endless",
+  "categories": [
+    "puzzle",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 240,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "hat-party": {
+      "price": 120
+    },
+    "hat-flowers": {
+      "price": 150
+    },
+    "hat-beanie": {
+      "price": 200
+    },
+    "hat-wizard": {
+      "price": 300
+    },
+    "hat-crown": {
+      "price": 900
+    },
+    "glass-honey": {
+      "price": 150
+    },
+    "glass-frost": {
+      "price": 200
+    },
+    "glass-starry": {
+      "price": 300
+    },
+    "glass-rainbow": {
+      "price": 600
+    },
+    "trail-hearts": {
+      "price": 100
+    },
+    "trail-bubbles": {
+      "price": 120
+    },
+    "trail-comet": {
+      "price": 250
+    },
+    "trail-rainbow": {
+      "price": 600
+    }
+  },
+  "awards": {},
+  "events": {
+    "run-ended": {
+      "jar": {
+        "type": "enum",
+        "values": [
+          "pantry",
+          "teacup",
+          "moon",
+          "storm",
+          "daily"
+        ]
+      },
+      "score": {
+        "type": "integer",
+        "min": 0,
+        "max": 10000000
+      },
+      "highest": {
+        "type": "integer",
+        "min": 0,
+        "max": 10
+      },
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp"
+  },
+  "burn": "standard"
+}

@@ -20,6 +20,8 @@ export const TICK_HZ = 120
 export const SUBSTEPS = 8
 /** No body moves faster than this (jar units a second): a sliver per substep. */
 export const MAX_SPEED = 34
+/** Two bodies this near count as touching, for a merge: a hair apart is together. */
+const TOUCH_GAP = 0.02
 /** Overlap pushed out this fast at most: a body that grows nudges, never flings. */
 const MAX_SEPARATION = 3.2
 /** Below this closing speed, contacts do not bounce: resting piles stay still. */
@@ -222,8 +224,10 @@ export class Physics {
         }
       }
       // A ball rolls: its turn follows the way it moves, as if on the ground below it.
+      // At rest a creature wobbles back upright, like a toy with a round bottom.
       if (b.touching > 0) b.angle += (b.vx * dt) / b.r
       else b.angle += (b.vx * dt) / b.r / 3
+      if (b.still > REST_TICKS || b.asleep) b.angle *= 0.94
       if (b.angle > Math.PI) b.angle -= Math.PI * 2
       else if (b.angle < -Math.PI) b.angle += Math.PI * 2
     }
@@ -300,7 +304,8 @@ export class Physics {
     if (last) this.touches.length = 0
     for (let i = 0; i < a.length; i++) {
       const p = a[i] as Body
-      const right = p.x + p.r
+      // As far right as a neighbour can start and still count as touching.
+      const right = p.x + p.r + TOUCH_GAP
       for (let j = i + 1; j < a.length; j++) {
         const q = a[j] as Body
         if (q.x - q.r > right) break
@@ -310,7 +315,7 @@ export class Physics {
         const d2 = dx * dx + dy * dy
         if (d2 >= reach * reach) {
           // Near enough to call touching for a merge (a hair apart counts).
-          if (last && d2 < (reach + 0.02) * (reach + 0.02)) this.touches.push({ a: p, b: q })
+          if (last && d2 < (reach + TOUCH_GAP) * (reach + TOUCH_GAP)) this.touches.push({ a: p, b: q })
           continue
         }
         let d = Math.sqrt(d2)
