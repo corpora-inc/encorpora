@@ -323,19 +323,21 @@ async function main(): Promise<void> {
     await game().waitForSelector(".result-card.lost")
     await sweep("out of moves")
 
-    await click(".result-card.lost .primary")
+    // A new endless run, played carelessly until nothing fits; the wave's problem missed.
+    await click(".result-card.lost .round")
+    await game().waitForSelector(".screen.map")
+    await page.keyboard.press("Escape")
+    await click(".tile.endless")
     await game().waitForSelector(".hud:not([hidden])")
     await pilot("careless")
-    await game().waitForSelector(".result-card.stuck, .result-card.lost, .result-card.won", { timeout: 120_000 })
+    await game().waitForSelector(".result-card.stuck .offer", { timeout: 120_000 })
     await pilot(null)
-    if (await game().evaluate(() => document.querySelector(".result-card.stuck .offer") !== null)) {
-      await host$(`set({ next: "incorrect" })`)
-      await click(".result-card .offer")
-      await game().waitForSelector(".moment-card")
-      await host$("pause()")
-      await sweep("moment, missed")
-      await host$("resume()")
-    }
+    await host$(`set({ next: "incorrect" })`)
+    await click(".result-card .offer")
+    await game().waitForSelector(".moment-card")
+    await host$("pause()")
+    await sweep("moment, missed")
+    await host$("resume()")
 
     await host$("timeUp()")
     await game().waitForSelector(".end-card")

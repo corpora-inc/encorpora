@@ -8,7 +8,8 @@ import { test } from "node:test"
 import { SPECIES } from "./creatures.ts"
 import { Game } from "./game.ts"
 import { budgetFor, LEVELS, LEVELS_PER_WORLD, levelSetup, type Proof, shellsFor, WORLDS } from "./levels.ts"
-import { carefulMove } from "./players.ts"
+import { carefulMove, carelessMove } from "./players.ts"
+import { Rng } from "./rng.ts"
 import PROOFS from "./proofs.json" with { type: "json" }
 import { solve } from "./solver.ts"
 
@@ -50,9 +51,22 @@ for (const level of LEVELS) {
   })
 }
 
-test("the first world has no budget: its pools end only when nothing fits", () => {
-  for (const level of LEVELS.filter((l) => l.world === 0)) assert.equal(level.budget, null)
+test("the first world cannot be lost: no budget, and when nothing fits the tide comes in", () => {
   for (const level of LEVELS.filter((l) => l.world > 0)) assert.ok(level.budget !== null)
+  for (const level of LEVELS.filter((l) => l.world === 0)) {
+    assert.equal(level.budget, null)
+    // A careless young player, who drops pieces anywhere, finishes every time.
+    for (let r = 0; r < 12; r++) {
+      const rng = new Rng(500 + r * 7919)
+      const game = new Game(levelSetup(level))
+      for (let i = 0; i < 400 && !game.over; i++) {
+        const m = carelessMove(game, rng)
+        if (!m) break
+        game.playAhead(m[0], m[1], m[2])
+      }
+      assert.equal(game.over, "won", `level ${level.number}, careless run ${r}`)
+    }
+  }
 })
 
 test("every world's friends sleep in its own levels, and each world's levels free all six", () => {

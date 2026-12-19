@@ -150,7 +150,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     lastFrameAt = now
     if (!drew || gap <= 0 || gap > 0.25) return
     frameTime += (gap - frameTime) * 0.1
-    if (frameTime > 1 / 42) {
+    if (frameTime > 1 / 50) {
       slowFor += gap
       fastFor = 0
     } else if (frameTime < 1 / 56) {

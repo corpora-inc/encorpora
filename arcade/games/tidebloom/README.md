@@ -19,8 +19,10 @@ setting up clears that come one after another, not just taking each one.
   - Sunny Shallows: friends asleep in the sand. Rows, then columns, then two
     at once, rocks (cells that are not there, lines run around them), the
     swell. Levels 1 to 3 teach by play: whenever the child waits a couple
-    of seconds, a hand drags a good piece to a good place. There is no move
-    budget in this world at all.
+    of seconds, a hand drags a good piece to a good place. This world cannot be
+    lost: there is no move budget, and when nothing fits the tide comes in
+    by itself and washes three lines clean. `levels.test.ts` proves a
+    careless player finishes every level in it.
   - Coral Garden: coral buds bloom when their cell splashes, and pools of
     every shape (a ring, a heart, a gate, two pools side by side).
   - Barnacle Bay: crusts take a clear to wash away, hard ones two (the first

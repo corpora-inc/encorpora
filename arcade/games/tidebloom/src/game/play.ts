@@ -764,10 +764,10 @@ export class PlayView {
       this.sound.wash(lineCount, result.swell)
       const r = this.cellRect(centre.x + 0.5, centre.y)
       const pts = `+${result.clearPoints}`
-      this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62)
+      this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
       if (lineCount >= 2) {
         const word = lineCount === 2 ? "Double!" : lineCount === 3 ? "Triple!" : "Tidal wave!"
-        this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true)
+        this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true, "word")
       }
     }
     if (result.swellRose && result.swell >= 2) {
@@ -808,6 +808,17 @@ export class PlayView {
     for (const s of result.spawned) {
       const r = this.cellRect(s.x + 0.5, s.y + 0.5)
       this.fx.ripple(r.x, r.y, l.cell * 0.8, "rgba(255,255,255,0.8)", 0.8)
+    }
+    if (result.washed.length > 0) {
+      // Nothing fit: the tide comes in, after the splash has played.
+      const at = last + 0.5
+      result.washed.forEach((c, n) => {
+        const delay = at + n * 0.012
+        last = Math.max(last, delay)
+        this.pops.push({ x: c.x, y: c.y, mat: c.mat, mask: 0, hard: false, delay, life: POP_LIFE, cracked: false })
+      })
+      const cells = result.washed
+      this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(cells) })
     }
     this.busyUntil = this.time + last + 0.3
     if (result.dealt) {
@@ -881,6 +892,11 @@ export class PlayView {
 
   /** A wave washed cells clean: let them burst. */
   showWave(cells: readonly { x: number; y: number }[]): void {
+    this.washNow(cells)
+    this.refresh()
+  }
+
+  private washNow(cells: readonly { x: number; y: number }[]): void {
     const l = this.layout
     cells.forEach((c, n) => {
       const r = this.cellRect(c.x + 0.5, c.y + 0.5)
@@ -892,7 +908,8 @@ export class PlayView {
       })
     })
     this.sound.wash(3, 3)
-    this.refresh()
+    this.layerDirty = true
+    this.dirty = true
   }
 
   // ─── Hints ───────────────────────────────────────────────────────────────

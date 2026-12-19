@@ -75,6 +75,8 @@ export type MoveResult = {
   readonly dealKind: DealKind | null
   /** Friends and pearls that washed in (endless). */
   readonly spawned: readonly (Cell & { readonly kind: number; readonly who: number })[]
+  /** The first world: nothing fit, so the tide washed these cells clean. */
+  readonly washed: readonly (Cell & { readonly mat: number })[]
   readonly over: Over | null
 }
 
@@ -245,6 +247,7 @@ export class Game {
     let dealt = false
     let dealKind: DealKind | null = null
     const spawned: (Cell & { kind: number; who: number })[] = []
+    const washed: (Cell & { mat: number })[] = []
     if (this.goalsMet()) this.over = "won"
     else {
       if (this.tray.every((t) => t === null)) {
@@ -253,7 +256,15 @@ export class Game {
         dealt = true
       }
       if (this.budget !== null && this.moves >= this.budget) this.over = "moves"
-      else if (this.stuck()) this.over = "stuck"
+      else if (this.stuck()) {
+        // The first world cannot be lost: the tide comes in by itself.
+        if (this.gentle && this.mode === "level") {
+          const tray = this.tray.join()
+          washed.push(...this.washIn())
+          if (this.tray.join() !== tray) dealt = true
+        }
+        else this.over = "stuck"
+      }
     }
     return {
       outcome,
@@ -269,6 +280,7 @@ export class Game {
       dealt,
       dealKind,
       spawned,
+      washed,
       over: this.over,
     }
   }
@@ -317,6 +329,13 @@ export class Game {
    * the tray still cannot all be placed, a fair tray washes in.
    */
   wave(): Cell[] {
+    this.revived = true
+    if (this.over === "stuck") this.over = null
+    return this.washIn()
+  }
+
+  /** Three lines wash clean and, if the tray still cannot all be placed, a fair tray washes in. */
+  private washIn(): (Cell & { mat: number })[] {
     const b = this.board
     const g = b.grid
     let best: { axis: "row" | "col"; at: number; n: number } | null = null
@@ -332,7 +351,7 @@ export class Game {
         if (!best || n > best.n) best = { axis, at, n }
       }
     }
-    const washed: Cell[] = []
+    const washed: (Cell & { mat: number })[] = []
     if (best) {
       for (let k = best.at; k < best.at + 3; k++) {
         const across = best.axis === "row" ? b.w : b.h
@@ -341,16 +360,14 @@ export class Game {
           const y = best.axis === "row" ? k : j
           if (!tiles(x, y)) continue
           const i = b.index(x, y)
+          washed.push({ x, y, mat: b.mat[i] as number })
           b.mat[i] = 0
           b.pid[i] = 0
           g.solid[y] = (g.solid[y] as number) & ~(1 << x)
-          washed.push({ x, y })
         }
       }
     }
-    this.revived = true
     this.undoStack.length = 0
-    if (this.over === "stuck") this.over = null
     const pieces = this.tray.filter((t): t is number => t !== null)
     if (pieces.length === 0 || !canPlaceAll(g, pieces)) this.refill()
     if (this.stuck()) this.over = "stuck"
