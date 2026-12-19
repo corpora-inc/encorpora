@@ -145,7 +145,7 @@ export class Bot implements InputSource {
     const rival = RIVALS[cast as Exclude<CastId, "you">]
     if (!rival) throw new Error(`no rival called ${cast}`)
     // The first round's rival ambles: the child should win it, and learn.
-    return new Bot({ mind: rival.mind, skill: rivalSkill(level), seed, child, assist, gentle, ...(gentle ? { pace: 0.7 } : {}) })
+    return new Bot({ mind: rival.mind, skill: rivalSkill(level), seed, child, assist, gentle, ...(gentle ? { pace: 0.55 } : {}) })
   }
 
   save(): unknown {
@@ -276,6 +276,11 @@ export class Bot implements InputSource {
         }
       }
       if (sloppy) u *= range(m.rng, 0.3, 1)
+      // The first round's rival tidies up far away and leaves the jellies near the child to the child.
+      if (o.gentle && o.child >= 0) {
+        const child = state.cs[o.child]
+        if (child && Math.hypot(p.x - child.x, p.y - child.y) < 4.5) continue
+      }
       if (u > bestU) {
         bestU = u
         best = { kind: "grab", piece: p.id }
@@ -533,6 +538,11 @@ export class Bot implements InputSource {
       if (child && inPlay(child) && Math.hypot(child.x - me.x, child.y - me.y) < dashRange(me, CHARGE_FULL) + 2.5) charge = false
     }
     if (len < 1e-6) return { x: 0, y: 0, charge }
+    // The first round's rival dawdles while it is ahead: the child still learning catches up.
+    if (o.gentle && o.child >= 0) {
+      const child = state.cs[o.child]
+      if (child && score(me) + 1 >= score(child)) pace *= 0.3
+    }
     const mag = Math.min(1, pace * (o.pace ?? 1))
     return { x: (tx / len) * mag, y: (ty / len) * mag, charge }
   }

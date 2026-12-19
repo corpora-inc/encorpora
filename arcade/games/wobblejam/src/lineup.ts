@@ -129,7 +129,7 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     critters,
     modifiers,
     ...(hearts !== undefined ? { hearts } : {}),
-    favour: { id: 0, chance: choice.mode === "first" ? 0.5 : Math.max(0, 0.04 + 0.3 * assist) },
+    favour: { id: 0, chance: choice.mode === "first" ? 0.85 : Math.max(0, 0.04 + 0.3 * assist) },
   }
   const against = seats.filter((s) => !s.friend && s.cast !== "wob").map((s) => s.cast)
   const goals = pickGoals({ mode, arena, critters: critters.length, against, tier: choice.mode === "first" ? 0 : tierOf(save) }, rng)

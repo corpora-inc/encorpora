@@ -697,9 +697,10 @@ button:disabled {
   }
   .go {
     min-width: 96px;
+    min-height: 88px;
     padding: 8px 18px;
-    align-self: stretch;
-    border-radius: 24px;
+    align-self: center;
+    border-radius: 28px;
   }
 }
 
@@ -1450,6 +1451,9 @@ button:disabled {
   position: absolute;
   left: 0;
   right: 0;
+  /* As wide as its number, so its pop stays on screen. */
+  width: fit-content;
+  margin: 0 auto;
   top: 30%;
   text-align: center;
   font-weight: 900;

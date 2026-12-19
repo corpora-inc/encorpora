@@ -849,7 +849,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     if (!news || !r) return
     const mode = r.lineup.choice.mode
     const team = mode === "buddies" || mode === "boss" || (mode === "daily" && r.state.cfg.mode === "buddies")
-    const title = news.won ? (mode === "first" ? "You won!" : team ? "Your team won!" : "You won!") : team ? "So close!" : placeWord(news.place)
+    const title = news.won ? (mode === "first" ? "You won!" : team ? "Your team won!" : "You won!") : team || news.of <= 2 ? "So close!" : placeWord(news.place)
     const goals = h(
       "div",
       { class: "goals" },

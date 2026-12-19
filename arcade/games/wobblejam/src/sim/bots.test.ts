@@ -9,7 +9,9 @@ import { Bot, rivalSkill, SAFE_START } from "./bots.ts"
 import { type CastId, RIVAL_ORDER, RIVALS } from "./cast.ts"
 import { HeldInput, Match } from "./match.ts"
 import type { ArenaId } from "./arenas.ts"
-import { COUNT_TICKS, createRound, type Event, type RoundConfig, score, step, TICK_HZ } from "./sim.ts"
+import { botsFor, buildLineup, suggest } from "../lineup.ts"
+import { emptySave } from "../save.ts"
+import { COUNT_TICKS, createRound, type Event, placeOf, type RoundConfig, score, step, TICK_HZ } from "./sim.ts"
 
 type Tally = Record<string, { bonks: number; pins: number; hits: number; grabs: number; steals: number; best: number; splashed: number; onLeader: number; rounds: number }>
 
@@ -222,4 +224,24 @@ test("a bot reads the round and never writes it", () => {
     assert.equal(JSON.stringify(s), before)
     step(s, inputs)
   }
+})
+
+test("the first round: a child who only wanders, stick pushed all the way, still wins more often than not, and Gobbo never bonks", () => {
+  let wins = 0
+  for (let seed = 1; seed <= 20; seed++) {
+    const lineup = buildLineup(emptySave(), suggest(emptySave()), seed * 101)
+    const child = new HeldInput()
+    const m = new Match(
+      createRound(lineup.cfg, lineup.seed),
+      botsFor(lineup).map((b) => b ?? child),
+    )
+    while (m.state.phase !== "done") {
+      const t = m.state.tick / 60
+      child.set({ x: Math.cos(t * 0.9), y: Math.sin(t * 1.3), charge: false })
+      m.tick()
+    }
+    if (placeOf(m.state, 0) === 1) wins += 1
+    assert.equal(m.state.cs[0]?.st.hits, 0)
+  }
+  assert.ok(wins >= 11, `${wins} of 20`)
 })

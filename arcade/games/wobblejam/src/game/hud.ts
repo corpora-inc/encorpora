@@ -187,6 +187,8 @@ export class Hud {
   }
 
   showCount(text: string): void {
+    // Called each frame while counting back in: only a new number pops.
+    if (text === this.count.textContent) return
     this.count.textContent = text
     this.count.classList.remove("pop")
     if (text) {
