@@ -1,0 +1,196 @@
+[
+  {
+    "id": "en-r-l",
+    "target": "en",
+    "categories": [
+      "ɹ",
+      "l"
+    ],
+    "activatesOn": [
+      "r-l-contrast",
+      "r-l-allophonic-split"
+    ],
+    "pairs": [
+      {
+        "a": "rock",
+        "b": "lock"
+      },
+      {
+        "a": "right",
+        "b": "light"
+      },
+      {
+        "a": "read",
+        "b": "lead"
+      },
+      {
+        "a": "arrive",
+        "b": "alive"
+      },
+      {
+        "a": "crowd",
+        "b": "cloud"
+      },
+      {
+        "a": "fry",
+        "b": "fly"
+      },
+      {
+        "a": "pirate",
+        "b": "pilot"
+      },
+      {
+        "a": "correct",
+        "b": "collect"
+      }
+    ],
+    "grade": "A",
+    "refs": [
+      {
+        "source": "HVPT research line (Logan/Lively/Pisoni through 2020s meta-analyses)",
+        "note": "T2, ja-L1 → en"
+      },
+      {
+        "source": "internal corpus: l1-transfer-matrix.md",
+        "locator": "§2.2 JPN row + ge§3.3; KOR row (allophonic split, T4)"
+      }
+    ],
+    "note": "The best-validated perception-training target in the literature; identification format with multi-talker input."
+  },
+  {
+    "id": "en-tense-lax-i",
+    "target": "en",
+    "categories": [
+      "iː",
+      "ɪ"
+    ],
+    "activatesOn": [
+      "vowel-tense-lax",
+      "vowel-hvpt-validated"
+    ],
+    "pairs": [
+      {
+        "a": "sheep",
+        "b": "ship"
+      },
+      {
+        "a": "heat",
+        "b": "hit"
+      },
+      {
+        "a": "seat",
+        "b": "sit"
+      },
+      {
+        "a": "leave",
+        "b": "live"
+      },
+      {
+        "a": "beat",
+        "b": "bit"
+      },
+      {
+        "a": "feel",
+        "b": "fill"
+      }
+    ],
+    "grade": "A",
+    "refs": [
+      {
+        "source": "Wang & Munro 2004",
+        "note": "T2, zh-L1 → en vowels"
+      },
+      {
+        "source": "Flege, Bohn & Jang 1997",
+        "note": "T3, es-L1 → en"
+      },
+      {
+        "source": "internal corpus: l1-transfer-matrix.md",
+        "locator": "§2.2 SIN + ROM rows"
+      }
+    ]
+  },
+  {
+    "id": "en-v-w",
+    "target": "en",
+    "categories": [
+      "v",
+      "w"
+    ],
+    "activatesOn": [
+      "v-w-merger"
+    ],
+    "pairs": [
+      {
+        "a": "vest",
+        "b": "west"
+      },
+      {
+        "a": "vine",
+        "b": "wine"
+      },
+      {
+        "a": "vow",
+        "b": "wow"
+      },
+      {
+        "a": "verse",
+        "b": "worse"
+      },
+      {
+        "a": "vent",
+        "b": "went"
+      }
+    ],
+    "grade": "B",
+    "refs": [
+      {
+        "source": "internal corpus: l1-transfer-matrix.md",
+        "locator": "§2.2 IA row",
+        "note": "T4, hi/ur scope"
+      }
+    ]
+  },
+  {
+    "id": "en-th-s",
+    "target": "en",
+    "categories": [
+      "θ",
+      "s"
+    ],
+    "activatesOn": [
+      "th-substitution"
+    ],
+    "pairs": [
+      {
+        "a": "think",
+        "b": "sink"
+      },
+      {
+        "a": "thin",
+        "b": "sin"
+      },
+      {
+        "a": "mouth",
+        "b": "mouse"
+      },
+      {
+        "a": "thick",
+        "b": "sick"
+      },
+      {
+        "a": "path",
+        "b": "pass"
+      }
+    ],
+    "grade": "C",
+    "refs": [
+      {
+        "source": "internal corpus: l1-transfer-matrix.md",
+        "locator": "§2.2 SLB + SIN rows",
+        "note": "descriptive, no tier attached in corpus — experiment flag"
+      }
+    ],
+    "note": "Substitution pattern is well described but training-effect evidence was not tiered in the corpus; ships flagged."
+  }
+]
