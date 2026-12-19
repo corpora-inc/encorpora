@@ -2,7 +2,7 @@
 // and the quiet difficulty. Pure: a save in, a save and its news out.
 
 import { type Goal, goalMet, type RoundLog } from "./goals.ts"
-import { type ModeId, type SaveData } from "./save.ts"
+import type { ModeId, RivalRecord, SaveData } from "./save.ts"
 import { ARENA_ORDER, type ArenaId } from "./sim/arenas.ts"
 import { type CastId, RIVAL_ORDER } from "./sim/cast.ts"
 import { type Critter, PERKS, type Perk, placeOf, score, type State } from "./sim/sim.ts"
@@ -176,7 +176,8 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   let nemesis = ""
   for (const c of state.cs) {
     if (c.id === child || c.cast === "you" || c.cast === "wob" || c.team === me.team) continue
-    const rec = (save.rivals[c.cast] ??= { beats: 0, lost: 0, met: 0 })
+    save.rivals[c.cast] ??= { beats: 0, lost: 0, met: 0 }
+    const rec = save.rivals[c.cast] as RivalRecord
     rec.met += 1
     const beat = team ? won : placeOf(state, c.id) > place
     if (beat) {
@@ -199,13 +200,15 @@ export function recordRound(save: SaveData, summary: RoundSummary, owned: Readon
   const ranks = RIVAL_ORDER.filter((r) => rankOf(save, r) > (before.ranks.get(r) ?? 1)).map((r) => ({ rival: r, rank: rankOf(save, r) }))
 
   // Records.
-  const a = (save.arenas[summary.arena] ??= { r: 0, w: 0, best: 0 })
+  save.arenas[summary.arena] ??= { r: 0, w: 0, best: 0 }
+  const a = save.arenas[summary.arena] as { r: number; w: number; best: number }
   a.r += 1
   if (won) a.w += 1
   const bestScore = mine > a.best && summary.mode !== "first"
   a.best = Math.max(a.best, mine)
   const modeKey = summary.mode === "first" ? "scramble" : summary.mode
-  const m = (save.modes[modeKey] ??= { r: 0, w: 0 })
+  save.modes[modeKey] ??= { r: 0, w: 0 }
+  const m = save.modes[modeKey] as { r: number; w: number }
   m.r += 1
   if (won) m.w += 1
   const t = save.totals

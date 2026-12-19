@@ -1,6 +1,7 @@
 // Colours of the places, and small drawing helpers shared by the scenery.
 
 import type { ArenaId } from "../sim/arenas.ts"
+import type { Modifier, Perk } from "../sim/sim.ts"
 
 export type Scenery = {
   readonly outsideTop: string
@@ -85,7 +86,7 @@ export function ellipseAt(g: CanvasRenderingContext2D, x: number, y: number, rx:
 }
 
 /** Names of things a child reads, in one place. */
-export const MODE_NAMES: Record<string, string> = {
+export const MODE_NAMES: Record<"first" | "scramble" | "buddies" | "boss" | "splash" | "daily", string> = {
   first: "First round",
   scramble: "Scramble",
   buddies: "Buddies",
@@ -94,7 +95,7 @@ export const MODE_NAMES: Record<string, string> = {
   daily: "Daily",
 }
 
-export const PERK_NAMES: Record<string, string> = {
+export const PERK_NAMES: Record<Perk, string> = {
   sticky: "Sticky tray",
   zoomies: "Zoomies",
   bigbonk: "Big bonk",
@@ -103,7 +104,7 @@ export const PERK_NAMES: Record<string, string> = {
   bouncy: "Bouncy",
 }
 
-export const PERK_LINES: Record<string, string> = {
+export const PERK_LINES: Record<Perk, string> = {
   sticky: "Spill less",
   zoomies: "Run faster",
   bigbonk: "Bonk harder",
@@ -112,7 +113,7 @@ export const PERK_LINES: Record<string, string> = {
   bouncy: "Bounce back",
 }
 
-export const MODIFIER_NAMES: Record<string, string> = {
+export const MODIFIER_NAMES: Record<Modifier, string> = {
   gold: "Gold rain",
   slick: "Slippery",
   giant: "Giants",

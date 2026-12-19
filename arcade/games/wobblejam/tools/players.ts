@@ -141,6 +141,8 @@ function report(profile: Profile, rounds: number, careers: number): void {
     return `${String(from).padStart(2)}-${String(to).padEnd(2)}  win ${String(Math.round((100 * wins) / Math.max(1, rs.length))).padStart(3)}%  place ${place.toFixed(1)} of ${of.toFixed(1)}  keeps a tower ${keep.toFixed(0).padStart(3)} s  help ${assist.toFixed(2)}`
   }
   const firsts = all.map((cr) => cr.find((r) => r.won)?.round ?? 0)
+  // The first round is the lesson against Gobbo; the first real win comes after it.
+  const realFirsts = all.map((cr) => cr.find((r) => r.won && r.round > 1)?.round ?? 0)
   const early = all.flatMap((cr) => cr).reduce((a, r) => a + r.early, 0)
   console.log(`\n${profile.name} (${careers} careers of ${rounds} rounds)`)
   for (const [a, b] of [
@@ -161,6 +163,7 @@ function report(profile: Profile, rounds: number, careers: number): void {
   }
   console.log(`  by mode: ${[...byMode].map(([k, m]) => `${k} ${Math.round((100 * m.w) / m.n)}% of ${m.n}`).join(", ")}`)
   console.log(`  first win in round: ${firsts.join(", ")}`)
+  console.log(`  first win after the lesson, in round: ${realFirsts.join(", ")}`)
   console.log(`  win rate after round 4: ${Math.round((100 * all.flatMap((cr) => cr.filter((r) => r.round > 4)).filter((r) => r.won).length) / Math.max(1, all.flatMap((cr) => cr.filter((r) => r.round > 4)).length))}%`)
   console.log(`  bot bonks or bot splashes on the child in a round's first 20 s: ${early}`)
 }

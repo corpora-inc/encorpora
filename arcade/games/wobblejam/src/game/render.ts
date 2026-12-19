@@ -284,15 +284,18 @@ export class Renderer {
     if (o.kind === "stump") {
       const h = s * 0.55
       g.fillStyle = "#8a5a32"
+      g.strokeStyle = "#5a3618"
+      g.lineWidth = Math.max(1.5, s * 0.05)
       g.beginPath()
       g.ellipse(px, py, r, r * TILT, 0, 0, Math.PI)
       g.lineTo(px - r, py - h)
-      g.ellipse(px, py - h, r, r * TILT, Math.PI, Math.PI, 0, true)
+      g.lineTo(px + r, py - h)
       g.closePath()
       g.fill()
-      g.strokeStyle = "#5a3618"
-      g.lineWidth = Math.max(1.5, s * 0.05)
       g.stroke()
+      g.fillStyle = "rgba(60,30,10,0.25)"
+      g.fillRect(px - r * 0.55, py - h, r * 0.12, h + r * TILT * 0.8)
+      g.fillRect(px + r * 0.3, py - h, r * 0.1, h + r * TILT * 0.9)
       g.fillStyle = "#e8c48a"
       ellipseAt(g, px, py - h, r, r * TILT)
       g.fill()

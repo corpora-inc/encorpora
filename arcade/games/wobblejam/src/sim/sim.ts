@@ -288,11 +288,11 @@ function homeOrder(arena: Arena, n: number): (readonly [number, number])[] {
 
 // ─── Reading a round ─────────────────────────────────────────────────────────
 
-export const valueOf = (k: number) => (k === GOLD ? GOLD_VALUE : 1)
+export const worth = (k: number) => (k === GOLD ? GOLD_VALUE : 1)
 
 export function score(c: Critter): number {
   let n = 0
-  for (const k of c.stack) n += valueOf(k)
+  for (const k of c.stack) n += worth(k)
   return n
 }
 
@@ -349,7 +349,7 @@ export function massOf(c: Critter): number {
 export function leanLimit(c: Critter, state: State): number {
   const n = c.stack.length
   if (n < 12 || state.cfg.modifiers.includes("steady") || c.boss) return Number.POSITIVE_INFINITY
-  return Math.max(0.3, 0.75 - (n - 12) * 0.012)
+  return Math.max(0.3, 0.62 - (n - 12) * 0.012)
 }
 
 /** A bonk's power from ticks wound up: a tap is 0.25, a full wind-up 1. */
@@ -370,7 +370,9 @@ export function sanitize(input: Input | undefined): Input {
     x /= len
     y /= len
   }
-  return { x: Math.round(x * 64) / 64, y: Math.round(y * 64) / 64, charge: input.charge === true }
+  // `+ 0` turns -0 into 0: a tape or a network message cannot tell them apart, so the model must not either.
+  // Toward zero, so the result is never longer than 1 and sanitizing twice changes nothing.
+  return { x: Math.trunc(x * 64) / 64 + 0, y: Math.trunc(y * 64) / 64 + 0, charge: input.charge === true }
 }
 
 export function step(state: State, rawInputs: readonly (Input | undefined)[]): Event[] {
@@ -540,7 +542,7 @@ function move(state: State, arena: Arena, c: Critter, input: Input, events: Even
   const ax = Math.max(-120, Math.min(120, (c.vx - vx0) / DT))
   const ay = Math.max(-120, Math.min(120, (c.vy - vy0) / DT))
   const n = c.stack.length
-  const give = 0.045 * (1 + n / 25) * (c.perk === "zoomies" ? 1.4 : 1)
+  const give = 0.16 * (1 + n / 25) * (c.perk === "zoomies" ? 1.4 : 1)
   c.lvx += (-ax * give - c.lx * 38 - c.lvx * 6.5) * DT
   c.lvy += (-ay * give - c.ly * 38 - c.lvy * 6.5) * DT
   c.lx += c.lvx * DT
@@ -695,7 +697,7 @@ function bonk(state: State, a: Critter, v: Critter, nx: number, ny: number, even
   a.dash = 0
   a.calm = 0
   v.calm = 0
-  if (v.shield > 0 || (v.boss && pow < 0.6)) {
+  if (v.shield > 0 || (v.boss && pow < 0.7)) {
     // Just back in: a bubble, nothing spills. The giant shrugs off anything but a big wind-up.
     a.vx = -nx * 3
     a.vy = -ny * 3
@@ -1129,6 +1131,38 @@ function freeHome(state: State, arena: Arena, c: Critter): [number, number] {
     if (state.cs.every((o) => o === c || !inPlay(o) || Math.hypot(o.x - sx, o.y - sy) > o.r + c.r + 0.4)) return [sx, sy]
   }
   return [c.hx * state.shrink * 0.9, c.hy * state.shrink * 0.9]
+}
+
+// ─── A second chance ─────────────────────────────────────────────────────────
+
+/**
+ * A critter just out of play gets a second chance (the child answered a
+ * problem): its jellies still on their way back come home to its tray, it is
+ * back in Splash Out with one heart, and it pops up next tick at its home
+ * pad, shielded. Like an input, this is a change to the round from outside;
+ * a rooms service would send it as one. False if there is nothing to do.
+ */
+export function revive(state: State, id: number): boolean {
+  const c = state.cs[id]
+  if (!c || state.phase !== "play" || c.out === 0) return false
+  const mine = state.ps.filter((p) => p.from === id && p.wash > 0)
+  c.stack.push(...mine.map((p) => p.k))
+  state.ps = state.ps.filter((p) => !(p.from === id && p.wash > 0))
+  if (c.gone) {
+    c.gone = false
+    c.hearts = 1
+  }
+  c.out = 1
+  return true
+}
+
+/**
+ * The bell comes sooner: at most `seconds` left (the host's time ran out and
+ * gave the open round a short grace). The rush starts as usual if it has not.
+ */
+export function hurry(state: State, seconds: number): void {
+  if (state.cfg.endless || state.phase === "done") return
+  state.left = Math.min(state.left, Math.round(seconds * TICK_HZ))
 }
 
 // ─── Saving and restoring a round ────────────────────────────────────────────

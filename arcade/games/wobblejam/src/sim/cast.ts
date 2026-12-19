@@ -73,7 +73,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
     line: "Grabs every jelly. Never starts a fight.",
     body: body({ r: 0.6, mass: 1.15, speed: 0.92 }),
     mind: mind({ greed: 1.6, aggression: 0.12, fear: 0.6, scavenge: 0.7, grudge: 0.2, memory: 4, cunning: 0, windup: 0.3, counter: 0 }),
-    colors: { body: "#f0a24a", belly: "#ffe1b0", accent: "#c0622a", dark: "#5a2a12" },
+    colors: { body: "#b98258", belly: "#f6e2c6", accent: "#8a5a36", dark: "#4a2a14" },
   },
   fizz: {
     id: "fizz",
@@ -105,7 +105,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
     line: "Sneaks round the side and bonks towers into walls.",
     body: body({ r: 0.52, mass: 0.95, speed: 1.08 }),
     mind: mind({ greed: 0.9, aggression: 0.9, fear: 0.7, scavenge: 1, grudge: 0.5, memory: 6, cunning: 1.5, windup: 0.6, counter: 0.5 }),
-    colors: { body: "#ffd24a", belly: "#fff3c4", accent: "#e0742a", dark: "#5a3208" },
+    colors: { body: "#ff8a3d", belly: "#fff0dc", accent: "#c24a12", dark: "#4a1a04" },
   },
   gloop: {
     id: "gloop",
@@ -127,7 +127,7 @@ export const RIVALS: Record<Exclude<CastId, "you">, Rival> = {
     id: "wob",
     name: "Big Wob",
     line: "The jelly giant. Stomps the ground to shake towers.",
-    body: body({ r: 1.25, mass: 4, speed: 0.72, grip: 0.8 }),
+    body: body({ r: 1.25, mass: 4, speed: 0.72, grip: 0.86 }),
     mind: mind({ greed: 1, aggression: 1.1, fear: 0, scavenge: 0.7, grudge: 0.8, memory: 8, cunning: 0.5, windup: 1, counter: 0 }),
     colors: { body: "#ff6f6f", belly: "#ffd6cc", accent: "#c03a4a", dark: "#4a0c18" },
   },

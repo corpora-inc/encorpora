@@ -59,7 +59,7 @@ export function zoomFor(arena: Arena, frame: Frame): { scale: number; turned: bo
   const { across, down } = arenaAxes(arena, turned)
   // Fit most of the arena, then clamp: at least 13 m across the short side.
   const fit = Math.min(w / (across + 1.5), h / ((down + 2.5) * TILT + 2.2))
-  const readable = Math.min(w, h / TILT) / 13
+  const readable = Math.min(w, h / TILT) / 10.5
   const scale = Math.max(22, Math.min(64, Math.max(fit, Math.min(readable, 44))))
   return { scale, turned }
 }

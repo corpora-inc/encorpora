@@ -38,7 +38,7 @@ import {
   type State,
   standings,
   TICK_HZ,
-  valueOf,
+  worth,
 } from "./sim.ts"
 
 /** How well a mind plays: separate from what it wants. */
@@ -263,7 +263,7 @@ export class Bot implements InputSource {
       const d = Math.hypot(p.x - me.x, p.y - me.y)
       if (d > 14) continue
       if (o.skill.edgeCare > 0.7 && arena.edge !== "wall" && edgeDistance(arena, p.x, p.y, state.shrink) > -0.9) continue
-      let u = (mind.greed * valueOf(p.k)) / (d + 1.5)
+      let u = (mind.greed * worth(p.k)) / (d + 1.5)
       // The child's helpers against the giant leave the jellies to the child.
       if (state.cfg.mode === "boss" && !me.boss && o.child >= 0 && me.team === state.cs[o.child]?.team) u *= 0.35
       if (p.from >= 0 && p.from !== me.id) u *= 1 + mind.scavenge
@@ -294,7 +294,12 @@ export class Bot implements InputSource {
       let u = (0.65 * mind.aggression * (gain + 0.4)) / (d + 3)
       u += Math.min(3, m.grudge[c.id] ?? 0) * 0.12
       if (leader && leader.id === c.id && theirs > mine + 4) u += Math.min(0.8, 0.05 * (theirs - mine)) * (mind.aggression + mind.shadow)
-      if (o.skill.walls && (solidNear(state, c) || (arena.edge !== "wall" && edgeDistance(arena, c.x, c.y, state.shrink) > -2.5))) u += 0.3 * mind.cunning
+      // Snoot's habit: the tallest tower is the one to topple.
+      if (mind.shadow > 0) {
+        if (leader?.id === c.id && theirs > mine) u += 0.3 * mind.shadow
+        else u *= 1 / (1 + 0.4 * mind.shadow)
+      }
+      if ((o.skill.walls || mind.cunning >= 1.2) && (solidNear(state, c) || (arena.edge !== "wall" && edgeDistance(arena, c.x, c.y, state.shrink) > -2.5))) u += 0.45 * mind.cunning
       if (splash && arena.edge !== "wall") u += (edgeDistance(arena, c.x, c.y, state.shrink) + 4) * 0.08 * mind.cunning
       // A big tower of my own: careful.
       u *= 1 / (1 + mine * 0.02 * (1 + mind.fear))
@@ -338,7 +343,13 @@ export class Bot implements InputSource {
     if (me.boss) {
       let near = 0
       for (const c of state.cs) if (c.team !== me.team && inPlay(c) && Math.hypot(c.x - me.x, c.y - me.y) - c.r - me.r < 2.8) near += c.stack.length >= 3 ? 1 : 0
-      m.stomping = near >= 2 || (near === 1 && rand(m.rng) < 0.2)
+      // Not in the first seconds: the stomp reaches all round, and a new child may walk into it.
+      m.stomping = (near >= 2 || (near === 1 && rand(m.rng) < 0.2)) && (o.child < 0 || played >= SAFE_START)
+    }
+
+    // Snoot's habit: with nothing better on, keep close behind the tallest tower.
+    if (mind.shadow > 0 && leader && leader.id !== me.id && leader.team !== me.team && inPlay(leader) && best.kind !== "hunt" && bestU < 0.22 * mind.shadow) {
+      if (Math.hypot(leader.x - me.x, leader.y - me.y) > 3) best = { kind: "roam", x: leader.x - leader.fx * 2.4, y: leader.y - leader.fy * 2.4 }
     }
 
     if (best.kind === "hunt" && (m.goal.kind !== "hunt" || m.goal.target !== best.target)) {
@@ -408,8 +419,9 @@ export class Bot implements InputSource {
         const lead = Math.min(0.5, d / 14)
         let ax = c.x + c.vx * lead - me.x
         let ay = c.y + c.vy * lead - me.y
-        // Come at it from the side away from a wall, to pin it.
-        if (o.skill.walls && me.charge === 0 && d > 2.2) {
+        // Come at it from the side away from a wall, to pin it (the cunning ones).
+        const pinner = o.mind.cunning >= 1.2 || (o.skill.walls && o.mind.cunning >= 0.35)
+        if (pinner && me.charge === 0 && d > 2.2) {
           const solid = solidDirection(state, c)
           if (solid) {
             const px = c.x - solid[0] * 2.4
@@ -437,7 +449,7 @@ export class Bot implements InputSource {
             m.think = Math.round(range(m.rng, 4, 14))
             m.rest = Math.round(Math.max(2.4, 6.5 - o.mind.aggression * 2.6) * TICK_HZ * range(m.rng, 0.7, 1.3))
           }
-        } else if (me.cool === 0 && d < range0 * 0.9 + c.r + 0.8 && me.dash === 0) {
+        } else if (me.cool === 0 && d < range0 * 0.9 + c.r + 0.8 && me.dash === 0 && (o.mind.cunning < 1.2 || m.locked > 4 * TICK_HZ || solidBehind(state, c, (aimX / Math.max(0.01, d)) * 1.5, (aimY / Math.max(0.01, d)) * 1.5, me.id))) {
           charge = true
           tx = aimX
           ty = aimY

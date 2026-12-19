@@ -106,8 +106,8 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     const foes = Math.min(3, met.length - friends)
     const picked = draw(friends + foes, met)
     // Friends are the ones the child knows best; the newcomer plays against.
-    picked.slice(friends).forEach((r) => add(r, 1, rankOf(save, r)))
-    picked.slice(0, friends).forEach((r) => add(r, 0, rankOf(save, r)))
+    for (const r of picked.slice(friends)) add(r, 1, rankOf(save, r))
+    for (const r of picked.slice(0, friends)) add(r, 0, rankOf(save, r))
   } else if (choice.mode === "boss") {
     mode = "boss"
     for (const r of draw(2, met)) add(r, 0, rankOf(save, r))
@@ -116,10 +116,10 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     mode = "splash"
     hearts = 3
     if (ARENAS[arena].edge === "wall") arena = arenaOpen(save, "clouds") && rand(rng) < 0.5 ? "clouds" : "pond"
-    draw(Math.min(4, met.length), met).forEach((r, i) => add(r, i + 1, rankOf(save, r)))
+    for (const [i, r] of draw(Math.min(4, met.length), met).entries()) add(r, i + 1, rankOf(save, r))
   } else {
     const n = Math.min(met.length, save.rounds <= 1 ? 2 : save.rounds === 2 ? 3 : save.rounds < 8 ? 4 : 5)
-    draw(n, met).forEach((r, i) => add(r, i + 1, rankOf(save, r)))
+    for (const [i, r] of draw(n, met).entries()) add(r, i + 1, rankOf(save, r))
   }
 
   const cfg: RoundConfig = {
