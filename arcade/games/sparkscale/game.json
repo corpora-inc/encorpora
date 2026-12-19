@@ -1,0 +1,126 @@
+{
+  "schema": 1,
+  "id": "sparkscale",
+  "version": "0.1.0",
+  "title": "Sparkscale Springs",
+  "pitch": {
+    "child": "Run a hot spring for sooty dragons. Hire otters, build geysers, make friends!",
+    "adult": "An idle builder: sooty dragons line up at a mountain bathhouse and leave sparkling. Open stations, hire otters, burst geysers, move on to new mountains."
+  },
+  "play": "idle",
+  "categories": [
+    "building",
+    "calm",
+    "strategy"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 480,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "boost"
+  ],
+  "skus": {
+    "roof-cherry": {
+      "price": 150
+    },
+    "roof-jade": {
+      "price": 200
+    },
+    "roof-midnight": {
+      "price": 300
+    },
+    "roof-gold": {
+      "price": 900
+    },
+    "lantern-firefly": {
+      "price": 120
+    },
+    "lantern-crystal": {
+      "price": 200
+    },
+    "lantern-star": {
+      "price": 300
+    },
+    "lantern-rainbow": {
+      "price": 600
+    },
+    "pip-rose": {
+      "price": 100
+    },
+    "pip-sun": {
+      "price": 150
+    },
+    "pip-galaxy": {
+      "price": 300
+    },
+    "pip-gold": {
+      "price": 900
+    }
+  },
+  "awards": {},
+  "events": {
+    "visit": {
+      "dragons": {
+        "type": "integer",
+        "min": 0,
+        "max": 1000000000
+      },
+      "bought": {
+        "type": "integer",
+        "min": 0,
+        "max": 100000
+      },
+      "mountain": {
+        "type": "integer",
+        "min": 0,
+        "max": 10000
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "boost"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    },
+    "move": {
+      "mountain": {
+        "type": "integer",
+        "min": 1,
+        "max": 10000
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp",
+    "clip": "media/clip.webm"
+  },
+  "burn": "standard"
+}

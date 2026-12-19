@@ -1,0 +1,11 @@
+{
+  "name": "encorpora/arcade/games/sparkscale",
+  "targets": {
+    "build": {
+      "cache": true,
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
+    }
+  }
+}

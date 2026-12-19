@@ -1,0 +1,151 @@
+{
+  "schema": 1,
+  "id": "wobblejam",
+  "version": "0.1.0",
+  "title": "Wobblejam",
+  "pitch": {
+    "child": "Stack wobbly jellies, bonk towers into walls. Tallest tower at the bell wins!",
+    "adult": "An arena game against bot rivals: stack a jelly tower, bonk others to spill theirs. Five arenas, four modes, a daily challenge, a rivals book."
+  },
+  "play": "rounds",
+  "categories": [
+    "action",
+    "strategy"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [
+    "cartoon-combat",
+    "time-pressure"
+  ],
+  "roundSeconds": 120,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "coat-mint": {
+      "price": 120
+    },
+    "coat-berry": {
+      "price": 150
+    },
+    "coat-sky": {
+      "price": 150
+    },
+    "coat-stripes": {
+      "price": 200
+    },
+    "coat-night": {
+      "price": 300
+    },
+    "coat-gold": {
+      "price": 900
+    },
+    "tray-leaf": {
+      "price": 120
+    },
+    "tray-waffle": {
+      "price": 150
+    },
+    "tray-shell": {
+      "price": 200
+    },
+    "tray-cloud": {
+      "price": 300
+    },
+    "tray-golden": {
+      "price": 900
+    },
+    "top-candle": {
+      "price": 100
+    },
+    "top-star": {
+      "price": 150
+    },
+    "top-pinwheel": {
+      "price": 200
+    },
+    "top-crown": {
+      "price": 600
+    }
+  },
+  "awards": {},
+  "events": {
+    "round-finished": {
+      "mode": {
+        "type": "enum",
+        "values": [
+          "first",
+          "scramble",
+          "buddies",
+          "boss",
+          "splash",
+          "daily"
+        ]
+      },
+      "arena": {
+        "type": "enum",
+        "values": [
+          "green",
+          "bloom",
+          "pond",
+          "clouds",
+          "factory"
+        ]
+      },
+      "place": {
+        "type": "integer",
+        "min": 1,
+        "max": 8
+      },
+      "score": {
+        "type": "integer",
+        "min": 0,
+        "max": 9999
+      },
+      "bonks": {
+        "type": "integer",
+        "min": 0,
+        "max": 999
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp",
+    "clip": "media/clip.webm"
+  },
+  "burn": "standard"
+}
