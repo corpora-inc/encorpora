@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "id": "glowvine",
+  "version": "0.1.0",
+  "title": "Glowvine",
+  "pitch": {
+    "child": "Hold to swing on glowing flowers, let go to fly. Catch moon drops!",
+    "adult": "One-button swinging: hold to catch a glowing bloom, let go to fly. 15 levels in three worlds, an endless mode with a best distance, and a wardrobe."
+  },
+  "play": "levels",
+  "categories": [
+    "action",
+    "calm"
+  ],
+  "bands": [
+    "k-2",
+    "3-5",
+    "6-8"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 45,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest",
+    "revive"
+  ],
+  "skus": {
+    "fur-mint": {
+      "price": 120
+    },
+    "fur-berry": {
+      "price": 150
+    },
+    "fur-sky": {
+      "price": 150
+    },
+    "fur-ember": {
+      "price": 200
+    },
+    "fur-night": {
+      "price": 300
+    },
+    "fur-gold": {
+      "price": 900
+    },
+    "hat-acorn": {
+      "price": 120
+    },
+    "hat-flowers": {
+      "price": 150
+    },
+    "hat-beanie": {
+      "price": 200
+    },
+    "hat-wizard": {
+      "price": 300
+    },
+    "hat-crown": {
+      "price": 900
+    },
+    "glow-rose": {
+      "price": 100
+    },
+    "glow-aqua": {
+      "price": 120
+    },
+    "glow-lilac": {
+      "price": 150
+    },
+    "glow-ember": {
+      "price": 200
+    },
+    "glow-rainbow": {
+      "price": 600
+    }
+  },
+  "awards": {},
+  "events": {
+    "level-finished": {
+      "level": {
+        "type": "integer",
+        "min": 1,
+        "max": 15
+      },
+      "drops": {
+        "type": "integer",
+        "min": 0,
+        "max": 3
+      },
+      "seconds": {
+        "type": "number",
+        "min": 0,
+        "max": 3600
+      }
+    },
+    "endless-run": {
+      "metres": {
+        "type": "integer",
+        "min": 0,
+        "max": 1000000
+      },
+      "revives": {
+        "type": "integer",
+        "min": 0,
+        "max": 9
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest",
+          "revive"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined",
+          "unavailable"
+        ]
+      }
+    }
+  },
+  "stress": true,
+  "media": {
+    "image": "media/card.webp",
+    "clip": "media/clip.webm"
+  },
+  "burn": "standard"
+}
