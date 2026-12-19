@@ -88,6 +88,10 @@ const sessionSchema = z.object({
   /** A problem open over the game: the seconds from the server's answer it
    * still holds the meter stopped. Null: none open. */
   problemHoldSeconds: z.number().int().min(0).nullable(),
+  /** When the tab that holds the session took it, by the server's clock
+   * (ms). Each check-in carries the latest this page has seen. Absent or
+   * null from a server that does not keep it. */
+  heldSince: z.number().nullable().optional(),
 });
 export type MarketSession = z.infer<typeof sessionSchema>;
 
@@ -141,6 +145,10 @@ export const sessionReply = z.object({
   balance: z.number().int().min(0),
 });
 export type SessionReply = z.infer<typeof sessionReply>;
+/** A check-in's answer: `counted: false` when the word changed nothing. */
+const checkInReply = sessionReply.extend({
+  counted: z.boolean().optional(),
+});
 
 const catalogSchema = z.object({
   /** Each item's price in seconds under this learner's values. How an item
@@ -220,6 +228,40 @@ const tab = crypto.randomUUID();
 let said = 0;
 const word = () => ({ tab, seq: ++said });
 
+/** A check-in's word (docs/rewards.md, "Check-ins"): where the learner is
+ * and whether they are there, this tab's place in its order, and the
+ * latest time this page saw the session taken by a tab (`since`, the
+ * view's `heldSince`). A word from another page older than the last
+ * takeover is a late request from a page that has gone on: the server
+ * counts none. */
+export type CheckInWord = {
+  activity: string;
+  active: boolean;
+  tab: string;
+  seq: number;
+  since?: number;
+};
+/** A word, made now: its place in the tab's order is when it was said, not
+ * when its request starts. */
+export function checkInWord(
+  input: { activity: string; active: boolean },
+  since: number | null | undefined,
+): CheckInWord {
+  return { ...input, ...word(), ...(since == null ? {} : { since }) };
+}
+/** The latest time this page saw the session taken (the cached state's
+ * `heldSince`), read as a word is made. */
+export function heldSince(
+  client: QueryClient,
+  session: AuthSession,
+  learnerId: string,
+): number | null {
+  const state = client.getQueryData(
+    rewardsStateOptions(session, learnerId).queryKey,
+  );
+  return (state?.enabled && state.session?.heldSince) || null;
+}
+
 const post = <T>(
   session: AuthSession,
   learnerId: string,
@@ -245,16 +287,41 @@ export const startSession = (
     ...word(),
   });
 
-/** Where the learner is now, and whether they are there. */
-export const checkIn = (
+/** Where the learner is now, and whether they are there. A word that took
+ * no effect because another page took the session after this page last
+ * heard (`counted: false`, with a newer `heldSince`) is said again at once
+ * with what the answer told, if the learner is here and this page has said
+ * nothing since: coming back to an older tab takes the session back
+ * without waiting for the next check-in. */
+export async function checkIn(
   session: AuthSession,
   learnerId: string,
-  input: { activity: string; active: boolean },
-) =>
-  post(session, learnerId, "/session/check-in", sessionReply, {
-    ...input,
-    ...word(),
-  });
+  spoken: CheckInWord,
+): Promise<SessionReply> {
+  const { counted, ...reply } = await post(
+    session,
+    learnerId,
+    "/session/check-in",
+    checkInReply,
+    spoken,
+  );
+  const taken = reply.session?.heldSince;
+  if (
+    counted === false &&
+    spoken.active &&
+    spoken.tab === tab &&
+    spoken.seq === said &&
+    spoken.since !== undefined &&
+    taken != null &&
+    taken > spoken.since
+  )
+    return checkIn(
+      session,
+      learnerId,
+      checkInWord({ activity: spoken.activity, active: true }, taken),
+    );
+  return reply;
+}
 
 /** The learner is not here (the page hidden, or a screen of the market
  * left): said with `keepalive`, so it is sent even as the page goes. Its
@@ -264,6 +331,7 @@ export function checkOut(
   session: AuthSession,
   learnerId: string,
   activity: string,
+  since: number | null,
 ) {
   void keepaliveFetch(`/api/v1${rewardsPath(learnerId)}/session/check-in`, {
     method: "POST",
@@ -271,7 +339,7 @@ export function checkOut(
       "Content-Type": "application/json",
       Authorization: `Bearer ${session.token}`,
     },
-    body: JSON.stringify({ activity, active: false, ...word() }),
+    body: JSON.stringify(checkInWord({ activity, active: false }, since)),
   }).then(
     (response) => {
       if (!response.ok)
