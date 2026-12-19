@@ -23,7 +23,7 @@ import {
   STATIONS,
 } from "../model/economy.ts"
 import { goalProgress, goalText } from "../model/goals.ts"
-import { duration, NAMES, nameAt, short, stepOf } from "../model/numbers.ts"
+import { duration, nameAt, short, stepOf } from "../model/numbers.ts"
 import {
   awayEarnings,
   type BuyId,
@@ -622,7 +622,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         const shown = Math.max(1, lv)
         const period = geyserPeriod(def, shown) / rt.mults.geyserSpeed
         const lump = geyserLump(def, shown) * rt.mults.geyserLump * rt.mults.all
-        setText(info, `Every ${duration(period)}: +${short(lump)} & a rush`)
+        setText(info, `Every ${duration(period)}: +${short(lump)} and a rush`.length > 30 ? `Every ${duration(period)}: +${short(lump)}` : `Every ${duration(period)}: +${short(lump)} and a rush`)
       }
     } else if (area === 3) {
       const def = WINGS[i]
@@ -1101,16 +1101,33 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   let bookPage = 0
-  function showBook(page = bookPage): void {
+  /** Kinds on one page of the book: as many as fit the smallest screen without scrolling. */
+  const BOOK_PER_PAGE = 8
+  let bookAt = 0
+  function showBook(page = bookPage, at = page === bookPage ? bookAt : 0): void {
     bookPage = page
+    bookAt = at
     const s = st()
     const met = metSpecies(s).length
     const shine = sparklingSpecies(s).length
-    const pageTabs = ["Bathers", "Visitors", "Sizes"].map((name, i) => h("button", { class: `tab${i === page ? " on" : ""}`, on: () => showBook(i) }, h("span", { class: "tab-word", text: name })))
+    const pageTabs = ["Bathers", "Visitors", "Sizes"].map((name, i) => h("button", { class: `tab${i === page ? " on" : ""}`, on: () => showBook(i, 0) }, h("span", { class: "tab-word", text: name })))
     let body: HTMLElement
+    let pager: HTMLElement | null = null
     if (page === 2) body = sizeLadder()
     else {
-      const shown = SPECIES.filter((sp) => sp.rare === (page === 1))
+      const all = SPECIES.filter((sp) => sp.rare === (page === 1))
+      const pages = Math.max(1, Math.ceil(all.length / BOOK_PER_PAGE))
+      const on = Math.max(0, Math.min(pages - 1, at))
+      bookAt = on
+      const shown = all.slice(on * BOOK_PER_PAGE, (on + 1) * BOOK_PER_PAGE)
+      if (pages > 1)
+        pager = h(
+          "div",
+          { class: "pager book-pager" },
+          h("button", { class: "page-btn prev", label: "Back a page", disabled: on === 0, on: () => showBook(page, on - 1) }),
+          h("span", { class: "page-num", text: `${on + 1}/${pages}` }),
+          h("button", { class: "page-btn next", label: "Next page", disabled: on === pages - 1, on: () => showBook(page, on + 1) }),
+        )
       const cards = shown.map((sp) => {
         const visits = s.book[sp.id] ?? 0
         const known = visits >= 1
@@ -1127,11 +1144,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           shines ? h("span", { class: "shine-star" }) : null,
         )
       })
-      body = h("div", { class: "book-grid" }, ...cards)
+      // The pager is the grid's last cell, so a page never needs a row of its own.
+      body = h("div", { class: "book-grid" }, ...cards, pager)
     }
     const title = met >= SPECIES.length ? `Dragon Book ✦ ${shine}/${SPECIES.length}` : `Dragon Book ${met}/${SPECIES.length}`
     setSheet("book", h("div", { class: "sheet-card wide-card book-sheet" }, closeX(), h("div", { class: "sheet-head" }, h("h2", { text: title }), h("div", { class: "tabs" }, ...pageTabs)), body))
-    if (page === 2) sheetEl.querySelector(".size-row.here")?.scrollIntoView({ block: "center" })
   }
 
   /** The ladder of big numbers, each a thousand times the last, with the springs' place on it. */
@@ -1139,22 +1156,22 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     const top = Math.max(s.life.earned, s.run.pearls)
     const here = stepOf(top)
-    const rows: HTMLElement[] = []
-    const last = Math.max(NAMES.length - 1, here + 2)
-    for (let i = 1; i <= last; i++) {
-      const name = nameAt(i)
-      const below = nameAt(i - 1).short.trim()
-      rows.push(
-        h(
-          "div",
-          { class: `size-row${i === here ? " here" : i < here ? " past" : ""}` },
-          h("span", { class: "size-num", text: `1${name.short}` }),
-          h("span", { class: "size-word", text: below ? `= 1,000 ${below}` : "= 1,000" }),
-          i === here ? h("span", { class: "size-here" }, pearlIcon(), h("span", { text: short(top) })) : null,
-        ),
-      )
-    }
-    return h("div", { class: "size-ladder" }, ...rows.reverse())
+    // The round the springs are in: K, M, B, T and the eight words, then the words again with a "+".
+    const round = here < 13 ? 0 : Math.floor((here - 5) / 8)
+    const first = round === 0 ? 1 : 5 + round * 8
+    const steps: number[] = []
+    for (let i = first; i < 13 + round * 8; i++) steps.push(i)
+    const chips = steps.map((i) =>
+      h("span", { class: `size-chip${i === here ? " here" : i < here ? " past" : ""}` }, h("span", { class: "size-word", text: nameAt(i).long.replace(/^(thousand|million|billion|trillion)$/, (w) => nameAt(i).short || w) })),
+    )
+    const prev = round > 0 ? nameAt(first - 1).long : ""
+    return h(
+      "div",
+      { class: "size-ladder" },
+      h("p", { class: "size-line", text: round > 0 ? `Each is 1,000 times the one before. ${nameAt(first).long} is 1,000 ${prev}.` : "Each is 1,000 times the one before." }),
+      h("div", { class: "size-chips" }, ...chips),
+      h("p", { class: "size-line" }, h("span", { class: "size-here" }, pearlIcon(), h("span", { text: `Most pearls: ${short(top)}` }))),
+    )
   }
 
   // ─── Nests ─────────────────────────────────────────────────────────────────
@@ -1312,7 +1329,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const brings = next === 1 ? { name: "Nests for friends", icon: picture(18, "keep-pic", (g, sz) => paintNest(g, sz, null)) } : null
     const wingThere = WINGS.findIndex((w) => w.at === next)
     const bringsWing = wingThere >= 0 ? { name: (WINGS[wingThere] as { name: string }).name, icon: picture(18, "keep-pic", (g, sz) => paintWing(g, sz, wingThere)) } : null
-    const newThere = brings ?? bringsWing
+    // Past the garden's places, the high mountains bring new kinds of guest.
+    const guest = SPECIES.find((sp) => sp.from === next && !sp.rare && sp.pool === undefined && next > 10)
+    const bringsGuest = guest ? { name: guest.name, icon: picture(18, "keep-pic", (g, sz) => paintDragon(g, sz, guest, "happy", false)) } : null
+    const newThere = brings ?? bringsWing ?? bringsGuest
     const newLine = newThere ? h("span", { class: "keep new" }, newThere.icon, h("span", { text: `New: ${newThere.name}` })) : null
     if (!canMove(s)) {
       const need = earnedForScales(moveNeed(s.mountain, s.scales))

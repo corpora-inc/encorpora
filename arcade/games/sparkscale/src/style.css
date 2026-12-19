@@ -1807,49 +1807,54 @@ button:disabled {
   background: var(--gold);
 }
 
-/* The ladder of big numbers. */
+/* The ladder of big numbers: one round of it, the springs' place lit. */
 .size-ladder {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 8px;
 }
-.size-row {
+.size-line {
+  margin: 0;
+  padding: 0 4px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.size-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
+  gap: 5px;
+}
+.size-chip {
   display: flex;
   align-items: center;
-  gap: 10px;
-  min-height: 30px;
-  padding: 2px 10px;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 6px;
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 0 0 2px var(--paper-deep) inset;
-  opacity: 0.6;
+  font-weight: 900;
+  font-size: 14px;
+  color: var(--ink-soft);
+  opacity: 0.55;
 }
-.size-row.past {
+.size-chip.past {
   opacity: 1;
+  color: var(--ink);
 }
-.size-row.here {
+.size-chip.here {
   opacity: 1;
+  color: var(--ink);
   background: #fff6d8;
   box-shadow: 0 0 0 3px var(--gold) inset;
-}
-.size-num {
-  min-width: 92px;
-  font-weight: 900;
-  font-size: 16px;
-}
-.size-word {
-  flex: 1;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--ink-soft);
 }
 .size-here {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  color: var(--ink);
   font-weight: 900;
-  font-size: 14px;
-  white-space: nowrap;
 }
 .keep.new {
   font-weight: 900;
@@ -1859,4 +1864,39 @@ button:disabled {
   width: 18px;
   height: 18px;
   flex: none;
+}
+
+/* Four tabs (the garden found) share a narrow panel: the words shrink with it. */
+.tabs {
+  container-type: inline-size;
+}
+.tab {
+  font-size: min(15px, 4.6cqi);
+  padding: 0 2px;
+}
+
+/* Big numbers have long names: on a narrow purse the rate goes under the pearls. */
+.purse {
+  container-type: inline-size;
+}
+@container (max-width: 290px) {
+  .purse-text {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+  .purse-num {
+    font-size: 22px;
+    line-height: 1.05;
+  }
+  .purse-rate {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+}
+.book-pager {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-content: center;
+  gap: 2px 4px;
 }
