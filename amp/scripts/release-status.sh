@@ -59,9 +59,8 @@ later() {
   i=$(index_of "$1")
   [ -n "$i" ] || return 0
   [ "$i" -eq 0 ] || next=$(sha_at $((i - 1)))
-  jq -r --arg s "$1" --arg next "$next" '[.[].sha] | index($s) as $a
-    | (if $next == "" then 0 else index($next) | if . == null then null else . + 1 end end) as $b
-    | if $a == null or $b == null then empty else .[$b:$a] | reverse | .[0:10][] end' <<<"$main"
+  api "repos/$repo/compare/$1...main?per_page=10" |
+    jq -r --arg next "$next" '[.commits[].sha] | (index($next) // length) as $n | .[0:$n][]'
 }
 
 # verdict <sha>: "green", or "red: …", "pending: …", "not run: …"; then a tab

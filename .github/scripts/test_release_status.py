@@ -43,6 +43,7 @@ def responses(head_run, older_run=None):
         'repos/corpora-inc/encorpora/commits?sha=main&per_page=100': [
             commit(HEAD_OF_PUSH, 'feat(uni): pm (#2949)'), commit(AMP, 'feat(amp): aln-pilot (#2948)'),
             commit(OLDER, 'fix(amp): the class header (#2932)')],
+        f'repos/corpora-inc/encorpora/compare/{AMP}...main?per_page=10': {'commits': [{'sha': HEAD_OF_PUSH}]},
         # The queue's run reports `amp-quick`, never `amp`.
         f'repos/corpora-inc/encorpora/actions/runs?head_sha={AMP}&per_page=20': ci(1),
         'repos/corpora-inc/encorpora/check-suites/1/check-runs?filter=latest&per_page=100': checks(
