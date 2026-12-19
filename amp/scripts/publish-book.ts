@@ -10,9 +10,13 @@ import { chromium as rawChromium } from "playwright";
 const chromium = secureChromium(rawChromium, { trustedBuild: true });
 import { bookFor } from "../src/books/catalog.js";
 import { publicationSourceHashes } from "../src/publishing/source-manifest.js";
-import { renderBook } from "../src/publishing/book.js";
+import { installmentLoans } from "../books/installment-loans/book.js";
+import { renderPublication } from "../src/publishing/book.js";
 const options = parsePublishingArgs(process.argv.slice(2));
-const registered = bookFor(options.bookId);
+const registered =
+  options.bookId === installmentLoans.id
+    ? { content: installmentLoans }
+    : bookFor(options.bookId);
 if (!registered) throw new Error(`Unknown registered book: ${options.bookId}`);
 const book = registered.content;
 const output = resolve(options.outputDirectory);
@@ -27,7 +31,11 @@ const sourceHashes = await publicationSourceHashes(
 await run("pdfinfo", ["-v"]);
 await run("pdftotext", ["-v"]);
 await mkdir(output, { recursive: true });
-const html = renderBook(book);
+const { html, pages: publishedPages } = renderPublication(
+  book,
+  options.edition,
+);
+const filename = [book.id, options.edition].filter(Boolean).join("-") + ".pdf";
 await writeFile(resolve(output, "index.html"), html);
 const browser = await chromium.launch({ headless: true });
 try {
@@ -111,23 +119,23 @@ try {
       `Comparison regions use inconsistent physical unit scales: ${comparisonScaleErrors.join(", ")}`,
     );
   await page.pdf({
-    path: resolve(output, `${book.id}.pdf`),
+    path: resolve(output, filename),
     format: "Letter",
     printBackground: true,
     preferCSSPageSize: true,
     tagged: true,
     outline: true,
   });
-  const pdfPath = resolve(output, `${book.id}.pdf`);
+  const pdfPath = resolve(output, filename);
   const { stdout: pdfInfo } = await run("pdfinfo", [pdfPath]);
   const physicalPages = Number(/^Pages:\s+(\d+)/m.exec(pdfInfo)?.[1]);
-  if (physicalPages !== book.pages.length)
+  if (physicalPages !== publishedPages.length)
     throw new Error(`PDF page count mismatch: ${physicalPages}`);
   const { stdout: extractedText } = await run("pdftotext", [pdfPath, "-"], {
     maxBuffer: 8 * 1024 * 1024,
   });
   const normalizedText = extractedText.replace(/\s+/g, " ");
-  const missingTitles = book.pages
+  const missingTitles = publishedPages
     .filter((p) => !normalizedText.includes(p.title.replace(/\s+/g, " ")))
     .map((p) => p.id);
   if (missingTitles.length)
@@ -164,9 +172,10 @@ try {
     JSON.stringify(
       {
         book: book.id,
+        edition: options.edition,
         version: book.version,
         contentSha256: hash(JSON.stringify(book)),
-        pages: book.pages.length,
+        pages: publishedPages.length,
         physicalPdfPages: physicalPages,
         pdfTagged: /^Tagged:\s+yes/m.test(pdfInfo),
         extractedTextCharacters: extractedText.length,
@@ -185,7 +194,7 @@ try {
       2,
     ),
   );
-  console.log(`Published ${book.pages.length} pages to ${output}`);
+  console.log(`Published ${publishedPages.length} pages to ${output}`);
 } finally {
   await browser.close();
 }

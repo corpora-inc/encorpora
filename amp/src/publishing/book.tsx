@@ -1,3 +1,4 @@
+import type { Edition } from "./options.js";
 import { RatioCover } from "./RatioCover.js";
 import { UnitRegionCover } from "./UnitRegionCover.js";
 import { earlyNumberPrintCss } from "./early-number-print.js";
@@ -77,10 +78,12 @@ function Block({
   block: b,
   opening = false,
   taskNumbers,
+  student,
 }: {
   block: BookBlock;
   opening?: boolean;
   taskNumbers: Map<string, number>;
+  student: boolean;
 }) {
   switch (b.kind) {
     case "text":
@@ -141,9 +144,13 @@ function Block({
       return (
         <section className="task" id={b.id}>
           <div className="task-header">
-            <a className="task-label" href={`#solution-${b.id}`}>
-              Try {taskNumbers.get(b.id)}
-            </a>
+            {student ? (
+              <span className="task-label">Try {taskNumbers.get(b.id)}</span>
+            ) : (
+              <a className="task-label" href={`#solution-${b.id}`}>
+                Try {taskNumbers.get(b.id)}
+              </a>
+            )}
             <p>
               <MathText text={b.prompt} />
             </p>
@@ -173,12 +180,44 @@ function Block({
   }
 }
 export function renderBook(book: MathBook): string {
-  validateBook(book);
+  return renderPublication(book).html;
+}
+
+// Validate the whole manuscript before removing a key. Both editions number
+// learner tasks in the same order, and teacher material follows learner pages.
+export function renderPublication(source: MathBook, edition?: Edition) {
+  validateBook(source);
+  const student = edition === "student";
+  let book = source;
+  if (edition) {
+    const learner: MathBook["pages"] = [],
+      notes: MathBook["pages"] = [];
+    for (const page of source.pages) {
+      const teacherOnly = page.kind === "guide" || page.kind === "solutions";
+      if (
+        page.blocks.some((block) =>
+          teacherOnly ? block.kind === "task" : block.kind === "solution",
+        )
+      )
+        throw new Error(
+          "Keep learner tasks and teacher keys on separate pages",
+        );
+      (teacherOnly ? notes : learner).push(page);
+    }
+    if (!learner.length || !notes.length)
+      throw new Error("Paired editions require learner and teacher pages");
+    book = {
+      ...source,
+      title:
+        source.title + (student ? " · Student edition" : " · Teacher edition"),
+      pages: student ? learner : [...learner, ...notes],
+    };
+  }
   const taskNumbers = new Map<string, number>();
   for (const page of book.pages)
     for (const b of page.blocks)
       if (b.kind === "task") taskNumbers.set(b.id, taskNumbers.size + 1);
-  return (
+  const html =
     "<!doctype html>" +
     renderToStaticMarkup(
       <html lang="en">
@@ -199,8 +238,8 @@ export function renderBook(book: MathBook): string {
               {book.version}
             </p>
             <p>
-              Print at actual size on Letter paper. Task labels link to
-              solutions; solution labels return to the task.
+              Print at actual size on Letter paper.
+              {!student && " Task labels link to solutions and back."}
             </p>
           </nav>
           <main>
@@ -231,11 +270,13 @@ export function renderBook(book: MathBook): string {
                           <Block
                             block={block}
                             opening={false}
+                            student={student}
                             taskNumbers={taskNumbers}
                           />
                           <Block
                             block={page.blocks[1]!}
                             opening={false}
+                            student={student}
                             taskNumbers={taskNumbers}
                           />
                         </div>
@@ -245,6 +286,7 @@ export function renderBook(book: MathBook): string {
                         key={i}
                         block={block}
                         opening={page.kind === "opening"}
+                        student={student}
                         taskNumbers={taskNumbers}
                       />
                     );
@@ -261,6 +303,6 @@ export function renderBook(book: MathBook): string {
           </main>
         </body>
       </html>,
-    )
-  );
+    );
+  return { html, pages: book.pages };
 }
