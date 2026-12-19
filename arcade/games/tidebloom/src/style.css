@@ -622,7 +622,7 @@ button:disabled {
 .friend.shimmer::before {
   background: radial-gradient(circle, rgba(255, 226, 140, 0.42), transparent 70%);
 }
-.friend-page {
+.sheet-card.friend-page {
   flex-direction: row;
   align-items: center;
   gap: 16px;
@@ -676,7 +676,7 @@ button:disabled {
   text-wrap: balance;
 }
 @media (max-width: 460px) {
-  .friend-page {
+  .sheet-card.friend-page {
     flex-direction: column;
     text-align: center;
     padding: 22px 22px 22px;
