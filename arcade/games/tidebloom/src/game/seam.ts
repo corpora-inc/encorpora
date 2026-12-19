@@ -42,8 +42,8 @@ export type ShopItem = {
 export type OfferAnswer = {
   readonly kind: Offer
   readonly outcome: ProblemOutcome
-  /** The host added time; the game names no amount. */
-  readonly moreTime: boolean
+  /** Time the host added, shown as time ("+1:00"). */
+  readonly secondsAdded: number
   readonly gift: Item | null
   readonly pearls: number
 }
@@ -292,11 +292,11 @@ export class Seam {
     if (!this.canAsk) return null
     this.asking = true
     let outcome: ProblemOutcome = "unavailable"
-    let moreTime = false
+    let secondsAdded = 0
     try {
       const result = await this.arcade.problems.ask(kind)
       outcome = result.outcome
-      moreTime = result.secondsAdded > 0
+      secondsAdded = Math.max(0, result.secondsAdded)
     } catch (error) {
       console.error("[tidebloom] the problem could not be asked", error)
     } finally {
@@ -317,7 +317,7 @@ export class Seam {
       }
       void this.store()
     }
-    return { kind, outcome, moreTime, gift, pearls }
+    return { kind, outcome, secondsAdded, gift, pearls }
   }
 
   // ─── Ownership and the shop ────────────────────────────────────────────────

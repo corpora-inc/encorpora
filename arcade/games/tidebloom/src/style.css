@@ -1155,6 +1155,23 @@ button:disabled {
     transform: scale(1.22);
   }
 }
+.clock {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 30px;
+  padding: 0 9px 0 5px;
+  border-radius: 999px;
+  background: rgba(255, 248, 230, 0.9);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.hud.wide .clock {
+  order: 5;
+}
 .swell {
   flex: none;
   display: inline-flex;

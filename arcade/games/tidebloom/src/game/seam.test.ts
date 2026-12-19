@@ -316,7 +316,7 @@ test("a clam solved gives the next wardrobe gift and says time was added", async
   assert.equal(seam.pending, "chest")
   const answer = await seam.ask("chest")
   assert.equal(answer?.outcome, "correct")
-  assert.equal(answer?.moreTime, true)
+  assert.equal(answer?.secondsAdded, 30)
   assert.ok(answer?.gift)
   assert.equal(seam.pending, null)
   assert.ok(seam.save.gifts.includes(`${answer.gift.shelf}:${answer.gift.id}`))
@@ -346,7 +346,7 @@ test("a clam missed is spent with no gift; declined or unavailable it stays on o
   answers.ask.push({ outcome: "incorrect", secondsAdded: 20 })
   const missed = await seam.ask("chest")
   assert.equal(missed?.outcome, "incorrect")
-  assert.equal(missed?.moreTime, true)
+  assert.equal(missed?.secondsAdded, 20)
   assert.equal(missed?.gift, null)
   assert.equal(seam.pending, null)
   assert.equal(await seam.ask("chest"), null, "a spent clam is not asked again")
@@ -365,7 +365,7 @@ test("a wave is offered once a puzzle, and every outcome comes back", async () =
     answers.ask.push({ outcome, secondsAdded: outcome === "correct" ? 30 : 0 })
     const answer = await seam.ask("revive")
     assert.equal(answer?.outcome, outcome)
-    assert.equal(answer?.moreTime, outcome === "correct")
+    assert.equal(answer?.secondsAdded, outcome === "correct" ? 30 : 0)
   }
 })
 

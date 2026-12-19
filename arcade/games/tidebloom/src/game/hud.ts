@@ -29,6 +29,8 @@ export class Hud {
   private readonly undoCost: HTMLElement
   private readonly pearls: HTMLElement
   private readonly pearlNum: HTMLElement
+  private readonly clockEl: HTMLElement
+  private readonly clockNum: HTMLElement
   private chips = new Map<GoalKind, { el: HTMLElement; num: HTMLElement; shown: number }>()
   private shownScore = -1
   private scoreTarget = 0
@@ -49,11 +51,13 @@ export class Hud {
     this.undoButton = h("button", { class: "hud-btn undo", label: "Undo", on: actions.undo }, ic("undo", 26), this.undoCost)
     this.pearlNum = h("span", { text: "0" })
     this.pearls = h("div", { class: "pearls", label: "Pearls" }, ic("pearl", 20), this.pearlNum)
+    this.clockNum = h("span", { text: "" })
+    this.clockEl = h("div", { class: "clock", label: "Time left", attrs: { hidden: "" } }, ic("clock", 18), this.clockNum)
     this.root = h(
       "div",
       { class: "hud", attrs: { hidden: "" } },
       h("div", { class: "hud-row" }, menu, this.moves, this.pearls, h("div", { class: "hud-tools" }, this.hintButton, this.undoButton)),
-      h("div", { class: "hud-row2" }, this.goals, this.swell),
+      h("div", { class: "hud-row2" }, this.goals, this.clockEl, this.swell),
     )
   }
 
@@ -82,6 +86,12 @@ export class Hud {
     this.scoreShown = game.score
     this.scoreTarget = game.score
     this.update(game, 0)
+  }
+
+  /** The time left, when the host does not show it; null hides it. */
+  clock(text: string | null): void {
+    this.clockEl.hidden = text === null
+    if (text !== null && this.clockNum.textContent !== text) this.clockNum.textContent = text
   }
 
   hide(): void {

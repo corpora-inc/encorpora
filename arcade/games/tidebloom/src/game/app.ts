@@ -40,6 +40,12 @@ const SHELVES: readonly (readonly [Shelf, string])[] = [
   ["splash", "Splash"],
 ]
 
+/** Seconds as a clock: 75 → "1:15". */
+export function clockText(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_MS = 1300
 
@@ -278,6 +284,9 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   const refreshHud = (dt: number) => {
     if (game) hud.update(game, dt, seam.save.pearls, hintFree(), hintFree())
+    // The host shows the time in its bar; a host that does not, gets it here.
+    const remaining = arcade.clock.remaining
+    hud.clock(arcade.settings.hostClock || remaining === null ? null : clockText(remaining))
   }
 
   function onMove(r: MoveResult): void {
@@ -395,7 +404,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       art,
       h("span", { class: "moment-word", text: word }),
       giftName ? h("span", { class: "moment-gift", text: giftName }) : null,
-      answer.moreTime ? h("span", { class: "more-time" }, ic("clock", 18), h("span", { text: "More time!" })) : null,
+      answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 18), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null,
     )
     hud.hide()
     setScreen("moment", card)
@@ -1268,7 +1277,10 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     if (screen === "wardrobe") showWardrobe()
   })
   arcade.on("problems", () => {
-    if (screen === "result" && lastWin && game?.over === "won") renderWon(true)
+    // An offer shows only while it can be taken.
+    if (screen !== "result" || !game) return
+    if (lastWin && game.over === "won") renderWon(true)
+    else if (game.over === "stuck" && screenEl.querySelector(".result-card.stuck")) showStuck()
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play") say("Almost time!")
