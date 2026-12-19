@@ -65,13 +65,13 @@ export class Grid {
   }
 
   isRock(x: number, y: number): boolean {
-    return ((this.rock[y] as number) >> x) & 1 ? true : false
+    return (((this.rock[y] as number) >> x) & 1) === 1
   }
   isSolid(x: number, y: number): boolean {
-    return ((this.solid[y] as number) >> x) & 1 ? true : false
+    return (((this.solid[y] as number) >> x) & 1) === 1
   }
   isKelp(x: number, y: number): boolean {
-    return ((this.kelp[y] as number) >> x) & 1 ? true : false
+    return (((this.kelp[y] as number) >> x) & 1) === 1
   }
   /** A cell a piece could cover: real, empty, no kelp. */
   isOpen(x: number, y: number): boolean {

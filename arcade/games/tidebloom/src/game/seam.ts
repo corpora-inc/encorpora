@@ -1,0 +1,396 @@
+// The game's side of the kit, apart from the screens: the save and its store,
+// rounds, offers of a problem, pearls, and the wardrobe's shop. No DOM here;
+// seam.test.ts drives it against a fake Arcade in every configuration an
+// adult can choose.
+//
+// Rules this keeps:
+//   * The game is whole with points or problems off. Every item is earned by
+//     play; points only buy one sooner; a clam only gives one sooner.
+//   * A purchase is never lost. Where the host has a record of what was
+//     bought, that record is what the child owns. Where it has none, the save
+//     is stored after a spend until kept, and no spend is offered meanwhile.
+//     No spend is offered where saves are not kept.
+//   * Nothing is stored before the load resolves; the revision never goes down.
+//   * Problems are asked only at a pause: a treasure clam on the card after a
+//     win, and a wave when no piece fits. Never while a piece is in hand.
+//     An offer not taken stays on offer; nothing is reported after time-up.
+
+import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
+import type { LevelRef } from "../core/levels.ts"
+import { emptySave, mergeSaves, readSave, recordDaily, recordWin, type Resume, type SaveData } from "../save.ts"
+import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+
+export type Offer = "chest" | "revive"
+
+/** Wins between offers of a treasure clam. */
+export const CHEST_EVERY = 3
+/** A clam with nothing left to give gives pearls instead. */
+export const CHEST_PEARLS = 5
+/** Endless: a pearl for every so many points. */
+export const POINTS_PER_PEARL = 400
+
+const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+
+export type ShopItem = {
+  readonly item: Item
+  readonly have: boolean
+  /** The host's price, only where a spend could be offered now. */
+  readonly price: number | null
+  readonly action: "wear" | "buy" | null
+}
+
+export type OfferAnswer = {
+  readonly kind: Offer
+  readonly outcome: ProblemOutcome
+  /** The host added time; the game names no amount. */
+  readonly moreTime: boolean
+  readonly gift: Item | null
+  readonly pearls: number
+}
+
+export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+export class Seam {
+  save: SaveData = emptySave()
+  /** This visit, for the end card. */
+  readonly visit = { won: 0, shells: 0, friends: 0, best: 0, daily: 0 }
+
+  private readonly arcade: Arcade
+  private readonly wait: (ms: number) => Promise<void>
+  private revision = 0
+  private loaded = false
+  private readonly loading: Promise<void>
+  private markLoaded: () => void = () => {}
+  private dirty = false
+  private draining: Promise<void> | null = null
+  private readonly unkept = new Set<string>()
+  private roundOpen = false
+  private sinceChest = 0
+  private asking = false
+  private buying = false
+  /** The clam on the results card, not yet opened. */
+  pending: Offer | null = null
+
+  constructor(arcade: Arcade, options: SeamOptions = {}) {
+    this.arcade = arcade
+    this.wait = options.wait ?? sleep
+    this.loading = new Promise<void>((resolve) => {
+      this.markLoaded = resolve
+    })
+  }
+
+  // ─── The save ──────────────────────────────────────────────────────────────
+
+  async load(): Promise<boolean> {
+    let changed = false
+    try {
+      if (!this.arcade.saves.available) return false
+      const loaded = await this.arcade.saves.load()
+      if (!loaded.ok) console.error(`[tidebloom] the save could not be loaded (${loaded.code})`)
+      else if (loaded.save) {
+        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        this.revision = Math.max(this.revision, loaded.save.revision)
+        changed = true
+      }
+    } catch (error) {
+      console.error("[tidebloom] the save could not be loaded", error)
+    } finally {
+      this.loaded = true
+      this.markLoaded()
+    }
+    return changed
+  }
+
+  get isLoaded(): boolean {
+    return this.loaded
+  }
+
+  store(): Promise<void> {
+    if (!this.arcade.saves.available) return Promise.resolve()
+    this.dirty = true
+    if (!this.draining) {
+      this.draining = this.drain().finally(() => {
+        this.draining = null
+      })
+    }
+    return this.draining
+  }
+
+  async settled(): Promise<void> {
+    while (this.draining) await this.draining
+  }
+
+  private async drain(): Promise<void> {
+    await this.loading
+    let tries = 0
+    while (this.dirty) {
+      this.dirty = false
+      const kept = await this.storeOnce()
+      if (kept) {
+        for (const sku of [...this.unkept]) if (kept.own.includes(sku)) this.unkept.delete(sku)
+        tries = 0
+        continue
+      }
+      if (this.unkept.size === 0) return
+      this.dirty = true
+      await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
+      tries += 1
+    }
+  }
+
+  private async storeOnce(): Promise<SaveData | null> {
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const data = JSON.parse(JSON.stringify(this.save)) as SaveData
+        const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
+        if (result.ok) {
+          this.revision = Math.max(this.revision, result.revision)
+          return data
+        }
+        if (result.code !== "stale") {
+          console.error(`[tidebloom] the save was not kept (${result.code})`)
+          return null
+        }
+        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.revision = Math.max(this.revision, result.save.revision)
+      }
+      console.error("[tidebloom] the save was not kept (stale three times)")
+      return null
+    } catch (error) {
+      console.error("[tidebloom] the save was not kept", error)
+      return null
+    }
+  }
+
+  // ─── A puzzle in progress ──────────────────────────────────────────────────
+
+  keepResume(resume: Resume | null): void {
+    this.save.resume = resume
+    void this.store()
+  }
+
+  // ─── Rounds ────────────────────────────────────────────────────────────────
+
+  beginRound(): void {
+    if (this.arcade.over || this.roundOpen) return
+    this.arcade.round.begin()
+    this.roundOpen = true
+  }
+
+  endRound(score: number): void {
+    if (!this.roundOpen) return
+    this.arcade.round.end(score)
+    this.roundOpen = false
+  }
+
+  get inRound(): boolean {
+    return this.roundOpen
+  }
+
+  /** Friends freed join the cove at once, and pearls picked up are kept, whatever ends the puzzle. */
+  bank(friends: readonly number[], pearls: number): void {
+    for (const f of friends) {
+      if (f >= 0 && f < this.save.cove.length) this.save.cove[f] = (this.save.cove[f] ?? 0) + 1
+    }
+    this.visit.friends += friends.length
+    if (pearls > 0) this.save.pearls = Math.min(9999, this.save.pearls + pearls)
+    if (friends.length > 0 || pearls > 0) void this.store()
+  }
+
+  spendPearl(): boolean {
+    if (this.save.pearls < 1) return false
+    this.save.pearls -= 1
+    void this.store()
+    return true
+  }
+
+  /** A level won: keep it, report it, end its round with its shells. */
+  winLevel(level: LevelRef, shells: number, moves: number): { newShells: number; pearls: number } {
+    const result = recordWin(this.save, level.index, shells, moves)
+    const pearls = shells
+    this.save.pearls = Math.min(9999, this.save.pearls + pearls)
+    this.save.resume = null
+    this.visit.won += 1
+    this.visit.shells += result.newShells
+    void this.store()
+    if (!this.arcade.over) this.arcade.report("level-finished", { level: level.number, shells, moves: Math.min(999, moves) })
+    this.endRound(shells)
+    this.sinceChest += 1
+    return { newShells: result.newShells, pearls }
+  }
+
+  /** A level not won (out of moves, no room, or left): its round ends with nothing. */
+  loseLevel(): void {
+    this.save.resume = null
+    void this.store()
+    this.endRound(0)
+  }
+
+  /** An endless run is over. Whether it is a new best, and the pearls it earned. */
+  finishRun(score: number): { best: boolean; pearls: number } {
+    const s = Math.max(0, Math.floor(score))
+    const best = s > this.save.best
+    if (best) this.save.best = s
+    this.save.runs += 1
+    const pearls = Math.floor(s / POINTS_PER_PEARL)
+    this.save.pearls = Math.min(9999, this.save.pearls + pearls)
+    this.save.resume = null
+    this.visit.best = Math.max(this.visit.best, s)
+    void this.store()
+    if (!this.arcade.over) this.arcade.report("endless-run", { points: Math.min(10_000_000, s) })
+    this.endRound(s)
+    return { best, pearls }
+  }
+
+  /** The daily pool won. */
+  winDaily(day: string, shells: number, moves: number): { first: boolean; pearls: number } {
+    const { first } = recordDaily(this.save, day, shells)
+    const pearls = first ? 3 : 0
+    this.save.pearls = Math.min(9999, this.save.pearls + pearls)
+    this.save.resume = null
+    this.visit.daily += 1
+    void this.store()
+    if (!this.arcade.over) this.arcade.report("daily", { shells, moves: Math.min(999, moves) })
+    this.endRound(shells)
+    this.sinceChest += 1
+    return { first, pearls }
+  }
+
+  timeUp(): void {
+    this.pending = null
+  }
+
+  // ─── Offers ────────────────────────────────────────────────────────────────
+
+  get canAsk(): boolean {
+    return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
+  }
+
+  /** After a win: a treasure clam every few wins, if problems can be asked. */
+  offerAfterWin(): Offer | null {
+    this.pending = null
+    if (!this.canAsk || this.sinceChest < CHEST_EVERY) return null
+    this.sinceChest = 0
+    this.pending = "chest"
+    return "chest"
+  }
+
+  /** When no piece fits: whether a wave can be offered (once a puzzle). */
+  canRevive(revived: boolean): boolean {
+    return this.canAsk && !revived
+  }
+
+  dropOffer(): void {
+    this.pending = null
+  }
+
+  /** Ask the host for a problem. `null` if nothing could be asked. A declined chest stays on offer. */
+  async ask(kind: Offer): Promise<OfferAnswer | null> {
+    if (kind === "chest" && this.pending !== "chest") return null
+    if (this.asking || this.arcade.over) return null
+    this.asking = true
+    let outcome: ProblemOutcome = "unavailable"
+    let moreTime = false
+    try {
+      const result = await this.arcade.problems.ask(kind)
+      outcome = result.outcome
+      moreTime = result.secondsAdded > 0
+    } catch (error) {
+      console.error("[tidebloom] the problem could not be asked", error)
+    } finally {
+      this.asking = false
+    }
+    if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
+    // Answered either way, the clam is spent; declined or unavailable, it stays.
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    let gift: Item | null = null
+    let pearls = 0
+    if (outcome === "correct" && kind === "chest") {
+      this.save.chests += 1
+      gift = nextGift(this.save, this.owned())
+      if (gift) this.save.gifts.push(itemKey(gift))
+      else {
+        pearls = CHEST_PEARLS
+        this.save.pearls = Math.min(9999, this.save.pearls + pearls)
+      }
+      void this.store()
+    }
+    return { kind, outcome, moreTime, gift, pearls }
+  }
+
+  // ─── Ownership and the shop ────────────────────────────────────────────────
+
+  owned(): ReadonlySet<string> {
+    const wallet = this.arcade.wallet
+    return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
+  }
+
+  private canSpend(): boolean {
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && !this.arcade.over && !this.buying && this.unkept.size === 0
+  }
+
+  has(item: Item): boolean {
+    return has(this.save, item, this.owned())
+  }
+
+  shop(shelf: Shelf): ShopItem[] {
+    const balance = this.arcade.wallet.balance
+    return ITEMS.filter((i) => i.shelf === shelf).map((item) => {
+      const have = this.has(item)
+      const price = !have && item.sku !== null && this.canSpend() ? this.arcade.wallet.price(item.sku) : null
+      const action = have ? "wear" : price !== null && balance !== null && balance >= price ? "buy" : null
+      return { item, have, price, action }
+    })
+  }
+
+  wearing(shelf: Shelf): string {
+    const id = this.save[shelf]
+    const item = findItem(shelf, id)
+    if (item && this.has(item)) return id
+    return (ITEMS.find((i) => i.shelf === shelf && i.earn === null) as Item).id
+  }
+
+  wear(shelf: Shelf, id: string): boolean {
+    if (this.arcade.over) return false
+    const item = findItem(shelf, id)
+    if (!item || !this.has(item)) return false
+    this.save[shelf] = id
+    void this.store()
+    return true
+  }
+
+  async buy(shelf: Shelf, id: string): Promise<"bought" | "declined" | "insufficient" | "unavailable" | null> {
+    const item = findItem(shelf, id)
+    if (!item?.sku) return null
+    const entry = this.shop(shelf).find((s) => s.item === item)
+    if (entry?.action !== "buy") return null
+    const sku = item.sku
+    this.buying = true
+    try {
+      const result = await this.arcade.wallet.spend(sku)
+      if (!result.ok) return result.code
+      if (!this.save.own.includes(sku)) this.save.own.push(sku)
+      if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
+      this.wear(shelf, id)
+      void this.store()
+      return "bought"
+    } catch (error) {
+      console.error(`[tidebloom] the spend on ${sku} failed`, error)
+      return "unavailable"
+    } finally {
+      this.buying = false
+    }
+  }
+
+  seen(bit: number): boolean {
+    return (this.save.seen & bit) !== 0
+  }
+
+  see(bit: number): void {
+    if (this.seen(bit)) return
+    this.save.seen |= bit
+    void this.store()
+  }
+}
