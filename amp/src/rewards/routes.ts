@@ -70,10 +70,17 @@ export function registerRewardRoutes(
       }),
     );
   });
-  /** What the page is doing now, and whether the learner is there. */
+  /** What the page is doing now, and whether the learner is there; and the
+   * latest time its page has seen the session taken by a tab (`since`, the
+   * view's `heldSince`), so a late word from an older page changes nothing. */
   app.post(`${base}/session/check-in`, (request) => {
     const body = z
-      .strictObject({ activity, active: z.boolean(), ...tab })
+      .strictObject({
+        activity,
+        active: z.boolean(),
+        ...tab,
+        since: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional(),
+      })
       .parse(request.body);
     return withRewards(request, (r) => r.checkIn(body));
   });

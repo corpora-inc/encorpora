@@ -941,6 +941,53 @@ test(
     );
 
     await t.test(
+      "a problem that outlasts the hold costs nothing: the page says away, and the visit stays while it checks in",
+      async () => {
+        const kid = await family("Wanda Fixture", "Wes", { seconds: 3000 });
+        await play(kid);
+        const opened = await openProblem(kid);
+        assert.equal(opened.statusCode, 200, opened.body);
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
+          .balance as number;
+        // A lesson's film and a hard problem: past `games.problemMaxSeconds`
+        // and five minutes more, the page checking in away all along.
+        const over = DEFAULT_VALUES["games.problemMaxSeconds"] + 300;
+        for (let left = over; left > 0; left -= 30) {
+          await ago(kid.learnerId, 30);
+          const still = await checkIn(kid, "game:canyon-run", false);
+          assert.equal(still.statusCode, 200, still.body);
+          assert.ok(still.json().session, `the visit stays (${left} s to go)`);
+          assert.equal(still.json().balance, before, "nothing is spent");
+        }
+        // Answered at last: the visit goes on, and the game's time is
+        // charged again from here.
+        const done = await closeProblem(kid);
+        assert.equal(done.statusCode, 200, done.body);
+        assert.ok(done.json().view.session);
+        await checkIn(kid, "game:canyon-run");
+        await ago(kid.learnerId, 10);
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run")).json().balance,
+          before - 10 * DEFAULT_VALUES["burn.funGame"],
+        );
+        // With no problem open, away still ends the visit past the resume
+        // window: a hidden page keeps nothing alive.
+        for (
+          let left = DEFAULT_VALUES["session.resumeSeconds"] + 30;
+          left > 0;
+          left -= 30
+        ) {
+          await ago(kid.learnerId, 30);
+          await checkIn(kid, "game:canyon-run", false);
+        }
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run", false)).json().session,
+          null,
+        );
+      },
+    );
+
+    await t.test(
       "practice serves a game's problem only while the arcade has one open, in that visit",
       async () => {
         const kid = await family("Yael Fixture", "Yan", { seconds: 2000 });
@@ -1052,6 +1099,110 @@ test(
         const now = (await checkIn(kid, "game:canyon-run")).json()
           .balance as number;
         assert.equal(before - now, 120 * DEFAULT_VALUES["burn.funGame"]);
+      },
+    );
+
+    await t.test(
+      "a late word from an older page never undoes a newer page's: the hub's last tick lands after the game's first",
+      async () => {
+        const kid = await family("Oona Fixture", "Odd", { seconds: 900 });
+        const word = (
+          tab: string,
+          seq: number,
+          activity: string,
+          active: boolean,
+          since?: number | null,
+        ) =>
+          call(
+            "POST",
+            `${rewards(kid.learnerId)}/session/check-in`,
+            kid.parent,
+            {
+              activity,
+              active,
+              tab,
+              seq,
+              ...(since == null ? {} : { since }),
+            },
+          );
+        const held = async () =>
+          (
+            await db.query(
+              "SELECT activity,active,tab_id FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+              [kid.learnerId],
+            )
+          ).rows[0] as { activity: string; active: boolean; tab_id: string };
+        // The hub's page opens the market; its answer says since when it
+        // holds it.
+        const opened = await call(
+          "POST",
+          `${rewards(kid.learnerId)}/session`,
+          kid.parent,
+          { activity: "hub", tab: "hub-page", seq: 1 },
+        );
+        assert.equal(opened.statusCode, 200, opened.body);
+        const first = opened.json().session.heldSince as number | undefined;
+        // Its next tick (the learner is there) is on its way when the game
+        // opens in a newer page, which reads the state as it loads.
+        const read = await call("GET", rewards(kid.learnerId), kid.parent);
+        assert.equal(read.json().session.heldSince, first);
+        // The game loading: away, from a tab that does not hold the
+        // session. Then the game connects: the learner is here, in the
+        // game, and the newer page takes the session.
+        const loading = await word(
+          "game-page",
+          1,
+          "game:canyon-run",
+          false,
+          first,
+        );
+        const here = await word("game-page", 2, "game:canyon-run", true, first);
+        assert.equal(here.statusCode, 200, here.body);
+        assert.equal(here.json().session.activity, "game:canyon-run");
+        // Now the hub's tick lands, said before the game's page took the
+        // session: it changes nothing.
+        const stale = await word("hub-page", 2, "hub", true, first);
+        assert.equal(stale.statusCode, 200, stale.body);
+        assert.deepEqual(await held(), {
+          activity: "game:canyon-run",
+          active: true,
+          tab_id: "game-page",
+        });
+        // Each answer said what it did, and when the session was taken.
+        assert.equal(typeof first, "number");
+        assert.equal(loading.statusCode, 200, loading.body);
+        assert.equal(loading.json().counted, false);
+        assert.equal(here.json().counted, undefined);
+        const taken = here.json().session.heldSince as number;
+        assert.ok(taken >= first!);
+        assert.equal(stale.json().counted, false);
+        assert.equal(stale.json().session.heldSince, taken);
+        // So the game's own words go on counting: paused, the learner is
+        // away (no time spent, and the visit closes past the resume window
+        // as it should, not on the hub's word).
+        const paused = await word(
+          "game-page",
+          3,
+          "game:canyon-run",
+          false,
+          taken,
+        );
+        assert.equal(paused.json().counted, undefined);
+        assert.deepEqual(await held(), {
+          activity: "game:canyon-run",
+          active: false,
+          tab_id: "game-page",
+        });
+        // The hub's page coming back to the screen is a new word: said
+        // after it saw the game's page take the session, it takes it back.
+        const back = await word("hub-page", 3, "hub", true, taken);
+        assert.equal(back.json().session.activity, "hub");
+        assert.deepEqual(await held(), {
+          activity: "hub",
+          active: true,
+          tab_id: "hub-page",
+        });
+        await end(kid);
       },
     );
 

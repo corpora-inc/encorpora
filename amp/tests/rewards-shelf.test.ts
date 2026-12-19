@@ -5,7 +5,14 @@
  * that keeps the game in its own directory.
  */
 import assert from "node:assert/strict";
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { GAME_SANDBOX, gamePolicy } from "../src/arcade-kit/host.ts";
@@ -135,6 +142,40 @@ test("a shelf that is configured and missing stops the start; none configured, o
     } as never),
     /absolute path/,
   );
+});
+
+test("the image's shelf with no games (a build without the arcade context) starts the arcade with none", async () => {
+  // Byte for byte what the Dockerfile's arcade-shelf stage writes then.
+  const directory = mkdtempSync(join(tmpdir(), "amp-arcade-empty-"));
+  writeFileSync(
+    join(directory, "shelf.json"),
+    '{\n  "schema": 1,\n  "games": []\n}\n',
+  );
+  try {
+    // Named in the image, with rewards offered nowhere: never read.
+    assert.equal(
+      await arcadeShelf({ AMP_ARCADE_SHELF: directory }, undefined),
+      undefined,
+    );
+    // With rewards offered: read, and no game, so the arcade says new games
+    // are on their way.
+    const shelf = await arcadeShelf({ AMP_ARCADE_SHELF: directory }, {
+      kind: "all",
+    } as never);
+    assert.deepEqual(shelf?.games, []);
+    const app = await serving(directory);
+    try {
+      const response = await app.inject({
+        method: "GET",
+        url: `/api/arcade/any-game/${"a".repeat(20)}/index.html`,
+      });
+      assert.equal(response.statusCode, 404);
+    } finally {
+      await app.close();
+    }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 
 test("a shelf path names one file of one build, or nothing", () => {

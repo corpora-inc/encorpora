@@ -29,7 +29,7 @@ import {
 } from "../practice-overlay";
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
 import { logAhead } from "../../lib/ahead";
-import { hostServices, showWhenLoaded } from "./host";
+import { hereInGame, hostServices, showWhenLoaded } from "./host";
 import { useGameSound } from "./sound";
 import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
@@ -54,12 +54,12 @@ import styles from "./Game.module.css";
  * the bar and not waiting on a spend's yes. Loading, a game that never
  * started, the bar's pause and a hidden page are checked in as away, which
  * the server charges nothing for (and closes the visit after its resume
- * window). While a practice problem is open the page stays "here", so the
- * visit does not lapse, and the server holds the meter stopped from the
- * problem's opening (`games.problemMaxSeconds` at most). The server does
- * not take the page's word for more than that: "here" spends the
- * learner's own time, within the bank, the day's limit and the lapse
- * window it keeps itself.
+ * window). While a practice problem is open the page says away too, so the
+ * game's rate is never charged however long the problem takes; the server
+ * keeps the visit while a page with a problem open goes on checking in.
+ * The server does not take the page's word for more than that: "here"
+ * spends the learner's own time, within the bank, the day's limit and the
+ * lapse window it keeps itself.
  */
 export function GameScreen() {
   const { learnerId, gameId } = useParams({ strict: false }) as {
@@ -101,13 +101,19 @@ function GameStage({
   const sound = useGameSound(learnerId);
   const visible = usePageVisible();
   const view = useMarketSession(learnerId, `game:${game.id}`, {
-    active: phase === "playing" && !held && !asking,
+    active: hereInGame({
+      phase,
+      held,
+      asking: !!asking,
+      problem: !!problem,
+    }),
     held: meterHeld,
   });
   const frame = useRef<HTMLDivElement>(null);
   // The turned screen holds AMP's own sheets over the game.
   const [screen, setScreen] = useState<HTMLDivElement | null>(null);
   const kit = useRef<ArcadeSession | null>(null);
+  const flushSave = useRef<(() => void) | null>(null);
 
   // What the kit's callbacks read now, not as they were at mount.
   const latest = useRef({ view, sound: sound.on });
@@ -133,31 +139,33 @@ function GameStage({
     const container = frame.current;
     if (!container) return;
     const on = latest.current.view.on;
+    const services = hostServices({
+      calls: gameCalls(session, learnerId, game.id),
+      points,
+      // Practice's problem over the paused game. Its code is preloaded
+      // as the game connects; one that cannot load is no problem to
+      // show, and the game is told so rather than left waiting.
+      askProblem: (sessionId) =>
+        showWhenLoaded(
+          preloadPracticeProblemOverlay,
+          () =>
+            new Promise<PracticeOverlayOutcome>((done) =>
+              setProblem({ sessionId, done }),
+            ),
+        ),
+      confirmSpend: (sku) =>
+        new Promise<boolean>((answer) => setAsking({ sku, answer })),
+      onBank: () => void invalidateRewards(client, session, learnerId),
+      onView: (view) => putSession(client, session, learnerId, view),
+      holdMeter: setMeterHeld,
+      // Finished, or quit from inside the game: the arcade takes the
+      // screen back.
+      onEnded: () => toArcade(),
+    });
+    flushSave.current = services.flushSave;
     const kitSession = createSession({
       manifest,
-      services: hostServices({
-        calls: gameCalls(session, learnerId, game.id),
-        points,
-        // Practice's problem over the paused game. Its code is preloaded
-        // as the game connects; one that cannot load is no problem to
-        // show, and the game is told so rather than left waiting.
-        askProblem: (sessionId) =>
-          showWhenLoaded(
-            preloadPracticeProblemOverlay,
-            () =>
-              new Promise<PracticeOverlayOutcome>((done) =>
-                setProblem({ sessionId, done }),
-              ),
-          ),
-        confirmSpend: (sku) =>
-          new Promise<boolean>((answer) => setAsking({ sku, answer })),
-        onBank: () => void invalidateRewards(client, session, learnerId),
-        onView: (view) => putSession(client, session, learnerId, view),
-        holdMeter: setMeterHeld,
-        // Finished, or quit from inside the game: the arcade takes the
-        // screen back.
-        onEnded: () => toArcade(),
-      }),
+      services,
       settings: {
         sound: latest.current.sound,
         reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -211,8 +219,14 @@ function GameStage({
     const measure = () =>
       kitSession.setSettings({ safeArea: safeArea(container) });
     window.addEventListener("resize", measure);
+    // A save the game made waits a few seconds (features/games/host.ts):
+    // a closing page sends it at once.
+    window.addEventListener("pagehide", services.flushSave);
     return () => {
       window.removeEventListener("resize", measure);
+      window.removeEventListener("pagehide", services.flushSave);
+      services.flushSave();
+      flushSave.current = null;
       kit.current = null;
       mounted.dispose();
     };
@@ -243,12 +257,14 @@ function GameStage({
     if (!current) return;
     if (held) current.pause("host");
     else current.resume("host");
+    if (held) flushSave.current?.();
   }, [held]);
   useEffect(() => {
     const current = kit.current;
     if (!current) return;
     if (visible) current.resume("hidden");
     else current.pause("hidden");
+    if (!visible) flushSave.current?.();
   }, [visible]);
   useEffect(() => {
     kit.current?.setSettings({ sound: sound.on });

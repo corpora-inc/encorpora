@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,16 +13,20 @@ import { Meter } from "../../ui/Meter";
 import { useErrorToast } from "../../ui/useErrorToast";
 import {
   checkIn,
+  checkInWord,
   checkOut,
   endSession,
+  heldSince,
   invalidateRewards,
   putSession,
   rewardsStateOptions,
   startSession,
+  type CheckInWord,
   type RewardsOn,
 } from "./api";
 import {
   carriedPractice,
+  isMarketScreen,
   marketPath,
   PRACTICE_FROM,
   practiceReturn,
@@ -150,8 +154,7 @@ export function useMarketSession(
     practiceReturn(previousEntry(historyState), learnerId);
 
   const tick = useMutation({
-    mutationFn: (input: { activity: string; active: boolean }) =>
-      checkIn(session, learnerId, input),
+    mutationFn: (word: CheckInWord) => checkIn(session, learnerId, word),
     onSuccess: (reply) => putSession(client, session, learnerId, reply),
     onError: (error) => {
       console.error("A market check-in failed", error);
@@ -161,7 +164,14 @@ export function useMarketSession(
         void invalidateRewards(client, session, learnerId);
     },
   });
-  const send = tick.mutate;
+  // The word is made as it is said, so its place in the tab's order is
+  // this moment's, whenever the request starts.
+  const mutate = tick.mutate;
+  const send = useCallback(
+    (input: { activity: string; active: boolean }) =>
+      mutate(checkInWord(input, heldSince(client, session, learnerId))),
+    [mutate, client, session, learnerId],
+  );
   const sessionId = open?.id ?? null;
   const every = open?.checkInSeconds ?? null;
   // The server is an outside system: a check-in now (a new place, the page
@@ -170,28 +180,38 @@ export function useMarketSession(
   useEffect(() => {
     if (!sessionId || !every) return;
     if (active) send({ activity, active });
-    else checkOut(session, learnerId, activity);
+    else
+      checkOut(
+        session,
+        learnerId,
+        activity,
+        heldSince(client, session, learnerId),
+      );
     const id = window.setInterval(
       () => send({ activity, active }),
       every * MS_PER_SECOND,
     );
     return () => window.clearInterval(id);
-  }, [sessionId, every, activity, active, send, session, learnerId]);
-  // Leaving this screen of the market (for practice, or another screen,
-  // which says where the learner is next): the learner is not here. Keyed
-  // on there being a session, not on its id, so a session split at
-  // midnight or by an adult's change goes on without a word between. Said
-  // by the tab's sign-in as it is when the screen goes: practice on a
+  }, [sessionId, every, activity, active, send, session, learnerId, client]);
+  // Leaving the market (for practice, or anywhere else): the learner is not
+  // here. Keyed on there being a session, not on its id, so a session split
+  // at midnight or by an adult's change goes on without a word between.
+  // Said by the tab's sign-in as it is when the screen goes: practice on a
   // handed device is the learner's own, and the screen's may have ended
-  // with it. Signed out, there is no one to say it.
+  // with it. Signed out, there is no one to say it. Another screen of this
+  // learner's market (the arcade to a game, a game back to the arcade)
+  // says where the learner is in its first word: this screen says nothing,
+  // so a game never opens behind a word that the learner left.
   const inSession = sessionId !== null;
   useEffect(() => {
     if (!inSession) return;
     return () => {
+      if (isMarketScreen(router.state.location.pathname, learnerId)) return;
       const now = client.getQueryData(sessionOptions.queryKey);
-      if (now) checkOut(now, learnerId, activity);
+      if (now)
+        checkOut(now, learnerId, activity, heldSince(client, now, learnerId));
     };
-  }, [inSession, client, learnerId, activity]);
+  }, [inSession, client, learnerId, activity, router]);
 
   // When this device's count reaches zero, ask the server at once rather
   // than at the next check-in.
