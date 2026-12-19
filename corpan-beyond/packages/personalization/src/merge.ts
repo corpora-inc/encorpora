@@ -55,6 +55,9 @@ export interface MergedAction {
   /** The max-weight donor for this property. */
   donor: LanguageCode;
   donorGroup: string;
+  /** True when the source property named this donor explicitly; a scoped
+   * finding outranks a group default at equal weight (specificity law). */
+  memberScoped: boolean;
   weight: number;
   grade: TransferProperty["grade"];
   shipMode: ShipMode;
@@ -202,6 +205,7 @@ export function mergeProfile(
         engines: property.engines,
         donor: donor.code,
         donorGroup: cell.l1,
+        memberScoped: property.members !== undefined,
         weight,
         grade: property.grade,
         shipMode: mayShipAsDefault(property.grade) ? "default" : "experiment-flag",

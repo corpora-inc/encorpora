@@ -1,0 +1,88 @@
+{
+  "id": "en-articles",
+  "feature": "articles",
+  "target": "en",
+  "version": "0.1.0",
+  "variants": [
+    {
+      "id": "full",
+      "summary": "Full article module: definiteness concept, a/the/zero forms, and generic vs definite mapping drills at full strength.",
+      "activatesOn": [
+        "articles",
+        "articles-absent",
+        "article-omission",
+        "articles-fluctuation",
+        "article-fluctuation",
+        "articles-tense-absent",
+        "articles-partial-analogues"
+      ],
+      "grade": "A",
+      "refs": [
+        {
+          "source": "Ko, Ionin & Wexler 2010",
+          "note": "T3, ko-L1 → en",
+          "locator": "doi:10.1162/ling.2010.41.2.213"
+        },
+        {
+          "source": "Trenkic 2007",
+          "note": "T4, article omission for article-less L1s"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 — articles are the headline deficit across article-less L1 groups"
+        }
+      ]
+    },
+    {
+      "id": "reduced",
+      "summary": "Article semantics transfer from the L1; run the module reduced, drilling generic contexts and residual mismatches only.",
+      "activatesOn": [
+        "articles-transfer",
+        "el-articles"
+      ],
+      "grade": "A",
+      "refs": [
+        {
+          "source": "Ionin, Zubizarreta & Maldonado 2008",
+          "note": "T3"
+        },
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 ROM row — residual errors confined to generic contexts; GSI row (el)"
+        }
+      ]
+    },
+    {
+      "id": "concept-bridge",
+      "summary": "A definiteness concept exists in the L1 (suffixed or clitic article); teach English article forms as a mapping, not a new concept.",
+      "activatesOn": [
+        "bg-article-concept",
+        "ar-definiteness-concept"
+      ],
+      "grade": "C",
+      "refs": [
+        {
+          "source": "internal corpus: l1-transfer-matrix.md",
+          "locator": "§2.2 SLB row (bg) + GSI row (ar)",
+          "note": "contrastive inference; flag, not default"
+        }
+      ]
+    }
+  ],
+  "reExposure": {
+    "activatesOn": [
+      "article-gains-decay"
+    ],
+    "policy": "aggressive-spaced-re-exposure",
+    "refs": [
+      {
+        "source": "Umeda et al. 2019",
+        "note": "T2/T3 — explicit article instruction gains are only partially retained"
+      },
+      {
+        "source": "internal corpus: l1-transfer-matrix.md",
+        "locator": "§2.2 JPN row"
+      }
+    ]
+  }
+}
