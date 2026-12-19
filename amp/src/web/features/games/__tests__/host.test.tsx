@@ -335,15 +335,20 @@ const kitSession = (services: HostServices) =>
 /** A server's saves: a store over a stale revision is refused with the
  * newer one, as `PUT /save` does. */
 function saveServer() {
-  let save: { data: unknown; revision: number } = {
+  let save: { data: Json; revision: number } = {
     data: { frame: -1 },
     revision: 3,
   };
-  const store = async (input: { data: unknown; base: number }) => {
-    if (input.base !== save.revision)
-      return { ok: false as const, code: "stale" as const, save };
-    save = { data: input.data, revision: save.revision + 1 };
-    return { ok: true as const, revision: save.revision };
+  const store = async (input: {
+    data: unknown;
+    base: number;
+  }): Promise<
+    | { ok: true; revision: number }
+    | { ok: false; code: "stale"; save: { data: Json; revision: number } }
+  > => {
+    if (input.base !== save.revision) return { ok: false, code: "stale", save };
+    save = { data: input.data as Json, revision: save.revision + 1 };
+    return { ok: true, revision: save.revision };
   };
   return {
     storeSave: vi.fn(store),

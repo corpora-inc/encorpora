@@ -512,15 +512,13 @@ export class RewardStore {
    * learner's own record holds for today and yesterday (their days, the
    * measure the time reports use: `amp_active_days`, credited by the page's
    * heartbeat), less those already counted. They are paid only as far as
-   * answers carry them: each answer since minutes were last counted (this
-   * one included) pays for at most `integrity.activeMinutesPerAnswer`, one
-   * at a guess's pace counts `integrity.paceMultiplier` of an answer, and
-   * while the guessing floor trips what is paid is times
-   * `integrity.accuracyMultiplier`, as a right answer's pay is. Minutes past
-   * that are counted and never paid: time with no answers earns nothing,
-   * then or later. One row per day and count reached (`<day>#<minutes>`),
-   * so a retry pays nothing twice; minutes counted while the bank was full
-   * pay 0 and are not paid later either.
+   * answers carry them (`carriedSeconds`, in whole minutes rounded up at
+   * each payment); while the guessing floor trips, what is paid is times
+   * `integrity.accuracyMultiplier`, as a right answer's pay is. Minutes the
+   * answers do not carry are counted and never paid: time with no answers
+   * earns nothing, then or later. One row per day and count reached
+   * (`<day>#<minutes>`), so a retry pays nothing twice; minutes counted
+   * while the bank was full pay 0 and are not paid later either.
    */
   private async payActiveTime(
     context: RewardContext,
@@ -549,9 +547,9 @@ export class RewardStore {
     ).rows as { day: string; minutes: number; paid: number }[];
     const fresh = days.filter(({ minutes, paid }) => minutes > paid);
     if (fresh.length === 0) return 0;
-    let carried = Math.floor(
-      (await this.answeredWork(values, today)) *
-        values["integrity.activeMinutesPerAnswer"],
+    // Whole minutes, rounded up: the child's way.
+    let carried = Math.ceil(
+      Math.floor(await this.carriedSeconds(values, today)) / SECONDS_PER_MINUTE,
     );
     const rate =
       answer.source === "app" &&
@@ -585,26 +583,33 @@ export class RewardStore {
     return earned;
   }
   /**
-   * The answers since active minutes were last counted (from the start of
-   * yesterday, the learner's day): each counts one, or
-   * `integrity.paceMultiplier` at a guess's pace (`integrity.paceSeconds`
-   * from its problem or the answer before it, the floors' own measure). The
-   * day's start is worked out once, so the read is a range of
-   * `amp_attempts_recent_idx`.
+   * The seconds of practice the answers since minutes were last counted
+   * (this one included; from the start of yesterday, the learner's day)
+   * carry: each, the time since the answer before it (the first, since its
+   * problem was served), at most `integrity.activeMinutesPerAnswer`. One at
+   * a guess's pace (`integrity.paceSeconds` from its problem or the answer
+   * before it, the floors' own measure) carries `integrity.paceMultiplier`
+   * of that. A pile of quick answers carries only the seconds they took, so
+   * it never pays for idle time after it. The day's start is worked out
+   * once, so the read is a range of `amp_attempts_recent_idx`.
    */
-  private async answeredWork(
+  private async carriedSeconds(
     values: RewardValues,
     today: string,
   ): Promise<number> {
     return Number(
       (
         await this.db.query(
-          `SELECT COALESCE(sum(CASE WHEN $3::float8<=0 OR seconds IS NULL OR seconds>=$3::float8 THEN 1 ELSE $4::float8 END),0)::float8 AS work
+          `SELECT COALESCE(sum(
+               CASE WHEN $3::float8<=0 OR pace IS NULL OR pace>=$3::float8 THEN 1 ELSE $4::float8 END
+               *LEAST($5::float8,COALESCE(since,$5::float8))),0)::float8 AS carried
            FROM (SELECT a.created_at,
-               EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER (ORDER BY a.created_at,a.id)))::float8 AS seconds
+               EXTRACT(EPOCH FROM a.created_at-GREATEST(i.created_at,lag(a.created_at) OVER answers))::float8 AS pace,
+               EXTRACT(EPOCH FROM a.created_at-COALESCE(lag(a.created_at) OVER answers,i.created_at))::float8 AS since
              FROM amp_attempts a LEFT JOIN amp_instances i ON i.id=a.problem_id
              WHERE a.learner_id=$1
-               AND a.created_at>=(($2::date-1)::timestamp AT TIME ZONE amp_learner_zone($1))) paced
+               AND a.created_at>=(($2::date-1)::timestamp AT TIME ZONE amp_learner_zone($1))
+             WINDOW answers AS (ORDER BY a.created_at,a.id)) paced
            WHERE created_at>COALESCE((SELECT max(created_at) FROM amp_reward_ledger
              WHERE learner_id=$1 AND reason='active-time'),'-infinity'::timestamptz)`,
           [
@@ -612,9 +617,10 @@ export class RewardStore {
             today,
             values["integrity.paceSeconds"],
             values["integrity.paceMultiplier"],
+            values["integrity.activeMinutesPerAnswer"] * SECONDS_PER_MINUTE,
           ],
         )
-      ).rows[0].work,
+      ).rows[0].carried,
     );
   }
   /** The product of the floors that trip for this answer (1: none). */

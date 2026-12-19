@@ -383,7 +383,7 @@ const definitions = {
     max: 3600,
     inEffect: true,
     description:
-      "While a learner works a problem a game asked for, the meter stops, for at most this long per problem.",
+      "While a problem a game asked for is open and the page still says the learner is in the game, the meter stops for at most this long. The page says away while a problem is open, which costs nothing however long it takes.",
   },
   "games.secondsPerRightAnswer": {
     type: "integer",
@@ -567,7 +567,7 @@ const definitions = {
     max: 60,
     inEffect: true,
     description:
-      "Earning by active time, the most new minutes one answer pays for. A guess-paced answer counts integrity.paceMultiplier of one. Minutes past it are not paid later.",
+      "Earning by active time, the most practice one answer pays for: the time since the answer before it, up to this. A guess-paced answer pays integrity.paceMultiplier of that. Minutes no answer pays for are never paid.",
   },
 } as const satisfies Record<string, RewardVariable>;
 

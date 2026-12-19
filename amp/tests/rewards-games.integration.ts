@@ -941,6 +941,53 @@ test(
     );
 
     await t.test(
+      "a problem that outlasts the hold costs nothing: the page says away, and the visit stays while it checks in",
+      async () => {
+        const kid = await family("Wanda Fixture", "Wes", { seconds: 3000 });
+        await play(kid);
+        const opened = await openProblem(kid);
+        assert.equal(opened.statusCode, 200, opened.body);
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
+          .balance as number;
+        // A lesson's film and a hard problem: past `games.problemMaxSeconds`
+        // and five minutes more, the page checking in away all along.
+        const over = DEFAULT_VALUES["games.problemMaxSeconds"] + 300;
+        for (let left = over; left > 0; left -= 30) {
+          await ago(kid.learnerId, 30);
+          const still = await checkIn(kid, "game:canyon-run", false);
+          assert.equal(still.statusCode, 200, still.body);
+          assert.ok(still.json().session, `the visit stays (${left} s to go)`);
+          assert.equal(still.json().balance, before, "nothing is spent");
+        }
+        // Answered at last: the visit goes on, and the game's time is
+        // charged again from here.
+        const done = await closeProblem(kid);
+        assert.equal(done.statusCode, 200, done.body);
+        assert.ok(done.json().view.session);
+        await checkIn(kid, "game:canyon-run");
+        await ago(kid.learnerId, 10);
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run")).json().balance,
+          before - 10 * DEFAULT_VALUES["burn.funGame"],
+        );
+        // With no problem open, away still ends the visit past the resume
+        // window: a hidden page keeps nothing alive.
+        for (
+          let left = DEFAULT_VALUES["session.resumeSeconds"] + 30;
+          left > 0;
+          left -= 30
+        ) {
+          await ago(kid.learnerId, 30);
+          await checkIn(kid, "game:canyon-run", false);
+        }
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run", false)).json().session,
+          null,
+        );
+      },
+    );
+
+    await t.test(
       "practice serves a game's problem only while the arcade has one open, in that visit",
       async () => {
         const kid = await family("Yael Fixture", "Yan", { seconds: 2000 });
