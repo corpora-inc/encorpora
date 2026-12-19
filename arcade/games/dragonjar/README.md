@@ -3,9 +3,7 @@
 A merge-drop puzzle. Slide the cloud over a glass jar and let go: a small
 creature drops in. Two of a kind that touch become the next kind, bigger,
 with a pop and a note. Ten kinds grow from a Drip to a Dragon Egg. Two eggs
-that meet hatch a dragon: the jar shakes, the eggs crack, the dragon roars,
-throws everything near it up, and flies out of the jar. The jar is never
-cleared for you. When a creature rests above the dashed line for about
+that meet hatch a dragon. The jar is never cleared for you. When a creature rests above the dashed line for about
 two seconds, the jar is full and the run is over.
 
 ## The chain
@@ -35,7 +33,42 @@ jar, the power is always a rainbow: one rainbow on an egg hatches its dragon. Ta
 the power in the cloud; tap again to take it back. Every creature in the jar
 watches the cloud, and its eyes go wide when the cloud is over its twin.
 
+## The hatching
+
+The event of the whole game, about two and a half seconds. The jar holds
+still while the egg rocks harder, cracks three times (a heartbeat under each
+crack) and light leaks out, and the world darkens round it. Then it bursts:
+a flash, the shell flies, and the dragon comes out as wide as the jar. It
+roars (a growl with a deep body under it, a shake, rays of light), and
+everything near it tumbles in slow motion. It circles once, flies out of the
+jar's mouth, and its page in the Book pops up and flies to the menu, marked
+"New!" the first time. A tap or a key skips the rest. With reduced motion it
+is a glow and a fade: no shake, zoom, flash or flight.
+
+Each jar's dragon is its own: the Pantry's **Ember Dragon** has a crest of
+flames and breathes fire; the Teacup's **Jade Dragon** has antlers and leafy
+wings and breathes petals; the Moon Bowl's **Moon Dragon** has crescent horns
+and starry wings and breathes starlight; the Storm Bottle's **Storm Dragon**
+has jagged wings and a lightning tail and breathes sparks. Each roars in its
+own pitch.
+
+## The nest
+
+Hatching a dragon in a run is a feat: a careful player does it in about one
+run in seven. The nest gives every child a road to one. Every run of 20 drops
+or more warms it: 2 for playing, and one more for each kind past Prickle (a
+Snork 1 … an egg 4, a dragon 5). At 36 the nest is full, and the next run in
+any jar (not today's jar, which is the same for everyone) starts with the
+nest's egg on the floor, glowing. While it is there, the magic ring always
+gives a rainbow, and a rainbow let go anywhere flies to the egg and hatches
+it. The nest stays full until its egg hatches, then starts again. In the
+simulation, a clumsy young player meets a first dragon after 9 runs (median
+of 8 children, at most 9), most by the nest; a careful one after 5.
+
 ## Jars
+
+Every jar is taller than it is wide, like a phone held upright, and holds
+about as much as the others.
 
 | Jar | What is different | Opens at |
 |---|---|---|
@@ -45,7 +78,8 @@ watches the cloud, and its eyes go wide when the cloud is over its twin.
 | Storm Bottle | Two bumpers that kick, and a gust every 13 s, warned a moment before, from alternate sides. | 8 stars |
 
 Each jar has three goals, a star each (make a Hoppit; a chain of 3; a streak
-of 6; score 3,000; hatch a dragon). A goal is met the moment it happens and
+of 6; score 3,000; hatch a dragon). A goal that asks for a creature shows its
+picture beside its name. A goal is met the moment it happens and
 is kept. **Today's jar** is the same for every child on a given day: a jar,
 a twist (big drops, tiny drops, half full, floaty, bouncy, no magic) and a
 goal. Meeting it adds to a streak of days. The **Book** has a page for each
@@ -78,8 +112,8 @@ gives a power for the next run.
   shows only when it can be paid now; with no wallet, each item shows what
   play earns it.
 - **Saves**: one small JSON document, read defensively and merged field by
-  field with another device's save (the better of each). Nothing is stored
-  before the load resolves.
+  field with another device's save (the better of each; the nest's two
+  counts only grow). Nothing is stored before the load resolves.
 - **Reports**: `run-ended` (jar, score, highest kind, seconds) and `offer`
   (reason, outcome). No awards.
 - **Clock**: none of the game's own. At time up the run is banked and the
@@ -109,4 +143,5 @@ a convex jar is a few hundred lines, and its tests hold it to stillness.
 ## Tools
 
     node tools/runs.ts [seeds]     run length and the biggest kind reached, for a careful and a clumsy pilot, in every jar
+    node tools/runs.ts career [n]  runs until a child's first dragon, through the nest, for n children of each kind
     node tools/layout.ts           every screen at every frame size: controls, text, nothing clipped or covered

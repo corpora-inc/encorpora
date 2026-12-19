@@ -165,13 +165,16 @@ export class Hatch {
 
   /** The shell flies apart, with confetti and fireworks. */
   private shell(p: Particles): void {
+    if (this.calm) {
+      p.ring(this.x, this.y, 3, "#fff4c0", 0.8)
+      return
+    }
     const pal = ["#fff1cf", "#dcb062", "#ffffff"]
     for (let i = 0; i < 30; i++) {
       const a = Math.random() * TAU
       const s = 4 + Math.random() * 9
       p.add(Kind.Shard, this.x, this.y, Math.cos(a) * s, Math.sin(a) * s - 5, 1.2 + Math.random() * 0.6, 0.22 + Math.random() * 0.3, pal[i % 3] as string, 16)
     }
-    if (this.calm) return
     for (let i = 0; i < 70; i++) {
       const a = Math.random() * TAU
       const s = 2 + Math.random() * 10

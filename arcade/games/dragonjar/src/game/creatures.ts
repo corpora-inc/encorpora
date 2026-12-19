@@ -709,12 +709,10 @@ function charm(g: CanvasRenderingContext2D, kind: DragonKind, x: number, y: numb
     g.lineTo(r * 0.8, 0)
     g.stroke()
   } else if (kind === "moon") {
-    // A crescent.
-    g.arc(r * 0.2, 0, r * 0.62, 0, TAU)
-    g.fill()
-    g.globalCompositeOperation = "destination-out"
-    g.beginPath()
-    g.arc(r * 0.45, -r * 0.18, r * 0.5, 0, TAU)
+    // A crescent: the outer half round, the inner a narrower curve back (no erasing: this is the play canvas).
+    g.arc(0, 0, r * 0.62, -Math.PI / 2, Math.PI / 2, false)
+    g.ellipse(0, 0, r * 0.28, r * 0.62, 0, Math.PI / 2, -Math.PI / 2, true)
+    g.closePath()
     g.fill()
   } else {
     // A bolt.
