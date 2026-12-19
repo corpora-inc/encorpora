@@ -19,7 +19,10 @@ const PETAL = 4
 
 const RAINBOW = ["#ff6f7a", "#ffb13b", "#ffe55c", "#6fe08a", "#5cc8ff", "#9a7bff"]
 
-type Float = { text: string; x: number; y: number; t: number; life: number; color: string; size: number; big: boolean; key: string }
+type Float = { text: string; x: number; y: number; t: number; life: number; color: string; size: number; big: boolean; key: string; wide: number }
+
+/** A big word waits for the one showing to reach this share of its life (when it starts to fade). */
+const BIG_TURN = 0.7
 type Ripple = { x: number; y: number; t: number; life: number; r: number; color: string }
 type Flyer = { sp: Species; x0: number; y0: number; x1: number; y1: number; t: number; life: number; r: number }
 
@@ -116,9 +119,17 @@ export class Fx {
   }
 
   /** A word that rises and fades. One with a `key` replaces the last with that key, so they never pile up. */
-  float(text: string, x: number, y: number, color: string, size: number, big = false, key = ""): void {
+  /**
+   * A word that rises and fades. A big one is a headline: one shows at a
+   * time, so a new one waits for the one showing to start fading, and a
+   * keyed one replaces the last of its key. `wide`: the most width it may
+   * take; a longer word is drawn smaller.
+   */
+  float(text: string, x: number, y: number, color: string, size: number, big = false, key = "", wide = 0): void {
     if (key) this.floats = this.floats.filter((f) => f.key !== key)
-    this.floats.push({ text, x, y, t: 0, life: big ? 1.3 : 0.95, color, size, big, key })
+    let wait = 0
+    if (big) for (const f of this.floats) if (f.big) wait = Math.max(wait, f.life * BIG_TURN - f.t)
+    this.floats.push({ text, x, y, t: -wait, life: big ? 1.3 : 0.95, color, size, big, key, wide })
   }
 
   fly(sp: Species, x0: number, y0: number, x1: number, y1: number, r: number): void {
@@ -256,11 +267,19 @@ export class Fx {
       g.restore()
     }
     for (const f of this.floats) {
+      if (f.t < 0) continue
       const p = f.t / f.life
       const pop = f.big ? Math.min(1, p * 6) : 1
-      const scale = f.big ? 0.6 + 0.55 * pop - 0.15 * Math.max(0, p - 0.2) : 1
+      let scale = f.big ? 0.6 + 0.55 * pop - 0.15 * Math.max(0, p - 0.2) : 1
       g.globalAlpha = p > 0.7 ? 1 - (p - 0.7) / 0.3 : 1
       g.font = `900 ${Math.round(f.size * scale)}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
+      if (f.wide > 0) {
+        const w = g.measureText(f.text).width
+        if (w > f.wide) {
+          scale *= f.wide / w
+          g.font = `900 ${Math.round(f.size * scale)}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
+        }
+      }
       g.textAlign = "center"
       g.textBaseline = "middle"
       const y = f.y - p * f.size * (f.big ? 0.8 : 1.6)

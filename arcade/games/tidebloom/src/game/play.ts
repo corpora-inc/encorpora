@@ -778,7 +778,7 @@ export class PlayView {
       this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")
       if (lineCount >= 2) {
         const word = lineCount === 2 ? "Double!" : lineCount === 3 ? "Triple!" : "Tidal wave!"
-        this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true, "word")
+        this.fx.float(word, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#ffffff", Math.min(l.board.w / 6, l.cell * 1.1), true, "word", l.board.w * 0.92)
       }
     }
     if (result.swellRose && result.swell >= 2) {
@@ -786,7 +786,7 @@ export class PlayView {
       if (result.swell >= 3) {
         const top = result.swell >= SWELL_MAX
         const color = top ? "#ffe27a" : result.swell >= 6 ? "#c6f7ff" : "#9ff7ff"
-        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 11, l.cell * 0.6), true, "swell")
+        this.fx.float(top ? "Big swell!" : `Swell ×${result.swell}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * (lineCount >= 2 ? 0.62 : 0.5), color, Math.min(l.board.w / 9, l.cell * 0.7), true, "swell", l.board.w * 0.92)
       }
       this.pendingSwell = { at: this.time + last + 0.1, level: result.swell }
     }
@@ -899,7 +899,7 @@ export class PlayView {
   /** Endless: a run goal met. Its words rise over the pool. */
   goalMet(text: string): void {
     const l = this.layout
-    this.fx.float(`Goal! ${text}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, "#ffe27a", Math.min(l.board.w / 13, l.cell * 0.55), true, "goal")
+    this.fx.float(`Goal! ${text}`, l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, "#ffe27a", Math.min(l.board.w / 11, l.cell * 0.6), true, "goal", l.board.w * 0.92)
     this.fx.ripple(l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.22, l.cell * 1.6, "rgba(255, 226, 122, 0.9)", 0.7)
     this.dirty = true
   }
@@ -926,7 +926,7 @@ export class PlayView {
     }
     const swept = [...cells, ...out.freed, ...out.bloomed, ...out.pearls]
     this.pendingSounds.push({ at: this.time + at, play: () => this.washNow(swept) })
-    this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float("The tide!", l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word") })
+    this.pendingSounds.push({ at: this.time + at, play: () => this.fx.float("The tide!", l.board.x + l.board.w / 2, l.board.y + l.board.h * 0.42, "#dffbff", Math.min(l.board.w / 8, l.cell * 0.85), true, "word", l.board.w * 0.92) })
     const target = this.hooks.flyTarget()
     for (const f of out.freed) {
       const sp = friendOf(f.who)
