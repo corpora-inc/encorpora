@@ -119,6 +119,35 @@ HEALTHCHECK --interval=30s --timeout=6s --start-period=20s --retries=3 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:'+(process.env.AMP_RENDER_PORT||8080)+'/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "main.mjs"]
 
+# The arcade's games (docs/rewards.md, "The shelf"). This build's context is
+# amp/, which cannot see them. A caller supplies encorpora's arcade/ and
+# dynawalla/ directories as the named contexts `arcade` and `dynawalla`
+# (`--build-context arcade=<checkout>/arcade`); a named context replaces the
+# empty stage of the same name. Without them the shelf has no games.
+FROM scratch AS arcade
+FROM scratch AS dynawalla
+
+# Every game fit to ship, built by the arcade kit into /app/arcade-shelf. Only
+# the arcade's files and the Dynawalla code its kit and DEEPSWARM import are
+# copied, so a commit that changes neither reuses this stage. The bracketed
+# names are patterns, which match nothing in an empty context instead of failing.
+FROM node-base AS arcade-shelf
+WORKDIR /src
+COPY --from=arcade . arcade/
+COPY --from=dynawalla pack[s]/sdk dynawalla/packs/sdk/
+COPY --from=dynawalla pack[s]/shared dynawalla/packs/shared/
+COPY --from=dynawalla game[s]/horde dynawalla/games/horde/
+# The kit installs a game's dependencies only when it has none: a local
+# checkout's node_modules (another platform's binaries) never reach the build.
+RUN find /src -name node_modules -type d -prune -exec rm -rf {} + \
+    && if [ -f arcade/kit/bin/shelf.ts ]; then \
+         node arcade/kit/bin/shelf.ts arcade/games /app/arcade-shelf; \
+       else \
+         mkdir -p /app/arcade-shelf \
+         && printf '{\n  "schema": 1,\n  "games": []\n}\n' > /app/arcade-shelf/shelf.json \
+         && echo "No arcade context: the shelf has no games"; \
+       fi
+
 FROM node-base AS api
 ENV NODE_ENV=production AMP_HOST=0.0.0.0 AMP_PORT=8080
 WORKDIR /app
@@ -129,6 +158,10 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
     && find node_modules/onnxruntime-node/bin -mindepth 3 -maxdepth 3 -type d \
          ! -path "*/linux/${arch}" -exec rm -rf {} + \
     && test -f "node_modules/onnxruntime-node/bin/napi-v6/linux/${arch}/onnxruntime_binding.node"
+# The arcade's shelf, read once at start where rewards are offered
+# (AMP_REWARDS); with rewards offered nowhere it is never read.
+COPY --from=arcade-shelf /app/arcade-shelf ./arcade-shelf
+ENV AMP_ARCADE_SHELF=/app/arcade-shelf
 COPY --from=build /app/browser-security.mjs ./browser-security.mjs
 COPY --from=build /app/src ./src
 COPY --from=build /app/scripts ./scripts
