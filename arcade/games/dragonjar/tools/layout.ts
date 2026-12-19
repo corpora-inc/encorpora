@@ -50,6 +50,11 @@ export const SIZES: readonly (readonly [number, number])[] = [
 const MIN_TARGET = 44
 /** Room CI's wider fonts need: text keeps this far from a clipping edge, and words grow by this share. */
 const SLACK = { px: 2, grow: 0.06 }
+/**
+ * Text is measured in a wide font: Linux in CI has no rounded system font and falls back to
+ * DejaVu Sans, a fifth wider than the Mac's. Verdana is as wide and is on every Mac.
+ */
+const WIDE_FONT = `*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important; }`
 const SHOTS = join(HERE, ".check", "layout")
 
 type Frame = {
@@ -214,6 +219,13 @@ async function main(): Promise<void> {
 
     /** Measure the screen as it is now at every size. */
     const sweep = async (screen: string) => {
+      await game().evaluate((css: string) => {
+        if (document.getElementById("wide-font")) return
+        const style = document.createElement("style")
+        style.id = "wide-font"
+        style.textContent = css
+        document.head.append(style)
+      }, WIDE_FONT)
       for (const [width, height] of SIZES) {
         await page.setViewportSize({ width, height })
         await page.waitForTimeout(250)

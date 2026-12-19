@@ -566,6 +566,24 @@ button:disabled {
   white-space: nowrap;
 }
 
+/* Narrow phones upright: the four tiles in two rows, each one wide. */
+@media (max-width: 380px) and (min-height: 461px) {
+  .home-row {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+  }
+  .tile {
+    width: 136px;
+    height: 48px;
+    flex-direction: row;
+    gap: 2px;
+  }
+  .tile .icon {
+    transform: scale(0.75);
+    margin: 0 -2px;
+  }
+}
+
 /* Phones held sideways: the logo beside Play. */
 @media (max-height: 460px) {
   .screen.home {
@@ -743,9 +761,12 @@ button:disabled {
   opacity: 0.4;
 }
 .jar-name {
+  max-width: 100%;
   font-weight: 800;
   font-size: 15px;
-  white-space: nowrap;
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
 }
 .jar-meta {
   display: inline-flex;
@@ -765,6 +786,9 @@ button:disabled {
   .jar-card .jar-art {
     --pic-h: clamp(40px, 26vh, 100px);
     --pic-w: auto;
+  }
+  .jar-name {
+    font-size: 13px;
   }
 }
 
