@@ -8,10 +8,13 @@
  * and worn; glasses are worn from the free items; a refresh keeps both, and
  * back and forward move between the slots. Then the bank runs out in the
  * studio: "Time's up" returns to the same practice address and its problem.
- * A press on Buy while the purchase is on its way buys once. Every
+ * A press on Buy while the purchase is on its way buys once. After the
+ * last item on a shelf is tried on, the whole stage is still on screen. Every
  * state is checked for horizontal overflow, small targets and layout shift
  * at 320, 390, 768 and 1280 px in light and dark. Screenshots go to
- * `--shots` (default artifacts/avatar); `--widths 390,1280` narrows the run.
+ * `--shots` (default artifacts/avatar), as the screen shows them: the studio
+ * fits the window, and a full-page capture would resize it, moving what it
+ * measures; `--widths 390,1280` narrows the run.
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
@@ -122,7 +125,15 @@ async function noOverflow(page: Page, label: string) {
   const outside = await page.evaluate(
     () =>
       [...document.querySelectorAll("main *, [role=dialog] *")]
-        .filter((node) => !node.closest("[role=group]"))
+        // A row that scrolls sideways (the colours, the kinds) holds its
+        // overflow inside itself.
+        .filter((node) => {
+          for (let up = node.parentElement; up; up = up.parentElement) {
+            const x = getComputedStyle(up).overflowX;
+            if (x === "auto" || x === "scroll") return false;
+          }
+          return true;
+        })
         .map((node) => node.getBoundingClientRect())
         .filter((box) => box.width > 0 && (box.left < -0.5 || box.right > innerWidth + 0.5)).length,
   );
@@ -162,6 +173,24 @@ async function drawn(page: Page, label: string) {
   assert.ok(colours > 60, `${label}: the avatar is drawn (${colours} colours)`);
   return colours;
 }
+/** The whole stage is on screen: a reaction plays where it is seen. */
+async function stageInView(page: Page, label: string) {
+  const box = await page.locator("[data-studio-stage]").boundingBox();
+  const { width, height } = page.viewportSize()!;
+  assert.ok(box, `${label}: the stage is there`);
+  assert.ok(
+    box.y >= -0.5 && box.x >= -0.5 && box.y + box.height <= height + 0.5 && box.x + box.width <= width + 0.5,
+    `${label}: the stage is out of view (${Math.round(box.y)} to ${Math.round(box.y + box.height)} of ${height})`,
+  );
+}
+/** Try on the last item on the shelf (the page scrolls to it): the stage
+ * is still in full view. */
+async function lastTileKeepsStage(page: Page, label: string) {
+  const last = page.locator("main ul[aria-label] > li").last().getByRole("button");
+  await last.click();
+  await settle(page, 300);
+  await stageInView(page, label);
+}
 const settle = (page: Page, ms = 450) => page.waitForTimeout(ms);
 const action = (page: Page) => page.locator("[data-studio-action]");
 
@@ -192,7 +221,7 @@ async function run(page: Page, name: string) {
   let seen = await steady(page, `${name} the studio paints`, 0);
   await noOverflow(page, `${name} studio before the market opens`);
   await targets(page, "main", `${name} studio before the market opens`);
-  await page.screenshot({ path: `${shots}/studio-closed-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/studio-closed-${name}.png` });
 
   // The market opens: the line becomes the time left, in the same box.
   await page.getByRole("button", { name: "Open the market" }).click();
@@ -212,7 +241,11 @@ async function run(page: Page, name: string) {
   seen = await steady(page, `${name} trying on`, seen);
   await noOverflow(page, `${name} trying on`);
   await targets(page, "main", `${name} trying on`);
-  await page.screenshot({ path: `${shots}/studio-try-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/studio-try-${name}.png` });
+
+  await lastTileKeepsStage(page, `${name} the last top`);
+  await stripes.click();
+  await buyButton.waitFor();
 
   // Buy it, pressed twice: the server takes its price once and the top
   // goes on.
@@ -225,12 +258,14 @@ async function run(page: Page, name: string) {
   await page.getByRole("button", { name: "Undo try-on" }).waitFor({ state: "detached" });
   await settle(page, 1400);
   seen = await steady(page, `${name} buying`, seen);
-  await page.screenshot({ path: `${shots}/studio-bought-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/studio-bought-${name}.png` });
 
   // Free glasses, from the extras.
   await page.getByRole("link", { name: "Extras" }).click();
   await page.waitForURL(`${fixture.origin}${studio("accessory")}`);
+  await lastTileKeepsStage(page, `${name} the last extra`);
   await page.getByRole("button", { name: /Round glasses/ }).click();
+  await stageInView(page, `${name} round glasses`);
   await action(page).getByRole("button", { name: "Wear it" }).click();
   await action(page).getByRole("button", { name: "Take it off" }).waitFor();
   const worn = await equipped();
@@ -247,7 +282,7 @@ async function run(page: Page, name: string) {
   await action(page).getByRole("button", { name: "Take it off" }).waitFor();
   assert.ok(page.url().endsWith(studio("accessory")), `${name}: the slot survives a refresh`);
   await drawn(page, `${name} after a refresh`);
-  await page.screenshot({ path: `${shots}/studio-worn-${name}.png`, fullPage: true });
+  await page.screenshot({ path: `${shots}/studio-worn-${name}.png` });
   await page.goBack();
   await page.waitForURL(`${fixture.origin}${studio("top")}`);
   await action(page).getByText("Wearing now").waitFor();

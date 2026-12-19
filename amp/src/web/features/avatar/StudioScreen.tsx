@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -223,96 +223,126 @@ export function StudioScreen() {
         actions={<ToMarket view={view} />}
       />
       <SessionStatus view={view} />
+      {/* Phones: the stage, the chosen item and the kinds stay pinned under
+          the app's bar while only the shelf scrolls. Wider: the stage holds
+          one side at full height, the shelf the other. Studio.module.css. */}
       <div className={styles.layout}>
-        <div className={styles.stageColumn}>
-          <div className={styles.stage}>
-            <AvatarFigure
-              outfit={shown}
-              kind="studio"
-              label={changed ? "Your avatar, trying something on" : "Your avatar"}
-              cheer={cheer}
-              turnable
-              className={styles.figure}
+        <div className={styles.dock}>
+          <div className={styles.stageBox}>
+            <div className={styles.stage} data-studio-stage>
+              <AvatarFigure
+                outfit={shown}
+                kind="studio"
+                label={changed ? "Your avatar, trying something on" : "Your avatar"}
+                cheer={cheer}
+                turnable
+                className={styles.figure}
+              />
+              {changed && (
+                <Button variant="secondary" className={styles.reset} onClick={reset}>
+                  Undo try-on
+                </Button>
+              )}
+            </div>
+            <Action
+              slot={slot}
+              item={selected}
+              worn={worn[slot] ?? null}
+              price={selected ? priceOf.get(selected.id) : undefined}
+              owned={owned}
+              balance={on.balance}
+              display={on.display}
+              marketOpen={marketOpen}
+              busy={busy}
+              tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
+              onPick={tryOn}
+              onWear={(item) => {
+                if (!busy) wear.mutate(item);
+              }}
+              onBuy={(item) => {
+                if (!busy) buy.mutate(item);
+              }}
             />
-            {changed && (
-              <Button variant="secondary" className={styles.reset} onClick={reset}>
-                Undo try-on
-              </Button>
-            )}
           </div>
-          <Action
-            slot={slot}
-            item={selected}
-            worn={worn[slot] ?? null}
-            price={selected ? priceOf.get(selected.id) : undefined}
-            owned={owned}
-            balance={on.balance}
-            display={on.display}
-            marketOpen={marketOpen}
-            busy={busy}
-            tile={tiles.find((tile) => tile.items.some((i) => i.id === selected?.id))}
-            onPick={tryOn}
-            onWear={(item) => {
-              if (!busy) wear.mutate(item);
-            }}
-            onBuy={(item) => {
-              if (!busy) buy.mutate(item);
-            }}
-          />
+          <SlotTabs learnerId={learnerId} slot={slot} practice={practice} />
         </div>
-        <div className={styles.panel}>
-          <nav className={styles.slots} aria-label="Kinds of items">
-            {studioSlots.map(([id, name]) => (
-              <Link
-                key={id}
-                to={studioPath(learnerId, id) as never}
-                state={{ [PRACTICE_FROM]: practice } as never}
-                className={styles.slot}
-                aria-current={id === slot ? "page" : undefined}
-              >
-                {name}
-              </Link>
-            ))}
-          </nav>
-          <ul className={styles.items} aria-label={label(slot)}>
-            {tiles.map((tile) => {
-              const item =
-                tile.items.find((i) => i.id === selected?.id) ??
-                tile.items.find((i) => i.id === worn[slot]?.id) ??
-                tile.items.find((i) => owned.has(i.id)) ??
-                tile.items[0]!;
-              const isOn = tile.items.some((i) => i.id === selected?.id);
-              const price = priceOf.get(item.id);
-              const mine = tile.items.some((i) => i.id === worn[slot]?.id);
-              const yours = tile.items.some((i) => wearable(i, owned));
-              return (
-                <li key={tile.key}>
-                  <button
-                    type="button"
-                    className={styles.item}
-                    aria-pressed={isOn}
-                    onClick={() => tryOn(item)}
-                  >
-                    <ItemThumb item={item} skin={shown.skin} size={THUMB} />
-                    <span className={styles.itemName}>{item.name}</span>
-                    <span className={styles.itemNote}>
-                      {mine
-                        ? "Wearing"
-                        : yours
-                          ? "Yours"
-                          : price
-                            ? shownWords(price.price, on.display)
-                            : " "}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <ul className={styles.items} aria-label={label(slot)}>
+          {tiles.map((tile) => {
+            const item =
+              tile.items.find((i) => i.id === selected?.id) ??
+              tile.items.find((i) => i.id === worn[slot]?.id) ??
+              tile.items.find((i) => owned.has(i.id)) ??
+              tile.items[0]!;
+            const isOn = tile.items.some((i) => i.id === selected?.id);
+            const price = priceOf.get(item.id);
+            const mine = tile.items.some((i) => i.id === worn[slot]?.id);
+            const yours = tile.items.some((i) => wearable(i, owned));
+            return (
+              <li key={tile.key}>
+                <button
+                  type="button"
+                  className={styles.item}
+                  aria-pressed={isOn}
+                  onClick={() => tryOn(item)}
+                >
+                  <ItemThumb item={item} skin={shown.skin} size={THUMB} />
+                  <span className={styles.itemName}>{item.name}</span>
+                  <span className={styles.itemNote}>
+                    {mine
+                      ? "Wearing"
+                      : yours
+                        ? "Yours"
+                        : price
+                          ? shownWords(price.price, on.display)
+                          : " "}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       </div>
       {errors.toast}
     </Page>
+  );
+}
+
+/**
+ * The kinds of items: one row that scrolls sideways on a phone, the chosen
+ * kind kept in view; wrapped rows beside the shelf on a wider screen.
+ */
+function SlotTabs({
+  learnerId,
+  slot,
+  practice,
+}: {
+  learnerId: string;
+  slot: Slot;
+  practice: string;
+}) {
+  const row = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const nav = row.current;
+    const current = nav?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!nav || !current || nav.scrollWidth <= nav.clientWidth) return;
+    // Sideways only: the page itself never scrolls for this.
+    const left = current.offsetLeft - (nav.clientWidth - current.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: "instant" });
+  }, [slot]);
+  return (
+    <nav ref={row} className={styles.slots} aria-label="Kinds of items">
+      {studioSlots.map(([id, name]) => (
+        <Link
+          key={id}
+          to={studioPath(learnerId, id) as never}
+          state={{ [PRACTICE_FROM]: practice } as never}
+          className={styles.slot}
+          aria-current={id === slot ? "page" : undefined}
+        >
+          {name}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
@@ -386,14 +416,12 @@ function Action({
   const swatches = tile && tile.items.length > 1 ? tile.items : [];
   return (
     <div className={styles.action} data-studio-action>
-      <div className={styles.actionHead}>
-        <p className={styles.actionName}>
-          {item ? item.name : " "}
-          {item?.variant ? <span className={styles.variant}>{item.variant}</span> : null}
-        </p>
-      </div>
-      {/* Always there, so the step below never moves; it scrolls sideways
-          when a group has more colours than fit. */}
+      <p className={styles.actionName}>
+        {item ? item.name : " "}
+        {item?.variant ? <span className={styles.variant}>{item.variant}</span> : null}
+      </p>
+      {/* Always there, so nothing moves; it scrolls sideways when a group
+          has more colours than fit. */}
       <div className={styles.swatches} role="group" aria-label="Colours">
         {swatches.map((option) => (
           <button
