@@ -1,0 +1,385 @@
+// The seam with the kit, against a fake Arcade: the store, rounds, offers and
+// the shop, in every configuration an adult can choose.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import { emptySave } from "../save.ts"
+import { World } from "../sim/world.ts"
+import { ALL_PIECES, SKUS } from "../wardrobe.ts"
+import { GIFT_EVERY, Seam } from "./seam.ts"
+
+type Call = { method: string; input: unknown }
+
+/** An Arcade that records what it was asked and answers as told. */
+function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boolean; balance?: number } = {}) {
+  const calls: Call[] = []
+  const listeners = new Map<string, ((data: unknown) => void)[]>()
+  const state = {
+    over: false,
+    grace: false,
+    balance: options.wallet === false ? null : (options.balance ?? 1000),
+    problems: options.problems ?? true,
+    saves: options.saves ?? true,
+    /** The host's record of bought skus, or `null` when it cannot say. */
+    owned: null as string[] | null,
+  }
+  const prices: Record<string, number> = {}
+  for (const sku of SKUS) prices[sku] = 100
+  const answers = {
+    load: [] as (LoadResult | Promise<LoadResult>)[],
+    store: [] as StoreResult[],
+    spend: [] as (SpendResult | Promise<SpendResult>)[],
+    ask: [] as (ProblemResult | Promise<ProblemResult>)[],
+  }
+  let revision = 0
+  const arcade: Arcade = {
+    game: "foldfox",
+    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false },
+    avatar: null,
+    get clock() {
+      return { remaining: 100, rate: 1, grace: state.grace }
+    },
+    paused: false,
+    get over() {
+      return state.over
+    },
+    on<K extends keyof ArcadeEvents>(event: K, listener: (data: ArcadeEvents[K]) => void) {
+      const list = listeners.get(event) ?? []
+      list.push(listener as (data: unknown) => void)
+      listeners.set(event, list)
+      return () => {}
+    },
+    round: {
+      begin: () => calls.push({ method: "round.begin", input: null }),
+      end: (score) => calls.push({ method: "round.end", input: score }),
+    },
+    problems: {
+      get available() {
+        return state.problems && !state.over
+      },
+      remaining: null,
+      ask: async (reason) => {
+        calls.push({ method: "problem.ask", input: reason })
+        return answers.ask.shift() ?? { outcome: "correct", secondsAdded: 30 }
+      },
+    },
+    wallet: {
+      get balance() {
+        return state.balance
+      },
+      price: (sku) => (state.balance === null ? null : (prices[sku] ?? null)),
+      get owned() {
+        return state.owned ?? []
+      },
+      get ownedKnown() {
+        return state.owned !== null
+      },
+      spend: async (sku) => {
+        calls.push({ method: "wallet.spend", input: sku })
+        const answer = await (answers.spend.shift() ?? ({ ok: true, balance: (state.balance ?? 0) - (prices[sku] ?? 0) } as SpendResult))
+        if (answer.ok) {
+          state.balance = answer.balance
+          if (state.owned && !state.owned.includes(sku)) state.owned.push(sku)
+        }
+        return answer
+      },
+      award: async () => ({ ok: false, code: "unavailable" }),
+    },
+    saves: {
+      get available() {
+        return state.saves
+      },
+      load: async () => {
+        calls.push({ method: "save.load", input: null })
+        return answers.load.shift() ?? { ok: true, save: null }
+      },
+      store: async (data: Json, base: number) => {
+        calls.push({ method: "save.store", input: { data: JSON.parse(JSON.stringify(data)), base } })
+        const answer = answers.store.shift()
+        if (answer) {
+          if (answer.ok) revision = answer.revision
+          return answer
+        }
+        revision += 1
+        return { ok: true, revision }
+      },
+    },
+    report: (name, fields) => calls.push({ method: "report", input: { name, ...fields } }),
+    rooms: { scopes: [], join: async () => null },
+    end: (reason) => calls.push({ method: "end", input: reason }),
+    loop: () => () => {},
+    audio: () => null,
+  }
+  const fire = <K extends keyof ArcadeEvents>(event: K, data: ArcadeEvents[K]) => {
+    for (const listener of listeners.get(event) ?? []) listener(data)
+  }
+  const of = (method: string) => calls.filter((c) => c.method === method)
+  return { arcade, calls, of, state, answers, fire }
+}
+
+/** Waits that resolve at once, counted. */
+function instantWaits() {
+  const waited: number[] = []
+  const wait = (ms: number) => {
+    waited.push(ms)
+    return Promise.resolve()
+  }
+  return { waited, wait }
+}
+
+const flush = () => new Promise<void>((resolve) => setImmediate(resolve))
+
+async function ready(options: Parameters<typeof fakeArcade>[0] = {}) {
+  const fake = fakeArcade(options)
+  const waits = instantWaits()
+  const seam = new Seam(fake.arcade, { wait: waits.wait })
+  await seam.load()
+  return { ...fake, seam, waits }
+}
+
+/** A finished run: a world that ran a while and crashed, or not. */
+function ranWorld(seconds = 4, seed = 3): World {
+  const world = new World({ seed, learned: ["jump", "slide", "lane"] })
+  for (let i = 0; i < seconds * 60 && world.status === "running"; i++) world.update(1 / 60)
+  return world
+}
+
+const CONFIGS = [
+  { wallet: true, problems: true },
+  { wallet: true, problems: false },
+  { wallet: false, problems: true },
+  { wallet: false, problems: false },
+] as const
+
+for (const config of CONFIGS) {
+  const name = `wallet ${config.wallet ? "on" : "off"}, problems ${config.problems ? "on" : "off"}`
+
+  test(`${name}: every piece is earned by play alone`, async () => {
+    const { seam } = await ready({ ...config, balance: 0 })
+    const all = () => [...seam.shop("animals"), ...seam.shop("papers"), ...seam.shop("trails")]
+    assert.equal(all().length, ALL_PIECES.length)
+    for (const item of all()) assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
+    seam.save.rank = 15
+    seam.save.stars = 6000
+    seam.save.far = 3500
+    for (const item of all()) {
+      assert.ok(item.have, `${item.id} is earned`)
+      assert.equal(item.action, "choose")
+    }
+  })
+
+  test(`${name}: a run is one round, begun and ended with its score`, async () => {
+    const { seam, of } = await ready(config)
+    const start = seam.startRun()
+    assert.ok(start)
+    assert.equal(of("round.begin").length, 1)
+    const world = ranWorld()
+    const result = seam.finishRun(world, "crash")
+    assert.deepEqual(of("round.end").map((c) => c.input), [world.score])
+    assert.equal(result.score, world.score)
+    assert.equal(seam.roundIsOpen, false)
+    const report = of("report").find((c) => (c.input as { name: string }).name === "run-ended")
+    assert.ok(report)
+  })
+
+  test(`${name}: offers only where problems are on`, async () => {
+    const { seam } = await ready(config)
+    seam.startRun()
+    seam.finishRun(ranWorld(), "crash")
+    assert.equal(seam.canRevive(), config.problems)
+    assert.equal(seam.offerAfterRun() !== null, config.problems)
+  })
+}
+
+test("carrying on: once a run, never in the grace, and only an answered problem uses it", async () => {
+  const { seam, answers, state, of } = await ready()
+  seam.startRun()
+  answers.ask.push({ outcome: "declined", secondsAdded: 0 })
+  assert.equal((await seam.askRevive()).outcome, "declined")
+  assert.ok(seam.canRevive(), "a declined problem leaves the chance")
+  answers.ask.push({ outcome: "unavailable", secondsAdded: 0 })
+  await seam.askRevive()
+  assert.ok(seam.canRevive(), "so does one the host could not show")
+  answers.ask.push({ outcome: "incorrect", secondsAdded: 0 })
+  const wrong = await seam.askRevive()
+  assert.equal(wrong.outcome, "incorrect")
+  assert.equal(seam.canRevive(), false, "used")
+  seam.finishRun(ranWorld(), "crash")
+  seam.startRun()
+  assert.ok(seam.canRevive(), "a new run, a new chance")
+  state.grace = true
+  assert.equal(seam.canRevive(), false, "not in the grace")
+  // Reported: the answered ones, never the unavailable.
+  const offers = of("report").filter((c) => (c.input as { name: string }).name === "offer")
+  assert.deepEqual(
+    offers.map((c) => (c.input as { outcome: string }).outcome),
+    ["declined", "incorrect"],
+  )
+})
+
+test("more time is said only when the host added some", async () => {
+  const { seam, answers } = await ready()
+  seam.startRun()
+  answers.ask.push({ outcome: "correct", secondsAdded: 45 })
+  assert.equal((await seam.askRevive()).moreTime, true)
+  seam.finishRun(ranWorld(), "crash")
+  seam.startRun()
+  answers.ask.push({ outcome: "correct", secondsAdded: 0 })
+  assert.equal((await seam.askRevive()).moreTime, false)
+})
+
+test("the gift: after the first run of a visit, then every few runs; a right answer is a paper-plane start", async () => {
+  const { seam } = await ready()
+  const runs: boolean[] = []
+  for (let i = 0; i < 7; i++) {
+    seam.startRun()
+    seam.finishRun(ranWorld(), "crash")
+    runs.push(seam.offerAfterRun() === "chest")
+    seam.dropOffer()
+  }
+  assert.deepEqual(runs, [true, false, false, true, false, false, true])
+  assert.equal(GIFT_EVERY, 3)
+  // Take one.
+  const fresh = await ready()
+  fresh.seam.startRun()
+  fresh.seam.finishRun(ranWorld(), "crash")
+  fresh.seam.offerAfterRun()
+  fresh.answers.ask.push({ outcome: "correct", secondsAdded: 30 })
+  const answer = await fresh.seam.takeGift()
+  assert.ok(answer?.gift)
+  assert.equal(fresh.seam.save.heads, 1)
+  const next = fresh.seam.startRun()
+  assert.ok(next?.headStart, "the next run starts on a paper plane")
+  assert.equal(fresh.seam.save.heads, 0)
+})
+
+test("a gift the host could not show stays on the card; a wrong answer is kind and gives nothing", async () => {
+  const { seam, answers } = await ready()
+  seam.startRun()
+  seam.finishRun(ranWorld(), "crash")
+  seam.offerAfterRun()
+  answers.ask.push({ outcome: "unavailable", secondsAdded: 0 })
+  assert.equal((await seam.takeGift())?.outcome, "unavailable")
+  assert.equal(seam.pending, "chest")
+  answers.ask.push({ outcome: "incorrect", secondsAdded: 0 })
+  const wrong = await seam.takeGift()
+  assert.equal(wrong?.gift, false)
+  assert.equal(seam.pending, null)
+  assert.equal(seam.save.heads, 0)
+})
+
+test("after time-up: the run still ends its round, and no problem is asked", async () => {
+  const { seam, state, of } = await ready()
+  seam.startRun()
+  state.over = true
+  seam.finishRun(ranWorld(), "time-up")
+  assert.equal(of("round.end").length, 1)
+  assert.equal(seam.canRevive(), false)
+  assert.equal(seam.offerAfterRun(), null)
+  assert.equal(seam.startRun(), null, "no new run")
+})
+
+test("records, missions and rank are kept after a run", async () => {
+  const { seam, of } = await ready()
+  seam.save.missions = [
+    { k: "distance", t: 10, p: 0, d: false },
+    { k: "runs", t: 1, p: 0, d: false },
+    { k: "stars", t: 1, p: 0, d: false },
+  ]
+  seam.startRun()
+  const world = ranWorld(5)
+  const result = seam.finishRun(world, "crash")
+  assert.equal(result.completed.length, 3)
+  assert.equal(seam.save.rank, 1)
+  assert.equal(result.rankUp, 1)
+  assert.equal(seam.multiplier, 2)
+  assert.ok(seam.save.missions.every((m) => !m.d), "three new missions")
+  assert.equal(seam.save.best, world.score)
+  assert.equal(result.best, false, "the first run is not called a new best")
+  await seam.settled()
+  const stored = of("save.store").at(-1)?.input as { data: { best: number } }
+  assert.equal(stored.data.best, world.score)
+})
+
+test("nothing is stored before the load; another device's newer save is merged, not lost", async () => {
+  const fake = fakeArcade()
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  let release: (v: LoadResult) => void = () => {}
+  fake.answers.load.push(new Promise<LoadResult>((r) => (release = r)))
+  const loading = seam.load()
+  seam.learned("jump")
+  await flush()
+  assert.equal(fake.of("save.store").length, 0)
+  const other = emptySave()
+  other.best = 999
+  release({ ok: true, save: { data: other as unknown as Json, revision: 4 } })
+  await loading
+  await seam.settled()
+  assert.equal(seam.save.best, 999)
+  assert.equal(seam.save.learned & 1, 1, "the move learned meanwhile is kept")
+  // A stale store merges the newer save and stores over it.
+  const newer = emptySave()
+  newer.stars = 5000
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: newer as unknown as Json, revision: 9 } } as StoreResult)
+  seam.learned("slide")
+  await seam.settled()
+  assert.equal(seam.save.stars, 5000)
+  const last = fake.of("save.store").at(-1)?.input as { base: number }
+  assert.equal(last.base, 9)
+})
+
+test("buying: the host's record of what was bought is what the child owns", async () => {
+  const { seam, state, of } = await ready({ balance: 1000 })
+  state.owned = []
+  const frog = seam.shop("animals").find((i) => i.id === "frog")
+  assert.equal(frog?.action, "buy")
+  assert.equal(frog?.price, 100)
+  assert.equal(await seam.buy("animals", "frog"), "bought")
+  assert.deepEqual(of("wallet.spend").map((c) => c.input), ["animal-frog"])
+  assert.equal(seam.look().animal, "frog", "worn at once")
+  // Another device's purchase shows up from the host's record.
+  state.owned.push("trail-ribbon")
+  assert.ok(seam.shop("trails").find((i) => i.id === "ribbon")?.have)
+  // And a save that claims a purchase the host does not know is not believed.
+  seam.save.own.push("paper-gold")
+  assert.equal(seam.shop("papers").find((i) => i.id === "gold")?.have, false)
+})
+
+test("buying without the host's record: stored until kept, no second spend meanwhile", async () => {
+  const { seam, answers, of } = await ready({ balance: 1000 })
+  answers.store.push({ ok: false, code: "unavailable" } as StoreResult, { ok: false, code: "unavailable" } as StoreResult)
+  assert.equal(await seam.buy("papers", "sky"), "bought")
+  assert.equal(seam.shop("papers").find((i) => i.id === "mint")?.action, null, "no spend while one is unkept")
+  await seam.settled()
+  assert.ok(of("save.store").length >= 3, "tried until kept")
+  assert.equal(seam.shop("papers").find((i) => i.id === "mint")?.action, "buy")
+  assert.ok(seam.save.own.includes("paper-sky"))
+})
+
+test("nothing is for sale where saves are off or the wallet is", async () => {
+  const off = await ready({ saves: false })
+  assert.ok(off.seam.shop("animals").every((i) => i.price === null))
+  const none = await ready({ wallet: false })
+  assert.ok(none.seam.shop("animals").every((i) => i.price === null && i.action !== "buy"))
+  assert.equal(await none.seam.buy("animals", "frog"), null)
+})
+
+test("a declined or short spend changes nothing", async () => {
+  const { seam, answers } = await ready({ balance: 1000 })
+  answers.spend.push({ ok: false, code: "declined" } as SpendResult)
+  assert.equal(await seam.buy("animals", "bunny"), "declined")
+  assert.equal(seam.look().animal, "fox")
+  assert.equal(seam.save.own.length, 0)
+})
+
+test("choosing needs the piece; the look falls back to what is owned", async () => {
+  const { seam } = await ready()
+  assert.equal(seam.choose("animals", "dragon"), false)
+  seam.save.look.a = "dragon"
+  assert.equal(seam.look().animal, "fox")
+  seam.save.rank = 15
+  assert.equal(seam.look().animal, "dragon")
+  assert.equal(seam.choose("trails", "none"), true)
+})
