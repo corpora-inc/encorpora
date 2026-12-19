@@ -134,11 +134,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
     const v = Math.max(a.book[sp.id] ?? 0, b.book[sp.id] ?? 0)
     if (v > 0) out.state.book[sp.id] = v
   }
-  out.state.scales = Math.max(a.scales, b.scales)
-  for (const c of CHARMS) {
-    const v = Math.max(a.charms[c.id] ?? 0, b.charms[c.id] ?? 0)
-    if (v > 0) out.state.charms[c.id] = v
-  }
+  // Scales and charms come with the place that leads: one move gives one charm.
   const la = a.life
   const lb = b.life
   out.state.life = {

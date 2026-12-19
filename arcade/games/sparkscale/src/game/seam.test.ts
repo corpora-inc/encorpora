@@ -375,3 +375,39 @@ test("with saves unavailable nothing is stored and nothing is sold", async () =>
   assert.equal(fake.of("save.store").length, 0)
   assert.ok(seam.shop("roof").every((i) => i.action !== "buy"))
 })
+
+test("away pearls are never lost: the save keeps its old time until they are taken, and time-up gives them", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push(savedPlace(1))
+  const seam = new Seam(fake.arcade, clock())
+  await seam.load()
+  const away = seam.away?.pearls ?? 0
+  assert.ok(away > 0)
+  await seam.store(true)
+  await seam.settled()
+  const first = fake.of("save.store").at(-1)?.input as { data: { t: number } }
+  assert.equal(first.data.t, NOW - HOUR, "the away time is still counted from the old save")
+  seam.beginRound()
+  const before = seam.state.run.pearls
+  seam.timeUp()
+  await seam.settled()
+  assert.ok(Math.abs(seam.state.run.pearls - before - away) < 1e-6 * away)
+  const last = fake.of("save.store").at(-1)?.input as { data: { t: number; state: { run: { pearls: number } } } }
+  assert.equal(last.data.t, NOW)
+  assert.ok(last.data.state.run.pearls >= before + away * 0.999)
+})
+
+test("a save that could not be read: no decor is sold unless the host keeps the record", async () => {
+  const fake = fakeArcade({ balance: 500 })
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam = new Seam(fake.arcade, clock())
+  await seam.load()
+  assert.ok(seam.shop("roof").every((i) => i.action !== "buy"))
+  assert.equal(await seam.buy("roof", "cherry"), null)
+  const kept = fakeArcade({ balance: 500 })
+  kept.state.owned = []
+  kept.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam2 = new Seam(kept.arcade, clock())
+  await seam2.load()
+  assert.ok(seam2.shop("roof").some((i) => i.action === "buy"))
+})

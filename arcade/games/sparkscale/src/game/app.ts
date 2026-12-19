@@ -1315,7 +1315,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   async function takeBoost(): Promise<void> {
-    const answer = await seam.ask("boost")
+    sheetEl.inert = true
+    const answer = await seam.ask("boost").finally(() => {
+      sheetEl.inert = false
+    })
     if (arcade.over) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
       // Nothing happened: back to the card, every choice on it one that works.
@@ -1349,7 +1352,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   async function takeCrate(): Promise<void> {
-    const answer = await seam.ask("chest")
+    sheetEl.inert = true
+    const answer = await seam.ask("chest").finally(() => {
+      sheetEl.inert = false
+    })
     if (arcade.over) return
     if (!answer || answer.outcome === "declined") {
       if (seam.crateOffered) showCrate()
@@ -1380,7 +1386,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       if (done) return
       done = true
       clearInterval(timer)
-      if (sheet === "moment") closeSheet()
+      if (sheet === "moment" && screen === "play") closeSheet()
     }
     const card = h(
       "button",
@@ -1510,6 +1516,12 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play") toast("Almost time!")
+  })
+  arcade.on("clock", (clock) => {
+    if (!clock.grace || screen !== "play") return
+    // In the grace nothing can be asked: no card keeps an offer that would do nothing.
+    if (sheet === "crate") closeSheet()
+    else if (sheet === "welcome") showWelcome()
   })
   arcade.on("pause", () => {
     document.documentElement.setAttribute("data-paused", "")

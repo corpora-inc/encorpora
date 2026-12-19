@@ -69,6 +69,8 @@ export class Seam {
   private readonly now: () => number
   private revision = 0
   private loaded = false
+  /** The save was read (or there was none): what was bought before is known. */
+  private loadOk = false
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -102,7 +104,8 @@ export class Seam {
       if (this.arcade.saves.available) {
         const loaded = await this.arcade.saves.load()
         if (!loaded.ok) console.error(`[sparkscale] the save could not be loaded (${loaded.code})`)
-        else if (loaded.save) {
+        else this.loadOk = true
+        if (loaded.ok && loaded.save) {
           this.save = readSave(loaded.save.data)
           this.revision = Math.max(this.revision, loaded.save.revision)
           changed = true
@@ -179,7 +182,8 @@ export class Seam {
   private async storeOnce(): Promise<SaveData | null> {
     try {
       for (let attempt = 0; attempt < 3; attempt++) {
-        const data = writeSave(this.save, this.now())
+        // Until the away pearls are taken the save keeps the time they are counted from.
+        const data = writeSave(this.save, this.away ? this.save.t : this.now())
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
@@ -226,6 +230,8 @@ export class Seam {
 
   /** Time is up: report the visit, end the round, keep the save. */
   timeUp(): void {
+    // Away pearls not yet taken are given now: nothing is lost by the visit ending.
+    if (this.away) this.collectAway(1)
     if (this.roundOpen && !this.arcade.settings.stress) {
       this.arcade.report("visit", {
         dragons: Math.min(1_000_000_000, Math.floor(this.visit.dragons)),
@@ -302,7 +308,7 @@ export class Seam {
   }
 
   private canSpend(): boolean {
-    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && !this.arcade.over && !this.buying && this.unkept.size === 0 && !this.arcade.settings.stress
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && (this.loadOk || this.arcade.wallet.ownedKnown) && !this.arcade.over && !this.buying && this.unkept.size === 0 && !this.arcade.settings.stress
   }
 
   has(item: Item): boolean {

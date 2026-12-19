@@ -106,7 +106,11 @@ test("two devices' saves merge to the further place with both collections", () =
   a.state.book["moss"] = 10
   a.own = ["roof-jade"]
   a.decor.pip = "rose"
+  a.state.scales = 30
+  a.state.charms = { soap: 2 }
   b.state.mountain = 1
+  b.state.scales = 3
+  b.state.charms = { paws: 1 }
   b.state.book["golden"] = 2
   b.state.life.goals = 40
   b.own = ["pip-sun"]
@@ -114,6 +118,8 @@ test("two devices' saves merge to the further place with both collections", () =
   b.t = 99
   const m = mergeSaves(a, b)
   assert.equal(m.state.mountain, 3)
+  assert.equal(m.state.scales, 30)
+  assert.deepEqual(m.state.charms, { soap: 2 }, "one move gives one charm: they come with the place that leads")
   assert.equal(m.state.book["moss"], 10)
   assert.equal(m.state.book["golden"], 2)
   assert.equal(m.state.life.goals, 40)
