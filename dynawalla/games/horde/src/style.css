@@ -875,6 +875,208 @@
 .hz-seal-action { display: block; text-align: center; pointer-events: none; }
 .hz-sealed.hz-shut { opacity: 0.5; cursor: default; transform: none; box-shadow: none; }
 
+/* The host's bar shows the time left: our clock keeps its place in the row
+   and is not drawn. */
+.hz-clock.hz-hosted { visibility: hidden; }
+
+/* A sealed card that changed under the child's eyes (kept, or offered again)
+   catches the light once. */
+.hz-sealed.hz-turned { animation: hz-turn 520ms cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes hz-turn {
+  0% { box-shadow: 0 0 0 1px #ffd166, 0 0 60px -6px #ffd166; transform: scale(1.04); }
+  100% { box-shadow: none; transform: none; }
+}
+
+/* ---- the moment after the host's problem
+
+   What the answer meant in the water, for about a second: the cache bursting
+   open (gold) or settling shut (dim brass), the light rising (white) or the
+   dark holding (deep blue). A word, a line, and the time the host added. The
+   whole screen is its tap target. Nothing under it can be reached. */
+.hz-moment {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.2vw, 10px);
+  padding:
+    max(12px, var(--dw-safe-top, 0px))
+    max(12px, var(--dw-safe-right, 0px))
+    max(12px, var(--dw-safe-bottom, 0px))
+    max(12px, var(--dw-safe-left, 0px));
+  pointer-events: auto;
+  cursor: pointer;
+  text-align: center;
+  --tone: #ffd166;
+  --tone-deep: rgba(120, 70, 0, 0.55);
+  background: radial-gradient(70% 55% at 50% 44%, var(--tone-deep), rgba(2, 4, 12, 0.88) 72%);
+}
+/* No fade of its own: it takes the place of the dark panel asked from in the
+   same frame, so the water never shows bare between them. What is in it moves. */
+.hz-moment.hz-on { display: flex; }
+/* A panel that takes the moment's place keeps its dim up from the first frame;
+   only what is on it moves in. */
+.hz-modal.hz-open.hz-swap { animation: none; }
+.hz-moment-sealed { --tone: #c9b07a; --tone-deep: rgba(40, 34, 22, 0.6); }
+.hz-moment-rise { --tone: #e6fbff; --tone-deep: rgba(40, 140, 170, 0.5); }
+.hz-moment-dark { --tone: #8fb6d8; --tone-deep: rgba(8, 18, 40, 0.7); }
+
+.hz-moment-emblem {
+  position: relative;
+  width: clamp(88px, 26vw, 140px);
+  height: clamp(88px, 26vw, 140px);
+  margin-bottom: clamp(6px, 2vw, 16px);
+  display: grid;
+  place-items: center;
+}
+.hz-moment-emblem > i { position: absolute; display: block; border-radius: 50%; }
+.hz-moment-rays {
+  inset: -60%;
+  background: repeating-conic-gradient(from 0deg, var(--tone) 0deg 4deg, transparent 4deg 22deg);
+  -webkit-mask: radial-gradient(circle, #000 18%, transparent 62%);
+  mask: radial-gradient(circle, #000 18%, transparent 62%);
+  opacity: 0;
+}
+.hz-moment-ring { inset: 0; border: 2px solid var(--tone); opacity: 0; }
+.hz-moment-core {
+  width: 46%;
+  height: 46%;
+  border-radius: 6px;
+  transform: rotate(45deg);
+  background: radial-gradient(circle at 40% 35%, #fff 0%, var(--tone) 46%, rgba(0, 0, 0, 0) 100%);
+  border: 2px solid var(--tone);
+  box-shadow: 0 0 34px var(--tone), inset 0 0 18px rgba(255, 255, 255, 0.6);
+}
+.hz-moment-rise .hz-moment-core,
+.hz-moment-dark .hz-moment-core { border-radius: 50%; transform: none; }
+
+/* Open: the lid gives, light pours out, a ring runs across the water. */
+.hz-moment-open .hz-moment-core { animation: hz-m-burst 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hz-moment-open .hz-moment-rays { animation: hz-m-rays 1300ms ease-out both; }
+.hz-moment-open .hz-moment-ring { animation: hz-m-ring 760ms cubic-bezier(0.2, 0.8, 0.3, 1) 90ms both; }
+@keyframes hz-m-burst {
+  0% { transform: rotate(45deg) scale(0.6); filter: brightness(1); }
+  22% { transform: rotate(45deg) scale(1.32); filter: brightness(2.2); }
+  100% { transform: rotate(45deg) scale(1); filter: brightness(1.15); }
+}
+@keyframes hz-m-rays {
+  0% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  18% { opacity: 0.95; }
+  100% { opacity: 0.35; transform: scale(1) rotate(40deg); }
+}
+@keyframes hz-m-ring {
+  from { opacity: 0.9; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+
+/* Sealed: the lid knocks once and settles; the light it had gathered sinks back in. */
+.hz-moment-sealed .hz-moment-core {
+  background: linear-gradient(160deg, #6b5a36, #2a2214);
+  box-shadow: 0 0 18px rgba(201, 176, 122, 0.35), inset 0 0 10px rgba(0, 0, 0, 0.6);
+  animation: hz-m-settle 520ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.hz-moment-sealed .hz-moment-ring { animation: hz-m-gather 640ms ease-in both; }
+@keyframes hz-m-settle {
+  0% { transform: rotate(45deg) translateY(-10px); }
+  45% { transform: rotate(45deg) translateY(2px); }
+  100% { transform: rotate(45deg) translateY(0); }
+}
+@keyframes hz-m-gather {
+  from { opacity: 0.6; transform: scale(1.9); }
+  to { opacity: 0; transform: scale(0.5); }
+}
+
+/* Rise: the light climbs back up from below and flares. */
+.hz-moment-rise .hz-moment-core { animation: hz-m-rise 760ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hz-moment-rise .hz-moment-rays { animation: hz-m-rays 1100ms ease-out 180ms both; }
+.hz-moment-rise .hz-moment-ring { animation: hz-m-ring 700ms cubic-bezier(0.2, 0.8, 0.3, 1) 260ms both; }
+@keyframes hz-m-rise {
+  0% { transform: translateY(60%) scale(0.5); opacity: 0.2; }
+  60% { transform: translateY(-6%) scale(1.15); opacity: 1; filter: brightness(1.9); }
+  100% { transform: none; filter: brightness(1.1); }
+}
+
+/* Dark: the light flickers once and goes small. */
+.hz-moment-dark .hz-moment-core {
+  background: radial-gradient(circle at 40% 35%, #b8d4ec 0%, #3a5878 50%, rgba(0, 0, 0, 0) 100%);
+  box-shadow: 0 0 16px rgba(120, 170, 220, 0.35);
+  animation: hz-m-dim 700ms ease-out both;
+}
+@keyframes hz-m-dim {
+  0% { transform: scale(1.05); opacity: 1; }
+  25% { opacity: 0.45; }
+  40% { opacity: 0.9; }
+  100% { transform: scale(0.72); opacity: 0.6; }
+}
+
+.hz-moment-kicker {
+  font-size: clamp(10px, 2.6vw, 14px);
+  font-weight: 900;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: var(--tone);
+  opacity: 0.9;
+}
+.hz-moment-title {
+  font-size: clamp(30px, 10vw, 68px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  padding-left: 0.08em;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 0 28px var(--tone), 0 0 64px var(--tone);
+  max-width: 92vw;
+  overflow-wrap: break-word;
+  animation: hz-m-word 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.hz-moment-sealed .hz-moment-title,
+.hz-moment-dark .hz-moment-title { color: #e4ecf4; text-shadow: 0 0 22px rgba(140, 180, 220, 0.45); }
+@keyframes hz-m-word {
+  0% { opacity: 0; transform: scale(0.7) translateY(10px); letter-spacing: -0.02em; }
+  40% { opacity: 1; transform: scale(1.06); letter-spacing: 0.1em; }
+  100% { transform: none; letter-spacing: 0.08em; }
+}
+.hz-moment-sub {
+  font-size: clamp(11px, 2.8vw, 16px);
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  padding-left: 0.22em;
+  color: #bcd8ee;
+  max-width: 92vw;
+}
+/* The time the host added: the same mint the clock glows with. */
+.hz-moment-time {
+  margin-top: clamp(8px, 2.4vw, 16px);
+  padding: 6px 16px 6px calc(16px + 0.12em);
+  border-radius: 999px;
+  border: 1px solid rgba(125, 255, 208, 0.7);
+  background: rgba(0, 40, 30, 0.55);
+  color: #7dffd0;
+  font-size: clamp(18px, 5.4vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 18px #35ffd6;
+  box-shadow: 0 0 30px -6px #35ffd6;
+  animation: hz-m-time 600ms cubic-bezier(0.3, 1.5, 0.5, 1) 220ms both;
+}
+@keyframes hz-m-time {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  100% { opacity: 1; transform: none; }
+}
+
+/* Reduced motion: the moment fades in and holds still. No burst, no rays. */
+.hz-root[data-hz-motion="reduce"] .hz-moment *,
+.hz-root[data-hz-motion="reduce"] .hz-sealed.hz-turned { animation: none !important; }
+.hz-root[data-hz-motion="reduce"] .hz-moment-rays,
+.hz-root[data-hz-motion="reduce"] .hz-moment-ring { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .hz-moment *, .hz-sealed.hz-turned { animation: none !important; }
+  .hz-moment-rays, .hz-moment-ring { display: none; }
+}
+
 /* Light: the sunlit shallows. The water lifts to teal (see the abyss shader);
    the panels become frosted daylight with ink-dark lettering. */
 .hz-root[data-hz-scheme="light"] { background: #133850; }
@@ -903,6 +1105,14 @@
 .hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-head span,
 .hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-math { color: #3d6684; }
 .hz-root[data-hz-scheme="light"] .hz-card:not(.hz-sealed) .hz-card-math .hz-now { color: #0b3550; }
+
+.hz-root[data-hz-scheme="light"] .hz-moment {
+  background: radial-gradient(70% 55% at 50% 44%, var(--tone-deep), rgba(176, 210, 228, 0.9) 72%);
+}
+.hz-root[data-hz-scheme="light"] .hz-moment-title { color: #0b3550; text-shadow: 0 0 24px rgba(255, 255, 255, 0.95); }
+.hz-root[data-hz-scheme="light"] .hz-moment-sub { color: #2c5470; }
+.hz-root[data-hz-scheme="light"] .hz-moment-kicker { color: #7a4f00; }
+.hz-root[data-hz-scheme="light"] .hz-moment-time { color: #00513a; background: rgba(220, 255, 242, 0.85); border-color: #12a878; text-shadow: none; }
 
 /* The arcade's smallest phone is 320 wide, and its frame is inset: the title
    word sizes to the frame's width, with the trailing letter-space paid for on

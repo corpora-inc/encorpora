@@ -35,6 +35,11 @@ export type PlaySettings = {
    * check. Never true for a child's run. Absent is false.
    */
   readonly stress?: boolean
+  /**
+   * The host shows the time left in its own bar, so the game draws no play
+   * clock of its own. Absent is false.
+   */
+  readonly hostClock?: boolean
 }
 
 export type OfferReason = "chest" | "revive"

@@ -318,6 +318,12 @@ export class Sound {
     this.burst(0.5, "highpass", 3000, 8000, 0.06, 0.1)
   }
 
+  /** The chest stays shut: a soft wooden knock, never a buzzer. */
+  latch(): void {
+    this.tone("triangle", 220, 160, 0.12, 0.08)
+    this.burst(0.08, "lowpass", 900, 300, 0.05)
+  }
+
   respawn(): void {
     this.tone("sine", 300, 900, 0.18, 0.12)
   }

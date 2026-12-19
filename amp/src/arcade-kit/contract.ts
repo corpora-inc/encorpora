@@ -98,14 +98,24 @@ export type Settings = {
    * README. A host that does not send it means false.
    */
   readonly stress: boolean
+  /**
+   * The host shows the time left in its own bar (AMP's, the development
+   * host's player's page). A game then draws no play clock of its own: two
+   * clocks is one too many. A host that does not send it means false, and the
+   * game shows the time itself.
+   */
+  readonly hostClock: boolean
 }
 
-/** Settings as a host gives them. `stress` is not a host's to set: see `SessionOptions.checkOnly`. */
-export type HostSettings = Omit<Settings, "stress">
+/**
+ * Settings as a host gives them. `stress` is not a host's to set: see
+ * `SessionOptions.checkOnly`. `hostClock` may be left out: false.
+ */
+export type HostSettings = Omit<Settings, "stress" | "hostClock"> & { readonly hostClock?: boolean }
 
-/** Settings with `stress` a boolean, whatever arrived on the wire. */
-export function withStress(settings: HostSettings & { readonly stress?: unknown }): Settings {
-  return { ...settings, stress: settings.stress === true }
+/** Settings with `stress` and `hostClock` booleans, whatever arrived on the wire. */
+export function withDefaults(settings: HostSettings & { readonly stress?: unknown; readonly hostClock?: unknown }): Settings {
+  return { ...settings, stress: settings.stress === true, hostClock: settings.hostClock === true }
 }
 
 export type Clock = {
@@ -294,7 +304,8 @@ export function isSettings(value: unknown): value is Settings {
     typeof value["locale"] === "string" &&
     /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(value["locale"]) &&
     isInsets(value["safeArea"]) &&
-    (value["stress"] === undefined || typeof value["stress"] === "boolean")
+    (value["stress"] === undefined || typeof value["stress"] === "boolean") &&
+    (value["hostClock"] === undefined || typeof value["hostClock"] === "boolean")
   )
 }
 
@@ -445,7 +456,7 @@ export function parseHostEvent(value: unknown): HostEvent | null {
     case "dispose":
       return { event: value["event"] }
     case "settings":
-      return isSettings(data) ? { event: "settings", data: withStress(data) } : null
+      return isSettings(data) ? { event: "settings", data: withDefaults(data) } : null
     case "clock":
       return isClock(data) ? { event: "clock", data } : null
     case "warning":

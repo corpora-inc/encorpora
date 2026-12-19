@@ -38,7 +38,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 |---|---|
 | `connect(root)` | Handshake with the host. The client, or `null` after drawing "This game can't start here." |
 | `arcade.game` | The manifest id the host started. |
-| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `stress` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
+| `arcade.settings` | `sound`, `reducedMotion`, `scheme` (light, dark), `locale`, `safeArea` insets, `hostClock` (the host's bar shows the time left: draw no clock of your own), `stress` (below). Also applied to the document: `--arcade-safe-top/right/bottom/left`, `data-arcade-scheme`, `data-arcade-motion`, `lang`, `color-scheme`. |
 | `arcade.on("settings")` | Settings changed. |
 | `arcade.avatar` | The child's avatar as opaque catalog ids, or `null`. |
 | `arcade.clock` | `remaining` seconds (`null` when unmetered), `rate` (seconds of time per second of play, any number from 0 to 4: 1 normal, 0.5 half price, 0 free), `grace` (time ran out; the open round may finish). |
@@ -49,7 +49,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `arcade.paused`, `arcade.over` | The current state, for a game that reads rather than listens. |
 | `arcade.round.begin()` / `.end(score?)` | Rounds. A round open when time runs out gets a grace (default 20 s); ending it then, or the grace running out, brings `time-up`. |
 | `arcade.problems.available`, `.remaining` | Whether asking could show a problem now; how many more this session (`null`: no cap). Only an answered problem (`correct` or `incorrect`) counts: one declined or never shown leaves `remaining` as it was. `on("problems")` when either changes. |
-| `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }`. Never rejects. A game must let a child retry a failed level without one. |
+| `arcade.problems.ask(reason)` | Reasons: `revive`, `boost`, `chest`, `between-levels`, `extend-time`, as declared. The host pauses the game and shows its own problem. Resolves `{ outcome: correct, incorrect, declined or unavailable, secondsAdded }` before `resume` arrives. Never rejects. A game must let a child retry a failed level without one. What the game shows on return: [below](#after-a-problem). |
 | `arcade.wallet.balance` | Display points, or `null` when there is no child's wallet. `on("wallet")` when it changes. |
 | `arcade.wallet.price(sku)` | A declared sku's price in display points. |
 | `arcade.wallet.owned`, `.ownedKnown` | The game's skus the host has on record as bought, each once, and whether the host can say at all. `on("owned")` with `{ skus, known }` when it changes: after a spend, or a purchase on another device. When `ownedKnown` is false the list is empty: use the game's own save. A host from before this sends neither and reads as unknown. |
@@ -83,11 +83,40 @@ After `time-up` a game may still end its open round and report on it; once
 that round has ended, the session drops any further report quietly (answered
 ok, never forwarded).
 
+## After a problem
+
+The child saw, inside the host's problem, whether the answer was right. On
+return the game shows what that meant **in the game**, and never the screen it
+asked from with choices on it that do nothing.
+
+- `correct` or `incorrect`: a short moment of the game's own (about a second,
+  a tap ends it, no button to press), then play goes on by itself. The chest
+  bursts open and shows what it gave, or stays shut; the round goes on, or it
+  ends. `secondsAdded` above 0 is shown as time (`+1:00`). A miss is never
+  scolded: "The chest stays shut", not "Wrong!".
+- `declined` or `unavailable`: nothing happened in the game. Back where the
+  child chose, every choice on screen one that works: the offer again only
+  while `problems.available` is true.
+- The answer reaches the game before `resume` (the session holds the resume
+  until its answer is posted; a spend's too), so change the screen when the
+  answer arrives: nothing then moves on the screen asked from. Honour
+  `reducedMotion` and `sound`.
+
+DEEPSWARM's `horde/src/game/returns.ts`, Flip Canyon's results card and
+`games/hello` each do this. The acceptance check cannot judge it: a game asks
+only where its play leads, which a game-agnostic check cannot reach, and for
+`declined` the same screen coming back is right, so "inert" needs to know
+where a game's choices are. Review it, at a phone size, for each outcome
+(the development host's Problems → Next one answers each at once).
+
 ## What the host owns
 
 The host draws a bar around the game (AMP's own, and the development host's
 player's page): the time left, **pause** and **sound**, and close. So a game
-draws no pause button and no sound or mute button of its own. It listens:
+draws no pause button and no sound or mute button of its own, and, when
+`settings.hostClock` is true, no clock of its own: two clocks is one too many.
+A host that does not send `hostClock` (the development host's own page) means
+false, and the game shows the time itself. It listens:
 `on("pause")` / `on("resume")` for pause, `settings.sound` and
 `on("settings")` for sound (`arcade.audio()` and `arcade.loop` already obey
 both). A game may still pause itself inside its own play, as between levels,
@@ -188,7 +217,8 @@ inputs:
    Nothing else on that path.
 2. **Mount** with `mountGame` (sandbox `allow-scripts` only, `allow=""`, no referrer).
 3. **Start the session** with: the parsed manifest; settings, safe-area insets
-   included (measured from the host's own chrome and the device); the
+   included (measured from the host's own chrome and the device), and
+   `hostClock: true` when the host's bar shows the time left; the
    avatar's catalog ids or `null`; remaining seconds from the server or
    `null` when unmetered; the burn rate, any number from 0 to 4 (the
    manifest's class unless an adult or an experiment set another; anything

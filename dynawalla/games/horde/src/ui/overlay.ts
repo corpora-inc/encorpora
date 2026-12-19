@@ -3,6 +3,7 @@
  * by a screen reader, and free. The canvas keeps the swarm.
  */
 import type { Card } from "../game/loadout.ts"
+import type { Moment } from "../game/returns.ts"
 import type { Question } from "../contract.ts"
 import type { Shell } from "../shell.ts"
 import { applyCardVars } from "./cards.ts"
@@ -41,6 +42,8 @@ export type OverExtras = {
   revive?: boolean
   /** The free restart. `null` when play is over and nothing restarts. */
   again?: string | null
+  /** It takes the place of the moment after a problem: its dim is up at once, no fade over the bright water. */
+  swap?: boolean
 }
 
 export class Overlay {
@@ -95,6 +98,8 @@ export class Overlay {
   private cache: HTMLElement
   private cacheFill: HTMLElement
   private sealCard: HTMLButtonElement | null = null
+  /** The arcade's moment after the host's problem: what it meant in the water. */
+  private momentEl: HTMLElement
 
   onPickCard: (i: number) => void = () => {}
   onSealed: (r: SealedResult) => void = () => {}
@@ -107,6 +112,8 @@ export class Overlay {
   onSealOffer: () => void = () => {}
   onRevive: () => void = () => {}
   onChooseLoadout: (key: string) => void = () => {}
+  /** The moment was tapped: end it sooner. */
+  onMomentSkip: () => void = () => {}
 
   constructor(root: HTMLElement, shell: Shell, arcade = false) {
     this.root = root
@@ -257,7 +264,18 @@ export class Overlay {
       this.titleModal.append(big, tag, go, hint)
     }
 
-    root.append(hud, this.cardModal, this.riftModal, this.overModal, this.titleModal)
+    /* ---- the moment after a problem (the arcade) ---- */
+    // Over everything, and the whole screen is its tap target: a tap ends it,
+    // and nothing under it can be reached while it is up.
+    this.momentEl = h("div", "hz-moment")
+    this.momentEl.setAttribute("role", "status")
+    this.momentEl.setAttribute("aria-live", "polite")
+    this.momentEl.onclick = (e) => {
+      e.stopPropagation()
+      this.onMomentSkip()
+    }
+
+    root.append(hud, this.cardModal, this.riftModal, this.overModal, this.titleModal, this.momentEl)
   }
 
   /* ------------------------------------------------------------------ hud */
@@ -440,10 +458,50 @@ export class Overlay {
     if (action) action.textContent = "KEEP"
     const note = el.querySelector(".hz-seal-note")
     if (note) note.textContent = "OPENS AS YOU SURVIVE"
+    this.turn(el)
+  }
+
+  /** The child closed the problem: the seal is offered again, as it was. */
+  releaseSeal(): void {
+    const el = this.sealCard
+    if (!el) return
+    this.turn(el)
+    el.focus({ preventScroll: true })
+  }
+
+  /** A card that changed under the child's eyes catches the light once. */
+  private turn(el: HTMLElement): void {
+    el.classList.remove("hz-turned")
+    void el.offsetWidth
+    el.classList.add("hz-turned")
+  }
+
+  /**
+   * The seal stayed shut: it leaves the hand, and the three plain cards are
+   * cut to the frame again. Called while the panel is hidden, so nothing
+   * moves under the child's eyes; `reopenCards` deals them back in.
+   */
+  dropSeal(): void {
+    this.sealCard?.remove()
+    this.sealCard = null
+    this.dealt = this.cardRow.childElementCount
+    this.sealedDealt = false
+    this.relayout()
+  }
+
+  /**
+   * The panel again, as it stands, in the moment's place: its dim is up at
+   * once (no fade, so the bright water never shows between the two), and the
+   * cards deal in over it. The first takes focus.
+   */
+  reopenCards(): void {
+    this.cardModal.classList.add("hz-open", "hz-swap")
+    const first = this.cardRow.querySelector<HTMLElement>("button:not(:disabled)")
+    first?.focus({ preventScroll: true })
   }
 
   hideCards(): void {
-    this.cardModal.classList.remove("hz-open")
+    this.cardModal.classList.remove("hz-open", "hz-swap")
   }
 
   /**
@@ -532,6 +590,7 @@ export class Overlay {
       this.againBtn.hidden = extras.again === null
       if (extras.again) this.againBtn.textContent = extras.again
     }
+    this.overModal.classList.toggle("hz-swap", extras?.swap === true)
     this.overModal.classList.add("hz-open")
     if (this.arcade) {
       const first = this.overButtons.querySelector<HTMLElement>("button:not([hidden])")
@@ -567,6 +626,42 @@ export class Overlay {
     this.clock.classList.toggle("hz-left", seconds !== null)
     this.clock.classList.toggle("hz-warn", warn)
     if (seconds !== null) this.setClock(seconds)
+  }
+
+  /** The host's bar shows the time left: ours is not drawn beside it. Its place in the row stays. */
+  setClockHidden(hidden: boolean): void {
+    this.clock.classList.toggle("hz-hosted", hidden)
+    this.clock.setAttribute("aria-hidden", String(hidden))
+  }
+
+  /**
+   * What the host's problem meant in the water, over everything: an emblem
+   * (the cache bursting or settling, the light rising or holding), a word, a
+   * line, and the time the host added. The game ends it.
+   */
+  showMoment(m: Moment): void {
+    const el = this.momentEl
+    el.className = `hz-moment hz-moment-${m.tone}`
+    el.textContent = ""
+    const emblem = h("div", "hz-moment-emblem")
+    emblem.setAttribute("aria-hidden", "true")
+    emblem.append(h("i", "hz-moment-rays"), h("i", "hz-moment-ring"), h("i", "hz-moment-core"))
+    el.appendChild(emblem)
+    if (m.kicker) el.appendChild(h("div", "hz-moment-kicker", m.kicker))
+    el.appendChild(h("div", "hz-moment-title", m.title))
+    if (m.sub) el.appendChild(h("div", "hz-moment-sub", m.sub))
+    if (m.time) {
+      const time = h("div", "hz-moment-time", m.time)
+      time.setAttribute("aria-label", `${m.time.slice(1)} more play time`)
+      el.appendChild(time)
+    }
+    void el.offsetWidth
+    el.classList.add("hz-on")
+  }
+
+  hideMoment(): void {
+    this.momentEl.classList.remove("hz-on")
+    this.momentEl.textContent = ""
   }
 
   /** A right answer added time: the clock glows for a moment. */
@@ -614,7 +709,7 @@ export class Overlay {
   }
 
   hideOver(): void {
-    this.overModal.classList.remove("hz-open")
+    this.overModal.classList.remove("hz-open", "hz-swap")
   }
 
   hideTitle(): void {

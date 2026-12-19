@@ -19,12 +19,12 @@ area from the host's settings, and may not ship `env()`.
 
 | Kit | Game |
 |---|---|
-| `settings` | Sound, reduced motion (no shake, no flash, no zoom), light (the sunlit shallows) or dark, and the safe area. |
+| `settings` | Sound, reduced motion (no shake, no flash, no zoom), light (the sunlit shallows) or dark, and the safe area. `hostClock`: the host's bar shows the time left, so the centre clock is not drawn (unmetered, it shows the run's own time). |
 | `pause`, `resume` | Nothing steps, draws or animates; the kit suspends the sound. |
-| `clock`, `warning`, `time-up` | The centre clock shows play time left. At 60 s a banner; at 10 s the swarm stops coming. In the grace a last wave of light clears the water and the run is counted. At time-up, a still results card. |
+| `clock`, `warning`, `time-up` | The centre clock shows play time left, where the host's bar does not. At 60 s a banner; at 10 s the swarm stops coming. In the grace a last wave of light clears the water and the run is counted. At time-up, a still results card. |
 | `round` | A run is a round. Its score is everything slain. |
-| `problems.ask("chest")` | Every third upgrade deals a sealed card. Choosing it asks for a problem: right opens a rare card (and, when the host adds time, the clock glows), wrong or declined leaves it shut and the three other cards stay. If the host could not show one after all (`unavailable`), the card becomes a cache to keep. |
-| `problems.ask("revive")` | Once a run, beside DIVE AGAIN on the fallen card. `unavailable` leaves it on offer. |
+| `problems.ask("chest")` | Every third upgrade deals a sealed card. Choosing it asks for a problem. On return the cards are gone at once and a moment says what it meant: right, the cache bursts open and shows the rare card it gave (1.3 s), then play; wrong, it stays sealed (1 s), then the three plain cards are dealt again without it. Any time the host added shows as `+1:00`. A tap or Enter ends a moment sooner. Declined, the four cards are as they were and the seal can still be opened. If the host could not show one after all (`unavailable`), the card becomes a cache to keep. `horde/src/game/returns.ts` plans every case. |
+| `problems.ask("revive")` | Once a run, beside DIVE AGAIN on the fallen card. Right: the card goes, the light rises (1.1 s), then the revive bursts out. Wrong: the dark holds (1 s), then the card again with the run counted and DIVE AGAIN. Declined or `unavailable`: RISE AGAIN stays on offer while the host can show a problem, and goes when it cannot. |
 | `problems.available` false | The sealed card is a cache to keep: it fills over 30 s of survival and opens by itself. |
 | `saves` | Best run, lifetime total, and the bonus weapons that total earns (one starts each dive beside SPLINTER). Every store is merged with the last state known (loaded, stored, or found stale on the server) to the larger of every number, and the merged state goes back to the game, so a device that played on with old numbers never writes them over another's. |
 | `report` | `run-ended` and `seal`, as `game.json` declares them. A seal's `step` is what happened: `opened`, `shut` (wrong), `declined`, or `unavailable` when the host could not show a problem after all. |

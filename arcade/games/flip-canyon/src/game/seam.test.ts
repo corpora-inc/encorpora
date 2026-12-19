@@ -38,7 +38,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
   let revision = 0
   const arcade: Arcade = {
     game: "flip-canyon",
-    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false },
+    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false, hostClock: false },
     avatar: null,
     get clock() {
       return { remaining: 100, rate: 1, grace: state.grace }
@@ -405,6 +405,35 @@ test("an unavailable answer restores the offer and does not use up more time", a
   seam.beginRound()
   seam.finish(level(1), finishIn(25), look)
   assert.notEqual(seam.offerAfterFinish(), "extend-time", "answered once: used")
+})
+
+test("a declined offer stays on the card, reported once; a wrong answer takes it off", async () => {
+  const { seam, of, answers } = await ready()
+  finishUntilOffer(seam)
+  answers.ask.push({ outcome: "declined", secondsAdded: 0 })
+  const declined = await seam.takeOffer()
+  assert.equal(declined?.outcome, "declined")
+  assert.equal(seam.pending, "chest", "the chest is still there to open")
+  answers.ask.push({ outcome: "incorrect", secondsAdded: 0 })
+  const wrong = await seam.takeOffer()
+  assert.equal(wrong?.outcome, "incorrect")
+  assert.equal(seam.pending, null)
+  assert.deepEqual(
+    of("report")
+      .map((c) => c.input as Record<string, unknown>)
+      .filter((r) => r["name"] === "offer"),
+    [
+      { name: "offer", reason: "chest", outcome: "declined" },
+      { name: "offer", reason: "chest", outcome: "incorrect" },
+    ],
+  )
+})
+
+test("an answer carries the seconds the host added, for the card to show", async () => {
+  const { seam, answers } = await ready()
+  finishUntilOffer(seam)
+  answers.ask.push({ outcome: "correct", secondsAdded: 60 })
+  assert.equal((await seam.takeOffer())?.secondsAdded, 60)
 })
 
 test("no offer without problems, in grace, or after time-up", async () => {
