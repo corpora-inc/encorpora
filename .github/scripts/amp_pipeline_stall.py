@@ -5,10 +5,14 @@ Two conditions, each from public data:
 1. Production is behind green: the newest green AMP commit on main (the deploy
    rule, from `amp/scripts/release-status.sh --json`) went green more than
    BEHIND_LIMIT ago, and production still runs an older commit.
-2. The merge queue is rejecting green changes: in the last QUEUE_WINDOW the
+2. The merge queue is rejecting green changes: in the last LOOK_BACK the
    queue removed a pull request for a reason other than a failed check, a
    conflict or a person removing it (2026-12-17 and 12-18:
-   `branch_protection_failure`), and nothing has merged since.
+   `branch_protection_failure`), and nothing has merged since. Only a merge
+   clears it: people may stop re-queuing long before the queue works again.
+
+Both hold however late a run comes: GitHub starts the schedule about twice a
+day (encorpora#2947), and no main CI completes while the queue is stuck.
 
 Prints one JSON object: `stalled`, `top` (the issue's opening block, empty when
 nothing holds) and `note` (the state, for the comment that closes the issue).
@@ -25,12 +29,10 @@ REPO = 'corpora-inc/encorpora'
 # and a commit that goes green during one waits for it). 30 would have fired on
 # three ordinary releases that morning.
 BEHIND_LIMIT = timedelta(minutes=60)
-QUEUE_WINDOW = timedelta(hours=2)
+LOOK_BACK = timedelta(hours=24)
 # Removals that are the change's own business, not the queue rejecting it.
 OWN_REASONS = {'merged', 'failed_checks', 'merge_conflict'}
 QUEUE_BOT = 'github-merge-queue'
-# Wider than the window, so `since` reaches back to the first rejection.
-SEARCH_HOURS = 6
 QUERY = '''query($q: String!) { search(query: $q, type: ISSUE, first: 100) { nodes { ... on PullRequest {
   number mergedAt timelineItems(last: 20, itemTypes: [REMOVED_FROM_MERGE_QUEUE_EVENT]) {
     nodes { ... on RemovedFromMergeQueueEvent { createdAt reason actor { login } } } } } } } }'''
@@ -82,7 +84,7 @@ def rejecting(prs, now):
     """Condition 2, or None."""
     merge = last_merge(prs)
     since_merge = [r for r in removals(prs) if merge is None or r[0] > merge[0]]
-    if not since_merge or now - since_merge[-1][0] > QUEUE_WINDOW:
+    if not since_merge or now - since_merge[-1][0] > LOOK_BACK:
         return None
     numbers = sorted({number for _, number, _ in since_merge})
     reasons = sorted({reason for _, _, reason in since_merge})
@@ -111,6 +113,8 @@ def note(status, prs):
 
 def decide(status, prs, now):
     blocks = [block for block in (behind(status, now), rejecting(prs, now)) if block]
+    if blocks:
+        blocks.append(f'Last checked {clock(now)}.')
     return {'stalled': bool(blocks), 'top': '\n\n'.join(blocks), 'note': note(status, prs)}
 
 
@@ -119,8 +123,8 @@ def main():
     status = json.loads(subprocess.run([str(root / 'amp/scripts/release-status.sh'), '--json'],
                                        check=True, capture_output=True, text=True).stdout)
     now = datetime.now(timezone.utc)
-    since = (now - timedelta(hours=SEARCH_HOURS)).strftime('%Y-%m-%dT%H:%M:%SZ')
-    found = subprocess.run(['gh', 'api', 'graphql', '-f', f'q=repo:{REPO} is:pr updated:>={since}',
+    since = (now - LOOK_BACK).strftime('%Y-%m-%dT%H:%M:%SZ')
+    found = subprocess.run(['gh', 'api', 'graphql', '-f', f'q=repo:{REPO} is:pr updated:>={since} sort:updated-desc',
                             '-f', f'query={QUERY}'], check=True, capture_output=True, text=True).stdout
     prs = [pr for pr in json.loads(found)['data']['search']['nodes'] if pr]
     decision = decide(status, prs, now)

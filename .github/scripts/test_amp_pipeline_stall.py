@@ -83,6 +83,11 @@ def test_production_held_behind_green_fires_after_an_hour():
     assert top.endswith('First command: `amp/scripts/release-status.sh`')
 
 
+def test_production_held_behind_green_still_fires_hours_late():
+    top = stall.behind(HELD, at('2026-12-19T05:13:00'))
+    assert top.startswith('**Production is behind green** since 2026-12-18 23:34 UTC.')
+
+
 def test_production_at_ahead_of_or_unknown_against_green_never_fires():
     late = at('2026-12-19T06:00:00')
     for lag in (0, -2, None):
@@ -148,10 +153,26 @@ def test_the_queue_alarm_clears_on_a_merge():
         'stalled': False, 'top': '', 'note': '#2949 merged at 2026-12-18 23:02 UTC'}
 
 
-def test_two_quiet_hours_after_the_last_rejection_clear_it():
-    # Nobody re-queued from 19:39 to 21:58 that evening.
-    assert stall.rejecting(known_by(at('2026-12-18T21:39:00')), at('2026-12-18T21:39:00'))
-    assert stall.rejecting(known_by(at('2026-12-18T21:40:00')), at('2026-12-18T21:40:00')) is None
+# When the AMP production check actually ran on 2026-12-18 (schedule and
+# `workflow_run` after main CI; encorpora#2947: the schedule fires about twice
+# a day). The queue stall ran 18:31 to 23:02; only 21:07 fell inside it.
+RAN = ['00:15', '00:24', '00:41', '00:45', '01:04', '02:37', '03:00', '03:04', '03:31', '03:34',
+       '03:55', '04:03', '04:11', '04:32', '04:49', '04:50', '04:57', '05:13', '05:18', '06:04',
+       '06:20', '07:18', '07:43', '11:16', '16:35', '16:47', '17:13', '17:24', '21:07', '23:33',
+       '23:34', '23:45', '23:53']
+
+
+def test_the_queue_alarm_fires_at_the_times_the_check_really_ran():
+    fired = [t for t in RAN if stall.rejecting(known_by(at(f'2026-12-18T{t}')), at(f'2026-12-18T{t}'))]
+    assert fired == ['21:07']
+
+
+def test_quiet_hours_without_a_merge_do_not_clear_it():
+    # Nobody re-queued from 19:39 to 21:58; the queue was still broken.
+    now = at('2026-12-18T21:50:00')
+    top = stall.rejecting(known_by(now), now)
+    assert top.startswith('**The merge queue is rejecting green changes** since 2026-12-18 18:31 UTC.')
+    assert 'last at 2026-12-18 19:39 UTC' in top
 
 
 def test_a_conflict_a_failed_check_or_a_person_never_fires():
@@ -168,12 +189,19 @@ def test_the_queue_was_never_rejecting_in_the_morning():
                 if stall.rejecting(known_by(now), now)]
 
 
-def test_both_conditions_make_one_issue_top_block():
+def test_a_day_old_rejection_is_forgotten():
+    held = [pr(2950, None, queue('2026-12-18T00:00:00', 'branch_protection_failure'))]
+    assert stall.rejecting(held, at('2026-12-19T00:00:00'))
+    assert stall.rejecting(held, at('2026-12-19T00:01:00')) is None
+
+
+def test_both_conditions_make_one_issue_top_block_with_its_time():
     now = at('2026-12-19T00:35:00')
     held = [pr(2950, None, queue('2026-12-19T00:00:00', 'branch_protection_failure'))]
     decision = stall.decide(HELD, held, now)
     assert decision['stalled'] is True
-    first, second = decision['top'].split('\n\n')
+    first, second, checked = decision['top'].split('\n\n')
     assert first.startswith('**Production is behind green**')
     assert second.startswith('**The merge queue is rejecting green changes**')
+    assert checked == 'Last checked 2026-12-19 00:35 UTC.'
     assert decision['note'].startswith('production runs c4edc52830ef (1 behind green; newest green bb5c417f1879)')
