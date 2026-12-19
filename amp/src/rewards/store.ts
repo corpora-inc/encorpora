@@ -164,6 +164,7 @@ type SessionRow = {
   active: boolean;
   tab_id: string;
   tab_seq: string;
+  tab_since: Date | null;
   last_seen_at: Date;
   last_active_at: Date;
   charged: string;
@@ -187,6 +188,9 @@ type OpenSession = MeterSession & {
   values: RewardValues;
   tabId: string;
   tabSeq: number;
+  /** When that tab took the session, by the server's clock; null on a
+   * session opened before the server kept it. */
+  tabSince: number | null;
   /** Problems a game asked for in this visit (`games.maxProblemsPerSession`). */
   problemsAsked: number;
   /** The seconds earned, ever, when the open problem opened. */
@@ -207,6 +211,7 @@ const sessionOf = (row: SessionRow): OpenSession => ({
   values: storedValues(row.values),
   tabId: row.tab_id,
   tabSeq: Number(row.tab_seq),
+  tabSince: row.tab_since?.getTime() ?? null,
   activity: row.activity,
   active: row.active,
   charged: Number(row.charged),
@@ -229,12 +234,17 @@ type EndReason =
   | "rewards-off"
   | "terms";
 /** A check-in's word: where the page is, whether the learner is there, and
- * which tab says so: its id, and its count of check-ins (`seq`, rising). */
+ * which tab says so: its id, and its count of check-ins (`seq`, rising).
+ * `since`: the latest time the page has seen the session taken by a tab
+ * (the view's `heldSince`). A word from another tab older than that is a
+ * late request from a page that has gone on, or gone: it changes nothing.
+ * Absent (a page from before the server kept it): any word may take it. */
 export type CheckInWord = {
   activity: string;
   active: boolean;
   tab: string;
   seq: number;
+  since?: number;
 };
 
 /**
@@ -695,7 +705,7 @@ export class RewardStore {
     const row = (
       await this.db.query(
         `SELECT s.id,s.terms_id,s.policy_version,to_char(s.day,'YYYY-MM-DD') AS day,s.activity,s.active,
-           s.tab_id,s.tab_seq,s.last_seen_at,s.last_active_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,s.problems_asked,s.problem_opened_at,s.problem_earned_before,
+           s.tab_id,s.tab_seq,s.tab_since,s.last_seen_at,s.last_active_at,s.charged,s.active_seconds,s.game_seconds,s.ran_out_at,s.ran_out,s.problems_asked,s.problem_opened_at,s.problem_earned_before,
            ((s.day+1)::timestamp AT TIME ZONE amp_learner_zone($1)) AS day_end,t."values"
          FROM amp_reward_sessions s JOIN amp_reward_terms t ON t.id=s.terms_id
          WHERE s.learner_id=$1 AND s.ended_at IS NULL`,
@@ -709,7 +719,7 @@ export class RewardStore {
     await this.db.query(
       `UPDATE amp_reward_sessions SET activity=$2,active=$3,last_seen_at=$4,charged=$5,
          active_seconds=$6,game_seconds=$7,ran_out_at=$8,ran_out=$9,tab_id=$10,tab_seq=$11,last_active_at=$12,
-         problems_asked=$13,problem_opened_at=$14,problem_earned_before=$15 WHERE id=$1`,
+         problems_asked=$13,problem_opened_at=$14,problem_earned_before=$15,tab_since=$16 WHERE id=$1`,
       [
         session.id,
         session.activity,
@@ -728,6 +738,7 @@ export class RewardStore {
           ? null
           : new Date(session.problemOpenedAt),
         session.problemOpenedAt == null ? null : session.problemEarnedBefore,
+        session.tabSince === null ? null : new Date(session.tabSince),
       ],
     );
   }
@@ -815,6 +826,9 @@ export class RewardStore {
       active: boolean;
       tab: string;
       seq: number;
+      /** When the tab took it: `at` unless the visit goes on in the same
+       * tab (split at midnight or by an adult's change). */
+      tabSince?: number | null;
       /** A visit split at midnight or by an adult's change goes on with its
        * problems: the count, and one still open. */
       problems?: Pick<
@@ -826,8 +840,8 @@ export class RewardStore {
     const id = randomUUID();
     const termsId = await this.termsFor(context);
     await this.db.query(
-      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq,problems_asked,problem_opened_at,problem_earned_before)
-       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10,$11,$12,$13)`,
+      `INSERT INTO amp_reward_sessions(id,learner_id,terms_id,policy_version,day,started_at,activity,active,last_seen_at,last_active_at,tab_id,tab_seq,problems_asked,problem_opened_at,problem_earned_before,tab_since)
+       VALUES($1,$2,$3,$4,$5::date,$6,$7,$8,$6,$6,$9,$10,$11,$12,$13,$14)`,
       [
         id,
         this.learnerId,
@@ -846,6 +860,7 @@ export class RewardStore {
         input.problems?.problemOpenedAt == null
           ? null
           : input.problems.problemEarnedBefore,
+        input.tabSince === null ? null : new Date(input.tabSince ?? input.at),
       ],
     );
     return (await this.openRow())!;
@@ -886,6 +901,7 @@ export class RewardStore {
         active: open.active,
         tab: open.tabId,
         seq: open.tabSeq,
+        tabSince: open.tabSince,
         problems: open,
       });
       // Midnight is no word from the learner: the time they were last
@@ -985,6 +1001,10 @@ export class RewardStore {
               ),
             ),
       checkInSeconds: session.values["session.checkInSeconds"],
+      /** When the tab that holds the session took it, by the server's
+       * clock (ms): a page's words carry the latest it has seen (`since`).
+       * Null on a session opened before the server kept it. */
+      heldSince: session.tabSince,
       /** A problem open over the game: the seconds from now it still holds
        * the meter stopped (at most `games.problemMaxSeconds` from when it
        * opened). Null: none open. */
@@ -1195,15 +1215,23 @@ export class RewardStore {
     clock: { now: number; day: string; weekday: number },
     word: CheckInWord,
   ) {
-    // Another tab, hidden, or a word from the holding tab older than one
-    // already counted: nothing changes. Another tab where the learner is
-    // takes the session over.
-    if (
+    // A word from the holding tab older than one already counted: nothing
+    // changes. Another tab where the learner is takes the session over,
+    // unless its word was said before the last takeover it could have seen
+    // (`since`): a late request from a page that has gone on, or gone,
+    // never undoes a newer page's word. Another tab, hidden: nothing.
+    const stale =
       open.session.tabId === word.tab
         ? word.seq <= open.session.tabSeq
-        : !word.active
-    )
-      return this.view(open.session, open.standing, clock.now);
+        : !word.active ||
+          (word.since !== undefined &&
+            open.session.tabSince !== null &&
+            word.since < open.session.tabSince);
+    if (stale)
+      return {
+        ...(await this.view(open.session, open.standing, clock.now)),
+        counted: false,
+      };
     let session: OpenSession | null = open.session;
     if (open.standing === "running")
       session = await this.advance(context, session, clock.now, clock);
@@ -1272,6 +1300,9 @@ export class RewardStore {
       active: word.active,
       tabId: word.tab,
       tabSeq: word.seq,
+      // A takeover: from now, a word from a page that has not seen it is
+      // older than it.
+      tabSince: word.tab === session.tabId ? session.tabSince : clock.now,
       lastSeenAt: Math.max(session.lastSeenAt, clock.now),
       // A word that the learner is here keeps the session alive; one that
       // they are not keeps nothing past the resume window.
@@ -1295,6 +1326,7 @@ export class RewardStore {
       ...word,
       day: clock.day,
       at: clock.now,
+      ...(word.tab === before.tabId ? { tabSince: before.tabSince } : {}),
       problems: before,
     });
     return word.active

@@ -14,6 +14,15 @@ export const marketPath = (learnerId: string) =>
 export const arcadePath = (learnerId: string) =>
   `/learners/${encodeURIComponent(learnerId)}/arcade`;
 
+/** Whether `pathname` is a screen of this learner's market: the hub, the
+ * studio, the arcade or a game. */
+export function isMarketScreen(pathname: string, learnerId: string): boolean {
+  const base = `/learners/${encodeURIComponent(learnerId)}/`;
+  if (!pathname.startsWith(base)) return false;
+  const [screen] = pathname.slice(base.length).split("/");
+  return screen === "market" || screen === "arcade" || screen === "studio";
+}
+
 /** History state each screen of the market hands the next: where practice
  * was, so the way back to practice and time's up return there with the learner's
  * place. Kept in the history entry, so a refresh keeps it. */
