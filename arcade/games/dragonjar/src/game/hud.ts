@@ -10,6 +10,9 @@ import { SPRITE_SPAN } from "./creatures.ts"
 import { h, picture } from "./dom.ts"
 import type { Layout, Rect } from "./layout.ts"
 
+/** A goal as shown: its words, and the creature it asks for as a picture (made fresh each time it is drawn). */
+export type GoalShown = { readonly text: string; readonly art: (() => HTMLElement) | null }
+
 const POWER_NAMES: Record<PowerKind, string> = { pop: "Pop", rainbow: "Rainbow", shrink: "Shrink" }
 
 export class Hud {
@@ -31,7 +34,7 @@ export class Hud {
   private shownNext = -1
   private shownPower = ""
   private mode: Layout["mode"] = "tall"
-  private goalTexts: string[] = []
+  private goals: readonly GoalShown[] = []
   private goalBits = -1
   private readonly onPower: () => void
 
@@ -90,12 +93,14 @@ export class Hud {
     this.coach.hidden = true
   }
 
-  setGoals(texts: string[], bits: number, banner: boolean): void {
-    this.goalTexts = texts
+  setGoals(goals: readonly GoalShown[], bits: number, banner: boolean): void {
+    this.goals = goals
     this.goalBits = -1
     this.renderGoals(bits)
-    if (banner && texts.length > 0) {
-      this.banner.replaceChildren(...texts.map((t, i) => h("span", { class: `banner-goal${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), h("span", { text: t }))))
+    if (banner && goals.length > 0) {
+      this.banner.replaceChildren(
+        ...goals.map((goal, i) => h("span", { class: `banner-goal${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art?.() ?? null, h("span", { text: goal.text }))),
+      )
       this.bannerUntil = performance.now() + 3200
       this.banner.style.opacity = "1"
     }
@@ -105,17 +110,19 @@ export class Hud {
   renderGoals(bits: number): void {
     if (bits === this.goalBits) return
     this.goalBits = bits
-    if (this.goalTexts.length === 0) {
+    if (this.goals.length === 0) {
       this.goalsBox.replaceChildren()
       return
     }
     if (this.mode === "tall") {
       this.goalsBox.replaceChildren(
-        h("span", { class: "stars", label: this.goalTexts.map((t, i) => `${t}${(bits >> i) & 1 ? ", done" : ""}`).join("; ") }, ...this.goalTexts.map((_, i) => h("span", { class: (bits >> i) & 1 ? "star on" : "star" }))),
+        h("span", { class: "stars", label: this.goals.map((g, i) => `${g.text}${(bits >> i) & 1 ? ", done" : ""}`).join("; ") }, ...this.goals.map((_, i) => h("span", { class: (bits >> i) & 1 ? "star on" : "star" }))),
       )
     } else {
       this.goalsBox.replaceChildren(
-        ...this.goalTexts.map((t, i) => h("div", { class: `goal-row${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), h("span", { class: "goal-text", text: t }))),
+        ...this.goals.map((goal, i) =>
+          h("div", { class: `goal-row${(bits >> i) & 1 ? " done" : ""}` }, h("span", { class: (bits >> i) & 1 ? "star on" : "star" }), goal.art?.() ?? null, h("span", { class: "goal-text", text: goal.text })),
+        ),
       )
     }
   }

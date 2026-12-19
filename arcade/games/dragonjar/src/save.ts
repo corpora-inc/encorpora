@@ -6,6 +6,7 @@
 import { dayBefore } from "./sim/daily.ts"
 import { JAR_IDS, JARS, type JarId } from "./sim/jars.ts"
 import { KINDS } from "./sim/kinds.ts"
+import type { Nest } from "./sim/nest.ts"
 
 export type SaveData = {
   v: 1
@@ -38,6 +39,8 @@ export type SaveData = {
   jar: string
   /** Things shown once (bits). */
   seen: number
+  /** The nest: warmth given, eggs hatched. */
+  nest: Nest
 }
 
 export const emptySave = (): SaveData => ({
@@ -59,6 +62,7 @@ export const emptySave = (): SaveData => ({
   chests: 0,
   jar: "pantry",
   seen: 0,
+  nest: { warmth: 0, hatched: 0 },
 })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
@@ -102,6 +106,8 @@ export function readSave(data: unknown): SaveData {
   save.chests = int(d["chests"])
   save.jar = str(d["jar"], save.jar)
   save.seen = int(d["seen"], 2 ** 30)
+  const nest = obj(d["nest"])
+  save.nest = { warmth: int(nest["warmth"]), hatched: int(nest["hatched"], 1e6) }
   return save
 }
 
@@ -131,6 +137,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.chests = Math.max(mine.chests, theirs.chests)
   out.seen = mine.seen | theirs.seen
+  out.nest = { warmth: Math.max(mine.nest.warmth, theirs.nest.warmth), hatched: Math.max(mine.nest.hatched, theirs.nest.hatched) }
   return out
 }
 

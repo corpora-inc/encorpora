@@ -5,7 +5,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { CHAIN_TICKS, Game, type GameEvent, MAGIC_FULL, OVERFLOW_TICKS } from "./game.ts"
+import { CHAIN_TICKS, Game, type GameEvent, MAGIC_FULL, OVERFLOW_TICKS, ROAR_TICKS } from "./game.ts"
 import { DAILY_GOALS, dailyFor, dayBefore, TWISTS } from "./daily.ts"
 import { GOALS, goalText, met, metBits } from "./goals.ts"
 import { jarById, JARS } from "./jars.ts"
@@ -42,8 +42,8 @@ test("the chain: ten kinds, each bigger and worth more, then a dragon", () => {
     assert.ok(kindOf(t).points > kindOf(t - 1).points)
   }
   assert.equal(new Set(KINDS.map((k) => k.name)).size, KINDS.length)
-  // The biggest fits the narrowest jar with room for its neighbours.
-  for (const jar of JARS) assert.ok(radiusOf(EGG) * 2 < jar.width / 2.2, jar.id)
+  // Two of the biggest fit side by side in every jar, so two eggs can always meet.
+  for (const jar of JARS) assert.ok(radiusOf(EGG) * 4 < jar.width, jar.id)
 })
 
 test("two alike that touch merge into the next kind, scored by the chain", () => {
@@ -193,6 +193,61 @@ test("two eggs hatch a dragon: big points, and it leaves the jar", () => {
   assert.ok(dragon.points >= DRAGON_POINTS)
   assert.ok(game.phys.bodies.every((b) => b.dead || b.tier !== EGG), "the eggs are gone")
   assert.ok(game.phys.bodies.every((b) => b.dead || b.tier < DRAGON), "no dragon stays in the jar")
+})
+
+test("a dragon roars a moment after it hatches, or when the screen says: then what is near is thrown", () => {
+  const game = new Game({ jar: pantry, seed: 3 })
+  game.hatchNow()
+  assert.equal(game.roarPending, true)
+  const before = run(game, (ROAR_TICKS - 2) / TICK_HZ)
+  assert.ok(!before.some((e) => e.type === "roar"), "no roar yet")
+  const after = run(game, 4 / TICK_HZ)
+  assert.ok(after.some((e) => e.type === "roar"))
+  assert.equal(game.roarPending, false)
+  // The screen may roar first; then it is not roared again.
+  const held = new Game({ jar: pantry, seed: 3 })
+  const near = place(held, 2, pantry.width / 2, pantry.depth * 0.45 - 2)
+  held.hatchNow()
+  assert.ok(Math.abs(near.vy) < 0.01)
+  held.roarNow()
+  assert.ok(near.vy < -2, "the creature near it was thrown up")
+  held.events.length = 0
+  assert.ok(!run(held, 1).some((e) => e.type === "roar"))
+})
+
+test("the nest's egg: on the floor at the start, and any rainbow let go flies to it and hatches it", () => {
+  for (const jar of JARS) {
+    const game = new Game({ jar, seed: 4, nest: true })
+    const egg = game.nestEggBody()
+    assert.ok(egg, jar.id)
+    assert.ok(egg.y + egg.r > jar.depth - 0.6, `${jar.id}: it rests on the floor`)
+    assert.ok(Math.abs(egg.x - jar.width / 2) < 0.6, `${jar.id}: in the middle`)
+    // Magic calls a rainbow while the egg is there.
+    game.magic = MAGIC_FULL - 1
+    place(game, 0, jar.width / 2 - radiusOf(0) - 0.005, egg.y - egg.r - 1)
+    place(game, 0, jar.width / 2 + radiusOf(0) + 0.005, egg.y - egg.r - 1)
+    run(game, 1)
+    assert.equal(game.held, "rainbow", jar.id)
+    game.togglePower()
+    game.aim(0)
+    game.cooldown = 0
+    assert.ok(game.drop())
+    const events = [...game.events]
+    assert.ok(events.some((e) => e.type === "seek"), jar.id)
+    assert.ok(events.some((e) => e.type === "dragon"), jar.id)
+    assert.equal(game.nestHatched, true)
+    assert.equal(game.nestEggBody(), null)
+  }
+})
+
+test("a test hook fills the jar to its line at once and overflows it", () => {
+  const game = new Game({ jar: pantry, seed: 9 })
+  game.overflowNow()
+  assert.equal(game.over, true)
+  assert.ok(game.events.some((e) => e.type === "overflow"))
+  assert.ok(game.phys.bodies.filter((b) => !b.dead).length > 20)
+  game.revive()
+  assert.equal(game.over, false)
 })
 
 test("a jar filled to the line overflows after a moment; a sweep clears the top and play goes on", () => {

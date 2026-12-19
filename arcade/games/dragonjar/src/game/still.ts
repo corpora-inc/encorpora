@@ -8,7 +8,7 @@ import { radiusOf } from "../sim/kinds.ts"
 import { Physics, TICK_HZ } from "../sim/physics.ts"
 import type { Item } from "../wardrobe.ts"
 import { drawPower, type GlassId, jarLayers, sprite, type TrailId } from "./art.ts"
-import { DRAGONS, drawDragon, drawFace, type FaceState, type HatId, SPRITE_SPAN } from "./creatures.ts"
+import { dragonOf, drawDragon, drawFace, type FaceState, type HatId, SPRITE_SPAN } from "./creatures.ts"
 
 type Resting = { readonly tier: number; readonly x: number; readonly y: number; readonly r: number }
 
@@ -78,7 +78,7 @@ export function drawJarScene(g: CanvasRenderingContext2D, jar: Jar, w: number, h
   if (scene.dragon) {
     g.save()
     g.translate(jar.width * 0.5 * s, jar.depth * 0.18 * s)
-    drawDragon(g, DRAGONS[jar.id] as (typeof DRAGONS)[string], jar.width * 0.46 * s, 1.1, 0)
+    drawDragon(g, dragonOf(jar.id), jar.width * 0.46 * s, 1.1, 0)
     g.restore()
   }
   g.drawImage(layers.front, layers.x0, layers.y0)
@@ -172,5 +172,76 @@ export function paintPower(g: CanvasRenderingContext2D, power: Parameters<typeof
   g.save()
   g.translate(cx, cy)
   drawPower(g, power, R, 0.4)
+  g.restore()
+}
+
+/** The nest: a twig bowl with its egg, a ring of warmth round it (`fill` 0..1), glowing when the egg is ready. */
+export function paintNest(g: CanvasRenderingContext2D, cx: number, cy: number, r: number, fill: number, ready: boolean): void {
+  const TAU = Math.PI * 2
+  g.save()
+  g.translate(cx, cy)
+  if (ready) {
+    const glow = g.createRadialGradient(0, 0, r * 0.2, 0, 0, r * 1.05)
+    glow.addColorStop(0, "rgba(255, 228, 120, 0.75)")
+    glow.addColorStop(1, "rgba(255, 228, 120, 0)")
+    g.fillStyle = glow
+    g.fillRect(-r * 1.1, -r * 1.1, r * 2.2, r * 2.2)
+  }
+  // The ring: how warm.
+  g.lineCap = "round"
+  g.lineWidth = Math.max(2, r * 0.13)
+  g.strokeStyle = "rgba(255, 255, 255, 0.18)"
+  g.beginPath()
+  g.arc(0, 0, r * 0.9, 0, TAU)
+  g.stroke()
+  if (fill > 0) {
+    g.strokeStyle = ready ? "#ffe45c" : "#ffb347"
+    g.beginPath()
+    g.arc(0, 0, r * 0.9, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, fill))
+    g.stroke()
+  }
+  // The egg, sitting in it.
+  const er = r * 0.36
+  const egg = g.createRadialGradient(-er * 0.3, -er * 0.5, er * 0.1, 0, -er * 0.1, er * 1.2)
+  egg.addColorStop(0, "#ffffff")
+  egg.addColorStop(0.6, "#fff1cf")
+  egg.addColorStop(1, "#dcb062")
+  g.fillStyle = egg
+  g.beginPath()
+  g.ellipse(0, -r * 0.08, er * 0.82, er, 0, 0, TAU)
+  g.fill()
+  g.fillStyle = "#ff9a4a"
+  for (const [x, y, s] of [
+    [-0.3, -0.3, 0.13],
+    [0.25, 0.05, 0.1],
+    [-0.05, 0.35, 0.09],
+  ] as const) {
+    g.beginPath()
+    g.arc(x * er, -r * 0.08 + y * er, s * er, 0, TAU)
+    g.fill()
+  }
+  // The twigs, in front.
+  g.fillStyle = "#8a5a2b"
+  g.beginPath()
+  g.ellipse(0, r * 0.25, r * 0.62, r * 0.24, 0, 0, Math.PI)
+  g.fill()
+  g.strokeStyle = "#c08a4a"
+  g.lineWidth = Math.max(1, r * 0.06)
+  for (let i = 0; i < 4; i++) {
+    g.beginPath()
+    g.moveTo(-r * 0.6 + i * r * 0.12, r * 0.22 + (i % 2) * r * 0.06)
+    g.quadraticCurveTo(0, r * (0.42 + (i % 2) * 0.05), r * 0.6 - i * r * 0.1, r * 0.2 + ((i + 1) % 2) * r * 0.07)
+    g.stroke()
+  }
+  g.restore()
+}
+
+/** What a goal is about, as a picture: the creature it asks for, or the jar's dragon. Null for a goal with no creature. */
+export function paintGoal(g: CanvasRenderingContext2D, tier: number, jarId: string, size: number): void {
+  const c = size / 2
+  g.save()
+  g.translate(c, c)
+  if (tier >= 10) drawDragon(g, dragonOf(jarId), size * 0.95, 1.1, 0)
+  else drawCreature(g, tier, size * 0.4)
   g.restore()
 }

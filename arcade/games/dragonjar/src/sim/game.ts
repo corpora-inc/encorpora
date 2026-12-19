@@ -35,6 +35,8 @@ export type RunConfig = {
   readonly twist?: Twist | null
   /** The heaviest load: a full jar, overflow swept away by itself. */
   readonly stress?: boolean
+  /** The nest is warm: the run starts with an egg on the floor, and a rainbow flies straight to it. */
+  readonly nest?: boolean
 }
 
 export type GameEvent =
@@ -42,6 +44,10 @@ export type GameEvent =
   | { readonly type: "impact"; readonly id: number; readonly tier: number; readonly speed: number; readonly nx: number; readonly ny: number; readonly x: number; readonly y: number }
   | { readonly type: "merge"; readonly tier: number; readonly id: number; readonly x: number; readonly y: number; readonly chain: number; readonly mult: number; readonly points: number }
   | { readonly type: "dragon"; readonly x: number; readonly y: number; readonly chain: number; readonly points: number }
+  /** A moment after the eggs meet, the dragon roars: what is near is thrown up. */
+  | { readonly type: "roar"; readonly x: number; readonly y: number }
+  /** A rainbow let go in a nest run flies to the nest's egg. */
+  | { readonly type: "seek"; readonly fromX: number; readonly fromY: number; readonly x: number; readonly y: number }
   | { readonly type: "power-ready"; readonly power: PowerKind }
   | { readonly type: "power"; readonly power: PowerKind; readonly x: number; readonly y: number; readonly tier: number; readonly points: number }
   | { readonly type: "fizzle"; readonly x: number; readonly y: number }
@@ -66,6 +72,8 @@ export const OVERFLOW_TICKS = Math.round(TICK_HZ * 2.2)
 const POWER_LIFE = Math.round(TICK_HZ * 1.6)
 /** The line a sweep clears down to, below the danger line. */
 const SWEEP_DEPTH = 3.4
+/** Sim ticks between two eggs meeting and the roar. The screen holds the jar still meanwhile, and roars when its show is ready. */
+export const ROAR_TICKS = Math.round(TICK_HZ * 0.3)
 /** What a filled jar starts with: mostly small kinds. */
 const FILL_WEIGHTS = [2, 3, 4, 4, 3, 2, 1]
 
@@ -121,6 +129,11 @@ export class Game {
   private gustSign: number
   private readonly powers = new Map<number, PowerKind>()
   private acc = 0
+  private roar: { x: number; y: number; at: number } | null = null
+  /** The nest's egg, while it is in the jar. */
+  nestEgg: number | null = null
+  /** The nest's egg hatched this run. */
+  nestHatched = false
 
   constructor(config: RunConfig) {
     this.jar = config.jar
@@ -141,6 +154,28 @@ export class Game {
       this.held = "rainbow"
       this.magic = MAGIC_FULL - 2
     }
+    if (config.nest) this.layNestEgg()
+  }
+
+  /** The nest's egg, on the floor in the middle, settled before the run starts. */
+  private layNestEgg(): void {
+    const r = radiusOf(EGG)
+    const egg = this.phys.add(EGG, this.jar.width / 2, this.jar.depth - r - 0.4, r)
+    egg.age = SETTLE_TICKS
+    this.nestEgg = egg.id
+    for (let i = 0; i < TICK_HZ; i++) {
+      this.weather()
+      this.phys.step()
+    }
+    egg.hit = 0
+    this.tick = 0
+  }
+
+  /** The nest's egg, if it is still in the jar as an egg. */
+  nestEggBody(): Body | null {
+    if (this.nestEgg === null) return null
+    const egg = this.phys.bodies.find((b) => b.id === this.nestEgg && !b.dead)
+    return egg && egg.tier === EGG ? egg : null
   }
 
   // ─── The dropper ───────────────────────────────────────────────────────────
@@ -197,9 +232,10 @@ export class Game {
     this.aim(this.aimX)
     const piece = this.current
     const r = this.currentRadius()
-    const body = this.phys.add("tier" in piece ? piece.tier : -1, this.aimX, this.dropY(r), r, 0, 3)
+    const egg = "power" in piece && piece.power === "rainbow" ? this.nestEggBody() : null
+    const body = egg ? null : this.phys.add("tier" in piece ? piece.tier : -1, this.aimX, this.dropY(r), r, 0, 3)
     if ("power" in piece) {
-      this.powers.set(body.id, piece.power)
+      if (body) this.powers.set(body.id, piece.power)
       this.armed = false
       this.stats.powersUsed += 1
       // The creature that waited comes back to the dropper.
@@ -223,6 +259,15 @@ export class Game {
     this.chain = 0
     this.cooldown = DROP_COOLDOWN
     this.events.push({ type: "drop", x: this.aimX, piece })
+    if (egg) {
+      // The nest's egg has waited for this: the rainbow goes straight to it, wherever it was let go.
+      this.events.push({ type: "seek", fromX: this.aimX, fromY: this.dropY(r), x: egg.x, y: egg.y })
+      this.events.push({ type: "power", power: "rainbow", x: egg.x, y: egg.y, tier: EGG, points: 0 })
+      const twin = this.phys.add(EGG, egg.x, egg.y, egg.r)
+      twin.age = egg.age
+      this.merge(egg, twin)
+      this.phys.sweep()
+    }
     this.aim(this.aimX)
     return true
   }
@@ -285,8 +330,24 @@ export class Game {
     this.phys.step()
     this.resolve()
     this.phys.sweep()
+    if (this.roar && this.tick >= this.roar.at) this.roarNow()
     this.impacts()
     this.watchOverflow()
+  }
+
+  /** Whether a dragon has hatched and not yet roared. */
+  get roarPending(): boolean {
+    return this.roar !== null
+  }
+
+  /** The dragon roars: everything near is thrown up and out. The screen calls it when its show is ready. */
+  roarNow(): void {
+    const roar = this.roar
+    if (!roar) return
+    this.roar = null
+    this.phys.blast(roar.x, roar.y, 7, 16)
+    this.phys.wakeAll()
+    this.events.push({ type: "roar", x: roar.x, y: roar.y })
   }
 
   /** The teacup rocks; the storm bottle gusts. Both turn gravity. */
@@ -385,8 +446,13 @@ export class Game {
       this.stats.score += points
       this.stats.dragons += 1
       this.stats.highest = DRAGON
-      // The roar: everything near is thrown up and out.
-      this.phys.blast(x, y, 7, 16)
+      if (a.id === this.nestEgg || b.id === this.nestEgg) {
+        this.nestHatched = true
+        this.nestEgg = null
+      }
+      // A second hatching before the first roared: the first roars now.
+      this.roarNow()
+      this.roar = { x, y, at: this.tick + ROAR_TICKS }
       this.events.push({ type: "dragon", x, y, chain: this.chain, points })
       return
     }
@@ -511,9 +577,31 @@ export class Game {
    */
   private fill(count: number): void {
     if (count <= 0) return
-    const jar = this.jar
     // A full stress jar runs close to the line; a half-full daily jar leaves room.
-    const line = jar.danger + (this.stress ? 2.2 : 4)
+    this.rain(count, this.jar.danger + (this.stress ? 2.2 : 4))
+    Object.assign(this.stats, { score: 0, merges: 0, bestChain: 0, highest: -1, dragons: 0, made: KINDS.map(() => 0) })
+    this.chain = 0
+    this.chainTicks = 0
+    this.magic = 0
+    this.held = null
+    this.mergedSinceDrop = false
+    this.tick = 0
+    this.events.length = 0
+  }
+
+  /** For scripts (the layout test): the jar fills to its line at once, and overflows. */
+  overflowNow(): void {
+    if (this.over) return
+    this.rain(80, this.jar.danger - 0.2)
+    this.over = true
+    this.overflowTicks = OVERFLOW_TICKS
+    this.chain = 0
+    this.chainTicks = 0
+    this.events.push({ type: "overflow" })
+  }
+
+  /** Creatures rained in until the pile reaches a line, settled, with no merges. */
+  private rain(count: number, line: number): void {
     // No merges while it fills: a pile of rain would merge itself down to a few big ones.
     const settle = () => {
       this.weather()
@@ -561,14 +649,6 @@ export class Game {
       b.age = SETTLE_TICKS
       b.hit = 0
     }
-    Object.assign(this.stats, { score: 0, merges: 0, bestChain: 0, highest: -1, dragons: 0, made: KINDS.map(() => 0) })
-    this.chain = 0
-    this.chainTicks = 0
-    this.magic = 0
-    this.held = null
-    this.mergedSinceDrop = false
-    this.tick = 0
-    this.events.length = 0
   }
 
   private spanFor(y: number, r: number): [number, number] {
@@ -583,12 +663,13 @@ export class Game {
     return [lo, hi]
   }
 
-  /** For the stress load: two eggs meet at the top and a dragon hatches. */
+  /** For the stress load (and scripts): two eggs meet in the jar and a dragon hatches. */
   hatchNow(): void {
     const r = radiusOf(EGG)
     const x = this.jar.width / 2
-    const a = this.phys.add(EGG, x - r, -r - 0.2, r)
-    const b = this.phys.add(EGG, x + r, -r - 0.2, r)
+    const y = this.jar.depth * 0.45
+    const a = this.phys.add(EGG, x - r, y, r)
+    const b = this.phys.add(EGG, x + r, y, r)
     a.age = SETTLE_TICKS
     b.age = SETTLE_TICKS
     this.merge(a, b)

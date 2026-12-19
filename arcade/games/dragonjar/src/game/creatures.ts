@@ -646,13 +646,103 @@ export function drawPortrait(g: CanvasRenderingContext2D, tier: number, R: numbe
 
 // ─── Dragons ──────────────────────────────────────────────────────────────────
 
-export type DragonLook = { readonly body: string; readonly light: string; readonly dark: string; readonly belly: string; readonly wing: string }
+/** Each jar's dragon has its own make: fire, leaves, moonlight or lightning. */
+export type DragonKind = "ember" | "jade" | "moon" | "storm"
+
+export type DragonLook = {
+  readonly kind: DragonKind
+  readonly body: string
+  readonly light: string
+  readonly dark: string
+  readonly belly: string
+  readonly wing: string
+  /** Its crest, horns and tail tip. */
+  readonly trim: string
+  /** What it breathes when it roars. */
+  readonly breath: readonly string[]
+}
 
 export const DRAGONS: Readonly<Record<string, DragonLook>> = {
-  pantry: { body: "#ff7a3d", light: "#ffd2a8", dark: "#c2421a", belly: "#ffe1a0", wing: "#ff4f5e" },
-  teacup: { body: "#35c98a", light: "#c9ffe6", dark: "#13865a", belly: "#f1ffd0", wing: "#1fa3a0" },
-  moon: { body: "#9db4ff", light: "#f0f4ff", dark: "#5068c8", belly: "#ffffff", wing: "#c7a8ff" },
-  storm: { body: "#8f5bff", light: "#e2d2ff", dark: "#4b23b8", belly: "#ffe45c", wing: "#ffcf3a" },
+  pantry: { kind: "ember", body: "#ff7a3d", light: "#ffd2a8", dark: "#c2421a", belly: "#ffe1a0", wing: "#ff4f5e", trim: "#ffd34a", breath: ["#ffe45c", "#ffb347", "#ff6a3d"] },
+  teacup: { kind: "jade", body: "#35c98a", light: "#c9ffe6", dark: "#13865a", belly: "#f1ffd0", wing: "#1fa3a0", trim: "#9be86a", breath: ["#9be86a", "#ffd1e8", "#ffffff"] },
+  moon: { kind: "moon", body: "#9db4ff", light: "#f0f4ff", dark: "#5068c8", belly: "#ffffff", wing: "#c7a8ff", trim: "#fff6c8", breath: ["#fff6c8", "#dfe6ff", "#c7a8ff"] },
+  storm: { kind: "storm", body: "#8f5bff", light: "#e2d2ff", dark: "#4b23b8", belly: "#ffe45c", wing: "#ffcf3a", trim: "#ffe45c", breath: ["#ffffff", "#ffe45c", "#8fd8ff"] },
+}
+
+export const dragonOf = (jar: string): DragonLook => DRAGONS[jar] ?? (DRAGONS["pantry"] as DragonLook)
+
+/** A dragon not yet hatched: its shape, in shadow. */
+export function shadowOf(jar: string): DragonLook {
+  const kind = dragonOf(jar).kind
+  return { kind, body: "#3b2a5c", light: "#4b3a6c", dark: "#2b1a4c", belly: "#3b2a5c", wing: "#3b2a5c", trim: "#3b2a5c", breath: [] }
+}
+
+/** A flame, a leaf, a crescent or a bolt, centred at (x, y), pointing along `a`, `r` long. */
+function charm(g: CanvasRenderingContext2D, kind: DragonKind, x: number, y: number, r: number, a: number, fill: string, edge: string): void {
+  g.save()
+  g.translate(x, y)
+  g.rotate(a)
+  g.fillStyle = fill
+  g.beginPath()
+  if (kind === "ember") {
+    // A flame: round at the root, a flicking tip.
+    g.moveTo(-r * 0.45, 0)
+    g.quadraticCurveTo(-r * 0.5, -r * 0.55, 0, -r * 0.42)
+    g.quadraticCurveTo(r * 0.55, -r * 0.4, r, -r * 0.05)
+    g.quadraticCurveTo(r * 0.5, r * 0.45, -r * 0.1, r * 0.4)
+    g.quadraticCurveTo(-r * 0.5, r * 0.35, -r * 0.45, 0)
+    g.fill()
+    g.fillStyle = "rgba(255, 250, 220, 0.8)"
+    g.beginPath()
+    g.ellipse(-r * 0.05, 0, r * 0.25, r * 0.15, 0, 0, TAU)
+    g.fill()
+  } else if (kind === "jade") {
+    // A leaf with its vein.
+    g.moveTo(-r * 0.5, 0)
+    g.quadraticCurveTo(0, -r * 0.55, r, 0)
+    g.quadraticCurveTo(0, r * 0.55, -r * 0.5, 0)
+    g.fill()
+    g.strokeStyle = edge
+    g.lineWidth = Math.max(0.6, r * 0.08)
+    g.beginPath()
+    g.moveTo(-r * 0.45, 0)
+    g.lineTo(r * 0.8, 0)
+    g.stroke()
+  } else if (kind === "moon") {
+    // A crescent.
+    g.arc(r * 0.2, 0, r * 0.62, 0, TAU)
+    g.fill()
+    g.globalCompositeOperation = "destination-out"
+    g.beginPath()
+    g.arc(r * 0.45, -r * 0.18, r * 0.5, 0, TAU)
+    g.fill()
+  } else {
+    // A bolt.
+    g.moveTo(-r * 0.5, -r * 0.2)
+    g.lineTo(r * 0.15, -r * 0.32)
+    g.lineTo(r * 0.02, -r * 0.05)
+    g.lineTo(r, -r * 0.1)
+    g.lineTo(-r * 0.05, r * 0.38)
+    g.lineTo(r * 0.08, r * 0.08)
+    g.lineTo(-r * 0.55, r * 0.15)
+    g.closePath()
+    g.fill()
+    g.strokeStyle = edge
+    g.lineWidth = Math.max(0.6, r * 0.06)
+    g.stroke()
+  }
+  g.restore()
+}
+
+/** A small four-point star. */
+function twinkle(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.beginPath()
+  g.moveTo(x, y - r)
+  g.quadraticCurveTo(x, y, x + r, y)
+  g.quadraticCurveTo(x, y, x, y + r)
+  g.quadraticCurveTo(x, y, x - r, y)
+  g.quadraticCurveTo(x, y, x, y - r)
+  g.fill()
 }
 
 /**
@@ -661,41 +751,60 @@ export const DRAGONS: Readonly<Record<string, DragonLook>> = {
  */
 export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: number, flap: number, t: number, mouthOpen = 0): void {
   const S = size / 2
+  const kind = look.kind
   g.save()
   g.lineJoin = "round"
   g.lineCap = "round"
-  // Far wing.
-  // Wings beat by folding: from a sliver to full spread.
+  // Wings beat by folding: from a sliver to full spread. The storm's are jagged, the jade's leafy.
   const spread = 0.28 + 0.72 * (0.5 + 0.5 * Math.sin(flap))
   const wing = (dx: number, alpha: number) => {
     g.save()
-    g.globalAlpha = alpha
+    g.globalAlpha *= alpha
     g.translate(-S * 0.1 + dx * S, -S * 0.35)
     g.scale(1, spread)
     g.fillStyle = look.wing
     g.beginPath()
     g.moveTo(0, 0)
     g.quadraticCurveTo(-S * 0.5, -S * 1.25, -S * 1.25, -S * 1.15)
-    g.quadraticCurveTo(-S * 0.95, -S * 0.75, -S * 1.1, -S * 0.42)
-    g.quadraticCurveTo(-S * 0.75, -S * 0.5, -S * 0.75, -S * 0.12)
+    if (kind === "storm") {
+      g.lineTo(-S * 1.0, -S * 0.86)
+      g.lineTo(-S * 1.18, -S * 0.62)
+      g.lineTo(-S * 0.86, -S * 0.48)
+      g.lineTo(-S * 0.9, -S * 0.2)
+      g.lineTo(-S * 0.5, -S * 0.22)
+    } else if (kind === "jade") {
+      g.quadraticCurveTo(-S * 1.25, -S * 0.82, -S * 1.02, -S * 0.7)
+      g.quadraticCurveTo(-S * 1.12, -S * 0.42, -S * 0.82, -S * 0.36)
+      g.quadraticCurveTo(-S * 0.82, -S * 0.08, -S * 0.5, -S * 0.12)
+    } else {
+      g.quadraticCurveTo(-S * 0.95, -S * 0.75, -S * 1.1, -S * 0.42)
+      g.quadraticCurveTo(-S * 0.75, -S * 0.5, -S * 0.75, -S * 0.12)
+    }
     g.quadraticCurveTo(-S * 0.45, -S * 0.3, -S * 0.3, S * 0.05)
     g.closePath()
     g.fill()
     g.strokeStyle = look.dark
     g.lineWidth = S * 0.05
     g.stroke()
+    if (kind === "moon") {
+      g.fillStyle = "rgba(255, 255, 255, 0.85)"
+      twinkle(g, -S * 0.78, -S * 0.78, S * 0.09)
+      twinkle(g, -S * 0.5, -S * 0.45, S * 0.06)
+    }
     g.restore()
   }
   wing(-0.22, 0.72)
-  // Tail.
+  // Tail, and its tip.
+  const sway = Math.sin(t * 3 + 1) * 0.2
+  const tx = -S * 1.5
+  const ty = S * (0.05 + sway)
   g.strokeStyle = look.body
   g.lineWidth = S * 0.32
   g.beginPath()
   g.moveTo(-S * 0.5, S * 0.2)
-  g.quadraticCurveTo(-S * 1.2, S * (0.4 + Math.sin(t * 3) * 0.15), -S * 1.5, S * (0.05 + Math.sin(t * 3 + 1) * 0.2))
+  g.quadraticCurveTo(-S * 1.2, S * (0.4 + Math.sin(t * 3) * 0.15), tx, ty)
   g.stroke()
-  g.fillStyle = look.dark
-  tri(g, -S * 1.45, S * (0.05 + Math.sin(t * 3 + 1) * 0.2) - S * 0.2, -S * 1.85, S * (0.05 + Math.sin(t * 3 + 1) * 0.2), -S * 1.45, S * (0.05 + Math.sin(t * 3 + 1) * 0.2) + S * 0.2)
+  charm(g, kind, tx - S * 0.12, ty, S * 0.42, Math.PI + sway * 0.6, look.trim, look.dark)
   // Body.
   const grad = g.createRadialGradient(-S * 0.2, -S * 0.3, S * 0.1, 0, 0, S * 0.95)
   grad.addColorStop(0, look.light)
@@ -709,6 +818,42 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
   g.beginPath()
   g.ellipse(S * 0.18, S * 0.3, S * 0.38, S * 0.36, -0.3, 0, TAU)
   g.fill()
+  // Marks of its own.
+  if (kind === "moon") {
+    g.fillStyle = "rgba(255, 255, 255, 0.9)"
+    twinkle(g, -S * 0.35, -S * 0.05, S * 0.08)
+    twinkle(g, -S * 0.12, -S * 0.25, S * 0.05)
+    twinkle(g, -S * 0.5, S * 0.25, S * 0.05)
+  } else if (kind === "jade") {
+    g.fillStyle = "rgba(220, 255, 200, 0.45)"
+    for (const [x, y, r] of [
+      [-0.38, 0.0, 0.09],
+      [-0.18, -0.2, 0.07],
+      [-0.48, 0.28, 0.06],
+    ] as const) {
+      g.beginPath()
+      g.arc(x * S, y * S, r * S, 0, TAU)
+      g.fill()
+    }
+  } else if (kind === "storm") {
+    g.strokeStyle = look.dark
+    g.lineWidth = S * 0.05
+    g.beginPath()
+    g.moveTo(S * 0.0, S * 0.05)
+    g.lineTo(S * 0.14, S * 0.22)
+    g.lineTo(S * 0.06, S * 0.32)
+    g.lineTo(S * 0.22, S * 0.52)
+    g.stroke()
+  } else {
+    g.save()
+    g.globalCompositeOperation = "lighter"
+    const ember = g.createRadialGradient(S * 0.18, S * 0.3, 0, S * 0.18, S * 0.3, S * 0.38)
+    ember.addColorStop(0, "rgba(255, 200, 80, 0.45)")
+    ember.addColorStop(1, "rgba(255, 200, 80, 0)")
+    g.fillStyle = ember
+    g.fillRect(-S * 0.25, -S * 0.1, S * 0.9, S * 0.8)
+    g.restore()
+  }
   // Legs.
   g.fillStyle = look.dark
   for (const x of [-0.3, 0.25]) {
@@ -725,17 +870,44 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
   g.stroke()
   const hx = S * 0.78
   const hy = -S * 0.9
-  // Horns.
-  g.fillStyle = look.belly
-  for (const [dx, dy] of [
-    [-0.18, -0.3],
-    [0.02, -0.34],
-  ] as const) {
-    g.beginPath()
-    g.moveTo(hx + dx * S, hy - S * 0.05)
-    g.quadraticCurveTo(hx + (dx - 0.12) * S, hy + dy * S, hx + (dx - 0.22) * S, hy + (dy - 0.12) * S)
-    g.quadraticCurveTo(hx + (dx + 0.02) * S, hy + (dy + 0.02) * S, hx + (dx + 0.12) * S, hy - S * 0.05)
-    g.fill()
+  // Horns: the ember's short and curved, the jade's antlers, the moon's long crescents, the storm's straight spikes.
+  g.fillStyle = look.trim
+  g.strokeStyle = look.trim
+  if (kind === "jade") {
+    g.lineWidth = S * 0.07
+    for (const dx of [-0.16, 0.04]) {
+      const bx = hx + dx * S
+      const by = hy - S * 0.2
+      g.beginPath()
+      g.moveTo(bx, by + S * 0.1)
+      g.quadraticCurveTo(bx - S * 0.05, by - S * 0.15, bx - S * 0.2, by - S * 0.32)
+      g.moveTo(bx - S * 0.06, by - S * 0.1)
+      g.lineTo(bx + S * 0.08, by - S * 0.26)
+      g.moveTo(bx - S * 0.14, by - S * 0.24)
+      g.lineTo(bx - S * 0.3, by - S * 0.22)
+      g.stroke()
+    }
+  } else if (kind === "moon") {
+    for (const dx of [-0.2, 0.0]) {
+      g.beginPath()
+      g.moveTo(hx + dx * S, hy - S * 0.08)
+      g.quadraticCurveTo(hx + (dx - 0.1) * S, hy - S * 0.55, hx + (dx - 0.5) * S, hy - S * 0.5)
+      g.quadraticCurveTo(hx + (dx - 0.05) * S, hy - S * 0.38, hx + (dx + 0.12) * S, hy - S * 0.08)
+      g.fill()
+    }
+  } else if (kind === "storm") {
+    for (const dx of [-0.18, 0.02]) tri(g, hx + (dx - 0.06) * S, hy - S * 0.1, hx + (dx - 0.16) * S, hy - S * 0.62, hx + (dx + 0.08) * S, hy - S * 0.12)
+  } else {
+    for (const [dx, dy] of [
+      [-0.18, -0.3],
+      [0.02, -0.34],
+    ] as const) {
+      g.beginPath()
+      g.moveTo(hx + dx * S, hy - S * 0.05)
+      g.quadraticCurveTo(hx + (dx - 0.12) * S, hy + dy * S, hx + (dx - 0.22) * S, hy + (dy - 0.12) * S)
+      g.quadraticCurveTo(hx + (dx + 0.02) * S, hy + (dy + 0.02) * S, hx + (dx + 0.12) * S, hy - S * 0.05)
+      g.fill()
+    }
   }
   const hg = g.createRadialGradient(hx - S * 0.1, hy - S * 0.12, S * 0.05, hx, hy, S * 0.42)
   hg.addColorStop(0, look.light)
@@ -745,24 +917,27 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
   g.beginPath()
   g.ellipse(hx, hy, S * 0.36, S * 0.3, 0.1, 0, TAU)
   g.fill()
-  // Snout, open a little to roar.
+  // Snout, open to roar.
   g.beginPath()
-  g.ellipse(hx + S * 0.32, hy + S * 0.08 + mouthOpen * S * 0.04, S * 0.22, S * 0.15 + mouthOpen * S * 0.04, 0.15, 0, TAU)
+  g.ellipse(hx + S * 0.32, hy + S * 0.08 + mouthOpen * S * 0.05, S * 0.22, S * 0.15 + mouthOpen * S * 0.05, 0.15, 0, TAU)
   g.fill()
   if (mouthOpen > 0.05) {
     g.fillStyle = "#5a1430"
     g.beginPath()
-    g.ellipse(hx + S * 0.4, hy + S * 0.16, S * 0.12, S * 0.07 * mouthOpen + S * 0.01, 0.2, 0, TAU)
+    g.ellipse(hx + S * 0.4, hy + S * 0.17, S * 0.13, S * 0.09 * mouthOpen + S * 0.01, 0.2, 0, TAU)
     g.fill()
+    g.fillStyle = "#ffffff"
+    tri(g, hx + S * 0.33, hy + S * 0.1, hx + S * 0.37, hy + S * 0.17, hx + S * 0.41, hy + S * 0.1)
   }
   g.fillStyle = look.dark
   g.beginPath()
   g.arc(hx + S * 0.46, hy + S * 0.03, S * 0.035, 0, TAU)
   g.fill()
-  // Eye.
+  // Eye: wide while it roars.
+  const eyeH = S * (0.13 + mouthOpen * 0.02)
   g.fillStyle = "#ffffff"
   g.beginPath()
-  g.ellipse(hx + S * 0.05, hy - S * 0.06, S * 0.12, S * 0.13, 0, 0, TAU)
+  g.ellipse(hx + S * 0.05, hy - S * 0.06, S * 0.12, eyeH, 0, 0, TAU)
   g.fill()
   g.fillStyle = "#2a1640"
   g.beginPath()
@@ -777,12 +952,20 @@ export function drawDragon(g: CanvasRenderingContext2D, look: DragonLook, size: 
   g.beginPath()
   g.ellipse(hx + S * 0.12, hy + S * 0.14, S * 0.08, S * 0.05, 0, 0, TAU)
   g.fill()
-  // Ridge.
-  g.fillStyle = look.dark
+  // The crest along its back.
   for (let i = 0; i < 4; i++) {
     const x = -S * 0.45 + i * S * 0.22
     const y = -S * 0.42 + Math.abs(i - 1.5) * S * 0.06
-    tri(g, x - S * 0.08, y + S * 0.08, x, y - S * 0.12, x + S * 0.08, y + S * 0.08)
+    if (kind === "ember") charm(g, "ember", x, y - S * 0.05, S * 0.2, -Math.PI / 2 - 0.25, look.trim, look.dark)
+    else if (kind === "jade") charm(g, "jade", x, y - S * 0.04, S * 0.18, -Math.PI / 2 - 0.35, look.trim, look.dark)
+    else if (kind === "moon") {
+      g.fillStyle = look.trim
+      twinkle(g, x, y - S * 0.04, S * 0.1)
+    } else {
+      g.fillStyle = look.trim
+      tri(g, x - S * 0.08, y + S * 0.08, x + S * 0.03, y - S * 0.16, x + S * 0.02, y + S * 0.02)
+      tri(g, x - S * 0.02, y - S * 0.02, x + S * 0.08, y + S * 0.08, x - S * 0.04, y + S * 0.1)
+    }
   }
   wing(0, 1)
   g.restore()

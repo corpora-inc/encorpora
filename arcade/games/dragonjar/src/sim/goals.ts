@@ -69,3 +69,8 @@ export function goalText(goal: Goal, format: (n: number) => string = String): st
       return `Streak of ${goal.n}`
   }
 }
+
+/** The creature a goal asks for, if it asks for one (the dragon is DRAGON). */
+export function goalTier(goal: Goal): number | null {
+  return goal.kind === "make" ? goal.tier : null
+}

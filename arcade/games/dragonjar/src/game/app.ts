@@ -9,21 +9,22 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { BOOK_SIZE, bookCount, jarOpen, starsOf, streakDays, totalDragons, totalStars } from "../save.ts"
 import { type Daily, dailyFor } from "../sim/daily.ts"
 import { Game, type PowerKind } from "../sim/game.ts"
-import { GOALS, goalText, met, metBits } from "../sim/goals.ts"
+import { GOALS, type Goal, goalText, goalTier, met, metBits } from "../sim/goals.ts"
 import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
 import { DRAGON, KINDS, nameOf } from "../sim/kinds.ts"
+import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
 import { drawPower, type GlassId, portrait, type TrailId } from "./art.ts"
-import { DRAGONS, drawDragon, type HatId, SPRITE_SPAN } from "./creatures.ts"
+import { dragonOf, drawDragon, type HatId, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { h, picture, starRow } from "./dom.ts"
-import { drawJarScene, paintItem, paintTrail } from "./still.ts"
-import { Hud } from "./hud.ts"
+import { type GoalShown, Hud } from "./hud.ts"
 import { createAim } from "./input.ts"
 import { type Layout, layoutFor } from "./layout.ts"
 import { type Look, quietHooks, Scene, type SceneHooks } from "./scene.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
+import { drawJarScene, paintGoal, paintItem, paintNest, paintTrail } from "./still.ts"
 
 type Screen = "home" | "jars" | "daily" | "book" | "wardrobe" | "play" | "revive" | "moment" | "summary" | "end"
 
@@ -56,16 +57,20 @@ type Run = {
   /** Kinds met for the first time in this run. */
   readonly firsts: number[]
   dragonFirst: boolean
+  /** The run started with the nest's egg. */
+  readonly nest: boolean
   overflowAt: number
   lastStreakShout: number
   stressHatch: number
 }
 
-type Summary = { run: Run; best: boolean; newStars: number; dailyFirst: boolean; answer: OfferAnswer | null }
+type Summary = { run: Run; best: boolean; newStars: number; dailyFirst: boolean; nest: { from: number; to: number; ready: boolean }; answer: OfferAnswer | null }
 
 declare global {
   // A script (the layout test, a scripted play-through) may let the pilot play.
-  var dragonjarAutopilot: boolean | Style | "fill" | undefined
+  // "full": the jar fills to its line at once and overflows (the layout test's full jar, with no waiting on play).
+  // "hatch": two eggs meet at the top of the jar now (to see a hatching).
+  var dragonjarAutopilot: boolean | Style | "full" | "hatch" | undefined
 }
 
 export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
@@ -200,6 +205,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     onKind: (tier) => onKind(tier),
     onMerge: (tier, chain) => onMerge(tier, chain),
     onDragon: () => onDragon(),
+    // The dragon's name comes on its page in the Book, drawn with the hatching.
+    onRoar: () => {},
     onOverflow: () => onOverflow(),
     onPowerReady: (power) => onPowerReady(power),
     onStreak: (n) => {
@@ -217,7 +224,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     closeMenu()
     const jar = jarById(jarId)
     const seed = daily ? daily.seed : (Date.now() % 1_000_000) + 1
-    const game = new Game({ jar, seed, twist: daily?.twist.twist ?? null, stress })
+    // A full nest: this run starts with its egg (never today's jar, which is the same for everyone).
+    const nest = !daily && !stress && seam.nestReady()
+    const game = new Game({ jar, seed, twist: daily?.twist.twist ?? null, stress, nest })
     if (seam.bonusPower && !game.twist.noPowers && !stress) {
       game.held = seam.bonusPower
       seam.bonusPower = null
@@ -237,6 +246,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       shownGoals: 0,
       firsts: [],
       dragonFirst: false,
+      nest,
       overflowAt: 0,
       lastStreakShout: 0,
       stressHatch: 4,
@@ -250,14 +260,21 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     screenEl.hidden = true
     resize()
     hud.show(daily ? (seam.save.daily.day === daily.day ? seam.save.daily.best : 0) : (seam.save.best[jar.id] ?? 0))
-    const goals = daily ? [goalText(daily.goal, format)] : GOALS[jar.id].map((g) => goalText(g, format))
     run.shownGoals = daily ? (seam.save.daily.day === daily.day && seam.save.daily.done ? 1 : 0) : run.startStars
-    hud.setGoals(goals, run.shownGoals, !stress)
+    hud.setGoals(goalsShown(run), run.shownGoals, !stress && !nest)
+    if (nest) hud.shout("The nest's egg!", performance.now(), true)
     aim.release()
     seam.beginRound()
     for (const b of game.phys.bodies) onKind(b.tier, true)
     onKind(("tier" in game.current ? game.current.tier : 0) as number, true)
   }
+
+  /** A goal's words and its creature's picture. */
+  const goalShown = (goal: Goal, jarId: JarId): GoalShown => {
+    const tier = goalTier(goal)
+    return { text: goalText(goal, format), art: tier === null ? null : () => picture("goal-art", 24, 24, (g) => paintGoal(g, tier, jarId, 24)) }
+  }
+  const goalsShown = (r: Run): GoalShown[] => (r.daily ? [goalShown(r.daily.goal, r.jar.id)] : GOALS[r.jar.id].map((g) => goalShown(g, r.jar.id)))
 
   /** A kind seen for the first time ever: a page of the Book, shown in play. */
   function onKind(tier: number, quiet = false): void {
@@ -289,10 +306,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (fresh === 0) return
     r.shownGoals = bits
     hud.renderGoals(bits)
-    const texts = r.daily ? [goalText(r.daily.goal, format)] : GOALS[r.jar.id].map((g) => goalText(g, format))
-    for (let i = 0; i < texts.length; i++) {
+    const shown = goalsShown(r)
+    for (let i = 0; i < shown.length; i++) {
       if ((fresh >> i) & 1) {
-        hud.shout(`★ ${texts[i]}`, performance.now() + 40, true)
+        hud.shout(`★ ${shown[i]?.text ?? ""}`, performance.now() + 40, true)
         sound.star(i)
       }
     }
@@ -304,10 +321,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       return
     }
     const first = seam.firstDragon(r.jar.id)
-    seam.hatched(r.jar.id)
+    seam.hatched(r.jar.id, r.game.nestHatched)
     r.scene.dragonKnown = true
-    if (first) r.dragonFirst = true
-    hud.shout(first ? `The ${r.jar.dragon}!` : "A dragon!", performance.now() + 500, true)
+    r.dragonFirst = first
     checkGoals(r)
   }
 
@@ -550,6 +566,16 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       ? h("div", { class: "badge", label: "Dragons hatched" }, h("span", { class: "egg-mark", attrs: { "aria-hidden": "true" } }), h("span", { text: format(totalDragons(seam.save)) }))
       : null
 
+  const nestBadge = () => {
+    const ready = seam.nestReady()
+    const fill = seam.nestFill() / NEST_FULL
+    return h(
+      "div",
+      { class: `badge nest-badge${ready ? " ready" : ""}`, label: ready ? "The nest's egg is ready" : "The nest", attrs: { role: "img" } },
+      picture("nest-art", 30, 30, (g) => paintNest(g, 15, 15, 14, fill, ready)),
+    )
+  }
+
   const jarArt = (jar: Jar, w: number, hh: number, locked = false) =>
     picture("jar-art", w, hh, (g) => drawJarScene(g, jar, w, hh, { locked, dragon: !locked && (seam.save.dragons[jar.id] ?? 0) > 0 }))
 
@@ -562,7 +588,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const dailyDone = seam.save.daily.day === today.day && seam.save.daily.done
     setScreen(
       "home",
-      h("div", { class: "home-top" }, starBadge(), dragonBadge()),
+      h("div", { class: "home-top" }, starBadge(), dragonBadge(), nestBadge()),
       h("div", { class: "logo", attrs: { role: "img", "aria-label": "Dragonjar" } }, h("span", { class: "logo-word", text: "Dragonjar" })),
       h("div", { class: "home-play" }, play, h("div", { class: "home-jar", text: jar.name })),
       h(
@@ -660,8 +686,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
           { class: `page dragon${n > 0 ? "" : " unknown"}`, attrs: { role: "img", "aria-label": n > 0 ? jar.dragon : "Not hatched yet" } },
           picture("page-art", 56, 56, (g) => {
             g.translate(30, 32)
-            if (n > 0) drawDragon(g, DRAGONS[jar.id] as (typeof DRAGONS)[string], 46, 1.1, 0)
-            else drawDragon(g, { body: "#3b2a5c", light: "#4b3a6c", dark: "#2b1a4c", belly: "#3b2a5c", wing: "#3b2a5c" }, 46, 1.1, 0)
+            if (n > 0) drawDragon(g, dragonOf(jar.id), 46, 1.1, 0)
+            else drawDragon(g, shadowOf(jar.id), 46, 1.1, 0)
           }),
           h("span", { class: "page-name", text: n > 0 ? jar.dragon : "?" }),
           n > 0 ? h("span", { class: "page-count", text: `×${format(n)}` }) : null,
@@ -805,8 +831,17 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: `goal-row${(haveBits >> i) & 1 ? " done" : ""}${(freshBits >> i) & 1 && !refresh ? " fresh" : ""}`, attrs: { style: `--i:${i}` } },
         h("span", { class: (haveBits >> i) & 1 ? "star on" : "star" }),
+        goalShown(g, r.jar.id).art?.() ?? null,
         h("span", { class: "goal-text", text: goalText(g, format) }),
       ),
+    )
+    const nest = shown.nest
+    const nestRow = h(
+      "div",
+      { class: `nest-row${nest.ready ? " ready" : ""}`, label: nest.ready ? "The nest's egg is ready" : "The nest", attrs: { role: "img", style: `--from:${Math.round((nest.from / NEST_FULL) * 100)}%;--to:${Math.round((nest.to / NEST_FULL) * 100)}%` } },
+      picture("nest-art", 34, 34, (g) => paintNest(g, 17, 17, 16, nest.to / NEST_FULL, nest.ready)),
+      h("span", { class: `nest-bar${refresh ? " still" : ""}` }, h("span", { class: "nest-fill" })),
+      nest.ready ? h("span", { class: "nest-word", text: "Egg ready!" }) : null,
     )
     const gift = answer?.gift ?? null
     const card = h(
@@ -828,7 +863,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
                 picture("chip-art", 26, 26, (g) => {
                   if (highest >= DRAGON) {
                     g.translate(13, 14)
-                    drawDragon(g, DRAGONS[r.jar.id] as (typeof DRAGONS)[string], 24, 1.1, 0)
+                    drawDragon(g, dragonOf(r.jar.id), 24, 1.1, 0)
                   } else {
                     g.translate(13, 13)
                     drawPortraitSmall(g, highest, 9)
@@ -840,6 +875,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
           stats.bestChain >= 2 ? h("span", { class: "chip-stat", label: "Best chain" }, h("span", { class: "chain-mark", attrs: { "aria-hidden": "true" } }), h("span", { text: `×${stats.bestChain}` })) : null,
         ),
         h("div", { class: "goal-list" }, ...goalRows),
+        nestRow,
       ),
       h(
         "div",
@@ -934,7 +970,19 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Input ─────────────────────────────────────────────────────────────────
 
-  const playing = () => screen === "play" && !menuOpen && !arcade.paused && !arcade.over && run !== null && !run.game.over
+  const playing = () => screen === "play" && !menuOpen && !arcade.paused && !arcade.over && run !== null && !run.game.over && !run.scene.busy
+
+  /** A dragon hatching: a tap, a click or a key skips the rest of it. */
+  const skipHatch = (): boolean => {
+    const r = run
+    if (!r || screen !== "play" || menuOpen || arcade.paused || !r.scene.busy) return false
+    r.scene.skipHatch()
+    return true
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return
+    if (skipHatch()) event.preventDefault()
+  })
 
   /** A screen x to where the dropper goes, through the jar's lean. */
   const aimAtScreen = (sx: number) => {
@@ -977,6 +1025,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if ((event.key === " " || event.key === "Enter") && !(event.target instanceof HTMLButtonElement)) {
+      if (skipHatch()) {
+        event.preventDefault()
+        return
+      }
       if (screen === "home") {
         event.preventDefault()
         begin(playJar())
@@ -1012,22 +1064,24 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const r = run
     if (r && (screen === "play" || screen === "revive" || screen === "moment")) {
       const pilotStyle = r.pilot ? null : globalThis.dragonjarAutopilot
-      if (r.pilot) r.pilot.play(r.game, dt)
-      else if (pilotStyle && screen === "play") {
-        const style: Style = pilotStyle === true ? "careful" : pilotStyle === "fill" ? "stress" : pilotStyle
+      const hatching = r.scene.busy
+      if ((pilotStyle === "full" || pilotStyle === "hatch") && screen === "play") {
+        globalThis.dragonjarAutopilot = undefined
+        if (pilotStyle === "full") r.game.overflowNow()
+        else r.game.hatchNow()
+      } else if (hatching) {
+        // Everyone watches the dragon.
+      } else if (r.pilot) r.pilot.play(r.game, dt)
+      else if (pilotStyle && pilotStyle !== "full" && pilotStyle !== "hatch" && screen === "play") {
+        const style: Style = pilotStyle === true ? "careful" : pilotStyle
         let p = autopilot.get(style)
         if (!p) {
           p = new Pilot(style, 9)
           autopilot.set(style, p)
         }
-        if (pilotStyle === "fill") {
-          if (r.game.ready) {
-            r.game.aim(r.game.stats.drops % 2 ? 0 : r.jar.width)
-            r.game.drop()
-          }
-        } else p.play(r.game, dt)
+        p.play(r.game, dt)
       } else if (screen === "play" && !menuOpen && aim.keyDir !== 0) r.game.aim(r.game.aimX + aim.keyDir * 9 * dt)
-      if (stress) {
+      if (stress && !hatching) {
         r.stressHatch -= dt
         if (r.stressHatch <= 0) {
           r.stressHatch = 7
@@ -1041,7 +1095,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         hud.setPower(r.game.held, r.game.armed, r.game.armed ? r.game.waiting : null, r.game.magic / 22)
         hud.update(now)
         coach(r)
-        if (r.game.over && r.overflowAt > 0 && now - r.overflowAt > OVERFLOW_PAUSE_MS && !arcade.over) {
+        if (r.game.over && r.overflowAt > 0 && now - r.overflowAt > OVERFLOW_PAUSE_MS && !r.scene.busy && !arcade.over) {
           r.overflowAt = 0
           hud.teach(null)
           if (seam.canRevive(r.game.revives)) showRevive()
@@ -1049,7 +1103,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         }
       }
     } else if (attract && screen === "home") {
-      attractPilot?.play(attract.game, dt)
+      if (!attract.busy) attractPilot?.play(attract.game, dt)
       attract.update(dt, true)
       if (attract.game.over) {
         const id = attract.game.jar.id

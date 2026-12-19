@@ -22,6 +22,7 @@ import { POWERS, type PowerKind, type Stats } from "../sim/game.ts"
 import { GOALS, met, metBits } from "../sim/goals.ts"
 import { JAR_IDS, type JarId } from "../sim/jars.ts"
 import { DRAGON, KINDS } from "../sim/kinds.ts"
+import { hatchedNest, nestFill, nestReady, warmed, warmthOf } from "../sim/nest.ts"
 import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -66,6 +67,8 @@ export type RunResult = {
   readonly newStars: number
   /** Today's goal met for the first time today. */
   readonly dailyFirst: boolean
+  /** The nest before and after this run's warmth, and whether it is now full. */
+  readonly nest: { readonly from: number; readonly to: number; readonly ready: boolean }
 }
 
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
@@ -217,11 +220,21 @@ export class Seam {
     return (this.save.dragons[jar] ?? 0) === 0
   }
 
-  /** A dragon hatched: kept at once (it is the rarest thing in the game). */
-  hatched(jar: JarId): void {
+  /** A dragon hatched: kept at once (it is the rarest thing in the game). From the nest's egg, the nest starts again. */
+  hatched(jar: JarId, fromNest = false): void {
     this.save.dragons[jar] = (this.save.dragons[jar] ?? 0) + 1
     this.visit.dragons += 1
+    if (fromNest) this.save.nest = hatchedNest(this.save.nest)
     void this.store()
+  }
+
+  /** The nest is full: the next run in a jar starts with its egg. */
+  nestReady(): boolean {
+    return nestReady(this.save.nest)
+  }
+
+  nestFill(): number {
+    return nestFill(this.save.nest)
   }
 
   /** Goals met in this jar so far in this run, beyond those already starred. */
@@ -253,6 +266,9 @@ export class Seam {
     })
     save.merges += stats.merges
     save.runs += 1
+    const nestFrom = nestFill(save.nest)
+    save.nest = warmed(save.nest, warmthOf(stats))
+    const nest = { from: nestFrom, to: nestFill(save.nest), ready: nestReady(save.nest) }
     this.visit.runs += 1
     this.visit.best = Math.max(this.visit.best, score)
     this.visit.stars += bitCount(newStars)
@@ -267,7 +283,7 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceChest += 1
-    return { best, newStars, dailyFirst }
+    return { best, newStars, dailyFirst, nest }
   }
 
   timeUp(): void {

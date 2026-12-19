@@ -92,30 +92,39 @@ function make(spec: Omit<Jar, "planes">): Jar {
   return { ...spec, planes: planesOf(spec.outline, [spec.width / 2, spec.depth / 2]) }
 }
 
-const TEACUP_W = 11.6
-const TEACUP_D = 11.8
-/** The cup's wall, half of it: (x from the left rim, y down), widening to the rim. */
-const TEACUP_HALF: readonly (readonly [number, number])[] = [
-  [0, -2],
-  [0, 0],
-  [0.3, 4.3],
-  [0.9, 7.6],
-  [1.9, 9.8],
-  [3.3, 11.1],
-  [TEACUP_W / 2, TEACUP_D],
-]
+// Every jar is taller than it is wide, like a phone held upright, and holds about
+// as much as the others: a run lasts about as long in each.
 
-const MOON_W = 11
-const MOON_SIDE = 6.4
+const TEACUP_W = 10.4
+const TEACUP_D = 13.2
+/** The cup's wall, half of it: (x from the left rim, y down), widening to the rim. */
+const TEACUP_HALF: readonly (readonly [number, number])[] = (
+  [
+    [0, -2],
+    [0, 0],
+    [0.3, 4.3],
+    [0.9, 7.6],
+    [1.9, 9.8],
+    [3.3, 11.1],
+    [5.8, 11.8],
+  ] as const
+).map(([x, y]) => [(x * TEACUP_W) / 11.6, y <= 0 ? y : (y * TEACUP_D) / 11.8] as const)
+
+const MOON_W = 9.8
+const MOON_SIDE = 8
+const PANTRY_W = 9.2
+const PANTRY_D = 14.1
+const STORM_W = 9.2
+const STORM_D = 14.8
 
 export const JARS: readonly Jar[] = [
   make({
     id: "pantry",
     name: "Pantry Jar",
     dragon: "Ember Dragon",
-    width: 10,
-    depth: 13,
-    outline: straight(10, 13, 0.9),
+    width: PANTRY_W,
+    depth: PANTRY_D,
+    outline: straight(PANTRY_W, PANTRY_D, 0.9),
     gravity: GRAVITY,
     bounce: 0.12,
     friction: 0.35,
@@ -161,16 +170,16 @@ export const JARS: readonly Jar[] = [
     id: "storm",
     name: "Storm Bottle",
     dragon: "Storm Dragon",
-    width: 10,
-    depth: 13.6,
-    outline: straight(10, 13.6, 1.1),
+    width: STORM_W,
+    depth: STORM_D,
+    outline: straight(STORM_W, STORM_D, 1.1),
     gravity: GRAVITY,
     bounce: 0.15,
     friction: 0.35,
     tilt: null,
     bumpers: [
-      { x: 1.55, y: 9.4, r: 0.42 },
-      { x: 8.45, y: 9.4, r: 0.42 },
+      { x: 1.45, y: 10.3, r: 0.42 },
+      { x: STORM_W - 1.45, y: 10.3, r: 0.42 },
     ],
     gust: { every: 13, length: 1.4, force: 11, warn: 1.4 },
     danger: 1.2,

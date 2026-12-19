@@ -154,37 +154,66 @@ export class Sound {
     })
   }
 
-  /** Two eggs meet: shell cracks, a roar, and a fanfare as the dragon flies. */
-  dragon(): void {
-    this.hiss(3000, 800, 0.25, 0.18, 2)
-    this.hiss(5000, 1500, 0.15, 0.12, 3, 0.12)
+  /** The egg cracks: three times, each sharper, a low heartbeat under each. */
+  crack(step: number): void {
+    this.hiss(5200 - step * 600, 1600, 0.09 + step * 0.03, 0.12 + step * 0.06, 3)
+    this.tone(1900 - step * 250, 0, 0.06, 0.06 + step * 0.03, "triangle", 700, false)
+    this.tone(70, 0, 0.18, 0.18 + step * 0.05, "sine", 48, false)
+  }
+
+  /** The roar: a growl with a deep body under it, each dragon its own; then a fanfare as it flies. */
+  roar(kind: "ember" | "jade" | "moon" | "storm"): void {
     const ctx = this.ready()
+    const base = kind === "storm" ? 88 : kind === "ember" ? 105 : kind === "jade" ? 135 : 160
     if (ctx && this.master) {
-      const t = ctx.currentTime + 0.3
+      const t = ctx.currentTime
+      // The growl, shaking.
       const osc = ctx.createOscillator()
-      osc.type = "sawtooth"
-      osc.frequency.setValueAtTime(110, t)
-      osc.frequency.exponentialRampToValueAtTime(220, t + 0.25)
-      osc.frequency.exponentialRampToValueAtTime(70, t + 1.0)
+      osc.type = kind === "moon" ? "triangle" : "sawtooth"
+      osc.frequency.setValueAtTime(base, t)
+      osc.frequency.exponentialRampToValueAtTime(base * 2.1, t + 0.18)
+      osc.frequency.exponentialRampToValueAtTime(base * 0.62, t + 1.1)
+      const wobble = ctx.createOscillator()
+      wobble.frequency.value = 23
+      const depth = ctx.createGain()
+      depth.gain.value = base * 0.12
+      wobble.connect(depth).connect(osc.frequency)
       const filter = ctx.createBiquadFilter()
       filter.type = "lowpass"
-      filter.frequency.setValueAtTime(600, t)
-      filter.frequency.exponentialRampToValueAtTime(1800, t + 0.3)
-      filter.frequency.exponentialRampToValueAtTime(300, t + 1.0)
+      filter.frequency.setValueAtTime(500, t)
+      filter.frequency.exponentialRampToValueAtTime(2400, t + 0.2)
+      filter.frequency.exponentialRampToValueAtTime(320, t + 1.1)
       const env = ctx.createGain()
       env.gain.setValueAtTime(0.0001, t)
-      env.gain.exponentialRampToValueAtTime(0.28, t + 0.08)
-      env.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+      env.gain.exponentialRampToValueAtTime(0.34, t + 0.05)
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 1.2)
       osc.connect(filter).connect(env).connect(this.master)
       osc.start(t)
-      osc.stop(t + 1.2)
+      osc.stop(t + 1.3)
+      wobble.start(t)
+      wobble.stop(t + 1.3)
+      // The body you feel more than hear.
+      const sub = ctx.createOscillator()
+      sub.type = "sine"
+      sub.frequency.setValueAtTime(62, t)
+      sub.frequency.exponentialRampToValueAtTime(36, t + 1.0)
+      const subEnv = ctx.createGain()
+      subEnv.gain.setValueAtTime(0.0001, t)
+      subEnv.gain.exponentialRampToValueAtTime(0.5, t + 0.03)
+      subEnv.gain.exponentialRampToValueAtTime(0.0001, t + 1.1)
+      sub.connect(subEnv).connect(this.master)
+      sub.start(t)
+      sub.stop(t + 1.2)
     }
-    this.hiss(900, 200, 1.0, 0.12, 0.7, 0.3)
+    // The shell bursting, and the breath: fire's roar, leaves' rustle, the moon's chime of air, the storm's thunder.
+    this.hiss(3200, 700, 0.3, 0.22, 1.5)
+    this.hiss(kind === "moon" ? 4000 : 1100, kind === "moon" ? 1800 : 180, 1.1, kind === "storm" ? 0.2 : 0.14, 0.6, 0.05)
+    if (kind === "storm") this.hiss(6000, 300, 0.5, 0.2, 0.4, 0.35)
     const tune = [0, 4, 7, 9, 12, 9, 12, 14]
     tune.forEach((s, i) => {
-      this.bell(hz(s, ROOT), 1.2 + i * 0.12, 0.9, 0.14)
+      this.bell(hz(s, ROOT), 1.0 + i * 0.11, 0.9, 0.13)
     })
-    this.bell(hz(15, ROOT), 2.25, 1.8, 0.16)
+    this.bell(hz(15, ROOT), 1.95, 1.8, 0.15)
   }
 
   powerReady(): void {

@@ -220,6 +220,23 @@ test("a dragon reports its highest as the dragon, and is kept at once", async ()
   assert.equal((of("report")[0]?.input as { highest: number } | undefined)?.highest, DRAGON)
 })
 
+test("every run warms the nest; full, it stays full until its egg hatches, kept at once", async () => {
+  const { seam, of } = await ready()
+  assert.equal(seam.nestReady(), false)
+  let result = finish(seam, "pantry", { drops: 60, highest: 7 })
+  assert.deepEqual(result.nest, { from: 0, to: 4, ready: false })
+  while (!seam.nestReady()) result = finish(seam, "pantry", { drops: 60, highest: 8 })
+  assert.equal(result.nest.ready, true)
+  finish(seam, "pantry", { drops: 60, highest: 8 })
+  assert.equal(seam.nestReady(), true, "still waiting for its egg")
+  const stores = of("save.store").length
+  seam.hatched("pantry", true)
+  await seam.settled()
+  assert.ok(of("save.store").length > stores)
+  assert.equal(seam.nestReady(), false)
+  assert.equal(seam.nestFill(), 0)
+})
+
 test("today's jar is reported as the daily and kept apart from the jar's best", async () => {
   const { seam, of } = await ready()
   const daily = dailyFor(new Date(2027, 0, 9))

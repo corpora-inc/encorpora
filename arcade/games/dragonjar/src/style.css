@@ -1122,6 +1122,60 @@ button:disabled {
   animation: pop 520ms ease-out both;
   animation-delay: calc(var(--i) * 240ms + 300ms);
 }
+.goal-art {
+  flex: none;
+  margin: -4px -2px;
+}
+/* The nest on the run's card: how warm it got. */
+.nest-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  align-self: stretch;
+  font-weight: 800;
+  font-size: 15px;
+}
+.nest-art {
+  flex: none;
+}
+.nest-bar {
+  position: relative;
+  flex: 1;
+  min-width: 60px;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.nest-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--to);
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff9a4a, #ffe45c);
+  animation: nest-warm 900ms 500ms ease-out both;
+}
+.nest-bar.still .nest-fill {
+  animation: none;
+}
+@keyframes nest-warm {
+  from {
+    width: var(--from);
+  }
+  to {
+    width: var(--to);
+  }
+}
+.nest-word {
+  color: var(--gold);
+  white-space: nowrap;
+}
+.nest-badge {
+  padding: 2px 6px;
+}
+.nest-badge.ready {
+  box-shadow: 0 0 0 2px var(--gold) inset, 0 0 14px rgba(255, 228, 92, 0.55);
+}
 .result-actions {
   display: flex;
   gap: 10px;

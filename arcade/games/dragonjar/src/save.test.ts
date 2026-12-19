@@ -18,6 +18,7 @@ test("an empty save round-trips through JSON unchanged", () => {
   save.own = ["hat-crown"]
   save.gifts = ["trail:hearts"]
   save.hat = "crown"
+  save.nest = { warmth: 50, hatched: 1 }
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(save))), save)
 })
 
@@ -55,6 +56,9 @@ test("two devices' saves merge to the better of each", () => {
   assert.deepEqual(m.dragons, { pantry: 1, storm: 2 })
   assert.equal(m.hat, "party", "this device's choices")
   assert.deepEqual(m.daily, { day: "2027-01-02", best: 50, done: true })
+  a.nest = { warmth: 30, hatched: 0 }
+  b.nest = { warmth: 12, hatched: 1 }
+  assert.deepEqual(mergeSaves(a, b).nest, { warmth: 30, hatched: 1 }, "the nest only grows")
 })
 
 test("stars open the jars in turn; the first is always open", () => {

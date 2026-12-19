@@ -6,10 +6,11 @@
 
 import { cast, type Landing } from "../sim/cast.ts"
 import { type Game, type GameEvent, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
-import { DRAGON, EGG, KINDS, radiusOf } from "../sim/kinds.ts"
+import { DRAGON, KINDS, radiusOf } from "../sim/kinds.ts"
 import type { Body } from "../sim/physics.ts"
 import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
-import { DRAGONS, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN } from "./creatures.ts"
+import { dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
+import { Hatch, type HatchWorld } from "./hatch.ts"
 import type { Layout } from "./layout.ts"
 import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
@@ -21,17 +22,17 @@ export type SceneHooks = {
   onKind(tier: number): void
   onMerge(tier: number, chain: number, mult: number): void
   onDragon(): void
+  /** The hatching burst: the dragon is out. */
+  onRoar(): void
   onOverflow(): void
   onPowerReady(power: PowerKind): void
   onStreak(streak: number): void
   onGust(dir: number): void
 }
 
-export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {} }
+export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {} }
 
 type Vis = { sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
-
-type Hatching = { t: number; x: number; y: number }
 
 const TAU = Math.PI * 2
 const RAINBOW = ["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff", "#9b6bff"]
@@ -51,7 +52,10 @@ export class Scene {
   /** The title's jar: no strip, no aim guide. */
   attract = false
   private readonly vis = new Map<number, Vis>()
-  private readonly hatchings: Hatching[] = []
+  /** A dragon hatching, while it does. */
+  hatch: Hatch | null = null
+  private hatchPoints = 0
+  private seekFrom: { x: number; y: number } | null = null
   private shake = 0
   private flash = 0
   private bumperGlow: number[] = []
@@ -76,8 +80,13 @@ export class Scene {
   /** Advance the game (when playing) and everything seen. */
   update(dt: number, play: boolean): void {
     this.time += dt
-    if (play) this.game.update(dt)
+    const rate = this.hatch ? this.hatch.rate() : 1
+    if (play && rate > 0) this.game.update(dt * rate)
     this.drain()
+    if (this.hatch) {
+      this.hatch.update(dt, this.hatchWorld())
+      if (this.hatch.done) this.hatch = null
+    }
     this.particles.update(dt)
     this.trails(dt)
     for (const v of this.vis.values()) {
@@ -88,11 +97,6 @@ export class Scene {
     this.shake = Math.max(0, this.shake - dt * 2.4)
     this.flash = Math.max(0, this.flash - dt * 1.8)
     for (let i = 0; i < this.bumperGlow.length; i++) this.bumperGlow[i] = Math.max(0, (this.bumperGlow[i] as number) - dt * 3)
-    for (let i = this.hatchings.length - 1; i >= 0; i--) {
-      const h = this.hatchings[i] as Hatching
-      h.t += dt
-      if (h.t > 3.2) this.hatchings.splice(i, 1)
-    }
     if (this.game.jar.id === "storm") {
       this.lightning = Math.max(0, this.lightning - dt * 3)
       if (!this.calm() && play && Math.sin(this.time * 0.37) > 0.995 && this.lightning <= 0) this.lightning = 1
@@ -107,6 +111,38 @@ export class Scene {
       for (const id of this.vis.keys()) if (!alive.has(id)) this.vis.delete(id)
     }
     if (!this.scenery && !this.attract) this.aimLanding()
+  }
+
+  /** A dragon is hatching: play waits for it (a tap skips it). */
+  get busy(): boolean {
+    return this.hatch !== null && !this.hatch.done
+  }
+
+  skipHatch(): void {
+    if (!this.hatch) return
+    this.hatch.skip(this.hatchWorld())
+    this.hatch = null
+  }
+
+  private hatchWorld(): HatchWorld {
+    const hatch = this.hatch
+    return {
+      particles: this.particles,
+      roar: () => this.game.roarNow(),
+      crack: (step) => this.sound.crack(step),
+      burst: () => {
+        if (!hatch) return
+        const calm = this.calm()
+        this.particles.text(hatch.x, hatch.y - 2.6, `+${this.hatchPoints}`, "#ffe45c", 1.1)
+        if (!calm) {
+          this.flash = 1
+          this.shake = 1
+          for (let i = 0; i < 6; i++) this.particles.firework(0.6 + Math.random() * (this.game.jar.width - 1.2), -0.3, RAINBOW[i] as string, 3 + Math.random() * 3)
+        }
+        this.sound.roar(hatch.look.kind)
+        this.hooks.onRoar()
+      },
+    }
   }
 
   private visOf(b: Body): Vis {
@@ -176,32 +212,21 @@ export class Scene {
         this.hooks.onMerge(e.tier, e.chain, e.mult)
         break
       }
+      case "seek":
+        this.seekFrom = { x: e.fromX, y: e.fromY }
+        break
       case "dragon": {
-        this.hatchings.push({ t: 0, x: e.x, y: e.y })
-        const pal = PALETTES[EGG] as (typeof PALETTES)[number]
-        for (let i = 0; i < 26; i++) {
-          const a = Math.random() * TAU
-          const s = 3 + Math.random() * 7
-          p.add(Kind.Shard, e.x, e.y, Math.cos(a) * s, Math.sin(a) * s - 4, 1.1 + Math.random() * 0.6, 0.2 + Math.random() * 0.25, i % 3 ? pal.body : pal.dark, 16)
-        }
-        for (let i = 0; i < 60; i++) {
-          const a = Math.random() * TAU
-          const s = 2 + Math.random() * 9
-          p.add(Kind.Confetti, e.x, e.y, Math.cos(a) * s, Math.sin(a) * s - 6, 1.8 + Math.random(), 0.14, RAINBOW[i % RAINBOW.length] as string, 7)
-        }
-        p.ring(e.x, e.y, 3, "#fff4c0", 0.6)
-        p.ring(e.x, e.y, 5, "#ffd34a", 0.9)
-        p.text(e.x, e.y - 2.6, `+${e.points}`, "#ffe45c", 1.1)
-        for (let i = 0; i < 6; i++) p.firework(0.6 + Math.random() * (this.game.jar.width - 1.2), -0.3, RAINBOW[i] as string, 3 + Math.random() * 3)
-        if (!calm) {
-          this.flash = 1
-          this.shake = 1
-          this.game.slowDown(0.3, 0.55)
-        }
-        this.sound.dragon()
+        // A second one before the first has flown: the first is done at once.
+        if (this.hatch) this.skipHatch()
+        const first = !this.dragonKnown
+        this.hatchPoints = e.points
+        this.hatch = new Hatch(e.x, e.y, this.game.jar, dragonOf(this.game.jar.id), calm, first, this.seekFrom)
+        this.seekFrom = null
         this.hooks.onDragon()
         break
       }
+      case "roar":
+        break
       case "power-ready": {
         this.sound.powerReady()
         this.hooks.onPowerReady(e.power)
@@ -317,8 +342,18 @@ export class Scene {
     const pivotX = jar.width / 2
     const pivotY = jar.depth + 0.3
     // The jar's frame: rocking about its foot.
+    const hatch = this.hatch
+    const zoom = hatch ? hatch.zoom() : 1
     const setJar = () => {
       g.setTransform(1, 0, 0, 1, 0, 0)
+      if (hatch && zoom !== 1) {
+        // Leaning in to the egg.
+        const ex = layout.ox * dpr + hatch.x * s
+        const ey = layout.oy * dpr + hatch.y * s
+        g.translate(ex, ey)
+        g.scale(zoom, zoom)
+        g.translate(-ex, -ey)
+      }
       g.translate(layout.ox * dpr + pivotX * s + shakeX, layout.oy * dpr + pivotY * s + shakeY)
       g.rotate(game.lean)
       g.translate(-pivotX * s, -pivotY * s)
@@ -347,15 +382,24 @@ export class Scene {
       g.fillRect(target.x - target.r * 1.6, target.y - target.r * 1.6, target.r * 3.2, target.r * 3.2)
       g.restore()
     }
+    const nestEgg = this.scenery ? null : game.nestEggBody()
+    const seeking = nestEgg !== null && "power" in holding && holding.power === "rainbow"
+    if (nestEgg) this.drawNestGlow(g, nestEgg, seeking)
     for (const b of bodies) this.drawBody(g, b, s, b === target && target.tier === matchTier, lookAtX, lookAtY)
+    if (nestEgg && seeking && game.ready) this.drawSeekPath(g, nestEgg)
     if (!this.scenery) this.drawDropper(g, s)
     this.particles.draw(g, s, calm)
     g.setTransform(1, 0, 0, 1, 0, 0)
     setJar()
     g.drawImage(layers.front, layers.x0, layers.y0)
     this.drawGust(g, s)
-    g.scale(s, s)
-    for (const h of this.hatchings) this.drawHatching(g, h, s)
+    if (hatch) {
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      hatch.drawDim(g, layout.width * dpr, layout.height * dpr, { x: layout.ox * dpr + hatch.x * s, y: layout.oy * dpr + hatch.y * s })
+      setJar()
+      g.scale(s, s)
+      hatch.draw(g, s, this.time)
+    }
     g.setTransform(1, 0, 0, 1, 0, 0)
     if (this.flash > 0) {
       g.fillStyle = `rgba(255, 248, 220, ${(this.flash * 0.55).toFixed(3)})`
@@ -372,6 +416,11 @@ export class Scene {
       g.fillRect(0, 0, w, h)
     }
     if (!this.attract) this.drawLadder(g, layout, dpr)
+    if (hatch && !this.attract) {
+      g.setTransform(1, 0, 0, 1, 0, 0)
+      const book = { x: (layout.menu.x + layout.menu.w / 2) * dpr, y: (layout.menu.y + layout.menu.h / 2) * dpr }
+      hatch.drawPage(g, layout.width * dpr, layout.height * dpr, book, dpr, game.jar.dragon)
+    }
   }
 
   private drawBumpers(g: CanvasRenderingContext2D, s: number): void {
@@ -492,9 +541,10 @@ export class Scene {
     const ready = game.ready
     const grow = ready ? 1 : Math.max(0.2, 1 - game.cooldown / 30)
     const bob = this.calm() ? 0 : Math.sin(this.time * 3.2) * 0.05
-    // The aim: a dotted fall to where it will land.
+    // The aim: a dotted fall to where it will land (a rainbow for the nest's egg goes there wherever it is let go).
     const land = this.landing
-    if (ready && land && !this.attract) {
+    const toNest = "power" in game.current && game.current.power === "rainbow" && game.nestEggBody() !== null
+    if (ready && land && !this.attract && !toNest) {
       const match = land.body !== null && "tier" in game.current && land.body.tier === game.current.tier
       g.save()
       g.strokeStyle = match ? "rgba(255, 236, 140, 0.9)" : "rgba(255, 255, 255, 0.45)"
@@ -560,6 +610,47 @@ export class Scene {
     g.restore()
   }
 
+  /** The nest's egg glows warm; brighter, in rainbow colours, while a rainbow waits to fly to it. */
+  private drawNestGlow(g: CanvasRenderingContext2D, egg: Body, seeking: boolean): void {
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * (seeking ? 8 : 3))
+    g.save()
+    g.globalCompositeOperation = "lighter"
+    const glow = g.createRadialGradient(egg.x, egg.y, egg.r * 0.7, egg.x, egg.y, egg.r * (1.6 + pulse * 0.25))
+    glow.addColorStop(0, `rgba(255, 220, 120, ${(0.3 + pulse * 0.25).toFixed(3)})`)
+    glow.addColorStop(1, "rgba(255, 220, 120, 0)")
+    g.fillStyle = glow
+    g.fillRect(egg.x - egg.r * 2, egg.y - egg.r * 2, egg.r * 4, egg.r * 4)
+    g.restore()
+    if (!seeking) return
+    g.save()
+    g.lineWidth = 0.08
+    for (let i = 0; i < RAINBOW.length; i++) {
+      g.strokeStyle = RAINBOW[i] as string
+      g.beginPath()
+      g.arc(egg.x, egg.y, egg.r + 0.18 + i * 0.09 + pulse * 0.1, 0, TAU)
+      g.stroke()
+    }
+    g.restore()
+  }
+
+  /** Where a rainbow will fly: an arc of dots from the dropper to the nest's egg. */
+  private drawSeekPath(g: CanvasRenderingContext2D, egg: Body): void {
+    const game = this.game
+    const fx = game.aimX
+    const fy = game.dropY()
+    g.save()
+    for (let j = 1; j < 14; j++) {
+      const k = (j + ((this.time * 3) % 1)) / 14
+      const x = fx + (egg.x - fx) * k
+      const y = fy + (egg.y - fy) * k - Math.sin(k * Math.PI) * 2.2
+      g.fillStyle = RAINBOW[j % RAINBOW.length] as string
+      g.beginPath()
+      g.arc(x, y, 0.09, 0, TAU)
+      g.fill()
+    }
+    g.restore()
+  }
+
   private drawGust(g: CanvasRenderingContext2D, s: number): void {
     const game = this.game
     const dir = game.gustDir !== 0 ? game.gustDir : game.gustWarn
@@ -580,47 +671,6 @@ export class Scene {
       g.lineTo(x - dir * 1.2 * s, y)
       g.stroke()
     }
-    g.restore()
-  }
-
-  private drawHatching(g: CanvasRenderingContext2D, h: Hatching, s: number): void {
-    const look = DRAGONS[this.game.jar.id] ?? (DRAGONS["pantry"] as (typeof DRAGONS)[string])
-    const jar = this.game.jar
-    const t = h.t
-    // Grow out of the shell, roar, then a loop up and out of the mouth.
-    let x = h.x
-    let y = h.y
-    let size = 4.6
-    let mouth = 0
-    let alpha = 1
-    if (t < 0.5) {
-      size *= 0.3 + (t / 0.5) * 0.7
-      mouth = t / 0.5
-    } else if (t < 0.9) {
-      mouth = 1 - (t - 0.5) / 0.4
-    } else {
-      const k = Math.min(1, (t - 0.9) / 2.1)
-      const e = k * k * (3 - 2 * k)
-      const cx = jar.width / 2
-      x = h.x + (cx - h.x) * e + Math.sin(e * Math.PI * 2) * 2.4
-      y = h.y + (-9 - h.y) * e - Math.sin(e * Math.PI) * 2
-      size *= 1 - e * 0.35
-      alpha = t > 2.7 ? Math.max(0, 1 - (t - 2.7) / 0.5) : 1
-      if (Math.random() < 0.6) this.particles.add(Kind.Star, x - 1.2, y + 0.5, (Math.random() - 0.5) * 2, 1, 0.6, 0.14, Math.random() < 0.5 ? look.wing : "#fff6c8", 2)
-    }
-    g.save()
-    g.globalAlpha = alpha
-    g.translate(x, y)
-    g.save()
-    g.globalCompositeOperation = "lighter"
-    const halo = g.createRadialGradient(0, 0, size * 0.2, 0, 0, size * 1.1)
-    halo.addColorStop(0, "rgba(255, 240, 180, 0.5)")
-    halo.addColorStop(1, "rgba(255, 240, 180, 0)")
-    g.fillStyle = halo
-    g.fillRect(-size * 1.2, -size * 1.2, size * 2.4, size * 2.4)
-    g.restore()
-    g.scale(1 / s, 1 / s)
-    drawDragon(g, look, size * s, this.time * 14, this.time, mouth)
     g.restore()
   }
 
@@ -654,13 +704,12 @@ export class Scene {
         g.stroke()
       }
       if (i === DRAGON) {
-        const look = DRAGONS[this.game.jar.id] ?? (DRAGONS["pantry"] as (typeof DRAGONS)[string])
         g.save()
         g.translate(cx, cy)
-        if (this.dragonKnown) drawDragon(g, look, R * 2.2, 1.2, 0, 0)
+        if (this.dragonKnown) drawDragon(g, dragonOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
         else {
           g.globalAlpha = 0.55
-          drawDragon(g, { body: "#3b2a5c", light: "#4b3a6c", dark: "#2b1a4c", belly: "#3b2a5c", wing: "#3b2a5c" }, R * 2.2, 1.2, 0, 0)
+          drawDragon(g, shadowOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
         }
         g.restore()
         continue

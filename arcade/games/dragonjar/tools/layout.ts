@@ -214,7 +214,7 @@ async function main(): Promise<void> {
       return frame
     }
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
-    /** The pilot plays for the script: "fill" drops at the walls until the jar is full. */
+    /** The pilot plays for the script: "full" fills the jar to its line at once and overflows it. */
     const autopilot = (style: string | null) => game().evaluate((v: string | null) => ((globalThis as { dragonjarAutopilot?: unknown }).dragonjarAutopilot = v ?? undefined), style)
 
     /** Measure the screen as it is now at every size. */
@@ -243,11 +243,10 @@ async function main(): Promise<void> {
       await page.setViewportSize({ width: w0, height: h0 })
       await page.waitForTimeout(200)
     }
-    /** Fill the jar until it overflows. */
+    /** The jar overflows now, through the game's own hook: nothing waits on play, so a slow machine cannot time it out. */
     const overflow = async () => {
-      await autopilot("fill")
-      await game().waitForSelector(".screen.revive, .screen.summary", { timeout: 90_000 })
-      await autopilot(null)
+      await autopilot("full")
+      await game().waitForSelector(".screen.revive, .screen.summary", { timeout: 15_000 })
     }
 
     await game().waitForSelector(".screen.home .play")

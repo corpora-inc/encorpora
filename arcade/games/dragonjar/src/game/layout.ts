@@ -39,6 +39,10 @@ export const SIDE = 0.6
 const BUTTON = 48
 const POWER = 60
 const PAD = 10
+/** Upright, the glass comes this close to the screen's sides. */
+const EDGE = 4
+/** Upright, the glass's own margin, in jar units: just its rim. */
+const SIDE_TALL = 0.42
 
 export function layoutFor(width: number, height: number, safe: Insets, jar: Jar): Layout {
   const unitsW = jar.width + SIDE * 2
@@ -80,13 +84,19 @@ export function layoutFor(width: number, height: number, safe: Insets, jar: Jar)
       call: { x: ox - SIDE * scale, y: oy + scale * 1.6, w: jarW, h: 60 },
     }
   }
-  const band = BUTTON + PAD + 14
-  const ladderH = Math.min(40, Math.max(28, innerW / 11))
-  const availH = innerH - band - ladderH - PAD
-  const scale = Math.min(innerW / unitsW, availH / unitsH)
-  const jarW = unitsW * scale
-  const ox = left + (innerW - jarW) / 2 + SIDE * scale
-  const oy = top + band + (availH - unitsH * scale) / 2 + ABOVE * scale
+  // Upright: the jar as big as the screen allows. The HUD is one compact band on
+  // top, the chain one row at the foot; the glass runs nearly to the edges.
+  const edge = Math.max(safe.left, safe.right) + EDGE
+  const tw = width - edge * 2
+  const band = POWER + 4
+  const ladderH = Math.min(36, Math.max(26, tw / 12))
+  const availH = bottom - top - band - ladderH - PAD
+  const tallW = jar.width + SIDE_TALL * 2
+  const scale = Math.min(tw / tallW, availH / unitsH)
+  const ox = (width - jar.width * scale) / 2
+  // What is left over goes mostly under the jar: the cloud stays just below the band.
+  const slack = availH - unitsH * scale
+  const oy = top + band + slack * 0.3 + ABOVE * scale
   const ladderW = Math.min(innerW, ladderH * 11)
   return {
     mode: "tall",
