@@ -405,8 +405,13 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
   const nu = Math.round(f * 2);
   const nv = Math.round(f * 0.9);
   // A short, close cap under textured styles.
-  const scalp = (grow: number, texture?: (d: V3) => number, edge = hairline(0.98, 1.24, 1.5, 2.05)) =>
-    cap(R, { edge, grow: (d, v) => grow + (texture ? texture(d) : 0) * (1 - ss(v, 0.8, 1)), nu, nv });
+  const scalp = (grow: number, texture?: (d: V3) => number, edge = hairline(0.98, 1.24, 1.5, 2.05), density = 1) =>
+    cap(R, {
+      edge,
+      grow: (d, v) => grow + (texture ? texture(d) : 0) * (1 - ss(v, 0.8, 1)),
+      nu: Math.round(nu * density),
+      nv: Math.round(nv * density),
+    });
   /** Strand roots over the top, sides and back, never the face: rows
    * down from the crown, each round from one temple, behind, to the
    * other, as many in a row as its length holds. */
@@ -433,6 +438,33 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
   };
   /** Which pivot a strand at phi hangs from: left, back or right. */
   const sideOf = (phi: number) => (Math.abs(phi) > 2.25 ? 1 : phi < 0 ? 0 : 2);
+  /** A small bead or curl tip: a few dozen triangles, twenty on low. */
+  const bead = (r: number, scale: readonly [number, number, number] = [1, 1, 1]) => {
+    const g = tier === "low" ? new THREE.IcosahedronGeometry(r, 0) : new THREE.SphereGeometry(r, tier === "high" ? 7 : 6, tier === "high" ? 5 : 4);
+    g.scale(...scale);
+    return soft(g);
+  };
+  /** A five-pointed star, just thick enough to catch the light. */
+  const starPiece = (outer: number, inner: number, depth: number) => {
+    const shape = new THREE.Shape();
+    for (let i = 0; i <= 10; i++) {
+      const ang = (i / 10) * TAU + Math.PI / 2;
+      const rr = i % 2 === 0 ? outer : inner;
+      if (i === 0) shape.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+      else shape.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+    }
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: true,
+      bevelThickness: depth * 0.6,
+      bevelSize: depth * 0.5,
+      bevelSegments: tier === "high" ? 2 : 1,
+      curveSegments: 1,
+    });
+    g.translate(0, 0, -depth / 2);
+    g.computeVertexNormals();
+    return g;
+  };
 
   switch (art.shape) {
     case "buzz": {
@@ -455,7 +487,7 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
     case "coils": {
       // Short, defined coils: a round volume of clustered curls.
       const clusters = lumps(Math.round(110 * lots) + 20, 3, 0.16, -0.45);
-      const tipCount = Math.round(16 * lots) + 4;
+      const tipCount = Math.round(16 * lots) + (tier === "low" ? 0 : 4);
       const fine = lumps(Math.round(60 * lots) + 8, 9, 0.1, -0.45);
       const centre = new THREE.Vector3(0, R * 0.12, -R * 0.04);
       const volume = (d: V3, _v: number, _phi: number, gap: number) => {
@@ -472,7 +504,7 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
         for (let i = 0; i < tipCount; i++) {
           dir(random() * 0.95, random() * TAU, d);
           const p = headPoint(d, R, volume(d, 0.2, 0, 1) + 0.01, new THREE.Vector3());
-          const g = ball({ seg: Math.max(5, Math.round(f / 3.5)), flat: false }, R * (0.07 + random() * 0.03));
+          const g = bead(R * (0.07 + random() * 0.03));
           g.translate(p.x, p.y, p.z);
           tips.push(g);
         }
@@ -544,22 +576,24 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
     case "ponytail": {
       const pulled = (d: V3, v: number, phi: number) => 1.045 + 0.01 * Math.sin(phi * 24) * ss(v, 0.2, 0.7) * (1 - ss(v, 0.85, 1));
       add(cap(R, { edge: hairline(0.97, 1.22, 1.48, 2.0), grow: pulled, nu, nv }));
-      // High at the back; the tail arcs out and falls to one side, so it
-      // shows past the head from the front.
-      const tieAt = new THREE.Vector3(0, R * 0.86, -R * 0.72);
-      const tie = add(ring({ seg: Math.max(8, f / 2), flat: false }, R * 0.17, R * 0.05), A);
+      // High at the back, the tie just over the crown; the tail arcs out
+      // and falls to one side, wide of the jaw and neck, so it shows from
+      // the front, then down behind the shoulder.
+      const tieAt = new THREE.Vector3(0, R * 0.96, -R * 0.66);
+      const tie = add(ring({ seg: Math.max(8, f / 2), flat: false }, R * 0.19, R * 0.06), A);
       tie.position.copy(tieAt);
-      tie.rotation.x = Math.PI / 2 - 0.35;
-      const pivot = swing(tieAt, { stiffness: 38, damping: 4.5, gain: 1.1, hang: 0.75, limit: 0.9 });
+      tie.rotation.x = Math.PI / 2 - 0.5;
+      const pivot = swing(tieAt, { stiffness: 50, damping: 6, gain: 0.8, hang: 0.4, limit: 0.3 });
       const path = [
         tieAt.clone().add(new THREE.Vector3(0, 0.02 * R, 0.04 * R)),
-        new THREE.Vector3(0, R * 1.08, -R * 0.98),
-        new THREE.Vector3(-R * 0.14, R * 0.8, -R * 1.4),
-        new THREE.Vector3(-R * 0.34, R * 0.02, -R * 1.46),
-        new THREE.Vector3(-R * 0.6, -R * 0.58, -R * 1.28),
-        new THREE.Vector3(-R * 0.76, -R * 1.02, -R * 1.08),
+        new THREE.Vector3(0, R * 1.16, -R * 0.92),
+        new THREE.Vector3(-R * 0.4, R * 0.86, -R * 1.26),
+        new THREE.Vector3(-R * 1.0, R * 0.32, -R * 1.08),
+        new THREE.Vector3(-R * 1.34, -R * 0.25, -R * 0.74),
+        new THREE.Vector3(-R * 1.44, -R * 0.8, -R * 0.56),
+        new THREE.Vector3(-R * 1.34, -R * 1.3, -R * 0.5),
       ];
-      const thick = (u: number) => R * (0.2 + 0.14 * Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.75) * (1 - u * 0.4)) * (1 - ss(u, 0.65, 1) * 0.82);
+      const thick = (u: number) => R * (0.22 + 0.16 * Math.sin(Math.min(1, u * 1.6) * Math.PI * 0.75) * (1 - u * 0.4)) * (1 - ss(u, 0.65, 1) * 0.82);
       const clumps = (u: number, a: number) => 1 + 0.09 * Math.sin(a * 4 + u * 5) * ss(u, 0.05, 0.3);
       const segs = Math.round(f * 1.1);
       const radial = Math.max(6, Math.round(f * 0.6));
@@ -583,7 +617,7 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
           time: context.time,
           pixelRatio: context.pixelRatio,
         });
-        sp.position.set(-R * 0.5, -R * 0.75 - tieAt.y, -R * 1.3 - tieAt.z);
+        sp.position.set(-R * 1.2, -R * 0.6 - tieAt.y, -R * 0.75 - tieAt.z);
         pivot.add(sp);
       }
       crown(1.06, 1.04);
@@ -595,7 +629,8 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
       // The scalp: loc roots, or the neat parted sections of box braids.
       if (locs) {
         const rootsLumps = lumps(Math.round(46 * lots) + 8, 8, 0.2, -0.5);
-        add(scalp(1.04, (d) => 0.06 * rootsLumps(d)));
+        // Mostly under the locs: a coarser cap does.
+        add(scalp(1.04, (d) => 0.06 * rootsLumps(d), undefined, 0.75));
       } else {
         add(
           cap(R, {
@@ -608,18 +643,17 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
               return 1.035 + 0.02 * part * (1 - ss(v, 0.85, 1));
             },
             nu: Math.round(nu * 0.85),
-            nv,
+            nv: Math.round(nv * 0.75),
           }),
         );
       }
-      const count = Math.round((locs ? 20 : 16) * lots) + (locs ? 6 : 4);
+      const count = Math.round((locs ? 20 : 15) * lots) + (locs ? 6 : 4);
       const list = roots(count, locs ? 14 : 15);
       const random = seeded(locs ? 31 : 32);
       const per: THREE.BufferGeometry[][] = [[], [], []];
       const ends: THREE.BufferGeometry[][] = [[], [], []];
       const segs = locs ? Math.round(f * 0.5) : Math.round(f * 0.7);
       const radial = Math.max(4, Math.round(f * 0.2));
-      const fine = { seg: Math.max(5, Math.round(f / 3.5)), flat: false };
       for (const [k, { theta, phi }] of list.entries()) {
         const endY = -R * (locs ? 1.55 : 1.85) - random() * R * 0.25;
         const path = fall(R, theta, phi, endY, 1.06 + random() * 0.03, (random() - 0.5) * R * 0.1);
@@ -634,17 +668,10 @@ export function buildHair(context: LookContext, rig: Rig, hair: ItemFor<"hair">)
         if (ending) {
           let piece: THREE.BufferGeometry;
           if (art.trim === "stars") {
-            const s = new THREE.Shape();
-            for (let i = 0; i <= 10; i++) {
-              const ang = (i / 10) * TAU + Math.PI / 2;
-              const rr = i % 2 === 0 ? R * 0.09 : R * 0.04;
-              if (i === 0) s.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
-              else s.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
-            }
-            piece = puffed(fine, s, R * 0.02, R * 0.012);
+            piece = starPiece(R * 0.09, R * 0.04, R * 0.02);
             piece.rotateY(Math.atan2(end.x, end.z));
-          } else if (art.trim === "beads") piece = ball(fine, R * 0.085, [1, 1.2, 1]);
-          else piece = ball(fine, r0 * 1.05, [1, 2.2, 1]);
+          } else if (art.trim === "beads") piece = bead(R * 0.085, [1, 1.2, 1]);
+          else piece = bead(r0 * 1.05, [1, 2.2, 1]);
           piece.translate(end.x, end.y - (art.trim === "tips" ? R * 0.02 : R * 0.06), end.z);
           ends[sideOf(phi)]!.push(piece);
         }
@@ -805,21 +832,32 @@ function headscarf(context: LookContext, rig: Rig, hair: ItemFor<"hair">, group:
   const b = dm.b;
   const sy = dm.shoulderY;
   const yC = dm.neckY + 0.015 + dm.headY;
-  const shoulder = dm.shoulderX + dm.armTop + 0.03;
-  // Each row: [radius, height] by angle round (0 the front). Heights fall
-  // row by row, so it is one smooth bell from under the hood, over the
-  // shoulders, longer at the front and back.
+  // Over the shoulders it rides an arc round the widest sleeve any top
+  // has (a puffer's: the arm's top, its padding and quilting) with room
+  // to spare, so no sleeve shows through it on any build.
+  const sx = dm.shoulderX;
+  const T = dm.armTop * 1.06 + 0.046;
+  const arc = (deg: number): [number, number] => [sx + T * Math.cos((deg * Math.PI) / 180), sy + T * Math.sin((deg * Math.PI) / 180)];
+  // Each row: [radius, height] by angle round (0 the front). At the sides
+  // the arc; under the chin and down the chest a soft fall; one smooth
+  // bell, longer at the front and back.
   const front = (a: number) => Math.abs(Math.cos(a));
   const chin = (a: number) => ss(Math.cos(a), 0.3, 0.95);
+  const blend = (side: [number, number], fore: [number, number], a: number): [number, number] => [
+    lerp(side[0], fore[0], chin(a)),
+    lerp(side[1], fore[1], chin(a)),
+  ];
+  const top: [number, number] = [Math.min(0.8 * R, sx - 0.3 * T), Math.max(yC - 0.62 * R, arc(100)[1] + 0.012)];
   const rows: ((a: number) => [number, number])[] = [
-    (a) => [lerp(0.8 * R, 0.5 * R, chin(a)), yC - lerp(0.62 * R, 0.86 * R, chin(a))],
-    (a) => [lerp(0.93 * R, 0.66 * R, chin(a)), yC - lerp(0.86 * R, 0.98 * R, chin(a))],
-    () => [1.06 * R, sy + 0.062],
-    () => [0.6 * shoulder + 0.4 * R + 0.012, sy + 0.054],
-    () => [shoulder + 0.008, sy + 0.022],
-    (a) => [shoulder + 0.024, sy - 0.025 - 0.04 * front(a)],
-    (a) => [shoulder + 0.03, sy - 0.055 - 0.12 * front(a) ** 1.5],
-    (a) => [shoulder + 0.016, sy - 0.07 - 0.13 * front(a) ** 1.5],
+    // In front it stands off the neck enough to cover any collar.
+    (a) => blend(top, [0.62 * R, yC - 0.76 * R], a),
+    (a) => blend(arc(100), [0.86 * R, yC - 0.88 * R], a),
+    (a) => blend(arc(62), [0.98 * R, yC - 1.02 * R], a),
+    (a) => blend(arc(28), [arc(28)[0], Math.min(arc(28)[1], yC - 1.14 * R)], a),
+    () => arc(-6),
+    (a) => [sx + T + 0.008, sy - 0.035 - 0.04 * front(a)],
+    (a) => [sx + T + 0.012, sy - 0.065 - 0.12 * front(a) ** 1.5],
+    (a) => [sx + T - 0.002, sy - 0.08 - 0.13 * front(a) ** 1.5],
   ];
   const du = Math.round(f * 1.8);
   const drape = grid(

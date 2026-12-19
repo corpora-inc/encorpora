@@ -7,6 +7,11 @@
  *   #mode=items     every item, slot by slot, as the studio's tiles draw it
  *   #mode=badges    badges at 48, 64 and 96 px
  *   #mode=flat      the flat (no WebGL) drawing of the same six
+ *   #mode=thumbs    every item at the studio tile's 80 px, slot by slot: the
+ *                   flat drawing (the first paint); `with3d` adds the 3D
+ *                   render beside each; `all` every colour
+ *   #mode=flatvs3d  the flat first paint beside the 3D figure, for the first
+ *                   `n` (3) of the six
  *   #mode=one&outfit=<ids,comma-separated>&kind=studio
  *   #mode=reactions&page=0   every gesture as a strip of frames, on a manual
  *                            clock (motion/library.ts); `reduced` for calm
@@ -57,6 +62,11 @@ const root = document.getElementById("root")!;
 async function main() {
   const flat = await entry.loadFlat();
   const probe = () => people[4]!;
+  if (mode === "thumbs" && !params.has("with3d")) {
+    await thumbs(null);
+    window.__sheet.ready = true;
+    return;
+  }
   if (mode === "flat") {
     for (const person of people) {
       const canvas = cell(260, 400);
@@ -79,6 +89,12 @@ async function main() {
     return view;
   };
   if (mode === "avatars") for (const person of people) show(person, "studio", 260, 400);
+  if (mode === "flatvs3d")
+    for (const person of people.slice(0, Number(params.get("n") ?? 3))) {
+      const canvas = cell(260, 400, "flat");
+      flat.drawAvatar(canvas.getContext("2d")!, person, { width: canvas.width, height: canvas.height, kind: "studio", t: 1.2 });
+      show(person, "studio", 260, 400, "3D");
+    }
   if (mode === "one") {
     const ids = (params.get("outfit") ?? "").split(",").filter(Boolean);
     show(outfit(ids), (params.get("kind") as ViewKind) ?? "studio", Number(params.get("w") ?? 420), Number(params.get("h") ?? 640));
@@ -231,6 +247,39 @@ async function main() {
       void i;
     }
   }
+  // `mode=live`: a studio view on the real clock, as the app runs it. Each
+  // item in `try=` is tried on in turn; a frame is copied every `every`
+  // seconds. Proves reactions, arrivals and camera moves play live.
+  if (mode === "live") {
+    const w = Number(params.get("w") ?? 358);
+    const h = Number(params.get("h") ?? 278);
+    const every = Number(params.get("every") ?? 0.25);
+    const count = Number(params.get("count") ?? 10);
+    const ids = (params.get("outfit") ?? "").split(",").filter(Boolean);
+    let current = ids.length ? outfit(ids) : people[0]!;
+    const stage = cell(w, h, "live");
+    const view = engine.createView(stage, "studio", current, () => console.error("fallback"));
+    view.setSize(w, h, devicePixelRatio);
+    view.setVisible(true);
+    views.push(view);
+    const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
+    await wait(2);
+    for (const [i, id] of (params.get("try") ?? "").split(",").filter(Boolean).entries()) {
+      const item = catalogItem(id)!;
+      row(`${item.slot}: ${item.name}, live, a frame every ${every} s`);
+      const strip = document.createElement("div");
+      strip.className = "strip";
+      root.append(strip);
+      current = { ...current, [item.slot]: item } as Outfit;
+      view.setOutfit(current, { kind: "try", slot: item.slot, rarity: item.rarity, shape: item.art.shape, seed: 300 + i });
+      for (let k = 1; k <= count; k++) {
+        await wait(every);
+        const into = cell(w, h, `${(k * every).toFixed(2)} s`, strip);
+        into.getContext("2d")!.drawImage(stage, 0, 0, into.width, into.height);
+      }
+      await wait(1);
+    }
+  }
   if (mode === "camera") {
     engine.manual = true;
     const order: Slot[] = ["shoes", "bottom", "top", "hair", "headwear", "face", "accessory", "companion", "aura", "build", "skin", "background"];
@@ -260,6 +309,7 @@ async function main() {
       show(person, "studio", 420, 860, "studio, full height");
     }
   }
+  if (mode === "thumbs") await thumbs(engine);
   if (mode === "items") {
     const only = params.get("slot");
     const skin = catalogItem(params.get("skin") ?? "skin-tone-caramel")!;
@@ -278,6 +328,31 @@ async function main() {
   if (!engine.manual) await new Promise((r) => setTimeout(r, frozen ? 600 : 1200));
   window.__sheet.stats = engine.stats();
   window.__sheet.ready = true;
+}
+
+/** Every item as the studio's 80 px tile shows it, a row per slot. */
+async function thumbs(engine: Awaited<ReturnType<typeof avatarEngine>> | null) {
+  const flat = await entry.loadFlat();
+  const skin = catalogItem(params.get("skin") ?? "skin-tone-caramel")!;
+  const size = 80;
+  for (const slot of slots) {
+    const heading = document.createElement("h2");
+    heading.textContent = slot;
+    heading.className = "row";
+    root.append(heading);
+    const seen = new Set<string>();
+    for (const item of catalog.filter((i) => i.slot === slot)) {
+      if (item.group && seen.has(item.group) && !params.has("all")) continue;
+      if (item.group) seen.add(item.group);
+      const label = `${item.name}${item.variant && params.has("all") ? ` · ${item.variant}` : ""}`;
+      const canvas = cell(size, size, label);
+      flat.drawItem(canvas.getContext("2d")!, item as RewardItem, skin, { width: canvas.width, height: canvas.height });
+      if (engine) {
+        const out = await engine.thumbnail(item as RewardItem, skin, size * devicePixelRatio);
+        cell(size, size, "3D").getContext("2d")!.drawImage(out, 0, 0, size * devicePixelRatio, size * devicePixelRatio);
+      }
+    }
+  }
 }
 
 function cell(w: number, h: number, label?: string, into: HTMLElement = root) {

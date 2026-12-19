@@ -7,8 +7,10 @@
  * One material per distinct spec and tier, shared by every mesh and view,
  * and marked bakeable so rigid parts merge into a few draw calls. The tiers
  * differ for real: high is physically based with sheen and clearcoat, medium
- * standard, low lambert. Every tier keeps the rim light, the cheapest thing
- * that makes a form read round.
+ * standard; both add a rim light, the cheapest thing that makes a form read
+ * round. Low reads no lights at all: its shading (key, fill, sky, rim) is
+ * baked once into a small matcap, one texture read a pixel, so a school
+ * laptop drawing in software keeps up.
  */
 import * as THREE from "three";
 import type { LookContext } from "../../look";
@@ -56,7 +58,7 @@ export const P = {
 const FACETS: Record<string, Record<"body" | "head" | "fine" | "hair", Facets>> = {
   high: { body: { seg: 26, flat: false }, head: { seg: 40, flat: false }, fine: { seg: 16, flat: false }, hair: { seg: 26, flat: false } },
   medium: { body: { seg: 20, flat: false }, head: { seg: 30, flat: false }, fine: { seg: 12, flat: false }, hair: { seg: 18, flat: false } },
-  low: { body: { seg: 12, flat: false }, head: { seg: 18, flat: false }, fine: { seg: 8, flat: false }, hair: { seg: 10, flat: false } },
+  low: { body: { seg: 8, flat: false }, head: { seg: 14, flat: false }, fine: { seg: 6, flat: false }, hair: { seg: 8, flat: false } },
 };
 export const facets = (context: LookContext, part: "body" | "head" | "fine" | "hair") => FACETS[context.tier]![part];
 
@@ -80,6 +82,55 @@ const keyOf = (tier: string, s: MatSpec) =>
   ].join(",");
 
 const cache = new Map<string, THREE.Material>();
+
+/**
+ * The low tier's light, baked: a view-space sphere lit as the stages light
+ * the child (a warm key high to the front-left, a soft front fill, a sky
+ * above and a darker ground, a pale rim), stored above 1 where the light
+ * is bright, as the lit tiers' tone mapping expects. Skin's has warmer
+ * shadows, as light through skin gives.
+ */
+const matcaps = new Map<string, THREE.DataTexture>();
+function matcap(warm: boolean): THREE.DataTexture {
+  const key = warm ? "warm" : "plain";
+  const found = matcaps.get(key);
+  if (found) return found;
+  const n = 64;
+  const data = new Uint16Array(n * n * 4);
+  const keyDir = new THREE.Vector3(-0.42, 0.62, 0.66).normalize();
+  const sky = new THREE.Color("#e8def8");
+  const ground = warm ? new THREE.Color("#86585a") : new THREE.Color("#6a4f66");
+  const keyColor = new THREE.Color("#fff1e0");
+  const rim = new THREE.Color(P.rim);
+  const c = new THREE.Color();
+  const v = new THREE.Vector3();
+  for (let y = 0; y < n; y++)
+    for (let x = 0; x < n; x++) {
+      const nx = ((x + 0.5) / n) * 2 - 1;
+      const ny = ((y + 0.5) / n) * 2 - 1;
+      const nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny));
+      v.set(nx, ny, nz);
+      const hemi = 0.5 + 0.5 * ny;
+      c.copy(ground).lerp(sky, hemi).multiplyScalar(0.85);
+      const wrap = Math.max(0, (v.dot(keyDir) + 0.25) / 1.25);
+      c.add(keyColor.clone().multiplyScalar(1.1 * wrap));
+      c.addScalar(0.35 * nz);
+      c.add(rim.clone().multiplyScalar(0.35 * Math.pow(1 - nz, 2.6)));
+      // Skin glows a little from within, as the lit tiers' warm term does.
+      if (warm) c.multiplyScalar(1.15).add(new THREE.Color(0.06, 0.025, 0.015));
+      const i = (y * n + x) * 4;
+      data[i] = THREE.DataUtils.toHalfFloat(c.r);
+      data[i + 1] = THREE.DataUtils.toHalfFloat(c.g);
+      data[i + 2] = THREE.DataUtils.toHalfFloat(c.b);
+      data[i + 3] = THREE.DataUtils.toHalfFloat(1);
+    }
+  const texture = new THREE.DataTexture(data, n, n, THREE.RGBAFormat, THREE.HalfFloatType);
+  texture.magFilter = THREE.LinearFilter;
+  texture.minFilter = THREE.LinearFilter;
+  texture.needsUpdate = true;
+  matcaps.set(key, texture);
+  return texture;
+}
 
 /** GLSL added after the emissive is read: rim light, and per stuff its
  * own touch. `normal` and `vViewPosition` are in view space. */
@@ -148,8 +199,14 @@ export function mat(context: LookContext, s: MatSpec): THREE.Material {
     depthWrite: opacity >= 1,
   };
   let m: THREE.Material;
+  const glow = s.emissive !== undefined && (s.glow ?? 0) > 0;
   if (stuff === "flat") m = new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity, side: common.side, depthWrite: opacity >= 1 });
-  else if (context.tier === "low") m = new THREE.MeshLambertMaterial(common);
+  else if (context.tier === "low" && glow) {
+    // A glowing thing shows its light, unshaded.
+    const lit = color.clone().multiplyScalar(0.5).add(new THREE.Color(s.emissive).multiplyScalar(Math.min(1.6, s.glow! * 0.6)));
+    m = new THREE.MeshBasicMaterial({ color: lit, transparent: opacity < 1, opacity, side: common.side, depthWrite: opacity >= 1 });
+  } else if (context.tier === "low")
+    m = new THREE.MeshMatcapMaterial({ color, matcap: matcap(stuff === "skin"), transparent: opacity < 1, opacity, side: common.side, depthWrite: opacity >= 1 });
   else {
     const rough =
       s.rough ??
@@ -168,7 +225,7 @@ export function mat(context: LookContext, s: MatSpec): THREE.Material {
       });
     } else m = new THREE.MeshStandardMaterial({ ...common, roughness: rough, metalness });
   }
-  withRim(m, stuff, color);
+  if (context.tier !== "low") withRim(m, stuff, color);
   m.userData.bake = true;
   cache.set(k, m);
   return m;
@@ -186,4 +243,6 @@ export function shade(c: THREE.ColorRepresentation, l: number) {
 export function disposeMaterials() {
   for (const m of cache.values()) m.dispose();
   cache.clear();
+  for (const t of matcaps.values()) t.dispose();
+  matcaps.clear();
 }

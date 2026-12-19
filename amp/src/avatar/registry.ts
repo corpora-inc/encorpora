@@ -15,6 +15,9 @@ export type LookEntry = {
   readonly load3D: () => Promise<AvatarLook>;
   /** The canvas half: small, no three. */
   readonly loadFlat: () => Promise<FlatLook>;
+  /** Where an item's tile picture comes from: the flat drawing alone, made
+   * to read at 80 px, or the flat drawing first and then the 3D render. */
+  readonly thumbs: "flat" | "3d";
 };
 
 const lantern: LookEntry = {
@@ -23,6 +26,7 @@ const lantern: LookEntry = {
   load3D: () => import("./looks/lantern").then((module) => module.lanternLook),
   loadFlat: () =>
     import("./looks/lantern/flat").then((module) => module.lanternFlat),
+  thumbs: "3d",
 };
 
 const bloom: LookEntry = {
@@ -30,6 +34,7 @@ const bloom: LookEntry = {
   name: "Bloom",
   load3D: () => import("./looks/bloom").then((module) => module.bloomLook),
   loadFlat: () => import("./looks/bloom/flat").then((module) => module.bloomFlat),
+  thumbs: "flat",
 };
 
 /** Every look, for comparing them side by side (the development page). */

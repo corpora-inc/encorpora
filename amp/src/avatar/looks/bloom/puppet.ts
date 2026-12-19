@@ -13,7 +13,9 @@ import { front, type Rig } from "./body";
 export function makePuppet(rig: Rig, friend: THREE.Object3D, hasFriend: boolean): Puppet {
   const d = rig.dims;
   const R = d.headR;
-  const t = Math.sqrt(d.h);
+  const t = d.t;
+  // The face's places scale with the head (a smaller head on an older build).
+  const k = R / 0.19;
   const crown = rig.crown;
   const hatR = R * Math.max(1, crown.scale);
   const neckTop = d.torso[7]![1];
@@ -22,8 +24,8 @@ export function makePuppet(rig: Rig, friend: THREE.Object3D, hasFriend: boolean)
   const sides = (fn: (s: number) => ReturnType<typeof at>) => [fn(-1), fn(1)] as const;
   const hand = d.palm * 0.55 + 0.02;
   const [templeL, templeR] = sides((s) => at(rig.skull, V(s * (hatR * 1.02 + hand), R * 0.36 + (crown.y - R) * 0.4, R * 0.18)));
-  const [earL, earR] = sides((s) => at(rig.skull, V(s * (hatR * 1.04 + hand), -0.01, -0.02)));
-  const [cheekL, cheekR] = sides((s) => at(rig.skull, V(s * 0.1, -0.055, R * 0.92 + hand)));
+  const [earL, earR] = sides((s) => at(rig.skull, V(s * (hatR * 1.04 + hand), -0.01 * k, -0.02 * k)));
+  const [cheekL, cheekR] = sides((s) => at(rig.skull, V(s * 0.1 * k, -0.055 * k, R * 0.92 + hand)));
   const collarY = neckTop - 0.03;
   const [collarL, collarR] = sides((s) => at(rig.torso, V(s * 0.08, collarY, front(d, collarY) + hand)));
   const [hemL, hemR] = sides((s) => at(rig.torso, V(s * d.waist * 0.72, 0.01, front(d, 0.01) * 0.82 + hand + 0.01)));
@@ -31,10 +33,10 @@ export function makePuppet(rig: Rig, friend: THREE.Object3D, hasFriend: boolean)
   const anchors: Record<AnchorName, { bone: THREE.Object3D; at: THREE.Vector3 }> = {
     crown: at(rig.skull, V(0, crown.y + hand, -0.02)),
     brow: at(rig.skull, V(0, R * 0.55 + (crown.y - R) * 0.45, hatR * 0.95 + hand)),
-    eyes: at(rig.skull, V(0, -0.012, R * 0.93)),
-    mouth: at(rig.skull, V(0, -0.074, R * 0.86)),
-    chin: at(rig.skull, V(0, -0.15, R * 0.66)),
-    nape: at(rig.skull, V(0, -0.09, -R * 1.02)),
+    eyes: at(rig.skull, V(0, -0.012 * k, R * 0.93)),
+    mouth: at(rig.skull, V(0, -0.074 * k, R * 0.86)),
+    chin: at(rig.skull, V(0, -0.15 * k, R * 0.66)),
+    nape: at(rig.skull, V(0, -0.09 * k, -R * 1.02)),
     templeL,
     templeR,
     earL,

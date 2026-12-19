@@ -81,7 +81,16 @@ const tmpC = new THREE.Vector3();
 const tmpD = new THREE.Vector3();
 const tmpLine = new THREE.Line3();
 /** How long a wide stage holds its close-up of the feet or legs, seconds. */
-const CLOSE_S = 0.35;
+/** How far hair and a hat rise above the crown anchor, at rest, plus a
+ * little room: a short stage's spans keep all of it in. */
+function measureHeadroom(character: CharacterHandle): number {
+  const anchors = character.puppet.anchors;
+  character.root.updateMatrixWorld(true);
+  const crown = anchors.crown.bone.localToWorld(tmpV.copy(anchors.crown.at)).y;
+  tmpBox.makeEmpty();
+  for (const part of [...character.puppet.parts("hair"), ...character.puppet.parts("headwear")]) tmpBox.expandByObject(part);
+  return tmpBox.isEmpty() ? 0.06 : Math.max(0.06, tmpBox.max.y - crown + 0.04);
+}
 
 /** What a slot changed between two outfits, first in the catalog's order. */
 function changedSlot(before: Outfit | null, after: Outfit): Slot | null {
@@ -218,6 +227,7 @@ export class AvatarView {
     this.character = this.engine.look.buildCharacter(outfit, this.engine.context, this.kind);
     this.holder.add(this.character.root);
     this.performer.attach(this.character.puppet);
+    this.headroom = measureHeadroom(this.character);
     this.outfitKey = key;
     this.outfit = outfit;
     this.framed = false;
@@ -257,6 +267,7 @@ export class AvatarView {
     if (w === this.width && h === this.height) return;
     this.width = w;
     this.height = h;
+    this.cssHeight = cssHeight;
     this.canvas.width = w;
     this.canvas.height = h;
     this.framed = false;
@@ -446,13 +457,19 @@ export class AvatarView {
     let target = tmpV.copy(base.target);
     let dist = base.dist;
     let lift = 0;
-    // The child wants to see the face react to new shoes. A tall stage
-    // frames feet to face, the face at the top; a wide one can't, so it
-    // cuts in close for a moment and pulls back to the whole child.
+    // A tall stage (a tablet's, a desktop's) shows the whole child and cuts
+    // in for a change. A short one (a phone's pinned stage: wider than
+    // tall and under 360 px) frames spans of the child that fill its
+    // height: head to knees, the face large, as it rests; the whole child
+    // for bottoms, shoes and places; head and shoulders for hair, hats,
+    // faces and glasses (span below).
     const tall = aspect < 0.9;
-    const focus: Focus =
-      (shot.focus === "feet" || shot.focus === "legs") && !tall && shot.held > CLOSE_S ? "full" : shot.focus;
-    if (shot.active)
+    const focus: Focus = shot.active ? shot.focus : "full";
+    const short = !tall && this.cssHeight < 360 && this.span(focus, tanV, aspect, tmpV);
+    if (short) {
+      target = tmpV;
+      dist = this.spanDist;
+    } else if (shot.active)
       switch (focus) {
         case "head":
           target = world("eyes", tmpV).add(tmpV2.set(0, 0.04, 0));
@@ -502,17 +519,20 @@ export class AvatarView {
         default:
           break;
       }
-    // The feet-to-face frame on a tall stage already rides the jump.
-    const rides = tall && (focus === "feet" || focus === "legs");
-    if (shot.active && focus !== "full" && focus !== "wide") {
+    // The feet-to-face frame on a tall stage already rides the jump, as
+    // every span on a short one does.
+    const rides = short || (tall && (focus === "feet" || focus === "legs"));
+    if (shot.active && !short && focus !== "full" && focus !== "wide") {
       if (!rides) target.y -= hop * 0.7;
       dist = Math.min(base.dist * 1.1, dist);
     }
-    // A purchase pushes in; a close shot is already close.
-    if (shot.active) dist *= 1 - (focus === "full" || focus === "wide" ? shot.push : Math.min(0.08, shot.push));
+    // A purchase pushes in; a close shot is already close, and a span
+    // already fills the stage.
+    if (shot.active && !short) dist *= 1 - (focus === "full" || focus === "wide" ? shot.push : Math.min(0.08, shot.push));
+    else if (shot.active) dist *= 1 - Math.min(0.04, shot.push);
     // Any shot that isn't a close-up keeps the whole head in, the face in
     // the top of the frame: a push on a wide stage would crop it.
-    if (focus !== "feet" && focus !== "legs" && focus !== "head") {
+    if (!short && focus !== "feet" && focus !== "legs" && focus !== "head") {
       const crown = world("crown", tmpC).y + 0.08;
       target.y = Math.max(target.y, crown - dist * tanV);
     }
@@ -548,6 +568,56 @@ export class AvatarView {
     this.camera.lookAt(cam.target);
     this.camera.near = Math.max(0.05, cam.dist * 0.05);
     this.camera.updateProjectionMatrix();
+  }
+
+  private spanDist = 0;
+  private cssHeight = 0;
+  /** How far hair and a hat rise above the crown, measured once a build. */
+  private headroom = 0.08;
+
+  /**
+   * A short stage's span for a focus, into `out` (the target) and
+   * `spanDist`: the child fills the stage's height between `top` and
+   * `bottom`, centred on the body (and a companion, for the friend shot).
+   */
+  private span(focus: Focus, tanV: number, aspect: number, out: THREE.Vector3): boolean {
+    const character = this.character;
+    if (!character) return false;
+    const anchors = character.puppet.anchors;
+    const world = (name: keyof typeof anchors, v: THREE.Vector3) => anchors[name].bone.localToWorld(v.copy(anchors[name].at));
+    const body = character.puppet.bones.pelvis.getWorldPosition(tmpA);
+    const top = world("crown", tmpB).y + this.headroom;
+    const knees = (world("kneeL", tmpC).y + world("kneeR", tmpD).y) / 2;
+    const feet = Math.min(world("footL", tmpC).y, world("footR", tmpD).y);
+    let high = top;
+    let low = knees - 0.04;
+    let width = 0;
+    out.set(body.x, 0, body.z);
+    switch (focus) {
+      case "head":
+        low = world("collar", tmpC).y - 0.1;
+        out.set(world("eyes", tmpC).x, 0, world("eyes", tmpC).z);
+        break;
+      case "feet":
+      case "legs":
+      case "wide":
+        low = feet - 0.06;
+        break;
+      case "friend": {
+        if (!character.puppet.friend) break;
+        const pal = world("friend", tmpC);
+        high = Math.max(high, pal.y + 0.16);
+        low = Math.min(low, pal.y - 0.16);
+        width = Math.hypot(pal.x - body.x, pal.z - body.z) + 0.7;
+        out.set((pal.x + body.x) / 2, 0, (pal.z + body.z) / 2);
+        break;
+      }
+      default:
+        break;
+    }
+    out.y = (high + low) / 2;
+    this.spanDist = Math.max((high - low) / 2 / tanV, width / 2 / (tanV * aspect));
+    return true;
   }
 
   /** Remember the framing the look gave: the camera returns to it. */
@@ -861,7 +931,8 @@ export class AvatarEngine {
     requestAnimationFrame((next) => this.tick(next));
   }
 
-  /** Several seconds of slow frames step down a tier. */
+  /** A second of slow frames steps down a tier, and never back up: the
+   * quality holds still rather than flicker between two. */
   private watchPace(interval: number, animating: boolean, now: number) {
     if (!animating || this.tier === "low") return;
     if (interval < SLOW_FRAME_MS) {
@@ -870,7 +941,7 @@ export class AvatarEngine {
     }
     if (!this.slowSince) this.slowSince = now;
     const recent = this.intervals.slice(-90);
-    if (now - this.slowSince > 3000 && recent.length >= 60 && median(recent) > SLOW_FRAME_MS)
+    if (now - this.slowSince > 1000 && recent.length >= 12 && median(recent.slice(-20)) > SLOW_FRAME_MS)
       this.setTier(this.tier === "high" ? "medium" : "low");
   }
 

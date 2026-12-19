@@ -28,7 +28,7 @@ import { disposeMaterials, facets, mat, P } from "./materials";
 
 const tiers: Record<Tier, TierSettings> = {
   high: { pixelRatio: 2, particles: 1, pbr: true, pointLights: true, antialias: true },
-  medium: { pixelRatio: 1.5, particles: 0.6, pbr: true, pointLights: false, antialias: true },
+  medium: { pixelRatio: 1.5, particles: 0.6, pbr: true, pointLights: false, antialias: false },
   low: { pixelRatio: 1, particles: 0.3, pbr: false, pointLights: false, antialias: false },
 };
 
@@ -368,8 +368,9 @@ function frame(camera: THREE.PerspectiveCamera, kind: ViewKind, aspect: number, 
   } else {
     // The whole child on the dais, with room for a companion and a crown.
     const h = top + 0.1;
-    // A tall stage needs less width around the child, so the child fills it.
-    const w = aspect < 0.7 ? 1.0 : aspect < 1 ? 1.24 : 1.5;
+    // A tall stage needs less width around the child, so the child fills
+    // it; a companion floating beside the child needs room for itself.
+    const w = character.puppet.friend ? (aspect < 1 ? 1.34 : 1.5) : aspect < 0.7 ? 1.0 : aspect < 1 ? 1.24 : 1.5;
     frameBox(camera, new THREE.Vector3(0, h * 0.5 + 0.03, 0), w, h * 1.04, new THREE.Vector3(0, 0.14, 1), aspect);
   }
 }

@@ -19,7 +19,7 @@ import type { ItemFor, RewardItem } from "../../../rewards/catalog";
 import type { LookContext } from "../../look";
 import { glowSprite, sparkles } from "../../kit/fx";
 import { box, lumpy, merge, seeded, type Facets } from "../../kit/shapes";
-import { front, type Dims, type Rig } from "./body";
+import { front, thinLine, type Dims, type Rig } from "./body";
 import { ball, faceZ, limb, puffed, soft, stroke, turned } from "./forms";
 import { facets, mat, shade } from "./materials";
 
@@ -28,6 +28,11 @@ type Tick = (t: number, dt: number) => void;
 type Colors = { main: string; second?: string; accent?: string };
 
 const lowTier = (context: Ctx) => context.tier === "low";
+
+/** A trim line: a round stroke, or on the low tier a thin four-sided tube
+ * (a fifth of the cost) when it is thin enough that nobody sees the sides. */
+const trace = (context: Ctx, f: Facets, points: THREE.Vector3[], radius: number, closed = false) =>
+  lowTier(context) && radius < 0.008 ? thinLine(points, radius, closed) : stroke(f, points, radius, closed);
 
 /* ---------- materials ---------- */
 
@@ -86,7 +91,13 @@ function band(f: Facets, pts: THREE.Vector2[], zScale: number, y0: number, y1: n
   };
   const start = at(y0);
   if (start) slice.push(start);
-  for (const p of pts) if (p.y > y0 && p.y < y1) slice.push(p.clone());
+  // Coarse facets (the low tier) take every third point of the profile:
+  // the silhouette stays, the rows go.
+  const step = f.seg <= 8 ? 3 : 1;
+  const inside = pts.filter((p) => p.y > y0 && p.y < y1);
+  inside.forEach((p, i) => {
+    if (i % step === 0 || i === inside.length - 1) slice.push(p.clone());
+  });
   const end = at(y1);
   if (end) slice.push(end);
   const g = new THREE.LatheGeometry(slice, Math.max(10, Math.round(f.seg * 1.1)));
@@ -99,7 +110,8 @@ const shell = (f: Facets, pts: THREE.Vector2[], zScale: number) => band(f, pts, 
 
 /** A ring with knitted ribs: collars, cuffs, hems, a beanie's fold. */
 function rib(f: Facets, r: number, tube: number, scale: readonly [number, number, number] = [1, 1, 1], ribs = 0) {
-  const g = new THREE.TorusGeometry(r, tube, Math.max(5, Math.round(f.seg / 3)), Math.max(12, Math.round(f.seg * 1.6)));
+  // Coarse facets (the low tier) take a four-sided tube.
+  const g = new THREE.TorusGeometry(r, tube, f.seg <= 8 ? 4 : Math.max(5, Math.round(f.seg / 3)), Math.max(12, Math.round(f.seg * 1.6)));
   g.rotateX(Math.PI / 2);
   const welded = soft(g);
   if (ribs > 0) {
@@ -152,6 +164,8 @@ function starGeo(f: Facets, outer: number, depth = outer * 0.3) {
     if (i === 0) s.moveTo(Math.cos(a) * r, Math.sin(a) * r);
     else s.lineTo(Math.cos(a) * r, Math.sin(a) * r);
   }
+  // Coarse facets (the low tier): a flat star, ten triangles.
+  if (f.seg <= 6) return new THREE.ShapeGeometry(s);
   return puffed(f, s, depth * 0.5, depth * 0.35);
 }
 
@@ -199,7 +213,7 @@ function downFront(d: Dims, x: number, y0: number, y1: number, pad: number) {
 
 /** The top's shell: from the hem to the neckline, a little off the body. */
 function topProfile(d: Dims, pad: number, hemY: number, flare: number, quilt = 0) {
-  const t = Math.sqrt(d.h);
+  const t = d.t;
   const ys = [hemY, hemY + 0.025, 0.06 * t, 0.15 * t, 0.23 * t, 0.29 * t, 0.322 * t, 0.343 * t];
   const control = ys.map((y, i) => [rAt(d, y) + pad + (i === 0 ? flare : i === 1 ? flare * 0.35 : 0), y] as [number, number]);
   const pts = dense(control, 48);
@@ -225,6 +239,21 @@ type SleeveStyle = {
   hem?: THREE.Material;
 };
 
+/** Skin a worn item covers whole: not drawn and not baked (`bakeStatic`
+ * leaves what is hidden), so it costs nothing. */
+function cover(skin: THREE.Object3D[]) {
+  for (const o of skin) o.visible = false;
+}
+
+/** The bit of a covered limb that shows past a sleeve or a hem: an open
+ * round from the opening (at the origin) down `length`, its ends inside the
+ * garment and the hand or shoe. */
+function stub(f: Facets, r: number, length: number) {
+  const g = new THREE.CylinderGeometry(r * 1.02, r, length, Math.max(8, f.seg), 1, true);
+  g.translate(0, -length / 2, 0);
+  return g;
+}
+
 /** Sleeves: short to mid upper arm with a hem, or long to the wrist with a
  * cuff, closed and round at the shoulder and the elbow. */
 function sleeves(context: Ctx, rig: Rig, m: THREE.Material, style: SleeveStyle) {
@@ -232,6 +261,8 @@ function sleeves(context: Ctx, rig: Rig, m: THREE.Material, style: SleeveStyle) 
   const BODY = facets(context, "body");
   const FINE = facets(context, "fine");
   const pad = style.pad;
+  // Every top covers the trunk and the shoulders' rounds.
+  cover([rig.bare.trunk, ...rig.bare.caps]);
   for (const arm of [rig.armL, rig.armR]) {
     const top = d.armTop * 1.06 + pad;
     if (!style.long) {
@@ -254,11 +285,17 @@ function sleeves(context: Ctx, rig: Rig, m: THREE.Material, style: SleeveStyle) 
       arm.root.add(hem);
       continue;
     }
+    // The arm under the sleeve is never seen: only the wrist below the
+    // open cuff stays, as a short round of the arm's own skin.
+    cover(arm.skin);
+    const wrist = new THREE.Mesh(stub(FINE, d.wrist, d.forearm * 0.26), arm.skin[2]!.material);
+    wrist.position.y = -d.forearm * 0.87;
+    arm.mid.add(wrist);
     // Upper sleeve: shoulder to elbow, closed at both ends.
     const upper = new THREE.Mesh(limb(BODY, d.elbow + pad, top, d.upperArm), m);
     upper.position.y = -d.upperArm;
     arm.root.add(upper);
-    arm.mid.add(new THREE.Mesh(ball(FINE, d.elbow + pad * 1.05), m));
+    if (!lowTier(context)) arm.mid.add(new THREE.Mesh(ball(FINE, d.elbow + pad * 1.05), m));
     // Forearm: round over the elbow, open at the wrist.
     const e = d.elbow + pad;
     const w = d.wrist + pad;
@@ -275,7 +312,7 @@ function sleeves(context: Ctx, rig: Rig, m: THREE.Material, style: SleeveStyle) 
     );
     if (style.quilt) {
       for (const p of pts) if (p.y < 0 && p.y > -d.forearm * 0.8) p.x += style.quilt * Math.pow(Math.abs(Math.sin((p.y / (d.forearm * 0.8)) * 3 * Math.PI)), 0.6);
-      for (let i = 1; i <= 2; i++) {
+      for (let i = 1; i <= (lowTier(context) ? 0 : 2); i++) {
         const puff = new THREE.Mesh(rib(FINE, (e + top) / 2 + style.quilt * 0.4, style.quilt * 0.9), m);
         puff.position.y = -d.upperArm * (i / 3);
         arm.root.add(puff);
@@ -290,7 +327,7 @@ function sleeves(context: Ctx, rig: Rig, m: THREE.Material, style: SleeveStyle) 
 
 export function wearTop(context: Ctx, rig: Rig, item: ItemFor<"top">) {
   const d = rig.dims;
-  const t = Math.sqrt(d.h);
+  const t = d.t;
   const art = item.art;
   const shape = art.shape;
   const BODY = facets(context, "body");
@@ -363,17 +400,41 @@ export function wearTop(context: Ctx, rig: Rig, item: ItemFor<"top">) {
           const x = s * 0.03;
           const z0 = front(d, y0, loose) + 0.012;
           const line = [new THREE.Vector3(x, y0, z0), new THREE.Vector3(x + s * 0.004, y0 - 0.05, front(d, y0 - 0.05, loose) + 0.008), new THREE.Vector3(x + s * 0.006, y0 - 0.095, front(d, y0 - 0.095, loose) + 0.008)];
-          rig.torso.add(new THREE.Mesh(stroke(FINE, line, 0.0045), string));
+          rig.torso.add(new THREE.Mesh(trace(context, FINE, line, 0.0045), string));
           const tip = new THREE.Mesh(ball(FINE, 1, [0.006, 0.011, 0.006]), mat(context, { color: shade(second, -0.1), stuff: "plastic" }));
           tip.position.copy(line[2]!).add(new THREE.Vector3(0, -0.008, 0));
           rig.torso.add(tip);
         }
       }
-      const pocketY = 0.07 * t;
+      // The kangaroo pocket: a padded trapezoid, wider at the hem, with
+      // slanted openings at its sides that show their shadow.
+      const pocketY = 0.075 * t;
       const pr = rAt(d, pocketY) + loose;
-      const pocket = new THREE.Mesh(bendTo(puffed(FINE, roundedRect(0.16 + 0.05 * d.b, 0.075, 0.022), 0.004, 0.003), pr / d.torsoZ), cloth(context, shade(main, -0.03)));
-      pocket.position.set(0, pocketY, front(d, pocketY, loose) + 0.003);
+      const wide = 0.1 + 0.025 * d.b;
+      const narrow = wide * 0.66;
+      const tall = 0.045;
+      const pocketShape = new THREE.Shape();
+      pocketShape.moveTo(-wide + 0.01, -tall);
+      pocketShape.lineTo(wide - 0.01, -tall);
+      pocketShape.quadraticCurveTo(wide, -tall, wide, -tall + 0.01);
+      pocketShape.lineTo(narrow, tall - 0.004);
+      pocketShape.quadraticCurveTo(narrow - 0.002, tall, narrow - 0.01, tall);
+      pocketShape.lineTo(-narrow + 0.01, tall);
+      pocketShape.quadraticCurveTo(-narrow + 0.002, tall, -narrow, tall - 0.004);
+      pocketShape.lineTo(-wide, -tall + 0.01);
+      pocketShape.quadraticCurveTo(-wide, -tall, -wide + 0.01, -tall);
+      const pocketZ = front(d, pocketY, loose);
+      const pocketGeo = low ? new THREE.ShapeGeometry(pocketShape, 1) : puffed(FINE, pocketShape, 0.008, 0.005);
+      const pocket = new THREE.Mesh(bendTo(pocketGeo, pr / d.torsoZ), cloth(context, shade(main, -0.02)));
+      pocket.position.set(0, pocketY, pocketZ + 0.002);
       rig.torso.add(pocket);
+      const opening = cloth(context, shade(main, -0.22));
+      for (const sx of low ? [] : [-1, 1]) {
+        const a = new THREE.Vector3(sx * (wide - 0.004), -tall + 0.016, 0);
+        const b = new THREE.Vector3(sx * (narrow + 0.002), tall - 0.008, 0);
+        const lip = [a, a.clone().lerp(b, 0.5), b].map((v) => v.set(v.x, v.y + pocketY, pocketZ + 0.011 - (v.x * v.x) / (2 * (pr / d.torsoZ))));
+        rig.torso.add(new THREE.Mesh(trace(context, FINE, lip, 0.0032), opening));
+      }
       if (art.trim === "stars") {
         const stars = scatter(pts, d.torsoZ, low ? 5 : 11, () => starGeo(FINE, 0.016, 0.004), { from: 0.04 * t, to: 0.28 * t, seed: 9, lift: 0.004 });
         rig.torso.add(new THREE.Mesh(stars, trim));
@@ -414,7 +475,7 @@ export function wearTop(context: Ctx, rig: Rig, item: ItemFor<"top">) {
         patch.rotation.y = Math.atan2(px, 0.12);
         rig.torso.add(patch);
       } else {
-        const zip = new THREE.Mesh(stroke(FINE, downFront(d, 0, hemY + 0.01, neckY - 0.004, loose + 0.002), 0.0045), shape === "puffer" ? trim : cloth(context, second));
+        const zip = new THREE.Mesh(trace(context, FINE, downFront(d, 0, hemY + 0.01, neckY - 0.004, loose + 0.002), 0.0045), shape === "puffer" ? trim : cloth(context, second));
         rig.torso.add(zip);
         const pull = new THREE.Mesh(ball(FINE, 1, [0.008, 0.016, 0.004]), mat(context, { color: second, stuff: "metal" }));
         pull.position.set(0, neckY - 0.03, front(d, neckY - 0.03, loose) + 0.006);
@@ -423,14 +484,15 @@ export function wearTop(context: Ctx, rig: Rig, item: ItemFor<"top">) {
       if (art.trim === "piping") {
         // Glowing seams down the front and across the shoulders.
         for (const s of [-1, 1]) {
-          rig.torso.add(new THREE.Mesh(stroke(FINE, downFront(d, s * 0.06, hemY + 0.01, 0.3 * t, loose + 0.002), 0.004), trim));
+          rig.torso.add(new THREE.Mesh(trace(context, FINE, downFront(d, s * 0.06, hemY + 0.01, 0.3 * t, loose + 0.002), 0.004), trim));
         }
         for (const arm of [rig.armL, rig.armR]) {
           const line = [0, 0.3, 0.6, 0.95].map((u) => new THREE.Vector3(0, -d.forearm * 0.84 * u, d.elbow + loose + 0.001 - (d.elbow - d.wrist) * u));
-          arm.mid.add(new THREE.Mesh(stroke(FINE, line, 0.0035), trim));
+          arm.mid.add(new THREE.Mesh(trace(context, FINE, line, 0.0035), trim));
         }
       }
-      if (shape === "puffer") {
+      // The quilted shell carries the rows on the low tier; the seams are extra.
+      if (shape === "puffer" && !low) {
         for (let i = 1; i <= 4; i++) {
           const y = hemY + ((0.29 * t - hemY) * i) / 5;
           const seam = new THREE.Mesh(rib(FINE, rAt(d, y) + loose + 0.001, 0.0035, [1, 1, d.torsoZ]), art.glow ? trim : ribMat);
@@ -466,6 +528,7 @@ export function wearTop(context: Ctx, rig: Rig, item: ItemFor<"top">) {
  * waistband down over the hips. */
 function seat(context: Ctx, rig: Rig, m: THREE.Material, pad: number, waistMat: THREE.Material) {
   const d = rig.dims;
+  cover([rig.bare.seat]);
   const BODY = facets(context, "body");
   const FINE = facets(context, "fine");
   // Under the top's hem the seat stays close to the body, so every top
@@ -518,11 +581,17 @@ function legs(context: Ctx, rig: Rig, m: THREE.Material, style: LegStyle) {
       leg.root.add(hem);
       continue;
     }
+    // The leg under the trouser is never seen: only the ankle below the
+    // open hem stays, as a short round of the leg's own skin.
+    cover(leg.skin);
+    const ankle = new THREE.Mesh(stub(FINE, d.ankle, d.ankleDrop * 0.24), leg.skin[2]!.material);
+    ankle.position.y = -d.ankleDrop * 0.88;
+    leg.mid.add(ankle);
     const thigh = new THREE.Mesh(limb(BODY, d.knee + pad, top, d.kneeDrop), m);
     thigh.position.y = -d.kneeDrop;
     leg.root.add(thigh);
     // As fine as the legs it joins, so the seam where they cross is smooth.
-    leg.mid.add(new THREE.Mesh(ball(BODY, d.knee + pad * 0.98), m));
+    if (!lowTier(context)) leg.mid.add(new THREE.Mesh(ball(BODY, d.knee + pad * 0.98), m));
     const k = d.knee + pad;
     const a = d.ankle + pad;
     const flare = style.gathered ? -0.002 : pad > 0.01 ? 0.008 : 0.002;
@@ -578,9 +647,9 @@ export function wearBottom(context: Ctx, rig: Rig, item: ItemFor<"bottom">) {
         for (const [i, leg] of [rig.legL, rig.legR].entries()) {
           const s = i === 0 ? -1 : 1;
           const thighLine = [0, 0.5, 1].map((u) => new THREE.Vector3(s * (d.thigh + pad - (d.thigh - d.knee) * u + 0.001), -d.kneeDrop * u, 0));
-          leg.root.add(new THREE.Mesh(stroke(FINE, thighLine, 0.004), trim));
+          leg.root.add(new THREE.Mesh(trace(context, FINE, thighLine, 0.004), trim));
           const shinLine = [0, 0.5, 0.88].map((u) => new THREE.Vector3(s * (d.knee + pad - (d.knee - d.ankle) * u + 0.001), -d.ankleDrop * u, 0));
-          leg.mid.add(new THREE.Mesh(stroke(FINE, shinLine, 0.004), trim));
+          leg.mid.add(new THREE.Mesh(trace(context, FINE, shinLine, 0.004), trim));
         }
       }
       if (art.trim === "stars") {
@@ -597,7 +666,7 @@ export function wearBottom(context: Ctx, rig: Rig, item: ItemFor<"bottom">) {
         for (const [i, leg] of [rig.legL, rig.legR].entries()) {
           const s = i === 0 ? -1 : 1;
           const line = [0.05, 0.5, 0.95].map((u) => new THREE.Vector3(s * (d.thigh + pad - (d.thigh - d.knee) * u + 0.0005), -d.kneeDrop * u, 0));
-          leg.root.add(new THREE.Mesh(stroke(FINE, line, 0.0018), stitch));
+          leg.root.add(new THREE.Mesh(trace(context, FINE, line, 0.0018), stitch));
         }
       }
       break;
@@ -625,12 +694,15 @@ export function wearBottom(context: Ctx, rig: Rig, item: ItemFor<"bottom">) {
         [hip, -0.055],
         // Close to the body down to every top's hem (-0.035 at the
         // shortest), then straight out over the thighs below it.
-        [rAt(d, -0.03) + 0.012, -0.03],
-        [rAt(d, -0.01) + 0.008, -0.01],
-        [rAt(d, top) + 0.008, top],
+        // The low tier's coarse top cuts inside its own round between
+        // corners; the hidden part of the skirt keeps clear of that.
+        [rAt(d, -0.03) + (low ? 0.006 : 0.012), -0.03],
+        [rAt(d, -0.01) + (low ? 0.003 : 0.008), -0.01],
+        [rAt(d, top) + (low ? 0.003 : 0.008), top],
       ];
-      const pts = dense(control, 26);
-      const g = new THREE.LatheGeometry(pts, Math.max(16, Math.round(BODY.seg * 1.6)));
+      // The low tier: fewer rows, but two steps to a pleat so they show.
+      const pts = dense(control, low ? 9 : 26);
+      const g = new THREE.LatheGeometry(pts, low ? 24 : Math.max(16, Math.round(BODY.seg * 1.6)));
       const p = g.attributes.position as THREE.BufferAttribute;
       const pleats = 12;
       for (let i = 0; i < p.count; i++) {
@@ -711,8 +783,10 @@ function shoe(context: Ctx, item: RewardItem, ground: number, ankle: number, sid
   const soleD = boot ? 0.016 : 0.012;
   const bevel = 0.007;
   const soleColor = boot || shape === "runners" ? second : sneakerish ? "#f6f2ea" : second;
-  const sole = new THREE.Mesh(puffed(FINE, footprint(len, wide), soleD, bevel), mat(context, { color: soleColor, stuff: "plastic", rough: 0.62 }));
-  sole.geometry.rotateX(Math.PI / 2);
+  // On the low tier the sole is one soft round, not a bevelled footprint.
+  const soleGeo = low ? ball(FINE, 1, [wide * 0.54, (soleD + bevel * 2) * 0.6, len * 0.54]) : puffed(FINE, footprint(len, wide), soleD, bevel);
+  if (!low) soleGeo.rotateX(Math.PI / 2);
+  const sole = new THREE.Mesh(soleGeo, mat(context, { color: soleColor, stuff: "plastic", rough: 0.62 }));
   const soleTop = -ground + soleD + bevel * 2;
   sole.position.set(0, -ground + soleD / 2 + bevel, 0.02);
   g.add(sole);
@@ -721,10 +795,13 @@ function shoe(context: Ctx, item: RewardItem, ground: number, ankle: number, sid
   const upper = new THREE.Mesh(ball(FINE, 1, [wide * 0.5, shape === "runners" ? 0.036 : 0.042, len * 0.46], 1.2), upperMat);
   upper.position.set(0, soleTop + 0.004, 0.034);
   g.add(upper);
-  const heel = new THREE.Mesh(ball(FINE, 1, [wide * 0.47, 0.05, 0.05]), upperMat);
-  heel.position.set(0, soleTop + 0.016, -0.018);
-  g.add(heel);
-  if (sneakerish || shape === "runners") {
+  // A boot's shaft covers the heel's round; the low tier leaves it out.
+  if (!(low && boot)) {
+    const heel = new THREE.Mesh(ball(FINE, 1, [wide * 0.47, 0.05, 0.05]), upperMat);
+    heel.position.set(0, soleTop + 0.016, -0.018);
+    g.add(heel);
+  }
+  if (!low && (sneakerish || shape === "runners")) {
     const cap = new THREE.Mesh(ball(FINE, 1, [wide * 0.49, 0.026, 0.05]), mat(context, { color: shape === "runners" ? main : "#f6f2ea", stuff: "plastic", rough: 0.5 }));
     cap.position.set(0, soleTop + 0.004, 0.105);
     g.add(cap);
@@ -732,14 +809,17 @@ function shoe(context: Ctx, item: RewardItem, ground: number, ankle: number, sid
   // A shaft up the ankle for boots and high-tops; a padded collar for the rest.
   if (boot || shape === "high-tops") {
     const top = boot ? 0.045 : 0.03;
-    const shaft = new THREE.Mesh(limb(FINE, ankle + 0.022, ankle + 0.018, ground + top - 0.01), upperMat);
+    // On the low tier an open round: its ends sit in the shoe and the fold.
+    const shaftLength = ground + top - 0.01;
+    const shaftGeo = low ? new THREE.CylinderGeometry(ankle + 0.018, ankle + 0.022, shaftLength, 10, 1, true).translate(0, shaftLength / 2, 0) : limb(FINE, ankle + 0.022, ankle + 0.018, shaftLength);
+    const shaft = new THREE.Mesh(shaftGeo, upperMat);
     shaft.position.set(0, -ground + 0.02, -0.004);
     g.add(shaft);
     // Boots fold over to a soft fleece cuff.
     const fold = new THREE.Mesh(rib(FINE, ankle + 0.02, boot ? 0.013 : 0.009, [1, 1.3, 1], boot && !low ? 24 : 0), cloth(context, boot ? "#f1e4cf" : "#f6f2ea"));
     fold.position.y = top + 0.004;
     g.add(fold);
-  } else {
+  } else if (!low) {
     const collar = new THREE.Mesh(rib(FINE, ankle + 0.012, 0.011, [1, 1, 1.15]), cloth(context, shade(main, -0.05)));
     collar.position.set(0, soleTop + 0.045, -0.012);
     collar.rotation.x = -0.15;
@@ -753,7 +833,7 @@ function shoe(context: Ctx, item: RewardItem, ground: number, ankle: number, sid
       const u = (z - 0.034) / (len * 0.46);
       const y = soleTop + 0.004 + 0.042 * Math.sqrt(Math.max(0, 1 - u * u)) + 0.0025;
       const pts = [-1, 0, 1].map((x) => new THREE.Vector3(x * 0.02, y - Math.abs(x) * 0.006, z + (x === 0 ? 0.003 : 0)));
-      g.add(new THREE.Mesh(stroke(FINE, pts, 0.003), lace));
+      g.add(new THREE.Mesh(trace(context, FINE, pts, 0.003), lace));
     }
   }
   // A round patch on the outside of a high-top; a glowing stripe on runners.
@@ -766,11 +846,13 @@ function shoe(context: Ctx, item: RewardItem, ground: number, ankle: number, sid
   if (art.trim === "piping" || art.trim === "sparkle" || art.glow > 0) {
     const t = trimMat(context, ticks, accent, Math.max(1, art.glow));
     const line = [-0.04, 0.0, 0.05, 0.1].map((z) => new THREE.Vector3(side * (wide * 0.5 + 0.002), soleTop + 0.012 + Math.sin(((z + 0.04) / 0.14) * Math.PI) * 0.01, z));
-    g.add(new THREE.Mesh(stroke(FINE, line, 0.0035), t));
+    g.add(new THREE.Mesh(trace(context, FINE, line, 0.0035), t));
     if (art.glow >= 2) {
-      const ringGlow = new THREE.Mesh(rib(FINE, ankle + 0.024, 0.005), t);
-      ringGlow.position.y = boot ? 0.05 : 0.035;
-      g.add(ringGlow);
+      if (!low) {
+        const ringGlow = new THREE.Mesh(rib(FINE, ankle + 0.024, 0.005), t);
+        ringGlow.position.y = boot ? 0.05 : 0.035;
+        g.add(ringGlow);
+      }
       const halo = glowSprite(accent, 0.22, 0.4);
       halo.position.set(0, -ground + 0.03, 0.02);
       g.add(halo);
@@ -851,8 +933,9 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
       if (!low) geo = lumpy(geo, 0.0025, 90, 3);
       tilted.add(new THREE.Mesh(geo, mat(context, { color: main, stuff: "cloth", side: THREE.DoubleSide })));
       const e = edge(r, reach, 1.16);
-      const fold = new THREE.Mesh(rib(FINE, e.r * 0.985, 0.024, [1.04, 1.5, 1], low ? 0 : 36), cloth(context, shade(main, -0.04)));
-      fold.position.y = e.y + 0.014;
+      // The folded cuff hugs the crown: just proud of it, taller than thick.
+      const fold = new THREE.Mesh(rib(FINE, e.r * 0.975, 0.016, [1.04, 2.1, 1], low ? 0 : 36), cloth(context, shade(main, -0.04)));
+      fold.position.y = e.y + 0.02;
       tilted.add(fold);
       const pom = new THREE.Mesh(lumpy(new THREE.IcosahedronGeometry(0.06, low ? 1 : 3), 0.008, 70, 2), cloth(context, second));
       pom.position.set(0, r * 1.16 + 0.03, -0.01);
@@ -903,8 +986,8 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
         const a = (i / 10) * Math.PI;
         arc.push(new THREE.Vector3(Math.cos(a) * R * 1.12, Math.sin(a) * R * 1.12, 0));
       }
-      g.add(new THREE.Mesh(stroke(FINE, arc, 0.014), mat(context, { color: main, stuff: "gloss" })));
-      const pad = new THREE.Mesh(stroke(FINE, arc.slice(3, 8).map((v) => v.clone().multiplyScalar(0.985)), 0.016), cloth(context, second));
+      g.add(new THREE.Mesh(trace(context, FINE, arc, 0.014), mat(context, { color: main, stuff: "gloss" })));
+      const pad = new THREE.Mesh(trace(context, FINE, arc.slice(3, 8).map((v) => v.clone().multiplyScalar(0.985)), 0.016), cloth(context, second));
       g.add(pad);
       for (const s of [-1, 1]) {
         const cup = new THREE.Mesh(limb(FINE, 0.064, 0.058, 0.04), mat(context, { color: main, stuff: "gloss" }));
@@ -928,8 +1011,9 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
       break;
     }
     case "flower-crown": {
-      const y = R * 0.6;
-      const r = R * 0.9;
+      // Round the head at the hairline, the biggest blooms in front.
+      const y = R * 0.52;
+      const r = R * 0.92;
       const holder = new THREE.Group();
       holder.position.y = y;
       tilted.add(holder);
@@ -944,7 +1028,7 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
         const x = Math.sin(a) * r * 1.05;
         const z = Math.cos(a) * r;
         const flower = new THREE.Group();
-        const big = i % 3 === 0;
+        const big = i % 3 === 0 || Math.cos(a) > 0.6;
         for (let k = 0; k < 5; k++) {
           const p = new THREE.Mesh(ball(FINE, big ? 0.022 : 0.018, [1, 0.42, 0.7]), i % 3 === 1 ? heart : petal);
           const pa = (k / 5) * Math.PI * 2;
@@ -968,16 +1052,17 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
       break;
     }
     case "wizard": {
-      const y = R * 0.5;
+      // Low on the head, the brim just over the brows.
+      const y = R * 0.4;
       const hat = new THREE.Group();
       hat.position.y = y;
       tilted.add(hat);
       const brim = new THREE.Mesh(
-        turned(BODY, [[R * 1.62, -0.006], [R * 1.58, 0.006], [R * 1.2, 0.014], [R * 0.9, 0.02]], 1, 1.4, 14),
+        turned(BODY, [[R * 1.5, -0.008], [R * 1.46, 0.006], [R * 1.15, 0.016], [R * 0.9, 0.022]], 1, 1.4, 14),
         mat(context, { color: second, stuff: "cloth", side: THREE.DoubleSide }),
       );
       hat.add(brim);
-      const coneGeo = turned(BODY, [[R * 1.0, 0], [R * 0.86, R * 0.5], [R * 0.52, R * 1.1], [R * 0.22, R * 1.6], [0.01, R * 1.9]], 1, 1.1, 22);
+      const coneGeo = turned(BODY, [[R * 0.97, 0], [R * 0.86, R * 0.45], [R * 0.54, R * 1.05], [R * 0.22, R * 1.6], [0.01, R * 1.9]], 1, 1.1, 22);
       // A soft droop toward the tip.
       const p = coneGeo.attributes.position as THREE.BufferAttribute;
       for (let i = 0; i < p.count; i++) {
@@ -988,7 +1073,7 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
       }
       coneGeo.computeVertexNormals();
       hat.add(new THREE.Mesh(coneGeo, cloth(context, main)));
-      const bandM = new THREE.Mesh(rib(FINE, R * 0.98, 0.016, [1, 1.4, 1]), A);
+      const bandM = new THREE.Mesh(rib(FINE, R * 0.95, 0.016, [1, 1.4, 1]), A);
       bandM.position.y = 0.028;
       hat.add(bandM);
       for (const [x, yy, s] of [[0.07, 0.09, 1], [-0.06, 0.18, 0.8], [0.012, 0.27, 0.65]] as const) {
@@ -1047,6 +1132,31 @@ export function buildHeadwear(context: Ctx, item: RewardItem, R: number, ticks: 
   return g;
 }
 
+/** How high a dome hat's crown stands over its band, in head radii,
+ * tilt included (`buildHeadwear`). */
+const DOME_TOP: Record<string, number> = { beanie: 1.18, cap: 1.02 };
+
+/** The highest hair (still shown) within `within` of the head's axis, in
+ * the skull's space. */
+function hairHeight(rig: Rig, within: number) {
+  rig.root.updateMatrixWorld(true);
+  const toSkull = rig.skull.matrixWorld.clone().invert();
+  const m = new THREE.Matrix4();
+  const v = new THREE.Vector3();
+  let top = -Infinity;
+  rig.skull.traverseVisible((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh || mesh.userData.slot !== "hair") return;
+    m.multiplyMatrices(toSkull, mesh.matrixWorld);
+    const p = mesh.geometry.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(m);
+      if (v.x * v.x + v.z * v.z < within * within && v.y > top) top = v.y;
+    }
+  });
+  return top;
+}
+
 export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) {
   const R = rig.dims.headR;
   const g = buildHeadwear(context, item, R, rig.tick);
@@ -1059,6 +1169,14 @@ export function wearHeadwear(context: Ctx, rig: Rig, item: ItemFor<"headwear">) 
     g.position.y = y - R * 0.98 * scale;
     // Hair that a hat covers goes; hair that falls below it stays.
     for (const o of rig.hairTop) o.visible = false;
+    // A dome hat rides on top of big, curly hair rather than through it:
+    // its crown clears the highest hair under it.
+    const dome = DOME_TOP[item.art.shape];
+    if (dome) {
+      const top = hairHeight(rig, R * 0.75 * scale);
+      const lift = top + 0.004 - (g.position.y + dome * R * scale);
+      if (lift > 0) g.position.y += lift;
+    }
   }
   rig.skull.add(g);
   rig.keep.add(g);
@@ -1102,7 +1220,7 @@ function glasses(context: Ctx, item: RewardItem, temples: boolean) {
         const s = Math.sin(a);
         pts.push(new THREE.Vector3(Math.sign(c) * Math.pow(Math.abs(c), 0.45) * rw, Math.sign(s) * Math.pow(Math.abs(s), 0.45) * rh, 0));
       }
-      holder.add(new THREE.Mesh(stroke(FINE, pts, 0.0062, true), frame));
+      holder.add(new THREE.Mesh(trace(context, FINE, pts, 0.0062, true), frame));
     }
     const glassShape = new THREE.Shape();
     glassShape.absellipse(0, 0, rw * 0.98, rh * 0.98, 0, Math.PI * 2, false, 0);
@@ -1116,7 +1234,7 @@ function glasses(context: Ctx, item: RewardItem, temples: boolean) {
         new THREE.Vector3(side * FACE_R * 1.1, EYE_Y + 0.012, z - 0.06),
         new THREE.Vector3(side * FACE_R * 1.08, EYE_Y + 0.008, -0.03),
       ];
-      g.add(new THREE.Mesh(stroke(FINE, arm, 0.0045), frame));
+      g.add(new THREE.Mesh(trace(context, FINE, arm, 0.0045), frame));
     }
   }
   // The bridge over the nose.
@@ -1126,7 +1244,7 @@ function glasses(context: Ctx, item: RewardItem, temples: boolean) {
     new THREE.Vector3(0, EYE_Y + 0.016, zb),
     new THREE.Vector3(EYE_X - rw, EYE_Y + 0.006, zb - 0.004),
   ];
-  g.add(new THREE.Mesh(stroke(FINE, bridge, 0.005), frame));
+  g.add(new THREE.Mesh(trace(context, FINE, bridge, 0.005), frame));
   return g;
 }
 
@@ -1151,7 +1269,7 @@ function backpack(context: Ctx, item: RewardItem) {
   g.add(badge);
   if (!lowTier(context)) {
     const handle = [new THREE.Vector3(-0.035, 0.14, -0.06), new THREE.Vector3(0, 0.17, -0.06), new THREE.Vector3(0.035, 0.14, -0.06)];
-    g.add(new THREE.Mesh(stroke(FINE, handle, 0.008), cloth(context, shade(c.main, -0.15))));
+    g.add(new THREE.Mesh(trace(context, FINE, handle, 0.008), cloth(context, shade(c.main, -0.15))));
   }
   return g;
 }
@@ -1193,7 +1311,7 @@ export function wearAccessory(context: Ctx, rig: Rig, item: ItemFor<"accessory">
   const art = item.art;
   const FINE = facets(context, "fine");
   const BODY = facets(context, "body");
-  const t = Math.sqrt(d.h);
+  const t = d.t;
   switch (art.shape) {
     case "glasses-round":
     case "glasses-square": {
@@ -1238,7 +1356,7 @@ export function wearAccessory(context: Ctx, rig: Rig, item: ItemFor<"accessory">
           new THREE.Vector3(x * 1.05, 0.25 * t, front(d, 0.25 * t, pad)),
           new THREE.Vector3(x * 1.15, yFront, front(d, yFront, pad)),
         ];
-        const m = new THREE.Mesh(stroke(FINE, pts, 0.012), strap);
+        const m = new THREE.Mesh(trace(context, FINE, pts, 0.012), strap);
         m.scale.set(1.25, 1, 1);
         m.position.x = -x * 0.25;
         rig.torso.add(m);

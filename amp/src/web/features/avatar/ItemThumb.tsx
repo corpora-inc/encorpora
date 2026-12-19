@@ -5,9 +5,10 @@ import { loadEngine } from "./AvatarFigure";
 import styles from "./Avatar.module.css";
 
 /**
- * One item as its tile shows it: the look's flat drawing at once, then the
- * 3D render from the shared renderer's cache (drawn once per item, skin and
- * size). Decorative: the tile's own text names the item.
+ * One item as its tile shows it: the look's flat drawing at once and, for a
+ * look whose thumbnails are 3D, then the render from the shared renderer's
+ * cache (drawn once per item, skin and size). Decorative: the tile's own
+ * text names the item.
  */
 export function ItemThumb({
   item,
@@ -34,6 +35,10 @@ export function ItemThumb({
           flat.drawItem(context, item, skin, { width: px, height: px });
       })
       .catch((error) => console.error("An item's flat drawing failed", error));
+    if (currentLook.thumbs === "flat")
+      return () => {
+        current = false;
+      };
     loadEngine()
       .then((engine) => engine?.thumbnail(item, skin, px))
       .then((drawn) => {

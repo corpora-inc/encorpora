@@ -1,9 +1,11 @@
 /**
  * Bloom's child: the body, the head and the face.
  *
- * Proportions of a young child drawn for animation: a big head (about a
- * quarter of the height), round cheeks, a small round tummy, short legs,
- * and arms long enough to reach a hat's brim and a temple. Every part is a
+ * Proportions of a child drawn for animation: a big head, round cheeks, a
+ * small round tummy, and arms long enough to reach a hat's brim and a
+ * temple. Height reads as age (the audience is 6 to 14): the small build is
+ * the youngest, with the biggest head for its size; the tall build reads
+ * older, its legs and torso longer and its head smaller for its height. Every part is a
  * smooth form (forms.ts) on a pivot the motion system turns (look.ts,
  * `BoneName`); round joints sit where the parts meet, so a bent elbow or
  * knee stays one soft shape.
@@ -28,6 +30,10 @@ import { facets, mat, P, shade, type MatSpec } from "./materials";
 export type Dims = {
   b: number;
   h: number;
+  /** How old the build reads: -1 the small build, 0 most, 1 the tall one. */
+  age: number;
+  /** The torso's length, as a scale: every height on the torso uses it. */
+  t: number;
   hipY: number;
   kneeDrop: number;
   ankleDrop: number;
@@ -56,15 +62,25 @@ export type Dims = {
 };
 
 export function dims(build: number, height: number): Dims {
-  const b = build;
   const h = height;
-  const t = Math.sqrt(h);
-  const hipY = 0.5 * h;
-  const kneeDrop = 0.22 * h;
-  const ankleDrop = 0.2 * h;
+  // The catalog's heights run 0.92 (small) to 1.08 (tall).
+  const age = THREE.MathUtils.clamp((h - 1) / 0.08, -1, 1);
+  const older = Math.max(0, age);
+  const younger = Math.max(0, -age);
+  // Older reads leaner: the baby roundness goes first.
+  const b = Math.max(0, build - 0.15 * older);
+  // Legs grow most with age, the torso some, the head least.
+  const legs = h * (1 + 0.18 * older - 0.04 * younger);
+  const t = Math.sqrt(h) * (1 + 0.09 * older - 0.02 * younger);
+  const head = 1 - 0.14 * older + 0.03 * younger;
+  const hipY = 0.5 * legs;
+  const kneeDrop = 0.22 * legs;
+  const ankleDrop = 0.2 * legs;
   return {
     b,
     h,
+    age,
+    t,
     hipY,
     kneeDrop,
     ankleDrop,
@@ -73,7 +89,7 @@ export function dims(build: number, height: number): Dims {
     thigh: 0.064 + 0.03 * b,
     knee: 0.049 + 0.02 * b,
     ankle: 0.04 + 0.012 * b,
-    shoulderX: 0.148 + 0.055 * b,
+    shoulderX: 0.148 + 0.055 * b + 0.012 * older,
     shoulderY: 0.305 * t,
     upperArm: 0.19 * t,
     forearm: 0.165 * t,
@@ -82,8 +98,8 @@ export function dims(build: number, height: number): Dims {
     wrist: 0.034 + 0.01 * b,
     palm: 0.042 + 0.006 * b,
     neckY: 0.355 * t,
-    headR: 0.19,
-    headY: 0.15,
+    headR: 0.19 * head,
+    headY: 0.15 * head,
     torso: [
       [0.0, -0.07],
       [0.1 + 0.04 * b, -0.064],
@@ -121,7 +137,14 @@ export function front(d: Dims, y: number, by = 0) {
   return (r + by) * d.torsoZ;
 }
 
-export type Limb = { root: THREE.Group; mid: THREE.Group; end: THREE.Group };
+export type Limb = {
+  root: THREE.Group;
+  mid: THREE.Group;
+  end: THREE.Group;
+  /** The bare skin of the limb's two segments and its joints: what a long
+   * sleeve or trouser leg hides (wear.ts). */
+  skin: THREE.Mesh[];
+};
 
 export type Rig = {
   root: THREE.Group;
@@ -151,6 +174,9 @@ export type Rig = {
   crown: { y: number; scale: number };
   /** Ears, hidden by hair that covers them. */
   ears: THREE.Object3D[];
+  /** Bare skin a worn item covers whole, hidden by it (wear.ts): never
+   * drawn, never baked. */
+  bare: { trunk: THREE.Mesh; seat: THREE.Mesh; caps: THREE.Mesh[] };
 };
 
 export function skinSpec(skin: THREE.ColorRepresentation, l = 0): MatSpec {
@@ -164,6 +190,7 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
   const S = mat(context, skinSpec(skinColor));
   const BODY = facets(context, "body");
   const FINE = facets(context, "fine");
+  const low = context.tier === "low";
   const keep = new Set<THREE.Object3D>();
 
   const root = new THREE.Group();
@@ -188,11 +215,15 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
     const knee = new THREE.Group();
     knee.position.y = -d.kneeDrop;
     hip.add(knee);
+    // The joint's round; on the low tier the two limbs' domed ends, both
+    // centred on the joint, make it alone.
     const kneeBall = new THREE.Mesh(ball(FINE, d.knee * 1.02), S);
+    kneeBall.visible = !low;
     knee.add(kneeBall);
     const shin = new THREE.Mesh(limb(BODY, d.ankle, d.knee, d.ankleDrop), S);
     shin.position.y = -d.ankleDrop;
     knee.add(shin);
+    const legSkin = [thigh, kneeBall, shin];
     const ankle = new THREE.Group();
     ankle.position.y = -d.ankleDrop;
     knee.add(ankle);
@@ -200,7 +231,7 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
     const foot = new THREE.Mesh(ball(FINE, d.ankle * 1.15, [1, 0.62, 1.6]), S);
     foot.position.set(0, -d.ground * 0.55, d.ankle * 0.5);
     ankle.add(foot);
-    return { root: hip, mid: knee, end: ankle };
+    return { root: hip, mid: knee, end: ankle, skin: legSkin };
   };
   const legL = leg(-1);
   const legR = leg(1);
@@ -210,6 +241,7 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
   const trunk = new THREE.Mesh(turned(BODY, d.torso, d.torsoZ, 1.1), S);
   torso.add(trunk);
 
+  const caps: THREE.Mesh[] = [];
   const arm = (side: -1 | 1): Limb => {
     const shoulder = new THREE.Group();
     shoulder.position.set(side * d.shoulderX, d.shoulderY, 0);
@@ -224,27 +256,23 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
     elbow.position.y = -d.upperArm;
     elbow.rotation.x = -0.12;
     shoulder.add(elbow);
-    elbow.add(new THREE.Mesh(ball(FINE, d.elbow * 1.02), S));
+    const elbowBall = new THREE.Mesh(ball(FINE, d.elbow * 1.02), S);
+    elbowBall.visible = !low;
+    elbow.add(elbowBall);
     const fore = new THREE.Mesh(limb(BODY, d.wrist, d.elbow, d.forearm), S);
     fore.position.y = -d.forearm;
     elbow.add(fore);
+    caps.push(cap);
     const hand = new THREE.Group();
     hand.position.y = -d.forearm - d.wrist * 0.5;
     elbow.add(hand);
-    // A small, soft hand: palm, four fingers together, a thumb forward.
-    const pr = d.palm;
-    const palm = new THREE.Mesh(ball(FINE, pr, [0.82, 1.0, 0.55]), S);
-    palm.position.y = -pr * 0.7;
-    hand.add(palm);
-    const fingers = new THREE.Mesh(ball(FINE, pr * 0.78, [0.86, 0.92, 0.52]), S);
-    fingers.position.set(0, -pr * 1.5, pr * 0.08);
-    fingers.rotation.x = 0.28;
-    hand.add(fingers);
-    const thumb = new THREE.Mesh(limb(FINE, pr * 0.22, pr * 0.26, pr * 0.55), S);
-    thumb.position.set(-side * pr * 0.45, -pr * 0.95, pr * 0.3);
-    thumb.rotation.set(-0.9, 0, -side * 0.5);
-    hand.add(thumb);
-    return { root: shoulder, mid: elbow, end: hand };
+    // Turned part way to the front, so the mitten's face reads from the
+    // viewer at rest, waving and on a hip, never only its edge.
+    const mitt = new THREE.Group();
+    mitt.rotation.y = side * 0.5;
+    mitt.add(...mitten(context, S, d.palm, side));
+    hand.add(mitt);
+    return { root: shoulder, mid: elbow, end: hand, skin: [upper, elbowBall, fore] };
   };
   const armL = arm(-1);
   const armR = arm(1);
@@ -265,8 +293,8 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
   skull.add(new THREE.Mesh(headForm(facets(context, "head"), R), S));
   const ears: THREE.Object3D[] = [];
   for (const side of [-1, 1]) {
-    const ear = new THREE.Mesh(ball(FINE, 0.036, [0.55, 1, 0.8]), S);
-    ear.position.set(side * R * 1.02, -0.02, -0.01);
+    const ear = new THREE.Mesh(ball(FINE, 0.036 * (R / 0.19), [0.55, 1, 0.8]), S);
+    ear.position.set(side * R * 1.02, -0.02 * (R / 0.19), -0.01);
     ear.rotation.y = side * 0.3;
     skull.add(ear);
     ears.push(ear);
@@ -298,7 +326,42 @@ export function buildRig(context: LookContext, skin: ItemFor<"skin">, build: Ite
     hairTop: [],
     crown: { y: R * 0.98, scale: 1 },
     ears,
+    bare: { trunk, seat, caps },
   };
+}
+
+/**
+ * A soft mitten hand: one rounded paddle for the palm and fingers, gently
+ * cupped toward the body, and a clear thumb set forward and in. It reads at
+ * rest, waving (the paddle's flat face shows) and on a hip (the paddle
+ * wraps), with no fingers to tangle. Hangs from the wrist, down -y, flat
+ * across x: at rest the palm faces the thigh and the thumb looks forward
+ * (+z); a wave turns the palm to the viewer.
+ */
+function mitten(context: LookContext, S: THREE.Material, pr: number, side: -1 | 1) {
+  const FINE = facets(context, "fine");
+  const low = context.tier === "low";
+  // The paddle: a flattened round, longer than wide, a little wider at the
+  // fingers than at the wrist; its tip curls a touch toward the palm.
+  // limb() runs up from its bottom round (the fingertips) to its top (the
+  // wrist end), which sits just below the wrist.
+  const paddle = new THREE.Mesh(limb(FINE, pr * 0.74, pr * 0.62, pr * 0.82), S);
+  paddle.geometry.scale(0.68, 1, 1);
+  paddle.position.y = -pr * 1.62;
+  // Cupped a touch toward the palm.
+  paddle.rotation.z = side * 0.08;
+  // The heel of the hand joins the wrist in one soft shape.
+  const heel = new THREE.Mesh(ball(FINE, pr * 0.66, [0.62, 0.8, 1]), S);
+  heel.position.y = -pr * 0.38;
+  // The thumb: a short round off the front edge, pointing down and
+  // forward, leaning in over the palm.
+  const thumbGeo = low ? ball(FINE, 1, [pr * 0.3, pr * 0.62, pr * 0.3]) : limb(FINE, pr * 0.25, pr * 0.3, pr * 0.6);
+  if (low) thumbGeo.translate(0, pr * 0.45, 0);
+  const thumb = new THREE.Mesh(thumbGeo, S);
+  thumb.position.set(-side * pr * 0.12, -pr * 0.6, pr * 0.42);
+  thumb.rotation.set(2.6, 0, side * 0.35);
+  // The paddle reaches the wrist on its own; the low tier leaves the heel.
+  return low ? [paddle, thumb] : [heel, paddle, thumb];
 }
 
 /** Where a feature sits on the face: on the surface, turned to face out. */
@@ -322,6 +385,13 @@ export function browColor(hair: ItemFor<"hair">) {
  * so they read on every skin tone; brows that lift and knit; seven mouths;
  * cheeks that warm. The item's shape is the resting personality.
  */
+/** A line for the low tier: a four-sided tube in eight steps, open at the
+ * ends (too thin for an end to show). A stroke's round, capped tube costs
+ * five times as much. */
+export function thinLine(points: THREE.Vector3[], radius: number, closed = false) {
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points, closed), closed ? 12 : 8, radius, 4, closed);
+}
+
 export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">, brows: THREE.ColorRepresentation) {
   // The face is drawn for a head of radius 0.172 and scaled to this one.
   const R = 0.172;
@@ -346,6 +416,10 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
   const tongue = mat(context, { color: P.tongue, stuff: "plastic", rough: 0.55 });
   const teeth = mat(context, { color: P.teeth, stuff: "plastic", rough: 0.35 });
 
+  // The low tier draws lines as thin tubes, one iris and one glint.
+  const low = context.tier === "low";
+  const line = (pts: THREE.Vector3[], radius: number) => (low ? thinLine(pts, radius) : stroke(FINE, pts, radius));
+
   const sleepy = shape === "sleepy";
   const gentle = shape === "gentle";
   const starEyes = shape === "star-eyes";
@@ -368,11 +442,14 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
     look.position.z = 0.009;
     eye.add(look);
     const irisR = ew * 0.8;
-    const outer = new THREE.Mesh(ball(FINE, 1, [irisR, Math.min(eh * 0.86, irisR * 1.18), 0.006], 1.2), irisDeep);
-    outer.position.z = 0.002;
-    look.add(outer);
-    const inner = new THREE.Mesh(ball(FINE, 1, [irisR * 0.8, Math.min(eh * 0.86, irisR * 1.18) * 0.8, 0.006], 1.2), iris);
-    inner.position.set(0, -0.003, 0.0035);
+    if (!low) {
+      const outer = new THREE.Mesh(ball(FINE, 1, [irisR, Math.min(eh * 0.86, irisR * 1.18), 0.006], 1.2), irisDeep);
+      outer.position.z = 0.002;
+      look.add(outer);
+    }
+    const k = low ? 1 : 0.8;
+    const inner = new THREE.Mesh(ball(FINE, 1, [irisR * k, Math.min(eh * 0.86, irisR * 1.18) * k, 0.006], 1.2), iris);
+    inner.position.set(0, low ? 0 : -0.003, 0.0035);
     look.add(inner);
     const hole = new THREE.Mesh(ball(FINE, 1, [irisR * 0.46, irisR * 0.54, 0.005], 1), pupil);
     hole.position.set(0, 0.001, 0.006);
@@ -394,9 +471,11 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
       glint.position.set(side < 0 ? 0.009 : 0.008, 0.012, 0.011);
       look.add(glint);
     }
-    const small = new THREE.Mesh(ball(FINE, 1, [0.0042, 0.0042, 0.002], 0.6), shine);
-    small.position.set(-0.008, -0.011, 0.011);
-    look.add(small);
+    if (!low) {
+      const small = new THREE.Mesh(ball(FINE, 1, [0.0042, 0.0042, 0.002], 0.6), shine);
+      small.position.set(-0.008, -0.011, 0.011);
+      look.add(small);
+    }
     // The lash line along the top of the eye, flicked at the outer corner.
     const lash: THREE.Vector3[] = [];
     for (let i = 0; i <= 8; i++) {
@@ -406,8 +485,7 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
     const flick = lash[side < 0 ? 0 : lash.length - 1]!.clone();
     lash.splice(side < 0 ? 0 : lash.length, 0, flick.clone().add(new THREE.Vector3(side * 0.007, 0.005, -0.002)));
     if (side < 0) lash.reverse();
-    const line = new THREE.Mesh(stroke(FINE, side < 0 ? lash.reverse() : lash, 0.0032), ink);
-    eye.add(line);
+    eye.add(new THREE.Mesh(line(side < 0 ? lash.reverse() : lash, 0.0032), ink));
     if (sleepy || gentle) {
       // A resting lid: skin over the top of the eye.
       const lid = new THREE.Mesh(ball(FINE, 1, [ew * 1.12, eh * (sleepy ? 0.62 : 0.4), 0.016], 1.2), mat(context, skinSpec(rig.skin, -0.02)));
@@ -422,7 +500,7 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
       arcPoints.push(new THREE.Vector3(Math.cos(a) * ew * 1.0, Math.sin(a) * eh * 0.5, 0));
     }
     const closed = new THREE.Group();
-    closed.add(new THREE.Mesh(stroke(FINE, arcPoints, 0.0042), ink));
+    closed.add(new THREE.Mesh(line(arcPoints, 0.0042), ink));
     onFace(closed, R, ex, eyeY - 0.004, 0.002);
     closed.visible = false;
     features.add(closed);
@@ -440,7 +518,7 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
     const turn = new THREE.Group();
     turn.rotation.z = side * (sleepy ? -0.08 : gentle ? 0.06 : 0.1) - (raise ? 0.18 : 0);
     const pts = [-1, -0.33, 0.33, 1].map((u) => new THREE.Vector3(u * 0.02, -u * u * 0.004 + 0.002, 0));
-    const b = new THREE.Mesh(stroke(FINE, pts, 0.0055), brow);
+    const b = new THREE.Mesh(line(pts, 0.0055), brow);
     b.scale.y = 1.25;
     turn.add(b);
     holder.add(turn);
@@ -475,7 +553,7 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
         const x = side * 0.112;
         const y = -0.034 - i * 0.02;
         const pts = [-1, 0, 1].map((u) => new THREE.Vector3(u * 0.016, 0, 0));
-        const m = onFace(new THREE.Mesh(stroke(FINE, pts, 0.0045), mat(context, { color, stuff: "plastic", rough: 0.4 })), R, x, y, 0.001);
+        const m = onFace(new THREE.Mesh(line(pts, 0.0045), mat(context, { color, stuff: "plastic", rough: 0.4 })), R, x, y, 0.001);
         m.rotateZ(side * 0.25);
         features.add(m);
       }
@@ -501,7 +579,7 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
       return new THREE.Vector3(u * w, -sag * (1 - u * u), 0);
     });
   const smileW = gentle || sleepy ? 0.019 : 0.023;
-  const smile = mouthAt(new THREE.Mesh(stroke(FINE, arc(smileW, 0.011), 0.0035), ink));
+  const smile = mouthAt(new THREE.Mesh(line(arc(smileW, 0.011), 0.0035), ink));
   const openShape = (w: number, top: number, bottom: number) => {
     const s = new THREE.Shape();
     s.moveTo(-w, 0);
@@ -537,12 +615,12 @@ export function buildFace(context: LookContext, rig: Rig, face: ItemFor<"face">,
     round.add(new THREE.Mesh(puffed(FINE, o, 0.002, 0.0016), mouthInside));
   }
   mouthAt(round, 0, my - 0.004);
-  const flat = mouthAt(new THREE.Mesh(stroke(FINE, arc(0.016, 0.002, 4), 0.0034), ink), 0, my);
+  const flat = mouthAt(new THREE.Mesh(line(arc(0.016, 0.002, 4), 0.0034), ink), 0, my);
   const smirkPts = Array.from({ length: 9 }, (_, i) => {
     const u = i / 8;
     return new THREE.Vector3(-0.016 + u * 0.034, -0.008 * Math.sin(u * Math.PI * 0.9) + u * u * 0.008, 0);
   });
-  const smirk = mouthAt(new THREE.Mesh(stroke(FINE, smirkPts, 0.0034), ink));
+  const smirk = mouthAt(new THREE.Mesh(line(smirkPts, 0.0034), ink));
   const tongueOut = new THREE.Group();
   {
     const inside = new THREE.Mesh(puffed(FINE, openShape(0.022, 0.004, 0.022), 0.002, 0.0015), mouthInside);
