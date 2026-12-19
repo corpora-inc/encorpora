@@ -332,6 +332,9 @@ button:disabled {
 .hud-row > * {
   pointer-events: auto;
 }
+.panel .goals-row {
+  margin-top: auto;
+}
 .purse {
   flex: 1 1 auto;
   min-width: 0;
@@ -772,6 +775,7 @@ button:disabled {
 .buy-text,
 .buy-price {
   position: relative;
+  align-self: stretch;
   display: flex;
   align-items: center;
   gap: 5px;
@@ -782,9 +786,20 @@ button:disabled {
   font-size: 16px;
 }
 .buy-gain {
+  margin-left: auto;
+  padding-left: 6px;
   font-weight: 800;
   font-size: 11px;
   opacity: 0.9;
+}
+/* What a purchase adds a second: shown where the button is wide enough. */
+.buy {
+  container-type: inline-size;
+}
+@container (max-width: 168px) {
+  .buy-gain {
+    display: none;
+  }
 }
 .buy-price {
   font-weight: 900;
@@ -793,26 +808,18 @@ button:disabled {
 .wide-buy {
   flex: 1 1 auto;
 }
-/* The first steps: a finger on the button to press. */
-.teach::before {
-  content: "";
-  position: absolute;
-  right: 10px;
-  top: 6px;
-  width: 22px;
-  height: 30px;
-  border-radius: 11px 11px 9px 9px;
-  background: #fff6ea;
-  box-shadow: 0 0 0 2px var(--ink);
-  animation: finger 0.7s ease-in-out infinite alternate;
-  z-index: 1;
+/* The first steps: the button to press glows and bounces. */
+.buy.teach {
+  animation: teach 0.6s ease-in-out infinite alternate;
 }
-@keyframes finger {
+@keyframes teach {
   from {
-    transform: translateY(-4px);
+    transform: scale(1);
+    box-shadow: 0 0 0 3px #fff inset, 0 0 0 0 rgba(255, 255, 255, 0.9), 0 3px 0 #136a60;
   }
   to {
-    transform: translateY(4px);
+    transform: scale(1.04);
+    box-shadow: 0 0 0 3px #fff inset, 0 0 0 7px rgba(255, 255, 255, 0.55), 0 3px 0 #136a60;
   }
 }
 
@@ -830,6 +837,7 @@ button:disabled {
   pointer-events: none;
 }
 :root[data-shape="wide"] .toasts {
+  top: calc(var(--top) + 60px);
   right: calc(var(--panel-w) + var(--edge) * 2 + var(--right));
 }
 .toast {
@@ -967,7 +975,10 @@ button:disabled {
 }
 .sheet-card h2 {
   margin: 0;
-  padding: 4px 44px 0 4px;
+  min-height: 42px;
+  display: flex;
+  align-items: center;
+  padding: 0 44px 0 4px;
   font-size: 22px;
   font-weight: 900;
 }
@@ -1009,7 +1020,66 @@ button:disabled {
   }
 }
 
+/* A sheet's head: its title and its tabs or pages, side by side when there is room. */
+.sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-right: 44px;
+}
+.sheet-head h2 {
+  padding-right: 0;
+  flex: 1 1 auto;
+}
+.sheet-head .tabs {
+  flex: 1 1 200px;
+}
+.sheet-head .tab {
+  font-size: 14px;
+}
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-num {
+  font-weight: 900;
+  font-size: 15px;
+  min-width: 34px;
+  text-align: center;
+}
+.page-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--paper-deep);
+}
+.page-btn::after {
+  content: "";
+  position: absolute;
+  top: 15px;
+  left: 17px;
+  border-top: 7px solid transparent;
+  border-bottom: 7px solid transparent;
+  border-left: 11px solid var(--ink);
+}
+.page-btn.prev::after {
+  left: 15px;
+  border-left: none;
+  border-right: 11px solid var(--ink);
+}
+.page-btn:disabled {
+  opacity: 0.35;
+}
+
 /* Goals. */
+.goal-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 6px;
+}
 .goal-row {
   display: flex;
   align-items: center;
@@ -1053,8 +1123,8 @@ button:disabled {
 /* The Dragon Book. */
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 6px;
 }
 .book-card {
   display: flex;
@@ -1075,8 +1145,8 @@ button:disabled {
   background: var(--paper-deep);
 }
 .portrait {
-  width: 64px;
-  height: 64px;
+  width: 48px;
+  height: 48px;
 }
 .book-name {
   font-weight: 800;
@@ -1093,16 +1163,16 @@ button:disabled {
 /* Nest friends. */
 .friend-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 6px;
 }
 .friend-card {
   position: relative;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 64px;
-  padding: 6px 10px 6px 6px;
+  min-height: 56px;
+  padding: 5px 8px 5px 4px;
   border-radius: 14px;
   background: #fff;
   box-shadow: 0 0 0 2px var(--paper-deep) inset;
@@ -1112,8 +1182,8 @@ button:disabled {
   box-shadow: 0 0 0 3px var(--teal) inset;
 }
 .friend-card .portrait {
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   flex: none;
 }
 .friend-text {
@@ -1161,8 +1231,8 @@ button:disabled {
 }
 .item-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 6px;
 }
 .item {
   display: flex;
@@ -1230,6 +1300,26 @@ button:disabled {
 }
 
 /* The move. */
+.move-cols {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.move-left {
+  display: contents;
+}
+.move-top {
+  order: 1;
+}
+.move-keep {
+  order: 2;
+}
+.move-cols .charms {
+  order: 3;
+}
+.move-left .move-buttons {
+  order: 4;
+}
 .move-card {
   width: min(100%, 460px);
 }
@@ -1250,6 +1340,11 @@ button:disabled {
   align-items: center;
   gap: 2px;
   flex: 1 1 auto;
+}
+.move-gain-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .move-gain-num {
   font-weight: 900;
@@ -1415,6 +1510,11 @@ button:disabled {
   font-size: 26px;
   white-space: nowrap;
 }
+.moment-sub.soft {
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
 .moment-sub {
   display: inline-flex;
   align-items: center;
@@ -1455,6 +1555,86 @@ button:disabled {
 }
 
 /* ─── Small and big screens ─────────────────────────────────────────────── */
+
+@media (max-width: 360px) {
+  .book-card {
+    padding: 4px 2px 5px;
+    gap: 1px;
+  }
+  .book-card .portrait {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* A phone on its side: cards lay out in two columns, the picture beside the words. */
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) {
+  .move-card {
+    width: min(100%, 680px);
+  }
+  .move-cols {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+  .move-left {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1 1 0;
+  }
+  .move-cols .charms {
+    flex: 1 1 0;
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .move-cols .charm {
+    min-height: 0;
+    padding: 5px 10px;
+  }
+  .move-card .mountain-pic {
+    width: 72px;
+    height: 72px;
+  }
+  .move-card .scale-pic.big {
+    width: 30px;
+    height: 30px;
+  }
+  .welcome-card,
+  .crate-card,
+  .end-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 6px;
+    width: min(100%, 520px);
+  }
+  .welcome-card > canvas,
+  .crate-card > canvas,
+  .end-card > canvas {
+    grid-column: 1;
+    grid-row: 1 / span 5;
+  }
+  .welcome-card > :not(canvas),
+  .crate-card > :not(canvas),
+  .end-card > :not(canvas) {
+    grid-column: 2;
+  }
+  .book-card {
+    padding: 4px 2px 5px;
+    gap: 1px;
+  }
+  .book-card .portrait {
+    width: 40px;
+    height: 40px;
+  }
+  .book-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+  .goal-row {
+    padding: 5px 10px;
+  }
+}
 
 @media (max-height: 420px) {
   :root {
@@ -1508,6 +1688,15 @@ button:disabled {
 @media (max-height: 300px) {
   .card-row {
     min-height: 0;
+  }
+  .tabs {
+    padding: 0;
+  }
+  .chip {
+    height: 44px;
+  }
+  .buy {
+    min-height: 50px;
   }
   .moment-card {
     padding: 10px 24px;

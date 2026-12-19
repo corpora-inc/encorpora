@@ -25,6 +25,7 @@ import {
 import { goalProgress, goalText } from "../model/goals.ts"
 import { duration, short } from "../model/numbers.ts"
 import {
+  awayEarnings,
   type BuyId,
   buy,
   buyKey,
@@ -81,7 +82,7 @@ const SEEN_NEST = 16
 const MOMENT_MS = 1400
 
 const AREAS = ["Baths", "Geysers", "Nests"] as const
-const SHELF_NAMES: Readonly<Record<Shelf, string>> = { roof: "Roof", lantern: "Lanterns", pip: "Pip" }
+const SHELF_NAMES: Readonly<Record<Shelf, string>> = { roof: "Roof", lantern: "Lamps", pip: "Pip" }
 
 export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   const canvas = h("canvas", { class: "stage", label: "Sparkscale Springs" })
@@ -152,6 +153,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const hh = canvas.clientHeight || window.innerHeight
     wide = w / hh >= 1.15
     document.documentElement.setAttribute("data-shape", wide ? "wide" : "tall")
+    const home = wide ? panelEl : hudEl
+    if (goalsRow.parentElement !== home) home.append(goalsRow)
     scene.setRect(sceneRect(), { w, h: hh }, dpr)
     still = false
   }
@@ -293,7 +296,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     picture(22, "scale-pic", paintScale),
     h("span", { class: "move-body" }, moveScales, h("span", { class: "move-track" }, moveFill)),
   )
-  hudEl.append(h("div", { class: "hud-row" }, purse, rushBadge, h("div", { class: "hud-meta" }, bookBtn, decorBtn)), h("div", { class: "hud-row" }, goalBtn, moveBtn))
+  /** The goal and the move: under the pearls on a tall screen, at the foot of the panel on a wide one. */
+  const goalsRow = h("div", { class: "hud-row goals-row" }, goalBtn, moveBtn)
+  hudEl.append(h("div", { class: "hud-row" }, purse, rushBadge, h("div", { class: "hud-meta" }, bookBtn, decorBtn)), goalsRow)
 
   /** The goal on the ribbon: the first open one; then a decor piece being earned; then the move. */
   const ribbonGoal = (): { text: string; have: number; need: number; count: string } => {
@@ -392,7 +397,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const gain = h("span", { class: "buy-gain" })
     const price = h("span", { class: "buy-price-num" })
     const fill = h("span", { class: "buy-fill" })
-    const el = h("button", { class: `buy ${cls}` }, fill, h("span", { class: "buy-text" }, label, gain), h("span", { class: "buy-price" }, pearlIcon(), price))
+    const el = h("button", { class: `buy ${cls}` }, fill, h("span", { class: "buy-text" }, label), h("span", { class: "buy-price" }, pearlIcon(), price, gain))
     let timer = 0
     let held = false
     let delay = 380
@@ -936,7 +941,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     })
     const items = ITEMS.filter((i) => i.earn !== null && !seam.has(i))
       .sort((a, b) => nearness(seam.save, b.earn) - nearness(seam.save, a.earn))
-      .slice(0, 2)
+      .slice(0, 1)
       .map((item) =>
         h(
           "div",
@@ -952,10 +957,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         { class: "sheet-card" },
         closeX(),
         h("h2", { text: "Goals" }),
-        ...rows,
-        items.length > 0 ? h("h3", { text: "Decor to earn" }) : null,
-        ...items,
-        h("button", { class: "secondary move-link", on: () => showMove() }, picture(22, "scale-pic", paintScale), h("span", { text: "New mountain" })),
+        h("div", { class: "goal-list" }, ...rows, ...items),
       ),
     )
   }
@@ -979,39 +981,54 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     return out
   }
 
-  function showBook(): void {
+  let bookPage = 0
+  function showBook(page = bookPage): void {
+    bookPage = page
     const s = st()
     const met = metSpecies(s).length
-    const cards = SPECIES.map((sp) => {
+    const shown = SPECIES.filter((sp) => sp.rare === (page === 1))
+    const cards = shown.map((sp) => {
       const visits = s.book[sp.id] ?? 0
       const known = visits >= 1
-      const where = sp.rare ? "Visits sometimes" : `Comes to ${mountainName(sp.from)}`
       return h(
         "div",
         { class: `book-card${known ? "" : " unknown"}${sp.rare ? " rare" : ""}` },
-        portrait(sp, known),
+        portrait(sp, known, 48),
         h("span", { class: "book-name", text: known ? sp.name : "???" }),
-        known ? hearts(friendship(sp, visits)) : h("span", { class: "book-where", text: sp.from > s.mountain ? where : sp.rare ? "Visits sometimes" : "Soon!" }),
+        known ? hearts(friendship(sp, visits)) : h("span", { class: "book-where", text: sp.rare ? "Visits sometimes" : sp.from > s.mountain ? mountainName(sp.from) : "Soon!" }),
       )
     })
-    setSheet("book", h("div", { class: "sheet-card wide-card" }, closeX(), h("h2", { text: `Dragon Book · ${met}/${SPECIES.length}` }), h("div", { class: "book-grid" }, ...cards)))
+    const pageTabs = ["Bathers", "Visitors"].map((name, i) => h("button", { class: `tab${i === page ? " on" : ""}`, on: () => showBook(i) }, h("span", { class: "tab-word", text: name })))
+    setSheet(
+      "book",
+      h(
+        "div",
+        { class: "sheet-card wide-card book-sheet" },
+        closeX(),
+        h("div", { class: "sheet-head" }, h("h2", { text: `Dragon Book ${met}/${SPECIES.length}` }), h("div", { class: "tabs" }, ...pageTabs)),
+        h("div", { class: "book-grid" }, ...cards),
+      ),
+    )
   }
 
   // ─── Nests ─────────────────────────────────────────────────────────────────
 
-  function showNestPicker(): void {
+  const FRIENDS_PER_PAGE = 6
+  function showNestPicker(page = 0): void {
     const s = st()
     const room = selected[2] as number
     if (room >= roomCount(s)) return
     seam.see(SEEN_NEST)
     const friends = metSpecies(s)
-    const cards = friends.map((sp) => {
+    const pages = Math.max(1, Math.ceil(friends.length / FRIENDS_PER_PAGE))
+    const at = Math.max(0, Math.min(pages - 1, page))
+    const cards = friends.slice(at * FRIENDS_PER_PAGE, (at + 1) * FRIENDS_PER_PAGE).map((sp) => {
       const k = friendship(sp, s.book[sp.id] ?? 0)
-      const at = s.nests.indexOf(sp.id)
+      const where = s.nests.indexOf(sp.id)
       return h(
         "button",
         {
-          class: `friend-card${at === room ? " on" : ""}`,
+          class: `friend-card${where === room ? " on" : ""}`,
           label: `${sp.name}: ${sp.perkText}`,
           on: () => {
             setNest(st(), room, sp.id)
@@ -1022,12 +1039,22 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
             void seam.store(true)
           },
         },
-        portrait(sp, true, 52),
+        portrait(sp, true, 44),
         h("span", { class: "friend-text" }, h("span", { class: "friend-name", text: sp.name }), h("span", { class: "friend-perk", text: sp.perkText }), hearts(k)),
-        at >= 0 && at !== room ? h("span", { class: "friend-at", text: `Nest ${at + 1}` }) : null,
+        where >= 0 && where !== room ? h("span", { class: "friend-at", text: String(where + 1) }) : null,
       )
     })
-    setSheet("nest", h("div", { class: "sheet-card wide-card" }, closeX(), h("h2", { text: `Nest ${room + 1}` }), h("div", { class: "friend-grid" }, ...cards)))
+    const pager =
+      pages > 1
+        ? h(
+            "div",
+            { class: "pager" },
+            h("button", { class: "page-btn prev", label: "Back a page", disabled: at === 0, on: () => showNestPicker(at - 1) }),
+            h("span", { class: "page-num", text: `${at + 1}/${pages}` }),
+            h("button", { class: "page-btn next", label: "Next page", disabled: at === pages - 1, on: () => showNestPicker(at + 1) }),
+          )
+        : null
+    setSheet("nest", h("div", { class: "sheet-card wide-card" }, closeX(), h("div", { class: "sheet-head" }, h("h2", { text: `Nest ${room + 1}` }), pager), h("div", { class: "friend-grid" }, ...cards)))
   }
 
   // ─── Decor ─────────────────────────────────────────────────────────────────
@@ -1115,8 +1142,13 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "sheet-card wide-card" },
         closeX(),
-        h("div", { class: "decor-head" }, h("h2", { text: "Decor" }), balance !== null ? h("div", { class: "wallet", label: "Points" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(balance) })) : null),
-        h("div", { class: "tabs shelf-tabs" }, ...shelfTabs),
+        h(
+          "div",
+          { class: "sheet-head" },
+          h("h2", { text: "Decor" }),
+          balance !== null ? h("div", { class: "wallet", label: "Points" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(balance) })) : null,
+          h("div", { class: "tabs shelf-tabs" }, ...shelfTabs),
+        ),
         h("div", { class: "item-grid" }, ...items),
       ),
     )
@@ -1129,7 +1161,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const s = st()
     const next = s.mountain + 1
     const gain = scalesNow(s)
-    const art = picture(120, "mountain-pic", (g, sz) => paintMountain(g, sz, sz * 0.62, mountainLook(next)))
+    const art = picture(120, "mountain-pic", (g, sz) => paintMountain(g, sz, sz, mountainLook(next)))
     if (!canMove(s)) {
       const need = earnedForScales(MOVE_MIN_SCALES)
       setSheet(
@@ -1173,10 +1205,18 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         { class: "sheet-card move-card" },
         closeX(),
         h("h2", { text: `Move to ${mountainName(next)}?` }),
-        h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` }), h("span", { class: "move-gain-text", text: `Dragons pay +${short(after)}%` }))),
-        h("div", { class: "move-keep" }, h("span", { class: "keep" }, h("span", { class: "check on" }), h("span", { text: "Keep friends, book, decor" })), h("span", { class: "keep" }, h("span", { class: "again-icon" }), h("span", { text: "Start the springs again" }))),
-        charmCards.length > 0 ? h("div", { class: "charms" }, ...charmCards) : null,
-        h("div", { class: "move-buttons" }, h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Stay" })), h("button", { class: "primary", on: () => doMove() }, h("span", { text: "Move!" }))),
+        h(
+          "div",
+          { class: "move-cols" },
+          h(
+            "div",
+            { class: "move-left" },
+            h("div", { class: "move-top" }, art, h("div", { class: "move-gain" }, h("span", { class: "move-gain-row" }, picture(40, "scale-pic big", paintScale), h("span", { class: "move-gain-num", text: `+${short(gain)}` })), h("span", { class: "move-gain-text", text: `Dragons pay +${short(after)}%` }))),
+            h("div", { class: "move-keep" }, h("span", { class: "keep" }, h("span", { class: "check on" }), h("span", { text: "Keep friends, book, decor" })), h("span", { class: "keep" }, h("span", { class: "again-icon" }), h("span", { text: "Start the springs again" }))),
+            h("div", { class: "move-buttons" }, h("button", { class: "secondary", on: () => closeSheet() }, h("span", { text: "Stay" })), h("button", { class: "primary", on: () => doMove() }, h("span", { text: "Move!" }))),
+          ),
+          charmCards.length > 0 ? h("div", { class: "charms" }, ...charmCards) : null,
+        ),
       ),
     )
   }
@@ -1212,6 +1252,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const old = scene.rect
     scene.reset()
     scene.setRect(old, scene.full, dpr)
+    scene.fill(st())
   }
 
   // ─── Welcome back ──────────────────────────────────────────────────────────
@@ -1323,7 +1364,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (good) sound.good()
     else sound.soft()
     const word =
-      answer.kind === "chest" ? (good ? `+${short(answer.pearls)}` : "It stays shut. Next time!") : good ? "Doubled!" : "Collected!"
+      answer.kind === "chest" ? (good ? `+${short(answer.pearls)}` : "Next time!") : good ? "Doubled!" : "Collected!"
     const art =
       answer.kind === "chest"
         ? picture(110, "moment-art", (g, s) => paintCrate(g, s, good))
@@ -1342,6 +1383,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       art,
       h("span", { class: "moment-word" }, good && answer.pearls > 0 && answer.kind === "chest" ? pearlIcon("pearl big") : null, h("span", { text: word })),
       answer.kind === "boost" ? h("span", { class: "moment-sub" }, pearlIcon(), h("span", { text: `+${short(seam.awayTaken)}` })) : null,
+      answer.kind === "chest" && !good ? h("span", { class: "moment-sub soft", text: "The crate stays shut" }) : null,
       answer.seconds > 0 ? h("span", { class: "more-time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `+${clockText(answer.seconds)}` })) : null,
     )
     setSheet("moment", card, false)
@@ -1530,6 +1572,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       layout()
     },
     moment: (answer: OfferAnswer) => showMoment(answer),
+    away: (hours: number) => {
+      seam.away = awayEarnings(st(), Date.now() - hours * 3_600_000, Date.now())
+      openSheet("welcome")
+    },
     end: () => showEnd(),
   }
 }
