@@ -1435,7 +1435,8 @@ export class RewardStore {
       // stays as long as that page checks in. Its time is free only while
       // the problem holds the meter; after that it is away time, then play.
       lastActiveAt:
-        word.active || session.problemOpenedAt != null
+        word.active ||
+        (word.activity === session.activity && session.problemOpenedAt != null)
           ? Math.max(session.lastActiveAt, clock.now)
           : session.lastActiveAt,
     };
