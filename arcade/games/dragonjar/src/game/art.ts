@@ -151,10 +151,10 @@ export function drawPower(g: CanvasRenderingContext2D, kind: PowerKind, R: numbe
 type GlassLook = { tint: string; edge: string; shine: string; rim: string }
 const GLASS: Record<GlassId, GlassLook> = {
   clear: { tint: "rgba(190, 225, 255, 0.10)", edge: "rgba(215, 240, 255, 0.55)", shine: "rgba(255,255,255,0.55)", rim: "rgba(235, 248, 255, 0.85)" },
-  honey: { tint: "rgba(255, 190, 80, 0.14)", edge: "rgba(255, 205, 110, 0.65)", shine: "rgba(255,245,200,0.6)", rim: "rgba(255, 214, 120, 0.95)" },
-  frost: { tint: "rgba(235, 248, 255, 0.2)", edge: "rgba(245, 252, 255, 0.8)", shine: "rgba(255,255,255,0.7)", rim: "rgba(255, 255, 255, 0.95)" },
-  starry: { tint: "rgba(40, 40, 120, 0.26)", edge: "rgba(150, 150, 255, 0.65)", shine: "rgba(220,220,255,0.55)", rim: "rgba(190, 190, 255, 0.95)" },
-  rainbow: { tint: "rgba(255, 200, 255, 0.1)", edge: "rgba(255, 255, 255, 0.6)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 255, 255, 0.95)" },
+  honey: { tint: "rgba(255, 180, 60, 0.26)", edge: "rgba(255, 205, 110, 0.65)", shine: "rgba(255,245,200,0.6)", rim: "rgba(255, 214, 120, 0.95)" },
+  frost: { tint: "rgba(225, 245, 255, 0.3)", edge: "rgba(245, 252, 255, 0.8)", shine: "rgba(255,255,255,0.7)", rim: "rgba(255, 255, 255, 0.95)" },
+  starry: { tint: "rgba(40, 40, 140, 0.4)", edge: "rgba(150, 150, 255, 0.65)", shine: "rgba(220,220,255,0.55)", rim: "rgba(190, 190, 255, 0.95)" },
+  rainbow: { tint: "rgba(255, 190, 250, 0.18)", edge: "rgba(255, 255, 255, 0.6)", shine: "rgba(255,255,255,0.6)", rim: "rgba(255, 255, 255, 0.95)" },
 }
 
 const WALL = 0.32

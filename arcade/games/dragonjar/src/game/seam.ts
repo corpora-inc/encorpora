@@ -112,7 +112,8 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[dragonjar] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        // The kept save's choices (hat, glass, trail, jar) win over the empty one this started with.
+        this.save = mergeSaves(readSave(loaded.save.data), this.save)
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }

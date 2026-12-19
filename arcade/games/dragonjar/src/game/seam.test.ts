@@ -143,6 +143,7 @@ test("a save from the host is read and merged in; the next store builds on its r
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   assert.equal(await seam.load(), true)
   assert.equal(seam.save.best["pantry"], 700)
+  assert.equal(seam.save.hat, "party", "what the child wore is still worn")
   seam.see(1)
   await seam.settled()
   const stored = fake.of("save.store").at(-1)?.input as { base: number; data: { seen: number } }

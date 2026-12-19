@@ -920,7 +920,7 @@ button:disabled {
   align-items: center;
   justify-content: center;
   gap: 2px;
-  min-height: 92px;
+  min-height: 100px;
   padding: 4px;
   border-radius: 16px;
   background: var(--panel);
@@ -933,8 +933,8 @@ button:disabled {
   box-shadow: 0 0 0 3px var(--gold) inset, 0 0 18px rgba(255, 207, 74, 0.55);
 }
 .swatch.shop .swatch-art {
-  opacity: 0.45;
-  filter: grayscale(0.6);
+  opacity: 0.85;
+  filter: saturate(0.75);
 }
 .swatch .price,
 .swatch .earn {
@@ -996,8 +996,8 @@ button:disabled {
     min-height: 74px;
   }
   .swatch .swatch-art {
-    --pic-w: 40px;
-    --pic-h: 40px;
+    --pic-w: 46px;
+    --pic-h: 46px;
   }
 }
 @media (max-height: 300px) {
@@ -1005,8 +1005,8 @@ button:disabled {
     min-height: 60px;
   }
   .swatch .swatch-art {
-    --pic-w: 30px;
-    --pic-h: 30px;
+    --pic-w: 34px;
+    --pic-h: 34px;
   }
 }
 
@@ -1029,6 +1029,9 @@ button:disabled {
   background: var(--panel);
   box-shadow: 0 0 0 2px var(--panel-edge) inset, 0 0 40px rgba(255, 207, 74, 0.2), 0 8px 0 rgba(0, 0, 0, 0.3);
   animation: rise 280ms ease-out both;
+}
+.result-card.still {
+  animation: none;
 }
 .result-main,
 .result-side {

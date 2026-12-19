@@ -427,7 +427,7 @@ export function drawHat(g: CanvasRenderingContext2D, tier: number, R: number, ha
   if (hat === "none") return
   g.save()
   const lift = tier === 4 ? -R * 0.62 : tier === 9 ? -R * 0.95 : -R * 0.88
-  const s = R * (tier === 0 ? 0.5 : 0.56)
+  const s = R * (tier === 0 ? 0.66 : 0.8)
   g.translate(tier === 4 ? 0 : R * 0.08, lift)
   g.rotate(tier === 4 ? 0 : 0.18)
   g.lineJoin = "round"

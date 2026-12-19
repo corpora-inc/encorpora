@@ -14,9 +14,10 @@ import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
 import { DRAGON, KINDS, nameOf } from "../sim/kinds.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
-import { drawPower, type GlassId, jarLayers, portrait, sprite, type TrailId } from "./art.ts"
-import { DRAGONS, drawDragon, drawFace, type HatId, SPRITE_SPAN } from "./creatures.ts"
+import { drawPower, type GlassId, portrait, type TrailId } from "./art.ts"
+import { DRAGONS, drawDragon, type HatId, SPRITE_SPAN } from "./creatures.ts"
 import { h, picture, starRow } from "./dom.ts"
+import { drawJarScene, paintItem, paintTrail } from "./still.ts"
 import { Hud } from "./hud.ts"
 import { createAim } from "./input.ts"
 import { type Layout, layoutFor } from "./layout.ts"
@@ -550,40 +551,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       : null
 
   const jarArt = (jar: Jar, w: number, hh: number, locked = false) =>
-    picture("jar-art", w, hh, (g) => {
-      const s = Math.min(w / (jar.width + 2.4), hh / (jar.depth + 1.6))
-      const ox = (w - jar.width * s) / 2
-      const oy = (hh - jar.depth * s) / 2 + 0.2 * s
-      g.save()
-      g.translate(ox, oy)
-      const layers = jarLayers(jar, "clear", s)
-      g.drawImage(layers.back, layers.x0, layers.y0)
-      if (!locked) {
-        // A few of its creatures, and its dragon if hatched.
-        const pile = [
-          [0.22, 0.86, 3],
-          [0.62, 0.84, 4],
-          [0.42, 0.62, 2],
-          [0.8, 0.6, 1],
-          [0.25, 0.5, 0],
-        ] as const
-        for (const [fx, fy, t] of pile) {
-          const r = KINDS[t]?.r ?? 1
-          g.save()
-          g.translate(fx * jar.width * s, fy * jar.depth * s)
-          drawPortraitSmall(g, t, r * s)
-          g.restore()
-        }
-        if ((seam.save.dragons[jar.id] ?? 0) > 0) {
-          g.save()
-          g.translate(jar.width * 0.5 * s, jar.depth * 0.2 * s)
-          drawDragon(g, DRAGONS[jar.id] as (typeof DRAGONS)[string], jar.width * 0.42 * s, 1.1, 0)
-          g.restore()
-        }
-      }
-      g.drawImage(layers.front, layers.x0, layers.y0)
-      g.restore()
-    })
+    picture("jar-art", w, hh, (g) => drawJarScene(g, jar, w, hh, { locked, dragon: !locked && (seam.save.dragons[jar.id] ?? 0) > 0 }))
 
   function showHome(): void {
     today = dailyFor(new Date())
@@ -712,63 +680,6 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   let shelf: Shelf = "hat"
 
-  function paintItem(g: CanvasRenderingContext2D, item: Item, cx: number, cy: number, r: number): void {
-    g.save()
-    g.translate(cx, cy)
-    if (item.shelf === "hat") {
-      const R = r * 0.55
-      const img = sprite(4, item.id as HatId, R * 2)
-      const span = SPRITE_SPAN * R
-      g.drawImage(img, -span / 2, -span / 2 + R * 0.2, span, span)
-      g.translate(0, R * 0.2)
-      drawFace(g, 4, R, { lookX: 0, lookY: 0.2, blink: 0, wide: false, mood: "happy" })
-    } else if (item.shelf === "glass") {
-      const jar = JARS[0] as Jar
-      const s = (r * 1.7) / jar.depth
-      g.translate((-jar.width / 2) * s, (-jar.depth / 2) * s)
-      const layers = jarLayers(jar, item.id as GlassId, s)
-      g.drawImage(layers.back, layers.x0, layers.y0)
-      g.drawImage(layers.front, layers.x0, layers.y0)
-    } else paintTrail(g, item.id as TrailId, r)
-    g.restore()
-  }
-
-  function paintTrail(g: CanvasRenderingContext2D, trail: TrailId, r: number): void {
-    const R = r * 0.32
-    for (let i = 0; i < 6; i++) {
-      const y = -r * 0.8 + i * r * 0.22
-      const x = Math.sin(i * 1.3) * r * 0.12
-      const k = 1 - i / 7
-      g.globalAlpha = 1 - i * 0.13
-      if (trail === "hearts") {
-        g.fillStyle = "#ff7fb0"
-        const s = r * 0.1 * k
-        g.beginPath()
-        g.moveTo(x, y + s * 0.8)
-        g.bezierCurveTo(x - s * 1.4, y - s * 0.2, x - s * 0.5, y - s * 1.2, x, y - s * 0.35)
-        g.bezierCurveTo(x + s * 0.5, y - s * 1.2, x + s * 1.4, y - s * 0.2, x, y + s * 0.8)
-        g.fill()
-      } else if (trail === "bubbles") {
-        g.strokeStyle = "rgba(200, 240, 255, 0.95)"
-        g.lineWidth = 2
-        g.beginPath()
-        g.arc(x, y, r * 0.08 * k + 2, 0, Math.PI * 2)
-        g.stroke()
-      } else {
-        g.fillStyle = trail === "comet" ? (i % 2 ? "#ffb347" : "#ff6a3d") : trail === "rainbow" ? (["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff", "#9b6bff"][i] as string) : "#fff6c8"
-        g.beginPath()
-        g.arc(x, y, r * 0.07 * k + 1.5, 0, Math.PI * 2)
-        g.fill()
-      }
-    }
-    g.globalAlpha = 1
-    const img = sprite(1, "none", R * 2)
-    const span = SPRITE_SPAN * R
-    g.drawImage(img, -span / 2, r * 0.55 - span / 2, span, span)
-    g.translate(0, r * 0.55)
-    drawFace(g, 1, R, { lookX: 0, lookY: 1, blink: 0, wide: false, mood: "oh" })
-  }
-
   const earnText = (earn: Exclude<Earn, null>) => ("stars" in earn ? format(earn.stars) : "book" in earn ? format(earn.book) : "dragons" in earn ? format(earn.dragons) : format(earn.merges))
   const earnIcon = (earn: Exclude<Earn, null>) => ("stars" in earn ? "star on" : "book" in earn ? "book-mark" : "dragons" in earn ? "egg-mark" : "merge-mark")
   const earnLabel = (earn: Exclude<Earn, null>) =>
@@ -776,7 +687,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   function swatch(entry: ShopItem, on: boolean): HTMLElement {
     const { item } = entry
-    const art = picture("swatch-art", 56, 56, (g) => paintItem(g, item, 28, 28, 26))
+    const art = picture("swatch-art", 64, 64, (g) => paintItem(g, item, 32, 32, 30))
     const earn = item.earn
     const label = entry.have ? item.name : [item.name, earn ? earnLabel(earn) : null, entry.price !== null ? `${format(entry.price)} points` : null].filter((x) => x !== null).join(", ")
     const parts: (HTMLElement | null)[] = [
@@ -818,32 +729,13 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const items = seam.shop(shelf)
     const wearing = seam.wearing(shelf)
     const l = look()
-    const preview = picture("wardrobe-preview", 120, 132, (g) => {
+    // The child's jar as it will look: their glass, their creatures in their hat, one falling with their trail.
+    const preview = picture("wardrobe-preview", 180, 190, (g) => {
       const jar = JARS[0] as Jar
-      const s = 120 / (jar.width + 3)
-      g.translate((120 - jar.width * s) / 2, 6 + 0.6 * s)
-      const layers = jarLayers(jar, l.glass, s)
-      g.drawImage(layers.back, layers.x0, layers.y0)
-      for (const [fx, fy, t] of [
-        [0.27, 0.86, 4],
-        [0.7, 0.86, 3],
-        [0.48, 0.6, 5],
-        [0.2, 0.62, 1],
-        [0.78, 0.62, 2],
-      ] as const) {
-        const R = (KINDS[t]?.r ?? 1) * s
-        g.save()
-        g.translate(fx * jar.width * s, fy * jar.depth * s)
-        const img = sprite(t, l.hat, R * 2)
-        const span = SPRITE_SPAN * R
-        g.drawImage(img, -span / 2, -span / 2, span, span)
-        drawFace(g, t, R, { lookX: 0, lookY: -0.4, blink: 0, wide: false, mood: "happy" })
-        g.restore()
-      }
-      g.drawImage(layers.front, layers.x0, layers.y0)
+      const sc = drawJarScene(g, jar, 180, 190, { glass: l.glass, hat: l.hat })
       g.save()
-      g.translate(jar.width * 0.5 * s, jar.depth * 0.25 * s)
-      paintTrail(g, l.trail, 1.6 * s)
+      g.translate(90, 190 / 2 - (jar.depth / 2) * sc + 2.6 * sc)
+      paintTrail(g, l.trail, 3.4 * sc)
       g.restore()
     })
     const tabs = h(
@@ -877,14 +769,15 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The run's card, the full jar, the end ─────────────────────────────────
 
-  function showRevive(): void {
+  /** `still`: the same card drawn again in place (an offer came or went), so it does not rise again. */
+  function showRevive(still = false): void {
     const r = run
     if (!r) return
     hud.hide()
     const offer = seam.canRevive(r.game.revives)
     const card = h(
       "div",
-      { class: "result-card revive-card" },
+      { class: `result-card revive-card${still ? " still" : ""}` },
       h("div", { class: "result-main" }, h("div", { class: "result-title", text: "The jar is full!" }), h("div", { class: "big-score", text: format(r.game.stats.score) })),
       h(
         "div",
@@ -896,7 +789,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     setScreen("revive", card)
   }
 
-  function showSummary(refresh = false): void {
+  function showSummary(refresh = false, still = false): void {
     const shown = summary
     if (!shown) return
     hud.hide()
@@ -918,7 +811,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const gift = answer?.gift ?? null
     const card = h(
       "div",
-      { class: "result-card" },
+      { class: `result-card${still ? " still" : ""}` },
       h(
         "div",
         { class: "result-main" },
@@ -1188,8 +1081,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (screen === "wardrobe") showWardrobe()
   })
   arcade.on("problems", () => {
-    if (screen === "summary") showSummary(true)
-    else if (screen === "revive") showRevive()
+    if (screen === "summary") showSummary(true, true)
+    else if (screen === "revive") showRevive(true)
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play") hud.shout("Almost time!", performance.now())
