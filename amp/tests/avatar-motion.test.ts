@@ -12,6 +12,8 @@ import { flourishes, gestures, slotFocus, type Gesture } from "../src/avatar/mot
 import { emptyFrame, type Cue } from "../src/avatar/motion/types.js";
 import { Performer } from "../src/avatar/motion/performer.js";
 import { lanternLook } from "../src/avatar/looks/lantern/index.js";
+import { bloomLook } from "../src/avatar/looks/bloom/index.js";
+import type { AvatarLook } from "../src/avatar/look.js";
 import type { CharacterHandle, LookContext } from "../src/avatar/look.js";
 
 const rarities: Rarity[] = ["common", "uncommon", "rare", "epic", "legendary"];
@@ -184,14 +186,15 @@ test("reactions feel endless: a hundred try-ons in a row keep varying", () => {
   assert.ok(gestureIds.size >= 12, `${gestureIds.size} gestures`);
 });
 
-/* ---------- the rig, on the Lantern look ---------- */
+/* ---------- the rig, on every look ---------- */
+
+const allLooks: AvatarLook[] = [lanternLook, bloomLook];
 
 const outfitOf = (ids: string[]): Outfit =>
   resolveOutfit(Object.fromEntries(ids.map((id) => [catalogItem(id)!.slot, id])), null);
 const person = outfitOf(["skin-tone-chestnut", "build-middle", "face-cheeky", "hair-locs-black", "top-varsity", "bottom-glow-joggers", "shoes-glow-runners", "headwear-headphones", "companion-cube-bot"]);
 
-async function character(outfit = person) {
-  const look = lanternLook;
+async function character(outfit = person, look: AvatarLook = lanternLook) {
   const context: LookContext = { tier: "low", settings: look.tiers.low, time: { value: 0 }, pixelRatio: { value: 1 } };
   const handle = look.buildCharacter(outfit, context, "studio");
   const scene = new THREE.Scene();
@@ -236,103 +239,104 @@ const usesFeet = (r: Reaction) => {
   return false;
 };
 
-test("every gesture plays on the rig: finite, visible, feet planted, back to rest", async () => {
-  const { handle, camera } = await character();
-  const bones = Object.values(handle.puppet.bones).filter((b) => b !== handle.puppet.bones.root);
-  const signatures: number[][] = [];
-  for (const [i, g] of gestures.filter((g) => g.pools.length).entries()) {
-    const performer = new Performer(100 + i);
-    performer.moments = false;
-    performer.attach(handle.puppet);
-    const rest = new Map(bones.map((b) => [b, b.quaternion.clone()] as const));
-    let t = 0;
-    const step = (seconds: number, each?: () => void) => {
-      for (let k = 0; k < seconds * 60; k++) {
-        t += 1 / 60;
-        performer.update(t, 1 / 60, camera);
-        handle.update(t, 1 / 60);
-        each?.();
-      }
-    };
-    step(0.5);
-    const restAnkles = ankles(handle);
-    const r = performer.cue(cueFor(g, 7 + i), t);
-    assert.equal(r.gesture.id, g.id);
-    const planted = !usesFeet(r);
-    let moved = 0;
-    const signature: number[] = [];
-    let k = 0;
-    step(r.dur, () => {
-      assert.ok(finite(handle.root), `${g.id}: finite`);
-      moved = Math.max(moved, angleFromRest(handle, rest));
-      if (k++ % 12 === 0) for (const b of bones) signature.push(...b.quaternion.toArray());
-      if (planted) {
-        const now = ankles(handle);
-        for (const s of [0, 1])
-          assert.ok(now[s]!.distanceTo(restAnkles[s]!) < 0.02, `${g.id}: a foot slid ${now[s]!.distanceTo(restAnkles[s]!).toFixed(3)} m`);
-      }
-    });
-    assert.ok(moved > 0.08, `${g.id} moves something (${moved.toFixed(3)} rad)`);
-    signatures.push(signature);
-    step(1.2);
-    assert.equal(performer.current, null, `${g.id} ends`);
-    assert.ok(angleFromRest(handle, rest) < 0.45, `${g.id} returns near rest (${angleFromRest(handle, rest).toFixed(2)} rad)`);
-  }
-  // No two gestures are the same motion.
-  for (let a = 0; a < signatures.length; a++)
-    for (let b = a + 1; b < signatures.length; b++) {
-      const x = signatures[a]!;
-      const y = signatures[b]!;
-      const n = Math.min(x.length, y.length);
-      let d = Math.abs(x.length - y.length);
-      for (let i = 0; i < n; i++) d += Math.abs(x[i]! - y[i]!);
-      assert.ok(d > 0.5, `${gestures[a]!.id} and ${gestures[b]!.id} are distinct`);
-    }
-});
-
-test("a hand gets to where each gesture reaches, on every build", async () => {
-  const reaching = gestures.filter((g) => g.pools.length);
-  const short: string[] = [];
-  for (const build of catalog.filter((c) => c.slot === "build")) {
-    const { handle, camera } = await character({ ...person, build } as Outfit);
-    for (const [i, g] of reaching.entries()) {
-      const performer = new Performer(300 + i);
+for (const look of allLooks) {
+  test(`${look.name}: every gesture plays on the rig: finite, visible, feet planted, back to rest`, async () => {
+    const { handle, camera } = await character(person, look);
+    const bones = Object.values(handle.puppet.bones).filter((b) => b !== handle.puppet.bones.root);
+    const signatures: number[][] = [];
+    for (const [i, g] of gestures.filter((g) => g.pools.length).entries()) {
+      const performer = new Performer(100 + i);
       performer.moments = false;
       performer.attach(handle.puppet);
+      const rest = new Map(bones.map((b) => [b, b.quaternion.clone()] as const));
       let t = 0;
-      performer.update(t, 1 / 60, camera);
-      const r = performer.cue(cueFor(g, 11 + i), t);
-      let worst = 0;
-      for (; t < r.dur; t += 1 / 60) {
-        performer.update(t, 1 / 60, camera);
-        worst = Math.max(worst, performer.reachError.L, performer.reachError.R);
+      const step = (seconds: number, each?: () => void) => {
+        for (let k = 0; k < seconds * 60; k++) {
+          t += 1 / 60;
+          performer.update(t, 1 / 60, camera);
+          handle.update(t, 1 / 60);
+          each?.();
+        }
+      };
+      step(0.5);
+      const restAnkles = ankles(handle);
+      const r = performer.cue(cueFor(g, 7 + i), t);
+      assert.equal(r.gesture.id, g.id);
+      const planted = !usesFeet(r);
+      let moved = 0;
+      const signature: number[] = [];
+      let k = 0;
+      step(r.dur, () => {
+        assert.ok(finite(handle.root), `${g.id}: finite`);
+        moved = Math.max(moved, angleFromRest(handle, rest));
+        if (k++ % 12 === 0) for (const b of bones) signature.push(...b.quaternion.toArray());
+        if (planted) {
+          const now = ankles(handle);
+          for (const s of [0, 1])
+            assert.ok(now[s]!.distanceTo(restAnkles[s]!) < 0.02, `${g.id}: a foot slid ${now[s]!.distanceTo(restAnkles[s]!).toFixed(3)} m`);
+        }
+      });
+      assert.ok(moved > 0.08, `${g.id} moves something (${moved.toFixed(3)} rad)`);
+      signatures.push(signature);
+      step(1.2);
+      assert.equal(performer.current, null, `${g.id} ends`);
+      assert.ok(angleFromRest(handle, rest) < 0.45, `${g.id} returns near rest (${angleFromRest(handle, rest).toFixed(2)} rad)`);
+    }
+    // No two gestures are the same motion.
+    for (let a = 0; a < signatures.length; a++)
+      for (let b = a + 1; b < signatures.length; b++) {
+        const x = signatures[a]!;
+        const y = signatures[b]!;
+        const n = Math.min(x.length, y.length);
+        let d = Math.abs(x.length - y.length);
+        for (let i = 0; i < n; i++) d += Math.abs(x[i]! - y[i]!);
+        assert.ok(d > 0.5, `${gestures[a]!.id} and ${gestures[b]!.id} are distinct`);
       }
-      if (worst >= 0.045) short.push(`${build.id} ${g.id} ${worst.toFixed(3)}`);
-    }
-  }
-  assert.deepEqual(short, [], "hands that stop short");
-});
+  });
 
-test("every build and outfit gives a puppet with its anchors and springs", async () => {
-  const look = lanternLook;
-  const context: LookContext = { tier: "low", settings: look.tiers.low, time: { value: 0 }, pixelRatio: { value: 1 } };
-  for (const build of catalog.filter((c) => c.slot === "build")) {
-    for (const hair of catalog.filter((c) => c.slot === "hair").slice(0, 8)) {
-      const outfit = { ...person, build, hair } as Outfit;
-      const h = look.buildCharacter(outfit, context, "studio");
-      for (const [name, a] of Object.entries(h.puppet.anchors))
-        assert.ok(a.bone && Number.isFinite(a.at.x + a.at.y + a.at.z), `${build.id} ${hair.id}: ${name}`);
-      assert.ok(h.puppet.arm.upper > 0 && h.puppet.leg.upper > 0);
-      assert.ok(h.puppet.parts("hair").length > 0, `${hair.id}: its parts are found`);
-      assert.ok(h.puppet.parts("shoes").length > 0, "the shoes' parts are found");
-      h.dispose();
+  test(`${look.name}: a hand gets to where each gesture reaches, on every build`, async () => {
+    const reaching = gestures.filter((g) => g.pools.length);
+    const short: string[] = [];
+    for (const build of catalog.filter((c) => c.slot === "build")) {
+      const { handle, camera } = await character({ ...person, build } as Outfit, look);
+      for (const [i, g] of reaching.entries()) {
+        const performer = new Performer(300 + i);
+        performer.moments = false;
+        performer.attach(handle.puppet);
+        let t = 0;
+        performer.update(t, 1 / 60, camera);
+        const r = performer.cue(cueFor(g, 11 + i), t);
+        let worst = 0;
+        for (; t < r.dur; t += 1 / 60) {
+          performer.update(t, 1 / 60, camera);
+          worst = Math.max(worst, performer.reachError.L, performer.reachError.R);
+        }
+        if (worst >= 0.045) short.push(`${build.id} ${g.id} ${worst.toFixed(3)}`);
+      }
     }
-  }
-  const withFriend = look.buildCharacter(person, context, "studio");
-  assert.equal(withFriend.puppet.friend, true);
-  assert.ok(withFriend.puppet.dangles.some((d) => d.kind === "follow"));
-  withFriend.dispose();
-});
+    assert.deepEqual(short, [], "hands that stop short");
+  });
+
+  test(`${look.name}: every build and outfit gives a puppet with its anchors and springs`, async () => {
+    const context: LookContext = { tier: "low", settings: look.tiers.low, time: { value: 0 }, pixelRatio: { value: 1 } };
+    for (const build of catalog.filter((c) => c.slot === "build")) {
+      for (const hair of catalog.filter((c, i, all) => c.slot === "hair" && all.findIndex((o) => o.slot === "hair" && o.art.shape === c.art.shape) === i)) {
+        const outfit = { ...person, build, hair } as Outfit;
+        const h = look.buildCharacter(outfit, context, "studio");
+        for (const [name, a] of Object.entries(h.puppet.anchors))
+          assert.ok(a.bone && Number.isFinite(a.at.x + a.at.y + a.at.z), `${build.id} ${hair.id}: ${name}`);
+        assert.ok(h.puppet.arm.upper > 0 && h.puppet.leg.upper > 0);
+        assert.ok(h.puppet.parts("hair").length > 0, `${hair.id}: its parts are found`);
+        assert.ok(h.puppet.parts("shoes").length > 0, "the shoes' parts are found");
+        h.dispose();
+      }
+    }
+    const withFriend = look.buildCharacter(person, context, "studio");
+    assert.equal(withFriend.puppet.friend, true);
+    assert.ok(withFriend.puppet.dangles.some((d) => d.kind === "follow"));
+    withFriend.dispose();
+  });
+}
 
 test("under reduced motion the body holds still", async () => {
   const { handle, camera } = await character();

@@ -19,11 +19,12 @@
 import { catalog, catalogItem, slots, type RewardItem } from "../../src/rewards/catalog";
 import { resolveOutfit, type Outfit } from "../../src/rewards/outfit";
 import { avatarEngine } from "../../src/avatar/engine";
-import { currentLook } from "../../src/avatar/registry";
+import { currentLook, lookById } from "../../src/avatar/registry";
 import type { ViewKind } from "../../src/avatar/look";
 import type { AvatarView } from "../../src/avatar/engine";
 import { gestures, type Gesture } from "../../src/avatar/motion/library";
-import type { Cue } from "../../src/avatar/motion/types";
+import { neutralFace, type Cue } from "../../src/avatar/motion/types";
+import { expressions } from "../../src/avatar/motion/faces";
 import type { Rarity, Slot } from "../../src/rewards/catalog";
 
 declare global {
@@ -36,6 +37,8 @@ window.__sheet = { ready: false };
 const params = new URLSearchParams(location.hash.slice(1));
 const mode = params.get("mode") ?? "avatars";
 const frozen = params.has("t");
+// `look=bloom` draws with another look than the current one.
+const entry = lookById(params.get("look") ?? "") ?? currentLook;
 
 const outfit = (ids: string[]): Outfit =>
   resolveOutfit(Object.fromEntries(ids.map((id) => [catalogItem(id)!.slot, id])), null);
@@ -52,7 +55,7 @@ export const people: Outfit[] = [
 const root = document.getElementById("root")!;
 
 async function main() {
-  const flat = await currentLook.loadFlat();
+  const flat = await entry.loadFlat();
   const probe = () => people[4]!;
   if (mode === "flat") {
     for (const person of people) {
@@ -62,7 +65,7 @@ async function main() {
     window.__sheet.ready = true;
     return;
   }
-  const engine = await avatarEngine(probe);
+  const engine = await avatarEngine(probe, entry);
   if (!engine) throw new Error("no WebGL");
   if (frozen) engine.setTier((params.get("tier") as never) ?? engine.tier);
   const views: ReturnType<typeof engine.createView>[] = [];
@@ -201,6 +204,31 @@ async function main() {
       info.textContent = played.join(" → ");
       strip.append(info);
       view.dispose();
+    }
+  }
+  if (mode === "faces") {
+    // Close-ups of expressions, held: `outfit=` ids, `w`, `h`.
+    engine.manual = true;
+    const ids = (params.get("outfit") ?? "").split(",").filter(Boolean);
+    const person = ids.length ? outfit(ids) : people[0]!;
+    const w = Number(params.get("w") ?? 240);
+    const h = Number(params.get("h") ?? 240);
+    const names = (params.get("faces") ?? "calm,beam,delight,wow,wink,determined,shy,tongue").split(",");
+    const strip = document.createElement("div");
+    strip.className = "strip";
+    root.append(strip);
+    for (const [i, name] of names.entries()) {
+      const view = offscreen(person, (params.get("kind") as ViewKind) ?? "badge", w, h, 5);
+      const target = cell(w, h, name, strip);
+      film(view, 0.4, [], []);
+      // Hold the face: the performer stops, the expression is set.
+      const performer = view.performer as unknown as { update: () => void; puppet?: { face: { set(f: unknown): void } } };
+      const puppet = (view as unknown as { character: { puppet: { face: { set(f: unknown): void } } } }).character.puppet;
+      performer.update = () => {};
+      puppet.face.set({ ...neutralFace, ...expressions[name as keyof typeof expressions] });
+      film(view, 0.05, [0.04], [target]);
+      view.dispose();
+      void i;
     }
   }
   if (mode === "camera") {

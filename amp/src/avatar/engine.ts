@@ -467,7 +467,8 @@ export class AvatarView {
         case "feet": {
           if (tall) {
             const feet = world("footL", tmpV).add(world("footR", tmpV2)).multiplyScalar(0.5);
-            const top = world("eyes", tmpV2).y + 0.14;
+            // The whole head, hair and hat in, whatever the look's head.
+            const top = Math.max(world("eyes", tmpV2).y + 0.14, world("crown", tmpV2).y + 0.04);
             const bottom = feet.y - 0.05;
             target = feet.setY((top + bottom) / 2);
             dist = fit((top - bottom) * 1.04);
@@ -483,10 +484,16 @@ export class AvatarView {
           }
           break;
         }
-        case "friend":
-          target = world("eyes", tmpV).add(world("friend", tmpV2)).multiplyScalar(0.5);
-          dist = fit(0.95);
+        case "friend": {
+          // Both faces in, with room round each: wider when the friend
+          // flies farther off.
+          const eyes = world("eyes", tmpV);
+          const pal = world("friend", tmpV2);
+          const apart = Math.hypot(eyes.x - pal.x, eyes.z - pal.z);
+          target = eyes.add(pal).multiplyScalar(0.5);
+          dist = fit(Math.max(1.1, (apart + 0.9) / 0.9));
           break;
+        }
         case "wide":
           target.y += 0.08;
           dist = base.dist * 1.18;
@@ -495,8 +502,10 @@ export class AvatarView {
         default:
           break;
       }
+    // The feet-to-face frame on a tall stage already rides the jump.
+    const rides = tall && (focus === "feet" || focus === "legs");
     if (shot.active && focus !== "full" && focus !== "wide") {
-      target.y -= hop * 0.7;
+      if (!rides) target.y -= hop * 0.7;
       dist = Math.min(base.dist * 1.1, dist);
     }
     // A purchase pushes in; a close shot is already close.

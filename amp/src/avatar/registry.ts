@@ -1,8 +1,8 @@
 /**
  * Which look draws avatars (docs/avatar.md, "Changing the look").
  *
- * Three looks were sketched (Sunny Clay, Lantern Night, Comic Ink) and one
- * will be chosen. Lantern Night stands in until then. Changing the look is
+ * Lantern Night draws every avatar until Bloom, the soft animated-film look
+ * being built beside it, has every item. Changing the look is
  * this one line plus a module beside `looks/lantern` that implements the
  * same two interfaces (look.ts). Nothing else names a look.
  */
@@ -25,9 +25,18 @@ const lantern: LookEntry = {
     import("./looks/lantern/flat").then((module) => module.lanternFlat),
 };
 
+const bloom: LookEntry = {
+  id: "bloom",
+  name: "Bloom",
+  load3D: () => import("./looks/bloom").then((module) => module.bloomLook),
+  loadFlat: () => import("./looks/bloom/flat").then((module) => module.bloomFlat),
+};
+
 /** Every look, for comparing them side by side (the development page). */
-export const looks: readonly LookEntry[] = [lantern];
+export const looks: readonly LookEntry[] = [lantern, bloom];
 export const lookById = (id: string) => looks.find((look) => look.id === id);
 
-/** The look every avatar is drawn in. */
-export const currentLook: LookEntry = lantern;
+/** The look every avatar is drawn in. `#avatar-look=bloom` in the page's
+ * address, when it loads, draws with another look (for previews). */
+const asked = typeof location === "undefined" ? null : new URLSearchParams(location.hash.slice(1)).get("avatar-look");
+export const currentLook: LookEntry = (asked && lookById(asked)) || lantern;
