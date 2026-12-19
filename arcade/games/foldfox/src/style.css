@@ -963,6 +963,10 @@ button:focus-visible {
 .reward.gift-won {
   background: var(--sun);
 }
+.reward.stayed {
+  background: var(--panel);
+  color: var(--panel-ink);
+}
 .result-actions {
   display: flex;
   justify-content: center;

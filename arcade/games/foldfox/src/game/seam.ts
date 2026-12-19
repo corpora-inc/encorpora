@@ -47,8 +47,8 @@ export type ShopItem = {
 export type OfferAnswer = {
   readonly kind: Offer
   readonly outcome: ProblemOutcome
-  /** The host added time; the game names no amount. */
-  readonly moreTime: boolean
+  /** Seconds the host added to the play clock; 0 for none. The host owns the amount. */
+  readonly seconds: number
   /** A gift opened: a paper-plane start for the next run. */
   readonly gift: boolean
 }
@@ -340,8 +340,8 @@ export class Seam {
     if (this.pending !== "chest" || this.asking || this.arcade.over) return null
     this.pending = null
     const answer = await this.ask("chest")
-    if (answer.outcome === "unavailable") {
-      // Not asked: the gift stays, if problems can still be shown.
+    if (answer.outcome === "unavailable" || answer.outcome === "declined") {
+      // Nothing happened: the gift stays on the card while a problem can still be shown.
       if (!this.arcade.over && this.arcade.problems.available) this.pending = "chest"
       return answer
     }
@@ -353,21 +353,21 @@ export class Seam {
   }
 
   private async ask(kind: Offer): Promise<OfferAnswer> {
-    if (this.asking) return { kind, outcome: "unavailable", moreTime: false, gift: false }
+    if (this.asking) return { kind, outcome: "unavailable", seconds: 0, gift: false }
     this.asking = true
     let outcome: ProblemOutcome = "unavailable"
-    let moreTime = false
+    let seconds = 0
     try {
       const result = await this.arcade.problems.ask(kind)
       outcome = result.outcome
-      moreTime = result.secondsAdded > 0
+      seconds = Math.max(0, result.secondsAdded)
     } catch (error) {
       console.error(`[foldfox] the problem (${kind}) could not be asked`, error)
     } finally {
       this.asking = false
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
-    return { kind, outcome, moreTime, gift: kind === "chest" && outcome === "correct" }
+    return { kind, outcome, seconds, gift: kind === "chest" && outcome === "correct" }
   }
 
   // ─── The wardrobe ──────────────────────────────────────────────────────────

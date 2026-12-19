@@ -13,7 +13,7 @@ import { BIOME_LEN } from "../sim/track.ts"
 import { emptyCounts, World } from "../sim/world.ts"
 import { type Earn, type Piece, type Shelf, SHELVES } from "../wardrobe.ts"
 import { drawRunner, type PaperLook, paperLook } from "./art.ts"
-import { h } from "./dom.ts"
+import { gainText, h } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
 import { type OfferAnswer, type RunResult, Seam } from "./seam.ts"
@@ -432,7 +432,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (arcade.over) return
     lastAnswer = answer
     if (answer.outcome === "correct") {
-      moment("Unfolded!", "good", answer.moreTime, () => {
+      moment("Unfolded!", "good", answer.seconds, "i-unfold", () => {
         world.revive()
         crashAt = -1
         hud.classList.remove("out")
@@ -440,26 +440,28 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       })
       sound.gift()
     } else if (answer.outcome === "incorrect") {
-      moment("Good try!", "soft", answer.moreTime, () => finish("crash"))
+      moment("Good try!", "soft", answer.seconds, "i-leaf", () => finish("crash"))
       sound.gentle()
-    } else if (answer.outcome === "declined") finish("crash")
-    else moment("No problem to show right now", "soft", false, () => finish("crash"))
+    } else if (seam.canRevive()) {
+      // Declined, or not shown: nothing happened. Back to the choice, which still works.
+      showRevive()
+    } else finish("crash")
   }
 
   let momentLeft = 0
   let momentNext: (() => void) | null = null
 
   /** What a problem meant, in a word, for about a second; a tap skips it. */
-  function moment(text: string, tone: "good" | "soft", moreTime: boolean, next: () => void): void {
+  function moment(text: string, tone: "good" | "soft", seconds: number, icon: string, next: () => void): void {
     momentLeft = MOMENT
     momentNext = next
     hud.hidden = true
     const card = h(
       "button",
       { class: `moment-card ${tone}`, on: () => endMoment(), label: text },
-      h("span", { class: tone === "good" ? "moment-mark i-unfold big" : "moment-mark i-leaf big" }),
+      h("span", { class: `moment-mark ${icon} big` }),
       h("span", { class: "moment-text", text }),
-      moreTime ? h("span", { class: "more-time" }, h("span", { class: "clock-icon" }), h("span", { text: "More time!" })) : null,
+      seconds > 0 ? h("span", { class: "more-time" }, h("span", { class: "clock-icon" }), h("span", { text: gainText(seconds) })) : null,
     )
     setScreen("moment", card)
   }
@@ -524,7 +526,8 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
         r.rankUp !== null && !refresh ? h("div", { class: "reward rank-up", text: `Rank up! ×${r.rankUp + 1}` }) : null,
         r.unlocked.length > 0 ? h("div", { class: "reward unlock", text: `New: ${r.unlocked.map((p) => p.name).join(", ")}` }) : null,
         answer?.gift ? h("div", { class: "reward gift-won" }, h("span", { class: "i-plane small" }), h("span", { text: "Paper plane start next run!" })) : null,
-        answer?.moreTime ? h("div", { class: "reward time" }, h("span", { class: "clock-icon" }), h("span", { text: "More time!" })) : null,
+        answer && answer.outcome === "incorrect" ? h("div", { class: "reward stayed" }, h("span", { class: "gift-icon" }), h("span", { text: "The gift stays wrapped" })) : null,
+        answer && answer.seconds > 0 ? h("div", { class: "reward time" }, h("span", { class: "clock-icon" }), h("span", { text: `${gainText(answer.seconds)} more time` })) : null,
         h(
           "div",
           { class: "result-actions" },
@@ -556,13 +559,12 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (answer.outcome === "correct") {
       lastAnswer = answer
       sound.gift()
-      moment("Gift opened!", "good", answer.moreTime, () => showResults(true))
+      moment("Paper plane start!", "good", answer.seconds, "i-plane", () => showResults(true))
     } else if (answer.outcome === "incorrect") {
       lastAnswer = answer
       sound.gentle()
-      moment("Good try!", "soft", answer.moreTime, () => showResults(true))
-    } else if (answer.outcome === "unavailable") moment("No problem to show right now", "soft", false, () => showResults(true))
-    else showResults(true)
+      moment("The gift stays wrapped", "soft", answer.seconds, "gift-icon", () => showResults(true))
+    } else showResults(true)
   }
 
   function showEnd(): void {

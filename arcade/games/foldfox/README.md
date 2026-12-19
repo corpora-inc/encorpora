@@ -44,15 +44,16 @@ Two moments, both pauses, never mid-run:
 
 - `revive`: after a crash, once a run, "Solve one to keep running". A right
   answer unfolds the fox, then 3, 2, 1, and two seconds when nothing is solid.
-  A wrong answer is "Good try!" and the run's card. A declined one goes
-  straight to the card.
+  A wrong answer is "Good try!" and the run's card.
 - `chest`: a gift on the run's card, after the first run of a visit and then
   every third. A right answer is a paper-plane start for the next run (up to
-  three saved).
+  three saved); a wrong one, "The gift stays wrapped".
 
-Each answer gets a short in-world moment (a tap skips it). "More time!" shows
-only when the host added time. With problems off, neither is offered and the
-game is whole.
+A right or wrong answer gets a short in-world moment (a tap skips it), and
+time the host added shows as `+1:00`. Declined or not shown, nothing
+happened: the same choice comes back while the host can show a problem. The
+game draws no clock. With problems off, neither is offered and the game is
+whole.
 
 ## Files
 

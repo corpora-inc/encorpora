@@ -36,7 +36,7 @@ function fakeArcade(options: { wallet?: boolean; problems?: boolean; saves?: boo
   let revision = 0
   const arcade: Arcade = {
     game: "foldfox",
-    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false },
+    settings: { sound: false, reducedMotion: false, scheme: "dark", locale: "en-US", safeArea: { top: 0, right: 0, bottom: 0, left: 0 }, stress: false, hostClock: false },
     avatar: null,
     get clock() {
       return { remaining: 100, rate: 1, grace: state.grace }
@@ -219,15 +219,15 @@ test("carrying on: once a run, never in the grace, and only an answered problem 
   )
 })
 
-test("more time is said only when the host added some", async () => {
+test("time added is the host's amount, and none is none", async () => {
   const { seam, answers } = await ready()
   seam.startRun()
   answers.ask.push({ outcome: "correct", secondsAdded: 45 })
-  assert.equal((await seam.askRevive()).moreTime, true)
+  assert.equal((await seam.askRevive()).seconds, 45)
   seam.finishRun(ranWorld(), "crash")
   seam.startRun()
   answers.ask.push({ outcome: "correct", secondsAdded: 0 })
-  assert.equal((await seam.askRevive()).moreTime, false)
+  assert.equal((await seam.askRevive()).seconds, 0)
 })
 
 test("the gift: after the first run of a visit, then every few runs; a right answer is a paper-plane start", async () => {
@@ -255,14 +255,23 @@ test("the gift: after the first run of a visit, then every few runs; a right ans
   assert.equal(fresh.seam.save.heads, 0)
 })
 
-test("a gift the host could not show stays on the card; a wrong answer is kind and gives nothing", async () => {
-  const { seam, answers } = await ready()
+test("a gift declined or not shown stays on the card while problems can be shown; a wrong answer gives nothing", async () => {
+  const { seam, answers, state } = await ready()
   seam.startRun()
   seam.finishRun(ranWorld(), "crash")
   seam.offerAfterRun()
   answers.ask.push({ outcome: "unavailable", secondsAdded: 0 })
   assert.equal((await seam.takeGift())?.outcome, "unavailable")
   assert.equal(seam.pending, "chest")
+  answers.ask.push({ outcome: "declined", secondsAdded: 0 })
+  assert.equal((await seam.takeGift())?.outcome, "declined")
+  assert.equal(seam.pending, "chest", "declined: back where the child chose")
+  state.problems = false
+  answers.ask.push({ outcome: "declined", secondsAdded: 0 })
+  await seam.takeGift()
+  assert.equal(seam.pending, null, "no offer once problems cannot be shown")
+  state.problems = true
+  seam.pending = "chest"
   answers.ask.push({ outcome: "incorrect", secondsAdded: 0 })
   const wrong = await seam.takeGift()
   assert.equal(wrong?.gift, false)
