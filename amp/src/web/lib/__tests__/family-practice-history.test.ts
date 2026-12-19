@@ -257,3 +257,27 @@ test("nobody signed in at a child's practice address: the sign-in gate's, not a 
   await history.restoreFamilyPractice(address(`/practice/${child}`));
   expect(request).not.toHaveBeenCalled();
 });
+test("the handed child's own market keeps the device theirs; another's hands it back", async () => {
+  const handedChild = { accountId: "school:child", token: "child" };
+  for (const screen of ["market", "studio", "arcade", "arcade/blocks"]) {
+    state.student = handedChild;
+    state.handed = true;
+    state.cached = handedChild;
+    const pathname = `/learners/${child}/${screen}`;
+    await history.restoreFamilyPractice({
+      href: pathname,
+      pathname,
+      state: { key: screen },
+    });
+    expect(state.student, screen).toBe(handedChild);
+    expect(publish, screen).not.toHaveBeenCalled();
+  }
+  const other = `/learners/${FAMILY}/market`;
+  await history.restoreFamilyPractice({
+    href: other,
+    pathname: other,
+    state: { key: "other" },
+  });
+  expect(state.student).toBeNull();
+  expect(publish).toHaveBeenCalledExactlyOnceWith(parent, { handoff: true });
+});

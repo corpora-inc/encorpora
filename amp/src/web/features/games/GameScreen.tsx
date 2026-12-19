@@ -16,7 +16,7 @@ import { invalidateRewards, putSession, type RewardsOn } from "../market/api";
 import { arcadePath } from "../market/paths";
 import {
   goWithinMarket,
-  SessionStatus,
+  ClosedVisit,
   TimeLeft,
   usePageVisible,
   useMarketSession,
@@ -339,7 +339,7 @@ function GameStage({
           // away too long): the market's own line, with what opens it again.
           <div className={styles.cover}>
             <div className={styles.status}>
-              <SessionStatus view={view} />
+              <ClosedVisit view={view} />
             </div>
           </div>
         ) : null}

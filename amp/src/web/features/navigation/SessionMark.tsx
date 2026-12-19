@@ -1,29 +1,28 @@
 import { useState } from "react";
 import { signOut } from "../../auth";
 import { useAccountOnHand } from "../../lib/session";
-import { handedStudentDevice, studentSession } from "../../lib/student-device";
-import { StudentSignOut } from "../practice/StudentSignOut";
+import { studentSession } from "../../lib/student-device";
+import { FamilyWayHome } from "../practice/HandedHome";
 import styles from "./SessionMark.module.css";
 
-/** Whose school session this is, and the way out, at the bar's end on every
- * screen: a student, or staff signed in through their school (Clever). A
- * school computer is shared, so the name is always in view and Sign out is
- * one tap. Other adults' bars are unchanged; a device a parent handed to
- * their child keeps its way home. */
+/** Whose school session this is, and the way out, at the bar's end: staff
+ * signed in through their school (Clever), whose school computer is shared,
+ * see their name and Sign out there. A student's name is the bar's own
+ * (beside the logo) and their Sign out is the menu's last row, alone
+ * (founder, 2026-12-18): Sign out in the bar read as the way back to
+ * practice. A device a parent handed to their child keeps its way home.
+ * Other adults' bars are unchanged. */
 export function SessionMark({ named }: { named?: string | null }) {
   const account = useAccountOnHand();
   const [busy, setBusy] = useState(false);
-  // A student's way out holds its place from the first paint, before (or
-  // without) their account: their session is on this device already.
+  // A handed device's way home holds its place from the first paint,
+  // before (or without) the child's account: their session is on this
+  // device already.
   const student = !!studentSession();
   const kind = account?.account.kind ?? (student ? "student" : undefined);
-  if (kind !== "student" && kind !== "provider") return null;
-  if (kind === "student" && handedStudentDevice())
-    return <StudentSignOut inBar />;
-  const name =
-    kind === "student"
-      ? account?.learners[0]?.name
-      : account?.account.displayName;
+  if (kind === "student") return <FamilyWayHome inBar />;
+  if (kind !== "provider") return null;
+  const name = account?.account.displayName;
   // Named once: not again when the bar already shows it at the start.
   const shown = name && name !== named ? name : null;
   return (
@@ -40,7 +39,6 @@ export function SessionMark({ named }: { named?: string | null }) {
         title={name ? `Sign out ${name}` : "Sign out"}
         disabled={busy}
         aria-busy={busy || undefined}
-        data-student-sign-out={kind === "student" ? "" : undefined}
         data-session-sign-out=""
         onClick={() => {
           setBusy(true);

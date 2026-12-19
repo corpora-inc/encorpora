@@ -14,6 +14,10 @@ type ShellSlots = {
   setDrawerOpen: (open: boolean) => void;
   tools: HTMLElement | null;
   setTools: (element: HTMLElement | null) => void;
+  /** The bar's end on the market's screens: the time left and the one way
+   * back to practice (features/market/session.tsx). Null elsewhere. */
+  marketEnd: HTMLElement | null;
+  setMarketEnd: (element: HTMLElement | null) => void;
   drawerSettings: HTMLElement | null;
   setDrawerSettings: (element: HTMLElement | null) => void;
   /** Under the drawer's destinations: what the screen can do that is not a
@@ -31,6 +35,8 @@ export const useShellSlots = create<ShellSlots>()((set) => ({
   setDrawerOpen: (drawerOpen) => set({ drawerOpen }),
   tools: null,
   setTools: (tools) => set({ tools }),
+  marketEnd: null,
+  setMarketEnd: (marketEnd) => set({ marketEnd }),
   drawerSettings: null,
   setDrawerSettings: (drawerSettings) => set({ drawerSettings }),
   drawerActions: null,

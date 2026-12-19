@@ -780,7 +780,8 @@ test(
         assert.equal(back.json().balance, 585, "hidden time is free");
         // Everyone reads the same bank while the session is open.
         assert.equal((await state(maya.learnerId, maya.parent)).balance, 585);
-        // Save time: 8 s more in the studio, then nothing more is spent.
+        // The way back to practice ("Earn more"): 8 s more in the studio,
+        // then nothing more is spent.
         await ago(maya.learnerId, 8);
         const saved = await save(maya.learnerId, mayaToken);
         assert.equal(saved.statusCode, 200, saved.body);
@@ -1643,6 +1644,11 @@ test(
         const balance = async () =>
           (await state(ana.learnerId, ana.parent)).balance;
         assert.equal(await balance(), 900);
+        // The words of the market's way back to practice reach the page
+        // as the learner's values say (`copy.backToPractice`).
+        assert.deepEqual((await state(ana.learnerId, ana.parent)).copy, {
+          backToPractice: "Earn more",
+        });
         await assignRewardPolicy(db, { classId: ana.classId }, "coins-v1");
         const coins = await state(ana.learnerId, ana.parent);
         assert.equal(coins.policy, "coins-v1");

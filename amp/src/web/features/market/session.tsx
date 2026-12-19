@@ -1,9 +1,11 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { Link, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AppError } from "../../lib/AppError";
 import { sessionOptions } from "../../lib/query";
 import { useSession } from "../../lib/session";
+import { useShellSlots } from "../../lib/shell-slots";
 import { closeTo, previousEntry, stepTo } from "../../lib/return-to";
 import { Button, buttonClass } from "../../ui/Button";
 import { Dialog } from "../../ui/Dialog";
@@ -280,18 +282,23 @@ export function RewardsOffNotice({ practice }: { practice: string }) {
 }
 
 /**
- * The market's one status line, in the same place on every screen of it:
- * the time left here, counted calmly, and "Save time", always there.
- * With no session (it closed while the page was away), what opens one.
- * When time runs out, "Time's up", kindly, and back to practice with the
- * learner's place kept.
+ * The end of the app's bar on every screen of the market (the hub, the
+ * studio, the arcade), and nothing in the screen's own content: the time
+ * left here, counted calmly, and the one way back to practice (founder,
+ * 2026-12-18). Its words are the learner's values' (`copy.backToPractice`,
+ * "Earn more" unless an experiment says otherwise); it ends the visit and
+ * returns to the problem that was open, the rest of the bank kept. With no
+ * visit (it closed while the page was away), the screen says why in an
+ * overlay with the step that works. When time runs out, "Time's up",
+ * kindly, and back to practice with the learner's place kept.
  */
-export function SessionStatus({ view }: { view: MarketView }) {
+export function MarketBar({ view }: { view: MarketView }) {
   const router = useRouter();
   const session = useSession();
   const client = useQueryClient();
   const errors = useErrorToast();
-  const { learnerId, practice, on, open, left } = view;
+  const slot = useShellSlots((state) => state.marketEnd);
+  const { learnerId, practice, on, open } = view;
   const back = () => closeTo(router, practice, practice);
   const save = useMutation({
     mutationFn: () => endSession(session, learnerId),
@@ -301,6 +308,93 @@ export function SessionStatus({ view }: { view: MarketView }) {
     },
     onError: (error) => errors.report(error, "save your time"),
   });
+  // Rewards turned off under the page: the screen says so, with its one
+  // way back, and the bar's end is empty.
+  if (!on) return null;
+  const wordsId = `${learnerId}-back-words`;
+  const end = (
+    <div className={styles.barEnd} data-market-bar>
+      <span
+        className={styles.barTime}
+        // Held in place, unseen, while no visit runs: opening one moves
+        // nothing.
+        data-market-time={open ? "" : "none"}
+        aria-hidden={open ? undefined : true}
+      >
+        {open && view.left ? (
+          <TimeLeft view={view} />
+        ) : (
+          <Countdown seconds={0} label="Time left" />
+        )}
+      </span>
+      <Button
+        variant="primary"
+        className={styles.barButton}
+        aria-busy={save.isPending || undefined}
+        aria-describedby={wordsId}
+        data-market-back
+        onClick={() => {
+          if (save.isPending) return;
+          // No visit to end: straight back to practice.
+          if (open) save.mutate();
+          else back();
+        }}
+      >
+        {on.copy.backToPractice}
+      </Button>
+      {/* What the button does, for a screen reader: no number that ticks. */}
+      <span id={wordsId} className={styles.hiddenWords}>
+        Ends market time and goes back to math. What is left stays in the bank.
+      </span>
+    </div>
+  );
+  return (
+    <>
+      {slot ? createPortal(end, slot) : null}
+      <TimeUpNote view={view} />
+      {/* Leaving for practice: the visit's end is not news to show. */}
+      <ClosedNote view={view} leaving={save.isPending || save.isSuccess} />
+      {errors.toast}
+    </>
+  );
+}
+
+/** No visit open on a screen of the market, and not because time ran out
+ * (that is "Time's up"): an overlay says why, with the one step that
+ * works. Closing it goes back to practice. */
+function ClosedNote({ view, leaving }: { view: MarketView; leaving: boolean }) {
+  const router = useRouter();
+  const { practice, on, open } = view;
+  const back = () => closeTo(router, practice, practice);
+  const reopen = useReopen(view);
+  const timeUp =
+    !!on && !open && (on.ended === "bank" || on.ended === "daily-limit");
+  const shown = !!on && !open && !timeUp && !leaving;
+  return (
+    <>
+      <Dialog open={shown} onOpenChange={back} title="Market">
+        <div className={styles.closed} data-market-closed>
+          {on ? (
+            <GateLine
+              state={on}
+              practice={practice}
+              opening={reopen.opening}
+              onOpen={reopen.open}
+            />
+          ) : null}
+        </div>
+      </Dialog>
+      {reopen.toast}
+    </>
+  );
+}
+
+/** Opens the market again from a screen of it. */
+function useReopen(view: MarketView) {
+  const session = useSession();
+  const client = useQueryClient();
+  const errors = useErrorToast();
+  const { learnerId } = view;
   const reopen = useMutation({
     mutationFn: () => startSession(session, learnerId, view.activity),
     onSuccess: (reply) => putSession(client, session, learnerId, reply),
@@ -309,52 +403,36 @@ export function SessionStatus({ view }: { view: MarketView }) {
       void invalidateRewards(client, session, learnerId);
     },
   });
+  return {
+    opening: reopen.isPending,
+    open: () => {
+      if (!reopen.isPending) reopen.mutate();
+    },
+    toast: errors.toast,
+  };
+}
+
+/**
+ * A game's page, when its visit closed under it (time's up, ended
+ * elsewhere, away too long): the market's line over the game, with what
+ * opens it again. The game's own bar keeps the time and its ✕.
+ */
+export function ClosedVisit({ view }: { view: MarketView }) {
+  const reopen = useReopen(view);
+  const { on, practice } = view;
   if (!on) return <RewardsOffNotice practice={practice} />;
-  const saveId = `${learnerId}-save-words`;
-  const saveButton = (
-    <Button
-      variant="secondary"
-      aria-busy={save.isPending || undefined}
-      aria-describedby={saveId}
-      onClick={() => {
-        if (!save.isPending) save.mutate();
-      }}
-    >
-      Save time
-    </Button>
-  );
-  // What the button does, for a screen reader: no number that ticks.
-  const saveWords = (
-    <span id={saveId} className={styles.hiddenWords}>
-      Ends market time and goes back to math. What is left stays in the bank.
-    </span>
-  );
   return (
     <>
-      <section
-        className={styles.status}
-        aria-label="Market"
-        data-session-status
-      >
-        {open ? (
-          <div className={styles.sessionRow}>
-            <TimeLeft view={view} />
-            {saveButton}
-            {saveWords}
-          </div>
-        ) : (
-          <Gate
-            state={on}
-            practice={practice}
-            opening={reopen.isPending}
-            onOpen={() => {
-              if (!reopen.isPending) reopen.mutate();
-            }}
-          />
-        )}
+      <section className={styles.status} aria-label="Market" data-closed-visit>
+        <GateLine
+          state={on}
+          practice={practice}
+          opening={reopen.opening}
+          onOpen={reopen.open}
+        />
       </section>
       <TimeUpNote view={view} />
-      {errors.toast}
+      {reopen.toast}
     </>
   );
 }
@@ -432,7 +510,7 @@ export function Countdown({
 }
 
 /** No session: open one, or what opens one. Each with a step that works. */
-function Gate({
+function GateLine({
   state,
   practice,
   opening,

@@ -5,7 +5,8 @@ import type { SignedInMe } from "../../account/contracts";
 import { gateContinuation } from "../lib/funded-entry";
 import { authStep, type AuthSearch } from "./auth-links";
 import { meOptions, queryClient, sessionOptions } from "../lib/query";
-import { studentSession } from "../lib/student-device";
+import { handedStudentDevice, studentSession } from "../lib/student-device";
+import { loadHandedHome } from "../features/practice/HandedHome";
 import { nativeRuntime } from "../native-runtime";
 import { studentPracticeHref } from "../features/profiles/practice-mode";
 import { RETURN_LIMIT } from "../features/spaces/returns";
@@ -95,6 +96,12 @@ export const returnSearchShape = {
 export async function knowStudentFirst() {
   const student = studentSession();
   if (!student) return;
+  // A handed device's way home paints with the bar (its own chunk).
+  const home =
+    handedStudentDevice() &&
+    loadHandedHome().catch((error: unknown) =>
+      logAhead("The family's way home didn't load ahead", error),
+    );
   await queryClient
     .ensureQueryData(meOptions(student))
     .catch((error: unknown) =>
@@ -103,6 +110,7 @@ export async function knowStudentFirst() {
         error,
       ),
     );
+  await home;
 }
 
 /** A device this screen isn't for: one hop to the device's own home. */

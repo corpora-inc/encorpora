@@ -34,7 +34,7 @@ import {
 import { PRACTICE_FROM } from "../market/paths";
 import {
   RewardsOffNotice,
-  SessionStatus,
+  MarketBar,
   ToMarket,
   useMarketSession,
 } from "../market/session";
@@ -80,8 +80,9 @@ function tilesFor(slot: Slot, prices: ReadonlyMap<string, Price>): Tile[] {
  * the learner's avatar on a stage, a tab for each slot, and the items. Any
  * item can be tried on for free; buying and wearing happen while the market
  * is open, and the server decides each one (the price in seconds, the bank,
- * what is owned). Time here spends the bank at the studio's rate. "Save my
- * time" returns to practice, the learner's place kept.
+ * what is owned). Time here spends the bank at the studio's rate. The app
+ * bar's way back to practice ("Earn more", `MarketBar`) returns there, the
+ * learner's place kept.
  */
 export function StudioScreen() {
   const params = useParams({ strict: false }) as {
@@ -225,7 +226,7 @@ export function StudioScreen() {
         subtitle={shownWords(view.left?.bank ?? on.balance, on.display)}
         actions={<ToMarket view={view} />}
       />
-      <SessionStatus view={view} />
+      <MarketBar view={view} />
       {/* Phones: the stage, the chosen item and the kinds stay pinned under
           the app's bar while only the shelf scrolls. Wider: the stage holds
           one side at full height, the shelf the other. Studio.module.css. */}
@@ -419,8 +420,9 @@ function Action({
   let step;
   if (!item)
     step = <p className={styles.note}>Pick one to try on</p>;
-  else if (!marketOpen)
-    step = <p className={styles.note}>Opens with the market</p>;
+  // No visit: the market's overlay says so over the studio, so the step
+  // holds its one empty line, and opening the market moves nothing.
+  else if (!marketOpen) step = <p className={styles.note}> </p>;
   else if (worn?.id === item.id)
     step = isRequired(slot) ? (
       <p className={styles.note}>Wearing now</p>

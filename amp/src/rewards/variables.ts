@@ -21,6 +21,7 @@
  *
  * `npm run rewards:variables` prints this registry as a table.
  */
+import { backToPracticeWords } from "./copy.js";
 
 /** Unit conversions, the only bare numbers the economy's code may use. */
 export const SECONDS_PER_MINUTE = 60;
@@ -335,6 +336,16 @@ const definitions = {
     max: 100,
     inEffect: true,
     description: "Points or coins shown for each second in the bank.",
+  },
+  "copy.backToPractice": {
+    type: "choice",
+    unit: "choice",
+    setBy: "experiment",
+    allowed: backToPracticeWords,
+    default: "Earn more",
+    inEffect: true,
+    description:
+      "The words on the market's way back to practice, at the bar's end: it ends the visit and keeps the rest of the bank.",
   },
   "games.problemsAllowed": {
     type: "boolean",
