@@ -39,6 +39,10 @@ import styles from "./Game.module.css";
  * "Games"): AMP's bar (the time left by the server's meter, pause, sound,
  * and one ✕ back to the arcade) and the game's frame filling the rest.
  *
+ * A landscape game on an upright phone is drawn a quarter turn round,
+ * filling the phone, its bar turned with it (Game.module.css): the child
+ * turns the phone. Practice's problem over it opens upright, over the page.
+ *
  * The frame is the kit's (`mountGame`): sandboxed with an opaque origin,
  * its files served by AMP under a policy that keeps it off the network.
  * Its session is the kit's (`createSession`) with AMP's services
@@ -101,6 +105,8 @@ function GameStage({
     held: meterHeld,
   });
   const frame = useRef<HTMLDivElement>(null);
+  // The turned screen holds AMP's own sheets over the game.
+  const [screen, setScreen] = useState<HTMLDivElement | null>(null);
   const kit = useRef<ArcadeSession | null>(null);
 
   // What the kit's callbacks read now, not as they were at mount.
@@ -266,99 +272,109 @@ function GameStage({
       className={styles.game}
       data-game-page={game.id}
       data-phase={phase}
-      // The game's declared orientation, for the page to act on: phones
-      // are portrait-only in AMP, and a landscape game's answer is not
-      // chosen yet (docs/rewards.md, "Known limits").
+      // The game's declared orientation: on an upright phone a landscape
+      // game's screen is turned (Game.module.css, docs/rewards.md "A
+      // game's page").
       data-orientation={manifest.orientation}
     >
-      <div className={styles.bar} role="group" aria-label="Game" data-game-bar>
-        <div className={styles.time}>
-          {open && view.left ? <TimeLeft view={view} /> : null}
+      <div className={styles.screen} ref={setScreen} data-game-screen>
+        <div
+          className={styles.bar}
+          role="group"
+          aria-label="Game"
+          data-game-bar
+        >
+          <div className={styles.time}>
+            {open && view.left ? <TimeLeft view={view} /> : null}
+          </div>
+          <div className={styles.controls}>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label={held ? "Play" : "Pause"}
+              data-game-pause
+              disabled={phase !== "playing"}
+              onClick={() => setHeld((was) => !was)}
+            >
+              {held ? <PlayGlyph /> : <PauseGlyph />}
+            </button>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label="Sound"
+              aria-pressed={sound.on}
+              data-game-sound
+              onClick={() => sound.set(!sound.on)}
+            >
+              {sound.on ? <SoundGlyph /> : <MutedGlyph />}
+            </button>
+            <button
+              type="button"
+              className={styles.control}
+              aria-label="Close"
+              data-game-close
+              onClick={toArcade}
+            >
+              <CloseGlyph />
+            </button>
+          </div>
         </div>
-        <div className={styles.controls}>
-          <button
-            type="button"
-            className={styles.control}
-            aria-label={held ? "Play" : "Pause"}
-            data-game-pause
-            disabled={phase !== "playing"}
-            onClick={() => setHeld((was) => !was)}
-          >
-            {held ? <PlayGlyph /> : <PauseGlyph />}
-          </button>
-          <button
-            type="button"
-            className={styles.control}
-            aria-label="Sound"
-            aria-pressed={sound.on}
-            data-game-sound
-            onClick={() => sound.set(!sound.on)}
-          >
-            {sound.on ? <SoundGlyph /> : <MutedGlyph />}
-          </button>
-          <button
-            type="button"
-            className={styles.control}
-            aria-label="Close"
-            data-game-close
-            onClick={toArcade}
-          >
-            <CloseGlyph />
-          </button>
-        </div>
-      </div>
-      <div className={styles.stage}>
-        <div ref={frame} className={styles.frame} />
-        {phase === "loading" ? (
-          <div className={styles.cover}>
-            <Loading />
-          </div>
-        ) : null}
-        {phase === "failed" ? (
-          <div className={styles.cover} data-game-failed>
-            <p className={styles.coverLine}>This game didn’t start.</p>
-            <Button variant="primary" onClick={toArcade}>
-              Arcade
-            </Button>
-          </div>
-        ) : null}
-        {held && phase === "playing" ? (
-          <div
-            className={styles.held}
-            data-game-held
-            data-scrim=""
-            ref={scrimRef}
-          >
-            <Button variant="primary" onClick={() => setHeld(false)}>
-              Play
-            </Button>
-          </div>
-        ) : null}
-        {!open && on ? (
-          // The visit closed under the page (time's up, saved elsewhere,
-          // away too long): the market's own line, with what opens it again.
-          <div className={styles.cover}>
-            <div className={styles.status}>
-              <ClosedVisit view={view} />
+        <div className={styles.stage}>
+          <div ref={frame} className={styles.frame} />
+          {phase === "loading" ? (
+            <div className={styles.cover}>
+              <Loading />
             </div>
-          </div>
-        ) : null}
-      </div>
-      <Dialog
-        open={!!asking}
-        onOpenChange={() => answerSpend(false)}
-        title={`Spend ${display ? shownWords(price, display) : ""}?`}
-      >
-        <div className={styles.ask}>
-          <Button variant="primary" onClick={() => answerSpend(true)}>
-            Spend
-          </Button>
-          <Button variant="secondary" onClick={() => answerSpend(false)}>
-            Not now
-          </Button>
+          ) : null}
+          {phase === "failed" ? (
+            <div className={styles.cover} data-game-failed>
+              <p className={styles.coverLine}>This game didn’t start.</p>
+              <Button variant="primary" onClick={toArcade}>
+                Arcade
+              </Button>
+            </div>
+          ) : null}
+          {held && phase === "playing" ? (
+            <div
+              className={styles.held}
+              data-game-held
+              data-scrim=""
+              ref={scrimRef}
+            >
+              <Button variant="primary" onClick={() => setHeld(false)}>
+                Play
+              </Button>
+            </div>
+          ) : null}
+          {!open && on ? (
+            // The visit closed under the page (time's up, saved elsewhere,
+            // away too long): the market's own line, with what opens it again.
+            <div className={styles.cover}>
+              <div className={styles.status}>
+                <ClosedVisit view={view} />
+              </div>
+            </div>
+          ) : null}
         </div>
-      </Dialog>
+        <Dialog
+          open={!!asking}
+          onOpenChange={() => answerSpend(false)}
+          title={`Spend ${display ? shownWords(price, display) : ""}?`}
+          // Asked inside the game's screen: turned with it.
+          container={screen}
+        >
+          <div className={styles.ask}>
+            <Button variant="primary" onClick={() => answerSpend(true)}>
+              Spend
+            </Button>
+            <Button variant="secondary" onClick={() => answerSpend(false)}>
+              Not now
+            </Button>
+          </div>
+        </Dialog>
+      </div>
       {problem ? (
+        // Over the page, never turned: a problem is read upright.
         <PracticeProblemOverlay
           learnerId={learnerId}
           context={{
@@ -383,11 +399,12 @@ function bankLeft(on: RewardsOn): number {
 /** The device's notch and home bar, where they reach the game's frame:
  * the frame runs to the screen's sides and bottom, under AMP's bar. A
  * framed game reads zero for `env(safe-area-inset-*)`; these are the real
- * numbers. */
+ * numbers, at the screen's own sides (turned with it: the notch of an
+ * upright phone is a turned screen's left). */
 function safeArea(frame: HTMLElement): Insets {
   const probe = document.createElement("div");
   probe.className = styles.insets!;
-  frame.ownerDocument.body.append(probe);
+  frame.append(probe);
   const style = getComputedStyle(probe);
   const px = (value: string) => Math.max(0, Number.parseFloat(value) || 0);
   const insets = {
