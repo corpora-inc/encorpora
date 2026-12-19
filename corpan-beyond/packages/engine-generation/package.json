@@ -1,0 +1,20 @@
+{
+  "name": "@corpan-beyond/engine-generation",
+  "private": true,
+  "version": "0.1.0",
+  "description": "E14 generate-and-select: deterministic QA gates (known-word constraint, level gate, custom predicates) that nothing generated ships around, plus the per-language eval harness and clearance rule",
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": {
+    "tsc": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@corpan-beyond/schema": "0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.0"
+  }
+}
