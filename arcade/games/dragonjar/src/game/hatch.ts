@@ -112,6 +112,11 @@ export class Hatch {
     return peak * (1 - ease(clamp01((u - 0.7) / 0.9)))
   }
 
+  /** A tap skips it only once the dragon is out: a tap already on its way as the eggs met must not throw the moment away. */
+  get skippable(): boolean {
+    return !this.done && this.t >= this.burstAt + (this.calm ? 0.2 : 0.5)
+  }
+
   skip(world: HatchWorld): void {
     if (this.done) return
     if (!this.roared) {

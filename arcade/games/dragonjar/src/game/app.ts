@@ -976,7 +976,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   const skipHatch = (): boolean => {
     const r = run
     if (!r || screen !== "play" || menuOpen || arcade.paused || !r.scene.busy) return false
-    r.scene.skipHatch()
+    if (r.scene.hatch?.skippable) r.scene.skipHatch()
     return true
   }
   canvas.addEventListener("pointerdown", (event) => {
