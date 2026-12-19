@@ -48,7 +48,9 @@ function measures(outfit: Outfit) {
   const neck = hip + 0.355 * t;
   const head = neck + 0.015 + 0.15 * k;
   const flat = new Set(["buzz", "crop", "headscarf"]);
-  const top = head + hr * (flat.has(outfit.hair.art.shape) ? 1.02 : 1.1);
+  const hat: Record<string, number> = { beanie: 0.45, cap: 0.3, "flower-crown": 0.15, headphones: 0.2, wizard: 1.3, tiara: 0.4 };
+  const worn = outfit.headwear ? (hat[outfit.headwear.art.shape] ?? 0) : 0;
+  const top = Math.max(head + hr * (flat.has(outfit.hair.art.shape) ? 1.02 : 1.1), worn ? crown(outfit, head, hr) + hr * worn : 0);
   return { b, h, t, hr, older, hip, knee: hip - 0.22 * legs, ankle: hip - 0.42 * legs, shoulder: hip + 0.305 * t, neck, head, top, waist: 0.134 + 0.056 * b };
 }
 
@@ -156,8 +158,6 @@ function hair(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number
   const b = (x: number, y: number, rx: number, ry: number) => blob(c, p, s, x, y, rx, ry, color);
   if (!front) {
     if (shape === "straight" || shape === "wavy") b(0, head - 0.12, R * 1.08, R * 1.15);
-    if (shape === "locs" || shape === "braids")
-      for (let i = -3; i <= 3; i++) limb(c, p, s, i * 0.05, head, i * 0.06, head - 0.34, 0.024, 0.02, color);
     if (shape === "ponytail") limb(c, p, s, 0.12, head + 0.05, 0.2, head - 0.25, 0.05, 0.03, color);
     if (shape === "headscarf") b(0, head - 0.02, R * 1.24, R * 1.22);
     if (shape === "afro") b(0, head + 0.04, R * 1.45, R * 1.3);
@@ -293,6 +293,156 @@ function torso(c: C, p: P, s: (v: number) => number, m: ReturnType<typeof measur
   path();
   c.fillStyle = g;
   c.fill();
+  return path;
+}
+
+/** A stroke through world points. */
+function wline(c: C, p: P, s: (v: number) => number, pts: [number, number][], color: string, width: number, alpha = 1) {
+  c.beginPath();
+  for (const [i, [x, y]] of pts.entries()) {
+    const [px, py] = p(x, y);
+    if (i === 0) c.moveTo(px, py);
+    else c.lineTo(px, py);
+  }
+  c.strokeStyle = color;
+  c.globalAlpha = alpha;
+  c.lineWidth = Math.max(1, s(width));
+  c.lineCap = "round";
+  c.lineJoin = "round";
+  c.stroke();
+  c.globalAlpha = 1;
+}
+
+/** A world-space glow, added over what is there. */
+function wglow(c: C, p: P, s: (v: number) => number, x: number, y: number, r: number, color: string, strength: number) {
+  const [px, py] = p(x, y);
+  const g = c.createRadialGradient(px, py, 0, px, py, s(r));
+  g.addColorStop(0, color);
+  g.addColorStop(1, "rgba(0,0,0,0)");
+  c.save();
+  c.globalCompositeOperation = "lighter";
+  c.globalAlpha = strength;
+  c.fillStyle = g;
+  c.fillRect(px - s(r), py - s(r), s(r) * 2, s(r) * 2);
+  c.restore();
+}
+
+/** Where a hat sits: the top of the hair, which big hair raises. */
+function crown(outfit: Outfit, head: number, hr: number) {
+  const lift: Record<string, number> = { afro: 0.42, coils: 0.14, puffs: 0.06, bun: 0.12, headscarf: 0.1, buzz: 0, crop: 0.04 };
+  return head + hr * (1 + (lift[outfit.hair.art.shape] ?? 0.08));
+}
+
+/** Braids or locs: strands hanging from the scalp past the shoulders,
+ * in front of them at the sides. */
+function strands(c: C, outfit: Outfit, p: P, s: (v: number) => number, head: number, R: number, front: boolean) {
+  const { main: color, accent } = outfit.hair.art.colors;
+  const braid = outfit.hair.art.shape === "braids";
+  const w = braid ? 0.022 : 0.028;
+  const ks = front ? [-1.02, -0.86, 0.86, 1.02] : [-0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75];
+  for (const k of ks) {
+    const x0 = k * R * (front ? 0.95 : 1.1);
+    const x1 = k * R * (front ? 1.12 : 1.3);
+    const y0 = head + (front ? 0.02 : 0.05);
+    const y1 = head - R * (front ? 2.1 : 1.9);
+    limb(c, p, s, x1, y1, x0, y0, w * 0.9, w, color);
+    // Plaits or soft bands down each strand.
+    const steps = braid ? 9 : 5;
+    for (let i = 1; i < steps; i++) {
+      const f = i / steps;
+      const x = x0 + (x1 - x0) * f;
+      const y = y0 + (y1 - y0) * f;
+      if (braid) wline(c, p, s, [[x - w * 0.8, y + w * 0.5], [x, y - w * 0.2], [x + w * 0.8, y + w * 0.5]], tint(color, 0.45), w * 0.3, 0.7);
+      else wline(c, p, s, [[x - w * 0.7, y + w * 0.15], [x + w * 0.7, y - w * 0.15]], tint(color, 0.3), w * 0.25, 0.45);
+    }
+    if (front && accent && outfit.hair.art.trim !== "none") {
+      if (outfit.hair.art.glow > 0) wglow(c, p, s, x1, y1 - 0.01, 0.05, accent, 0.7);
+      blob(c, p, s, x1, y1 - 0.01, 0.017, 0.017, accent);
+    }
+  }
+}
+
+/** The top's own marks, inside its outline: stripes, bands, pocket,
+ * strings, star, buttons, zip and piping, stars. */
+function topDetails(c: C, outfit: Outfit, p: P, s: (v: number) => number, m: ReturnType<typeof measures>, body: () => void) {
+  const { shape, trim, glow: lit } = outfit.top.art;
+  const { main, second = main, accent = second } = outfit.top.art.colors;
+  const top = m.hip + 0.36 * m.t;
+  const w = 0.16 + 0.06 * m.b;
+  c.save();
+  body();
+  c.clip();
+  if (trim === "stripes" && shape === "tee")
+    for (let i = 0; i < 5; i++) {
+      const y = m.hip + (0.04 + i * 0.065) * m.t;
+      wline(c, p, s, [[-w * 1.2, y], [w * 1.2, y]], second, 0.03);
+    }
+  if (shape === "puffer")
+    for (let i = 1; i < 5; i++) {
+      const y = m.hip - 0.06 + i * ((top - m.hip + 0.06) / 5);
+      wline(c, p, s, [[-w * 1.2, y + 0.008], [w * 1.2, y + 0.008]], tint(main, -0.3), 0.012, 0.6);
+      wline(c, p, s, [[-w * 1.2, y - 0.01], [w * 1.2, y - 0.01]], tint(main, 0.35), 0.01, 0.4);
+    }
+  if (shape === "hoodie") {
+    const [px, py] = p(-0.085, m.hip + 0.08 * m.t);
+    c.fillStyle = tint(main, -0.12);
+    c.beginPath();
+    c.roundRect(px, py, s(0.17), s(0.08), s(0.025));
+    c.fill();
+    for (const x of [-0.035, 0.035]) wline(c, p, s, [[x, top - 0.02], [x * 1.1, top - 0.12]], second, 0.008);
+  }
+  if (shape === "varsity") {
+    const [sx, sy] = p(-0.07, m.hip + 0.25 * m.t);
+    c.fillStyle = accent;
+    c.beginPath();
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = s(i % 2 ? 0.016 : 0.036);
+      c.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+    }
+    c.fill();
+    for (let i = 0; i < 4; i++) blob(c, p, s, 0.012, m.hip + (0.06 + i * 0.07) * m.t, 0.007, 0.007, second);
+    wline(c, p, s, [[-w * 1.2, m.hip - 0.045], [w * 1.2, m.hip - 0.045]], accent, 0.012);
+  }
+  if (shape === "jacket" || shape === "puffer") wline(c, p, s, [[0, top], [0, m.hip - 0.08]], shape === "jacket" ? second : accent, 0.007);
+  if (trim === "piping")
+    for (const x of [-0.07, 0.07]) {
+      if (lit > 0) wglow(c, p, s, x, (top + m.hip) / 2, 0.08, accent, 0.4);
+      wline(c, p, s, [[x, top - 0.02], [x * 1.1, m.hip - 0.08]], accent, 0.007);
+    }
+  if (trim === "stars")
+    for (const [x, y] of [[-0.08, 0.22], [0.06, 0.12], [-0.03, 0.05], [0.09, 0.27]] as [number, number][]) {
+      const [sx, sy] = p(x, m.hip + y * m.t);
+      c.fillStyle = accent;
+      c.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5;
+        const r = s(i % 2 ? 0.006 : 0.014);
+        c.lineTo(sx + Math.cos(a) * r, sy + Math.sin(a) * r);
+      }
+      c.fill();
+    }
+  // The hem.
+  wline(c, p, s, [[-w * 1.2, m.hip - 0.062], [w * 1.2, m.hip - 0.062]], tint(shape === "varsity" ? second : main, -0.18), 0.022);
+  c.restore();
+}
+
+/** Shoes: the upper in its colour, the sole, a boot's shaft, an accent. */
+function shoe(c: C, outfit: Outfit, p: P, s: (v: number) => number, x: number, m: ReturnType<typeof measures>) {
+  const { shape, trim, glow: lit } = outfit.shoes.art;
+  const { main, second = main, accent = second } = outfit.shoes.art.colors;
+  const tall = shape === "boots" || shape === "high-tops";
+  if (tall) limb(c, p, s, x, DAIS + 0.04, x, m.ankle + (shape === "boots" ? 0.075 : 0.045), 0.05, 0.046, main);
+  if (shape === "boots") blob(c, p, s, x, m.ankle + 0.075, 0.05, 0.016, trim === "sparkle" ? accent : "#f1e4cc");
+  const sole = shape === "boots" ? second : shape === "runners" ? accent : "#f4f0e8";
+  blob(c, p, s, x, DAIS + 0.014, 0.064, 0.02, sole);
+  blob(c, p, s, x, DAIS + 0.038, 0.06, 0.036, main);
+  if (shape === "high-tops") blob(c, p, s, x - Math.sign(x) * 0.022, m.ankle + 0.02, 0.014, 0.014, accent);
+  if (shape === "sneakers" || shape === "high-tops" || shape === "runners") wline(c, p, s, [[x - 0.02, DAIS + 0.055], [x + 0.02, DAIS + 0.055]], shape === "sneakers" ? tint(main, -0.25) : second, 0.007);
+  if (trim === "piping" || trim === "sparkle") {
+    if (lit > 0) wglow(c, p, s, x, DAIS + 0.04, 0.07, accent, 0.45);
+    wline(c, p, s, [[x - 0.05, DAIS + 0.03], [x + 0.05, DAIS + 0.045]], accent, 0.007);
+  }
 }
 
 function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath: number) {
@@ -300,7 +450,6 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
   const skin = outfit.skin.art.colors.main;
   const top = outfit.top.art.colors.main;
   const bottom = outfit.bottom.art.colors.main;
-  const shoes = outfit.shoes.art.colors.main;
   const legX = 0.064 + 0.03 * m.b;
   // A soft contact shadow.
   const [sx, sy] = p(0, DAIS);
@@ -312,7 +461,19 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
   c.ellipse(sx, sy, s(0.3), s(0.07), 0, 0, Math.PI * 2);
   c.fill();
   const head = m.head + breath;
+  const strung = outfit.hair.art.shape === "braids" || outfit.hair.art.shape === "locs";
+  if (outfit.accessory?.art.shape === "wings") {
+    const { main, second = main } = outfit.accessory.art.colors;
+    for (const side of [-1, 1]) {
+      c.globalAlpha = 0.85;
+      blob(c, p, s, side * 0.2, m.shoulder + 0.06, 0.15, 0.1, main, side * -0.5);
+      blob(c, p, s, side * 0.17, m.shoulder - 0.1, 0.1, 0.065, second, side * 0.45);
+      c.globalAlpha = 1;
+    }
+    if (outfit.accessory.art.glow > 0) wglow(c, p, s, 0, m.shoulder, 0.3, main, 0.3);
+  }
   hair(c, outfit, p, s, head, false, m.hr);
+  if (strung) strands(c, outfit, p, s, head, m.hr, false);
   // Legs: trousers, shorts or a skirt over skin.
   const legShape = outfit.bottom.art.shape;
   for (const side of [-1, 1]) {
@@ -320,7 +481,7 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
     limb(c, p, s, x, m.ankle, x, m.hip, 0.044 + 0.012 * m.b, 0.064 + 0.03 * m.b, skin);
     if (legShape === "shorts") limb(c, p, s, x, m.knee + 0.06, x, m.hip, 0.07, 0.078 + 0.03 * m.b, bottom);
     else if (legShape !== "skirt") limb(c, p, s, x, m.ankle + 0.03, x, m.hip, 0.05 + 0.012 * m.b, 0.074 + 0.03 * m.b, bottom);
-    blob(c, p, s, x, DAIS + 0.035, 0.06, 0.04, shoes);
+    shoe(c, outfit, p, s, x, m);
   }
   if (legShape === "skirt") {
     const [l, t1] = p(-m.waist - 0.01, m.hip + 0.02);
@@ -339,19 +500,40 @@ function drawChild(c: C, outfit: Outfit, p: P, s: (v: number) => number, breath:
   // Arms behind the body's edge, then the torso.
   const shoulderX = 0.148 + 0.055 * m.b + 0.012 * m.older;
   const arm = 0.355 * m.t + 0.03;
+  const topArt = outfit.top.art;
+  const long = topArt.shape !== "tee";
+  const sleeve = topArt.shape === "varsity" ? (topArt.colors.second ?? top) : top;
+  const cuff = topArt.trim === "piping" ? (topArt.colors.accent ?? top) : topArt.shape === "varsity" ? top : tint(top, -0.15);
   for (const side of [-1, 1]) {
     const x = side * (shoulderX + 0.01);
     limb(c, p, s, x + side * 0.04, m.shoulder - arm, x, m.shoulder, 0.036, 0.05, skin);
-    limb(c, p, s, x + side * 0.015, m.shoulder - 0.12, x, m.shoulder, 0.06, 0.06, top);
+    if (long) {
+      limb(c, p, s, x + side * 0.04, m.shoulder - arm + 0.03, x, m.shoulder, 0.045, 0.06, sleeve);
+      limb(c, p, s, x + side * 0.04, m.shoulder - arm + 0.01, x + side * 0.039, m.shoulder - arm + 0.035, 0.044, 0.044, cuff);
+    } else limb(c, p, s, x + side * 0.015, m.shoulder - 0.12, x, m.shoulder, 0.06, 0.06, sleeve);
     blob(c, p, s, x + side * 0.045, m.shoulder - arm - 0.04, 0.042, 0.05, skin);
   }
-  torso(c, p, s, m, top);
+  if (topArt.shape === "hoodie") blob(c, p, s, 0, m.neck - 0.005, 0.1, 0.05, tint(top, -0.1));
+  const body = torso(c, p, s, m, top);
+  topDetails(c, outfit, p, s, m, body);
+  if (outfit.accessory?.art.shape === "backpack") {
+    const strap = tint(outfit.accessory.art.colors.main, -0.08);
+    for (const side of [-1, 1]) limb(c, p, s, side * 0.1, m.hip + 0.12 * m.t, side * 0.105, m.shoulder + 0.03, 0.016, 0.018, strap);
+  }
   if (outfit.hair.art.shape === "headscarf") blob(c, p, s, 0, m.neck - 0.035, m.hr * 1.25, 0.1, outfit.hair.art.colors.main);
   limb(c, p, s, 0, m.neck - 0.03, 0, m.neck + 0.03, 0.05, 0.045, skin);
+  if (outfit.accessory?.art.shape === "scarf") {
+    const { main, second = main } = outfit.accessory.art.colors;
+    limb(c, p, s, 0.06, m.shoulder - 0.17, 0.05, m.neck - 0.02, 0.034, 0.036, tint(main, -0.08));
+    for (const y of [0.07, 0.12]) wline(c, p, s, [[0.03, m.neck - y], [0.085, m.neck - y - 0.004]], second, 0.012);
+    blob(c, p, s, 0, m.neck - 0.015, 0.11, 0.045, main);
+    for (const x of [-0.05, 0, 0.05]) wline(c, p, s, [[x, m.neck - 0.05], [x, m.neck + 0.02]], second, 0.012, 0.9);
+  }
   // The head, ears, then hair over it, then the face.
   for (const side of [-1, 1]) blob(c, p, s, side * m.hr * 1.02, head - 0.02, 0.022, 0.036, skin);
   blob(c, p, s, 0, head, m.hr * 1.05, m.hr * 0.97, skin);
   hair(c, outfit, p, s, head, true, m.hr);
+  if (strung) strands(c, outfit, p, s, head, m.hr, true);
   face(c, outfit, p, s, head, m.hr);
 }
 
@@ -1139,13 +1321,14 @@ function companionIcon(t: T, item: RewardItem) {
 
 /** A child's shape in the middle of an aura, so the aura reads as worn. */
 function silhouette(t: T, color: string) {
+  if (color === "") return;
   paint(t, ell(t, 0, 0.17, 0.09, 0.085), color, [0, 0.17, 0.09, 0.09], false);
   paint(t, curve(t, [[-0.09, 0.07], [0.09, 0.07], [0.1, -0.12], [0.06, -0.3], [-0.06, -0.3], [-0.1, -0.12]]), color, [0, -0.1, 0.1, 0.2], false);
 }
 
-function auraIcon(t: T, item: RewardItem) {
+function auraIcon(t: T, item: RewardItem, worn = false) {
   const { main, second = main, accent = second } = item.art.colors;
-  const body = "#2a1d45";
+  const body = worn ? "" : "#2a1d45";
   // The floor ring every aura stands on.
   t.c.beginPath();
   ell(t, 0, -0.32, 0.26, 0.06)();
@@ -1356,17 +1539,43 @@ export const bloomFlat: FlatLook = {
     c.save();
     stage(c, outfit, box.kind, box.width, box.height, p, s);
     const breath = Math.sin(box.t * 1.6) * 0.003;
-    drawChild(c, outfit, p, s, breath);
-    // What the 3D figure wears or keeps beside it that reads at a glance:
-    // glasses on the eyes, the companion by the shoulder (where index.ts
-    // floats it), drawn with the tiles' own art.
     const at = (x: number, y: number, size: number): T => {
       const [cx, cy] = p(x, y);
       const u = s(size);
       return { c, w: box.width, h: box.height, u, X: (v) => cx + v * u, Y: (v) => cy - v * u };
     };
+    // The aura round the child, its floor ring on the dais.
+    if (outfit.aura && box.kind !== "badge") {
+      const u = (m.top - DAIS) * 1.25;
+      auraIcon(at(0, DAIS + 0.32 * u, u), outfit.aura, true);
+    }
+    drawChild(c, outfit, p, s, breath);
     const k = m.hr / 0.172;
-    if (outfit.accessory?.art.shape.startsWith("glasses")) accessoryIcon(at(0, m.head + breath - 0.012 * k, 0.376 * k), outfit.accessory, outfit.skin.art.colors.main);
+    const head = m.head + breath;
+    if (outfit.accessory?.art.shape === "visor") accessoryIcon(at(0, head - 0.02 * k, 2.6 * m.hr), outfit.accessory, outfit.skin.art.colors.main);
+    if (outfit.headwear) {
+      // Each hat drawn with its tile's art, sized to the head and set on
+      // the hair's own height.
+      const hr = m.hr;
+      const top = crown(outfit, head, hr);
+      const lift = top - (head + hr);
+      // Big hair widens a pulled-down hat rather than lifting it.
+      const wide = 1 + (lift / hr) * 0.9;
+      const place: Record<string, [x: number, y: number, size: number]> = {
+        beanie: [0, head + hr * 0.38 + lift * 0.3 + 0.17 * 4.1 * hr * wide, 4.1 * hr * wide],
+        cap: [0.02, head + hr * 0.32 + lift * 0.4 + 0.12 * 4.4 * hr * wide, 4.4 * hr * wide],
+        "flower-crown": [0, top - hr * 0.2, 3.7 * hr],
+        headphones: [0, head + 0.1 * 3.8 * hr, 3.8 * hr],
+        wizard: [0, head + hr * 0.55 + lift * 0.8 + 0.18 * 4.0 * hr, 4.0 * hr],
+        tiara: [0, top - hr * 0.08 + 0.16 * 2.6 * hr, 2.6 * hr],
+      };
+      const spot = place[outfit.headwear.art.shape];
+      if (spot) headwearIcon(at(spot[0], spot[1], spot[2]), outfit.headwear);
+    }
+    // What the 3D figure wears or keeps beside it that reads at a glance:
+    // glasses on the eyes, the companion by the shoulder (where index.ts
+    // floats it), drawn with the tiles' own art.
+    if (outfit.accessory?.art.shape.startsWith("glasses")) accessoryIcon(at(0, head - 0.012 * k, 0.376 * k), outfit.accessory, outfit.skin.art.colors.main);
     if (friend && outfit.companion) companionIcon(at(-0.42, m.neck + 0.1 + breath, 0.36), outfit.companion);
     c.restore();
   },

@@ -11,7 +11,7 @@
  *                   flat drawing (the first paint); `with3d` adds the 3D
  *                   render beside each; `all` every colour
  *   #mode=flatvs3d  the flat first paint beside the 3D figure, for the first
- *                   `n` (3) of the six
+ *                   `n` (3) of the six; `extra=<ids,…;ids,…>` adds outfits
  *   #mode=one&outfit=<ids,comma-separated>&kind=studio
  *   #mode=reactions&page=0   every gesture as a strip of frames, on a manual
  *                            clock (motion/library.ts); `reduced` for calm
@@ -90,7 +90,10 @@ async function main() {
   };
   if (mode === "avatars") for (const person of people) show(person, "studio", 260, 400);
   if (mode === "flatvs3d")
-    for (const person of people.slice(0, Number(params.get("n") ?? 3))) {
+    for (const person of [
+      ...people.slice(0, Number(params.get("n") ?? 3)),
+      ...(params.get("extra") ?? "").split(";").filter(Boolean).map((ids) => outfit(ids.split(","))),
+    ]) {
       const canvas = cell(260, 400, "flat");
       flat.drawAvatar(canvas.getContext("2d")!, person, { width: canvas.width, height: canvas.height, kind: "studio", t: 1.2 });
       show(person, "studio", 260, 400, "3D");
