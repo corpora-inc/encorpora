@@ -1,5 +1,5 @@
 import assert from "node:assert/strict"
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { test } from "node:test"
@@ -110,5 +110,41 @@ test("a game that is not right stops the shelf: a bad manifest, a wrong id, no i
     assert.throws(() => writeShelf(empty.out, { games: empty.dir, build: empty.build }), /wrote no index.html/)
   } finally {
     empty.done()
+  }
+})
+
+test("a lean shelf removes the dependencies it installed once a game is placed, and leaves the ones that were there", () => {
+  const f = fixture({ alpha: { stage: "internal" }, beta: { stage: "internal" }, gamma: { stage: "internal" } })
+  try {
+    // gamma's dependencies are the developer's: there before the build.
+    mkdirSync(join(f.dir, "gamma", "node_modules", "kept"), { recursive: true })
+    const together: number[] = []
+    const installing = (gameDir: string) => {
+      mkdirSync(join(gameDir, "node_modules", "installed"), { recursive: true })
+      together.push(["alpha", "beta"].filter((id) => existsSync(join(f.dir, id, "node_modules"))).length)
+      return f.build(gameDir)
+    }
+    const shelf = writeShelf(f.out, { games: f.dir, build: installing, lean: true })
+    assert.deepEqual(shelf.games.map((game) => game.id), ["alpha", "beta", "gamma"])
+    assert.equal(existsSync(join(f.dir, "alpha", "node_modules")), false, "alpha's installed dependencies are gone")
+    assert.equal(existsSync(join(f.dir, "beta", "node_modules")), false, "beta's installed dependencies are gone")
+    assert.equal(existsSync(join(f.dir, "gamma", "node_modules", "kept")), true, "dependencies there before the build stay")
+    assert.equal(Math.max(...together), 1, "no two games' installed dependencies are on disk together")
+  } finally {
+    f.done()
+  }
+})
+
+test("a shelf that is not lean keeps what it installed", () => {
+  const f = fixture({ alpha: { stage: "internal" } })
+  try {
+    const installing = (gameDir: string) => {
+      mkdirSync(join(gameDir, "node_modules", "installed"), { recursive: true })
+      return f.build(gameDir)
+    }
+    writeShelf(f.out, { games: f.dir, build: installing })
+    assert.equal(existsSync(join(f.dir, "alpha", "node_modules", "installed")), true)
+  } finally {
+    f.done()
   }
 })

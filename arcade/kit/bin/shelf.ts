@@ -1,6 +1,6 @@
 // The shelf: every game fit to ship, built, in one directory a host serves.
 //
-//     node arcade/kit/bin/shelf.ts <games dir> <out dir>
+//     node arcade/kit/bin/shelf.ts <games dir> <out dir> [--lean]
 //     npm run shelf -- <out dir>        from arcade/kit: the arcade's own games
 //
 // The kit does not know where games live: it is told, as `check` and the
@@ -127,10 +127,24 @@ export function place(out: string, game: Candidate, dist: string): ShelfGame {
   return { id: manifest.id, hash, entry: `${manifest.id}/${hash}/index.html`, manifest }
 }
 
-/** Build every game a shelf carries and write the shelf. */
-export function writeShelf(out: string, options: { games: string; build?: (dir: string) => string }): Shelf {
+/**
+ * Build every game a shelf carries and write the shelf. `lean`: once a game is
+ * placed, the dependencies this build installed for it are removed, so the
+ * games' node_modules never sit on disk together (an image build, where disk
+ * is short). Dependencies that were there before the build are left alone.
+ */
+export function writeShelf(
+  out: string,
+  options: { games: string; build?: (dir: string) => string; lean?: boolean },
+): Shelf {
   mkdirSync(out, { recursive: true })
-  const games = candidates(options.games).map((game) => place(out, game, (options.build ?? build)(game.dir)))
+  const games = candidates(options.games).map((game) => {
+    const modules = join(game.dir, "node_modules")
+    const installedBefore = existsSync(modules)
+    const placed = place(out, game, (options.build ?? build)(game.dir))
+    if (options.lean && !installedBefore) rmSync(modules, { recursive: true, force: true })
+    return placed
+  })
   const shelf: Shelf = { schema: SHELF_SCHEMA, games }
   const temporary = join(out, ".shelf.json")
   writeFileSync(temporary, `${JSON.stringify(shelf, null, 2)}\n`)
@@ -139,12 +153,14 @@ export function writeShelf(out: string, options: { games: string; build?: (dir: 
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [games, out] = process.argv.slice(2)
+  const args = process.argv.slice(2)
+  const lean = args.includes("--lean")
+  const [games, out] = args.filter((arg) => arg !== "--lean")
   if (!games || !out) {
-    console.error("usage: node arcade/kit/bin/shelf.ts <games dir> <out dir>")
+    console.error("usage: node arcade/kit/bin/shelf.ts <games dir> <out dir> [--lean]")
     process.exit(2)
   }
-  const shelf = writeShelf(resolve(out), { games: resolve(games) })
+  const shelf = writeShelf(resolve(out), { games: resolve(games), lean })
   for (const game of shelf.games) console.log(`${game.entry}  ${game.manifest.title}`)
   console.log(`${resolve(out, "shelf.json")}: ${shelf.games.length} games`)
 }
