@@ -11,6 +11,7 @@ export type ModuleDefinition = {
   entries: readonly string[];
   trees: readonly string[];
   files: readonly string[];
+  omit?: Readonly<Record<string, readonly string[]>>;
 };
 export const modules: Record<"publications" | "shelf", ModuleDefinition>;
 export function moduleInputs(
@@ -22,5 +23,6 @@ export function moduleInputs(
   dockerfile: string;
   target: string;
   stages: string;
+  omit: Record<string, string[]>;
 };
 export function moduleKey(name: string, options?: ModuleOptions): string;

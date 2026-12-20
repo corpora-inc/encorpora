@@ -136,7 +136,7 @@ A module is a part of the `api` image built from its own inputs: the publication
 
 A module's key is the SHA-256 of its inputs. `node scripts/module-key.mjs <name>` prints it, and `--list` prints the inputs. It needs only Node and git, so the deploy pipeline runs it before installing anything.
 
-- `publications`: every file the PDF release build imports or opens with `new URL("…", import.meta.url)`, followed from `scripts/build-pdf-release.ts`, `scripts/publications.ts` and `scripts/publish-book.ts`; `books/` and `src/publishing/` whole (each book's `validation.json` hashes them); `package.json`, `package-lock.json`, `tsconfig.json`, `.dockerignore`, `browser-security.mjs` and `scripts/install-browser.mjs`; and the Dockerfile stages the target reaches.
+- `publications`: every file the PDF release build imports or opens with `new URL("…", import.meta.url)`, followed from `scripts/build-pdf-release.ts`, `scripts/publications.ts` and `scripts/publish-book.ts`; `books/` and `src/publishing/` whole (each book's `validation.json` hashes them); `package.json` (but its npm scripts: the image runs none to build the PDFs), `package-lock.json`, `tsconfig.json`, `.dockerignore`, `browser-security.mjs` and `scripts/install-browser.mjs`; and the Dockerfile stages the target reaches.
 - `shelf`: the tracked files of `arcade/`, each directory the caller adds with `--with` (the pipeline adds `dynawalla/`, the code the games import), and the Dockerfile stages the target reaches.
 
 Paths, executable bits and bytes are hashed in a fixed order, never times. Type-only imports are not followed. An import the script can't follow (a computed `import()`, `require()` or `new URL`) fails the key rather than leave an input out.

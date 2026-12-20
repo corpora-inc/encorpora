@@ -155,6 +155,11 @@ test("a change inside a module changes its key and only its key", () => {
       ],
       ["amp/src/publishing/book.ts", (t) => t + "// more\n", "publications"],
       ["amp/package-lock.json", (t) => t.replace("3", "4"), "publications"],
+      [
+        "amp/package.json",
+        () => `{"type":"module","dependencies":{"katex":"1"}}\n`,
+        "publications",
+      ],
       ["amp/tsconfig.json", () => `{"compilerOptions":{}}\n`, "publications"],
       [
         "amp/Dockerfile",
@@ -208,6 +213,11 @@ test("a change elsewhere in AMP (rewards, the app's screens, the api image, docs
         ),
     ],
     ["docs/readme.md", (t: string) => t + "more\n"],
+    // npm scripts: the image never runs one to build the PDFs.
+    [
+      "amp/package.json",
+      () => `{"type":"module","scripts":{"test:new":"tsx x"}}\n`,
+    ],
   ] as const) {
     const root = repository();
     try {

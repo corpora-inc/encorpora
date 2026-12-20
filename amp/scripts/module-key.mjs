@@ -44,6 +44,8 @@ const VERSION = "amp-module-key 1";
  *   are erased and are not followed. Packages are `package-lock.json`.
  * - `trees`: directories counted whole (their tracked files).
  * - `files`: single files.
+ * - `omit`: top-level fields of a JSON file in `files` that can't change the
+ *   output, left out of its hash.
  */
 export const modules = {
   publications: {
@@ -70,6 +72,9 @@ export const modules = {
       "browser-security.mjs",
       "scripts/install-browser.mjs",
     ],
+    // npm scripts: the image installs with --ignore-scripts and runs tsx
+    // directly, so a new test script renders nothing again.
+    omit: { "package.json": ["scripts"] },
   },
   shelf: {
     target: "module-shelf",
@@ -268,11 +273,15 @@ export function moduleInputs(name, options = {}) {
       );
     for (const file of tree(root, directory)) files.add(inside(file));
   }
+  /** @type {Record<string, string[]>} repository path -> fields left out */
+  const omit = {};
   for (const file of module.files) {
     const path = join(app, file);
     if (!isFile(path))
       throw new Error(`module-key: ${relative(root, path)} is missing`);
     files.add(inside(path));
+    const fields = module.omit?.[file];
+    if (fields) omit[inside(path).split(sep).join("/")] = fields;
   }
   const dockerfile = join(app, "Dockerfile");
   const stages = dockerfileStages(
@@ -290,6 +299,7 @@ export function moduleInputs(name, options = {}) {
     dockerfile: inside(dockerfile).split(sep).join("/"),
     target: module.target,
     stages,
+    omit,
   };
 }
 
@@ -299,7 +309,7 @@ export function moduleInputs(name, options = {}) {
  * @param {{ app?: string, root?: string, with?: readonly string[] }} [options]
  */
 export function moduleKey(name, options = {}) {
-  const { root, paths, dockerfile, target, stages } = moduleInputs(
+  const { root, paths, dockerfile, target, stages, omit } = moduleInputs(
     name,
     options,
   );
@@ -308,9 +318,14 @@ export function moduleKey(name, options = {}) {
     const absolute = join(root, path);
     const stat = lstatSync(absolute);
     const link = stat.isSymbolicLink();
-    const bytes = link
+    let bytes = link
       ? Buffer.from(readlinkSync(absolute))
       : readFileSync(absolute);
+    if (omit[path]) {
+      const json = JSON.parse(bytes.toString("utf8"));
+      for (const field of omit[path]) delete json[field];
+      bytes = Buffer.from(JSON.stringify(json));
+    }
     const kind = link ? "l" : stat.mode & 0o111 ? "x" : "-";
     hash.update(`${path}\0${kind}\0${bytes.length}\0`).update(bytes);
   }
