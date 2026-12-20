@@ -3,8 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 **How work lands: read the root `AGENTS.md` first.** Development is trunk-based —
-short-lived branch off `main`, PR, automated adversarial review, green checks,
-squash-merge. No integration branches, no batching, no leaving work uncommitted for
+short-lived branch off `main`, PR, green checks, squash-merge. No integration branches, no batching, no leaving work uncommitted for
 someone else. This file covers the Corpán app itself; `AGENTS.md` covers the process.
 
 ## Release notes — read this before shipping

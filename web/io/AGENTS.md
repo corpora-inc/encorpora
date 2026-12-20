@@ -1,8 +1,8 @@
 # AGENTS.md - Website (web/io/)
 
-## Critical Rules for AI Agents
+## Rules for agents
 
-### DO NOT fabricate product descriptions
+### Describe products from their source
 Always read the actual source code, README, and app manifests before describing any product. Every app and pack in this repo has real code you can inspect. Never invent features or descriptions.
 
 ### Brand Voice

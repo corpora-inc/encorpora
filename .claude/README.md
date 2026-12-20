@@ -30,10 +30,7 @@ This control plane is **advisory by construction**.
   `exit 0`s. It cannot halt a session, and a SessionStart hook cannot veto a
   later tool call anyway.
 
-So the two rules that matter most — **do not write in the primary checkout** and
-**do not merge unless told to** — are convention plus review, not machinery. A
-hard `deny` on `gh pr merge` was considered and rejected: `AGENTS.md`'s steady
-state is auto-merge by the person driving, deny beats allow at every precedence
-level, and a project-level deny would block the CTO's own sessions. The real
-enforcement is branch protection (`ci-gate`, `hygiene`,
-strict up-to-date, linear history) and the review on the PR.
+So the rule that matters most — **do not write in the primary checkout** — is
+convention, not machinery. Merging has no rule to enforce: an agent merges its own
+PR (`AGENTS.md`), and branch protection (`ci-gate`, `hygiene`, strict up-to-date,
+linear history) decides whether it lands.

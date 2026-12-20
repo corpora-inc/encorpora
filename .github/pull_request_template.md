@@ -1,12 +1,8 @@
 <!--
 Trunk-based: one change, one PR, squash-merged.
 
-Keep it small because a small PR is easier to review, NOT because of a size
-limit — there isn't one. `adversarial-review` chunks the diff on `diff --git`
-boundaries, runs every lens over every chunk, and asserts the concatenated
-chunks equal the diff before it makes a single model call. A large PR is
-reviewed in full or the check fails; it can no longer pass having read part of
-it. Do not split a PR to satisfy a byte count.
+Keep it small because a small PR is easier to review, not because of a size
+limit: there isn't one. Split a PR when it does two things.
 -->
 
 ## What
@@ -29,8 +25,8 @@ it. Do not split a PR to satisfy a byte count.
       `uncovered` step in the `changes` job — check the run.
 - [ ] **Pack back-compat.** No published pack zip changed in place (version bumped
       instead); no `voiceId` renamed; no catalog entry dropped or raised its
-      `minAppVersion`/`maxAppVersion`/`platforms` without a compat route. Shipped
-      app floor is 0.20.6.
+      `minAppVersion`/`maxAppVersion`/`platforms` without a compat route. The
+      shipped app floor is the version in `corpan/corpan-app/src-tauri/tauri.conf.json`.
 - [ ] **Native integrity.** `cargo fmt --check` and `clippy -D warnings` clean;
       `links =` values still unique repo-wide; no manifest gained a `[workspace]`
       section and no `[patch.crates-io]` moved out of an app's

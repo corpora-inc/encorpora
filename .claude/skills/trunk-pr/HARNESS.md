@@ -195,7 +195,7 @@ when it should.
 
 - This **is** a blocking hook, and `.claude/README.md` currently says nothing in
   `.claude/` blocks. That policy was written against a *blanket* `deny` on
-  `gh pr merge`, which would have blocked the CTO's own merges. This is
+  `gh pr merge`, which would have blocked every agent's own merge. This is
   different: it blocks one **location**, never a workflow, and the escape hatch
   is a one-word change of directory. If we adopt it, `README.md`'s "Nothing here
   blocks anything" must be amended in the same PR — a doc that lies about the

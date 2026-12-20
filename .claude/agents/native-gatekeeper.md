@@ -39,7 +39,7 @@ you must hold in your head:
 - Splitting a `src-tauri` crate into a lib + bin and leaving `[patch]` on the
   lib disables it for the bin.
 
-The live patch is `corpan/corpan-app/src-tauri/Cargo.toml:73`:
+The live patch is in `corpan/corpan-app/src-tauri/Cargo.toml`:
 
 ```toml
 [patch.crates-io]

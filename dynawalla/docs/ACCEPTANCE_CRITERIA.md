@@ -315,9 +315,8 @@ See [PACK_SYSTEM.md](PACK_SYSTEM.md) and
 
 ## F. CI/CD
 
-- [ ] **C-01** Required contexts remain exactly three: `ci-gate`,
-      `adversarial-review`, `hygiene`. Dynawalla added jobs to `ci-gate.needs` and no
-      fourth context exists.
+- [ ] **C-01** Required contexts remain exactly two: `ci-gate` and `hygiene`.
+      Dynawalla added jobs to `ci-gate.needs` and no other context exists.
       Verify: `gh api` on the protection object; a docs-only PR shows exactly three
       required checks.
       Evidence: UNMET

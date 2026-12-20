@@ -3,8 +3,8 @@
 > **Status (2026-07): partly superseded.** This was written before the repo had a
 > `.github/` tree. It now does: `.github/workflows/` carries `ci.yml`,
 > `deploy-pages.yml`, `adversarial-review.yml`, `hygiene.yml`, `release-mobile.yml`
-> and more, and the three required status checks on `main` are **`ci-gate`,
-> `adversarial-review`, `hygiene`** — not the per-pack contexts sketched below.
+> and more, and the two required status checks on `main` are **`ci-gate` and
+> `hygiene`** — not the per-pack contexts sketched below.
 > Read this doc for the AWS/realtime design, which still stands; ignore its CI
 > bootstrapping, which has been overtaken. The trunk rules are in the root `AGENTS.md`.
 >
@@ -145,8 +145,8 @@ jobs:
 ```
 
 Notes that matter:
-- **Required status checks** on `main` are `ci-gate`, `adversarial-review` and
-  `hygiene` — those three, repo-wide. The `pack` / `contracts-conformance` /
+- **Required status checks** on `main` are `ci-gate` and `hygiene` — those two,
+  repo-wide. The `pack` / `contracts-conformance` /
   `server` jobs sketched here are **not** their own required contexts and must
   never become them: a path-gated required context that does not report blocks the
   merge queue forever for every PR that misses its path. Add them as jobs feeding

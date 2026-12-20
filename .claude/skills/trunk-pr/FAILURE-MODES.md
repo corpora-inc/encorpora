@@ -248,7 +248,7 @@ something, check it by hand and **write in the PR that you did**.
 ### C5. A NUL byte makes a file binary, and binary is excluded from review
 
 `glyphs.test.ts` contained a literal NUL. Git classified it as binary, so its
-content was excluded from every diff **and from the adversarial-review gate**.
+content was excluded from every diff **and from the adversarial review**.
 
 **Guard.** `git diff --numstat` shows `-` `-` for binary files. A source file
 with `-` in those columns is a bug.
