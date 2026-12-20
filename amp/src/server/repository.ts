@@ -238,14 +238,10 @@ export type SavedProblem = GeneratedProblem & {
 };
 /** A game's request for a problem: which game, in which of its sessions. */
 export type GameContext = { kind: "game"; gameId: string; sessionId: string };
-export class ApiError extends Error {
-  constructor(
-    public statusCode: number,
-    message: string,
-  ) {
-    super(message);
-  }
-}
+// Defined on its own so a module that only throws or checks it (the PDF
+// release build, docs/deployment.md "Modules") does not import the server.
+import { ApiError } from "./api-error.js";
+export { ApiError };
 /** Whose sign-in made a practice change (migration 0145): a student's own
  * session, or an account's. An account's sign-in on a family device is the
  * parent's and the child's alike, so `account` can't say which of them. */

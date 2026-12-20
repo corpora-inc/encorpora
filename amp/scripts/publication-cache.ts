@@ -21,6 +21,7 @@ import {
 } from "node:fs/promises";
 import { join } from "node:path";
 import { execFileSync } from "node:child_process";
+import { dockerfileStages } from "./dockerfile-stages.mjs";
 
 export type PublicationEntry = {
   lessonId: string;
@@ -68,47 +69,13 @@ export function installedPackages(): string {
 
 /**
  * The Dockerfile text PDF rendering can depend on: what precedes the first FROM,
- * and `target` with every stage it reaches through FROM, COPY --from or a mount.
- * Other stages (the API, web and render images) can't change a PDF, so editing
- * them keeps the cache. Comments are ignored. A file with no `target` stage is
- * returned whole, so an unexpected shape misses the cache instead of reusing it.
+ * and `target` with every stage it reaches through FROM, COPY --from or a mount
+ * (scripts/dockerfile-stages.mjs, shared with the module keys). Other stages
+ * (the API, web and render images) can't change a PDF, so editing them keeps
+ * the cache. A file with no `target` stage is returned whole.
  */
 export function renderStages(dockerfile: string, target = "pdf-build") {
-  const lines = dockerfile.split("\n").filter((line) => !/^\s*#/.test(line));
-  const stages = new Map<string, string>();
-  let preamble = "";
-  let current: string[] | null = null;
-  const close = (name: string | undefined, body: string[]) => {
-    if (name) stages.set(name, body.join("\n"));
-    else preamble = body.join("\n");
-  };
-  let name: string | undefined;
-  for (const line of lines) {
-    const from = /^\s*FROM\s+\S+(?:\s+AS\s+([\w.-]+))?/i.exec(line);
-    if (from) {
-      close(name, current ?? []);
-      name = from[1] ?? `(unnamed ${stages.size})`;
-      current = [];
-    }
-    (current ??= []).push(line);
-  }
-  close(name, current ?? []);
-  if (!stages.has(target)) return dockerfile;
-  const included = new Set([target]);
-  const scan = [preamble, stages.get(target)!];
-  while (scan.length) {
-    for (const token of scan.pop()!.split(/[^\w.-]+/))
-      if (stages.has(token) && !included.has(token)) {
-        included.add(token);
-        scan.push(stages.get(token)!);
-      }
-  }
-  return [
-    preamble,
-    ...[...stages]
-      .filter(([stage]) => included.has(stage))
-      .map(([, body]) => body),
-  ].join("\n");
+  return dockerfileStages(dockerfile, target);
 }
 
 /** Everything besides the HTML that can change a PDF's bytes. */
