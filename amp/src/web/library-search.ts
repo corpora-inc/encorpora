@@ -20,6 +20,7 @@
  * words it had (never the words themselves), and a result chosen.
  */
 import type { record as recordEvent } from "../library/collect";
+import { restoreIndex } from "../library/search/wire";
 import { DATA } from "../library/contract";
 import {
   createLibrarySearch,
@@ -30,7 +31,6 @@ import {
 import {
   findPath,
   queryFromPath,
-  type LibrarySearchIndex,
   type Narration,
 } from "../library/search/format";
 
@@ -51,8 +51,9 @@ function load(url: string): Promise<LibrarySearch> {
   engine ??= fetch(url, { credentials: "same-origin" })
     .then((response) => {
       if (!response.ok) throw new Error(`index ${response.status}`);
-      return response.json() as Promise<LibrarySearchIndex>;
+      return response.json();
     })
+    .then(restoreIndex)
     .then(createLibrarySearch)
     .catch((error: unknown) => {
       engine = undefined;

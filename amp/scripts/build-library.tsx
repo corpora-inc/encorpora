@@ -37,6 +37,7 @@ import { renderSkillPage } from "../src/library/skill-page";
 import { renderWatchPage } from "../src/library/watch-page";
 import { renderFindPage } from "../src/library/find-page";
 import { filmsPage, renderFilmsPage } from "../src/library/films-page";
+import { serializeIndex } from "../src/library/search/wire";
 import { filmNarration } from "../src/library/search/build-index";
 import { librarySearchIndexes } from "./lib/library-search-index";
 import { renderSearchPage } from "../src/library/search-page";
@@ -251,8 +252,8 @@ for (const file of [filmPlayer.js, filmPlayer.css, ...filmPlayer.files])
 
 // Search: its index and its script, named by every page, loaded on demand.
 const { library: search, films: filmSearch } = await librarySearchIndexes();
-const searchIndex = JSON.stringify(search.index);
-const filmSearchIndex = JSON.stringify(filmSearch.index);
+const searchIndex = serializeIndex(search.index);
+const filmSearchIndex = serializeIndex(filmSearch.index);
 const searchScript = await libraryScript("src/web/library-search.ts", false);
 
 const assets: LibraryAssets = {

@@ -11,8 +11,8 @@
  * browser searches it; no query reaches a server.
  */
 
-/** The index file's format. A file of another version is refused. */
-export const INDEX_VERSION = 1;
+/** The index file's format (wire.ts stores the two tables by column). A file of another version is refused. */
+export const INDEX_VERSION = 2;
 
 /** A page's kind in the index: a lesson page (`/pathways/<skill>`) or a
  * film's watch page (`/films/<slug>`). */
