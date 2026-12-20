@@ -42,7 +42,7 @@ def publish(slug, course, output):
                               cardinality="single", baseType="string")
                 ET.SubElement(item, "outcomeDeclaration", identifier="SCORE",
                               cardinality="single", baseType="float",
-                              externalScored="human", normalMaximum="2", normalMinimum="0")
+                              normalMaximum="2", normalMinimum="0")
                 body = ET.SubElement(item, "itemBody")
                 ET.SubElement(body, "p").text = question
                 response = ET.SubElement(body, "extendedTextInteraction",

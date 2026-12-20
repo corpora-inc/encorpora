@@ -47,7 +47,7 @@
               ],
               "tasks": [
                 [
-                  "Use the job above. What is the gross pay for 42 hours, in dollars?",
+                  "A job pays $16 per hour for the first 35 hours and $24 for each extra hour. What is the gross pay for 42 hours, in dollars?",
                   "728",
                   "The first 35 hours earn $560. The last 7 earn 7 × $24 = $168. Add the two amounts."
                 ],
@@ -96,7 +96,7 @@
               ],
               "tasks": [
                 [
-                  "Use the weekly schedule above. What is the tax on $480, in dollars?",
+                  "The first $400 of weekly pay is taxed at 5% and the rest at 15%. What is the tax on $480, in dollars?",
                   "32",
                   "Tax the first $400 at 5% and the remaining $80 at 15%. Add $20 and $12."
                 ],

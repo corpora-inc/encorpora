@@ -104,3 +104,29 @@ test("video evidence distinguishes a related skill from verified alignment", () 
     }
   }
 });
+
+test("each lesson and assessment has working links to matching student and key pages", () => {
+  for (const [slug, book] of Object.entries(books)) {
+    const refs = [];
+    const html = render(slug, book, load(slug + "-figures"), true, refs);
+    const ids = new Set(
+      [...html.matchAll(/<section class="[^"]*" id="([^"]+)"/g)].map(
+        (m) => m[1],
+      ),
+    );
+    for (const [, href] of html.matchAll(/href="#([^"]+)"/g))
+      assert.ok(ids.has(href), href);
+    assert.equal(
+      refs.length,
+      book.semesters
+        .flatMap((s) => s.units)
+        .reduce((n, u) => n + 1 + u.lessons.length, 0),
+    );
+    for (const [, , kind, , , student, practice, key, testPath] of refs) {
+      assert.ok(html.includes('href="#p' + key + '"'));
+      assert.ok(html.includes('href="#p' + student + '"'));
+      if (kind === "Lesson") assert.equal(practice, student + 1);
+      else assert.ok(testPath.endsWith(".xml"));
+    }
+  }
+});

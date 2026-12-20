@@ -420,7 +420,7 @@
                 [
                   "A pass uses one letter A–D and two digits 0–9. Digits may repeat. How many passes have at least one zero?",
                   "76",
-                  "All passes number 4 × 100. Those without zero number 4 × 81. Subtract to avoid counting 00 twice."
+                  "There are 4 × 10 × 10 = 400 passes. The 4 × 9 × 9 = 324 passes without a zero are the complement. Subtract them to get 400 − 324 = 76."
                 ],
                 [
                   "Six short trails each allow 2 return routes and four long trails each allow 5. How many distinct round trips are possible?",

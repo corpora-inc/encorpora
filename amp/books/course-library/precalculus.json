@@ -340,7 +340,7 @@
             {
               "title": "Roots beyond the real line",
               "idea": "No real number squares to −1. Define the imaginary unit i by i² = −1. A complex number a + bi combines real numbers a and b. Its conjugate a − bi reverses the sign of the imaginary part. Their product a² + b² is real. This makes conjugates useful for factoring and dividing.",
-              "example": "Solve x² − 6x + 13 = 0 by completing the square. Subtract 13 and add 9 to both sides to get (x − 3)² = −4. Both 2i and −2i square to −4. The roots are 3 + 2i and 3 − 2i. Their sum is 6 and their product is 13, matching the coefficients.",
+              "example": "Solve x² − 6x + 13 = 0 by completing the square. Subtract 13 and add 9 to both sides to get (x − 3)² = −4. Both 2i and −2i square to −4. The roots are 3 + 2i and 3 − 2i. Their sum is 6, the opposite of the linear coefficient −6. Their product is 13, the constant term.",
               "table": [
                 [
                   "Number z",
@@ -639,7 +639,7 @@
                   "Multiply 3 by (2⁶ − 1)/(2 − 1) to get 3 × 63."
                 ],
                 [
-                  "A painter covers 40 m², then half as much more on each following day. What total area in m² is covered in four days?",
+                  "A painter covers 40 m² on day one. Each day after that, the painter covers half the area of the preceding day. What total area in m² is covered in four days?",
                   "75",
                   "The areas are 40, 20, 10 and 5. Their sum is 75."
                 ],
@@ -921,7 +921,7 @@
             ]
           ],
           "project": [
-            "A harbor gauge reads 5 m at midnight, 3 m at 3 am, 1 m at 6 am, 3 m at 9 am and 5 m at noon. Fit one cosine cycle. Predict a morning arrival window when depth is at least 4 m. Describe what a captain should verify before relying on the prediction.",
+            "A harbor gauge reads 5 m at midnight, 3 m at 3 am, 1 m at 6 am, 3 m at 9 am and 5 m at noon. Fit one cosine cycle. Find every interval from midnight through noon when the model predicts a depth of at least 4 m. Describe what a captain should verify before relying on the prediction.",
             "With t in hours after midnight, use 3 + 2 cos(πt/6). The boundary is cos(πt/6) = 1/2, reached at 2 and 10. Predict midnight to 2 am and 10 am to noon. Credit both intervals with endpoints, verification of readings and recognition that real tides and weather can alter depth."
           ]
         }
@@ -1458,7 +1458,7 @@
             ]
           ],
           "project": [
-            "A rectangular sign is 4 units wide and 3 high. Compare two ways to transform it. A stretches horizontally by 2, then rotates 90° counterclockwise about the origin. B reverses these steps. The lower left corner starts at the origin and the sign must fit a region 5 units wide by 9 high after translation. Which works?",
+            "A rectangular sign is 4 units wide and 3 high. Compare two ways to transform it. A stretches horizontally by 2, then rotates 90° counterclockwise about the origin. B performs the same two operations in the opposite order. The lower left corner starts at the origin and the sign must fit a region 5 units wide by 9 high after translation. Which works?",
             "A maps (x, y) to (−y, 2x), making a 3 by 8 sign. B maps it to (−2y, x), making a 6 by 4 sign. Only A fits. Assess each rule, a corner check, both dimensions and a reason why equal areas of 24 cannot decide fit."
           ]
         },
