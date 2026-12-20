@@ -318,6 +318,12 @@ empirical-distributions|simulation-model-checks|related|Simulated results form a
 fair-random-decisions|simulation-model-checks|extension|A fair procedure gives each outcome the same probability, which is the model that simulated results are compared against.|fair-selection-procedure
 randomization-tests|statistical-report-critique|application|A significant randomization test from random assignment supports a causal claim, which is what a critique of a report asks whether the design justifies.|randomization-test-decision
 statistical-report-critique|model-validation|related|Asking whether a report's evidence supports its claim is the same question as checking whether a model's predictions agree with the data.|report-flaw-critique
+network-optimization|finite-algorithms|related|Compare two cheapest-first rules. Taking the cheapest edge that joins separate groups gives a minimum tree, but choosing the largest coin that fits can waste coins.|dm-spanning-cost
+finite-algorithms|logical-arguments|application|One total where the greedy algorithm needs extra coins disproves the claim that it always uses the fewest.|dm-coin-greedy
+logical-arguments|geometric-proof|application|Check the direction of a geometric implication. A proof of a statement need not prove its converse.|dm-conditional-witness
+voting-methods|seat-allocation|related|A majority threshold rounds half a vote count to the next integer. Compare that with an upper quota when a share is already whole.|dm-ballot-score
+seat-allocation|fair-division|extension|A quota gives a group its proportional share of seats. The same idea gives a benchmark when people value the pieces differently.|dm-seat-quota
+fair-division|fair-random-decisions|related|Compare compensating the loser of a sealed bid with giving each bidder an equal chance to win the object.|dm-sealed-bids
 decision-strategies|model-validation|related|A decision made by expected value is only as good as the probabilities in the model, which is why a model is checked against data.|strategy-expected-value
 model-validation|periodic-modeling|application|Residual patterns apply to any model, including a sine or cosine model whose midline, amplitude and period are checked against measurements.|model-residual-conclusion
 complex-conjugates|complex-distance|extension|The squared modulus of a complex number is the number times its conjugate. The distance between z and w is the modulus of z − w, so its square is (z − w) times that difference's conjugate.|complex-distance-midpoint

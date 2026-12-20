@@ -57,7 +57,7 @@ sequences|3|3|arithmetic-sequences,geometric-sequences,sequence-sums
 trigonometry|3|2|radians-unit-circle,trigonometric-graphs,inverse-trigonometry,trigonometric-identities,trigonometric-equations,oblique-triangles,special-angle-values,trigonometric-symmetry,periodic-modeling,trigonometric-area
 complex-numbers|2|1|complex-numbers,complex-plane,complex-conjugates,complex-distance,complex-factorization,fundamental-theorem-algebra
 vectors-matrices|1|1|vectors,matrices,vector-modeling,matrix-data,matrix-properties,matrix-inverses,matrix-transformations,matrix-systems
-advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem
+advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem,graph-structure,network-optimization,finite-algorithms,logical-arguments,voting-methods,seat-allocation,fair-division
 data-displays|4|4|sort-and-count,categorical-data,line-plots,picture-bar-graphs,scaled-graphs,fraction-line-plots,fraction-plot-arithmetic,fraction-plot-computation,distribution-plots,frequency-bar-graphs
 statistics|4|4|statistical-questions,statistics-mean,mean-median,variability,signed-data-summaries,compare-distributions,normal-distributions,statistical-summary-comparison,describe-distributions
 bivariate-data|4|4|scatterplots,two-way-tables,residuals-correlation,categorical-association,regression-interpretation

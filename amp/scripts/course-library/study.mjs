@@ -1,3 +1,4 @@
+import metadata from "../../src/content/discrete-mathematics.json" with { type: "json" };
 import { esc, figure, profiles, table } from "./edition.mjs";
 
 // Only student-facing lesson material and practice solutions go into the file.
@@ -15,6 +16,7 @@ export function study(slug, book, figures = {}) {
             idea,
             example,
             tasks,
+            hints: slug === "discrete" ? metadata[title].hints : undefined,
             reference: table(rows) + figure(figures[title]),
           }),
         ),
@@ -103,6 +105,7 @@ dialog::backdrop{background:#0d1d3488}
 <div id="reference"></div>
 <div id="earlier"><h3>Earlier questions in this lesson</h3><ol></ol></div>
 </details>
+<details hidden id="clue"><summary>Hint</summary><p id="tip"></p></details>
 <form>
 <label for="answer">Your answer</label>
 <span class="hint"> · Optional</span>
@@ -294,6 +297,9 @@ function run() {
       " · " +
       lesson.title;
     el("question").textContent = task[0];
+    el("clue").open = false;
+    el("clue").hidden = !lesson.hints;
+    el("tip").textContent = lesson.hints?.[t] ?? "";
     el("idea").textContent = lesson.idea;
     el("example").textContent = lesson.example;
     el("reference").innerHTML = lesson.reference;

@@ -321,7 +321,7 @@ test("the bar for each grade of the catalog: two thirds of its skills", () => {
     [32, 22, 3], // Algebra 1
     [39, 26, 2], // Geometry: geometry, and data and probability
     [36, 24, 3], // Algebra 2
-    [35, 24, 3], // Precalculus
+    [42, 28, 3], // Precalculus and upper-level discrete mathematics
   ];
   expected.forEach(([size, need, broad], grade) => {
     const own = real.filter((skill) => skill.grade === grade);

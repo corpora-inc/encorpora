@@ -785,6 +785,10 @@ export function composeWorkbook(options: {
         (s) => s?.items ?? [],
       ),
     ) + (lessonSection ? LESSON_READING_MINUTES : 0);
+  // When a short workbook drops warm-up items from the end, keep
+  // the more accessible problems even if a strong strand came first.
+  if (fixedMinutes() > minutes * 0.75)
+    warmUpSection.items.sort((a, b) => a.grade - b.grade);
   const giveWay: [WorkbookItem[], number][] = [
     [warmUpSection.items, Math.ceil(budget.warmUp / 2)],
     [lessonSection?.items ?? [], 2],

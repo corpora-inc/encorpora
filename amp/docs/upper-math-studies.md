@@ -32,16 +32,22 @@ A useful check for borrowing is that total payments equal the reduction in princ
 
 ## Discrete Mathematics
 
-Both semesters start from organized lists and tables. Either semester can come first.
+Either semester can come first. See the [illustrated course and teacher guide](../books/course-library/README.md) for investigations, assessments, mixed practice and printable forms.
 
 | Semester and investigation | Practice skills | Evidence of understanding |
 | --- | --- | --- |
-| Counting and decisions • How many ballot rankings are possible? | `permutations-combinations`, `event-sets` | Count full rankings and first choices separately. Explain why voting by first choice can disagree with a runoff. |
-| Counting and decisions • Can a division be equal in value and unequal in size? | `percent-change`, `linear-models` | Give two people different value tables for the same goods. Check each person's share using that person's values. |
-| Networks and algorithms • How many two-step walks connect two towns? | `matrix-data`, `matrices` | Draw a road network, put 1 in the table for each direct link and 0 elsewhere, then verify an entry of the squared matrix by listing walks. |
-| Networks and algorithms • Does choosing the shortest next edge always work? | `matrix-data`, `geometric-proof` | Disprove the claim with a weighted network. Show that the alternative route reaches the same destination for a smaller total cost. |
+| Networks • Can a crew inspect each road exactly once? | `graph-structure` | Draw the network, check the sum of the degrees and use the odd degrees to justify endpoints or explain why one trail cannot work. |
+| Networks • Does a cheapest network give a shortest trip? | `network-optimization` | Label the links used for each goal. Compare the total construction cost with the length of a single trip. |
+| Networks • How many ways can a group fill three posts? | `permutations-combinations` | Compare a group of three with three different officers. Explain when exchanging people changes the outcome. |
+| Networks • Does taking the largest coin always work? | `finite-algorithms` | Make 6 with coins worth 1, 3 and 4. Compare largest-first with two 3s. Explain why one coin cannot work. |
+| Decisions • Does reversing a true rule preserve truth? | `logical-arguments` | Reverse a rule about multiples. Give one input that meets the new condition and fails its conclusion. |
+| Decisions • Can the voting rule change the winner? | `voting-methods` | Recount identical ballots under two rules. Account for every voter after each transfer. |
+| Decisions • Which group gets the last seat? | `seat-allocation` | Show exact quotas, allocate by largest remainders and check the total. Compare with rounding each quota separately. |
+| Decisions • Can a fair split give one person more time? | `fair-division` | Use each person's own values to test proportionality and envy separately. |
 
-For the network task, compare a direct road of length 6 with a route of lengths 2 and 7. Ask why one counterexample settles an “always” claim and why one successful example cannot prove it.
+For the network investigation, let the only roads be Oak–Mill 2 km, Oak–Hill 3 km, Hill–Lake 4 km, Oak–Lake 5 km and Mill–Lake 7 km. The shortest Oak–Lake trip is the direct 5 km road. The other simple routes cost 7 and 9 km. Connecting all four stops requires at least three roads. The three cheapest connect them, so 2 + 3 + 4 = 9 km attains the lower bound. This network sends an Oak–Lake traveler 7 km via Hill.
+
+
 
 ## Advanced Quantitative Reasoning
 

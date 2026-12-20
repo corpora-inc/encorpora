@@ -635,6 +635,13 @@ explain-strategies|2|operations|Explain why addition and subtraction strategies 
 area-by-counting-squares|3|geometry|Measure area by counting unit squares in standard and improvised units|arrays|3.MD.C.5,3.MD.C.6
 describe-distributions|6|data|Describe a data distribution by its measured attribute, collection procedure, units, center, spread and overall shape|statistical-questions,line-plots|6.SP.A.2,6.SP.B.5
 rigid-motion-properties|8|geometry|Verify by measuring that slides, flips and turns keep lengths, angles and parallel lines|rigid-motions,slope,coordinate-distance|8.G.A.1
+graph-structure|precalculus|reasoning|Read an edge list, use the degree sum and partition edges into trails|numerical-expressions|
+network-optimization|precalculus|modeling|Minimize route and network costs and analyze project schedules|graph-structure|
+finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|arithmetic-sequences|
+logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|integer-powers|
+voting-methods|precalculus|data|Interpret ranked votes under point scoring, elimination and pairwise comparison|two-way-tables|
+seat-allocation|precalculus|number|Compare quotas, largest remainders and divisor methods|unit-rates|
+fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,percentages|
 `;
 
 /** Words the humanized id keeps capitalised. Titles below are the
@@ -648,6 +655,13 @@ const titleWords: Record<string, string> = {
 /** Display titles. Every skill has one. A title is editorial prose, never
  * the id with the hyphens turned into spaces. */
 const skillTitles: Record<string, string> = {
+  "graph-structure": "Graphs, degrees and trails",
+  "network-optimization": "Routes, trees and schedules",
+  "finite-algorithms": "Recurrences, search and greedy choices",
+  "logical-arguments": "Truth tables and counterexamples",
+  "voting-methods": "Comparing voting rules",
+  "seat-allocation": "Apportioning whole seats",
+  "fair-division": "Dividing by subjective value",
   "count-to-20": "Counting objects to 20",
   "count-to-100": "Counting by ones and by tens",
   "write-numerals": "Numerals through 20",

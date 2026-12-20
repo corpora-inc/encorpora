@@ -1,0 +1,458 @@
+{
+  "From a map to an edge list": {
+    "id": "dm-vertex-degree",
+    "skill": "graph-structure",
+    "title": "Reading vertices and edges",
+    "goal": "Count edges touching a vertex or find its distance in links.",
+    "method": [
+      "Mark both ends of each link in the list.",
+      "For distance, label all neighbors 1, then label their unmarked neighbors 2 and continue until the destination has a label."
+    ],
+    "watch": "An edge can name a vertex at either end. Check both letters.",
+    "hints": [
+      "Mark every link containing Q. Each such link contributes one.",
+      "List B’s neighbors and E’s neighbors. Can the same stop appear on both lists?",
+      "Find D’s only neighbor. Remove that neighbor while keeping D."
+    ],
+    "brief": "Place stations A through D. Reveal AB, AC, BC and CD one at a time, updating both neighbor lists. Highlight AC, BC and CD for degree 3 at C. Then trace D–C–B and count two links. Leave BD absent.",
+    "opening": "A dot can stand for a station and a line for a direct link. Count the lines touching a station to find its degree. For distance, count the fewest links needed to reach a destination.",
+    "coach": "Redraw the same network with a different layout. Ask which distances in links changed and why."
+  },
+  "Why degrees count edges twice": {
+    "id": "dm-degree-total",
+    "skill": "graph-structure",
+    "title": "Recovering a degree or edge count",
+    "goal": "Use a degree sum to find missing information.",
+    "method": [
+      "Add all known degrees. Every edge contributes one count at each end.",
+      "Double the edge count to recover a missing degree. Halve a complete degree sum to recover the number of edges."
+    ],
+    "watch": "An even total is necessary. It alone cannot prove that a simple graph exists.",
+    "hints": [
+      "Each edge contributes two ends. Subtract the five known degrees from the number of ends.",
+      "An edge always contributes two ends. What parity must the total have?",
+      "Each person reporting three must have shaken every other hand. Count what that forces on the others."
+    ],
+    "brief": "Draw AB, AC, AD, BC and BE. Place a token at each end and show degrees 3, 3, 2, 1, 1. Pair the ten tokens into five handshakes. Hide the last degree and recover it. Ask why an even sum alone cannot validate every list.",
+    "opening": "Each link touches two stations. If every station reports how many links touch it, each link gets counted twice. A station’s count is its degree.",
+    "coach": "Ask how a new link changes two stations’ counts and the sum of all counts."
+  },
+  "One pass over every link": {
+    "id": "dm-edge-trails",
+    "skill": "graph-structure",
+    "title": "Covering every link once",
+    "goal": "Find the number of odd vertices and the fewest trails covering a connected graph.",
+    "method": [
+      "Pair each arrival with the departure that follows it. An odd degree leaves an unpaired end.",
+      "Count the odd vertices. Two ends belong to each open trail. When every degree is even, one closed trail suffices."
+    ],
+    "watch": "A trail may revisit a vertex. It cannot reuse an edge.",
+    "hints": [
+      "On a closed trip each arrival needs a departure. Check the parity at every vertex.",
+      "The diagonal raises two degrees by one. Both odd vertices must be endpoints.",
+      "Each leaf must be an endpoint. One trail can account for at most two endpoints."
+    ],
+    "brief": "Show odd degrees at E and A. Trace E–D–A–B–C–A, crossing off DE, AD, AB, BC and CA in that order. Keep a count of edges separate from the count of visits to A. Then ask where a return trip would need to reuse an edge.",
+    "opening": "Think of a delivery walk that must use every street once. A trail follows links without reusing any. The degree of a stop counts its links. An odd count forces an unmatched arrival or departure.",
+    "coach": "Ask the learner to pair streets at the hub. Where can a leftover street go?"
+  },
+  "Shortest routes with costs": {
+    "id": "dm-route-cost",
+    "skill": "network-optimization",
+    "title": "Choosing a least-cost route",
+    "goal": "Find the shortest route and compare it with a direct link.",
+    "method": [
+      "List routes that do not repeat a stop. A return to a stop adds cost when every cost is positive.",
+      "Total each route and compare the full sums. Subtract the minimum from the direct cost to measure the saving."
+    ],
+    "watch": "The cheapest first step may force an expensive second step.",
+    "hints": [
+      "D is reachable only through B. Compare the direct way to B with the way through C.",
+      "After C, compare the running total to D with the known total to B.",
+      "Compare the costs of reaching D through C and through B. First check if C improves the cost to B."
+    ],
+    "brief": "Begin with AB 6, AC 2, CB 1, BD 3 and CD 7 minutes. Settle A and C. Show the revision at B from 6 to 3. Update D from 9 to 6 via B. Finish with only AC, CB and BD lit and verify 2 + 1 + 3 = 6 minutes.",
+    "opening": "A direct road may be slower than two short ones. Add the lengths of roads taken on a trip. Compare full trips that start and finish at the same places.",
+    "coach": "Ask what happens if a direct road ties a two-road route. Can there be two best answers?"
+  },
+  "Connecting all sites": {
+    "id": "dm-spanning-cost",
+    "skill": "network-optimization",
+    "title": "Building a minimum spanning tree",
+    "goal": "Find the cost of a minimum network and the cost of a required link.",
+    "method": [
+      "Begin with one group per vertex. Include any required link first.",
+      "Take a cheapest remaining edge between separate groups until all vertices are connected. Add only accepted costs."
+    ],
+    "watch": "Buying the cheapest edges blindly can close a cycle while a vertex stays isolated.",
+    "hints": [
+      "A tree on n vertices uses exactly n − 1 edges. The question asks how many to discard.",
+      "Draw the three cheapest links. Which site is missing? Keep the cheapest link that reaches it.",
+      "Ignore the diagonals. How many different single sides could you remove while keeping the square connected?"
+    ],
+    "brief": "Keep the five cable costs visible. Accept AB 2 and BC 3. Test AC 4, trace its cycle and leave it out. Add CD 5. The final tree highlights exactly AB, BC and CD for 10. Switch to a separate single-trip view before highlighting AD 8.",
+    "opening": "A town pays for each trail it builds once. All stops must be reachable. A loop of built trails lets us remove a trail while keeping every stop connected. Positive lengths make such a loop wasteful.",
+    "coach": "Ask the learner to point to the two groups joined by each purchase. Why is the shortest trip a different question?"
+  },
+  "Dependencies and completion time": {
+    "id": "dm-project-slack",
+    "skill": "network-optimization",
+    "title": "Finding a critical path and slack",
+    "goal": "Calculate the earliest finish and the delay a shorter branch can absorb.",
+    "method": [
+      "Draw tasks in prerequisite order. Parallel tasks can start together.",
+      "At a join use the later finish. Slack is how long a task can slip without delaying the project."
+    ],
+    "watch": "Adding every task length counts simultaneous work twice.",
+    "hints": [
+      "The job cannot start until both predecessors finish. Use the later finish time.",
+      "How much later could design finish without becoming the last prerequisite?",
+      "Trace the prerequisites back to the first job. Is there a task with no unfinished prerequisite?"
+    ],
+    "brief": "Place planning on days 0 to 2. Start setup and design together at 2. Show design ending at 5, setup at 7 and testing from 7 to 9. Slide design two days later without moving testing. A third day of delay moves the finish to 10.",
+    "opening": "A job waiting for two teams can begin only when both are ready. The earlier team may be able to start later without affecting the finish. This spare time is called slack.",
+    "coach": "Ask how much delay makes two teams finish together. Then add one more day."
+  },
+  "Choices in stages": {
+    "id": "dm-stripe-count",
+    "skill": "permutations-combinations",
+    "title": "Counting restricted designs",
+    "goal": "Count designs in stages with restrictions on neighboring choices.",
+    "method": [
+      "List the choices left at each stage after fixing earlier choices.",
+      "Multiply for successive choices. Subtract the designs that violate any additional restriction."
+    ],
+    "watch": "A nonadjacent position can reuse a color unless the question rules it out.",
+    "hints": [
+      "After choosing the first stripe, rule out only the color immediately before each new stripe.",
+      "Count all passes, then count those with both digits different from zero.",
+      "Multiply outbound choices by return choices within each category. The categories cannot overlap."
+    ],
+    "brief": "Branch tea and cocoa into hot and iced. Give each hot branch three sizes and each iced branch two. Mark six hot leaves and four iced leaves. Show why multiplying all the stage counts together would include unavailable drinks. Transfer to restricted stripes.",
+    "opening": "For each possible first stripe, imagine a row of all legal second stripes. If the rows have equal length, multiply the number of rows by that length. Repeat for the last stripe.",
+    "coach": "Ask for a flag whose first and third colors match. Which rule allows it?"
+  },
+  "When order matters": {
+    "id": "dm-ranked-roles",
+    "skill": "permutations-combinations",
+    "title": "Assigning distinct roles",
+    "goal": "Count ordered assignments with and without a fixed position.",
+    "method": [
+      "Reserve any fixed role and remove its holder from the pool.",
+      "Multiply the decreasing numbers of choices for the remaining positions."
+    ],
+    "watch": "Exchanging two different roles changes the assignment.",
+    "hints": [
+      "After gold is awarded, one fewer runner is available. Repeat for bronze.",
+      "If the two S tiles carried labels, how many times would each visible arrangement occur?",
+      "Tie the two specified books together. Count the units on the shelf and the orders inside the pair."
+    ],
+    "brief": "Label the two L tiles and two E tiles in LEVEL. Swap each pair independently. Show four labeled orders collapsing into one visible order. Divide 120 by four to get 30. Contrast that with swapping two runners on a podium.",
+    "opening": "Giving Lee gold and Jo silver differs from giving Jo gold and Lee silver. Each medal is a different job. Each runner used for one job leaves the pool for the next.",
+    "coach": "Ask how knowing the winner affects both the number of medals left and the number of eligible runners."
+  },
+  "Choosing an unordered group": {
+    "id": "dm-committee-count",
+    "skill": "permutations-combinations",
+    "title": "Choosing a group without order",
+    "goal": "Count equal-role teams, optionally including one required member.",
+    "method": [
+      "Set aside any required member and reduce both the pool and the open places.",
+      "Count ordered selections, then divide by the number of ways to arrange those selected people."
+    ],
+    "watch": "Change only the order of a team. If the result is the same team, count it once.",
+    "hints": [
+      "Count ordered choices, then divide out the arrangements of the same three people.",
+      "Choose blues and greens separately. Each blue pair can accompany every green pair.",
+      "The only way to miss all artists is to select three writers. Compare that count with all possible groups."
+    ],
+    "brief": "List two writers in both orders and merge them into one pair. Convert 20 ordered selections to ten pairs. Add four artist choices to every pair to obtain 40 teams. Keep the five writers and four artists visibly separate.",
+    "opening": "Lee and Jo make the same team as Jo and Lee. Listing the names in order counts each pair twice. With larger teams, count how many different lists name the same people.",
+    "coach": "Ask the learner to list every order of three names. How many teams do those lists describe?"
+  },
+  "Build a count from smaller counts": {
+    "id": "dm-jump-recurrence",
+    "skill": "finite-algorithms",
+    "title": "Counting by the final move",
+    "goal": "Count jump sequences that end exactly on a tile, with or without a specified last jump.",
+    "method": [
+      "Count one empty sequence at zero and none below zero.",
+      "Partition by the last jump. Add the counts for the possible preceding positions. Keep just one count if the final jump is fixed."
+    ],
+    "watch": "Reaching the target exactly excludes overshooting it.",
+    "hints": [
+      "For each distance, add the counts one and two steps back. There is one way to make no moves.",
+      "Remove the final jump of length two. Count ways to reach the position just before it.",
+      "Group crossings by a final jump of one or three. Use the counts one and three places back."
+    ],
+    "brief": "Start with the empty crossing at 0. Draw all five ways to reach tile 4, grouped by last jump. Remove the last jumps to reveal three crossings of 3 and two of 2. Extend the table without redrawing earlier paths.",
+    "opening": "A final jump of two and a final jump of one cannot describe the same trip. Remove the final jump to get a shorter trip. Every shorter trip to the right spot can be extended back exactly one way.",
+    "coach": "Ask why there is one way to stay at the starting position without jumping."
+  },
+  "Discarding half the search": {
+    "id": "dm-binary-checks",
+    "skill": "finite-algorithms",
+    "title": "Tracing binary search",
+    "goal": "Count comparisons for a given search or its worst case.",
+    "method": [
+      "Check the middle entry of a sorted list. End at a match.",
+      "Discard the checked entry and the impossible half. Count only entries inspected, including the match."
+    ],
+    "watch": "Checking whether a range is empty does not compare a list entry.",
+    "hints": [
+      "Check the middle item. Use the middle of the smaller interval that can still contain 14.",
+      "Discard the first eight positions, including the one just checked.",
+      "Write the maximum remaining size after every comparison. Count until none remain."
+    ],
+    "brief": "Keep positions and values on separate lines. For target 31 inspect position 4, value 22. Remove positions 1 through 4 and inspect position 6, value 31. Count two checks. Compare with scanning six entries from the left.",
+    "opening": "In an ordered list, comparing a target with the middle entry can eliminate half the list in one check. A match ends the search at once.",
+    "coach": "Ask the learner to mark every entry ruled out after each comparison, including the entry just checked."
+  },
+  "When a greedy choice fails": {
+    "id": "dm-coin-greedy",
+    "skill": "finite-algorithms",
+    "title": "Testing a greedy algorithm",
+    "goal": "Compare largest-first change with the fewest coins attainable.",
+    "method": [
+      "Choose the largest coin that fits, then repeat on the remainder.",
+      "Try a different first coin. Prove the best count by showing that no smaller number of coins can reach the target."
+    ],
+    "watch": "A working choice is not evidence that it uses the fewest coins.",
+    "hints": [
+      "Take the largest coin that fits, even if that choice will later prove costly.",
+      "Can a pair of identical coins reach the total? Rule out a single coin.",
+      "Two coins are worth at most eight. Try to reach eleven with one more coin."
+    ],
+    "brief": "Make 6 with coins worth 1, 3 and 4. Stack 4 + 1 + 1 beside 3 + 3. Rule out a single coin. Show the last-coin alternatives and their remainders before declaring two optimal. Try 8 as a case where greedy succeeds.",
+    "opening": "A large coin can leave an awkward remainder. To test whether the rule always uses the fewest coins, find one total where a different first choice saves coins.",
+    "coach": "Ask for a different total with the same coins where taking the largest coin does work."
+  },
+  "Combining conditions": {
+    "id": "dm-truth-rows",
+    "skill": "logical-arguments",
+    "title": "Counting truth assignments",
+    "goal": "Count assignments satisfying a compound condition.",
+    "method": [
+      "Split the assignments into disjoint cases using the first condition.",
+      "Count choices for the remaining statements in each allowed case and add. For a negation count the excluded cases instead."
+    ],
+    "watch": "Inclusive or accepts the row where both conditions are true.",
+    "hints": [
+      "Negate P before applying the word “or”.",
+      "List the two rows with matching truth values. What remains?",
+      "List the one row that opens the gate. All remaining rows keep it closed."
+    ],
+    "brief": "Show all four possibilities for supervisor and officer attendance. Open the lab on the three rows with at least one person present. Negate the entire rule. Only the row with neither present should survive. Add one free condition to double each row.",
+    "opening": "A statement has two possible values, true or false. An “if … then …” promise breaks only when its condition happens and the promised result fails. An “and” statement needs both parts to hold.",
+    "coach": "Ask how many additional rows are needed for one more independent statement."
+  },
+  "Testing a conditional": {
+    "id": "dm-conditional-witness",
+    "skill": "logical-arguments",
+    "title": "Testing a rule and its converse",
+    "goal": "Find and count counterexamples to a reversed divisibility rule.",
+    "method": [
+      "Write the premise and the conclusion in order. Exchange them to form the converse.",
+      "List the cases satisfying the new premise. Keep just those failing the new conclusion."
+    ],
+    "watch": "A false premise cannot refute an implication.",
+    "hints": [
+      "To disprove the rule, look for someone who meets its condition and breaks its promise.",
+      "If P were true, what would have to follow? Compare that with what you know about Q.",
+      "Reverse the implication. Find a multiple of three that is not a multiple of six."
+    ],
+    "brief": "Display the multiples of 4 inside the even numbers. Explain the forward implication, then reverse the arrow. Mark 2 as an even number outside the multiples of 4. Check that the contrapositive has no such exception.",
+    "opening": "Every multiple of six is even. The converse reverses the rule and claims every even number is a multiple of six. Two disproves the converse. A case like this is a counterexample.",
+    "coach": "Ask for one number satisfying both directions. Does it prove either rule for every number?"
+  },
+  "What counts as proof?": {
+    "id": "dm-universal-test",
+    "skill": "logical-arguments",
+    "title": "Refuting a universal inequality",
+    "goal": "Locate the first failure of an inequality and count the failures in a range.",
+    "method": [
+      "State the domain. For a positive variable divide both sides by that variable.",
+      "Identify the equality boundary. Test it and the next integer, then count the integers on the failing side."
+    ],
+    "watch": "A counterexample must be in the domain. Examples alone cannot prove a universal claim.",
+    "hints": [
+      "Test consecutive positive inputs. An odd composite number breaks the claim.",
+      "The square must have both 2 and 3 as prime factors. What must its square root contain?",
+      "Try representing the sum of three and five with the two addends exactly as written."
+    ],
+    "brief": "Pair dots for two different odd numbers, then join their two leftover dots. Use distinct letters for the two inputs and extract a factor of two from the sum. Contrast a proof covering every pair with testing just equal inputs. Then seek a counterexample to an inequality.",
+    "opening": "A claim about every allowed input fails as soon as one input breaks it. Squaring a positive number means multiplying it by itself. Compare that product with the same number times a fixed amount.",
+    "coach": "Ask why the equality case belongs with the successes. Would the argument work unchanged for negative inputs?"
+  },
+  "First choices and points": {
+    "id": "dm-ballot-score",
+    "skill": "voting-methods",
+    "title": "Majorities and positional scoring",
+    "goal": "Compute the threshold for a majority and score a ranked candidate.",
+    "method": [
+      "For a majority take the first integer strictly greater than half the valid votes.",
+      "For positional scoring multiply the count in each rank by its weight and add for one candidate."
+    ],
+    "watch": "A plurality can fall short of a majority.",
+    "hints": [
+      "A majority must exceed half, even when half is fractional.",
+      "Read all rankings, including those where C comes second. Does C appear before A?",
+      "Find the old score for B. A move from second to first changes one ballot by one point."
+    ],
+    "brief": "Keep the same twelve rankings visible. Mark A’s five first choices and the majority threshold of seven. Recount by points. Show B receiving 5 + 8 + 3 = 16. Check that 10 + 16 + 10 accounts for all 36 points.",
+    "opening": "More than half the first choices guarantees a majority. A points rule also counts lower rankings. A candidate can lead on points without being the first choice of most voters.",
+    "coach": "Ask how moving a candidate from last to second changes the points and the first-choice count."
+  },
+  "Transferring votes after elimination": {
+    "id": "dm-runoff-transfer",
+    "skill": "voting-methods",
+    "title": "Following a runoff transfer",
+    "goal": "Recount after eliminating the candidate with the fewest first choices.",
+    "method": [
+      "Identify the lowest first-choice tally. Keep all ballots of surviving candidates in place.",
+      "Move each eliminated ballot once to its highest remaining preference. Check that the total stays fixed."
+    ],
+    "watch": "Eliminating a candidate does not move every second choice.",
+    "hints": [
+      "Only ballots of the eliminated option transfer. Check whether A is eliminated.",
+      "Add Y’s original first choices to the Z ballots whose next choice is Y.",
+      "There are twenty votes. How many must the runner-up add to exceed half?"
+    ],
+    "brief": "Start with A 6, B 5 and C 4. Move just C’s four ballots to B. Hold the original stacks still. Verify A 6 and B 9 sum to 15. Ask how many transfers would have to change direction to reverse the result.",
+    "opening": "Each ballot gives one vote to its highest remaining name. When the least popular first choice drops out, only its votes need a new home. Nobody gains an extra vote.",
+    "coach": "Ask the learner to check the total before and after the transfer."
+  },
+  "Head-to-head comparisons": {
+    "id": "dm-pairwise-vote",
+    "skill": "voting-methods",
+    "title": "Comparing candidates head to head",
+    "goal": "Count votes and margins when two candidates face one another.",
+    "method": [
+      "Cover every name except the pair being compared.",
+      "Count the ballots that place each candidate higher. Compare the two totals to find the margin."
+    ],
+    "watch": "A candidate need not be first overall to win a pairwise vote.",
+    "hints": [
+      "Ignore B in each ranking and tally C over A. Subtract the opposing count.",
+      "Compare A with B and then B with C. An option ranked second can still win a pair.",
+      "Resolve the A versus B contest first. Use only its winner in the last contest."
+    ],
+    "brief": "Use three equal groups of three ballots. Cover the unneeded name in each comparison without changing the rankings. Show A beating B, B beating C and C beating A by 6 to 3 each. Draw the cycle only after checking every direction.",
+    "opening": "In a contest between two names, each voter supports whichever name appears earlier on that ballot. The margin is the difference between the larger and smaller counts.",
+    "coach": "Ask how a candidate ranked second on a ballot can receive its vote."
+  },
+  "Quotas and rounding": {
+    "id": "dm-seat-quota",
+    "skill": "seat-allocation",
+    "title": "Finding a group’s quota",
+    "goal": "Calculate exact seat shares and integer bounds.",
+    "method": [
+      "Divide the population of a group by the total population.",
+      "Multiply that fraction by the total seats. Round down or up only when a lower or upper bound is requested."
+    ],
+    "watch": "An exact integer quota has the same upper and lower bound.",
+    "hints": [
+      "Multiply the group’s population fraction by the total number of seats.",
+      "Compute the exact share. Upper quota means the smallest integer at least that large.",
+      "Round each quota on its own. Compare the sum of the rounded seats to ten."
+    ],
+    "brief": "Partition 1,000 members into groups of 460, 340 and 200. Use 100 members per seat to get 4.6, 3.4 and 2. Compare the totals of nine and eleven from rounding all down or all up. Keep the exact quota of two unchanged.",
+    "opening": "Imagine each person owns an equal fraction of all seats. The sum of those fractions for one district is its quota. The upper quota is the smallest whole number that reaches that share.",
+    "coach": "Ask what happens when the exact share is already a whole number."
+  },
+  "Largest remainders": {
+    "id": "dm-remainder-seat",
+    "skill": "seat-allocation",
+    "title": "Allocating by largest remainders",
+    "goal": "Use lower quotas and remainders to finish a seat allocation.",
+    "method": [
+      "Give each group the whole part of its quota. Count unassigned seats.",
+      "Compare only the remainders and award one extra seat in descending order until the seats are filled."
+    ],
+    "watch": "The largest population need not have the largest remainder.",
+    "hints": [
+      "Keep the whole parts. Compare the three fractional remainders.",
+      "Add the quotas to find the house size. How many of the largest remainders get a seat?",
+      "Calculate all three quotas before assigning the extra seats. Rank the fractional parts."
+    ],
+    "brief": "Show the quotas 5.88, 3.84 and 2.28. Reserve ten whole seats. Align the three fractional bars at zero. Give the two remaining seats to A and B. Check the final total 6 + 4 + 2 = 12.",
+    "opening": "A quota is a group’s exact share before rounding. First give each group its whole seats. The fraction left over measures how much it missed. Give the remaining seats to the largest missed fractions.",
+    "coach": "Ask which group received the last seat and what a tie at that point would require."
+  },
+  "Divisors and competing rules": {
+    "id": "dm-divisor-seats",
+    "skill": "seat-allocation",
+    "title": "Changing the allocation divisor",
+    "goal": "Calculate a rounded allocation and measure the effect of a new divisor.",
+    "method": [
+      "Divide each population by the given divisor and round each quotient down separately.",
+      "Add the whole seats. Repeat with the other divisor before taking a difference."
+    ],
+    "watch": "Rounding down the combined population can create seats from pooled fractions.",
+    "hints": [
+      "Round down separately before adding the three seat counts.",
+      "Which direction makes every quotient smaller or unchanged?",
+      "Divide each population by each trial divisor, discard fractions, and compare the two seat totals."
+    ],
+    "brief": "Divide populations 60, 25 and 15 by 12.5. Show the floors 4, 2 and 1. Move the common divisor to 12 and show exactly which count increases. Check that 5 + 2 + 1 = 8 and try another divisor just below 12.",
+    "opening": "If a seat requires a full block of residents, a district gets only as many seats as it has complete blocks. Raising the required block size can cost a seat even when no one moves.",
+    "coach": "Ask if a larger divisor must always decrease the total. Try two close divisors."
+  },
+  "Proportional shares and envy": {
+    "id": "dm-share-envy",
+    "skill": "fair-division",
+    "title": "Checking proportionality and envy",
+    "goal": "Compare a share with a proportional benchmark and the best alternative.",
+    "method": [
+      "Use one person’s values for all shares. Divide the total by the number of people to find that person’s benchmark.",
+      "Compare the assigned share with the benchmark and then with the most valued other share."
+    ],
+    "watch": "Receiving a proportional share can still leave another share more desirable.",
+    "hints": [
+      "Use only team A’s valuations. Subtract A’s value of its own bundle from its value of Y.",
+      "Divide the value of the whole by the number of people. Compare each own share with this threshold.",
+      "Judge all four bundles from this person’s perspective. Is another bundle worth more than theirs?"
+    ],
+    "brief": "Use each team’s own row to compare its assigned value with 40. Freeze A’s row and compare X at 40 with Y at 55. Highlight a 15-point gain for A. Keep B’s value for Y out of this comparison.",
+    "opening": "People may value the same pieces differently. Using just one person’s scores, compare their share with an equal fraction of the total. Then compare it with the best of the other pieces to check for envy.",
+    "coach": "Ask for scores where a person gets exactly one third of the value and prefers a different share."
+  },
+  "Divide and choose": {
+    "id": "dm-equal-cut",
+    "skill": "fair-division",
+    "title": "Cutting by value",
+    "goal": "Locate an equal-value cut and evaluate the other person’s choice.",
+    "method": [
+      "Find half the cutter’s total value. Accumulate value from the left.",
+      "Inside the block containing the halfway value, divide the missing points by points per minute. Use the chooser’s rates to compare the pieces."
+    ],
+    "watch": "Equal durations need not have equal value.",
+    "hints": [
+      "The last 35 minutes include five minutes in the first block. Compute the value per minute in each block.",
+      "When every minute is worth the same, equal value means equal time.",
+      "First find the value per minute in the first block. Is half the total reached before that block ends?"
+    ],
+    "brief": "Shade the first half-hour at Ana’s rate of two points per minute. Place the cut at minute 25 and verify both sides are worth 50 to her. Switch to Bo’s scale without moving the cut. Show his values 25 and 75 and his choice of the last 35 minutes.",
+    "opening": "One person cuts, the other chooses. Cutting by value makes both pieces equally good to the cutter. The chooser can always take a piece worth at least half by the chooser’s own measure.",
+    "coach": "Ask why equal minutes can be unfair and why the cut stays in place when the viewpoint changes."
+  },
+  "Indivisible items and cash": {
+    "id": "dm-sealed-bids",
+    "skill": "fair-division",
+    "title": "Sharing a surplus after sealed bids",
+    "goal": "Find the cash surplus and winner’s net payment for one indivisible item.",
+    "method": [
+      "The high bidder pays the full bid into a pool. Each person receives half their own bid in a two-person division.",
+      "Divide the remaining pool equally. Subtract both refunds from the winner’s initial payment."
+    ],
+    "watch": "The winning bid is a deposit. The net payment accounts for refunds.",
+    "hints": [
+      "Receiving money adds value to the item received. Paying money would subtract it.",
+      "The highest bidder pays the winning bid into the pool. Each partner’s fair share is a third of their own bid.",
+      "The winner recovers half their own valuation and half the surplus. Deduct both from the winning bid."
+    ],
+    "brief": "Award the bike to Ava and desk to Ben. Track deposits of 120 and 100 dollars. Return 80 to each, split the 60 left and show refunds of 110 each. Reconcile Ava paying 10 net with Ben receiving 10. Transfer to one item.",
+    "opening": "The high bidder takes the item and puts the bid into a pool. Half of each person’s bid is set aside for that person. What remains is the surplus. Split that equally before working out the final cost.",
+    "coach": "Ask the learner to reconcile the winner’s net payment with the other person’s cash receipt."
+  }
+}
