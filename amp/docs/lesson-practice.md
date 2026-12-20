@@ -31,3 +31,5 @@ for flag in 0 1; do
   VITE_AMP_LESSON_GUIDE=$flag npm run test:school-student-ui -- --guide-only
 done
 ```
+
+For a class-wide focus across new mixed practice, see [Curriculum-guided mixed practice](curriculum-alignment.md).

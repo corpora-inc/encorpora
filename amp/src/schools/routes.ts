@@ -1,4 +1,8 @@
 import type { AccountMail } from "../email/email.js";
+import {
+  defineCurriculumRoutes,
+  registerCurriculumCatalog,
+} from "./curriculum-routes.js";
 import { recordStaffCheckin } from "../learning/checkins.js";
 import { classPracticeGate, inSnapshot } from "./pilot-access.js";
 import { joinTeacherPilot } from "./pilots.js";
@@ -136,7 +140,7 @@ export type SchoolServices = {
   rewards?: RewardsAvailability;
 };
 export type SchoolRoute = {
-  method: "GET" | "POST";
+  method: "GET" | "POST" | "PUT";
   url: string;
   action: SchoolAction;
   target: (input: TargetInput) => TargetRef;
@@ -350,6 +354,7 @@ export async function registerSchoolRoutes(
         return reply.code(204).send();
       },
     );
+    registerCurriculumCatalog(scope);
     registerStudentLiveRoutes(scope, { pool: options.pool, live });
     for (const route of schoolRoutes)
       scope.route({
@@ -632,6 +637,7 @@ defineLmsRoutes(defineSchoolRoute);
 defineOrgRoutes(defineSchoolRoute);
 defineStandingRoutes(defineSchoolRoute);
 defineClassroomRoutes(defineSchoolRoute);
+defineCurriculumRoutes(defineSchoolRoute);
 defineGoogleClassroomRoutes(defineSchoolRoute);
 defineRewardClassRoutes(defineSchoolRoute);
 defineShareRoutes(defineSchoolRoute);

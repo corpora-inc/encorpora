@@ -17,6 +17,7 @@ import { useSchoolNavigation } from "../../navigation/school-navigation";
 import { mapOptions, todayOptions } from "./teacher-api";
 import { classUrl, fullDay, LoadFailed } from "./teacher-shared";
 import { nativeRuntime } from "../../../native-runtime";
+import { CurriculumSlot } from "../curriculum/CurriculumSlot";
 import { ClassInsights } from "./today/ClassInsights";
 import { ClassCockpit, type CockpitWords } from "./today/ClassCockpit";
 import { FamilyNotice } from "./today/FamilyNotice";
@@ -293,6 +294,9 @@ export function TodayScreen() {
               // "levels" setting is what its students see.
               showGradeNumbers
             />
+          )}
+          {can.has("settings.read") && (
+            <CurriculumSlot kind="class" id={place.class} />
           )}
           <ClassToday
             data={data}

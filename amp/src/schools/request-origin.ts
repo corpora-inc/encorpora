@@ -1,4 +1,4 @@
-/** A POST another site could have made with this browser's cookie (CSRF):
+/** A write another site could have made with this browser's cookie (CSRF):
  * one from a cross-site page, or a cookie sign-in from any origin but AMP's.
  * A request that carries its own credential in `Authorization` is never one
  * (another site can't send that header without a CORS preflight AMP never
@@ -24,7 +24,7 @@ export function forgedPost(
   // Only a bearer token is the request's own credential: a browser sends
   // cached HTTP Basic credentials by itself, alongside the cookies.
   if (
-    request.method !== "POST" ||
+    !["POST", "PUT"].includes(request.method) ||
     /^bearer\s/i.test(request.headers.authorization ?? "")
   )
     return false;

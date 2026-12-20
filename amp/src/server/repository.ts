@@ -29,6 +29,8 @@ import { skills } from "../curriculum/catalog";
 import { templates } from "../math/engine";
 import { historicalTemplates } from "../math/historical-templates";
 import { recordPrint } from "../schools/help-events.js";
+import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
+import { learnerCurriculumGoals } from "../schools/curriculum.js";
 import { learnerClassLooks } from "../schools/learner-class-settings.js";
 import type { ClassLook, ShownLook } from "../learning/look.js";
 import { recordLearnerActivity } from "../schools/evidence.js";
@@ -250,6 +252,7 @@ export class ApiError extends Error {
 export type PracticeChangeSource = "student" | "account";
 export interface LearnerTransaction {
   practiceSettings(): Promise<PracticeSettings>;
+  curriculumGoals?(): Promise<readonly CurriculumGoal[]>;
   /** What this learner's classes say about look (`learning/look.ts`). */
   classLooks(): Promise<ClassLook[]>;
   practiceChange(
@@ -848,6 +851,9 @@ export class PgTransaction implements LearnerTransaction {
           ? practiceSettingsSchema.parse(rows[0].state)
           : defaultPracticeSettings(),
       ));
+  }
+  curriculumGoals() {
+    return learnerCurriculumGoals(this.db, this.learnerId);
   }
   classLooks(): Promise<ClassLook[]> {
     return learnerClassLooks(this.db, this.learnerId);

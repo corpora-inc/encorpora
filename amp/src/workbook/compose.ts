@@ -1,3 +1,8 @@
+import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
+import {
+  curriculumPreference,
+  type CurriculumPreference,
+} from "../learning/curriculum-preference.js";
 import { createHash } from "node:crypto";
 import { canonicalJson } from "../math/canonical-json";
 export { canonicalJson };
@@ -164,6 +169,7 @@ export function composeWorkbook(options: {
   lessons: readonly Lesson[];
   frontier: Frontier;
   evidence: readonly SkillEvidence[];
+  curriculumGoals?: readonly CurriculumGoal[];
   /** Templates answered most recently in the app; not repeated on paper. */
   recentTemplateIds?: readonly string[];
   /** The learner's recent workbooks, newest first: their lessons, skills
@@ -388,10 +394,11 @@ export function composeWorkbook(options: {
     bands: [number, number][],
     perStrand: number,
     extra?: (t: TemplateMetadata) => boolean,
+    preference?: CurriculumPreference,
   ) => {
     const chosen: TemplateMetadata[] = [];
     const perStrandCount = new Map<string, number>();
-    for (const [lo, hi] of bands) {
+    for (const [index, [lo, hi]] of bands.entries()) {
       // Round-robin across strands so one area cannot fill a section.
       const byStrand = new Map<string, TemplateMetadata[]>();
       for (const t of band(lo, hi, extra)) {
@@ -399,7 +406,45 @@ export function composeWorkbook(options: {
         if (!byStrand.has(strand)) byStrand.set(strand, []);
         byStrand.get(strand)!.push(t);
       }
-      const strands = [...byStrand.keys()].sort((a, b) => rank(a) - rank(b));
+      // Keep the final emergency band in baseline order. In the working
+      // bands choose a goal uniformly, then give one seeded opportunity
+      // per skill. Extra families never give a skill extra chances.
+      const priority = new Map<string, number>();
+      if (preference && index < bands.length - 1) {
+        const fresh = (t: TemplateMetadata) =>
+          !staleness(t) &&
+          !recent.has(t.id) &&
+          (perStrandCount.get(strandOf(t)) ?? 0) < perStrand &&
+          !chosen.some((c) => c.skillId === t.skillId);
+        const eligible = [...byStrand.values()].flat().filter(fresh);
+        const groups = preference.groups.filter((weight) =>
+          eligible.some((t) => weight(t) > 0),
+        );
+        if (groups.length) {
+          const affinity =
+            groups[rank(`curriculum-goal:${index}`) % groups.length]!;
+          const weights = new Map<string, number>();
+          for (const t of eligible) {
+            const weight = affinity(t);
+            if (
+              weight &&
+              rank(`curriculum:${t.skillId}`) / 0x100000000 <
+                weight * preference.share
+            )
+              weights.set(t.id, weight);
+          }
+          for (const [strand, list] of byStrand) {
+            list.sort(
+              (a, b) => (weights.get(b.id) ?? 0) - (weights.get(a.id) ?? 0),
+            );
+            priority.set(strand, weights.get(list[0]!.id) ?? 0);
+          }
+        }
+      }
+      const strands = [...byStrand.keys()].sort(
+        (a, b) =>
+          (priority.get(b) ?? 0) - (priority.get(a) ?? 0) || rank(a) - rank(b),
+      );
       let progressed = true;
       while (chosen.length < count && progressed) {
         progressed = false;
@@ -775,6 +820,10 @@ export function composeWorkbook(options: {
       [-13, 13],
     ],
     perStrand(practiceMax),
+    undefined,
+    options.focusSkill || choices.areas.length || choices.lean !== "level"
+      ? undefined
+      : curriculumPreference(options.curriculumGoals, evidence),
   )) {
     if (remaining < 1) break;
     const next = item(t, "practice");

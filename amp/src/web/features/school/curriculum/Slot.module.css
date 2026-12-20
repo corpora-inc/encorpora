@@ -1,0 +1,14 @@
+.slot {
+  container-type: inline-size;
+  min-width: 0;
+}
+.content {
+  display: grid;
+  align-items: center;
+  min-height: calc(2 * var(--target-size) + var(--space-2));
+}
+@container (min-width: 660px) {
+  .content {
+    min-height: var(--target-size);
+  }
+}

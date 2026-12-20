@@ -1,3 +1,5 @@
+import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
+import { curriculumPreference } from "../learning/curriculum-preference.js";
 import {
   DEFAULT_PRACTICE_POLICY,
   assertPracticePolicy,
@@ -8,7 +10,7 @@ import {
   type SelectionTrace,
 } from "../learning/selection-policy.js";
 import type { TemplateMetadata } from "../math/contracts";
-import type { Outcome } from "./repository";
+import type { LearnerTransaction, Outcome } from "./repository";
 import type { GradeBand } from "../curriculum/types";
 import {
   estimateFrontier,
@@ -34,6 +36,27 @@ import {
   gradeCoverage,
   type Coverage,
 } from "../learning/coverage";
+
+/** Read course context only for an ordinary new selection. With no active
+ * goals, paper and offline do not need any extra practice-settings reads. */
+export async function mixedCurriculumGoals(
+  tx: Pick<
+    LearnerTransaction,
+    "curriculumGoals" | "satMathFocus" | "practiceSettings"
+  >,
+  known: { satMathFocus?: boolean; focusSkillId?: string | null } = {},
+) {
+  if (known.satMathFocus || known.focusSkillId) return;
+  const goals = await tx.curriculumGoals?.();
+  if (!goals?.length) return;
+  if (known.satMathFocus === undefined && (await tx.satMathFocus())) return;
+  if (
+    known.focusSkillId === undefined &&
+    (await tx.practiceSettings()).focusSkillId
+  )
+    return;
+  return goals;
+}
 
 export type PracticeReason =
   "review" | "revisit" | "prerequisite" | "frontier" | "explore";
@@ -117,6 +140,8 @@ export function reviewDueAt(attempts: readonly Outcome[]): number | null {
 export function planMixedPractice(options: {
   /** Compile with createPracticePolicy; immutable and local to this request. */
   policy?: PracticePolicy;
+  /** Class context for ordinary mixed work, never a replacement pool. */
+  curriculumGoals?: readonly CurriculumGoal[];
   templates: readonly TemplateMetadata[];
   skills: readonly SkillNode[];
   attempts: readonly Outcome[];
@@ -342,6 +367,10 @@ export function planMixedPractice(options: {
     projectSkillEvidence(attempts).map((entry) => [entry.skillId, entry]),
   );
   for (const entry of evidence) stats.set(entry.skillId, entry);
+  const preference =
+    options.chosen || answered < policy.placement.assessmentOnlyAttempts
+      ? undefined
+      : curriculumPreference(options.curriculumGoals, stats, policy.curriculum);
   const chosen: PracticeChoice[] = [];
   const latest = attempts.at(-1);
   const remediation = new Set<string>();
@@ -687,6 +716,12 @@ export function planMixedPractice(options: {
       `${seed}:${slot}`,
       undefined,
       policy,
+      reservedSupport ||
+        recoveringFromSkip ||
+        warm ||
+        (frontier.confirmation && purpose !== "working")
+        ? undefined
+        : preference,
     );
     const { template, reason, strand } = candidate;
     chosen.push({

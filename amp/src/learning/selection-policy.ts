@@ -3,6 +3,7 @@ import {
   assertPracticePolicy,
   type PracticePolicy,
 } from "./practice-policy.js";
+import type { CurriculumPreference } from "./curriculum-preference.js";
 import { createHash } from "node:crypto";
 import {
   CURRICULUM_MIX_VERSION,
@@ -41,6 +42,15 @@ export interface SelectionTrace {
   probability: number;
   utility: number;
   familyUtility: number;
+  /** Only present for an eligible draw with an active preference. */
+  curriculum?: {
+    revisions: readonly string[];
+    policyVersion: string;
+    share: number;
+    weight: number;
+    baselineProbability: number;
+    preferenceProbability: number;
+  };
 }
 export interface WeightedCandidate<T> {
   candidate: T;
@@ -74,6 +84,7 @@ export function selectionDistribution<T extends SelectionCandidate>(
   candidates: readonly T[],
   budgetOf?: (candidate: T) => SelectionBudget,
   policy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
+  preference?: CurriculumPreference,
 ): WeightedCandidate<T>[] {
   assertPracticePolicy(policy);
   const budgetFor =
@@ -195,7 +206,110 @@ export function selectionDistribution<T extends SelectionCandidate>(
       }
     }
   }
-  return result;
+  return preference ? blend(result, preference, budgetFor, policy) : result;
+}
+
+/** Build one hierarchy per eligible goal inside the baseline utility window.
+ * A larger catalog cannot buy a larger objective or skill share. */
+function guidedDistribution<T extends SelectionCandidate>(
+  base: WeightedCandidate<T>[],
+  affinity: CurriculumPreference["weight"],
+  budget: (candidate: T) => SelectionBudget,
+  policy: PracticePolicy,
+) {
+  const objectives = new Map<string, number>();
+  const skills = new Map<string, number>();
+  const matched: T[] = [];
+  let strongest = 0;
+  for (const { candidate, trace } of base) {
+    const weight = affinity(candidate.template);
+    if (!weight) continue;
+    strongest = Math.max(strongest, weight);
+    const { skillId } = candidate.template;
+    objectives.set(
+      trace.objectiveId,
+      Math.max(weight, objectives.get(trace.objectiveId) ?? 0),
+    );
+    skills.set(skillId, Math.max(weight, skills.get(skillId) ?? 0));
+    matched.push(candidate);
+  }
+  if (!strongest) return;
+  const guided = selectionDistribution(
+    matched,
+    (candidate) => {
+      const b = budget(candidate);
+      return {
+        objectiveId: b.objectiveId,
+        importance: b.importance * objectives.get(b.objectiveId)!,
+        skillWeight: b.skillWeight * skills.get(candidate.template.skillId)!,
+        familyWeight: b.familyWeight * affinity(candidate.template),
+      };
+    },
+    policy,
+  );
+  return { strongest, guided };
+}
+
+/** Give distinct eligible goals equal opportunities, scaled by their strongest
+ * remaining match so even a lone link fades. Mix joint probabilities once,
+ * then condition them for the three seeded draws. Mixing each level separately
+ * would apply the preference three times and misstate the odds. */
+function blend<T extends SelectionCandidate>(
+  base: WeightedCandidate<T>[],
+  preference: CurriculumPreference,
+  budget: (candidate: T) => SelectionBudget,
+  policy: PracticePolicy,
+): WeightedCandidate<T>[] {
+  const objective = new Map<string, number>();
+  const jointSkill = new Map<string, number>();
+  const family = new Map<string, number>();
+  let total = 0;
+  let count = 0;
+  for (const affinity of preference.groups) {
+    const group = guidedDistribution(base, affinity, budget, policy);
+    if (!group) continue;
+    count++;
+    total += group.strongest;
+    for (const { candidate, trace } of group.guided) {
+      const { skillId, id } = candidate.template;
+      const mass = group.strongest * trace.probability;
+      objective.set(
+        trace.objectiveId,
+        (objective.get(trace.objectiveId) ?? 0) + mass,
+      );
+      jointSkill.set(skillId, (jointSkill.get(skillId) ?? 0) + mass);
+      family.set(id, (family.get(id) ?? 0) + mass);
+    }
+  }
+  if (!count) return base;
+  const share = preference.share * (total / count);
+  const mix = (p: number, q = 0) => (1 - share) * p + share * (q / total);
+  for (const { candidate, trace } of base) {
+    const { skillId, id } = candidate.template;
+    const baselineProbability = trace.probability;
+    const preferenceProbability = (family.get(id) ?? 0) / total;
+    const both = mix(
+      trace.objectiveProbability * trace.skillProbability,
+      jointSkill.get(skillId),
+    );
+    trace.objectiveProbability = mix(
+      trace.objectiveProbability,
+      objective.get(trace.objectiveId),
+    );
+    if (trace.objectiveProbability > 0)
+      trace.skillProbability = both / trace.objectiveProbability;
+    trace.probability = mix(baselineProbability, family.get(id));
+    if (both > 0) trace.familyProbability = trace.probability / both;
+    trace.curriculum = {
+      revisions: preference.revisions,
+      policyVersion: preference.policyVersion,
+      share,
+      weight: preference.weight(candidate.template),
+      baselineProbability,
+      preferenceProbability,
+    };
+  }
+  return base;
 }
 
 function draw<T>(
@@ -222,8 +336,14 @@ export function selectNextCandidate<T extends SelectionCandidate>(
   seed: string,
   budgetOf?: (candidate: T) => SelectionBudget,
   policy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
+  preference?: CurriculumPreference,
 ): WeightedCandidate<T> {
-  const distribution = selectionDistribution(candidates, budgetOf, policy);
+  const distribution = selectionDistribution(
+    candidates,
+    budgetOf,
+    policy,
+    preference,
+  );
   if (!distribution.length) throw new Error("No selection candidates");
   const objectives = new Map<string, WeightedCandidate<T>>();
   for (const entry of distribution)

@@ -289,7 +289,7 @@ export async function runRollover(
       );
       await client.query(
         `INSERT INTO amp_scope_settings(scope_kind,scope_id,"values",locked)
-         SELECT 'class',m.to_id,s."values",s.locked FROM amp_scope_settings s
+         SELECT 'class',m.to_id,s."values"-'curriculumFocus',s.locked FROM amp_scope_settings s
          JOIN unnest($1::uuid[],$2::uuid[]) AS m(from_id,to_id) ON s.scope_kind='class' AND s.scope_id=m.from_id`,
         [fromIds, toIds],
       );
