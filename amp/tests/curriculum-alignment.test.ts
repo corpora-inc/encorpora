@@ -153,9 +153,47 @@ test("every selectable node in every edition resolves to real AMP work in its ow
   assert.equal(original.courses.length, 13);
   assert.equal(original.courses.flatMap((c) => c.expectedLessons).length, 1766);
   assert.equal(full.courses.length, 9);
-  assert.equal(full.courses.flatMap((c) => c.expectedLessons).length, 194);
+  assert.deepEqual(
+    full.courses.map((c) => c.expectedLessons.length),
+    [23, 25, 139, 145, 142, 135, 132, 131, 129],
+  );
   const originalMatch = compileEdition(original, math).inspect("4-4-3")!;
   assert.notDeepEqual(originalMatch.links, sample.links);
+});
+test("numbered Math² lessons keep their sources and observed matches outrank ranges", () => {
+  const compiled = compileEdition(full, math);
+  for (const grade of ["g4", "g5"]) {
+    const lessons = compiled.courses
+      .get(grade)!
+      .nodes.filter((n) => n.kind === "lesson");
+    assert(lessons.every((n) => n.selectable));
+  }
+  const course = full.courses.find((c) => c.id === "g5")!;
+  const indexed = new Map(course.nodes.map((n) => [n.id, n]));
+  const range = indexed.get("5-4-17")!;
+  assert.equal(range.parentId, "5-4");
+  assert.equal(range.review, "range");
+  assert.equal(range.links[0].skillId, "decimal-arithmetic");
+  assert.match(range.source, /2027.*KY_G5/);
+  assert.equal(compiled.courses.get("g5")!.lessonNumbering, "module");
+  assert(
+    compiled.goal("g5", range.id)?.links.some((l) => l.role === "prerequisite"),
+  );
+  assert(compiled.pending.includes(range.id));
+  const observed = indexed.get("5-4-18")!;
+  assert.equal(observed.parentId, "5-4-C");
+  assert.match(observed.source, /edreports/);
+  assert.deepEqual(observed.links[0].templateIds, ["decimal-area-model"]);
+  assert.equal(indexed.get("5-2-3")?.review, "candidate");
+  assert.equal(indexed.get("5-2-3")?.parentId, "5-2-A");
+  assert.equal(indexed.get("5-2-3")?.links[0].skillId, "fraction-as-division");
+  assert.equal(compiled.goal("g3", "3-2-2"), undefined);
+  assert.equal(compiled.goal("g7", "7-3-11"), undefined);
+  assert(!indexed.has("5-2-15"));
+  assert(indexed.has("5-2-16"));
+  assert(!indexed.has("5-6-10"));
+  assert(!indexed.has("5-6-19"));
+  assert(!indexed.has("5-4-31"));
 });
 test("incomplete catalogs stay private even if a production allowlist names them", async (t) => {
   const previous = { ...process.env };

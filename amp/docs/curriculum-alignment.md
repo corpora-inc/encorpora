@@ -20,16 +20,16 @@ VITE_AMP_CURRICULUM=1 npm run dev
 
 ## Edition coverage
 
-A listed lesson has a known address. A candidate indicates a proposed component skill. A reviewed entry has a recorded task check. A gap has no suitable target. The table counts lesson addresses, including repeated activities and alternate courses. The recorded IM checks are AI-assisted. No independent educator verification or learning effect is implied.
+A listed lesson has a known address. A candidate indicates a proposed component skill. A range suggestion uses a skill chosen for a group of lessons. Teachers can check its fit before saving. A reviewed entry has a recorded task check. A gap has no suitable target. The table counts lesson addresses, including repeated activities and alternate courses. The recorded IM checks are AI-assisted. No independent educator verification or learning effect is implied.
 
-| US curriculum | Courses | Listed | Task checked | Candidates | Gaps among listed |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Eureka Math, original 2015 | 13 | 1,766 | 0 | 1,766 | 0 |
-| Eureka Math², second edition 2027 | 9 | 194 | 0 | 172 | 22 |
-| IM® K–12 Math, 2019–2021 | 15 | 2,123 | 87 | 2,006 | 30 |
+| US curriculum | Courses | Listed | Task checked | Candidates | Range suggestions | Gaps among listed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Eureka Math, original 2015 | 13 | 1,766 | 0 | 1,766 | 0 | 0 |
+| Eureka Math², second edition 2027 | 9 | 1,001 | 0 | 188 | 807 | 6 |
+| IM® K–12 Math, 2019–2021 | 15 | 2,123 | 87 | 2,006 | 0 | 30 |
 
-- **Original Eureka** uses [Online Math Learning](https://www.onlinemathlearning.com/common-core-math-worksheets.html) course indexes and [UnboundEd](https://lessons.unbounded.org/math/precalculus) for precalculus. The [grade 4 and 5 guide](lesson-practice.md) supplies 302 specific practice and review pairs. Other courses use proposed lesson ranges. The inventory needs confirmation against the exact edition, including any combined and non-instructional lessons.
-- **Eureka Math²** includes only locations documented by [EdReports](https://edreports.org/reports/overview/great-minds-pbc-eureka-math-2nd-edition-2027/). The course picker shows the Module 1 Teach ISBN for each grade so teachers can check the edition against a physical book. Other lesson locations are unknown. A zero or small gap count cannot establish complete coverage. Confirm the exact edition and obtain a complete inventory before using these addresses for a school.
+- **Original Eureka** uses [Online Math Learning](https://www.onlinemathlearning.com/common-core-math-worksheets.html) course indexes and [UnboundEd](https://lessons.unbounded.org/math/precalculus) for precalculus. The [grade 4 and 5 guide](lesson-practice.md) supplies 302 specific practice and review pairs. Other courses use proposed lesson ranges. The K–8 courses list 1,314 lessons. Four high school courses account for the other 452. Confirm combined and non-instructional lessons against the exact edition.
+- **Eureka Math²** combines lesson examples from [EdReports](https://edreports.org/reports/overview/great-minds-pbc-eureka-math-2nd-edition-2027/) with [numbered references in 2027 state guides](../src/curriculum/alignment/squared-scope.ts). Teachers can select 995 of the 1,001 listed lessons, including all 142 listed for grade 4 and 135 for grade 5. Kindergarten and grade 1 have only scattered examples. State versions can differ. Check the Module 1 Teach ISBN in the picker and compare the suggested skill with the local lesson. Within a module, pick a lesson directly by number. Topic choices include only lessons with a documented topic. Prev and Next follow lesson numbers across topics and skip gaps.
 - **IM** includes the numbered English lessons for the original course series, accelerated courses and Algebra 1 Supports. See the [source credits and gap list](../src/curriculum/alignment/im/README.md). [Illustrative Mathematics](https://illustrativemathematics.org/licensing-information/) identifies this series as CC BY 4.0 and requires separate permission for commercial use of v.360 titles.
 
 ## How selection works

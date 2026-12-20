@@ -1,3 +1,4 @@
+import { lessonComponents, numberedLessons } from "./squared-scope.js";
 import { observed } from "./squared-locations.js";
 import { originalCourses } from "./original-courses.js";
 import { books } from "./original-guide.js";
@@ -255,9 +256,7 @@ export function squaredEdition(math: CatalogMath): MappedEdition {
           ],
     ]);
   }
-  for (const g of [...new Set(locations.map(([g]) => g))].sort(
-    (a, b) => a - b,
-  )) {
+  for (const g of firstModuleBooks.keys()) {
     const nodes: MappedNode[] = [];
     const url =
       source +
@@ -303,8 +302,68 @@ export function squaredEdition(math: CatalogMath): MappedEdition {
         links,
       );
     }
+    const known = new Map(nodes.map((n) => [n.id, n]));
+    for (const { unit, lesson, source, skillId } of numberedLessons(g)) {
+      const parentId = [g, unit].join("-");
+      const id = parentId + "-" + lesson;
+      const observed = known.get(id);
+      if (observed) {
+        // Keep the documented topic. Only a lesson-specific reference
+        // can resolve a gap in the review.
+        const match = lessonComponents[id];
+        if (match && observed.review === "gap") {
+          const [skillId, note, family] = match;
+          observed.links = [
+            {
+              skillId,
+              note,
+              role: "target",
+              coverage: "partial",
+              ...(family ? { templateIds: [family] } : {}),
+            },
+          ];
+          observed.review = "candidate";
+          observed.source = source;
+        }
+        continue;
+      }
+      if (!known.has(parentId)) {
+        const module: MappedNode = {
+          id: parentId,
+          parentId: null,
+          kind: "module",
+          label: "Module " + unit,
+          order: unit,
+          instructional: true,
+          source,
+          review: "candidate",
+          links: [],
+        };
+        nodes.push(module);
+        known.set(parentId, module);
+      }
+      nodes.push({
+        id,
+        parentId,
+        kind: "lesson",
+        label: "Lesson " + lesson,
+        order: lesson,
+        instructional: true,
+        source,
+        review: "range",
+        links: [
+          {
+            skillId,
+            role: "target",
+            coverage: "partial",
+            note: "Suggested for this part of the module. Check the skill against your lesson before saving.",
+          },
+        ],
+      });
+    }
     courses.push({
       id: "g" + (g || "k"),
+      lessonNumbering: "module",
       gradeBands: [String(g || "K")],
       label: g ? "Grade " + g : "Kindergarten",
       editionCheck:
