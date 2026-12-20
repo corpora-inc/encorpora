@@ -30,7 +30,7 @@ export function library(books, workshops = [], studentOnly = false) {
      return `<article style="--ink:${ink};--tint:${tint}">${hero(slug)}
  <small>${b.semesters.flatMap((s) => s.units).length} units · Two semesters</small>
  <h3>${esc(b.title)}</h3><p>${b.semesters.map((s) => esc(s.title)).join("<br>")}</p>
- <div class="links">${link(slug + "-student.html", "Read book")}${link(slug + "-student.pdf", "Student PDF")}${studentOnly ? "" : link(slug + "-study.html", "Mixed practice")}</div>
+ <div class="links">${link(slug + "-student.html", "Read book")}${link(slug + "-student.pdf", "Student PDF")}${studentOnly ? "" : link(slug + "-study.html", "Mixed practice") + (slug === "discrete" ? link("discrete-practice.html", "Practice sets and outlines") : "")}</div>
  ${studentOnly ? "" : "<details><summary>Teacher resources</summary>" + link(slug + "-teacher.html", "Read guide") + link(slug + "-teacher.pdf", "Teacher PDF") + link(slug + "-bank.html", "Build a quiz") + link(slug + "-qti.zip", "QTI assessments") + link(slug + "-training.html", "Teaching workshop") + "</details>"}</article>`;
    })
    .join("")}</div>

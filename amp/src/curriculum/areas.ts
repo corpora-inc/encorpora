@@ -42,6 +42,11 @@ export const crossCuttingStrands = ["modeling", "reasoning"] as const;
  * tests/areas.test.ts fails.
  */
 export const crossCuttingAreas: Readonly<Record<string, AreaId>> = {
+  "graph-structure": "geometry",
+  "network-optimization": "geometry",
+  "finite-algorithms": "algebra",
+  "logical-arguments": "algebra",
+  "fair-division": "number",
   // Word problems on whole-number, decimal and signed arithmetic.
   "addition-stories": "number",
   "two-step-stories": "number",

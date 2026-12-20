@@ -1,3 +1,5 @@
+import metadata from "../../src/content/discrete-mathematics.json" with { type: "json" };
+import { discreteReview } from "./discrete.mjs";
 import { fileURLToPath } from "node:url";
 import { bank } from "./bank.mjs";
 import { training } from "./training.mjs";
@@ -56,10 +58,18 @@ const plans = [
     "Unit",
     "Lesson",
     "Target",
-    "Worked narration",
+    "Worked example",
     "Diagram description",
     "Practice prompts",
     "Status",
+    "AMP skill",
+    "Problem type",
+    "Lesson objective",
+    "Visual sequence",
+    "Misconception",
+    "Check question",
+    "Check answer",
+    "Check reasoning",
   ],
 ];
 async function companion(name, html) {
@@ -94,6 +104,68 @@ async function companion(name, html) {
       )
         errors.push("Quiz selection");
     }
+    if (name === "discrete-practice") {
+      await page.setViewportSize({ width: 320, height: 820 });
+      await page.evaluate(() => {
+        const select = (id, i) => {
+          const field = document.getElementById(id);
+          field.selectedIndex = i;
+          field.dispatchEvent(new Event("change"));
+        };
+        for (let u = 0; u < 8; u++) {
+          select("unit", u);
+          const prompts = new Set();
+          for (let f = 0; f < 4; f++) {
+            select("form", f);
+            const cards = document.querySelectorAll("article");
+            if (cards.length !== 6) throw Error("Incomplete form");
+            for (const card of cards) {
+              const get = (s) => card.querySelector(s);
+              prompts.add(get(".prompt").textContent);
+              const input = get("input");
+              const check = (value) => {
+                input.value = value;
+                get("form").requestSubmit();
+                return get("[role=status]").textContent;
+              };
+              const answer = get(".key").textContent.split(" ")[0];
+              if (
+                check(String(Number(answer) + 1)) === "Correct." ||
+                check(answer) !== "Correct."
+              )
+                throw Error("Answer check");
+              if (!get(".hint").textContent || !get(".brief").textContent)
+                throw Error("Incomplete support");
+              for (const panel of card.querySelectorAll("details"))
+                panel.open = true;
+            }
+            if (document.documentElement.scrollWidth > innerWidth + 1)
+              throw Error("Expanded lesson overflow in unit " + (u + 1));
+          }
+          if (prompts.size !== 24)
+            throw Error("Repeated prompt in unit " + (u + 1));
+        }
+        window.print = () => {};
+      });
+      await page.emulateMedia({ media: "print" });
+      for (const [button, count] of [
+        ["key", 6],
+        ["sheet", 0],
+      ]) {
+        await page.evaluate(
+          (id) => document.getElementById(id).click(),
+          button,
+        );
+        if (
+          (await page.locator(".key:visible").count()) !== count ||
+          (await page
+            .locator("details:visible,input:visible,[role=status]:visible")
+            .count())
+        )
+          errors.push("Incorrect print view " + button);
+      }
+    }
+
     if (errors.length) throw Error(name + " " + errors);
     await save(name + ".html", html);
   } finally {
@@ -116,6 +188,7 @@ try {
     for (const s of book.semesters)
       for (const u of s.units)
         for (const l of u.lessons) {
+          const meta = slug === "discrete" ? metadata[l.title] : undefined;
           plans.push([
             book.title,
             s.title,
@@ -125,9 +198,17 @@ try {
             l.example,
             figures[l.title].alt,
             l.tasks.map((t) => t[0]).join(" | "),
-            "Verify coverage or record",
+            meta ? "Outline only" : "Verify coverage or record",
+            meta?.skill ?? "",
+            meta?.id ?? "",
+            meta?.goal ?? "",
+            meta?.brief ?? "",
+            meta?.watch ?? "",
+            ...l.tasks[0],
           ]);
         }
+    if (slug === "discrete")
+      await companion("discrete-practice", discreteReview(book, figures));
     await companion(slug + "-bank", bank(slug, book));
     await companion(slug + "-study", study(slug, book, figures));
     await companion(slug + "-training", training(slug, book));

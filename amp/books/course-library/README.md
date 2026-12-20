@@ -25,3 +25,9 @@ Use `student-books.zip` for independent work. The teacher edition follows the sa
 Edit the course JSON and the corresponding entry in `<course>-figures.json`. A lesson title identifies a figure within one course. Include a text description and caption for its static SVG. Practice and assessment rows contain the prompt, answer and reasoning in that order. Keep assessment questions independent so teachers can select individual items. Update the unit links in `scripts/course-library/edition.mjs` when the sequence changes.
 
 The builder validates the manuscript, checks four screen widths and print bounds, inspects PDF text and page counts, and reads back assessment links and prompts. Review the mathematics, diagram accuracy, standards alignment and pacing separately. These materials are editorial editions for review.
+
+## Discrete Mathematics
+
+Open `discrete-practice.html` in the educator library. Each unit has four forms drawn from the AMP problem generators. Each form covers two question types per lesson. Select **Print questions** for students or **Print worked key** for the solutions. In the offline exercise, enter whole numbers or decimals. Changing the form clears local answers.
+
+The lesson panel pairs a worked example with its illustration. Open **Video outline** to see the proposed sequence, a misconception to address and a transfer question. The DM numbers identify course lessons. They carry no external standards designation. The outlines and mixed-practice hints come from `src/content/discrete-mathematics.json`, keyed by lesson title. The CSV includes skill and problem identifiers for matching a future recording to its lesson.
