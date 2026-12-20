@@ -639,8 +639,8 @@ paired-records|4|data|Count direct neighbors from a list of paired names|categor
 graph-links|7|geometry|Identify the endpoints and direction of an edge|paired-records|
 graph-components|8|geometry|Trace links in either direction and distinguish reachable vertices from separate components|graph-links|
 graph-cycles|algebra-1|geometry|Test whether the next link closes a cycle or connects separate components|graph-components|
-graph-traversal|algebra-2|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,odd-and-even|
-graph-coloring|algebra-2|geometry|Assign colors or times under pairwise conflicts and justify a minimum|graph-components,odd-and-even|
+graph-traversal|geometry|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,odd-and-even|
+graph-coloring|geometry|geometry|Assign colors or times under pairwise conflicts and justify a minimum|graph-components,odd-and-even|
 tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
 rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
 route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
@@ -649,13 +649,13 @@ project-timing|algebra-1|algebra|Compute earliest times for dependent tasks with
 critical-paths|algebra-2|algebra|Find the critical path and allowable delays in parallel work|project-timing|
 logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|sort-and-count|
 logic-equivalence|algebra-1|algebra|Use truth assignments to compare implications and other statements|logic-statements|
-logic-inference|algebra-2|algebra|Distinguish valid conclusions from fallacies|logic-equivalence|
+logic-inference|geometry|algebra|Distinguish valid conclusions from fallacies|logic-equivalence|
 logic-proof|precalculus|algebra|Construct and check a chain of justifications|logic-inference|
 logic-induction|precalculus|algebra|Connect an initial case to a general inductive step|logic-proof,discrete-sequences|
 finite-sets|7|data|Check containment, compare finite sets and count subsets|sort-and-count|
 set-operations|algebra-1|data|Combine sets, interpret events and reason from overlaps|finite-sets|
 set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation|
-set-equivalence|algebra-2|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples|
+set-equivalence|geometry|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples|
 set-identities|precalculus|algebra|Use membership reasoning to verify identities and properties of relations|set-operations,logic-inference,set-equivalence|
 discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|multiplication-meaning,addition-within-100|
 discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities|
@@ -663,7 +663,7 @@ discrete-optimization|precalculus|algebra|Compare objective values on a two-vari
 discrete-sequences|algebra-2|functions|Build arithmetic and geometric models and determine their allowed indices|arithmetic-sequences,geometric-sequences|
 discrete-recursion|precalculus|functions|Use initial conditions, recursive rules and finite differences|discrete-sequences|
 discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions|
-discrete-symmetry|algebra-2|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions|
+discrete-symmetry|geometry|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions|
 election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|addition-within-100|
 election-fairness|precalculus|data|Compare outcomes under different rules and analyze majority cycles|voting-methods|
 voting-power|algebra-2|data|Find pivotal voters, winning coalitions and dummy voters|election-tallies,finite-sets|

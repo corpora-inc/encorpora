@@ -17,7 +17,7 @@ import type { PracticeLink } from "../src/curriculum/alignment/contracts";
 import { tasks, family } from "../src/families/discrete-depth";
 import { templates, generateProblem, gradeAnswer } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
-import { planMixedPractice } from "../src/server/mixed-practice";
+import { planMixedPractice, templateGrade } from "../src/server/mixed-practice";
 import { projectSkillEvidence } from "../src/server/evidence";
 import type { Outcome } from "../src/server/repository";
 
@@ -71,6 +71,31 @@ test("one Florida inventory with independent identifiers, generated practice and
       Object.values(discreteSkillWeights).reduce((a, b) => a + b, 0) - 7,
     ) < 1e-10,
   );
+});
+
+test("entry difficulty follows the operation within a skill", () => {
+  const level = (id: string) => templateGrade(types.get(id)!, nodes);
+  for (const [first, later] of [
+    ["fd-branch-count", "fd-order-choice"],
+    ["fd-set-members", "fd-venn-bound"],
+    ["fd-color-ring", "fd-conflict-plan"],
+    ["fd-cycle-skip", "fd-forest-step"],
+    ["fd-proof-vocabulary", "fd-proof-repair"],
+    ["fd-inference-chain", "fd-argument-test"],
+  ] as const) {
+    assert.equal(types.get(first)!.skillId, types.get(later)!.skillId);
+    assert.ok(level(first) < level(later), first);
+  }
+  for (const { id } of tasks) {
+    const grade = level(id);
+    assert.equal(
+      types.get(id)!.gradeBand,
+      grade < 6 ? "3–5" : grade < 9 ? "6–8" : "9–12",
+      id,
+    );
+  }
+  assert.equal(level("fd-polygon-symmetry"), 10);
+  assert.ok(level("fd-forest-step") < level(tree));
 });
 
 test("each task varies, grades, replays and agrees with independently reconstructed solutions", () => {
@@ -267,9 +292,10 @@ test("ordinary mixed practice reaches discrete work without enrollment or a focu
     [4, "fd-link-count"],
     [7, "fd-directed-links"],
     [9, "fd-route-via"],
+    [10, "fd-conflict-plan"],
     [12.5, "dm-spanning-cost"],
   ] as const) {
-    const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 125];
+    const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 77, 106, 125, 217, 222, 275];
     const found = seeds.some((i) => batch(level, i).includes(target));
     assert.ok(found, target);
   }
