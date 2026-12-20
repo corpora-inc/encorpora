@@ -88,6 +88,13 @@ test("each task varies, grades, replays and agrees with independently reconstruc
       assert.ok(!gradeAnswer(p, String(Number(p.answer) + 1)), task.id);
       targets.add(p.variant?.axes?.target);
       prompts.add(p.public.prompt);
+      if (task.id === "fd-equivalent-logic" && p.answer !== "0") {
+        const labels = Array.from(
+          p.explanation.join(" ").matchAll(/\[(\d)\] [TF]{2}/g),
+          (m) => m[1],
+        ).join("");
+        assert.equal(labels, p.answer, p.public.prompt);
+      }
       checks.push({ public: p.public, answer: p.answer });
     }
     assert.deepEqual(targets, new Set(task.targets), task.id);
@@ -235,4 +242,35 @@ test("public exam evidence reconciles by part, paper and supported skill", () =>
   assert.equal(parts.size, 132);
   assert.deepEqual(years, { 2022: 75, 2023: 75, 2024: 75, 2025: 75 });
   assert.deepEqual(marks, discreteMarks);
+});
+
+test("ordinary mixed practice reaches discrete work without enrollment or a focus goal", () => {
+  function batch(level: number, seed: number) {
+    return planMixedPractice({
+      skills,
+      templates,
+      evidence: [],
+      attempts: [],
+      count: 5,
+      seed: "dm-open-" + seed,
+      now: Date.parse("2026-12-20T12:00:00Z"),
+      frontier: {
+        overall: { level, sd: 0, answered: 25, independent: 25 },
+        expected: Math.min(12, Math.round(level)),
+        strands: {},
+      },
+    }).map((p) => p.template.id);
+  }
+  // Witness seeds sample the entire registry. The assertions concern which
+  // skills can appear, not the position or frequency of a particular item.
+  for (const [level, target] of [
+    [4, "fd-link-count"],
+    [7, "fd-directed-links"],
+    [9, "fd-route-via"],
+    [12.5, "dm-spanning-cost"],
+  ] as const) {
+    const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 125];
+    const found = seeds.some((i) => batch(level, i).includes(target));
+    assert.ok(found, target);
+  }
 });

@@ -2,7 +2,7 @@
 
 Use any task on its own to check how a learner sets up a problem, explains a decision or justifies a rule. Give the learner the prompt and keep the corresponding teaching note for discussion. Accept equivalent reasoning, including a diagram or a clearly labeled table.
 
-The identifiers refer to [Florida Discrete Mathematics Honors](https://www.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). These are original practice tasks.
+The identifiers refer to [Florida Discrete Mathematics Honors](https://cdn.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). These are original practice tasks.
 
 ## Learner prompts
 

@@ -76,12 +76,18 @@ function rowTask(
     hint: "Read the two letters on row " + c.labels[0] + " in order. " + hint,
     explanation: [
       reason,
-      "The matching rows are " +
-        (rowNames.filter((_, i) => values[i]).join(", ") || "absent") +
-        ". " +
-        (codes.length
-          ? "Their digits in order give " + answer + "."
-          : "Enter 0."),
+      codes.length
+        ? "In increasing label order, select " +
+          codes
+            .map((d) => {
+              const i = c.digits.indexOf(d);
+              return c.labels[i] + " " + rowNames[i];
+            })
+            .join(", ") +
+          ". Enter " +
+          answer +
+          "."
+        : "No row meets the condition. Enter 0.",
     ],
   };
 }
@@ -211,7 +217,9 @@ export const logic: DiscreteTask[] = [
         r,
         values,
         "Where is " + math(x + (alt ? " \\lor " : " \\land ") + y) + " true?",
-        "Reverse the value of " + math(vars[flip]) + " before combining.",
+        "Reverse the value of " +
+          math(vars[flip]) +
+          (alt ? ". Is either input now true?" : ". Are both inputs now true?"),
         "In TT, TF, FT, FF order, reversing " +
           math(vars[flip]) +
           " and requiring " +
@@ -333,12 +341,13 @@ export const logic: DiscreteTask[] = [
           (alt ? "if and only if" : "if") +
           " they have a pass”?",
         answer: alt ? pass + badge : pass,
-        hint:
-          "Among the " +
-          (both + pass) +
-          " pass holders, remove the " +
-          both +
-          " who have both items.",
+        hint: alt
+          ? "Both directions matter. Exclude the " +
+            both +
+            " students with both items from each circle total. Which two groups violate the rule?"
+          : "Check just the " +
+            (both + pass) +
+            " pass holders. Which ones lack a badge?",
         explanation: [
           both +
             pass +
@@ -412,12 +421,15 @@ export const logic: DiscreteTask[] = [
           (alt ? "NOR, $\\neg(P \\lor Q)$" : "XOR, $P \\oplus Q$") +
           ", on?",
         answer: alt ? n - l - rr - b : l + rr,
-        hint:
-          "Remove the " +
-          b +
-          " shared readings from the " +
-          (l + b) +
-          " readings with $P$ on to get the left-only group.",
+        hint: alt
+          ? "Among the " +
+            n +
+            " readings, count those with at least one input on. Count the " +
+            b +
+            " shared readings only once. Which readings remain?"
+          : "Remove the " +
+            b +
+            " shared readings from each input count. Which readings have just one input on?",
         explanation: [
           "The single-input counts are " +
             (l + b) +
@@ -680,11 +692,11 @@ export const logic: DiscreteTask[] = [
             " gives " +
             math(a + "k^2+" + b + "k+" + c) +
             ".",
-          "Thus " +
-            math("b=" + b) +
-            ". Factoring gives " +
+          "Factoring gives " +
             math(next) +
-            ", exactly the claimed formula for $k+1$ terms.",
+            ", exactly the claimed formula for $k+1$ terms. The missing coefficient is " +
+            math("b=" + b) +
+            ".",
         ],
       };
     },
@@ -817,11 +829,12 @@ export const logic: DiscreteTask[] = [
               "?"),
         answer: capacity + Number(threshold),
         hint:
-          "If a box falls short of " +
+          "Replace “exactly” by “at most” for a box holding fewer than " +
           target +
-          ", could it contain fewer than " +
-          (target - 1) +
-          " cards? Replace “exactly” by a bound.",
+          " cards. " +
+          (threshold
+            ? "What total would first exceed the combined limit?"
+            : "What total could all the boxes hold at that limit?"),
         explanation: [
           "Assume every box has fewer than " +
             target +
@@ -835,14 +848,17 @@ export const logic: DiscreteTask[] = [
             " = " +
             capacity +
             ". Filling every box to that limit attains it.",
-          "With " +
-            (capacity + 1) +
-            " cards, the total exceeds this bound. That contradiction forces some box to have at least " +
-            target +
-            " cards.",
           threshold
-            ? "The least total that forces the claim is " + (capacity + 1) + "."
-            : "The largest total that avoids the claim is " + capacity + ".",
+            ? "One more card exceeds the bound, forcing some box to reach " +
+              target +
+              " cards. The least such total is " +
+              capacity +
+              " + 1 = " +
+              (capacity + 1) +
+              "."
+            : "Any larger total would break the limit. The largest total that avoids the claim is " +
+              capacity +
+              ".",
         ],
       };
     },
@@ -1023,7 +1039,11 @@ export const logic: DiscreteTask[] = [
           lo +
           " and find the first multiple of " +
           a +
-          " in the range.",
+          (alt
+            ? " in the range. Check its square and the number itself separately."
+            : " in the range. Test whether it also divides evenly by " +
+              d +
+              "."),
         explanation: [
           "The first multiple of " +
             a +
@@ -1068,7 +1088,9 @@ export const logic: DiscreteTask[] = [
             d +
             " leaves a remainder of " +
             (answer % d) +
-            ". This is the first failure.",
+            ". The least counterexample is " +
+            answer +
+            ".",
         ],
       };
     },
@@ -1203,7 +1225,9 @@ export const logic: DiscreteTask[] = [
           a +
           " and " +
           b +
-          " in two columns. Which pattern separates the formulas?",
+          (xor
+            ? " in two columns. When do inclusive and exclusive OR differ?"
+            : " in two columns. When can one arrow fail while its reverse holds?"),
         explanation: [
           xor
             ? "Only a common multiple makes inclusive OR true and exclusive OR false."
@@ -1285,9 +1309,10 @@ export const logic: DiscreteTask[] = [
           ". Other triggers can also sound it. It is silent on the first reading and sounds on the second. How many ordered pairs of readings are possible, allowing repeats?",
         answer: silent * total,
         hint:
-          "Start with the silence. Which side of " +
+          "Silence rules out " +
           cut +
-          " would force the alarm to sound?",
+          (low ? " and every lower reading." : " and every higher reading.") +
+          " Could the second alarm have another cause?",
         explanation: [
           "The first reading must be " +
             (low ? "above " : "below ") +

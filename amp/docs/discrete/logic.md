@@ -1,6 +1,6 @@
 # Logic and proof · Written tasks
 
-Each task stands alone. Choose one to check a specific idea from [Florida Discrete Mathematics Honors](https://www.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). Ask for the reasoning on paper or in a conversation. The teacher notes give one possible solution and the evidence to look for.
+Each task stands alone. Choose one to check a specific idea from [Florida Discrete Mathematics Honors](https://cdn.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). Ask for the reasoning on paper or in a conversation. The teacher notes give one possible solution and the evidence to look for.
 
 ## Student tasks
 

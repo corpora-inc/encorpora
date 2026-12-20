@@ -44,7 +44,9 @@ export const networks: DiscreteTask[] = [
         hint: `Look for $${focus}$ at either end of each of the ${es.length} pairs. Circle the other letter.`,
         explanation: [
           `${k === 1 ? "Only one stop connects" : "These stops connect"} directly to $${focus}$, namely ${edgeList(near)}. The neighbor count is ${k}.`,
-          `After excluding the starting stop, there are $6-1=5$ possible neighbors. Subtract the direct neighbors to find the rest, $5-${k}=${5 - k}$.`,
+          missing
+            ? `After excluding the starting stop, there are $6-1=5$ possible neighbors. Subtract the direct neighbors to find the rest, $5-${k}=${5 - k}$.`
+            : "Count each other stop just once, even when its name also appears in a different pair.",
         ],
       };
     },
@@ -218,7 +220,9 @@ export const networks: DiscreteTask[] = [
         hint: `Trace the route along the links costing ${x} and ${y}. Which of the 4 stops is still separate?`,
         explanation: [
           `The route $${a}$–$${b}$–$${c}$ already connects $${a}$ to $${c}$. Skip $${a + c}$ at cost ${z}.`,
-          `Only $${d}$ is separate. Of its two links, $${b + d}$ costs less because $${u}<${v}$. Accept it at cost ${u}.`,
+          join
+            ? `Only $${d}$ is separate. Of its two links, $${b + d}$ costs less because $${u}<${v}$. Accept it at cost ${u}.`
+            : `The other two links are more expensive and both reach $${d}$. The first rejected cost is ${z}.`,
         ],
       };
     },
@@ -356,7 +360,9 @@ export const networks: DiscreteTask[] = [
         hint: `Give each of the ${m} students a row with ${n} possible projects.`,
         explanation: [
           `Each student has ${n} possible links. There are $${m}\\times${n}=${m * n}$ possible pairs.`,
-          `Subtract the existing links to get the number missing, $${m * n}-${k}=${m * n - k}$.`,
+          left
+            ? `Subtract the existing links to get the number missing, $${m * n}-${k}=${m * n - k}$.`
+            : "The complete graph contains those pairs whether the links already exist or have to be added.",
         ],
       };
     },
@@ -464,7 +470,9 @@ export const networks: DiscreteTask[] = [
         hint: `Move the first bar from hour ${a} by ${e} hour${e === 1 ? "" : "s"}. Keep its length at ${b} hours.`,
         explanation: [
           `The tasks finish at hours $${a}+${e}+${b}=${a + b + e}$ and $${c}+${d}=${c + d}$.`,
-          `Both are done at hour ${t}. Testing runs from hour ${t} to hour $${t}+${f}=${t + f}$.`,
+          end
+            ? `Testing runs from hour ${t} to hour $${t}+${f}=${t + f}$.`
+            : `Both tasks must be complete, so testing begins at the later finish time, hour ${t}.`,
         ],
       };
     },
@@ -499,7 +507,9 @@ export const networks: DiscreteTask[] = [
         hint: `Add ${x[0]} and ${x[1]} for the first path. Keep the other segments separate.`,
         explanation: [
           `The distances are $${x.join("+")}=${a}$ and $${y.join("+")}=${b}$ km.`,
-          `The minimum is ${Math.min(a, b)} km. The difference is $${Math.max(a, b)}-${Math.min(a, b)}=${Math.abs(a - b)}$ km.`,
+          gap
+            ? `The difference is $${Math.max(a, b)}-${Math.min(a, b)}=${Math.abs(a - b)}$ km.`
+            : `Compare the totals. The minimum is ${Math.min(a, b)} km.`,
         ],
       };
     },

@@ -45,7 +45,10 @@ export const models: DiscreteTask[] = [
         `Price all ${n} kits at ${a} dollars before making any upgrades.`,
         `With $x$ basic and $y$ deluxe kits, $x+y=${n}$ and $${a}x+${b}y\\le ${budget}$. Buying all basic kits costs ${n * a} dollars.`,
         `There are $${budget}-${n * a}=${budget - n * a}$ dollars left. An upgrade costs $${b}-${a}=${bump}$ dollars.`,
-        `At most ${y} upgrades fit because $${budget - n * a}=${bump}\\times ${y}+${left}$. That leaves at least $${n}-${y}=${n - y}$ basic kits.`,
+        `The remaining budget covers ${y} upgrades because $${budget - n * a}=${bump}\\times ${y}+${left}$. The remainder is too small for another upgrade.`,
+        alt
+          ? `That leaves at least $${n}-${y}=${n - y}$ basic kits.`
+          : `Each upgrade replaces one basic kit. The largest possible number of deluxe kits is ${y}.`,
       );
     },
   },
@@ -78,10 +81,14 @@ export const models: DiscreteTask[] = [
       return worked(
         `A van must carry at least ${x + low} crates. Their total weight cannot exceed ${max} kg. It already holds ${x} light crates of ${a} kg each. Add only heavy crates of ${b} kg each. ${alt ? "What is the greatest number of heavy crates you can add?" : "How many different numbers of heavy crates can you add?"}`,
         alt ? high : high - low + 1,
-        `Start with the count. How far are ${x} crates from the minimum of ${x + low}?`,
+        alt
+          ? `Find how much of the ${max} kg capacity is already used by ${x} crates of ${a} kg each.`
+          : `Start with the count. How far are ${x} crates from the minimum of ${x + low}?`,
         `For $x$ light and $y$ heavy crates, $x+y\\ge ${x + low}$ and $${a}x+${b}y\\le ${max}$. Here $x=${x}$, so $y\\ge ${low}$.`,
         `The remaining capacity is $${max}-${a}\\times ${x}=${max - a * x}$ kg. It fits at most ${high} whole heavy crates of ${b} kg each.`,
-        `Every count from ${low} to ${high} works. That gives $${high}-${low}+1=${high - low + 1}$ possible counts.`,
+        alt
+          ? `That many crates meet the minimum of ${low} heavy crates. The largest possible count is ${high}.`
+          : `Every count from ${low} to ${high} works. That gives $${high}-${low}+1=${high - low + 1}$ possible counts.`,
       );
     },
   },
@@ -118,7 +125,10 @@ export const models: DiscreteTask[] = [
         `With $x$ stools and $y$ shelves, $2x+y\\le ${wood}$ and $x+2y\\le ${hours}$. Maximize $${a}x+${b}y$ for nonnegative counts.`,
         `To use both resources fully, double the first boundary equation and subtract the second. This gives $3x=${3 * x}$. So $x=${x}$ and $y=${y}$.`,
         `The other feasible corners are the origin, $(${wood / 2},0)$ and $(0,${hours / 2})$. Their profits are 0, ${(a * wood) / 2} and ${(b * hours) / 2} dollars.`,
-        `The mix earns $${a}\\times ${x}+${b}\\times ${y}=${a * x + b * y}$ dollars. ${b > 2 * a ? `Making ${hours / 2} shelves and no stools earns the most, ${(b * hours) / 2} dollars.` : "This mix earns more than the other corners and uses whole items, so it is best."}`,
+        `The mix earns $${a}\\times ${x}+${b}\\times ${y}=${a * x + b * y}$ dollars. A linear profit reaches its maximum at a corner. All these corners use whole items.`,
+        alt
+          ? `${b > 2 * a ? "Shelves alone earn the most." : "The mixed plan earns the most."} Make ${b > 2 * a ? 0 : x} stools.`
+          : `The greatest profit is ${Math.max((b * hours) / 2, a * x + b * y)} dollars.`,
       );
     },
   },
@@ -156,7 +166,10 @@ export const models: DiscreteTask[] = [
         `With $x$ warm and $y$ cool packs, $2x+y\\ge ${red}$ and $x+2y\\ge ${blue}$. The cost is $${a}x+${b}y$ dollars.`,
         `Using both boundaries, double the second equation and subtract the first. Then $3y=${3 * y}$, so $y=${y}$ and $x=${x}$.`,
         `Buying only warm packs takes ${blue} packs and costs ${a * blue} dollars. Buying only cool packs takes ${red} packs and costs ${b * red} dollars.`,
-        `The mixed corner costs $${a}\\times ${x}+${b}\\times ${y}=${a * x + b * y}$ dollars. ${b > 2 * a ? `Buying ${blue} warm packs and no cool packs is cheapest, at ${a * blue} dollars.` : "The mix is the cheapest corner and uses whole packs."}`,
+        `The mixed corner costs $${a}\\times ${x}+${b}\\times ${y}=${a * x + b * y}$ dollars. Each corner uses whole packs, so choose the least expensive one.`,
+        alt
+          ? `${b > 2 * a ? "Warm packs alone are cheapest." : "The mix is cheapest."} Buy ${b > 2 * a ? 0 : y} cool packs.`
+          : `The least expensive corner costs ${Math.min(a * blue, a * x + b * y)} dollars.`,
       );
     },
   },
@@ -229,7 +242,10 @@ export const models: DiscreteTask[] = [
         alt ? extra : k,
         `Subtract the starting ${base} dollars from the goal of ${target} dollars before counting deposits.`,
         `Deposits must cover $${target}-${base}=${target - base}$ dollars. Divide by ${d} and round up to a whole number of deposits, giving ${k}.`,
-        `After ${k - 1} weeks the balance is ${final - d} dollars, still short. Week ${k} brings the balance to ${final} dollars. The excess is $${final}-${target}=${extra}$ dollars.`,
+        `After ${k - 1} weeks the balance is ${final - d} dollars, still short. Week ${k} brings the balance to ${final} dollars.`,
+        alt
+          ? `The excess is $${final}-${target}=${extra}$ dollars.`
+          : `The first balance at or above the goal occurs after ${k} weeks.`,
       );
     },
   },
@@ -261,11 +277,11 @@ export const models: DiscreteTask[] = [
       return worked(
         `A design has ${a} marks at stage zero and ${a * q} at stage one. Each stage multiplies the previous count by the same factor. ${alt ? "What is the factor?" : `Which stage first has at least ${target} marks?`}`,
         alt ? q : n,
-        `Find the multiplier that takes ${a} marks to ${a * q} marks.`,
-        `The factor is $${a * q}\\div ${a}=${q}$. The count after $n$ steps is $f(n)=${a}\\cdot ${q}^{n}$.`,
+        `Divide the count of ${a * q} marks by the starting count of ${a} to find the factor for one step.`,
+        `Multiplying the original count by the factor gives the new count. Division undoes this multiplication.`,
         alt
-          ? `Multiplying ${a * q} by ${q} predicts ${a * q * q} marks at stage two.`
-          : `Stage ${n - 1} has ${prev} marks, below ${target}. Stage ${n} has ${final} marks, so it is the first to reach the target.`,
+          ? `The factor is $${a * q}\\div ${a}=${q}$.`
+          : `The factor is $${a * q}\\div ${a}=${q}$. Stage $n$ has $${a}\\cdot ${q}^{n}$ marks. Stage ${n - 1} has ${prev}, below ${target}. With ${final} marks, the first qualifying stage is ${n}.`,
       );
     },
   },
@@ -331,8 +347,10 @@ export const models: DiscreteTask[] = [
         `Tray 1 holds ${a} rolls. Each successive tray holds the same number more than the tray before it. Tray ${k} holds ${v} rolls. Let $f(n)$ count rolls on tray $n$. ${alt ? `Given $f(1)=${a}$, complete $f(n)=f(n-1)+d$ for $n\\ge2$. What is $d$?` : `Write $f(n)=mn+b$. What is $b$?`}`,
         alt ? d : a - d,
         `From tray 1 to tray ${k}, how many equal increases produce the change from ${a} to ${v}?`,
-        `The increase is $(${v}-${a})\\div ${k - 1}=${d}$ rolls per tray. Start at $f(1)=${a}$ and use $f(n)=f(n-1)+${d}$ for later trays.`,
-        `There are $n-1$ increases on the way to tray $n$. Expanding $f(n)=${a}+${d}(n-1)$ gives $f(n)=${d}n+${a - d}$.`,
+        `The increase is $(${v}-${a})\\div ${k - 1}=${d}$ rolls per tray.`,
+        alt
+          ? `Start at $f(1)=${a}$. Since $f(n)=f(n-1)+${d}$ for later trays, the missing change is $d=${d}$.`
+          : `There are $n-1$ increases on the way to tray $n$. Expanding $f(n)=${a}+${d}(n-1)$ gives $f(n)=${d}n+${a - d}$, so $b=${a - d}$.`,
       );
     },
   },
@@ -364,7 +382,9 @@ export const models: DiscreteTask[] = [
         alt ? k + 1 : k,
         `Use the ${s} starting blanks to find how many complete batches of ${b} can run.`,
         `Stock cannot be negative, so $${b}n\\le ${s}$. Since $${s}=${b}\\times ${k}+${rem}$, the last full batch is number ${k}.`,
-        `The domain contains the integers from 0 through ${k}. Including the starting reading gives $${k}+1=${k + 1}$ inputs.`,
+        alt
+          ? `The domain contains the integers from 0 through ${k}. Including the starting reading gives $${k}+1=${k + 1}$ inputs.`
+          : `The input counts complete batches. The domain runs from 0 through ${k} in whole steps, so the largest input is ${k}.`,
       );
     },
   },
@@ -395,10 +415,12 @@ export const models: DiscreteTask[] = [
         `Walking around an unmarked regular polygon, you turn ${angle} degrees at each corner. ${alt ? "How many distinct lines of reflection symmetry does the polygon have?" : "How many rotations about the center through angles from 0 degrees up to but excluding 360 degrees map the polygon onto itself?"}`,
         n,
         `Count how many turns of ${angle} degrees make one complete revolution.`,
-        `There are $360\\div ${angle}=${n}$ corners. Each whole multiple of ${angle} degrees below a full turn, starting at zero, gives a matching rotation. There are ${n} such rotations.`,
-        n % 2
-          ? `Each of the ${n} corners determines a mirror through the opposite side’s midpoint. This accounts for all ${n} lines.`
-          : `There are ${n / 2} mirrors through opposite corners and ${n / 2} through opposite side midpoints, giving ${n} lines in all.`,
+        `The turn at each corner is the same. One trip around the polygon gives a full turn, so there are $360\\div ${angle}=${n}$ corners.`,
+        !alt
+          ? `Each whole multiple of ${angle} degrees below a full turn, starting at zero, gives a matching rotation. Each must take a corner to a corner. There are ${n} such rotations.`
+          : n % 2
+            ? `Each of the ${n} corners determines a mirror through the opposite side’s midpoint. This accounts for all ${n} lines.`
+            : `There are ${n / 2} mirrors through opposite corners and ${n / 2} through opposite side midpoints, giving ${n} lines in all.`,
       );
     },
   },
@@ -434,9 +456,12 @@ export const models: DiscreteTask[] = [
         alt
           ? `Accumulate the row shift of ${offset} until the total spans whole cycles of ${p} colors.`
           : `Follow one color along a row of tiles ${width} cm wide. It recurs once every ${p} tiles.`,
-        `Rightward, each color returns after ${p} tiles, giving $${p}\\times ${width}=${p * width}$ cm.`,
-        `Upward, the accumulated shifts are ${Array.from({ length: rows }, (_, i) => (i + 1) * offset).join(", ")} tile spaces. The first multiple of ${p} occurs after ${rows} rows.`,
-        `The shortest upward slide is therefore $${rows}\\times ${width}=${rows * width}$ cm.`,
+        alt
+          ? `The accumulated shifts are ${Array.from({ length: rows }, (_, i) => (i + 1) * offset).join(", ")} tile spaces. The first multiple of ${p} occurs after ${rows} rows.`
+          : `Since every color in the cycle is different, the first matching tile to the right is ${p} places away.`,
+        alt
+          ? `The shortest upward slide is $${rows}\\times ${width}=${rows * width}$ cm.`
+          : `The shortest rightward slide is $${p}\\times ${width}=${p * width}$ cm.`,
       );
     },
   },
@@ -480,7 +505,9 @@ export const models: DiscreteTask[] = [
         ...steps
           .slice(1)
           .map((t) => `Using the previous divisor and remainder gives ${t}.`),
-        `The final remainder is zero. The last divisor, ${a}, is the greatest common divisor. The total number of divisions is ${steps.length}.`,
+        alt
+          ? `Count each division, including the last one with remainder zero. The number of divisions is ${steps.length}.`
+          : `The final remainder is zero. The last nonzero divisor is the greatest common divisor, ${a}.`,
       );
     },
   },
@@ -511,7 +538,9 @@ export const models: DiscreteTask[] = [
         alt ? before + 1 : before * 2 + 1,
         `To move the bottom disk of the ${n}-disk tower, where must all smaller disks go first?`,
         `Starting with zero moves for no disks, double the count and add one for each new disk. For 1 through ${n - 1} disks, the counts are ${Array.from({ length: n - 1 }, (_, i) => 2 ** (i + 1) - 1).join(", ")}.`,
-        `Clear the smaller stack in ${before} moves. The largest moves on step ${before + 1}. Rebuilding takes ${before} more moves, so the minimum is $2\\times ${before}+1=${2 * before + 1}$.`,
+        alt
+          ? `Clearing the smaller stack takes ${before} moves. The largest disk moves next, on move $${before}+1=${before + 1}$.`
+          : `Clearing and rebuilding the smaller stack takes ${before} moves each time. Add one move for the largest disk. The minimum is $2\\times ${before}+1=${2 * before + 1}$.`,
       );
     },
   },
@@ -545,9 +574,14 @@ export const models: DiscreteTask[] = [
         `Start with a segment ${length} mm long. In each round, divide every surviving segment into ${p} equal parts. Keep alternate parts, starting with the first, and discard the others. After ${n} rounds, ${alt ? "what is the total surviving length in mm?" : "how many segments remain?"}`,
         alt ? count * piece : count,
         `Number the ${p} equal parts starting at one. How many odd positions survive one round?`,
-        `Each segment leaves ${k} pieces. The count multiplies by ${k} each round, giving $${k}^{${n}}=${count}$ segments.`,
-        `Each division shortens a single piece by a factor of ${p}. Its final length is $${length}\\div ${p}^{${n}}=${piece}$ mm.`,
-        `Together the segments measure $${count}\\times ${piece}=${count * piece}$ mm.`,
+        `Each cut keeps the odd positions among ${p} parts. Each segment leaves ${k} pieces.`,
+        `The count multiplies by ${k} each round, giving $${k}^{${n}}=${count}$ segments.`,
+        ...(alt
+          ? [
+              `Each division shortens a single piece by a factor of ${p}. Its final length is $${length}\\div ${p}^{${n}}=${piece}$ mm.`,
+              `Together the segments measure $${count}\\times ${piece}=${count * piece}$ mm.`,
+            ]
+          : []),
       );
     },
   },
@@ -588,8 +622,8 @@ export const models: DiscreteTask[] = [
           ? `The preceding term is $${v}-${u}=${v - u}$ because adding ${u} must produce ${v}.`
           : `The third term is $${a}+${b}=${a + b}$. Keep the last two terms for each addition.`,
         alt
-          ? `Subtracting in pairs gives this list back to term 1, starting at term ${n}. The values are ${values.slice().reverse().join(", ")}.`
-          : `Adding in pairs gives terms 1 through ${n}. The values are ${values.join(", ")}.`,
+          ? `Work backward from term ${n}. The values are ${values.slice().reverse().join(", ")}. The first term is therefore ${a}.`
+          : `Adding the two most recent values gives the list ${values.join(", ")}. The value at position ${n} is ${v}.`,
       );
     },
   },
@@ -665,8 +699,8 @@ export const models: DiscreteTask[] = [
           : `Apply the factor of ${q} to all ${seed} starting points before adding ${b}.`,
         `The rule is $f(n)=${q}f(n-1)+${b}$ for each round $n$.`,
         alt
-          ? `The previous balance is $(${last}-${b})\\div ${q}=${terms[n - 1]}$. Repeating this gives balances from last to first of ${terms.slice().reverse().join(", ")}.`
-          : `The first round gives $${q}\\times ${seed}+${b}=${terms[1]}$. Repeating the rule gives balances from start to finish of ${terms.join(", ")}.`,
+          ? `The previous balance is $(${last}-${b})\\div ${q}=${terms[n - 1]}$. Read the balances backward through ${terms.slice().reverse().join(", ")}. The original balance was ${seed} points.`
+          : `The first round gives $${q}\\times ${seed}+${b}=${terms[1]}$. The balances in order are ${terms.join(", ")}. The final balance is ${last} points.`,
       );
     },
   },
@@ -701,7 +735,9 @@ export const models: DiscreteTask[] = [
         alt ? revolutions : m,
         `Track the marked corner in steps of ${k}. After how many steps has it traveled a multiple of ${n} positions?`,
         `A complete revolution takes ${n} corner positions. At the ends of successive turns the totals are ${Array.from({ length: m }, (_, i) => (i + 1) * k).join(", ")} positions.`,
-        `The first total divisible by ${n} is ${m * k}. It takes $${m * k}\\div ${k}=${m}$ turns to make $${m * k}\\div ${n}=${revolutions}$ complete ${revolutions === 1 ? "revolution" : "revolutions"}.`,
+        alt
+          ? `The first total divisible by ${n} is ${m * k}. Each full revolution covers ${n} positions. The number of complete revolutions is $${m * k}\\div ${n}=${revolutions}$.`
+          : `The first total divisible by ${n} is ${m * k}. Each turn covers ${k} positions, so the minimum number of turns is $${m * k}\\div ${k}=${m}$.`,
       );
     },
   },
@@ -783,8 +819,10 @@ export const models: DiscreteTask[] = [
         `A sensor records at minute ${first} and every ${gap} minutes afterward through minute ${stop}, inclusive. At each recorded minute $t$, its reading is $f(t)=${base}+2t$. ${missing ? `How many whole minutes from ${first} through ${stop}, including both ends, are missing from the domain of $f$?` : "What is the largest input in the domain of $f$?"}`,
         missing ? stop - first - steps : last,
         `Start at minute ${first}. Add ${gap} for each new reading, stopping before the first time that exceeds ${stop}.`,
-        `The recorded minutes are ${times.join(", ")}. Another reading would come at minute ${last + gap}, after the stop. The last input is ${last}.`,
-        `The interval contains $${stop}-${first}+1=${stop - first + 1}$ whole minutes. Only ${steps + 1} have readings, so $${stop - first + 1}-${steps + 1}=${stop - first - steps}$ minutes are absent from the domain.`,
+        `The recorded minutes are ${times.join(", ")}. Another reading would come at minute ${last + gap}, after the stop.`,
+        missing
+          ? `The interval contains $${stop}-${first}+1=${stop - first + 1}$ whole minutes. Only ${steps + 1} have readings, so $${stop - first + 1}-${steps + 1}=${stop - first - steps}$ minutes are absent from the domain.`
+          : `Only recorded times are inputs. The last recorded minute is ${last}.`,
       );
     },
   },
@@ -818,8 +856,9 @@ export const models: DiscreteTask[] = [
         multiplier ? ratio : start,
         `How many times as large is ${fourth} as ${second}? That factor covers two rounds.`,
         `The factor across two rounds is $${fourth}\\div ${second}=${ratio ** 2}$. The positive factor for one round is ${ratio} because $${ratio}\\times ${ratio}=${ratio ** 2}$.`,
-        `Undo two rounds to get $f(0)=${second}\\div ${ratio ** 2}=${start}$. The direct rule is $f(n)=${start}\\cdot ${ratio}^n$.`,
-        `Starting from ${start}, the rule $f(n)=${ratio}f(n-1)$ gives ${start * ratio}, ${second}, ${second * ratio} and ${fourth} in rounds 1 through 4.`,
+        multiplier
+          ? `Every round uses the same multiplier. The rule is $f(n)=${ratio}f(n-1)$, so $q=${ratio}$.`
+          : `Undo two rounds to get $f(0)=${second}\\div ${ratio ** 2}=${start}$. The direct rule is $f(n)=${start}\\cdot ${ratio}^n$, so $b=${start}$.`,
       );
     },
   },

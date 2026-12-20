@@ -33,7 +33,9 @@ export const decisions: DiscreteTask[] = [
         hint: `The ${a} voters ranking Oak first count under either rule. Check the position of Oak for the ${b} voters.`,
         explanation: [
           `Oak leads two groups, giving $${a}+${d}=${a + d}$ first choices.`,
-          `The ${b} voters placing Oak second also approve Oak. That gives $${a + d}+${b}=${a + d + b}$ approvals.`,
+          first
+            ? `The ${b} voters placing Oak second give their first choices to Elm. Only ${a + d} ballots put Oak first.`
+            : `The ${b} voters placing Oak second also approve Oak. That gives $${a + d}+${b}=${a + d + b}$ approvals.`,
         ],
       };
     },
@@ -79,8 +81,12 @@ export const decisions: DiscreteTask[] = [
         figure: { kind: "scene", scene: figure },
         hint: `Read the ${a} ballots first. Compare only ${last ? "Pine and Oak" : "Oak and Elm"}, even if neither is first.`,
         explanation: [
-          `Oak beats Elm by $${a}+${c}-${b}=${a + c - b}$. Elm beats Pine by $${a}+${b}-${c}=${a + b - c}$.`,
-          `Pine beats Oak by $${b}+${c}-${a}=${b + c - a}$. Each loses once, so no one beats both opponents.`,
+          last
+            ? `Pine is ahead of Oak in the second and third groups. Those groups give Pine $${b}+${c}=${b + c}$ votes.`
+            : `Oak is ahead of Elm in the first and third groups. Those groups give Oak $${a}+${c}=${a + c}$ votes.`,
+          last
+            ? `Only the first group favors Oak over Pine. Pine wins by $${b + c}-${a}=${b + c - a}$.`
+            : `Only the second group favors Elm over Oak. Oak wins by $${a + c}-${b}=${a + c - b}$.`,
         ],
       };
     },
@@ -114,8 +120,10 @@ export const decisions: DiscreteTask[] = [
         answer: final ? k - gap : gap,
         hint: `Compare Oak’s ${o} with Pine’s ${p}. Decide when the ${k} Elm ballots count for Pine.`,
         explanation: [
-          `Initially Oak leads by $${o}-${p}=${gap}$ votes. Elm has the fewest first choices.`,
-          `Pine finishes with $${p}+${k}=${p + k}$, beating Oak by $${p + k}-${o}=${k - gap}$ votes.`,
+          `Elm has the fewest first choices. Before any votes move, Oak leads Pine by $${o}-${p}=${gap}$.`,
+          final
+            ? `Pine finishes with $${p}+${k}=${p + k}$, beating Oak by $${p + k}-${o}=${k - gap}$.`
+            : `No Elm ballot counts for Pine before the withdrawal. The initial margin is ${gap}.`,
         ],
       };
     },
@@ -189,8 +197,12 @@ export const decisions: DiscreteTask[] = [
         answer: short ? gap : need,
         hint: `Compare the threshold of ${q} with ${short ? "the combined votes of the " + n + " smaller groups" : "the first group’s " + a + " votes"}.`,
         explanation: [
-          `With the first group the gap is $${q}-${a}=${q - a}$. It takes ${need} whole ${need === 1 ? "group" : "groups"} of ${v} to cover it.`,
-          `Without the first group the others have $${n}\\times${v}=${n * v}$. The shortfall is ${gap}, so the first group ${gap ? "has" : "does not have"} veto power.`,
+          short
+            ? `Without the first group, the other groups control $${n}\\times${v}=${n * v}$ votes.`
+            : `With the first group the gap is $${q}-${a}=${q - a}$.`,
+          short
+            ? `Compare ${n * v} with ${q}. The shortfall is ${gap}, so the first group ${gap ? "has" : "does not have"} veto power.`
+            : `Divide by ${v} and round up to cover the gap. It takes ${need} whole ${need === 1 ? "group" : "groups"} of ${v}.`,
         ],
       };
     },
@@ -224,7 +236,9 @@ export const decisions: DiscreteTask[] = [
         hint: `Combine the ${big} and ${small} dollars before finding half the estate.`,
         explanation: [
           `Each net share should be $(${big}+${small})/2=${small + x}$ dollars.`,
-          `The bicycle owner transfers $${big}-${small + x}=${x}$ dollars. The camera owner then has $${small}+${x}=${small + x}$ dollars too.`,
+          net
+            ? `Both heirs end with the same value. Two shares of ${small + x} dollars account for the entire estate.`
+            : `The bicycle owner transfers the amount above that share, $${big}-${small + x}=${x}$ dollars.`,
         ],
       };
     },
@@ -260,7 +274,7 @@ export const decisions: DiscreteTask[] = [
         hint: `Start with ${cap} million and remove the ${fixed} million already committed.`,
         explanation: [
           `The available amount is $${cap}-${fixed}=${cap - fixed}$ million.`,
-          `Since $${cap - fixed}=${n}\\times${q}+${gap}$, each offer is ${q} million and ${gap} million remains.`,
+          `Divide the available amount among ${n} players. Since $${cap - fixed}=${n}\\times${q}+${gap}$, ${left ? `the unused remainder is ${gap} million.` : `the largest whole offer is ${q} million per player.`}`,
         ],
       };
     },
@@ -308,7 +322,7 @@ export const decisions: DiscreteTask[] = [
       return {
         prompt: `A proposal needs at least ${quota} votes. Lee has ${high} shares, Jo has ${mid} and Sam has ${low}. Each shareholder votes as a block with one vote per share. Count one swing each time removing a shareholder turns a winning group into a losing one. What percent of all swings belong to ${names[who]}? Enter the number before the percent sign.`,
         answer,
-        hint: `Set Lee’s ${high} votes aside. Which groups of Jo and Sam fall short of ${quota} but reach it with Lee?`,
+        hint: `Set ${names[who]}’s ${weights[who]} votes aside. Which groups of ${smallest ? "Lee and Jo" : "Jo and Sam"} fall short of ${quota} but reach it with ${names[who]}? Repeat for each person.`,
         explanation: [
           `A group of the other two gives a swing when its votes fall below ${quota} but adding the person reaches ${quota}. Check the empty group, either person alone and both together.`,
           ...tally.map((group, i) =>

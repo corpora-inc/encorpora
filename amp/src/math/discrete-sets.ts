@@ -56,7 +56,7 @@ export const sets: DiscreteTask[] = [
         explanation: trim
           ? [
               `Each of the ${n} members of $A$ occurs in $B$. Keep those matches.`,
-              `The extra members are ${roster(b.filter((x) => !a.includes(x)))}. Delete $${b.length}-${n}=${extra}$ members.`,
+              `The set of extra members is ${roster(b.filter((x) => !a.includes(x)))}. The number to delete is $${b.length}-${n}=${extra}$.`,
             ]
           : [
               `Each set has ${n} members, so they are equivalent in size.`,
@@ -156,10 +156,10 @@ export const sets: DiscreteTask[] = [
             ? "What is the output of the pair to remove?"
             : "What is the output of the missing pair?"),
         answer: ans,
-        hint: `Tally the outputs from ${lo} to ${lo + 3} separately from the inputs. Which tally needs a change?`,
+        hint: `Tally the outputs from ${lo} to ${lo + 3} separately from the inputs. Which output appears ${del ? "twice" : "zero times"}?`,
         explanation: [
           `Input ${i + 1} ${del ? "appears twice" : "is missing"}. Output ${ans} ${del ? "also appears twice" : "is the only unused output"}.`,
-          `${del ? "Remove" : "Add"} ${pair(i + 1, ans)}. Each input now has one output, and each output is used once. That makes a bijection.`,
+          `${del ? "Remove" : "Add"} ${pair(i + 1, ans)}. This uses each input and output once. The requested output is ${ans}.`,
         ],
       };
     },
@@ -334,9 +334,14 @@ export const sets: DiscreteTask[] = [
       return {
         prompt: `Use the integers from ${all[0]} through ${all.at(-1)}. Set $A$ is ${roster(a)} and set $B$ is ${roster(b)}. What is the sum of the integers ${commands[variant]}?`,
         answer: total(keep),
-        hint: `For each integer from ${all[0]} through ${all.at(-1)}, write two marks showing whether it belongs to $A$ and to $B$.`,
+        hint: `For each integer from ${all[0]} through ${all.at(-1)}, make a mark in column $A$ if it belongs to $A$ and in column $B$ if it belongs to $B$.`,
         explanation: [
-          `The intersection is ${roster(a.filter((x) => b.includes(x)))}. Keep the integers ${commands[variant]}.`,
+          [
+            "Keep a number only if it appears in both lists.",
+            "Combine the two lists, counting any number that appears in both just once.",
+            "Start with the numbers in $A$. Cross out any also in $B$.",
+            "Start with the full range. Cross out any number in either set.",
+          ][variant]!,
           `The result $${expression}$ is ${roster(keep)}. Its members sum to ${total(keep)}.`,
         ],
       };
@@ -374,7 +379,9 @@ export const sets: DiscreteTask[] = [
         answer: total(rows),
         hint: `Hold the first entry at ${lo}. Which second entries ${sum ? "keep the sum at or below " + cap : "are larger than " + lo}?`,
         explanation: [
-          `There are $${a.length}\\times ${b.length}=${a.length * b.length}$ pairs before applying the condition.`,
+          sum
+            ? `With ${lo} first, the second entry can be at most $${cap}-${lo}=${cap - lo}$. That leaves ${rows[0]} choices.`
+            : `With ${lo} first, keep second entries larger than ${lo}. That leaves ${rows[0]} choices.`,
           `For first entries ${a.join(", ")} in that order, the numbers of allowed second entries are ${rows.join(", ")}.`,
           `Each row uses a different first entry, so add $${rows.join("+")}=${total(rows)}$.`,
         ],
@@ -481,7 +488,7 @@ export const sets: DiscreteTask[] = [
         prompt: `A Venn diagram for ${n} students has ${art} in the art circle and ${band} in the band circle. What is the ${max ? "largest" : "smallest"} possible number in both circles?`,
         answer: k,
         hint: max
-          ? `Compare the two circle totals, ${art} and ${band}. How much of the smaller group could fit inside the larger one?`
+          ? `Among the ${n} students, could every member of one group belong to the other? Compare the group sizes.`
           : `Place all ${art} art students first. How many of the ${n} places remain outside the art circle?`,
         explanation: [
           max
@@ -489,7 +496,7 @@ export const sets: DiscreteTask[] = [
             : k === 0
               ? `All $${art}+${band}=${art + band}$ memberships fit on separate students. No overlap is required.`
               : `There are only ${n} people. The $${art}+${band}=${art + band}$ memberships force at least $${art + band}-${n}=${k}$ shared places.`,
-          `The bound works. Put ${art - k} in art only, ${k} in both, ${band - k} in band only and ${n - art - band + k} in neither.`,
+          `Put ${art - k} in art only, ${band - k} in band only and ${n - art - band + k} in neither. That leaves ${k} in both, so the ${max ? "maximum" : "minimum"} is attainable.`,
         ],
       };
     },
@@ -536,10 +543,11 @@ export const sets: DiscreteTask[] = [
         hint: `Test a person among the ${a} in art only against both conditions. Do the same for each other region.`,
         explanation: [
           `Both conditions hold for the ${none} in neither group. Both fail for the ${ab} in both groups.`,
-          `For each person in just one group, only the condition “${intersection ? "outside the intersection" : "missing at least one group"}” holds. That gives $${a}+${b}=${a + b}$ counterexamples.`,
+          `For each person in just one group, only the condition “${intersection ? "outside the intersection" : "missing at least one group"}” holds.`,
           intersection
             ? "The correct rule works both ways. Anyone outside the intersection must miss at least one group. Anyone missing a group cannot belong to both."
             : "The correct rule works both ways. Anyone outside the union is in neither group. Anyone in neither group cannot belong to the union.",
+          `Only the two single-group regions disprove the original claim. They give $${a}+${b}=${a + b}$ counterexamples.`,
         ],
       };
     },
@@ -625,7 +633,7 @@ export const sets: DiscreteTask[] = [
             : `not divisible by ${m} and no greater than ${k}. `) +
           "Enter all card numbers belonging to the event together in increasing order, without spaces.",
         answer: Number(matches.join("")),
-        hint: `Mark the multiples of ${m} on a list from ${first} through ${n}. Check numbers on each side of ${k} separately.`,
+        hint: `Mark the multiples of ${m} on a list from ${first} through ${n}. Separate numbers up to and including ${k} from those above it.`,
         explanation: [
           `On the list, mark every multiple of ${m}. Mark ${cards
             .filter((x) => x % m === 0)
@@ -668,7 +676,7 @@ export const sets: DiscreteTask[] = [
           : `Choose a bus and a connecting train. Each of ${a} morning buses connects to ${b} trains. Each of ${c} evening buses connects to ${d} trains. How many different bus and train pairs are possible?`,
         answer: a * b + c * d,
         hint: outfit
-          ? `For each of the ${a} striped shirts, how many of the ${b} striped hats can go with it? Count plain pairs separately.`
+          ? `Draw one row for each of the ${a} striped shirts and one column for each of the ${b} striped hats. Count plain pairs separately.`
           : `For each of the ${a} morning buses, count its ${b} train choices. Keep evening trips separate.`,
         explanation: [
           `There are $${a}\\times ${b}=${a * b}$ ${outfit ? "striped pairs" : "morning trips"} and $${c}\\times ${d}=${c * d}$ ${outfit ? "plain pairs" : "evening trips"}.`,
@@ -848,7 +856,7 @@ export const sets: DiscreteTask[] = [
       return {
         prompt: `Prove $(A ${symbols[left]} B)^c=A^c ${symbols[right]} B^c$. For arbitrary $x$, let $P$ mean $x\\in A$ and $Q$ mean $x\\in B$. ${cards.join(" · ")}. Enter three digits together. First translate membership on the left with one outer negation. Then push it inward. Finally translate back to set membership.`,
         answer,
-        hint: `Check card [${Math.min(...labels)}] for its outermost operation. The first proof step must negate the entire membership test.`,
+        hint: `Start with card [${Math.min(...labels)}]. Does it negate the whole ${intersection ? "intersection" : "union"} test? Check each other card the same way.`,
         explanation: [
           `Card [${labels[left]}] gives ${formulas[left]} because the complement negates membership in the ${intersection ? "intersection" : "union"}.`,
           `Card [${labels[2 + right]}] gives ${formulas[2 + right]}. ${intersection ? "Being outside the intersection means at least one membership fails." : "Being outside the union means both memberships fail."}`,
@@ -909,7 +917,7 @@ export const sets: DiscreteTask[] = [
             .join(" · ") +
           `. One condition requires ${first} on the first draw. The other requires ${second} on the second draw. Which rows meet ${neither ? "neither condition" : "at least one condition"}? Enter their digits together in increasing order.`,
         answer,
-        hint: `Mark rows with ${first} in the first position. Use a second mark for rows with ${second} in the second position.`,
+        hint: `Mark rows with ${first} in the first position. Mark rows with ${second} in the second position too. ${neither ? "Look for rows with no marks." : "Keep each marked row once."}`,
         explanation: [
           `The first condition marks rows ${rows
             .filter((row) => row.a === first)

@@ -1,6 +1,6 @@
 # Sets, relations and counting · Written tasks
 
-Choose any prompt to check a skill from [Florida Discrete Mathematics Honors](https://www.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). Give students the prompt without its solution. Ask them to show why their answer works. The two proof tasks for MA.912.LT.5.6 can be used independently.
+Choose any prompt to check a skill from [Florida Discrete Mathematics Honors](https://cdn.fldoe.org/core/fileparse.php/7576/urlt/Discrete-Math-Honors.pdf). Give students the prompt without its solution. Ask them to show why their answer works. The two proof tasks for MA.912.LT.5.6 can be used independently.
 
 ## Student tasks
 
