@@ -85,7 +85,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
   );
   assert.equal(slices.length, 5);
   // Independent counts from the July 2025 PDF: K-2 75, 3-5 109, 6-8 114,
-  // Algebra 1 / Geometry / Algebra 2 / Precalculus 181, MTR 7.
+  // Algebra 1 / Geometry / Algebra 2 / Precalculus / Discrete 212, MTR 7.
   // Grade 4 was rechecked on 2026-11-04. The new fraction, decimal, and
   // comparison links sit on benchmarks that were already related, so the
   // 3-5 totals are unchanged. The five missing rows are still grades 3 and 5.
@@ -93,7 +93,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     [75, 66, 9, 0, 0],
     [109, 104, 5, 0, 0],
     [114, 96, 18, 0, 0],
-    [181, 162, 19, 0, 0],
+    [212, 195, 17, 0, 0],
     [7, 0, 0, 0, 7],
   ];
   slices.forEach((slice, i) => {
@@ -109,15 +109,15 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     assert.ok(slice.requirements.every((r) => !r.coverageComplete));
   });
   const all = slices.flatMap((s) => s.requirements);
-  assert.equal(all.length, 486);
-  assert.equal(new Set(all.map((r) => r.id)).size, 486);
-  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 428);
-  assert.equal(all.filter((r) => r.reconciliation === "missing").length, 51);
+  assert.equal(all.length, 517);
+  assert.equal(new Set(all.map((r) => r.id)).size, 517);
+  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 461);
+  assert.equal(all.filter((r) => r.reconciliation === "missing").length, 49);
   // Every missing benchmark is a concrete, template-free demand with an owner skill.
   const missing = slices.flatMap((s) =>
     s.tasks.filter((t) => t.disposition === "missing-family"),
   );
-  assert.equal(missing.length, 51);
+  assert.equal(missing.length, 49);
   assert.ok(
     missing.every((t) => !t.templateIds.length && t.skillIds.length === 1),
   );

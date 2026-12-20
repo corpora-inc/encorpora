@@ -158,7 +158,11 @@ test("authored parity connections cross grade bands in both directions without c
   );
   assert.equal(inverse?.connection?.direction, "backward");
   assert.equal(inverse?.connection?.kind, "application");
-  assert.equal(connections(skills, "odd-and-even").dependents.size, 0);
+  // Euler trails and alternating colors on rings use parity directly.
+  assert.deepEqual(
+    connections(skills, "odd-and-even").dependents,
+    new Set(["graph-traversal", "graph-coloring"]),
+  );
   assert(!connections(skills, "event-sets").prerequisites.has("odd-and-even"));
   const withoutNavigation = skills.map(
     ({ connections: _connections, ...skill }) => skill,

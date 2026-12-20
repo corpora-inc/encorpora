@@ -1,3 +1,4 @@
+import { discreteExtensions } from "./discrete-extension";
 /** Exposure budgets are editorial curriculum objectives, independent of graph
  * granularity and generator count. Append micro-skills to an existing objective;
  * adding an objective is an intentional change to the curriculum mix. */
@@ -11,7 +12,8 @@ export interface SelectionObjective {
 }
 /** 2026-12-07.1: seven emphasis values moved toward the measured share of
  * released test questions (docs/assessment-coverage.md, "Selection weights"). */
-export const CURRICULUM_MIX_VERSION = "2026-12-07.1";
+// 2026-12-20.1 adds elective skills within the existing extension budget.
+export const CURRICULUM_MIX_VERSION = "2026-12-20.1";
 // objective | instructional importance | assessment emphasis | member skills
 // 6 = central, 3 = regular, 1 = extension; intermediate values are intentional.
 const rows = `
@@ -57,7 +59,7 @@ sequences|3|3|arithmetic-sequences,geometric-sequences,sequence-sums
 trigonometry|3|2|radians-unit-circle,trigonometric-graphs,inverse-trigonometry,trigonometric-identities,trigonometric-equations,oblique-triangles,special-angle-values,trigonometric-symmetry,periodic-modeling,trigonometric-area
 complex-numbers|2|1|complex-numbers,complex-plane,complex-conjugates,complex-distance,complex-factorization,fundamental-theorem-algebra
 vectors-matrices|1|1|vectors,matrices,vector-modeling,matrix-data,matrix-properties,matrix-inverses,matrix-transformations,matrix-systems
-advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem,graph-structure,network-optimization,finite-algorithms,logical-arguments,voting-methods,seat-allocation,fair-division
+advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem,graph-structure,network-optimization,finite-algorithms,logical-arguments,voting-methods,seat-allocation,fair-division,paired-records,graph-links,graph-components,graph-cycles,graph-traversal,graph-coloring,tree-counting,rooted-trees,route-length,spanning-trees,project-timing,critical-paths,logic-statements,logic-equivalence,logic-inference,logic-proof,logic-induction,finite-sets,set-operations,set-relations,set-equivalence,set-identities,discrete-counting,discrete-feasibility,discrete-optimization,discrete-sequences,discrete-recursion,discrete-iteration,discrete-symmetry,election-tallies,election-fairness,voting-power,allocation-bounds
 data-displays|4|4|sort-and-count,categorical-data,line-plots,picture-bar-graphs,scaled-graphs,fraction-line-plots,fraction-plot-arithmetic,fraction-plot-computation,distribution-plots,frequency-bar-graphs
 statistics|4|4|statistical-questions,statistics-mean,mean-median,variability,signed-data-summaries,compare-distributions,normal-distributions,statistical-summary-comparison,describe-distributions
 bivariate-data|4|4|scatterplots,two-way-tables,residuals-correlation,categorical-association,regression-interpretation
@@ -88,7 +90,38 @@ for (const objective of selectionObjectives) {
 }
 /** Relative weight WITHIN the objective. A new graph step shares its budget.
  * Equal defaults are provisional, not a claim of equal test prevalence. */
+// The seven original Discrete skills shared seven units in advanced-models.
+// Keep that total when every skill is eligible. Each strand has a baseline,
+// plus evidence only for comparable tasks. See docs/discrete/assessment.md.
+const discreteSkills = [
+  ...discreteExtensions,
+  "graph-structure",
+  "network-optimization",
+  "finite-algorithms",
+  "logical-arguments",
+  "voting-methods",
+  "seat-allocation",
+  "fair-division",
+];
+export const discreteMarks: Readonly<Record<string, number>> = {
+  "project-timing": 3 + 2 + 2 + 2 + 2 + 2,
+  "critical-paths": 3 + 4 + 1,
+  "graph-structure": 2,
+  "graph-components": 1,
+  "set-operations": 2 + 3,
+  "discrete-optimization": 3 + 2,
+  "discrete-counting": 2 + 2 + 3,
+};
+const supportedMarks = Object.values(discreteMarks).reduce((a, b) => a + b, 0);
+export const discreteSkillWeights = Object.fromEntries(
+  discreteSkills.map((id) => [
+    id,
+    (7 * (1 + (discreteMarks[id] ?? 0) / 4)) /
+      (discreteSkills.length + supportedMarks / 4),
+  ]),
+);
 export const skillEmphasis: Readonly<Record<string, number>> = {
+  ...discreteSkillWeights,
   "rational-equation-one-denominator": 3,
   "rational-equations": 2,
   "nonlinear-systems": 3,

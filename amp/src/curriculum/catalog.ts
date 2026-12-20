@@ -635,11 +635,44 @@ explain-strategies|2|operations|Explain why addition and subtraction strategies 
 area-by-counting-squares|3|geometry|Measure area by counting unit squares in standard and improvised units|arrays|3.MD.C.5,3.MD.C.6
 describe-distributions|6|data|Describe a data distribution by its measured attribute, collection procedure, units, center, spread and overall shape|statistical-questions,line-plots|6.SP.A.2,6.SP.B.5
 rigid-motion-properties|8|geometry|Verify by measuring that slides, flips and turns keep lengths, angles and parallel lines|rigid-motions,slope,coordinate-distance|8.G.A.1
-graph-structure|precalculus|reasoning|Read an edge list, use the degree sum and partition edges into trails|numerical-expressions|
-network-optimization|precalculus|modeling|Minimize route and network costs and analyze project schedules|graph-structure|
-finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|arithmetic-sequences|
-logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|integer-powers|
-voting-methods|precalculus|data|Interpret ranked votes under point scoring, elimination and pairwise comparison|two-way-tables|
+paired-records|4|data|Count direct neighbors from a list of paired names|categorical-data|
+graph-links|7|geometry|Identify the endpoints and direction of an edge|paired-records|
+graph-components|8|geometry|Trace links in either direction and distinguish reachable vertices from separate components|graph-links|
+graph-cycles|algebra-1|geometry|Test whether the next link closes a cycle or connects separate components|graph-components|
+graph-traversal|algebra-2|geometry|Distinguish a tour of vertices from a tour of edges|graph-components,odd-and-even|
+graph-coloring|algebra-2|geometry|Assign colors or times under pairwise conflicts and justify a minimum|graph-components,odd-and-even|
+tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
+rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
+route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
+spanning-trees|algebra-2|geometry|Connect all vertices at minimum total cost while avoiding cycles|graph-cycles,route-length|
+project-timing|algebra-1|algebra|Compute earliest times for dependent tasks with parallel branches|graph-links,elapsed-time|
+critical-paths|algebra-2|algebra|Find the critical path and allowable delays in parallel work|project-timing|
+logic-statements|8|algebra|Translate propositions, evaluate logical operations and negate quantified claims|sort-and-count|
+logic-equivalence|algebra-1|algebra|Use truth assignments to compare implications and other statements|logic-statements|
+logic-inference|algebra-2|algebra|Distinguish valid conclusions from fallacies|logic-equivalence|
+logic-proof|precalculus|algebra|Construct and check a chain of justifications|logic-inference|
+logic-induction|precalculus|algebra|Connect an initial case to a general inductive step|logic-proof,discrete-sequences|
+finite-sets|7|data|Check containment, compare finite sets and count subsets|sort-and-count|
+set-operations|algebra-1|data|Combine sets, interpret events and reason from overlaps|finite-sets|
+set-relations|algebra-2|algebra|Analyze finite mappings, uniqueness and inverse images|finite-sets,function-notation|
+set-equivalence|algebra-2|algebra|Partition a set into nonempty disjoint classes|finite-sets,factors-multiples|
+set-identities|precalculus|algebra|Use membership reasoning to verify identities and properties of relations|set-operations,logic-inference,set-equivalence|
+discrete-counting|algebra-1|probability|Count disjoint cases, successive choices and restricted arrangements|multiplication-meaning,addition-within-100|
+discrete-feasibility|algebra-2|algebra|Model limits and test whole-number solutions against all constraints|linear-inequalities|
+discrete-optimization|precalculus|algebra|Compare objective values on a two-variable feasible region|discrete-feasibility,inequality-regions|
+discrete-sequences|algebra-2|functions|Build arithmetic and geometric models and determine their allowed indices|arithmetic-sequences,geometric-sequences|
+discrete-recursion|precalculus|functions|Use initial conditions, recursive rules and finite differences|discrete-sequences|
+discrete-iteration|algebra-1|algebra|Track successive states and identify a stopping point|numerical-expressions|
+discrete-symmetry|algebra-2|geometry|Analyze the effects of rotations, reflections and translations|rigid-motions|
+election-tallies|algebra-1|data|Read preferences, approval totals and majority thresholds|addition-within-100|
+election-fairness|precalculus|data|Compare outcomes under different rules and analyze majority cycles|voting-methods|
+voting-power|algebra-2|data|Find pivotal voters, winning coalitions and dummy voters|election-tallies,finite-sets|
+allocation-bounds|algebra-2|number|Balance compensation for indivisible goods and test caps on shares|unit-rates,percentages|
+graph-structure|precalculus|reasoning|Read edges, compare degrees, analyze regions and partition edges into trails|graph-components|
+network-optimization|precalculus|modeling|Minimize total travel between two stops|route-length|
+finite-algorithms|precalculus|reasoning|Count recursive possibilities, bound binary search and test greedy strategies|discrete-iteration|
+logical-arguments|precalculus|reasoning|Evaluate compound statements and test implications and universal claims|logic-statements|
+voting-methods|precalculus|data|Interpret ranked votes under point scoring, elimination and pairwise comparison|election-tallies|
 seat-allocation|precalculus|number|Compare quotas, largest remainders and divisor methods|unit-rates|
 fair-division|precalculus|modeling|Test fairness and calculate equal-value cuts and cash settlements|unit-rates,percentages|
 `;
@@ -655,8 +688,41 @@ const titleWords: Record<string, string> = {
 /** Display titles. Every skill has one. A title is editorial prose, never
  * the id with the hyphens turned into spaces. */
 const skillTitles: Record<string, string> = {
+  "paired-records": "Reading pairs in a list",
+  "graph-links": "Reading directed links",
+  "graph-components": "Connected groups",
+  "graph-cycles": "Recognizing cycles",
+  "graph-traversal": "Visits and trail use",
+  "graph-coloring": "Coloring conflict graphs",
+  "tree-counting": "Counting spanning trees",
+  "rooted-trees": "Rooted and binary trees",
+  "route-length": "Comparing paths",
+  "spanning-trees": "Minimum spanning trees",
+  "project-timing": "Project start and finish times",
+  "critical-paths": "Critical paths and slack",
+  "logic-statements": "Statements and truth values",
+  "logic-equivalence": "Logical equivalence",
+  "logic-inference": "Valid inference",
+  "logic-proof": "Proof and contradiction",
+  "logic-induction": "Inductive steps",
+  "finite-sets": "Finite sets and subsets",
+  "set-operations": "Combining sets",
+  "set-relations": "Relations and inverses",
+  "set-equivalence": "Equivalence classes",
+  "set-identities": "Proving set identities",
+  "discrete-counting": "Counting by cases and stages",
+  "discrete-feasibility": "Feasible plans",
+  "discrete-optimization": "Linear optimization",
+  "discrete-sequences": "Sequences in context",
+  "discrete-recursion": "Recursive processes",
+  "discrete-iteration": "Repeating a procedure",
+  "discrete-symmetry": "Symmetries and repeating patterns",
+  "election-tallies": "Counting votes",
+  "election-fairness": "Fairness in elections",
+  "voting-power": "Measuring voting power",
+  "allocation-bounds": "Allocations with limits",
   "graph-structure": "Graphs, degrees and trails",
-  "network-optimization": "Routes, trees and schedules",
+  "network-optimization": "Shortest routes",
   "finite-algorithms": "Recurrences, search and greedy choices",
   "logical-arguments": "Truth tables and counterexamples",
   "voting-methods": "Comparing voting rules",

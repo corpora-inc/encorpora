@@ -75,7 +75,7 @@ export function article(n: number | string, capital = false): string {
     )
       an = /^[aefhilmnorsx]/.test(word);
     else if (
-      /^(uni(?:corn|cycle|direction|f|lateral|modal|on|que|sex|son|t|v)|use|usu|ut[ie]|ur[aeio]|eu|ewe|ones?(?![a-z])|once|ubiq)/.test(
+      /^(uni(?:corn|cycle|direction|f|lateral|modal|on|que|sex|son|t|v)|use|usu|ut[ie]|ur[aeio]|eu(?!ler)|ewe|ones?(?![a-z])|once|ubiq)/.test(
         word,
       )
     )

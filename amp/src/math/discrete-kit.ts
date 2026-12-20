@@ -1,0 +1,24 @@
+import type { Random } from "./variation/axes";
+export type { Random };
+export interface DiscreteInstance {
+  figure?: import("./variation/compose").Surface["figure"];
+  prompt: string;
+  answer: number;
+  hint: string;
+  explanation: string[];
+}
+export interface DiscreteTask {
+  scene?: boolean;
+  id: string;
+  skill: string;
+  benchmark: string;
+  title: string;
+  goal: string;
+  opening: string;
+  method: string[];
+  watch: string;
+  principle: string;
+  coach: string;
+  targets: [string, string];
+  make: (r: Random, alternate: boolean) => DiscreteInstance;
+}

@@ -163,6 +163,10 @@ test("logic finds the reasoning and proof skills", () => {
     .map((hit) => hit.id.slice("skill:".length));
   assert.equal(shown.length, 5);
   for (const id of shown) assert.ok(reasoning.includes(id), id);
+  assert.ok(
+    shown.some((id) => id.startsWith("logic-")),
+    shown.join(", "),
+  );
 });
 
 test("a group far from the query gets no neighbours from it", () => {
@@ -174,7 +178,10 @@ test("a group far from the query gets no neighbours from it", () => {
     [
       { id: "term:converse", similarity: best },
       { id: "term:proof", similarity: best - 0.05 },
-      { id: "skill:facts-within-5", similarity: best - NEIGHBOUR_MARGIN - 0.02 },
+      {
+        id: "skill:facts-within-5",
+        similarity: best - NEIGHBOUR_MARGIN - 0.02,
+      },
     ],
   );
   assert.deepEqual(

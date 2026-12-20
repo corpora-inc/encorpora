@@ -1,3 +1,4 @@
+import { discreteExtensions } from "../src/curriculum/discrete-extension";
 import assert from "node:assert/strict";
 import test from "node:test";
 import { skills } from "../src/curriculum/catalog";
@@ -324,7 +325,9 @@ test("the bar for each grade of the catalog: two thirds of its skills", () => {
     [42, 28, 3], // Precalculus and upper-level discrete mathematics
   ];
   expected.forEach(([size, need, broad], grade) => {
-    const own = real.filter((skill) => skill.grade === grade);
+    const own = real.filter(
+      (skill) => skill.grade === grade && !discreteExtensions.has(skill.id),
+    );
     assert.equal(own.length, size, `grade ${grade} size`);
     assert.equal(
       coverageNeed(own.length, coverage.share),
@@ -357,7 +360,10 @@ test("no grade can hold a learner, on a client that draws everything or nothing:
     let ceiling = 0;
     for (let grade = 0; grade <= 12; grade++) {
       const own = real.filter(
-        (skill) => skill.grade === grade && askable.has(skill.id),
+        (skill) =>
+          skill.grade === grade &&
+          askable.has(skill.id) &&
+          !discreteExtensions.has(skill.id),
       );
       const cover = (picked: readonly (typeof own)[number][]) =>
         gradeCoverage({
@@ -407,4 +413,19 @@ test("no grade can hold a learner, on a client that draws everything or nothing:
     }
     assert.equal(ceiling, 12, `${name}: something to ask at the top`);
   }
+});
+
+test("a discrete elective earns credit without increasing a grade's required skill count", () => {
+  const skills = [...catalog, { id: "paired-records", grade: 4, area: "data" }];
+  assert.ok(discreteExtensions.has("paired-records"));
+  const check = (...ids: string[]) =>
+    gradeCoverage({
+      skills,
+      start: 4,
+      rules,
+      evidence: earned("g4-0", "g4-1", "g4-2", ...ids),
+    }).covered;
+  assert.equal(check(), null);
+  assert.equal(check("g4-3"), 4);
+  assert.equal(check("paired-records"), 4);
 });

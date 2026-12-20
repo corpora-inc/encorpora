@@ -1,0 +1,276 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import test from "node:test";
+import { skills } from "../src/curriculum/catalog";
+import { discreteExtensions } from "../src/curriculum/discrete-extension";
+import {
+  discreteBenchmarkIds,
+  discreteRows,
+  highSchoolRows,
+} from "../src/curriculum/florida/discrete";
+import { readFileSync } from "node:fs";
+import {
+  discreteMarks,
+  discreteSkillWeights,
+} from "../src/curriculum/selection";
+import type { PracticeLink } from "../src/curriculum/alignment/contracts";
+import { tasks, family } from "../src/families/discrete-depth";
+import { templates, generateProblem, gradeAnswer } from "../src/math/engine";
+import { generatedProblemSchema } from "../src/math/contracts";
+import { planMixedPractice } from "../src/server/mixed-practice";
+import { projectSkillEvidence } from "../src/server/evidence";
+import type { Outcome } from "../src/server/repository";
+
+const nodes = new Map(skills.map((s) => [s.id, s]));
+const types = new Map(templates.map((t) => [t.id, t]));
+const tree = "dm-spanning-cost";
+function linksFor(id: string) {
+  const skillId = types.get(id)!.skillId;
+  const links: PracticeLink[] = [
+    { skillId, templateIds: [id], role: "target", distance: 0 },
+  ];
+  const seen = new Set([skillId]);
+  for (const path of links)
+    for (const key of nodes.get(path.skillId)!.prerequisites) {
+      if (seen.has(key)) continue;
+      seen.add(key);
+      links.push({
+        skillId: key,
+        role: "prerequisite",
+        distance: path.distance + 1,
+      });
+    }
+  return links;
+}
+test("one Florida inventory with independent identifiers, generated practice and paths to foundations", () => {
+  assert.equal(discreteBenchmarkIds.length, 37);
+  assert.deepEqual(discreteRows.map((r) => r[0]).sort(), discreteBenchmarkIds);
+  const expected = new Set(discreteBenchmarkIds);
+  for (const row of discreteRows) {
+    assert.equal(highSchoolRows.filter((r) => r[0] === row[0]).length, 1);
+    const matched = tasks.filter((t) => "MA.912." + t.benchmark === row[0]);
+    assert.ok(matched.length, row[0]);
+    assert.ok(
+      new Set(row[5].filter((id) => /^(dm|fd)-/.test(id))).size >= 2,
+      row[0],
+    );
+    for (const t of matched) assert.ok(row[5].includes(t.id));
+  }
+  for (const t of tasks) {
+    assert.ok(expected.has("MA.912." + t.benchmark), t.id);
+    assert.equal(types.get(t.id)?.skillId, t.skill);
+    assert.ok(
+      linksFor(t.id).some((l) => nodes.get(l.skillId)?.gradeBand === "K"),
+      t.id,
+    );
+  }
+  const used = new Set(templates.map((t) => t.skillId));
+  for (const id of discreteExtensions) assert.ok(used.has(id), id);
+  assert.ok(
+    Math.abs(
+      Object.values(discreteSkillWeights).reduce((a, b) => a + b, 0) - 7,
+    ) < 1e-10,
+  );
+});
+
+test("each task varies, grades, replays and agrees with independently reconstructed solutions", () => {
+  const examples = family.lessons;
+  const checks = [];
+  for (const task of tasks) {
+    const prompts = new Set(),
+      targets = new Set();
+    for (let i = 0; i < 64; i++) {
+      const seed = "depth-" + i;
+      const p = generateProblem(task.id, seed);
+      generatedProblemSchema.parse(p);
+      if (i === 0) assert.deepEqual(generateProblem(task.id, seed), p);
+      assert.ok(gradeAnswer(p, p.answer), task.id);
+      assert.ok(!gradeAnswer(p, String(Number(p.answer) + 1)), task.id);
+      targets.add(p.variant?.axes?.target);
+      prompts.add(p.public.prompt);
+      if (task.id === "fd-equivalent-logic" && p.answer !== "0") {
+        const labels = Array.from(
+          p.explanation.join(" ").matchAll(/\[(\d)\] [TF]{2}/g),
+          (m) => m[1],
+        ).join("");
+        assert.equal(labels, p.answer, p.public.prompt);
+      }
+      checks.push({ public: p.public, answer: p.answer });
+    }
+    assert.deepEqual(targets, new Set(task.targets), task.id);
+    assert.ok(prompts.size >= 10, task.id);
+    const e = examples.find((l) => l.id === task.id)!.workedExample;
+    checks.push({
+      public: {
+        prompt: e.prompt,
+        templateId: task.id,
+        figure: e.figure,
+        response: { kind: "number" },
+      },
+      answer: e.answer,
+    });
+  }
+  const result = spawnSync(
+    "python3",
+    [
+      "-c",
+      `
+import json,sys
+sys.path.insert(0,'scripts')
+import discrete_depth_math_oracle as o
+o.self_test()
+items=json.load(sys.stdin)
+assert o.SUPPORTED=={p['public']['templateId'] for p in items}
+for p in items:
+    try: o.review_problem(p)
+    except Exception:
+        print(p['public']['templateId'],p['public']['prompt'],file=sys.stderr)
+        raise
+`,
+    ],
+    { input: JSON.stringify(checks), encoding: "utf8" },
+  );
+  assert.equal(result.status, 0, result.stderr);
+});
+test("prior route, spanning and scheduling evidence is never reassigned on replay", () => {
+  for (const [id, skill] of [
+    [tree, "spanning-trees"],
+    ["dm-project-slack", "critical-paths"],
+  ] as const) {
+    const old = generateProblem(id, "paper", 1),
+      current = generateProblem(id, "paper");
+    assert.equal(old.public.skillId, "network-optimization");
+    assert.equal(current.public.skillId, skill);
+    assert.equal(old.public.prompt, current.public.prompt);
+    assert.equal(old.answer, current.answer);
+  }
+  assert.equal(types.get("dm-route-cost")!.skillId, "network-optimization");
+});
+
+test("entry, repair, advancement and retention on the whole catalog without a fixed course", () => {
+  const now = Date.parse("2026-12-20T12:00:00Z");
+  const links = linksFor(tree);
+  const attempts: Outcome[] = [];
+  function observe(id: string, correct: boolean, count = 2, assisted = false) {
+    for (let i = 0; i < count; i++) {
+      const key = String(attempts.length);
+      attempts.push({
+        id: key,
+        problemId: key,
+        requestId: key,
+        templateId: id,
+        skillId: types.get(id)!.skillId,
+        correct,
+        assisted,
+        answer: "1",
+        response: correct ? "1" : "0",
+        explanation: [],
+        createdAt: new Date(
+          now - (60 - attempts.length) * 86400000,
+        ).toISOString(),
+      });
+    }
+  }
+  function probe(stage: string, skillsExpected: string[], level = 12.5) {
+    const evidence = projectSkillEvidence(attempts);
+    let focused = 0;
+    for (let i = 0; i < 16; i++) {
+      const p = planMixedPractice({
+        skills,
+        templates,
+        now,
+        evidence,
+        attempts,
+        frontier: {
+          overall: { level, sd: 0, answered: 25, independent: 23 },
+          expected: Math.min(12, Math.round(level)),
+          strands: {},
+        },
+        count: 1,
+        seed: "depth-" + i,
+        curriculumGoals: [{ revision: "test", links }],
+      })[0]!;
+      const trace = p.selection?.curriculum;
+      assert.equal(trace?.stage, stage);
+      if (trace!.weight > 0) {
+        focused++;
+        assert.ok(skillsExpected.includes(p.template.skillId), p.template.id);
+      }
+    }
+    assert.ok(focused > 0, stage);
+  }
+  probe("prerequisites", ["graph-cycles", "route-length"]);
+  observe("dm-vertex-degree", true);
+  observe("fd-route-via", true);
+  observe("fd-cycle-skip", true, 2, true);
+  probe("prerequisites", ["graph-components"]);
+  observe("fd-reachable", true);
+  probe("prerequisites", ["graph-cycles"]);
+  observe("fd-forest-step", true);
+  probe("targets", ["spanning-trees"]);
+  observe(tree, true, 5);
+  probe("review", ["spanning-trees"]);
+  assert.ok(
+    !projectSkillEvidence(attempts).some((e) => e.skillId === "graph-links"),
+  );
+  attempts.length = 0;
+  for (const link of links) {
+    if (link.skillId === "count-to-20") continue;
+    const template = templates.find((t) => t.skillId === link.skillId)!;
+    observe(template.id, false);
+  }
+  probe("prerequisites", ["count-to-20"], 0);
+  probe("prerequisites", ["count-to-20"], 12.5);
+});
+
+test("public exam evidence reconciles by part, paper and supported skill", () => {
+  const parts = new Set<string>();
+  const marks: Record<string, number> = {};
+  const years: Record<string, number> = {};
+  for (const line of readFileSync("docs/discrete/assessment.tsv", "utf8")
+    .trim()
+    .split("\n")
+    .slice(1)) {
+    const [year, part, , , , score, skill] = line.split("\t");
+    parts.add(year + "/" + part);
+    years[year] = (years[year] ?? 0) + Number(score);
+    if (skill !== "-") {
+      assert.ok(discreteSkillWeights[skill] > 0);
+      marks[skill] = (marks[skill] ?? 0) + Number(score);
+    }
+  }
+  assert.equal(parts.size, 132);
+  assert.deepEqual(years, { 2022: 75, 2023: 75, 2024: 75, 2025: 75 });
+  assert.deepEqual(marks, discreteMarks);
+});
+
+test("ordinary mixed practice reaches discrete work without enrollment or a focus goal", () => {
+  function batch(level: number, seed: number) {
+    return planMixedPractice({
+      skills,
+      templates,
+      evidence: [],
+      attempts: [],
+      count: 5,
+      seed: "dm-open-" + seed,
+      now: Date.parse("2026-12-20T12:00:00Z"),
+      frontier: {
+        overall: { level, sd: 0, answered: 25, independent: 25 },
+        expected: Math.min(12, Math.round(level)),
+        strands: {},
+      },
+    }).map((p) => p.template.id);
+  }
+  // Witness seeds sample the entire registry. The assertions concern which
+  // skills can appear, not the position or frequency of a particular item.
+  for (const [level, target] of [
+    [4, "fd-link-count"],
+    [7, "fd-directed-links"],
+    [9, "fd-route-via"],
+    [12.5, "dm-spanning-cost"],
+  ] as const) {
+    const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 125];
+    const found = seeds.some((i) => batch(level, i).includes(target));
+    assert.ok(found, target);
+  }
+});

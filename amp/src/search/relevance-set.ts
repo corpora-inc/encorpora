@@ -308,6 +308,13 @@ export const relevanceSet: readonly RelevanceCase[] = [
 export type SkillRelevanceCase = { query: string; skills: readonly string[] };
 
 const reasoning = [
+  "logic-statements",
+  "logic-equivalence",
+  "logic-inference",
+  "logic-proof",
+  "logic-induction",
+  "logical-arguments",
+  "set-identities",
   "geometric-proof",
   "line-angle-proofs",
   "triangle-proofs",
