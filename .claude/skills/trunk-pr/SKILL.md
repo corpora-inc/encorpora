@@ -5,13 +5,9 @@ description: The encorpora worker loop as an executable procedure — fetch, wor
 
 # Trunk PR
 
-Trunk-based development is the law here as of 2026-07-25. One change, one
-worktree, one PR, squash-merged to `main`. Merges happen constantly, which is
-what makes each one small enough to review.
-
-The old "long-lived integration branch, big-bang squash" methodology is
-**dead**. Do not restore it, do not cite it, do not open a branch that
-accumulates weeks of work.
+Trunk-based development: one change, one worktree, one PR, squash-merged to
+`main`. Merges happen constantly, which is what makes each one small enough to
+review. No long-lived integration branch; a branch lives hours, not weeks.
 
 ### Read this too
 
@@ -24,18 +20,7 @@ there. It ends with a copy-pasteable preflight and postflight.
 ### Relationship to `AGENTS.md`
 
 `AGENTS.md` owns the process: the board, the gates, the pack checklist, the
-fail-forward policy. **This file owns the procedure**, and it wins wherever the
-two overlap — `AGENTS.md` predates the 2026-07-25 trunk law and still carries
-two instructions that are now wrong:
-
-| `AGENTS.md` says | Correct today |
-| --- | --- |
-| `git worktree add ../wt-<issue> …` | worktree goes at `$WT_ROOT/<branch>`, outside the repo, named for the branch (§0) |
-| "**Auto-merge.** Enable it (`gh pr merge --squash --auto`)" | **do not merge**; the CTO merges (§10) |
-
-`AGENTS.md` also states the pack floor as "Corpán 0.19.2 today"; it is **0.20.6**
-(`corpan/corpan-app/src-tauri/tauri.conf.json`). Reconciling `AGENTS.md` is
-tracked separately — until it lands, follow this file.
+fail-forward policy. This file is the procedure for it: the exact commands.
 
 ## 0. Ground rules
 
@@ -49,8 +34,7 @@ tracked separately — until it lands, follow this file.
 - The primary checkout is **read-only**. Read from it, run read-only git in it,
   never edit or check out in it.
 - Every worktree goes **outside** the repo directory, at `$WT_ROOT/<branch>`.
-  Worktrees nested inside the repo bloat every search and get left behind (27
-  are nested there today).
+  Worktrees nested inside the repo bloat every search and get left behind.
 - Re-base a branch with `git rebase origin/main`. **Never `git reset --soft
   origin/main`** — when `main` has moved it re-parents your commit onto the new
   tip while keeping the old tree, silently reverting everything that landed in
@@ -123,9 +107,8 @@ git -C "$REPO" worktree add -b "$BR" "$WT" origin/main
 
 Branch off `origin/main`, never off local `main` — local can be behind.
 
-Disk: a fresh worktree is ~9.7k files, and each `cargo build` inside one grows
-its own `target/`. `corpan/corpan-app/src-tauri/target/` alone is ~148G and the
-repo-root `target/` is ~52G. Remove your worktree when the PR merges.
+Disk: each `cargo build` inside a worktree grows its own `target/`, tens of
+gigabytes for the native apps. Remove your worktree when the PR merges.
 
 ## 4. Implement
 
@@ -150,34 +133,14 @@ their output — the PR body needs them.
   `corpan/corpan-app/public/locales/`. `npm run check:i18n` runs inside `npm run
   build` and fails the build on any missing key.
 
-## 6. Complete review within a bounded run
+## 6. Size
 
-`adversarial-review` splits the full diff into chunks and checks exact coverage.
-Before calling a provider, the complete first-pass plan must fit both limits:
-24 transport attempts and 1,000,000 serialized request bytes, including system
-instructions and schemas. Retries and confirmation calls consume the same
-shared limits. A request that would exceed either limit is not sent, and an
-incomplete review cannot pass.
+There is no PR size limit. Split a PR when it does two things, never to hit a
+byte count. `hygiene` fails any added non-LFS file over 5 MiB.
 
-`MAX_CHUNK_CHARS` (default 200,000 characters) changes the size of one chunk;
-it does not raise the aggregate budget. Smaller chunks repeat instructions
-and require more calls. Each response also has an output limit: 4,000 tokens
-for OpenAI, or 32,000 tokens including thinking for Anthropic. Truncated
-responses fail closed.
-
-Split an oversized change into coherent PRs, or propose a reviewed change to
-the script's limits with its impact stated. Never truncate a diff or skip
-files to obtain a green check. The `Review usage` log records attempts,
-reserved request bytes and provider-reported token totals. Missing responses
-may still have been billed, so reported tokens are not a complete billing
-ledger. Limits apply per workflow run, not across simultaneous runs.
-
-The workflow uses the dedicated `OPENAI_REVIEW_KEY` repository secret for
-OpenAI. It does not fall back to the general `OPENAI_KEY` secret. Credential
-values and account-specific provisioning records belong in platform secret
-storage and the private infrastructure runbook.
-
-`hygiene` also fails any added non-LFS file over 5 MiB.
+The API-key review workflow (`.github/workflows/adversarial-review.yml`) runs
+only by hand. Its request limits are in `.github/scripts/adversarial_review.py`;
+read them there if you start a run.
 
 ## 7. Commit and push
 
@@ -207,11 +170,12 @@ reviewer cannot reconstruct from the diff.
 
 ## 9. Self-review, then fix
 
-Run the `adversarial-reviewer` agent over `origin/main...HEAD` before you ask
-for the merge, or `scripts/local-review.sh <pr> grok|codex|claude --post` for a
+Run the `adversarial-reviewer` agent over `origin/main...HEAD` before you
+merge, or `scripts/local-review.sh <pr> grok|codex|claude --post` for a
 review by another model that lands on the PR as a comment. Both use the three
-lenses (correctness, security, pack-compat). Since 2026-11-30 this review is
-optional: it is not a required check and does not run in CI.
+lenses (correctness, security, pack-compat). The review is optional and runs on
+CLI subscriptions: it is not a required check and does not run in CI. Skip it
+for a change too small to be wrong.
 
 Fix HIGH findings on the branch and push again.
 
@@ -225,13 +189,15 @@ merges land as **squash** commits titled `Subject (#NNN)`. Never
 `main` is protected by ruleset `11721169` with no bypass actors; the merge queue
 is ruleset `18008260`.
 
-**Do not merge unless you have been told to.** In an orchestrated run the CTO
-merges. If you are the one merging, keep the branch fresh first:
+**Merge your own PR.** No human is in the path. The one exception: the session
+that started you said it merges; then report the PR URL. Keep the branch fresh,
+then hand it to the queue:
 
 ```bash
 git -C "$WT" fetch origin
 git -C "$WT" merge origin/main       # or rebase; keep it small and current
 git -C "$WT" push
+gh pr merge "$BR" --repo corpora-inc/encorpora --squash --auto
 ```
 
 ## 11. Prove the work is safe, then clean up immediately

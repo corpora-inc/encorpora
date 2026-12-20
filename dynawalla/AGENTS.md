@@ -71,23 +71,14 @@ Read [ADR-0011](docs/DECISIONS/ADR-0011-native-workspace-and-patch-placement.md)
 first. `[patch.crates-io]` lives in **each app's own `src-tauri/Cargo.toml`** and must
 stay there; no manifest in this repo has a `[workspace]` section, so each app manifest is
 its own implicit workspace root and a `[patch]` anywhere else is silently ignored — which
-reverts Corpán to an `ndk-context` that aborts on Android Activity recreation, compiling
-and passing every test on the way. Plugin identifiers and `links =` values never change.
+swaps Corpán's vendored `llama-cpp-sys-2` for the registry crate, compiling and passing
+every test on the way. Plugin identifiers and `links =` values never change.
 
 ## PR size
 
-There is **no size limit**. `adversarial-review` chunks the diff, reviews every chunk
-with every lens, and asserts the chunks reconstitute the diff exactly before calling a
-model — so a large PR is reviewed in full or the check fails. It can no longer pass
-having read a prefix.
-
-Size is still a review-quality question, not a gate question: one generator family per
-PR, one domain per node-promotion PR, because a reviewer holds one idea at a time. Split
-a PR when it does two things, never to hit a byte count.
-
-(This section previously said the gate truncated above `MAX_DIFF_BYTES` and told you to
-split pre-emptively. That was true and is not any more — the hole was closed by chunking
-rather than by the planned fail-and-split, and `MAX_DIFF_BYTES` no longer exists.)
+There is **no size limit**. Size is a review-quality question, not a gate question: one
+generator family per PR, one domain per node-promotion PR, because a reviewer holds one
+idea at a time. Split a PR when it does two things, never to hit a byte count.
 
 ## Never
 

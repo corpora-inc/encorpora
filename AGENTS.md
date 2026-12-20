@@ -5,7 +5,7 @@ humans-with-agent-teams and the agents themselves. The process is **identical**
 whether 2 or 20 streamers are working — nothing depends on any one person.
 
 **Trunk-based development is the law.** Short-lived branch off `main` → PR →
-adversarial review → green checks → squash-merge → fast-forward your local `main`.
+green checks → squash-merge → fast-forward your local `main`.
 Merges to `main` happen constantly, all day. There is no integration branch, no
 release branch, no staging branch, and no big-batch merge. Any doc in this repo
 that says otherwise is stale — fix it or delete it.
@@ -160,7 +160,7 @@ parked for the device/CDP sweep). That's it.
    `main` is **squash-merge only** → your PR lands as exactly one commit.
 5. **Pass the gates** (see below). Fix anything red. A false positive that blocks the
    queue is itself a detrimental process — fix the gate, don't route around it.
-6. **Auto-merge.** Enable it (`gh pr merge --squash --auto`). When every required
+6. **Merge your own PR.** `gh pr merge --squash --auto`. When every required
    check is green, the **merge queue** integrates the latest `main`, re-runs checks,
    and merges with **no human in the path**. The issue moves to Done.
 7. **Clean up immediately after merge.** Cleanup is part of Done: never leave a
@@ -190,10 +190,10 @@ Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`
 - **`hygiene`** — secret scan (gitleaks) + big-file guard. No secrets, no large
   non-LFS blobs.
 
-**Adversarial review is optional and runs locally (since 2026-11-30).** It is no
-longer a required check and no longer runs in CI on every PR: reviews use CLI
-subscriptions (Grok, Codex, Claude), not a paid API key. Run one from a machine
-that has the CLI and the PR's worktree:
+**Adversarial review is optional and runs locally.** It is not a required check
+and does not run in CI: per-PR review on a paid API key cost too much, so reviews
+use CLI subscriptions (Grok, Codex, Claude). Run one from a machine that has the
+CLI and the PR's worktree:
 
 ```bash
 scripts/local-review.sh <pr> grok --post     # or codex, or claude
@@ -234,10 +234,9 @@ classic protection independently sets `allow_force_pushes: false` /
 
 `main` carries **Corpán** (language learning, `corpan/`) and **Dynawalla: Apprentice
 of Numbers** (children's mathematics, bundle `inc.corpora.dynawalla`). One repo, one
-trunk, one queue. Dynawalla will live at top-level `dynawalla/` — that directory does
-not exist on `main` yet, and neither does a `dynawalla` path filter in `ci.yml`.
-Dynawalla is to share the native/Rust/Tauri-plugin layer under `corpan/plugins/`;
-their frontends may diverge freely.
+trunk, one queue. Dynawalla lives at top-level `dynawalla/`, with its own path
+filters in `ci.yml`. The two share the native/Rust/Tauri-plugin layer under
+`corpan/plugins/`; their frontends may diverge freely.
 
 Path filters are what make constant merging safe here: a PR that only touches
 `dynawalla/**` must not run Corpán's build, and vice versa. **Path-gate every
