@@ -33,6 +33,7 @@ const node = base.extend({
 });
 const course: z.ZodType<CurriculumCourse> = summary.extend({
   editionCheck: label.optional(),
+  lessonNumbering: z.literal("module").optional(),
   nodes: z.array(node.extend({ selectable: z.boolean() })),
 });
 const role = z.enum(["target", "prerequisite", "related", "extension"]);

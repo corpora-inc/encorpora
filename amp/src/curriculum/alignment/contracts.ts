@@ -36,7 +36,7 @@ export type MappedNode = CourseNode & {
   links: readonly CatalogLink[];
   standards?: readonly StandardRef[];
   source: string;
-  review: "candidate" | "reviewed" | "gap" | "non-instructional";
+  review: "candidate" | "range" | "reviewed" | "gap" | "non-instructional";
   reviewRef?: string;
 };
 export type CourseSummary = {
@@ -45,6 +45,8 @@ export type CourseSummary = {
   gradeBands: readonly string[];
   /** Optional reference book for confirming a specific edition. */
   editionCheck?: string;
+  /** Each lesson has a unique number in its module, even across topics. */
+  lessonNumbering?: "module";
 };
 export type MappedCourse = CourseSummary & {
   nodes: readonly MappedNode[];

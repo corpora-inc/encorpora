@@ -53,6 +53,9 @@ const reports = sources.map(({ edition: e, compile }) => {
     candidates: inventory.filter(
       (n) => n.review === "candidate" && n.match !== "none",
     ).length,
+    rangeSuggestions: inventory.filter(
+      (n) => n.review === "range" && n.match !== "none",
+    ).length,
     gaps: inventory.filter((n) => n.match === "none").length,
     skills: built.bySkill.size,
     families: built.byFamily.size,

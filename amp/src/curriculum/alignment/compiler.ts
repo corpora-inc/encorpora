@@ -247,6 +247,9 @@ export function compileEdition(edition: MappedEdition, math: CatalogMath) {
       label: course.label,
       gradeBands: course.gradeBands,
       ...(course.editionCheck ? { editionCheck: course.editionCheck } : {}),
+      ...(course.lessonNumbering
+        ? { lessonNumbering: course.lessonNumbering }
+        : {}),
       nodes: output,
     });
   }

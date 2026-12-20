@@ -39,6 +39,27 @@ function hierarchy(course: CurriculumCourse, node?: Node) {
   return chain;
 }
 
+// Some courses number lessons across an entire module. Teachers can
+// navigate by number even when only some topic assignments are known.
+function moduleLessons(course: CurriculumCourse) {
+  const groups = new Map<string, Node[]>();
+  const owners = new Map<string, string>();
+  for (const n of course.nodes) {
+    if (n.kind === "module") {
+      groups.set(n.id, []);
+      owners.set(n.id, n.id);
+    } else {
+      const owner = owners.get(n.parentId ?? "");
+      if (!owner) continue;
+      owners.set(n.id, owner);
+      if (n.kind === "lesson" && n.selectable) groups.get(owner)!.push(n);
+    }
+  }
+  for (const lessons of groups.values())
+    lessons.sort((a, b) => a.order - b.order);
+  return groups;
+}
+
 /** Each level can be the focus. Use the catalog's actual depth and vocabulary. */
 function NodePicker({
   course,
@@ -64,11 +85,52 @@ function NodePicker({
       if (n.parentId) reachable.add(n.parentId);
     }
   }
+  const numbered =
+    course.lessonNumbering === "module" ? moduleLessons(course) : undefined;
   return [undefined, ...chain].map((parent, i) => {
+    if (numbered && parent?.kind === "topic") return null;
     const choices = course.nodes.filter(
       (n) => n.parentId === (parent?.id ?? null) && reachable.has(n.id),
     );
     if (!choices.length) return null;
+    if (numbered && parent?.kind === "module") {
+      const topics = choices.filter((n) => n.kind === "topic");
+      const topic = chain[i]?.kind === "topic" ? chain[i] : undefined;
+      const lesson = chain.find((n) => n.kind === "lesson");
+      const lessons = numbered.get(parent.id)!;
+      return (
+        <div key={parent.id} className={styles.editor}>
+          {topics.length > 0 && (
+            <SelectField
+              label="Topic"
+              value={topic?.id ?? ""}
+              disabled={disabled}
+              onValueChange={(id) => onChange(id || parent.id)}
+            >
+              <option value="">All topics</option>
+              {topics.map((n) => (
+                <option key={n.id} value={n.id}>
+                  {n.label}
+                </option>
+              ))}
+            </SelectField>
+          )}
+          <SelectField
+            label="Lesson"
+            value={lesson?.id ?? ""}
+            disabled={disabled}
+            onValueChange={(id) => onChange(id || topic?.id || parent.id)}
+          >
+            <option value="">{topic ? "Whole topic" : "Whole module"}</option>
+            {lessons.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.label}
+              </option>
+            ))}
+          </SelectField>
+        </div>
+      );
+    }
     const kind = choices.every((n) => n.kind === choices[0]!.kind)
       ? choices[0]!.kind
       : "section";
@@ -265,6 +327,7 @@ function Editor({
         <p>No lessons are available for this course.</p>
       )}
       {edition === "inherit" && <p>Default · {inherited?.label ?? "None"}</p>}
+      {focus && <LessonPreview focus={focus} />}
       {course.data?.editionCheck && (
         <p className={styles.note}>{course.data.editionCheck}</p>
       )}
@@ -274,7 +337,6 @@ function Editor({
           available.
         </p>
       )}
-      {focus && <LessonPreview focus={focus} />}
       <p className={styles.note}>
         {kind === "org"
           ? "Classes follow this curriculum unless a teacher chooses another. None turns off the inherited curriculum."
@@ -312,7 +374,10 @@ export default function Curriculum(scope: Scope) {
   if (!manifest.data.editions.length) return <p>No curricula available.</p>;
   const available = options(course.data);
   const node = available.find((n) => n.id === focus?.node);
-  const all = available.filter((n) => n.kind === node?.kind);
+  const all =
+    node?.kind === "lesson" && course.data?.lessonNumbering === "module"
+      ? [...moduleLessons(course.data).values()].flat()
+      : available.filter((n) => n.kind === node?.kind);
   const index = node ? all.indexOf(node) : -1;
   const summary =
     node && course.data

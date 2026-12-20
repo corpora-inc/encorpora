@@ -236,6 +236,19 @@ try {
     .getByText(/Module 1 Teach book .*979-8-89997-215-7/)
     .waitFor();
   await choose(page, "Module", "Module 4");
+  // Select by module number without knowing the topic. Step into a
+  // topic-specific match and back across the former gap.
+  await choose(page, "Lesson", "Lesson 17");
+  await dialog(page)
+    .getByText(/Suggested for this part/)
+    .waitFor();
+  await save(page);
+  const seventeen = /^Grade 5 · Module 4 · Lesson 17$/;
+  await button(page, seventeen).waitFor();
+  await button(page, "Next lesson").click();
+  await button(page, /Topic C · Lesson 18$/).waitFor();
+  await button(page, "Previous lesson").click();
+  await button(page, seventeen).click();
   await choose(page, "Topic", "Topic C");
   await choose(page, "Lesson", "Lesson 18");
   await save(page);
