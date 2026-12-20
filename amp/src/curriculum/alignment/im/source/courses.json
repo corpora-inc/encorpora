@@ -1,0 +1,17 @@
+{
+  "gk": ["Kindergarten", "k5/teachers/kindergarten/units.html"],
+  "g1": ["Grade 1", "k5/teachers/grade-1/units.html"],
+  "g2": ["Grade 2", "k5/teachers/grade-2/units.html"],
+  "g3": ["Grade 3", "k5/teachers/grade-3/units.html"],
+  "g4": ["Grade 4", "k5/teachers/grade-4/units.html"],
+  "g5": ["Grade 5", "k5/teachers/grade-5/units.html"],
+  "g6": ["Grade 6", "MS/teachers/1/index.html"],
+  "g7": ["Grade 7", "MS/teachers/2/index.html"],
+  "g8": ["Grade 8", "MS/teachers/3/index.html"],
+  "algebra-1": ["Algebra 1", "HS/teachers/1/index.html"],
+  "geometry": ["Geometry", "HS/teachers/2/index.html"],
+  "algebra-2": ["Algebra 2", "HS/teachers/3/index.html"],
+  "algebra-1-supports": ["Algebra 1 Supports", "HS/teachers/4/index.html"],
+  "accelerated-6": ["Accelerated Grade 6", "MS_ACC/teachers/1/index.html"],
+  "accelerated-7": ["Accelerated Grade 7", "MS_ACC/teachers/2/index.html"]
+}

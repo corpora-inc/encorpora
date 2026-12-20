@@ -46,7 +46,7 @@ import {
 } from "./repository";
 import { answerHelpKinds, type AnswerHelp } from "../schools/help-events.js";
 import { problemGuessChance } from "../math/guess-chance";
-import { planMixedPractice } from "./mixed-practice";
+import { mixedCurriculumGoals, planMixedPractice } from "./mixed-practice";
 import {
   hasProblemLesson,
   lessonGlossaryContext,
@@ -242,6 +242,12 @@ export async function serveBatch(
       }))
     : planMixedPractice({
         policy: selectionPolicy,
+        curriculumGoals: input.recoveryStrand
+          ? undefined
+          : await mixedCurriculumGoals(tx, {
+              satMathFocus,
+              focusSkillId: practice.focusSkillId,
+            }),
         templates: practicePool,
         skills,
         attempts: await tx.recentAttempts(),

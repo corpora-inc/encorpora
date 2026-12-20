@@ -4,6 +4,7 @@ import { buttonClass } from "../../ui/Button";
 import { OrgExperienceSection } from "./classroom/ExperienceScreens";
 import { WeeklyTargetSection } from "./classroom/WeeklyTargetSection";
 import { currentSession, orgOptions } from "./api";
+import { CurriculumSlot } from "./curriculum/CurriculumSlot";
 import { OrgFrame } from "./OrgFrame";
 import { PageHead } from "./parts";
 import { adoptPath, orgPath } from "./paths";
@@ -26,6 +27,7 @@ export function OrgSettingsScreen() {
         {can.has("settings.read") && org?.kind !== "family" && (
           <WeeklyTargetSection orgId={orgId} />
         )}
+        {can.has("settings.read") && <CurriculumSlot kind="org" id={orgId} />}
         {can.has("settings.read") && <OrgExperienceSection orgId={orgId} />}
         {/* A district brings in schools that already use AMP; the school
             approves from the link (docs/schools.md). */}

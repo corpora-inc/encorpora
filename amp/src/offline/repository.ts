@@ -26,6 +26,7 @@ import {
   learningConsentActive,
 } from "../server/account-access.js";
 import {
+  mixedCurriculumGoals,
   planMixedPractice,
   type PracticeChoice,
 } from "../server/mixed-practice.js";
@@ -211,6 +212,9 @@ export class OfflineRepository {
       const choices = uniquePoolChoices(
         planMixedPractice({
           policy,
+          // Only new packs reach the planner. An existing pack keeps its
+          // signed items, including when a teacher changes the course.
+          curriculumGoals: await mixedCurriculumGoals(tx, { satMathFocus }),
           templates: supported,
           skills,
           attempts: await tx.recentAttempts(),

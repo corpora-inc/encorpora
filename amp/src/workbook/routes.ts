@@ -16,7 +16,10 @@ import { isTrialAccount } from "../server/trials.js";
 import type { TrialProgress } from "../server/trial-progress.js";
 import { trialWorkbookAllowance } from "../learning/trial-workbooks.js";
 import { strandEstimate, type Frontier } from "../learning/frontier.js";
-import { templateGrade } from "../server/mixed-practice.js";
+import {
+  mixedCurriculumGoals,
+  templateGrade,
+} from "../server/mixed-practice.js";
 import {
   printable,
   specChoices,
@@ -207,6 +210,13 @@ async function composeInput(
   return {
     frontier,
     evidence: await tx.skillEvidence(),
+    curriculumGoals:
+      input.focusSkill ||
+      held?.length ||
+      input.choices?.areas.length ||
+      (choices && choices.lean !== "level")
+        ? undefined
+        : await mixedCurriculumGoals(tx),
     recentTemplateIds: recent.map((a) => a.templateId),
     history: (await tx.workbooks(undefined, WORKBOOK_HISTORY)).map(
       (w) => w.spec,

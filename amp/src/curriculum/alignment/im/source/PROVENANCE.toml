@@ -1,0 +1,4 @@
+owner = "Illustrative Mathematics and Open Up Resources"
+license = "CC-BY-4.0"
+origin = "vendored: https://im.kendallhunt.com/ IM K–12 Math first edition, English course and unit indexes (2019–2021)"
+agents = ["codex"]

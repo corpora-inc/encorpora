@@ -1,0 +1,178 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { skills, standards } from "../src/curriculum/catalog";
+import { templates } from "../src/math/engine";
+import { compileEdition } from "../src/curriculum/alignment/compiler";
+import {
+  curriculumCatalog,
+  previewEnabled,
+  editionSources,
+} from "../src/curriculum/alignment/catalog";
+import {
+  originalEdition,
+  squaredEdition,
+} from "../src/curriculum/alignment/eureka";
+import type {
+  MappedNode,
+  MappedEdition,
+} from "../src/curriculum/alignment/contracts";
+
+const math = { skills, standards, families: templates };
+const full = squaredEdition(math);
+const grade = full.courses.find((c) => c.id === "g4")!;
+const sample = grade.nodes.find((n) => n.id === "4-4-3")!;
+const reviewed: MappedNode = {
+  ...sample,
+  review: "reviewed",
+  reviewRef: sample.source,
+};
+const parents = grade.nodes.filter((n) => n.id === "4-4" || n.id === "4-4-A");
+function subset(lesson = reviewed): MappedEdition {
+  return {
+    ...full,
+    inventoryVerified: true,
+    expectedCourses: ["g4"],
+    courses: [
+      { ...grade, expectedLessons: [lesson.id], nodes: [...parents, lesson] },
+    ],
+  };
+}
+test("a topic and module inherit a scoped target without expanding it to every sibling", () => {
+  const compiled = compileEdition(subset(), math);
+  assert.equal(compiled.summary.preview, false);
+  for (const n of ["4-4", "4-4-A", "4-4-3"]) {
+    const link = compiled.inspect(n)?.links.find((l) => l.role === "target");
+    assert(link);
+    assert.deepEqual(link.templateIds, ["fraction-decompositions-select"]);
+    assert(compiled.byFamily.get(link.templateIds![0]!)?.has(n));
+    assert(compiled.bySkill.get(link.skillId)?.has(n));
+    const goal = compiled.goal("g4", n)!;
+    assert.equal(goal, compiled.goal("g4", n));
+    assert(
+      goal.links.some((l) => l.distance === 0 && l.role === "prerequisite"),
+    );
+    assert(goal.links.some((l) => l.distance > 0 && l.role === "prerequisite"));
+    assert(goal.links.some((l) => l.role === "extension"));
+    assert(
+      compiled
+        .inspect(n)
+        ?.standards.some((s) => s.framework === "CCSS" && s.version === "2010"),
+    );
+  }
+  assert.equal(compiled.goal("g5", "4-4-3"), undefined);
+  assert.equal(compiled.goal("g4", "missing"), undefined);
+  const changed = compileEdition(
+    subset({ ...reviewed, label: "Different" }),
+    math,
+  );
+  assert.notEqual(compiled.summary.revision, changed.summary.revision);
+  assert.notEqual(
+    compiled.focusRevision(reviewed.id),
+    changed.focusRevision(reviewed.id),
+  );
+  const more = compileEdition(subset(), {
+    ...math,
+    families: [
+      ...templates,
+      { id: "extra", skillId: "count-to-20", title: "Extra" },
+    ],
+  });
+  assert.notEqual(more.summary.revision, compiled.summary.revision);
+  assert.equal(
+    more.focusRevision(reviewed.id),
+    compiled.focusRevision(reviewed.id),
+  );
+});
+test("a missing course, missing lesson, open review or absent inventory blocks the edition", () => {
+  const e = subset();
+  const gap = { ...reviewed, review: "gap" as const, links: [] };
+  for (const value of [
+    { ...e, inventoryVerified: false },
+    { ...e, expectedCourses: ["g4", "g5"] },
+    {
+      ...e,
+      courses: [
+        { ...e.courses[0]!, expectedLessons: [reviewed.id, "missing"] },
+      ],
+    },
+    subset({ ...reviewed, reviewRef: "" }),
+    subset({ ...reviewed, review: "candidate" }),
+    subset(gap),
+  ])
+    assert.equal(compileEdition(value, math).summary.preview, true);
+  assert.equal(compileEdition(subset(gap), math).goal("g4", "4-4"), undefined);
+});
+test("reject ambiguous hierarchy, missing explanations, wrong family, skill and facet", () => {
+  const link = reviewed.links[0]!;
+  for (const invalid of [
+    { ...link, skillId: "bad-skill" },
+    { ...link, templateIds: [] },
+    { ...link, templateIds: ["equal-tray-total"] },
+    { ...link, templateIds: [...link.templateIds!, ...link.templateIds!] },
+    { ...link, facetId: "bad-facet" },
+    { ...link, note: "" },
+  ])
+    assert.throws(
+      () => compileEdition(subset({ ...reviewed, links: [invalid] }), math),
+      /Curriculum alignment/,
+    );
+  for (const value of [
+    { ...reviewed, parentId: reviewed.id },
+    { ...reviewed, parentId: "missing" },
+    { ...reviewed, id: "4-4-A" },
+    { ...reviewed, instructional: false },
+  ])
+    assert.throws(
+      () => compileEdition(subset(value), math),
+      /Curriculum alignment/,
+    );
+});
+test("every selectable node in every edition resolves to real AMP work in its own course", async () => {
+  for (const { edition, compile } of await editionSources()) {
+    const result = compile();
+    assert(result.summary.preview, edition.id);
+    for (const [course, { nodes }] of result.courses) {
+      for (const n of nodes) {
+        const plan = result.goal(course, n.id);
+        assert.equal(!!plan, n.selectable, n.id);
+        if (!plan) continue;
+        assert(plan.links.some((l) => l.distance === 0 && l.role === "target"));
+        const preview = result.inspect(n.id)!;
+        assert(preview.links.every((link) => link.examples.length > 0));
+        assert(
+          preview.standards.every((s) =>
+            result.byStandard
+              .get([s.framework, s.version, s.id].join("/"))
+              ?.has(n.id),
+          ),
+        );
+      }
+    }
+  }
+  const original = originalEdition(math);
+  assert.equal(original.courses.length, 13);
+  assert.equal(original.courses.flatMap((c) => c.expectedLessons).length, 1766);
+  assert.equal(full.courses.length, 9);
+  assert.equal(full.courses.flatMap((c) => c.expectedLessons).length, 194);
+  const originalMatch = compileEdition(original, math).inspect("4-4-3")!;
+  assert.notDeepEqual(originalMatch.links, sample.links);
+});
+test("incomplete catalogs stay private even if a production allowlist names them", async (t) => {
+  const previous = { ...process.env };
+  t.after(() => {
+    process.env = previous;
+  });
+  delete process.env.AMP_CURRICULUM_EDITIONS;
+  delete process.env.AMP_CURRICULUM_PREVIEW;
+  assert.equal((await curriculumCatalog()).size, 0);
+  process.env.AMP_CURRICULUM_PREVIEW = "1";
+  process.env.NODE_ENV = "development";
+  process.env.AMP_AUTH_MODE = "accounts";
+  assert.equal(previewEnabled(), false);
+  process.env.AMP_AUTH_MODE = "development";
+  const all = await curriculumCatalog();
+  assert.equal(all.size, 3);
+  process.env.AMP_CURRICULUM_EDITIONS = [...all.keys(), "unknown"].join(",");
+  process.env.NODE_ENV = "production";
+  assert.equal((await curriculumCatalog()).size, 0);
+});

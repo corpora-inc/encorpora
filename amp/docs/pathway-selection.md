@@ -575,3 +575,5 @@ and application connections in a quieter style. Related-kind connections, in
 both directions, sit under "Related skills". `skillNeighbors` in
 `src/web/features/pathways/neighbors.ts` builds these lists. Connections never
 enter readiness, support inference or selection; they carry no evidence.
+
+See [Curriculum-guided mixed practice](curriculum-alignment.md) for optional class goals, blending and evidence-based fading.

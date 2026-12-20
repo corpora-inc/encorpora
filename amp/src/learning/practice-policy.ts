@@ -23,12 +23,36 @@ const count = z.number().int().min(0).max(1000);
 const weight = z.number().finite().positive().max(100);
 const weights = z.record(z.string().min(1).max(200), weight);
 const supportScore = z.object({ floor: points, bonus: points }).strict();
+/** Curriculum emphasis applies only to the ordinary mixed draw. The limit
+ * leaves some probability for every eligible alternative. Five corresponds
+ * to the evidence projection's retained outcomes, not a mastery criterion. */
+const share = z.number().finite().min(0).max(1);
+const curriculumPolicySchema = z
+  .object({
+    version: z.string().min(1).max(100),
+    share: share.lt(1),
+    roles: z
+      .object({
+        target: share,
+        prerequisite: share,
+        related: share,
+        extension: share,
+      })
+      .strict(),
+    distanceDecay: share,
+    fadeWindow: z.number().int().min(1).max(5),
+  })
+  .strict();
+
 /** JSON-compatible experiment inputs. Unknown fields fail instead of silently
  * running the wrong hypothesis. Evidence's retained history is five outcomes. */
 export const practicePolicySchema = z
   .object({
     schemaVersion: z.literal(1),
     version: z.string().min(1).max(100),
+    // Absent in the baseline so its stored parameters and fingerprint
+    // are unchanged. A guided draw records its own policy revision too.
+    curriculum: curriculumPolicySchema.optional(),
     sampling: z
       .object({
         utilityWindow: points,
@@ -81,7 +105,12 @@ export const practicePolicySchema = z
         missStep: z.number().finite().min(0).max(6),
       })
       .strict()
-      .default({ answers: 0, levelOffset: 0, uncertaintyWeight: 0, missStep: 0 }),
+      .default({
+        answers: 0,
+        levelOffset: 0,
+        uncertaintyWeight: 0,
+        missStep: 0,
+      }),
     /** Climbing from a grade start by coverage (learning/coverage.ts).
      * Absent, as in policies saved before it, it is off. */
     coverage: z
@@ -188,6 +217,16 @@ function freeze<T>(value: T): Frozen<T> {
   }
   return value as Frozen<T>;
 }
+export const DEFAULT_CURRICULUM_POLICY = freeze(
+  curriculumPolicySchema.parse({
+    version: "curriculum-preference-v1",
+    share: 0.6,
+    roles: { target: 1, prerequisite: 0.8, related: 0.4, extension: 0.2 },
+    distanceDecay: 0.5,
+    fadeWindow: 5,
+  }),
+);
+
 function canonical(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(canonical);
   if (value !== null && typeof value === "object")
