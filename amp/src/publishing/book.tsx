@@ -193,7 +193,11 @@ export function renderPublication(source: MathBook, edition?: Edition) {
     const learner: MathBook["pages"] = [],
       notes: MathBook["pages"] = [];
     for (const page of source.pages) {
-      const teacherOnly = page.kind === "guide" || page.kind === "solutions";
+      // Some opening guides include a learner-facing entry task.
+      const teacherOnly =
+        page.kind === "solutions" ||
+        (page.kind === "guide" &&
+          !page.blocks.some((block) => block.kind === "task"));
       if (
         page.blocks.some((block) =>
           teacherOnly ? block.kind === "task" : block.kind === "solution",

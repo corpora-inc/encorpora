@@ -1,11 +1,15 @@
 import type { MathBook, BookBlock } from "../../src/publishing/schema.js";
 
-function prompt(id: string, prompt: string): BookBlock {
+function prompt(
+  id: string,
+  prompt: string,
+  size: "medium" | "large" = "large",
+): BookBlock {
   return {
     kind: "task",
     id,
     prompt,
-    response: { kind: "lines", size: "large" },
+    response: { kind: "lines", size },
   };
 }
 function key(
@@ -101,10 +105,12 @@ export const installmentLoans: MathBook = {
         prompt(
           "third",
           "Calculate the third month’s interest, principal reduction and ending balance. Round the interest to the nearest cent before subtracting.",
+          "medium",
         ),
         prompt(
           "audit",
           "After two payments, $200 has left your account. How much went toward principal? How much went to interest? Use the two balances to check.",
+          "medium",
         ),
       ],
     },

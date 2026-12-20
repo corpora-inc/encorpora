@@ -18,4 +18,4 @@ Use the same commands with `--book balance-and-change` to build an algebra pair.
 
 ## Author another chapter
 
-Use the shared MathBook schema. Put tasks on learner pages and answer keys on solutions pages. Put teacher notes on guide pages. The teacher edition collects guides and keys after the learner pages so task numbers and learner page references agree across the pair. Check references in running prose after pagination, particularly when adapting books that include guides before the first lesson. Review worked mathematics and printed proofs independently of automated checks.
+Use the shared MathBook schema. Put tasks on learner pages and answer keys on solutions pages. Put teacher notes on guide pages without tasks. A guide with an entry task belongs to both editions. The teacher edition collects guides and keys after the learner pages so task numbers and learner page references agree across the pair. Check references in running prose after pagination, particularly when adapting books that include guides before the first lesson. Review worked mathematics and printed proofs independently of automated checks.
