@@ -19,6 +19,25 @@ export const tasks: DiscreteTask[] = [
   ...sets,
   ...models,
 ];
+// Relative to the skill. Reading given groups and applying a single
+// rule comes before comparing cases or justifying a bound. These are
+// editorial estimates for selection, independent of exam emphasis.
+const offsets: Readonly<Record<string, number>> = {
+  "fd-approval": -1,
+  "fd-branch-count": -1,
+  "fd-order-choice": 1,
+  "fd-set-members": -1,
+  "fd-venn-bound": 1,
+  "fd-partition-blocks": -1,
+  "fd-color-ring": -1,
+  "fd-forest-step": 1,
+  "fd-bipartite": -1,
+  "fd-policy-logic": 1,
+  "fd-inference-chain": -1,
+  "fd-proof-vocabulary": -1,
+  "fd-savings": -1,
+  "fd-seat-rows": -1,
+};
 const templates: TemplateMetadata[] = tasks.map((t) => ({
   id: t.id,
   title: t.title,
@@ -27,15 +46,18 @@ const templates: TemplateMetadata[] = tasks.map((t) => ({
   gradeBand:
     t.skill === "paired-records"
       ? "3–5"
-      : [
+      : ["fd-approval", "fd-branch-count", "fd-set-members"].includes(t.id) ||
+          ([
             "graph-links",
             "graph-components",
             "finite-sets",
             "logic-statements",
-          ].includes(t.skill)
+          ].includes(t.skill) &&
+            t.id !== "fd-policy-logic")
         ? "6–8"
         : "9–12",
   skillId: t.skill,
+  difficultyOffset: offsets[t.id] ?? 0,
   ...(t.scene ? { requiredFigureCapability: "scenes-v1" as const } : {}),
 }));
 const generate = dispatch(
