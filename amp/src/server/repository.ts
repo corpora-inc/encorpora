@@ -848,8 +848,33 @@ export class PgTransaction implements LearnerTransaction {
           : defaultPracticeSettings(),
       ));
   }
-  curriculumGoals() {
-    return learnerCurriculumGoals(this.db, this.learnerId);
+  async curriculumGoals(): Promise<readonly CurriculumGoal[]> {
+    const goals = await learnerCurriculumGoals(this.db, this.learnerId);
+    const types = [
+      ...new Set(
+        goals.flatMap((g) => g.links.flatMap((l) => l.templateIds ?? [])),
+      ),
+    ];
+    if (!types.length) return goals;
+    // The skill projection retains five answers across all families. A
+    // different type must neither earn nor evict evidence for a named one.
+    const settings = await this.practiceSettings();
+    const { rows } = await this.db.query(
+      `SELECT family, array_agg(independent ORDER BY seq) AS recent FROM (
+        SELECT a.outcome->>'templateId' AS family,a.evidence_sequence AS seq,
+          (a.outcome->>'correct')::boolean AND NOT (a.outcome->>'assisted')::boolean
+          AND COALESCE((a.outcome->>'evidenceWeight')::float,1)>=1 AS independent,
+          row_number() OVER (PARTITION BY a.outcome->>'templateId' ORDER BY a.evidence_sequence DESC) AS n
+        FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
+        WHERE a.learner_id=$1 AND a.outcome->>'templateId'=ANY($2::text[])
+          AND COALESCE((i.content->>'practiceEpoch')::int,0)=$3
+      ) ranked WHERE n<=5 GROUP BY family`,
+      [this.learnerId, types, settings.epoch],
+    );
+    const familyOutcomes = new Map<string, boolean[]>(
+      rows.map((r) => [r.family, r.recent]),
+    );
+    return goals.map((g) => ({ ...g, familyOutcomes }));
   }
   classLooks(): Promise<ClassLook[]> {
     return learnerClassLooks(this.db, this.learnerId);

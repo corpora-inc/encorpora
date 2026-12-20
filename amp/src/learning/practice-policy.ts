@@ -44,6 +44,23 @@ const curriculumPolicySchema = z
   })
   .strict();
 
+/** The three phases apply to new mixed practice. Extension is drawn from
+ * the non-lesson share after the learner demonstrates the targets. */
+const lessonFocusSchema = z
+  .object({
+    version: z.string().min(1).max(100),
+    prerequisites: share,
+    targets: share,
+    review: share,
+    extension: share,
+    prerequisiteStreak: z.number().int().min(1).max(5),
+  })
+  .strict()
+  .refine(
+    (r) => r.review + r.extension <= 1,
+    "Review and extension exceed one draw",
+  );
+
 /** JSON-compatible experiment inputs. Unknown fields fail instead of silently
  * running the wrong hypothesis. Evidence's retained history is five outcomes. */
 export const practicePolicySchema = z
@@ -53,6 +70,7 @@ export const practicePolicySchema = z
     // Absent in the baseline so its stored parameters and fingerprint
     // are unchanged. A guided draw records its own policy revision too.
     curriculum: curriculumPolicySchema.optional(),
+    lessonFocus: lessonFocusSchema.optional(),
     sampling: z
       .object({
         utilityWindow: points,
@@ -195,6 +213,12 @@ export const practicePolicySchema = z
   })
   .strict()
   .superRefine((policy, ctx) => {
+    if (policy.curriculum && policy.lessonFocus)
+      ctx.addIssue({
+        code: "custom",
+        path: ["lessonFocus"],
+        message: "Choose one curriculum policy",
+      });
     if (policy.support.errorsToRepair > policy.support.errorWindow)
       ctx.addIssue({
         code: "custom",
@@ -217,6 +241,18 @@ function freeze<T>(value: T): Frozen<T> {
   }
   return value as Frozen<T>;
 }
+export const DEFAULT_LESSON_FOCUS = freeze(
+  lessonFocusSchema.parse({
+    version: "lesson-focus-v2",
+    prerequisites: 0.8,
+    targets: 0.8,
+    review: 0.2,
+    extension: 0.1,
+    prerequisiteStreak: 2,
+  }),
+);
+
+/** The first, utility-window-only blend for historical runs. */
 export const DEFAULT_CURRICULUM_POLICY = freeze(
   curriculumPolicySchema.parse({
     version: "curriculum-preference-v1",

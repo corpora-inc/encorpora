@@ -327,7 +327,16 @@ function Editor({
         <p>No lessons are available for this course.</p>
       )}
       {edition === "inherit" && <p>Default · {inherited?.label ?? "None"}</p>}
-      {focus && <LessonPreview focus={focus} />}
+      {focus && (
+        <>
+          <p className={styles.note}>
+            After placement, about 4 in 5 problems focus on the skills each
+            student needs first, then on this lesson. Once they know it, about 1
+            in 5 brings it back for review.
+          </p>
+          <LessonPreview focus={focus} />
+        </>
+      )}
       {course.data?.editionCheck && (
         <p className={styles.note}>{course.data.editionCheck}</p>
       )}
@@ -340,7 +349,7 @@ function Editor({
       <p className={styles.note}>
         {kind === "org"
           ? "Classes follow this curriculum unless a teacher chooses another. None turns off the inherited curriculum."
-          : "This choice guides mixed practice at each student’s level. Choose None to ignore the school default."}
+          : "Choose None to ignore the school default."}
       </p>
       {selected?.attribution && (
         <p className={styles.note}>{selected.attribution}</p>

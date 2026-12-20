@@ -50,6 +50,10 @@ export interface SelectionTrace {
     weight: number;
     baselineProbability: number;
     preferenceProbability: number;
+    /** V2 first allocates the phase budget, then samples within it. */
+    stage?: "prerequisites" | "targets" | "review" | "mixed";
+    extensionShare?: number;
+    otherProbability?: number;
   };
 }
 export interface WeightedCandidate<T> {
@@ -344,6 +348,12 @@ export function selectNextCandidate<T extends SelectionCandidate>(
     policy,
     preference,
   );
+  return drawSelection(distribution, seed);
+}
+export function drawSelection<T extends SelectionCandidate>(
+  distribution: readonly WeightedCandidate<T>[],
+  seed: string,
+): WeightedCandidate<T> {
   if (!distribution.length) throw new Error("No selection candidates");
   const objectives = new Map<string, WeightedCandidate<T>>();
   for (const entry of distribution)

@@ -1,4 +1,5 @@
 import type { CurriculumGoal } from "../curriculum/alignment/contracts.js";
+import { lessonFocus, lessonDistribution } from "../learning/lesson-focus.js";
 import { curriculumPreference } from "../learning/curriculum-preference.js";
 import {
   DEFAULT_PRACTICE_POLICY,
@@ -6,7 +7,8 @@ import {
   type PracticePolicy,
 } from "../learning/practice-policy.js";
 import {
-  selectNextCandidate,
+  drawSelection,
+  selectionDistribution,
   type SelectionTrace,
 } from "../learning/selection-policy.js";
 import type { TemplateMetadata } from "../math/contracts";
@@ -78,7 +80,7 @@ type SkillNode = {
 };
 
 /** Variety over the served sequence (answered problems, then this batch).
- * A template never repeats back to back and appears at most `templateMax`
+ * In the regular mix a template never repeats back to back and appears at most `templateMax`
  * times in any `templateWindow` problems, unless nothing else is eligible.
  * A skill returns only after other work, with gentler penalties as it ages;
  * a strand that filled the last few problems yields to the others. */
@@ -277,7 +279,7 @@ export function planMixedPractice(options: {
     frontier.confirmation?.[strand]?.foundationLevel ??
     frontier.foundationLevel ??
     frontier.expected;
-  const targetOf = (strand: string) => {
+  const targetOf = (strand: string, mode = purpose) => {
     const estimate = strandEstimate(frontier, strand);
     let level = warm
       ? warmLevel(estimate)
@@ -295,7 +297,7 @@ export function planMixedPractice(options: {
       // climbing it asks where the learner may be, at the upper edge of the
       // likely range.
       level =
-        purpose === "probe"
+        mode === "probe"
           ? Math.min(
               frontier.climbing
                 ? Math.max(
@@ -314,7 +316,7 @@ export function planMixedPractice(options: {
                     )
                   : policy.challenge.probeRise),
             )
-          : purpose === "foundation" && !confirmed?.foundationConfirmed
+          : mode === "foundation" && !confirmed?.foundationConfirmed
             ? Math.min(working, foundationOf(strand))
             : working;
     }
@@ -367,10 +369,17 @@ export function planMixedPractice(options: {
     projectSkillEvidence(attempts).map((entry) => [entry.skillId, entry]),
   );
   for (const entry of evidence) stats.set(entry.skillId, entry);
-  const preference =
+  const goals =
     options.chosen || answered < policy.placement.assessmentOnlyAttempts
       ? undefined
-      : curriculumPreference(options.curriculumGoals, stats, policy.curriculum);
+      : options.curriculumGoals;
+  const focus =
+    goals?.length && !policy.curriculum
+      ? lessonFocus(goals, stats, nodes, policy)
+      : undefined;
+  const preference = policy.curriculum
+    ? curriculumPreference(goals, stats, policy.curriculum)
+    : undefined;
   const chosen: PracticeChoice[] = [];
   const latest = attempts.at(-1);
   const remediation = new Set<string>();
@@ -646,6 +655,21 @@ export function planMixedPractice(options: {
         skillGap: bySkill.gap(template.skillId),
       };
     });
+    // Keep the usual working ceiling even on a probe or foundation turn.
+    // Filtering happens before support reservation and the utility window.
+    const lessonPool =
+      focus && !warm && !recoveringFromSkip
+        ? candidates.filter(
+            ({ template, strand }) =>
+              !skippedTemplates.has(template.id) &&
+              (!options.strictCeiling ||
+                !chosen.some((c) => c.template.id === template.id)) &&
+              withinWorkingReach(
+                gradeOfTemplate.get(template.id)!,
+                targetOf(strand, "working"),
+              ),
+          )
+        : [];
     let ceilinged =
       options.strictCeiling || frontier.confirmation
         ? candidates.filter((entry) => entry.poolEligible)
@@ -711,9 +735,8 @@ export function planMixedPractice(options: {
           )
         : [];
     const reservedSupport = reserved.length > 0;
-    const { candidate, trace } = selectNextCandidate(
+    const base = selectionDistribution(
       reservedSupport ? reserved : eligible,
-      `${seed}:${slot}`,
       undefined,
       policy,
       reservedSupport ||
@@ -723,6 +746,12 @@ export function planMixedPractice(options: {
         ? undefined
         : preference,
     );
+    const distribution =
+      focus && lessonPool.length
+        ? lessonDistribution(base, lessonPool, focus, policy)
+        : base;
+    const { candidate, trace } = drawSelection(distribution, `${seed}:${slot}`);
+    const guided = !!trace.curriculum?.stage && trace.curriculum.weight > 0;
     const { template, reason, strand } = candidate;
     chosen.push({
       template,
@@ -730,8 +759,14 @@ export function planMixedPractice(options: {
       strand,
       selection: {
         ...trace,
-        mode: reservedSupport ? "support" : "adaptive",
-        ...(frontier.confirmation ? { purpose } : {}),
+        mode:
+          reservedSupport &&
+          (!trace.curriculum?.stage || reserved.includes(candidate))
+            ? "support"
+            : "adaptive",
+        ...(frontier.confirmation
+          ? { purpose: guided ? "working" : purpose }
+          : {}),
       },
     });
   }

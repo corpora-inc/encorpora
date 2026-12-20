@@ -36,11 +36,19 @@ A listed lesson has a known address. A candidate indicates a proposed component 
 
 The catalog compiler validates a course tree and aggregates links from descendants. An explicit target names an AMP skill and can narrow practice to particular problem types. The compiler follows prerequisites recursively and adds immediate successors and connected skills. It caches that expansion per node. Inferred links never establish lesson coverage or confer credit.
 
-The [practice policy](../src/learning/practice-policy.ts) sets an experimental maximum guided share of 60% for ordinary eligible draws. A target starts at weight 1, an explicit prerequisite at 0.8, a related skill at 0.4 and an extension at 0.2. Each inferred step halves the weight. Repeated paths do not multiply the weight. Distinct active class goals share the preference after normalization. A broad unit cannot take over because it lists more problems.
+The teacher chooses a lesson or unit. After placement, AMP sets the [focus](../src/learning/lesson-focus.ts) separately for each student on each new mixed-practice request.
 
-Recent independent successes reduce the preference. Once explicit targets and prerequisites are review-ready, ordinary mixing resumes for that learner. A link restricted to a problem type also needs a recent independent success on a matching type. If that observation leaves the five-outcome history, the link may receive attention again. There is no class-wide completion or automatic advance.
+| Student evidence | Chance on an eligible draw |
+| --- | --- |
+| A prerequisite needs work | 80% on reachable prerequisites. AMP starts near the lesson and steps back after repeated trouble or when a skill is above the student's working level. |
+| Prerequisites are ready | 80% on the lesson's unfinished skills or specific problem types. |
+| All lesson targets are ready for review | 20% on the lesson. Of the other 80%, 10 percentage points favor a reachable next step when available. |
 
-Placement, designated support, recovery, explicit focus, SAT practice, grading and mastery criteria keep their own rules. Paper composition uses seeded preference within eligible bands and preserves explicit workbook choices. A share is a tuning parameter. It does not set a quota for an individual session. The [selection model](pathway-selection.md) describes the underlying learner estimates.
+Two consecutive correct answers without help usually clear a prerequisite for lesson practice. If the next step is out of reach, AMP can continue the earlier step until it is ready for review. A skill target uses AMP’s review-ready status. For a specific problem type, AMP looks at the last five answers to that type in the current practice history. At least four, including the latest, must be independently correct. Help and partial credit do not count as independent success. A miss can bring the focus back. Practicing a skill never awards credit for its prerequisites.
+
+The [practice policy](../src/learning/practice-policy.ts) sets probabilities, so short sessions vary. The ordinary mix includes review, support and level checks. Distinct active class goals share attention equally. If there is no suitable match, AMP uses the ordinary mix. Existing problems and saved offline packs keep their original selections. New offline packs also avoid duplicate problem types.
+
+Placement, warm-ups, recovery after a skip, explicit skill choices and SAT practice keep their own selection rules. Paper workbooks use a separate seeded preference within eligible bands and preserve explicit choices. See the [selection model](pathway-selection.md) for how AMP estimates working levels.
 
 ## Author and check a mapping
 

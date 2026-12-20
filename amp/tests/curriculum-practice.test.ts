@@ -4,10 +4,16 @@ import type {
   CurriculumGoal,
   PracticeLink,
 } from "../src/curriculum/alignment/contracts.js";
+import {
+  lessonFocus,
+  lessonDistribution,
+} from "../src/learning/lesson-focus.js";
 import { curriculumPreference } from "../src/learning/curriculum-preference.js";
 import type { Frontier } from "../src/learning/frontier.js";
 import {
   DEFAULT_CURRICULUM_POLICY,
+  DEFAULT_PRACTICE_POLICY,
+  DEFAULT_LESSON_FOCUS,
   createPracticePolicy,
   practiceParameters,
 } from "../src/learning/practice-policy.js";
@@ -165,7 +171,7 @@ test("seeded mixed and strict offline draws keep variety, the ceiling and a base
     if (base[0]!.template === first) normal++;
     if (result[0]!.template === first) focused++;
     assert.notEqual(result[0]!.template, distant);
-    close(result[0]!.selection!.curriculum!.share, 0.6);
+    close(result[0]!.selection!.curriculum!.share, 0.8);
     assert.deepEqual(
       result,
       planMixedPractice({ ...run, curriculumGoals: [...active, ...active] }),
@@ -174,9 +180,9 @@ test("seeded mixed and strict offline draws keep variety, the ceiling and a base
   t.diagnostic(
     `Across 500 seeds, one target family drew ${normal} times at baseline and ${focused} under guidance.`,
   );
-  // Three equal objectives, two families for one. 1/6 becomes 2/3.
+  // Three equal objectives, two families for one. 1/6 becomes 4/5.
   assert.ok(normal > 48 && normal < 124, String(normal));
-  assert.ok(focused > 288 && focused < 378, String(focused));
+  assert.ok(focused > 360 && focused < 445, String(focused));
   const packed = uniquePoolChoices(
     planMixedPractice({
       ...plan,
@@ -227,10 +233,13 @@ test("evidence fades guidance, without sibling, assisted or partial credit", () 
   assert.equal(stats(withOldMiss).get(first.skillId)?.status, "review-ready");
   assert.equal(weight(withOldMiss), 1);
   const evidence = [...ready.values()];
-  assert.deepEqual(
-    planMixedPractice({ ...plan, evidence, curriculumGoals: active }),
-    planMixedPractice({ ...plan, evidence }),
-  );
+  const review = planMixedPractice({
+    ...plan,
+    evidence,
+    curriculumGoals: active,
+  })[0]!.selection!.curriculum!;
+  assert.equal(review.stage, "review");
+  close(review.share, 0.2);
 });
 
 test("overlapping goals take the strongest link only, and optional neighbors never keep them open", () => {
@@ -315,7 +324,7 @@ test("a small goal and a large goal get equal shares independent of their size o
   );
 });
 
-test("placements, diagnostic checks, support, recovery, explicit choices and exclusions stay untouched", () => {
+test("lesson focus includes support and level checks, protecting placement, recovery, explicit choices and exclusions", () => {
   const placed = (answered: number) => ({
     ...frontier,
     overall: { ...frontier.overall, answered },
@@ -331,8 +340,6 @@ test("placements, diagnostic checks, support, recovery, explicit choices and exc
     },
   ];
   for (const run of [
-    { ...plan, frontier: placed(0) },
-    { ...plan, frontier: placed(19) },
     { ...plan, frontier: { ...placed(24), confirmation: {} } },
     {
       ...plan,
@@ -340,6 +347,14 @@ test("placements, diagnostic checks, support, recovery, explicit choices and exc
       attempts: [outcome(near, 0)],
     },
     due,
+  ]) {
+    const selected = planMixedPractice({ ...run, curriculumGoals: active })[0]!;
+    assert.equal(selected.selection?.curriculum?.stage, "targets");
+    close(selected.selection!.curriculum!.share, 0.8);
+  }
+  for (const run of [
+    { ...plan, frontier: placed(0) },
+    { ...plan, frontier: placed(19) },
     { ...plan, skips },
     { ...plan, chosen: true },
     { ...plan, reservedTemplateIds: new Set([first.id]) },
@@ -354,4 +369,134 @@ test("placements, diagnostic checks, support, recovery, explicit choices and exc
     planMixedPractice({ ...plan, curriculumGoals: far }),
     planMixedPractice(plan),
   );
+});
+const parent = family("parent");
+const next = family("next");
+const mapped = goal(
+  target,
+  { role: "prerequisite", skillId: near.skillId, distance: 1 },
+  { role: "prerequisite", skillId: parent.skillId, distance: 2 },
+  { role: "extension", skillId: next.skillId, distance: 1 },
+);
+const nodes = new Map([
+  [first.skillId, { prerequisites: [near.skillId] }],
+  [near.skillId, { prerequisites: [parent.skillId] }],
+]);
+function odds(
+  answers: Outcome[],
+  goals = [mapped],
+  available = [first, sibling, near, parent, other, next],
+) {
+  const policy = DEFAULT_PRACTICE_POLICY;
+  const candidates = available.map((template) => ({
+    template,
+    fresh: true,
+    score: template === other ? 100 : 1,
+  }));
+  // Reserved support would be the only choice without a class focus.
+  const base = selectionDistribution(candidates);
+  const entries = lessonDistribution(
+    base,
+    candidates,
+    lessonFocus(goals, stats(answers), nodes, policy),
+    policy,
+  );
+  let sum = 0;
+  for (const { candidate, trace } of entries) {
+    sum += trace.probability;
+    close(
+      trace.probability,
+      trace.objectiveProbability *
+        trace.skillProbability *
+        trace.familyProbability,
+    );
+    const c = trace.curriculum;
+    if (!c) continue;
+    close(c.baselineProbability, Number(candidate.template === other));
+    close(
+      trace.probability,
+      c.share * c.preferenceProbability + (1 - c.share) * c.otherProbability!,
+    );
+  }
+  close(sum, 1);
+  return {
+    stage: entries[0]?.trace.curriculum?.stage,
+    p: (t: TemplateMetadata) =>
+      entries.find((e) => e.candidate.template === t)?.trace.probability ?? 0,
+  };
+}
+test("a learner moves from the nearest prerequisite to lesson practice to review and can return after a miss", () => {
+  const firstStep = odds([]);
+  assert.equal(firstStep.stage, "prerequisites");
+  close(firstStep.p(near), 0.8);
+  close(firstStep.p(parent), 0);
+  const wins = [outcome(near, 0), outcome(near, 1)];
+  for (const change of [
+    { assisted: true },
+    { evidenceWeight: 0.5 },
+    { correct: false },
+  ]) {
+    close(odds([wins[0]!, { ...wins[1]!, ...change }]).p(near), 0.8);
+  }
+  const targetStep = odds(wins);
+  assert.equal(targetStep.stage, "targets");
+  close(targetStep.p(first), 0.8);
+  close(targetStep.p(sibling), 0);
+  close(targetStep.p(other), 0.2);
+  const direct = Array.from({ length: 5 }, (_, i) => outcome(first, i + 2));
+  close(odds([...wins, ...direct.slice(0, 4)]).p(first), 0.8);
+  const review = odds([...wins, ...direct]);
+  assert.equal(review.stage, "review");
+  close(review.p(first), 0.2);
+  close(review.p(next), 0.1);
+  close(review.p(other), 0.7);
+  close(
+    odds([...wins, ...direct, { ...outcome(first, 7), correct: false }]).p(
+      first,
+    ),
+    0.8,
+  );
+});
+test("walk back one more step on repeated trouble or a ceiling, stop at demonstrated skills", () => {
+  const mistakes = [0, 1].map((i) => ({ ...outcome(near, i), correct: false }));
+  close(odds(mistakes).p(parent), 0.8);
+  close(
+    odds([...mistakes, outcome(parent, 2), outcome(parent, 3)]).p(near),
+    0.8,
+  );
+  close(odds([], [mapped], [parent, other]).p(parent), 0.8);
+  close(
+    odds([outcome(near, 0), outcome(near, 1)], [mapped], [near, other]).p(near),
+    0.8,
+  );
+  const done = Array.from({ length: 5 }, (_, i) => outcome(near, i));
+  close(odds(done, [mapped], [near, other]).p(other), 1);
+});
+test("each mapped family needs its own evidence, even with a review-ready sibling", () => {
+  const both = goal({ ...target, templateIds: [first.id, sibling.id] });
+  const familyOutcomes = new Map([[first.id, [true, true, true, true, true]]]);
+  const wins = Array.from({ length: 5 }, (_, i) => outcome(first, i));
+  close(odds(wins, [both]).p(sibling), 0.8);
+  const later = Array.from({ length: 5 }, (_, i) => outcome(sibling, i));
+  close(odds(later, [both]).p(first), 0.8);
+  assert.equal(odds(later, [{ ...both, familyOutcomes }]).stage, "review");
+  familyOutcomes.set(sibling.id, [true, true, true, true, false]);
+  close(odds(later, [{ ...both, familyOutcomes }]).p(sibling), 0.8);
+});
+test("distinct lessons share attention, repeated goals do not multiply it", () => {
+  const result = odds([], [mapped, goal(target), mapped]);
+  assert.equal(result.stage, "mixed");
+  close(result.p(near), 0.4);
+  close(result.p(first), 0.4);
+  close(result.p(other), 0.2);
+  const parameters = practiceParameters();
+  parameters.lessonFocus = { ...DEFAULT_LESSON_FOCUS, targets: 1 };
+  const policy = createPracticePolicy(parameters);
+  assert.equal(
+    planMixedPractice({ ...plan, curriculumGoals: active, policy })[0]
+      ?.template,
+    first,
+  );
+  parameters.lessonFocus.review = 1;
+  assert.throws(() => createPracticePolicy(parameters));
 });
