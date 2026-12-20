@@ -624,6 +624,7 @@
   "literal-equation-solve": ["Solve with a letter for a number","symbolic-linear-constraints"],
   "loan-compare-options": ["Compare borrowing options","linear-models"],
   "loan-offer-compare-blanks": ["Compare two loan offers","percent-change"],
+  "loan-payment-split": ["How a second loan payment splits","function-composition"],
   "loan-total-cost": ["Total cost of a loan","linear-models"],
   "log-base-fraction-graph": ["Choose the graph of a logarithm with a base between 0 and 1","logarithms"],
   "log-equation": ["Logarithmic equations","exponential-equations"],

@@ -1,13 +1,23 @@
+export type Edition = "student" | "teacher";
 export function parsePublishingArgs(args: readonly string[]): {
+  edition?: Edition;
   bookId: string;
   outputDirectory: string;
   allPages: boolean;
 } {
+  let edition: Edition | undefined;
   let outputDirectory: string | undefined,
     allPages = false,
     bookId: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const arg = args[i]!;
+    if (arg === "--edition") {
+      const value = args[++i];
+      if (edition || (value !== "student" && value !== "teacher"))
+        throw new Error("Choose one edition, student or teacher");
+      edition = value;
+      continue;
+    }
     if (arg === "--book") {
       const value = args[++i];
       if (!value || !/^[a-z0-9][a-z0-9-]*$/.test(value) || bookId)
@@ -34,8 +44,11 @@ export function parsePublishingArgs(args: readonly string[]): {
   }
   const selectedBook = bookId ?? "fraction-field-guide";
   return {
+    ...(edition ? { edition } : {}),
     bookId: selectedBook,
-    outputDirectory: outputDirectory ?? `artifacts/books/${selectedBook}`,
+    outputDirectory:
+      outputDirectory ??
+      `artifacts/books/${selectedBook}${edition ? "/" + edition : ""}`,
     allPages,
   };
 }
