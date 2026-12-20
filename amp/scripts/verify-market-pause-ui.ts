@@ -93,13 +93,19 @@ async function bank(seconds: number) {
       )
     ).rows[0]!.sum ?? 0,
   );
-  if (seconds > held)
+  // Up as answers pay it, down as a purchase spends it.
+  if (seconds !== held)
     await fixture.pool.query(
       `INSERT INTO amp_reward_ledger(id,learner_id,amount,reason,source_id,policy_version,terms_id)
-       VALUES($1,$2,$3,'correct',$4,'time-bank-v1',repeat('0',64))`,
-      [randomUUID(), learner, seconds - held, `fixture:${randomUUID()}`],
+       VALUES($1,$2,$3,$4,$5,'time-bank-v1',repeat('0',64))`,
+      [
+        randomUUID(),
+        learner,
+        seconds - held,
+        seconds > held ? "correct" : "purchase",
+        `fixture:${randomUUID()}`,
+      ],
     );
-  assert.ok(seconds >= held, "the fixture's bank starts below the target");
 }
 
 /** Practice, then `to` opened from it, as the market's door does, and the
