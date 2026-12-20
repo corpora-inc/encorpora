@@ -135,14 +135,19 @@ WORKDIR /src
 COPY --from=arcade . ./
 # The kit installs a game's dependencies only when it has none: a local
 # checkout's node_modules (another platform's binaries) never reach the build.
-RUN find /src -name node_modules -type d -prune -exec rm -rf {} + \
+# Disk is short where images are built: `--lean` removes each game's
+# dependencies once it is placed, npm's download cache is a build mount, and
+# the sources are removed in the same step, so the layer keeps only the shelf.
+RUN --mount=type=cache,id=amp-arcade-npm-v1,target=/root/.npm \
+    find /src -name node_modules -type d -prune -exec rm -rf {} + \
     && if [ -f arcade/kit/bin/shelf.ts ]; then \
-         node arcade/kit/bin/shelf.ts arcade/games /app/arcade-shelf; \
+         node arcade/kit/bin/shelf.ts arcade/games /app/arcade-shelf --lean; \
        else \
          mkdir -p /app/arcade-shelf \
          && printf '{\n  "schema": 1,\n  "games": []\n}\n' > /app/arcade-shelf/shelf.json \
          && echo "No arcade context: the shelf has no games"; \
-       fi
+       fi \
+    && find /src -mindepth 1 -delete
 
 FROM node-base AS api
 ENV NODE_ENV=production AMP_HOST=0.0.0.0 AMP_PORT=8080
