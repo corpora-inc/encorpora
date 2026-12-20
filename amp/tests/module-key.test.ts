@@ -85,7 +85,8 @@ export const print = readFileSync(new URL("../web/theme.css", import.meta.url), 
   "amp/.dockerignore": `node_modules\n`,
   "amp/browser-security.mjs": `export {};\n`,
   "arcade/kit/shelf.ts": `export const shelf = 1;\n`,
-  "arcade/games/hop/index.ts": `import { sdk } from "../../../engine/sdk";\n`,
+  // A game that uses the engine beside the arcade (the shelf follows no imports).
+  "arcade/games/hop/index.ts": `export const hop = "built with the engine";\n`,
   "engine/sdk.ts": `export const sdk = 1;\n`,
   "docs/readme.md": `# repository\n`,
 };
@@ -133,22 +134,47 @@ test("the same tree gives the same keys, wherever it is and whenever its files w
 });
 
 test("a change inside a module changes its key and only its key", () => {
-  const cases: [string, (text: string) => string, "publications" | "shelf"][] = [
-    // Reached by import, by .js specifier, by a worker URL, by a stylesheet URL.
-    ["amp/src/content/lessons.ts", (t) => t + "// more\n", "publications"],
-    ["amp/scripts/publication-hashes.ts", (t) => t + "// more\n", "publications"],
-    ["amp/src/web/theme.css", (t) => t.replace("black", "navy"), "publications"],
-    ["amp/books/garden/book.ts", (t) => t.replace("garden", "meadow"), "publications"],
-    ["amp/src/publishing/book.ts", (t) => t + "// more\n", "publications"],
-    ["amp/package-lock.json", (t) => t.replace("3", "4"), "publications"],
-    ["amp/tsconfig.json", () => `{"compilerOptions":{}}\n`, "publications"],
-    ["amp/Dockerfile", (t) => t.replace("install chromium", "install chromium-beta"), "publications"],
-    ["amp/Dockerfile", (t) => t.replace("RUN npm ci", "RUN npm install"), "publications"],
-    ["arcade/kit/shelf.ts", (t) => t + "// more\n", "shelf"],
-    ["arcade/games/hop/index.ts", (t) => t + "// more\n", "shelf"],
-    ["engine/sdk.ts", (t) => t + "// more\n", "shelf"],
-    ["amp/Dockerfile", (t) => t.replace("arcade/games /app", "arcade/games --lean /app"), "shelf"],
-  ];
+  const cases: [string, (text: string) => string, "publications" | "shelf"][] =
+    [
+      // Reached by import, by .js specifier, by a worker URL, by a stylesheet URL.
+      ["amp/src/content/lessons.ts", (t) => t + "// more\n", "publications"],
+      [
+        "amp/scripts/publication-hashes.ts",
+        (t) => t + "// more\n",
+        "publications",
+      ],
+      [
+        "amp/src/web/theme.css",
+        (t) => t.replace("black", "navy"),
+        "publications",
+      ],
+      [
+        "amp/books/garden/book.ts",
+        (t) => t.replace("garden", "meadow"),
+        "publications",
+      ],
+      ["amp/src/publishing/book.ts", (t) => t + "// more\n", "publications"],
+      ["amp/package-lock.json", (t) => t.replace("3", "4"), "publications"],
+      ["amp/tsconfig.json", () => `{"compilerOptions":{}}\n`, "publications"],
+      [
+        "amp/Dockerfile",
+        (t) => t.replace("install chromium", "install chromium-beta"),
+        "publications",
+      ],
+      [
+        "amp/Dockerfile",
+        (t) => t.replace("RUN npm ci", "RUN npm install"),
+        "publications",
+      ],
+      ["arcade/kit/shelf.ts", (t) => t + "// more\n", "shelf"],
+      ["arcade/games/hop/index.ts", (t) => t + "// more\n", "shelf"],
+      ["engine/sdk.ts", (t) => t + "// more\n", "shelf"],
+      [
+        "amp/Dockerfile",
+        (t) => t.replace("arcade/games /app", "arcade/games --lean /app"),
+        "shelf",
+      ],
+    ];
   for (const [path, change, module] of cases) {
     const root = repository();
     try {
@@ -156,7 +182,11 @@ test("a change inside a module changes its key and only its key", () => {
       edit(root, path, change);
       const after = keys(root);
       const other = module === "shelf" ? "publications" : "shelf";
-      assert.notEqual(after[module], before[module], `${path} changes ${module}`);
+      assert.notEqual(
+        after[module],
+        before[module],
+        `${path} changes ${module}`,
+      );
       assert.equal(after[other], before[other], `${path} leaves ${other}`);
     } finally {
       rmSync(root, { recursive: true, force: true });
@@ -169,7 +199,14 @@ test("a change elsewhere in AMP (rewards, the app's screens, the api image, docs
     ["amp/src/rewards/meter.ts", (t: string) => t + "export const x = 1;\n"],
     ["amp/src/rewards/store.ts", (t: string) => t + "// more\n"],
     ["amp/src/web/features/Games.tsx", (t: string) => t + "// more\n"],
-    ["amp/Dockerfile", (t: string) => t.replace('CMD ["node", "main.mjs"]', 'CMD ["node", "--flag", "main.mjs"]')],
+    [
+      "amp/Dockerfile",
+      (t: string) =>
+        t.replace(
+          'CMD ["node", "main.mjs"]',
+          'CMD ["node", "--flag", "main.mjs"]',
+        ),
+    ],
     ["docs/readme.md", (t: string) => t + "more\n"],
   ] as const) {
     const root = repository();
@@ -200,10 +237,26 @@ test("executable bits count; untracked files in a checkout don't", () => {
 
 test("an import the key can't follow fails it, never a narrower key", () => {
   for (const [path, text, message] of [
-    ["amp/src/content/lessons.ts", `import { x } from "./missing";\n`, /can't resolve \.\/missing/],
-    ["amp/src/content/lessons.ts", "const m = await import(`./${name}.ts`);\n", /computed import/],
-    ["amp/src/content/lessons.ts", `const m = await import(name);\n`, /computed import/],
-    ["amp/src/content/print.tsx", "readFileSync(new URL(name, import.meta.url));\n", /computed import/],
+    [
+      "amp/src/content/lessons.ts",
+      `import { x } from "./missing";\n`,
+      /can't resolve \.\/missing/,
+    ],
+    [
+      "amp/src/content/lessons.ts",
+      "const m = await import(`./${name}.ts`);\n",
+      /computed import/,
+    ],
+    [
+      "amp/src/content/lessons.ts",
+      `const m = await import(name);\n`,
+      /computed import/,
+    ],
+    [
+      "amp/src/content/print.tsx",
+      "readFileSync(new URL(name, import.meta.url));\n",
+      /computed import/,
+    ],
   ] as const) {
     const root = repository({ ...fixture, [path]: text });
     try {
@@ -228,14 +281,24 @@ test("the CLI prints the key the function computes", () => {
     const script = join(amp, "scripts/module-key.mjs");
     // The CLI's app directory is its own: run a copy inside the fixture.
     cpSync(script, join(root, "amp/scripts/module-key.mjs"));
-    cpSync(join(amp, "scripts/dockerfile-stages.mjs"), join(root, "amp/scripts/dockerfile-stages.mjs"));
+    cpSync(
+      join(amp, "scripts/dockerfile-stages.mjs"),
+      join(root, "amp/scripts/dockerfile-stages.mjs"),
+    );
     execFileSync("git", ["add", "-A"], { cwd: root });
     const run = (...args: string[]) =>
-      execFileSync(process.execPath, [join(root, "amp/scripts/module-key.mjs"), ...args], {
-        encoding: "utf8",
-      }).trim();
+      execFileSync(
+        process.execPath,
+        [join(root, "amp/scripts/module-key.mjs"), ...args],
+        {
+          encoding: "utf8",
+        },
+      ).trim();
     assert.equal(run("publications", "--root", root), keys(root).publications);
-    assert.equal(run("shelf", "--root", root, "--with", "engine"), keys(root).shelf);
+    assert.equal(
+      run("shelf", "--root", root, "--with", "engine"),
+      keys(root).shelf,
+    );
     assert.deepEqual(run("shelf", "--root", root, "--list").split("\n"), [
       "arcade/games/hop/index.ts",
       "arcade/kit/shelf.ts",
@@ -282,10 +345,16 @@ test("the PDFs' key holds every file the release build imports", async () => {
 
 test("the PDFs' key holds no rewards, app screens or server code", () => {
   const outside = real.paths.filter((p) =>
-    /^amp\/src\/(rewards|web\/features|web\/app|server\/(?!api-error\.ts$))/.test(p),
+    /^amp\/src\/(rewards|web\/features|web\/app|server\/(?!api-error\.ts$))/.test(
+      p,
+    ),
   );
   assert.deepEqual(outside, []);
-  for (const p of ["amp/src/web/theme.css", "amp/src/web/ui/tokens.css", "amp/scripts/publication-hashes.ts"])
+  for (const p of [
+    "amp/src/web/theme.css",
+    "amp/src/web/ui/tokens.css",
+    "amp/scripts/publication-hashes.ts",
+  ])
     assert.ok(realPaths.has(p), `${p}: opened by URL`);
 });
 
@@ -304,8 +373,14 @@ test("the shelf's key holds the arcade and what the caller adds, nothing of AMP"
 test("every file the PDF stages copy from the build context is in the key", () => {
   // COPY lines without --from in the stages the module reaches. `.` is the
   // whole context: the build reads from it only what its imports reach.
-  const sources = [...real.stages.matchAll(/^\s*COPY\s+(?!.*--from)(.*)$/gm)].flatMap(
-    (m) => m[1]!.trim().split(/\s+/).filter((t) => !t.startsWith("--")).slice(0, -1),
+  const sources = [
+    ...real.stages.matchAll(/^\s*COPY\s+(?!.*--from)(.*)$/gm),
+  ].flatMap((m) =>
+    m[1]!
+      .trim()
+      .split(/\s+/)
+      .filter((t) => !t.startsWith("--"))
+      .slice(0, -1),
   );
   assert.ok(sources.includes("package-lock.json"), sources.join(" "));
   assert.deepEqual(
@@ -322,14 +397,18 @@ test("every file the PDF build reaches that opens files by path is accounted for
   const known: Record<string, string> = {
     "amp/browser-security.mjs": "checks the installed browser exists",
     "amp/scripts/install-browser.mjs": "checks the installed browser exists",
-    "amp/scripts/build-pdf-release.ts": "src/ and books/ for the books' rebuild check, and its own outputs",
+    "amp/scripts/build-pdf-release.ts":
+      "src/ and books/ for the books' rebuild check, and its own outputs",
     "amp/scripts/pdf-release.ts": "the release it verifies",
-    "amp/scripts/publication-cache.ts": "prior PDFs and manifests (outputs and the seed)",
+    "amp/scripts/publication-cache.ts":
+      "prior PDFs and manifests (outputs and the seed)",
     "amp/scripts/publish-book.ts": "the PDF it wrote",
     "amp/src/books/publication.ts": "built book PDFs",
     "amp/src/content/print-exercise.tsx": "stylesheets by URL (followed)",
-    "amp/src/content/print-fonts.ts": "KaTeX's stylesheet and fonts (package-lock.json)",
-    "amp/src/publishing/source-manifest.ts": "books/ and src/publishing/ (trees in the key)",
+    "amp/src/content/print-fonts.ts":
+      "KaTeX's stylesheet and fonts (package-lock.json)",
+    "amp/src/publishing/source-manifest.ts":
+      "books/ and src/publishing/ (trees in the key)",
   };
   const readers = real.paths.filter(
     (p) =>

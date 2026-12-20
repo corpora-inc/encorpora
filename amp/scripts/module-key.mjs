@@ -20,7 +20,14 @@
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { lstatSync, readFileSync, readdirSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import {
+  lstatSync,
+  readFileSync,
+  readdirSync,
+  readlinkSync,
+  realpathSync,
+  statSync,
+} from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { dockerfileStages } from "./dockerfile-stages.mjs";
@@ -74,13 +81,26 @@ export const modules = {
 };
 
 const CODE = /\.(?:[cm]?[jt]sx?)$/;
-const EXTENSIONS = [".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs", ".json"];
+const EXTENSIONS = [
+  ".ts",
+  ".tsx",
+  ".mts",
+  ".cts",
+  ".js",
+  ".jsx",
+  ".mjs",
+  ".cjs",
+  ".json",
+];
 // A statement's specifier: `import … from "x"`, `export … from "x"`. Group 1
 // is set for a type-only statement.
-const FROM = /(?:^|[^\w$.])(?:import|export)(\s+type)?\s[^"'`;]*?\bfrom\s*["']([^"'\n]+)["']/g;
+const FROM =
+  /(?:^|[^\w$.])(?:import|export)(\s+type)?\s[^"'`;]*?\bfrom\s*["']([^"'\n]+)["']/g;
 const BARE = /(?:^|[^\w$.])import\s*["']([^"'\n]+)["']/g;
-const CALL = /(?:^|[^\w$.])(?:import|require)\s*\(\s*(["'`])([^"'`\n$]*)\1\s*\)/g;
-const URL_REF = /\bnew\s+URL\(\s*(["'`])([^"'`\n$]*)\1\s*,\s*import\.meta\.url\s*\)/g;
+const CALL =
+  /(?:^|[^\w$.])(?:import|require)\s*\(\s*(["'`])([^"'`\n$]*)\1\s*\)/g;
+const URL_REF =
+  /\bnew\s+URL\(\s*(["'`])([^"'`\n$]*)\1\s*,\s*import\.meta\.url\s*\)/g;
 // What cannot be followed: a computed import, require or URL.
 const COMPUTED = [
   /(?:^|[^\w$.])(?:import|require)\s*\(\s*(?![\s)"'`]|`[^`$]*`)/,
@@ -127,7 +147,9 @@ function reach(entries, root) {
     const at = relative(root, file);
     for (const pattern of COMPUTED)
       if (pattern.test(text))
-        problems.push(`${at}: a computed import, require or URL can't be followed`);
+        problems.push(
+          `${at}: a computed import, require or URL can't be followed`,
+        );
     const imports = [
       ...[...text.matchAll(FROM)].filter((m) => !m[1]).map((m) => m[2]),
       ...[...text.matchAll(BARE)].map((m) => m[1]),
@@ -164,7 +186,10 @@ function tree(root, directory) {
     listed = null;
   }
   if (listed !== null) {
-    const files = listed.split("\0").filter(Boolean).map((p) => join(root, p));
+    const files = listed
+      .split("\0")
+      .filter(Boolean)
+      .map((p) => join(root, p));
     for (const file of files)
       if (!lstatOrNull(file))
         throw new Error(
@@ -214,7 +239,10 @@ function gitRoot(app) {
  */
 export function moduleInputs(name, options = {}) {
   const module = modules[name];
-  if (!module) throw new Error(`module-key: no module ${name} (${Object.keys(modules).join(", ")})`);
+  if (!module)
+    throw new Error(
+      `module-key: no module ${name} (${Object.keys(modules).join(", ")})`,
+    );
   // Real paths, so a root given through a link still contains the app.
   const app = realpathSync(resolve(options.app ?? defaultApp));
   const root = realpathSync(resolve(options.root ?? gitRoot(app)));
@@ -225,29 +253,44 @@ export function moduleInputs(name, options = {}) {
       throw new Error(`module-key: ${path} is outside the repository ${root}`);
     return at;
   };
-  for (const file of reach(module.entries.map((entry) => join(app, entry)), root))
+  for (const file of reach(
+    module.entries.map((entry) => join(app, entry)),
+    root,
+  ))
     files.add(inside(file));
   for (const directory of [
     ...module.trees.map((t) => join(app, t)),
     ...(options.with ?? []).map((w) => join(root, w)),
   ]) {
     if (!lstatOrNull(directory)?.isDirectory())
-      throw new Error(`module-key: ${relative(root, directory)} is not a directory`);
+      throw new Error(
+        `module-key: ${relative(root, directory)} is not a directory`,
+      );
     for (const file of tree(root, directory)) files.add(inside(file));
   }
   for (const file of module.files) {
     const path = join(app, file);
-    if (!isFile(path)) throw new Error(`module-key: ${relative(root, path)} is missing`);
+    if (!isFile(path))
+      throw new Error(`module-key: ${relative(root, path)} is missing`);
     files.add(inside(path));
   }
   const dockerfile = join(app, "Dockerfile");
-  const stages = dockerfileStages(readFileSync(dockerfile, "utf8"), module.target);
+  const stages = dockerfileStages(
+    readFileSync(dockerfile, "utf8"),
+    module.target,
+  );
   // The stages decide the Dockerfile's part; the file itself is not an input.
   files.delete(inside(dockerfile));
   const paths = [...files]
     .map((p) => p.split(sep).join("/"))
     .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
-  return { root, paths, dockerfile: inside(dockerfile).split(sep).join("/"), target: module.target, stages };
+  return {
+    root,
+    paths,
+    dockerfile: inside(dockerfile).split(sep).join("/"),
+    target: module.target,
+    stages,
+  };
 }
 
 /**
@@ -256,17 +299,24 @@ export function moduleInputs(name, options = {}) {
  * @param {{ app?: string, root?: string, with?: readonly string[] }} [options]
  */
 export function moduleKey(name, options = {}) {
-  const { root, paths, dockerfile, target, stages } = moduleInputs(name, options);
+  const { root, paths, dockerfile, target, stages } = moduleInputs(
+    name,
+    options,
+  );
   const hash = createHash("sha256").update(`${VERSION}\0${name}\0`);
   for (const path of paths) {
     const absolute = join(root, path);
     const stat = lstatSync(absolute);
     const link = stat.isSymbolicLink();
-    const bytes = link ? Buffer.from(readlinkSync(absolute)) : readFileSync(absolute);
+    const bytes = link
+      ? Buffer.from(readlinkSync(absolute))
+      : readFileSync(absolute);
     const kind = link ? "l" : stat.mode & 0o111 ? "x" : "-";
     hash.update(`${path}\0${kind}\0${bytes.length}\0`).update(bytes);
   }
-  hash.update(`${dockerfile}:${target}\0${Buffer.byteLength(stages)}\0`).update(stages);
+  hash
+    .update(`${dockerfile}:${target}\0${Buffer.byteLength(stages)}\0`)
+    .update(stages);
   return hash.digest("hex");
 }
 
@@ -281,15 +331,23 @@ function main(argv) {
     else if (arg === "--list") list = true;
     else throw new Error(`module-key: unexpected argument ${arg}`);
   }
-  if (!name) throw new Error(`usage: module-key.mjs <${Object.keys(modules).join("|")}> [--root <repository>] [--with <dir>]... [--list]`);
+  if (!name)
+    throw new Error(
+      `usage: module-key.mjs <${Object.keys(modules).join("|")}> [--root <repository>] [--with <dir>]... [--list]`,
+    );
   if (list) {
     const { paths, dockerfile, target } = moduleInputs(name, options);
-    process.stdout.write([...paths, `${dockerfile} (stages of ${target})`].join("\n") + "\n");
+    process.stdout.write(
+      [...paths, `${dockerfile} (stages of ${target})`].join("\n") + "\n",
+    );
   } else process.stdout.write(`${moduleKey(name, options)}\n`);
 }
 
 // Run directly (the main module's URL is its real path, links resolved).
-if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   try {
     main(process.argv.slice(2));
   } catch (error) {
