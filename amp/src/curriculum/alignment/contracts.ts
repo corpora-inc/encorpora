@@ -11,6 +11,9 @@ export type PracticeLink = {
 export type CurriculumGoal = {
   revision: string;
   links: readonly PracticeLink[];
+  /** Request-local independent results for specifically named problem types.
+   * Never attached to the shared catalog. */
+  familyOutcomes?: ReadonlyMap<string, readonly boolean[]>;
 };
 
 export type CatalogLink = Omit<PracticeLink, "distance"> & {

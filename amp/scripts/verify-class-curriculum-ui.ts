@@ -207,6 +207,9 @@ try {
   assert(await button(page, "Save").isDisabled());
   await choose(page, "Module", /^Module 3 ·/);
   await choose(page, "Lesson", "Lesson 3");
+  await dialog(page)
+    .getByText(/about 4 in 5 problems.*1 in 5/i)
+    .waitFor();
   await dialog(page).getByText("Prerequisite", { exact: true }).waitFor();
   await save(page);
   await button(page, third).waitFor();

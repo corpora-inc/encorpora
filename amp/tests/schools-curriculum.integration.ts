@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
-import { PostgresRepository } from "../src/server/repository.js";
+import { PgTransaction, PostgresRepository } from "../src/server/repository.js";
 import { buildApp } from "../src/server/app.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { SchoolRepository } from "../src/schools/repository.js";
@@ -168,6 +168,48 @@ test(
     assert.equal(set.statusCode, 200, set.body);
     assert.deepEqual(set.json().focus, focus);
     assert.deepEqual((await goals()).length, 1);
+    const client = await db.connect();
+    try {
+      const tx = new PgTransaction(client, child.learnerId);
+      const templateId = (await goals())[0]!.links.find(
+        (l) => l.templateIds?.length,
+      )!.templateIds![0]!;
+      for (let i = 0; i < 8; i++) {
+        const problem = randomUUID();
+        await client.query(
+          "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3)",
+          [problem, child.learnerId, { practiceEpoch: i === 7 ? 1 : 0 }],
+        );
+        await client.query(
+          "INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome) VALUES($1,$2,$1,$1,$3)",
+          [
+            problem,
+            child.learnerId,
+            {
+              id: problem,
+              skillId: "math",
+              createdAt: new Date().toISOString(),
+              templateId: i === 6 ? "other" : templateId,
+              correct: i !== 1,
+              assisted: i === 3,
+              evidenceWeight: i === 4 ? 0.5 : 1,
+            },
+          ],
+        );
+      }
+      const [personal] = await tx.curriculumGoals();
+      assert.deepEqual(personal?.familyOutcomes?.get(templateId), [
+        false,
+        true,
+        false,
+        false,
+        true,
+      ]);
+      assert.equal((await goals())[0]?.familyOutcomes, undefined);
+    } finally {
+      client.release();
+    }
+
     assert.equal(
       (
         await raw(teacher, first, { ...save, version: set.json().version })
