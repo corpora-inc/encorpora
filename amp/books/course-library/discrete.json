@@ -1,0 +1,1460 @@
+{
+  "title": "Discrete Mathematics",
+  "intro": "How can you prove a route is shortest, count without listing, or tell whether a vote has a clear winner? Work with whole numbers, fractions, percentages and simple equations. Take the two semesters in either order or together. For each investigation, show a solution, check the constraints and explain which changes would alter your conclusion.",
+  "semesters": [
+    {
+      "title": "Networks, algorithms and counting",
+      "units": [
+        {
+          "title": "Representing a network",
+          "goal": "Translate connections into graphs, use degree counts to test claims and decide whether a route can cover every edge once.",
+          "lessons": [
+            {
+              "title": "From a map to an edge list",
+              "idea": "A graph represents objects as vertices and connections as edges. An undirected edge AB joins A to B in both directions. Here each pair has at most one edge, and no edge joins a vertex to itself. Two vertices sharing an edge are neighbors. A vertex’s degree counts its incident edges. Crossings on the page count as vertices only when marked.",
+              "example": "Four stations have direct links AB, AC, BC and CD. To build the neighbor list, enter each link at both ends. C appears in AC, BC and CD, so its degree is 3. D can reach B through C even though BD is absent. A path is a sequence of linked vertices with no repetitions.",
+              "table": [
+                [
+                  "Station",
+                  "Direct neighbors",
+                  "Degree"
+                ],
+                [
+                  "A",
+                  "B, C",
+                  "2"
+                ],
+                [
+                  "B",
+                  "A, C",
+                  "2"
+                ],
+                [
+                  "C",
+                  "A, B, D",
+                  "3"
+                ],
+                [
+                  "D",
+                  "C",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For links PQ, QR, QS and RS, what is the degree of Q?",
+                  "3",
+                  "PQ, QR and QS each touch Q. RS misses Q."
+                ],
+                [
+                  "For links AB, BC, CD, DE and AE, how many edges are in a shortest path from B to E?",
+                  "2",
+                  "B to A to E takes two edges. There is no direct BE link."
+                ],
+                [
+                  "For links AB, AC, BC and CD, which single vertex could be removed to leave D isolated but still present?",
+                  "C",
+                  "D has only neighbor C. Removing C also removes CD."
+                ]
+              ],
+              "teach": "If students count a crossing as a station, draw the same network with one track curving around the others. Compare the two edge lists before counting."
+            },
+            {
+              "title": "Why degrees count edges twice",
+              "idea": "An edge contributes one to each end’s degree. Adding all degrees therefore gives twice the number of edges. Even degrees add an even amount, so the odd degrees must also add to an even number. This forces an even number of vertices of odd degree. A proposed degree list that fails either check is impossible.",
+              "example": "Five people report shaking hands with 3, 3, 2, 1 and 1 other people. The sum is 10, so there were 5 handshakes. Evenness alone does not prove the reports possible. To check, label people A to E and construct AB, AC, AD, BC and BE.",
+              "table": [
+                [
+                  "Person",
+                  "Partners",
+                  "Count"
+                ],
+                [
+                  "A",
+                  "B, C, D",
+                  "3"
+                ],
+                [
+                  "B",
+                  "A, C, E",
+                  "3"
+                ],
+                [
+                  "C",
+                  "A, B",
+                  "2"
+                ],
+                [
+                  "D",
+                  "A",
+                  "1"
+                ],
+                [
+                  "E",
+                  "B",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A graph has 12 edges. Five of its six vertices have degrees 4, 4, 3, 5 and 4. What is the sixth degree?",
+                  "4",
+                  "All degrees sum to 24. The five sum to 20, leaving 4."
+                ],
+                [
+                  "Can a graph with 7 vertices have degree 3 at every vertex? Answer yes or no.",
+                  "no",
+                  "Seven times 3 gives 21. Every edge contributes 2, so the sum cannot be odd."
+                ],
+                [
+                  "Four people claim 3, 3, 1 and 1 handshakes respectively, with no repeated pair. Is this possible? Answer yes or no.",
+                  "no",
+                  "Both people with 3 must greet everyone. The other two would then each have at least 2 partners."
+                ]
+              ],
+              "teach": "Students often treat evenness as a guarantee. Ask them to draw the last case starting with its two highest degrees and circle the first contradiction."
+            },
+            {
+              "title": "One pass over every link",
+              "idea": "A trail uses no edge twice but may revisit vertices. An Euler trail uses every edge once. In a connected network, where every vertex can reach every other, each arrival pairs with a departure except at the two ends. With exactly two odd degrees, start at one odd vertex and finish at the other. With all degrees even you can return to the start. More than two odd degrees rules out an Euler trail.",
+              "example": "A walkway network has edges AB, BC, CA, AD and DE. The triangle contributes two edges at A and AD adds one. A and E are the two odd vertices. Starting at E, take E–D–A–B–C–A. This trail covers all five edges and visits A twice.",
+              "table": [
+                [
+                  "Vertex",
+                  "Degree",
+                  "Role in the trail"
+                ],
+                [
+                  "E",
+                  "1",
+                  "Start"
+                ],
+                [
+                  "D",
+                  "2",
+                  "Pass through"
+                ],
+                [
+                  "A",
+                  "3",
+                  "Pass through and finish"
+                ],
+                [
+                  "B",
+                  "2",
+                  "Pass through"
+                ],
+                [
+                  "C",
+                  "2",
+                  "Pass through"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A connected graph has degrees 2, 2, 4, 4 and 2. Can a closed trail use every edge once? Answer yes or no.",
+                  "yes",
+                  "Every degree is even and all vertices are connected."
+                ],
+                [
+                  "For AB, BC, CD, DA and AC, an Euler trail starts at A. Where must it end?",
+                  "C",
+                  "The square contributes 2 at every vertex. The diagonal makes A and C odd."
+                ],
+                [
+                  "A hub connects to four leaves with no other edges. What is the fewest trails that together cover each edge exactly once?",
+                  "2",
+                  "Each leaf must be an endpoint. Two trails provide four endpoints. Pair the leaves and travel through the hub twice."
+                ]
+              ],
+              "teach": "For a constructive proof, start walking unused edges in an even network. When a loop closes, look for a vertex on it with an unused edge. Splice the new loop into the first."
+            }
+          ],
+          "assessment": [
+            [
+              "A network has 8 stations and 13 links. Seven degrees are 4, 4, 2, 3, 2, 5 and 3. Find the last degree.",
+              "3",
+              "The total degree is 26. The seven listed degrees sum to 23."
+            ],
+            [
+              "Two separate triangles have no link between them. Can one trail cover all six edges? Answer yes or no.",
+              "no",
+              "Even degrees cannot overcome the gap between components. A walk starting on one triangle never reaches the other."
+            ],
+            [
+              "For AB, BC, CD, DA, AC and CE, where must a trail covering every edge once end if it starts at E?",
+              "A",
+              "C has degree 4, A has 3 and E has 1. Only A and E have odd degree."
+            ],
+            [
+              "On a six-vertex ring ABCDEFA add AD and BE. How many odd-degree vertices result?",
+              "4",
+              "A, B, D and E each gain one edge, raising degree 2 to 3. C and F keep degree 2."
+            ]
+          ],
+          "project": [
+            "Plan inspections of trails AB, BC, CA, CD, DE, EF, FD and FA. Each team walks one continuous trail. Cover each edge exactly once using as few teams as possible. Name starts and finishes. Investigate the effect of adding a bridge BE.",
+            "A, C, D and F have odd degree. Two teams suffice with A–B–C–A–F and C–D–E–F–D. Adding BE makes six odd vertices, so at least three teams are necessary. Keep the first two routes and send the third team directly from B to E. Credit a complete edge audit, a lower bound from degrees and routes attaining it."
+          ]
+        },
+        {
+          "title": "Choosing efficient networks",
+          "goal": "Distinguish a cheapest route from a cheapest connected network and use constraints to estimate a minimum schedule.",
+          "lessons": [
+            {
+              "title": "Shortest routes with costs",
+              "idea": "A weighted graph gives each edge a cost such as minutes. A route costs the sum of its edge weights. For nonnegative weights, Dijkstra’s algorithm records the best known cost from a start to each vertex. Settle the cheapest unsettled vertex, fixing its cost. Try extending its route to each neighbor. No later detour through a more expensive unsettled vertex can lower the cost just fixed.",
+              "example": "Roads take AB 6, AC 2, CB 1, BD 3 and CD 7 minutes. From A, settle C at 2. Reaching B through C takes 3, improving 6. C also gives D a first cost of 9. Settling B at 3 improves D to 6. Tracing these improvements backward gives A–C–B–D.",
+              "table": [
+                [
+                  "Just settled",
+                  "Best to B",
+                  "Best to C",
+                  "Best to D"
+                ],
+                [
+                  "A",
+                  "6",
+                  "2",
+                  "Unknown"
+                ],
+                [
+                  "C",
+                  "3",
+                  "2",
+                  "9"
+                ],
+                [
+                  "B",
+                  "3",
+                  "2",
+                  "6"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With costs AB 5, AC 1, CB 2 and BD 2, what is the minimum cost from A to D?",
+                  "5",
+                  "D requires the last edge BD. Reaching B costs 3 through C instead of 5 directly. Add 2."
+                ],
+                [
+                  "Travel times are AB 4, AC 3, CD 2 and BD 4. From A, which vertex is settled immediately after C?",
+                  "B",
+                  "C offers D a cost of 5. B at 4 is the cheapest remaining vertex."
+                ],
+                [
+                  "Road times in minutes are AB 6, AC 2, CB 1, BD 9 and CD 7. How long is a fastest A to D trip in minutes?",
+                  "9",
+                  "A–C–D costs 2 + 7. Routes through BD cost at least 3 + 9."
+                ]
+              ],
+              "teach": "When students choose the cheapest outgoing road, keep a list of all candidate destinations. Contrast a short next step with the total distance paid to reach it."
+            },
+            {
+              "title": "Connecting all sites",
+              "idea": "A tree is a connected graph without cycles. A cycle returns to its start along different edges without revisiting any other vertex. A spanning tree connects every vertex of a given graph. To minimize total construction cost, Kruskal’s algorithm takes edges from cheapest up, skipping an edge when its ends are already linked by a path. Each accepted edge joins two groups, so n vertices require n − 1 accepted edges.",
+              "example": "Cables cost AB 2, BC 3, AC 4, CD 5 and AD 8. Buy AB and BC. Buying AC would close a cycle, leaving D outside. Buy CD for a total of 10. The A to D route on this tree costs 10 even though the original direct edge cost just 8.",
+              "table": [
+                [
+                  "Candidate",
+                  "Choice",
+                  "Running cost"
+                ],
+                [
+                  "AB at 2",
+                  "Buy",
+                  "2"
+                ],
+                [
+                  "BC at 3",
+                  "Buy",
+                  "5"
+                ],
+                [
+                  "AC at 4",
+                  "Skip cycle",
+                  "5"
+                ],
+                [
+                  "CD at 5",
+                  "Buy",
+                  "10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A connected graph has 11 vertices and 20 edges. How many edges must be removed to leave a spanning tree?",
+                  "10",
+                  "Any spanning tree has 11 − 1 = 10 edges. Keep those and remove the other 10."
+                ],
+                [
+                  "Costs are PQ 1, QR 2, PR 3, PS 6 and RS 4. Find the minimum cost to connect all four sites.",
+                  "7",
+                  "Buy PQ and QR. Skip PR since P and R are connected. Add RS for 1 + 2 + 4."
+                ],
+                [
+                  "All four edges of a square cost 2 and its two diagonals cost 5. How many different minimum spanning trees exist?",
+                  "4",
+                  "Any three sides form a tree costing 6. Omitting each of the four sides gives a different tree. A diagonal would cost more."
+                ]
+              ],
+              "teach": "Have students label connected groups after each purchase. For a proof, ask which edge could be traded out if a cheaper edge joins two groups across an existing tree."
+            },
+            {
+              "title": "Dependencies and completion time",
+              "idea": "In a directed graph each edge has an arrow. For tasks, an arrow from X to Y means X must finish before Y can start. A task with several prerequisites waits for the latest finish among them. Add its duration to that start time. With enough workers, the longest chain of required work, called a critical path, determines the earliest finish.",
+              "example": "A festival needs a plan P taking 2 days. After P, stage setup S takes 5 days and lighting design L takes 3. Testing T takes 2 days after both. Starting at time 0, setup ends at 7 and design at 5. Testing runs from 7 to 9. The chain P–S–T controls completion.",
+              "table": [
+                [
+                  "Task",
+                  "Needs",
+                  "Start",
+                  "Finish"
+                ],
+                [
+                  "P",
+                  "None",
+                  "0",
+                  "2"
+                ],
+                [
+                  "S",
+                  "P",
+                  "2",
+                  "7"
+                ],
+                [
+                  "L",
+                  "P",
+                  "2",
+                  "5"
+                ],
+                [
+                  "T",
+                  "S and L",
+                  "7",
+                  "9"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A job takes 6 hours and requires two tasks finishing at hours 4 and 9. At what hour can the job finish earliest?",
+                  "15",
+                  "Both must finish first. Start at max(4, 9) = 9 and add 6."
+                ],
+                [
+                  "Testing waits on setup finishing at day 7 and design at day 5. How many days can design slip without delaying testing?",
+                  "2",
+                  "Design ends at 5 and testing cannot start before 7. The difference is 2."
+                ],
+                [
+                  "A requires B, B requires C and C requires A. Can any task begin if all are pending? Answer yes or no.",
+                  "no",
+                  "Each waits for another in a directed cycle. There is no first task."
+                ]
+              ],
+              "teach": "If students add parallel tasks, mark each on its own time line starting at its earliest possible time. Ask which task's delay would force testing to start later."
+            }
+          ],
+          "assessment": [
+            [
+              "Costs are AB 4, AC 3, BC 2, BD 1 and CD 7. Find the cheapest route cost from A to D.",
+              "5",
+              "A–B–D costs 5. Going through C to B costs 5 before the final edge. Through C directly to D costs 10."
+            ],
+            [
+              "For AB 4, AC 3, BC 2, BD 1 and CD 7, what is the minimum cost to connect all sites?",
+              "6",
+              "BD, BC and AC connect all four vertices without a cycle. They are also the three cheapest edges."
+            ],
+            [
+              "A and B take 4 and 7 days in parallel. C takes 5 after A, D takes 1 after B. E takes 3 after C and D. Minimum total days?",
+              "12",
+              "C ends at 9 and D ends at 8. E finishes 3 days after 9."
+            ],
+            [
+              "Five linked sites form a tree. Add one new link between two previously nonadjacent sites. How many distinct cycles result?",
+              "1",
+              "The old tree has a unique path between the sites. The new link closes that path. A second cycle would need another old path."
+            ]
+          ],
+          "project": [
+            "Connect A, B, C and D with links AB 2, BC 2, CD 2, AC 5, AD 5 and BD 5. Each number gives both build cost and travel time. Find a cheapest connected design. Then impose a travel time of at most 5 between A and D. How much extra must you spend? Propose a practical reason to accept or reject the increase.",
+            "The chain costs 6 but A to D takes 6. Under the new limit only direct AD works. Two more edges are needed, each at least 2. AD, AB and CD attain 9, an increase of 3. Credit drawings or edge lists, proof of both minima and a reason tied to time saved."
+          ]
+        },
+        {
+          "title": "Counting arrangements and selections",
+          "goal": "Choose a counting method by asking what distinguishes two outcomes and where a count might include duplicates.",
+          "lessons": [
+            {
+              "title": "Choices in stages",
+              "idea": "When a process has several stages, draw one branch for each choice. If every first choice leads to the same number of second choices, multiply the two counts to obtain the total. If the number changes, split into cases with no overlap, count the outcomes in each case and add. Every valid result must follow exactly one branch to the end.",
+              "example": "A café offers tea or cocoa, each hot or iced. Hot drinks come in three sizes and iced drinks in two. Count by temperature. Hot gives 2 × 3 = 6 combinations and iced gives 2 × 2 = 4. The cases cannot overlap, so there are 10 possible drinks.",
+              "table": [
+                [
+                  "Temperature",
+                  "Flavors",
+                  "Sizes",
+                  "Drinks"
+                ],
+                [
+                  "Hot",
+                  "2",
+                  "3",
+                  "6"
+                ],
+                [
+                  "Iced",
+                  "2",
+                  "2",
+                  "4"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A flag has three stripes. Choose from 4 colors for each, with adjacent stripes different. How many flags are possible?",
+                  "36",
+                  "There are 4 choices, then 3 and 3. The last stripe may match the first."
+                ],
+                [
+                  "A pass uses one letter A–D and two digits 0–9. Digits may repeat. How many passes have at least one zero?",
+                  "76",
+                  "There are 4 × 10 × 10 = 400 passes. The 4 × 9 × 9 = 324 passes without a zero are the complement. Subtract them to get 400 − 324 = 76."
+                ],
+                [
+                  "Six short trails each allow 2 return routes and four long trails each allow 5. How many distinct round trips are possible?",
+                  "32",
+                  "Split by outward trail length. There are 6 × 2 short choices and 4 × 5 long choices, giving 32."
+                ]
+              ],
+              "teach": "Ask whether an outcome involves both choices or exactly one case. For the pass task, list zero in the first or second position and locate the duplicate."
+            },
+            {
+              "title": "When order matters",
+              "idea": "A permutation is an ordered arrangement. Filling r distinct positions from n different objects without reuse gives n choices, then n − 1 and so on for r factors. If all n objects are used, the product is n factorial, written n!. When identical objects repeat, temporarily label them and divide by the number of ways the labels could be swapped without changing what is seen.",
+              "example": "Arrange the letters in LEVEL. With two L labels and two E labels made distinct, all five letters have 5! = 120 orders. Each visible word occurs 2! × 2! = 4 times, since the L labels and the E labels swap independently. There are 30 distinct arrangements.",
+              "table": [
+                [
+                  "Objects treated as distinct",
+                  "Count"
+                ],
+                [
+                  "All five letters",
+                  "120"
+                ],
+                [
+                  "Only E copies labeled",
+                  "60"
+                ],
+                [
+                  "No extra labels",
+                  "30"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Eight runners race with no ties. How many possible gold, silver and bronze outcomes are there?",
+                  "336",
+                  "Gold has 8 choices. The remaining athletes give 7 choices for silver and 6 for bronze. Multiply."
+                ],
+                [
+                  "How many distinct five-letter strings can be made by rearranging CLASS?",
+                  "60",
+                  "There are 5! = 120 labeled orders. Exchanging the two S labels changes nothing visible. Divide by 2."
+                ],
+                [
+                  "Six distinct books line a shelf. Two specified books must be adjacent. How many arrangements work?",
+                  "240",
+                  "Treat the pair as one block. Arrange five objects in 5! ways, then choose one of two orders inside the pair."
+                ]
+              ],
+              "teach": "If a student uses 8! for the medals, have them swap fourth and fifth place. Count how many arrangements of the five nonmedalists give the same podium."
+            },
+            {
+              "title": "Choosing an unordered group",
+              "idea": "A combination chooses a group without regard to order. Write C(n, r) for the number of r-member groups from n distinct objects. First fill r ordered places without replacement, then divide by r! because each group appears in all r! orders. Choosing who stays out gives C(n, r) = C(n, n − r). For several groups drawn from separate pools, multiply their counts.",
+              "example": "A club has 5 writers and 4 artists, with no overlap. A team needs 2 writers and 1 artist. The ordered writer choices give 5 × 4 = 20, but each pair occurs in two orders. There are 10 writer pairs and 4 choices per pair for artist, giving 40 teams.",
+              "table": [
+                [
+                  "Team composition",
+                  "Writer choices",
+                  "Artist choices",
+                  "Teams"
+                ],
+                [
+                  "2 writers, 1 artist",
+                  "10",
+                  "4",
+                  "40"
+                ],
+                [
+                  "1 writer, 2 artists",
+                  "5",
+                  "6",
+                  "30"
+                ],
+                [
+                  "3 writers",
+                  "10",
+                  "1",
+                  "10"
+                ],
+                [
+                  "3 artists",
+                  "1",
+                  "4",
+                  "4"
+                ]
+              ],
+              "tasks": [
+                [
+                  "How many ways can a coach choose 3 of 9 players for equal roles?",
+                  "84",
+                  "The ordered count is 9 × 8 × 7 = 504. Divide by the 6 orders of any three players."
+                ],
+                [
+                  "A box has 6 different blue balls and 5 different green balls. How many four-ball subsets contain exactly 2 of each color?",
+                  "150",
+                  "Choose 2 blue in 6 × 5 ÷ 2 = 15 ways and 2 green in 5 × 4 ÷ 2 = 10 ways. Multiply."
+                ],
+                [
+                  "Choose 3 people uniformly from 5 writers and 4 artists with no overlap. Give the chance of at least one artist as a reduced fraction.",
+                  "37/42",
+                  "There are 84 teams, of which 10 contain only writers. This leaves 74 favorable teams, and 74/84 reduces to 37/42."
+                ]
+              ],
+              "teach": "Have students select three people and list all orders. Then assign one person as chair. The same group yields three leadership outcomes, so task wording determines the count."
+            }
+          ],
+          "assessment": [
+            [
+              "How many four-digit numbers can use only 0, 1, 2, 3 and 4, with no repeated digits?",
+              "96",
+              "The leading digit has 4 choices because it cannot be zero. The others have 4, 3 and 2 choices."
+            ],
+            [
+              "A graph joins every pair among 12 vertices once. How many edges does it have?",
+              "66",
+              "There are 12 × 11 ordered endpoints. Each undirected edge occurs twice, giving 66."
+            ],
+            [
+              "How many distinct arrangements of BANANA begin with B?",
+              "10",
+              "Arrange the five remaining letters. There are 5! orders divided by 3! for A and 2! for N, giving 10."
+            ],
+            [
+              "Choose four of seven students and then one of those four as captain. How many results are possible?",
+              "140",
+              "C(7, 4) = 35 unordered teams. Each team has four choices for captain, giving 140."
+            ]
+          ],
+          "project": [
+            "A festival needs a three-person review panel with at least one musician and one visual artist. There are 6 musicians and 4 artists, all distinct. Compare a uniform draw from eligible panels with a coin flip to choose the majority profession followed by uniform selection within each profession. What is one named artist’s chance of serving under each rule?",
+            "There are 15 × 4 = 60 panels with one artist and 6 × 6 = 36 with two. A named artist appears on 15 + 6 × 3 = 33, giving 33/96 = 11/32. The coin rule gives (1/4 + 2/4)/2 = 3/8. Credit disjoint cases, justified probabilities and a comparison of representation."
+          ]
+        },
+        {
+          "title": "Designing and testing algorithms",
+          "goal": "Use a recurrence to organize a count, compare search methods and test whether a shortcut gives an optimal result.",
+          "lessons": [
+            {
+              "title": "Build a count from smaller counts",
+              "idea": "A recurrence defines each new value using earlier ones. To make it usable, state enough initial values to start. For a counting problem, classify each object by its last step. If the cases cover all objects exactly once, the count is the sum of the smaller counts for those cases. Store earlier values so you can reuse them without counting the same cases again.",
+              "example": "A robot crosses n tiles by jumps of 1 or 2 tiles. Let W(n) count exact crossings. W(0) = 1 for the empty sequence and W(1) = 1. A last jump of 1 follows a crossing of n − 1. A last jump of 2 follows n − 2. Thus W(n) = W(n − 1) + W(n − 2) for n ≥ 2.",
+              "table": [
+                [
+                  "Tiles",
+                  "End in 1",
+                  "End in 2",
+                  "Ways"
+                ],
+                [
+                  "2",
+                  "1",
+                  "1",
+                  "2"
+                ],
+                [
+                  "3",
+                  "2",
+                  "1",
+                  "3"
+                ],
+                [
+                  "4",
+                  "3",
+                  "2",
+                  "5"
+                ],
+                [
+                  "5",
+                  "5",
+                  "3",
+                  "8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With jumps of 1 or 2, how many ways can the robot cross 7 tiles exactly?",
+                  "21",
+                  "W(6) = 8 + 5 = 13 and W(7) = 13 + 8 = 21."
+                ],
+                [
+                  "How many exact 7-tile crossings using jumps of 1 or 2 end in a 2-tile jump?",
+                  "8",
+                  "Remove that last jump. The remaining jumps must cover exactly 5 tiles, giving W(5) = 8."
+                ],
+                [
+                  "A robot takes jumps of 1 or 3. There is one crossing each for 0, 1 and 2 tiles. How many ways cross 6 exactly?",
+                  "6",
+                  "Add counts one and three places back. The counts for 3, 4, 5 and 6 tiles are 2, 3, 4 and 6."
+                ]
+              ],
+              "teach": "If students put zero ways at length 0, ask what should precede a single jump covering the entire track. Show how one empty prefix keeps this crossing in the count."
+            },
+            {
+              "title": "Discarding half the search",
+              "idea": "An algorithm is a finite method for solving a type of problem. Linear search checks entries in sequence. Binary search uses a list sorted from smallest to largest. Compare the target to the middle entry, keeping only the half where it could occur. Exclude the tested entry after a mismatch. When two middle entries exist, use the lower position. An empty interval proves the target is absent.",
+              "example": "Search for 31 in the sorted list 5, 9, 14, 22, 28, 31, 40. Check position 4 first. Since 22 is below 31, positions 1 through 4 can go. Positions 5 to 7 have middle 6. The value there is 31. This search took two comparisons instead of six from the left.",
+              "table": [
+                [
+                  "Target",
+                  "Entries checked in order",
+                  "Result"
+                ],
+                [
+                  "31",
+                  "22, 31",
+                  "Position 6"
+                ],
+                [
+                  "5",
+                  "22, 9, 5",
+                  "Position 1"
+                ],
+                [
+                  "27",
+                  "22, 31, 28",
+                  "Absent"
+                ]
+              ],
+              "tasks": [
+                [
+                  "In the sorted list 5, 9, 14, 22, 28, 31, 40, how many binary search comparisons find 14?",
+                  "3",
+                  "Check 22, then 9, then 14."
+                ],
+                [
+                  "Binary search checks position 8 of 15 distinct increasing numbers. If the target is larger, how many positions are left?",
+                  "7",
+                  "Discard positions 1 through 8, leaving positions 9 through 15."
+                ],
+                [
+                  "At most how many comparisons does binary search need for a sorted list of 31 distinct numbers, even if the target is absent?",
+                  "5",
+                  "A mismatch reduces the possible counts from 31 to 15 to 7 to 3 to 1 to 0. That requires five comparisons."
+                ]
+              ],
+              "teach": "Mark off the tested midpoint as well as the rejected side. To expose the sorted-list assumption, exchange 5 and 40 and try searching for 5 again."
+            },
+            {
+              "title": "When a greedy choice fails",
+              "idea": "A greedy algorithm makes the best-looking choice available at each step. One counterexample can refute a claim that it always finds the best result. For a guaranteed minimum number of coins with unlimited supplies, let M(0) = 0. For each amount, try every possible last coin. Add 1 to the least count for the remainder. This works because a better remainder would also improve the whole solution.",
+              "example": "With coins worth 1, 3 and 4, make 6. Largest-first takes 4, 1, 1. A final 1 leaves 5, a final 3 leaves 3 and a final 4 leaves 2. The best earlier counts are 2, 1 and 2 respectively. So M(6) = 1 + min(2, 1, 2) = 2. The pair 3, 3 wins.",
+              "table": [
+                [
+                  "Amount",
+                  "Largest-first count",
+                  "Minimum count"
+                ],
+                [
+                  "3",
+                  "1",
+                  "1"
+                ],
+                [
+                  "4",
+                  "1",
+                  "1"
+                ],
+                [
+                  "5",
+                  "2",
+                  "2"
+                ],
+                [
+                  "6",
+                  "3",
+                  "2"
+                ],
+                [
+                  "7",
+                  "2",
+                  "2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With coins 1, 4 and 5, how many coins does largest-first use for 8?",
+                  "4",
+                  "Choose 5, then three 1s because neither 4 nor 5 fits in the remainder."
+                ],
+                [
+                  "With coins 1, 4 and 5, what is the fewest coins for 8?",
+                  "2",
+                  "Two 4s work. No coin is worth 8, so one coin cannot work."
+                ],
+                [
+                  "For coins 1, 3 and 4, what is the fewest coins for 11?",
+                  "3",
+                  "Two coins are worth at most 8. Two 4s and a 3 give 11, attaining the lower bound."
+                ]
+              ],
+              "teach": "Students may stop after finding a better solution. Require a lower bound or a complete check of possible last coins to prove their new answer optimal."
+            }
+          ],
+          "assessment": [
+            [
+              "For jumps of 1 or 2, how many ways cross 8 tiles if the first and last jumps must each cover 2 tiles?",
+              "5",
+              "Fix those two jumps. The remaining four tiles have five crossings, from the recurrence starting with 1, 1."
+            ],
+            [
+              "For binary search in positions 1–20 of a sorted list, the first check is too small. Which position is checked next? Use lower middles.",
+              "15",
+              "First check position 10. The remaining interval 11–20 has middle positions 15 and 16, so choose 15."
+            ],
+            [
+              "Use unlimited coins 1, 5 and 7. For amount 10, how many more coins does largest-first use than an optimal choice?",
+              "2",
+              "Largest-first uses 7 and three 1s for four coins. Two 5s suffice and there is no 10 coin."
+            ],
+            [
+              "A sorted list has 63 different entries. How many comparisons can binary search save over linear search in their respective worst cases?",
+              "57",
+              "Linear search can use 63. Binary search reduces 63 to 31, 15, 7, 3, 1 and 0 in six checks. The difference is 57."
+            ]
+          ],
+          "project": [
+            "A ticket kiosk returns change in tokens worth 1, 4 and 6. Prepare a table of optimal and largest-first counts for amounts 1 through 12. Identify the first failure and propose a correction that works for every amount. Explain how to test the correction.",
+            "The optimal counts are 1, 2, 3, 1, 2, 1, 2, 2, 3, 2, 3, 2. Largest-first fails at 8 and 9, using 3 and 4. Store counts from zero, minimizing over affordable last tokens. Credit both tables, a counterexample and an explanation that every last token was considered."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Logic, voting and fair decisions",
+      "units": [
+        {
+          "title": "Logic and proof",
+          "goal": "Translate rules into precise statements, distinguish an implication from its converse and decide when evidence proves a claim.",
+          "lessons": [
+            {
+              "title": "Combining conditions",
+              "idea": "A proposition is a statement with a definite truth value. Negation reverses that value. The conjunction P and Q holds only when both hold. The inclusive disjunction P or Q holds when at least one holds, including both. A truth table records every possible combination so you can compare a written policy with what it actually permits.",
+              "example": "A lab opens when a supervisor is present or a safety officer is present. Write P for supervisor present and Q for officer present. The lab is closed exactly when neither person is present. Negating P or Q therefore gives (not P) and (not Q).",
+              "table": [
+                [
+                  "P",
+                  "Q",
+                  "P or Q",
+                  "P and Q"
+                ],
+                [
+                  "True",
+                  "True",
+                  "True",
+                  "True"
+                ],
+                [
+                  "True",
+                  "False",
+                  "True",
+                  "False"
+                ],
+                [
+                  "False",
+                  "True",
+                  "True",
+                  "False"
+                ],
+                [
+                  "False",
+                  "False",
+                  "False",
+                  "False"
+                ]
+              ],
+              "tasks": [
+                [
+                  "P is true and Q is false. Is (not P) or Q true or false?",
+                  "false",
+                  "The negation of P is false. Neither part of the inclusive or is true."
+                ],
+                [
+                  "Among the four truth-table rows, how many make exactly one of P and Q true?",
+                  "2",
+                  "True with false and false with true are the only two cases."
+                ],
+                [
+                  "A gate opens exactly when P and Q both hold. How many of the four possible rows keep it shut?",
+                  "3",
+                  "Only the true, true row opens the gate. The other three have at least one false condition."
+                ]
+              ],
+              "teach": "If learners use exclusive or by default, compare a library rule accepting either form of ID with a ballot requiring exactly one choice. Test the both-present case."
+            },
+            {
+              "title": "Testing a conditional",
+              "idea": "A conditional P → Q means if P holds, Q must hold. Only a true P with a false Q violates it. The converse Q → P reverses the direction and can say something different. The contrapositive (not Q) → (not P) fails in exactly the same case as the original, so either can be used to establish the other.",
+              "example": "For whole numbers, let P mean divisible by 4 and Q mean even. P implies Q because 4k = 2(2k) for an integer k. The converse fails at 6, which is even but lacks divisibility by 4. The contrapositive says any number that is odd cannot be divisible by 4.",
+              "table": [
+                [
+                  "Number",
+                  "P",
+                  "Q",
+                  "Q → P"
+                ],
+                [
+                  "8",
+                  "True",
+                  "True",
+                  "True"
+                ],
+                [
+                  "6",
+                  "False",
+                  "True",
+                  "False"
+                ],
+                [
+                  "5",
+                  "False",
+                  "False",
+                  "True"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A rule says every borrower has a card. Which violates it, A a cardholder who borrows nothing or B a borrower without a card?",
+                  "B",
+                  "Only B meets the starting condition and fails the requirement."
+                ],
+                [
+                  "If P → Q holds and Q is false, what is the truth value of P?",
+                  "false",
+                  "A true P together with false Q would violate the conditional."
+                ],
+                [
+                  "Which whole number shows that the converse of “a multiple of 6 is divisible by 3” fails, 6, 9 or 12?",
+                  "9",
+                  "Nine is a multiple of 3 but is not divisible by 6."
+                ]
+              ],
+              "teach": "Draw a small circle for multiples of 4 inside one for even numbers. Ask where 6 belongs. Use that region to explain why reversing the arrow can change truth."
+            },
+            {
+              "title": "What counts as proof?",
+              "idea": "A universal claim says every object under consideration has a property. One counterexample refutes it. An existence claim says at least one object has the property and a single example can prove it. For a direct proof about all integers, use a representation that covers every allowed case, such as 2k for even integers and 2k + 1 for odd integers, where k is an integer.",
+              "example": "To prove the sum of two odd integers is even, write the numbers as 2a + 1 and 2b + 1 for integers a and b. Their sum is 2(a + b + 1). The expression inside parentheses is an integer, so the sum is even. Different letters allow the two numbers to differ.",
+              "table": [
+                [
+                  "Ingredients",
+                  "Sum",
+                  "Even form"
+                ],
+                [
+                  "3 and 7",
+                  "10",
+                  "2 × 5"
+                ],
+                [
+                  "−5 and 3",
+                  "−2",
+                  "2 × (−1)"
+                ],
+                [
+                  "2a + 1 and 2b + 1",
+                  "2a + 2b + 2",
+                  "2(a + b + 1)"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the least positive integer n refuting “n² + n + 1 is always odd and prime.”",
+                  "4",
+                  "The first four values are 3, 7, 13 and 21. The last equals 3 × 7, so primality fails."
+                ],
+                [
+                  "What is the least positive whole number that is both a square and divisible by 6?",
+                  "36",
+                  "The first squares are 1, 4, 9, 16, 25 and 36. Only 36 in this list is divisible by 6."
+                ],
+                [
+                  "Does (2a + 1) + (2a + 1) alone represent every pair of odd integers being added? Answer yes or no.",
+                  "no",
+                  "The expression requires equal addends. A pair such as 3 and 5 needs separate variables."
+                ]
+              ],
+              "teach": "Ask what would have to be true for a claim to fail before looking for examples. For a proposed proof, test whether its variables can represent unequal and negative inputs."
+            }
+          ],
+          "assessment": [
+            [
+              "How many rows of a two-variable truth table make (P or Q) and (not Q) true?",
+              "1",
+              "Q must be false and P must then be true."
+            ],
+            [
+              "If P → Q and Q → R hold while R is false, what truth value must P have?",
+              "false",
+              "False R forces Q false. False Q then forces P false."
+            ],
+            [
+              "What is the smallest positive counterexample to “if n² is divisible by 4 then n is divisible by 4”?",
+              "2",
+              "One does not meet the first condition. Two has square 4 but is not itself divisible by 4."
+            ],
+            [
+              "For integer k, is (2k + 1)² even or odd?",
+              "odd",
+              "Expansion gives 4k² + 4k + 1 = 2(2k² + 2k) + 1, one more than an even integer."
+            ]
+          ],
+          "project": [
+            "A makerspace admits a student if and only if the student has training and either a mentor or a permit. A proposed app admits anyone with a permit or anyone with both training and a mentor. Compare all eight combinations of training, mentor and permit. Identify failures and rewrite the app rule.",
+            "The policy admits three combinations, the app five. Both failures have a permit without training, one with a mentor and one without. Use training AND (mentor OR permit). Credit all eight tests, both counterexamples and an explanation of the parentheses."
+          ]
+        },
+        {
+          "title": "Voting with ranked preferences",
+          "goal": "Count votes under different rules and test whether a winning candidate also defeats every rival head to head.",
+          "lessons": [
+            {
+              "title": "First choices and points",
+              "idea": "A preference schedule groups voters who rank the options in the same order. Read each column from first to last. Plurality selects the option with the most first-place votes. A majority requires more than half of all votes. The Borda count awards points for each rank. With three options we give 2 points for first, 1 for second and 0 for last. A>B>C lists A first and C last.",
+              "example": "Twelve voters choose a site A, B or C. The schedule shows A wins plurality with 5, below the majority threshold of 7. B earns 5 × 1 + 4 × 2 + 3 × 1 = 16 points. A gets 10 and C gets 10, so B wins on points. All 36 points are accounted for.",
+              "table": [
+                [
+                  "Rank",
+                  "5 voters",
+                  "4 voters",
+                  "3 voters"
+                ],
+                [
+                  "First",
+                  "A",
+                  "B",
+                  "C"
+                ],
+                [
+                  "Second",
+                  "B",
+                  "C",
+                  "B"
+                ],
+                [
+                  "Third",
+                  "C",
+                  "A",
+                  "A"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A club records 25 valid votes. What is the smallest number constituting a majority?",
+                  "13",
+                  "Half is 12.5. The smallest whole number greater than this is 13."
+                ],
+                [
+                  "Rankings are 5 A>B>C, 4 B>C>A and 3 C>B>A, with favorites first. How many voters rank C above A?",
+                  "7",
+                  "The four voters ranking B first and the three ranking C first all prefer C to A."
+                ],
+                [
+                  "Rankings are 5 A>B>C, 4 B>C>A and 3 C>B>A. One A>B>C voter switches to B>A>C. What is B’s new Borda score using 2, 1 and 0 points?",
+                  "17",
+                  "B now has five first choices worth 10 points and seven second choices worth 7 points. The total is 17."
+                ]
+              ],
+              "teach": "Have students total points across all candidates. Every complete three-option ballot distributes exactly three points, even when voters disagree."
+            },
+            {
+              "title": "Transferring votes after elimination",
+              "idea": "In instant-runoff voting each ballot counts for its highest-ranked remaining option. If no option has a majority, eliminate the one with the fewest current votes and transfer those ballots. Repeat until one option has a majority. Use complete rankings here. If two options tie for last, a tie rule must be specified before eliminating one.",
+              "example": "Fifteen voters rank three logos. First choices are A with 6, B with 5 and C with 4. Nobody reaches 8. Eliminate C. Its four ballots rank B next, giving B 9 and A 6. B wins. B’s original five votes stay with B even though those voters rank C second.",
+              "table": [
+                [
+                  "Rank",
+                  "6 voters",
+                  "5 voters",
+                  "4 voters"
+                ],
+                [
+                  "First",
+                  "A",
+                  "B",
+                  "C"
+                ],
+                [
+                  "Second",
+                  "C",
+                  "C",
+                  "B"
+                ],
+                [
+                  "Third",
+                  "B",
+                  "A",
+                  "A"
+                ]
+              ],
+              "tasks": [
+                [
+                  "First votes are A 6, B 5 and C 4. In instant runoff, how many votes transfer from A to C in the first elimination?",
+                  "0",
+                  "Only ballots for the eliminated option transfer. A stays in the race."
+                ],
+                [
+                  "Of 21 ballots, 9 put X first, 7 put Y first and 5 put Z first. Four Z ballots next prefer Y and one X. How many votes does Y finish with?",
+                  "11",
+                  "Z has the fewest votes. Four transfer to Y, giving 7 + 4 = 11."
+                ],
+                [
+                  "For first counts 8, 7 and 5, how many of the five eliminated ballots must transfer to the runner-up for it to win outright?",
+                  "4",
+                  "A majority of 20 requires 11. The runner-up has 7, so needs at least 4 more."
+                ]
+              ],
+              "teach": "After each round, sum the totals and compare with the original ballot count. A rising sum often means a student copied second choices from every ballot."
+            },
+            {
+              "title": "Head-to-head comparisons",
+              "idea": "In a pairwise vote, each voter supports the higher-ranked option of a selected pair, even if another option ranks first. A Condorcet winner defeats every other option in a head-to-head contest. Such a winner need not exist. A majority cycle occurs when voters collectively prefer A over B, B over C and C over A.",
+              "example": "Nine voters split evenly among three rankings. Six prefer A to B since the first and third groups place A higher. Six prefer B to C, and six prefer C to A. Each option wins one contest and loses another. Even though every voter has a consistent ranking, the group has a cycle.",
+              "table": [
+                [
+                  "Rank",
+                  "Group 1, 3 votes",
+                  "Group 2, 3 votes",
+                  "Group 3, 3 votes"
+                ],
+                [
+                  "First",
+                  "A",
+                  "B",
+                  "C"
+                ],
+                [
+                  "Second",
+                  "B",
+                  "C",
+                  "A"
+                ],
+                [
+                  "Third",
+                  "C",
+                  "A",
+                  "B"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Three voters each rank A>B>C, three rank B>C>A and three rank C>A>B. By how many votes does C beat A head to head?",
+                  "3",
+                  "C is above A in groups 2 and 3. That gives 6 votes to 3, a margin of 3."
+                ],
+                [
+                  "With 4 ballots A>B>C, 3 B>C>A and 2 C>B>A, which option wins both pairwise contests? > means ranked above.",
+                  "B",
+                  "B beats A by 5 to 4 and C by 7 to 2."
+                ],
+                [
+                  "In pairwise voting A beats B, B beats C and C beats A. A first faces B and the winner faces C. Which option wins the final vote?",
+                  "C",
+                  "A defeats B, then C defeats A. A different opening pair can change the result."
+                ]
+              ],
+              "teach": "If learners count only first choices, have them cross out the third option in every column. Preserve the original size of each voter group."
+            }
+          ],
+          "assessment": [
+            [
+              "Rankings are 6 A>B>C, 5 B>C>A and 4 C>B>A. Which option wins plurality?",
+              "A",
+              "The first-place totals are 6, 5 and 4. A has the largest count."
+            ],
+            [
+              "Rankings are 6 A>B>C, 5 B>C>A and 4 C>B>A. Using 2, 1 and 0 points, what is B’s score?",
+              "20",
+              "B is second for 10 voters and first for 5. That gives 10 + 10 = 20."
+            ],
+            [
+              "Rankings are 6 A>B>C, 5 B>C>A and 4 C>B>A. What is the instant-runoff winner’s vote total?",
+              "9",
+              "C leaves first. Its four votes go to B, raising B from 5 to 9."
+            ],
+            [
+              "Rankings are 6 A>B>C, 5 B>C>A and 4 C>B>A. By how many votes does B defeat C head to head?",
+              "7",
+              "Six plus five voters rank B higher. Four rank C higher. The difference is 11 − 4 = 7."
+            ]
+          ],
+          "project": [
+            "A council ranks three park designs. There are 8 votes for A>B>C, 7 for B>C>A and 6 for C>A>B, where > means preferred to. Report plurality, Borda, runoff and each pairwise result. Recommend a rule before a repeat vote, stating which feature matters most.",
+            "Plurality and runoff give A with 8 and 14 respectively. Borda totals A 22, B 22, C 19 tie for first. A beats B 14–7, B beats C 15–6, C beats A 13–8. Credit the complete tally, recognition of a cycle and a defensible choice including how to break ties."
+          ]
+        },
+        {
+          "title": "Allocating whole seats",
+          "goal": "Apportion seats in proportion to population, compare rounding rules and explain why a small change can affect representation.",
+          "lessons": [
+            {
+              "title": "Quotas and rounding",
+              "idea": "Apportionment divides a fixed number of whole seats among groups. A group’s quota is its exact proportional share, found by multiplying the total seats by its fraction of the population. The lower quota rounds down and the upper quota rounds up. An integer quota has the same lower and upper value. Rounding every share independently may give the wrong total.",
+              "example": "Ten delegates represent 460, 340 and 200 members. The total is 1,000, so one seat corresponds to 100 members. Divide each membership by 100. The quotas are 4.6, 3.4 and 2. Rounding all down gives 9 seats. Rounding all up gives 11. One of the two decimal quotas must rise from its lower value.",
+              "table": [
+                [
+                  "Group",
+                  "Members",
+                  "Quota",
+                  "Lower to upper"
+                ],
+                [
+                  "A",
+                  "460",
+                  "4.6",
+                  "4 to 5"
+                ],
+                [
+                  "B",
+                  "340",
+                  "3.4",
+                  "3 to 4"
+                ],
+                [
+                  "C",
+                  "200",
+                  "2",
+                  "2 to 2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A district has 315 of 900 students. For a council of 20, find the district’s quota.",
+                  "7",
+                  "Multiply 20 by 315/900. Each 45 students correspond to one seat."
+                ],
+                [
+                  "A group has 39 of 150 members sharing 12 seats. Find its upper quota.",
+                  "4",
+                  "The exact quota is 12 × 39/150 = 3.12. Rounding upward gives 4."
+                ],
+                [
+                  "Quotas are 3.4, 3.4 and 3.2 for ten seats. How many seats go unfilled after ordinary nearest-integer rounding?",
+                  "1",
+                  "All three quotas round to 3. The sum is 9, leaving one vacancy."
+                ]
+              ],
+              "teach": "Ask students to add exact quotas before rounding. A mismatch with the number of seats often indicates a missing group in the population total."
+            },
+            {
+              "title": "Largest remainders",
+              "idea": "Hamilton’s method awards each group its lower quota. Next give each unassigned seat to a different group in descending order of the fractional parts of the quotas. Those parts are the remainders. This method keeps each group between its lower and upper quotas. If a tie crosses the cutoff, use an announced tie rule.",
+              "example": "A sports league has 12 board seats and clubs with 49, 32 and 19 players. Quotas are 5.88, 3.84 and 2.28. The lower quotas use 10 seats. The largest two remainders, 0.88 and 0.84, belong to A and B, so both gain one seat. The final counts add to 12.",
+              "table": [
+                [
+                  "Club",
+                  "Quota",
+                  "Remainder",
+                  "Seats"
+                ],
+                [
+                  "A",
+                  "5.88",
+                  "0.88",
+                  "6"
+                ],
+                [
+                  "B",
+                  "3.84",
+                  "0.84",
+                  "4"
+                ],
+                [
+                  "C",
+                  "2.28",
+                  "0.28",
+                  "2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Quotas for A, B and C are 7.2, 4.1 and 1.7. Which group gets the last seat under Hamilton’s rule?",
+                  "C",
+                  "The lower quotas use 12 of 13 seats. C has the largest fractional part, 0.7."
+                ],
+                [
+                  "Quotas are 3.55, 2.8 and 1.65 for A, B and C. How many seats does A get under Hamilton’s rule?",
+                  "3",
+                  "Rounding down uses 6 of 8 seats. B and C have larger remainders than A, so A stays at 3."
+                ],
+                [
+                  "Hamilton’s method assigns 9 seats among groups of 44, 35 and 21 people. How many does the smallest group get?",
+                  "2",
+                  "The quotas are 3.96, 3.15 and 1.89. The two extra seats go to the largest and smallest groups."
+                ]
+              ],
+              "teach": "If students round any remainder over one-half up immediately, use the second task. Mark the two available seats on paper before ranking all three remainders."
+            },
+            {
+              "title": "Divisors and competing rules",
+              "idea": "A divisor tells how many people one seat represents. The standard divisor is total population divided by total seats. Jefferson’s method adjusts the divisor until dividing each population by it and rounding down gives the required number of seats. Lowering the divisor makes quotients larger. A floor is the result of rounding down. Near a boundary, check exact quotients and resolve simultaneous ties by a stated rule.",
+              "example": "Populations 60, 25 and 15 share 8 seats. The standard divisor is 12.5. Rounding down gives 4, 2 and 1, one too few. Try 12. The quotients are 5, about 2.08 and 1.25. Their floors give exactly 8 seats. Any divisor producing those same floors gives this allocation.",
+              "table": [
+                [
+                  "Divisor",
+                  "Seats for 60",
+                  "Seats for 25",
+                  "Seats for 15"
+                ],
+                [
+                  "12.5",
+                  "4",
+                  "2",
+                  "1"
+                ],
+                [
+                  "12",
+                  "5",
+                  "2",
+                  "1"
+                ],
+                [
+                  "10",
+                  "6",
+                  "2",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With populations 72, 42 and 25 and divisor 10, how many seats in all does rounding down award?",
+                  "13",
+                  "The floors of 7.2, 4.2 and 2.5 are 7, 4 and 2. They total 13."
+                ],
+                [
+                  "A trial divisor assigns 14 seats when 12 are needed. Should it increase or decrease?",
+                  "increase",
+                  "A larger divisor reduces or preserves each rounded-down quotient. A smaller one cannot lower the total."
+                ],
+                [
+                  "Using populations 50, 31 and 19, which divisor produces 9 seats with Jefferson’s method, 9 or 10?",
+                  "10",
+                  "At 10 the floors are 5, 3, 1. At 9 they are 5, 3, 2 and total 10."
+                ]
+              ],
+              "teach": "When students search by trial, ask them to predict whether a proposed divisor can help before computing. Have them find the next threshold where a seat changes."
+            }
+          ],
+          "assessment": [
+            [
+              "Three groups with 48, 31 and 21 members share 15 seats. What is the largest group’s exact quota?",
+              "7.2",
+              "The group owns 48/100 of the total. Its quota is 15 × 0.48 = 7.2."
+            ],
+            [
+              "Three groups with 48, 31 and 21 members share 15 seats. How many does the middle group get by Hamilton’s method?",
+              "5",
+              "Quotas 7.2, 4.65 and 3.15 use 14 seats after rounding down. The middle remainder wins."
+            ],
+            [
+              "For populations 48, 31 and 21, how many seats does Jefferson’s method award the largest group using divisor 6.1?",
+              "7",
+              "Since 7 × 6.1 = 42.7 and 8 × 6.1 = 48.8, the quotient lies between 7 and 8."
+            ],
+            [
+              "For populations 48, 31 and 21, find the largest divisor giving the middle group at least 5 seats when rounding down.",
+              "6.2",
+              "The condition is 31 divided by the divisor ≥ 5. The boundary is 31/5 = 6.2."
+            ]
+          ],
+          "project": [
+            "A school allocates leadership seats to groups with populations 5, 3 and 1 hundred. Compare Hamilton allocations for 4 and 5 seats. Can a group lose representation when the council grows? Propose a safeguard and explain its cost.",
+            "For 4 seats the quotas in ninths are 20, 12 and 4, giving 2, 1, 1. For 5 the numerators are 25, 15 and 5, giving 3, 2, 0. A guaranteed minimum could protect small groups but depart from largest remainders. Credit both calculations, identification of the loss and a justified tradeoff."
+          ]
+        },
+        {
+          "title": "Dividing fairly",
+          "goal": "Analyze fairness through each participant’s own values and compare methods for divisible and indivisible resources.",
+          "lessons": [
+            {
+              "title": "Proportional shares and envy",
+              "idea": "A valuation describes how much one person values each part of a resource. Assume values of separate parts add. A proportional allocation gives each of n people at least 1/n of the total value by their own valuation. An envy-free allocation gives each person a share they value at least as highly as every other share. Compare bundles within the same person's row.",
+              "example": "Three teams split time slots X, Y and Z. Each team assigns 120 points. Give X to A, Y to B and Z to C. They receive 40, 60 and 50 by their own measures. All reach the proportional target of 40. But A values B’s slot at 55, so A would prefer to switch. The allocation has envy.",
+              "table": [
+                [
+                  "Team",
+                  "X",
+                  "Y",
+                  "Z"
+                ],
+                [
+                  "A",
+                  "40",
+                  "55",
+                  "25"
+                ],
+                [
+                  "B",
+                  "35",
+                  "60",
+                  "25"
+                ],
+                [
+                  "C",
+                  "35",
+                  "35",
+                  "50"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Team A values X at 40, Y at 55 and Z at 25. If A gets X, by how many points does A prefer Y to X?",
+                  "15",
+                  "Use A’s row for both slots. Subtract 40 from 55."
+                ],
+                [
+                  "A, B and C each value the entire booking at 120 points. Their shares are worth 55, 35 and 50 to them respectively. How many get a proportional share?",
+                  "2",
+                  "A receives 55, B receives 35 and C receives 50. Only A and C reach 40."
+                ],
+                [
+                  "Four people divide a resource. One person values the four bundles at 20, 20, 25 and 35 and gets the 25. Does that person envy anyone? Answer yes or no.",
+                  "yes",
+                  "The person receives one-quarter of 100 but prefers the bundle worth 35."
+                ]
+              ],
+              "teach": "If students compare points earned by two people, cover all rows except the one being tested. Ask which bundle this person would choose if free to switch."
+            },
+            {
+              "title": "Divide and choose",
+              "idea": "For two people splitting a divisible resource, the divider makes two pieces of equal value by the divider’s measure. The chooser takes the preferred piece. The divider values either at half, and the chooser takes at least half by the chooser’s own measure. Neither envies the other. Equal physical size is necessary only when value is uniform across the resource.",
+              "example": "A 60-minute booking has two half-hours. Ana values the first at 60 points and the second at 40, uniformly within each. Bo values them at 30 and 70. Ana divides at minute 25, worth 25 × 2 = 50 to her. Bo values those 25 minutes at 25 and takes the remaining 35 minutes, worth 75 to him.",
+              "table": [
+                [
+                  "Interval",
+                  "Ana’s points",
+                  "Bo’s points"
+                ],
+                [
+                  "0 to 25 min",
+                  "50",
+                  "25"
+                ],
+                [
+                  "25 to 30 min",
+                  "10",
+                  "5"
+                ],
+                [
+                  "30 to 60 min",
+                  "40",
+                  "70"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Ana values the first 30 minutes at 60 points and the next 30 at 40, uniformly per block. Bo gets the last 35 minutes. How many points is that to Ana?",
+                  "50",
+                  "The last 5 minutes of the first block are worth 10 to Ana. Add 40 for the final block."
+                ],
+                [
+                  "A divider values a 40-minute booking uniformly. At what minute should the divider split it into two equal shares?",
+                  "20",
+                  "Equal times have equal values. Divide 40 by 2."
+                ],
+                [
+                  "A divider gives the first 20 minutes 80 points and the next 20 minutes 20, uniformly per block. At what minute is half the value reached?",
+                  "12.5",
+                  "The first block earns 4 points per minute. Reaching 50 points takes 50/4 = 12.5 minutes."
+                ]
+              ],
+              "teach": "Have learners draw a strip whose width shows time and whose height shows points per minute. The area represents value, making an uneven time split visible."
+            },
+            {
+              "title": "Indivisible items and cash",
+              "idea": "An item such as a piano may lose its use if cut. With sealed bids, each participant privately reports a dollar value. Award each item to its highest bidder. A person’s fair share equals the sum of that person’s bids divided by the number of participants. Winners pay their bids into a common fund. Pay each fair share from the fund and split the surplus equally. Assume money can be transferred and bids add.",
+              "example": "Two people divide a bike and a desk. Ava bids $120 and $40. Ben bids $60 and $100. Each has a fair share of $80. Ava pays $120 for the bike and Ben pays $100 for the desk. The fund holds $220. After two $80 shares it has $60 left, so each receives $30 more. Ava pays $10 net and Ben receives $10 net.",
+              "table": [
+                [
+                  "Bidder",
+                  "Bike bid",
+                  "Desk bid",
+                  "Fair share"
+                ],
+                [
+                  "Ava",
+                  "$120",
+                  "$40",
+                  "$80"
+                ],
+                [
+                  "Ben",
+                  "$60",
+                  "$100",
+                  "$80"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Ben wins a desk he values at $100 and receives $10 net cash. How many dollars of value does he receive in total?",
+                  "110",
+                  "Ben values the desk at $100 and receives $10 cash, for a total of $110."
+                ],
+                [
+                  "Three partners bid $90, $120 and $150 for one item. How many dollars remain after paying all three fair shares from the winning bid?",
+                  "30",
+                  "Fair shares are $30, $40 and $50. Subtract their sum of $120 from $150."
+                ],
+                [
+                  "Two people bid $140 and $100 for one table. How many dollars does the highest bidder pay net under this method?",
+                  "60",
+                  "Fair shares are $70 and $50. Split the $20 surplus equally. The winner receives $80 back after paying $140."
+                ]
+              ],
+              "teach": "Have students track the fund after each action, then check that net payments equal net receipts. Ask how the calculation changes when items are worth more as a pair."
+            }
+          ],
+          "assessment": [
+            [
+              "Three groups split a resource. A values the shares at 38, 43 and 39 and gets 38. How many points short of proportional is A?",
+              "2",
+              "All three shares total 120 to A, giving a target of 40. Subtract 38."
+            ],
+            [
+              "Can a person who receives their highest-valued bundle in a complete division get less than a proportional share? Assume additive values. Answer yes or no.",
+              "no",
+              "A maximum is at least the average. The average value of all bundles is exactly the proportional share."
+            ],
+            [
+              "A divider values the first 30 minutes at 20 points and the next 40 at 80, uniformly per block. At what minute does cumulative value equal 50?",
+              "45",
+              "After 30 minutes, 30 more points are needed. At 2 per minute this takes another 15 minutes."
+            ],
+            [
+              "Two bidders value a lamp and rug at $80 and $20 for A, $40 and $100 for B. What is the sealed-bid surplus in dollars before splitting it?",
+              "60",
+              "The winners contribute $180. A’s fair share is $50 and B’s is $70. Subtract $120."
+            ]
+          ],
+          "project": [
+            "A studio has one 90-minute slot. Mo assigns 60, 30 and 10 points to consecutive half-hours. Ren assigns 20, 30 and 50. Each values time uniformly inside each block. Compare both choices of divider for a single cut. Evaluate envy and propose a way to decide who divides.",
+            "Mo cuts at 25. Ren takes the end worth 83⅓, leaving Mo 50. Ren cuts at 60. Mo takes the beginning worth 90, leaving Ren 50. Both divisions are envy-free. Credit rates, both valuations and an explanation of how a coin toss or rotation shares the choice advantage."
+          ]
+        }
+      ]
+    }
+  ]
+}

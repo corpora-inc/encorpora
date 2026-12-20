@@ -1,0 +1,1510 @@
+{
+  "title": "Financial Algebra",
+  "intro": "Use equations, tables and graphs to compare how money moves through time. Bring signed arithmetic, percentages, basic equations and a calculator with powers. Take either semester first or study both together. Earnings and expenses follows a paycheck into everyday decisions. Saving and borrowing studies growth, debt and long-term plans. All contracts, rates, tax schedules and market outcomes are invented for these models. Use the stated terms and keep full precision until the requested rounding step.",
+  "semesters": [
+    {
+      "title": "Earnings and expenses",
+      "units": [
+        {
+          "title": "The paycheck",
+          "goal": "Build pay rules, trace deductions and compare jobs using the same time interval.",
+          "lessons": [
+            {
+              "title": "What does an extra hour pay?",
+              "idea": "Gross pay is earnings before deductions. At a fixed hourly wage, multiply hours by dollars per hour. A rule that changes at a threshold is piecewise. For an overtime rule, split the hours at that threshold. On a graph of pay against hours, the slope of each segment gives the pay for one extra hour in that interval.",
+              "example": "A job pays $16 per hour for the first 35 hours each week and $24 per hour after that. For 39 hours, count 35 regular hours and 4 extra hours. Pay is 35 × $16 + 4 × $24 = $656. The two pieces meet at $560 because exactly 35 hours earns no overtime.",
+              "table": [
+                [
+                  "Hours",
+                  "Regular pay",
+                  "Extra pay",
+                  "Total"
+                ],
+                [
+                  "32",
+                  "$512",
+                  "$0",
+                  "$512"
+                ],
+                [
+                  "35",
+                  "$560",
+                  "$0",
+                  "$560"
+                ],
+                [
+                  "36",
+                  "$560",
+                  "$24",
+                  "$584"
+                ],
+                [
+                  "39",
+                  "$560",
+                  "$96",
+                  "$656"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A job pays $16 per hour for the first 35 hours and $24 for each extra hour. What is the gross pay for 42 hours, in dollars?",
+                  "728",
+                  "The first 35 hours earn $560. The last 7 earn 7 × $24 = $168. Add the two amounts."
+                ],
+                [
+                  "How many hours earn exactly $680 under this rule?",
+                  "40",
+                  "Above the $560 threshold, another $120 requires 120 ÷ 24 = 5 hours. Add 35."
+                ],
+                [
+                  "Graph hours 30 through 40. What is the average pay increase per hour over that interval, in dollars?",
+                  "20",
+                  "The endpoints are (30, 480) and (40, 680). Divide the $200 rise by 10 hours. Five hours at each rate give the same average."
+                ]
+              ],
+              "teach": "If a learner multiplies all 39 hours by $24, compare 35 and 36 hours. Does one more hour raise pay from $560 to $864? Mark $560 at 35 hours, then add $24 to reach $584."
+            },
+            {
+              "title": "Which dollars get taxed?",
+              "idea": "A deduction removes money from a paycheck. Net pay is gross pay minus all deductions. In a marginal tax schedule, each rate applies only to the income in its band. The marginal rate describes the next dollar taxed. The effective rate is total tax divided by total taxable income.",
+              "example": "A weekly model taxes the first $400 at 5% and the rest at 15%. On $600 of taxable pay, the tax is 0.05 × $400 + 0.15 × $200 = $50. That is about 8.33% of $600. With a separate $12 fee after tax, net pay is $600 − $50 − $12 = $538.",
+              "table": [
+                [
+                  "Taxable pay",
+                  "Tax in first band",
+                  "Tax above $400",
+                  "Total tax"
+                ],
+                [
+                  "$300",
+                  "$15",
+                  "$0",
+                  "$15"
+                ],
+                [
+                  "$400",
+                  "$20",
+                  "$0",
+                  "$20"
+                ],
+                [
+                  "$600",
+                  "$20",
+                  "$30",
+                  "$50"
+                ]
+              ],
+              "tasks": [
+                [
+                  "The first $400 of weekly pay is taxed at 5% and the rest at 15%. What is the tax on $480, in dollars?",
+                  "32",
+                  "Tax the first $400 at 5% and the remaining $80 at 15%. Add $20 and $12."
+                ],
+                [
+                  "All $800 of pay is taxable. What is the effective tax rate as a percent, excluding fees?",
+                  "10",
+                  "Tax is $20 + 0.15 × $400 = $80. The ratio 80 ÷ 800 = 0.10 equals 10%."
+                ],
+                [
+                  "All pay is taxable. How much does net pay rise in dollars if gross pay rises from $390 to $430 and fees stay fixed?",
+                  "35",
+                  "Keep 95% of the first $10 and 85% of the next $30. The increase is $9.50 + $25.50."
+                ]
+              ],
+              "teach": "If someone applies 15% to every dollar, compare the $60 that rule charges at $400 with the $20 due. At $401, highlight the single dollar in the upper band. It adds $0.15."
+            },
+            {
+              "title": "Which offer earns more?",
+              "idea": "A commission is a share of sales paid to the seller. With base pay b and commission rate r as a decimal, total pay for sales s is b + rs. On a pay graph, b is the height at zero sales and r is the slope. To compare two plans over the same period, set their pay expressions equal and test sales on each side.",
+              "example": "For monthly sales s, plan A pays $1,800 + 0.04s. Plan B pays $1,500 + 0.10s. B starts $300 behind and gains six cents per dollar of sales, so it catches A at s = 300 ÷ 0.06 = $5,000. Above $5,000, B pays more.",
+              "table": [
+                [
+                  "Sales",
+                  "Plan A",
+                  "Plan B"
+                ],
+                [
+                  "$0",
+                  "$1,800",
+                  "$1,500"
+                ],
+                [
+                  "$4,000",
+                  "$1,960",
+                  "$1,900"
+                ],
+                [
+                  "$5,000",
+                  "$2,000",
+                  "$2,000"
+                ],
+                [
+                  "$6,000",
+                  "$2,040",
+                  "$2,100"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At $8,000 in monthly sales, how many dollars more does B pay than A?",
+                  "180",
+                  "The advantage is 0.06 × 8,000 − 300 = 180. Equivalently, subtract $2,120 from $2,300."
+                ],
+                [
+                  "How many dollars in sales does A require for $2,100 of pay?",
+                  "7500",
+                  "Subtract the base to find $300 commission. Divide by 0.04 to recover sales."
+                ],
+                [
+                  "B adds a fixed $60 monthly travel allowance. At what monthly sales in dollars are total payments equal?",
+                  "4000",
+                  "The initial gap falls to $240. B earns six cents more per dollar, so the tie moves to 240 ÷ 0.06 = 4,000."
+                ]
+              ],
+              "teach": "If a student chooses the higher commission at every sales level, ask which plan pays more when sales are zero. Then trace how the gap changes with each $1,000 of sales."
+            }
+          ],
+          "assessment": [
+            [
+              "A job pays $18 per hour through hour 30 and $27 per additional hour. How many hours yield $702?",
+              "36",
+              "Regular pay reaches $540. The extra $162 requires 162 ÷ 27 = 6 hours beyond 30."
+            ],
+            [
+              "Tax the first $500 at 8% and any excess at 20%. With a $24 fee after tax, what is net pay on $720 fully taxable pay, in dollars?",
+              "612",
+              "Tax is $40 + 0.20 × $220 = $84. Subtract $84 and $24 from $720."
+            ],
+            [
+              "A pays $500 plus 3% of sales. B pays $320 plus 9%. At what dollar sales does B pay exactly $60 more than A?",
+              "4000",
+              "B needs to overcome the $180 base gap and add $60. Divide $240 by 0.06."
+            ],
+            [
+              "Job A pays $22 per hour for 36 hours weekly over 50 paid weeks. Job B pays $3,400 monthly for 12 months. How much more does B pay annually, in dollars?",
+              "1200",
+              "A pays 22 × 36 × 50 = $39,600. B pays 3,400 × 12 = $40,800. Compare annual totals."
+            ]
+          ],
+          "project": [
+            "A shop offers weekly pay of $480 plus 2% of sales or $350 plus 7%. Sales ranged from $1,500 to $4,000. A worker needs at least $475 every week before tax. Graph both plans, state an assumption about future sales and recommend one. Explain what would change if weekly sales were guaranteed above $3,000.",
+            "The plans tie at $2,600, where each pays $532. At $1,500 they pay $510 and $455. The first meets the floor even at zero sales. Above $3,000 the second meets the floor and pays more. Look for labeled axes, a verified crossing, separate treatment of the minimum and upside, and an explicit statement about the risk of using a past range."
+          ]
+        },
+        {
+          "title": "A month of cash flow",
+          "goal": "Reconcile an account, compare prices and design a budget that works on actual payment dates.",
+          "lessons": [
+            {
+              "title": "Which balance can you use?",
+              "idea": "A ledger records transactions as signed changes. Add deposits and subtract payments in time order. A statement lists only transactions the bank has posted. To reconcile it with your ledger, add deposits still pending and subtract outstanding payments. Each transaction belongs in the calculation exactly once.",
+              "example": "A statement ends at $530. A $120 deposit and a $75 check in the ledger have yet to post. The adjusted balance is $530 + $120 − $75 = $575. Until the deposit clears, setting aside the check leaves only $530 − $75 = $455 available in this model.",
+              "table": [
+                [
+                  "Reconciliation step",
+                  "Change",
+                  "Adjusted balance"
+                ],
+                [
+                  "Statement balance",
+                  "—",
+                  "$530"
+                ],
+                [
+                  "Deposit pending",
+                  "+$120",
+                  "$650"
+                ],
+                [
+                  "Check outstanding",
+                  "−$75",
+                  "$575"
+                ]
+              ],
+              "tasks": [
+                [
+                  "The bank shows $410. Your ledger also includes an unposted $90 deposit and two unposted $35 payments. What is the ledger balance in dollars?",
+                  "430",
+                  "Add the deposit once and subtract both payments. The result is $410 + $90 − $70."
+                ],
+                [
+                  "Your ledger shows $368. A bank fee of $8 and a $14 refund have posted but are missing from your ledger. What is its corrected dollar balance?",
+                  "374",
+                  "The fee decreases the balance and the refund increases it. Compute 368 − 8 + 14."
+                ],
+                [
+                  "A $300 balance must cover a $190 bill before a $150 deposit clears. If you spend $140 first, how many dollars short will you be at bill time?",
+                  "30",
+                  "After spending, $160 remains. The bill exceeds that by $30 even though the later deposit restores a positive balance."
+                ]
+              ],
+              "teach": "When a learner counts a deposit twice, make two lists headed Posted and Pending. Have the learner move the deposit between lists and explain why the adjusted total stays fixed."
+            },
+            {
+              "title": "Which price is lower?",
+              "idea": "A unit price divides total cost by the quantity received. Convert quantities to a common unit before dividing. A discount of d as a decimal leaves the fraction 1 − d of the price. If a tax rate t applies to that reduced price, multiply by 1 + t. The second percentage uses the discounted amount as its base.",
+              "example": "A $15 box of 12 pens is discounted 20%. Its reduced price is $12. An 8% tax on $12 adds $0.96, giving $12.96 or $1.08 per pen. A box of 8 pens at $9.20 including tax costs $1.15 per pen. The smaller box has a lower bill but a higher unit price.",
+              "table": [
+                [
+                  "Box",
+                  "Final cost",
+                  "Pens",
+                  "Cost per pen"
+                ],
+                [
+                  "Large",
+                  "$12.96",
+                  "12",
+                  "$1.08"
+                ],
+                [
+                  "Small",
+                  "$9.20",
+                  "8",
+                  "$1.15"
+                ]
+              ],
+              "tasks": [
+                [
+                  "An $80 item has a 25% discount and then 5% tax. What is its final cost in dollars?",
+                  "63",
+                  "Multiply 80 by 0.75 to get 60, then by 1.05 to get 63."
+                ],
+                [
+                  "A pack of 18 costs $19.80. A pack of 30 costs $30. How many cents per item does the larger pack save?",
+                  "10",
+                  "The two unit prices are $1.10 and $1.00. Their difference is $0.10, or 10 cents."
+                ],
+                [
+                  "A discounted item costs $43.20 including an 8% tax. The discount was 20%. What was the starting price in dollars?",
+                  "50",
+                  "Undo the tax to get 43.20 ÷ 1.08 = 40. Undo the discount to get 40 ÷ 0.80 = 50."
+                ]
+              ],
+              "teach": "If a student subtracts percentage points directly, ask for the dollar amount of each change on a $100 purchase. Compare a 20% cut followed by a 20% increase with the original price."
+            },
+            {
+              "title": "Can the account stay above zero?",
+              "idea": "A budget assigns income to expenses and savings. Fixed expenses repeat at a known amount. Variable expenses depend on use. An irregular bill can be spread over months by saving a share each month. Even a balanced monthly budget can run short if a large payment comes before payday.",
+              "example": "A $300 bill is due after six monthly deposits. Reserve $300 ÷ 6 = $50 a month. From $1,500 net income, subtract $950 fixed costs and this reserve. That leaves at most $500 for variable costs. The table shows a separate example of how timing can cause a shortfall.",
+              "table": [
+                [
+                  "Day",
+                  "Cash movement",
+                  "Balance"
+                ],
+                [
+                  "1",
+                  "Start",
+                  "$200"
+                ],
+                [
+                  "3",
+                  "Rent −$700",
+                  "−$500"
+                ],
+                [
+                  "5",
+                  "Pay +$750",
+                  "$250"
+                ],
+                [
+                  "7",
+                  "Reserve −$50",
+                  "$200"
+                ]
+              ],
+              "tasks": [
+                [
+                  "In the table, how many extra dollars at the start would prevent the balance ever going below zero?",
+                  "500",
+                  "Lift the lowest balance, −$500, to zero. The new starting balance would be $700."
+                ],
+                [
+                  "Four monthly transfers remain before a $660 premium is due. With $180 already saved, what is each equal transfer in dollars?",
+                  "120",
+                  "The gap is $480. Divide by four remaining transfers."
+                ],
+                [
+                  "Net income is $2,250. Fixed costs are $1,420 and saving is $290. Over a 30-day month, what is the maximum average daily spending in dollars?",
+                  "18",
+                  "Variable costs can total $540. Dividing by 30 gives $18 per day on average."
+                ]
+              ],
+              "teach": "Ask students who report a positive monthly surplus to locate the lowest running balance as well. Have them move rent to day 6 and compare the change in the minimum."
+            }
+          ],
+          "assessment": [
+            [
+              "A statement shows $600. A $130 check and $70 deposit are pending. How many dollars can you spend before the deposit clears, reserving the check?",
+              "470",
+              "Reserve $130 from $600. The pending deposit cannot be spent yet."
+            ],
+            [
+              "A $48 case of 24 is 25% off with 6% tax after discount. What is the final price per item in cents?",
+              "159",
+              "The bill is $48 × 0.75 × 1.06 = $38.16. Divide 3,816 cents by 24."
+            ],
+            [
+              "A $900 bill is due in 5 paychecks. You have $225 saved. Each check nets $700. After saving equal amounts and spending $460 from each paycheck, what is left per check in dollars?",
+              "105",
+              "Save ($900 − $225) ÷ 5 = $135 per check. Subtract $135 and $460 from $700."
+            ],
+            [
+              "A balance starts at $180. Changes in order are −$210, +$50, −$100 and +$200. How much extra starting cash in dollars keeps the balance at least $25?",
+              "105",
+              "Balances are −$30, $20, −$80 and $120. Raise the minimum of −$80 by $105."
+            ]
+          ],
+          "project": [
+            "Start with $250. Paychecks of $800 arrive on days 5 and 20. Rent of $850 is due day 2 but may move to day 6 for $15. Utilities of $120 are due day 12. Buy groceries for $90 on days 7, 14, 21 and 28. On day 28, transfer $150 to a repair fund. Compare the dates. Can either plan avoid an overdraft? If needed, find the least extra starting cash for each.",
+            "Move rent and pay the fee on day 6. The balance is $1,050 before rent, then $185, $95, −$25 on day 12. Day 14 reaches −$115. The original date requires $600 extra at the start. Moving the rent requires $115 extra instead. With $115 extra at the start, day 14 ends at zero. After day 20, two grocery bills and the reserve leave $470. Full credit requires spotting infeasibility, quantifying the gap and justifying any change."
+          ]
+        },
+        {
+          "title": "Housing, transportation and risk",
+          "goal": "Distinguish cash needed up front from total cost, track value over time and model uncertain losses.",
+          "lessons": [
+            {
+              "title": "What does a lease cost?",
+              "idea": "A lease sets the terms for renting. Some costs recur monthly. Others occur once. A refundable deposit ties up cash at move-in but only the amount kept by the landlord counts toward the final expense. For a fair comparison, add costs over the same number of months and include utilities on both sides.",
+              "example": "Apartment A costs $900 monthly plus $80 utilities, a $120 fee and a refundable $600 deposit. The first month requires $1,700 if all charges are due then. Over 12 months with the deposit returned, the expense is 12 × $980 + $120 = $11,880.",
+              "table": [
+                [
+                  "Months",
+                  "A expense",
+                  "B at $1,000 monthly"
+                ],
+                [
+                  "1",
+                  "$1,100",
+                  "$1,000"
+                ],
+                [
+                  "6",
+                  "$6,000",
+                  "$6,000"
+                ],
+                [
+                  "12",
+                  "$11,880",
+                  "$12,000"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With A’s deposit fully returned, what is the average monthly expense over 12 months in dollars?",
+                  "990",
+                  "Spread the $120 fee over 12 months. That adds $10 to the $980 monthly cost."
+                ],
+                [
+                  "After 12 months, $180 of A’s deposit is kept. How many dollars more does A cost than B in the table?",
+                  "60",
+                  "Add $180 to $11,880, giving $12,060. Subtract B’s $12,000."
+                ],
+                [
+                  "B charges a $40 one-time fee too. If all deposits are returned, after how many months do A and B tie?",
+                  "4",
+                  "A’s up-front disadvantage is $120 − $40 = $80. Saving $20 per month offsets it in four months."
+                ]
+              ],
+              "teach": "Ask for two totals on the board, one for cash due immediately and one for expense over the lease. Use a refundable deposit token that physically returns to its owner."
+            },
+            {
+              "title": "How much does a mile cost?",
+              "idea": "Depreciation is loss of value over time. In a constant-percent model, a vehicle losing a fraction d each year keeps 1 − d of its current value. After n years its value is the purchase price times (1 − d)ⁿ. A cost model can combine this loss with fixed expenses and a charge for each mile driven.",
+              "example": "A $10,000 car retains 80% of its value each year. After two years it is worth $10,000 × 0.80² = $6,400. Depreciation is $3,600. Add $2,000 fixed costs over those years and $0.12 per mile for 20,000 miles. Total cost is $8,000, or $0.40 per mile.",
+              "table": [
+                [
+                  "Year",
+                  "Start value",
+                  "Loss",
+                  "End value"
+                ],
+                [
+                  "1",
+                  "$10,000",
+                  "$2,000",
+                  "$8,000"
+                ],
+                [
+                  "2",
+                  "$8,000",
+                  "$1,600",
+                  "$6,400"
+                ],
+                [
+                  "3",
+                  "$6,400",
+                  "$1,280",
+                  "$5,120"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A $12,000 car loses 15% of its current value each year. What is its value after two years in dollars?",
+                  "8670",
+                  "Multiply twice by 0.85. The values are $10,200 and $8,670."
+                ],
+                [
+                  "A car gets 30 miles per gallon. At $3.60 per gallon, what is the fuel cost per mile in cents?",
+                  "12",
+                  "One gallon covers 30 miles. Divide 360 cents by 30."
+                ],
+                [
+                  "In the worked example, drive 10,000 miles over two years with the same depreciation and fixed costs. What is cost per mile in cents?",
+                  "68",
+                  "The total is $3,600 + $2,000 + $1,200 = $6,800. Divide by 10,000 miles."
+                ]
+              ],
+              "teach": "If students count the whole purchase price and depreciation, ask what money would come back from selling the vehicle. Draw a purchase arrow and a resale arrow in opposite directions."
+            },
+            {
+              "title": "Who pays for a loss?",
+              "idea": "An insurance premium is the price of coverage. A deductible is the initial share of a covered loss that you pay. Under a policy paying everything above a deductible D, your share of one loss L is the smaller of L and D. Expected cost is the sum of each possible cost multiplied by its probability.",
+              "example": "A policy costs $90 a year with a $500 deductible. There is a 10% chance of one $2,000 covered loss and otherwise no loss. Expected annual cost is 0.90 × $90 + 0.10 × $590 = $140. Without coverage, the average is $200. A single year can cost more or less than either average.",
+              "table": [
+                [
+                  "Loss",
+                  "Your share",
+                  "Insurer pays",
+                  "You pay incl. premium"
+                ],
+                [
+                  "$0",
+                  "$0",
+                  "$0",
+                  "$90"
+                ],
+                [
+                  "$150",
+                  "$150",
+                  "$0",
+                  "$240"
+                ],
+                [
+                  "$500",
+                  "$500",
+                  "$0",
+                  "$590"
+                ],
+                [
+                  "$2,000",
+                  "$500",
+                  "$1,500",
+                  "$590"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Under this policy, how much does the insurer pay in dollars for one covered $760 loss?",
+                  "260",
+                  "Subtract the deductible from the loss. The premium is a separate charge."
+                ],
+                [
+                  "If the chance of the $2,000 loss falls to 4%, what is expected annual cost in dollars with this policy?",
+                  "110",
+                  "Pay $90 for certain and $500 with probability 0.04. That adds $20 in expected cost."
+                ],
+                [
+                  "For what probability of one $2,000 loss are expected costs equal with and without this policy? Give a percent.",
+                  "6",
+                  "Let p be the probability. Solve 90 + 500p = 2,000p. This gives p = 90 ÷ 1,500 = 0.06."
+                ]
+              ],
+              "teach": "If learners deduct $500 even from a $150 loss, sketch the cost graph up to and past $500. Ask where it becomes horizontal and what the vertical intercept represents."
+            }
+          ],
+          "assessment": [
+            [
+              "Rent is $950 plus $75 utilities monthly. A $420 deposit is fully returned. With a $96 fee, what is the average monthly cost over 8 months in dollars?",
+              "1037",
+              "Add $96 ÷ 8 = $12 to the monthly $1,025. Exclude the returned deposit."
+            ],
+            [
+              "A vehicle worth $8,000 loses 10% of current value each year. How many dollars of value does it lose over two years?",
+              "1520",
+              "The ending value is $8,000 × 0.90² = $6,480. Subtract that from $8,000."
+            ],
+            [
+              "Transit costs $120 monthly. A scooter costs $45 monthly plus 15 cents per mile. At how many monthly miles are the costs equal?",
+              "500",
+              "The scooter starts $75 below transit. Divide $75 by $0.15 per mile."
+            ],
+            [
+              "A $60 policy has a $300 deductible and pays the rest. Assume an 8% chance of one $900 loss, else none. Find expected cost with coverage in dollars.",
+              "84",
+              "Premium plus expected loss share is $60 + 0.08 × $300 = $84."
+            ]
+          ],
+          "project": [
+            "A vehicle has a 5% chance of a single $2,500 repair this year. Policy A costs $180 with a $200 deductible. Policy B costs $95 with an $800 deductible. Both pay the rest. Compare expected and worst annual costs including premiums. A household can spend at most $600 even in a bad year. Recommend a plan and test how your choice changes if the limit rises.",
+            "A averages $190 and costs at most $380. B averages $135 and costs at most $895. Only A meets the $600 cap. At $895 or more both fit, so B minimizes expected cost. Accept another preference if it explicitly values protection. Require both measures, the cap test and an explanation of how averaging can mask a large single loss."
+          ]
+        },
+        {
+          "title": "Running a small enterprise",
+          "goal": "Build a profit model, locate its limits and test a pricing decision against uncertain demand.",
+          "lessons": [
+            {
+              "title": "How many sales cover the costs?",
+              "idea": "Revenue is the money received from sales. Profit equals revenue minus total cost. If each unit sells for p and costs v to make, each sale contributes p − v toward a fixed cost F. When every unit made sells, profit on q units is (p − v)q − F. At break-even, profit equals zero.",
+              "example": "A printer pays $125 to reserve a booth. Each poster costs $4 and sells for $10. Profit is 6q − 125. Solving 6q = 125 gives 20.83… posters. The first whole quantity covering costs is 21. At 20 the printer loses $5, and at 21 earns $1.",
+              "table": [
+                [
+                  "Posters sold",
+                  "Revenue",
+                  "Total cost",
+                  "Profit"
+                ],
+                [
+                  "0",
+                  "$0",
+                  "$125",
+                  "−$125"
+                ],
+                [
+                  "20",
+                  "$200",
+                  "$205",
+                  "−$5"
+                ],
+                [
+                  "21",
+                  "$210",
+                  "$209",
+                  "$1"
+                ],
+                [
+                  "30",
+                  "$300",
+                  "$245",
+                  "$55"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Under the poster model, how many sales produce exactly $85 profit?",
+                  "35",
+                  "Solve 6q − 125 = 85. The $210 contribution requires 35 sales."
+                ],
+                [
+                  "If the booth fee doubles, what is the smallest number of sales covering costs at $6 contribution per poster?",
+                  "42",
+                  "Divide $250 by $6 and round up. At 41 sales the contribution is $246, short by $4."
+                ],
+                [
+                  "The printer makes 40 posters but sells 31. Unsold posters have no value. What is profit in dollars at the original rates?",
+                  "25",
+                  "Production cost applies to all 40. Revenue is $310. Subtract $125 and $160 to get $25."
+                ]
+              ],
+              "teach": "When students round a break-even result down, have them substitute that whole count and its successor. Ask when the exact zero of a graph can represent a real transaction."
+            },
+            {
+              "title": "How does price affect demand?",
+              "idea": "Demand is the quantity buyers would purchase at a given price. Suppose the number sold falls by a fixed amount for each dollar increase. Multiplying price by this linear demand rule gives a quadratic revenue rule. Its graph bends downward. Prices equally far from its axis of symmetry yield equal revenue.",
+              "example": "For a sale, demand is q = 100 − 5p at prices from $0 to $20. Revenue is p(100 − 5p). It is zero at both $0 and $20. The highest point lies halfway between, at $10. Selling 50 units then brings in $500. Equal revenues at $8 and $12 illustrate the symmetry.",
+              "table": [
+                [
+                  "Price",
+                  "Units sold",
+                  "Revenue"
+                ],
+                [
+                  "$0",
+                  "100",
+                  "$0"
+                ],
+                [
+                  "$8",
+                  "60",
+                  "$480"
+                ],
+                [
+                  "$10",
+                  "50",
+                  "$500"
+                ],
+                [
+                  "$12",
+                  "40",
+                  "$480"
+                ],
+                [
+                  "$20",
+                  "0",
+                  "$0"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For q = 100 − 5p, what other price in dollars gives the same revenue as $6?",
+                  "14",
+                  "The axis is at $10. Reflect $6 across it to $14. Both prices yield $420."
+                ],
+                [
+                  "For q = 120 − 4p with 0 ≤ p ≤ 30, what price in dollars maximizes revenue?",
+                  "15",
+                  "Revenue vanishes at prices $0 and $30. The downward parabola has its maximum at their midpoint."
+                ],
+                [
+                  "For q = 100 − 5p, inventory is limited to 40 units. What is the maximum revenue in dollars if prices are whole dollars?",
+                  "480",
+                  "Below $12 the cap allows at most 40 sales. At $12 demand equals 40. Beyond $12 the original revenue curve falls."
+                ]
+              ],
+              "teach": "If a learner offers the highest price, ask who would buy at that price. Draw a line for demand and a different graph for revenue, marking what zero means on each graph."
+            },
+            {
+              "title": "Which price maximizes profit?",
+              "idea": "With a variable cost per item, the highest revenue can differ from the highest profit. Substitute predicted demand into the profit rule. To locate the peak of a downward quadratic, write it as a constant minus a positive multiple of a square. The square is smallest at zero. Check that the price is allowed.",
+              "example": "Let demand be 100 − 5p, cost $4 per sale and fixed cost $80. Profit is (p − 4)(100 − 5p) − 80 = −5p² + 120p − 480. Since (p − 12)² = p² − 24p + 144, this equals 240 − 5(p − 12)². The maximum is $240 at $12, with 40 sales.",
+              "table": [
+                [
+                  "Price",
+                  "Demand",
+                  "Revenue",
+                  "Profit"
+                ],
+                [
+                  "$10",
+                  "50",
+                  "$500",
+                  "$220"
+                ],
+                [
+                  "$11",
+                  "45",
+                  "$495",
+                  "$235"
+                ],
+                [
+                  "$12",
+                  "40",
+                  "$480",
+                  "$240"
+                ],
+                [
+                  "$13",
+                  "35",
+                  "$455",
+                  "$235"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At a price of $14, what is the model’s predicted profit in dollars?",
+                  "220",
+                  "Subtract 5 × (14 − 12)² = 20 from the peak of $240."
+                ],
+                [
+                  "If the fixed cost increases from $80 to $120, what is the new maximum profit in dollars?",
+                  "200",
+                  "Every price loses the same additional $40. The peak stays at $12 and falls to $200."
+                ],
+                [
+                  "At $12, how many units must sell to earn at least $160 profit with the original costs?",
+                  "30",
+                  "Each sale contributes $8. To cover $80 costs plus $160 profit, sell at least 240 ÷ 8 = 30."
+                ]
+              ],
+              "teach": "If students optimize revenue alone, compare $10 and $12. Ask them to account for the cost of producing ten extra items and the smaller gain in revenue."
+            }
+          ],
+          "assessment": [
+            [
+              "You have already made 70 kits at $3 each and paid a $90 fee. Kits sell for $8 each. Unsold kits have no value. What is the minimum whole number of sales needed to cover costs?",
+              "38",
+              "Up-front cost is $300. Divide by $8 and round 37.5 up to 38."
+            ],
+            [
+              "Demand is 160 − 8p at dollar price p from 0 to 20. What is the maximum revenue in dollars?",
+              "800",
+              "The zeros are at $0 and $20. Price $10 sells 80 items, giving $800."
+            ],
+            [
+              "Profit in dollars is 350 − 4(p − 15)². Which whole-dollar price at or below $13 gives the highest profit?",
+              "13",
+              "The allowed price nearest $15 makes the square smallest. At $13 the profit is $334."
+            ],
+            [
+              "A stand spends $360 before sales and charges $9 per item. After a 20% price cut, how many more sales are needed to cover the same cost?",
+              "10",
+              "Initially 360 ÷ 9 = 40. The new price is $7.20, so the stand needs 50 sales. That is 50 − 40 = 10 additional sales."
+            ]
+          ],
+          "project": [
+            "A studio estimates demand at 80 − 4p for whole-dollar prices from $5 to $20. It produces to order at $6 per item and pays a $100 fee. Compare revenue and profit at three or more prices, locate the best profit and test your proposal if demand at that price is eight sales lower. Explain what evidence would improve the forecast.",
+            "Revenue peaks at $10 with 40 sales and $400 revenue. Profit is (p − 6)(80 − 4p) − 100 = 96 − 4(p − 13)². At $12, $13 and $14 it is $92, $96 and $92. Eight fewer sales at $13 reduce profit to $40. Reward justified optimization, correct loss of contribution, feasible quantities and a concrete demand check such as preorders."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Saving and borrowing",
+      "units": [
+        {
+          "title": "Interest and growth",
+          "goal": "Compare linear and exponential growth, align rates with time and solve for a missing date or deposit.",
+          "lessons": [
+            {
+              "title": "Does the interest earn interest?",
+              "idea": "Principal is the starting amount. Convert a percent to a decimal by dividing by 100. Simple interest uses the original principal every period. Compound interest adds each period’s earnings to the balance that earns interest next. One model adds the same dollar amount each time. The other multiplies by the same growth factor.",
+              "example": "Deposit $800 at 5% per year with no further transactions. Simple interest adds 0.05 × $800 = $40 each year. Annual compounding multiplies the balance by 1.05. After two years the extra $2 is exactly the interest earned on the first year’s $40.",
+              "table": [
+                [
+                  "Year",
+                  "Simple balance",
+                  "Compound balance"
+                ],
+                [
+                  "0",
+                  "$800",
+                  "$800"
+                ],
+                [
+                  "1",
+                  "$840",
+                  "$840"
+                ],
+                [
+                  "2",
+                  "$880",
+                  "$882"
+                ],
+                [
+                  "3",
+                  "$920",
+                  "$926.10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Deposit $500 at 4% simple annual interest. How many dollars are in the account after five years?",
+                  "600",
+                  "Each year adds $20. Five additions total $100, which joins the $500 principal."
+                ],
+                [
+                  "At 4% compounded annually, how much more than simple interest does $500 earn after two years, in dollars?",
+                  "0.80",
+                  "The first year’s $20 earns 4% in year two. This adds $0.80 beyond the simple balance of $540."
+                ],
+                [
+                  "A balance goes from $600 to $660 to $726 in equal periods with no deposits. What constant percent increase fits both steps?",
+                  "10",
+                  "The ratios 660 ÷ 600 and 726 ÷ 660 are both 1.10. The increase is 0.10 of the previous balance."
+                ]
+              ],
+              "teach": "When a student calls $2 a rounding error, separate the original $800 from the first $40. Apply 5% to each pile and identify the source of the extra interest."
+            },
+            {
+              "title": "Which rate goes with which clock?",
+              "idea": "A nominal annual rate quotes a yearly rate before accounting for compounding within the year. If a contract divides that rate r into m equal periods, the periodic rate is r ÷ m. The annual growth factor is (1 + r ÷ m)ᵐ. Subtract 1 to obtain the effective annual rate, the actual fractional increase over a year.",
+              "example": "An account quotes 8% nominal annual interest compounded twice a year. Each half year earns 4%. After one year, $1,000 grows to $1,000 × 1.04² = $1,081.60. The $81.60 gain on $1,000 equals 8.16%. The extra 0.16 percentage points came from compounding.",
+              "table": [
+                [
+                  "Term for 8% nominal",
+                  "Rate per period",
+                  "Periods in 2 years"
+                ],
+                [
+                  "Annual",
+                  "8%",
+                  "2"
+                ],
+                [
+                  "Half-year",
+                  "4%",
+                  "4"
+                ],
+                [
+                  "Quarter",
+                  "2%",
+                  "8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A 12% nominal annual rate is divided into 12 monthly periods. Give the monthly rate as a percent.",
+                  "1",
+                  "Divide 12% by 12. The monthly growth factor is 1.01."
+                ],
+                [
+                  "A 10% nominal annual rate compounds twice a year. What is its effective annual rate as a percent?",
+                  "10.25",
+                  "One year has two factors of 1.05. Subtract 1 from 1.1025 and convert to a percent."
+                ],
+                [
+                  "At 8% nominal annual interest compounded quarterly, how many dollars will $500 become after 9 months? Round to cents.",
+                  "530.60",
+                  "Nine months is three quarters. Multiply 500 × 1.02³ = 530.604 and round once at the end."
+                ]
+              ],
+              "teach": "If someone raises 1.08 to the fourth power for one year, ask for the gain on $100 during just one quarter. Label each of four intervals with its own rate."
+            },
+            {
+              "title": "How long until the target?",
+              "idea": "For an initial deposit P growing by a factor g each period, the balance after n periods is Pgⁿ. Work backward from a target by dividing by gⁿ. To find an unknown time, use a logarithm. For g greater than 1, log(target ÷ P) ÷ log(g) gives the exponent. Check adjacent whole periods if interest posts only at period end.",
+              "example": "How many years does $1,000 need to reach $1,300 at 10% compounded annually? Solve 1.10ⁿ = 1.30. The ratio log(1.30) ÷ log(1.10) is about 2.75. The first posting at or above the target is year 3. The balance is $1,210 at year 2 and $1,331 at year 3.",
+              "table": [
+                [
+                  "Year",
+                  "Balance",
+                  "Gap to $1,300"
+                ],
+                [
+                  "1",
+                  "$1,100",
+                  "$200 short"
+                ],
+                [
+                  "2",
+                  "$1,210",
+                  "$90 short"
+                ],
+                [
+                  "3",
+                  "$1,331",
+                  "$31 above"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At 5% annual compounding, how many dollars must you deposit today to have exactly $1,102.50 in two years?",
+                  "1000",
+                  "Divide 1,102.50 by 1.05². Both annual increases must be undone."
+                ],
+                [
+                  "At 10% annual compounding, what is the first whole year when $500 reaches at least $800?",
+                  "5",
+                  "After four years the balance is $732.05. After five years it is $805.255 before rounding. The balance increases each year."
+                ],
+                [
+                  "Without a calculator, find the annual percent rate that takes $400 to $484 in two years of annual compounding.",
+                  "10",
+                  "The two-year factor is 484 ÷ 400 = 1.21. Its positive square root is 1.10, so the rate is 10%."
+                ]
+              ],
+              "teach": "If students multiply by a negative rate to undo growth, check a 100% increase. Doubling is undone by halving. Show the same inverse operation with 1.05."
+            }
+          ],
+          "assessment": [
+            [
+              "A balance grows from $600 to $672 in three years at simple interest. Find the annual rate as a percent.",
+              "4",
+              "The gain of $72 spreads across three years. Divide the annual $24 by $600."
+            ],
+            [
+              "At 6% nominal annual interest compounded monthly, how many dollars will $800 become in two months?",
+              "808.02",
+              "The monthly factor is 1.005. Its square times 800 gives 808.02."
+            ],
+            [
+              "At 10% annual compounding, how many dollars today are equivalent to $2,662 three years from now?",
+              "2000",
+              "Divide 2,662 by 1.10³ = 1.331."
+            ],
+            [
+              "At 20% annual compounding, what is the first whole year in which the account has at least doubled?",
+              "4",
+              "The growth factors after three and four years are 1.728 and 2.0736. The target factor is 2."
+            ]
+          ],
+          "project": [
+            "Deposit $2,000 for four years. A offers 6% simple interest. B offers 5.8% compounded annually. Neither charges fees. Create a yearly table or graph, identify the first whole year B overtakes A and recommend an option for a saver who may leave after one year. Investigate a one-time $15 withdrawal fee on B.",
+            "A adds $120 yearly. B multiplies by 1.058. Year 1 favors A by $4. Year 2 gives B $2,238.73 against $2,240. Year 3 gives B about $2,368.57 against $2,360. Year 4 gives B about $2,505.95 against $2,480. A $15 fee moves B’s lead to year 4. Credit a defensible choice tied to timing, consistent precision and a correctly applied fee."
+          ]
+        },
+        {
+          "title": "Borrowing and ownership",
+          "goal": "Read a credit statement, calculate a fixed payment and separate loan costs from ownership costs.",
+          "lessons": [
+            {
+              "title": "Where does a payment go?",
+              "idea": "The outstanding principal is the debt still unpaid. Interest is the cost of borrowing. In this monthly model, interest equals the starting balance B times the monthly rate r written as a decimal. A payment P first covers interest. The rest reduces principal. With no fees or purchases, the ending balance is B + rB − P.",
+              "example": "A $4,000 loan charges 1% monthly. A $100 payment covers $40 of interest and reduces principal by $60. The next month starts at $3,940, so interest falls to $39.40. Keeping the payment at $100 now pays off $60.60 of principal. Round each interest charge to cents.",
+              "table": [
+                [
+                  "Month",
+                  "Interest",
+                  "Principal paid",
+                  "Ending debt"
+                ],
+                [
+                  "1",
+                  "$40.00",
+                  "$60.00",
+                  "$3,940.00"
+                ],
+                [
+                  "2",
+                  "$39.40",
+                  "$60.60",
+                  "$3,879.40"
+                ],
+                [
+                  "3",
+                  "$38.79",
+                  "$61.21",
+                  "$3,818.19"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A $2,500 loan charges 1.2% monthly. How many dollars of the first $130 payment reduce principal?",
+                  "100",
+                  "Interest is 0.012 × $2,500 = $30. Subtract $30 from the $130 payment."
+                ],
+                [
+                  "A $70 payment reduces a loan by $46. If interest was exactly 1% of the starting balance, what was that balance in dollars?",
+                  "2400",
+                  "The interest charge was $24. Divide $24 by 0.01 to recover the starting balance."
+                ],
+                [
+                  "A $900 debt charges 2% monthly. If only $15 is paid and unpaid interest joins the debt, what is the new balance in dollars?",
+                  "903",
+                  "The charge is $18. The payment falls $3 short, so the balance rises by $3."
+                ]
+              ],
+              "teach": "Ask a learner who subtracts the whole payment from principal to place the interest on the timeline. Reconcile the payment split with the ending balance in two ways."
+            },
+            {
+              "title": "Can a payment plan keep up?",
+              "idea": "A revolving account allows new purchases while old debt remains. In this model, interest is added first, then purchases and a fee, then a payment. Change equals interest plus purchases plus fees minus payment. The sign of this change tells you whether the balance grows. Repeat the rule with each new opening balance.",
+              "example": "An account starts at $600 and charges 2% each month. Add a $5 fee and $40 in purchases at month end, then pay $50. The new balance is $600 + $12 + $5 + $40 − $50 = $607. The same payment buys less debt reduction next month because interest rises.",
+              "table": [
+                [
+                  "Month",
+                  "Starting debt",
+                  "Interest",
+                  "Ending debt"
+                ],
+                [
+                  "1",
+                  "$600",
+                  "$12",
+                  "$607"
+                ],
+                [
+                  "2",
+                  "$607",
+                  "$12.14",
+                  "$614.14"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With the same rate, fee and purchases, what payment in dollars keeps a $900 starting balance unchanged?",
+                  "63",
+                  "Interest of $18 plus the $5 fee and $40 in purchases totals $63."
+                ],
+                [
+                  "Starting at $600 with 2% interest and the $5 fee, what is the largest new purchase in dollars that allows a $20 debt reduction on a $65 payment?",
+                  "28",
+                  "The payment must cover $12 interest, $5 fee and $20 debt reduction. The remaining $28 can fund purchases."
+                ],
+                [
+                  "Start at $600, charge 2% monthly and pay $100 each month with no fees or purchases. What is the debt in dollars after two months?",
+                  "422.24",
+                  "First compute 600 × 1.02 − 100 = 512. Then apply the rule again to $512, yielding $422.24."
+                ]
+              ],
+              "teach": "If a class treats $50 paid as $50 less debt, have learners circle every term that makes the balance rise. Ask them to design a payment that exactly offsets those terms."
+            },
+            {
+              "title": "What payment clears the loan?",
+              "idea": "For a loan L, let g = 1 + r where r is the positive monthly rate. Each month multiply the balance by g and subtract payment P. After n payments the balance is Lgⁿ − P(1 + g + … + gⁿ⁻¹). Each earlier payment prevents more future interest. Multiply the sum by g and subtract the original sum to get gⁿ − 1. Setting the balance to zero gives P = Lr ÷ (1 − g⁻ⁿ).",
+              "example": "Borrow $10,000 at 1% per month for 12 months with no fees. Use g = 1.01. The level end-of-month payment is $100 ÷ (1 − 1.01⁻¹²) ≈ $888.49. Keep the payment unrounded to estimate total interest of 12P − $10,000 ≈ $661.85. Rounding actual payments can change the final one.",
+              "table": [
+                [
+                  "Payment date",
+                  "Value at month 3"
+                ],
+                [
+                  "End of month 1",
+                  "Pg²"
+                ],
+                [
+                  "End of month 2",
+                  "Pg"
+                ],
+                [
+                  "End of month 3",
+                  "P"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For two equal month-end payments, what is the first payment’s value at the second payment date in dollars if P = $200 and r = 2%?",
+                  "204",
+                  "The first payment avoids one month of interest. Multiply $200 by 1.02."
+                ],
+                [
+                  "Borrow $2,010 at 1% monthly. What equal payment in dollars clears the loan in two months? Round to cents.",
+                  "1020.10",
+                  "Use 2,010 × 1.01² ÷ (1 + 1.01) = 1,020.10. The first payment leaves $1,010."
+                ],
+                [
+                  "A $12,000 loan charges 0.5% monthly and lasts 36 months. Find the monthly payment in dollars to the nearest cent.",
+                  "365.06",
+                  "Compute 12,000 × 0.005 ÷ (1 − 1.005⁻³⁶) ≈ 365.06325. Keep all digits in the power."
+                ]
+              ],
+              "teach": "Ask why the final payment in the sum has no growth factor. If exponents are a barrier, expand two steps by hand and match terms to the dates before using the formula."
+            },
+            {
+              "title": "What does owning a home cost?",
+              "idea": "A down payment is the buyer’s initial contribution. A mortgage finances the rest of the purchase price. Equity is market value minus remaining mortgage debt. A principal payment increases equity dollar for dollar if the value stays fixed. Interest, taxes, insurance and repairs affect cash flow without directly reducing the debt.",
+              "example": "A $150,000 home with a $30,000 down payment leaves a $120,000 loan. At 0.5% monthly interest, the first $720 payment includes $600 interest and $120 principal. If the home’s value stays fixed, equity rises from $30,000 to $30,120. Add $250 monthly for taxes and insurance to budget $970.",
+              "table": [
+                [
+                  "Home value",
+                  "Debt after payment",
+                  "Equity"
+                ],
+                [
+                  "$140,000",
+                  "$119,880",
+                  "$20,120"
+                ],
+                [
+                  "$150,000",
+                  "$119,880",
+                  "$30,120"
+                ],
+                [
+                  "$160,000",
+                  "$119,880",
+                  "$40,120"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A home costs $180,000 with a 15% down payment. How many dollars are borrowed if no other costs are financed?",
+                  "153000",
+                  "The loan covers 85% of $180,000. The down payment is $27,000."
+                ],
+                [
+                  "After buying the home in the example, a $350 repair is due in month one. What is that month’s cash outflow in dollars, excluding the purchase itself?",
+                  "1320",
+                  "Add the $720 payment, $250 taxes and insurance, and $350 repair. The repair does not change the loan balance."
+                ],
+                [
+                  "A house sells for $165,000. Selling costs are 4% of the price and the remaining loan is $112,000. How many dollars remain for the owner?",
+                  "46400",
+                  "After selling costs, 96% of $165,000 remains. Subtract $112,000 from $158,400."
+                ]
+              ],
+              "teach": "When learners equate the payment with equity gained, ask them to label each dollar as interest or principal. Then hold the debt fixed and vary the sale price."
+            }
+          ],
+          "assessment": [
+            [
+              "At 1% monthly interest, a loan starts at $3,000. Two month-end payments are $230 each. What is the remaining balance in dollars?",
+              "2598",
+              "The first payment leaves $2,800. The next charge is $28. Subtract $230 from $2,828."
+            ],
+            [
+              "An account starts at $800, adds 1.5% interest, $37 purchases and a $4 fee, then takes a payment. What dollar payment ends at $770?",
+              "83",
+              "The balance grows to $853 before payment. Reducing it to $770 requires $83."
+            ],
+            [
+              "At a monthly rate of 2%, what principal in dollars can two month-end payments of $260.10 retire exactly?",
+              "505",
+              "At month two the payments offset $260.10 × 2.02. Divide by 1.02² to get $505."
+            ],
+            [
+              "A $200,000 home loses 8% of its value. Debt drops from $170,000 to $165,000. By how many dollars has equity fallen?",
+              "11000",
+              "Equity falls from $30,000 to $184,000 − $165,000 = $19,000. Principal payments offset part of the price loss."
+            ]
+          ],
+          "project": [
+            "A buyer borrows $120,000 at 0.5% monthly with no fees. Compare 180 and 360 monthly payments. The monthly limit for mortgage, tax and insurance is $1,300. Tax and insurance total $250 monthly. Compare total interest using unrounded payments and retest after a $100 monthly rise in taxes. Explain the trade-off.",
+            "The payments are about $1,012.63 and $719.46. Total interest is about $62,273 and $139,006 respectively. Both fit initially, but the shorter loan exceeds the revised limit. Credit correct time units, separate loan and housing costs, unrounded total-interest calculations and a recommendation weighing the payment cushion against total interest."
+          ]
+        },
+        {
+          "title": "Investments and uncertainty",
+          "goal": "Measure a return, combine changing values and examine what an average hides about risk.",
+          "lessons": [
+            {
+              "title": "What counts as a return?",
+              "idea": "A share represents a fraction of ownership. A dividend is a cash distribution to the owner. Total return measures gain relative to the money initially spent. Add sale proceeds and dividends, subtract fees and original cost, then divide the gain by original cost. Express that ratio as a percent to compare different-sized investments over the same interval.",
+              "example": "Buy 20 shares at $25 each for $500. Each pays a $1 dividend and later sells at $27. A $5 selling fee leaves $540 − $5 = $535 of proceeds. Add $20 dividends, then subtract $500. The $55 gain gives a return of 55 ÷ 500 = 11%.",
+              "table": [
+                [
+                  "Component",
+                  "Amount"
+                ],
+                [
+                  "Price change",
+                  "+$40"
+                ],
+                [
+                  "Dividends",
+                  "+$20"
+                ],
+                [
+                  "Selling fee",
+                  "−$5"
+                ],
+                [
+                  "Net gain",
+                  "+$55"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Buy 30 shares at $12 each. Sell for $11 per share after receiving a $0.40 dividend per share. With no fees, what is the signed gain in dollars?",
+                  "−18",
+                  "The price loss is $30. Dividends bring back $12. The total change is −$18."
+                ],
+                [
+                  "An investment costs $800, sells for $852 and pays $20 cash. With no fees, what is the total return as a percent?",
+                  "9",
+                  "Gain is $852 + $20 − $800 = $72. Divide by $800 and multiply by 100."
+                ],
+                [
+                  "Buy 10 shares at $35 each. Collect $8 total dividends and pay a $3 sale fee. What sale price per share in dollars gives exactly zero return?",
+                  "34.50",
+                  "Net cash beyond the sale is $5. Sales must cover $345 of the original $350. Divide by 10 shares."
+                ]
+              ],
+              "teach": "Ask whether a gain of $20 is larger than a gain of $10 in percentage terms. Collect examples with different starting amounts to make the missing denominator visible."
+            },
+            {
+              "title": "Why can equal gains and losses leave less?",
+              "idea": "Successive returns apply to changing amounts. Multiply by 1 + r for each signed decimal return r. An equal annual rate that would give the same ending value is called a compound annual growth rate. For two years, take the positive square root of the total factor and subtract 1. The ordinary average ignores the changing base.",
+              "example": "A $1,000 investment gains 20% and then loses 20%. The gain is $200. The loss is 20% of $1,200, or $240. The product 1.20 × 0.80 is 0.96, so the final value is $960. The equivalent steady annual rate is √0.96 − 1, about −2.02%.",
+              "table": [
+                [
+                  "Period",
+                  "Return",
+                  "Value"
+                ],
+                [
+                  "Start",
+                  "—",
+                  "$1,000"
+                ],
+                [
+                  "Year 1",
+                  "+20%",
+                  "$1,200"
+                ],
+                [
+                  "Year 2",
+                  "−20%",
+                  "$960"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Starting at $900, lose 20% and then gain 20%. What is the final value in dollars?",
+                  "864",
+                  "Multiply $900 by 0.80 and then 1.20. Without cash flows, reversing the order gives the same product."
+                ],
+                [
+                  "After a 20% decline, what percent gain on the reduced value restores the starting amount?",
+                  "25",
+                  "For every $100, $80 remains. Regaining $20 requires 20 ÷ 80 = 0.25."
+                ],
+                [
+                  "A balance rises from $500 to $605 in two years with no deposits. What constant annual percent return would match that change?",
+                  "10",
+                  "The two-year growth factor is 605 ÷ 500 = 1.21. The annual factor is √1.21 = 1.10."
+                ]
+              ],
+              "teach": "If a learner adds signed rates, ask for the amount that represents 1% in each year. Try a 50% decline and find the gain that reverses it before returning to 20%."
+            },
+            {
+              "title": "What risk survives a mix?",
+              "idea": "A portfolio is a collection of investments. A weight is the fraction of starting money placed in one holding. With no deposits or withdrawals, the portfolio return is the sum of each holding’s return times its weight. To measure expected return across scenarios, weight each scenario’s result by its probability. These are two different sets of weights.",
+              "example": "Split $1,000 into $600 in A and $400 in B. In a strong year, A gains 20% and B gains 5%. The combined gain is $120 + $20 = $140, or 14%. In a weak year, A loses 10% and B gains 5%. The combined loss is $40, or 4%. Suppose each outcome has probability one-half.",
+              "table": [
+                [
+                  "Scenario",
+                  "A return",
+                  "B return",
+                  "60% A and 40% B"
+                ],
+                [
+                  "Strong",
+                  "+20%",
+                  "+5%",
+                  "+14%"
+                ],
+                [
+                  "Weak",
+                  "−10%",
+                  "+5%",
+                  "−4%"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Use the two equally likely outcomes. What is the expected percent return of the mix?",
+                  "5",
+                  "Half of 14% plus half of −4% gives 5%. Neither outcome itself equals 5%."
+                ],
+                [
+                  "Using the same weak year, what percent of starting money must be in A to lose exactly 1% overall, with the rest in B?",
+                  "40",
+                  "If x is the fraction in A, solve −10x + 5(1 − x) = −1. Then 15x = 6 and x = 0.40."
+                ],
+                [
+                  "In a third scenario A loses 10% and B loses 5%. How many dollars does the original $1,000 mix lose?",
+                  "80",
+                  "A loses $60 and B loses $20. When both fall, splitting the holdings still leaves a loss."
+                ]
+              ],
+              "teach": "Keep investment weights across columns and scenario probabilities down rows. Ask for a dollar gain in one row before asking for an average across years."
+            }
+          ],
+          "assessment": [
+            [
+              "Buy 50 shares at $8. Receive $15 in total dividends and sell at $9 per share with a $5 sale fee. What is the return as a percent?",
+              "15",
+              "Net gain is $450 + $15 − $5 − $400 = $60. Divide by $400."
+            ],
+            [
+              "A $2,000 holding loses 25% then gains 30%. What is the signed overall percent return?",
+              "−2.5",
+              "Multiply 0.75 by 1.30 for a factor of 0.975. The holding ends at $1,950."
+            ],
+            [
+              "A fund ends at $1,331 after three years from $1,000. Without cash flows, what constant annual percent return matches this result?",
+              "10",
+              "The factor is 1.331. Since 1.10³ = 1.331, the annual rate is 10%."
+            ],
+            [
+              "A mix returns 12% with probability 0.7 and loses 8% otherwise. What is the expected gain in dollars on $2,500?",
+              "150",
+              "The weighted rate is 0.7 × 0.12 − 0.3 × 0.08 = 0.06. Multiply by $2,500."
+            ]
+          ],
+          "project": [
+            "A class fund starts at $5,000. In a strong year A gains 16% and B gains 2%. In a weak year A loses 12% and B gains 2%. Assume a 60% chance of a strong year. Compare mixes in 10 percentage point steps, allowing 0% to 100% in A. Maximize expected value while keeping the weak-year balance at least $4,750. What if the chance of a strong year falls to 40%?",
+            "At fraction x in A, the weak return is 2% − 14%x. The floor allows x ≤ 0.50. A’s expected return is 4.8%, above B’s 2%, so choose 50% in A. Expected balance is $5,170. With 40% strong years, A averages −0.8%, so all B wins in this model. Require correct probability weights, a floor check and sensitivity to the invented assumptions."
+          ]
+        },
+        {
+          "title": "Planning over many years",
+          "goal": "Connect saving, price changes and retirement withdrawals by keeping cash flows on one timeline.",
+          "lessons": [
+            {
+              "title": "How do repeated deposits grow?",
+              "idea": "A deposit made earlier earns interest for more periods. Suppose each period starts with a balance, earns interest at rate r and ends with a deposit D. Multiply the old balance by g = 1 + r and add D. From zero, n deposits grow to D(1 + g + … + gⁿ⁻¹). For positive r, multiplying the sum by g and subtracting the original gives the shorter expression D(gⁿ − 1) ÷ r.",
+              "example": "Deposit $100 at the end of each month into an empty account earning 1% monthly. The first three deposits grow to $100(1.01² + 1.01 + 1) = $303.01. After 12 deposits the balance is $100(1.01¹² − 1) ÷ 0.01 ≈ $1,268.25. Of this, $1,200 came from deposits.",
+              "table": [
+                [
+                  "Month",
+                  "Opening",
+                  "Interest",
+                  "After deposit"
+                ],
+                [
+                  "1",
+                  "$0",
+                  "$0",
+                  "$100"
+                ],
+                [
+                  "2",
+                  "$100",
+                  "$1",
+                  "$201"
+                ],
+                [
+                  "3",
+                  "$201",
+                  "$2.01",
+                  "$303.01"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Starting at zero, deposit $200 at each year’s end for three years. At 5% annual growth, what is the final balance in dollars?",
+                  "630.50",
+                  "The balances are $200, $410 and $630.50. The final deposit has no time to earn interest."
+                ],
+                [
+                  "Two equal year-end deposits grow to $615 after the second deposit at 5% annual interest. From zero, how many dollars was each deposit?",
+                  "300",
+                  "Only the first deposit grows. Solve 1.05D + D = 615, giving D = 300."
+                ],
+                [
+                  "From zero, deposit $100 at the start of each month for three months. At 1% monthly, what is the balance after month three in dollars to cents?",
+                  "306.04",
+                  "Every deposit earns one extra month compared with $303.01 in the example. Multiply by 1.01 for $306.0401."
+                ]
+              ],
+              "teach": "Ask students to put a dot at each deposit and count the intervals to the final date. If all deposits get the same exponent, compare the first dot with the last."
+            },
+            {
+              "title": "What can the balance buy?",
+              "idea": "Inflation is a rise in the overall price level. Model the cost of a fixed basket by multiplying by a price factor each year. To express future money in today’s purchasing power, divide by the accumulated price factor. For a year of growth r and inflation i, the real return is (1 + r) ÷ (1 + i) − 1.",
+              "example": "A basket costs $100 today and $105 next year. A $1,000 balance grows 8% to $1,080. It now buys 1,080 ÷ 105 ≈ 10.286 baskets compared with 10 today. The real gain is about 2.86%. Subtracting 5% from 8% gives a rough estimate because the new price is the divisor.",
+              "table": [
+                [
+                  "Date",
+                  "Basket cost",
+                  "Balance",
+                  "Baskets affordable"
+                ],
+                [
+                  "Today",
+                  "$100",
+                  "$1,000",
+                  "10"
+                ],
+                [
+                  "Next year",
+                  "$105",
+                  "$1,080",
+                  "About 10.286"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A basket costs $300 today. With prices rising 3% annually, what is its cost in dollars after two years?",
+                  "318.27",
+                  "Multiply $300 by 1.03 twice. Price increases build on earlier increases."
+                ],
+                [
+                  "Prices rise 4% in a year. What is the value of $2,080 next year in today’s dollars?",
+                  "2000",
+                  "Each dollar of today’s basket costs $1.04 next year. Divide 2,080 by 1.04."
+                ],
+                [
+                  "Savings rise 5% while prices rise 8%. What is the signed real percent return? Round to two decimal places.",
+                  "−2.78",
+                  "The real factor is 1.05 ÷ 1.08 ≈ 0.972222. Subtract 1 before multiplying by 100."
+                ]
+              ],
+              "teach": "If learners report a 5% gain without mentioning prices, ask how many identical baskets they could buy at each date. Have them identify the units on both sides of the division."
+            },
+            {
+              "title": "How far does the match go?",
+              "idea": "A contribution is money placed in a savings plan. In a matching plan, an employer adds money according to the employee’s contribution. A cap limits the amount eligible for matching. Apply the match rate only to the eligible dollars. Above the cap, contributions can still add to the balance even when the employer’s amount stops rising.",
+              "example": "A worker earns $4,000 monthly. The plan adds 50 cents per dollar contributed on the first 6% of monthly pay. The eligible cap is $240. Saving $320 therefore brings a match of 0.50 × $240 = $120, making the monthly deposit $440. Assume immediate ownership and no fees.",
+              "table": [
+                [
+                  "Worker saves",
+                  "Eligible amount",
+                  "Match",
+                  "Total deposit"
+                ],
+                [
+                  "$100",
+                  "$100",
+                  "$50",
+                  "$150"
+                ],
+                [
+                  "$240",
+                  "$240",
+                  "$120",
+                  "$360"
+                ],
+                [
+                  "$320",
+                  "$240",
+                  "$120",
+                  "$440"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Under the same plan, how many dollars must the employee contribute monthly for a total deposit of $300?",
+                  "200",
+                  "Below the cap, total deposit is 1.5 times the worker contribution. Divide $300 by 1.5 and confirm $200 is eligible."
+                ],
+                [
+                  "Under the same plan, how many dollars must the employee contribute for a total monthly deposit of $500?",
+                  "380",
+                  "At the cap the total is $360. Above that point the match stays at $120. Subtract $120 from $500."
+                ],
+                [
+                  "A plan matches 25% of contributions up to the first 8% of a $3,000 monthly salary. What is the maximum annual match in dollars for 12 months?",
+                  "720",
+                  "The eligible amount is $240 per month. The match reaches $60 monthly, or $720 over the year."
+                ]
+              ],
+              "teach": "If a student uses 6% as the match rate, ask which quantity 6% multiplies and which quantity 50% multiplies. Sketch the two slopes of total deposits against worker savings."
+            },
+            {
+              "title": "Does the order of returns matter?",
+              "idea": "A retirement withdrawal removes money from an account. If money grows first, multiply the starting balance by that year’s factor and subtract the withdrawal. A loss early in retirement can force withdrawals from a smaller balance, leaving less for the next recovery. With no deposits or withdrawals, the same growth factors could be multiplied in either order.",
+              "example": "Start with $10,000 and withdraw $1,000 at each year’s end. A 20% gain then a 20% loss leaves $11,000 after the first withdrawal and $7,800 after the second. Reverse the returns and the balances are $7,000 and $7,400. The same two rates and withdrawals leave a $400 difference.",
+              "table": [
+                [
+                  "Return order",
+                  "After year 1",
+                  "After year 2"
+                ],
+                [
+                  "+20%, then −20%",
+                  "$11,000",
+                  "$7,800"
+                ],
+                [
+                  "−20%, then +20%",
+                  "$7,000",
+                  "$7,400"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With no withdrawals, how many dollars remain after either sequence of returns in the example?",
+                  "9600",
+                  "Multiply $10,000 by 1.20 and 0.80. Multiplication gives the same product in either order."
+                ],
+                [
+                  "An account starts with $12,000 and earns 2% each year. Withdraw $2,400 at each year’s end. What is the balance after two years in dollars?",
+                  "7636.80",
+                  "After year one, $12,240 − $2,400 = $9,840. Year two gives $9,840 × 1.02 − $2,400 = $7,636.80."
+                ],
+                [
+                  "At 4% growth each year, what annual withdrawal in dollars at year end keeps a $25,000 balance constant in this model?",
+                  "1000",
+                  "Growth is $1,000 in one year. Removing exactly the growth restores the original balance. This assumes the same rate every year."
+                ]
+              ],
+              "teach": "If students expect equal balances in the two scenarios, follow just the first $1,000 withdrawn. Ask what it would have grown or shrunk to during the second year."
+            }
+          ],
+          "assessment": [
+            [
+              "A $2,500 monthly salary earns a match of 50% on contributions up to 4% of salary. If the worker saves $150, what total monthly deposit results in dollars?",
+              "200",
+              "Only $100 qualifies for the match, so the employer adds $50 to the $150 contribution."
+            ],
+            [
+              "Starting with zero, save $200 at each year’s end at 5% annual growth. How much interest in dollars has accumulated after three deposits?",
+              "30.50",
+              "The final balance is $630.50. Subtract $600 in deposits to isolate the earnings."
+            ],
+            [
+              "A retirement budget is $50,000 in today’s dollars. At 3% inflation each year, what dollar amount buys the same basket in three years? Round to cents.",
+              "54636.35",
+              "Multiply $50,000 by 1.03³. Prices rise each year on the new base."
+            ],
+            [
+              "Start with $8,000. Withdraw $500 after each year’s growth. How much higher in dollars is the ending value for +10%, −10% than for −10%, +10%?",
+              "100",
+              "The first path gives $8,300 then $6,970. The second gives $6,700 then $6,870. Subtract to find $100."
+            ]
+          ],
+          "project": [
+            "Two savers start with zero. One deposits $3,000 at each year’s end for years 1–10. The other does so for years 11–20. Both earn 5% annually for 20 years. Compare their balances at year 20 and find the later saver’s annual deposit needed to match the earlier saver. Test the conclusion with a zero rate. Identify one limitation of the model.",
+            "Ten deposits at 5% grow to about $37,733.68. The early saver’s money then grows ten more years to about $61,464.18. Matching it takes $3,000 × 1.05¹⁰ ≈ $4,886.68 annually for the late saver. At zero growth both end with $30,000. Require a timeline, consistent deposit timing, a justified comparison and a limitation such as uncertain rates or purchasing power."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1935 @@
+{
+  "title": "Precalculus",
+  "intro": "Start with Algebra II skills in factoring, solving equations and graphing lines, and the geometry of right triangles. First use functions to model growth, motion and cycles. Then use those models to solve for angles, positions and rates of change. Keep exact values until a question asks for rounding.",
+  "semesters": [
+    {
+      "title": "Functions, growth and cycles",
+      "units": [
+        {
+          "title": "Functions as rules",
+          "goal": "Read a formula as a process. Decide which inputs it accepts, predict how its graph moves and undo its steps when possible.",
+          "lessons": [
+            {
+              "title": "Which inputs make sense?",
+              "idea": "A function assigns one output to each allowed input. Write f(3) for the output when the input is 3. The set of allowed inputs is the domain. The outputs they produce form the range. For real values, a square root needs a nonnegative input and division needs a nonzero divisor. A situation can narrow the domain further.",
+              "example": "A garden has 20 m of fencing around a rectangle. For width w, the length is 10 − w since opposite sides match. Its area is A(w) = w(10 − w). Both sides must be positive, so 0 < w < 10. Writing A(w) = 25 − (w − 5)² shows the largest area is 25 m², attained at width 5 m.",
+              "table": [
+                [
+                  "Width (m)",
+                  "Length (m)",
+                  "Area (m²)"
+                ],
+                [
+                  "1",
+                  "9",
+                  "9"
+                ],
+                [
+                  "3",
+                  "7",
+                  "21"
+                ],
+                [
+                  "5",
+                  "5",
+                  "25"
+                ],
+                [
+                  "7",
+                  "3",
+                  "21"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the smallest real input for f(x) = √(3x − 12).",
+                  "4",
+                  "The expression under the root must be at least zero. Solve 3x − 12 ≥ 0 to get x ≥ 4."
+                ],
+                [
+                  "For g(x) = 1/√(x − 6), is x = 6 allowed? Answer yes or no.",
+                  "no",
+                  "The square root exists at 6 but equals zero. It is in the denominator, so x must exceed 6."
+                ],
+                [
+                  "A rectangle has perimeter 28 m. What is its largest possible area in m²?",
+                  "49",
+                  "The sides sum to 14. Their product w(14 − w) equals 49 − (w − 7)², which reaches 49 when w = 7."
+                ]
+              ],
+              "teach": "If students exclude a zero under every square root, pair √x with 1/√x. Ask them to compute both at zero and name the first operation that fails."
+            },
+            {
+              "title": "Moving a graph",
+              "idea": "A graph records each input and its output as a point. To locate a familiar point after a rule changes, ask what input makes the inside expression equal the old input. In g(x) = 2f(x − 3) + 1, an old input of 4 needs x = 7. The output doubles and then increases by 1. This tracks points even when the shape is unfamiliar.",
+              "example": "Start with f(x) = √x. Graph g(x) = 5 − 2√(x + 1). For the old input 0, solve x + 1 = 0, giving the new endpoint (−1, 5). For old input 4, x = 3 and the output becomes 5 − 2(2) = 1. As x increases, the square root increases, so the new graph falls.",
+              "table": [
+                [
+                  "Old point",
+                  "New input",
+                  "New point"
+                ],
+                [
+                  "(0, 0)",
+                  "−1",
+                  "(−1, 5)"
+                ],
+                [
+                  "(1, 1)",
+                  "0",
+                  "(0, 3)"
+                ],
+                [
+                  "(4, 2)",
+                  "3",
+                  "(3, 1)"
+                ],
+                [
+                  "(9, 3)",
+                  "8",
+                  "(8, −1)"
+                ]
+              ],
+              "tasks": [
+                [
+                  "If f(6) = 5, find g(2) for g(x) = 3f(x + 4) − 7.",
+                  "8",
+                  "The inside input is 2 + 4 = 6. Replace f(6) with 5, then compute 3(5) − 7."
+                ],
+                [
+                  "The graph of f contains (8, 3). For g(x) = f(2x − 4), which new input corresponds to that point?",
+                  "6",
+                  "To preserve the old input, solve 2x − 4 = 8. Add 4 and divide by 2."
+                ],
+                [
+                  "What is the greatest value of h(x) = 7 − 3(x + 2)² for real x?",
+                  "7",
+                  "The square is at least zero. At x = −2 the square vanishes and h reaches 7."
+                ]
+              ],
+              "teach": "When a shift goes the wrong way, choose a point with a known output and have the student solve for its new input. Check by substitution before drawing."
+            },
+            {
+              "title": "Linking two rules",
+              "idea": "Using the output of one function as the input of another is composition. In g(f(x)), apply f first. Both steps must work. The input x must be allowed by f, and the answer f(x) must be allowed by g. Changing the order can change both the answer and the domain.",
+              "example": "A print shop charges 0.20 dollars per page plus 3 dollars per order. A coupon takes 10% off the entire bill. For 40 pages the bill is 0.20(40) + 3 = 11 dollars. Pay 0.90(11) = 9.90 dollars. Discounting the pages before adding 3 dollars would miss the discount on the order fee.",
+              "table": [
+                [
+                  "Pages",
+                  "Before coupon ($)",
+                  "After coupon ($)"
+                ],
+                [
+                  "10",
+                  "5.00",
+                  "4.50"
+                ],
+                [
+                  "40",
+                  "11.00",
+                  "9.90"
+                ],
+                [
+                  "100",
+                  "23.00",
+                  "20.70"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Let f(x) = x + 2 and g(x) = x². Find g(f(3)) − f(g(3)).",
+                  "14",
+                  "First square 3 + 2 to get 25. In the other order add 2 to 9 to get 11. Subtract."
+                ],
+                [
+                  "If f(x) = 3 − x and g(x) = √x, what is the largest input for g(f(x))?",
+                  "3",
+                  "The square root requires 3 − x ≥ 0, which gives x ≤ 3."
+                ],
+                [
+                  "A tank holds 60 L. Every hour, 10% of its contents drains away and then 4 L enters. How many liters remain after two hours?",
+                  "56.2",
+                  "One hour changes x liters to 0.9x + 4. The first hour gives 58 L. The second gives 0.9(58) + 4 = 56.2 L."
+                ]
+              ],
+              "teach": "If students multiply f and g, draw two boxes and label the arrow between them with its units. Ask what quantity the second rule needs as input."
+            },
+            {
+              "title": "Reversing a function",
+              "idea": "An inverse function recovers the original input from an output. This works only if no two allowed inputs share the same output. A horizontal line then meets the graph at most once. Write f⁻¹ for this inverse. It swaps the roles of input and output, reflecting points across the line y = x.",
+              "example": "For f(x) = (x − 2)², both 1 and 3 give 1. Restrict the inputs to x ≥ 2 so the value of x − 2 cannot be negative. To recover x from y = (x − 2)², take the nonnegative root and add 2. Thus f⁻¹(y) = 2 + √y for y ≥ 0. Check f⁻¹(9) = 5 and f(5) = 9.",
+              "table": [
+                [
+                  "x ≥ 2",
+                  "f(x)",
+                  "f⁻¹(f(x))"
+                ],
+                [
+                  "2",
+                  "0",
+                  "2"
+                ],
+                [
+                  "3",
+                  "1",
+                  "3"
+                ],
+                [
+                  "5",
+                  "9",
+                  "5"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For f(x) = 4x − 3, find f⁻¹(21).",
+                  "6",
+                  "Solve 4x − 3 = 21. Adding 3 and dividing by 4 reverses the two steps."
+                ],
+                [
+                  "For h(x) = (x − 2)² restricted to x ≤ 2, find h⁻¹(16).",
+                  "−2",
+                  "The restriction makes x − 2 nonpositive, so x − 2 = −4. The other root gives 6, outside the domain."
+                ],
+                [
+                  "For g(x) = 7 − √(x + 1), find the largest input allowed by g⁻¹.",
+                  "7",
+                  "The inverse takes outputs of g. Subtracting a nonnegative root gives at most 7, attained at x = −1."
+                ]
+              ],
+              "teach": "Ask for the original input when a machine outputs 9. Contrast the answer with one ninth. Use two points at the same height to motivate a restriction."
+            }
+          ],
+          "assessment": [
+            [
+              "A rectangular pen uses a wall as one side. The other three sides use 36 m of fence. Find the greatest area in m².",
+              "162",
+              "With two equal sides x, the third is 36 − 2x. Area is 162 − 2(x − 9)². It reaches 162 at x = 9."
+            ],
+            [
+              "If f(5) = −3 and h(x) = 4 − 2f(3x − 1), find h(2).",
+              "10",
+              "At x = 2, the inside is 5. The output is 4 − 2(−3) = 10."
+            ],
+            [
+              "For f(x) = √(2x − 1) and g(x) = 1/(x − 5), which x makes f defined but g(f(x)) undefined?",
+              "13",
+              "Set √(2x − 1) = 5 to make the denominator zero. Squaring gives 2x − 1 = 25. Check x = 13."
+            ],
+            [
+              "A sensor displays y = 4 − (x − 1)² for x ≥ 1. Which input produced −21?",
+              "6",
+              "Solve (x − 1)² = 25. Only 6 lies in the specified domain."
+            ]
+          ],
+          "project": [
+            "A shop takes 20% off a purchase, then subtracts a 6 dollar voucher. A rival reverses the order. Both accept original prices from 10 through 100 dollars. Give a shopper a recommendation valid for every such price, then recover the original price from a final bill of 34 dollars at each shop.",
+            "At price p, the first total is 0.8p − 6 and the second is 0.8p − 4.8. The first saves 1.20 dollars throughout the interval. The original prices are 50 and 48.50 dollars. Credit both rules, a comparison covering the full interval, and substitution checks for the recovered inputs."
+          ]
+        },
+        {
+          "title": "Polynomials and ratios",
+          "goal": "Predict the behavior of a graph near its zeros, near excluded inputs and far from the origin.",
+          "lessons": [
+            {
+              "title": "Zeros and repeated factors",
+              "idea": "A polynomial is a sum of terms such as 3x², −5x and 7, using whole-number powers of x. A zero is an input that makes the sum zero. Factoring rewrites a polynomial as a product. A factor changes the product's sign as it crosses zero if it occurs an odd number of times. An even number of copies keeps the sign unchanged.",
+              "example": "For p(x) = (x + 1)²(x − 2), the factor x + 1 occurs twice. At −1 the graph touches the axis from below because the square stays nonnegative and x − 2 stays negative nearby. At 2 it crosses upward. For large positive or negative x, the leading term x³ sets the direction of the graph.",
+              "table": [
+                [
+                  "x",
+                  "(x + 1)²",
+                  "x − 2",
+                  "p(x)"
+                ],
+                [
+                  "−2",
+                  "1",
+                  "−4",
+                  "−4"
+                ],
+                [
+                  "−1",
+                  "0",
+                  "−3",
+                  "0"
+                ],
+                [
+                  "0",
+                  "1",
+                  "−2",
+                  "−2"
+                ],
+                [
+                  "2",
+                  "9",
+                  "0",
+                  "0"
+                ],
+                [
+                  "3",
+                  "16",
+                  "1",
+                  "16"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At which input does (x − 4)²(x + 3) cross the horizontal axis?",
+                  "−3",
+                  "The factor x + 3 occurs once. At 4 the repeated factor only touches zero."
+                ],
+                [
+                  "Find a so p(x) = a(x + 2)(x − 1)² passes through (0, 8).",
+                  "4",
+                  "Substitute x = 0 to get 2a = 8. Divide by 2."
+                ],
+                [
+                  "As x becomes very negative, does −2x⁴ + 7x³ − 1 rise or fall without bound?",
+                  "fall",
+                  "The fourth power is positive and grows faster than the lower powers. Its coefficient is negative."
+                ]
+              ],
+              "teach": "If a sketch crosses at every root, cover all factors except the repeated one. Compare signs on either side and uncover the factors one at a time."
+            },
+            {
+              "title": "Finding a factor from a value",
+              "idea": "Dividing a polynomial p(x) by x − a gives a quotient q(x) and a constant remainder r. This means p(x) = (x − a)q(x) + r. Substituting a leaves only r. So testing whether p(a) equals zero tells you whether x − a divides the polynomial exactly. This is the factor theorem.",
+              "example": "Factor p(x) = x³ − 2x² − 5x + 6. Since p(1) = 1 − 2 − 5 + 6 = 0, divide by x − 1. The first term x² removes x³, leaving −x² − 5x + 6. Subtract −x(x − 1) to leave −6x + 6. The last term is −6, giving quotient x² − x − 6 = (x − 3)(x + 2).",
+              "table": [
+                [
+                  "Quotient term",
+                  "Subtract",
+                  "Left over"
+                ],
+                [
+                  "x²",
+                  "x³ − x²",
+                  "−x² − 5x + 6"
+                ],
+                [
+                  "−x",
+                  "−x² + x",
+                  "−6x + 6"
+                ],
+                [
+                  "−6",
+                  "−6x + 6",
+                  "0"
+                ]
+              ],
+              "tasks": [
+                [
+                  "What remainder does x³ − 4x + 1 leave on division by x + 2?",
+                  "1",
+                  "The divisor vanishes at −2. Evaluate −8 + 8 + 1."
+                ],
+                [
+                  "Find k so x − 3 divides x³ + kx + 6 exactly.",
+                  "−11",
+                  "Set 27 + 3k + 6 equal to zero and solve for k."
+                ],
+                [
+                  "One zero of x³ − 4x² + x + 6 is 2. What is its largest real zero?",
+                  "3",
+                  "Divide by x − 2 to get x² − 2x − 3 = (x − 3)(x + 1). The zeros are −1, 2 and 3."
+                ]
+              ],
+              "teach": "If a student tests 2 for a divisor x + 2, ask which substitution makes the divisor zero. Have them check the division by multiplying back."
+            },
+            {
+              "title": "Roots beyond the real line",
+              "idea": "No real number squares to −1. Define the imaginary unit i by i² = −1. A complex number a + bi combines real numbers a and b. Its conjugate a − bi reverses the sign of the imaginary part. Their product a² + b² is real. This makes conjugates useful for factoring and dividing.",
+              "example": "Solve x² − 6x + 13 = 0 by completing the square. Subtract 13 and add 9 to both sides to get (x − 3)² = −4. Both 2i and −2i square to −4. The roots are 3 + 2i and 3 − 2i. Their sum is 6, the opposite of the linear coefficient −6. Their product is 13, the constant term.",
+              "table": [
+                [
+                  "Number z",
+                  "Conjugate",
+                  "Product"
+                ],
+                [
+                  "2 + i",
+                  "2 − i",
+                  "5"
+                ],
+                [
+                  "3 − 2i",
+                  "3 + 2i",
+                  "13"
+                ],
+                [
+                  "−1 + 4i",
+                  "−1 − 4i",
+                  "17"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Compute (2 + 3i)(2 − 3i).",
+                  "13",
+                  "The middle terms cancel and −9i² becomes 9. Add 4."
+                ],
+                [
+                  "What is the positive imaginary coefficient b of a root a + bi of x² + 4x + 13 = 0?",
+                  "3",
+                  "Complete the square to get (x + 2)² = −9. The roots are −2 ± 3i."
+                ],
+                [
+                  "Find the real part of 10/(1 − 2i).",
+                  "2",
+                  "Multiply numerator and denominator by 1 + 2i. The result is (10 + 20i)/5 = 2 + 4i."
+                ]
+              ],
+              "teach": "If students report no solutions, identify the number system. Contrast a graph with no real intercepts and a pair of complex roots verified by substitution."
+            },
+            {
+              "title": "Holes and asymptotes",
+              "idea": "A rational function is a quotient of polynomials. Exclude every input that makes the original denominator zero. If all copies of a denominator factor cancel, its forbidden input leaves a hole. An uncanceled denominator zero gives a vertical asymptote, a line the graph approaches as its values grow without bound.",
+              "example": "Consider f(x) = (x² − 1)/[(x − 1)(x − 2)]. Exclude 1 and 2. Cancel x − 1 to get (x + 1)/(x − 2). At 1 the simplified rule gives −2, locating the hole. Divide to get 1 + 3/(x − 2). Near 2 the fraction grows in magnitude. Far from 2 it shrinks, so y = 1 is a horizontal asymptote.",
+              "table": [
+                [
+                  "x",
+                  "Original f(x)"
+                ],
+                [
+                  "1",
+                  "undefined"
+                ],
+                [
+                  "1.9",
+                  "−29"
+                ],
+                [
+                  "2.1",
+                  "31"
+                ],
+                [
+                  "32",
+                  "1.1"
+                ],
+                [
+                  "302",
+                  "1.01"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the y-coordinate of the hole in (x² − 16)/(x + 4).",
+                  "−8",
+                  "The missing input is −4. The simplified rule x − 4 would give −8."
+                ],
+                [
+                  "Find the x-coordinate of the vertical asymptote of (x − 3)/(x − 3)².",
+                  "3",
+                  "One copy of x − 3 stays in the denominator. The function equals 1/(x − 3) for x ≠ 3."
+                ],
+                [
+                  "For g(x) = (4x + 9)/(2x − 1), which value does g approach as x grows without bound?",
+                  "2",
+                  "Rewrite g(x) as 2 + 11/(2x − 1). The added fraction shrinks toward zero."
+                ]
+              ],
+              "teach": "If students draw a solid point at a hole, have them evaluate the original quotient there. Ask how the simplified formula still predicts the height nearby."
+            }
+          ],
+          "assessment": [
+            [
+              "A cubic p has a double zero at −2 and a single zero at 1. If p(0) = 8, find p(2).",
+              "−32",
+              "Write p(x) = a(x + 2)²(x − 1). Then −4a = 8, so a = −2 and p(2) = −2(16)(1)."
+            ],
+            [
+              "Find the remainder when (x − 1)³ + 2x is divided by x + 1.",
+              "−10",
+              "Evaluate at −1. The cube contributes −8 and the linear term adds −2."
+            ],
+            [
+              "A monic quadratic has roots 4 + 3i and 4 − 3i. Monic means leading coefficient 1. Find the constant term.",
+              "25",
+              "Multiply the conjugates to get 4² + 3² = 25."
+            ],
+            [
+              "For h(x) = (2x² − 8)/(x² − x − 2), find the height of the hole.",
+              "8/3",
+              "Cancel x − 2 to get 2(x + 2)/(x + 1). At 2 the missing height is 8/3."
+            ]
+          ],
+          "project": [
+            "Make an open box by cutting equal squares from the corners of a 20 cm by 14 cm sheet and folding up the sides. Test all positive whole-centimeter cuts that leave a box. Recommend a cut and explain why this test cannot certify the best fractional cut.",
+            "For cut x the volume is x(20 − 2x)(14 − 2x) cm³. At 1 through 6 cm the volumes are 216, 320, 336, 288, 200 and 96. Choose 3 cm. Credit a labeled model, domain, full comparison and a test between integers. At 2.7 cm the volume is 339.012 cm³."
+          ]
+        },
+        {
+          "title": "Growth, inverses and sums",
+          "goal": "Choose models from patterns of change, recover unknown times and total a sequence of payments or deposits.",
+          "lessons": [
+            {
+              "title": "Equal steps, equal factors",
+              "idea": "Compare outputs at equally spaced inputs. A linear rule adds a fixed amount at each step. An exponential rule multiplies by a positive fixed factor. For a starting amount A and factor b, write A · bⁿ after n steps. A 12% decrease leaves 88% each time, so its factor is 0.88.",
+              "example": "A culture grows from 80 cells to 180 in two hours at a constant hourly factor. Divide 180 by 80 to get 2.25 for two hours. The positive number whose square is 2.25 is 1.5. Each hour therefore brings 50% growth. After three hours the model gives 180 × 1.5 = 270 cells.",
+              "table": [
+                [
+                  "Hour",
+                  "Add 50 each hour",
+                  "Multiply by 1.5"
+                ],
+                [
+                  "0",
+                  "80",
+                  "80"
+                ],
+                [
+                  "1",
+                  "130",
+                  "120"
+                ],
+                [
+                  "2",
+                  "180",
+                  "180"
+                ],
+                [
+                  "3",
+                  "230",
+                  "270"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A value starts at 500 and falls 20% each year. What is its value after three years?",
+                  "256",
+                  "Multiply by 0.8 three times to get 400, 320 and 256."
+                ],
+                [
+                  "A population grows ninefold in four years at a constant factor. What is its two-year factor?",
+                  "3",
+                  "Two equal two-year factors multiply to 9. Choose the positive square root."
+                ],
+                [
+                  "At equally spaced times the readings are 12, 18 and 27. Extend the constant-factor pattern by one step.",
+                  "40.5",
+                  "The two ratios are both 1.5, so multiply 27 by 1.5."
+                ]
+              ],
+              "teach": "If students assume two matching points settle the model, compare both columns at hour 2. Ask which extra measurement would distinguish the rules."
+            },
+            {
+              "title": "Logarithms recover time",
+              "idea": "A logarithm asks which power gives a number. Write log₂(8) = 3 because 2³ = 8. A logarithm to base b gives the exponent needed to turn b into the requested number. Use a positive base other than 1 and a positive input. Each allowed output of the exponential function corresponds to one exponent, so the two operations undo each other.",
+              "example": "A population starts at 300 and doubles every 5 days. When does it reach 2400? The number of doubling periods is t/5 after t days. Divide 2400 by 300 to get 8. The exponent t/5 must give 8 when used as a power of 2. Since log₂(8) = 3, three periods take 15 days.",
+              "table": [
+                [
+                  "Exponent",
+                  "Power of 2",
+                  "Log base 2"
+                ],
+                [
+                  "−2",
+                  "1/4",
+                  "−2"
+                ],
+                [
+                  "−1",
+                  "1/2",
+                  "−1"
+                ],
+                [
+                  "0",
+                  "1",
+                  "0"
+                ],
+                [
+                  "3",
+                  "8",
+                  "3"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find log₃(1/27).",
+                  "−3",
+                  "Since 3³ = 27, the reciprocal 1/27 is 3 raised to −3."
+                ],
+                [
+                  "Solve 5^(2x − 1) = 125 for x. The ^ symbol raises 5 to the power in parentheses.",
+                  "2",
+                  "Write 125 as 5³. Equate exponents to get 2x − 1 = 3."
+                ],
+                [
+                  "A sample halves every 8 days. How many days does it take to fall from 160 g to 5 g?",
+                  "40",
+                  "The ratio 5/160 equals 1/32. Five halvings take 5 × 8 days."
+                ]
+              ],
+              "teach": "Have students translate each logarithm into a power before computing. If a negative answer looks impossible, compare a positive fraction with its reciprocal."
+            },
+            {
+              "title": "Combining logarithms",
+              "idea": "Multiplying powers of the same base adds their exponents. That is why the logarithm of a product is the sum of the logarithms. Division gives a difference and raising a positive number to a power multiplies its logarithm by that power. These rules require positive inputs. A sum inside a logarithm does not split.",
+              "example": "Solve log₂(x) + log₂(x − 2) = 3. Both inputs must be positive, so x > 2. Combine the logs to get log₂(x(x − 2)) = 3. Rewrite as x² − 2x = 8. Factoring gives (x − 4)(x + 2) = 0. Only 4 works. Check log₂(4) + log₂(2) = 2 + 1.",
+              "table": [
+                [
+                  "x",
+                  "x − 2",
+                  "Product",
+                  "Allowed?"
+                ],
+                [
+                  "−2",
+                  "−4",
+                  "8",
+                  "no"
+                ],
+                [
+                  "4",
+                  "2",
+                  "8",
+                  "yes"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Evaluate log₃(54) − log₃(2).",
+                  "3",
+                  "Divide the inputs. The quotient is 27, which is 3³."
+                ],
+                [
+                  "Solve log₂(x + 1) + log₂(x − 1) = 3.",
+                  "3",
+                  "The domain is x > 1. The product x² − 1 must equal 8, so keep only the positive root 3."
+                ],
+                [
+                  "Solve 3ˣ = 20. Use a calculator and round x to the nearest hundredth.",
+                  "2.73",
+                  "Take base-10 logs on both sides. Then x log(3) = log(20), so x = log(20)/log(3) ≈ 2.7268."
+                ]
+              ],
+              "teach": "When both roots survive the combined product equation, return to each original input. Ask why the product of two negatives can conceal a domain error."
+            },
+            {
+              "title": "A sum with a repeating ratio",
+              "idea": "A geometric sequence multiplies by the same factor r each step. A series adds its terms. Multiply the sum by r and every term moves one place. Subtract the two sums and the shared terms cancel. For n terms starting at a, this gives (1 − r)S = a(1 − rⁿ). If r = 1, just add n copies of a.",
+              "example": "Deposit 100 dollars at the end of each year for three years into an account growing 5% annually. At the last deposit the first has grown twice, the second once and the third has just arrived. The total is 100(1.05)² + 100(1.05) + 100 = 315.25 dollars.",
+              "table": [
+                [
+                  "Deposit",
+                  "Years growing",
+                  "Final dollars"
+                ],
+                [
+                  "First",
+                  "2",
+                  "110.25"
+                ],
+                [
+                  "Second",
+                  "1",
+                  "105.00"
+                ],
+                [
+                  "Third",
+                  "0",
+                  "100.00"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the total of six terms starting at 3 and doubling each time.",
+                  "189",
+                  "Multiply 3 by (2⁶ − 1)/(2 − 1) to get 3 × 63."
+                ],
+                [
+                  "A painter covers 40 m² on day one. Each day after that, the painter covers half the area of the preceding day. What total area in m² is covered in four days?",
+                  "75",
+                  "The areas are 40, 20, 10 and 5. Their sum is 75."
+                ],
+                [
+                  "Deposit 50 dollars at the start of each of three years with 10% annual growth. How many dollars are there at the end of year three?",
+                  "182.05",
+                  "Each deposit earns at least one year of growth. Add 50(1.1)³ + 50(1.1)² + 50(1.1)."
+                ]
+              ],
+              "teach": "When a sum has an extra growth factor, have the student mark deposits and interest dates on a timeline. Count the growth intervals for each deposit."
+            }
+          ],
+          "assessment": [
+            [
+              "A quantity is 18 at time 2 and 162 at time 6. Under constant positive exponential growth, what is it at time 4?",
+              "54",
+              "Equal two-unit spans have equal factors. The full factor is 9, so each span triples the quantity."
+            ],
+            [
+              "Solve log₃(x) − log₃(x − 2) = 1.",
+              "3",
+              "Both inputs require x > 2. Set x/(x − 2) = 3 and solve x = 3x − 6."
+            ],
+            [
+              "A value starts at 50 and grows 12% each year. After how many complete years does it first exceed 100?",
+              "7",
+              "The doubling time is log(2)/log(1.12) ≈ 6.12 years. Six steps fall short and seven exceed the target."
+            ],
+            [
+              "A payment stream starts at 128 dollars and halves each month. What is the total in dollars through payment eight?",
+              "255",
+              "The eight terms run from 128 down to 1. Use 128(1 − (1/2)⁸)/(1 − 1/2)."
+            ]
+          ],
+          "project": [
+            "A storage server holds 128 GB. Its used space measures 16, 24 and 36 GB on days 0, 2 and 4. Compare a constant daily increase fitted to the endpoints with a constant growth factor fitted to the endpoints. Recommend the last whole day to back up before either model reaches capacity.",
+            "The linear rule is 16 + 5t and gives 26 on day 2. The exponential rule 16 · 1.5^(t/2) matches 24. Capacity occurs at 22.4 and about 10.26 days respectively. Back up by day 10. Assess endpoint fit, middle-day check, time units and acknowledgment that future usage may change."
+          ]
+        },
+        {
+          "title": "Circular motion and waves",
+          "goal": "Use angle as a measure of travel around a circle and turn repeated motion into a function of time.",
+          "lessons": [
+            {
+              "title": "Radians measure turns by distance",
+              "idea": "A radian is the angle at the center of a circle that cuts off an arc one radius long. Divide arc length by radius to get the angle in radians. The whole circle has length 2π times the radius, so a full turn is 2π radians or 360°. Positive angles turn counterclockwise and negative angles turn clockwise.",
+              "example": "A wheel has radius 12 cm. A 150° turn is 150/360 = 5/12 of a revolution, so its angle is (5/12)(2π) = 5π/6 radians. Multiply this by 12 to find the distance a mark travels around the rim, 10π cm. Check that this is less than the half-circle length of 12π cm.",
+              "table": [
+                [
+                  "Turn",
+                  "Degrees",
+                  "Radians",
+                  "Arc at radius 12"
+                ],
+                [
+                  "One sixth",
+                  "60",
+                  "π/3",
+                  "4π"
+                ],
+                [
+                  "One quarter",
+                  "90",
+                  "π/2",
+                  "6π"
+                ],
+                [
+                  "One half",
+                  "180",
+                  "π",
+                  "12π"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At radius 7 m, an arc is 21 m long. Find its central angle in radians.",
+                  "3",
+                  "Divide the arc length by the radius. Both are lengths in meters, so the units cancel."
+                ],
+                [
+                  "Convert 7π/4 radians to degrees.",
+                  "315",
+                  "Multiply by 180/π, the degrees in one radian."
+                ],
+                [
+                  "A drum of radius 15 cm winds 90 cm of cable without slipping. How many radians did it turn?",
+                  "6",
+                  "The wound cable length is the arc traveled. Divide 90 by 15."
+                ]
+              ],
+              "teach": "When students multiply a radius by degrees, use one complete revolution as a check. Multiplying by 360 would give a circumference far too large."
+            },
+            {
+              "title": "Sine and cosine are coordinates",
+              "idea": "On a circle of radius 1 centered at the origin, start at (1, 0) and turn through angle θ, read “theta.” The horizontal coordinate is cos θ, the cosine. The vertical coordinate is sin θ, the sine. The distance to the origin stays 1, so the squares of these coordinates add to 1 by the Pythagorean theorem.",
+              "example": "Find the coordinates at 5π/6. This angle lies π/6 short of a half turn. Bisect an equilateral triangle of side 1. The side opposite π/6 is 1/2 and the other leg is √3/2. Reflect the point at π/6 across the vertical axis to get (−√3/2, 1/2).",
+              "table": [
+                [
+                  "Angle",
+                  "Cosine",
+                  "Sine"
+                ],
+                [
+                  "0",
+                  "1",
+                  "0"
+                ],
+                [
+                  "π/6",
+                  "√3/2",
+                  "1/2"
+                ],
+                [
+                  "π/4",
+                  "√2/2",
+                  "√2/2"
+                ],
+                [
+                  "π/3",
+                  "1/2",
+                  "√3/2"
+                ],
+                [
+                  "π/2",
+                  "0",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find sin(7π/6).",
+                  "−1/2",
+                  "A half turn plus π/6 puts the point below the axis with the same vertical distance as at π/6."
+                ],
+                [
+                  "Find cos(−π/3).",
+                  "1/2",
+                  "Changing the angle's sign reflects the point across the horizontal axis, preserving its horizontal coordinate."
+                ],
+                [
+                  "A unit-circle point lies above the horizontal axis with cosine −3/5. Find the sine.",
+                  "4/5",
+                  "Subtract 9/25 from 1. The sine is the positive square root of 16/25 because the point lies above the axis."
+                ]
+              ],
+              "teach": "If the coordinates get reversed, mark the starting point and the quarter turn. Connect the vertical height at these points to the first quarter of the sine graph."
+            },
+            {
+              "title": "Reading a wave",
+              "idea": "A periodic function repeats after a fixed interval. Its shortest positive repeating interval is its period. For a sine or cosine wave, the midline is halfway between the highest and lowest values. The amplitude is the distance from the midline to either extreme. Cosine starts at its highest value when the angle is zero.",
+              "example": "A sensor reads h(t) = 7 + 3 cos(πt/4) in meters for time t in seconds. Cosine runs from −1 to 1, so h ranges from 4 to 10. For one cycle, solve πt/4 = 2π to get 8 seconds. Plot quarter cycles 2 seconds apart and join them with a smooth curve.",
+              "table": [
+                [
+                  "Time (s)",
+                  "Angle",
+                  "Height (m)"
+                ],
+                [
+                  "0",
+                  "0",
+                  "10"
+                ],
+                [
+                  "2",
+                  "π/2",
+                  "7"
+                ],
+                [
+                  "4",
+                  "π",
+                  "4"
+                ],
+                [
+                  "6",
+                  "3π/2",
+                  "7"
+                ],
+                [
+                  "8",
+                  "2π",
+                  "10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A sinusoidal tide has minimum 2 m and maximum 9 m. What is its amplitude in meters?",
+                  "3.5",
+                  "Half the total change is (9 − 2)/2 = 3.5."
+                ],
+                [
+                  "Find the period of y = 4 − 2 cos(πx/6).",
+                  "12",
+                  "The cosine argument must increase by 2π. Solve πT/6 = 2π. The negative sign flips the wave vertically."
+                ],
+                [
+                  "For y = 6 + 5 sin(πx/8), find the first positive x at which y reaches its maximum.",
+                  "4",
+                  "Sine first reaches 1 at π/2. Set πx/8 equal to π/2."
+                ]
+              ],
+              "teach": "Ask students who use the full range as amplitude to mark the center line before measuring. Have them recover both extremes using their amplitude."
+            },
+            {
+              "title": "Timing a cycle",
+              "idea": "To fit a wave, choose a reference event such as a peak. Measure time from that event by subtracting its time inside the formula. For a period of T seconds, the angle increases by 2π/T radians each second. A positive cosine term starts at a peak. Subtracting that term starts the cycle at a trough, its lowest point.",
+              "example": "A platform moves between 1 and 9 m. It reaches the top at 3 s and again at 15 s with one cycle between. The midline is 5, amplitude 4 and period 12. Its sinusoidal height is h(t) = 5 + 4 cos(π(t − 3)/6). Half a cycle after the first peak, at 9 s, the height is 1 m.",
+              "table": [
+                [
+                  "Seconds",
+                  "Since peak (s)",
+                  "Height (m)"
+                ],
+                [
+                  "3",
+                  "0",
+                  "9"
+                ],
+                [
+                  "6",
+                  "3",
+                  "5"
+                ],
+                [
+                  "9",
+                  "6",
+                  "1"
+                ],
+                [
+                  "12",
+                  "9",
+                  "5"
+                ],
+                [
+                  "15",
+                  "12",
+                  "9"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A wheel's lowest point is 2 m high, its highest 26 m. How high is a rider a quarter turn after boarding at the bottom, in meters?",
+                  "14",
+                  "A quarter turn carries the rider to the center height (2 + 26)/2."
+                ],
+                [
+                  "A wave peaks at 4 s and next at 24 s. When in seconds does it first reach a minimum after 4 s?",
+                  "14",
+                  "The period is 20 seconds. The minimum follows a peak by half a period."
+                ],
+                [
+                  "A sensor follows h(t) = 10 − 6 cos(π(t − 2)/5). Find h(7).",
+                  "16",
+                  "The argument is π. Its cosine is −1, so subtracting 6 times that value adds 6."
+                ]
+              ],
+              "teach": "Ask which event occurs when the angle inside the cosine is zero. Check that event against the data before interpreting the horizontal shift."
+            }
+          ],
+          "assessment": [
+            [
+              "A wheel travels 9π m in three full turns without slipping. Find its radius in meters.",
+              "1.5",
+              "One circumference is 3π. Divide by 2π to get the radius."
+            ],
+            [
+              "A point at angle 4π/3 lies on a circle of radius 8 centered at the origin. Find its horizontal coordinate.",
+              "−4",
+              "The cosine is −1/2. Multiply that unit-circle coordinate by 8."
+            ],
+            [
+              "The height is h(t) = 12 + 4 cos(π(t − 3)/8). At what first time t > 3 does the height equal 12?",
+              "7",
+              "The cosine first vanishes a quarter turn after the peak. Solve π(t − 3)/8 = π/2."
+            ],
+            [
+              "A sinusoidal signal falls from its maximum of 15 to its next minimum of −3 in 7 seconds. What is its value 21 seconds after that maximum?",
+              "−3",
+              "The period is 14 s. Time 21 is a full cycle after the minimum at 7 s."
+            ]
+          ],
+          "project": [
+            "A harbor gauge reads 5 m at midnight, 3 m at 3 am, 1 m at 6 am, 3 m at 9 am and 5 m at noon. Fit one cosine cycle. Find every interval from midnight through noon when the model predicts a depth of at least 4 m. Describe what a captain should verify before relying on the prediction.",
+            "With t in hours after midnight, use 3 + 2 cos(πt/6). The boundary is cos(πt/6) = 1/2, reached at 2 and 10. Predict midnight to 2 am and 10 am to noon. Credit both intervals with endpoints, verification of readings and recognition that real tides and weather can alter depth."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Angles, motion and approaching a limit",
+      "units": [
+        {
+          "title": "Trigonometric reasoning",
+          "goal": "Connect identities to coordinates and use equations to find every angle consistent with a measurement.",
+          "lessons": [
+            {
+              "title": "Ratios and identities",
+              "idea": "An identity is an equation true for every allowed input. On the unit circle the point (cos θ, sin θ) is distance 1 from the origin. This gives cos² θ + sin² θ = 1, where cos² θ means (cos θ)². The slope of the line from the origin to the point is tangent, written tan θ = sin θ/cos θ when cos θ is nonzero.",
+              "example": "At an angle between π/2 and π, sine is 5/13. Then cos² θ = 1 − 25/169 = 144/169. The point is left of the vertical axis, so cosine is −12/13. Divide sine by cosine to find tangent, (5/13)/(−12/13) = −5/12. The negative slope fits the point.",
+              "table": [
+                [
+                  "Unit-circle angle",
+                  "Cosine",
+                  "Sine",
+                  "Tangent"
+                ],
+                [
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "π/4",
+                  "√2/2",
+                  "√2/2",
+                  "1"
+                ],
+                [
+                  "π/2",
+                  "0",
+                  "1",
+                  "undefined"
+                ],
+                [
+                  "3π/4",
+                  "−√2/2",
+                  "√2/2",
+                  "−1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "If sin θ = 3/5 and π/2 < θ < π, find cos θ.",
+                  "−4/5",
+                  "Its square is 1 − 9/25 = 16/25. The point lies to the left."
+                ],
+                [
+                  "If cos θ = 8/17 and the point is below the horizontal axis, find tan θ.",
+                  "−15/8",
+                  "Sine is −√(1 − 64/289) = −15/17. Divide by 8/17."
+                ],
+                [
+                  "For cos θ ≠ 0, simplify (1 − sin² θ)/cos θ to one function.",
+                  "cos θ",
+                  "The numerator is cos² θ. Cancel the shared nonzero factor."
+                ]
+              ],
+              "teach": "If a student uses the positive square root automatically, ask for two points at the same height and compare their horizontal coordinates."
+            },
+            {
+              "title": "Adding angles",
+              "idea": "Rotating a point turns both coordinate directions. Through angle b, the rightward unit step becomes (cos b, sin b). The upward unit step becomes (−sin b, cos b), a quarter turn farther. At (cos a, sin a), combine the rotated steps to find the point at a + b. The height is sin(a + b) = sin a cos b + cos a sin b.",
+              "example": "The new horizontal coordinate gives cos(a + b) = cos a cos b − sin a sin b. For 75° use 45° + 30°. The result is (√2/2)(√3/2) − (√2/2)(1/2) = (√6 − √2)/4. It is positive and smaller than cos 60°, as the point is closer to the top.",
+              "table": [
+                [
+                  "Starting step",
+                  "After turn b",
+                  "At b = 90°"
+                ],
+                [
+                  "Right",
+                  "(cos b, sin b)",
+                  "(0, 1)"
+                ],
+                [
+                  "Up",
+                  "(−sin b, cos b)",
+                  "(−1, 0)"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Use sin(a + b) = sin a cos b + cos a sin b to find sin(30° + 30°).",
+                  "√3/2",
+                  "Add two copies of (1/2)(√3/2)."
+                ],
+                [
+                  "If sin a = 3/5 and cos a = 4/5, compute cos(2a) using the angle sum.",
+                  "7/25",
+                  "Put b = a in the cosine rule for a sum. Subtract 9/25 from 16/25."
+                ],
+                [
+                  "Find cos(45° − 30°) exactly.",
+                  "(√6 + √2)/4",
+                  "Use b = −30°. Its sine is −1/2 and its cosine is √3/2, so the products add."
+                ]
+              ],
+              "teach": "For a sign error, rotate the upward step by 90°. It points left, which explains the negative horizontal contribution in the cosine formula."
+            },
+            {
+              "title": "All the solutions in one turn",
+              "idea": "An inverse sine, written arcsin, gives one angle between −π/2 and π/2 with the requested sine. Other angles can have the same height. Reflect the point across the vertical axis to find a second position, then add or subtract full turns to fit the requested interval. Count points on an axis only once.",
+              "example": "Solve 2 sin² x − sin x = 0 for 0 ≤ x < 2π. Factor as sin x(2 sin x − 1) = 0. The height 0 gives 0 and π. The height 1/2 gives π/6 and 5π/6. Dividing by sin x would have discarded the first pair. The endpoint 2π is excluded.",
+              "table": [
+                [
+                  "Sine",
+                  "Angles in 0 ≤ x < 2π"
+                ],
+                [
+                  "1",
+                  "π/2"
+                ],
+                [
+                  "1/2",
+                  "π/6, 5π/6"
+                ],
+                [
+                  "0",
+                  "0, π"
+                ],
+                [
+                  "−1",
+                  "3π/2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the second angle in increasing order with sin x = 1/2 for 0 ≤ x < 2π.",
+                  "5π/6",
+                  "Reflect π/6 across the vertical axis to get π − π/6."
+                ],
+                [
+                  "How many solutions does cos(2x) = 0 have for 0 ≤ x < 2π?",
+                  "4",
+                  "The angle 2x makes two full turns. Cosine vanishes twice per turn."
+                ],
+                [
+                  "Solve tan x = −1 for 0 ≤ x < π.",
+                  "3π/4",
+                  "A slope of −1 requires opposite signs and equal magnitudes. Only the upper-left point fits the interval."
+                ]
+              ],
+              "teach": "When a student reports a single calculator result, ask for a sketch marking every point at that height. Repeat at height 1 to check duplicate counting."
+            },
+            {
+              "title": "Triangles without a right angle",
+              "idea": "Name sides a, b and c opposite angles A, B and C. Project side b onto side a to get b cos C. Using that projection and the height b sin C in the distance formula gives c² = a² + b² − 2ab cos C. This law of cosines works even when the projection falls outside the triangle.",
+              "example": "Two paths of lengths 5 and 8 km leave the same point at 60°. The straight distance c between their ends lies opposite the given angle. Compute c² = 25 + 64 − 2(5)(8)(1/2) = 49, so c = 7 km. A wider angle pushes the endpoints farther apart.",
+              "table": [
+                [
+                  "Included angle",
+                  "cos C",
+                  "Distance squared (km²)"
+                ],
+                [
+                  "60°",
+                  "1/2",
+                  "49"
+                ],
+                [
+                  "90°",
+                  "0",
+                  "89"
+                ],
+                [
+                  "120°",
+                  "−1/2",
+                  "129"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Two sides are 6 and 10 with included angle 60°. Find the square of the third side.",
+                  "76",
+                  "Compute 36 + 100 − 2(6)(10)(1/2)."
+                ],
+                [
+                  "A triangle has sides 5, 7 and 8. Find the cosine of the angle opposite side 7.",
+                  "1/2",
+                  "Solve 49 = 25 + 64 − 80 cos C for cos C."
+                ],
+                [
+                  "Two sides each have length 4 and enclose 120°. Find the third side exactly.",
+                  "4√3",
+                  "The square is 16 + 16 − 32(−1/2) = 48. Take the positive square root."
+                ]
+              ],
+              "teach": "When the wrong angle enters the formula, have the learner draw the given sides meeting at the angle and trace the side across from it."
+            },
+            {
+              "title": "When two triangles fit",
+              "idea": "The area of a triangle is half the product of two sides and the sine of their included angle. Equating two ways to write that area gives sin A/a = sin B/b, the law of sines. An angle and its supplement, the angle adding to it to make 180°, have the same sine. Check both against the remaining angle budget.",
+              "example": "Let A = 30°, a = 7 and b = 10. Then sin B = 10 sin(30°)/7 = 5/7. In degree mode, arcsin gives about 45.6°. The supplement is about 134.4°. Each leaves room for a positive third angle after adding 30°, so two different triangles fit.",
+              "table": [
+                [
+                  "B (degrees)",
+                  "A + B",
+                  "C"
+                ],
+                [
+                  "45.6",
+                  "75.6",
+                  "104.4"
+                ],
+                [
+                  "134.4",
+                  "164.4",
+                  "15.6"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For A = 30°, a = 5 and B = 90°, find b.",
+                  "10",
+                  "Since sin B = 1, use b = 5/ sin(30°) = 10."
+                ],
+                [
+                  "How many triangles fit A = 30°, a = 4 and b = 10?",
+                  "0",
+                  "The law of sines demands sin B = 10(1/2)/4 = 1.25. Sine cannot exceed 1."
+                ],
+                [
+                  "An angle A is 80° and sin B = 1/2. Which value of B in degrees fits the triangle?",
+                  "30",
+                  "The two candidates are 30° and 150°. The second makes A + B exceed 180°."
+                ]
+              ],
+              "teach": "If learners assume two triangles always fit, ask them to compute the third angle for each candidate and discard any zero or negative result."
+            }
+          ],
+          "assessment": [
+            [
+              "If tan θ = −3/4 and cos θ is negative, find sin θ.",
+              "3/5",
+              "The point lies upper left. A right triangle with legs 3 and 4 has hypotenuse 5, so the positive height is 3/5."
+            ],
+            [
+              "Find sin(2a) if sin a = 5/13 and π/2 < a < π.",
+              "−120/169",
+              "Cosine is −12/13. Add two copies of (5/13)(−12/13)."
+            ],
+            [
+              "How many solutions does sin x(2 cos x − 1) = 0 have in 0 ≤ x < 2π?",
+              "4",
+              "Sine vanishes at 0 and π. Cosine equals 1/2 at π/3 and 5π/3."
+            ],
+            [
+              "Two survey lines measure 9 and 12 m with an angle of 60° between them. Find the distance between the endpoints in meters.",
+              "3√13",
+              "The squared distance is 81 + 144 − 108 = 117. Take the positive square root."
+            ]
+          ],
+          "project": [
+            "Two trailheads lie 12 km apart on a straight east-west road. A lookout north of the road lies on a ray 30° north of east from the west trailhead and 45° north of west from the east trailhead. Recommend the shorter straight trail and estimate both lengths to 0.1 km.",
+            "The lookout angle is 105°. West trail length is 12 sin(45°)/sin(105°) ≈ 8.8 km. East trail length is 12 sin(30°)/sin(105°) ≈ 6.2 km. Choose east. Credit a labeled sketch, correct opposite pairs, both lengths and recognition that slope and terrain could change the route."
+          ]
+        },
+        {
+          "title": "Vectors, matrices and direction",
+          "goal": "Represent movement in coordinates, compare directions and combine transformations.",
+          "lessons": [
+            {
+              "title": "Adding displacements",
+              "idea": "A vector records size and direction. The vector (3, −2) means move 3 units right and 2 down from any start. Its length is √(3² + 2²) = √13 by the Pythagorean theorem. Add vectors by adding horizontal changes and vertical changes separately. Multiplying by a negative number reverses direction.",
+              "example": "A boat moves east at 6 km/h through water flowing north at 2 km/h. Relative to shore its velocity, the displacement each hour, is (6, 2) km/h. In 3 hours its displacement is (18, 6) km and its straight-line distance is √(324 + 36) = 6√10 km.",
+              "table": [
+                [
+                  "Hours",
+                  "East (km)",
+                  "North (km)"
+                ],
+                [
+                  "1",
+                  "6",
+                  "2"
+                ],
+                [
+                  "2",
+                  "12",
+                  "4"
+                ],
+                [
+                  "3",
+                  "18",
+                  "6"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the displacement from (−2, 5) to (4, 1) as an ordered pair.",
+                  "(6, −4)",
+                  "Subtract the starting coordinates from the ending coordinates. The changes are 4 − (−2) and 1 − 5."
+                ],
+                [
+                  "A drone moves 9 km west and 12 km south. Find the direct distance in kilometers from its start.",
+                  "15",
+                  "The legs meet at right angles. Take √(9² + 12²) = √225."
+                ],
+                [
+                  "A current flows 3 km/h east. A boat heads through the water at (−3, 4) km/h, with east and north positive. How far north in km after 2 h?",
+                  "8",
+                  "The eastward components cancel. The combined velocity is (0, 4) km/h. Multiply by 2."
+                ]
+              ],
+              "teach": "If students add speeds, ask them to draw opposite trips at equal speeds. Contrast distance traveled with the displacement from start to finish."
+            },
+            {
+              "title": "Measuring alignment",
+              "idea": "The dot product of vectors (a, b) and (c, d) is ac + bd. It also equals the product of their lengths times the cosine of the angle between them. To see why, compute the squared distance between their tips by subtracting coordinates and again by the law of cosines. The cross terms match the cosine term.",
+              "example": "Compare u = (3, 4) and v = (4, −3). Their dot product is 3(4) + 4(−3) = 0. Both lengths are 5, so 25 times the cosine of their angle is zero. The angle is 90°. A positive product would indicate an angle under 90° and a negative one an angle over 90°.",
+              "table": [
+                [
+                  "First vector",
+                  "Second vector",
+                  "Dot product",
+                  "Angle"
+                ],
+                [
+                  "(1, 0)",
+                  "(2, 0)",
+                  "2",
+                  "0°"
+                ],
+                [
+                  "(1, 0)",
+                  "(0, 2)",
+                  "0",
+                  "90°"
+                ],
+                [
+                  "(1, 0)",
+                  "(−2, 0)",
+                  "−2",
+                  "180°"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the dot product of (−2, 3) and (5, 4).",
+                  "2",
+                  "Multiply matching coordinates and add. The result is −10 + 12."
+                ],
+                [
+                  "For which k is (k, 6) perpendicular to (3, −2)?",
+                  "4",
+                  "Perpendicular means meeting at a right angle. Solve 3k − 12 = 0."
+                ],
+                [
+                  "Find the angle in degrees between (1, 0) and (3, 3).",
+                  "45",
+                  "The dot product is 3 and the lengths are 1 and 3√2. The cosine is 1/√2, giving 45°."
+                ]
+              ],
+              "teach": "If a student calls the zero vector perpendicular to every direction based on an angle, ask what direction it has. The angle calculation needs two nonzero lengths."
+            },
+            {
+              "title": "Matrices act on vectors",
+              "idea": "A matrix is a rectangular array of numbers. A two-by-two matrix can describe a transformation of the plane. Its columns tell where (1, 0) and (0, 1) go. To transform (x, y), take x copies of the first column plus y copies of the second. Each output coordinate is a row's dot product with the input.",
+              "example": "A map sends (1, 0) to (2, 1) and (0, 1) to (−1, 3). Its rows are [2, −1] and [1, 3]. For input (4, 2), the first row gives 8 − 2 = 6. The second gives 4 + 6 = 10. Check by adding four copies of (2, 1) and two of (−1, 3).",
+              "table": [
+                [
+                  "Input",
+                  "First contribution",
+                  "Second contribution",
+                  "Output"
+                ],
+                [
+                  "(1, 1)",
+                  "(2, 1)",
+                  "(−1, 3)",
+                  "(1, 4)"
+                ],
+                [
+                  "(2, 1)",
+                  "(4, 2)",
+                  "(−1, 3)",
+                  "(3, 5)"
+                ],
+                [
+                  "(4, 2)",
+                  "(8, 4)",
+                  "(−2, 6)",
+                  "(6, 10)"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A matrix has rows [1, 2] and [3, 0]. Where does it send (2, −1)?",
+                  "(0, 6)",
+                  "Compute 1(2) + 2(−1) and 3(2) + 0(−1)."
+                ],
+                [
+                  "A matrix sends (1, 0) to (3, 4) and (0, 1) to (2, −1). Find the image of (2, 3).",
+                  "(12, 5)",
+                  "Combine 2(3, 4) and 3(2, −1) to get (6 + 6, 8 − 3)."
+                ],
+                [
+                  "Reflect (2, 1) across the horizontal axis, then apply the quarter turn (x, y) → (−y, x). Give the final point.",
+                  "(1, 2)",
+                  "Reflection gives (2, −1). Swapping coordinates and negating the old second coordinate gives (1, 2)."
+                ]
+              ],
+              "teach": "If a learner uses rows as the images of the unit steps, test the rule at (1, 0) and (0, 1). Have them identify which entries survive each time."
+            },
+            {
+              "title": "Area and reversibility",
+              "idea": "For a matrix with rows [a, b] and [c, d], the determinant is ad − bc. Its absolute value is the area of the parallelogram formed by the two columns and scales every area. A zero determinant collapses the plane into a line or point. Different inputs then coincide and the map cannot be reversed uniquely.",
+              "example": "Consider the rules 2x + y = 7 and x + 3y = 11. The determinant 2(3) − 1(1) = 5 is nonzero. Multiply the first equation by 3 and subtract the second. This eliminates y, giving 5x = 10. Then x = 2 and y = 3. Check both equations with this pair.",
+              "table": [
+                [
+                  "Matrix rows",
+                  "Determinant",
+                  "Unit square area"
+                ],
+                [
+                  "[2, 1], [1, 3]",
+                  "5",
+                  "5"
+                ],
+                [
+                  "[0, 1], [1, 0]",
+                  "−1",
+                  "1"
+                ],
+                [
+                  "[2, 4], [1, 2]",
+                  "0",
+                  "0"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the determinant for rows [3, 5] and [2, 4].",
+                  "2",
+                  "Multiply along the diagonals and subtract, 3(4) − 5(2)."
+                ],
+                [
+                  "A triangle has area 7. A matrix with rows [1, 3] and [2, 1] acts on its vertices. Find the new area.",
+                  "35",
+                  "The determinant is 1 − 6 = −5, so the area scales by 5."
+                ],
+                [
+                  "A map sends (x, y) to (3x + y, x + y). Which input maps to (14, 6)?",
+                  "(4, 2)",
+                  "Subtract the equations to find 2x = 8. Then y = 6 − 4."
+                ]
+              ],
+              "teach": "If a negative determinant produces a negative area, swap the coordinates of a triangle. The orientation changes, while the measured area stays positive."
+            },
+            {
+              "title": "Polar and complex coordinates",
+              "idea": "A polar pair (r, θ) gives a distance r ≥ 0 and angle θ measured from the positive horizontal axis. Convert using x = r cos θ and y = r sin θ. The same point represents x + yi on the complex plane. Multiplying complex numbers multiplies their distances from zero and adds their angles, by the angle sum identities.",
+              "example": "The complex number 1 + i has distance √2 and angle π/4. Square it by multiplying the distances and adding the angles. The result has distance 2 and angle π/2, so it is 2i. Direct expansion agrees because (1 + i)² = 1 + 2i − 1.",
+              "table": [
+                [
+                  "Number",
+                  "Distance",
+                  "Angle",
+                  "Point"
+                ],
+                [
+                  "1",
+                  "1",
+                  "0",
+                  "(1, 0)"
+                ],
+                [
+                  "i",
+                  "1",
+                  "π/2",
+                  "(0, 1)"
+                ],
+                [
+                  "−1",
+                  "1",
+                  "π",
+                  "(−1, 0)"
+                ],
+                [
+                  "−i",
+                  "1",
+                  "3π/2",
+                  "(0, −1)"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Convert the polar pair (6, π/3) to rectangular coordinates.",
+                  "(3, 3√3)",
+                  "Multiply 6 by the cosine and sine of π/3 respectively."
+                ],
+                [
+                  "Find the distance of −5 + 12i from zero.",
+                  "13",
+                  "Compute √(25 + 144) = 13."
+                ],
+                [
+                  "Compute i(4 − 3i) in the form a + bi.",
+                  "3 + 4i",
+                  "Use i² = −1. This also rotates (4, −3) a quarter turn counterclockwise."
+                ]
+              ],
+              "teach": "If students give the wrong angle for a negative real part, place the point on axes before using a calculator. Check the signs of both sine and cosine."
+            }
+          ],
+          "assessment": [
+            [
+              "A boat must travel due north through a 5 km/h eastward current. Its speed through water is 13 km/h. Find its northward speed in km/h.",
+              "12",
+              "The westward component must be 5. Subtract 25 from 169 and take the positive square root."
+            ],
+            [
+              "Find the value of t that makes (2, 5) and (t, −6) meet at a right angle.",
+              "15",
+              "The dot product is 2t − 30. Set it to zero."
+            ],
+            [
+              "A matrix has rows [2, −1] and [1, 1]. Which input maps to (8, 7)?",
+              "(5, 2)",
+              "Add the two output equations to get 3x = 15. Then y = 7 − x."
+            ],
+            [
+              "Compute (1 + i)⁴.",
+              "−4",
+              "Squaring once gives 2i. Squaring again gives 4i² = −4."
+            ]
+          ],
+          "project": [
+            "A rectangular sign is 4 units wide and 3 high. Compare two ways to transform it. A stretches horizontally by 2, then rotates 90° counterclockwise about the origin. B performs the same two operations in the opposite order. The lower left corner starts at the origin and the sign must fit a region 5 units wide by 9 high after translation. Which works?",
+            "A maps (x, y) to (−y, 2x), making a 3 by 8 sign. B maps it to (−2y, x), making a 6 by 4 sign. Only A fits. Assess each rule, a corner check, both dimensions and a reason why equal areas of 24 cannot decide fit."
+          ]
+        },
+        {
+          "title": "Curves and motion",
+          "goal": "Turn distance conditions into equations and compare paths that depend on time.",
+          "lessons": [
+            {
+              "title": "Circles from distance",
+              "idea": "A circle contains all points a fixed distance from its center. If the center is (h, k) and the radius is r, the squared horizontal and vertical distances add to r². This gives (x − h)² + (y − k)² = r². To recognize a circle in an expanded equation, complete a square in each variable.",
+              "example": "Find the center of x² − 6x + y² + 4y = 12. Add 9 and 4 to both sides, the squares of half the linear coefficients. The result is (x − 3)² + (y + 2)² = 25. Read the center (3, −2) and radius 5. The point (6, 2) fits since 3² + 4² = 25.",
+              "table": [
+                [
+                  "Point",
+                  "Horizontal change",
+                  "Vertical change",
+                  "Distance from (3, −2)"
+                ],
+                [
+                  "(8, −2)",
+                  "5",
+                  "0",
+                  "5"
+                ],
+                [
+                  "(6, 2)",
+                  "3",
+                  "4",
+                  "5"
+                ],
+                [
+                  "(3, 3)",
+                  "0",
+                  "5",
+                  "5"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Give the center of (x + 4)² + (y − 7)² = 36.",
+                  "(−4, 7)",
+                  "Find the values making the two squared expressions zero."
+                ],
+                [
+                  "Find the radius of x² + y² − 8x + 6y = 24.",
+                  "7",
+                  "Add 16 and 9 to both sides. The radius squared is 49."
+                ],
+                [
+                  "A circle centered at (1, 2) passes through (4, 6). Find its largest y-coordinate.",
+                  "7",
+                  "The radius is √(3² + 4²) = 5. Add 5 to the center height."
+                ]
+              ],
+              "teach": "If students read the signs directly as the center, have them substitute that point. At the center both squared distances must be zero."
+            },
+            {
+              "title": "Parabolas from equal distances",
+              "idea": "A parabola consists of points equally far from a fixed point, the focus, and a fixed line, the directrix. The distance to the line follows a perpendicular path. The vertex is halfway between the focus and the nearest point on the line. This definition explains the shape of a familiar quadratic graph.",
+              "example": "Take focus (0, 2) and directrix y = −2. For a point (x, y), equate the squared distances x² + (y − 2)² = (y + 2)². The y² and constant terms cancel, leaving x² = 8y. At x = 4 this gives y = 2. The point is 4 units from both the focus and the line.",
+              "table": [
+                [
+                  "x",
+                  "y = x²/8",
+                  "Distance to focus",
+                  "Distance to line"
+                ],
+                [
+                  "0",
+                  "0",
+                  "2",
+                  "2"
+                ],
+                [
+                  "4",
+                  "2",
+                  "4",
+                  "4"
+                ],
+                [
+                  "8",
+                  "8",
+                  "10",
+                  "10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With focus (0, 5) and directrix y = −1, find the vertex.",
+                  "(0, 2)",
+                  "Take the midpoint of (0, 5) and the nearest point (0, −1) on the line."
+                ],
+                [
+                  "For focus (0, 3) and directrix y = −3, find y when x = 6.",
+                  "3",
+                  "Equate 36 + (y − 3)² and (y + 3)². Subtracting equal terms leaves 36 = 12y."
+                ],
+                [
+                  "A parabola has equation x² = 20y and vertex (0, 0). Find its focus.",
+                  "(0, 5)",
+                  "With focus (0, p) and line y = −p, matching squared distances gives x² = 4py. Solve 4p = 20."
+                ]
+              ],
+              "teach": "If the distance to the line is measured along a slant, ask for the shortest route. Mark the foot of the perpendicular directly below the point."
+            },
+            {
+              "title": "Ellipses and hyperbolas",
+              "idea": "An ellipse keeps the sum of distances to two fixed points constant. A hyperbola keeps the absolute difference constant. The fixed points are the foci. For curves centered at the origin with horizontal focal line, the familiar equations are x²/a² + y²/b² = 1 and x²/a² − y²/b² = 1 respectively, for positive a and b with a ≥ b for the ellipse.",
+              "example": "Compare x²/25 + y²/9 = 1 with x²/25 − y²/9 = 1. On the horizontal axis both meet x = ±5. At x = 0 the ellipse meets y = ±3. The hyperbola would require y² = −9, impossible for real y. Instead, it has two branches extending beyond x = ±5.",
+              "table": [
+                [
+                  "x",
+                  "Ellipse y²",
+                  "Hyperbola y²"
+                ],
+                [
+                  "0",
+                  "9",
+                  "−9, no real y"
+                ],
+                [
+                  "5",
+                  "0",
+                  "0"
+                ],
+                [
+                  "10",
+                  "−27, no real y",
+                  "27"
+                ]
+              ],
+              "tasks": [
+                [
+                  "What is the full horizontal width of x²/49 + y²/16 = 1?",
+                  "14",
+                  "At y = 0 the endpoints have x = ±7, a distance of 14 apart."
+                ],
+                [
+                  "For x²/16 − y²/9 = 1, find the smallest positive x-coordinate.",
+                  "4",
+                  "The equation gives x²/16 = 1 + y²/9 ≥ 1. Equality occurs at y = 0."
+                ],
+                [
+                  "An ellipse has foci (−3, 0), (3, 0) and distance sum 10. What is its positive y-intercept?",
+                  "4",
+                  "Each focus is 5 units from a point on the ellipse's vertical axis. Solve 3² + y² = 5²."
+                ]
+              ],
+              "teach": "If students draw an oval for a hyperbola, set x to zero first. Compare the sign of the required square with what real coordinates can supply."
+            },
+            {
+              "title": "Time as a parameter",
+              "idea": "A parameter is an extra input that determines both coordinates of a point. Using time t, write x(t) and y(t) to give its position. Eliminating t gives an equation relating x and y, but it can hide when the point is there, which direction it moves and what part of the path it travels.",
+              "example": "A ball follows x = 3t and y = 8t − 2t² in meters for 0 ≤ t ≤ 4 seconds. Substitute t = x/3 to get y = 8x/3 − 2x²/9 for 0 ≤ x ≤ 12. Complete the square in time to get y = 8 − 2(t − 2)². The ball reaches 8 m at 2 s, when x = 6 m.",
+              "table": [
+                [
+                  "Time (s)",
+                  "x (m)",
+                  "y (m)"
+                ],
+                [
+                  "0",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "3",
+                  "6"
+                ],
+                [
+                  "2",
+                  "6",
+                  "8"
+                ],
+                [
+                  "3",
+                  "9",
+                  "6"
+                ],
+                [
+                  "4",
+                  "12",
+                  "0"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For x = 2t + 1 and y = t² with t ≥ 0, find y at x = 9.",
+                  "16",
+                  "Solve 9 = 2t + 1 to get t = 4. Square 4."
+                ],
+                [
+                  "A path has x = 4 cos t and y = 4 sin t. How far is the point from the origin?",
+                  "4",
+                  "The squared distance is 16(cos² t + sin² t) = 16."
+                ],
+                [
+                  "Two walkers have positions (2t, t) and (6 − t, 2) at time t in seconds. At what time in seconds do they meet?",
+                  "2",
+                  "Matching heights gives t = 2. The horizontal coordinates then both equal 4, so the times agree."
+                ]
+              ],
+              "teach": "When students report a collision from intersecting paths, ask them to label the arrival time of each traveler at the crossing. Check both coordinates together."
+            }
+          ],
+          "assessment": [
+            [
+              "Find the center of x² + y² + 6x − 10y = 2.",
+              "(−3, 5)",
+              "Complete the squares to get (x + 3)² + (y − 5)² = 36."
+            ],
+            [
+              "A parabola has focus (2, 4) and directrix y = 0. What is y at x = 6?",
+              "4",
+              "Equate 16 + (y − 4)² = y². Cancel y² and solve 8y = 32."
+            ],
+            [
+              "A point moves as x = 5 cos t and y = 3 sin t. Find y² at x = 3.",
+              "144/25",
+              "Here cos² t = 9/25. Multiply sin² t = 16/25 by 9."
+            ],
+            [
+              "A path has x = t − 2 and y = t² for 0 ≤ t ≤ 3. Find its largest horizontal coordinate.",
+              "1",
+              "Since x increases with t, use the last time, 3. The relation y = (x + 2)² alone misses this endpoint."
+            ]
+          ],
+          "project": [
+            "A circular work zone has center (3, 4) and radius 5 m. A cart travels at position (2t, 1) in meters for 0 ≤ t ≤ 6 seconds. Report when it is inside or on the zone and for how long. At what times would it be in the zone if the path were raised to y = 9?",
+            "Solve (2t − 3)² + 9 ≤ 25. This gives −0.5 ≤ t ≤ 3.5, clipped to 0 through 3.5 s. At height 9 the cart just touches at t = 1.5 s, for zero duration. Credit the distance condition, time restriction, boundary inclusion and distinction between touching and crossing."
+          ]
+        },
+        {
+          "title": "From average change to calculus",
+          "goal": "Use nearby values and algebraic simplification to reason about limits, instantaneous change and accumulated area.",
+          "lessons": [
+            {
+              "title": "Average rates on smaller intervals",
+              "idea": "An average rate of change is the change in output divided by the change in input. On a graph it is the slope of a secant line, a line through two points on the curve. Move the second point closer to the first. If slopes approach one value from both directions, that value describes the rate at the first point.",
+              "example": "A cart travels s(t) = t² meters after t seconds. From 3 to 4 seconds its average speed is (16 − 9)/(4 − 3) = 7 m/s. From 3 to 3.1 seconds it is (9.61 − 9)/0.1 = 6.1 m/s. Shorter intervals on both sides of 3 suggest a speed of 6 m/s at that instant.",
+              "table": [
+                [
+                  "Second time (s)",
+                  "Change from 3 s",
+                  "Slope (m/s)"
+                ],
+                [
+                  "2.9",
+                  "−0.1",
+                  "5.9"
+                ],
+                [
+                  "2.99",
+                  "−0.01",
+                  "5.99"
+                ],
+                [
+                  "3.01",
+                  "0.01",
+                  "6.01"
+                ],
+                [
+                  "3.1",
+                  "0.1",
+                  "6.1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the average rate of f(x) = x² + 1 from x = 2 to x = 5.",
+                  "7",
+                  "The output rises from 5 to 26 over 3 input units. Divide 21 by 3."
+                ],
+                [
+                  "For s(t) = t², calculate the secant slope using times 4 and 4.2.",
+                  "8.2",
+                  "Subtract 16 from 17.64 and divide by 0.2."
+                ],
+                [
+                  "A tank has V(t) = 100 − 2t² liters after t minutes. Find the signed average rate from minute 2 to minute 4 in liters per minute.",
+                  "−12",
+                  "The volume falls from 92 to 68 liters. Divide the change −24 by the 2 minutes."
+                ]
+              ],
+              "teach": "When a learner reports total change as a rate, change only the length of the interval. Ask what the answer would predict in one unit of time."
+            },
+            {
+              "title": "A limit describes nearby values",
+              "idea": "A function has limit L at a point if its values stay as close to L as desired whenever the input is sufficiently close to that point on either side, excluding the point itself. A hole need not change a limit. If the left and right sides approach different values, there is no two-sided limit.",
+              "example": "For x ≠ 2, the quotient (x² − 4)/(x − 2) equals x + 2 after factoring and canceling. As x approaches 2, the quotient approaches 4. A difference of 0.01 from 2 gives exactly a difference of 0.01 from 4. The original quotient has no value at 2.",
+              "table": [
+                [
+                  "x",
+                  "Original quotient",
+                  "Distance from 4"
+                ],
+                [
+                  "1.9",
+                  "3.9",
+                  "0.1"
+                ],
+                [
+                  "1.99",
+                  "3.99",
+                  "0.01"
+                ],
+                [
+                  "2",
+                  "undefined",
+                  "undefined"
+                ],
+                [
+                  "2.01",
+                  "4.01",
+                  "0.01"
+                ],
+                [
+                  "2.1",
+                  "4.1",
+                  "0.1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Find the limit of (x² − 25)/(x − 5) as x approaches 5.",
+                  "10",
+                  "For x ≠ 5 cancel the common factor x − 5. The remaining rule x + 5 approaches 10."
+                ],
+                [
+                  "A function equals 3x for x ≠ 2 but has value 9 at 2. What is its limit as x approaches 2?",
+                  "6",
+                  "Nearby inputs use 3x on both sides, so their outputs approach 6."
+                ],
+                [
+                  "A toll is 2 dollars for distances below 5 km and 4 dollars for distances of 5 km or more. Does a two-sided limit exist at 5? Answer yes or no.",
+                  "no",
+                  "The left side approaches 2 while the right side approaches 4. They disagree."
+                ]
+              ],
+              "teach": "If direct substitution gives zero divided by zero, ask whether nearby inputs are valid. Have the student simplify only for inputs away from the hole."
+            },
+            {
+              "title": "The slope at a point",
+              "idea": "The derivative of a function f at input a is the limit of [f(a + h) − f(a)]/h as h approaches zero, if the limit exists. The step h may be positive or negative. Each nonzero step gives a secant slope. The limiting slope gives the tangent line through (a, f(a)).",
+              "example": "For f(x) = x², the slope between inputs 3 and 3 + h is [(3 + h)² − 9]/h. Expand to get (6h + h²)/h. For h ≠ 0 this equals 6 + h, whose limit is 6. The tangent line passes through (3, 9), so its equation is y − 9 = 6(x − 3).",
+              "table": [
+                [
+                  "h",
+                  "f(3 + h) − f(3)",
+                  "Slope"
+                ],
+                [
+                  "−0.2",
+                  "−1.16",
+                  "5.8"
+                ],
+                [
+                  "−0.1",
+                  "−0.59",
+                  "5.9"
+                ],
+                [
+                  "0.1",
+                  "0.61",
+                  "6.1"
+                ],
+                [
+                  "0.2",
+                  "1.24",
+                  "6.2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For f(x) = x², find the derivative at x = 5.",
+                  "10",
+                  "The change (5 + h)² − 25 is 10h + h². Divide by h and let h approach zero."
+                ],
+                [
+                  "For p(x) = 3x² − x, find the derivative at x = 2.",
+                  "11",
+                  "Expand p(2 + h) − p(2) to get 11h + 3h². The slope 11 + 3h approaches 11."
+                ],
+                [
+                  "For f(x) = |x|, the distance from zero, does the derivative exist at 0? Answer yes or no.",
+                  "no",
+                  "The slope |h|/h equals −1 to the left and 1 to the right. The two slopes disagree."
+                ]
+              ],
+              "teach": "When a student sets h to zero at the start, ask what two points remain. Keep h visible until a valid simplification shows what happens as h shrinks."
+            },
+            {
+              "title": "Adding smaller and smaller pieces",
+              "idea": "At a constant flow rate, volume equals rate times time. With changing flow, divide the time into short intervals and multiply each interval's length by a rate from that interval. Add the resulting rectangle areas under a rate graph. For a continuous rate, the limit as the widest interval shrinks to zero gives the exact accumulation.",
+              "example": "Water enters at 2t liters per minute for 0 ≤ t ≤ 4. With four one-minute steps, left endpoint rates 0, 2, 4, 6 give 12 liters. Right endpoints give 20. The rate increases, so these totals bracket the volume. The graph forms a triangle of base 4 and height 8, giving exactly 16 liters.",
+              "table": [
+                [
+                  "Equal intervals",
+                  "Left total (L)",
+                  "Right total (L)"
+                ],
+                [
+                  "2",
+                  "8",
+                  "24"
+                ],
+                [
+                  "4",
+                  "12",
+                  "20"
+                ],
+                [
+                  "8",
+                  "14",
+                  "18"
+                ],
+                [
+                  "16",
+                  "15",
+                  "17"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A pump runs at 6 L/min for 2 minutes and 4 L/min for 3 minutes. Find total liters added.",
+                  "24",
+                  "The two amounts are 6 × 2 and 4 × 3 liters. Add them."
+                ],
+                [
+                  "A rate rises linearly from 2 to 10 L/min over 4 minutes. Find the exact volume added in liters.",
+                  "24",
+                  "The graph is a rectangle of area 8 plus a triangle of area 16. Equivalently use the mean rate 6."
+                ],
+                [
+                  "A rate equals t² L/min from 0 to 3 minutes. Using three one-minute intervals and right endpoints, estimate the volume in liters.",
+                  "14",
+                  "Multiply rates 1, 4 and 9 by one minute each and add. Increasing flow makes this an overestimate."
+                ]
+              ],
+              "teach": "If students average endpoint rates for every curve, compare a straight rise with a curved rise sharing those endpoints. Ask which graph encloses more area."
+            }
+          ],
+          "assessment": [
+            [
+              "For f(x) = x² − 4x, compute the average rate from 2 to 2.5.",
+              "0.5",
+              "The outputs are −4 and −3.75. Divide their change of 0.25 by 0.5."
+            ],
+            [
+              "Find the limit of (x³ − 8)/(x − 2) as x approaches 2.",
+              "12",
+              "Factor out x − 2. The other factor x² + 2x + 4 approaches 12."
+            ],
+            [
+              "Find the y-intercept of the tangent to y = x² at x = 4.",
+              "−16",
+              "The secant slope 8 + h approaches 8. Through (4, 16), the tangent is y = 8x − 16."
+            ],
+            [
+              "A rate increases linearly from 0 to 12 L/min over 3 minutes and stays at 12 for 2 more. Find total liters delivered.",
+              "42",
+              "The triangle contributes 3 × 12/2 = 18 liters. The rectangle contributes 2 × 12 = 24 liters."
+            ]
+          ],
+          "project": [
+            "A cart starts from rest. At 0, 1, 2, 3 and 4 seconds its speeds are 0, 2, 4, 6 and 8 m/s. Assume speed never decreases. Bound the distance traveled. Then assume linear speed and propose a distance function starting at zero. Verify its instantaneous rate at 3 seconds.",
+            "Using left and right endpoints gives bounds of 12 and 20 m. Under linear speed v(t) = 2t, a triangle gives distance t² m, hence 16 m at 4 s. At 3 s the secant slope is 6 + h, approaching 6 m/s. Credit bounds with units, the extra assumption, accumulation by area and a rate check."
+          ]
+        }
+      ]
+    }
+  ]
+}
