@@ -2,7 +2,7 @@ import type { SourceInventory } from "../source-reconciliation";
 import { floridaInventory, type FloridaBand } from "./inventory";
 import { floridaG35ExpectedIds, floridaG35Rows } from "./g35";
 import { floridaG68ExpectedIds, floridaG68Rows } from "./g68";
-import { floridaHsExpectedIds, floridaHsRows } from "./hs";
+import { highSchoolIds, highSchoolRows } from "./discrete";
 import { floridaK2ExpectedIds, floridaK2Rows } from "./k2";
 import { floridaMtrRows } from "./mtr";
 
@@ -36,12 +36,13 @@ export const floridaBands: readonly FloridaBand[] = [
     ],
   },
   {
-    id: `florida-912-best-2025-${stamp}`,
-    grade: "Algebra 1, Geometry, Algebra 2, Precalculus",
-    rows: floridaHsRows,
-    expectedIds: floridaHsExpectedIds,
+    id: `florida-912-best-2025-2026-12-20`,
+    grade:
+      "Algebra 1, Geometry, Algebra 2, Precalculus, Discrete Mathematics Honors",
+    rows: highSchoolRows,
+    expectedIds: highSchoolIds,
     limitations: [
-      "Only the 181 benchmarks listed for Algebra 1, Geometry (July 2025 PDF course overview), Algebra 2 and Precalculus Honors (FLDOE course descriptions) are inventoried. The other 156 MA.912 benchmarks (45 calculus, 39 further data, 28 logic and discrete mathematics, 24 financial literacy, and 20 in algebra, geometry, number and function strands used only by other courses) are out of scope for this inventory.",
+      "The five high-school courses share 212 distinct benchmarks. Course membership is recorded separately from verified mastery.",
       "A benchmark shared by several courses carries every stated course limit; template presence satisfies it only where sampled cases respect the strictest relevant limit.",
     ],
   },

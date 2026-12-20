@@ -191,7 +191,7 @@ const tasks = {
       }
       for (const [key, value] of group) if (value === v) group.set(key, u);
       accepted.push(link.cost);
-      trace.push(link.edge + " (" + link.cost + ")");
+      trace.push(link.edge + " at " + link.cost + " km");
       if (accepted.length === 3) break;
     }
     return item(
@@ -199,7 +199,7 @@ const tasks = {
         `What is the least total length in km connecting all four stops${required ? " if AD must be included" : ""}?`,
       sum(accepted),
       `${required ? "Keep AD at " + weights[4] + " km first." : "Compare all five lengths, including AD at " + weights[4] + " km."} Add the shortest trail joining separate groups.`,
-      `${required ? "Keep AD first. " : ""}Join separate groups in increasing cost order: ${trace.join(", ")}.`,
+      `${required ? "Keep AD first. " : ""}Test the links in this order, joining separate groups and skipping cycles. ${trace.join(", ")}.`,
       `If a best network lacks a chosen link, add it. The resulting loop contains another link between the groups. Removing that link costs no extra length because we chose a cheapest crossing. Three joins connect the four stops. The total is ${accepted.join(" + ")} = ${sum(accepted)} km.`,
     );
   }),
@@ -270,7 +270,7 @@ const tasks = {
       worst
         ? "The right side always has at least as many entries as the left. Following the larger half at every split gives a deepest search."
         : "At each step keep the lower side for a smaller target and the upper side for a larger one.",
-      `Searching for ${x} checks ${trace.join(" → ")}. That takes ${trace.length} checks.`,
+      `To find ${x}, check ${trace.join(" → ")}. The number of checks is ${trace.length}.`,
     );
   }),
   "dm-coin-greedy": task("greedy", "excess", (r, excess) => {
@@ -494,10 +494,15 @@ export const templates: TemplateMetadata[] = Object.values(entries).map(
     id: e.id,
     title: e.title,
     description: e.goal,
-    version: 1,
+    ...(e.id === "dm-spanning-cost" || e.id === "dm-project-slack"
+      ? { version: 2, reprintsFrom: 1, previousSkillId: "network-optimization" }
+      : { version: 1 }),
     gradeBand: "9–12",
     skillId: e.skill,
-    difficultyOffset: 0.2,
+    difficultyOffset:
+      e.skill === "graph-structure" || e.skill === "network-optimization"
+        ? -1
+        : 0.2,
   }),
 );
 // Lessons load in browsers, where server seed hashing is unavailable.

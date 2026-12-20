@@ -1,0 +1,133 @@
+year	part	pdf_page	operation	topic	marks	skill
+2022	1a	2	Translate overlaps into a weighted network	Graph structure	3	-
+2022	1b	2	Explain information lost in a projection	Graph structure	1	-
+2022	1c	2	Apply inclusion-exclusion	Sets and inclusion-exclusion	2	set-operations
+2022	2a	3	Build a precedence network	Project scheduling	3	-
+2022	2b	3	Find earliest finish	Project scheduling	3	project-timing
+2022	2c	3	Calculate total float	Project scheduling	3	critical-paths
+2022	3a	3	Count committees	Counting and existence	1	-
+2022	3b	3	Count groups under a majority condition	Counting and existence	2	-
+2022	3c	3	Count selections under a score cap	Counting and existence	2	-
+2022	3d	3	Count orderings within eligible teams	Counting and existence	1	-
+2022	3e	3	Count weakly ordered lineups with ties	Counting and existence	2	-
+2022	4a	4	Exhibit a path	Graph structure	1	-
+2022	4b	4	Exhibit a cycle	Graph structure	1	-
+2022	4c	4	Test the scope of a sufficient condition	Graph structure	2	-
+2022	4d	4	Prove a Hamiltonian cycle impossible	Graph structure	2	-
+2022	4e	4	Trace a bipartition test	Graph structure	2	-
+2022	4f	4	Infer nonplanarity from a forbidden subgraph	Graph structure	3	-
+2022	4g	4	Prove a graph thickness bound	Graph structure	2	-
+2022	5a	5	Choose safe pure strategies	Strategic games	3	-
+2022	5b	5	Justify dominance	Strategic games	2	-
+2022	5c	5	Find equilibria	Strategic games	2	-
+2022	5di	5	Solve a mixed probability	Strategic games	3	-
+2022	5dii	5	Compare expected outcomes	Strategic games	2	-
+2022	6ai	6	Initialize a tableau	Linear programming	2	-
+2022	6aii	6	Perform a pivot	Linear programming	3	-
+2022	6bi	6	Identify basic variables	Linear programming	1	-
+2022	6bii	6	Read a feasible point	Linear programming	1	-
+2022	6biii	6	Bound the original objective	Linear programming	2	-
+2022	6c	6	Eliminate a variable from constraints	Linear programming	4	-
+2022	6d	6	Explain an obstacle to initialization	Linear programming	2	-
+2022	7a	7	Translate a map to a network	Weighted networks and tours	1	-
+2022	7b	7	Find distances from one source	Weighted networks and tours	3	-
+2022	7c	7	Count comparisons in a network algorithm	Sorting and algorithm cost	2	-
+2022	7d	7	Scale execution time	Sorting and algorithm cost	2	-
+2022	7ei	8	Bound a tour below	Weighted networks and tours	2	-
+2022	7eii	8	Construct an upper bound	Weighted networks and tours	1	-
+2022	7eiii	8	Certify the shortest tour	Weighted networks and tours	1	-
+2023	1a	2	Construct a project diagram	Project scheduling	3	-
+2023	1b	2	Find minimum duration	Project scheduling	2	project-timing
+2023	1c	2	Recompute after a delay	Project scheduling	2	project-timing
+2023	2a	2	Construct a Hamiltonian cycle	Graph structure	1	-
+2023	2b	2	Construct an Euler trail	Graph structure	2	-
+2023	2c	2	Prove nonplanarity	Graph structure	2	-
+2023	2d	2	Demonstrate graph thickness	Graph structure	3	-
+2023	3a	3	Iterate a tableau	Linear programming	4	-
+2023	3b	3	Extract the solution	Linear programming	2	-
+2023	3c	3	Justify the stopping rule	Linear programming	2	-
+2023	3d	3	Infer a parameter from a pivot	Linear programming	4	-
+2023	4a	4	Choose from two pools	Counting and existence	2	discrete-counting
+2023	4b	4	Count cases above a threshold	Counting and existence	3	-
+2023	4c	4	Remove double counting with overlapping pairs	Counting and existence	3	-
+2023	4d	4	Prove existence by pigeonhole	Counting and existence	2	-
+2023	5a	5	Trace quicksort	Sorting and algorithm cost	4	-
+2023	5bi	5	Bound worst passes	Sorting and algorithm cost	1	-
+2023	5bii	5	Bound best passes	Sorting and algorithm cost	2	-
+2023	5c	5	Scale the worst-case cost	Sorting and algorithm cost	2	-
+2023	5d	5	Derive a comparison count	Sorting and algorithm cost	3	-
+2023	6a	6	Construct a path of prescribed weight	Weighted networks and tours	1	-
+2023	6b	6	Solve closed route inspection	Weighted networks and tours	3	-
+2023	6c	6	Solve open route inspection	Weighted networks and tours	2	-
+2023	6di	6	Compute a tour lower bound	Weighted networks and tours	4	-
+2023	6dii	6	Construct a nearest-neighbor bound	Weighted networks and tours	2	-
+2023	6e	6	Evaluate route suitability	Weighted networks and tours	2	-
+2023	7ai	7	Find safe strategies	Strategic games	3	-
+2023	7aii	7	Test for stability	Strategic games	1	-
+2023	7b	7	Check dominance	Strategic games	2	-
+2023	7c	7	Model a payoff constraint	Strategic games	2	-
+2023	7d	7	Solve for a mixed strategy	Strategic games	4	-
+2024	1a	2	Enumerate constrained assignments	Counting and existence	2	discrete-counting
+2024	1b	2	Classify a counting task	Counting and existence	1	-
+2024	1c	2	Explain directed representation	Graph structure	1	-
+2024	1d	2	Count directed edges	Graph structure	1	-
+2024	1e	2	Apply the planar Euler relation	Graph structure	2	graph-structure
+2024	2a	3	Construct a tableau	Linear programming	3	-
+2024	2b	3	Pivot	Linear programming	3	-
+2024	2c	3	Read a solution	Linear programming	1	-
+2024	2d	3	Interpret movement along the feasible boundary	Linear programming	2	-
+2024	3a	4	Bound a payoff parameter	Strategic games	3	-
+2024	3b	4	Bound the other payoff parameter	Strategic games	3	-
+2024	3c	4	Test stability	Strategic games	3	-
+2024	4a	5	Compute early event times	Project scheduling	2	project-timing
+2024	4b	5	Backtrack for total float	Project scheduling	4	critical-paths
+2024	4c	5	Separate types of float	Project scheduling	3	-
+2024	4d	5	Draw a cascade chart	Project scheduling	3	-
+2024	4e	5	Schedule with a worker limit	Project scheduling	2	-
+2024	4f	5	Reschedule after a delay	Project scheduling	2	project-timing
+2024	5a	6	Identify a greedy failure	Weighted networks and tours	1	-
+2024	5b	6	Compare heuristic and exact methods	Weighted networks and tours	1	-
+2024	5c	6	Build a weighted graph	Weighted networks and tours	2	-
+2024	5d	6	Trace nearest neighbor	Weighted networks and tours	2	-
+2024	5e	6	Improve a tour	Weighted networks and tours	2	-
+2024	5f	6	Compute distances from one vertex	Weighted networks and tours	5	-
+2024	5g	6	Complete pairwise distances	Weighted networks and tours	2	-
+2024	5h	6	Bound a tour by vertex deletion	Weighted networks and tours	3	-
+2024	6a	7	Formulate a two-variable optimization	Linear programming	5	-
+2024	6b	7	Find a feasible optimum	Linear programming	3	discrete-optimization
+2024	6c	7	Enumerate and compare feasible points	Linear programming	2	discrete-optimization
+2024	6d	7	Optimize under uncertain returns	Linear programming	5	-
+2024	6e	7	Critique model assumptions	Linear programming	1	-
+2025	1a	2	Recognize a traveling salesman problem	Weighted networks and tours	1	-
+2025	1b	2	Use a heuristic upper bound	Weighted networks and tours	2	-
+2025	1c	2	Use a tree-based lower bound	Weighted networks and tours	4	-
+2025	1d	2	Compare bounds	Weighted networks and tours	1	-
+2025	2ai	3	Disprove bipartiteness	Graph structure	2	-
+2025	2aii	3	Show nonplanarity	Graph structure	3	-
+2025	2aiii	3	Test connectivity	Graph structure	1	graph-components
+2025	2bi	3	Read directed degrees from a matrix	Graph structure	2	-
+2025	2bii	3	Test directed connectivity	Graph structure	1	-
+2025	3a	4	Reconstruct shuttle sort	Sorting and algorithm cost	1	-
+2025	3b	4	Trace bubble sort	Sorting and algorithm cost	2	-
+2025	3c	4	Compare comparison counts	Sorting and algorithm cost	3	-
+2025	3d	4	Scale running time	Sorting and algorithm cost	2	-
+2025	4ai	5	Construct project graph and compute duration	Project scheduling	5	-
+2025	4aii	5	Identify critical activities	Project scheduling	1	critical-paths
+2025	4b	5	Compute interfering float	Project scheduling	3	-
+2025	4c	5	Determine a resource requirement	Project scheduling	3	-
+2025	4d	5	Analyze a variable delay	Project scheduling	2	project-timing
+2025	5a	6	Bound an opponent payoff	Strategic games	1	-
+2025	5b	6	Test stability	Strategic games	4	-
+2025	5c	6	Rule out pure equilibrium	Strategic games	2	-
+2025	5d	6	Find a threshold change	Strategic games	2	-
+2025	5e	6	Reduce by dominance	Strategic games	1	-
+2025	5fi	6	Optimize a mixture	Strategic games	6	-
+2025	5fii	6	Infer the changed payoff parameter	Strategic games	1	-
+2025	6a	7	Model a linear objective	Linear programming	1	-
+2025	6b	7	Build the constraint tableau	Linear programming	5	-
+2025	6ci	7	Select a pivot	Linear programming	1	-
+2025	6cii	7	Update a tableau	Linear programming	3	-
+2025	6d	7	Interpret reduced costs	Linear programming	1	-
+2025	6e	7	Solve a model parameter	Linear programming	2	-
+2025	7a	8	Count a union by inclusion-exclusion	Sets and inclusion-exclusion	3	set-operations
+2025	7b	8	Count arrangements with a digit constraint	Counting and existence	3	discrete-counting

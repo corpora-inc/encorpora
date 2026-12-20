@@ -1,0 +1,357 @@
+import { tasks } from "../../families/discrete-depth";
+import entries from "../../content/discrete-mathematics.json";
+import type { FloridaRow } from "./types";
+import { floridaHsRows, floridaHsExpectedIds } from "./hs";
+
+// Course 1212300. Independent outline from the Florida course document.
+// Benchmark IDs recur across courses. Count each once in the statewide inventory.
+export const discreteBenchmarkIds: readonly string[] = [
+  "MA.912.AR.10.1",
+  "MA.912.AR.10.2",
+  "MA.912.AR.10.5",
+  "MA.912.AR.10.6",
+  "MA.912.AR.9.6",
+  "MA.912.AR.9.8",
+  "MA.912.DP.4.1",
+  "MA.912.DP.4.10",
+  "MA.912.DP.4.9",
+  "MA.912.GR.2.4",
+  "MA.912.LT.1.1",
+  "MA.912.LT.1.2",
+  "MA.912.LT.2.1",
+  "MA.912.LT.2.2",
+  "MA.912.LT.2.3",
+  "MA.912.LT.2.4",
+  "MA.912.LT.2.5",
+  "MA.912.LT.3.1",
+  "MA.912.LT.3.2",
+  "MA.912.LT.3.3",
+  "MA.912.LT.3.4",
+  "MA.912.LT.4.1",
+  "MA.912.LT.4.10",
+  "MA.912.LT.4.2",
+  "MA.912.LT.4.3",
+  "MA.912.LT.4.4",
+  "MA.912.LT.4.5",
+  "MA.912.LT.4.6",
+  "MA.912.LT.4.7",
+  "MA.912.LT.4.8",
+  "MA.912.LT.4.9",
+  "MA.912.LT.5.1",
+  "MA.912.LT.5.2",
+  "MA.912.LT.5.3",
+  "MA.912.LT.5.4",
+  "MA.912.LT.5.5",
+  "MA.912.LT.5.6",
+];
+const scope: readonly [string, string, string, string, string[]][] = [
+  [
+    "AR.9.6",
+    "pdf p.140; Discrete Mathematics Honors p.6",
+    "Represent real constraints and decide which solutions work",
+    "Model and interpret a feasible plan.",
+    [],
+  ],
+  [
+    "AR.9.8",
+    "pdf p.140; Discrete Mathematics Honors p.6",
+    "Optimize a linear objective in two dimensions",
+    "Choose a best feasible point and justify the optimum.",
+    [],
+  ],
+  [
+    "AR.10.1",
+    "pdf p.141; Discrete Mathematics Honors p.6",
+    "Solve arithmetic sequence problems",
+    "Build and interpret a situation with constant differences.",
+    [],
+  ],
+  [
+    "AR.10.2",
+    "pdf p.141; Discrete Mathematics Honors p.7",
+    "Solve geometric sequence problems",
+    "Recover a growth factor and solve for a term or an index.",
+    [],
+  ],
+  [
+    "AR.10.5",
+    "pdf p.141; Discrete Mathematics Honors p.7",
+    "Translate a situation into an explicit or recursive sequence",
+    "Ask for the rule with initial conditions in function notation.",
+    [],
+  ],
+  [
+    "AR.10.6",
+    "pdf p.142; Discrete Mathematics Honors p.7",
+    "Identify the valid inputs of a sequence",
+    "Distinguish discrete input restrictions from continuous intervals.",
+    [],
+  ],
+  [
+    "GR.2.4",
+    "pdf p.156; Discrete Mathematics Honors p.7",
+    "Classify symmetries and their orders",
+    "Test translations in a tessellation as well as reflections and rotations.",
+    [],
+  ],
+  [
+    "DP.4.1",
+    "pdf p.172; Discrete Mathematics Honors p.7",
+    "Describe events as sets of outcomes",
+    "Construct unions, intersections and complements from conditions.",
+    [],
+  ],
+  [
+    "DP.4.9",
+    "pdf p.173; Discrete Mathematics Honors p.7",
+    "Count disjoint cases and successive choices",
+    "Vary the number of choices by branch and turn counts into probabilities.",
+    ["dm-stripe-count"],
+  ],
+  [
+    "DP.4.10",
+    "pdf p.173; Discrete Mathematics Honors p.8",
+    "Decide when to count orders and when to count groups",
+    "Hide the method name. Require a reason that order matters or does not.",
+    ["dm-ranked-roles", "dm-committee-count"],
+  ],
+  [
+    "LT.1.1",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Solve by repeating a step or reducing to smaller cases",
+    "Choose and trace a procedure, then explain when it stops.",
+    ["dm-jump-recurrence", "dm-binary-checks", "dm-coin-greedy"],
+  ],
+  [
+    "LT.1.2",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Specify and solve recurrences",
+    "Add explicit rules, initial values, finite differences, growth and fractal tasks.",
+    ["dm-jump-recurrence"],
+  ],
+  [
+    "LT.2.1",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Model networks with directed and undirected edges, degrees, connectivity, bipartitions and plane drawings",
+    "Include directed graphs, bipartitions, connectivity and planarity.",
+    ["dm-vertex-degree", "dm-degree-total", "dm-edge-trails"],
+  ],
+  [
+    "LT.2.2",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Construct and compare simple, Eulerian and Hamiltonian paths and circuits",
+    "Separate edge-once from vertex-once tasks. Construct or rule out a route.",
+    ["dm-edge-trails", "dm-route-cost"],
+  ],
+  [
+    "LT.2.3",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Schedule work with dependencies",
+    "Build a Gantt chart and critical path for several joins and delays.",
+    ["dm-project-slack"],
+  ],
+  [
+    "LT.2.4",
+    "pdf p.176; Discrete Mathematics Honors p.8",
+    "Resolve conflicts using coloring",
+    "Color a conflict graph and prove a lower bound on the number of colors.",
+    [],
+  ],
+  [
+    "LT.2.5",
+    "pdf p.176; Discrete Mathematics Honors p.9",
+    "Use different kinds of trees",
+    "Construct the chosen edges. Add rooted, binary and decision trees and enumerate small cases.",
+    ["dm-spanning-cost"],
+  ],
+  [
+    "LT.3.1",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Compare election rules and fairness criteria",
+    "Add approval voting, coalitions, dummy voters and sequential elimination.",
+    ["dm-ballot-score", "dm-runoff-transfer", "dm-pairwise-vote"],
+  ],
+  [
+    "LT.3.2",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Evaluate election outcomes against fairness criteria and interpret Arrow’s impossibility theorem",
+    "Apply competing rules to the same ballots and relate trade-offs to Arrow’s theorem.",
+    ["dm-pairwise-vote"],
+  ],
+  [
+    "LT.3.3",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Analyze how weights translate into voting power",
+    "Find pivotal voters, compare coalitions and critique a real weighting rule.",
+    [],
+  ],
+  [
+    "LT.3.4",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Allocate divisible goods, indivisible goods and seats",
+    "Choose a rule for a new context, defend fairness and handle ties.",
+    [
+      "dm-seat-quota",
+      "dm-remainder-seat",
+      "dm-divisor-seats",
+      "dm-share-envy",
+      "dm-equal-cut",
+      "dm-sealed-bids",
+    ],
+  ],
+  [
+    "LT.4.1",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Translate verbal arguments into symbols",
+    "Require the symbolic form and evaluate an ambiguous translation.",
+    [],
+  ],
+  [
+    "LT.4.2",
+    "pdf p.177; Discrete Mathematics Honors p.9",
+    "Evaluate statements by truth table",
+    "Complete individual rows and columns, including nested formulas.",
+    ["dm-truth-rows"],
+  ],
+  [
+    "LT.4.3",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Compare implications and their related statements",
+    "Distinguish converse, inverse, contrapositive, biconditional and quantified forms.",
+    ["dm-conditional-witness"],
+  ],
+  [
+    "LT.4.4",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Use logic operators in symbolic reasoning",
+    "Include NOR and exclusive OR in symbolic and verbal problems.",
+    ["dm-truth-rows"],
+  ],
+  [
+    "LT.4.5",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Decide whether two formulas always agree",
+    "Check row-by-row equivalence or produce a separating assignment.",
+    [],
+  ],
+  [
+    "LT.4.6",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Test arguments and apply proof techniques",
+    "Distinguish direct and indirect proofs and identify an invalid inference.",
+    [],
+  ],
+  [
+    "LT.4.7",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Identify undefined terms, axioms, theorems, proofs and kinds of reasoning",
+    "Classify examples and identify the base and inductive steps.",
+    [],
+  ],
+  [
+    "LT.4.8",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Construct proofs",
+    "Grade a complete argument including contradiction and generality.",
+    [],
+  ],
+  [
+    "LT.4.9",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Build valid chains of inference",
+    "Use diagrammatic and symbolic reasoning, detachment and syllogism.",
+    [],
+  ],
+  [
+    "LT.4.10",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Test universal claims with counterexamples",
+    "Ask why one witness suffices and require a validity judgment.",
+    ["dm-conditional-witness", "dm-universal-test"],
+  ],
+  [
+    "LT.5.1",
+    "pdf p.178; Discrete Mathematics Honors p.10",
+    "Compare sets and enumerate subsets",
+    "Decide equivalence and containment and list a power set.",
+    [],
+  ],
+  [
+    "LT.5.2",
+    "pdf p.179; Discrete Mathematics Honors p.11",
+    "Analyze relations and invertibility",
+    "Test for a function, a bijection and an inverse on finite sets.",
+    [],
+  ],
+  [
+    "LT.5.3",
+    "pdf p.179; Discrete Mathematics Honors p.11",
+    "Partition a set into equivalence classes",
+    "Construct classes and check exhaustiveness and disjointness.",
+    [],
+  ],
+  [
+    "LT.5.4",
+    "pdf p.179; Discrete Mathematics Honors p.11",
+    "Combine sets and form products",
+    "Add difference and ordered pairs to Boolean set operations.",
+    [],
+  ],
+  [
+    "LT.5.5",
+    "pdf p.179; Discrete Mathematics Honors p.11",
+    "Argue from relationships in Venn diagrams",
+    "Require a diagram or a counterexample to a proposed relationship.",
+    [],
+  ],
+  [
+    "LT.5.6",
+    "pdf p.179; Discrete Mathematics Honors p.11",
+    "Prove identities and properties of relations",
+    "Prove a De Morgan identity and test an equivalence relation.",
+    [],
+  ],
+];
+const shared = new Map(floridaHsRows.map((r) => [r[0], r]));
+export const discreteRows: FloridaRow[] = scope.map(
+  ([code, locator, description, transfer, earlier]) => {
+    const id = "MA.912." + code;
+    const previous = shared.get(id);
+    const models = tasks.filter((t) => t.benchmark === code);
+    const others = Object.values(entries).filter((e) => earlier.includes(e.id));
+    const unique = (items: string[]) => [...new Set(items)];
+    return [
+      id,
+      [previous?.[1], locator].filter(Boolean).join(". "),
+      previous?.[2] ?? description,
+      [
+        previous?.[3],
+        "Discrete Mathematics Honors. " + description + ". " + transfer,
+      ]
+        .filter(Boolean)
+        .join(" "),
+      "related",
+      unique([
+        ...(previous?.[5] ?? []),
+        ...models.map((t) => t.id),
+        ...earlier,
+      ]),
+      unique([
+        ...(previous?.[6] ?? []),
+        ...models.map((t) => t.skill),
+        ...others.map((e) => e.skill),
+      ]),
+      "Independent explanation and transfer require separate work. " + transfer,
+      "discrete-transfer-" + code.toLowerCase().replaceAll(".", "-"),
+      transfer,
+    ];
+  },
+);
+const byId = new Map(discreteRows.map((row) => [row[0], row]));
+export const highSchoolRows = [
+  ...floridaHsRows.map((r) => byId.get(r[0]) ?? r),
+  ...discreteRows.filter((r) => !shared.has(r[0])),
+];
+export const highSchoolIds = [
+  ...new Set([...floridaHsExpectedIds, ...discreteBenchmarkIds]),
+];

@@ -77,7 +77,7 @@
   },
   "Connecting all sites": {
     "id": "dm-spanning-cost",
-    "skill": "network-optimization",
+    "skill": "spanning-trees",
     "title": "Building a minimum spanning tree",
     "goal": "Find the cost of a minimum network and the cost of a required link.",
     "method": [
@@ -96,7 +96,7 @@
   },
   "Dependencies and completion time": {
     "id": "dm-project-slack",
-    "skill": "network-optimization",
+    "skill": "critical-paths",
     "title": "Finding a critical path and slack",
     "goal": "Calculate the earliest finish and the delay a shorter branch can absorb.",
     "method": [

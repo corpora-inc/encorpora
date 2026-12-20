@@ -3,7 +3,7 @@ import type {
   SourceInventory,
   SourceRequirement,
 } from "../source-reconciliation";
-import { floridaBest, floridaSources } from "./sources";
+import { floridaDiscrete, floridaBest, floridaSources } from "./sources";
 import type { FloridaRow } from "./types";
 
 export interface FloridaBand {
@@ -16,7 +16,7 @@ export interface FloridaBand {
 }
 
 const commonLimitations = [
-  "Identifier inventory covers the benchmarks listed for this band in the July 2025 B.E.S.T. Standards PDF (and, for Algebra 2 and Precalculus Honors, the FLDOE course descriptions); it is not component reconciliation or a certification of Florida coverage.",
+  "Identifier inventory covers the benchmarks listed for this band in the July 2025 B.E.S.T. Standards PDF (and, for Algebra 2, Precalculus Honors and Discrete Mathematics Honors, the FLDOE course descriptions); it is not component reconciliation or a certification of Florida coverage.",
   "Summaries are original and the official standards control meaning. Benchmark clarifications bound the demand: a template satisfies a clarified range only where sampled cases fall inside it, and the limitation records each mismatch.",
   "Item practice (number, fraction, single-choice and multi-select responses) does not assess objects, drawings, constructions, discussion, written justification or technology use; related practice is partial and never certifies a benchmark.",
   "Source hashes identify retrieved documents on the retrieval date; the Florida Statewide Assessment blueprints (FAST/B.E.S.T. EOC) are not inventoried here.",
@@ -35,7 +35,9 @@ const task = (row: FloridaRow): ReconciledTask => {
     limitations: limitation,
     evidence: [
       {
-        sourceId: floridaBest,
+        sourceId: locator.includes("Discrete Mathematics Honors")
+          ? floridaDiscrete
+          : floridaBest,
         locator,
         observation:
           status === "related"
@@ -55,7 +57,9 @@ export const floridaInventory = (band: FloridaBand): SourceInventory => ({
   requirements: band.rows.map(
     ([id, locator, summary, scope]): SourceRequirement => ({
       id,
-      sourceId: floridaBest,
+      sourceId: locator.includes("Discrete Mathematics Honors")
+        ? floridaDiscrete
+        : floridaBest,
       locator,
       description: summary,
       scope,

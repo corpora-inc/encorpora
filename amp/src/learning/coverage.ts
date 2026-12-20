@@ -1,3 +1,4 @@
+import { discreteExtensions } from "../curriculum/discrete-extension.js";
 import { crossCuttingAreas, strandAreas } from "../curriculum/areas.js";
 import { isEarned } from "./earned.js";
 
@@ -91,7 +92,9 @@ export function gradeCoverage(options: {
         harder.add(skill.area);
         continue;
       }
-      if (asked(skill)) {
+      // A completed extension counts as work at this level. Adding
+      // elective problem families must not raise the grade's denominator.
+      if (asked(skill) && !discreteExtensions.has(skill.id)) {
         size += 1;
         areas.add(skill.area);
       }

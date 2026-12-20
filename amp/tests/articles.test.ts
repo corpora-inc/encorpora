@@ -68,6 +68,7 @@ test("the guard rejects bad articles and accepts reviewed sound exceptions", () 
   for (const text of [
     "A equilateral triangle",
     "a hour",
+    "a Euler circuit",
     "an unit",
     "a 8",
     "a 11",
@@ -82,6 +83,9 @@ test("the guard rejects bad articles and accepts reviewed sound exceptions", () 
   for (const text of [
     "An equilateral triangle",
     "an hour",
+    "an Euler circuit",
+    "an Eulerian graph",
+    "a European city",
     "a unit",
     "a one",
     "a ones digit",

@@ -1,0 +1,115 @@
+import { forest } from "../math/discrete-forest";
+import { chainLesson } from "../content/chain-lesson-kit";
+import { chainFamily, dispatch, numberSurface } from "../math/chain-kit";
+import { defineAxis } from "../math/variation/axes";
+import type { TemplateMetadata } from "../math/contracts";
+import type { ContentFamily } from "./registry/types";
+import type { DiscreteTask } from "../math/discrete-kit";
+import { logic } from "../math/discrete-logic";
+import { sets } from "../math/discrete-sets";
+import { models } from "../math/discrete-models";
+import { networks } from "../math/discrete-networks";
+import { decisions } from "../math/discrete-decisions";
+
+export const tasks: DiscreteTask[] = [
+  ...forest,
+  ...networks,
+  ...decisions,
+  ...logic,
+  ...sets,
+  ...models,
+];
+const templates: TemplateMetadata[] = tasks.map((t) => ({
+  id: t.id,
+  title: t.title,
+  description: t.goal,
+  version: 1,
+  gradeBand:
+    t.skill === "paired-records"
+      ? "3–5"
+      : [
+            "graph-links",
+            "graph-components",
+            "finite-sets",
+            "logic-statements",
+          ].includes(t.skill)
+        ? "6–8"
+        : "9–12",
+  skillId: t.skill,
+  ...(t.scene ? { requiredFigureCapability: "scenes-v1" as const } : {}),
+}));
+const generate = dispatch(
+  templates,
+  Object.fromEntries(
+    tasks.map((t, index) => {
+      const generator = chainFamily({
+        template: templates[index]!,
+        axes: { target: defineAxis("target", t.targets) },
+        model: (r, { target }) => ({
+          target,
+          instance: t.make(r, target === t.targets[1]),
+        }),
+        variant: (m) => m.target,
+        render: ({ instance }) => ({
+          ...numberSurface({ ...instance, answer: String(instance.answer) }),
+          ...(instance.figure ? { figure: instance.figure } : {}),
+        }),
+      });
+      return [t.id, (seed: string) => generator.generate(seed).problem];
+    }),
+  ),
+);
+
+export const family = {
+  id: "discrete-depth",
+  practice: { templates, generate, preserveAlgebra: true },
+  lessons: tasks.map((t) => {
+    // The browser can construct its worked examples without the server seed service.
+    let state = 2881;
+    const example = t.make((lo, hi) => {
+      state = (state * 16807) % 2147483647;
+      return lo + (state % (hi - lo + 1));
+    }, false);
+    return chainLesson({
+      id: t.id,
+      title: t.title,
+      templateIds: [t.id],
+      summary: t.opening,
+      objectives: [t.goal],
+      openingTitle: t.title,
+      opening: [t.opening],
+      example: {
+        prompt: example.prompt,
+        ...(example.figure ? { figure: example.figure } : {}),
+        steps: example.explanation,
+        answer: String(example.answer),
+      },
+      methodTitle: "How to solve it",
+      method: t.method,
+      formalTitle: "The general rule",
+      formal: [t.principle],
+      pitfalls: [t.watch],
+      parentGuide: t.coach,
+    });
+  }),
+  methods: Object.fromEntries(
+    tasks.map((t) => [
+      t.id,
+      { goal: t.goal, intuition: t.opening, method: t.method, watch: t.watch },
+    ]),
+  ),
+  principles: Object.fromEntries(tasks.map((t) => [t.id, t.principle])),
+  facetMappings: templates.map((t) => ({
+    templateId: t.id,
+    facetId: t.skillId + ".core",
+    extent: "partial" as const,
+  })),
+  archetypes: tasks.map((t) => ({
+    id: "discrete." + t.id.slice(3),
+    domain: "advanced-math" as const,
+    summary: t.goal,
+  })),
+  archetypeLinks: Object.fromEntries(
+    tasks.map((t) => [t.id, ["discrete." + t.id.slice(3)]]),
+  ),
+} satisfies ContentFamily;

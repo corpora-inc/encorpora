@@ -318,7 +318,23 @@ empirical-distributions|simulation-model-checks|related|Simulated results form a
 fair-random-decisions|simulation-model-checks|extension|A fair procedure gives each outcome the same probability, which is the model that simulated results are compared against.|fair-selection-procedure
 randomization-tests|statistical-report-critique|application|A significant randomization test from random assignment supports a causal claim, which is what a critique of a report asks whether the design justifies.|randomization-test-decision
 statistical-report-critique|model-validation|related|Asking whether a report's evidence supports its claim is the same question as checking whether a model's predictions agree with the data.|report-flaw-critique
-network-optimization|finite-algorithms|related|Compare two cheapest-first rules. Taking the cheapest edge that joins separate groups gives a minimum tree, but choosing the largest coin that fits can waste coins.|dm-spanning-cost
+network-optimization|spanning-trees|related|The shortest route to one stop can use a link missing from the cheapest network that serves all stops.|dm-route-cost
+graph-structure|graph-traversal|application|Count degrees to test whether a trip can use every edge once. A tour of vertices has a different requirement.|fd-circuit
+graph-traversal|network-optimization|related|A route visiting every vertex may be longer than the shortest path between its endpoints.|fd-circuit
+graph-coloring|project-timing|application|Conflict edges keep tasks apart while directed dependencies say which must start later.|fd-color-ring
+tree-counting|spanning-trees|application|Each spanning tree is a candidate network. Compare total costs only after checking connectivity.|fd-tree-count
+rooted-trees|finite-algorithms|application|A binary decision tree records the comparisons made by a search. A long branch means many questions.|fd-decision-leaves
+critical-paths|discrete-optimization|related|Both models respect constraints. A project needs precedence limits, while a resource plan needs capacity limits.|dm-project-slack
+logic-induction|discrete-recursion|application|An induction proof can verify that a proposed formula satisfies both the initial value and the recursive step.|fd-induction-step
+set-relations|inverse-functions|extension|When each output belongs to exactly one input, reversing the arrows recovers that input.|fd-inverse-image
+set-identities|logical-arguments|application|Decide a set equality by comparing the two membership conditions for every possible element.|fd-demorgan-proof
+discrete-optimization|model-validation|application|A calculated optimum is useful only if its constraints describe the real resources available.|fd-resource-mix
+discrete-recursion|finite-algorithms|related|Build a recursive sequence by recording earlier results so repeated subproblems need only be solved once.|dm-jump-recurrence
+discrete-symmetry|graph-coloring|related|A rotation preserves which regions touch. A valid coloring therefore stays valid when the entire map turns.|fd-color-ring
+election-fairness|fair-random-decisions|application|When the tally ties, each candidate can receive the same chance in a fair random tie break.|fd-majority-cycle
+voting-power|election-fairness|related|A voter with positive weight may never change a decision. Count the coalitions where adding the voter changes the result.|fd-pivotal
+allocation-bounds|fair-division|application|Compare each person’s cash compensation with their own valuation of the goods.|fd-inheritance
+spanning-trees|finite-algorithms|related|Compare two cheapest-first rules. Taking the cheapest edge that joins separate groups gives a minimum tree, but choosing the largest coin that fits can waste coins.|dm-spanning-cost
 finite-algorithms|logical-arguments|application|One total where the greedy algorithm needs extra coins disproves the claim that it always uses the fewest.|dm-coin-greedy
 logical-arguments|geometric-proof|application|Check the direction of a geometric implication. A proof of a statement need not prove its converse.|dm-conditional-witness
 voting-methods|seat-allocation|related|A majority threshold rounds half a vote count to the next integer. Compare that with an upper quota when a share is already whole.|dm-ballot-score
