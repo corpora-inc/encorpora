@@ -65,12 +65,12 @@ const references: [grade: number, source: string, modules: string[]][] = [
 
 /** AMP practice suggestions, grouped by part of a module. Each entry gives
  * an inclusive upper bound and one skill to review. These boundaries are
- * editorial choices, not publisher topics. They never establish that a
+ * independent of publisher topics. They never establish that a
  * lesson exists. A lesson-specific observation takes precedence. */
 const suggestions: Record<number, string[]> = {
   1: ["", "", "", "", "", "9 composite-shapes"],
   2: [
-    "4 picture-bar-graphs,12 addition-facts,20 two-step-stories,24 addition-within-100,32 hundreds-place-value,38 compare-three-digit",
+    "4 picture-bar-graphs,8 addition-facts,14 subtraction-within-100,20 two-step-stories,24 addition-within-100,32 hundreds-place-value,38 compare-three-digit",
     "7 addition-within-100,12 subtraction-within-100,16 two-step-stories,22 hundreds-place-value,27 mental-tens-hundreds",
     "7 polygon-properties,13 thirds-and-partitions,18 clock-five-minutes",
     "5 hundreds-place-value,18 regroup-hundreds,24 two-step-stories",
@@ -79,31 +79,31 @@ const suggestions: Record<number, string[]> = {
   ],
   3: [
     "5 multiplication-meaning,10 division-meaning,15 multiplication-facts,19 multiplication-division-equality,23 operation-properties",
-    "5 scaled-graphs,10 round-whole-numbers,15 mass-volume,21 add-subtract-thousands,25 multi-operation-stories",
+    "5 mass-volume,10 round-whole-numbers,21 add-subtract-thousands,25 multi-operation-stories",
     "6 multiplication-facts,11 operation-properties,18 multiplication-division-equality,23 multiply-tens,25 arithmetic-patterns",
     "5 area-by-counting-squares,13 rectangle-area,19 partition-area",
     "5 unit-fractions,11 fraction-model,18 fractions-number-line,23 equivalent-fractions,27 compare-fractions",
     "6 elapsed-time,11 quadrilateral-categories,19 perimeter,26 multi-operation-stories",
   ],
   4: [
-    "8 large-place-value,13 round-whole-numbers,20 whole-add-subtract,24 multistep-whole-stories",
-    "6 multiplicative-comparison,11 whole-multiplication,17 whole-division,22 area-perimeter-models,26 multistep-whole-stories",
-    "6 factors-multiples,16 whole-multiplication,24 whole-division",
+    "8 large-place-value,13 round-whole-numbers,20 whole-add-subtract,24 unit-conversion",
+    "3 multiplicative-comparison,11 whole-multiplication,17 whole-division,22 area-perimeter-models,26 multistep-whole-stories",
+    "4 whole-multiplication,7 factors-multiples,16 whole-multiplication,24 whole-division",
     "6 like-fraction-addition,12 fraction-equivalence,17 fraction-comparison,23 like-fraction-addition,28 mixed-numbers,34 fraction-times-whole",
     "7 decimal-fractions,11 compare-decimals,14 decimal-money-operations",
-    "5 lines-symmetry,14 angle-measure,20 lines-symmetry",
+    "5 lines-symmetry,17 angle-measure,20 lines-symmetry",
   ],
   5: [
     "8 multidigit-products,16 multidigit-quotients,21 numerical-expressions",
-    "4 fraction-equivalence,14 fraction-addition,17 fraction-plot-computation",
-    "6 fraction-as-division,15 fraction-multiplication,22 unit-fraction-division",
+    "4 fraction-as-division,14 fraction-addition,17 fraction-plot-computation",
+    "12 fraction-multiplication,22 unit-fraction-division",
     "5 powers-of-ten,10 decimal-place-value,26 decimal-arithmetic,30 measurement-conversions",
     "3 angle-measure,7 shape-hierarchy,15 fraction-multiplication,20 volume-cubes,28 prism-volume",
     "12 coordinate-first-quadrant,20 related-patterns",
   ],
   6: [
     "4 ratios,11 ratio-tables,20 unit-rates,26 percentages",
-    "8 fraction-division,13 integer-division,16 gcf-lcm,24 decimal-algorithms",
+    "8 fraction-division,13 integer-division,24 decimal-algorithms",
     "6 signed-numbers,10 absolute-value,17 coordinate-four-quadrants",
     "4 integer-powers,11 variable-expressions,16 expression-properties,20 one-step-equations,22 simple-inequalities,25 dependent-variables",
     "4 triangle-area,8 coordinate-polygons,14 surface-area,19 fractional-prism-volume",
@@ -124,6 +124,62 @@ const suggestions: Record<number, string[]> = {
     "9 linear-equations,13 linear-models,21 slope,27 linear-models",
     "14 linear-systems",
     "4 function-notation,8 compare-functions,11 qualitative-graphs,15 scatterplots,18 two-way-tables,25 curved-solid-volume",
+  ],
+};
+
+/** A narrower component supported by a specific lesson reference in the
+ * grade guide. The note gives the teacher a prompt for AMP practice. */
+export const lessonComponents: Partial<
+  Record<string, [skill: string, note: string, family?: string]>
+> = {
+  "2-1-12": [
+    "subtraction-within-100",
+    "Use the difference to compare two lengths.",
+  ],
+  "2-4-12": [
+    "regroup-hundreds",
+    "Show which larger unit you traded before subtracting.",
+  ],
+  "2-6-15": [
+    "odd-and-even",
+    "Make pairs and check whether one object is left over.",
+  ],
+  "4-3-2": [
+    "whole-multiplication",
+    "Use place value to explain the zeros in a product.",
+  ],
+  "4-3-24": [
+    "multistep-whole-stories",
+    "Estimate first and check whether the answer makes sense.",
+  ],
+  "4-4-7": [
+    "fraction-equivalence",
+    "Show why using smaller pieces preserves the total.",
+  ],
+  "5-2-3": [
+    "fraction-as-division",
+    "Connect the quotient to equal shares in a drawing.",
+  ],
+  "5-5-15": [
+    "fraction-multiplication",
+    "Practice the product separately from the steps in the story.",
+  ],
+  "6-2-15": [
+    "decimal-algorithms",
+    "Estimate the product before placing the decimal point.",
+    "multidigit-decimal-product",
+  ],
+  "8-1-3": [
+    "scientific-notation",
+    "Explain which power of ten gives the right magnitude.",
+  ],
+  "8-2-1": [
+    "rigid-motions",
+    "Track a point and its image under the same motion.",
+  ],
+  "8-4-26": [
+    "linear-equations",
+    "Define the variable before solving the equation.",
   ],
 };
 

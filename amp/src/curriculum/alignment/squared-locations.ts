@@ -1,6 +1,6 @@
 /** Independent component matches for lesson locations documented in the
- * external review. The last digit identifies the review gateway. A dash
- * marks an observed location for which no suitable match has been verified.
+ * external review. The fifth field identifies the review gateway. A dash
+ * marks a location where the review alone gives too little information.
  * The six narrower family-level matches live in eureka.ts. */
 export const observed: readonly [
   number,
@@ -29,7 +29,7 @@ export const observed: readonly [
   [0, 5, "A", 7, 1, "subtraction-within-10"],
   [0, 5, "B", 13, 2, "subtraction-within-10"],
   [0, 5, "B", 8, 2, "subtraction-within-10"],
-  [0, 6, "A", 4, 3, "-"],
+  [0, 6, "A", 4, 3, "count-to-100"],
   [0, 6, "B", 11, 1, "teen-place-value"],
   [0, 6, "B", 8, 2, "number-bonds"],
   [0, 6, "C", 15, 2, "count-to-100"],
@@ -43,15 +43,15 @@ export const observed: readonly [
   [1, 2, "D", 16, 2, "subtraction-within-20"],
   [1, 2, "E", 20, 1, "categorical-data"],
   [1, 3, "A", 1, 3, "-"],
-  [1, 3, "B", 9, 3, "-"],
+  [1, 3, "B", 9, 3, "addition-within-20"],
   [1, 4, "A", 1, 2, "compare-attributes"],
   [1, 4, "B", 6, 2, "measure-equal-units"],
   [1, 4, "C", 13, 3, "-"],
   [1, 5, "A", 6, 2, "tens-and-ones"],
   [1, 5, "B", 7, 3, "compare-two-digit"],
-  [1, 5, "D", 15, 3, "-"],
+  [1, 5, "D", 15, 3, "add-two-digit"],
   [1, 5, "D", 19, 2, "add-two-digit"],
-  [1, 5, "E", 22, 3, "-"],
+  [1, 5, "E", 22, 3, "add-two-digit"],
   [1, 5, "E", 24, 1, "add-two-digit"],
   [1, 6, "A", 4, 3, "name-shapes"],
   [2, 1, "A", 4, 3, "picture-bar-graphs"],

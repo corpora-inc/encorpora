@@ -1,4 +1,4 @@
-import { numberedLessons } from "./squared-scope.js";
+import { lessonComponents, numberedLessons } from "./squared-scope.js";
 import { observed } from "./squared-locations.js";
 import { originalCourses } from "./original-courses.js";
 import { books } from "./original-guide.js";
@@ -302,14 +302,33 @@ export function squaredEdition(math: CatalogMath): MappedEdition {
         links,
       );
     }
-    const known = new Set(nodes.map((n) => n.id));
+    const known = new Map(nodes.map((n) => [n.id, n]));
     for (const { unit, lesson, source, skillId } of numberedLessons(g)) {
       const parentId = [g, unit].join("-");
       const id = parentId + "-" + lesson;
-      // Keep the observed topic, target or explicit gap when one exists.
-      if (known.has(id)) continue;
+      const observed = known.get(id);
+      if (observed) {
+        // Keep the documented topic. Only a lesson-specific reference
+        // can resolve a gap in the review.
+        const match = lessonComponents[id];
+        if (match && observed.review === "gap") {
+          const [skillId, note, family] = match;
+          observed.links = [
+            {
+              skillId,
+              note,
+              role: "target",
+              coverage: "partial",
+              ...(family ? { templateIds: [family] } : {}),
+            },
+          ];
+          observed.review = "candidate";
+          observed.source = source;
+        }
+        continue;
+      }
       if (!known.has(parentId)) {
-        nodes.push({
+        const module: MappedNode = {
           id: parentId,
           parentId: null,
           kind: "module",
@@ -319,8 +338,9 @@ export function squaredEdition(math: CatalogMath): MappedEdition {
           source,
           review: "candidate",
           links: [],
-        });
-        known.add(parentId);
+        };
+        nodes.push(module);
+        known.set(parentId, module);
       }
       nodes.push({
         id,

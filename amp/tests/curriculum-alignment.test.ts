@@ -162,6 +162,12 @@ test("every selectable node in every edition resolves to real AMP work in its ow
 });
 test("numbered Math² lessons keep their sources and observed matches outrank ranges", () => {
   const compiled = compileEdition(full, math);
+  for (const grade of ["g4", "g5"]) {
+    const lessons = compiled.courses
+      .get(grade)!
+      .nodes.filter((n) => n.kind === "lesson");
+    assert(lessons.every((n) => n.selectable));
+  }
   const course = full.courses.find((c) => c.id === "g5")!;
   const indexed = new Map(course.nodes.map((n) => [n.id, n]));
   const range = indexed.get("5-4-17")!;
@@ -178,8 +184,11 @@ test("numbered Math² lessons keep their sources and observed matches outrank ra
   assert.equal(observed.parentId, "5-4-C");
   assert.match(observed.source, /edreports/);
   assert.deepEqual(observed.links[0].templateIds, ["decimal-area-model"]);
-  assert.equal(indexed.get("5-2-3")?.review, "gap");
-  assert.equal(compiled.goal("g5", "5-2-3"), undefined);
+  assert.equal(indexed.get("5-2-3")?.review, "candidate");
+  assert.equal(indexed.get("5-2-3")?.parentId, "5-2-A");
+  assert.equal(indexed.get("5-2-3")?.links[0].skillId, "fraction-as-division");
+  assert.equal(compiled.goal("g3", "3-2-2"), undefined);
+  assert.equal(compiled.goal("g7", "7-3-11"), undefined);
   assert(!indexed.has("5-2-15"));
   assert(indexed.has("5-2-16"));
   assert(!indexed.has("5-6-10"));
