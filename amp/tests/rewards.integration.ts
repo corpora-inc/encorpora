@@ -794,10 +794,13 @@ test(
         await ago(maya.learnerId, 8);
         const saved = await save(maya.learnerId, mayaToken);
         assert.equal(saved.statusCode, 200, saved.body);
+        // The answer says the market is locked again: practice's badge
+        // reads it from here.
         assert.deepEqual(saved.json(), {
           session: null,
           ended: "saved",
           balance: 583,
+          market: { open: false, reason: "market-locked" },
         });
         assert.deepEqual(await sessions(maya.learnerId), [
           {
