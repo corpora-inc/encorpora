@@ -25,9 +25,14 @@
   text-align: left;
   cursor: pointer;
 }
-.segment:hover:not(:disabled) {
+.segment:hover {
   filter: none;
-  background: var(--color-surface-hover);
+}
+/* Shaded only where a pointer hovers: a tap leaves `:hover` behind. */
+@media (hover: hover) {
+  .segment:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
 }
 /* Chosen: the accent's edge over a faint accent tint, never a white fill. */
 .segment[aria-checked="true"],

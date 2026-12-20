@@ -21,8 +21,16 @@
   text-align: start;
   cursor: pointer;
 }
-.row:hover:not(:disabled) {
-  background: var(--color-surface-hover);
+/* Only where a pointer hovers: a tap on a phone leaves `:hover` behind,
+   and the row would stay shaded as if still pressed. The app's hover
+   darkening (theme.css) is the same. */
+.row:hover {
+  filter: none;
+}
+@media (hover: hover) {
+  .row:hover:not(:disabled) {
+    background: var(--color-surface-hover);
+  }
 }
 .row:focus-visible {
   outline: 2px solid var(--color-focus-ring);
