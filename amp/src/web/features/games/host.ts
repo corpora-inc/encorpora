@@ -24,13 +24,10 @@ export type GameHost = {
   readonly onBank: () => void;
   /** The server's view of the session, as a check-in answers it. */
   readonly onView: (view: SessionReply) => void;
-  /** The page has asked the server to stop the meter for a problem and
-   * waits for its view (`true`), or has it (`false`): the bar's count
-   * holds still meanwhile. */
-  readonly holdMeter: (held: boolean) => void;
   /** A problem is asked for (`true`), from the game's ask until the server
    * has closed it (`false`): the page says away all that time, since a
-   * "here" from this page ends the server's hold. */
+   * "here" from this page ends the server's hold, and the bar's count
+   * holds still (features/market/session.tsx, the page's word). */
   readonly onProblem: (open: boolean) => void;
   readonly onEnded: (reason: EndReason) => void;
 };
@@ -268,19 +265,15 @@ export function hostServices(host: GameHost): GameServices {
       // the problem, then shows the server's view, which holds it. The page
       // says away from now until the server has closed it.
       host.onProblem(true);
-      host.holdMeter(true);
       const opened = await calls.openProblem().catch((error: unknown) => {
-        host.holdMeter(false);
         host.onProblem(false);
         throw error;
       });
       if (!opened.ok) {
-        host.holdMeter(false);
         host.onProblem(false);
         return { outcome: "unavailable", secondsAdded: 0 };
       }
       host.onView(opened.view);
-      host.holdMeter(false);
       const outcome = await host
         .askProblem(opened.sessionId)
         .catch((error: unknown) => {

@@ -402,7 +402,9 @@ async function send<T>(
             : "unavailable";
     const error = new AppError(
       kind,
-      messages[code] ?? failureMessage(path, method, response.status),
+      options.messages?.[code] ??
+        messages[code] ??
+        failureMessage(path, method, response.status),
       response.status >= 500,
       requestId,
       code || null,

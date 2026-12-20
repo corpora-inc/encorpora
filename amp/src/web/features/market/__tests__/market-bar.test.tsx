@@ -195,3 +195,23 @@ test("rewards turned off under the page: the bar's end is empty", () => {
   show(null);
   expect(end.textContent).toBe("");
 });
+
+test("below the minimum, the way back to practice has the bar's own words", async () => {
+  for (const words of ["Earn more", "Save time"] as const) {
+    cleanup();
+    show(
+      state({
+        session: null,
+        balance: 439,
+        market: { open: false, reason: "market-locked" },
+        copy: { backToPractice: words },
+      }),
+    );
+    const note = await screen.findByRole("dialog", { name: "Market" });
+    expect(
+      within(note).getByText("161 points more open the market."),
+    ).toBeTruthy();
+    expect(within(note).getByText(words)).toBeTruthy();
+    expect(within(note).queryByText("Practice")).toBeNull();
+  }
+});

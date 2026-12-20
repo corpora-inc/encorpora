@@ -8,8 +8,11 @@ import { useSession, useSessionOrNull } from "../../lib/session";
 import { useShellTools } from "../../lib/shell-tools";
 import { useErrorToast } from "../../ui/useErrorToast";
 import { AvatarFigure } from "../avatar/AvatarFigure";
+import { AppError } from "../../lib/AppError";
 import {
   invalidateRewards,
+  isGateReason,
+  putGate,
   putSession,
   rewardsStateOptions,
   startSession,
@@ -144,6 +147,26 @@ function Badge({
       });
     },
     onError: (error) => {
+      // The gate said no: the badge offered a way in from a stale read.
+      // Its answer goes in the cache, so the badge says how far the market
+      // is. Nothing over practice: it is no failure.
+      if (error instanceof AppError && isGateReason(error.code)) {
+        console.info("The market didn't open: the badge was out of date", {
+          code: error.code,
+        });
+        putGate(queryClient, session, learnerId, error.code);
+        return;
+      }
+      // Turned off since the badge was read: the badge steps aside.
+      if (error instanceof AppError && error.code === "rewards-off") {
+        console.info("The market didn't open: rewards are off now");
+        queryClient.setQueryData(
+          rewardsStateOptions(session, learnerId).queryKey,
+          { enabled: false },
+        );
+        void invalidateRewards(queryClient, session, learnerId);
+        return;
+      }
       errors.report(error, "open the market");
       void invalidateRewards(queryClient, session, learnerId);
     },

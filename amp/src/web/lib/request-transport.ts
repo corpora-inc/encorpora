@@ -15,6 +15,9 @@ export type RequestOptions = {
    * lib/event-stream.ts). Its caller brings it, so the first page a visitor
    * loads doesn't carry it. */
   read?: (response: Response) => Promise<unknown>;
+  /** Words for the server's codes, ahead of the app's own: the failure is
+   * made, and logged, with them (the market's, features/market/api.ts). */
+  messages?: Readonly<Record<string, string>>;
 };
 export const requestMethod = (options: RequestOptions) =>
   (

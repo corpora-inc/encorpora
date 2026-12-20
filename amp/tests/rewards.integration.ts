@@ -794,10 +794,13 @@ test(
         await ago(maya.learnerId, 8);
         const saved = await save(maya.learnerId, mayaToken);
         assert.equal(saved.statusCode, 200, saved.body);
+        // The answer says the market is locked again: practice's badge
+        // reads it from here.
         assert.deepEqual(saved.json(), {
           session: null,
           ended: "saved",
           balance: 583,
+          market: { open: false, reason: "market-locked" },
         });
         assert.deepEqual(await sessions(maya.learnerId), [
           {
@@ -1392,6 +1395,38 @@ test(
           null,
           "time earned since it ran out: not shown as just run out",
         );
+      },
+    );
+
+    await t.test(
+      "a session's answer carries the gate: Earn more below the entry minimum says the market is locked",
+      async () => {
+        const ada = await onFamily("Adaeze Fixture", "Ada");
+        await seed(ada.learnerId, 610);
+        const opened = await start(ada.learnerId, ada.parent);
+        assert.equal(opened.statusCode, 200, opened.body);
+        assert.deepEqual(opened.json().market, { open: true, reason: null });
+        // A minute in the hub at a quarter second a second: 15 s spent,
+        // the bank now under the 600 s minimum.
+        await ago(ada.learnerId, 60);
+        const here = await checkIn(ada.learnerId, ada.parent, "hub");
+        assert.deepEqual(here.json().market, { open: true, reason: null });
+        const saved = await save(ada.learnerId, ada.parent);
+        assert.equal(saved.statusCode, 200, saved.body);
+        assert.equal(saved.json().session, null);
+        assert.equal(saved.json().balance, 595);
+        assert.deepEqual(saved.json().market, {
+          open: false,
+          reason: "market-locked",
+        });
+        // The same gate the state reads.
+        assert.deepEqual(
+          (await state(ada.learnerId, ada.parent)).market,
+          saved.json().market,
+        );
+        // A late check-in after the visit closed says so too.
+        const late = await checkIn(ada.learnerId, ada.parent, "hub", false);
+        assert.deepEqual(late.json().market, saved.json().market);
       },
     );
 

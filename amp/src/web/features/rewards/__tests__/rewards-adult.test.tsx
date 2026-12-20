@@ -360,6 +360,20 @@ test("the report: each student's share of time, a dash before any, never a verdi
     expect(text).not.toMatch(verdict);
 });
 
+test("the report never reads games as a third part beside the market: games are inside it", async () => {
+  // Market minutes are the whole visit, games included (rewards/class-routes.ts).
+  await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <RewardsReport
+      classId={C}
+      words={{ one: "student", many: "students", place: "class" }}
+      expected={2}
+    />,
+  );
+  const card = (await screen.findByText(/Practice 30 min/)).textContent;
+  expect(card).toBe("Practice 30 min · Market 10 min (6 min in games)");
+});
+
 test("the period is a remembered choice, and a nonsense one recovers", () => {
   expect(periodOf("month")).toBe("month");
   expect(periodOf("forever")).toBe("week");

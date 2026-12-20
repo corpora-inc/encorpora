@@ -86,9 +86,13 @@ button {
   }
 }
 /* Hover darkens whatever fill a button has; it never swaps in the primary
-   fill, which would leave dark text on a dark surface. */
-button:hover:not(:disabled) {
-  filter: brightness(0.92);
+   fill, which would leave dark text on a dark surface. Only where a pointer
+   hovers: a tap on a phone leaves `:hover` on the button, which would stay
+   darkened as if still pressed. */
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(0.92);
+  }
 }
 button:disabled {
   cursor: default;

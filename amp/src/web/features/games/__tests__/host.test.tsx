@@ -79,7 +79,6 @@ function host(change: Partial<GameHost> = {}) {
     confirmSpend: vi.fn(async () => true),
     onBank: vi.fn(),
     onView: vi.fn(),
-    holdMeter: vi.fn(),
     onProblem: vi.fn(),
     onEnded: vi.fn(),
     ...change,
@@ -101,10 +100,10 @@ test("a problem: the server opens it, the overlay answers, the server closes it 
   expect(given.calls.closeProblem).toHaveBeenCalledOnce();
 });
 
-test("the meter holds from the ask: the page holds the bar until the server's view of the open problem lands; the closed view lands after the game hears", async () => {
+test("the meter holds from the ask: the page says away before the server's view of the open problem lands; the closed view lands after the game hears", async () => {
   const order: string[] = [];
   const { services } = host({
-    holdMeter: vi.fn((held: boolean) => order.push(`hold ${held}`)),
+    onProblem: vi.fn((open: boolean) => order.push(`problem ${open}`)),
     onView: vi.fn((reply) =>
       order.push(`view ${reply.session?.problemHoldSeconds ?? "none"}`),
     ),
@@ -118,44 +117,16 @@ test("the meter holds from the ask: the page holds the bar until the server's vi
   });
   await heard;
   expect(order).toEqual([
-    "hold true",
+    "problem true",
     "view 300",
-    "hold false",
     "overlay",
+    "problem false",
     "game hears 60",
   ]);
   // The server's view of the closed problem, after the game has added
   // what practice paid to its own clock.
   await new Promise((done) => setTimeout(done));
   expect(order.at(-1)).toBe("view none");
-});
-
-test("a problem the server will not open releases the page's hold at once", async () => {
-  const holdMeter = vi.fn();
-  const { services } = host({
-    holdMeter,
-    calls: calls({
-      openProblem: vi.fn(async () => ({
-        ok: false as const,
-        code: "unavailable" as const,
-      })),
-    }),
-  });
-  await services.askProblem({ reason: "revive" });
-  expect(holdMeter.mock.calls).toEqual([[true], [false]]);
-  const failing = host({
-    holdMeter,
-    calls: calls({
-      openProblem: vi.fn(async () => {
-        throw new Error("offline");
-      }),
-    }),
-  });
-  holdMeter.mockClear();
-  await expect(
-    failing.services.askProblem({ reason: "revive" }),
-  ).rejects.toThrow("offline");
-  expect(holdMeter.mock.calls).toEqual([[true], [false]]);
 });
 
 test("a problem the server refuses (the adult's switch, the visit's cap) is never shown", async () => {
