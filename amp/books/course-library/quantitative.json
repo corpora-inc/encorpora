@@ -1,0 +1,1338 @@
+{
+  "title": "Advanced Quantitative Reasoning",
+  "intro": "Make a claim, test it with numbers and say what the evidence leaves open. Bring fractions, percentages and linear equations. First build measures and models. Then use samples, experiments and uncertainty to decide which claims deserve trust. Use a calculator or spreadsheet for long sums. Keep full precision until the final step.",
+  "semesters": [
+    {
+      "title": "Measures and models",
+      "units": [
+        {
+          "title": "Fair comparisons",
+          "goal": "Choose a meaningful denominator, keep units visible and test whether a ranking survives a change of scale.",
+          "project": [
+            "Two branches report errors. North has 6 errors in 60 orders on Monday and 2 in 140 on Tuesday. South has 4 in 80 and 6 in 120. Recommend where to investigate first. Compare daily and combined evidence, and explain what additional data would help.",
+            "North has 10% then about 1.43%, South 5% both days. Pooled rates are 4% and 5%. A case for the North spike or the South baseline can earn full credit. Look for correct denominators, a justified priority and a request for more days or a breakdown by order type."
+          ],
+          "lessons": [
+            {
+              "title": "A rate carries its units",
+              "idea": "A rate compares amounts measured in different units. A unit rate describes one unit of the denominator. Write the units into every calculation. To convert a rate, multiply by a fraction equal to one in which the old unit cancels. This also reveals when a comparison lacks a time period.",
+              "example": "A pump moves 36 liters in 90 seconds. Divide by 90 to get 0.4 liters per second. Multiply by 60 seconds per minute to get 24 liters per minute. A 30-liter tank fills in 30 ÷ 24 = 1.25 minutes if the rate stays constant and the tank starts empty.",
+              "table": [
+                [
+                  "Seconds",
+                  "Liters moved"
+                ],
+                [
+                  "0",
+                  "0"
+                ],
+                [
+                  "30",
+                  "12"
+                ],
+                [
+                  "60",
+                  "24"
+                ],
+                [
+                  "90",
+                  "36"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A 45-liter tank fills in 75 seconds. How many liters per minute?",
+                  "36",
+                  "45 ÷ 75 gives 0.6 liters per second. Multiply by 60."
+                ],
+                [
+                  "One pump moves 18 liters per minute and another moves 24 liters per minute. How many seconds do they take together to move 105 liters?",
+                  "150",
+                  "At 42 liters per minute, 105 liters takes 2.5 minutes, or 2.5 × 60 = 150 seconds."
+                ],
+                [
+                  "A hose moves 20 liters per minute but a leak loses 3 liters per minute. Minutes for a net gain of 136 liters?",
+                  "8",
+                  "Divide 136 by the net rate of 17, assuming steady flow."
+                ]
+              ],
+              "teach": "If a student divides by 60, ask whether more water moves in a minute or in a second. Have them represent the same flow with a table and its reverse rate in seconds per liter."
+            },
+            {
+              "title": "Counts and exposure",
+              "idea": "Exposure is the number of opportunities for an event to occur. Compare failures per trip, per delivery or per hour according to the decision at hand. A small number of failures can represent a poor rate when exposure is small. A ranking by counts answers a different question from a ranking by risk per use.",
+              "example": "A recorded 12 delays in 200 trips. B recorded 8 in 100. A had more late trips, yet its delay rate was 6% against B’s 8%. To decide where to add capacity, also consider passengers affected. A delay on a full bus can cost more passenger time.",
+              "table": [
+                [
+                  "Route",
+                  "Late",
+                  "All trips",
+                  "Late per 100"
+                ],
+                [
+                  "A",
+                  "12",
+                  "200",
+                  "6"
+                ],
+                [
+                  "B",
+                  "8",
+                  "100",
+                  "8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A lift fails 9 times in 450 rides. Failures per 1,000 rides?",
+                  "20",
+                  "9 ÷ 450 = 0.02. Multiply by 1,000."
+                ],
+                [
+                  "Which route in the table has the higher fraction of on-time trips? Enter A or B.",
+                  "A",
+                  "A is 94% on time. B is 92% on time."
+                ],
+                [
+                  "With 8 delays, what is the smallest total number of trips B needs for a lower delay rate than A’s 12 in 200?",
+                  "134",
+                  "Solve 8 ÷ n < 0.06. At 133 trips the rate is too high. At 134 it is lower."
+                ]
+              ],
+              "teach": "Ask for the decision before accepting a denominator. If students round both boundary values to 6%, compare 8 × 200 with 12 × 133 and 12 × 134 instead."
+            },
+            {
+              "title": "Weight by the group size",
+              "idea": "A weighted mean gives each value influence in proportion to its weight. To combine rates for groups with different sizes, recover the count behind each rate, add the counts and divide by the total number of opportunities. Averaging the two rates directly gives each group equal influence.",
+              "example": "The morning shift packs 50 orders with 10% needing correction. The evening shift packs 150 with 2% needing correction. The combined rate is (5 + 3) ÷ 200 = 4%. The larger evening shift pulls the overall rate toward 2%.",
+              "table": [
+                [
+                  "Shift",
+                  "Orders",
+                  "Corrections"
+                ],
+                [
+                  "Morning",
+                  "50",
+                  "5"
+                ],
+                [
+                  "Evening",
+                  "150",
+                  "3"
+                ],
+                [
+                  "Total",
+                  "200",
+                  "8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Class means are 80 for 12 students and 90 for 18. Overall mean?",
+                  "86",
+                  "(12 × 80 + 18 × 90) ÷ 30 = 86."
+                ],
+                [
+                  "In the shift example, if both shifts packed 100 orders at the same rates, what percent would need correction?",
+                  "6",
+                  "Equal group sizes make the simple average valid."
+                ],
+                [
+                  "A sample of 40 has mean 15. Ten more observations bring the mean to 16. What is the mean of the new ten?",
+                  "20",
+                  "The total rises from 600 to 800. The difference is spread over 10 observations."
+                ]
+              ],
+              "teach": "Have learners rebuild totals before combining means. Ask why 4% must lie between 2% and 10%, then have them choose weights that bring the answer closer to 10%."
+            }
+          ],
+          "assessment": [
+            [
+              "A runner covers 750 m in 3 minutes. Speed in km per hour?",
+              "15",
+              "250 m per minute × 60 = 15,000 m per hour, or 15 km per hour."
+            ],
+            [
+              "A line produces 600 parts with 12 rejects. Rejects per 10,000?",
+              "200",
+              "The reject fraction is 0.02. Scale to 10,000 parts to get 0.02 × 10,000 = 200 rejects."
+            ],
+            [
+              "Combine 8 misses in 40 tries with 2 in 60. Overall miss percent?",
+              "10",
+              "Ten misses occurred in 100 tries."
+            ],
+            [
+              "A site has 11 errors. Minimum visits needed for a rate strictly below 2%?",
+              "551",
+              "At 550 visits the rate equals 2%. One more puts it below."
+            ]
+          ]
+        },
+        {
+          "title": "Change and purchasing power",
+          "goal": "Separate absolute from relative change and use a common base to compare amounts over time.",
+          "project": [
+            "A school’s supply budget rises from 24,000 to 26,400 units of currency. A basket of supplies rises from 80 to 96. Report the change in money and in the number of baskets affordable. Recommend a budget that would preserve purchasing power.",
+            "Money rises 10%, prices 20%. Capacity falls from 300 to 275 baskets, down about 8.33%. A budget of 28,800 preserves capacity. Check that the report distinguishes bases, gives basket units and discusses whether the basket represents actual purchases."
+          ],
+          "lessons": [
+            {
+              "title": "Which number is the base?",
+              "idea": "Percentage points measure subtraction between percentages. Relative change divides the difference by the original value. Always name that original value. If the starting value is zero, the relative change is undefined even when you can compute the absolute difference.",
+              "example": "Attendance rises from 60% to 75%. The increase is 15 percentage points. Compared with the original 60%, the gain is 15 ÷ 60 = 25%. Reversing the comparison gives a decline of 15 ÷ 75 = 20%. The same two numbers can support three accurate statements.",
+              "table": [
+                [
+                  "Group",
+                  "Start",
+                  "End"
+                ],
+                [
+                  "Red",
+                  "60%",
+                  "75%"
+                ],
+                [
+                  "Gold",
+                  "40%",
+                  "52%"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Gold’s increase in percentage points?",
+                  "12",
+                  "52 − 40 gives a 12-point gain."
+                ],
+                [
+                  "Gold’s relative increase in percent?",
+                  "30",
+                  "12 divided by the original 40 is 0.30, or 30%."
+                ],
+                [
+                  "A rate rises by 25% of its original value to reach 35%. Starting rate in percent?",
+                  "28",
+                  "Divide 35 by 1.25. A gain of 7 points is a quarter of 28."
+                ]
+              ],
+              "teach": "If 15% appears for every comparison, ask for the missing phrase “15 percent of what?” Draw two bars of length 60 and 75 and measure the gap against each."
+            },
+            {
+              "title": "Successive changes multiply",
+              "idea": "A rise of r in decimal form multiplies the starting amount by 1 + r. A drop multiplies it by 1 − r. Successive changes act on the latest amount, so multiply the factors. To reverse a change, divide by its factor if the factor is nonzero.",
+              "example": "A 20% sale on an 80-unit item makes the price 64. Raising 64 by 20% gives 76.8. The combined multiplier is 0.8 × 1.2 = 0.96. Returning from 64 to 80 requires a 16-unit rise on a base of 64, a 25% increase.",
+              "table": [
+                [
+                  "Stage",
+                  "Factor",
+                  "Price"
+                ],
+                [
+                  "Start",
+                  "1",
+                  "80"
+                ],
+                [
+                  "Sale",
+                  "0.8",
+                  "64"
+                ],
+                [
+                  "Rise",
+                  "1.2",
+                  "76.8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A 200-unit price rises 10%, then falls 10%. Final price?",
+                  "198",
+                  "Multiply 200 by 1.1 and 0.9."
+                ],
+                [
+                  "After a 40% drop, output is 72. Original output?",
+                  "120",
+                  "The factor is 0.6. Divide 72 by 0.6."
+                ],
+                [
+                  "What percent increase reverses a 20% drop?",
+                  "25",
+                  "1 ÷ 0.8 = 1.25, so add one quarter of the reduced amount."
+                ]
+              ],
+              "teach": "Use 100 counters and physically change the pile twice. Ask why reversing the order of two fixed factors gives the same final amount even though the intermediate amounts differ."
+            },
+            {
+              "title": "Build a price index",
+              "idea": "A price index compares the cost of a fixed basket with its cost in a base period. Set the base to 100. An index of 125 means the basket costs 1.25 times its base price. Divide a current amount by that factor to express its buying power in base-period money.",
+              "example": "A basket uses two notebooks and three pens. It cost 2 × 4 + 3 × 2 = 14. It now costs 2 × 6 + 3 × 3 = 21. The index is 100 × 21 ÷ 14 = 150. A current budget of 210 buys ten baskets. Those ten cost 140 at base prices.",
+              "table": [
+                [
+                  "Item",
+                  "Quantity",
+                  "Base price",
+                  "New price"
+                ],
+                [
+                  "Notebook",
+                  "2",
+                  "4",
+                  "6"
+                ],
+                [
+                  "Pen",
+                  "3",
+                  "2",
+                  "3"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A fixed basket rises from 50 to 62.5. Base-100 index?",
+                  "125",
+                  "100 × 62.5 ÷ 50 = 125."
+                ],
+                [
+                  "At index 120, a current budget of 360 has what base-period buying power?",
+                  "300",
+                  "Divide 360 by 1.20."
+                ],
+                [
+                  "An index rises from 120 to 132. What percent did prices rise in this interval?",
+                  "10",
+                  "Use the start of this interval as the base. 12 ÷ 120 = 0.10 = 10%."
+                ]
+              ],
+              "teach": "Check that students keep quantities constant in both periods. Change only the number of notebooks and ask whether a cost increase can then be attributed entirely to prices."
+            }
+          ],
+          "assessment": [
+            [
+              "A share drops from 25% to 20%. How many percentage points did it drop?",
+              "5",
+              "Subtract the two rates."
+            ],
+            [
+              "What is the relative decrease from 25% to 20%, in percent?",
+              "20",
+              "The loss is 5 out of 25."
+            ],
+            [
+              "A count increases 50% then decreases 20%. Net percent increase?",
+              "20",
+              "1.5 × 0.8 = 1.2. Subtract the original factor 1 to get 0.2, a 20% increase."
+            ],
+            [
+              "At a price index of 135, how much money buys what 240 bought at index 100?",
+              "324",
+              "Multiply 240 by 1.35."
+            ]
+          ]
+        },
+        {
+          "title": "Model a decision",
+          "goal": "Construct and test linear, piecewise and exponential models with a stated domain.",
+          "project": [
+            "A lab can rent an instrument at 12 per day or pay 140 up front and 4 per day. Use whole days. The lab may need 10, 18 or 30 days. Present a decision rule. Then suppose the 12-per-day plan caps charges at 240. Revisit the rule.",
+            "Compare 12d with 140 + 4d. The second wins from day 18. With the cap, the first wins on days 1–17, the second on days 18–24. They tie at 240 on day 25. From day 26 the first wins again. First plan costs 120, 216, 240 on the three capped scenarios, second 180, 212, 260. Require a rule, evidence at each switch and an explanation of the cap."
+          ],
+          "lessons": [
+            {
+              "title": "Separate start from rate",
+              "idea": "A linear model y = a + bx combines a starting value a and a constant change b per unit of x. Two observations determine a line if their inputs differ. Subtract the outputs and divide by the change in inputs to get b. Substitute either point to recover a. Check whether a constant rate is reasonable.",
+              "example": "A rental costs 26 for 3 hours and 50 for 7. The extra 24 buys 4 hours, so the hourly rate is 6. The initial charge is 26 − 3 × 6 = 8. The rule C = 8 + 6h fits both observations. A discount after hour 7 could change later prices.",
+              "table": [
+                [
+                  "Hours",
+                  "Cost"
+                ],
+                [
+                  "3",
+                  "26"
+                ],
+                [
+                  "5",
+                  "38"
+                ],
+                [
+                  "7",
+                  "50"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Assume the rental model continues. Cost at 9 hours?",
+                  "62",
+                  "8 + 6 × 9 = 62."
+                ],
+                [
+                  "A tank holds 90 L at 2 min and 66 L at 6 min. Constant signed rate in liters per minute?",
+                  "−6",
+                  "The change is −24 L over 4 minutes."
+                ],
+                [
+                  "For that tank, when does the model predict zero liters, in minutes from time zero?",
+                  "17",
+                  "90 ÷ 6 gives 15 minutes after minute 2. The tank empties at minute 2 + 15 = 17."
+                ]
+              ],
+              "teach": "If a student uses 26 ÷ 3, ask what that assumes about the starting fee. Extend by asking how a depleted tank constrains the time interval over which a line is credible."
+            },
+            {
+              "title": "Rules with a threshold",
+              "idea": "A piecewise model uses a different rule on each part of the input range. Decide which rule includes the threshold. For a marginal charge only the units beyond the threshold use the new rate. At a price cap the total stops rising. Check both sides of every boundary.",
+              "example": "A delivery service charges 8 for up to 3 kg and adds 2 per extra kilogram. A 5 kg parcel costs 8 + 2 × (5 − 3) = 12. For total mass m above 3 kg, use 8 + 2(m − 3). The rule 8 + 2m charges extra for the first 3 kg too. If the total is capped at 18, the cost stays 18 from 8 kg onward.",
+              "table": [
+                [
+                  "Mass in kg",
+                  "Extra kg",
+                  "Capped cost"
+                ],
+                [
+                  "2",
+                  "0",
+                  "8"
+                ],
+                [
+                  "3",
+                  "0",
+                  "8"
+                ],
+                [
+                  "5",
+                  "2",
+                  "12"
+                ],
+                [
+                  "9",
+                  "6",
+                  "18"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A 7 kg parcel uses the capped plan. Cost?",
+                  "16",
+                  "Four extra kilograms add 8."
+                ],
+                [
+                  "A gym charges 15 plus 3 per visit with a 40 cap. First whole visit count that reaches the cap?",
+                  "9",
+                  "Eight visits cost 39. Nine would cost 42, reduced to 40."
+                ],
+                [
+                  "A tariff charges 2 per unit for the first 10 units, then 1.5 for each extra unit. Cost for 18 units?",
+                  "32",
+                  "The first ten cost 20. Eight more cost 12."
+                ]
+              ],
+              "teach": "Draw the capped graph. Have students mark the first point where each formula changes and say whether the output jumps. Contrast with charging a flat fee on crossing a threshold."
+            },
+            {
+              "title": "Constant differences or ratios?",
+              "idea": "An exponential model starts at a and multiplies by the same positive factor b every interval. After n intervals the amount is a × bⁿ. Look for stable ratios across equally spaced observations. A linear model has stable differences instead. Short records can support several competing models.",
+              "example": "A collection of counters begins at 80. Each round the count becomes 1.5 times as large. After two rounds it is 80 × 1.5² = 180. A line adding the first increase of 40 each round predicts only 160. The forecasts separate as the number of rounds grows.",
+              "table": [
+                [
+                  "Round",
+                  "Add 40",
+                  "Multiply by 1.5"
+                ],
+                [
+                  "0",
+                  "80",
+                  "80"
+                ],
+                [
+                  "1",
+                  "120",
+                  "120"
+                ],
+                [
+                  "2",
+                  "160",
+                  "180"
+                ],
+                [
+                  "3",
+                  "200",
+                  "270"
+                ]
+              ],
+              "tasks": [
+                [
+                  "A quantity starts at 625 and retains 80% each round. Amount after 3 rounds?",
+                  "320",
+                  "625 × 0.8³ = 320."
+                ],
+                [
+                  "A record reads 20, 30, 45 at equal intervals. Next value if the ratio persists?",
+                  "67.5",
+                  "The common ratio is 1.5."
+                ],
+                [
+                  "Starting at 6 and doubling each round, after how many rounds does the count first exceed 90?",
+                  "4",
+                  "The counts after three and four rounds are 48 and 96."
+                ]
+              ],
+              "teach": "Ask which operation takes every row into the next. If a student treats a 50% rise as a factor of 0.5, have them account for the original amount. Discuss realistic limits on growth."
+            }
+          ],
+          "assessment": [
+            [
+              "A line passes through (3, 17) and (7, 33). Output at input 0?",
+              "5",
+              "Slope is 4. Subtract 12 from 17."
+            ],
+            [
+              "A plan charges 8 plus 4 per unit. A rival charges 32 flat. Units for a tie?",
+              "6",
+              "Solve 8 + 4x = 32."
+            ],
+            [
+              "A fee is 9 total for up to 5 minutes, then 2 per extra minute. Cost for 12 minutes?",
+              "23",
+              "Add 14 for seven extra minutes."
+            ],
+            [
+              "A file loses 25% of its size on each compression. Starting at 640 KB, size after two passes in KB?",
+              "360",
+              "640 × 0.75² = 360."
+            ]
+          ]
+        },
+        {
+          "title": "Test the fit",
+          "goal": "Describe a distribution, measure prediction error and choose a model for an explicit purpose.",
+          "project": [
+            "Demand on four days is 12, 16, 15 and 21. Model A predicts 14 every day. Model B predicts 10, 18, 16 and 19. Compare average absolute error and worst underprediction. Explain whether four days justify a lasting decision.",
+            "A has absolute errors 2, 2, 1, 7 averaging 3. B has 2, 2, 1, 2 averaging 1.75. Worst shortfall is 7 versus 2. Prefer B on these days. Require both calculations and a proposal to test other seasons or new dates."
+          ],
+          "lessons": [
+            {
+              "title": "A center can move",
+              "idea": "The mean shares a total equally. The median is the middle ordered value, or the average of the two middle values for an even count. A single extreme value can shift the mean sharply while leaving the median unchanged. Use the mean to estimate totals and the median to describe a middle case.",
+              "example": "Five waits are 2, 3, 3, 4 and 18 minutes. Their mean is 30 ÷ 5 = 6 minutes. The median is 3 minutes. Replacing 18 with 48 adds 30 minutes to the total, so the mean rises by 6. The third value stays 3.",
+              "table": [
+                [
+                  "Wait in min",
+                  "Frequency"
+                ],
+                [
+                  "2",
+                  "1"
+                ],
+                [
+                  "3",
+                  "2"
+                ],
+                [
+                  "4",
+                  "1"
+                ],
+                [
+                  "18",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Median of 7, 1, 4, 10?",
+                  "5.5",
+                  "Order the values. Average the middle two, 4 and 7."
+                ],
+                [
+                  "Six trips average 28 minutes. A seventh lasts 42 minutes. New mean in minutes?",
+                  "30",
+                  "Add 42 to 168 and divide by 7."
+                ],
+                [
+                  "A single recorded value rises by 36 in a set of 12. How much does the mean rise?",
+                  "3",
+                  "Spread the change in total equally over all 12 observations."
+                ]
+              ],
+              "teach": "Give learners the same numbers on separate cards to order. Ask which center predicts total staffing minutes when multiplied by the number of customers, and which describes a typical wait."
+            },
+            {
+              "title": "Read the spread",
+              "idea": "Range is maximum minus minimum. Quartiles divide ordered data into roughly equal groups. Here the lower and upper quartiles are medians of the lower and upper halves, omitting the middle value for an odd count. Their difference is the interquartile range, or IQR. It describes the width of the middle half.",
+              "example": "For 1, 3, 5, 6, 8, 9, 11, 21 the lower half has median 4 and the upper half has median 10. The IQR is 6. The full range is 20. Replacing the maximum with 31 adds 10 to the range and leaves both quartiles unchanged.",
+              "table": [
+                [
+                  "Group",
+                  "Data",
+                  "Median"
+                ],
+                [
+                  "Lower",
+                  "1, 3, 5, 6",
+                  "4"
+                ],
+                [
+                  "Upper",
+                  "8, 9, 11, 21",
+                  "10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "What is the range of 4, 9, 12, 12, 30?",
+                  "26",
+                  "30 − 4 = 26."
+                ],
+                [
+                  "Using this lesson’s convention, find the IQR of 2, 4, 6, 8, 10, 12, 14.",
+                  "8",
+                  "Exclude 8. The half medians are 4 and 12."
+                ],
+                [
+                  "For 1, 2, 3, 4, 5, 6, 7, 8, how much does the IQR change if 8 becomes 80?",
+                  "0",
+                  "The two half medians stay 2.5 and 6.5."
+                ]
+              ],
+              "teach": "Check the convention before marking a quartile error. Have pairs construct sets with identical means but different spreads, then explain which service they would choose when a late arrival is costly."
+            },
+            {
+              "title": "Look at what the model misses",
+              "idea": "A residual is the observation minus its prediction. A positive residual means the prediction was low. Mean absolute error, or MAE, averages residual magnitudes. Signed errors can cancel. Plot residuals in time order to look for a pattern that an average hides.",
+              "example": "A model predicts 10, 12 and 14 orders. The observed counts are 8, 12 and 16. Residuals are −2, 0 and 2. Their mean is zero but MAE is 4 ÷ 3, about 1.33 orders. The rising pattern suggests checking whether predictions increase too slowly.",
+              "table": [
+                [
+                  "Day",
+                  "Predicted",
+                  "Observed",
+                  "Residual"
+                ],
+                [
+                  "1",
+                  "10",
+                  "8",
+                  "−2"
+                ],
+                [
+                  "2",
+                  "12",
+                  "12",
+                  "0"
+                ],
+                [
+                  "3",
+                  "14",
+                  "16",
+                  "2"
+                ]
+              ],
+              "tasks": [
+                [
+                  "An observation is 42 and the forecast is 47. Residual?",
+                  "−5",
+                  "42 − 47 = −5."
+                ],
+                [
+                  "Find MAE for residuals −6, 2, 0, 4.",
+                  "3",
+                  "Average 6, 2, 0 and 4."
+                ],
+                [
+                  "A prediction is 90 and its residual is −12. Actual value?",
+                  "78",
+                  "Add the residual to the prediction."
+                ]
+              ],
+              "teach": "Contrast the zero average with a perfect forecast. Ask for a sequence with the same MAE but no increasing pattern. Reserve later observations for a fresh evaluation after fitting."
+            }
+          ],
+          "assessment": [
+            [
+              "Median of 2, 3, 8, 9, 58?",
+              "8",
+              "The third ordered observation is 8."
+            ],
+            [
+              "Find the IQR of 1, 2, 4, 7, 9, 12, using medians of halves.",
+              "7",
+              "The two half medians are 2 and 9."
+            ],
+            [
+              "Predictions 12, 13, 14 meet actuals 11, 15, 20. MAE?",
+              "3",
+              "Absolute errors are 1, 2 and 6."
+            ],
+            [
+              "The signed mean residual across 5 days is 4. Predicted total is 55. Actual total?",
+              "75",
+              "Add the total residual of 20 to the forecast."
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Evidence and uncertainty",
+      "units": [
+        {
+          "title": "Probability and decisions",
+          "goal": "Use conditional probability, expected value and risk to evaluate choices.",
+          "project": [
+            "A carrier offers a 7-unit protection plan that reimburses a 200-unit loss. Of 1,000 comparable past deliveries, 25 had total losses. Compare the average cost of protection with bearing the risk. Reconsider if there are 50 losses per 1,000. Explain when your choice might change.",
+            "Using historical rates as estimates, expected unprotected costs are 5 and 10. The plan costs 7. The break-even rate is 3.5%. Require a calculation, a discussion of the worst outcome and an explanation of why future loss rates may differ."
+          ],
+          "lessons": [
+            {
+              "title": "Change the reference group",
+              "idea": "A conditional probability measures a fraction within a specified group. For P(A given B), keep only cases in B, then count those also in A. Reversing the condition usually changes the denominator. A table of counts helps distinguish the two questions.",
+              "example": "At a station 20 trips were late. Of these, 12 ran in rain. Rain occurred on 30 trips. Among late trips the fraction in rain was 12/20 = 60%. Among rainy trips the fraction late was 12/30 = 40%. Select a random trip from the relevant group.",
+              "table": [
+                [
+                  "Weather",
+                  "Late",
+                  "On time",
+                  "All"
+                ],
+                [
+                  "Rain",
+                  "12",
+                  "18",
+                  "30"
+                ],
+                [
+                  "Dry",
+                  "8",
+                  "62",
+                  "70"
+                ],
+                [
+                  "All",
+                  "20",
+                  "80",
+                  "100"
+                ]
+              ],
+              "tasks": [
+                [
+                  "For a randomly selected on-time trip, probability of rain as a percent?",
+                  "22.5",
+                  "18 of the 80 on-time trips ran in rain."
+                ],
+                [
+                  "Among rainy trips, what percent arrived on time?",
+                  "60",
+                  "Divide 18 by 30."
+                ],
+                [
+                  "What percent of all trips were both dry and late?",
+                  "8",
+                  "8 of 100 meet both conditions."
+                ]
+              ],
+              "teach": "Cover the other row or column physically. If the student always divides by 100, ask which trips could possibly be chosen. Extend to two different groups whose conditional rates match."
+            },
+            {
+              "title": "When multiplication works",
+              "idea": "Events are independent when observing one does not change the probability of the other. For independent events multiply their probabilities to find the chance of both. Otherwise multiply the first probability by the conditional chance of the second given the first.",
+              "example": "A bag holds three red and two blue tokens. Draw twice at random without replacement. The chance of red then red is 3/5 × 2/4 = 0.30. Replacing and mixing before the second draw changes its red probability to 3/5 and the product to 0.36.",
+              "table": [
+                [
+                  "Procedure",
+                  "First red",
+                  "Red after red",
+                  "Both red"
+                ],
+                [
+                  "Replace",
+                  "0.60",
+                  "0.60",
+                  "0.36"
+                ],
+                [
+                  "Keep out",
+                  "0.60",
+                  "0.50",
+                  "0.30"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Without replacement, chance of blue then red as a percent?",
+                  "30",
+                  "2/5 × 3/4 = 6/20."
+                ],
+                [
+                  "Without replacement, chance of at least one red as a percent?",
+                  "90",
+                  "Both blue has chance 2/5 × 1/4 = 0.10. Use the complement."
+                ],
+                [
+                  "Two independent sensors fail with probabilities 0.1 and 0.2. Chance both fail as a percent?",
+                  "2",
+                  "0.1 × 0.2 = 0.02. Shared causes could invalidate independence."
+                ]
+              ],
+              "teach": "Ask students to redraw the bag after the first draw. For an independence claim about equipment, ask how both sensors would behave if they used one shared power supply."
+            },
+            {
+              "title": "The long-run average",
+              "idea": "Expected value is a probability-weighted mean. Multiply each possible value by its probability and sum over mutually exclusive outcomes that cover all cases. An expected cost helps compare repeated choices. A rare large loss may make the average insufficient for a single decision.",
+              "example": "A trip costs 8 units on a normal day and 28 on a disrupted day. With a 10% disruption probability the expected cost is 0.9 × 8 + 0.1 × 28 = 10. The actual trip never costs 10. A guaranteed price of 11 trades a higher average for a lower worst case.",
+              "table": [
+                [
+                  "Outcome",
+                  "Probability",
+                  "Cost",
+                  "Contribution"
+                ],
+                [
+                  "Normal",
+                  "0.90",
+                  "8",
+                  "7.2"
+                ],
+                [
+                  "Disrupted",
+                  "0.10",
+                  "28",
+                  "2.8"
+                ]
+              ],
+              "tasks": [
+                [
+                  "If disruption probability rises to 25%, what is expected trip cost?",
+                  "13",
+                  "8 + 0.25 × 20 = 13."
+                ],
+                [
+                  "At what disruption probability, in percent, does expected cost equal 11?",
+                  "15",
+                  "Solve 8 + 20p = 11."
+                ],
+                [
+                  "A service gives a refund of 40 with probability 0.2 and zero otherwise. Expected total refund over 50 uses at this rate?",
+                  "400",
+                  "Each expected refund is 8. Multiply by 50."
+                ]
+              ],
+              "teach": "Ask for the distinct possible outcomes before averaging. Have one group minimize average cost and another minimize worst-case cost. Compare their choices using the same data."
+            }
+          ],
+          "assessment": [
+            [
+              "Among 90 calls, 30 use chat and 12 of those resolve immediately. Percent resolved immediately given chat?",
+              "40",
+              "The denominator is 30."
+            ],
+            [
+              "Draw twice without replacement from 6 green and 4 gold counters. Probability of green then gold, rounded to the nearest whole percent?",
+              "27",
+              "6/10 × 4/9 is about 0.267."
+            ],
+            [
+              "Two independent events each have probability 0.3. Percent chance neither occurs?",
+              "49",
+              "Multiply 0.7 by 0.7."
+            ],
+            [
+              "A fee is 20 with probability 0.4 and 5 otherwise. Expected fee?",
+              "11",
+              "0.4 × 20 + 0.6 × 5 = 11."
+            ]
+          ]
+        },
+        {
+          "title": "Sampling and estimation",
+          "goal": "Recognize selection bias, quantify sampling variation and interpret an interval estimate.",
+          "project": [
+            "A campus has 800 day and 200 evening learners. In separate random samples, 42 of 60 day and 20 of 40 evening learners prefer later opening. Estimate overall preference, contrast the pooled sample percentage and explain how attendance lists could omit learners.",
+            "Weight 70% and 50% by 0.8 and 0.2 to get 66%. The raw sample gives 62% because it overrepresents evening learners. Require both values, a population-based explanation and a specific possible omission such as students absent on registration day."
+          ],
+          "lessons": [
+            {
+              "title": "Who had a chance to respond?",
+              "idea": "A population is the group you want to describe. A sample is the smaller group you observe. The sampling frame is the list or process used to reach them. An incomplete frame can exclude people systematically. Random selection within groups, called strata, lets you protect representation.",
+              "example": "A town is 75% north and 25% south. A survey samples 50 residents per area at random. Support is 40% north and 80% south. The raw 60% treats areas equally. Weighting by population gives 0.75 × 40% + 0.25 × 80% = 50%.",
+              "table": [
+                [
+                  "Area",
+                  "Population",
+                  "Sample",
+                  "Supporters"
+                ],
+                [
+                  "North",
+                  "750",
+                  "50",
+                  "20"
+                ],
+                [
+                  "South",
+                  "250",
+                  "50",
+                  "40"
+                ]
+              ],
+              "tasks": [
+                [
+                  "With a proportional sample of 120, how many residents should come from the south?",
+                  "30",
+                  "A quarter of 120 is 30."
+                ],
+                [
+                  "How many supporters does the weighted estimate suggest in the town?",
+                  "500",
+                  "Estimated support is half of 1,000."
+                ],
+                [
+                  "If only 70 of 100 invited residents reply, response rate in percent?",
+                  "70",
+                  "70 ÷ 100 gives the response fraction. Nonrespondents may differ."
+                ]
+              ],
+              "teach": "Ask who could be missing from a list of landline numbers. Contrast an imperfect list with a good list whose selected people refuse. Keep selection bias distinct from chance variation."
+            },
+            {
+              "title": "Repeated samples vary",
+              "idea": "A statistic is a number computed from a sample. Its sampling distribution describes how that statistic varies across repeated samples of the same size under the same procedure. In a simulation, use the fraction of runs with an event as an estimate of its probability under that model.",
+              "example": "Imagine taking 100 random samples of size 20 from a large population split equally on an issue. In the simulated record below, 10 runs give 14 or more yes votes. The estimated upper-tail chance is 10/100 = 0.10. Another simulation would usually give a different result.",
+              "table": [
+                [
+                  "Yes votes",
+                  "Runs"
+                ],
+                [
+                  "0–6",
+                  "8"
+                ],
+                [
+                  "7–9",
+                  "31"
+                ],
+                [
+                  "10–13",
+                  "51"
+                ],
+                [
+                  "14–20",
+                  "10"
+                ]
+              ],
+              "tasks": [
+                [
+                  "In the record, what percent of runs have 9 or fewer yes votes?",
+                  "39",
+                  "Add the first two groups, 8 + 31."
+                ],
+                [
+                  "What is the highest possible yes share in the 10–13 bin, in percent?",
+                  "65",
+                  "13 yes votes out of 20 is 65%."
+                ],
+                [
+                  "If a new batch has 15 runs with at least 14 yes votes in 150 trials, pooled upper-tail estimate as a percent?",
+                  "10",
+                  "Combine 25 qualifying runs out of 250."
+                ]
+              ],
+              "teach": "Distinguish the 20 voters in one sample from the 100 simulated samples. Ask which number to increase to reduce simulation noise and which to increase to improve precision in an actual poll."
+            },
+            {
+              "title": "How wide is the interval?",
+              "idea": "For a large simple random sample from a much larger population, an approximate conservative 95% margin for a proportion is 1/√n as a fraction. It uses the largest possible variation, near a half. Use it only with many successes and failures. It cannot correct a biased sample.",
+              "example": "In 400 random responses, 56% favor a plan. The approximate margin is 1/20 = 0.05 or 5 percentage points. The interval is 51% to 61%. Across repeated samples under the assumptions, roughly 95% or more of intervals from this rule should cover the population fraction.",
+              "table": [
+                [
+                  "Sample size",
+                  "Approx. margin"
+                ],
+                [
+                  "100",
+                  "10 points"
+                ],
+                [
+                  "400",
+                  "5 points"
+                ],
+                [
+                  "1,600",
+                  "2.5 points"
+                ]
+              ],
+              "tasks": [
+                [
+                  "At n = 625, approximate margin in percentage points?",
+                  "4",
+                  "1 ÷ 25 = 0.04, or 4 percentage points."
+                ],
+                [
+                  "A poll gives 47% at n = 400. Upper endpoint as a percent under this rule?",
+                  "52",
+                  "Add 5 percentage points to 47%."
+                ],
+                [
+                  "Smallest sample size for a margin at most 2 percentage points by this rule?",
+                  "2500",
+                  "Solve 1/√n ≤ 0.02. The square root must be at least 50."
+                ]
+              ],
+              "teach": "If a student halves the sample to double the margin, compare samples of 100 and 400. Ask why a million volunteers cannot fix exclusion of everyone without internet access."
+            }
+          ],
+          "assessment": [
+            [
+              "Two groups represent 30% and 70% of a town. Support rates are 80% and 40%. Weighted support in percent?",
+              "52",
+              "0.3 × 80 + 0.7 × 40 = 52."
+            ],
+            [
+              "In 500 simulations, 18 produce a result at least as large as observed. Estimated upper-tail percent?",
+              "3.6",
+              "18 ÷ 500 = 0.036."
+            ],
+            [
+              "Using 1/√n with 900 observations, give approximate margin in points to one decimal place.",
+              "3.3",
+              "100 ÷ 30 = 3.33… points."
+            ],
+            [
+              "By what factor must sample size grow to cut this margin to one third?",
+              "9",
+              "The square root of nine is three."
+            ]
+          ]
+        },
+        {
+          "title": "From association to a causal claim",
+          "goal": "Compare groups fairly and distinguish a plausible effect from an association or a chance pattern.",
+          "project": [
+            "A tutoring program reports pass counts by starting level. Among beginners, 30 of 60 participants and 8 of 20 others passed. Among advanced learners, 18 of 20 participants and 48 of 60 others passed. Compare within levels and overall. Design a stronger evaluation.",
+            "Participants lead by 10 points within each level, yet overall pass rates are 48/80 = 60% versus 56/80 = 70%. Starting levels differ by group. Require all comparisons and an evaluation that randomizes access within levels where feasible and assesses both groups identically."
+          ],
+          "lessons": [
+            {
+              "title": "Hidden differences between groups",
+              "idea": "Two variables are associated when knowing one changes what you expect of the other. A confounder is a third variable related to the exposure and the outcome that can distort a comparison. Compare like groups separately, then use common weights to examine the overall pattern.",
+              "example": "A repair shop takes difficult jobs more often than a rival. For easy jobs its success rate is 90% versus 80%. For hard jobs it is 60% versus 50%. Yet the table gives 66 successes for A and 74 for B out of 100 each. Job mix reverses the overall ordering.",
+              "table": [
+                [
+                  "Shop",
+                  "Easy wins of total",
+                  "Hard wins of total"
+                ],
+                [
+                  "A",
+                  "18 of 20",
+                  "48 of 80"
+                ],
+                [
+                  "B",
+                  "64 of 80",
+                  "10 of 20"
+                ]
+              ],
+              "tasks": [
+                [
+                  "If half the jobs are easy and half hard, expected success percent for A using these rates?",
+                  "75",
+                  "Average 90% and 60% using equal weights."
+                ],
+                [
+                  "With that same mix, expected success percent for B?",
+                  "65",
+                  "Average 80% and 50%."
+                ],
+                [
+                  "What percent of A’s actual jobs were hard?",
+                  "80",
+                  "A handled 80 hard jobs out of 100."
+                ]
+              ],
+              "teach": "Ask students to reconstruct the four denominators first. If they infer that A causes better results, ask which differences between customers might persist even within each difficulty group."
+            },
+            {
+              "title": "What random assignment changes",
+              "idea": "Random sampling helps a sample represent a population. Random assignment uses chance to place participants into treatments, making groups comparable on average. A difference in outcomes can support a causal claim if treatment is the systematic difference. Unequal dropout or measurement can undermine that argument.",
+              "example": "Sixty volunteers are assigned by chance to two practice methods. The new method group improves from 48 to 63. The usual method group improves from 50 to 60. The difference in mean gains is 15 − 10 = 5 points. Volunteers may differ from the wider population.",
+              "table": [
+                [
+                  "Method",
+                  "Before mean",
+                  "After mean",
+                  "Group size"
+                ],
+                [
+                  "New",
+                  "48",
+                  "63",
+                  "30"
+                ],
+                [
+                  "Usual",
+                  "50",
+                  "60",
+                  "30"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Difference in final scores, new minus usual?",
+                  "3",
+                  "63 − 60 = 3. This differs from the difference in gains."
+                ],
+                [
+                  "If 6 people leave the new group and none leave the usual group, new group dropout percent?",
+                  "20",
+                  "6 ÷ 30 = 0.2. The people who leave might have different outcomes."
+                ],
+                [
+                  "Which supports causal attribution more directly, random sampling (S) or random assignment (A)?",
+                  "A",
+                  "Assignment makes treatment groups comparable on average."
+                ]
+              ],
+              "teach": "Have students circle who entered the study and underline how each treatment was chosen. Ask what could go wrong if the two groups take different final tests."
+            },
+            {
+              "title": "Reassign labels under no effect",
+              "idea": "A randomization test asks how unusual a difference would be if treatment changed no individual outcome. Keep the outcomes fixed and repeat the original assignment rule. For an upper-tail test count differences at least as large as observed, including ties. Choose the direction before looking at results.",
+              "example": "Four scores are 2, 4, 6 and 8. Assign two to treatment uniformly. Observed treatment scores 6 and 8 give a mean of 7 versus 3. Of six possible pairs only this pair gives a difference at least 4. The exact upper-tail probability is 1/6.",
+              "table": [
+                [
+                  "Difference",
+                  "Pairs giving it"
+                ],
+                [
+                  "−4",
+                  "1"
+                ],
+                [
+                  "−2",
+                  "1"
+                ],
+                [
+                  "0",
+                  "2"
+                ],
+                [
+                  "2",
+                  "1"
+                ],
+                [
+                  "4",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "How many assignments in the table give a difference at least 2?",
+                  "2",
+                  "The rows for 2 and 4 each contribute one."
+                ],
+                [
+                  "How many have absolute difference at least 4?",
+                  "2",
+                  "Both −4 and 4 count."
+                ],
+                [
+                  "A simulation reports 24 of 600 results at least as large. Estimated upper-tail percent?",
+                  "4",
+                  "24 divided by 600 is 0.04. This describes simulated differences under no effect."
+                ]
+              ],
+              "teach": "List the six pairs on cards before using a simulation. Ask whether 1/6 describes the chance that treatment has no effect. It describes results under a specified assumption."
+            }
+          ],
+          "assessment": [
+            [
+              "A service succeeds in 90% of simple jobs and 50% of complex jobs. Estimated success percent for a mix of 25% simple and 75% complex?",
+              "60",
+              "0.25 × 90 + 0.75 × 50 = 60."
+            ],
+            [
+              "Group A rises from 55 to 71 and B from 58 to 67. Difference in gains, A minus B?",
+              "7",
+              "16 − 9 = 7."
+            ],
+            [
+              "A study uses volunteers assigned by chance. Which is less supported, comparing methods (M) or generalizing to all adults (G)?",
+              "G",
+              "Volunteers are not a probability sample of all adults."
+            ],
+            [
+              "Among 40 equally likely assignments, 2 exceed the observed statistic and 3 tie it. Upper-tail percent?",
+              "12.5",
+              "Count the 5 qualifying assignments and divide by 40."
+            ]
+          ]
+        },
+        {
+          "title": "Defend a recommendation",
+          "goal": "Audit a model on fresh data, vary the assumptions and explain a decision to a reader who may disagree.",
+          "project": [
+            "A pantry must choose orders of 80 or 100 packs. Demand was 70, 90, 95 and 110 on four recent days. Waste costs 1 per surplus pack. Shortage costs 3 per missing pack. Recommend one quantity. Recheck with shortage cost 1. Give one reason the data may not apply next month.",
+            "At 80, costs are 10, 30, 45, 90 totaling 175. At 100 they are 30, 10, 5, 30 totaling 75. With equal costs totals become 65 and 55. Both favor 100. Require a cost table, a changed assumption and a reason to test other weeks."
+          ],
+          "lessons": [
+            {
+              "title": "Evaluate on fresh observations",
+              "idea": "A model can fit old data well by learning accidental patterns. Hold out observations that were never used to choose or adjust the rule. For a forecast, test it on later dates. Decide how to measure an error before comparing results. An independent final check is needed if you tune the model after the comparison.",
+              "example": "Two forecasts predict the next three daily counts. A misses by 0, 0 and 9. B misses by 2, 2 and 2. B has lower mean absolute error, 2 instead of 3, even though A is exact more often. Which loss matters depends on the intended use.",
+              "table": [
+                [
+                  "Day",
+                  "Actual",
+                  "Forecast A",
+                  "Forecast B"
+                ],
+                [
+                  "1",
+                  "20",
+                  "20",
+                  "22"
+                ],
+                [
+                  "2",
+                  "20",
+                  "20",
+                  "18"
+                ],
+                [
+                  "3",
+                  "29",
+                  "20",
+                  "27"
+                ]
+              ],
+              "tasks": [
+                [
+                  "How many days does A underpredict?",
+                  "1",
+                  "Only day 3 has a forecast below demand."
+                ],
+                [
+                  "What is the largest absolute error for B?",
+                  "2",
+                  "All three errors have magnitude 2."
+                ],
+                [
+                  "A fourth actual count is 16 and A forecasts 20. New four-day MAE?",
+                  "3.25",
+                  "Add 4 to the first three absolute errors totaling 9, then divide by 4."
+                ]
+              ],
+              "teach": "Ask which forecast a manager might prefer if an exact match earns a bonus. Have students name an unused time period to check a revised model and explain why it should stay untouched."
+            },
+            {
+              "title": "Find the switching point",
+              "idea": "Sensitivity analysis asks how a conclusion changes when an uncertain input varies. Write a cost rule for each option and solve for a tie. Check a value on either side. A decision is robust over a range if the same choice wins throughout that range.",
+              "example": "A courier charges 40 plus 2 per stop. A second charges 10 plus 5 per stop. At 40 + 2n = 10 + 5n the plans tie at 10 stops. With fewer stops the smaller fixed fee wins. With more stops the lower price per stop wins.",
+              "table": [
+                [
+                  "Stops",
+                  "First cost",
+                  "Second cost"
+                ],
+                [
+                  "6",
+                  "52",
+                  "40"
+                ],
+                [
+                  "10",
+                  "60",
+                  "60"
+                ],
+                [
+                  "14",
+                  "68",
+                  "80"
+                ]
+              ],
+              "tasks": [
+                [
+                  "If the first fixed charge becomes 52 and all other terms stay unchanged, new tie count?",
+                  "14",
+                  "52 + 2n = 10 + 5n gives 3n = 42."
+                ],
+                [
+                  "Under the original rules at 17 stops, how much does the cheaper plan save?",
+                  "21",
+                  "95 − 74 = 21."
+                ],
+                [
+                  "With 12 to 18 stops under the original rules, which plan is always cheaper? Enter 1 or 2.",
+                  "1",
+                  "The first plan wins for every count above 10."
+                ]
+              ],
+              "teach": "If students pick a convenient value and stop, ask whether a switch can occur inside the interval. Discuss why checking only the endpoints works here for a linear difference."
+            },
+            {
+              "title": "Count the cost of each kind of error",
+              "idea": "A false positive flags a case that is actually negative. A false negative misses a case that is actually positive. Assign a cost to each error type before comparing totals. An option with fewer errors can cost more if its errors are concentrated in the expensive category.",
+              "example": "A quality screen needlessly stops 12 good items and misses 2 defects. Each unnecessary stop costs 3, each miss costs 40. Total loss is 12 × 3 + 2 × 40 = 116. The alternative below makes more total errors but has a lower weighted cost.",
+              "table": [
+                [
+                  "Screen",
+                  "False positives",
+                  "False negatives"
+                ],
+                [
+                  "A",
+                  "12",
+                  "2"
+                ],
+                [
+                  "B",
+                  "20",
+                  "1"
+                ]
+              ],
+              "tasks": [
+                [
+                  "Cost for B at 3 per needless stop and 40 per missed defect?",
+                  "100",
+                  "20 × 3 + 1 × 40 = 100."
+                ],
+                [
+                  "With stops costing 3, what miss cost makes A and B tie?",
+                  "24",
+                  "The extra 8 stops cost 24 and B saves one miss."
+                ],
+                [
+                  "At a miss cost of 15 and stop cost of 3, how much cheaper is A than B?",
+                  "9",
+                  "A costs 66 and B costs 75."
+                ]
+              ],
+              "teach": "Have students label the person or process bearing each cost. Ask who selected the weights and whether one loss should instead be constrained by a hard limit."
+            }
+          ],
+          "assessment": [
+            [
+              "A forecast of 30 each day meets actuals 24, 33, 39. MAE?",
+              "6",
+              "The mean of 6, 3 and 9 is 6."
+            ],
+            [
+              "Plans cost 15 + 4n and 75 + n. At what n do they tie?",
+              "20",
+              "Divide the fixed difference of 60 by the rate difference of 3."
+            ],
+            [
+              "A screen misses 3 defects at 25 each and stops 7 good items at 4 each. Total cost?",
+              "103",
+              "75 + 28 = 103."
+            ],
+            [
+              "After choosing a model on a validation set, which gives a fresher test, that same set (S) or an untouched later set (L)?",
+              "L",
+              "Model selection used the validation results, so preserve independent data for the final check."
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
