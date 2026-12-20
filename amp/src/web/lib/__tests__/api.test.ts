@@ -43,6 +43,37 @@ test("logs a specific safe error with request id, never response bodies", async 
   expect(JSON.stringify(log.mock.calls)).not.toContain("private");
 });
 
+test("a caller's words for its codes are the failure's, logged as made: never a generic line about another change", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      new Response(JSON.stringify({ error: "market-locked" }), {
+        status: 409,
+      }),
+    ),
+  );
+  await expect(
+    request("/learners/l/rewards/session", z.unknown(), {
+      body: {},
+      messages: {
+        "market-locked": "The market opens after a little more practice.",
+      },
+    }),
+  ).rejects.toMatchObject({
+    code: "market-locked",
+    status: 409,
+    message: "The market opens after a little more practice.",
+  });
+  expect(JSON.stringify(log.mock.calls)).not.toContain("learner change");
+  expect(log).toHaveBeenCalledWith(
+    "AMP action failed",
+    expect.objectContaining({
+      message: "The market opens after a little more practice.",
+    }),
+  );
+});
+
 test("a failure without a known code names what failed", () => {
   expect(failureMessage("/billing/prices", "GET", 400)).toBe(
     "Couldn’t load the plans. Try again.",

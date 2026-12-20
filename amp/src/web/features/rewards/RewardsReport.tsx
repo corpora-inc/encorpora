@@ -106,8 +106,10 @@ const columns = (words: RewardWords): DataGridColumn<Row>[] => [
   },
   {
     id: "games",
+    // Part of the market's minutes, not beside them.
     header: "Games",
-    width: 88,
+    headerDetail: "in market",
+    width: 96,
     align: "end",
     compare: (a, b) => a.gameMinutes - b.gameMinutes,
     firstSort: "descending",
@@ -148,8 +150,9 @@ function Card({ row }: { row: Row }) {
         <Share row={row} />
       </span>
       <span className={styles.cardLine}>
+        {/* Games are inside the market's minutes, never a third part. */}
         Practice {minutes(row.practiceMinutes)} · Market{" "}
-        {minutes(row.marketMinutes)} · Games {minutes(row.gameMinutes)}
+        {minutes(row.marketMinutes)} ({minutes(row.gameMinutes)} in games)
       </span>
       <span className={styles.cardLine}>
         {banked(row.earnedSeconds)} earned, {banked(row.spentSeconds)} spent

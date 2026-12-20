@@ -92,8 +92,6 @@ function GameStage({
   const manifest = game.manifest as unknown as GameManifest;
   const [phase, setPhase] = useState<Phase>("loading");
   const [held, setHeld] = useState(false);
-  /** The server is opening a problem: the bar holds until its view lands. */
-  const [meterHeld, setMeterHeld] = useState(false);
   const [problem, setProblem] = useState<{
     sessionId: string;
     done: (outcome: PracticeOverlayOutcome) => void;
@@ -118,7 +116,6 @@ function GameStage({
       problem: !!problem || asked,
       idle,
     }),
-    held: meterHeld,
     away,
   });
   const frame = useRef<HTMLDivElement>(null);
@@ -169,7 +166,6 @@ function GameStage({
         new Promise<boolean>((answer) => setAsking({ sku, answer })),
       onBank: () => void invalidateRewards(client, session, learnerId),
       onView: (view) => putSession(client, session, learnerId, view),
-      holdMeter: setMeterHeld,
       onProblem: (open) => {
         away.current = open;
         setAsked(open);

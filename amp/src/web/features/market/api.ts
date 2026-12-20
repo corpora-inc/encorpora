@@ -1,7 +1,6 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { z } from "zod";
 import type { AuthSession } from "../../auth";
-import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
 import { keepaliveFetch } from "../../lib/keepalive";
 import type { RequestOptions } from "../../lib/request-transport";
@@ -39,25 +38,9 @@ export async function rewardsRequest<T>(
   schema: z.ZodType<T>,
   options: RequestOptions,
 ): Promise<T> {
-  try {
-    return await request(path, schema, options);
-  } catch (error) {
-    const said =
-      error instanceof AppError && error.code
-        ? messages[error.code]
-        : undefined;
-    if (!said || !(error instanceof AppError)) throw error;
-    throw new AppError(
-      error.kind,
-      said,
-      error.retry,
-      error.requestId,
-      error.code,
-      error.status,
-      error.validationPaths,
-      error.body,
-    );
-  }
+  // The words go with the request, so the failure is logged with them
+  // too, never with a generic line about some other change.
+  return request(path, schema, { ...options, messages });
 }
 
 export const rewardsPath = (learnerId: string) =>
@@ -107,6 +90,16 @@ export type Copy = z.infer<typeof copySchema>;
 
 const gateReason = z.enum(["market-closed", "daily-limit", "market-locked"]);
 export type GateReason = z.infer<typeof gateReason>;
+/** Whether a visit could start now, and if not, why (rewards/settings.ts,
+ * `marketGateOf`). Open while a visit is open. */
+const gateSchema = z.object({
+  open: z.boolean(),
+  reason: gateReason.nullable(),
+});
+/** A refusal that is the gate's answer, not a failure: the market is not
+ * open now, for this reason. */
+export const isGateReason = (code: unknown): code is GateReason =>
+  gateReason.safeParse(code).success;
 
 const rewardsStateSchema = z.discriminatedUnion("enabled", [
   z.object({ enabled: z.literal(false) }),
@@ -123,7 +116,7 @@ const rewardsStateSchema = z.discriminatedUnion("enabled", [
       secondsPerActiveMinute: z.number(),
     }),
     entrySeconds: z.number().int().min(0),
-    market: z.object({ open: z.boolean(), reason: gateReason.nullable() }),
+    market: gateSchema,
     session: sessionSchema.nullable(),
     ended: endReason.nullable(),
     today: z.object({
@@ -143,6 +136,8 @@ export const sessionReply = z.object({
   session: sessionSchema.nullable(),
   ended: endReason.nullable(),
   balance: z.number().int().min(0),
+  /** The gate after this answer. Absent from a server before it said so. */
+  market: gateSchema.optional(),
 });
 export type SessionReply = z.infer<typeof sessionReply>;
 /** A check-in's answer: `counted: false` when the word changed nothing. */
@@ -219,6 +214,29 @@ export function putSession(
     (before: RewardsState | undefined) =>
       before?.enabled ? { ...before, ...reply } : before,
   );
+  // An older server's answer has no gate: a visit that closed leaves the
+  // cached one stale (open, from when the visit began), so it is read
+  // again.
+  if (!reply.market && !reply.session)
+    void invalidateRewards(client, session, learnerId);
+}
+
+/** The market refused to open (`market-locked`, `market-closed`,
+ * `daily-limit`): the cached gate was stale. The server's answer goes in
+ * the cache at once, so the badge says how things stand, then the state is
+ * read again. It is no failure: nothing to show over practice. */
+export function putGate(
+  client: QueryClient,
+  session: AuthSession,
+  learnerId: string,
+  reason: GateReason,
+) {
+  client.setQueryData(
+    rewardsStateOptions(session, learnerId).queryKey,
+    (before: RewardsState | undefined) =>
+      before?.enabled ? { ...before, market: { open: false, reason } } : before,
+  );
+  void invalidateRewards(client, session, learnerId);
 }
 
 /** This tab, as the server tells tabs apart: an id for the page's life,

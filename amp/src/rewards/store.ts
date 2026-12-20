@@ -1466,18 +1466,26 @@ export class RewardStore {
           lastActiveAt: Math.min(next.lastActiveAt, before.lastActiveAt),
         };
   }
+  /** A session's answer. It carries the gate as `state()` reads it (open
+   * while a visit is open), so a page that puts the answer in its cache
+   * never shows a way in the server would refuse: after "Earn more" with
+   * the bank below the entry minimum, practice's badge says how far the
+   * market is at once. */
   private async view(session: OpenSession, standing: Standing, now: number) {
     return {
       session: await this.sessionView(session, standing, now),
       ended: null,
       balance: await this.balance(),
+      market: { open: true, reason: null } as MarketGate,
     };
   }
   private async closedView(context: RewardContext) {
+    const balance = await this.balance();
     return {
       session: null,
       ended: await this.lastEnded(context),
-      balance: await this.balance(),
+      balance,
+      market: await this.gate(context, await this.clock(), balance),
     };
   }
   /** The way back to practice: the session ends now, charged to this moment, and

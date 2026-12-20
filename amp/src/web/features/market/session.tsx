@@ -36,24 +36,93 @@ import styles from "./Visit.module.css";
 
 const MS_PER_SECOND = 1000;
 
-/** Whether this page is on screen: a hidden tab spends nothing. */
-function subscribeVisibility(change: () => void) {
-  document.addEventListener("visibilitychange", change);
-  return () => document.removeEventListener("visibilitychange", change);
+/** Whether this page is on screen, and since when by this device's clock
+ * (taken as the browser says so, not at the next render): a hidden tab
+ * spends nothing. */
+type Shown = { readonly visible: boolean; readonly since: number };
+let shown: Shown = { visible: true, since: 0 };
+function readShown(): Shown {
+  const visible = document.visibilityState === "visible";
+  if (visible !== shown.visible) shown = { visible, since: Date.now() };
+  return shown;
 }
-const pageVisible = () => document.visibilityState === "visible";
-export const usePageVisible = () =>
-  useSyncExternalStore(subscribeVisibility, pageVisible, () => true);
+function subscribeVisibility(change: () => void) {
+  const changed = () => {
+    readShown();
+    change();
+  };
+  document.addEventListener("visibilitychange", changed);
+  return () => document.removeEventListener("visibilitychange", changed);
+}
+const SERVER_SHOWN: Shown = { visible: true, since: 0 };
+const usePageShown = () =>
+  useSyncExternalStore(subscribeVisibility, readShown, () => SERVER_SHOWN);
+export const usePageVisible = () => usePageShown().visible;
 
-/** This device's clock, read again every second while `active`. */
+/** This device's clock, read again every second while `active`, and at
+ * once when the page is shown again: a hidden tab's timers barely run, so
+ * the last tick may be minutes old. */
 export function useNow(active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!active) return;
-    const id = window.setInterval(() => setNow(Date.now()), MS_PER_SECOND);
-    return () => window.clearInterval(id);
+    const read = () => setNow(Date.now());
+    const id = window.setInterval(read, MS_PER_SECOND);
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", read);
+    };
   }, [active]);
   return now;
+}
+
+/** A stretch of time this page said the learner was away, by this
+ * device's clock (ms): from `from` to `to`, or still (`to` null). */
+export type AwaySpan = { from: number; to: number | null };
+
+/** What this page is saying now (`here`), and when it said away since the
+ * server's last answer (`away`). The one record the bar's count reads for
+ * every pause: the bar's button, the idle cover, a hidden page, loading, a
+ * spend's question, a problem asked for or open. */
+export type PageWord = { here: boolean; away: readonly AwaySpan[] };
+
+/** The page's word after it changes to `here` at `at`. Spans that ended
+ * before the server's last answer (`readAt`) are dropped: that answer
+ * counts them already. */
+export function pageWordAfter(
+  word: PageWord,
+  here: boolean,
+  at: number,
+  readAt: number,
+): PageWord {
+  const kept = word.away.filter((span) => span.to === null || span.to > readAt);
+  if (here)
+    return {
+      here,
+      away: kept.map((span) =>
+        span.to === null ? { ...span, to: Math.max(span.from, at) } : span,
+      ),
+    };
+  const last = kept.at(-1)?.to ?? Number.NEGATIVE_INFINITY;
+  return { here, away: [...kept, { from: Math.max(at, last), to: null }] };
+}
+
+/** Milliseconds of [`from`, `to`] in which the page said the learner was
+ * here. */
+export function hereMs(
+  from: number,
+  to: number,
+  away: readonly AwaySpan[],
+): number {
+  if (to <= from) return 0;
+  let here = to - from;
+  for (const span of away) {
+    const start = Math.max(from, span.from);
+    const end = Math.min(to, span.to ?? to);
+    if (end > start) here -= end - start;
+  }
+  return here;
 }
 
 /**
@@ -62,18 +131,20 @@ export function useNow(active: boolean): number {
  * the rate; or the day's limit, if that is nearer. The count is only a
  * view: the server charges, and its next answer wins.
  *
- * It falls only while the server's meter runs: in a running session the
- * learner is in, past what an open problem still holds
- * (`problemHoldSeconds`). `local.held`: the page has asked the server to
- * stop the meter and waits for its answer; nothing falls meanwhile.
- * `counting` says whether it is falling now; `startsIn`, the seconds after
- * the read at which it falls (null: not before the next answer).
+ * It falls only while the server's meter runs and this page says the
+ * learner is here: in a running session the learner is in, past what an
+ * open problem still holds (`problemHoldSeconds`), and never in a stretch
+ * this page said away (`word`), whatever its last answer said. The server
+ * charges nothing for those, so the count holds exactly where it was and
+ * goes on from there. `counting` says whether it is falling now;
+ * `startsIn`, the seconds after the read at which it falls (null: not
+ * before the next answer).
  */
 export function timeLeftOf(
   on: RewardsOn,
   readAt: number,
   now: number,
-  local: { held?: boolean } = {},
+  word: PageWord = { here: true, away: [] },
 ): {
   seconds: number | null;
   bank: number;
@@ -99,13 +170,31 @@ export function timeLeftOf(
       counting: false,
       startsIn: null,
     };
+  // The server last heard away, and the page has said here since: the
+  // count goes on from that moment, before the answer to its word lands.
+  const backAt =
+    !open.active && word.here
+      ? word.away.reduce<number | null>(
+          (last, span) =>
+            span.to !== null && span.to > readAt
+              ? Math.max(last ?? span.to, span.to)
+              : last,
+          null,
+        )
+      : null;
   const startsIn =
-    open.standing === "running" && open.active && !local.held
+    open.standing === "running" && (open.active || backAt !== null)
       ? (open.problemHoldSeconds ?? 0)
       : null;
+  const from =
+    startsIn === null
+      ? now
+      : Math.max(readAt + startsIn * MS_PER_SECOND, backAt ?? readAt);
   const charged =
-    startsIn === null ? 0 : open.rate * Math.max(0, elapsed - startsIn);
-  const counting = startsIn !== null && elapsed >= startsIn;
+    startsIn === null
+      ? 0
+      : (open.rate * hereMs(from, now, word.away)) / MS_PER_SECOND;
+  const counting = startsIn !== null && word.here && now >= from;
   const bank = Math.max(0, on.balance - charged);
   if (open.rate === 0)
     return { seconds: null, bank, grace: null, counting, startsIn };
@@ -122,6 +211,29 @@ export function timeLeftOf(
   };
 }
 
+/** When this device's count reaches zero, by its clock: the moment the
+ * server's meter starts after the read, plus the time left then, plus the
+ * stretches the page said away after that. Null while the page says away,
+ * or when the count does not fall. */
+export function zeroAtOf(
+  on: RewardsOn,
+  readAt: number,
+  word: PageWord,
+): number | null {
+  const atRead = timeLeftOf(on, readAt, readAt);
+  if (atRead.grace !== null)
+    return readAt + Math.ceil(atRead.grace) * MS_PER_SECOND;
+  if (!word.here || atRead.seconds === null || atRead.startsIn === null)
+    return null;
+  const starts = readAt + atRead.startsIn * MS_PER_SECOND;
+  const away = word.away.reduce(
+    (sum, span) =>
+      sum + Math.max(0, (span.to ?? starts) - Math.max(starts, span.from)),
+    0,
+  );
+  return starts + Math.ceil(atRead.seconds) * MS_PER_SECOND + away;
+}
+
 /**
  * One market session as each of its screens runs it (docs/rewards.md, "The
  * meter"): the learner's state from the one cache, and a check-in now and
@@ -135,7 +247,6 @@ export function useMarketSession(
   activity: string,
   here: {
     active?: boolean;
-    held?: boolean;
     /** Says away whatever `active` says, read as each word is made: set
      * where a render would come too late (a game's ask for a problem). */
     away?: { readonly current: boolean };
@@ -147,10 +258,22 @@ export function useMarketSession(
   const state = useQuery(rewardsStateOptions(session, learnerId));
   const on = state.data?.enabled ? state.data : null;
   const open = on?.session ?? null;
-  const visible = usePageVisible();
+  const page = usePageShown();
+  const visible = page.visible;
   const active = visible && (here.active ?? true);
   const now = useNow(!!open);
   const readAt = state.dataUpdatedAt;
+  // What the page says, and when it said away since the server's last
+  // answer: kept as it changes, by the clock the count reads, so the count
+  // holds at the very number it showed.
+  const [word, setWord] = useState<PageWord>(() => ({
+    here: active,
+    away: active ? [] : [{ from: now, to: null }],
+  }));
+  // When: the last tick (what the bar showed), or the moment the page was
+  // hidden or shown, if later.
+  if (word.here !== active)
+    setWord(pageWordAfter(word, active, Math.max(now, page.since), readAt));
 
   const historyState = router.history.location.state;
   // Carried from screen to screen of the market, else the entry it was
@@ -191,7 +314,9 @@ export function useMarketSession(
   // with `keepalive`, so it reaches the server as the page goes.
   useEffect(() => {
     if (!sessionId || !every) return;
-    if (active) send({ activity, active });
+    // Paused on screen: an answer comes back and goes in the cache. Hidden:
+    // the page may be going.
+    if (active || visible) send({ activity, active });
     else
       checkOut(
         session,
@@ -204,7 +329,17 @@ export function useMarketSession(
       every * MS_PER_SECOND,
     );
     return () => window.clearInterval(id);
-  }, [sessionId, every, activity, active, send, session, learnerId, client]);
+  }, [
+    sessionId,
+    every,
+    activity,
+    active,
+    visible,
+    send,
+    session,
+    learnerId,
+    client,
+  ]);
   // Leaving the market (for practice, or anywhere else): the learner is not
   // here. Keyed on there being a session, not on its id, so a session split
   // at midnight or by an adult's change goes on without a word between.
@@ -227,15 +362,8 @@ export function useMarketSession(
 
   // When this device's count reaches zero, ask the server at once rather
   // than at the next check-in.
-  const local = { held: here.held ?? false };
-  const left = on ? timeLeftOf(on, readAt, now, local) : null;
-  const atRead = on ? timeLeftOf(on, readAt, readAt, local) : null;
-  const zeroAt =
-    atRead?.grace != null
-      ? readAt + Math.ceil(atRead.grace) * MS_PER_SECOND
-      : atRead?.seconds != null && atRead.startsIn !== null
-        ? readAt + Math.ceil(atRead.startsIn + atRead.seconds) * MS_PER_SECOND
-        : null;
+  const left = on ? timeLeftOf(on, readAt, now, word) : null;
+  const zeroAt = on ? zeroAtOf(on, readAt, word) : null;
   useEffect(() => {
     if (zeroAt === null || !sessionId) return;
     const timer = window.setTimeout(
@@ -582,7 +710,7 @@ function GateLine({
           />
         </div>
         <Link to={practice as never} className={buttonClass("primary")}>
-          Practice
+          {state.copy.backToPractice}
         </Link>
       </div>
     );
@@ -595,7 +723,7 @@ function GateLine({
           : "The market is closed right now."}
       </p>
       <Link to={practice as never} className={buttonClass("primary")}>
-        Practice
+        {state.copy.backToPractice}
       </Link>
     </div>
   );

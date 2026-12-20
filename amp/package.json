@@ -13,6 +13,7 @@
     "test:arcade-ui": "tsx scripts/verify-arcade-ui.ts",
     "test:game-turn-ui": "tsx scripts/verify-game-turn-ui.ts",
     "test:game-idle-ui": "tsx scripts/verify-game-idle-ui.ts",
+    "test:market-pause-ui": "tsx scripts/verify-market-pause-ui.ts",
     "test:avatar-ui": "tsx scripts/verify-avatar-ui.ts",
     "test:practice-loop-ui": "tsx scripts/verify-practice-loop-ui.ts",
     "test:game-problem-ui": "tsx scripts/verify-game-problem-ui.ts",
