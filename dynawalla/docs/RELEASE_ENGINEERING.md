@@ -10,9 +10,8 @@ required check leaves unrelated PRs "expecting" it forever and deadlocks the que
 solves it with a cheap always-running `changes` job, `if:`-gated heavy jobs, and an
 `if: always()` `ci-gate` aggregator that treats `skipped` as pass.
 
-Keep it. **Required contexts stay exactly three: `ci-gate`, `adversarial-review`,
-`hygiene`**, all on `pull_request` and `merge_group`, with no workflow-level `paths:`.
-**Dynawalla adds jobs to `ci-gate.needs`, never a fourth context** (`C-01`).
+Keep it. **Required contexts stay exactly two: `ci-gate` and `hygiene`**, all on `pull_request` and `merge_group`, with no workflow-level `paths:`.
+**Dynawalla adds jobs to `ci-gate.needs`, never another context** (`C-01`).
 
 `dorny/paths-filter` is rejected — this repo solved the problem in about 20 lines of
 `git diff` and the solution is better than the action.

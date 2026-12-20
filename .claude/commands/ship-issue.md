@@ -17,7 +17,9 @@ Target: $ARGUMENTS (an issue number, or a description of the change)
    body needs it verbatim.
 5. Commit (conventional, no emoji), push, `gh pr create` filling
    What / Why / Blast radius / Proof.
-6. Run the `adversarial-reviewer` agent over the branch and fix what it finds.
-7. Merge it: `gh pr merge --squash --auto`. If the session that started you said
-   it merges, report the PR URL instead.
-8. When it has merged, clean up the worktree (`trunk-pr` §11) and report.
+6. Review, unless the change is too small to be wrong: run the
+   `adversarial-reviewer` agent over the branch and fix every HIGH finding.
+7. If the session that started you said it merges, report the PR URL and stop.
+   Otherwise merge it: `gh pr merge --squash --auto`.
+8. Watch `gh pr view --json state` until it reads `MERGED`, clean up the
+   worktree (`trunk-pr` §11) and report.

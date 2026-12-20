@@ -149,7 +149,8 @@ parked for the device/CDP sweep). That's it.
 1. **Claim** the top Todo issue → move it to Doing. WIP = 1.
 2. **Worktree.** Work in your own git worktree off the latest `main`:
    `uni work <branch> encorpora` from the [universe](tools/universe/README.md). On a machine
-   without the universe: `git worktree add ../wt-<issue> -b <branch> origin/main`.
+   without the universe: a worktree outside the repo at `../wt/<branch>`
+   (commands in [the trunk PR procedure](.claude/skills/trunk-pr/SKILL.md)).
    Branch name: `<verb>-<short-slug>` (e.g. `fix-catalog-dedupe`,
    `add-stargate-zh`). Your branch lives hours, not weeks. Never open a PR from
    one branch into another — every PR targets `main`.
@@ -191,9 +192,8 @@ Every PR to `main` must pass two required status checks, `ci-gate` and `hygiene`
   non-LFS blobs.
 
 **Adversarial review is optional and runs locally.** It is not a required check
-and does not run in CI: per-PR review on a paid API key cost too much, so reviews
-use CLI subscriptions (Grok, Codex, Claude). Run one from a machine that has the
-CLI and the PR's worktree:
+and does not run in CI: reviews use CLI subscriptions (Grok, Codex, Claude), not
+a paid API key. Run one from a machine that has the CLI and the PR's worktree:
 
 ```bash
 scripts/local-review.sh <pr> grok --post     # or codex, or claude

@@ -58,7 +58,8 @@ From `stargate-reader/` to `books/`: **THREE levels up** (`../../../books/fascin
 
 ## Constants
 
-Every tuning value is in `corpan/packs/shared/core/constants.ts`. Read them there.
+Shared tuning values are in `corpan/packs/shared/core/constants.ts`; the rest (swipe,
+autosave, rasterizing) sit beside the code that uses them. Read them there.
 
 ## Deployment
 

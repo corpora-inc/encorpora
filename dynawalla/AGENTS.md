@@ -20,7 +20,7 @@ first — it tells you what exists.
 
 ## Rules specific to this tree
 
-- **Never a fourth required status check.** Dynawalla jobs join `ci-gate.needs`. A
+- **Never another required status check.** Dynawalla jobs join `ci-gate.needs`. A
   path-gated required context never reports on PRs that miss its paths and blocks the
   merge queue forever.
 - **A pack never reads `env(safe-area-inset-*)`.** It is the number ZERO inside a pack
@@ -72,7 +72,8 @@ first. `[patch.crates-io]` lives in **each app's own `src-tauri/Cargo.toml`** an
 stay there; no manifest in this repo has a `[workspace]` section, so each app manifest is
 its own implicit workspace root and a `[patch]` anywhere else is silently ignored — which
 swaps Corpán's vendored `llama-cpp-sys-2` for the registry crate, compiling and passing
-every test on the way. Plugin identifiers and `links =` values never change.
+every test on the way. (The ADR's `ndk-context` example is the earlier patch, since
+retired.) Plugin identifiers and `links =` values never change.
 
 ## PR size
 

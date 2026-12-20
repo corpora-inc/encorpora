@@ -40,6 +40,6 @@ cron), a human drains the pile:
 
 ## What does NOT belong here
 
-Correctness, security, and pack back-compat are machine gates (`ci-gate`,
-`adversarial-review`, `hygiene`) — not human-sweep work. If something keeps landing in
+Correctness, security, and pack back-compat belong to the checks (`ci-gate`, `hygiene`)
+and the local adversarial review — not human-sweep work. If something keeps landing in
 `needs-human` that a gate could catch, strengthen the gate instead.

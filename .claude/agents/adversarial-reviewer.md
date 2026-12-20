@@ -1,6 +1,6 @@
 ---
 name: adversarial-reviewer
-description: Review a branch diff through three lenses (correctness, security, pack-compat) and report what would break. Use before merging a PR, and again after a push that changes it.
+description: Review a branch diff through three lenses (correctness, security, pack-compat) and report what would break. Optional. Use before merging a PR whose change could break something, and again after a push that changes it.
 tools: Read, Grep, Glob, Bash
 model: opus
 ---

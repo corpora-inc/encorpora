@@ -58,9 +58,10 @@ directory per repository, beside the universe. Make and remove them with `uni`:
 
 ```bash
 UNIVERSE="$(dirname "$REPO")"
-WT="$(dirname "$UNIVERSE")/wt/<branch>/encorpora"     # wherever this skill says $WT
-(cd "$UNIVERSE" && uni work <branch> encorpora)        # §3
-(cd "$UNIVERSE" && uni done <branch>)                  # §11: the same proof, then the cleanup
+BR=<branch>
+WT="$(dirname "$UNIVERSE")/wt/$BR/encorpora"     # wherever this skill says $WT
+(cd "$UNIVERSE" && uni work "$BR" encorpora)        # §3
+(cd "$UNIVERSE" && uni done "$BR")                  # §11: the same proof, then the cleanup
 ```
 
 ## 1. `git -C` discipline — read this before your first git command

@@ -122,8 +122,8 @@ context whose workflow has a workflow-level `paths:` filter never reports on PRs
 miss those paths, so those PRs sit "expecting" it indefinitely. `ci.yml` already
 documents and solves this with an always-running `changes` job and an `if: always()`
 `ci-gate` aggregator that treats `skipped` as pass.
-**Mitigation:** Dynawalla adds jobs to `ci-gate.needs` and **never** a fourth required
-context. Required contexts stay exactly `ci-gate`, `adversarial-review`, `hygiene`
+**Mitigation:** Dynawalla adds jobs to `ci-gate.needs` and **never** another required
+context. Required contexts stay exactly `ci-gate` and `hygiene`
 (`C-01`).
 
 ### R-11 · H · Release
