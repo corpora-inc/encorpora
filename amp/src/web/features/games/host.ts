@@ -1,6 +1,6 @@
 import type { EndReason, Json, Save } from "../../../arcade-kit/contract";
 import type { HostServices } from "../../../arcade-kit/host";
-import type { SessionReply } from "../market/api";
+import type { RewardsOn, SessionReply } from "../market/api";
 import type { PracticeOverlayOutcome } from "../practice-overlay";
 import type { GameCalls } from "./api";
 
@@ -28,6 +28,10 @@ export type GameHost = {
    * waits for its view (`true`), or has it (`false`): the bar's count
    * holds still meanwhile. */
   readonly holdMeter: (held: boolean) => void;
+  /** A problem is asked for (`true`), from the game's ask until the server
+   * has closed it (`false`): the page says away all that time, since a
+   * "here" from this page ends the server's hold. */
+  readonly onProblem: (open: boolean) => void;
   readonly onEnded: (reason: EndReason) => void;
 };
 
@@ -51,19 +55,46 @@ export async function showWhenLoaded(
 
 /**
  * Whether the page tells the meter the learner is here, in the game: it is
- * playing, not paused by the bar, not asking about a spend, and no practice
- * problem is open over it. A problem's time is practice's, never the
- * game's, however long it takes (a lesson's film, a hard problem): the page
- * says away, and the server keeps the visit while it checks in
- * (docs/rewards.md, "What the meter charges in a game"). The market's hook
- * adds that the page is on screen.
+ * playing, not paused by the bar, not asking about a spend, not waiting on
+ * "Still playing?" after no one touched it, and no practice problem is asked
+ * for or open over it. A problem's time is practice's, never the game's (a
+ * lesson's film, a hard problem): the page says away, and the server keeps
+ * the visit while it checks in. A "here" while a problem is open would end
+ * the server's hold (docs/rewards.md, "Problems inside a game"). The
+ * market's hook adds that the page is on screen.
  */
 export const hereInGame = (page: {
   phase: "loading" | "playing" | "failed";
   held: boolean;
   asking: boolean;
   problem: boolean;
-}) => page.phase === "playing" && !page.held && !page.asking && !page.problem;
+  idle?: boolean;
+}) =>
+  page.phase === "playing" &&
+  !page.held &&
+  !page.asking &&
+  !page.problem &&
+  !page.idle;
+
+/**
+ * What the game must be told when the visit is no longer open under it:
+ * `time-up` when time ran out (the bank or the day's limit, after the
+ * round's grace: the kit's `timeUp`), `closed` for every other end (saved
+ * on another device, away too long, an adult's change, rewards turned off:
+ * paused and silenced), or nothing while the visit is open or not read yet.
+ */
+export function visitStop(view: {
+  read: boolean;
+  on: RewardsOn | null;
+  open: unknown;
+}): "time-up" | "closed" | null {
+  if (!view.read) return null;
+  if (!view.on) return "closed";
+  if (view.open) return null;
+  return view.on.ended === "bank" || view.on.ended === "daily-limit"
+    ? "time-up"
+    : "closed";
+}
 
 /** A save from the server, as the kit's `Save`. */
 const asSave = (
@@ -234,14 +265,18 @@ export function hostServices(host: GameHost): GameServices {
     flushSave: () => saves.flush(),
     async askProblem() {
       // The meter stops from the ask: the bar holds while the server opens
-      // the problem, then shows the server's view, which holds it.
+      // the problem, then shows the server's view, which holds it. The page
+      // says away from now until the server has closed it.
+      host.onProblem(true);
       host.holdMeter(true);
       const opened = await calls.openProblem().catch((error: unknown) => {
         host.holdMeter(false);
+        host.onProblem(false);
         throw error;
       });
       if (!opened.ok) {
         host.holdMeter(false);
+        host.onProblem(false);
         return { outcome: "unavailable", secondsAdded: 0 };
       }
       host.onView(opened.view);
@@ -254,7 +289,9 @@ export function hostServices(host: GameHost): GameServices {
         });
       // Whatever happened, the meter runs again; the server gives the
       // count back for a problem that was not answered.
-      const closed = await calls.closeProblem();
+      const closed = await calls
+        .closeProblem()
+        .finally(() => host.onProblem(false));
       // The kit adds what practice paid to the game's clock as it hears
       // the result; the server's view, which counts it already, lands
       // after that, so the game's clock is never told it twice.

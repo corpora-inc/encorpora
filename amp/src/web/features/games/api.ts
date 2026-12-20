@@ -5,7 +5,12 @@ import type { AuthSession } from "../../auth";
 import { keepaliveFetch } from "../../lib/keepalive";
 import { qk } from "../../lib/keys";
 import { requestFetch } from "../../lib/request-transport";
-import { rewardsPath, rewardsRequest, sessionReply } from "../market/api";
+import {
+  rewardsPath,
+  rewardsRequest,
+  sessionReply,
+  tabWord,
+} from "../market/api";
 
 /**
  * The arcade's games as AMP's server hands them over (docs/rewards.md,
@@ -55,6 +60,10 @@ const gameSchema = z.object({
   entry: z.string(),
   rate: z.number().min(0),
   graceSeconds: z.number().int().min(0),
+  /** Seconds with no input before the page asks "Still playing?"; the
+   * game's manifest may ask for longer. Absent from an older server: the
+   * page never asks. */
+  idleSeconds: z.number().int().min(1).optional(),
   owned: z.array(z.string()),
   problems: problemsSchema,
 });
@@ -195,8 +204,11 @@ export const gameCalls = (
     return storeReply.parse(await response.json());
   },
   /** The game asked for a problem: the meter stops while it is open. */
+  // The problem is this tab's: the server holds the meter only for the
+  // page that asked, and the word's place in its order passes any check-in
+  // made before the ask.
   openProblem: () =>
-    call(session, learnerId, gameId, "/problem", openReply, "POST", {}),
+    call(session, learnerId, gameId, "/problem", openReply, "POST", tabWord()),
   closeProblem: () =>
     call(session, learnerId, gameId, "/problem/end", closeReply, "POST", {}),
 });

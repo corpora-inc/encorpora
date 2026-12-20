@@ -226,7 +226,10 @@ export function putSession(
  * never counts after a newer one. */
 const tab = crypto.randomUUID();
 let said = 0;
-const word = () => ({ tab, seq: ++said });
+/** This tab and the next place in its order: what the server needs to
+ * tell a word from this page from an older one, or another tab's. */
+export const tabWord = () => ({ tab, seq: ++said });
+const word = tabWord;
 
 /** A check-in's word (docs/rewards.md, "Check-ins"): where the learner is
  * and whether they are there, this tab's place in its order, and the

@@ -118,6 +118,7 @@
     }
   },
   "stress": true,
+  "idleSeconds": 600,
   "media": {
     "image": "media/card.webp",
     "clip": "media/clip.webm"

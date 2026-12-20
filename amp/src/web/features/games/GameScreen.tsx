@@ -29,7 +29,7 @@ import {
 } from "../practice-overlay";
 import { gameCalls, shelvedGameOptions, type ShelvedGame } from "./api";
 import { logAhead } from "../../lib/ahead";
-import { hereInGame, hostServices, showWhenLoaded } from "./host";
+import { hereInGame, hostServices, showWhenLoaded, visitStop } from "./host";
 import { useGameSound } from "./sound";
 import { scrimRef } from "../../ui/scrim";
 import styles from "./Game.module.css";
@@ -51,15 +51,19 @@ import styles from "./Game.module.css";
  *
  * What the meter charges: the page tells the server the learner is here
  * (`active`) only while the game is connected, on screen, not paused by
- * the bar and not waiting on a spend's yes. Loading, a game that never
- * started, the bar's pause and a hidden page are checked in as away, which
- * the server charges nothing for (and closes the visit after its resume
- * window). While a practice problem is open the page says away too, so the
- * game's rate is never charged however long the problem takes; the server
- * keeps the visit while a page with a problem open goes on checking in.
- * The server does not take the page's word for more than that: "here"
- * spends the learner's own time, within the bank, the day's limit and the
- * lapse window it keeps itself.
+ * the bar, not waiting on a spend's yes and touched within its idle
+ * seconds. Loading, a game that never started, the bar's pause, "Still
+ * playing?" and a hidden page are checked in as away, which the server
+ * charges nothing for up to the day's allowance (and closes the visit after
+ * its resume window). From the game's ask for a practice problem until the
+ * server has closed it the page says away too: a "here" from it would end
+ * the server's hold. The server does not take the page's word for more
+ * than that (docs/rewards.md, "What the meter charges in a game").
+ *
+ * Every end of the visit reaches the game: time up through the kit's
+ * `timeUp`, any other end (saved elsewhere, away too long, an adult's
+ * change, rewards off) paused and silenced, under the market's own line
+ * with its one way on.
  */
 export function GameScreen() {
   const { learnerId, gameId } = useParams({ strict: false }) as {
@@ -98,6 +102,12 @@ function GameStage({
     sku: string;
     answer: (yes: boolean) => void;
   } | null>(null);
+  /** From the game's ask for a problem until the server has closed it; the
+   * ref is read as each check-in is made, before React renders. */
+  const [asked, setAsked] = useState(false);
+  const away = useRef(false);
+  /** No one touched the game for its idle seconds: the kit paused it. */
+  const [idle, setIdle] = useState(false);
   const sound = useGameSound(learnerId);
   const visible = usePageVisible();
   const view = useMarketSession(learnerId, `game:${game.id}`, {
@@ -105,9 +115,11 @@ function GameStage({
       phase,
       held,
       asking: !!asking,
-      problem: !!problem,
+      problem: !!problem || asked,
+      idle,
     }),
     held: meterHeld,
+    away,
   });
   const frame = useRef<HTMLDivElement>(null);
   // The turned screen holds AMP's own sheets over the game.
@@ -158,6 +170,10 @@ function GameStage({
       onBank: () => void invalidateRewards(client, session, learnerId),
       onView: (view) => putSession(client, session, learnerId, view),
       holdMeter: setMeterHeld,
+      onProblem: (open) => {
+        away.current = open;
+        setAsked(open);
+      },
       // Finished, or quit from inside the game: the arcade takes the
       // screen back.
       onEnded: () => toArcade(),
@@ -189,9 +205,12 @@ function GameStage({
       problems: { enabled: game.problems.enabled, cap: game.problems.cap },
       rooms: [],
       graceSeconds: game.graceSeconds,
+      // An older server names none: the page never asks.
+      idleSeconds: game.idleSeconds ?? null,
       points,
       onChange: () => {
         if (!mounted.connected()) return;
+        setIdle(kitSession.state().paused.includes("idle"));
         setPhase((was) => {
           if (was !== "loading") return was;
           // A game that may ask for a problem: its code is on its way now,
@@ -246,10 +265,26 @@ function GameStage({
     if (open && open.problemHoldSeconds === null)
       current.setRemaining(open.rate === 0 ? null : bankLeft(on));
     current.setBalance(points(on.balance));
-    // Time's up on the server (after the round's grace): play ends now.
-    if (!open && (on.ended === "bank" || on.ended === "daily-limit"))
-      current.timeUp();
   }, [on, open, points]);
+
+  // The visit is no longer open under the game. Time up (after the round's
+  // grace): play ends now. Any other end: paused and silent under the
+  // market's line, and on again with the sound as it was if the visit
+  // opens again from it.
+  const stop = visitStop(view);
+  useEffect(() => {
+    const current = kit.current;
+    if (!current) return;
+    if (stop === "time-up") current.timeUp();
+    if (stop === "closed") {
+      current.pause("closed");
+      current.setSettings({ sound: false });
+      flushSave.current?.();
+    } else if (current.state().paused.includes("closed")) {
+      current.setSettings({ sound: latest.current.sound });
+      current.resume("closed");
+    }
+  }, [stop]);
 
   // Paused: the bar's button, or the page hidden.
   useEffect(() => {
@@ -267,6 +302,8 @@ function GameStage({
     if (!visible) flushSave.current?.();
   }, [visible]);
   useEffect(() => {
+    // Closed under the game, it stays silent until the visit opens again.
+    if (kit.current?.state().paused.includes("closed")) return;
     kit.current?.setSettings({ sound: sound.on });
   }, [sound.on]);
 
@@ -362,10 +399,33 @@ function GameStage({
               </Button>
             </div>
           ) : null}
-          {!open && on ? (
+          {idle && phase === "playing" && stop === null ? (
+            // No one touched the game for a while: it is paused, the meter
+            // told away. A touch anywhere on the cover plays on.
+            <div
+              className={styles.held}
+              data-game-idle
+              data-scrim=""
+              ref={scrimRef}
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget)
+                  kit.current?.resume("idle");
+              }}
+            >
+              <Button
+                variant="primary"
+                autoFocus
+                onClick={() => kit.current?.resume("idle")}
+              >
+                Still playing?
+              </Button>
+            </div>
+          ) : null}
+          {stop !== null ? (
             // The visit closed under the page (time's up, saved elsewhere,
-            // away too long): the market's own line, with what opens it again.
-            <div className={styles.cover}>
+            // away too long, rewards off): the market's own line, with what
+            // opens it again or the way back to practice.
+            <div className={styles.cover} data-game-closed={stop}>
               <div className={styles.status}>
                 <ClosedVisit view={view} />
               </div>

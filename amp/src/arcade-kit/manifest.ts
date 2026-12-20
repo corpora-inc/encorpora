@@ -8,7 +8,7 @@
 
 import { isSemver } from "./wire.ts"
 import type { BurnRate, Feature, ProblemReason } from "./contract.ts"
-import { PROBLEM_REASONS } from "./contract.ts"
+import { IDLE_MAX_SECONDS, PROBLEM_REASONS } from "./contract.ts"
 
 export const MANIFEST_SCHEMA = 1
 
@@ -87,6 +87,12 @@ export type GameManifest = {
    * Written out either way.
    */
   readonly stress: boolean
+  /**
+   * Seconds with no input before the host pauses the game as idle, when this
+   * game needs longer than the host's own (an idle builder, where watching is
+   * play). At most `IDLE_MAX_SECONDS`. Left out: the host's.
+   */
+  readonly idleSeconds?: number
   /** Raised size limits, in compressed bytes, with the reason. */
   readonly budget?: { readonly initial?: number; readonly total?: number; readonly reason: string }
 }
@@ -161,7 +167,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
-    "media", "burn", "stress", "budget",
+    "media", "burn", "stress", "budget", "idleSeconds",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -284,6 +290,11 @@ export function parseManifest(input: unknown): ManifestResult {
   // Written out like skus, awards and events: false is a statement too.
   if (input["stress"] === undefined) fail('stress is missing: write "stress": false if the game has no heaviest-load mode')
   else if (typeof input["stress"] !== "boolean") fail("stress must be true or false")
+
+  const idle = input["idleSeconds"]
+  if (idle !== undefined && !isInt(idle, 1, IDLE_MAX_SECONDS)) {
+    fail(`idleSeconds must be a whole number of seconds, 1 to ${IDLE_MAX_SECONDS}`)
+  }
 
   const budget = input["budget"]
   if (budget !== undefined) {

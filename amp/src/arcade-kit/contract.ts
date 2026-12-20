@@ -50,6 +50,16 @@ export const DEFAULT_GRACE_SECONDS = 20
 /** The warnings a game is sent, once each per crossing. */
 export const WARNING_SECONDS = [60, 10] as const
 
+/**
+ * The most seconds with no input a host waits before it pauses a game as
+ * idle, whatever the host or the game's `idleSeconds` asks for. A game where
+ * watching is play (an idle builder) asks for longer, up to this.
+ */
+export const IDLE_MAX_SECONDS = 900
+
+/** A game's side says "there was input" at most this often (`input.activity`). */
+export const INPUT_EVERY_MS = 2_000
+
 // ─── Vocabulary ──────────────────────────────────────────────────────────────
 
 /** Why a game asks for a problem. The host may treat each differently. */
@@ -186,6 +196,12 @@ export type Connect = {
   readonly saves: boolean
   /** The room scopes the adults allow right now, widest last. Empty for none. */
   readonly rooms: readonly RoomScope[]
+  /**
+   * Whether the host pauses a game no one is touching: the game's side then
+   * says when there was input (`input.activity`). Absent from a host built
+   * before it: the game sends nothing.
+   */
+  readonly idle?: boolean
 }
 
 export type RoomEvent =
@@ -217,6 +233,9 @@ export const METHODS = {
   "round.begin": { feature: null, budgetMs: 5_000 },
   "round.end": { feature: null, budgetMs: 5_000 },
   "game.end": { feature: null, budgetMs: 5_000 },
+  // There was a touch, click, key or gamepad press. No content: only that.
+  // The kit sends it itself, at most every `INPUT_EVERY_MS`.
+  "input.activity": { feature: null, budgetMs: 5_000 },
   "problem.ask": { feature: "problems", budgetMs: 15 * 60_000 },
   "wallet.spend": { feature: "wallet", budgetMs: 5 * 60_000 },
   "wallet.award": { feature: "wallet", budgetMs: 10_000 },
