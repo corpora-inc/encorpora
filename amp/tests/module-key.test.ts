@@ -245,6 +245,50 @@ test("executable bits count; untracked files in a checkout don't", () => {
   }
 });
 
+const diskKeys = (root: string) => ({
+  publications: moduleKey("publications", {
+    root,
+    app: join(root, "amp"),
+    files: "disk",
+  }),
+  shelf: moduleKey("shelf", {
+    root,
+    app: join(root, "amp"),
+    with: ["engine"],
+    files: "disk",
+  }),
+});
+
+test("on a fresh checkout, files on disk give the keys git's tracked files give", () => {
+  const origin = repository();
+  const clone = mkdtempSync(join(tmpdir(), "amp-module-key-clone-"));
+  try {
+    execFileSync(
+      "git",
+      ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "tree"],
+      { cwd: origin },
+    );
+    execFileSync("git", ["clone", "-q", origin, clone]);
+    const tracked = keys(clone);
+    assert.deepEqual(diskKeys(clone), tracked);
+    assert.deepEqual(keys(origin), tracked);
+    // Installed dependencies are never input, in either mode.
+    for (const at of ["arcade/games/hop", "engine", "amp/books/garden"]) {
+      mkdirSync(join(clone, at, "node_modules/x"), { recursive: true });
+      writeFileSync(join(clone, at, "node_modules/x/index.js"), "1\n");
+    }
+    assert.deepEqual(diskKeys(clone), tracked);
+    assert.deepEqual(keys(clone), tracked);
+    // Disk mode reads what is there: a stray file changes its key, not git's.
+    writeFileSync(join(clone, "arcade/games/hop/notes.txt"), "local\n");
+    assert.notEqual(diskKeys(clone).shelf, tracked.shelf);
+    assert.deepEqual(keys(clone), tracked);
+  } finally {
+    rmSync(origin, { recursive: true, force: true });
+    rmSync(clone, { recursive: true, force: true });
+  }
+});
+
 test("an import the key can't follow fails it, never a narrower key", () => {
   for (const [path, text, message] of [
     [
@@ -315,6 +359,23 @@ test("the CLI prints the key the function computes", () => {
       "amp/Dockerfile (stages of module-shelf)",
     ]);
     assert.throws(() => run("nothing"), /no module nothing/);
+    assert.throws(() => run("shelf", "--files", "tree"), /git or disk/);
+    // Disk mode needs no git: the pipeline runs it where there is none.
+    const noGit = (...args: string[]) =>
+      execFileSync(
+        process.execPath,
+        [join(root, "amp/scripts/module-key.mjs"), ...args],
+        { encoding: "utf8", env: { PATH: "/nonexistent" } },
+      ).trim();
+    assert.equal(
+      noGit("publications", "--root", root, "--files", "disk"),
+      keys(root).publications,
+    );
+    assert.equal(
+      noGit("shelf", "--root", root, "--files", "disk", "--with", "engine"),
+      keys(root).shelf,
+    );
+    assert.throws(() => noGit("shelf", "--root", root), /git|ENOENT/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

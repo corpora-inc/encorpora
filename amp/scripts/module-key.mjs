@@ -6,7 +6,8 @@
  * key, so an input left out here ships a stale output, and an extra input only
  * costs a rebuild. When unsure, include it.
  *
- *   node scripts/module-key.mjs <module> [--root <repository>] [--with <dir>]... [--list]
+ *   node scripts/module-key.mjs <module> [--root <repository>] [--with <dir>]...
+ *        [--files git|disk] [--list]
  *
  * prints the key, or with --list the inputs, one repository path a line.
  * `--with` adds a directory of the repository (for the shelf, the caller adds
@@ -14,9 +15,12 @@
  *
  * The key hashes, in a fixed order, each input's repository path, whether it
  * is executable or a link, and its bytes; never a time. Directories count
- * their files tracked by git. The Dockerfile counts only the module target's
- * stages (scripts/dockerfile-stages.mjs). Node's standard library and git
- * only: the pipeline runs this before anything is installed.
+ * their files tracked by git (`--files git`, the default), or every file on
+ * disk (`--files disk`): on a fresh checkout both give the same key. The
+ * Dockerfile counts only the module target's stages
+ * (scripts/dockerfile-stages.mjs). Node's standard library only (and git in
+ * git mode): the deploy pipeline runs this in a sandbox with no network, no
+ * credentials and nothing installed, in disk mode.
  */
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -177,23 +181,31 @@ function reach(entries, root) {
   return seen;
 }
 
-/** The files of a directory: tracked by git when the root is a checkout. */
-function tree(root, directory) {
-  const path = relative(root, directory).split(sep).join("/");
-  let listed;
-  try {
-    listed = execFileSync("git", ["-C", root, "ls-files", "-z", "--", path], {
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "pipe"],
-      maxBuffer: 256 * 1024 * 1024,
-    });
-  } catch {
-    listed = null;
-  }
-  if (listed !== null) {
+/**
+ * The files of a directory. `git`: those git tracks (a checkout with local
+ * files). `disk`: every file under it, for a fresh checkout read where git
+ * is not available (the deploy pipeline's sandbox); there the two are the
+ * same set. Both leave out `.git` and every `node_modules`: installed
+ * dependencies are never an input (packages are their lock files, and the
+ * games' stage deletes every node_modules before it builds), so a local
+ * install can't change a key and the modes agree.
+ */
+function tree(root, directory, mode) {
+  const skipped = (path) => /(^|\/)(node_modules|\.git)(\/|$)/.test(path);
+  if (mode === "git") {
+    const path = relative(root, directory).split(sep).join("/");
+    const listed = execFileSync(
+      "git",
+      ["-C", root, "ls-files", "-z", "--", path],
+      {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "pipe"],
+        maxBuffer: 256 * 1024 * 1024,
+      },
+    );
     const files = listed
       .split("\0")
-      .filter(Boolean)
+      .filter((p) => p && !skipped(p))
       .map((p) => join(root, p));
     for (const file of files)
       if (!lstatOrNull(file))
@@ -202,11 +214,10 @@ function tree(root, directory) {
         );
     return files;
   }
-  // Not a git checkout: every file but installed dependencies.
   const files = [];
   const walk = (at) => {
     for (const entry of readdirSync(at, { withFileTypes: true })) {
-      if (entry.name === "node_modules" || entry.name === ".git") continue;
+      if (skipped(entry.name)) continue;
       const child = join(at, entry.name);
       if (entry.isDirectory()) walk(child);
       else files.push(child);
@@ -240,7 +251,7 @@ function gitRoot(app) {
 /**
  * A module's inputs: repository paths, sorted, and the Dockerfile stages.
  * @param {string} name
- * @param {{ app?: string, root?: string, with?: readonly string[] }} [options]
+ * @param {{ app?: string, root?: string, with?: readonly string[], files?: "git" | "disk" }} [options]
  */
 export function moduleInputs(name, options = {}) {
   const module = modules[name];
@@ -249,8 +260,13 @@ export function moduleInputs(name, options = {}) {
       `module-key: no module ${name} (${Object.keys(modules).join(", ")})`,
     );
   // Real paths, so a root given through a link still contains the app.
+  const mode = options.files ?? "git";
+  if (mode !== "git" && mode !== "disk")
+    throw new Error(`module-key: --files is git or disk, not ${mode}`);
   const app = realpathSync(resolve(options.app ?? defaultApp));
-  const root = realpathSync(resolve(options.root ?? gitRoot(app)));
+  const root = realpathSync(
+    resolve(options.root ?? (mode === "git" ? gitRoot(app) : dirname(app))),
+  );
   const files = new Set();
   const inside = (path) => {
     const at = relative(root, path);
@@ -271,7 +287,7 @@ export function moduleInputs(name, options = {}) {
       throw new Error(
         `module-key: ${relative(root, directory)} is not a directory`,
       );
-    for (const file of tree(root, directory)) files.add(inside(file));
+    for (const file of tree(root, directory, mode)) files.add(inside(file));
   }
   /** @type {Record<string, string[]>} repository path -> fields left out */
   const omit = {};
@@ -306,7 +322,7 @@ export function moduleInputs(name, options = {}) {
 /**
  * The module's key: 64 hex characters.
  * @param {string} name
- * @param {{ app?: string, root?: string, with?: readonly string[] }} [options]
+ * @param {{ app?: string, root?: string, with?: readonly string[], files?: "git" | "disk" }} [options]
  */
 export function moduleKey(name, options = {}) {
   const { root, paths, dockerfile, target, stages, omit } = moduleInputs(
@@ -343,12 +359,13 @@ function main(argv) {
     const arg = rest[i];
     if (arg === "--root" && rest[i + 1]) options.root = rest[++i];
     else if (arg === "--with" && rest[i + 1]) options.with.push(rest[++i]);
+    else if (arg === "--files" && rest[i + 1]) options.files = rest[++i];
     else if (arg === "--list") list = true;
     else throw new Error(`module-key: unexpected argument ${arg}`);
   }
   if (!name)
     throw new Error(
-      `usage: module-key.mjs <${Object.keys(modules).join("|")}> [--root <repository>] [--with <dir>]... [--list]`,
+      `usage: module-key.mjs <${Object.keys(modules).join("|")}> [--root <repository>] [--with <dir>]... [--files git|disk] [--list]`,
     );
   if (list) {
     const { paths, dockerfile, target } = moduleInputs(name, options);

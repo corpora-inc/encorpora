@@ -5,6 +5,8 @@ export type ModuleOptions = {
   root?: string;
   /** Repository directories added to the module's inputs. */
   with?: readonly string[];
+  /** How directories are listed: tracked by git (default), or on disk. */
+  files?: "git" | "disk";
 };
 export type ModuleDefinition = {
   target: string;
