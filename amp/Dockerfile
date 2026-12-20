@@ -95,6 +95,15 @@ RUN --mount=type=cache,id=amp-pdf-build-v1,target=/app/artifacts,sharing=locked 
     --mount=type=bind,from=pdf-seed,source=/app/artifacts,target=/pdf-seed \
     CORPORA_PDF_BUILD=1 node_modules/.bin/tsx scripts/build-pdf-release.ts /app/pdf-release --seed /pdf-seed/publications
 
+# The PDFs as a module (docs/deployment.md, "Modules"): the release directory
+# alone, at the path the api image serves it from. `--target
+# module-publications` builds it by itself. A caller that already has the
+# module for these inputs (scripts/module-key.mjs) passes it as the named
+# context of the same name; it replaces this stage, so no PDF stage runs and
+# no seed is pulled. Without it, this stage builds the PDFs as before.
+FROM scratch AS module-publications
+COPY --from=pdf-build /app/pdf-release /app/artifacts
+
 # The render service is one bundled file plus playwright-core (no other
 # dependencies), so its image carries Node, Chromium and nothing else.
 FROM dependencies AS render-build
@@ -149,6 +158,12 @@ RUN --mount=type=cache,id=amp-arcade-npm-v1,target=/root/.npm \
        fi \
     && find /src -mindepth 1 -delete
 
+# The games as a module: the shelf alone. `--target module-shelf` builds it;
+# a caller that has it for these inputs passes the named context of the same
+# name, and no games stage runs.
+FROM scratch AS module-shelf
+COPY --from=arcade-shelf /app/arcade-shelf /app/arcade-shelf
+
 FROM node-base AS api
 ENV NODE_ENV=production AMP_HOST=0.0.0.0 AMP_PORT=8080
 WORKDIR /app
@@ -160,8 +175,10 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force \
          ! -path "*/linux/${arch}" -exec rm -rf {} + \
     && test -f "node_modules/onnxruntime-node/bin/napi-v6/linux/${arch}/onnxruntime_binding.node"
 # The arcade's shelf, read once at start where rewards are offered
-# (AMP_REWARDS); with rewards offered nowhere it is never read.
-COPY --from=arcade-shelf /app/arcade-shelf ./arcade-shelf
+# (AMP_REWARDS); with rewards offered nowhere it is never read. A module's
+# image is copied whole with --link: its layer is the module's own, so a
+# release whose module is unchanged pushes and pulls nothing new for it.
+COPY --link --from=module-shelf / /
 ENV AMP_ARCADE_SHELF=/app/arcade-shelf
 COPY --from=build /app/browser-security.mjs ./browser-security.mjs
 COPY --from=build /app/src ./src
@@ -172,7 +189,8 @@ COPY --from=build /app/migrations ./migrations
 COPY --from=build /app/books ./books
 # The search model and document vectors (npm run build:search).
 COPY --from=build /app/models ./models
-COPY --from=pdf-build /app/pdf-release ./artifacts
+# The PDFs: /app/artifacts (publications and books).
+COPY --link --from=module-publications / /
 COPY --from=build /app/tsconfig.json ./
 ARG SOURCE_COMMIT=""
 ARG BUILT_AT=""

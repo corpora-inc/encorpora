@@ -3,7 +3,7 @@ import { open, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { z } from "zod";
 import type { FractionBook } from "../../books/fraction-field-guide/schema.js";
-import { ApiError } from "../server/repository.js";
+import { ApiError } from "../server/api-error.js";
 const manifestSchema = z.object({
   book: z.string(),
   version: z.string(),
