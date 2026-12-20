@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { mock, test } from "node:test"
 
 import type { ArcadeSession } from "./host.ts"
-import { isSettings } from "./contract.ts"
+import { IDLE_MAX_SECONDS, isSettings } from "./contract.ts"
 import { createSession, GAME_SANDBOX, gamePolicy } from "./host.ts"
 import { flush, recordingPort, recordingServices, SETTINGS, sessionOptions, testManifest } from "./testing.ts"
 
@@ -670,4 +670,99 @@ test("with no wallet, or under stress, nothing about what is owned is sent", (t)
     opened.session.setOwned(["shield"])
     assert.deepEqual(wallets(opened), [])
   }
+})
+
+// ─── Idle: nobody touching the screen ────────────────────────────────────────
+
+/** A session whose game said, as it got ready, that it reports input. */
+function openReporting(t: Context, overrides: Partial<Parameters<typeof sessionOptions>[0]> = {}, input = true): Opened {
+  const recorded = recordingServices()
+  const session = createSession(sessionOptions({ services: recorded.services, ...overrides }))
+  t.after(() => session.dispose())
+  const { port, events } = recordingPort()
+  session.open(port, { input })
+  return {
+    ...recorded,
+    session,
+    events,
+    names: () => events().map((event) => (event as { event: string }).event),
+    ask: async (method, params = {}) => {
+      const response = await session.handle({ id: nextId++, method, params })
+      assert.ok(response, `${method} got no response`)
+      return response as never
+    },
+  }
+}
+
+test("idle: with no input for the host's idle seconds the game is paused for the host; input and a resume start the count again", async (t) => {
+  withClock(t)
+  const opened = openReporting(t, { idleSeconds: 120, remaining: 3_600 })
+  assert.equal(opened.session.state().input, true)
+  advance(100_000)
+  assert.deepEqual((await opened.ask("input.activity")).ok, true)
+  advance(119_000)
+  assert.deepEqual(opened.session.state().paused, [], "input 119 s ago: playing")
+  advance(2_000)
+  assert.deepEqual(opened.session.state().paused, ["idle"])
+  assert.equal(opened.names().filter((name) => name === "pause").length, 1)
+  // The clock stops with it.
+  const held = clockOf(opened).remaining
+  advance(30_000)
+  assert.equal(clockOf(opened).remaining, held)
+  // The host's cover was touched: play again, the count from now.
+  opened.session.resume("idle")
+  assert.deepEqual(opened.session.state().paused, [])
+  advance(119_000)
+  assert.deepEqual(opened.session.state().paused, [])
+  advance(2_000)
+  assert.deepEqual(opened.session.state().paused, ["idle"])
+})
+
+test("idle: time paused for anything else is not idle time", (t) => {
+  withClock(t)
+  const opened = openReporting(t, { idleSeconds: 120, remaining: 3_600 })
+  advance(100_000)
+  opened.session.pause("hidden")
+  advance(600_000)
+  opened.session.resume("hidden")
+  advance(100_000)
+  assert.deepEqual(opened.session.state().paused, [], "100 s since the page came back")
+})
+
+test("idle: a game that never said it reports input is never paused for it, and a host that names no idle seconds never idles", (t) => {
+  withClock(t)
+  const silent = openReporting(t, { idleSeconds: 120 }, false)
+  assert.equal(silent.session.state().input, false)
+  advance(600_000)
+  assert.deepEqual(silent.session.state().paused, [])
+  const unmetered = openReporting(t, {})
+  advance(600_000)
+  assert.deepEqual(unmetered.session.state().paused, [])
+})
+
+test("idle: the connect says whether the host listens, so a game sends input only to a host that counts it", () => {
+  const recorded = recordingServices()
+  const listening = createSession(sessionOptions({ services: recorded.services, idleSeconds: 120 }))
+  const { port } = recordingPort()
+  assert.equal(listening.open(port, { input: true }).idle, true)
+  listening.dispose()
+  const deaf = createSession(sessionOptions({ services: recorded.services }))
+  const other = recordingPort()
+  assert.equal(deaf.open(other.port).idle, false)
+  deaf.dispose()
+})
+
+test("idle: a game where watching is play asks for longer in game.json, up to the kit's limit", (t) => {
+  withClock(t)
+  const tycoon = openReporting(t, { idleSeconds: 120, remaining: 3_600, manifest: testManifest({ idleSeconds: 600 }) })
+  advance(590_000)
+  assert.deepEqual(tycoon.session.state().paused, [])
+  advance(20_000)
+  assert.deepEqual(tycoon.session.state().paused, ["idle"])
+  // A host asking for longer than the game wins too.
+  const patient = openReporting(t, { idleSeconds: 300, remaining: 3_600, manifest: testManifest({ idleSeconds: 200 }) })
+  advance(290_000)
+  assert.deepEqual(patient.session.state().paused, [])
+  // Past the kit's limit, a game.json is refused.
+  assert.throws(() => testManifest({ idleSeconds: IDLE_MAX_SECONDS + 1 }), /idleSeconds/)
 })

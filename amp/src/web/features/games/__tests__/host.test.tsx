@@ -12,6 +12,7 @@ import {
   hostServices,
   SAVE_EVERY_MS,
   showWhenLoaded,
+  visitStop,
   type GameHost,
 } from "../host";
 
@@ -79,6 +80,7 @@ function host(change: Partial<GameHost> = {}) {
     onBank: vi.fn(),
     onView: vi.fn(),
     holdMeter: vi.fn(),
+    onProblem: vi.fn(),
     onEnded: vi.fn(),
     ...change,
   };
@@ -540,4 +542,97 @@ test("a practice problem over the game: the page says the learner is away from t
   expect(hereInGame({ ...page, held: true, problem: false })).toBe(false);
   expect(hereInGame({ ...page, asking: true, problem: false })).toBe(false);
   expect(hereInGame({ ...page, phase: "loading", problem: false })).toBe(false);
+});
+
+test("idle: a game no one has touched says away, as the bar's pause does", () => {
+  const page = {
+    phase: "playing" as const,
+    held: false,
+    asking: false,
+    problem: false,
+  };
+  expect(hereInGame({ ...page, idle: false })).toBe(true);
+  expect(hereInGame({ ...page, idle: true })).toBe(false);
+});
+
+test("the page says away from the game's ask until the server has closed the problem, whatever happens on the way", async () => {
+  const order: string[] = [];
+  const onProblem = vi.fn((open: boolean) => order.push(`problem ${open}`));
+  const { services } = host({
+    onProblem,
+    calls: calls({
+      openProblem: vi.fn(async () => {
+        order.push("open");
+        return {
+          ok: true as const,
+          sessionId: "8d0c6f7e-2b1f-4f55-9a43-2d9a3c1b7e10",
+          problems: { enabled: true, cap: 9, open: true },
+          view: view(300),
+        };
+      }),
+      closeProblem: vi.fn(async () => {
+        order.push("close");
+        return {
+          secondsAdded: 60,
+          balance: 560,
+          problems: { enabled: true, cap: 9, open: false },
+          view: view(null),
+        };
+      }),
+    }),
+  });
+  await services.askProblem({ reason: "revive" });
+  expect(order).toEqual(["problem true", "open", "close", "problem false"]);
+  // Refused, or failed on the way: the page is here again.
+  for (const openProblem of [
+    vi.fn(async () => ({ ok: false as const, code: "unavailable" as const })),
+    vi.fn(async () => {
+      throw new Error("offline");
+    }),
+  ]) {
+    const said = vi.fn();
+    const { services: again } = host({
+      onProblem: said,
+      calls: calls({ openProblem: openProblem as never }),
+    });
+    await again.askProblem({ reason: "revive" }).catch(() => {});
+    expect(said.mock.calls).toEqual([[true], [false]]);
+  }
+  const said = vi.fn();
+  const { services: closing } = host({
+    onProblem: said,
+    calls: calls({
+      closeProblem: vi.fn(async () => {
+        throw new Error("offline");
+      }),
+    }),
+  });
+  await closing.askProblem({ reason: "revive" }).catch(() => {});
+  expect(said.mock.calls).toEqual([[true], [false]]);
+});
+
+test("every end of the visit reaches the game: time up for the bank or the day's limit, closed for every other", () => {
+  const on = (ended: string | null) =>
+    ({ enabled: true, ended, balance: 0 }) as never;
+  const open = { id: "visit" };
+  expect(visitStop({ read: false, on: null, open: null })).toBe(null);
+  expect(visitStop({ read: true, on: on(null), open })).toBe(null);
+  expect(visitStop({ read: true, on: on("bank"), open: null })).toBe("time-up");
+  expect(visitStop({ read: true, on: on("daily-limit"), open: null })).toBe(
+    "time-up",
+  );
+  for (const ended of [
+    "lapsed",
+    "saved",
+    "terms",
+    "midnight",
+    "replaced",
+    null,
+  ])
+    expect(
+      visitStop({ read: true, on: on(ended), open: null }),
+      String(ended),
+    ).toBe("closed");
+  // Rewards turned off under the page.
+  expect(visitStop({ read: true, on: null, open: null })).toBe("closed");
 });

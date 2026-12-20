@@ -133,7 +133,13 @@ export function timeLeftOf(
 export function useMarketSession(
   learnerId: string,
   activity: string,
-  here: { active?: boolean; held?: boolean } = {},
+  here: {
+    active?: boolean;
+    held?: boolean;
+    /** Says away whatever `active` says, read as each word is made: set
+     * where a render would come too late (a game's ask for a problem). */
+    away?: { readonly current: boolean };
+  } = {},
 ) {
   const router = useRouter();
   const session = useSession();
@@ -167,10 +173,16 @@ export function useMarketSession(
   // The word is made as it is said, so its place in the tab's order is
   // this moment's, whenever the request starts.
   const mutate = tick.mutate;
+  const away = here.away;
   const send = useCallback(
     (input: { activity: string; active: boolean }) =>
-      mutate(checkInWord(input, heldSince(client, session, learnerId))),
-    [mutate, client, session, learnerId],
+      mutate(
+        checkInWord(
+          { ...input, active: input.active && !away?.current },
+          heldSince(client, session, learnerId),
+        ),
+      ),
+    [mutate, client, session, learnerId, away],
   );
   const sessionId = open?.id ?? null;
   const every = open?.checkInSeconds ?? null;

@@ -14,6 +14,7 @@ import {
   useShelf,
   type Shelf,
 } from "../src/rewards/shelf.js";
+import { RewardStore } from "../src/rewards/store.js";
 import { DEFAULT_VALUES } from "../src/rewards/variables.js";
 import { arcadeProblemGate } from "../src/rewards/game-problems.js";
 import { figureCapabilities } from "../src/math/contracts.js";
@@ -236,6 +237,35 @@ test(
           [learnerId],
         )
       ).rows as { amount: number; reason: string; source_id: string }[];
+    /** A word from a named tab (a second window, a console). */
+    const say = (
+      kid: { learnerId: string; parent: string },
+      tab: string,
+      activity: string,
+      active: boolean,
+    ) =>
+      call("POST", `${rewards(kid.learnerId)}/session/check-in`, kid.parent, {
+        activity,
+        active,
+        tab,
+        seq: ++said,
+      });
+    /** The open visit as stored. */
+    const visitOf = async (learnerId: string) =>
+      (
+        await db.query(
+          "SELECT id,activity,tab_id,charged::float8 AS charged,problem_opened_at FROM amp_reward_sessions WHERE learner_id=$1 AND ended_at IS NULL",
+          [learnerId],
+        )
+      ).rows[0] as
+        | {
+            id: string;
+            activity: string;
+            tab_id: string;
+            charged: number;
+            problem_opened_at: Date | null;
+          }
+        | undefined;
     // ─── A problem inside a game, end to end ───────────────────────────
     type Kid = { learnerId: string; parent: string };
     const openProblem = (kid: Kid, gameId = "canyon-run") =>
@@ -848,12 +878,13 @@ test(
           ok: false,
           code: "unavailable",
         });
-        const before = (await checkIn(kid, "game:canyon-run")).json()
+        // The page says away while the problem is open.
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
           .balance as number;
         // Two minutes on the problem, checking in: nothing spent, no lapse.
         for (let i = 0; i < 4; i++) {
           await ago(kid.learnerId, 30);
-          const still = await checkIn(kid, "game:canyon-run");
+          const still = await checkIn(kid, "game:canyon-run", false);
           assert.equal(still.statusCode, 200, still.body);
           assert.equal(still.json().balance, before, "the meter is stopped");
           assert.ok(still.json().session, "the visit stays");
@@ -880,7 +911,8 @@ test(
           cap: 10,
           open: false,
         });
-        // The meter runs again.
+        // The meter runs again: the page says the learner is back.
+        await checkIn(kid, "game:canyon-run");
         await ago(kid.learnerId, 10);
         const after = await checkIn(kid, "game:canyon-run");
         assert.equal(after.json().balance, before + 60 - 10);
@@ -916,27 +948,76 @@ test(
     );
 
     await t.test(
-      "a problem left open stops the meter only so long",
+      "a problem left open holds the meter only so long: then away time, then play",
       async () => {
-        const kid = await family("Wren Fixture", "Wim", { seconds: 3000 });
+        const kid = await family("Wren Fixture", "Wim", { seconds: 5000 });
         await play(kid);
-        await call(
-          "POST",
-          `${games(kid.learnerId)}/canyon-run/problem`,
-          kid.parent,
-          {},
-        );
-        const before = (await checkIn(kid, "game:canyon-run")).json()
+        await openProblem(kid);
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
           .balance as number;
-        // Past `games.problemMaxSeconds`, checking in all along.
-        const over = DEFAULT_VALUES["games.problemMaxSeconds"] + 30;
+        // Past `games.problemMaxSeconds` and the day's free away time, the
+        // page saying away all along: the last minute is play.
+        const over =
+          DEFAULT_VALUES["games.problemMaxSeconds"] +
+          DEFAULT_VALUES["games.awaySecondsPerDay"] +
+          60;
         for (let left = over; left > 0; left -= 30) {
           await ago(kid.learnerId, 30);
-          await checkIn(kid, "game:canyon-run");
+          const still = await checkIn(kid, "game:canyon-run", false);
+          assert.ok(still.json().session, `the visit stays (${left} s to go)`);
         }
-        const now = (await checkIn(kid, "game:canyon-run")).json()
+        const now = (await checkIn(kid, "game:canyon-run", false)).json()
           .balance as number;
-        assert.equal(before - now, 30 * DEFAULT_VALUES["burn.funGame"]);
+        assert.equal(before - now, 60 * DEFAULT_VALUES["burn.funGame"]);
+        // Its time up, it no longer refuses the game's next ask.
+        assert.equal((await openProblem(kid)).json().ok, true);
+      },
+    );
+
+    await t.test(
+      "a problem that outlasts the hold costs nothing: the page says away, and the visit stays while it checks in",
+      async () => {
+        const kid = await family("Wanda Fixture", "Wes", { seconds: 3000 });
+        await play(kid);
+        const opened = await openProblem(kid);
+        assert.equal(opened.statusCode, 200, opened.body);
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
+          .balance as number;
+        // A lesson's film and a hard problem: past `games.problemMaxSeconds`
+        // and five minutes more, the page checking in away all along.
+        const over = DEFAULT_VALUES["games.problemMaxSeconds"] + 300;
+        for (let left = over; left > 0; left -= 30) {
+          await ago(kid.learnerId, 30);
+          const still = await checkIn(kid, "game:canyon-run", false);
+          assert.equal(still.statusCode, 200, still.body);
+          assert.ok(still.json().session, `the visit stays (${left} s to go)`);
+          assert.equal(still.json().balance, before, "nothing is spent");
+        }
+        // Answered at last: the visit goes on, and the game's time is
+        // charged again from here.
+        const done = await closeProblem(kid);
+        assert.equal(done.statusCode, 200, done.body);
+        assert.ok(done.json().view.session);
+        await checkIn(kid, "game:canyon-run");
+        await ago(kid.learnerId, 10);
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run")).json().balance,
+          before - 10 * DEFAULT_VALUES["burn.funGame"],
+        );
+        // With no problem open, away still ends the visit past the resume
+        // window: a hidden page keeps nothing alive.
+        for (
+          let left = DEFAULT_VALUES["session.resumeSeconds"] + 30;
+          left > 0;
+          left -= 30
+        ) {
+          await ago(kid.learnerId, 30);
+          await checkIn(kid, "game:canyon-run", false);
+        }
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run", false)).json().session,
+          null,
+        );
       },
     );
 
@@ -1043,7 +1124,7 @@ test(
     );
 
     await t.test(
-      "the overlay's help does not restart the meter: hint, lesson, a film's look; the cap on a problem's time still holds",
+      "the overlay's help does not restart the meter: hint, lesson, a film's look",
       async () => {
         const kid = await family("Zia Fixture", "Zed", { seconds: 3000 });
         await play(kid);
@@ -1051,7 +1132,7 @@ test(
         const sessionId = opened.json().sessionId as string;
         const problem = await leaveOpen(kid);
         await askPractice(kid, sessionId, "canyon-run", problem.public.id);
-        const before = (await checkIn(kid, "game:canyon-run")).json()
+        const before = (await checkIn(kid, "game:canyon-run", false)).json()
           .balance as number;
         const learner = `/api/v1/learners/${kid.learnerId}`;
         // What the overlay sends while the learner reads: a hint, the
@@ -1078,7 +1159,7 @@ test(
           );
         for (let i = 0; i < 4; i++) {
           await ago(kid.learnerId, 30);
-          const still = await checkIn(kid, "game:canyon-run");
+          const still = await checkIn(kid, "game:canyon-run", false);
           assert.equal(still.json().balance, before, "the meter is stopped");
         }
         assert.equal(
@@ -1090,15 +1171,6 @@ test(
           ).rows[0].open,
           true,
         );
-        // Abandoned past `games.problemMaxSeconds`: play is charged again.
-        const over = DEFAULT_VALUES["games.problemMaxSeconds"];
-        for (let left = over; left > 0; left -= 30) {
-          await ago(kid.learnerId, 30);
-          await checkIn(kid, "game:canyon-run");
-        }
-        const now = (await checkIn(kid, "game:canyon-run")).json()
-          .balance as number;
-        assert.equal(before - now, 120 * DEFAULT_VALUES["burn.funGame"]);
       },
     );
 
@@ -1203,6 +1275,280 @@ test(
           tab_id: "hub-page",
         });
         await end(kid);
+      },
+    );
+
+    // ─── What a lie can buy (docs/rewards.md, "What the meter charges") ──
+    const funRate = DEFAULT_VALUES["burn.funGame"];
+    const near = (actual: number, expected: number, message: string) =>
+      assert.ok(
+        Math.abs(actual - expected) <= 1,
+        `${message}: ${actual}, expected ${expected}`,
+      );
+
+    await t.test(
+      "a problem never buys play: a word that the learner is here, from any page, ends its hold",
+      async () => {
+        const kid = await family("Abel Fixture", "Ada", { seconds: 3000 });
+        await play(kid);
+        // Opened from the console, the game never paused: the page goes on
+        // saying the learner is here.
+        assert.equal((await openProblem(kid)).json().ok, true);
+        const before = (await visitOf(kid.learnerId))!.charged;
+        await checkIn(kid, "game:canyon-run");
+        await ago(kid.learnerId, 60);
+        await checkIn(kid, "game:canyon-run");
+        const after = (await visitOf(kid.learnerId))!;
+        near(
+          after.charged - before,
+          60 * funRate,
+          "a minute of play is charged",
+        );
+        assert.equal(after.problem_opened_at, null, "the hold is over");
+        // Nothing open now: the game may ask again.
+        assert.equal(
+          (
+            await call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent)
+          ).json().problems.open,
+          false,
+        );
+      },
+    );
+
+    await t.test(
+      "a second window in the game takes the visit and ends the first window's hold",
+      async () => {
+        const kid = await family("Bina Fixture", "Bo", { seconds: 3000 });
+        await play(kid);
+        assert.equal((await openProblem(kid)).json().ok, true);
+        // The first window works the problem (away); the second plays.
+        await say(kid, "tab-a", "game:canyon-run", false);
+        const taken = await say(kid, "tab-b", "game:canyon-run", true);
+        assert.equal(taken.json().counted, undefined, taken.body);
+        const before = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 60);
+        await say(kid, "tab-b", "game:canyon-run", true);
+        const after = (await visitOf(kid.learnerId))!;
+        assert.equal(after.tab_id, "tab-b");
+        near(after.charged - before, 60 * funRate, "the second window pays");
+        assert.equal(after.problem_opened_at, null);
+      },
+    );
+
+    await t.test(
+      "a problem left open by a page that closed is no longer open once its time is up",
+      async () => {
+        const kid = await family("Cleo Fixture", "Cy", { seconds: 3000 });
+        await play(kid);
+        assert.equal((await openProblem(kid)).json().ok, true);
+        // The page closed over the overlay; its time is up.
+        await db.query(
+          "UPDATE amp_reward_sessions SET problem_opened_at=problem_opened_at-make_interval(secs=>$2) WHERE learner_id=$1 AND ended_at IS NULL",
+          [kid.learnerId, DEFAULT_VALUES["games.problemMaxSeconds"] + 1],
+        );
+        const game = await call(
+          "GET",
+          `${games(kid.learnerId)}/canyon-run`,
+          kid.parent,
+        );
+        assert.equal(game.json().problems.open, false);
+        const again = await openProblem(kid);
+        assert.equal(again.json().ok, true, again.body);
+      },
+    );
+
+    await t.test(
+      "problems closed with no answer: a few are given back, then each counts toward the cap",
+      async () => {
+        const kid = await family("Dov Fixture", "Dee", { seconds: 3000 });
+        await play(kid);
+        const kept = DEFAULT_VALUES["games.unansweredGivenBack"];
+        const cap = DEFAULT_VALUES["games.maxProblemsPerSession"];
+        for (let i = 0; i <= kept; i++) {
+          assert.equal((await openProblem(kid)).json().ok, true, `ask ${i}`);
+          const closed = await closeProblem(kid);
+          assert.equal(
+            closed.json().problems.cap,
+            i < kept ? cap : cap - 1,
+            `close ${i + 1}`,
+          );
+        }
+      },
+    );
+
+    await t.test(
+      "away is free only so long in a day: past it, an open game's away time is charged at its rate",
+      async () => {
+        const kid = await family("Ema Fixture", "Eli", { seconds: 5000 });
+        await play(kid);
+        const budget = DEFAULT_VALUES["games.awaySecondsPerDay"];
+        // Away for 100 s, a word that the learner is here, away again: the
+        // console's way to play for nothing.
+        const rounds = Math.ceil(budget / 100) + 2;
+        const before = (await visitOf(kid.learnerId))!.charged;
+        for (let i = 0; i < rounds; i++) {
+          await checkIn(kid, "game:canyon-run", false);
+          await ago(kid.learnerId, 100);
+          await checkIn(kid, "game:canyon-run");
+        }
+        const after = (await visitOf(kid.learnerId))!.charged;
+        near(
+          after - before,
+          (rounds * 100 - budget) * funRate,
+          "away past the day's allowance is play",
+        );
+      },
+    );
+
+    await t.test(
+      "a missing check-in while the learner was here is charged in full, up to the resume window",
+      async () => {
+        const kid = await family("Fia Fixture", "Fen", { seconds: 5000 });
+        await play(kid);
+        const before = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 110);
+        await checkIn(kid, "game:canyon-run");
+        near(
+          (await visitOf(kid.learnerId))!.charged - before,
+          110 * funRate,
+          "110 s of play, not the lapse window",
+        );
+        // Gone past the resume window: the visit closes, charged that window.
+        const charged = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 200);
+        assert.equal(
+          (await checkIn(kid, "game:canyon-run")).json().session,
+          null,
+        );
+        const spent = (await ledger(kid.learnerId)).find(
+          (row) => row.reason === "market",
+        )!;
+        near(
+          -spent.amount,
+          Math.floor(
+            charged + DEFAULT_VALUES["session.resumeSeconds"] * funRate,
+          ),
+          "the visit's row",
+        );
+      },
+    );
+
+    await t.test(
+      "opening and closing a problem on a paused visit charges the gap first",
+      async () => {
+        const kid = await family("Gus Fixture", "Gil", { seconds: 5000 });
+        await play(kid);
+        const before = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 60);
+        assert.equal((await openProblem(kid)).json().ok, true);
+        near(
+          (await visitOf(kid.learnerId))!.charged - before,
+          60 * funRate,
+          "the minute before the ask",
+        );
+        // Working the problem, then silent past the lapse window, then closed.
+        await checkIn(kid, "game:canyon-run", false);
+        const held = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 60);
+        await closeProblem(kid);
+        near(
+          (await visitOf(kid.learnerId))!.charged,
+          held,
+          "a problem's minute costs nothing",
+        );
+        await checkIn(kid, "game:canyon-run");
+        const running = (await visitOf(kid.learnerId))!.charged;
+        await ago(kid.learnerId, 60);
+        await openProblem(kid);
+        near(
+          (await visitOf(kid.learnerId))!.charged - running,
+          60 * funRate,
+          "the minute of play before the next ask",
+        );
+      },
+    );
+
+    await t.test(
+      "a hub window cannot take a visit from a game page that is checking in",
+      async () => {
+        const kid = await family("Hal Fixture", "Hu", { seconds: 5000 });
+        await play(kid);
+        const hub = await say(kid, "tab-b", "hub", true);
+        assert.equal(hub.json().counted, false, hub.body);
+        assert.equal(
+          (await visitOf(kid.learnerId))!.activity,
+          "game:canyon-run",
+        );
+        // The game page went quiet past one check-in: the hub takes it.
+        await ago(kid.learnerId, DEFAULT_VALUES["session.checkInSeconds"] + 1);
+        const later = await say(kid, "tab-b", "hub", true);
+        assert.equal(later.json().counted, undefined, later.body);
+        assert.equal((await visitOf(kid.learnerId))!.activity, "hub");
+        // The child went back to the game's tab, then to the hub's: the game's
+        // page says it left, and the hub takes the visit at once.
+        await say(kid, "tab-a", "game:canyon-run", true);
+        await say(kid, "tab-a", "game:canyon-run", false);
+        const back = await say(kid, "tab-b", "hub", true);
+        assert.equal(back.json().counted, undefined, back.body);
+        assert.equal((await visitOf(kid.learnerId))!.activity, "hub");
+      },
+    );
+
+    await t.test(
+      "two releases with different defaults serve one visit: it keeps one id; an adult's change still splits it",
+      async () => {
+        const kid = await family("Ivy Fixture", "Ian", { seconds: 5000 });
+        await play(kid);
+        const first = (await visitOf(kid.learnerId))!.id;
+        /** A release whose code has another default for one variable. */
+        class OtherRelease extends RewardStore {
+          override async context() {
+            const context = await super.context();
+            return (
+              context && {
+                ...context,
+                values: {
+                  ...context.values,
+                  "games.dailyAwardSeconds":
+                    context.values["games.dailyAwardSeconds"] + 1,
+                },
+              }
+            );
+          }
+        }
+        for (let i = 0; i < 6; i++) {
+          const store =
+            i % 2
+              ? new RewardStore(db, kid.learnerId, "all")
+              : new OtherRelease(db, kid.learnerId, "all");
+          await store.checkIn({
+            activity: "game:canyon-run",
+            active: true,
+            tab: "tab-a",
+            seq: ++said,
+          });
+          assert.equal(
+            (await visitOf(kid.learnerId))!.id,
+            first,
+            `check-in ${i + 1} on the ${i % 2 ? "new" : "old"} release`,
+          );
+        }
+        // An adult's change is a change of terms.
+        const changed = await call("POST", settings(kid.classId), kid.parent, {
+          dials: { "limit.dailySeconds": 3600 },
+        });
+        assert.equal(changed.statusCode, 200, changed.body);
+        await checkIn(kid, "game:canyon-run");
+        assert.notEqual((await visitOf(kid.learnerId))!.id, first);
+        assert.equal(
+          (
+            await db.query(
+              "SELECT end_reason FROM amp_reward_sessions WHERE id=$1",
+              [first],
+            )
+          ).rows[0].end_reason,
+          "terms",
+        );
       },
     );
 
