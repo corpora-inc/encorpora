@@ -2042,10 +2042,19 @@ test(
               /amp_learner_zone|clock_timestamp/,
               `a filter row by row: ${text}`,
             );
+        // The planner reads the range with an index scan or, on other
+        // statistics, a bitmap scan whose index node sits under the table's:
+        // either way the day is the index's condition.
+        const indexes = (node: Node): Node[] => [
+          ...(node["Index Name"] ? [node] : []),
+          ...(node.Plans ?? []).flatMap(indexes),
+        ];
         for (const { text, plan } of days) {
           const [scan] = scans((plan as [{ Plan: Node }])[0].Plan);
-          assert.equal(scan?.["Index Name"], "amp_attempts_recent_idx", text);
-          assert.match(String(scan?.["Index Cond"]), /created_at >=/, text);
+          assert.ok(scan, text);
+          const [index] = indexes(scan);
+          assert.equal(index?.["Index Name"], "amp_attempts_recent_idx", text);
+          assert.match(String(index?.["Index Cond"]), /created_at >=/, text);
         }
       },
     );
