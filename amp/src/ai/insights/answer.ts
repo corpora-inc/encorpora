@@ -46,7 +46,10 @@ const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
 
 const PLACEHOLDER = /\{([fs]\d+)\}/g;
 /** Labels back to names, and ids to AMP's own values. */
-export function fillIn(sheet: Sheet, text: string): string {
+export function fillIn(
+  sheet: Pick<Sheet, "people" | "facts" | "skills">,
+  text: string,
+): string {
   const names = new Map(sheet.people.map((p) => [p.label, p.name]));
   const values = new Map([
     ...sheet.facts.map((f) => [f.id, f.value] as const),

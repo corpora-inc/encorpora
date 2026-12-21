@@ -131,7 +131,10 @@ export const todayResponse = z.object({
   teacherName: z.string().nullable(),
   /** This person can print workbooks for the class. */
   canPrint: z.boolean(),
+  /** They can ask AMP: its ready-made tasks, and with `canAskRecords` any
+   * question about the class. */
   canAsk: z.boolean().optional(),
+  canAskRecords: z.boolean().optional(),
   today: day,
   partOfDay: z.enum(["morning", "afternoon", "evening"]),
   todos: z.array(todayTodoResource),

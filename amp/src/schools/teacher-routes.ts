@@ -20,6 +20,9 @@ import { fileName, paperQuery, renderReportPdf } from "../reports/print.js";
 import { progressReportHtml } from "../reports/progress-report.js";
 import { reportCardsHtml } from "../reports/report-cards.js";
 import { classQuestion } from "../ai/insights/class-contracts.js";
+import { insightAskSchema } from "../ai/insights/contracts.js";
+import { answerStream } from "../server/answer-stream.js";
+import { aiMayReadRecords } from "./ai-records.js";
 import { classAiEnabled } from "./classroom-settings.js";
 import type { SchoolServices, defineSchoolRoute } from "./routes.js";
 import {
@@ -88,6 +91,7 @@ const download = (
     .header("Content-Disposition", `attachment; filename="${filename}"`)
     .send(body);
 
+/** The class's own teacher, where the class's AI help is on. */
 async function teacherInsights(
   pool: Pool,
   actor: Actor,
@@ -97,7 +101,6 @@ async function teacherInsights(
   const insights = services.classInsights;
   if (
     !insights ||
-    target.demo ||
     !actor.classes.some(
       (c) => c.classId === target.classId && c.role === "teacher" && !c.family,
     )
@@ -105,6 +108,17 @@ async function teacherInsights(
     return null;
   return (await insights.available(actor.accountId)) &&
     (await classAiEnabled(pool, target))
+    ? insights
+    : null;
+}
+
+/** The same teacher's own questions. Which classes' records an AI model may
+ * read is asked again where they are read (ai/insights/class-records.ts). */
+async function recordInsights(...asking: Parameters<typeof teacherInsights>) {
+  const [pool, , target, { insights }] = asking;
+  return insights &&
+    (await teacherInsights(...asking)) &&
+    (await aiMayReadRecords(pool, target.classId))
     ? insights
     : null;
 }
@@ -124,13 +138,15 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
         target.classId,
         services.now?.(),
       );
-      const [today, insights] = await Promise.all([
+      const [today, insights, records] = await Promise.all([
         readToday(pool, context, actorPerson(actor, target)),
         teacherInsights(pool, actor, target, services),
+        aiMayReadRecords(pool, target.classId),
       ]);
       return {
         ...today,
         canAsk: !!insights,
+        canAskRecords: !!insights && !!services.insights && records,
         canPrint: can(actor, "workbooks.write", target) && !!services.learning,
       };
     },
@@ -145,6 +161,37 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
       const insights = await teacherInsights(pool, actor, target, services);
       if (!insights) throw new SchoolError(404, "not_found");
       return insights.ask(actor.accountId, classQuestion.parse(request.body));
+    },
+  });
+  define({
+    method: "GET",
+    url: `${CLASS}/questions`,
+    action: "students.read",
+    target: classParam,
+    handler: async ({ actor, target, pool, services }) => {
+      const insights = await recordInsights(pool, actor, target, services);
+      if (!insights) throw new SchoolError(404, "not_found");
+      return insights.classStatus(actor.accountId, target.classId);
+    },
+  });
+  define({
+    method: "POST",
+    url: `${CLASS}/questions`,
+    action: "students.read",
+    target: classParam,
+    handler: async ({ request, reply, actor, target, pool, services }) => {
+      const insights = await recordInsights(pool, actor, target, services);
+      if (!insights) throw new SchoolError(404, "not_found");
+      const ask = insightAskSchema.parse(request.body);
+      return answerStream(request, reply, (show) =>
+        insights.askClass(
+          actor.accountId,
+          target.classId,
+          ask,
+          show,
+          services.now?.(),
+        ),
+      );
     },
   });
   define({

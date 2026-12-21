@@ -28,8 +28,9 @@ import {
   type InsightTurn,
 } from "../src/ai/insights/answer";
 import {
+  CLASS_PROMPT_VERSION,
   INSIGHTS_PROMPT_VERSION,
-  insightsSystem,
+  insightsSystemFor,
 } from "../src/ai/insights/prompt";
 import { soFar } from "../src/ai/so-far";
 import { aiModels, type AiModel } from "../src/ai/models";
@@ -79,7 +80,7 @@ if (values.dry) {
   );
   for (const [name, system, all] of [
     ["explain", explainSystem, explain],
-    ["insights", insightsSystem, insight],
+    ["insights", insightsSystemFor("class"), insight],
   ] as const)
     console.log(
       `\n${name}: ${all.length} cases, ${Math.min(...all.map((m) => size(system, m)))}–${Math.max(...all.map((m) => size(system, m)))} characters each`,
@@ -202,7 +203,7 @@ if (only !== "explain")
         const clock = timer("records");
         const result = await client.ask({
           model,
-          system: insightsSystem,
+          system: insightsSystemFor(c.sheet.scope),
           messages,
           schema: insightReplySchema,
           maxTokens: 4000,
@@ -240,7 +241,7 @@ const directory = new URL("../artifacts/ai-check/", import.meta.url);
 await mkdir(directory, { recursive: true });
 await writeFile(
   new URL("report.md", directory),
-  `# Model check\n\n${new Date().toISOString()} · ${EXPLAIN_PROMPT_VERSION} · ${INSIGHTS_PROMPT_VERSION}\n\nCompletion measures delivery. Review the text against each case for mathematical accuracy and unsupported claims. Cost estimates include failed requests.\n\n${summary.join("\n")}\n${out.join("\n")}\n`,
+  `# Model check\n\n${new Date().toISOString()} · ${EXPLAIN_PROMPT_VERSION} · ${INSIGHTS_PROMPT_VERSION} · ${CLASS_PROMPT_VERSION}\n\nCompletion measures delivery. Review the text against each case for mathematical accuracy and unsupported claims. Cost estimates include failed requests.\n\n${summary.join("\n")}\n${out.join("\n")}\n`,
 );
 console.log(
   `${summary.join("\n")}\n\n${new URL("report.md", directory).pathname}`,
