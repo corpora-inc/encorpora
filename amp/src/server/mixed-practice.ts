@@ -337,18 +337,14 @@ export function planMixedPractice(options: {
   // Placement asks whole skill items only; method-step scaffolds return once
   // the learner is placed. The first answers follow the scripted openers.
   const answered = frontier.overall.answered;
-  const assessments =
-    answered < policy.placement.assessmentOnlyAttempts
-      ? templates.filter(
-          (template) => templateRole(template.id) === "assessment",
-        )
-      : templates;
+  const placing = answered < policy.placement.assessmentOnlyAttempts;
+  const assessments = placing
+    ? templates.filter((template) => templateRole(template.id) === "assessment")
+    : templates;
   // New electives have provisional difficulty estimates. Keep general
   // placement on established items, but honor focused and limited catalogs.
   const anchors =
-    answered < policy.placement.assessmentOnlyAttempts &&
-    !options.chosen &&
-    !options.curriculumGoals?.length
+    placing && !options.chosen
       ? assessments.filter((item) => !/^(aq|fa|pcx)-/.test(item.id))
       : assessments;
   const placementPool = anchors.length ? anchors : assessments;
@@ -382,10 +378,7 @@ export function planMixedPractice(options: {
     projectSkillEvidence(attempts).map((entry) => [entry.skillId, entry]),
   );
   for (const entry of evidence) stats.set(entry.skillId, entry);
-  const goals =
-    options.chosen || answered < policy.placement.assessmentOnlyAttempts
-      ? undefined
-      : options.curriculumGoals;
+  const goals = options.chosen || placing ? undefined : options.curriculumGoals;
   const focus =
     goals?.length && !policy.curriculum
       ? lessonFocus(goals, stats, nodes, policy)
