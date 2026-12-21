@@ -1,3 +1,4 @@
+import { isDiscreteType } from "../../../curriculum/discrete-extension";
 import {
   areaIds,
   crossCuttingStrands,
@@ -10,6 +11,7 @@ import {
   areas,
   areaSlot,
   bands,
+  courseChoices,
   frontierRange,
   type Evidence,
   type Frontier,
@@ -41,6 +43,7 @@ const SHORT: Record<string, string> = {
   geometry: "Geom",
   "algebra-2": "Alg 2",
   precalculus: "Precalc",
+  discrete: "Discrete",
 };
 export const shortBand = (band: string) => SHORT[band] ?? band;
 
@@ -62,7 +65,8 @@ export function ownBand(frontier: Frontier | undefined): string {
 export const viewedBand = (
   grade: string | undefined,
   frontier: Frontier | undefined,
-): string => (grade && bands.includes(grade) ? grade : ownBand(frontier));
+): string =>
+  grade && courseChoices.includes(grade) ? grade : ownBand(frontier);
 
 /** The engine's strands in the five areas' order (curriculum/areas.ts). */
 const strandOrder = [...Object.keys(strandAreas), ...crossCuttingStrands];
@@ -133,11 +137,17 @@ export function gradeIndex<Type extends ProblemType>(
   found?: ReadonlySet<string>,
 ): IndexSection<Type>[] {
   const types = new Map<string, Type[]>();
-  for (const type of catalog.templates)
+  for (const type of catalog.templates) {
+    if (band === "discrete" && !isDiscreteType(type.id)) continue;
     types.set(type.skillId, [...(types.get(type.skillId) ?? []), type]);
+  }
   const ordered = teachingOrder(
     catalog.skills.filter(
-      (skill) => skill.gradeBand === band && (!found || found.has(skill.id)),
+      (skill) =>
+        (band === "discrete"
+          ? types.has(skill.id)
+          : skill.gradeBand === band) &&
+        (!found || found.has(skill.id)),
     ),
     catalog.skills,
   );

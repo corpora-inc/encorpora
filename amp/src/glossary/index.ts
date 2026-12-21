@@ -1,4 +1,5 @@
 import { algebra2Entries } from "./entries/algebra-2";
+import { discreteEntries } from "./entries/discrete";
 import { expressionsEquationsEntries } from "./entries/expressions-equations";
 import { fractionsEntries } from "./entries/fractions";
 import { functionsEntries } from "./entries/functions";
@@ -25,10 +26,29 @@ export const glossaryStrands: Readonly<
   functions: functionsEntries,
   "algebra-2": algebra2Entries,
   "trig-precalc": trigPrecalcEntries,
+  discrete: discreteEntries,
 };
 
-export const glossary: readonly GlossaryEntry[] =
-  Object.values(glossaryStrands).flat();
+// In other glossary strands, “graph” describes a plot, “cycle” a wave,
+// “path” a geometric trace and “trail” a verb. Keep those uses outside
+// graph theory without changing the senses in network lessons.
+const otherMeanings = /\b(?:graphs?|cycles?|paths?|trails?)\b/g;
+export const glossary: readonly GlossaryEntry[] = Object.values(
+  glossaryStrands,
+).flatMap((entries) => {
+  if (entries === discreteEntries) return entries;
+  return entries.map((entry) => {
+    const matches = (entry.plain + " " + (entry.example ?? ""))
+      .toLowerCase()
+      .match(otherMeanings);
+    return matches
+      ? {
+          ...entry,
+          noLink: [...new Set([...(entry.noLink ?? []), ...matches])],
+        }
+      : entry;
+  });
+});
 
 const byId = new Map<TermId, GlossaryEntry>(
   glossary.map((entry) => [entry.id, entry]),

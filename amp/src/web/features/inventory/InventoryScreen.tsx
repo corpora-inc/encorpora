@@ -125,10 +125,15 @@ export function InventoryScreen() {
   const area = areaParam(inventoryView.area) ?? "";
   // By grade or by area. Grade names show to grown-ups, and to a learner
   // whose own screens show them: without them there is no view by grade.
+  const [warm, setWarm] = useState(false);
+  const found = useSiteSearch(query, warm);
   const mode: InventoryMode = shown
     ? inventoryMode(inventoryView.view, child)
     : "area";
-  const band = viewedBand(inventoryView.grade, view.frontier);
+  const band =
+    found.collection && !inventoryView.grade
+      ? "discrete"
+      : viewedBand(inventoryView.grade, view.frontier);
   const evidence = useMemo(
     () => new Map(view.evidence?.skills.map((e) => [e.skillId, e]) ?? []),
     [view.evidence],
@@ -142,8 +147,6 @@ export function InventoryScreen() {
   // The one search (features/search): its skills, best first, then any
   // other skill whose own words hold what was typed. Its lessons and math
   // words follow the list; every result opens its skill over the page.
-  const [warm, setWarm] = useState(false);
-  const found = useSiteSearch(query, warm);
   const keys = useResultKeys();
   const actions = useSearchActions(found.docs);
   const needle = query.toLowerCase();
@@ -157,7 +160,8 @@ export function InventoryScreen() {
         .filter(
           (s) =>
             rank.has(s.id) ||
-            `${s.title} ${s.description}`.toLowerCase().includes(needle),
+            (!found.collection &&
+              `${s.title} ${s.description}`.toLowerCase().includes(needle)),
         )
         .sort(
           (a, b) =>
@@ -180,7 +184,8 @@ export function InventoryScreen() {
   const triedAnything = (view.evidence?.skills ?? []).some((e) => e.attempts);
   // Before the first answer the collection is the whole curriculum.
   const filter =
-    readFilter(inventoryView.collection) ?? (triedAnything ? "tried" : "all");
+    readFilter(inventoryView.collection) ??
+    (triedAnything && !found.collection ? "tried" : "all");
   const update = (values: {
     collection?: string;
     area?: string;

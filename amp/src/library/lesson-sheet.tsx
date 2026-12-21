@@ -119,14 +119,14 @@ export function ReferenceSheet({ lesson }: { lesson: Lesson }) {
  * definitions, as the app's lesson shows them. Its worked example is the
  * page's first. */
 export function ShortSheet({ lesson }: { lesson: ProblemLessonView }) {
-  const opening = lesson.intuition ?? lesson.goal;
+  const opening = (lesson.intuition ?? lesson.goal).split(/\n{2,}/);
   const goal = lesson.intuition ? [lesson.goal] : [];
   const watch = lesson.watch ? [lesson.watch] : [];
   const formal = [
     ...(lesson.principle ? [lesson.principle] : []),
     ...lesson.terms.map((t) => t.meaning),
   ];
-  const blocks = [[opening, ...goal], lesson.method, watch, formal];
+  const blocks = [[...opening, ...goal], lesson.method, watch, formal];
   return (
     <LibraryGlossary
       lesson={lesson}
@@ -136,9 +136,11 @@ export function ShortSheet({ lesson }: { lesson: ProblemLessonView }) {
       <LessonSheet as="div">
         <LibraryGlossaryBlock texts={blocks[0]!}>
           <div className="lesson-opening">
-            <p className="lesson-goal">
-              <ReadingMath text={opening} />
-            </p>
+            {opening.map((text, i) => (
+              <p className="lesson-goal" key={i}>
+                <ReadingMath text={text} />
+              </p>
+            ))}
             {goal.map((text) => (
               <p key={text}>
                 <ReadingMath text={text} />

@@ -134,7 +134,9 @@
 
 /* Beside the term from tablet width up: a card, placed by TermCard. */
 @media (min-width: 768px) {
-  .term-dialog::backdrop {
+  /* A card over a lesson takes over its existing dimming. Only a card
+     opened directly on the page uses the lighter desktop backdrop. */
+  .term-dialog:not([data-scrim-over])::backdrop {
     --scrim-strength: 35%;
   }
   .term-card {

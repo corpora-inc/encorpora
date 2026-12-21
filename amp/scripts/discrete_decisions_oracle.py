@@ -11,7 +11,7 @@ approval majority-cycle runoff-change pivotal coalitions inheritance payroll-cap
 
 def _rankings(text, expected):
     """Read all groups from the prose, including their complete preference order."""
-    rows = re.findall(r"(\d+) (?:for|(?:voters )?rank) (\w+), (\w+), (\w+)", text)
+    rows = re.findall(r"(\d+) (?:for|voter ranks|(?:voters )?rank) (\w+), (\w+), (\w+)", text)
     assert len(rows) == expected
     for _, *ranking in rows:
         assert set(ranking) == {"Oak", "Elm", "Pine"}

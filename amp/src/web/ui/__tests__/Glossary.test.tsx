@@ -198,6 +198,10 @@ test("Close and the scrim close the card; a click inside does not", async () => 
 test("Escape in a card never closes the panel beneath it", async () => {
   const user = userEvent.setup();
   let outerCancels = 0;
+  // Radix listens on document in capture, before a dialog gets keydown.
+  const capture = () => {
+    outerCancels++;
+  };
   render(
     <dialog
       open
@@ -209,6 +213,12 @@ test("Escape in a card never closes the panel beneath it", async () => {
     </dialog>,
   );
   await user.click(term("hypotenuse")[0]!);
+  document.addEventListener("keydown", capture, true);
+  try {
+    fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  } finally {
+    document.removeEventListener("keydown", capture, true);
+  }
   fireEvent(
     screen.getByRole("dialog", { name: "hypotenuse" }),
     new Event("cancel", { cancelable: true }),

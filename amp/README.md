@@ -23,6 +23,10 @@ In a second terminal in `amp/`, run `npm run dev`, then open <http://127.0.0.1:4
 
 The database volume preserves practice between runs. `docker compose -p amp-foundation stop` stops the local database without deleting its contents. Set `AMP_DB_PORT` if the default port is occupied, and use the corresponding port in the database URL.
 
+### Preview the full lesson pages
+
+The **Lesson page** link opens a document from the public library. To review those pages alongside the local app, run `npm run build` in `amp/`, then start the web server with `VITE_AMP_PREVIEW_LIBRARY=1 npm run dev`. Keep the API running. The app and family map use live source files. Lesson pages, films and library search use the files in `dist/`. Rebuild after changing their content. Without the library preview, Vite hands skill URLs to the map.
+
 ## Review problems and lessons locally
 
 Run `npm run dev:content` from `amp/`, then open <http://127.0.0.1:4312>. This standalone review tool uses the real generators, math renderers, figures and lessons. It needs installed dependencies but no database or parent account, and records no attempts or mastery.

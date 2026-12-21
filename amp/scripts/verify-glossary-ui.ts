@@ -101,7 +101,7 @@ function App(){
   return <main style={{maxWidth:720,margin:'auto',padding:12}}><p>Practice</p>
     {mode==='modal' && <FocusDialog title={lesson.title} close={close}><ProblemLesson lesson={lesson}/></FocusDialog>}
     {mode==='explanation' && <FocusDialog title="Explanation" close={close}><Glossary payload={explanation} texts={explanation.explanation}><ol className="feedback-steps" aria-label="Explanation">{explanation.explanation.map((s,i)=><li key={i}><MathText text={s}/></li>)}</ol></Glossary></FocusDialog>}
-    {mode==='hint' && <FocusDialog title="Hint" close={close}><Glossary payload={hint} texts={[hint.hint]}><p className="hint"><MathText text={hint.hint}/></p></Glossary></FocusDialog>}
+    {mode==='hint' && <FocusDialog title="Hint" className="hint-dialog" close={close}><Glossary payload={hint} texts={[hint.hint]}><p className="hint"><MathText text={hint.hint}/></p></Glossary></FocusDialog>}
   </main>;
 }
 createRoot(document.getElementById('root')).render(<App/>);
@@ -378,6 +378,14 @@ async function assertMoreList(
   );
 }
 
+/** Opening a definition must preserve the existing panel's dimming. */
+async function backdrop(page: Page, selector: string) {
+  return page.locator(selector).evaluate((element) => {
+    const style = getComputedStyle(element, "::backdrop");
+    return [style.backgroundColor, style.backdropFilter];
+  });
+}
+
 const metrics: unknown[] = [];
 try {
   for (const engine of [chromium, webkit]) {
@@ -447,11 +455,21 @@ try {
             const termId = await origin.getAttribute("data-term-id");
             const before = await snapshot(page);
             const clsBefore = await shifts(page);
+            const shade =
+              mode === "lesson"
+                ? null
+                : await backdrop(page, ".practice-dialog[open]");
 
             await origin.click();
             const dialog = page.locator(".term-dialog[open]");
             await dialog.waitFor();
             await settledCard(page);
+            if (shade)
+              assert.deepEqual(
+                await backdrop(page, ".term-dialog[open]"),
+                shade,
+                `${label}: the page changes tint`,
+              );
             const heading = dialog.getByRole("heading", { level: 2 });
             const title = await heading.innerText();
             assert.ok(

@@ -6,8 +6,12 @@
  * (lib/lesson-search.ts). Every screen shows the same groups (Skills,
  * Lessons, Glossary) through `SearchResults`.
  */
-import { useRef, type KeyboardEvent, type RefObject } from "react";
-import { useLessonSearch, type SearchResult } from "../../lib/lesson-search";
+import { useMemo, useRef, type KeyboardEvent, type RefObject } from "react";
+import {
+  discreteCollection,
+  useLessonSearch,
+  type SearchResult,
+} from "../../lib/lesson-search";
 import { useLayers } from "../../nav/links";
 import { pushed } from "../../nav/layer-store";
 import { SearchField } from "../../ui/SearchField";
@@ -21,8 +25,14 @@ import styles from "./SiteSearch.module.css";
 export function useSiteSearch(query: string, warm = false) {
   const text = query.trim();
   const docs = useSearchCorpus(warm || text.length > 0);
-  const found = useLessonSearch(docs, text, "");
-  return { docs, ...found };
+  const collection = useMemo(
+    () => discreteCollection(docs, text),
+    [docs, text],
+  );
+  const found = useLessonSearch(docs, collection ? "" : text, "");
+  return collection
+    ? { docs, results: collection, pending: !docs.length, collection: true }
+    : { docs, ...found, collection: false };
 }
 
 /** The skill a result belongs to. An older server's result carries none:
@@ -50,7 +60,9 @@ export function useSearchActions(
       // The screen's own sharing address for that stack (your own map:
       // the skill's path, /pathways/<skill>).
       return layers.href(
-        skill ? pushed(layers.stack, { kind: "skill", id: skill }) : layers.stack,
+        skill
+          ? pushed(layers.stack, { kind: "skill", id: skill })
+          : layers.stack,
       );
     },
     open: (result) => {

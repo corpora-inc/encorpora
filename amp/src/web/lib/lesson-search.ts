@@ -5,6 +5,7 @@
  * (`GET /api/v1/search`). Offline, or when the API fails, the lexical
  * results stay, and the failure is logged.
  */
+import { isDiscreteType } from "../../curriculum/discrete-extension";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { blend } from "../../search/blend";
@@ -16,6 +17,7 @@ import {
 } from "../../search/corpus";
 import { loadLexicalIndex, type LexicalIndex } from "../../search/lexical";
 import { request } from "./api";
+import { gradeOrder } from "../BirthYearPrompt";
 
 const resultSchema = z.object({
   id: z.string(),
@@ -73,6 +75,23 @@ const view = (doc: SearchDoc, terms: string[]): SearchResult => ({
   codes: doc.codes.slice(0, 3),
   terms,
 });
+
+/** A subject search asks for the whole collection across grade bands.
+ * Use the registered problem types so shared skills appear once, without
+ * drawing in every other lesson attached to those skills. */
+export function discreteCollection(docs: readonly SearchDoc[], query: string) {
+  if (!/^discrete(?:\s+math(?:s|ematics)?)?$/i.test(query.trim())) return null;
+  const types = docs.filter(
+    (d) => d.kind === "type" && isDiscreteType(d.target),
+  );
+  const skills = new Set(types.map((t) => t.skill));
+  return [
+    ...docs.filter((d) => d.kind === "skill" && skills.has(d.target)),
+    ...types,
+  ]
+    .sort((a, b) => gradeOrder.indexOf(a.band) - gradeOrder.indexOf(b.band))
+    .map((d) => view(d, []));
+}
 
 export function useLessonSearch(
   docs: readonly SearchDoc[],

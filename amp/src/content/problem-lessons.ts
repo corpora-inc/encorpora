@@ -1,3 +1,4 @@
+import { isDiscreteType } from "../curriculum/discrete-extension";
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
@@ -181,6 +182,24 @@ export function hasProblemLesson(templateId: string) {
   return byId.has(templateId);
 }
 
+// Select illustrative draws for the public reference only. Learners in practice
+// get a fresh example matching their question, with the usual repeat checks.
+const referenceDraws: Readonly<Record<string, number>> = {
+  "fd-turn-order": 22, // Five turns, two complete revolutions.
+  "fd-conflict-plan": 1, // Three mutually conflicting committees.
+  "fd-runoff-change": 1, // Carry out the transfer.
+  "fd-venn-bound": 1, // A positive forced overlap.
+  "fd-coalitions": 2, // More than one partner is needed.
+  "fd-power-share": 2, // A member swings some votes but not all.
+  "dm-vertex-degree": 48, // Three layers from the start.
+  "dm-edge-trails": 24, // Pair the leaves to build two trails.
+  "dm-project-slack": 1, // Positive slack.
+  "dm-ballot-score": 1, // Use the rank weights.
+  "dm-equal-cut": 1, // Unequal rates on the chooser’s two blocks.
+  "dm-spanning-cost": 2, // Reject a cycle before connecting the last stop.
+  "dm-remainder-seat": 6, // The named district wins the extra seat.
+};
+
 /** The example is another instance of the same template, never the problem the
  * learner is working on, so the lesson teaches the method without the answer. */
 export function problemLesson(
@@ -309,7 +328,11 @@ export function problemLesson(
     ? generateProblem(templateId, learnerProblem.public.seed)
     : undefined;
   const twinPrompt = twin?.public.prompt;
-  let example = generateProblem(templateId, `${seed}:lesson:0`);
+  const index =
+    seed === "library" && !learnerProblem && !avoidPrompt && !avoidResponse
+      ? (referenceDraws[templateId] ?? 0)
+      : 0;
+  let example = generateProblem(templateId, `${seed}:lesson:${index}`);
   const repeatsProblem = (p: typeof example) => {
     if (
       learnerProblem?.public.response.kind === "peg-board" &&
@@ -394,11 +417,27 @@ export function problemLesson(
   };
   for (let i = 1; i < 8 && repeatsProblem(example); i++)
     example = generateProblem(templateId, `${seed}:lesson:${i}`);
+  // A shortest route and a saving can share a template. Illustrate the
+  // learner's question with different givens when that target is available.
+  const target = isDiscreteType(templateId)
+    ? learnerProblem?.variant?.axes?.target
+    : undefined;
+  if (target !== undefined) {
+    for (let i = 8; i < NEAR_SEEDS; i++) {
+      if (example.variant?.axes?.target === target && !repeatsProblem(example))
+        break;
+      const next = generateProblem(templateId, `${seed}:lesson:${i}`);
+      if (!repeatsProblem(next)) example = next;
+    }
+  }
   // A type whose figures carry a walkthrough in some frames shows one: the
   // example prefers an instance whose scene has steps to play.
   const walks = (p: typeof example) =>
     p.public.figure?.kind === "scene" && !!p.public.figure.scene.steps?.length;
-  if (!walks(example))
+  if (
+    !(isDiscreteType(templateId) && example.walkthrough?.steps?.length) &&
+    !walks(example)
+  )
     for (let i = 8; i < 24; i++) {
       const next = generateProblem(templateId, `${seed}:lesson:${i}`);
       if (walks(next) && !repeatsProblem(next)) {

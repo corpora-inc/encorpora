@@ -31,7 +31,7 @@ const LessonAnimation = lazy(
  * lexicon must name every form they contain (tests/glossary-rendered). */
 export function lessonGlossaryBlocks(lesson: ProblemLessonView) {
   return {
-    opening: [lesson.intuition ?? lesson.goal],
+    opening: (lesson.intuition ?? lesson.goal).split(/\n{2,}/),
     // The worked example is one block, read top to bottom: its question,
     // choices or sentence and blanks, steps and answer.
     example: [
@@ -149,7 +149,6 @@ export function ProblemLesson({
       : dataWalkthrough(lesson.templateId, figure);
   const animation = walkthrough ? null : animationModel(lesson);
   const blocks = lessonGlossaryBlocks(lesson);
-  const opening = blocks.opening[0]!;
   const answer = blocks.example.at(-1)!;
   return (
     <GlossaryProvider payload={lesson}>
@@ -165,9 +164,11 @@ export function ProblemLesson({
         )}
         <KeyWords key={lesson.templateId} ids={lesson.keyWords ?? []} />
         <GlossaryBlock texts={blocks.opening}>
-          <p className="lesson-goal">
-            <MathText text={opening} />
-          </p>
+          {blocks.opening.map((paragraph, i) => (
+            <p className="lesson-goal" key={i}>
+              <MathText text={paragraph} />
+            </p>
+          ))}
         </GlossaryBlock>
         {lesson.video && (
           <LessonVideo
