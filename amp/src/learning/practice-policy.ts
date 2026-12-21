@@ -54,6 +54,16 @@ const lessonFocusSchema = z
     review: share,
     extension: share,
     prerequisiteStreak: z.number().int().min(1).max(5),
+    // Absent for the staged policy. A half-life is measured in independent
+    // successes or unsuccessful attempts on the mapped skill or family.
+    readiness: z
+      .object({
+        halfLife: z.number().finite().positive(),
+        reviewWins: z.number().int().min(1).max(5),
+        confirmations: z.number().int().positive(),
+      })
+      .strict()
+      .optional(),
   })
   .strict()
   .refine(
@@ -249,6 +259,15 @@ export const DEFAULT_LESSON_FOCUS = freeze(
     review: 0.2,
     extension: 0.1,
     prerequisiteStreak: 2,
+  }),
+);
+
+/** A new policy version for guided draws, leaving ordinary practice unchanged. */
+export const DEFAULT_LESSON_READINESS = freeze(
+  lessonFocusSchema.parse({
+    ...DEFAULT_LESSON_FOCUS,
+    version: "lesson-readiness-v3",
+    readiness: { halfLife: 2, reviewWins: 4, confirmations: 5 },
   }),
 );
 

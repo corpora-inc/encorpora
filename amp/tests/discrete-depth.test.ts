@@ -18,6 +18,11 @@ import { tasks, family } from "../src/families/discrete-depth";
 import { templates, generateProblem, gradeAnswer } from "../src/math/engine";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { planMixedPractice, templateGrade } from "../src/server/mixed-practice";
+import {
+  DEFAULT_LESSON_FOCUS,
+  practiceParameters,
+  createPracticePolicy,
+} from "../src/learning/practice-policy";
 import { projectSkillEvidence } from "../src/server/evidence";
 import type { Outcome } from "../src/server/repository";
 
@@ -172,7 +177,11 @@ test("prior route, spanning and scheduling evidence is never reassigned on repla
   assert.equal(types.get("dm-route-cost")!.skillId, "network-optimization");
 });
 
-test("entry, repair, advancement and retention on the whole catalog without a fixed course", () => {
+test("the staged policy replays entry, repair, advancement and retention across the whole catalog", () => {
+  const policy = createPracticePolicy({
+    ...practiceParameters(),
+    lessonFocus: { ...DEFAULT_LESSON_FOCUS },
+  });
   const now = Date.parse("2026-12-20T12:00:00Z");
   const links = linksFor(tree);
   const attempts: Outcome[] = [];
@@ -201,6 +210,7 @@ test("entry, repair, advancement and retention on the whole catalog without a fi
     let focused = 0;
     for (let i = 0; i < 16; i++) {
       const p = planMixedPractice({
+        policy,
         skills,
         templates,
         now,
@@ -298,5 +308,52 @@ test("ordinary mixed practice reaches discrete work without enrollment or a focu
     const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 77, 106, 125, 217, 222, 275];
     const found = seeds.some((i) => batch(level, i).includes(target));
     assert.ok(found, target);
+  }
+});
+
+test("spanning trees blend with earlier skills until direct evidence supports review", () => {
+  const links = linksFor(tree);
+  const skillId = types.get(tree)!.skillId;
+  const observations = Array.from({ length: 10 }, () => ({
+    skillId,
+    templateId: tree,
+    independent: true,
+  }));
+  function selected(n: number, seed: number, level = 12.5) {
+    const [result] = planMixedPractice({
+      skills,
+      templates,
+      attempts: [],
+      evidence: [],
+      count: 1,
+      now: Date.parse("2026-12-20T12:00:00Z"),
+      frontier: {
+        overall: { level, sd: 0, answered: 25, independent: 23 },
+        expected: Math.min(12, Math.round(level)),
+        strands: {},
+      },
+      seed: "graph-" + seed,
+      curriculumGoals: [
+        {
+          revision: "test",
+          links,
+          familyOutcomes: new Map([[tree, Array(Math.min(n, 5)).fill(true)]]),
+          targetOutcomes: observations.slice(0, n),
+        },
+      ],
+    });
+    const trace = result!.selection!.curriculum!;
+    assert.equal(trace.policyVersion, "lesson-readiness-v3");
+    if (!trace.weight) return;
+    const link = links.find((l) => l.skillId === result!.template.skillId);
+    assert.ok(link);
+    if (link.role === "target") assert.equal(result!.template.id, tree);
+    return link.role;
+  }
+  const roles = new Set(Array.from({ length: 18 }, (_, i) => selected(0, i)));
+  assert.ok(roles.has("target") && roles.has("prerequisite"));
+  for (let i = 0; i < 8; i++) {
+    assert.notEqual(selected(0, i, 0), "target");
+    assert.notEqual(selected(10, i), "prerequisite");
   }
 });

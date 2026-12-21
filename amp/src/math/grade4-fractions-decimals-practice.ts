@@ -24,6 +24,7 @@ import { numberLine } from "./scene/author";
 import { serializeSelection } from "./selection-response";
 import { clauseProblem } from "./fraction-clause-variants";
 import { modelEquation } from "./unit-fraction-model-equation";
+import { wordingSince } from "./variation/axes";
 import { decompositionGap } from "./number-gap-eight";
 import { denomFits, learnerName } from "./story-kit/fractions";
 
@@ -93,7 +94,7 @@ export const grade4FractionsDecimalsTemplates: readonly TemplateMetadata[] = [
     "Fill both boxes to write a fraction as copies of a unit fraction and a product as copies of that unit fraction. Also complete the product equation a shaded model shows.",
     {
       requiredResponseCapability: "multi-part-choice-v1",
-      version: 2,
+      version: 3,
       reprintsFrom: 1,
     },
   ),
@@ -551,13 +552,24 @@ function unitMultiple(seed: string): GeneratedProblem {
     },
     ` $\\times${frac(1, denominator)}$`,
   ]);
+  // Keep the same prompt draw and answer choices for saved versions.
+  const paired = wordingSince(3);
+  const piece = `$${frac(1, denominator)}$`;
+  const prompts = paired
+    ? [
+        `How many ${piece} pieces are in the first fraction? How many are in all ${copies} groups?`,
+        `Each piece is ${piece} of a whole. Count the shaded pieces in the first strip, then in ${copies} copies of the second strip.`,
+        `Count the ${piece} pieces in the first fraction and in ${copies} groups of the second fraction.`,
+        `How many ${piece} pieces does each equation describe? The second strip shows one of ${copies} groups.`,
+      ]
+    : [
+        `The strips show pieces of size $\\frac{1}{${denominator}}$. How many of those pieces are in the fraction, and how many are in the product?`,
+        `Each piece on the strips is $\\frac{1}{${denominator}}$ of one whole. Count the pieces in each line.`,
+        `Line 1 is a fraction made of $\\frac{1}{${denominator}}$ pieces. Line 2 multiplies those pieces. Fill in both counts.`,
+        `The strips are split into ${denominator} equal pieces. How many pieces does each line use?`,
+      ];
   return multiPartProblem(template, seed, r, {
-    prompt: [
-      `The strips show pieces of size $\\frac{1}{${denominator}}$. How many of those pieces are in the fraction, and how many are in the product?`,
-      `Each piece on the strips is $\\frac{1}{${denominator}}$ of one whole. Count the pieces in each line.`,
-      `Line 1 is a fraction made of $\\frac{1}{${denominator}}$ pieces. Line 2 multiplies those pieces. Fill in both counts.`,
-      `The strips are split into ${denominator} equal pieces. How many pieces does each line use?`,
-    ][r(0, 3)]!,
+    prompt: prompts[r(0, 3)]!,
     layout: "inline",
     label: "Fill in both boxes",
     slots: built.slots,
@@ -566,7 +578,12 @@ function unitMultiple(seed: string): GeneratedProblem {
       kind: "fraction-strips",
       parts: denominator,
       wholes: 1,
-      rows: [{ selected: group, label: "one group" }],
+      rows: paired
+        ? [
+            { selected: unitCopies, label: "First fraction" },
+            { selected: group, label: `One of ${copies} groups` },
+          ]
+        : [{ selected: group, label: "one group" }],
       unit: "one whole",
     },
     hint: `The second line shows ${copies} groups of ${group} pieces. Each piece is 1/${denominator}.`,

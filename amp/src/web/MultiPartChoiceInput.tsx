@@ -165,7 +165,7 @@ function BlankPicker({
   );
 }
 
-/** A sentence text run; in a cards sentence a line break starts a line. */
+/** Keep separate equations on their own lines in both sentence layouts. */
 function SentenceText({ text }: { text: string }) {
   const lines = text.split(/\s*\n\s*/);
   return (
@@ -630,11 +630,7 @@ export function MultiPartChoiceInput({
                 ? part.text.slice(trailingPunctuation(part.text).length)
                 : part.text;
             if (!text) return null;
-            return (
-              <span key={i} aria-hidden="true">
-                <MathText text={text} />
-              </span>
-            );
+            return <SentenceText key={i} text={text} />;
           }
           const blank = response.blanks.find((b) => b.id === part.blank)!;
           const next = parts[i + 1];
@@ -655,7 +651,8 @@ export function MultiPartChoiceInput({
         {spokenMath(
           (response.sentence ?? [])
             .map((part) => ("text" in part ? part.text : " blank "))
-            .join(""),
+            .join("")
+            .replace(/\s*\n\s*/g, ". "),
         )}
       </p>
     </div>

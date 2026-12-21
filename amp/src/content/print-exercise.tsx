@@ -201,11 +201,18 @@ function PrintMultiPart({
     );
   const number = (blankId: string) =>
     response.blanks.findIndex((b) => b.id === blankId) + 1;
+  const sentenceText = (text: string, i: number) =>
+    text.split(/\s*\n\s*/).map((line, j) => (
+      <span key={`${i}-${j}`}>
+        {j > 0 && <br />}
+        {line && <PrintMathText text={line} />}
+      </span>
+    ));
   const sentence = response.layout === "inline" && response.sentence && (
     <p className="print-sentence">
       {response.sentence.map((part, i) =>
         "text" in part ? (
-          <PrintMathText key={i} text={part.text} />
+          sentenceText(part.text, i)
         ) : (
           <span key={i} className="print-blank">
             ({number(part.blank)})
@@ -287,13 +294,7 @@ function PrintMultiPart({
           style={{ textAlign: "center", fontSize: "13pt" }}
         >
           {(response.sentence ?? []).map((part, i) => {
-            if ("text" in part)
-              return part.text.split(/\s*\n\s*/).map((line, j) => (
-                <span key={`${i}-${j}`}>
-                  {j > 0 && <br />}
-                  {line && <PrintMathText text={line} />}
-                </span>
-              ));
+            if ("text" in part) return sentenceText(part.text, i);
             const blank = response.blanks.find((b) => b.id === part.blank)!;
             const placed = blank.options.find((o) => o.id === key[blank.id]);
             return (

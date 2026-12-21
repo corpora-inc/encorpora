@@ -3,7 +3,7 @@ import { Loading } from "../../../ui/Loading";
 import styles from "./Slot.module.css";
 
 const Curriculum =
-  import.meta.env.VITE_AMP_CURRICULUM === "1"
+  import.meta.env.VITE_AMP_CURRICULUM !== "0"
     ? lazy(() => import("./Curriculum"))
     : null;
 

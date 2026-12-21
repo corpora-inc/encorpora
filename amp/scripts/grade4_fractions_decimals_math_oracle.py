@@ -247,8 +247,14 @@ def unit_multiple(public):
     require(
         figure and figure.get("kind") == "fraction-strips"
         and figure["parts"] == denominator and figure["wholes"] == 1
-        and figure["rows"][0]["selected"] == group and figure["unit"] == "one whole",
-        "One group on the strips",
+        and figure["unit"] == "one whole"
+        and figure["rows"] == ([
+            {"selected": copies, "label": "First fraction"},
+            {"selected": group, "label": f"One of {groups} groups"},
+        ] if public.get("templateVersion", 1) >= 3 else [
+            {"selected": group, "label": "one group"},
+        ]),
+        "Strips for the first fraction and one group",
     )
     product = groups * group
     return compact([

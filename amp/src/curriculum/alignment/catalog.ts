@@ -1,7 +1,7 @@
 import type { CatalogMath, CompiledEdition } from "./compiler.js";
 import type { MappedEdition } from "./contracts.js";
 
-/** With no enabled edition, practice avoids all catalog and settings reads. */
+/** Unreleased editions may be inspected only on a local development server or in tests. */
 export function previewEnabled() {
   return (
     process.env.AMP_CURRICULUM_PREVIEW === "1" &&
@@ -9,9 +9,6 @@ export function previewEnabled() {
       (process.env.AMP_AUTH_MODE === "development" &&
         process.env.NODE_ENV !== "production"))
   );
-}
-export function alignmentEnabled() {
-  return previewEnabled() || !!process.env.AMP_CURRICULUM_EDITIONS?.trim();
 }
 type Factory = (math: CatalogMath) => Promise<MappedEdition>;
 const sources: Record<string, Factory> = {
@@ -21,6 +18,32 @@ const sources: Record<string, Factory> = {
     (await import("./eureka.js")).squaredEdition(math),
   "im-k12-2021": async () => (await import("./im/index.js")).im,
 };
+// These editions are available as teacher suggestions, independently of the
+// compiler's inventory and review results. Adding a source does not release it.
+const suggested = new Set([
+  "eureka-original-2015",
+  "eureka-squared-2027",
+  "im-k12-2021",
+]);
+
+function configuredIds() {
+  const value = process.env.AMP_CURRICULUM_EDITIONS;
+  if (value === undefined)
+    return previewEnabled() ? new Set(Object.keys(sources)) : suggested;
+  // A defined empty list or "off" disables the catalog, even in a local preview.
+  return new Set(
+    value
+      .split(",")
+      .map((id) => id.trim())
+      .filter((id) => Object.hasOwn(sources, id)),
+  );
+}
+
+/** When disabled, practice avoids all catalog and settings reads. */
+export function alignmentEnabled() {
+  return configuredIds().size > 0;
+}
+
 async function load(id: string, make: Factory) {
   const [{ compileEdition }, { skills, standards }, { templates }] =
     await Promise.all([
@@ -43,13 +66,11 @@ export async function curriculumCatalog(): Promise<
   ReadonlyMap<string, CompiledEdition>
 > {
   const data = new Map<string, CompiledEdition>();
-  if (!alignmentEnabled()) return data;
+  const ids = configuredIds();
+  if (!ids.size) return data;
   const preview = previewEnabled();
-  const ids = new Set(
-    process.env.AMP_CURRICULUM_EDITIONS?.split(",").map((s) => s.trim()),
-  );
   for (const [id, make] of Object.entries(sources)) {
-    if (!preview && !ids.has(id)) continue;
+    if (!ids.has(id)) continue;
     let entry = cached.get(id);
     if (!entry) {
       entry = load(id, make)
@@ -62,7 +83,8 @@ export async function curriculumCatalog(): Promise<
       cached.set(id, entry);
     }
     const built = await entry;
-    if (built && (preview || !built.summary.preview)) data.set(id, built);
+    if (built && (suggested.has(id) || preview || !built.summary.preview))
+      data.set(id, built);
   }
   return data;
 }
