@@ -131,7 +131,11 @@ test("reject ambiguous hierarchy, missing explanations, wrong family, skill and 
 test("every selectable node in every edition resolves to real AMP work in its own course", async () => {
   for (const { edition, compile } of await editionSources()) {
     const result = compile();
-    assert(result.summary.preview, edition.id);
+    assert.equal(
+      result.summary.preview,
+      edition.id !== "amp-upper-math",
+      edition.id,
+    );
     for (const [course, { nodes }] of result.courses) {
       for (const n of nodes) {
         const plan = result.goal(course, n.id);
@@ -204,13 +208,19 @@ test("production offers explicit suggestions in catalog order without certifying
   process.env.NODE_ENV = "production";
   delete process.env.AMP_CURRICULUM_EDITIONS;
   delete process.env.AMP_CURRICULUM_PREVIEW;
-  const ids = ["eureka-original-2015", "eureka-squared-2027", "im-k12-2021"];
+  const ids = [
+    "eureka-original-2015",
+    "eureka-squared-2027",
+    "im-k12-2021",
+    "amp-upper-math",
+  ];
   assert.equal(alignmentEnabled(), true);
   const all = await curriculumCatalog();
   assert.deepEqual([...all.keys()], ids);
   for (const edition of all.values()) {
-    assert.equal(edition.summary.preview, true);
-    assert.ok(edition.pending.length > 0);
+    const original = edition.summary.id === "amp-upper-math";
+    assert.equal(edition.summary.preview, !original);
+    assert.equal(edition.pending.length > 0, !original);
   }
   process.env.AMP_CURRICULUM_PREVIEW = "1";
   process.env.AMP_AUTH_MODE = "development";

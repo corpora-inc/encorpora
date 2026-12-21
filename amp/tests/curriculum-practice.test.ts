@@ -626,3 +626,50 @@ test("online lessons can reach beyond the estimate but respect confirmation and 
     );
   }
 });
+
+test("weighted course goals preserve shares, reallocate missing work and taper each family separately", () => {
+  const course: CurriculumGoal = {
+    ...goal(target, { ...target, templateIds: [sibling.id] }),
+    targetShares: { [first.id]: 3, [sibling.id]: 1 },
+  };
+  const baseline = gradient([], [course]);
+  close(baseline.p(first), 0.6);
+  close(baseline.p(sibling), 0.2);
+  const restricted = odds(
+    [],
+    [course],
+    [sibling, other],
+    DEFAULT_PRACTICE_POLICY,
+  );
+  close(restricted.p(sibling), 0.8);
+  const partial = gradient(winsOn(first, 12), [course]);
+  assert.ok(partial.p(first) > 0 && partial.p(first) < baseline.p(first));
+  assert.ok(partial.p(sibling) > 0);
+  assert.notEqual(partial.stage, "review");
+  const all = gradient(
+    [...winsOn(first, 12), ...winsOn(sibling, 12)],
+    [course],
+  );
+  assert.equal(all.stage, "review");
+  close(all.p(first), 3 * all.p(sibling));
+});
+test("a prerequisite in the same course receives weight from its dependent lesson", () => {
+  const course: CurriculumGoal = {
+    ...goal(target, {
+      ...target,
+      skillId: near.skillId,
+      templateIds: [near.id],
+    }),
+    targetShares: { [first.id]: 1, [near.id]: 1 },
+  };
+  const start = gradient([], [course]);
+  close(start.p(first), 0.2);
+  close(start.p(near), 0.6);
+  const miss = gradient(
+    winsOn(near, 5).map((o) => ({ ...o, correct: false })),
+    [course],
+  );
+  assert.ok(miss.p(near) > miss.p(first));
+  const ready = gradient(winsOn(near, 5), [course]);
+  assert.ok(ready.p(first) > start.p(first));
+});

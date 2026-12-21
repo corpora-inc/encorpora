@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { runSolver } from "./fixtures/solver-input";
 import test from "node:test";
 import { skills } from "../src/curriculum/catalog";
 import { discreteExtensions } from "../src/curriculum/discrete-extension";
@@ -140,7 +140,7 @@ test("each task varies, grades, replays and agrees with independently reconstruc
       answer: e.answer,
     });
   }
-  const result = spawnSync(
+  const result = runSolver(
     "python3",
     [
       "-c",
@@ -158,7 +158,7 @@ for p in items:
         raise
 `,
     ],
-    { input: JSON.stringify(checks), encoding: "utf8" },
+    checks,
   );
   assert.equal(result.status, 0, result.stderr);
 });
@@ -274,8 +274,15 @@ test("public exam evidence reconciles by part, paper and supported skill", () =>
       marks[skill] = (marks[skill] ?? 0) + Number(score);
     }
   }
-  assert.equal(parts.size, 132);
-  assert.deepEqual(years, { 2022: 75, 2023: 75, 2024: 75, 2025: 75 });
+  assert.equal(parts.size, 199);
+  assert.deepEqual(years, {
+    2019: 75,
+    2021: 75,
+    2022: 75,
+    2023: 75,
+    2024: 75,
+    2025: 75,
+  });
   assert.deepEqual(marks, discreteMarks);
 });
 
@@ -298,21 +305,17 @@ test("ordinary mixed practice reaches all four advanced subjects without enrollm
   }
   // Witness seeds sample the entire registry. The assertions concern which
   // skills can appear, not the position or frequency of a particular item.
-  for (const [level, target] of [
-    [4, "fd-link-count"],
-    [7, "fd-directed-links"],
-    [9, "fd-route-via"],
-    [10, "fd-conflict-plan"],
-    [12.5, "dm-spanning-cost"],
-    [9, "aq-index"],
-    [9, "fa-equity"],
-    [11, "pcx-tangent"],
+  for (const [level, target, seed] of [
+    [4, "fd-link-count", 38],
+    [7, "fd-directed-links", 275],
+    [9, "fd-route-via", 125],
+    [10, "fd-conflict-plan", 2192],
+    [12.5, "dm-spanning-cost", 4213],
+    [9, "aq-index", 33],
+    [9, "fa-equity", 712],
+    [11, "pcx-tangent", 16],
   ] as const) {
-    const seeds = [
-      0, 12, 16, 25, 18, 20, 30, 39, 45, 50, 52, 77, 106, 125, 217, 220, 222,
-      275,
-    ];
-    const found = seeds.some((i) => batch(level, i).includes(target));
+    const found = batch(level, seed).includes(target);
     assert.ok(found, target);
   }
 });

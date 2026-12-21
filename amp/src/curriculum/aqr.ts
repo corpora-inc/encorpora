@@ -2,6 +2,55 @@ import type { CourseGuide, CourseSkill, CourseBenchmark } from "./course-types";
 
 export const newSkills: CourseSkill[] = [
   {
+    id: "aq-calibration",
+    title: "Accuracy and significant figures",
+    description:
+      "Report a measurement at a stated precision and separate bias from scatter in repeated readings.",
+    gradeBand: "algebra-1",
+    strand: "modeling",
+    prerequisites: ["units-and-precision", "mean-median"],
+  },
+  {
+    id: "aq-matrix-applications",
+    title: "Using matrices to organize a calculation",
+    description:
+      "Track corresponding entries under translations and use row products to calculate totals.",
+    gradeBand: "algebra-2",
+    strand: "algebra",
+    prerequisites: [
+      "matrix-data",
+      "signed-multiplication",
+      "coordinate-four-quadrants",
+    ],
+  },
+  {
+    id: "aq-event-diagrams",
+    title: "Conditional and joint probability in diagrams",
+    description:
+      "Use a probability tree, overlapping sets or area to distinguish a joint probability from a conditional share.",
+    gradeBand: "algebra-2",
+    strand: "probability",
+    prerequisites: ["conditional-probability", "fraction-multiplication"],
+  },
+  {
+    id: "aq-evidence-scales",
+    title: "Testing a claim against its display",
+    description:
+      "Read a bar chart from its baseline and compare a pooled distribution with its separate groups.",
+    gradeBand: "algebra-1",
+    strand: "data",
+    prerequisites: ["distribution-plots", "percent-change", "mean-median"],
+  },
+  {
+    id: "aq-cash-flows",
+    title: "Timing deposits and withdrawals",
+    description:
+      "Reconstruct a balance from later payments and compare equal deposits made on different dates.",
+    gradeBand: "algebra-2",
+    strand: "functions",
+    prerequisites: ["exponential-models", "two-step-equations"],
+  },
+  {
     id: "aq-indirect-estimates",
     title: "Estimating a hidden population",
     description:
@@ -50,7 +99,7 @@ export const newSkills: CourseSkill[] = [
     id: "aq-study-variables",
     title: "Separating effects in a study",
     description:
-      "Isolate changes within matched pairs and compare results when a third variable differs across groups.",
+      "Compare designs that sample groups, pair observations or adjust for a third variable.",
     gradeBand: "algebra-2",
     strand: "data",
     prerequisites: ["study-design", "statistics-mean", "two-way-tables"],
@@ -102,7 +151,7 @@ export const guide: CourseGuide = {
       question:
         "How can a small observation tell us about a much larger object or population?",
       templateIds: ids(
-        "measurement-report-meaning measurement-error-bound justified-report-from-measurements precision-report-critique aq-density aq-recapture similar-triangles-work right-triangle-missing-leg oblique-triangle-solve triangle-law-reasoning",
+        "measurement-report-meaning measurement-error-bound justified-report-from-measurements precision-report-critique aq-precision aq-repeats aq-density aq-recapture similar-triangles-work right-triangle-missing-leg oblique-triangle-solve triangle-law-reasoning",
       ),
       review: [
         "unit-rates",
@@ -141,10 +190,10 @@ export const guide: CourseGuide = {
       title: "Organizing a network",
       question: "Which calculations can be reused when the inputs change?",
       templateIds: ids(
-        "matrix-data-reading matrix-operations matrix-transformation fd-repeated-deposit dm-spanning-cost dm-project-slack fd-argument-test fd-inference-chain dm-truth-rows",
+        "matrix-data-reading matrix-operations matrix-transformation aq-coordinate-shift aq-loading fd-repeated-deposit dm-spanning-cost dm-project-slack fd-argument-test fd-inference-chain dm-truth-rows",
       ),
       review: ["arrays", "paired-records", "logic-statements"],
-      task: "A workshop stores kits in two rooms. Room one holds 8 kits of type 1 and 5 of type 2. Room two holds 6 and 9 respectively. Use one column per kit type. Add two of each type in each room and remove one of the first type in room two. Use matrices to find total mass per room with kit masses 2 and 3 kg. Rotate the point (2, 3) a quarter turn counterclockwise around the origin with a matrix. For an expansion, connect three rooms whose pairwise cable lengths are 7, 9 and 12 m with the least cable. Cables may connect rooms directly only, with no other junctions. Explain the algorithm to an installer and justify it mathematically.",
+      task: "A workshop stores kits in two rooms. Room one holds 8 kits of type 1 and 5 of type 2. Room two holds 6 and 9 respectively. Use one column per kit type. Add two of each type in each room and remove one of the first type in room two. Use matrices to find total mass per room with kit masses 2 and 3 kg. Rotate the point (2, 3) a quarter turn counterclockwise around the origin with a matrix. For an expansion, connect three rooms whose pairwise cable lengths are 7, 9 and 12 m with the least cable. Cables may connect rooms directly only, with no other junctions. Choose a method for finding the shortest network. Explain the algorithm to an installer and justify it mathematically.",
       solution:
         "The updated rows are (10, 7) and (7, 11). Multiplying each by the column of masses gives 41 and 47 kg. The rotation has rows (0, −1) and (1, 0), giving (−3, 2). Take the 7 m and 9 m links. One link reaches only two rooms. Any two edges of this triangle connect the rooms, so the smallest possible sum of two lengths, 16 m, is attainable.",
       rubric: [
@@ -175,19 +224,19 @@ export const guide: CourseGuide = {
       title: "Comparing financial choices",
       question: "When can a smaller payment lead to a larger total cost?",
       templateIds: ids(
-        "fa-earnings first-cheaper-whole-input credit-card-balance loan-compare-options loan-payment-split fa-amortization fa-investment-return compound-growth",
+        "fa-earnings fa-deduction fa-match first-cheaper-whole-input credit-card-balance loan-compare-options loan-payment-split fa-amortization fa-investment-return compound-growth aq-drawdown aq-deposit-timing fa-deposit-series fa-drawdown",
       ),
       review: [
         "linear-equation-modeling",
         "percent-change",
         "exponential-models",
       ],
-      task: "Compare weekly pay of 500 dollars with 300 dollars plus 5% of sales. To buy equipment, compare a 1000 dollar loan repaid in two months at 1% monthly on the outstanding balance, with 500 dollars of principal paid each month, against four monthly payments of 256 dollars and no further fees. Both offers charge at each month’s end. Compare total dollars paid without discounting. Build a spreadsheet schedule. Separately, compare investing 1000 dollars at 1% monthly for two months with a single gain of 20 dollars over those same two months. Assume no other costs.",
+      task: "Compare weekly pay of 500 dollars with 300 dollars plus 5% of sales. To buy equipment, compare a 1000 dollar loan repaid in two months at 1% monthly on the outstanding balance, with 500 dollars of principal paid each month, against four monthly payments of 256 dollars and no further fees. Both offers charge at each month’s end. Compare total dollars paid without discounting. Build a spreadsheet schedule and write the balance rule for each offer where the rate is known. Separately, compare investing 1000 dollars at 1% monthly for two months with a single gain of 20 dollars over those same two months. Show the formulas and a month-by-month schedule for each investment if the second pays its gain only at maturity. Assume no other costs.",
       solution:
-        "Weekly sales of 4000 dollars give equal pay. Higher sales favor commission. The first loan has interest of 10 then 5 dollars and payments of 510 then 505. Its payments total 1015 dollars, 9 dollars less than the second offer’s 1024 dollars. It finishes two months sooner with larger payments. Compounding multiplies the balance by 1.01 twice to give 1020.10 dollars, a gain of 10 cents over the other investment.",
+        "Weekly sales of 4000 dollars give equal pay. Higher sales favor commission. The first loan has interest of 10 then 5 dollars and payments of 510 then 505. Its payments total 1015 dollars, 9 dollars less than the second offer’s 1024 dollars. It finishes two months sooner with larger payments. Each month multiply the loan balance by 1.01 and subtract the payment. Principal falls to 500 then zero. The installment offer gives no interest breakdown. Multiply the first investment by 1.01 each month for balances of 1010 then 1020.10 dollars. The second stays at 1000 until it pays 1020. Compounding earns 10 cents more.",
       rubric: [
         "Represent both pay rules and interpret their crossing.",
-        "Show starting balance, interest, principal and remaining balance in each row.",
+        "Show principal, interest and balance when known. Compare both investments on the same dates.",
         "Compare total cost and payment size separately and explain the extra return from compounding.",
       ],
     },
@@ -196,7 +245,7 @@ export const guide: CourseGuide = {
       title: "Risk and evidence",
       question: "How much evidence does a warning supply?",
       templateIds: ids(
-        "independence-test addition-rule-probability addition-rule-steps multiplication-rule-probability conditional-frequency-choice conditional-probability-value conditional-everyday-reasoning area-probability aq-alert expected-value strategy-expected-value aq-cover",
+        "independence-test addition-rule-probability addition-rule-steps independent-events-probability multiplication-rule-probability conditional-frequency-choice conditional-probability-value conditional-everyday-reasoning area-probability aq-tree aq-overlap aq-region aq-alert expected-value strategy-expected-value aq-cover",
       ),
       review: ["probability", "two-way-tables", "percentages"],
       task: "Of 1000 parcels, 40 are damaged. A scanner flags 30 damaged parcels and 70 intact ones. Make a two-way table, a probability tree, a Venn diagram and an area model. Compute the chance of a flag or damage, test independence, and decide whether to inspect flagged parcels for 4 dollars each if inspection prevents a loss of 20 dollars for each damaged parcel. Test this argument with a truth table. If this parcel is damaged, it is flagged. It is flagged. Therefore it is damaged. Separately, does the scanner flag every damaged parcel?",
@@ -214,7 +263,7 @@ export const guide: CourseGuide = {
       question:
         "Can the way we collect data change which option appears to win?",
       templateIds: ids(
-        "statistical-question-choice representative-sample-choice sample-proportion-estimate study-design-classify scope-of-inference-choice study-design-choice aq-response aq-strata aq-pairs aq-mix",
+        "statistical-question-choice representative-sample-choice sample-proportion-estimate study-design-classify scope-of-inference-choice study-design-choice aq-response aq-strata aq-grid-sample aq-sampling-gradient aq-pairs aq-mix",
       ),
       review: ["statistical-questions", "sampling", "statistics-mean"],
       task: "All 1000 district students are either bus riders (800) or walkers (200). Random samples of 50 in each group give 35 riders and 15 walkers favoring an earlier start. Estimate district support. Design and conduct a small investigation of a measurable school question using an available population. Define the variables, select units by chance, record missing observations and explain one source of variation you can control and one you cannot.",
@@ -232,10 +281,10 @@ export const guide: CourseGuide = {
       question:
         "Which conclusions survive a closer look at sampling and reporting?",
       templateIds: ids(
-        "sample-estimates-plot margin-of-error-interval sample-size-margin aq-margin aq-contrast report-flaw-critique best-display-choice distribution-describe-dot-plot outlier-center-shift skewed-box-compare standard-deviation-compare",
+        "sample-estimates-plot margin-of-error-interval sample-size-margin aq-margin aq-contrast report-flaw-critique aq-truncated-axis aq-pooled best-display-choice distribution-describe-dot-plot outlier-center-shift skewed-box-compare standard-deviation-compare",
       ),
       review: ["distribution-plots", "statistical-inference"],
-      task: "A headline says approval rose because of a campaign. Surveys before and after report 46% and 52%, each with a 95% margin of 4 percentage points. Compare endpoints in a spreadsheet. Then assume independent samples and normal approximations. Combine margins by taking the square root of the sum of their squares to test for a change. Critique the headline and a published graph of your choice. Use your investigation data to create a display, write a methods note for a reviewer and present a plain-language finding to the class.",
+      task: "A headline says approval rose because of a campaign. Surveys before and after report 46% and 52%, each with a 95% margin of 4 percentage points. Compare endpoints in a spreadsheet. Then assume independent samples and normal approximations. Combine margins by taking the square root of the sum of their squares to test for a change. Critique the headline and a published graph of your choice. Use your investigation data to create a display, write a methods note for a reviewer and a plain-language finding for classmates. Present both orally and explain what the evidence cannot establish.",
       solution:
         "The ranges are 42% to 50% and 48% to 56%. If both contain the actual values, the change could be a fall of 2 points or a rise of 14, or anything between. Two separate 95% intervals give no 95% guarantee of joint coverage. Overlap alone cannot settle the question. With the stated independence and normal assumptions the margin for a difference is about 5.66 points, the square root of 32. The 6-point rise exceeds that margin, supporting an increase at the 5% significance level under those assumptions. Timing alone cannot establish the cause. Ask about recruitment, missing responses and question wording. For measured data, a labeled dot plot can show clusters and unusual points alongside a median and an interquartile range.",
       rubric: [
@@ -249,7 +298,8 @@ export const guide: CourseGuide = {
     benchmark(
       "1A",
       "Translate everyday decisions into quantitative questions.",
-      "aq-tier fa-earnings aq-alert",
+      "aq-tier fa-earnings aq-alert aq-contrast",
+      "Choose between two travel plans. State what you want to minimize, what is fixed and which measurements you need.",
     ),
     benchmark(
       "1B",
@@ -290,7 +340,7 @@ export const guide: CourseGuide = {
     benchmark(
       "2A",
       "Evaluate measurement accuracy and meaningful digits.",
-      "measurement-report-meaning measurement-error-bound precision-report-critique justified-report-from-measurements",
+      "measurement-report-meaning measurement-error-bound precision-report-critique justified-report-from-measurements aq-precision aq-repeats",
       "Compare a reading with a known reference and justify the reported significant figures.",
     ),
     benchmark(
@@ -303,6 +353,7 @@ export const guide: CourseGuide = {
       "2C",
       "Use proportional reasoning for hard-to-count quantities.",
       "aq-density aq-recapture",
+      "Estimate a crowd from two sample areas. Explain why the estimate changes if one sample is next to the entrance.",
     ),
     benchmark(
       "2D",
@@ -314,17 +365,19 @@ export const guide: CourseGuide = {
       "2E",
       "Count large sets of possible selections and arrangements.",
       "combination-count dm-ranked-roles",
+      "Count committees with and without assigned roles. Explain which arrangements count as the same selection.",
     ),
     benchmark(
       "2F",
       "Operate on matrices to organize data and transform points.",
-      "matrix-data-reading matrix-operations matrix-transformation",
+      "matrix-data-reading matrix-operations matrix-transformation aq-coordinate-shift aq-loading",
       "Show addition, subtraction and multiplication with units in the workshop problem.",
     ),
     benchmark(
       "2G",
       "Compare winners under different election rules.",
-      "dm-ballot-score dm-pairwise-vote dm-runoff-transfer fd-runoff-change fd-approval",
+      "dm-ballot-score dm-pairwise-vote dm-runoff-transfer fd-runoff-change fd-approval aq-weighted",
+      "Apply two selection rules to the same candidates and explain why the result changes or holds.",
     ),
     benchmark(
       "2H",
@@ -342,69 +395,79 @@ export const guide: CourseGuide = {
       "3B",
       "Distinguish linear correlation, other relationships and causation.",
       "correlation-choice aq-curve causal-claim-choice",
+      "Sketch two variables that are related but have little linear correlation. Give a third variable that might influence both.",
     ),
     benchmark(
       "3C",
       "Choose among additive, multiplicative and capacity-limited change.",
       "linear-or-exponential exponential-decay-table aq-logistic aq-peak",
+      "Compare changes and ratios in successive observations. Explain which model fits and where its prediction becomes unreasonable.",
     ),
     benchmark(
       "3D",
       "Represent periodic change and interpret its cycle.",
       "sinusoid-model tide-cosine-equation",
+      "Mark two successive peaks and one midline crossing. Explain the period and the direction of motion at the crossing.",
     ),
     benchmark(
       "3E",
       "Apply different rules over different input intervals.",
       "piecewise-reading aq-tier",
+      "Write a two-tier price rule. Evaluate it at the boundary and just beyond it, accounting for every input exactly once.",
     ),
     benchmark(
       "3F",
       "Model and compare ways of earning income.",
-      "fa-earnings",
+      "fa-earnings fa-deduction fa-match",
       "Write both income rules and identify when the preferred plan changes.",
     ),
     benchmark(
       "3G",
       "Compare spending plans including credit charges.",
       "first-cheaper-whole-input credit-card-balance loan-compare-options",
+      "Write a spending rule for cash and one for credit. Graph or tabulate both, then compare total costs.",
     ),
     benchmark(
       "3H",
       "Use formulas and amortization schedules to compare borrowing and investing.",
-      "loan-payment-split fa-amortization fa-investment-return compound-growth",
+      "loan-payment-split fa-amortization fa-investment-return compound-growth aq-drawdown aq-deposit-timing fa-deposit-series fa-drawdown",
       "Construct the repayment table and compare alternatives over a common period.",
     ),
     benchmark(
       "4A",
       "Test independence in a two-way table.",
       "independence-test conditional-frequency-choice",
+      "Compare the overall rate with the rate inside one group. State what equality means for independence in this table.",
     ),
     benchmark(
       "4B",
       "Count overlap once when finding a union probability.",
       "addition-rule-probability addition-rule-steps",
+      "Shade the union and identify the outcomes counted twice when adding the two event probabilities.",
     ),
     benchmark(
       "4C",
       "Calculate joint and conditional chances using multiple representations.",
-      "area-probability conditional-probability-value multiplication-rule-probability",
+      "area-probability conditional-probability-value independent-events-probability multiplication-rule-probability aq-tree aq-overlap aq-region",
       "Draw a tree, Venn diagram and area model for the same counts and connect each to its formula.",
     ),
     benchmark(
       "4D",
       "Interpret conditional and compound probabilities in a decision.",
-      "aq-alert conditional-everyday-reasoning",
+      "aq-alert conditional-everyday-reasoning aq-tree aq-region",
+      "Explain when a decision uses all cases and when it uses only those that trigger a warning.",
     ),
     benchmark(
       "4E",
       "Use event probabilities to justify a response to risk.",
       "aq-alert aq-cover",
+      "Defend the decision using both the likelihood and cost of an adverse outcome.",
     ),
     benchmark(
       "4F",
       "Compare expected payoffs and identify a fair price.",
       "expected-value strategy-expected-value aq-cover",
+      "Find a fee that makes the expected net gain zero. Show why an individual player could lose at that fee.",
     ),
     benchmark(
       "4G",
@@ -433,7 +496,7 @@ export const guide: CourseGuide = {
     benchmark(
       "4K",
       "Critique a study’s sample, display and choice of summary.",
-      "outlier-center-shift skewed-box-compare report-flaw-critique",
+      "outlier-center-shift skewed-box-compare report-flaw-critique aq-truncated-axis aq-pooled",
       "Review a published report and redraw a misleading or incomplete display.",
     ),
     benchmark(
@@ -445,7 +508,7 @@ export const guide: CourseGuide = {
     benchmark(
       "4M",
       "Identify a population, draw a sample and gather observations.",
-      "representative-sample-choice sample-proportion-estimate aq-strata",
+      "representative-sample-choice sample-proportion-estimate aq-strata aq-grid-sample",
       "Submit the sampling frame, selection procedure and anonymized observations.",
     ),
     benchmark(
@@ -457,18 +520,19 @@ export const guide: CourseGuide = {
     benchmark(
       "4O",
       "Explain how selection and nonresponse can bias an estimate.",
-      "aq-response aq-strata representative-sample-choice",
+      "aq-response aq-strata aq-sampling-gradient representative-sample-choice",
+      "Describe who is missing from the sample, how that could change the estimate and one way to reach the missing group.",
     ),
     benchmark(
       "4P",
       "Compare distributions through their shape, typical value, spread and unusual observations.",
-      "distribution-describe-dot-plot standard-deviation-compare skewed-box-compare",
+      "distribution-describe-dot-plot standard-deviation-compare skewed-box-compare aq-pooled",
       "Build and interpret displays from actual measurements.",
     ),
     benchmark(
       "4Q",
       "Identify sources of variation and decide which to control.",
-      "aq-pairs aq-mix sample-estimates-plot sample-size-margin",
+      "aq-pairs aq-mix sample-estimates-plot sample-size-margin aq-grid-sample aq-sampling-gradient aq-repeats",
       "Document a control and describe the variability it leaves.",
     ),
     benchmark(
@@ -487,7 +551,7 @@ export const guide: CourseGuide = {
       "4T",
       "Explain results in technical and everyday language.",
       "aq-strata aq-contrast",
-      "Deliver both a written methods note and a plain-language oral report.",
+      "Give an oral report and a written report. Explain the results in both technical and everyday language.",
     ),
   ],
 };

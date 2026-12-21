@@ -24,6 +24,55 @@ function skill(
 
 export const newSkills: CourseSkill[] = [
   skill(
+    "secant-estimates",
+    "Interpolating between two observations",
+    "Use the line through two known points to estimate an interior value and explain curvature bias.",
+    "modeling",
+    "pcx-rate-patterns",
+    "function-evaluation",
+  ),
+  skill(
+    "model-constraints",
+    "Where a model stops working",
+    "Use a physical constraint or a reversal in the data to limit a model or explain its error.",
+    "modeling",
+    "quadratic-graphs",
+    "average-rate-change",
+    "function-domain-range",
+  ),
+  skill(
+    "periodic-motion",
+    "From motion to a wave",
+    "Locate quarter cycles, choose a phase and compare signed changes on a sinusoidal arc.",
+    "trigonometry",
+    "periodic-modeling",
+    "average-rate-change",
+  ),
+  skill(
+    "exponential-fit",
+    "Growth from two later measurements",
+    "Recover a growth or decay factor and starting amount from two noninitial observations.",
+    "modeling",
+    "exponential-models",
+    "rational-exponents",
+  ),
+  skill(
+    "composed-equations",
+    "Equations with an exponential inside",
+    "Factor a quadratic in an exponential and reject roots outside its range.",
+    "algebra",
+    "exponential-equations",
+    "quadratic-equations",
+  ),
+  skill(
+    "rational-asymptotes",
+    "How a quotient approaches a line",
+    "Use a quotient and remainder to find an oblique asymptote and track the signed error.",
+    "functions",
+    "polynomial-division",
+    "rational-function-behavior",
+  ),
+  skill(
     "rate-patterns",
     "How fast is the rate changing?",
     "Compare average rates on adjacent intervals and use second differences to test a quadratic model.",
@@ -91,13 +140,13 @@ const benchmarks = [
   row(
     "1.1",
     "Describe how two quantities vary together.",
-    "average-rate-display compare-representations",
+    "average-rate-display compare-representations pcx-wave-rates",
     "State where each quantity increases and give both units.",
   ),
   row(
     "1.2",
     "Compare rates and infer the direction of bending.",
-    "pcx-rate-table average-rate-formula",
+    "pcx-rate-table average-rate-formula pcx-secant",
     "Sketch two secants. Explain why decreasing slopes can accompany increasing values.",
   ),
   row(
@@ -109,13 +158,13 @@ const benchmarks = [
   row(
     "1.4",
     "Relate polynomial turns to changes in slope.",
-    "polynomial-behavior-description polynomial-graph-match cubic-graph-statement pcx-rate-table",
+    "polynomial-behavior-description polynomial-graph-match cubic-graph-statement pcx-rate-table pcx-constraint",
     "Mark turns and changes of concavity separately on a cubic.",
   ),
   row(
     "1.5",
-    "Reason about real and complex roots, including repeats.",
-    "polynomial-root-count zero-multiplicity complex-quadratic-factors zeros-from-factors",
+    "Reason about real and complex roots, including repeats, and test symmetry.",
+    "polynomial-root-count zero-multiplicity complex-quadratic-factors zeros-from-factors fl-even-odd-classify",
     "Account for each root of a real polynomial by multiplicity and pair the nonreal conjugates.",
   ),
   row(
@@ -127,31 +176,31 @@ const benchmarks = [
   row(
     "1.7",
     "Find a rational function’s long-run behavior.",
-    "rational-function-features rational-model-features cubic-quotient-remainder",
+    "rational-function-features rational-model-features cubic-quotient-remainder pcx-quotient-line",
     "Use division to justify a horizontal or slant asymptote.",
   ),
   row(
     "1.8",
     "Locate genuine zeros of a quotient.",
-    "rational-function-features pcx-hole",
+    "rational-function-features pcx-hole pcx-canceled-zero",
     "Check proposed zeros in the original denominator.",
   ),
   row(
     "1.9",
     "Determine behavior on each side of a vertical asymptote.",
-    "one-sided-behavior-choice rational-function-features",
+    "one-sided-behavior-choice rational-function-features pcx-canceled-zero",
     "Use the signs of nearby factors to defend both one-sided predictions.",
   ),
   row(
     "1.10",
     "Find a missing point on an otherwise continuous curve.",
-    "pcx-hole rational-function-representation",
+    "pcx-hole rational-function-representation pcx-canceled-zero",
     "Show the missing point on a sketch and explain which input the original rule excludes.",
   ),
   row(
     "1.11",
     "Rewrite polynomial and rational expressions without losing domain restrictions.",
-    "pcx-hole polynomial-quotient polynomial-identity-use",
+    "pcx-hole polynomial-quotient polynomial-identity-use pcx-quotient-line pcx-canceled-zero binomial-coefficient",
     "Give the common domain and explain the feature exposed by each form.",
   ),
   row(
@@ -163,13 +212,13 @@ const benchmarks = [
   row(
     "1.13",
     "Select a model and describe its assumptions.",
-    "pcx-model-window nonlinear-data-model",
+    "pcx-model-window nonlinear-data-model pcx-drift pcx-constraint context-domain-range",
     "Defend a model family, state its useful interval and describe an observation that would refute it.",
   ),
   row(
     "1.14",
     "Fit a rule to constraints and test a prediction.",
-    "pcx-model-window polynomial-model-features rational-model-features",
+    "pcx-model-window polynomial-model-features rational-model-features quadratic-from-data pcx-secant",
     "Solve for unknown parameters and check a measurement that was left out of the fit.",
   ),
   row(
@@ -187,37 +236,37 @@ const benchmarks = [
   row(
     "2.3",
     "Interpret initial value, growth factor and asymptote.",
-    "exponential-domain-range exponential-initial-value graph-exponential-points",
+    "exponential-domain-range exponential-initial-value graph-exponential-points exponential-target-time",
     "Label an intercept and a limiting value, then distinguish the mathematical and practical domains.",
   ),
   row(
     "2.4",
     "Rewrite exponential models for a different time unit.",
-    "growth-model-rewrite exponential-time-scale",
+    "growth-model-rewrite exponential-time-scale product-of-powers-exponent",
     "Demonstrate that both forms predict the same amount after one original period.",
   ),
   row(
     "2.5",
     "Fit and use an exponential model.",
-    "exponential-model-rule exponential-model-value compound-growth",
+    "exponential-model-rule exponential-model-value compound-growth pcx-exp-fit",
     "Estimate parameters from data and explain their units.",
   ),
   row(
     "2.6",
     "Compare competing predictions against observations.",
-    "residual-function-fit residual-value model-residual-conclusion",
+    "residual-function-fit residual-value model-residual-conclusion pcx-drift",
     "Draw the residuals and explain what a pattern would mean for extrapolation.",
   ),
   row(
     "2.7",
     "Compose functions in the required order.",
-    "composition-order-choice composition-expression composition-value",
+    "composition-order-choice composition-expression composition-value pcx-composition",
     "Give an input valid for the inner rule whose output fails the outer rule, or show none exists.",
   ),
   row(
     "2.8",
     "Find inverses on suitable domains.",
-    "inverse-expression inverse-value trig-one-to-one-intervals",
+    "inverse-expression inverse-value trig-one-to-one-intervals pcx-preimages",
     "Show the domains and ranges swap and check both compositions.",
   ),
   row(
@@ -247,13 +296,13 @@ const benchmarks = [
   row(
     "2.13",
     "Solve and check exponential and logarithmic constraints.",
-    "log-equation exponential-parameter-log common-base-exponential",
+    "log-equation exponential-parameter-log common-base-exponential same-base-equation solve-justify-quadratic pcx-exp-roots",
     "Bound a solution to an inequality and check whether the base reverses the comparison.",
   ),
   row(
     "2.14",
     "Calibrate a logarithmic model from data.",
-    "pcx-log-scale",
+    "pcx-log-scale pcx-log-fit",
     "Explain why multiplying the input by a fixed factor adds a fixed output increment.",
   ),
   row(
@@ -265,7 +314,7 @@ const benchmarks = [
   row(
     "3.1",
     "Identify repeating behavior in data.",
-    "sinusoid-model tide-cosine-equation",
+    "sinusoid-model tide-cosine-equation pcx-cycle",
     "Describe what repeats and justify a least positive period.",
   ),
   row(
@@ -282,26 +331,26 @@ const benchmarks = [
   ),
   row(
     "3.4",
-    "Read key features of sine and cosine graphs.",
-    "sinusoid-parameters trig-periodicity-explanation",
+    "Construct sine and cosine graphs from a moving point on a circle.",
+    "unit-circle-coordinate trig-periodicity-explanation",
     "Mark the zeros, extrema and intervals of increase over a period.",
   ),
   row(
     "3.5",
-    "Analyze amplitude, period and midline.",
-    "odd-sine-parameters sinusoid-parameters",
-    "Recover parameters from labelled extreme points and explain the units.",
+    "Analyze amplitude, period, midline and changes in slope.",
+    "odd-sine-parameters sinusoid-parameters pcx-wave-rates",
+    "Compare slopes on successive arcs and justify the sign of the height throughout each arc.",
   ),
   row(
     "3.6",
     "Compare transformations of sinusoidal rules.",
-    "sinusoid-compare-rule transform-point",
+    "sinusoid-compare-rule transform-point pcx-cycle",
     "Explain two distinct phase choices that produce the same graph.",
   ),
   row(
     "3.7",
     "Construct a sinusoid from a periodic situation.",
-    "tide-cosine-equation sinusoid-model trig-model-interpret-solutions",
+    "tide-cosine-equation sinusoid-model trig-model-interpret-solutions pcx-cycle",
     "Test the rule at a peak and a midline crossing in the correct direction.",
   ),
   row(
@@ -319,7 +368,7 @@ const benchmarks = [
   row(
     "3.10",
     "Find all solutions in a stated interval.",
-    "trig-equation-solutions trig-model-inverse-setup trig-model-solve-interval",
+    "trig-equation-solutions trig-model-inverse-setup trig-model-solve-interval pcx-angle-set",
     "Use the graph to solve a related inequality and test inclusion of boundary points.",
   ),
   row(
@@ -343,7 +392,7 @@ const benchmarks = [
   row(
     "3.14",
     "Interpret a curve specified by radius as a function of angle.",
-    "polar-graph-identify pcx-polar-distance",
+    "polar-graph-identify pcx-polar-distance pcx-polar-circle",
     "Plot points in angle order, including one negative radius.",
   ),
   row(
@@ -385,7 +434,7 @@ const benchmarks = [
   row(
     "4.6",
     "Connect conic equations to distances and foci.",
-    "cone-section-name conic-foci conic-standard-form",
+    "cone-section-name conic-foci conic-standard-form pcx-focus-rule",
     "Explain the distance condition that defines the curve.",
   ),
   row(
@@ -438,6 +487,12 @@ const benchmarks = [
   ),
 
   // Additional AMP practice, outside the numbered AP topics.
+  row(
+    "AMP.I",
+    "Solve polynomial and rational inequalities.",
+    "pcx-polynomial-signs pcx-rational-signs",
+    "State the real solution set in interval notation, including isolated points. Mark every original domain restriction and justify each boundary.",
+  ),
   row(
     "AMP.C",
     "Connect complex arithmetic to geometry.",
@@ -533,7 +588,7 @@ export const guide: CourseGuide = {
     unit(
       "Rational functions and limits of models",
       1,
-      "1.7 1.8 1.9 1.10 1.11 1.13 1.14",
+      "1.7 1.8 1.9 1.10 1.11 1.13 1.14 AMP.I",
       ["rational-expressions", "function-domain-range"],
       "Which features disappear when you simplify a rule?",
       "Sketch (x² − 9)/(x² − x − 6). Label every missing point, asymptote and intercept. Explain the behavior near each excluded input.",

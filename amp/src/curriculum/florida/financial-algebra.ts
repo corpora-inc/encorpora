@@ -1,11 +1,12 @@
+import { financialCoursePages } from "../financial-evidence";
 import index from "../../web/features/pathways/lesson-index.json" with { type: "json" };
 import { guide } from "../financial-algebra";
 import { highSchoolIds, highSchoolRows } from "./discrete";
 import type { FloridaRow } from "./types";
+import { floridaHsRows } from "./hs";
 
 // Page numbers refer to the 234-page July 2025 PDF in sources.ts.
-// Keep this outline independent of the practice guide. The strand has three
-// identifiers already shared with Algebra 1 or Algebra 2.
+// The separate outline for course 1200384 also lists data and algebra codes.
 const pages: readonly [number, string[]][] = [
   [147, ["1.1", "1.2", "1.3", "2.1"]],
   [148, ["2.2", "2.3", "2.4", "2.5"]],
@@ -23,6 +24,9 @@ const sourcePages = new Map(
 
 // Reuse the template owners in Pathways without loading the catalog.
 const lessons: Readonly<Record<string, readonly string[]>> = index;
+// A benchmark shared with Discrete Mathematics can also have separate
+// limitations for its Precalculus tasks. Preserve both sets of limits.
+const originalLimits = new Map(floridaHsRows.map((row) => [row[0], row[7]]));
 const existing = new Map(highSchoolRows.map((row) => [row[0], row]));
 const union = (a: readonly string[] = [], b: readonly string[] = []) => [
   ...new Set([...a, ...b]),
@@ -30,9 +34,20 @@ const union = (a: readonly string[] = [], b: readonly string[] = []) => [
 export const financialRows: FloridaRow[] = guide.benchmarks.map((b) => {
   const old = existing.get(b.id);
   const evidence = b.teacherEvidence!;
+  const strand = sourcePages.get(b.id);
+  const page = financialCoursePages.get(b.id);
+  const locator = [
+    old?.[1],
+    !old && strand ? `pdf p.${strand}; Financial Literacy` : undefined,
+    page
+      ? `Mathematics for Data and Financial Literacy 1200384 p.${page}`
+      : undefined,
+  ]
+    .filter(Boolean)
+    .join(". ");
   return [
     b.id,
-    old?.[1] ?? `pdf p.${sourcePages.get(b.id)}; Financial Literacy`,
+    locator,
     old?.[2] ?? b.goal,
     [old?.[3], "Financial Algebra.", b.goal, evidence]
       .filter(Boolean)
@@ -43,10 +58,10 @@ export const financialRows: FloridaRow[] = guide.benchmarks.map((b) => {
       old?.[6],
       b.templateIds.flatMap((id) => lessons[id]?.slice(1, 2) ?? []),
     ),
-    [old?.[7], "Additional teacher assessment is required.", evidence]
+    Array.from(new Set([originalLimits.get(b.id), old?.[7], "Additional teacher assessment is required.", evidence]))
       .filter(Boolean)
       .join(" "),
-    old?.[8] || "finance-transfer-" + b.id.slice(10).replaceAll(".", "-"),
+    old?.[8] || "finance-transfer-" + b.id.slice(7).replaceAll(".", "-"),
     old?.[9] || evidence,
   ];
 });
@@ -57,4 +72,5 @@ export const financialHighSchoolRows = [
 ];
 export const financialHighSchoolIds = union(highSchoolIds, [
   ...sourcePages.keys(),
+  ...financialCoursePages.keys(),
 ]);

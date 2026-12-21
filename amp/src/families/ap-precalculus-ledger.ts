@@ -52,6 +52,7 @@ export const family = {
     },
   ],
   archetypeLinks: {
+    "exponential-domain-range": ["exponential.features"],
     "one-sided-behavior-choice": ["function.end-behavior"],
     "polar-graph-identify": ["coordinate.polar-graph"],
   },

@@ -137,7 +137,7 @@ export function prepareLesson(
         for (const parent of bySkill.get(link.skillId) ?? [])
           parents.add(parent);
     for (const parent of parents) {
-      if (parent.target || stack.has(parent)) continue;
+      if ((parent.target && !goal.targetShares) || stack.has(parent)) continue;
       visit(parent);
       p.parents.push(parent);
     }
@@ -147,7 +147,36 @@ export function prepareLesson(
   }
   targets.forEach(visit);
   order.reverse();
-  const review = reviewFraction(targets, goal.targetOutcomes, settings);
+  // A class studying a broad course can reach review on one lesson while
+  // learning another. Preserve the joint qualification rule for single lessons.
+  const joint = goal.targetShares
+    ? 0
+    : reviewFraction(targets, goal.targetOutcomes, settings);
+  const progress = new Map<Part, number>();
+  if (goal.targetShares) {
+    const attempts = new Map<
+      string,
+      NonNullable<CurriculumGoal["targetOutcomes"]>[number][]
+    >();
+    for (const a of goal.targetOutcomes ?? []) {
+      const list = attempts.get(a.templateId) ?? [];
+      list.push(a);
+      attempts.set(a.templateId, list);
+    }
+    for (const p of targets)
+      progress.set(p, reviewFraction([p], attempts.get(p.family!), settings));
+  }
+  const branches = new Map<Part, Part[][]>();
+  if (goal.targetShares)
+    for (const p of order) {
+      const group = new Map<string, Part[]>();
+      for (const parent of p.parents) {
+        const list = group.get(parent.skill) ?? [];
+        list.push(parent);
+        group.set(parent.skill, list);
+      }
+      branches.set(p, [...group.values()]);
+    }
   const strands = new Set(targets.map((t) => nodes.get(t.skill)?.strand));
   const extension = (t: Candidate) =>
     extensions.some(
@@ -170,12 +199,23 @@ export function prepareLesson(
     // Relative odds on the frontier response curve. With no direct evidence,
     // share attention with incoming branches. A weak branch matters more
     // under the geometric mean, but never vetoes the entire lesson.
-    const n = part.parents.length;
+    const incoming = branches.get(part);
+    const n = incoming?.length ?? part.parents.length;
     const prior = Math.exp(-slope * Math.max(0, gap)) / (1 + n);
+    // A missed foundational task with no earlier branch remains eligible for
+    // repair. A gap above the working level still reduces its share.
+    if (goal.targetShares && !n) return prior;
     const estimate = n
       ? Math.exp(
-          part.parents.reduce(
-            (total, p) => total + Math.log(prior + (1 - prior) * p.evidence),
+          (incoming
+            ? incoming.map(
+                (group) =>
+                  group.reduce((a, p) => a + p.evidence, 0) / group.length,
+              )
+            : part.parents.map((p) => p.evidence)
+          ).reduce(
+            (total, evidence) =>
+              total + Math.log(prior + (1 - prior) * evidence),
             0,
           ) / n,
         )
@@ -204,15 +244,47 @@ export function prepareLesson(
       }
     }
     if (!available.size) return;
+    // Course plans divide the target share across standards or exam domains.
+    // Readiness can pass unused attention back to prerequisites as usual.
+    const emphasis = (p: Part) =>
+      p.target && p.family ? (goal.targetShares?.[p.family] ?? 1) : 1;
+    // Reallocate unreachable shares inside the course. A prerequisite can
+    // still be delivered when its target is unavailable on this client.
+    const reachable = new Set(available.keys());
+    if (goal.targetShares)
+      for (let i = order.length - 1; i >= 0; i--) {
+        const p = order[i]!;
+        if (p.parents.some((q) => reachable.has(q))) reachable.add(p);
+      }
+    const eligible = goal.targetShares
+      ? targets.filter((p) => reachable.has(p))
+      : targets;
+    const portion = (p: Part) =>
+      goal.targetShares
+        ? available.has(p)
+          ? (progress.get(p) ?? 0)
+          : 0
+        : joint;
+    const sum = eligible.reduce((n, p) => n + emphasis(p), 0);
+    const review =
+      goal.targetShares && sum
+        ? eligible.reduce((n, p) => n + emphasis(p) * portion(p), 0) / sum
+        : joint;
     const mass = new Map<Part, number>();
-    function pass(parts: Part[], amount: number) {
-      const total = parts.reduce((n, p) => n + (1 - p.evidence), 0);
+    function pass(parts: Part[], amount: number, initial = false) {
+      const need = (p: Part) =>
+        initial
+          ? emphasis(p) * (1 - p.evidence) * (1 - portion(p))
+          : 1 - p.evidence;
+      const total = parts.reduce((n, p) => n + need(p), 0);
       if (!total || amount <= 0) return;
       for (const p of parts)
-        mass.set(p, (mass.get(p) ?? 0) + (amount * (1 - p.evidence)) / total);
+        mass.set(p, (mass.get(p) ?? 0) + (amount * need(p)) / total);
     }
-    pass(targets, 1 - review);
-    const forReview = review ? targets.filter((t) => available.has(t)) : [];
+    pass(eligible, 1 - review, true);
+    const reviewMass = goal.targetShares
+      ? sum
+      : targets.filter((t) => available.has(t)).length;
     const guided: { row: WeightedCandidate<T>; weight: number }[] = [];
     let target = 0,
       earlier = 0;
@@ -227,8 +299,9 @@ export function prepareLesson(
           residual -= direct;
           const weight = p.target
             ? direct * rules.targets +
-              (forReview.length
-                ? (review * rules.review * probability) / forReview.length
+              (reviewMass
+                ? (portion(p) * rules.review * probability * emphasis(p)) /
+                  reviewMass
                 : 0)
             : direct * rules.prerequisites;
           if (weight > 0) {
@@ -237,7 +310,21 @@ export function prepareLesson(
             guided.push({ row, weight });
           }
         }
-      pass(p.parents, residual);
+      const incoming = branches.get(p);
+      if (incoming) {
+        const viable = incoming
+          .map((group) => group.filter((q) => reachable.has(q)))
+          .filter((g) => g.length);
+        const needs = viable.map(
+          (group) =>
+            group.reduce((a, q) => a + 1 - q.evidence, 0) / group.length,
+        );
+        const total = needs.reduce((a, b) => a + b, 0);
+        if (total)
+          viable.forEach((group, i) =>
+            pass(group, (residual * needs[i]!) / total),
+          );
+      } else pass(p.parents, residual);
     }
     if (!guided.length) return;
     const next = review

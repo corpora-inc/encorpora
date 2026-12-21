@@ -21,8 +21,8 @@ export const apPrecalculusCedSample = defineLedger(
     complete: true,
   },
   {
-    labeledBy: "agent:ap-precalculus-first-pass",
-    labeledAt: "2026-12-16",
+    labeledBy: "agent:ap-precalculus-components",
+    labeledAt: "2026-12-21",
   },
   [
     {
@@ -48,10 +48,10 @@ export const apPrecalculusCedSample = defineLedger(
       archetypeIds: ["function.concavity"],
       demand:
         "From a graph, choose every interval on which a modeled quantity increases at a decreasing rate",
-      status: "missing",
-      templateIds: [],
+      status: "partial",
+      templateIds: ["pcx-wave-rates", "pcx-rate-table"],
       limitations:
-        "No family asks where a function increases at a decreasing rate (rising while concave down); families read only where a graph rises or falls.",
+        "Practice compares signed slopes of adjacent segments. Ask which whole intervals show rising values with decreasing rates on an unfamiliar graph.",
     },
     {
       section: "Section I Part A",
@@ -63,9 +63,13 @@ export const apPrecalculusCedSample = defineLedger(
       demand:
         "Choose the rational function, written as a quotient of unfactored quadratics, that has a stated zero, vertical asymptote and hole",
       status: "partial",
-      templateIds: ["rational-function-features"],
+      templateIds: [
+        "pcx-canceled-zero",
+        "pcx-hole",
+        "rational-function-features",
+      ],
       limitations:
-        "rational-function-features reads one feature at a time from a factored rule. Factoring both quadratics and checking a zero, an asymptote and a hole together across four rules is not practiced.",
+        "Practice factors both quadratics and distinguishes a hole from a zero and a pole. Have the learner check all three features together across several candidate rules.",
     },
     {
       section: "Section I Part A",
@@ -289,9 +293,9 @@ export const apPrecalculusCedSample = defineLedger(
       demand:
         "Describe where points of a polar graph lie and whether they approach the pole as θ increases while r is negative",
       status: "partial",
-      templateIds: ["polar-cartesian-conversion"],
+      templateIds: ["pcx-polar-distance", "polar-cartesian-conversion"],
       limitations:
-        "polar-cartesian-conversion locates and renames points with negative r, which decides half of the answer. No family practices how a polar function's distance from the pole changes as θ increases.",
+        "Practice compares changes in signed radius and distance at sampled angles. Have the learner justify location and motion throughout an interval of negative radii.",
     },
     {
       section: "Section I Part B",
@@ -333,10 +337,10 @@ export const apPrecalculusCedSample = defineLedger(
       archetypeIds: ["function.concavity", "trig.sinusoid-model"],
       demand:
         "Decide whether a cosine model of a yearly quantity is increasing or decreasing at a given input, and whether at an increasing or decreasing rate",
-      status: "missing",
-      templateIds: [],
+      status: "partial",
+      templateIds: ["pcx-wave-rates", "sinusoid-parameters"],
       limitations:
-        "No family asks whether a sinusoidal model increases or decreases at an increasing or decreasing rate; sinusoid families read features and values only.",
+        "Practice compares average rates on a plotted quarter wave. Require an argument at a specified input from a cosine equation in context.",
     },
     {
       section: "Section I Part B",
@@ -431,10 +435,10 @@ export const apPrecalculusCedSample = defineLedger(
       archetypeIds: ["logarithm.context"],
       demand:
         "Write and solve two equations for the constants of a logarithmic model a + b ln(t + 1) from its values at two times",
-      status: "missing",
-      templateIds: [],
+      status: "partial",
+      templateIds: ["pcx-log-fit"],
       limitations:
-        "No family builds or uses a logarithmic model. Exponential families find parameters from two points, but none substitutes data into a + b ln(t + 1), and the two written equations are shown work with no protocol.",
+        "Practice fits a shifted natural logarithm to two readings, one parameter per response. Check that both equations and both parameters appear in the written solution at the requested precision.",
     },
     {
       section: "Section II Part A",
@@ -487,9 +491,9 @@ export const apPrecalculusCedSample = defineLedger(
       demand:
         "From a description of a rotating point that starts at its highest position, give coordinates for extrema and midline crossings on an unscaled sinusoid graph",
       status: "partial",
-      templateIds: ["sinusoid-model", "sinusoid-parameters"],
+      templateIds: ["pcx-cycle", "sinusoid-model", "sinusoid-parameters"],
       limitations:
-        "sinusoid-model chooses a rule from a maximum, minimum, period and start, and sinusoid-parameters reads features from a rule or graph. Turning a rotation rate into the times of quarter-period points and writing coordinate pairs is not practiced.",
+        "Practice locates quarter-cycle crossings from a period. Ask for the conversion from rotation rate and all five coordinate pairs on the unlabeled graph.",
     },
     {
       section: "Section II Part B",
@@ -525,9 +529,9 @@ export const apPrecalculusCedSample = defineLedger(
       demand:
         "On an interval of a graphed sinusoid, choose the sign and direction of the function, then give its concavity and whether its rate of change increases",
       status: "partial",
-      templateIds: ["trig-one-to-one-intervals"],
+      templateIds: ["pcx-wave-rates", "trig-one-to-one-intervals"],
       limitations:
-        "trig-one-to-one-intervals picks intervals where sine or cosine only rises or falls. No family asks for the sign of the output on an interval, and none practices concavity or whether the rate of change increases, which earns the second point.",
+        "Practice distinguishes decreasing height from increasing rate on a quarter wave. Require a sign, direction and concavity argument on an unfamiliar interval.",
     },
     {
       section: "Section II Part B",
@@ -542,9 +546,9 @@ export const apPrecalculusCedSample = defineLedger(
       demand:
         "Combine a difference of natural-logarithm multiples into one natural logarithm, and rewrite a Pythagorean quotient so cosine appears once",
       status: "partial",
-      templateIds: ["log-expand"],
+      templateIds: ["log-expand", "pcx-identity", "pcx-reciprocal"],
       limitations:
-        "log-expand chooses a condensed form; typing one logarithm with a fractional power is not practiced. No family rewrites a trigonometric expression with the Pythagorean identity.",
+        "Check the full symbolic rewrite, the fractional exponent in a single logarithm and each substitution in the trigonometric identity.",
     },
     {
       section: "Section II Part B",

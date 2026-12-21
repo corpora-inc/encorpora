@@ -1,5 +1,6 @@
 import type { InventorySource } from "../source-reconciliation";
 
+export const floridaFinancial = "fl-course-data-financial";
 export const floridaDiscrete = "fl-course-discrete-honors";
 export const floridaBest = "fl-best-math-2025";
 export const floridaPage = "fl-fldoe-math-page";
@@ -42,6 +43,13 @@ export const floridaSources: readonly InventorySource[] = [
     edition: "FLDOE course description, Precalculus Honors (course 1202340)",
     retrievedAt,
     sha256: "c72e6001924d8a3ea213e1d25b3a3afeb4fa7e688f0650f4075256b481dc1a25",
+  },
+  {
+    id: floridaFinancial,
+    url: "https://cdn.fldoe.org/core/fileparse.php/7576/urlt/MathDataFinancialLit.pdf",
+    edition: "FLDOE Mathematics for Data and Financial Literacy (1200384)",
+    retrievedAt: "2026-12-21",
+    sha256: "73ce8199071c644e092f0f0634e850ad1510432ae3215afa6e79fb042e15ce91",
   },
   {
     id: floridaDiscrete,

@@ -198,7 +198,49 @@ function LessonPreview({ focus }: { focus: Focus }) {
   const preview = usePreview(focus.edition, focus.node);
   if (preview.isError) return <Retry label="Preview" retry={preview.refetch} />;
   if (!preview.data) return <Loading>Loading lesson</Loading>;
-  const { links, standards } = preview.data;
+  const { links, standards, targetShares } = preview.data;
+  if (targetShares) {
+    const total = Object.values(targetShares).reduce((a, b) => a + b, 0);
+    const items = links
+      .flatMap((l) => l.examples)
+      .filter((e) => targetShares[e.id]);
+    const format = new Intl.NumberFormat("en-US", {
+      style: "percent",
+      maximumFractionDigits: 2,
+    });
+    return (
+      <div className={styles.preview}>
+        <p>
+          Practice adjusts to each student’s answers. These starting shares show
+          the relative chances of drawing each problem type before adjustments
+          for readiness and review.
+        </p>
+        <details>
+          <summary>Starting shares · {items.length} problem types</summary>
+          <ul className={styles.shares}>
+            {items.map((item) => (
+              <li key={item.id}>
+                <span>{item.title}</span>
+                <strong>{format.format(targetShares[item.id]! / total)}</strong>
+              </li>
+            ))}
+          </ul>
+        </details>
+        {standards.length > 0 && (
+          <details>
+            <summary>Related standards</summary>
+            <ul className={styles.note}>
+              {[...new Set(standards.map((s) => s.framework + " " + s.id))].map(
+                (id) => (
+                  <li key={id}>{id}</li>
+                ),
+              )}
+            </ul>
+          </details>
+        )}
+      </div>
+    );
+  }
   const roles = {
     target: "Target practice",
     prerequisite: "Prerequisite",
