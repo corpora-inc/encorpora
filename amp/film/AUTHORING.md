@@ -394,6 +394,8 @@ List the part names a target can use (from a spec, `{"scene": ...}` or a whole s
 npx tsx film/parts.ts shot.json
 ```
 
+A scene holds at most 64 elements, cannot share its card with `points` and `parts`, and has no camera: `view` and the other figure actions do not reach it.
+
 The actions are the scene actions in the table above. A highlight eases out as the shot's next scene action begins unless its own `until` names a release word; `untilNth` selects that word's occurrence, and the enclosing `scene` action's `at` and `nth` set the start. `--dry` reports a target that names no part, and notes a crowded tick value the figure leaves out. A film with a shot like this plays only in app versions that can draw it; older ones keep showing the written lesson.
 
 For money, `coins` places coin faces; `bill` places an original vector note:
@@ -680,6 +682,17 @@ Figure actions:
 `target` may be a list. Leave `dur` out unless a motion needs more room.
 
 `highlight` holds through the beat unless `until` names the spoken word where it starts easing out, using the same word matching as `at`. Use `untilNth` to select a repeated word's occurrence, counting from 1 just like `nth`; a missing word or a release before the start is an error. For “The radius is five. The height is twelve,” use `{"do":"highlight","target":"radius","at":"radius","until":"height"}`.
+
+A highlight turns the part gold. When its colour carries meaning, choose the ink and how long it stays:
+
+| Field | Does |
+|---|---|
+| `"ink": "own"` | Keeps the part's own colour; the light only thickens or grows it |
+| `"ink": "warm"` | Lights the part in that ink (any ink a part can have) |
+| `"hold": "shot"` | Stays lit to the end of the shot |
+| `"hold": 2` | Stays lit through two more beats |
+
+`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
 
 ### Pairs, and things that travel to a label
 
