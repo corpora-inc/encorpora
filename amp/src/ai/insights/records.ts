@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import { skills } from "../../curriculum/catalog";
 import { practiceCatalog } from "../../family/dashboard";
 import { isEarned } from "../../learning/earned";
-import { gradeNumber } from "../../learning/item-calibration";
+import { gradeNumber } from "../../curriculum/grade-number";
 import type { ActivityTotals } from "../../schools/evidence";
 import type { InsightTurn } from "./answer";
 import type { InsightTarget } from "./contracts";
