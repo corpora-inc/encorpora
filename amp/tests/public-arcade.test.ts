@@ -146,7 +146,7 @@ test("each page links the notice of what is collected from children", () => {
     assert.match(
       html.slice(html.indexOf("<main"), html.indexOf("</main>")),
       /<a [^>]*href="https:\/\/corpora\.inc\/legal\/privacy\/">Privacy (?:&amp;|&#x26;) children’s data<\/a>/,
-      page.path,
+      page,
     );
 });
 
