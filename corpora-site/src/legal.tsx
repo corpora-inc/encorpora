@@ -589,9 +589,8 @@ export function Legal({
           <p>
             Data is used to provide the service, secure accounts, process
             purchases, respond to requests, and share study records when an
-            adult chooses to join the AMP study. The corpora.inc
-            website contains no advertising integration or sale-of-data
-            mechanism; what AMP shares about ads is described above. Hosting,
+            adult chooses to join the AMP study. Advertising-related
+            collection and sharing are described above. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
           </p>
