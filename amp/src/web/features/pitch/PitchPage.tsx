@@ -344,6 +344,7 @@ export function PitchPage() {
       </main>
       <SiteFooter className={styles.footer}>
         <a href="/films">Films</a>
+        <a href="/worksheets">Worksheets</a>
         <PitchLink place={{ to: "/schools" }}>For schools</PitchLink>
         <PitchLink place={{ to: "/research" }}>Research</PitchLink>
         <PitchLink place={{ to: "/versus" }}>Compare</PitchLink>

@@ -1,3 +1,4 @@
+import { courses } from "./courses";
 import { templates as registeredTemplates } from "../math/engine";
 import {
   reconcileSources,
@@ -260,6 +261,33 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
     )
     .map((a) => a.sourceId);
   const customCatalog = !!(input.skills || input.templates || input.standards);
+  // Count actual practice separately from the teacher evidence a course requires.
+  // One problem type can be useful in more than one subject.
+  const owners = new Map(registeredTemplates.map((t) => [t.id, t.skillId]));
+  const courseCoverage = customCatalog
+    ? []
+    : Object.values(courses).map((guide) => {
+        const ids = new Set(guide.units.flatMap((unit) => unit.templateIds));
+        const live = [...ids].filter((id) => owners.has(id));
+        const mapped = guide.benchmarks.filter((b) =>
+          b.templateIds.some((id) => ids.has(id) && owners.has(id)),
+        );
+        return {
+          title: guide.title,
+          source: guide.sourceUrl,
+          skills: new Set(live.map((id) => owners.get(id))).size,
+          templates: live.length,
+          missing: [...ids].filter((id) => !owners.has(id)),
+          objectives: guide.benchmarks.length,
+          withRelatedPractice: mapped.length,
+          transferTasks: guide.units.filter(
+            (u) => u.task && u.solution && u.rubric.length,
+          ).length,
+        };
+      });
+  const courseErrors = courseCoverage.flatMap((c) =>
+    c.missing.map((id) => c.title + " missing type " + id),
+  );
   // Custom catalogs never inherit production items or template links.
   const releasedItems = buildReleasedItemLedger(
     customCatalog
@@ -274,8 +302,14 @@ export function buildGapLedger(input: GapLedgerInput = {}) {
   );
   return {
     schemaVersion: 1,
-    valid: manifest.valid && sourceReconciliation.valid && releasedItems.valid,
+    courseCoverage,
+    valid:
+      !courseErrors.length &&
+      manifest.valid &&
+      sourceReconciliation.valid &&
+      releasedItems.valid,
     errors: [
+      ...courseErrors,
       ...manifest.errors,
       ...sourceReconciliation.errors,
       ...releasedItems.errors,
@@ -360,6 +394,17 @@ export function renderGapLedger(
     "| --- | ---: | ---: |",
     ...report.grades.map(
       (g) => `| ${g.gradeBand} | ${g.withPractice} | ${g.skills} |`,
+    ),
+    "",
+    "## Upper-level courses",
+    "",
+    "Counts overlap across courses. Related practice gives a student a chance to work on an objective. Assess independent reasoning with the transfer tasks.",
+    "",
+    "| Course | Skills | Problem types | Objectives with related practice | Transfer tasks |",
+    "| --- | ---: | ---: | ---: | ---: |",
+    ...report.courseCoverage.map(
+      (c) =>
+        `| [${cell(c.title)}](${c.source}) | ${c.skills} | ${c.templates} | ${c.withRelatedPractice}/${c.objectives} | ${c.transferTasks} |`,
     ),
     "",
     "## State requirement reconciliation",

@@ -1,3 +1,6 @@
+import { newSkills as quantitative } from "./aqr";
+import { newSkills as financial } from "./financial-algebra";
+import { newSkills as precalculus } from "./precalculus-extension";
 import type { GradeBand, Skill, Standard } from "./types.js";
 import { connectionsFor } from "./connections.js";
 import { areaOf } from "./areas.js";
@@ -298,6 +301,7 @@ standards.push(
 
 // id | grade band | strand | learning objective | prerequisites | source references
 // Each objective is a planned assessable facet; decomposition and crosswalk review continue before publication.
+const additionalSkills = [...quantitative, ...financial, ...precalculus];
 const outline = `
 count-to-20|K|number|Count objects with one count per object and state the total||K.CC.B.4,K.CC.B.5
 count-to-100|K|number|Continue the counting sequence by ones and tens|count-to-20|K.CC.A.1,K.CC.A.2
@@ -688,6 +692,9 @@ const titleWords: Record<string, string> = {
 /** Display titles. Every skill has one. A title is editorial prose, never
  * the id with the hyphens turned into spaces. */
 const skillTitles: Record<string, string> = {
+  ...Object.fromEntries(
+    additionalSkills.map((skill) => [skill.id, skill.title]),
+  ),
   "paired-records": "Reading pairs in a list",
   "graph-links": "Reading directed links",
   "graph-components": "Connected groups",
@@ -1112,6 +1119,24 @@ export const skills: Skill[] = outline
       facets: [{ id: `${id}.core`, description, status: "planned" }],
     };
   });
+
+for (const skill of additionalSkills) {
+  skills.push({
+    ...skill,
+    status: "planned",
+    prerequisiteBasis: "editorial",
+    connections: connectionsFor(skill.id),
+    lessonId: `lesson.${skill.id}`,
+    alignments: [],
+    facets: [
+      {
+        id: `${skill.id}.core`,
+        description: skill.description,
+        status: "planned",
+      },
+    ],
+  });
+}
 
 // Every skill belongs to one of the five content areas (curriculum/areas.ts):
 // a modeling or reasoning skill without a reviewed area stops the catalog.

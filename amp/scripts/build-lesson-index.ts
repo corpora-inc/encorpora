@@ -1,3 +1,4 @@
+import { courseIndex } from "../src/curriculum/courses";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
@@ -10,4 +11,8 @@ export const LESSON_INDEX_PATH = fileURLToPath(
   new URL("../src/web/features/pathways/lesson-index.json", import.meta.url),
 );
 writeFileSync(LESSON_INDEX_PATH, formatLessonIndex(buildLessonIndex()));
+writeFileSync(
+  new URL("../src/curriculum/course-index.json", import.meta.url),
+  JSON.stringify(courseIndex(), null, 2) + "\n",
+);
 console.log(`Wrote ${LESSON_INDEX_PATH}`);

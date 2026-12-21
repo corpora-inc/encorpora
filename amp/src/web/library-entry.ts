@@ -12,7 +12,8 @@
  *    answers before an account, else to sign-up, which learns why.
  * 3. First-party events (library/collect.ts).
  * 4. A page's films: the placeholder, then the app's live player on a
- *    press (library/film-host.ts), and each film's play and end.
+ *    press (library/film-host.ts), and each film's play, end and time
+ *    watched.
  * 5. "Check" panels opened.
  * 6. "See it on the map": a link to the map, which opens the skill's sheet.
  * 7. Search: the header's "Search" (or "/") opens it over the page at once,
@@ -22,7 +23,7 @@
  */
 import { filmBoxes } from "../library/film-host";
 import { cleanArrivalAddress } from "../library/collect";
-import { flushNow, record, recordLanding } from "../library/collect";
+import { flushNow, record, recordFilm, recordLanding } from "../library/collect";
 import {
   ASK_ATTR,
   DATA,
@@ -249,7 +250,7 @@ function start() {
   }
 
   const place = kind === "film" ? "film" : "skill";
-  filmBoxes((film, step) => record("library_video", { film, place, step }));
+  filmBoxes((film, what) => recordFilm(film, place, what));
 
   // The pitch seen: once a page view, when its heading is on screen
   // (the section itself is taller than a phone's screen). A reader's only:

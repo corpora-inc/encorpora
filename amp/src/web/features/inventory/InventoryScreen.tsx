@@ -131,9 +131,7 @@ export function InventoryScreen() {
     ? inventoryMode(inventoryView.view, child)
     : "area";
   const band =
-    found.collection && !inventoryView.grade
-      ? "discrete"
-      : viewedBand(inventoryView.grade, view.frontier);
+    found.collection ?? viewedBand(inventoryView.grade, view.frontier);
   const evidence = useMemo(
     () => new Map(view.evidence?.skills.map((e) => [e.skillId, e]) ?? []),
     [view.evidence],
@@ -354,7 +352,10 @@ export function InventoryScreen() {
           {mode === "grade" ? (
             <GradeIndex
               band={band}
-              onBand={(grade) => update({ grade })}
+              onBand={(grade) => {
+                if (found.collection) field.set("");
+                update({ grade });
+              }}
               sections={sections}
               evidence={evidence}
               searching={!!needle}

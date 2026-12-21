@@ -16,6 +16,8 @@ import { useFamilyCache } from "../../lib/family-cache";
 import { useCurrentLearner } from "../../learner-store";
 import { nativeRuntime } from "../../native-runtime";
 import type { HelpSource } from "../../../schools/help-contracts";
+import { recordFilm } from "../../../library/collect";
+import { followFilm } from "../../../library/watched";
 import { noteHelp } from "../../lib/help-events";
 import { attendWhilePlaying, useHelpSurface } from "../../lib/use-help";
 import {
@@ -63,6 +65,8 @@ export function LessonFilmPlayer({
   // open over the paused film.
   const [reporting, setReporting] = useState<FilmMoment | null>(null);
   const session = useSessionOrNull();
+  const signedIn = useRef(!!session);
+  signedIn.current = !!session;
   const family = useFamilyCache(session?.accountId ?? null);
   const chosen = useCurrentLearner();
   // A learner's session is for one learner: the one chosen, else its only one.
@@ -94,18 +98,27 @@ export function LessonFilmPlayer({
     // Its playback, once per opening: started, and played to the end.
     const playback = (kind: "video_play" | "video_complete") =>
       noteHelp({ kind, source, ref: templateId, problemId });
+    // With nobody signed in there is no learner's record for it to go to:
+    // the film counts as one on a library page does.
+    const audio = document.createElement("audio");
+    const watching = followFilm(audio, (what) => {
+      if (!signedIn.current && !nativeRuntime) recordFilm(film.id, "app", what);
+    });
     const dispose = mountFilmPlayer(host.current, {
       ...film,
+      audio,
       close: { href: close.href, onClose: () => onClose.current() },
       onPlayingChange: (playing) => {
         attending?.();
         attending = playing ? attendWhilePlaying() : null;
+        if (playing) watching.playing();
         if (playing && !played) {
           played = true;
           playback("video_play");
         }
       },
       onEnded: () => {
+        watching.ended();
         if (completed) return;
         completed = true;
         playback("video_complete");
@@ -115,6 +128,7 @@ export function LessonFilmPlayer({
     });
     return () => {
       attending?.();
+      watching.closed();
       dispose();
     };
   }, [film, ready, close.href, source, templateId, problemId]);

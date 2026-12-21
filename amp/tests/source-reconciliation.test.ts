@@ -6,6 +6,8 @@ import {
   texasGrade5Inventory,
   texasGrade5ExpectedIds,
 } from "../src/curriculum/texas-grade5";
+import { financialRows } from "../src/curriculum/florida/financial-algebra";
+import { floridaHsRows } from "../src/curriculum/florida/hs";
 import { floridaBands, floridaInventories } from "../src/curriculum/florida";
 import {
   georgiaG4ExpectedIds,
@@ -85,7 +87,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
   );
   assert.equal(slices.length, 5);
   // Independent counts from the July 2025 PDF: K-2 75, 3-5 109, 6-8 114,
-  // Algebra 1 / Geometry / Algebra 2 / Precalculus / Discrete 212, MTR 7.
+  // Five high-school courses (212) plus 24 distinct Financial Literacy additions, MTR 7.
   // Grade 4 was rechecked on 2026-11-04. The new fraction, decimal, and
   // comparison links sit on benchmarks that were already related, so the
   // 3-5 totals are unchanged. The five missing rows are still grades 3 and 5.
@@ -93,7 +95,7 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     [75, 66, 9, 0, 0],
     [109, 104, 5, 0, 0],
     [114, 96, 18, 0, 0],
-    [212, 195, 17, 0, 0],
+    [236, 219, 17, 0, 0],
     [7, 0, 0, 0, 7],
   ];
   slices.forEach((slice, i) => {
@@ -109,9 +111,9 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
     assert.ok(slice.requirements.every((r) => !r.coverageComplete));
   });
   const all = slices.flatMap((s) => s.requirements);
-  assert.equal(all.length, 517);
-  assert.equal(new Set(all.map((r) => r.id)).size, 517);
-  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 461);
+  assert.equal(all.length, 541);
+  assert.equal(new Set(all.map((r) => r.id)).size, 541);
+  assert.equal(all.filter((r) => r.reconciliation === "partial").length, 485);
   assert.equal(all.filter((r) => r.reconciliation === "missing").length, 49);
   // Every missing benchmark is a concrete, template-free demand with an owner skill.
   const missing = slices.flatMap((s) =>
@@ -132,6 +134,22 @@ test("Florida B.E.S.T. inventory counts benchmarks honestly and never claims cov
   assert.match(byId.get("MA.912.AR.1.3")!.scope, /3 or fewer terms|three/i);
   assert.ok(floridaBands.every((b) => b.rows.every((r) => r[2].length <= 400)));
   assert.match(renderGapLedger(report), /MA\.912\.AR\.6\.6/);
+  assert.equal(financialRows.length, 27);
+  const templateSkills = new Map(templates.map((t) => [t.id, t.skillId]));
+  for (const [id, , , scope, , ids, skillIds, limits] of financialRows) {
+    assert.match(scope, /Financial Algebra/, id);
+    assert.match(limits, /teacher assessment/, id);
+    for (const type of ids)
+      assert.ok(skillIds.includes(templateSkills.get(type)!), id + " " + type);
+    const prior = floridaHsRows.find((r) => r[0] === id);
+    if (prior) {
+      assert.ok(scope.includes(prior[3]) && limits.includes(prior[7]), id);
+      assert.ok(
+        prior[5].every((type) => ids.includes(type)),
+        id,
+      );
+    }
+  }
   assert.equal(floridaInventories.length, 5);
   assert.equal(
     reconcileSources(floridaInventories, skills, templates, ["US.FL"]).valid,
@@ -260,6 +278,7 @@ test("Texas K-8 and high-school inventories report honest aggregate counts", () 
       "Algebra II",
       "Geometry",
       "Precalculus",
+      "Advanced Quantitative Reasoning",
     ],
   );
   assert.ok(slices.every((s) => s.valid && s.identifierInventoryComplete));
@@ -302,15 +321,15 @@ test("Texas K-8 and high-school inventories report honest aggregate counts", () 
     unreviewed: 19,
   });
   assert.deepEqual(band(texasHighSchoolInventories), {
-    requirements: 193,
-    relatedPractice: 161,
+    requirements: 230,
+    relatedPractice: 197,
     missingOnly: 24,
-    unreviewed: 8,
+    unreviewed: 9,
   });
-  assert.equal(texasInventories.length, 13);
+  assert.equal(texasInventories.length, 14);
   assert.equal(
     slices.reduce((n, s) => n + s.summary.requirements, 0),
-    594,
+    631,
   );
   // Every status is exclusive and every related practice stays partial.
   for (const s of slices) {
@@ -324,7 +343,7 @@ test("Texas K-8 and high-school inventories report honest aggregate counts", () 
   const groups = slices.flatMap((s) =>
     s.requirements.filter((r) => /^TX\.[^.]+\.1$/.test(r.id)),
   );
-  assert.equal(groups.length, 12);
+  assert.equal(groups.length, 13);
   assert.ok(
     groups.every(
       (r) => r.coverage === "unreviewed" && /^Process standards:/.test(r.scope),
@@ -341,6 +360,11 @@ test("Texas K-8 and high-school inventories report honest aggregate counts", () 
     slices.flatMap((s) => s.requirements).find((r) => r.id === id)!;
   assert.equal(find("TX.K.2.D").coverage, "missing");
   assert.equal(find("TX.PC.5.K").coverage, "missing");
+  assert.equal(find("TX.AQR.2.D").locator, "§111.44(c)(2)(D); printed p.21");
+  assert.equal(find("TX.AQR.4.J").locator, "§111.44(c)(4)(J); printed p.22");
+  assert.equal(find("TX.AQR.4.K").locator, "§111.44(c)(4)(K); printed p.23");
+  assert.equal(find("TX.AQR.4.T").coverage, "related-practice");
+  assert.match(find("TX.AQR.4.T").scope, /oral report/);
   assert.equal(find("TX.A2.4.H").coverage, "missing");
   assert.equal(find("TX.2.9.G").coverage, "related-practice");
   assert.match(find("TX.2.2.B").scope, /1,200/);
