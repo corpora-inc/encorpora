@@ -1,10 +1,11 @@
 """Independent solutions using only the visible question, including its plot or table."""
 
 import re
+import precalculus_inference_math_oracle as inference
 from fractions import Fraction
 
 
-SUPPORTED = frozenset("pcx-" + name for name in """
+SUPPORTED = inference.SUPPORTED | frozenset("pcx-" + name for name in """
 rate-table hole model-window log-scale semilog tangent reciprocal identity
 polar-distance circle velocity compose transition
 """.split())
@@ -26,6 +27,8 @@ def solve(public):
     assert public["response"]["kind"] == "number" and name in SUPPORTED
     text = public["prompt"].replace("$", "")
     numbers = [int(s) for s in re.findall(r"\d+", text)]
+    if name in inference.SUPPORTED:
+        return inference.solve(public)
     if name == "pcx-rate-table":
         (x, u), (y, v), (z, w) = data(public)
         h = numbers[0]
@@ -136,6 +139,7 @@ def review_problem(problem):
 
 
 def self_test():
+    inference.self_test()
     def check(name, prompt, answer):
         assert solve({"templateId": "pcx-" + name, "prompt": prompt,
                       "response": {"kind": "number"}}) == answer

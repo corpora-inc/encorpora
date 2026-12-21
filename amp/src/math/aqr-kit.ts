@@ -6,6 +6,7 @@ export { ledger, bars } from "./discrete-visual";
 export interface QuantitativeTask {
   id: string;
   skill: string;
+  diagram?: boolean;
   level: -1 | 0 | 1;
   title: string;
   goal: string;
@@ -29,5 +30,6 @@ export interface QuantitativeTask {
     answer: number;
     explanation: string[];
     walkthrough: Scene;
+    diagram?: Scene;
   };
 }

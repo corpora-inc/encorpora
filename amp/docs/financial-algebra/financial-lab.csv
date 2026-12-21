@@ -1,0 +1,35 @@
+Packing hours,12,Hourly pay,Hours at first rate
+Packing hourly rate,18,Input,Dollars per hour
+Delivery hours,8,Input,Hours at second rate
+Delivery hourly rate,28,Input,Dollars per hour
+Total hours,=B1+B3,Result,Hours
+Packing earnings,=B1*B2,Result,Dollars
+Total earnings,=B6+B3*B4,Result,Dollars
+Average rate,=B7/B5,Result,Dollars per hour
+,,,
+Selling price,35,Business costs,Dollars per unit from 0 through 60
+Demand intercept,60,Input,Quantity falls by one for each dollar of price
+Unit cost,10,Input,Dollars per sale
+Booth fee,225,Input,Fixed dollars
+Quantity,=B11-B10,Result,Units sold
+Revenue,=B10*B14,Result,Dollars
+Cost,=B13+B12*B14,Result,Dollars
+Profit,=B15-B16,Result,Dollars
+,,,
+Payments,2000,Screening,Total count
+Fraud share,5,Input,Percent of all payments
+Detection rate,90,Input,Percent of fraudulent payments flagged
+False alarm rate,10,Input,Percent of valid payments flagged
+Flagged frauds,=B19*B20/100*B21/100,Result,True alerts
+Flagged valid payments,=B19*(100-B20)/100*B22/100,Result,False alerts
+Total flagged,=B23+B24,Result,All alerts
+True share,=100*B23/B25,Result,Percent of alerts that are frauds
+,,,
+Opening principal,100000,Mortgage reset,Dollars borrowed for five years
+Annual principal,=B28/5,Given,Equal principal paid after interest each year
+Full fixed rate,5,4,Percent per year. C30 is the adjustable loan rate in the first two years
+Reset rate,7,Input,Percent charged over years three to five
+Early balances,=2*B28-B29,Result,Sum of opening principal in years one and two
+Later balances,=3*B28-9*B29,Result,Sum of opening principal in years three through five
+Fixed interest,=(B32+B33)*B30/100,Result,Dollars over all five years
+Adjustable interest,=(B32*C30+B33*B31)/100,Result,Dollars over all five years

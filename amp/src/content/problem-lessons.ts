@@ -185,6 +185,7 @@ export function hasProblemLesson(templateId: string) {
 // get a fresh example matching their question, with the usual repeat checks.
 const referenceDraws: Readonly<Record<string, number>> = {
   "fd-turn-order": 22, // Five turns, two complete revolutions.
+  "fd-tour-gap": 5, // Nearest neighbor pays four more than the best tour.
   "fd-conflict-plan": 1, // Three mutually conflicting committees.
   "fd-runoff-change": 1, // Carry out the transfer.
   "fd-venn-bound": 1, // A positive forced overlap.

@@ -21,7 +21,7 @@ The [skill catalog](../../src/curriculum/catalog.ts) supplies prerequisites. [Re
 
 ## Beyond the Florida description
 
-[North Carolina](https://www.dpi.nc.gov/documents/files/2019-ncscos-discrete-math/open) DCS.GT.2.2 asks students to compare tour algorithms. DCS.GT.2.4 calls for both Prim and Kruskal. Computing one minimum cost does not establish both procedures. [Virginia](https://www.doe.virginia.gov/home/showpublisheddocument/53455/638470379160900000) DM.CM.1 includes algorithm comparisons, DM.SNT.3 connects patterns in Pascal’s triangle, and DM.LR.4 includes proof by induction. The [extension tasks](extensions.md) probe these differences. They carry no Florida assessment weight. These comparisons cover selected topics from each state.
+[North Carolina](https://www.dpi.nc.gov/documents/files/2019-ncscos-discrete-math/open) DCS.GT.2.2 asks students to compare tour algorithms. DCS.GT.2.4 calls for both Prim and Kruskal. Computing one minimum cost does not establish both procedures. [Virginia](https://www.doe.virginia.gov/home/showpublisheddocument/53455/638470379160900000) DM.CM.1 includes algorithm comparisons, DM.SNT.3 connects patterns in Pascal’s triangle, and DM.LR.4 includes proof by induction. Try [Prim’s algorithm](https://amp.corpora.inc/pathways?lesson=fd-prim-cut) and [tour comparisons](https://amp.corpora.inc/pathways?lesson=fd-tour-gap). The tour table separates the first three links from the return link. Trace the route in the order shown and check whether a different first move saves distance. The [extension tasks](extensions.md) probe these differences. They carry no Florida assessment weight. These comparisons cover selected topics from each state.
 
 ## Check the practice bank
 

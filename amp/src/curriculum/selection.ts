@@ -13,7 +13,7 @@ export interface SelectionObjective {
 /** 2026-12-07.1: seven emphasis values moved toward the measured share of
  * released test questions (docs/assessment-coverage.md, "Selection weights"). */
 // Keep objective budgets fixed when elective skills share existing goals.
-export const CURRICULUM_MIX_VERSION = "2026-12-21.1";
+export const CURRICULUM_MIX_VERSION = "2026-12-21.2";
 // objective | instructional importance | assessment emphasis | member skills
 // 6 = central, 3 = regular, 1 = extension; intermediate values are intentional.
 const rows = `
@@ -27,7 +27,7 @@ fraction-operations|6|6|like-fraction-addition,fraction-times-whole,fraction-add
 decimals|6|6|decimal-fractions,compare-decimals,decimal-money-operations,decimal-place-value,decimal-arithmetic,decimal-algorithms
 number-structure|3|3|factors-multiples,gcf-lcm,irrational-numbers,approximate-roots,scientific-notation,number-system-closure
 signed-numbers|5|4|signed-numbers,absolute-value,signed-addition,signed-multiplication
-measurement|4|4|compare-attributes,measure-equal-units,ruler-measurement,mass-volume,unit-conversion,measurement-conversions,units-and-precision
+measurement|4|4|compare-attributes,measure-equal-units,ruler-measurement,mass-volume,unit-conversion,measurement-conversions,units-and-precision,aq-calibration
 clock-money|3|3|clock-half-hours,clock-five-minutes,clock-minutes,money-values,elapsed-time
 shape-properties|3|3|name-shapes,compose-shapes,shape-attributes,polygon-properties,quadrilateral-categories,shape-hierarchy,geometric-definitions,build-and-draw-shapes,composite-shapes
 area-volume|5|6|rectangle-area,perimeter,area-perimeter-models,volume-cubes,prism-volume,triangle-area,fractional-prism-volume,surface-area,circle-measurement,composite-measurement,curved-solid-volume,solid-volume-models,coordinate-measurement,area-by-counting-squares
@@ -43,7 +43,7 @@ ratios-percent|6|6|ratios,unit-rates,ratio-tables,percentages,rational-unit-rate
 expressions|5|5|numerical-expressions,variable-expressions,expression-properties,linear-expressions,expression-structure
 patterns|3|3|arithmetic-patterns,rule-patterns,related-patterns,dependent-variables
 linear-equations|6|6|equality,multiplication-division-equality,whole-number-equality,missing-addend,missing-factor,one-step-equations,two-step-equations,linear-equations,formula-rearrangement,symbolic-linear-constraints,equation-reasoning
-linear-models|6|6|slope,linear-models,linear-equation-modeling,model-quantities,fa-pay,fa-budget,fa-housing
+linear-models|6|6|slope,linear-models,linear-equation-modeling,model-quantities,fa-pay,fa-budget,fa-housing,fa-business,fa-bank-services
 inequalities|4|4|simple-inequalities,linear-inequalities,inequality-regions,graph-solution-sets
 systems|5|5|linear-systems,systems-modeling,elimination-proof
 absolute-value-equations|2|2|absolute-value-equations
@@ -51,21 +51,21 @@ powers-radicals|4|4|integer-powers,exponent-laws,rational-exponents,square-root-
 polynomials-quadratics|6|6|polynomial-arithmetic,factor-quadratics,quadratic-equations,complete-square,quadratic-formula,polynomial-division,polynomial-zeros,polynomial-identities
 rational-algebra|3|2|rational-expression-domain,rational-expressions,rational-equation-one-denominator,rational-equations
 nonlinear-systems|2|2|nonlinear-intersection-reading,nonlinear-systems,nonlinear-intersection-count,nonlinear-equation-modeling,graphical-equation-solving
-function-meaning|5|5|function-notation,compare-functions,qualitative-graphs,function-domain-range,function-evaluation,piecewise-functions,average-rate-change,cross-representation-comparison,pcx-rate-patterns,aq-model-decisions
-quadratic-functions|5|4|quadratic-graphs,quadratic-minimum
-function-operations|3|3|function-transformations,function-composition,inverse-functions,polynomial-behavior,rational-function-behavior
-exponential-logarithmic|4|6|exponential-models,logarithms,logarithm-properties,exponential-equations,growth-comparison,fa-savings,fa-investment,aq-growth-limits,pcx-log-models
-sequences|3|3|arithmetic-sequences,geometric-sequences,sequence-sums,fa-credit,fa-retirement
-trigonometry|3|2|radians-unit-circle,trigonometric-graphs,inverse-trigonometry,trigonometric-identities,trigonometric-equations,oblique-triangles,special-angle-values,trigonometric-symmetry,periodic-modeling,trigonometric-area,pcx-reciprocal-trig
+function-meaning|5|5|function-notation,compare-functions,qualitative-graphs,function-domain-range,function-evaluation,piecewise-functions,average-rate-change,cross-representation-comparison,pcx-rate-patterns,aq-model-decisions,pcx-secant-estimates
+quadratic-functions|5|4|quadratic-graphs,quadratic-minimum,fa-market-pricing
+function-operations|3|3|function-transformations,function-composition,inverse-functions,polynomial-behavior,rational-function-behavior,pcx-rational-asymptotes
+exponential-logarithmic|4|6|exponential-models,logarithms,logarithm-properties,exponential-equations,growth-comparison,fa-savings,fa-investment,aq-growth-limits,pcx-log-models,fa-periods,pcx-exponential-fit,pcx-composed-equations
+sequences|3|3|arithmetic-sequences,geometric-sequences,sequence-sums,fa-credit,fa-retirement,fa-mortgage-schedule,aq-cash-flows
+trigonometry|3|2|radians-unit-circle,trigonometric-graphs,inverse-trigonometry,trigonometric-identities,trigonometric-equations,oblique-triangles,special-angle-values,trigonometric-symmetry,periodic-modeling,trigonometric-area,pcx-reciprocal-trig,pcx-periodic-motion
 complex-numbers|2|1|complex-numbers,complex-plane,complex-conjugates,complex-distance,complex-factorization,fundamental-theorem-algebra
-vectors-matrices|1|1|vectors,matrices,vector-modeling,matrix-data,matrix-properties,matrix-inverses,matrix-transformations,matrix-systems,pcx-matrix-models
-advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem,graph-structure,network-optimization,finite-algorithms,logical-arguments,voting-methods,seat-allocation,fair-division,paired-records,graph-links,graph-components,graph-cycles,graph-traversal,graph-coloring,tree-counting,rooted-trees,route-length,spanning-trees,project-timing,critical-paths,logic-statements,logic-equivalence,logic-inference,logic-proof,logic-induction,finite-sets,set-operations,set-relations,set-equivalence,set-identities,discrete-counting,discrete-feasibility,discrete-optimization,discrete-sequences,discrete-recursion,discrete-iteration,discrete-symmetry,election-tallies,election-fairness,voting-power,allocation-bounds,pcx-polar-change,pcx-implicit-curves
+vectors-matrices|1|1|vectors,matrices,vector-modeling,matrix-data,matrix-properties,matrix-inverses,matrix-transformations,matrix-systems,pcx-matrix-models,aq-matrix-applications
+advanced-models|1|1|parametric-models,polar-coordinates,model-validation,binomial-theorem,graph-structure,network-optimization,finite-algorithms,logical-arguments,voting-methods,seat-allocation,fair-division,paired-records,graph-links,graph-components,graph-cycles,graph-traversal,graph-coloring,tree-counting,rooted-trees,route-length,spanning-trees,project-timing,critical-paths,logic-statements,logic-equivalence,logic-inference,logic-proof,logic-induction,finite-sets,set-operations,set-relations,set-equivalence,set-identities,discrete-counting,discrete-feasibility,discrete-optimization,discrete-sequences,discrete-recursion,discrete-iteration,discrete-symmetry,election-tallies,election-fairness,voting-power,allocation-bounds,pcx-polar-change,pcx-implicit-curves,pcx-model-constraints,tour-algorithms,graph-matrix,discrete-sorting,discrete-packing
 data-displays|4|4|sort-and-count,categorical-data,line-plots,picture-bar-graphs,scaled-graphs,fraction-line-plots,fraction-plot-arithmetic,fraction-plot-computation,distribution-plots,frequency-bar-graphs
-statistics|4|4|statistical-questions,statistics-mean,mean-median,variability,signed-data-summaries,compare-distributions,normal-distributions,statistical-summary-comparison,describe-distributions,aq-composite-ratings
-bivariate-data|4|4|scatterplots,two-way-tables,residuals-correlation,categorical-association,regression-interpretation
-statistical-inference|3|3|sampling,study-design,statistical-inference,simulation-model-checks,sampling-margin-error,randomization-tests,statistical-report-critique,causal-claims,aq-indirect-estimates,aq-study-variables,aq-population-claims,aq-survey-uncertainty
-probability|3|3|probability,compound-probability,conditional-probability,independent-events,event-sets,probability-addition,probability-multiplication,permutations-combinations,fair-random-decisions
-probability-models|2|1|expected-value,random-variables,theoretical-distributions,empirical-distributions,decision-strategies,fa-insurance,aq-risk-decisions
+statistics|4|4|statistical-questions,statistics-mean,mean-median,variability,signed-data-summaries,compare-distributions,normal-distributions,statistical-summary-comparison,describe-distributions,aq-composite-ratings,fa-price-levels,fa-weighted-rates,aq-evidence-scales
+bivariate-data|4|4|scatterplots,two-way-tables,residuals-correlation,categorical-association,regression-interpretation,fa-transaction-tables
+statistical-inference|3|3|sampling,study-design,statistical-inference,simulation-model-checks,sampling-margin-error,randomization-tests,statistical-report-critique,causal-claims,aq-indirect-estimates,aq-study-variables,aq-population-claims,aq-survey-uncertainty,fa-reports
+probability|3|3|probability,compound-probability,conditional-probability,independent-events,event-sets,probability-addition,probability-multiplication,permutations-combinations,fair-random-decisions,aq-event-diagrams
+probability-models|2|1|expected-value,random-variables,theoretical-distributions,empirical-distributions,decision-strategies,fa-insurance,aq-risk-decisions,fa-warranty-risk
 `;
 export const selectionObjectives: readonly SelectionObjective[] = rows
   .trim()
@@ -104,20 +104,26 @@ const discreteSkills = [
   "fair-division",
 ];
 export const discreteMarks: Readonly<Record<string, number>> = {
-  "project-timing": 3 + 2 + 2 + 2 + 2 + 2,
-  "critical-paths": 3 + 4 + 1,
-  "graph-structure": 2,
+  "critical-paths": 8,
+  "discrete-counting": 10,
+  "discrete-optimization": 5,
+  "discrete-packing": 3,
+  "discrete-sorting": 4,
   "graph-components": 1,
-  "set-operations": 2 + 3,
-  "discrete-optimization": 3 + 2,
-  "discrete-counting": 2 + 2 + 3,
+  "graph-matrix": 2,
+  "graph-structure": 4,
+  "project-timing": 14,
+  "route-length": 1,
+  "set-operations": 8,
+  "tour-algorithms": 4,
 };
+const discretePapers = 6;
 const supportedMarks = Object.values(discreteMarks).reduce((a, b) => a + b, 0);
 export const discreteSkillWeights = Object.fromEntries(
   discreteSkills.map((id) => [
     id,
-    (7 * (1 + (discreteMarks[id] ?? 0) / 4)) /
-      (discreteSkills.length + supportedMarks / 4),
+    (7 * (1 + (discreteMarks[id] ?? 0) / discretePapers)) /
+      (discreteSkills.length + supportedMarks / discretePapers),
   ]),
 );
 export const skillEmphasis: Readonly<Record<string, number>> = {
