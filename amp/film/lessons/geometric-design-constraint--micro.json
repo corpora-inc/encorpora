@@ -1,0 +1,2956 @@
+{
+  "id": "geometric-design-constraint--micro",
+  "title": "Same fence, more area",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.6,
+          -2,
+          17.6,
+          11.8
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            14,
+            0
+          ],
+          "C": [
+            14,
+            6
+          ],
+          "D": [
+            0,
+            6
+          ],
+          "midL": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "midW": {
+            "mid": [
+              "A",
+              "D"
+            ]
+          },
+          "k1": [
+            0,
+            0
+          ],
+          "k2": [
+            10,
+            0
+          ],
+          "k3": [
+            10,
+            6
+          ],
+          "k4": [
+            0,
+            6
+          ],
+          "s1": [
+            10,
+            0
+          ],
+          "s2": [
+            14,
+            0
+          ],
+          "s3": [
+            14,
+            6
+          ],
+          "s4": [
+            10,
+            6
+          ],
+          "pivot": [
+            5,
+            1
+          ],
+          "gapBL": [
+            6,
+            6
+          ],
+          "gapC": [
+            8,
+            8
+          ],
+          "stripTL": [
+            0,
+            10
+          ],
+          "stripTR": [
+            6,
+            10
+          ],
+          "gapTR": [
+            10,
+            10
+          ],
+          "gapBR": [
+            10,
+            6
+          ],
+          "gapLow": [
+            10,
+            6.25
+          ],
+          "topL": [
+            7,
+            6
+          ],
+          "penC": [
+            7,
+            3
+          ],
+          "q0": [
+            0,
+            0
+          ],
+          "q1": [
+            2,
+            0
+          ],
+          "q2": [
+            4,
+            0
+          ],
+          "q3": [
+            6,
+            0
+          ],
+          "q4": [
+            8,
+            0
+          ],
+          "q5": [
+            10,
+            0
+          ],
+          "q6": [
+            12,
+            0
+          ],
+          "q7": [
+            14,
+            0
+          ],
+          "q8": [
+            14,
+            2
+          ],
+          "q9": [
+            14,
+            4
+          ],
+          "q10": [
+            14,
+            6
+          ],
+          "q11": [
+            12,
+            6
+          ],
+          "q12": [
+            10,
+            6
+          ],
+          "q13": [
+            8,
+            6
+          ],
+          "q14": [
+            6,
+            6
+          ],
+          "q15": [
+            4,
+            6
+          ],
+          "q16": [
+            2,
+            6
+          ],
+          "q17": [
+            0,
+            6
+          ],
+          "q18": [
+            0,
+            4
+          ],
+          "q19": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "pen",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "glow",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "core",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "tiles"
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "gapBL",
+              "gapBR",
+              "gapTR",
+              "stripTR"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "strip",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "tiles"
+          },
+          {
+            "id": "stripB",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "ghost",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "lostF",
+            "poly": [
+              "s1",
+              "s2",
+              "s3",
+              "s4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "fence",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "none",
+            "ink": "wood",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "p0",
+            "dot": "q0",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p1",
+            "dot": "q1",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p2",
+            "dot": "q2",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p3",
+            "dot": "q3",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p4",
+            "dot": "q4",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p5",
+            "dot": "q5",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p6",
+            "dot": "q6",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p7",
+            "dot": "q7",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p8",
+            "dot": "q8",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p9",
+            "dot": "q9",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p10",
+            "dot": "q10",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p11",
+            "dot": "q11",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p12",
+            "dot": "q12",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p13",
+            "dot": "q13",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p14",
+            "dot": "q14",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p15",
+            "dot": "q15",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p16",
+            "dot": "q16",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p17",
+            "dot": "q17",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p18",
+            "dot": "q18",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "p19",
+            "dot": "q19",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "row",
+            "poly": [
+              "k4",
+              "gapBR",
+              "gapTR",
+              "stripTL"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "l14",
+            "label": "14\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d14",
+            "start": true
+          },
+          {
+            "id": "w6",
+            "label": "6\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d14",
+            "start": true
+          },
+          {
+            "id": "l12",
+            "label": "12\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d12"
+          },
+          {
+            "id": "w8",
+            "label": "8\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d12"
+          },
+          {
+            "id": "l10",
+            "label": "10\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d10"
+          },
+          {
+            "id": "w10",
+            "label": "10\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d10"
+          },
+          {
+            "id": "l16",
+            "label": "16\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d16"
+          },
+          {
+            "id": "w4",
+            "label": "4\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d16"
+          },
+          {
+            "id": "six",
+            "dim": [
+              "stripTL",
+              "stripTR"
+            ],
+            "side": "n",
+            "tex": "6\\text{ m}",
+            "ink": "blue"
+          },
+          {
+            "id": "fourTop",
+            "dim": [
+              "stripTR",
+              "gapTR"
+            ],
+            "side": "n",
+            "tex": "4\\text{ m}",
+            "ink": "gold"
+          },
+          {
+            "id": "fourSide",
+            "dim": [
+              "gapTR",
+              "gapLow"
+            ],
+            "side": "e",
+            "tex": "4\\text{ m}",
+            "ink": "gold"
+          },
+          {
+            "id": "plus",
+            "label": "16\\text{ m}^2",
+            "at": "gapC",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "ten",
+            "dim": [
+              "stripTL",
+              "gapTR"
+            ],
+            "side": "n",
+            "tex": "10\\text{ m}",
+            "ink": "gold"
+          },
+          {
+            "id": "lostLong",
+            "dim": [
+              "s3",
+              "s2"
+            ],
+            "side": "e",
+            "tex": "6\\text{ m}",
+            "ink": "blue"
+          },
+          {
+            "id": "lostWide",
+            "dim": [
+              "s2",
+              "s1"
+            ],
+            "side": "s",
+            "tex": "4\\text{ m}",
+            "ink": "blue"
+          },
+          {
+            "id": "perL",
+            "label": "\\text{perimeter}",
+            "at": "topL",
+            "dir": "n",
+            "size": "m",
+            "ink": "ink",
+            "group": "names"
+          },
+          {
+            "id": "areaL",
+            "label": "\\text{area}",
+            "at": "penC",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "names"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Use all forty meters of fence. Which of these pens has the greatest area?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Use all 40 m of fence. Which pen has the greatest area?",
+              "choices": [
+                "16 m by 4 m",
+                "14 m by 6 m",
+                "12 m by 8 m",
+                "10 m by 10 m"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "posts"
+              ],
+              "at": "fence",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "pen",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fence is the perimeter, the distance around. It is fixed at forty meters: the constraint every design must meet.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "posts"
+              ],
+              "at": "perimeter",
+              "until": "constraint"
+            },
+            {
+              "do": "show",
+              "target": "perL",
+              "at": "perimeter"
+            },
+            {
+              "do": "text",
+              "text": "Constraint: perimeter $=40$ m",
+              "at": "constraint"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The area is the space inside, in square meters. Our goal is the greatest area.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "glow",
+              "at": "area"
+            },
+            {
+              "do": "show",
+              "target": "areaL",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen plus six is twenty. Two lengths and two widths make forty. The other choices do too.",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "glow"
+            },
+            {
+              "do": "clear",
+              "at": "Fourteen"
+            },
+            {
+              "do": "header",
+              "text": "40 m of fence: greatest area?",
+              "at": "Fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "l14",
+                "w6"
+              ],
+              "at": "Fourteen",
+              "until": "lengths"
+            },
+            {
+              "do": "text",
+              "text": "14 m by 6 m: $2(14+6)=40$",
+              "at": "Fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "posts"
+              ],
+              "at": "lengths",
+              "until": "other"
+            },
+            {
+              "do": "text",
+              "text": "16 m by 4 m: $2(16+4)=40$",
+              "at": "other"
+            },
+            {
+              "do": "text",
+              "text": "12 m by 8 m: $2(12+8)=40$",
+              "at": "choices"
+            },
+            {
+              "do": "text",
+              "text": "10 m by 10 m: $2(10+10)=40$",
+              "at": "too"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same fence. Is it the same area? Take two meters off each length, and put them on each width. Now two more.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "posts"
+              ],
+              "at": "fence",
+              "until": "Take"
+            },
+            {
+              "do": "hide",
+              "target": "names",
+              "at": "Same"
+            },
+            {
+              "do": "show",
+              "target": "tiles",
+              "at": "fence"
+            },
+            {
+              "do": "hide",
+              "target": "pen",
+              "at": "Take",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "d14",
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": "d12",
+              "at": "width"
+            },
+            {
+              "do": "hide",
+              "target": "d12",
+              "at": "Now"
+            },
+            {
+              "do": "move",
+              "at": "Take",
+              "dur": 2.2,
+              "points": {
+                "B": [
+                  12,
+                  0
+                ],
+                "C": [
+                  12,
+                  8
+                ],
+                "D": [
+                  0,
+                  8
+                ],
+                "q7": [
+                  12,
+                  2
+                ],
+                "q8": [
+                  12,
+                  4
+                ],
+                "q9": [
+                  12,
+                  6
+                ],
+                "q10": [
+                  12,
+                  8
+                ],
+                "q11": [
+                  10,
+                  8
+                ],
+                "q12": [
+                  8,
+                  8
+                ],
+                "q13": [
+                  6,
+                  8
+                ],
+                "q14": [
+                  4,
+                  8
+                ],
+                "q15": [
+                  2,
+                  8
+                ],
+                "q16": [
+                  0,
+                  8
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "Now",
+              "dur": 1.4,
+              "points": {
+                "B": [
+                  10,
+                  0
+                ],
+                "C": [
+                  10,
+                  10
+                ],
+                "D": [
+                  0,
+                  10
+                ],
+                "q6": [
+                  10,
+                  2
+                ],
+                "q7": [
+                  10,
+                  4
+                ],
+                "q8": [
+                  10,
+                  6
+                ],
+                "q9": [
+                  10,
+                  8
+                ],
+                "q10": [
+                  10,
+                  10
+                ],
+                "q11": [
+                  8,
+                  10
+                ],
+                "q12": [
+                  6,
+                  10
+                ],
+                "q13": [
+                  4,
+                  10
+                ],
+                "q14": [
+                  2,
+                  10
+                ],
+                "q15": [
+                  0,
+                  10
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fence is still forty meters. But this strip of the old pen is left outside.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "still"
+            },
+            {
+              "do": "show",
+              "target": "stripB",
+              "at": "strip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn the strip, and lay it along the top. It is six meters long, but the pen is ten.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "strip",
+                "stripB"
+              ],
+              "about": "pivot",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 2.4
+            },
+            {
+              "do": "show",
+              "target": "ghost",
+              "at": "Turn"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A gap is left, four by four: sixteen square meters more than the old pen.",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "fourTop",
+                "fourSide"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "plus"
+              ],
+              "at": "sixteen"
+            },
+            {
+              "do": "clear",
+              "at": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "4\\times4=16\\text{ m}^2\\text{ more}",
+              "fresh": true,
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We lost a strip six meters long, and gained a strip ten meters long, both four meters wide.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "lostF",
+              "at": "lost"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "six",
+                "fourTop"
+              ],
+              "at": "lost"
+            },
+            {
+              "do": "show",
+              "target": "lostLong",
+              "at": "six"
+            },
+            {
+              "do": "text",
+              "text": "Lost: $\\cb{6\\text{ m by }4\\text{ m}}$",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "row",
+              "at": "gained"
+            },
+            {
+              "do": "show",
+              "target": "ten",
+              "at": "ten"
+            },
+            {
+              "do": "text",
+              "text": "Gained: $\\cg{10\\text{ m by }4\\text{ m}}$",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "lostWide",
+              "at": "both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now find every area, length times width. Ten by ten is one hundred square meters. Twelve by eight, ninety-six. Fourteen by six, eighty-four. Sixteen by four, sixty-four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fourSide",
+                "plus",
+                "ghost",
+                "lostF",
+                "row",
+                "ten",
+                "lostLong",
+                "lostWide"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "pen",
+              "at": "find"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "core",
+                "strip",
+                "stripB",
+                "gap"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": "l10",
+              "at": "length",
+              "until": "width"
+            },
+            {
+              "do": "highlight",
+              "target": "w10",
+              "at": "width",
+              "until": "Ten"
+            },
+            {
+              "do": "clear",
+              "at": "Ten"
+            },
+            {
+              "do": "text",
+              "text": "$10\\times10=100\\text{ m}^2$",
+              "at": "hundred"
+            },
+            {
+              "do": "hide",
+              "target": "d10",
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": "d12",
+              "at": "Twelve"
+            },
+            {
+              "do": "text",
+              "text": "$12\\times8=96\\text{ m}^2$",
+              "at": "ninety-six"
+            },
+            {
+              "do": "move",
+              "at": "Twelve",
+              "dur": 0.8,
+              "points": {
+                "B": [
+                  12,
+                  0
+                ],
+                "C": [
+                  12,
+                  8
+                ],
+                "D": [
+                  0,
+                  8
+                ],
+                "q6": [
+                  12,
+                  0
+                ],
+                "q7": [
+                  12,
+                  2
+                ],
+                "q8": [
+                  12,
+                  4
+                ],
+                "q9": [
+                  12,
+                  6
+                ],
+                "q10": [
+                  12,
+                  8
+                ],
+                "q11": [
+                  10,
+                  8
+                ],
+                "q12": [
+                  8,
+                  8
+                ],
+                "q13": [
+                  6,
+                  8
+                ],
+                "q14": [
+                  4,
+                  8
+                ],
+                "q15": [
+                  2,
+                  8
+                ]
+              }
+            },
+            {
+              "do": "hide",
+              "target": "d12",
+              "at": "Fourteen"
+            },
+            {
+              "do": "show",
+              "target": "d14",
+              "at": "Fourteen"
+            },
+            {
+              "do": "text",
+              "text": "$14\\times6=84\\text{ m}^2$",
+              "at": "eighty-four"
+            },
+            {
+              "do": "move",
+              "at": "Fourteen",
+              "dur": 0.8,
+              "points": {
+                "B": [
+                  14,
+                  0
+                ],
+                "C": [
+                  14,
+                  6
+                ],
+                "D": [
+                  0,
+                  6
+                ],
+                "q7": [
+                  14,
+                  0
+                ],
+                "q8": [
+                  14,
+                  2
+                ],
+                "q9": [
+                  14,
+                  4
+                ],
+                "q10": [
+                  14,
+                  6
+                ],
+                "q11": [
+                  12,
+                  6
+                ],
+                "q12": [
+                  10,
+                  6
+                ],
+                "q13": [
+                  8,
+                  6
+                ],
+                "q14": [
+                  6,
+                  6
+                ],
+                "q15": [
+                  4,
+                  6
+                ],
+                "q16": [
+                  2,
+                  6
+                ]
+              }
+            },
+            {
+              "do": "hide",
+              "target": "d14",
+              "at": "Sixteen"
+            },
+            {
+              "do": "show",
+              "target": "d16",
+              "at": "Sixteen"
+            },
+            {
+              "do": "text",
+              "text": "$16\\times4=64\\text{ m}^2$",
+              "at": "sixty-four"
+            },
+            {
+              "do": "move",
+              "at": "Sixteen",
+              "dur": 0.8,
+              "points": {
+                "B": [
+                  16,
+                  0
+                ],
+                "C": [
+                  16,
+                  4
+                ],
+                "D": [
+                  0,
+                  4
+                ],
+                "q8": [
+                  16,
+                  0
+                ],
+                "q9": [
+                  16,
+                  2
+                ],
+                "q10": [
+                  16,
+                  4
+                ],
+                "q11": [
+                  14,
+                  4
+                ],
+                "q12": [
+                  12,
+                  4
+                ],
+                "q13": [
+                  10,
+                  4
+                ],
+                "q14": [
+                  8,
+                  4
+                ],
+                "q15": [
+                  6,
+                  4
+                ],
+                "q16": [
+                  4,
+                  4
+                ],
+                "q17": [
+                  2,
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "With fence on all four sides, each step toward equal sides gains more area than it loses. The square, ten by ten, is greatest.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "d16",
+              "at": "fence"
+            },
+            {
+              "do": "show",
+              "target": "d10",
+              "at": "equal"
+            },
+            {
+              "do": "move",
+              "at": "fence",
+              "dur": 1.1,
+              "points": {
+                "B": [
+                  14,
+                  0
+                ],
+                "C": [
+                  14,
+                  6
+                ],
+                "D": [
+                  0,
+                  6
+                ],
+                "q8": [
+                  14,
+                  2
+                ],
+                "q9": [
+                  14,
+                  4
+                ],
+                "q10": [
+                  14,
+                  6
+                ],
+                "q11": [
+                  12,
+                  6
+                ],
+                "q12": [
+                  10,
+                  6
+                ],
+                "q13": [
+                  8,
+                  6
+                ],
+                "q14": [
+                  6,
+                  6
+                ],
+                "q15": [
+                  4,
+                  6
+                ],
+                "q16": [
+                  2,
+                  6
+                ],
+                "q17": [
+                  0,
+                  6
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "step",
+              "dur": 1.1,
+              "points": {
+                "B": [
+                  12,
+                  0
+                ],
+                "C": [
+                  12,
+                  8
+                ],
+                "D": [
+                  0,
+                  8
+                ],
+                "q7": [
+                  12,
+                  2
+                ],
+                "q8": [
+                  12,
+                  4
+                ],
+                "q9": [
+                  12,
+                  6
+                ],
+                "q10": [
+                  12,
+                  8
+                ],
+                "q11": [
+                  10,
+                  8
+                ],
+                "q12": [
+                  8,
+                  8
+                ],
+                "q13": [
+                  6,
+                  8
+                ],
+                "q14": [
+                  4,
+                  8
+                ],
+                "q15": [
+                  2,
+                  8
+                ],
+                "q16": [
+                  0,
+                  8
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "equal",
+              "dur": 1.1,
+              "points": {
+                "B": [
+                  10,
+                  0
+                ],
+                "C": [
+                  10,
+                  10
+                ],
+                "D": [
+                  0,
+                  10
+                ],
+                "q6": [
+                  10,
+                  2
+                ],
+                "q7": [
+                  10,
+                  4
+                ],
+                "q8": [
+                  10,
+                  6
+                ],
+                "q9": [
+                  10,
+                  8
+                ],
+                "q10": [
+                  10,
+                  10
+                ],
+                "q11": [
+                  8,
+                  10
+                ],
+                "q12": [
+                  6,
+                  10
+                ],
+                "q13": [
+                  4,
+                  10
+                ],
+                "q14": [
+                  2,
+                  10
+                ],
+                "q15": [
+                  0,
+                  10
+                ]
+              }
+            },
+            {
+              "do": "answer",
+              "tex": "10\\text{ m by }10\\text{ m}",
+              "at": "ten"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          8.2,
+          30.4,
+          31
+        ],
+        "points": {
+          "b1": [
+            -1.2,
+            27
+          ],
+          "b2": [
+            27.2,
+            27
+          ],
+          "b3": [
+            27.2,
+            30.6
+          ],
+          "b4": [
+            -1.2,
+            30.6
+          ],
+          "barnC": [
+            13,
+            28.8
+          ],
+          "A": [
+            0,
+            27
+          ],
+          "B": [
+            0,
+            11
+          ],
+          "C": [
+            16,
+            11
+          ],
+          "D": [
+            16,
+            27
+          ],
+          "midW1": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "midW2": {
+            "mid": [
+              "C",
+              "D"
+            ]
+          },
+          "midL": {
+            "mid": [
+              "B",
+              "C"
+            ]
+          },
+          "L24": [
+            20,
+            15
+          ],
+          "k1": [
+            0,
+            27
+          ],
+          "k2": [
+            0,
+            15
+          ],
+          "k3": [
+            8,
+            15
+          ],
+          "k4": [
+            16,
+            15
+          ],
+          "k5": [
+            16,
+            27
+          ],
+          "t1": [
+            0,
+            11
+          ],
+          "t2": [
+            8,
+            11
+          ],
+          "t3": [
+            16,
+            11
+          ],
+          "g1": [
+            16,
+            15
+          ],
+          "g2": [
+            24,
+            15
+          ],
+          "g3": [
+            24,
+            19
+          ],
+          "g4": [
+            16,
+            19
+          ],
+          "gapC": [
+            20,
+            17
+          ],
+          "r0": [
+            0,
+            27
+          ],
+          "r1": [
+            0,
+            23
+          ],
+          "r2": [
+            0,
+            19
+          ],
+          "r3": [
+            0,
+            15
+          ],
+          "r4": [
+            0,
+            11
+          ],
+          "r5": [
+            4,
+            11
+          ],
+          "r6": [
+            8,
+            11
+          ],
+          "r7": [
+            12,
+            11
+          ],
+          "r8": [
+            16,
+            11
+          ],
+          "r9": [
+            16,
+            15
+          ],
+          "r10": [
+            16,
+            19
+          ],
+          "r11": [
+            16,
+            23
+          ],
+          "r12": [
+            16,
+            27
+          ]
+        },
+        "parts": [
+          {
+            "id": "pen",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "core",
+            "poly": [
+              "k1",
+              "k2",
+              "k4",
+              "k5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "strip",
+            "poly": [
+              "k2",
+              "t1",
+              "t3",
+              "k4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2
+          },
+          {
+            "id": "h1",
+            "poly": [
+              "k2",
+              "t1",
+              "t2",
+              "k3"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "h2",
+            "poly": [
+              "k3",
+              "t2",
+              "t3",
+              "k4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 3
+          },
+          {
+            "id": "barn",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "barnL",
+            "label": "\\text{barn}",
+            "at": "barnC",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "f2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "f3",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "s0",
+            "dot": "r0",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s1",
+            "dot": "r1",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "dot": "r2",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s3",
+            "dot": "r3",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s4",
+            "dot": "r4",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s5",
+            "dot": "r5",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s6",
+            "dot": "r6",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s7",
+            "dot": "r7",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s8",
+            "dot": "r8",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s9",
+            "dot": "r9",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s10",
+            "dot": "r10",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s11",
+            "dot": "r11",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "s12",
+            "dot": "r12",
+            "ink": "wood",
+            "r": 10,
+            "group": "posts",
+            "start": true
+          },
+          {
+            "id": "a16",
+            "label": "16\\text{ m}",
+            "at": "midW1",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d16",
+            "start": true
+          },
+          {
+            "id": "b16",
+            "label": "16\\text{ m}",
+            "at": "midW2",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "group": "d16",
+            "start": true
+          },
+          {
+            "id": "l16",
+            "label": "16\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d16",
+            "start": true
+          },
+          {
+            "id": "a12",
+            "label": "12\\text{ m}",
+            "at": "midW1",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d12"
+          },
+          {
+            "id": "b12",
+            "label": "12\\text{ m}",
+            "at": "midW2",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "group": "d12"
+          },
+          {
+            "id": "l24",
+            "label": "24\\text{ m}",
+            "at": "L24",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d12"
+          },
+          {
+            "id": "a11",
+            "label": "11\\text{ m}",
+            "at": "midW1",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "group": "d11"
+          },
+          {
+            "id": "b11",
+            "label": "11\\text{ m}",
+            "at": "midW2",
+            "dir": "e",
+            "size": "m",
+            "ink": "ink",
+            "group": "d11"
+          },
+          {
+            "id": "l26",
+            "label": "26\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "group": "d11"
+          },
+          {
+            "id": "plus",
+            "label": "32\\text{ m}^2",
+            "at": "gapC",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now put a garden against a barn. The barn is one side, so forty-eight meters of fence covers only three: two widths and one length. Which garden has the greatest area?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Use all 48 m of fence on three sides. Which garden has the greatest area?",
+              "choices": [
+                "Width 16 m, length 16 m",
+                "Width 12 m, length 24 m",
+                "Width 11 m, length 26 m"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "barn",
+              "at": "barn",
+              "until": "fence"
+            },
+            {
+              "do": "highlight",
+              "target": "posts",
+              "at": "fence",
+              "until": "widths"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f3"
+              ],
+              "at": "widths",
+              "until": "length"
+            },
+            {
+              "do": "highlight",
+              "target": "f2",
+              "at": "length",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": "pen",
+              "at": "area"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is it the square again? Width plus width plus length is forty-eight for every choice.",
+          "pause": 1.57,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Width"
+            },
+            {
+              "do": "header",
+              "text": "48 m on three sides: greatest area?",
+              "at": "Width"
+            },
+            {
+              "do": "highlight",
+              "target": "f1",
+              "at": "Width"
+            },
+            {
+              "do": "highlight",
+              "target": "f3",
+              "at": "width",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "f2",
+              "at": "length"
+            },
+            {
+              "do": "write",
+              "tex": "16+16+16=48",
+              "fresh": true,
+              "at": "Width"
+            },
+            {
+              "do": "write",
+              "tex": "12+12+24=48",
+              "fresh": true,
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "11+11+26=48",
+              "fresh": true,
+              "at": "choice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square's area is two hundred fifty-six square meters. Take four meters off each width, and eight go onto the length.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "16\\times16=256\\text{ m}^2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "core",
+                "strip"
+              ],
+              "at": "area"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f1",
+                "f3"
+              ],
+              "at": "take",
+              "until": "eight"
+            },
+            {
+              "do": "hide",
+              "target": "pen",
+              "at": "each",
+              "dur": 0.05
+            },
+            {
+              "do": "hide",
+              "target": "d16",
+              "at": "each"
+            },
+            {
+              "do": "show",
+              "target": "d12",
+              "at": "length"
+            },
+            {
+              "do": "move",
+              "at": "each",
+              "dur": 3.6,
+              "points": {
+                "B": [
+                  0,
+                  15
+                ],
+                "C": [
+                  24,
+                  15
+                ],
+                "D": [
+                  24,
+                  27
+                ],
+                "r4": [
+                  4,
+                  15
+                ],
+                "r5": [
+                  8,
+                  15
+                ],
+                "r6": [
+                  12,
+                  15
+                ],
+                "r7": [
+                  16,
+                  15
+                ],
+                "r8": [
+                  20,
+                  15
+                ],
+                "r9": [
+                  24,
+                  15
+                ],
+                "r10": [
+                  24,
+                  19
+                ],
+                "r11": [
+                  24,
+                  23
+                ],
+                "r12": [
+                  24,
+                  27
+                ]
+              }
+            },
+            {
+              "do": "highlight",
+              "target": "f2",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the leftover strip in half, and move it in. A gap is left, eight by four: thirty-two more square meters.",
+          "pause": 1.1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "strip",
+              "at": "leftover",
+              "until": "half"
+            },
+            {
+              "do": "show",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "strip"
+            },
+            {
+              "do": "hide",
+              "target": "strip",
+              "at": "and",
+              "dur": 0.05
+            },
+            {
+              "do": "slide",
+              "target": "h1",
+              "by": [
+                16,
+                12
+              ],
+              "at": "move",
+              "dur": 1.6
+            },
+            {
+              "do": "slide",
+              "target": "h2",
+              "by": [
+                8,
+                8
+              ],
+              "at": "in",
+              "nth": 2,
+              "dur": 1.6
+            },
+            {
+              "do": "move",
+              "at": "gap",
+              "points": {
+                "L24": [
+                  12,
+                  15
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "plus"
+              ],
+              "at": "thirty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve by twenty-four is two hundred eighty-eight. Eleven by twenty-six is two hundred eighty-six: a little less.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "12\\times24=288\\text{ m}^2",
+              "fresh": true,
+              "at": "eighty-eight"
+            },
+            {
+              "do": "show",
+              "target": "pen",
+              "at": "Eleven"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "core",
+                "h1",
+                "h2",
+                "gap",
+                "plus"
+              ],
+              "at": "by",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "d12",
+              "at": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": "d11",
+              "at": "twenty-six"
+            },
+            {
+              "do": "move",
+              "at": "Eleven",
+              "dur": 1.2,
+              "points": {
+                "B": [
+                  0,
+                  16
+                ],
+                "C": [
+                  26,
+                  16
+                ],
+                "D": [
+                  26,
+                  27
+                ],
+                "r3": [
+                  1,
+                  16
+                ],
+                "r4": [
+                  5,
+                  16
+                ],
+                "r5": [
+                  9,
+                  16
+                ],
+                "r6": [
+                  13,
+                  16
+                ],
+                "r7": [
+                  17,
+                  16
+                ],
+                "r8": [
+                  21,
+                  16
+                ],
+                "r9": [
+                  25,
+                  16
+                ],
+                "r10": [
+                  26,
+                  19
+                ],
+                "r11": [
+                  26,
+                  23
+                ],
+                "r12": [
+                  26,
+                  27
+                ]
+              }
+            },
+            {
+              "do": "write",
+              "tex": "11\\times26=286\\text{ m}^2",
+              "fresh": true,
+              "at": "eighty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve by twenty-four is greatest, not the square.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "d11",
+              "at": "Twelve"
+            },
+            {
+              "do": "show",
+              "target": "d12",
+              "at": "twenty-four"
+            },
+            {
+              "do": "move",
+              "at": "Twelve",
+              "dur": 1,
+              "points": {
+                "B": [
+                  0,
+                  15
+                ],
+                "C": [
+                  24,
+                  15
+                ],
+                "D": [
+                  24,
+                  27
+                ],
+                "r3": [
+                  0,
+                  15
+                ],
+                "r4": [
+                  4,
+                  15
+                ],
+                "r5": [
+                  8,
+                  15
+                ],
+                "r6": [
+                  12,
+                  15
+                ],
+                "r7": [
+                  16,
+                  15
+                ],
+                "r8": [
+                  20,
+                  15
+                ],
+                "r9": [
+                  24,
+                  15
+                ],
+                "r10": [
+                  24,
+                  19
+                ],
+                "r11": [
+                  24,
+                  23
+                ],
+                "r12": [
+                  24,
+                  27
+                ]
+              }
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{width }12\\text{ m, length }24\\text{ m}",
+              "at": "greatest"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -17,
+          -19.5,
+          17,
+          17.5
+        ],
+        "points": {
+          "A": [
+            -8,
+            0
+          ],
+          "B": [
+            -8,
+            -16
+          ],
+          "C": [
+            8,
+            -16
+          ],
+          "D": [
+            8,
+            0
+          ],
+          "E": [
+            -8,
+            16
+          ],
+          "F": [
+            8,
+            16
+          ],
+          "midW": {
+            "mid": [
+              "A",
+              "B"
+            ]
+          },
+          "midL": {
+            "mid": [
+              "B",
+              "C"
+            ]
+          },
+          "w1": [
+            -15,
+            0
+          ],
+          "w2": [
+            15,
+            0
+          ],
+          "b1": [
+            -15,
+            3.6
+          ],
+          "b2": [
+            15,
+            3.6
+          ],
+          "barnC": [
+            0,
+            1.8
+          ]
+        },
+        "parts": [
+          {
+            "id": "copy",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "blue-fill",
+            "back": "blue-fill",
+            "ink": "blue",
+            "w": 3,
+            "group": "mirror"
+          },
+          {
+            "id": "pen",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 1,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "mirror"
+          },
+          {
+            "id": "m2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "mirror"
+          },
+          {
+            "id": "m3",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "group": "mirror"
+          },
+          {
+            "id": "f1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "f2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "f3",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "wood",
+            "w": 9,
+            "group": "fence",
+            "start": true
+          },
+          {
+            "id": "wall",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "wood",
+            "w": 6,
+            "dash": true
+          },
+          {
+            "id": "barn",
+            "poly": [
+              "w1",
+              "w2",
+              "b2",
+              "b1"
+            ],
+            "fill": "walnut",
+            "ink": "wood",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "barnL",
+            "label": "\\text{barn}",
+            "at": "barnC",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "group": "barnG",
+            "start": true
+          },
+          {
+            "id": "a16",
+            "label": "16\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "l16",
+            "label": "16\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "a12",
+            "label": "12\\text{ m}",
+            "at": "midW",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "l24",
+            "label": "24\\text{ m}",
+            "at": "midL",
+            "dir": "s",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "h32",
+            "dim": [
+              "F",
+              "C"
+            ],
+            "side": "e",
+            "tex": "32\\text{ m}",
+            "ink": "ink"
+          },
+          {
+            "id": "h24",
+            "dim": [
+              "F",
+              "C"
+            ],
+            "side": "e",
+            "tex": "24\\text{ m}",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Why? Mirror the square garden across the barn wall. The pair is not a square.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Why the square is not the best here"
+            },
+            {
+              "do": "text",
+              "text": "Garden: 16 m by 16 m",
+              "at": "square"
+            },
+            {
+              "do": "show",
+              "target": "mirror",
+              "at": "mirror",
+              "dur": 0.05
+            },
+            {
+              "do": "flip",
+              "target": "mirror",
+              "over": [
+                "w1",
+                "w2"
+              ],
+              "at": "mirror",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "barn",
+                "barnL"
+              ],
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "wall",
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "h32",
+              "at": "pair"
+            },
+            {
+              "do": "text",
+              "text": "Pair: 16 m by 32 m",
+              "at": "pair"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All around the pair, two fences of forty-eight make ninety-six meters. So a square is best: ninety-six divided by four is twenty-four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fence",
+                "mirror"
+              ],
+              "at": "fences",
+              "until": "square"
+            },
+            {
+              "do": "clear",
+              "at": "ninety-six"
+            },
+            {
+              "do": "text",
+              "text": "Pair's fence: $48+48=96$ m",
+              "at": "ninety-six"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "a16",
+                "l16",
+                "h32"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "move",
+              "at": "square",
+              "dur": 1.6,
+              "points": {
+                "A": [
+                  -12,
+                  0
+                ],
+                "B": [
+                  -12,
+                  -12
+                ],
+                "C": [
+                  12,
+                  -12
+                ],
+                "D": [
+                  12,
+                  0
+                ],
+                "E": [
+                  -12,
+                  12
+                ],
+                "F": [
+                  12,
+                  12
+                ]
+              }
+            },
+            {
+              "do": "text",
+              "text": "Square's side: $96\\div4=24$ m",
+              "at": "divided"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l24",
+                "h24"
+              ],
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each garden is half of its pair, so the best pair gives the best garden: twelve by twenty-four.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "pen",
+              "at": "garden"
+            },
+            {
+              "do": "text",
+              "text": "Garden = half of its pair",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "a12",
+              "at": "twelve"
+            },
+            {
+              "do": "text",
+              "text": "Best garden: 12 m by 24 m",
+              "at": "twelve"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So check what is fixed, work out every area, and compare.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One fence, many areas"
+            },
+            {
+              "do": "text",
+              "text": "1. Check what is fixed.",
+              "at": "check"
+            },
+            {
+              "do": "text",
+              "text": "2. Work out every area.",
+              "at": "work"
+            },
+            {
+              "do": "text",
+              "text": "3. Compare.",
+              "at": "compare"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

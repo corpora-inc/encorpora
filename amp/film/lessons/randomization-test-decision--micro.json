@@ -1,0 +1,4249 @@
+{
+  "id": "randomization-test-decision--micro",
+  "title": "Is the treatment difference significant?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.3,
+          -0.8,
+          11,
+          6.7
+        ],
+        "points": {
+          "ha": [
+            0.7,
+            5.85
+          ],
+          "hb": [
+            2.4,
+            5.85
+          ],
+          "hc": [
+            4.1,
+            5.85
+          ],
+          "hd": [
+            5.8,
+            5.85
+          ],
+          "he": [
+            0.7,
+            1.85
+          ],
+          "hf": [
+            2.4,
+            1.85
+          ],
+          "hg": [
+            4.1,
+            1.85
+          ],
+          "hh": [
+            5.8,
+            1.85
+          ],
+          "sa": [
+            0.7,
+            4.9
+          ],
+          "sb": [
+            2.4,
+            4.9
+          ],
+          "sc": [
+            4.1,
+            4.9
+          ],
+          "sd": [
+            5.8,
+            4.9
+          ],
+          "se": [
+            0.7,
+            0.9
+          ],
+          "sf": [
+            2.4,
+            0.9
+          ],
+          "sg": [
+            4.1,
+            0.9
+          ],
+          "sh": [
+            5.8,
+            0.9
+          ],
+          "bn": [
+            -0.15,
+            4.1
+          ],
+          "bu": [
+            -0.15,
+            0.1
+          ],
+          "ln": [
+            9,
+            5.5
+          ],
+          "mn": [
+            9,
+            4.5
+          ],
+          "mid": [
+            9,
+            3
+          ],
+          "lu": [
+            9,
+            1.5
+          ],
+          "mu": [
+            9,
+            0.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "Ha",
+            "circle": "ha",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hb",
+            "circle": "hb",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hc",
+            "circle": "hc",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hd",
+            "circle": "hd",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "He",
+            "circle": "he",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hf",
+            "circle": "hf",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hg",
+            "circle": "hg",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Hh",
+            "circle": "hh",
+            "r": 0.45,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Ca",
+            "circle": "sa",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Cb",
+            "circle": "sb",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Cc",
+            "circle": "sc",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Cd",
+            "circle": "sd",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Ce",
+            "circle": "se",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Cf",
+            "circle": "sf",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Cg",
+            "circle": "sg",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Ch",
+            "circle": "sh",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "group": "people",
+            "start": true
+          },
+          {
+            "id": "Sa",
+            "label": "18",
+            "at": "sa",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sb",
+            "label": "16",
+            "at": "sb",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sc",
+            "label": "16",
+            "at": "sc",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sd",
+            "label": "14",
+            "at": "sd",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Se",
+            "label": "12",
+            "at": "se",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sf",
+            "label": "10",
+            "at": "sf",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sg",
+            "label": "10",
+            "at": "sg",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sh",
+            "label": "8",
+            "at": "sh",
+            "dir": "c",
+            "size": "l",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "bandN",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "bn",
+            "size": [
+              1.7,
+              0.9
+            ]
+          },
+          {
+            "id": "bandU",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "bu",
+            "size": [
+              1.7,
+              0.9
+            ]
+          },
+          {
+            "id": "n",
+            "counters": "bandN",
+            "n": 4,
+            "ink": "accent"
+          },
+          {
+            "id": "u",
+            "counters": "bandU",
+            "n": 4,
+            "ink": "blue",
+            "shape": "square"
+          },
+          {
+            "id": "nameN",
+            "label": "\\text{New guide}",
+            "at": "ln",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nameU",
+            "label": "\\text{Usual guide}",
+            "at": "lu",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "meanN",
+            "label": "\\text{mean }16",
+            "at": "mn",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "meanU",
+            "label": "\\text{mean }10",
+            "at": "mu",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "gap",
+            "label": "16-10=6",
+            "at": "mid",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Eight volunteers took a quiz. Four, picked at random, had a new study guide. The other four had the usual one.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Is one guide really better, or was it just chance?"
+            },
+            {
+              "do": "highlight",
+              "target": "scores",
+              "at": "quiz",
+              "until": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n",
+                "nameN"
+              ],
+              "at": "new"
+            },
+            {
+              "do": "show",
+              "target": [
+                "u",
+                "nameU"
+              ],
+              "at": "usual"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The mean score is sixteen with the new guide, ten with the usual one. The difference is six points.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "meanN",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "meanU",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "difference"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Did the guide do that, or did chance put stronger students in that group?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "n",
+              "at": "guide",
+              "until": "chance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Sa",
+                "Sb",
+                "Sc",
+                "Sd"
+              ],
+              "at": "stronger"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We call the difference significant if chance alone makes a gap this big, in favor of either guide, less than five percent of the time, our cutoff.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "term",
+              "word": "Significant",
+              "meaning": "chance alone makes a gap this big or bigger, in favor of either guide, less than $5\\%$ of the time",
+              "at": "significant"
+            },
+            {
+              "do": "highlight",
+              "target": "gap",
+              "at": "gap",
+              "until": "favor"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "nameN",
+                "nameU"
+              ],
+              "at": "either"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.1,
+          -2,
+          7.1,
+          10.3
+        ],
+        "points": {
+          "ha": [
+            -5.775,
+            8.5
+          ],
+          "hb": [
+            -4.125,
+            8.5
+          ],
+          "hc": [
+            -2.475,
+            8.5
+          ],
+          "hd": [
+            -0.825,
+            8.5
+          ],
+          "he": [
+            0.825,
+            8.5
+          ],
+          "hf": [
+            2.475,
+            8.5
+          ],
+          "hg": [
+            4.125,
+            8.5
+          ],
+          "hh": [
+            5.775,
+            8.5
+          ],
+          "sa": [
+            -5.775,
+            7.55
+          ],
+          "sb": [
+            -4.125,
+            7.55
+          ],
+          "sc": [
+            -2.475,
+            7.55
+          ],
+          "sd": [
+            -0.825,
+            7.55
+          ],
+          "se": [
+            0.825,
+            7.55
+          ],
+          "sf": [
+            2.475,
+            7.55
+          ],
+          "sg": [
+            4.125,
+            7.55
+          ],
+          "sh": [
+            5.775,
+            7.55
+          ],
+          "z1": [
+            -5.775,
+            6.35
+          ],
+          "z2": [
+            -4.125,
+            6.35
+          ],
+          "z3": [
+            -2.475,
+            6.35
+          ],
+          "z4": [
+            -0.825,
+            6.35
+          ],
+          "z5": [
+            0.825,
+            6.35
+          ],
+          "z6": [
+            2.475,
+            6.35
+          ],
+          "z7": [
+            4.125,
+            6.35
+          ],
+          "z8": [
+            5.775,
+            6.35
+          ],
+          "bn": [
+            -6.6,
+            6.8
+          ],
+          "kn": [
+            -6.5,
+            10.15
+          ],
+          "ku": [
+            0.2,
+            10.15
+          ],
+          "nn": [
+            -5.5,
+            9.7
+          ],
+          "nu": [
+            1.2,
+            9.7
+          ],
+          "mn": [
+            -3.45,
+            9.7
+          ],
+          "mu": [
+            3.75,
+            9.7
+          ],
+          "ax": [
+            0,
+            -1.55
+          ],
+          "da": [
+            1.845,
+            0.41
+          ],
+          "db": [
+            -2.155,
+            0.41
+          ],
+          "dA": [
+            1.6,
+            5.9
+          ],
+          "dB": [
+            -2.4,
+            5.9
+          ],
+          "tr": [
+            -6.25,
+            8.5
+          ],
+          "trn": [
+            0,
+            9.35
+          ],
+          "pa": [
+            -6.465,
+            1.91
+          ],
+          "pb": [
+            -5.465,
+            1.91
+          ],
+          "pc": [
+            -4.465,
+            2.84
+          ],
+          "pd": [
+            -3.465,
+            3.46
+          ],
+          "pe": [
+            -2.465,
+            4.08
+          ],
+          "pf": [
+            -1.465,
+            4.39
+          ],
+          "pg": [
+            -0.465,
+            5.32
+          ],
+          "ph": [
+            0.535,
+            4.39
+          ],
+          "pi": [
+            1.535,
+            4.08
+          ],
+          "pj": [
+            2.535,
+            3.46
+          ],
+          "pk": [
+            3.535,
+            2.84
+          ],
+          "pl": [
+            4.535,
+            1.91
+          ],
+          "pm": [
+            5.535,
+            1.91
+          ],
+          "ta": [
+            -6.465,
+            0.41
+          ],
+          "tm": [
+            5.535,
+            0.41
+          ],
+          "rt": [
+            6,
+            3.1
+          ],
+          "rb": [
+            6,
+            0.65
+          ],
+          "lt": [
+            -6,
+            3.1
+          ],
+          "lb": [
+            -6,
+            0.65
+          ],
+          "qa": [
+            -5.2,
+            1.4
+          ],
+          "qm": [
+            5.2,
+            1.4
+          ],
+          "hill": [
+            0,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -6.7,
+              6.7
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "ink"
+          },
+          {
+            "id": "axname",
+            "label": "\\text{difference: new mean} - \\text{usual mean}",
+            "at": "ax",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Ha",
+            "circle": "ha",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hb",
+            "circle": "hb",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hc",
+            "circle": "hc",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hd",
+            "circle": "hd",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "He",
+            "circle": "he",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hf",
+            "circle": "hf",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hg",
+            "circle": "hg",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hh",
+            "circle": "hh",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ca",
+            "circle": "sa",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cb",
+            "circle": "sb",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cc",
+            "circle": "sc",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cd",
+            "circle": "sd",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ce",
+            "circle": "se",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cf",
+            "circle": "sf",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cg",
+            "circle": "sg",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ch",
+            "circle": "sh",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Sa",
+            "label": "18",
+            "at": "sa",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sb",
+            "label": "16",
+            "at": "sb",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sc",
+            "label": "16",
+            "at": "sc",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sd",
+            "label": "14",
+            "at": "sd",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Se",
+            "label": "12",
+            "at": "se",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sf",
+            "label": "10",
+            "at": "sf",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sg",
+            "label": "10",
+            "at": "sg",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "Sh",
+            "label": "8",
+            "at": "sh",
+            "dir": "c",
+            "size": "m",
+            "group": "scores",
+            "start": true
+          },
+          {
+            "id": "band",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "bn",
+            "size": [
+              1.65,
+              0.9
+            ]
+          },
+          {
+            "id": "n",
+            "counters": "band",
+            "n": 4,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "u",
+            "counters": "band",
+            "n": 4,
+            "from": 5,
+            "ink": "blue",
+            "shape": "square",
+            "start": true
+          },
+          {
+            "id": "KN",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "kn",
+            "size": 0.9
+          },
+          {
+            "id": "KU",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "ku",
+            "size": 0.9
+          },
+          {
+            "id": "keyN",
+            "counters": "KN",
+            "n": 1,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "keyU",
+            "counters": "KU",
+            "n": 1,
+            "ink": "blue",
+            "shape": "square",
+            "start": true
+          },
+          {
+            "id": "nameN",
+            "label": "\\text{New:}",
+            "at": "nn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nameU",
+            "label": "\\text{Usual:}",
+            "at": "nu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "N0",
+            "label": "\\text{mean }16",
+            "at": "mn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "U0",
+            "label": "\\text{mean }10",
+            "at": "mu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "N1",
+            "label": "\\text{mean }14",
+            "at": "mn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "U1",
+            "label": "\\text{mean }12",
+            "at": "mu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "N2",
+            "label": "\\text{mean }12",
+            "at": "mn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "U2",
+            "label": "\\text{mean }14",
+            "at": "mu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "Gx",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "da",
+            "size": 0.31
+          },
+          {
+            "id": "Gy",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "db",
+            "size": 0.31
+          },
+          {
+            "id": "GX",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "dA",
+            "size": 0.8
+          },
+          {
+            "id": "GY",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "dB",
+            "size": 0.8
+          },
+          {
+            "id": "X",
+            "counters": "GX",
+            "n": 1,
+            "ink": "violet"
+          },
+          {
+            "id": "Y",
+            "counters": "GY",
+            "n": 1,
+            "ink": "violet"
+          },
+          {
+            "id": "tray",
+            "grid": [
+              10,
+              1
+            ],
+            "at": "tr",
+            "size": 1.25
+          },
+          {
+            "id": "used",
+            "counters": "tray",
+            "n": 5,
+            "ink": "warm"
+          },
+          {
+            "id": "trayname",
+            "label": "5\\%\\text{ of }200=10\\text{ dots}",
+            "at": "trn",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "x",
+            "counters": "Gx",
+            "n": 1,
+            "ink": "violet"
+          },
+          {
+            "id": "y",
+            "counters": "Gy",
+            "n": 1,
+            "ink": "violet"
+          },
+          {
+            "id": "Ga",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pa",
+            "size": 0.31
+          },
+          {
+            "id": "Gb",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pb",
+            "size": 0.31
+          },
+          {
+            "id": "Gc",
+            "grid": [
+              3,
+              4
+            ],
+            "at": "pc",
+            "size": 0.31
+          },
+          {
+            "id": "Gd",
+            "grid": [
+              3,
+              6
+            ],
+            "at": "pd",
+            "size": 0.31
+          },
+          {
+            "id": "Ge",
+            "grid": [
+              3,
+              8
+            ],
+            "at": "pe",
+            "size": 0.31
+          },
+          {
+            "id": "Gf",
+            "grid": [
+              3,
+              9
+            ],
+            "at": "pf",
+            "size": 0.31
+          },
+          {
+            "id": "Gg",
+            "grid": [
+              3,
+              12
+            ],
+            "at": "pg",
+            "size": 0.31
+          },
+          {
+            "id": "Gh",
+            "grid": [
+              3,
+              9
+            ],
+            "at": "ph",
+            "size": 0.31
+          },
+          {
+            "id": "Gi",
+            "grid": [
+              3,
+              8
+            ],
+            "at": "pi",
+            "size": 0.31
+          },
+          {
+            "id": "Gj",
+            "grid": [
+              3,
+              6
+            ],
+            "at": "pj",
+            "size": 0.31
+          },
+          {
+            "id": "Gk",
+            "grid": [
+              3,
+              4
+            ],
+            "at": "pk",
+            "size": 0.31
+          },
+          {
+            "id": "Gl",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pl",
+            "size": 0.31
+          },
+          {
+            "id": "Gm",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pm",
+            "size": 0.31
+          },
+          {
+            "id": "a",
+            "counters": "Ga",
+            "n": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "b",
+            "counters": "Gb",
+            "n": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "c",
+            "counters": "Gc",
+            "n": 10,
+            "from": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "d",
+            "counters": "Gd",
+            "n": 18,
+            "ink": "violet"
+          },
+          {
+            "id": "e",
+            "counters": "Ge",
+            "n": 20,
+            "from": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "r",
+            "counters": "Ge",
+            "n": 1,
+            "from": 24,
+            "ink": "violet"
+          },
+          {
+            "id": "f",
+            "counters": "Gf",
+            "n": 27,
+            "ink": "violet"
+          },
+          {
+            "id": "g",
+            "counters": "Gg",
+            "n": 35,
+            "from": 2,
+            "ink": "violet"
+          },
+          {
+            "id": "h",
+            "counters": "Gh",
+            "n": 25,
+            "from": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "i",
+            "counters": "Gi",
+            "n": 22,
+            "ink": "violet"
+          },
+          {
+            "id": "q",
+            "counters": "Gi",
+            "n": 1,
+            "from": 24,
+            "ink": "violet"
+          },
+          {
+            "id": "j",
+            "counters": "Gj",
+            "n": 16,
+            "from": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "k",
+            "counters": "Gk",
+            "n": 12,
+            "ink": "violet"
+          },
+          {
+            "id": "l",
+            "counters": "Gl",
+            "n": 3,
+            "ink": "violet"
+          },
+          {
+            "id": "m",
+            "counters": "Gm",
+            "n": 2,
+            "from": 2,
+            "ink": "violet"
+          },
+          {
+            "id": "Gta",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "ta",
+            "size": 0.31
+          },
+          {
+            "id": "Gtm",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "tm",
+            "size": 0.31
+          },
+          {
+            "id": "v",
+            "counters": "Gta",
+            "n": 3,
+            "ink": "warm"
+          },
+          {
+            "id": "w",
+            "counters": "Gtm",
+            "n": 2,
+            "from": 2,
+            "ink": "warm"
+          },
+          {
+            "id": "real",
+            "vector": [
+              "rt",
+              "rb"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "realname",
+            "label": "\\text{real: }6",
+            "at": "rt",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "mirror",
+            "vector": [
+              "lt",
+              "lb"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "mirrorname",
+            "label": "-6",
+            "at": "lt",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "three",
+            "label": "3",
+            "at": "qa",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "two",
+            "label": "2",
+            "at": "qm",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "hillname",
+            "label": "\\text{200 shuffles}",
+            "at": "hill",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Suppose the guide did nothing. Then each person's score is the same with either label. The labels were handed out at random, so shuffle them again.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Suppose the guide did nothing.",
+              "at": "suppose"
+            },
+            {
+              "do": "highlight",
+              "target": "scores",
+              "at": "score",
+              "until": "label"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "n",
+                "u"
+              ],
+              "at": "label",
+              "until": "shuffle"
+            },
+            {
+              "do": "text",
+              "text": "Same scores, shuffled labels.",
+              "at": "shuffle"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "N0",
+                "U0"
+              ],
+              "at": "shuffle",
+              "dur": 0.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z5",
+                "n2": "z1",
+                "n3": "z6",
+                "n4": "z2",
+                "u1": "z3",
+                "u2": "z7",
+                "u3": "z8",
+                "u4": "z4"
+              },
+              "at": "shuffle",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the new label has eighteen, sixteen, twelve and ten: a mean of fourteen. The usual label's mean is twelve. New minus usual is two. Drop a dot at two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "Sa",
+                "Sb",
+                "Se",
+                "Sf"
+              ],
+              "at": "new",
+              "until": "usual"
+            },
+            {
+              "do": "show",
+              "target": "N1",
+              "at": "fourteen"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Sc",
+                "Sd",
+                "Sg",
+                "Sh"
+              ],
+              "at": "usual",
+              "until": "minus"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{18+16+12+10}{4}=14",
+              "fresh": true,
+              "at": "eighteen"
+            },
+            {
+              "do": "show",
+              "target": "U1",
+              "at": "twelve",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "14-12=2",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "X",
+              "at": "Drop",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "X",
+              "by": [
+                0,
+                -5.1
+              ],
+              "at": "dot",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Shuffle again. Now new's mean is twelve and usual's is fourteen. New minus usual is negative two: new came out lower.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "N1",
+                "U1"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z7",
+                "n2": "z5",
+                "n3": "z1",
+                "n4": "z8",
+                "u1": "z6",
+                "u2": "z2",
+                "u3": "z4",
+                "u4": "z3"
+              },
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "N2",
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": "U2",
+              "at": "fourteen"
+            },
+            {
+              "do": "write",
+              "tex": "12-14=-2",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "Y",
+              "at": "negative",
+              "dur": 0.3
+            },
+            {
+              "do": "slide",
+              "target": "Y",
+              "by": [
+                0,
+                -5.1
+              ],
+              "at": "two",
+              "dur": 1
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now do two hundred shuffles. Small differences pile up in the middle. Big ones turn up only now and then. This hill is what chance alone can do.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "N2",
+                "U2",
+                "X",
+                "Y"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "x",
+                "y"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z2",
+                "n2": "z4",
+                "n3": "z7",
+                "n4": "z8",
+                "u1": "z1",
+                "u2": "z3",
+                "u3": "z5",
+                "u4": "z6"
+              },
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "c10",
+                "c9",
+                "d18",
+                "d17",
+                "d16",
+                "r1",
+                "e20",
+                "e19",
+                "e18",
+                "f27",
+                "f26",
+                "f25",
+                "f24",
+                "f23",
+                "g35",
+                "g34",
+                "g33",
+                "g32",
+                "g31",
+                "g30",
+                "h25",
+                "h24",
+                "h23",
+                "h22",
+                "h21",
+                "q1",
+                "i22",
+                "i21",
+                "i20",
+                "j16",
+                "j15",
+                "j14",
+                "k12",
+                "k11"
+              ],
+              "at": "two",
+              "dur": 0.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "c10",
+                "c9",
+                "d18",
+                "d17",
+                "d16",
+                "r1",
+                "e20",
+                "e19",
+                "e18",
+                "f27",
+                "f26",
+                "f25",
+                "f24",
+                "f23",
+                "g35",
+                "g34",
+                "g33",
+                "g32",
+                "g31",
+                "g30",
+                "h25",
+                "h24",
+                "h23",
+                "h22",
+                "h21",
+                "q1",
+                "i22",
+                "i21",
+                "i20",
+                "j16",
+                "j15",
+                "j14",
+                "k12",
+                "k11"
+              ],
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "two",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z3",
+                "n2": "z1",
+                "n3": "z6",
+                "n4": "z5",
+                "u1": "z8",
+                "u2": "z2",
+                "u3": "z4",
+                "u4": "z7"
+              },
+              "at": "Small",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "a3",
+                "b3",
+                "c8",
+                "c7",
+                "d15",
+                "d14",
+                "d13",
+                "d12",
+                "e17",
+                "e16",
+                "e15",
+                "e14",
+                "f22",
+                "f21",
+                "f20",
+                "f19",
+                "f18",
+                "f17",
+                "g29",
+                "g28",
+                "g27",
+                "g26",
+                "g25",
+                "g24",
+                "g23",
+                "g22",
+                "h20",
+                "h19",
+                "h18",
+                "h17",
+                "h16",
+                "i19",
+                "i18",
+                "i17",
+                "i16",
+                "i15",
+                "j13",
+                "j12",
+                "j11",
+                "j10",
+                "k10",
+                "k9",
+                "k8"
+              ],
+              "at": "Small",
+              "dur": 0.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "a3",
+                "b3",
+                "c8",
+                "c7",
+                "d15",
+                "d14",
+                "d13",
+                "d12",
+                "e17",
+                "e16",
+                "e15",
+                "e14",
+                "f22",
+                "f21",
+                "f20",
+                "f19",
+                "f18",
+                "f17",
+                "g29",
+                "g28",
+                "g27",
+                "g26",
+                "g25",
+                "g24",
+                "g23",
+                "g22",
+                "h20",
+                "h19",
+                "h18",
+                "h17",
+                "h16",
+                "i19",
+                "i18",
+                "i17",
+                "i16",
+                "i15",
+                "j13",
+                "j12",
+                "j11",
+                "j10",
+                "k10",
+                "k9",
+                "k8"
+              ],
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "Small",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z8",
+                "n2": "z6",
+                "n3": "z2",
+                "n4": "z4",
+                "u1": "z7",
+                "u2": "z1",
+                "u3": "z5",
+                "u4": "z3"
+              },
+              "at": "middle",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "b2",
+                "c6",
+                "c5",
+                "d11",
+                "d10",
+                "d9",
+                "d8",
+                "e13",
+                "e12",
+                "e11",
+                "e10",
+                "e9",
+                "f16",
+                "f15",
+                "f14",
+                "f13",
+                "f12",
+                "f11",
+                "g21",
+                "g20",
+                "g19",
+                "g18",
+                "g17",
+                "g16",
+                "g15",
+                "g14",
+                "h15",
+                "h14",
+                "h13",
+                "h12",
+                "h11",
+                "h10",
+                "i14",
+                "i13",
+                "i12",
+                "i11",
+                "i10",
+                "i9",
+                "j9",
+                "j8",
+                "j7",
+                "j6",
+                "k7",
+                "k6",
+                "k5",
+                "l3"
+              ],
+              "at": "middle",
+              "dur": 0.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "b2",
+                "c6",
+                "c5",
+                "d11",
+                "d10",
+                "d9",
+                "d8",
+                "e13",
+                "e12",
+                "e11",
+                "e10",
+                "e9",
+                "f16",
+                "f15",
+                "f14",
+                "f13",
+                "f12",
+                "f11",
+                "g21",
+                "g20",
+                "g19",
+                "g18",
+                "g17",
+                "g16",
+                "g15",
+                "g14",
+                "h15",
+                "h14",
+                "h13",
+                "h12",
+                "h11",
+                "h10",
+                "i14",
+                "i13",
+                "i12",
+                "i11",
+                "i10",
+                "i9",
+                "j9",
+                "j8",
+                "j7",
+                "j6",
+                "k7",
+                "k6",
+                "k5",
+                "l3"
+              ],
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "middle",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z5",
+                "n2": "z3",
+                "n3": "z1",
+                "n4": "z7",
+                "u1": "z2",
+                "u2": "z8",
+                "u3": "z6",
+                "u4": "z4"
+              },
+              "at": "turn",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "c4",
+                "c3",
+                "d7",
+                "d6",
+                "d5",
+                "d4",
+                "e8",
+                "e7",
+                "e6",
+                "e5",
+                "e4",
+                "f10",
+                "f9",
+                "f8",
+                "f7",
+                "f6",
+                "f5",
+                "g13",
+                "g12",
+                "g11",
+                "g10",
+                "g9",
+                "g8",
+                "g7",
+                "g6",
+                "h9",
+                "h8",
+                "h7",
+                "h6",
+                "h5",
+                "i8",
+                "i7",
+                "i6",
+                "i5",
+                "i4",
+                "j5",
+                "j4",
+                "j3",
+                "k4",
+                "k3",
+                "l2",
+                "m2"
+              ],
+              "at": "turn",
+              "dur": 0.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "a2",
+                "c4",
+                "c3",
+                "d7",
+                "d6",
+                "d5",
+                "d4",
+                "e8",
+                "e7",
+                "e6",
+                "e5",
+                "e4",
+                "f10",
+                "f9",
+                "f8",
+                "f7",
+                "f6",
+                "f5",
+                "g13",
+                "g12",
+                "g11",
+                "g10",
+                "g9",
+                "g8",
+                "g7",
+                "g6",
+                "h9",
+                "h8",
+                "h7",
+                "h6",
+                "h5",
+                "i8",
+                "i7",
+                "i6",
+                "i5",
+                "i4",
+                "j5",
+                "j4",
+                "j3",
+                "k4",
+                "k3",
+                "l2",
+                "m2"
+              ],
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "turn",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z6",
+                "n2": "z8",
+                "n3": "z4",
+                "n4": "z2",
+                "u1": "z3",
+                "u2": "z7",
+                "u3": "z1",
+                "u4": "z5"
+              },
+              "at": "then",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "b1",
+                "c2",
+                "c1",
+                "d3",
+                "d2",
+                "d1",
+                "e3",
+                "e2",
+                "e1",
+                "f4",
+                "f3",
+                "f2",
+                "f1",
+                "g5",
+                "g4",
+                "g3",
+                "g2",
+                "g1",
+                "h4",
+                "h3",
+                "h2",
+                "h1",
+                "i3",
+                "i2",
+                "i1",
+                "j2",
+                "j1",
+                "k2",
+                "k1",
+                "l1",
+                "m1"
+              ],
+              "at": "then",
+              "dur": 0.4
+            },
+            {
+              "do": "slide",
+              "target": [
+                "a1",
+                "b1",
+                "c2",
+                "c1",
+                "d3",
+                "d2",
+                "d1",
+                "e3",
+                "e2",
+                "e1",
+                "f4",
+                "f3",
+                "f2",
+                "f1",
+                "g5",
+                "g4",
+                "g3",
+                "g2",
+                "g1",
+                "h4",
+                "h3",
+                "h2",
+                "h1",
+                "i3",
+                "i2",
+                "i1",
+                "j2",
+                "j1",
+                "k2",
+                "k1",
+                "l1",
+                "m1"
+              ],
+              "by": [
+                0,
+                -1.5
+              ],
+              "at": "then",
+              "dur": 0.9
+            },
+            {
+              "do": "show",
+              "target": "hillname",
+              "at": "hill"
+            },
+            {
+              "do": "text",
+              "text": "The hill: chance alone.",
+              "at": "hill"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the real labels back. The real difference, six, is at the edge of the hill.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Real difference: $6$ points. Cutoff: $5\\%$. Test: do the groups differ?"
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z1",
+                "n2": "z2",
+                "n3": "z3",
+                "n4": "z4",
+                "u1": "z5",
+                "u2": "z6",
+                "u3": "z7",
+                "u4": "z8"
+              },
+              "at": "put",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "N0",
+                "U0"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "draw",
+              "target": "real",
+              "at": "six",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "realname",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How often did chance get that far? Count both ends: six the other way is just as big. Six or more: two dots. Negative six or less: three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "both"
+            },
+            {
+              "do": "show",
+              "target": "mirrorname",
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": [
+                "w",
+                "two"
+              ],
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": [
+                "v",
+                "three"
+              ],
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five percent of two hundred is ten dots. Chance filled only five.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Ha",
+                "Hb",
+                "Hc",
+                "Hd",
+                "He",
+                "Hf",
+                "Hg",
+                "Hh",
+                "Ca",
+                "Cb",
+                "Cc",
+                "Cd",
+                "Ce",
+                "Cf",
+                "Cg",
+                "Ch",
+                "scores",
+                "n",
+                "u",
+                "keyN",
+                "keyU",
+                "nameN",
+                "nameU",
+                "N0",
+                "U0"
+              ],
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "tray",
+                "trayname"
+              ],
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "used",
+              "at": "filled"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is two and a half percent, less than five, so the difference is significant. Chance rarely does this: the guide probably helped.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{2+3}{200}=2.5\\%",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "2.5\\%<5\\%",
+              "at": "less"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Significant}",
+              "at": "significant"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "v",
+                "w"
+              ],
+              "at": "Chance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.1,
+          -2.1,
+          7.1,
+          8.3
+        ],
+        "points": {
+          "b0": [
+            -6.42,
+            0.2
+          ],
+          "b1": [
+            -5.42,
+            0.4
+          ],
+          "b2": [
+            -4.42,
+            1.6
+          ],
+          "b3": [
+            -3.42,
+            2.6
+          ],
+          "b4": [
+            -2.42,
+            5
+          ],
+          "b5": [
+            -1.42,
+            6.6
+          ],
+          "b6": [
+            -0.42,
+            7
+          ],
+          "b7": [
+            0.58,
+            7
+          ],
+          "b8": [
+            1.58,
+            4.6
+          ],
+          "b9": [
+            2.58,
+            2.8
+          ],
+          "b10": [
+            3.58,
+            1.4
+          ],
+          "b11": [
+            4.58,
+            0.4
+          ],
+          "b12": [
+            5.58,
+            0.4
+          ],
+          "t0": [
+            -6,
+            0.2
+          ],
+          "t1": [
+            -5,
+            0.4
+          ],
+          "t2": [
+            -4,
+            1.6
+          ],
+          "t3": [
+            -3,
+            2.6
+          ],
+          "t4": [
+            -2,
+            5
+          ],
+          "t5": [
+            -1,
+            6.6
+          ],
+          "t6": [
+            0,
+            7
+          ],
+          "t7": [
+            1,
+            7
+          ],
+          "t8": [
+            2,
+            4.6
+          ],
+          "t9": [
+            3,
+            2.8
+          ],
+          "t10": [
+            4,
+            1.4
+          ],
+          "t11": [
+            5,
+            0.4
+          ],
+          "t12": [
+            6,
+            0.4
+          ],
+          "l0": [
+            -6.42,
+            0
+          ],
+          "l1": [
+            -5.42,
+            0
+          ],
+          "l2": [
+            -4.42,
+            0
+          ],
+          "l3": [
+            -3.42,
+            0
+          ],
+          "l4": [
+            -2.42,
+            0
+          ],
+          "l5": [
+            -1.42,
+            0
+          ],
+          "l6": [
+            -0.42,
+            0
+          ],
+          "l7": [
+            0.58,
+            0
+          ],
+          "l8": [
+            1.58,
+            0
+          ],
+          "l9": [
+            2.58,
+            0
+          ],
+          "l10": [
+            3.58,
+            0
+          ],
+          "l11": [
+            4.58,
+            0
+          ],
+          "l12": [
+            5.58,
+            0
+          ],
+          "r0": [
+            -5.58,
+            0
+          ],
+          "r1": [
+            -4.58,
+            0
+          ],
+          "r2": [
+            -3.58,
+            0
+          ],
+          "r3": [
+            -2.58,
+            0
+          ],
+          "r4": [
+            -1.58,
+            0
+          ],
+          "r5": [
+            -0.58,
+            0
+          ],
+          "r6": [
+            0.42,
+            0
+          ],
+          "r7": [
+            1.42,
+            0
+          ],
+          "r8": [
+            2.42,
+            0
+          ],
+          "r9": [
+            3.42,
+            0
+          ],
+          "r10": [
+            4.42,
+            0
+          ],
+          "r11": [
+            5.42,
+            0
+          ],
+          "r12": [
+            6.42,
+            0
+          ],
+          "e0": [
+            -5.58,
+            0.2
+          ],
+          "e1": [
+            -4.58,
+            0.4
+          ],
+          "e2": [
+            -3.58,
+            1.6
+          ],
+          "e3": [
+            -2.58,
+            2.6
+          ],
+          "e4": [
+            -1.58,
+            5
+          ],
+          "e5": [
+            -0.58,
+            6.6
+          ],
+          "e6": [
+            0.42,
+            7
+          ],
+          "e7": [
+            1.42,
+            7
+          ],
+          "e8": [
+            2.42,
+            4.6
+          ],
+          "e9": [
+            3.42,
+            2.8
+          ],
+          "e10": [
+            4.42,
+            1.4
+          ],
+          "e11": [
+            5.42,
+            0.4
+          ],
+          "e12": [
+            6.42,
+            0.4
+          ],
+          "ax": [
+            0,
+            -1.55
+          ],
+          "ra": [
+            3,
+            6.4
+          ],
+          "rb": [
+            3,
+            4.75
+          ],
+          "qr": [
+            5.5,
+            3.9
+          ],
+          "sr": [
+            5.4,
+            5.1
+          ],
+          "sl": [
+            -5.1,
+            5.4
+          ],
+          "ql": [
+            -5.2,
+            4.2
+          ],
+          "all": [
+            -4.9,
+            6.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -6.7,
+              6.7
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "ink"
+          },
+          {
+            "id": "axname",
+            "label": "\\text{difference: new mean} - \\text{usual mean}",
+            "at": "ax",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "B0",
+            "poly": [
+              "l0",
+              "r0",
+              "e0",
+              "b0"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "l1",
+              "r1",
+              "e1",
+              "b1"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B2",
+            "poly": [
+              "l2",
+              "r2",
+              "e2",
+              "b2"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B3",
+            "poly": [
+              "l3",
+              "r3",
+              "e3",
+              "b3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B4",
+            "poly": [
+              "l4",
+              "r4",
+              "e4",
+              "b4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B5",
+            "poly": [
+              "l5",
+              "r5",
+              "e5",
+              "b5"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B6",
+            "poly": [
+              "l6",
+              "r6",
+              "e6",
+              "b6"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B7",
+            "poly": [
+              "l7",
+              "r7",
+              "e7",
+              "b7"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B8",
+            "poly": [
+              "l8",
+              "r8",
+              "e8",
+              "b8"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B9",
+            "poly": [
+              "l9",
+              "r9",
+              "e9",
+              "b9"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B10",
+            "poly": [
+              "l10",
+              "r10",
+              "e10",
+              "b10"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B11",
+            "poly": [
+              "l11",
+              "r11",
+              "e11",
+              "b11"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "B12",
+            "poly": [
+              "l12",
+              "r12",
+              "e12",
+              "b12"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "W0",
+            "poly": [
+              "l0",
+              "r0",
+              "e0",
+              "b0"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "low"
+          },
+          {
+            "id": "W1",
+            "poly": [
+              "l1",
+              "r1",
+              "e1",
+              "b1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "low"
+          },
+          {
+            "id": "W2",
+            "poly": [
+              "l2",
+              "r2",
+              "e2",
+              "b2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "low"
+          },
+          {
+            "id": "W3",
+            "poly": [
+              "l3",
+              "r3",
+              "e3",
+              "b3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "low"
+          },
+          {
+            "id": "W9",
+            "poly": [
+              "l9",
+              "r9",
+              "e9",
+              "b9"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "high"
+          },
+          {
+            "id": "W10",
+            "poly": [
+              "l10",
+              "r10",
+              "e10",
+              "b10"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "high"
+          },
+          {
+            "id": "W11",
+            "poly": [
+              "l11",
+              "r11",
+              "e11",
+              "b11"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "high"
+          },
+          {
+            "id": "W12",
+            "poly": [
+              "l12",
+              "r12",
+              "e12",
+              "b12"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4,
+            "group": "high"
+          },
+          {
+            "id": "L0",
+            "label": "1",
+            "at": "t0",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L1",
+            "label": "2",
+            "at": "t1",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L2",
+            "label": "8",
+            "at": "t2",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L3",
+            "label": "13",
+            "at": "t3",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L4",
+            "label": "25",
+            "at": "t4",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L5",
+            "label": "33",
+            "at": "t5",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L6",
+            "label": "35",
+            "at": "t6",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L7",
+            "label": "35",
+            "at": "t7",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L8",
+            "label": "23",
+            "at": "t8",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L9",
+            "label": "14",
+            "at": "t9",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L10",
+            "label": "7",
+            "at": "t10",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L11",
+            "label": "2",
+            "at": "t11",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "L12",
+            "label": "2",
+            "at": "t12",
+            "dir": "n",
+            "size": "m",
+            "group": "counts"
+          },
+          {
+            "id": "real",
+            "vector": [
+              "ra",
+              "rb"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "realname",
+            "label": "\\text{real: }3",
+            "at": "ra",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "allname",
+            "label": "\\text{200 shuffles}",
+            "at": "all",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "addR",
+            "label": "14+7+2+2",
+            "at": "sr",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "addL",
+            "label": "13+8+2+1",
+            "at": "sl",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "sumR",
+            "label": "25",
+            "at": "qr",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "sumL",
+            "label": "24",
+            "at": "ql",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same test for another guide. Each bar counts shuffles, two hundred in all. The real difference is only three points.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Real difference: $3$ points. Cutoff: $5\\%$. Test: do the groups differ?"
+            },
+            {
+              "do": "show",
+              "target": "counts",
+              "at": "counts"
+            },
+            {
+              "do": "show",
+              "target": "allname",
+              "at": "hundred"
+            },
+            {
+              "do": "highlight",
+              "target": "allname",
+              "at": "hundred",
+              "until": "real"
+            },
+            {
+              "do": "draw",
+              "target": "real",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "realname",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test whether the groups differ, count both sides. From three up: fourteen, seven, two, and two make twenty-five. From negative three down: thirteen, eight, two, and one make twenty-four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "B0",
+                "B1",
+                "B2",
+                "B3",
+                "B9",
+                "B10",
+                "B11",
+                "B12"
+              ],
+              "at": "both",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B9",
+                "L9"
+              ],
+              "at": "three",
+              "until": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "W9",
+              "at": "fourteen"
+            },
+            {
+              "do": "show",
+              "target": "W10",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "W11",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "W12",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "addR",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": "sumR",
+              "at": "twenty-five"
+            },
+            {
+              "do": "show",
+              "target": "W3",
+              "at": "thirteen"
+            },
+            {
+              "do": "show",
+              "target": "W2",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "W1",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "W0",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "addL",
+              "at": "make",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "sumL",
+              "at": "twenty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forty-nine of two hundred is twenty-four and a half percent, well over five: not significant. Chance could explain it.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\frac{25+24}{200}=24.5\\%",
+              "at": "Forty-nine"
+            },
+            {
+              "do": "write",
+              "tex": "24.5\\%>5\\%",
+              "at": "over"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Not significant}",
+              "at": "significant"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To test only whether the new guide scored higher, count only the high side. Twenty-five of two hundred is twelve and a half percent: still not significant.",
+          "pause": 2.09,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Real difference: $3$ points. Cutoff: $5\\%$. Test: did the new guide score higher?"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "low",
+                "sumL",
+                "addL"
+              ],
+              "at": "higher"
+            },
+            {
+              "do": "highlight",
+              "target": "high",
+              "at": "high"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{25}{200}=12.5\\%",
+              "at": "Twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "12.5\\%>5\\%",
+              "at": "Still"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Not significant}",
+              "at": "significant"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.1,
+          -2,
+          7.1,
+          10.3
+        ],
+        "points": {
+          "ha": [
+            -5.775,
+            8.5
+          ],
+          "hb": [
+            -4.125,
+            8.5
+          ],
+          "hc": [
+            -2.475,
+            8.5
+          ],
+          "hd": [
+            -0.825,
+            8.5
+          ],
+          "he": [
+            0.825,
+            8.5
+          ],
+          "hf": [
+            2.475,
+            8.5
+          ],
+          "hg": [
+            4.125,
+            8.5
+          ],
+          "hh": [
+            5.775,
+            8.5
+          ],
+          "sa": [
+            -5.775,
+            7.55
+          ],
+          "sb": [
+            -4.125,
+            7.55
+          ],
+          "sc": [
+            -2.475,
+            7.55
+          ],
+          "sd": [
+            -0.825,
+            7.55
+          ],
+          "se": [
+            0.825,
+            7.55
+          ],
+          "sf": [
+            2.475,
+            7.55
+          ],
+          "sg": [
+            4.125,
+            7.55
+          ],
+          "sh": [
+            5.775,
+            7.55
+          ],
+          "z1": [
+            -5.775,
+            6.35
+          ],
+          "z2": [
+            -4.125,
+            6.35
+          ],
+          "z3": [
+            -2.475,
+            6.35
+          ],
+          "z4": [
+            -0.825,
+            6.35
+          ],
+          "z5": [
+            0.825,
+            6.35
+          ],
+          "z6": [
+            2.475,
+            6.35
+          ],
+          "z7": [
+            4.125,
+            6.35
+          ],
+          "z8": [
+            5.775,
+            6.35
+          ],
+          "bn": [
+            -6.6,
+            6.8
+          ],
+          "kn": [
+            -6.5,
+            10.15
+          ],
+          "ku": [
+            0.2,
+            10.15
+          ],
+          "nn": [
+            -5.5,
+            9.7
+          ],
+          "nu": [
+            1.2,
+            9.7
+          ],
+          "mn": [
+            -3.45,
+            9.7
+          ],
+          "mu": [
+            3.75,
+            9.7
+          ],
+          "ax": [
+            0,
+            -1.55
+          ],
+          "pa": [
+            -6.465,
+            0.41
+          ],
+          "pb": [
+            -5.465,
+            0.41
+          ],
+          "pc": [
+            -4.465,
+            1.34
+          ],
+          "pd": [
+            -3.465,
+            1.96
+          ],
+          "pe": [
+            -2.465,
+            2.58
+          ],
+          "pf": [
+            -1.465,
+            2.89
+          ],
+          "pg": [
+            -0.465,
+            3.82
+          ],
+          "ph": [
+            0.535,
+            2.89
+          ],
+          "pi": [
+            1.535,
+            2.58
+          ],
+          "pj": [
+            2.535,
+            1.96
+          ],
+          "pk": [
+            3.535,
+            1.34
+          ],
+          "pl": [
+            4.535,
+            0.41
+          ],
+          "pm": [
+            5.535,
+            0.41
+          ],
+          "rt": [
+            6,
+            3.1
+          ],
+          "rb": [
+            6,
+            0.65
+          ],
+          "hill": [
+            0,
+            4.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -6.7,
+              6.7
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "ink"
+          },
+          {
+            "id": "axname",
+            "label": "\\text{difference: new mean} - \\text{usual mean}",
+            "at": "ax",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Ha",
+            "circle": "ha",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hb",
+            "circle": "hb",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hc",
+            "circle": "hc",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hd",
+            "circle": "hd",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "He",
+            "circle": "he",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hf",
+            "circle": "hf",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hg",
+            "circle": "hg",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Hh",
+            "circle": "hh",
+            "r": 0.4,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ca",
+            "circle": "sa",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cb",
+            "circle": "sb",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cc",
+            "circle": "sc",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cd",
+            "circle": "sd",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ce",
+            "circle": "se",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cf",
+            "circle": "sf",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Cg",
+            "circle": "sg",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Ch",
+            "circle": "sh",
+            "r": 0.68,
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "Sa",
+            "label": "18",
+            "at": "sa",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sb",
+            "label": "16",
+            "at": "sb",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sc",
+            "label": "16",
+            "at": "sc",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sd",
+            "label": "14",
+            "at": "sd",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Se",
+            "label": "12",
+            "at": "se",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sf",
+            "label": "10",
+            "at": "sf",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sg",
+            "label": "10",
+            "at": "sg",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Sh",
+            "label": "8",
+            "at": "sh",
+            "dir": "c",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "band",
+            "grid": [
+              8,
+              1
+            ],
+            "at": "bn",
+            "size": [
+              1.65,
+              0.9
+            ]
+          },
+          {
+            "id": "n",
+            "counters": "band",
+            "n": 4,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "u",
+            "counters": "band",
+            "n": 4,
+            "from": 5,
+            "ink": "blue",
+            "shape": "square",
+            "start": true
+          },
+          {
+            "id": "KN",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "kn",
+            "size": 0.9
+          },
+          {
+            "id": "KU",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "ku",
+            "size": 0.9
+          },
+          {
+            "id": "keyN",
+            "counters": "KN",
+            "n": 1,
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "keyU",
+            "counters": "KU",
+            "n": 1,
+            "ink": "blue",
+            "shape": "square",
+            "start": true
+          },
+          {
+            "id": "nameN",
+            "label": "\\text{New:}",
+            "at": "nn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nameU",
+            "label": "\\text{Usual:}",
+            "at": "nu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "N0",
+            "label": "\\text{mean }16",
+            "at": "mn",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "U0",
+            "label": "\\text{mean }10",
+            "at": "mu",
+            "dir": "e",
+            "far": 0,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "Ga",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pa",
+            "size": 0.31
+          },
+          {
+            "id": "Gb",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pb",
+            "size": 0.31
+          },
+          {
+            "id": "Gc",
+            "grid": [
+              3,
+              4
+            ],
+            "at": "pc",
+            "size": 0.31
+          },
+          {
+            "id": "Gd",
+            "grid": [
+              3,
+              6
+            ],
+            "at": "pd",
+            "size": 0.31
+          },
+          {
+            "id": "Ge",
+            "grid": [
+              3,
+              8
+            ],
+            "at": "pe",
+            "size": 0.31
+          },
+          {
+            "id": "Gf",
+            "grid": [
+              3,
+              9
+            ],
+            "at": "pf",
+            "size": 0.31
+          },
+          {
+            "id": "Gg",
+            "grid": [
+              3,
+              12
+            ],
+            "at": "pg",
+            "size": 0.31
+          },
+          {
+            "id": "Gh",
+            "grid": [
+              3,
+              9
+            ],
+            "at": "ph",
+            "size": 0.31
+          },
+          {
+            "id": "Gi",
+            "grid": [
+              3,
+              8
+            ],
+            "at": "pi",
+            "size": 0.31
+          },
+          {
+            "id": "Gj",
+            "grid": [
+              3,
+              6
+            ],
+            "at": "pj",
+            "size": 0.31
+          },
+          {
+            "id": "Gk",
+            "grid": [
+              3,
+              4
+            ],
+            "at": "pk",
+            "size": 0.31
+          },
+          {
+            "id": "Gl",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pl",
+            "size": 0.31
+          },
+          {
+            "id": "Gm",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "pm",
+            "size": 0.31
+          },
+          {
+            "id": "a",
+            "counters": "Ga",
+            "n": 3,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "b",
+            "counters": "Gb",
+            "n": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "c",
+            "counters": "Gc",
+            "n": 10,
+            "from": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "d",
+            "counters": "Gd",
+            "n": 18,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "e",
+            "counters": "Ge",
+            "n": 22,
+            "from": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "f",
+            "counters": "Gf",
+            "n": 27,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "g",
+            "counters": "Gg",
+            "n": 35,
+            "from": 2,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "h",
+            "counters": "Gh",
+            "n": 25,
+            "from": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "i",
+            "counters": "Gi",
+            "n": 24,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "j",
+            "counters": "Gj",
+            "n": 16,
+            "from": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "k",
+            "counters": "Gk",
+            "n": 12,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "l",
+            "counters": "Gl",
+            "n": 3,
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "m",
+            "counters": "Gm",
+            "n": 2,
+            "from": 2,
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "real",
+            "vector": [
+              "rt",
+              "rb"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "realname",
+            "label": "\\text{real: }6",
+            "at": "rt",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "hillname",
+            "label": "\\text{200 shuffles}",
+            "at": "hill",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Shuffle the labels to see what chance alone can do. If it gets as far as the real difference less than five percent of the time, that is significant. Otherwise, chance could explain it.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z5",
+                "n2": "z1",
+                "n3": "z6",
+                "n4": "z2",
+                "u1": "z3",
+                "u2": "z7",
+                "u3": "z8",
+                "u4": "z4"
+              },
+              "at": "shuffle",
+              "dur": 1.4
+            },
+            {
+              "do": "text",
+              "text": "Shuffle the labels to see what chance alone can do.",
+              "at": "shuffle"
+            },
+            {
+              "do": "move",
+              "points": {
+                "n1": "z1",
+                "n2": "z2",
+                "n3": "z3",
+                "n4": "z4",
+                "u1": "z5",
+                "u2": "z6",
+                "u3": "z7",
+                "u4": "z8"
+              },
+              "at": "far",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "N0",
+                "U0"
+              ],
+              "at": "real"
+            },
+            {
+              "do": "draw",
+              "target": "real",
+              "at": "real",
+              "dur": 0.8
+            },
+            {
+              "do": "show",
+              "target": "realname",
+              "at": "real"
+            },
+            {
+              "do": "text",
+              "text": "Chance gets as far as the real difference less than $5\\%$ of the time: significant.",
+              "at": "less"
+            },
+            {
+              "do": "text",
+              "text": "If not, chance could explain it.",
+              "at": "Otherwise"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,482 @@
+{
+  "id": "report-flaw-critique--micro",
+  "title": "Find the flaw in a report",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [0.2, 0.4, 9.8, 9.0],
+        "points": {
+          "G": [0.5, 7.4],
+          "popAt": [5, 8.1],
+          "samAt": [5, 1.3],
+          "a1": { "cell": ["crowd", 4] }, "a2": { "cell": ["crowd", 12] }, "a3": { "cell": ["crowd", 19] }, "a4": { "cell": ["crowd", 26] },
+          "a5": { "cell": ["crowd", 35] }, "a6": { "cell": ["crowd", 41] }, "a7": { "cell": ["crowd", 48] }, "a8": { "cell": ["crowd", 57] },
+          "b1": { "cell": ["crowd", 2] }, "b2": { "cell": ["crowd", 9] }, "b3": { "cell": ["crowd", 17] }, "b4": { "cell": ["crowd", 23] },
+          "b5": { "cell": ["crowd", 30] }, "b6": { "cell": ["crowd", 36] }, "b7": { "cell": ["crowd", 44] }, "b8": { "cell": ["crowd", 55] }
+        },
+        "parts": [
+          { "id": "crowd", "grid": [10, 6], "at": "G", "size": 0.9, "ink": "muted", "w": 1 },
+          { "id": "all", "counters": "crowd", "n": 60, "ink": "wood", "start": true },
+          { "id": "da1", "dot": "a1", "r": 32, "ink": "accent", "group": "sa1" },
+          { "id": "da2", "dot": "a2", "r": 32, "ink": "accent", "group": "sa2" },
+          { "id": "da3", "dot": "a3", "r": 32, "ink": "accent", "group": "sa3" },
+          { "id": "da4", "dot": "a4", "r": 32, "ink": "accent", "group": "sa1" },
+          { "id": "da5", "dot": "a5", "r": 32, "ink": "accent", "group": "sa2" },
+          { "id": "da6", "dot": "a6", "r": 32, "ink": "accent", "group": "sa3" },
+          { "id": "da7", "dot": "a7", "r": 32, "ink": "accent", "group": "sa1" },
+          { "id": "da8", "dot": "a8", "r": 32, "ink": "accent", "group": "sa2" },
+          { "id": "db1", "dot": "b1", "r": 32, "ink": "accent", "group": "sb1" },
+          { "id": "db2", "dot": "b2", "r": 32, "ink": "accent", "group": "sb2" },
+          { "id": "db3", "dot": "b3", "r": 32, "ink": "accent", "group": "sb3" },
+          { "id": "db4", "dot": "b4", "r": 32, "ink": "accent", "group": "sb2" },
+          { "id": "db5", "dot": "b5", "r": 32, "ink": "accent", "group": "sb1" },
+          { "id": "db6", "dot": "b6", "r": 32, "ink": "accent", "group": "sb3" },
+          { "id": "db7", "dot": "b7", "r": 32, "ink": "accent", "group": "sb2" },
+          { "id": "db8", "dot": "b8", "r": 32, "ink": "accent", "group": "sb1" },
+          { "id": "popL", "label": "\\text{population: all the parents}", "at": "popAt", "dir": "c", "size": "m" },
+          { "id": "samL", "label": "\\text{sample: the parents asked}", "at": "samAt", "dir": "c", "size": "m", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A survey asks a few people, then makes a claim about everyone. Here is how to check one.",
+          "pause": 0.2,
+          "do": [
+            { "do": "header", "text": "Find the flaws in a survey report" },
+            { "do": "show", "target": "sa1", "at": "asks" },
+            { "do": "show", "target": "sa2", "at": "few" },
+            { "do": "show", "target": "sa3", "at": "people" },
+            { "do": "text", "text": "Ask a few. Make a claim about everyone.", "at": "claim" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The population is all the parents in a district. The few who are asked are the sample.",
+          "pause": 0.3,
+          "do": [
+            { "do": "show", "target": "popL", "at": "population" },
+            { "do": "highlight", "target": "popL", "at": "population", "until": "few" },
+            { "do": "show", "target": "samL", "at": "sample" },
+            { "do": "highlight", "target": ["sa1", "sa2", "sa3"], "at": "asked" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pick the names at random, and every parent has the same chance. That sample can stand for the whole group.",
+          "pause": 0.4,
+          "do": [
+            { "do": "hide", "target": ["sa1", "sa2", "sa3"], "at": "Pick" },
+            { "do": "show", "target": "sb1", "at": "names" },
+            { "do": "show", "target": "sb2", "at": "random" },
+            { "do": "show", "target": "sb3", "at": "every" },
+            { "do": "text", "text": "Random sample: every parent has the same chance.", "at": "same" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0.3, 0.2, 9.7, 9.2],
+        "points": {
+          "head": [5, 8.8], "sub": [5, 8.15],
+          "AB": [1.8, 1.2], "AT": [1.8, 7.1], "BR": [9.4, 1.2],
+          "L1b": [2.5, 1.2], "L2b": [5.1, 1.2], "L1c": [2.5, 1.2], "L2c": [5.1, 1.2], "L1t": [2.5, 6.747], "L2t": [5.1, 6.747],
+          "E1b": [6.1, 1.2], "E2b": [8.7, 1.2], "E1c": [6.1, 1.2], "E2c": [8.7, 1.2], "E1t": [6.1, 3.049], "E2t": [8.7, 3.049],
+          "Lv": [3.8, 6.747], "Ev": [7.4, 3.049],
+          "Ln": [3.8, 1.2], "En": [7.4, 1.2],
+          "t46": [1.8, 1.2], "r46": [9.4, 1.2],
+          "t48": [1.8, 3.049], "r48": [9.4, 3.049],
+          "t50": [1.8, 4.898], "r50": [9.4, 4.898],
+          "t52": [1.8, 6.747], "r52": [9.4, 6.747],
+          "z0": [1.8, 1.2], "z20": [1.8, 3.333], "tag3": [3.8, 3.97], "tag1": [3.8, 3.65]
+        },
+        "parts": [
+          { "id": "g48", "seg": ["t48", "r48"], "ink": "muted", "w": 1.5, "start": true, "group": "old" },
+          { "id": "g50", "seg": ["t50", "r50"], "ink": "muted", "w": 1.5, "start": true, "group": "old" },
+          { "id": "g52", "seg": ["t52", "r52"], "ink": "muted", "w": 1.5, "start": true, "group": "old" },
+          { "id": "laterLow", "poly": ["L1b", "L2b", "L2c", "L1c"], "fill": "gold-fill", "ink": "gold", "w": 4, "group": "low" },
+          { "id": "earlierLow", "poly": ["E1b", "E2b", "E2c", "E1c"], "fill": "gold-fill", "ink": "gold", "w": 4, "group": "low" },
+          { "id": "later", "poly": ["L1c", "L2c", "L2t", "L1t"], "fill": "accent-fill", "ink": "accent", "w": 5, "start": true },
+          { "id": "earlier", "poly": ["E1c", "E2c", "E2t", "E1t"], "fill": "warm-fill", "ink": "warm", "w": 5, "start": true },
+          { "id": "cut", "seg": ["t46", "r46"], "ink": "ink", "w": 4, "dash": true },
+          { "id": "yax", "seg": ["AB", "AT"], "ink": "ink", "w": 4, "start": true },
+          { "id": "xax", "seg": ["AB", "BR"], "ink": "ink", "w": 4, "start": true },
+          { "id": "n46", "label": "46\\%", "at": "t46", "dir": "w", "size": "s", "start": true, "flies": true },
+          { "id": "n48", "label": "48\\%", "at": "t48", "dir": "w", "size": "s", "ink": "muted", "start": true, "flies": true, "group": "oldN" },
+          { "id": "n50", "label": "50\\%", "at": "t50", "dir": "w", "size": "s", "ink": "muted", "start": true, "flies": true, "group": "oldN" },
+          { "id": "n52", "label": "52\\%", "at": "t52", "dir": "w", "size": "s", "ink": "muted", "start": true, "flies": true, "group": "oldN" },
+          { "id": "n0", "label": "0\\%", "at": "z0", "dir": "w", "size": "s", "group": "newN" },
+          { "id": "n20", "label": "20\\%", "at": "z20", "dir": "w", "size": "s", "ink": "muted", "group": "newN" },
+          { "id": "edge1", "seg": ["L1c", "L2c"], "ink": "gold", "w": 14, "group": "edge" },
+          { "id": "edge2", "seg": ["E1c", "E2c"], "ink": "gold", "w": 14, "group": "edge" },
+          { "id": "x3", "label": "3\\times", "at": "tag3", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "x1", "label": "1.08\\times", "at": "tag1", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "lv", "label": "52\\%", "at": "Lv", "dir": "n", "far": 0.4, "size": "m", "ink": "accent", "start": true },
+          { "id": "ev", "label": "48\\%", "at": "Ev", "dir": "n", "far": 0.4, "size": "m", "ink": "warm", "start": true, "flies": true },
+          { "id": "ln", "label": "\\text{Later start}", "at": "Ln", "dir": "s", "far": 0.6, "size": "s", "start": true },
+          { "id": "en", "label": "\\text{Earlier start}", "at": "En", "dir": "s", "far": 0.6, "size": "s", "start": true },
+          { "id": "headline", "label": "\\textbf{Most parents prefer the later start}", "at": "head", "dir": "c", "size": "s", "start": true },
+          { "id": "who", "label": "\\text{900 parents, picked at random}", "at": "sub", "dir": "c", "size": "s", "ink": "muted", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Nine hundred parents, picked at random. Headline: most parents prefer the later start. Which two flaws weaken it?",
+          "pause": 0.9,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "900 parents are chosen at random. 52% choose the later start and 48% the earlier. Headline: “Most parents prefer the later start.” Which two flaws weaken the headline?" },
+            { "do": "highlight", "target": "who", "at": "Nine", "until": "Headline" },
+            { "do": "highlight", "target": "headline", "at": "Headline", "until": "later" },
+            { "do": "highlight", "target": ["later", "lv"], "at": "later", "until": "Which" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many times as tall is the left bar?",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": ["later", "earlier"], "at": "tall" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three times. It looks like a landslide.",
+          "pause": 0.5,
+          "do": [
+            { "do": "show", "target": "x3", "at": "Three" },
+            { "do": "highlight", "target": "later", "at": "Three" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Run four checks: who, how many, how shown, how sure.",
+          "pause": 0.3,
+          "do": [
+            { "do": "clear", "at": "shown" },
+            { "do": "header", "text": "Who · How many · Shown · Sure", "keep": true, "at": "shown" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Who was asked? Parents picked at random. How many? Nine hundred, so luck shifts the result only a little.",
+          "pause": 0.3,
+          "do": [
+            { "do": "highlight", "target": "who", "at": "asked", "until": "little" },
+            { "do": "text", "text": "Who? Picked at random $\\ca{\\checkmark}$", "at": "random" },
+            { "do": "text", "text": "How many? 900 $\\ca{\\checkmark}$", "at": "Nine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How shown? The axis, the scale on the left, starts at forty-six percent, not zero. The bottom of each bar is cut off.",
+          "pause": 0.4,
+          "do": [
+            { "do": "highlight", "target": "yax", "at": "axis", "until": "starts" },
+            { "do": "highlight", "target": "n46", "at": "forty-six", "until": "bottom" },
+            { "do": "show", "target": "edge", "at": "bottom" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start the axis at zero, and the missing part comes back.",
+          "pause": 1.2,
+          "do": [
+            { "do": "show", "target": ["low", "cut"], "at": "zero", "dur": 0.3 },
+            { "do": "hide", "target": ["oldN", "x3"], "at": "zero", "dur": 0.3 },
+            {
+              "do": "move", "at": "zero", "dur": 3,
+              "points": {
+                "L1c": [2.5, 6.107], "L2c": [5.1, 6.107], "E1c": [6.1, 6.107], "E2c": [8.7, 6.107],
+                "E1t": [6.1, 6.32], "E2t": [8.7, 6.32], "Ev": [7.4, 6.32],
+                "t46": [1.8, 6.107], "r46": [9.4, 6.107],
+                "t48": [1.8, 6.32], "r48": [9.4, 6.32], "t50": [1.8, 6.533], "r50": [9.4, 6.533]
+              }
+            },
+            { "do": "hide", "target": ["old", "edge"], "at": "back", "dur": 1.2 },
+            { "do": "show", "target": "newN", "at": "back" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now it is only one point zero eight times as tall. No number changed, only the picture. This flaw is a truncated axis: it makes a small lead look huge.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": ["lv", "ev"], "at": "Now", "until": "only" },
+            { "do": "show", "target": "x1", "at": "one" },
+            { "do": "highlight", "target": ["later", "earlier", "laterLow", "earlierLow"], "at": "tall", "until": "flaw" },
+            { "do": "text", "text": "How shown? Truncated axis $\\cw{\\times}$", "at": "truncated" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0.3, 0.6, 9.7, 9.2],
+        "points": {
+          "head": [5, 8.8], "sub": [5, 8.15],
+          "A": [0.7, 2.5], "B": [9.3, 2.5],
+          "p46": [1.28, 2.5], "p50": [3.76, 2.5], "p54": [6.24, 2.5], "p58": [8.72, 2.5],
+          "m50t": [3.76, 7.4], "mRb": [9.3, 2.5], "mRt": [9.3, 7.4],
+          "e": [5, 6.5], "c1": [4.1, 2.5], "c2": [5.9, 2.5], "c3": [5.9, 6.5], "c4": [4.1, 6.5],
+          "b1": [5, 2.5], "b2": [5, 2.5], "b3": [5, 4.6], "b4": [5, 4.6],
+          "w1": [3.14, 2.5], "w2": [3.76, 2.5], "w3": [3.76, 4.6], "w4": [3.14, 4.6],
+          "lo": [3.14, 3.9], "hi": [6.86, 3.9],
+          "v0": [5, 5.05], "vl": [3.14, 5.05], "vr": [6.86, 5.05], "pmAt": [5, 5.65], "mnAt": [4.38, 5.6], "plAt": [5.62, 5.6], "c0": [5, 4.75], "c9": [5, 5.35], "whyAt": [5, 6.85],
+          "notAt": [2.1, 6.85], "mostAt": [6.6, 6.85],
+          "cap": [5, 0.95]
+        },
+        "parts": [
+          { "id": "mostR", "poly": ["p50", "mRb", "mRt", "m50t"], "fill": "accent-fill" },
+          { "id": "bar", "poly": ["c1", "c2", "c3", "c4"], "fill": "accent-fill", "ink": "accent", "w": 5, "start": true },
+          { "id": "band", "poly": ["b1", "b2", "b3", "b4"], "fill": "gold-fill", "ink": "gold", "w": 4 },
+          { "id": "bad", "poly": ["w1", "w2", "w3", "w4"], "fill": "warm-fill", "ink": "warm", "w": 5 },
+          { "id": "half", "seg": ["p50", "m50t"], "ink": "ink", "w": 5, "dash": true },
+          { "id": "line", "seg": ["A", "B"], "ink": "ink", "w": 5, "group": "scale", "ticks": 1, "tickAt": [0.0674, 0.3558, 0.6442, 0.9326] },
+          { "id": "est", "dot": "e", "r": 17, "ink": "accent", "start": true },
+          { "id": "k46", "label": "46\\%", "at": "p46", "dir": "s", "size": "s", "ink": "muted", "far": 0.6, "group": "scale" },
+          { "id": "k50", "label": "50\\%", "at": "p50", "dir": "s", "size": "s", "far": 0.6, "group": "scale" },
+          { "id": "k54", "label": "54\\%", "at": "p54", "dir": "s", "size": "s", "ink": "muted", "far": 0.6, "group": "scale" },
+          { "id": "k58", "label": "58\\%", "at": "p58", "dir": "s", "size": "s", "ink": "muted", "far": 0.6, "group": "scale" },
+          { "id": "estL", "label": "52\\%", "at": "e", "dir": "n", "far": 0.6, "size": "m", "ink": "accent", "start": true, "flies": true },
+          { "id": "vL", "vector": ["v0", "vl"], "ink": "gold", "w": 6 },
+          { "id": "vR", "vector": ["v0", "vr"], "ink": "gold", "w": 6 },
+          { "id": "pmQ", "label": "\\pm\\,?", "at": "pmAt", "dir": "c", "size": "l", "ink": "gold" },
+          { "id": "mid", "seg": ["c0", "c9"], "ink": "gold", "w": 5 },
+          { "id": "mn3", "label": "-3", "at": "mnAt", "dir": "c", "size": "m", "ink": "gold", "group": "pm3" },
+          { "id": "pl3", "label": "+3", "at": "plAt", "dir": "c", "size": "m", "ink": "gold", "group": "pm3" },
+          { "id": "why", "label": "\\tfrac{1}{\\sqrt{900}}=\\tfrac{1}{30}\\approx 3\\text{ points}", "at": "whyAt", "dir": "c", "size": "m", "ink": "gold" },
+          { "id": "loL", "label": "49\\%", "at": "lo", "dir": "w", "far": 0.8, "size": "m" },
+          { "id": "hiL", "label": "55\\%", "at": "hi", "dir": "e", "far": 0.8, "size": "m" },
+          { "id": "notL", "label": "\\text{not most}", "at": "notAt", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "mostL", "label": "\\text{most}", "at": "mostAt", "dir": "c", "size": "m", "ink": "accent" },
+          { "id": "capL", "label": "\\text{percent of all parents for the later start}", "at": "cap", "dir": "c", "size": "s", "ink": "muted", "group": "scale" },
+          { "id": "headline", "label": "\\textbf{Most parents prefer the later start}", "at": "head", "dir": "c", "size": "s", "start": true },
+          { "id": "who", "label": "\\text{900 parents, picked at random}", "at": "sub", "dir": "c", "size": "s", "ink": "muted", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How sure? Fifty-two percent is only an estimate. A margin of error says how far off it could be, and this report gives none.",
+          "pause": 0.3,
+          "do": [
+            { "do": "highlight", "target": ["est", "estL"], "at": "Fifty-two", "until": "only" },
+            { "do": "show", "target": "scale", "at": "only", "dur": 0.6 },
+            { "do": "move", "at": "only", "dur": 1.4, "points": { "e": [5, 2.5], "c3": [5.9, 2.5], "c4": [4.1, 2.5] } },
+            { "do": "hide", "target": "bar", "at": "margin", "dur": 0.3 },
+            { "do": "show", "target": "pmQ", "at": "margin" },
+            { "do": "highlight", "target": "pmQ", "at": "none" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is about one over the square root of the sample size: here, one thirtieth, or about three points each way. So the true percent could be forty-nine or fifty-five.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "why", "at": "square" },
+            { "do": "show", "target": "band", "at": "three", "dur": 0.2 },
+            { "do": "draw", "target": ["vL", "vR", "mid"], "at": "three", "dur": 1.4 },
+            { "do": "move", "at": "three", "dur": 1.4, "points": { "b1": [3.14, 2.5], "b4": [3.14, 4.6], "b2": [6.86, 2.5], "b3": [6.86, 4.6] } },
+            { "do": "hide", "target": "pmQ", "at": "three", "dur": 0.2 },
+            { "do": "show", "target": "pm3", "at": "points" },
+            { "do": "show", "target": "loL", "at": "forty-nine" },
+            { "do": "show", "target": "hiL", "at": "fifty-five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Most means more than fifty. At forty-nine, the headline would be false. This flaw is no margin of error.",
+          "pause": 0.4,
+          "do": [
+            { "do": "hide", "target": "why", "dur": 0.3 },
+            { "do": "draw", "target": "half", "at": "more" },
+            { "do": "show", "target": ["mostR", "mostL"], "at": "more" },
+            { "do": "show", "target": ["bad", "notL"], "at": "forty-nine" },
+            { "do": "highlight", "target": "bad", "at": "forty-nine", "until": "flaw" },
+            { "do": "text", "text": "How sure? No margin of error $\\cw{\\times}$", "at": "margin" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the two flaws are no margin of error and a truncated axis.",
+          "pause": 1.8,
+          "do": [
+            { "do": "answer", "tex": "\\footnotesize\\begin{gathered}\\text{No margin of error}\\\\[-3.5pt]\\text{and truncated axis}\\end{gathered}", "at": "flaws" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0.2, 0.6, 9.8, 9.2],
+        "points": {
+          "head": [5, 8.75], "sub": [5, 8.05],
+          "AB": [1.4, 1.6], "AT": [1.4, 6.5], "BR": [4.5, 1.6],
+          "z0": [1.4, 1.6], "z20": [1.4, 3.1], "z40": [1.4, 4.6], "z60": [1.4, 6.1],
+          "L1": [1.6, 1.6], "L2": [2.8, 1.6], "L3": [2.8, 6.1], "L4": [1.6, 6.1],
+          "E1": [3.15, 1.6], "E2": [4.35, 1.6], "E3": [4.35, 4.6], "E4": [3.15, 4.6],
+          "Lv": [2.2, 6.1], "Ev": [3.75, 4.6], "Ln": [2.2, 1.6], "En": [3.75, 1.6],
+          "G": [5.0, 6.35],
+          "crowdAt": [7.24, 6.8], "keyAt": [7.24, 1.05],
+          "l1": { "cell": ["crowd", 3] }, "l2": { "cell": ["crowd", 8] }, "l3": { "cell": ["crowd", 13] }, "l4": { "cell": ["crowd", 20] }, "l5": { "cell": ["crowd", 26] }, "l6": { "cell": ["crowd", 31] },
+          "l7": { "cell": ["crowd", 39] }, "l8": { "cell": ["crowd", 44] }, "l9": { "cell": ["crowd", 50] }, "l10": { "cell": ["crowd", 62] }, "l11": { "cell": ["crowd", 69] }, "l12": { "cell": ["crowd", 79] },
+          "e1": { "cell": ["crowd", 5] }, "e2": { "cell": ["crowd", 17] }, "e3": { "cell": ["crowd", 23] }, "e4": { "cell": ["crowd", 34] }, "e5": { "cell": ["crowd", 42] }, "e6": { "cell": ["crowd", 55] }, "e7": { "cell": ["crowd", 59] }, "e8": { "cell": ["crowd", 73] }
+        },
+        "parts": [
+          { "id": "crowd", "grid": [8, 10], "at": "G", "size": [0.56, 0.48], "ink": "muted", "w": 1 },
+          { "id": "c", "counters": "crowd", "n": 80, "ink": "wood", "start": true },
+          { "id": "later", "poly": ["L1", "L2", "L3", "L4"], "fill": "accent-fill", "ink": "accent", "w": 5, "start": true },
+          { "id": "earlier", "poly": ["E1", "E2", "E3", "E4"], "fill": "warm-fill", "ink": "warm", "w": 5, "start": true },
+          { "id": "yax", "seg": ["AB", "AT"], "ink": "ink", "w": 4, "start": true },
+          { "id": "xax", "seg": ["AB", "BR"], "ink": "ink", "w": 4, "start": true },
+          { "id": "n0", "label": "0\\%", "at": "z0", "dir": "w", "size": "s", "start": true },
+          { "id": "n20", "label": "20\\%", "at": "z20", "dir": "w", "size": "s", "ink": "muted", "start": true },
+          { "id": "n40", "label": "40\\%", "at": "z40", "dir": "w", "size": "s", "ink": "muted", "start": true },
+          { "id": "n60", "label": "60\\%", "at": "z60", "dir": "w", "size": "s", "ink": "muted", "start": true },
+          { "id": "lv", "label": "60\\%", "at": "Lv", "dir": "n", "size": "m", "ink": "accent", "start": true },
+          { "id": "ev", "label": "40\\%", "at": "Ev", "dir": "n", "size": "m", "ink": "warm", "start": true },
+          { "id": "ln", "label": "\\text{Later}", "at": "Ln", "dir": "s", "size": "s", "start": true },
+          { "id": "en", "label": "\\text{Earlier}", "at": "En", "dir": "s", "size": "s", "start": true },
+          { "id": "dl1", "dot": "l1", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl2", "dot": "l2", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "dl3", "dot": "l3", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl4", "dot": "l4", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "dl5", "dot": "l5", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl6", "dot": "l6", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "dl7", "dot": "l7", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl8", "dot": "l8", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "dl9", "dot": "l9", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl10", "dot": "l10", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "dl11", "dot": "l11", "r": 15, "ink": "accent", "group": "yes" }, { "id": "dl12", "dot": "l12", "r": 15, "ink": "accent", "group": "yes" },
+          { "id": "de1", "dot": "e1", "r": 15, "ink": "warm", "group": "no" }, { "id": "de2", "dot": "e2", "r": 15, "ink": "warm", "group": "no" },
+          { "id": "de3", "dot": "e3", "r": 15, "ink": "warm", "group": "no" }, { "id": "de4", "dot": "e4", "r": 15, "ink": "warm", "group": "no" },
+          { "id": "de5", "dot": "e5", "r": 15, "ink": "warm", "group": "no" }, { "id": "de6", "dot": "e6", "r": 15, "ink": "warm", "group": "no" },
+          { "id": "de7", "dot": "e7", "r": 15, "ink": "warm", "group": "no" }, { "id": "de8", "dot": "e8", "r": 15, "ink": "warm", "group": "no" },
+          { "id": "crowdL", "label": "\\text{all the parents}", "at": "crowdAt", "dir": "c", "size": "s", "start": true },
+          { "id": "keyL", "label": "\\text{still here: never counted}", "at": "keyAt", "dir": "c", "size": "s", "ink": "muted" },
+          { "id": "headline", "label": "\\textbf{Most parents prefer the later start}", "at": "head", "dir": "c", "size": "s", "start": true },
+          { "id": "who", "label": "\\text{1900 website replies, }\\pm 2\\text{ points}", "at": "sub", "dir": "c", "size": "s", "ink": "muted", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Same headline, new report: nineteen hundred website replies. Sixty percent chose the later start, give or take two points. Which flaw weakens it?",
+          "pause": 0.7,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "off": true },
+            { "do": "problem", "text": "1900 parents reply on a website. 60% choose the later start, with a margin of error of $\\pm 2$ points. Headline: “Most parents prefer the later start.” Which flaw weakens the headline?" },
+            { "do": "highlight", "target": "headline", "at": "headline", "until": "report" },
+            { "do": "highlight", "target": "who", "at": "nineteen", "until": "Sixty" },
+            { "do": "highlight", "target": ["later", "lv"], "at": "Sixty", "until": "give" },
+            { "do": "highlight", "target": "who", "at": "give", "until": "Which" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many? Nineteen hundred. How shown? From zero. How sure? A margin is given.",
+          "pause": 0.3,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Who · How many · Shown · Sure" },
+            { "do": "text", "text": "How many? 1900 $\\ca{\\checkmark}$", "at": "Nineteen" },
+            { "do": "highlight", "target": "n0", "at": "zero", "until": "sure" },
+            { "do": "text", "text": "How shown? From 0% $\\ca{\\checkmark}$", "at": "zero" },
+            { "do": "text", "text": "How sure? $\\pm 2$ points $\\ca{\\checkmark}$", "at": "margin" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Who was asked? Nobody was picked at random. These parents chose to reply, and people with strong feelings reply the most. That biases the sample. This flaw is called voluntary response.",
+          "pause": 1.2,
+          "do": [
+            { "do": "highlight", "target": "crowdL", "at": "asked", "until": "These" },
+            { "do": "show", "target": ["yes", "no"], "at": "These" },
+            { "do": "hide", "target": ["c3", "c8", "c13", "c20", "c26", "c31", "c39", "c44", "c50", "c62", "c69", "c79", "c5", "c17", "c23", "c34", "c42", "c55", "c59", "c73"], "at": "These" },
+            {
+              "do": "move", "at": "reply", "dur": 2.2,
+              "points": {
+                "l1": [1.9, 1.975], "l2": [2.5, 1.975], "l3": [1.9, 2.725], "l4": [2.5, 2.725], "l5": [1.9, 3.475], "l6": [2.5, 3.475],
+                "l7": [1.9, 4.225], "l8": [2.5, 4.225], "l9": [1.9, 4.975], "l10": [2.5, 4.975], "l11": [1.9, 5.725], "l12": [2.5, 5.725],
+                "e1": [3.45, 1.975], "e2": [4.05, 1.975], "e3": [3.45, 2.725], "e4": [4.05, 2.725], "e5": [3.45, 3.475], "e6": [4.05, 3.475], "e7": [3.45, 4.225], "e8": [4.05, 4.225]
+              }
+            },
+            { "do": "text", "text": "Who? Whoever replied $\\cw{\\times}$", "at": "strong" },
+            { "do": "answer", "tex": "\\text{Voluntary response}", "at": "voluntary" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The margin of error can't fix that. It measures only the luck of picking at random, and nobody was picked.",
+          "pause": 0.5,
+          "do": [
+            { "do": "highlight", "target": "who", "at": "margin", "until": "measures" },
+            { "do": "show", "target": "keyL", "at": "luck" },
+            { "do": "highlight", "target": ["c", "keyL"], "at": "nobody" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [0.3, 0.2, 9.7, 9.2],
+        "points": {
+          "head": [5, 8.75], "sub": [5, 8.05],
+          "AB": [1.8, 1.2], "AT": [1.8, 7.4], "BR": [9.4, 1.2],
+          "L1b": [2.5, 1.2], "L2b": [5.1, 1.2], "L1t": [2.5, 6.747], "L2t": [5.1, 6.747],
+          "E1b": [6.1, 1.2], "E2b": [8.7, 1.2], "E1t": [6.1, 6.32], "E2t": [8.7, 6.32],
+          "L1i": [2.9, 6.427], "L2i": [4.7, 6.427], "L3i": [4.7, 7.067], "L4i": [2.9, 7.067],
+          "h1": [1.8, 6.533], "h2": [9.4, 6.533], "pmAt": [5.35, 7.05],
+          "Lv": [3.8, 3.8], "Ev": [7.4, 3.8],
+          "Ln": [3.8, 1.2], "En": [7.4, 1.2],
+          "z20": [1.8, 3.333], "z40": [1.8, 5.467]
+        },
+        "parts": [
+          { "id": "later", "poly": ["L1b", "L2b", "L2t", "L1t"], "fill": "accent-fill", "ink": "accent", "w": 5, "start": true },
+          { "id": "earlier", "poly": ["E1b", "E2b", "E2t", "E1t"], "fill": "warm-fill", "ink": "warm", "w": 5, "start": true },
+          { "id": "band", "poly": ["L1i", "L2i", "L3i", "L4i"], "fill": "gold-fill", "ink": "gold", "w": 5 },
+          { "id": "half", "seg": ["h1", "h2"], "ink": "ink", "w": 4, "dash": true },
+          { "id": "yax", "seg": ["AB", "AT"], "ink": "ink", "w": 4, "start": true },
+          { "id": "xax", "seg": ["AB", "BR"], "ink": "ink", "w": 4, "start": true },
+          { "id": "n0", "label": "0\\%", "at": "AB", "dir": "w", "size": "s", "start": true },
+          { "id": "n20", "label": "20\\%", "at": "z20", "dir": "w", "size": "s", "ink": "muted", "start": true },
+          { "id": "n40", "label": "40\\%", "at": "z40", "dir": "w", "size": "s", "ink": "muted", "start": true },
+          { "id": "n50", "label": "50\\%", "at": "h1", "dir": "w", "size": "s" },
+          { "id": "pm", "label": "\\pm 3", "at": "pmAt", "dir": "c", "size": "s", "ink": "gold" },
+          { "id": "lv", "label": "52\\%", "at": "Lv", "dir": "c", "size": "m", "ink": "accent", "start": true },
+          { "id": "ev", "label": "48\\%", "at": "Ev", "dir": "c", "size": "m", "ink": "warm", "start": true },
+          { "id": "ln", "label": "\\text{Later start}", "at": "Ln", "dir": "s", "size": "s", "start": true },
+          { "id": "en", "label": "\\text{Earlier start}", "at": "En", "dir": "s", "size": "s", "start": true },
+          { "id": "headline", "label": "\\textbf{Most parents prefer the later start}", "at": "head", "dir": "c", "size": "s", "start": true },
+          { "id": "who", "label": "\\text{900 parents, picked at random}", "at": "sub", "dir": "c", "size": "s", "ink": "muted", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Give every report four checks. Who? A random sample. How many? More is better, but a big sample can't fix a biased one.",
+          "pause": 0.3,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Four checks for any report" },
+            { "do": "highlight", "target": "who", "at": "Who", "until": "big" },
+            { "do": "text", "text": "Who? A random sample", "at": "random" },
+            { "do": "text", "text": "How many? More is better", "at": "More" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How shown? Bars start at zero. How sure? Look for a margin of error. Name only the checks that fail.",
+          "pause": 1.9,
+          "do": [
+            { "do": "highlight", "target": ["n0", "xax"], "at": "start", "until": "sure" },
+            { "do": "text", "text": "How shown? Bars from 0", "at": "zero" },
+            { "do": "show", "target": ["band", "half", "n50", "pm"], "at": "margin" },
+            { "do": "text", "text": "How sure? A margin of error", "at": "margin" },
+            { "do": "text", "text": "Name only the checks that fail.", "at": "Name" }
+          ]
+        }
+      ]
+    }
+  ]
+}

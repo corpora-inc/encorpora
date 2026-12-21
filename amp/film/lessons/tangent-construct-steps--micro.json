@@ -1,0 +1,1995 @@
+{
+  "id": "tangent-construct-steps--micro",
+  "title": "Construct a tangent from a point outside a circle",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.3,
+          -4.9,
+          9.3,
+          4.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            7,
+            0
+          ],
+          "kP": [
+            7.65,
+            1.0
+          ],
+          "R": [
+            1.2857,
+            2.7105
+          ],
+          "xO": [
+            1.35,
+            0.46
+          ],
+          "xQ": [
+            3.44,
+            2.2
+          ],
+          "yQ": [
+            4.42,
+            2.2
+          ],
+          "yP": [
+            5.85,
+            0.52
+          ],
+          "M": [
+            3.5,
+            0
+          ],
+          "W": [
+            -1,
+            1
+          ],
+          "W2": {
+            "along": [
+              "W",
+              "P"
+            ],
+            "t": 1.086
+          },
+          "T": {
+            "on": "given",
+            "deg": 64.6231
+          },
+          "T'": {
+            "on": "given",
+            "deg": -64.6231
+          },
+          "Q": {
+            "on": "helper",
+            "deg": 80
+          },
+          "Tin": [
+            1.5,
+            1.4
+          ],
+          "Qin": {
+            "along": [
+              "Q",
+              "M"
+            ],
+            "t": 0.36
+          },
+          "E1": {
+            "along": [
+              "P",
+              "T"
+            ],
+            "t": 1.36
+          },
+          "E1b": {
+            "along": [
+              "T",
+              "P"
+            ],
+            "t": 1.12
+          },
+          "E2": {
+            "along": [
+              "P",
+              "T'"
+            ],
+            "t": 1.36
+          },
+          "E2b": {
+            "along": [
+              "T'",
+              "P"
+            ],
+            "t": 1.12
+          },
+          "C1": [
+            3.5,
+            3.98
+          ],
+          "C2": [
+            3.5,
+            -3.98
+          ],
+          "B1": [
+            3.5,
+            4.8
+          ],
+          "B2": [
+            3.5,
+            -4.8
+          ],
+          "o1": [
+            4.138,
+            3.311
+          ],
+          "o2": [
+            2.756,
+            4.527
+          ],
+          "o3": [
+            4.138,
+            -3.311
+          ],
+          "o4": [
+            2.756,
+            -4.527
+          ],
+          "p1": [
+            2.862,
+            3.311
+          ],
+          "p2": [
+            4.244,
+            4.527
+          ],
+          "p3": [
+            2.862,
+            -3.311
+          ],
+          "p4": [
+            4.244,
+            -4.527
+          ]
+        },
+        "parts": [
+          {
+            "id": "half1",
+            "poly": [
+              "O",
+              "Q",
+              "M"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "half2",
+            "poly": [
+              "M",
+              "Q",
+              "P"
+            ],
+            "fill": "warm-fill",
+            "sheer": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "Q",
+              "P"
+            ],
+            "fill": "blue-fill",
+            "sheer": true
+          },
+          {
+            "id": "given",
+            "circle": "O",
+            "r": 3,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "helper",
+            "circle": "M",
+            "r": 3.5,
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "arcO1",
+            "curve": [
+              "o1",
+              "C1",
+              "o2"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "arcsO"
+          },
+          {
+            "id": "arcO2",
+            "curve": [
+              "o3",
+              "C2",
+              "o4"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "arcsO"
+          },
+          {
+            "id": "arcP1",
+            "curve": [
+              "p1",
+              "C1",
+              "p2"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "arcsP"
+          },
+          {
+            "id": "arcP2",
+            "curve": [
+              "p3",
+              "C2",
+              "p4"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "group": "arcsP"
+          },
+          {
+            "id": "armO",
+            "seg": [
+              "O",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true,
+            "ticks": 2
+          },
+          {
+            "id": "armP",
+            "seg": [
+              "P",
+              "C1"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true,
+            "ticks": 2
+          },
+          {
+            "id": "bisA",
+            "vector": [
+              "C1",
+              "B2"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "bis"
+          },
+          {
+            "id": "bisB",
+            "vector": [
+              "C2",
+              "B1"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "group": "bis"
+          },
+          {
+            "id": "op",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "om",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1,
+            "group": "halves"
+          },
+          {
+            "id": "mp",
+            "seg": [
+              "M",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1,
+            "group": "halves"
+          },
+          {
+            "id": "rm",
+            "angle": [
+              "C1",
+              "M",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "aO",
+            "angle": [
+              "M",
+              "O",
+              "Q"
+            ],
+            "ink": "blue",
+            "fill": "blue-fill",
+            "group": "xs"
+          },
+          {
+            "id": "aQ",
+            "angle": [
+              "O",
+              "Q",
+              "M"
+            ],
+            "ink": "blue",
+            "fill": "blue-fill",
+            "group": "xs"
+          },
+          {
+            "id": "bQ",
+            "angle": [
+              "M",
+              "Q",
+              "P"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "group": "ys"
+          },
+          {
+            "id": "bP",
+            "angle": [
+              "Q",
+              "P",
+              "M"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "group": "ys"
+          },
+          {
+            "id": "mq",
+            "seg": [
+              "M",
+              "Q"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "ticks": 1
+          },
+          {
+            "id": "rq",
+            "angle": [
+              "O",
+              "Q",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "oq",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "pq",
+            "seg": [
+              "P",
+              "Q"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "T",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "rt2",
+            "angle": [
+              "O",
+              "T'",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "ot",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "ot2",
+            "seg": [
+              "O",
+              "T'"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "or",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "dash": true
+          },
+          {
+            "id": "swA",
+            "vector": [
+              "P",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "swing"
+          },
+          {
+            "id": "swB",
+            "vector": [
+              "P",
+              "W2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "swing"
+          },
+          {
+            "id": "t1a",
+            "vector": [
+              "P",
+              "E1"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tan1"
+          },
+          {
+            "id": "t1b",
+            "vector": [
+              "P",
+              "E1b"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tan1"
+          },
+          {
+            "id": "t2a",
+            "vector": [
+              "P",
+              "E2"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tan2"
+          },
+          {
+            "id": "t2b",
+            "vector": [
+              "P",
+              "E2b"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "tan2"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "r": 10,
+            "ink": "gold"
+          },
+          {
+            "id": "dQ",
+            "dot": "Q",
+            "r": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "r": 11,
+            "ink": "blue"
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 12,
+            "ink": "warm"
+          },
+          {
+            "id": "dT2",
+            "dot": "T'",
+            "r": 12,
+            "ink": "warm"
+          },
+          {
+            "id": "nO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "kP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nM",
+            "label": "M",
+            "at": "M",
+            "dir": "se",
+            "far": 0.75,
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "nQ",
+            "label": "Q",
+            "at": "Q",
+            "dir": "n",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "nT",
+            "label": "T",
+            "at": "T",
+            "dir": "n",
+            "far": 1.2,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nT2",
+            "label": "T'",
+            "at": "T'",
+            "dir": "s",
+            "far": 1.2,
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "lxO",
+            "label": "x",
+            "at": "xO",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "xs"
+          },
+          {
+            "id": "lxQ",
+            "label": "x",
+            "at": "xQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "xs"
+          },
+          {
+            "id": "lyQ",
+            "label": "y",
+            "at": "yQ",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "ys"
+          },
+          {
+            "id": "lyP",
+            "label": "y",
+            "at": "yP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "ys"
+          },
+          {
+            "id": "n90",
+            "label": "90^\\circ",
+            "at": "Qin",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "n90T",
+            "label": "90^\\circ",
+            "at": "Tin",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a circle with center *O*, and a point *P* outside it. With a compass and straightedge, we will draw the lines from *P* that just touch the circle.",
+          "do": [
+            {
+              "do": "header",
+              "text": "Construct the tangents from $P$ to circle $O$"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dO",
+                "nO"
+              ],
+              "at": "center",
+              "until": "point"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "point",
+              "until": "compass"
+            },
+            {
+              "do": "text",
+              "text": "Compass and straightedge only",
+              "at": "compass"
+            },
+            {
+              "do": "highlight",
+              "target": "given",
+              "at": "circle",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A line through *P* can cut through the circle, or miss it.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "swing",
+              "at": "line"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -1,
+                  4.6
+                ]
+              },
+              "at": "or",
+              "dur": 1.3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In between, it touches the circle at exactly one point. That line is a tangent. Call the touching point *T*. A second tangent touches the other side.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  -1,
+                  3.79473
+                ]
+              },
+              "at": "between",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "exactly"
+            },
+            {
+              "do": "term",
+              "word": "Tangent",
+              "meaning": "a line that touches a circle at exactly one point",
+              "at": "tangent"
+            },
+            {
+              "do": "show",
+              "target": "nT",
+              "at": "Call"
+            },
+            {
+              "do": "draw",
+              "target": "tan2",
+              "at": "second",
+              "dur": 1.0
+            },
+            {
+              "do": "show",
+              "target": "dT2",
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the clue: the radius to *T* always meets the tangent at a right angle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "ot",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "clear",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Tangent $\\Rightarrow \\angle OTP=90^\\circ$",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It works the other way too. With a right angle at *T*, every other point on the line is farther from *O*, so the line touches the circle only at *T*.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "right",
+              "until": "every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "or",
+                "dR"
+              ],
+              "at": "every"
+            },
+            {
+              "do": "move",
+              "points": {
+                "R": [
+                  4.7,
+                  1.091
+                ]
+              },
+              "at": "every",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "nT"
+              ],
+              "at": "only"
+            },
+            {
+              "do": "text",
+              "text": "$\\angle OTP=90^\\circ \\Rightarrow$ tangent",
+              "at": "touches"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So find *T* on circle *O* where angle *O* *T* *P* is ninety degrees.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "or",
+                "dR"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "given",
+              "at": "circle",
+              "until": "angle"
+            },
+            {
+              "do": "highlight",
+              "target": "rt",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one: find the midpoint of segment *O* *P*. Open the compass to more than half of *O* *P*, and draw arcs from *O*, then from *P*.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "swing",
+                "tan2",
+                "dT",
+                "dT2",
+                "nT",
+                "rt",
+                "ot"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "op",
+              "at": "midpoint"
+            },
+            {
+              "do": "text",
+              "text": "1. Find the midpoint $M$ of $\\overline{OP}$.",
+              "at": "midpoint"
+            },
+            {
+              "do": "draw",
+              "target": "armO",
+              "at": "open",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "arcsO",
+              "at": "arcs",
+              "dur": 1.0
+            },
+            {
+              "do": "draw",
+              "target": "armP",
+              "at": "then",
+              "dur": 0.6
+            },
+            {
+              "do": "draw",
+              "target": "arcsP",
+              "at": "P",
+              "nth": 3,
+              "dur": 1.0
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the crossings. This perpendicular bisector meets *O* *P* at a right angle and cuts it in half, at *M*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "armO",
+                "armP"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "bis",
+              "at": "Join",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "rm",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "halves",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dM",
+                "nM"
+              ],
+              "at": "half"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two: put the compass on *M*, open it to *O*, and draw a circle. *M* is halfway, so it passes through *P* too.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "arcsO",
+                "arcsP",
+                "bis",
+                "rm"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "2. Draw circle $M$ through $O$.",
+              "at": "compass"
+            },
+            {
+              "do": "highlight",
+              "target": "om",
+              "at": "open",
+              "until": "draw"
+            },
+            {
+              "do": "draw",
+              "target": "helper",
+              "at": "draw",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why this circle? Take any point *Q* on it, join it to *O*, *P* and *M*. The three segments from *M* are radii, so they are equal.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "helper",
+              "at": "circle",
+              "until": "Take"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dQ",
+                "nQ"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": "oq",
+              "at": "O"
+            },
+            {
+              "do": "draw",
+              "target": "pq",
+              "at": "P"
+            },
+            {
+              "do": "draw",
+              "target": "mq",
+              "at": "M"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mq",
+                "halves"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That makes two isosceles triangles, each with two equal angles. In the big triangle, all four add to one hundred eighty degrees, so one *x* and one *y* make ninety.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "show",
+              "target": "half1",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "half2",
+              "at": "isosceles"
+            },
+            {
+              "do": "show",
+              "target": "xs",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "ys",
+              "at": "equal"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "xs",
+                "ys"
+              ],
+              "at": "four",
+              "until": "so"
+            },
+            {
+              "do": "text",
+              "text": "$2\\cb{x}+2\\cw{y}=180^\\circ$",
+              "at": "add"
+            },
+            {
+              "do": "text",
+              "text": "$\\cb{x}+\\cw{y}=90^\\circ$",
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the corner at *Q* is a right angle, wherever *Q* sits on this circle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "xs",
+                "ys",
+                "mq",
+                "half1",
+                "half2"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tri",
+                "rq",
+                "n90"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 45,
+              "at": "wherever",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide *Q* onto circle *O*. A right angle, on circle *O*: this is *T*!",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 129.2461,
+              "at": "slide",
+              "dur": 2.6
+            },
+            {
+              "do": "hide",
+              "target": "n90",
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "n90T",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "rq",
+              "at": "right",
+              "until": "this"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nQ",
+                "dQ"
+              ],
+              "at": "this"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT",
+                "nT"
+              ],
+              "at": "this"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step three: mark where the circles cross, *T* and *T* prime.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "text",
+              "text": "3. Mark crossings $T$ and $T'$.",
+              "at": "mark"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tri",
+                "oq",
+                "pq",
+                "rq",
+                "n90T"
+              ],
+              "at": "mark"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dT",
+                "nT"
+              ],
+              "at": "T",
+              "until": "prime"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT2",
+                "nT2"
+              ],
+              "at": "T",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step four: draw lines *P* *T* and *P* *T* prime. Each line meets a radius at a right angle, on circle *O*, so both are tangents.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "4. Draw lines $PT$ and $PT'$.",
+              "at": "draw"
+            },
+            {
+              "do": "draw",
+              "target": "tan1",
+              "at": "lines",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "tan2",
+              "at": "P",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ot",
+                "ot2"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt",
+                "rt2"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "tan1",
+                "tan2"
+              ],
+              "at": "both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -8.2,
+          -5.2,
+          4.3,
+          5.9
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "P": [
+            -6.0622,
+            3.5
+          ],
+          "M": [
+            -3.0311,
+            1.75
+          ],
+          "T": [
+            0.2418,
+            2.9902
+          ],
+          "D": [
+            2.8191,
+            -1.0261
+          ],
+          "T'": [
+            -2.4687,
+            -1.7045
+          ],
+          "a1": [
+            1.47,
+            4.04
+          ],
+          "a2": [
+            -1.505,
+            -4.135
+          ],
+          "b1": [
+            -7.162,
+            1.595
+          ],
+          "b2": [
+            -4.962,
+            5.405
+          ],
+          "c1": [
+            3.432,
+            2.732
+          ],
+          "c2": [
+            -7.358,
+            3.605
+          ],
+          "d1": [
+            3.606,
+            1.137
+          ],
+          "d2": [
+            1.622,
+            -4.315
+          ],
+          "e1": {
+            "along": [
+              "P",
+              "T'"
+            ],
+            "t": 1.3
+          },
+          "e2": {
+            "along": [
+              "T'",
+              "P"
+            ],
+            "t": 1.15
+          },
+          "kP": [
+            -7.3,
+            2.65
+          ],
+          "kM": [
+            -2.98,
+            2.55
+          ],
+          "kT": [
+            0.95,
+            3.75
+          ],
+          "kT2": [
+            -3.5,
+            -2.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "given",
+            "circle": "O",
+            "r": 3,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "helper",
+            "circle": "M",
+            "r": 3.5,
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "op",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "om",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "halves"
+          },
+          {
+            "id": "mp",
+            "seg": [
+              "M",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "ticks": 1,
+            "group": "halves"
+          },
+          {
+            "id": "rp",
+            "angle": [
+              "O",
+              "P",
+              "b1"
+            ],
+            "right": true
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "T",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "rt2",
+            "angle": [
+              "O",
+              "T'",
+              "P"
+            ],
+            "right": true
+          },
+          {
+            "id": "la1",
+            "vector": [
+              "O",
+              "a1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "la",
+            "start": true
+          },
+          {
+            "id": "la2",
+            "vector": [
+              "O",
+              "a2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "la",
+            "start": true
+          },
+          {
+            "id": "lb1",
+            "vector": [
+              "P",
+              "b1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "lb",
+            "start": true
+          },
+          {
+            "id": "lb2",
+            "vector": [
+              "P",
+              "b2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "lb",
+            "start": true
+          },
+          {
+            "id": "lc1",
+            "vector": [
+              "T",
+              "c1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "lc",
+            "start": true
+          },
+          {
+            "id": "lc2",
+            "vector": [
+              "T",
+              "c2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "lc",
+            "start": true
+          },
+          {
+            "id": "ld1",
+            "vector": [
+              "D",
+              "d1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "ld",
+            "start": true
+          },
+          {
+            "id": "ld2",
+            "vector": [
+              "D",
+              "d2"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "group": "ld",
+            "start": true
+          },
+          {
+            "id": "ot",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "ot2",
+            "seg": [
+              "O",
+              "T'"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "w1",
+            "vector": [
+              "T",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "win"
+          },
+          {
+            "id": "w2",
+            "vector": [
+              "T",
+              "c2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "win"
+          },
+          {
+            "id": "x1",
+            "vector": [
+              "P",
+              "e1"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "other"
+          },
+          {
+            "id": "x2",
+            "vector": [
+              "P",
+              "e2"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "other"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dM",
+            "dot": "M",
+            "r": 9,
+            "ink": "gold"
+          },
+          {
+            "id": "dT",
+            "dot": "T",
+            "r": 10,
+            "ink": "warm"
+          },
+          {
+            "id": "dT2",
+            "dot": "T'",
+            "r": 10,
+            "ink": "warm"
+          },
+          {
+            "id": "nO",
+            "label": "O",
+            "at": "O",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nP",
+            "label": "P",
+            "at": "kP",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nM",
+            "label": "M",
+            "at": "kM",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "nT",
+            "label": "T",
+            "at": "kT",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "nT2",
+            "label": "T'",
+            "at": "kT2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "a2",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "b2",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nc",
+            "label": "c",
+            "at": "c1",
+            "dir": "n",
+            "far": 0.7,
+            "size": "l",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nd",
+            "label": "d",
+            "at": "d2",
+            "dir": "e",
+            "size": "l",
+            "start": true,
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a turned figure with four lines. Which one is a tangent from *P*?",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which line is a tangent from $P$ to circle $O$: $a$, $b$, $c$ or $d$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "na",
+                "lb",
+                "nb",
+                "lc",
+                "nc",
+                "ld",
+                "nd"
+              ],
+              "at": "four",
+              "until": "Which"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "P"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It must go through *P*. Lines *a* and *d* do not, even though *d* touches the circle.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "through",
+              "until": "Lines"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "la",
+                "na",
+                "ld",
+                "nd"
+              ],
+              "at": "Lines",
+              "until": "even"
+            },
+            {
+              "do": "text",
+              "text": "$a$ and $d$ do not go through $P$.",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ld",
+                "nd"
+              ],
+              "at": "d",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line *b* meets *O* *P* at a right angle at *P*. So *P* is its closest point to *O*, and *P* is outside the circle. Line *b* misses it.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "la",
+                "na",
+                "ld",
+                "nd"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lb",
+                "nb"
+              ],
+              "at": "Line",
+              "until": "right"
+            },
+            {
+              "do": "draw",
+              "target": "op",
+              "at": "O"
+            },
+            {
+              "do": "show",
+              "target": "rp",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dP",
+                "nP"
+              ],
+              "at": "closest"
+            },
+            {
+              "do": "text",
+              "text": "$b$ misses circle $O$.",
+              "at": "misses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Line *c* goes through *P*, and meets the radius at a right angle, on the circle. Line *c* is a tangent from *P*.",
+          "pause": 2.0,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lb",
+                "nb",
+                "rp",
+                "op"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lc",
+                "nc"
+              ],
+              "at": "Line",
+              "until": "meets"
+            },
+            {
+              "do": "draw",
+              "target": "ot",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "dT",
+              "at": "on"
+            },
+            {
+              "do": "show",
+              "target": "win",
+              "at": "tangent"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{line } c",
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The four steps find it. One: midpoint *M*. Two: circle *M*, through *O*. Three: the crossings. Four: the lines from *P*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "win",
+                "lc",
+                "nc",
+                "ot",
+                "rt",
+                "dT"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "op"
+            },
+            {
+              "do": "clear",
+              "at": "midpoint"
+            },
+            {
+              "do": "text",
+              "text": "1. Midpoint $M$ of $\\overline{OP}$",
+              "at": "midpoint"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halves",
+                "dM",
+                "nM"
+              ],
+              "at": "midpoint"
+            },
+            {
+              "do": "text",
+              "text": "2. Circle $M$ through $O$",
+              "at": "circle"
+            },
+            {
+              "do": "draw",
+              "target": "helper",
+              "at": "circle",
+              "dur": 1.6
+            },
+            {
+              "do": "text",
+              "text": "3. Crossings $T$ and $T'$",
+              "at": "crossings"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dT",
+                "nT",
+                "dT2",
+                "nT2"
+              ],
+              "at": "crossings"
+            },
+            {
+              "do": "text",
+              "text": "4. Lines $PT$ and $PT'$",
+              "at": "lines"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "win",
+                "other"
+              ],
+              "at": "lines",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The new circle makes the right angles, and those make the lines tangents.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "helper",
+              "at": "circle",
+              "until": "right"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ot",
+                "ot2"
+              ],
+              "at": "makes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt",
+                "rt2"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "win",
+                "other"
+              ],
+              "at": "lines"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1892 @@
+{
+  "id": "inverse-value--micro",
+  "title": "Find an inverse value",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0.8,
+          11,
+          11
+        ],
+        "points": {
+          "In": [
+            5.5,
+            9.9
+          ],
+          "Mid": [
+            5.5,
+            5.9
+          ],
+          "Out": [
+            5.5,
+            1.9
+          ],
+          "S1": [
+            5.5,
+            7.9
+          ],
+          "S2": [
+            5.5,
+            3.9
+          ],
+          "T": [
+            5.5,
+            9.9
+          ],
+          "A1": [
+            3.7,
+            8.65
+          ],
+          "A2": [
+            7.3,
+            8.65
+          ],
+          "A3": [
+            7.3,
+            7.15
+          ],
+          "A4": [
+            3.7,
+            7.15
+          ],
+          "B1": [
+            3.7,
+            4.65
+          ],
+          "B2": [
+            7.3,
+            4.65
+          ],
+          "B3": [
+            7.3,
+            3.15
+          ],
+          "B4": [
+            3.7,
+            3.15
+          ],
+          "FT": [
+            1.4,
+            9.9
+          ],
+          "FB": [
+            1.4,
+            1.9
+          ],
+          "FN": [
+            0.7,
+            5.9
+          ],
+          "RT": [
+            9.2,
+            9.9
+          ],
+          "RB": [
+            9.2,
+            1.9
+          ],
+          "RN": [
+            10.15,
+            5.9
+          ],
+          "InW": [
+            3.1,
+            9.9
+          ],
+          "OutW": [
+            3.1,
+            1.9
+          ],
+          "U1": [
+            8.2,
+            7.9
+          ],
+          "U2": [
+            8.2,
+            3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "pipe",
+            "seg": [
+              "In",
+              "Out"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "slotIn",
+            "circle": "In",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "slotMid",
+            "circle": "Mid",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "slotOut",
+            "circle": "Out",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dMid",
+            "dot": "T",
+            "ink": "muted",
+            "r": 54
+          },
+          {
+            "id": "dIn",
+            "dot": "T",
+            "ink": "accent",
+            "r": 54
+          },
+          {
+            "id": "dOut",
+            "dot": "T",
+            "ink": "warm",
+            "r": 54
+          },
+          {
+            "id": "stDouble",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "stAdd",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "nDouble",
+            "label": "\\text{double}",
+            "at": "S1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nAdd",
+            "label": "\\text{add }3",
+            "at": "S2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wIn",
+            "label": "\\text{input}",
+            "at": "InW",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "wOut",
+            "label": "\\text{output}",
+            "at": "OutW",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "fArrow",
+            "vector": [
+              "FT",
+              "FB"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "fName",
+            "label": "f",
+            "at": "FN",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "rArrow",
+            "vector": [
+              "RB",
+              "RT"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "rName",
+            "label": "f^{-1}",
+            "at": "RN",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "undo3",
+            "label": "-\\,3",
+            "at": "U2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "undo2",
+            "label": "\\div 2",
+            "at": "U1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "s1",
+            "label": "1",
+            "at": "In",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "sQ",
+            "label": "?",
+            "at": "In",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "s4",
+            "label": "4",
+            "at": "In",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "s8",
+            "label": "8",
+            "at": "Mid",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s11",
+            "label": "11",
+            "at": "Out",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "t1",
+            "label": "1",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "t2",
+            "label": "2",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "t5",
+            "label": "5",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "tQ",
+            "label": "?",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "t11",
+            "label": "11",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "t8",
+            "label": "8",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          },
+          {
+            "id": "t4",
+            "label": "4",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a function, *f*, and a question: what is *f* inverse of eleven? You will not need a formula for the inverse. You only need to walk backward.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=2x+3,\\quad f^{-1}(11)=\\,?"
+            },
+            {
+              "do": "text",
+              "text": "“$f$ inverse of $11$”",
+              "at": "inverse"
+            },
+            {
+              "do": "text",
+              "text": "Walk backward.",
+              "at": "walk"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Think of *f* as a machine. It doubles a number, then adds three. Put in one. It doubles to two. Add three, and out comes five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "machine"
+            },
+            {
+              "do": "draw",
+              "target": "fArrow",
+              "at": "machine"
+            },
+            {
+              "do": "show",
+              "target": "fName",
+              "at": "machine"
+            },
+            {
+              "do": "highlight",
+              "target": "stDouble",
+              "at": "doubles",
+              "until": "adds"
+            },
+            {
+              "do": "highlight",
+              "target": "stAdd",
+              "at": "adds",
+              "until": "Put"
+            },
+            {
+              "do": "text",
+              "text": "$f$: double, then add $3$",
+              "at": "doubles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dIn",
+                "t1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "t1",
+              "at": "doubles",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "s1",
+              "at": "doubles",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S1"
+              },
+              "dur": 0.6,
+              "at": "doubles",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "dIn",
+              "dur": 0.05,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Mid"
+              },
+              "dur": 0.6,
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": "t2",
+              "at": "Add"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S2"
+              },
+              "dur": 0.6,
+              "at": "Add"
+            },
+            {
+              "do": "hide",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "dOut",
+              "dur": 0.05,
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "t5",
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Out"
+              },
+              "dur": 0.6,
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One is the input. Five is the output. The inverse, written with a small negative one, runs the other way: from the output back to the input.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "wIn",
+              "at": "input"
+            },
+            {
+              "do": "show",
+              "target": "wOut",
+              "at": "output"
+            },
+            {
+              "do": "write",
+              "tex": "f(\\ca{1})=\\cw{5}",
+              "at": "output"
+            },
+            {
+              "do": "show",
+              "target": "rName",
+              "at": "inverse"
+            },
+            {
+              "do": "draw",
+              "target": "rArrow",
+              "at": "runs",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "\\cv{f^{-1}}(\\cw{5})=\\ca{1}",
+              "fresh": true,
+              "at": "back"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* inverse of eleven asks: which input did *f* turn into eleven?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dOut",
+                "t5",
+                "s1"
+              ],
+              "dur": 0.25
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "In"
+              },
+              "dur": 0.05,
+              "at": "eleven"
+            },
+            {
+              "do": "clear",
+              "at": "which"
+            },
+            {
+              "do": "text",
+              "text": "Which input gives $\\cw{11}$?",
+              "at": "which"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dIn",
+                "tQ"
+              ],
+              "at": "which"
+            },
+            {
+              "do": "hide",
+              "target": "tQ",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "sQ",
+              "at": "turn"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Out"
+              },
+              "dur": 1.3,
+              "at": "turn"
+            },
+            {
+              "do": "hide",
+              "target": "dIn",
+              "dur": 0.4,
+              "at": "eleven",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dOut",
+                "t11"
+              ],
+              "dur": 0.4,
+              "at": "eleven",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We know the output, so walk back. Undo the last step first, just as shoes come off before socks. Eleven, minus three, is eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2x+3=\\cw{11}",
+              "at": "output"
+            },
+            {
+              "do": "highlight",
+              "target": "rArrow",
+              "at": "walk",
+              "until": "Undo"
+            },
+            {
+              "do": "highlight",
+              "target": "stAdd",
+              "at": "last",
+              "until": "Eleven"
+            },
+            {
+              "do": "show",
+              "target": "undo3",
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "t11",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "s11",
+              "at": "minus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S2"
+              },
+              "dur": 0.7,
+              "at": "minus"
+            },
+            {
+              "do": "hide",
+              "target": "dOut",
+              "dur": 0.05,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "t8",
+              "at": "eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Mid"
+              },
+              "dur": 0.8,
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "2x=8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now undo the doubling. Eight, divided by two, is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "stDouble",
+              "at": "doubling",
+              "until": "Eight"
+            },
+            {
+              "do": "show",
+              "target": "undo2",
+              "at": "divided"
+            },
+            {
+              "do": "hide",
+              "target": "t8",
+              "at": "divided"
+            },
+            {
+              "do": "show",
+              "target": "s8",
+              "at": "divided"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S1"
+              },
+              "dur": 0.7,
+              "at": "divided"
+            },
+            {
+              "do": "hide",
+              "target": "sQ",
+              "dur": 0.3,
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "dIn",
+              "dur": 0.05,
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "t4",
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "In"
+              },
+              "dur": 0.8,
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "x=\\ca{4}",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The hidden input is four. So *f* inverse of eleven equals four.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "slotIn",
+              "at": "input",
+              "until": "So"
+            },
+            {
+              "do": "answer",
+              "tex": "f^{-1}(\\cw{11})=\\ca{4}",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Check it forward. Four doubles to eight. Eight plus three is eleven.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "s8",
+                "s11",
+                "undo3",
+                "undo2"
+              ],
+              "at": "forward"
+            },
+            {
+              "do": "highlight",
+              "target": "fArrow",
+              "at": "forward",
+              "until": "Four"
+            },
+            {
+              "do": "hide",
+              "target": "t4",
+              "at": "doubles"
+            },
+            {
+              "do": "show",
+              "target": "s4",
+              "at": "doubles"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S1"
+              },
+              "dur": 0.6,
+              "at": "doubles"
+            },
+            {
+              "do": "hide",
+              "target": "dIn",
+              "dur": 0.05,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "t8",
+              "at": "eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Mid"
+              },
+              "dur": 0.6,
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": "t8",
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "s8",
+              "at": "plus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "S2"
+              },
+              "dur": 0.6,
+              "at": "plus"
+            },
+            {
+              "do": "hide",
+              "target": "dMid",
+              "dur": 0.05,
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "dOut",
+              "dur": 0.05,
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "t11",
+              "at": "eleven"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "Out"
+              },
+              "dur": 0.6,
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "2(\\ca{4})+3=\\cw{11}",
+              "fresh": true,
+              "at": "plus"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          1.4,
+          11,
+          9.6
+        ],
+        "points": {
+          "TL": [
+            0.2,
+            8.7
+          ],
+          "Up0": [
+            6.8,
+            4.7
+          ],
+          "Up1": [
+            6.8,
+            6.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "TL",
+            "corner": "input $x$",
+            "head": [
+              "$\\ca{1}$",
+              "$\\ca{2}$",
+              "$\\ca{3}$",
+              "$\\ca{4}$"
+            ],
+            "rows": [
+              {
+                "label": "output $g(x)$",
+                "cells": [
+                  "$\\cw{5}$",
+                  "$\\cw{7}$",
+                  "$\\cw{2}$",
+                  "$\\cw{9}$"
+                ]
+              }
+            ],
+            "cell": [
+              1.6,
+              3.2
+            ],
+            "labelW": 4.2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "up",
+            "vector": [
+              "Up0",
+              "Up1"
+            ],
+            "ink": "violet",
+            "w": 9
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different function, *g*, given by a table: inputs on top, outputs below. What is *g* inverse of seven? Ask the same question: which input gives seven?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "g^{-1}(7)=\\,?"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.0",
+              "at": "inputs",
+              "until": "outputs"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.1",
+              "at": "outputs",
+              "until": "What"
+            },
+            {
+              "do": "text",
+              "text": "Which input gives $\\cw{7}$?",
+              "at": "which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven is an output, so search the output row. There it is. Now read up to its input: two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "given",
+              "target": "t.row.1",
+              "at": "search"
+            },
+            {
+              "do": "text",
+              "text": "Find $\\cw{7}$ in the output row.",
+              "at": "search"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.2",
+              "at": "There"
+            },
+            {
+              "do": "given",
+              "target": "t.col.2",
+              "at": "read"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "up"
+            },
+            {
+              "do": "text",
+              "text": "Read up to the input.",
+              "at": "read"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.0.2",
+              "at": "input"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* turns two into seven, so *g* inverse of seven is two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "g^{-1}(\\cw{7})=\\ca{2}",
+              "at": "inverse"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.5,
+          -2,
+          6.4,
+          16
+        ],
+        "stretch": true,
+        "points": {
+          "M": [
+            2,
+            7
+          ],
+          "E1": [
+            -1.2,
+            0.6
+          ],
+          "E2": [
+            5.9,
+            14.8
+          ],
+          "H": [
+            0,
+            11
+          ],
+          "P": [
+            4,
+            11
+          ],
+          "D": [
+            4,
+            0.55
+          ],
+          "W": [
+            0,
+            11
+          ],
+          "F": [
+            4,
+            0
+          ],
+          "FL": [
+            1.05,
+            4.3
+          ],
+          "IN": [
+            4.2,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 5,
+            "xrange": [
+              -1,
+              6
+            ],
+            "yrange": [
+              0,
+              15
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "lineA",
+            "vector": [
+              "M",
+              "E1"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lineB",
+            "vector": [
+              "M",
+              "E2"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "lineName",
+            "label": "f(x)=2x+3",
+            "at": "FL",
+            "dir": "e",
+            "far": 0.5,
+            "size": "s",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "across",
+            "vector": [
+              "H",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "down",
+            "vector": [
+              "P",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 9
+          },
+          {
+            "id": "outName",
+            "label": "\\text{output }11",
+            "at": "across",
+            "dir": "n",
+            "far": 0.4,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "inName",
+            "label": "\\text{input }4",
+            "at": "IN",
+            "dir": "e",
+            "far": 0.3,
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "fwd",
+            "dot": "F",
+            "ink": "blue",
+            "r": 18
+          },
+          {
+            "id": "walk",
+            "dot": "W",
+            "ink": "violet",
+            "r": 18
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is our first function as a graph. Outputs are heights, so for *f* inverse of eleven, start at height eleven.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f^{-1}(11)=\\,?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lineA",
+                "lineB"
+              ],
+              "at": "function",
+              "until": "Outputs"
+            },
+            {
+              "do": "text",
+              "text": "Outputs are heights.",
+              "at": "Outputs"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "walk",
+                "outName"
+              ],
+              "at": "start"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Go across to the line. Then drop straight down to the input: four.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "across",
+              "dur": 1.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "P"
+              },
+              "at": "across",
+              "dur": 1.1
+            },
+            {
+              "do": "draw",
+              "target": "down",
+              "at": "drop",
+              "dur": 1.3
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  4,
+                  0
+                ]
+              },
+              "at": "drop",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "inName",
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "f^{-1}(\\cw{11})=\\ca{4}",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Forward, *f* goes up to the line, then across. The inverse takes the same path back: across, then down.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "down"
+              ],
+              "dur": 0.2,
+              "at": "Forward"
+            },
+            {
+              "do": "hide",
+              "target": "walk",
+              "dur": 0.2
+            },
+            {
+              "do": "show",
+              "target": "fwd",
+              "dur": 0.2,
+              "at": "Forward"
+            },
+            {
+              "do": "text",
+              "text": "Forward: up, then across.",
+              "at": "up"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": "P"
+              },
+              "dur": 0.9,
+              "at": "up"
+            },
+            {
+              "do": "move",
+              "points": {
+                "F": "H"
+              },
+              "dur": 0.9,
+              "at": "across"
+            },
+            {
+              "do": "hide",
+              "target": "fwd",
+              "dur": 0.2,
+              "at": "path"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "H"
+              },
+              "dur": 0.05,
+              "at": "inverse"
+            },
+            {
+              "do": "show",
+              "target": "walk",
+              "dur": 0.2,
+              "at": "path"
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": "P"
+              },
+              "dur": 0.8,
+              "at": "across",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "W": [
+                  4,
+                  0
+                ]
+              },
+              "dur": 1,
+              "at": "down"
+            },
+            {
+              "do": "text",
+              "text": "Inverse: across, then down.",
+              "at": "across",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "across",
+                "down"
+              ],
+              "dur": 0.3,
+              "at": "path"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.8,
+          11,
+          11
+        ],
+        "points": {
+          "In": [
+            5.5,
+            9.9
+          ],
+          "Mid": [
+            5.5,
+            5.9
+          ],
+          "Out": [
+            5.5,
+            1.9
+          ],
+          "S1": [
+            5.5,
+            7.9
+          ],
+          "S2": [
+            5.5,
+            3.9
+          ],
+          "T": [
+            5.5,
+            1.9
+          ],
+          "A1": [
+            3.7,
+            8.65
+          ],
+          "A2": [
+            7.3,
+            8.65
+          ],
+          "A3": [
+            7.3,
+            7.15
+          ],
+          "A4": [
+            3.7,
+            7.15
+          ],
+          "B1": [
+            3.7,
+            4.65
+          ],
+          "B2": [
+            7.3,
+            4.65
+          ],
+          "B3": [
+            7.3,
+            3.15
+          ],
+          "B4": [
+            3.7,
+            3.15
+          ],
+          "FT": [
+            1.4,
+            9.9
+          ],
+          "FB": [
+            1.4,
+            1.9
+          ],
+          "FN": [
+            0.7,
+            5.9
+          ],
+          "RT": [
+            9.2,
+            9.9
+          ],
+          "RB": [
+            9.2,
+            1.9
+          ],
+          "RN": [
+            10.15,
+            5.9
+          ],
+          "InW": [
+            3.1,
+            9.9
+          ],
+          "OutW": [
+            3.1,
+            1.9
+          ],
+          "U1": [
+            8.2,
+            7.9
+          ],
+          "U2": [
+            8.2,
+            3.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "pipe",
+            "seg": [
+              "In",
+              "Out"
+            ],
+            "ink": "muted",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "slotIn",
+            "circle": "In",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "slotMid",
+            "circle": "Mid",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "slotOut",
+            "circle": "Out",
+            "r": 0.8,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dOut",
+            "dot": "T",
+            "ink": "warm",
+            "r": 54,
+            "start": true
+          },
+          {
+            "id": "dIn",
+            "dot": "T",
+            "ink": "accent",
+            "r": 54
+          },
+          {
+            "id": "stDouble",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "stAdd",
+            "poly": [
+              "B1",
+              "B2",
+              "B3",
+              "B4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "nDouble",
+            "label": "\\text{double}",
+            "at": "S1",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nAdd",
+            "label": "\\text{add }3",
+            "at": "S2",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wIn",
+            "label": "\\text{input}",
+            "at": "InW",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "wOut",
+            "label": "\\text{output}",
+            "at": "OutW",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "fArrow",
+            "vector": [
+              "FT",
+              "FB"
+            ],
+            "ink": "blue",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "fName",
+            "label": "f",
+            "at": "FN",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "rArrow",
+            "vector": [
+              "RB",
+              "RT"
+            ],
+            "ink": "violet",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rName",
+            "label": "f^{-1}",
+            "at": "RN",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "undo3",
+            "label": "-\\,3",
+            "at": "U2",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "undo2",
+            "label": "\\div 2",
+            "at": "U1",
+            "dir": "c",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "s8",
+            "label": "8",
+            "at": "Mid",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink"
+          },
+          {
+            "id": "s11",
+            "label": "11",
+            "at": "Out",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "t11",
+            "label": "11",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "t4",
+            "label": "4",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "ink": "paper",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One warning. The small negative one is not a power. Put eleven into *f* and you get twenty-five, so one over *f* of eleven is one over twenty-five, not four. The negative one only names the way back.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The small $-1$ is not a power."
+            },
+            {
+              "do": "write",
+              "tex": "\\cv{f^{-1}}(\\cw{11})=\\ca{4}",
+              "at": "small"
+            },
+            {
+              "do": "write",
+              "tex": "f(\\ca{11})=\\cw{25}",
+              "fresh": true,
+              "at": "twenty-five"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1}{f(11)}=\\frac{1}{25}",
+              "fresh": true,
+              "at": "over"
+            },
+            {
+              "do": "text",
+              "text": "Not $\\ca{4}$.",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "rArrow",
+              "at": "names"
+            },
+            {
+              "do": "highlight",
+              "target": "rName",
+              "at": "names"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "dOut",
+                "t11"
+              ],
+              "at": "Put"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The inverse gives you back the input. Start at the output, then walk back.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "The inverse gives you back the input."
+            },
+            {
+              "do": "show",
+              "target": [
+                "dOut",
+                "t11"
+              ],
+              "at": "Start"
+            },
+            {
+              "do": "text",
+              "text": "Start at the output.",
+              "at": "Start"
+            },
+            {
+              "do": "highlight",
+              "target": "slotOut",
+              "at": "output",
+              "until": "walk"
+            },
+            {
+              "do": "text",
+              "text": "Then walk back.",
+              "at": "walk"
+            },
+            {
+              "do": "hide",
+              "target": "t11",
+              "dur": 0.3,
+              "at": "walk"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s11",
+                "undo3"
+              ],
+              "at": "walk"
+            },
+            {
+              "do": "move",
+              "points": {
+                "T": "In"
+              },
+              "dur": 1.6,
+              "at": "walk"
+            },
+            {
+              "do": "hide",
+              "target": "dOut",
+              "dur": 1.6,
+              "at": "walk"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dIn",
+                "t4"
+              ],
+              "dur": 1.6,
+              "at": "walk"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s8",
+                "undo2"
+              ],
+              "dur": 1.4,
+              "at": "back",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
