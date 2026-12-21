@@ -83,15 +83,14 @@ function firstProblems(
 }
 
 test("initial placement favors established items but a limited catalog can start with electives", () => {
-  const electives = ["pcx-hole", "fa-equity", "aq-density"].map(
-    (id) => byId.get(id)!,
+  const electives = ["pcx-hole", "fa-equity", "aq-density"].map((id) =>
+    byId.get(id)!,
   );
   const established = byId.get("linear-equation")!;
   for (const item of electives) {
-    assert.deepEqual(
-      firstProblems(2010, item.id, 1, [item, established]).ids,
-      [established.id],
-    );
+    assert.deepEqual(firstProblems(2010, item.id, 1, [item, established]).ids, [
+      established.id,
+    ]);
     assert.deepEqual(firstProblems(2010, item.id, 1, [item]).ids, [item.id]);
   }
 });
