@@ -232,7 +232,7 @@ export function nesting(
     },
   );
   return scene(...elements).build({
-    title: `${a} inside ${b} inside ${c}`,
+    title: `Nested sets from inner to outer, ${a}, ${b}, ${c}`,
     steps: [
       lessonStep(
         outside

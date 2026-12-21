@@ -367,8 +367,8 @@ const tasks = {
       counts[k]!,
       `Work backward from ${n}. Remove the last jump. Which smaller positions could precede the finish?`,
       `${last ? "Before the required jump, reach " + k + ". " : ""}There is one empty path to 0 and one path to 1. At each later position, add the counts from one and two steps back because the final jumps differ.`,
-      `Counts from 0 through ${k - 1} are ${counts.slice(0, k).join(", ")}.`,
-      `To land on ${k}, use the ${counts[k - 1]} ways to reach ${k - 1} or the ${counts[k - 2]} ways to reach ${k - 2}. That gives $${counts[k - 1]}+${counts[k - 2]}=${counts[k]}$ ways.${last ? " Append the required jump of two to each." : ""}`,
+      `The path counts for positions 0 through ${k - 1}, in order, are ${counts.slice(0, k).join(", ")}.`,
+      `To land on ${k}, jump one step from ${k - 1} or two steps from ${k - 2}. Adding the two path counts gives $${counts[k - 1]}+${counts[k - 2]}=${counts[k]}$ ways.${last ? " Append the required jump of two to each." : ""}`,
     );
   }),
   "dm-binary-checks": task("specific", "worst", (r, worst) => {
@@ -803,7 +803,7 @@ const tasks = {
       payment ? (high + low) / 4 : extra,
       `Start with ${high} dollars. Subtract half of ${low} and half of ${high} before splitting the rest.`,
       `Half the bids are ${high / 2} and ${low / 2} dollars. The surplus is $${high}-${high / 2}-${low / 2}=${extra}$ dollars.`,
-      `Each also gets ${extra / 2} dollars. The winner pays $${high}-${high / 2}-${extra / 2}=${(high + low) / 4}$ dollars net. This matches the other person’s payout of $${low / 2}+${extra / 2}=${(high + low) / 4}$ dollars.`,
+      `Each also gets ${extra / 2} ${extra === 2 ? "dollar" : "dollars"}. The winner pays $${high}-${high / 2}-${extra / 2}=${(high + low) / 4}$ dollars net. This matches the other person’s payout of $${low / 2}+${extra / 2}=${(high + low) / 4}$ dollars.`,
     );
   }),
 };

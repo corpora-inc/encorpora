@@ -801,7 +801,9 @@ export function remainders(first: number, second: number, alt: boolean) {
   steps.push(
     lessonStep(
       alt
-        ? `The last division leaves zero. Include that row when counting all ${rows.length} divisions.`
+        ? rows.length === 1
+          ? "The first division leaves zero, so only one division is needed."
+          : `The last division leaves zero. Include that row when counting all ${rows.length} divisions.`
         : `The remainder is zero. The last divisor, ${first}, divides both starting numbers and is their greatest common divisor.`,
       focus(last, 2),
     ),
