@@ -11,6 +11,7 @@ import type {
   LibraryEventProps,
 } from "../analytics/library-events";
 import { studentDevice } from "./device";
+import type { FilmReport } from "./watched";
 
 /*
  * The library's first-party events (design §4.6), sent to the app's own
@@ -174,6 +175,18 @@ export function record<E extends LibraryEvent>(
 
 /** Send what is queued now (before the page is left by a link). */
 export const flushNow = () => flush(true);
+
+/** A film's row (library/watched.ts), from the page or screen it played on.
+ * What was watched is reported as the page is hidden or left, after the
+ * queue's own last send, so it goes at once. */
+export function recordFilm(
+  film: string,
+  place: LibraryEventProps<"library_video">["place"],
+  what: FilmReport,
+) {
+  record("library_video", { film, place, ...what });
+  if (what.step === "watched") flushNow();
+}
 
 /** `landing_view`, once per tab session, as the app counts it
  * (web/lib/analytics.ts `trackOnce("landing", …)`). */

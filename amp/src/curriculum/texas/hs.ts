@@ -1,3 +1,4 @@
+import { texasAqrInventory } from "./aqr";
 import type { SourceInventory } from "../source-reconciliation";
 import { texasInventory, type TexasCourse } from "./builder";
 
@@ -2390,4 +2391,5 @@ const courses: readonly TexasCourse[] = [
 ];
 export const texasHighSchoolInventories: readonly SourceInventory[] = [
   ...courses.map(texasInventory),
+  texasAqrInventory,
 ];

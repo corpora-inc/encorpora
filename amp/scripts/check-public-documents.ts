@@ -3,9 +3,10 @@
  * engine or an AI crawler that never runs the app gets. For each page the
  * sitemap lists, the document must have its words (a minimum of text and one
  * h1), a unique title and description, its own canonical address, share
- * tags, valid structured data, a sitemap date, and no robots line that keeps
- * it out. Runs at the end of the build (npm run build:public-pathways), over
- * dist/ as docker/nginx.conf serves it:
+ * tags, valid structured data, a sitemap date, no robots line that keeps it
+ * out, and a way to it from the home page by links. Runs at the end of the
+ * build (npm run build:public-pathways), over dist/ as docker/nginx.conf
+ * serves it:
  *
  *   tsx scripts/check-public-documents.ts
  *
@@ -53,8 +54,8 @@ const all = (html: string, pattern: RegExp) => [...html.matchAll(pattern)].map((
 const attribute = (tag: string, name: string) =>
   new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1] ?? "";
 
-const sitemap = await read("/sitemap-pages.xml");
-if (sitemap.status !== 200) throw new Error("check-public-documents: no sitemap-pages.xml");
+const sitemap = await read("/sitemap.xml");
+if (sitemap.status !== 200) throw new Error("check-public-documents: no sitemap.xml");
 const entries = [...sitemap.html.matchAll(/<url><loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?<\/url>/g)];
 if (entries.length < 10) throw new Error("check-public-documents: the sitemap lists almost nothing");
 const robots = await read("/robots.txt");
@@ -63,6 +64,8 @@ if (!robots.html.includes(`Sitemap: ${PUBLIC_ORIGIN}/sitemap.xml`)) fail("/robot
 const titles = new Map<string, string>();
 const descriptions = new Map<string, string>();
 const lengths: [string, number][] = [];
+/** The pages each page links to, by path. */
+const links = new Map<string, string[]>();
 const paths = entries.map(([, loc]) => new URL(loc!).pathname);
 let next = 0;
 async function check() {
@@ -111,6 +114,13 @@ async function check() {
     const body = html
       .replace(/<head\b[\s\S]*?<\/head>/i, "")
       .replace(/<(script|style|noscript|template)\b[\s\S]*?<\/\1>/gi, "");
+    links.set(
+      path,
+      all(body, /<a\b[^>]*?\shref="([^"]+)"/gi)
+        .map((href) => new URL(href.replace(/&amp;/g, "&"), PUBLIC_ORIGIN + path))
+        .filter((url) => url.origin === PUBLIC_ORIGIN)
+        .map((url) => url.pathname.replace(/(.)\/$/, "$1")),
+    );
     const h1 = body.match(/<h1\b/gi)?.length ?? 0;
     if (h1 !== 1) fail(path, `${h1} h1s`);
     if (/<[^>]+\sdata-static-words(?:="")?[^>]*\shidden(?:=""|\s|>)|<[^>]+\shidden(?:="")?[^>]*\sdata-static-words/.test(body))
@@ -121,6 +131,12 @@ async function check() {
   }
 }
 await Promise.all(Array.from({ length: served ? 8 : 16 }, check));
+
+// A page only the sitemap names, or a group whose pages link only to each
+// other, is one a search engine rarely fetches.
+const reached = new Set(["/"]);
+for (const path of reached) for (const link of links.get(path) ?? []) reached.add(link);
+for (const path of links.keys()) if (!reached.has(path)) fail(path, "no links lead to it from /");
 
 if (served) {
   // What a crawler gets elsewhere: a missing page is a 404, an app screen says

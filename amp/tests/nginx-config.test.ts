@@ -33,6 +33,18 @@ test("a missing file is a 404, and prefix routes win over the file rule", () => 
   assert.match(conf, /location \^~ \/pathways\//);
 });
 
+test("the sitemap is read fresh, at its address and at its earlier one", () => {
+  for (const [path, file] of [
+    ["sitemap", "\\$uri"],
+    ["sitemap-pages", "\\/sitemap\\.xml"],
+  ]) {
+    const block =
+      new RegExp(`location = /${path}\\.xml \\{([^}]*)\\}`).exec(conf)?.[1] ?? "";
+    assert.match(block, /add_header Cache-Control "no-cache";/, path);
+    assert.match(block, new RegExp(`try_files ${file} =404;`), path);
+  }
+});
+
 test("a 404 is never stored, so a file missing mid-rollout loads on reload", () => {
   assert.match(conf, /error_page 404 \/404\.html;/);
   const block = /location = \/404\.html \{([^}]*)\}/.exec(conf)?.[1] ?? "";

@@ -7,8 +7,9 @@
  * Lessons, Glossary) through `SearchResults`.
  */
 import { useMemo, useRef, type KeyboardEvent, type RefObject } from "react";
+import { courseQuery } from "../../../curriculum/course-filter";
 import {
-  discreteCollection,
+  courseCollection,
   useLessonSearch,
   type SearchResult,
 } from "../../lib/lesson-search";
@@ -25,14 +26,16 @@ import styles from "./SiteSearch.module.css";
 export function useSiteSearch(query: string, warm = false) {
   const text = query.trim();
   const docs = useSearchCorpus(warm || text.length > 0);
-  const collection = useMemo(
-    () => discreteCollection(docs, text),
-    [docs, text],
-  );
+  const collection = useMemo(() => courseCollection(docs, text), [docs, text]);
   const found = useLessonSearch(docs, collection ? "" : text, "");
   return collection
-    ? { docs, results: collection, pending: !docs.length, collection: true }
-    : { docs, ...found, collection: false };
+    ? {
+        docs,
+        results: collection,
+        pending: !docs.length,
+        collection: courseQuery(text),
+      }
+    : { docs, ...found, collection: null };
 }
 
 /** The skill a result belongs to. An older server's result carries none:

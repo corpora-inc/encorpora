@@ -10,7 +10,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DATA } from "../contract";
-import type { FilmStep, ImportPlayer } from "../film-host";
+import type { ImportPlayer } from "../film-host";
+import type { FilmReport } from "../watched";
 import type { PlayerOptions } from "../../../film/player";
 
 const FILM = {
@@ -47,7 +48,7 @@ function sheetsLoad() {
 
 let mounted: { host: HTMLElement; options: PlayerOptions }[];
 let load: ReturnType<typeof vi.fn<ImportPlayer>>;
-let reported: [string, FilmStep][];
+let reported: [string, FilmReport["step"]][];
 let filmBoxes: typeof import("../film-host").filmBoxes;
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -76,7 +77,7 @@ afterEach(() => {
 describe("a film box", () => {
   it("fetches nothing of the player, or the film, at rest", async () => {
     page();
-    filmBoxes((film, step) => reported.push([film, step]), load);
+    filmBoxes((film, { step }) => reported.push([film, step]), load);
     await flush();
     expect(load).not.toHaveBeenCalled();
     expect(document.querySelector('link[rel="stylesheet"]')).toBeNull();
@@ -102,7 +103,7 @@ describe("a film box", () => {
 
   it("mounts the app's player inline on a press, with the narration made in the press", async () => {
     const { start, box, stage } = page();
-    filmBoxes((film, step) => reported.push([film, step]), load);
+    filmBoxes((film, { step }) => reported.push([film, step]), load);
     start.click();
     // The press itself readies an element to play through.
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalledTimes(1);
@@ -132,7 +133,7 @@ describe("a film box", () => {
 
   it("steps aside once the film plays, and reports play and end once each", async () => {
     const { start, box } = page();
-    filmBoxes((film, step) => reported.push([film, step]), load);
+    filmBoxes((film, { step }) => reported.push([film, step]), load);
     start.click();
     sheetsLoad();
     await flush();
@@ -152,9 +153,29 @@ describe("a film box", () => {
     ]);
   });
 
+  it("follows the narration it handed the player: what was watched, and where it stopped", async () => {
+    const { start } = page();
+    const rows: unknown[] = [];
+    filmBoxes((film, what) => rows.push([film, what]), load);
+    start.click();
+    sheetsLoad();
+    await flush();
+    const { options } = mounted[0]!;
+    options.onPlayingChange!(true);
+    for (let at = 1; at <= 3; at++) {
+      options.audio!.currentTime = at;
+      options.audio!.dispatchEvent(new Event("timeupdate"));
+    }
+    window.dispatchEvent(new Event("pagehide"));
+    expect(rows).toEqual([
+      [FILM.id, { step: "play" }],
+      [FILM.id, { step: "watched", seconds: 3, at: 3 }],
+    ]);
+  });
+
   it("shows the player's own message when the film can't load", async () => {
     const { start, box } = page();
-    filmBoxes((film, step) => reported.push([film, step]), load);
+    filmBoxes((film, { step }) => reported.push([film, step]), load);
     start.click();
     sheetsLoad();
     await flush();

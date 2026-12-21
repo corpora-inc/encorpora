@@ -58,7 +58,7 @@ Totals by day and page in `amp_public_arcade_counts`: opened, started, an ask sh
 
 ## Turning it on
 
-1. Have the notice at `corpora.inc/legal/privacy/` say what the request log's network address is for on the games' pages ([above](#what-the-law-requires)); the text is that site's.
+1. Done: the notice at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) covers these pages, under "Free games without an account" ([above](#what-the-law-requires)).
 2. Offer rewards to every family: `AMP_REWARDS=all` on the API ([rewards](rewards.md)). Until then the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
 3. Set `PUBLIC_ARCADE` to `true` in `src/public-arcade/switch.ts` and deploy. The web build and the server read the same line.
 

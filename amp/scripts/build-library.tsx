@@ -1,7 +1,7 @@
 /*
  * The open library's build (docs: the design's §2): every library page as a
  * whole document that reads without JavaScript, the two small scripts and
- * the stylesheet they share, and the sitemaps. Runs after `vite build` and
+ * the stylesheet they share, and the sitemap. Runs after `vite build` and
  * build-public-pathways (its share cards), before build-home-document (which
  * rewrites dist/index.html). The pages load no app, ever: "See it on the map"
  * is a link to the map's own address, `/pathways`. A page with a film
@@ -44,7 +44,6 @@ import {
   PAGES_SITEMAP,
   publicPagePaths,
   robotsTxt,
-  sitemapIndex,
   urlset,
 } from "../src/library/sitemap";
 import { versusPath } from "../src/versus/catalog";
@@ -318,7 +317,6 @@ if (arcade && !only) {
 if (!only) {
   const versus = readVersus().catalog.map((entry) => versusPath(entry.slug));
   await writeFile(new URL(PAGES_SITEMAP, dist), urlset(publicPagePaths(versus, { arcade })));
-  await writeFile(new URL("sitemap.xml", dist), sitemapIndex([PAGES_SITEMAP]));
   await writeFile(new URL("robots.txt", dist), robotsTxt());
 }
 

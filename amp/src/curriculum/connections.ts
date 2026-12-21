@@ -330,6 +330,26 @@ set-relations|inverse-functions|extension|When each output belongs to exactly on
 set-identities|logical-arguments|application|Decide a set equality by comparing the two membership conditions for every possible element.|fd-demorgan-proof
 discrete-optimization|model-validation|application|A calculated optimum is useful only if its constraints describe the real resources available.|fd-resource-mix
 discrete-recursion|finite-algorithms|related|Build a recursive sequence by recording earlier results so repeated subproblems need only be solved once.|dm-jump-recurrence
+fa-insurance|aq-risk-decisions|application|Compare a fixed premium with the size and frequency of a possible loss. Then check whether a family can cover the largest bill.|fa-policy-choice
+aq-composite-ratings|voting-methods|related|Changing a weight can reverse two scores. A voting rule can also change the winner without changing anyone’s ranking.|aq-weighted
+aq-growth-limits|pcx-rate-patterns|related|Compare changes over equal time intervals to see when growth starts to slow as a population approaches its limit.|aq-logistic
+aq-model-decisions|fa-insurance|application|A deductible changes who pays for each additional dollar of a repair. Write the cost rule on both sides of that threshold.|aq-tier
+aq-risk-decisions|fa-retirement|application|Test how long savings will last if a large unexpected expense forces an extra withdrawal.|aq-cover
+aq-survey-uncertainty|aq-study-variables|related|A narrow margin of error cannot explain why two groups differ. Check which other variables differ between the groups.|aq-margin
+aq-population-claims|aq-survey-uncertainty|extension|After checking whom a sample represents, test whether the interval around the estimate supports the claim.|aq-strata
+aq-study-variables|aq-population-claims|related|A comparison within matched pairs describes the people studied. Check how they were selected before generalizing the result.|aq-pairs
+fa-budget|discrete-feasibility|application|Test which whole numbers of purchases fit both a spending limit and a minimum order size.|fa-cash-flow
+fa-housing|fa-budget|application|Include taxes and insurance with a mortgage payment before checking how much income is left each month.|fa-equity
+fa-investment|aq-composite-ratings|related|The share invested in each asset weights its return just as the importance of each criterion weights its score.|fa-portfolio
+fa-retirement|fa-investment|application|Compare how two mixes of assets change the balance available for retirement withdrawals.|fa-drawdown
+pcx-rate-patterns|pcx-log-models|extension|Equal ratios over equal intervals become equal differences when you take logarithms of the positive outputs.|pcx-rate-table
+pcx-log-models|fa-savings|application|Use logarithms to find how long a deposit growing at a fixed compound rate takes to double.|pcx-log-scale
+pcx-reciprocal-trig|rational-function-behavior|related|A zero denominator excludes an input. Compare what happens nearby for a trigonometric quotient and a quotient of polynomials.|pcx-tangent
+pcx-polar-change|pcx-implicit-curves|related|A point at fixed distance r from the origin lies on the circle x² + y² = r². Compare the two descriptions as the angle changes.|pcx-polar-distance
+pcx-implicit-curves|parametric-models|related|One equation describes a circle as a set of points. Two functions of time describe how a point travels around it.|pcx-circle
+pcx-matrix-models|graph-structure|related|Draw a directed edge for each possible transition in a matrix to see which states can be reached in one step.|pcx-transition
+aq-indirect-estimates|aq-population-claims|application|A count in a small patch predicts a population only if the patch represents the larger area.|aq-density
+fa-pay|piecewise-functions|application|The extra tax on each dollar changes at a bracket boundary. Earlier dollars keep their lower rate.|fa-deduction
 discrete-symmetry|graph-coloring|related|A rotation preserves which regions touch. A valid coloring therefore stays valid when the entire map turns.|fd-color-ring
 election-fairness|fair-random-decisions|application|When the tally ties, each candidate can receive the same chance in a fair random tie break.|fd-majority-cycle
 voting-power|election-fairness|related|A voter with positive weight may never change a decision. Count the coalitions where adding the voter changes the result.|fd-pivotal

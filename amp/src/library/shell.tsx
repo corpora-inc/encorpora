@@ -303,6 +303,8 @@ export function SiteFooter({ games = publicArcadeOn(process.env) }: { games?: bo
           <a href={MAP_PATH}>Skill map</a>
           <a href={FILMS_PATH}>Films</a>
           {games && <a href={GAMES_PATH}>Games</a>}
+          <a href="/worksheets">Worksheets</a>
+          <a href="/math-placement-test">Placement test</a>
           <a href="/schools">For schools</a>
           <a href="https://corpora.inc/support/">Help</a>
         </nav>

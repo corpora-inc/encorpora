@@ -49,7 +49,8 @@
  *   film is fetched before a visitor reaches for it; reaching fetches only
  *   the player's code; play starts the film in the same box as the
  *   placeholder, with no shift, in the tall edition on a phone and the wide
- *   one on a desktop; a keyboard starts and pauses it; its play is recorded;
+ *   one on a desktop; a keyboard starts and pauses it; its play is recorded,
+ *   and the time watched as the page is left;
  * - a speed kept from an earlier visit is the speed each film plays, and
  *   full screen is an icon named for the state it would change;
  * - nothing is requested from another origin but the film's still, and,
@@ -901,6 +902,12 @@ try {
         await page.waitForTimeout(2500);
         const recorded = events().filter((e) => e.event === "library_video");
         check(`${tag}: library_video play recorded`, recorded.length === 1 && JSON.stringify(recorded[0]!.props) === JSON.stringify({ film, place: address.startsWith("/films/") ? "film" : "skill", step: "play" }), recorded);
+        // Left for another page: how much was watched, and where it stopped.
+        const stoppedAt = await page.evaluate(() => (document.querySelector(".library-player audio") as HTMLAudioElement).currentTime);
+        await page.goto("about:blank");
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        const left = events().filter((e) => e.event === "library_video").slice(1).map((e) => e.props as { step: string; seconds: number; at: number });
+        check(`${tag}: the time watched recorded as the page is left`, left.length === 1 && left[0]!.step === "watched" && left[0]!.at === Math.floor(stoppedAt) && left[0]!.seconds >= 1 && left[0]!.seconds <= Math.ceil(stoppedAt), { left, stoppedAt });
         check(`${tag}: no script errors`, !errors.length, errors);
         await done(context);
       }

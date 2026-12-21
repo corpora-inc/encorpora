@@ -453,6 +453,7 @@ export function WorksheetPageView({ page }: { page: WorksheetPage }) {
 
 const GRADES = "grades";
 const HOW = "how";
+const GUIDES_ID = "guides";
 
 /** What each part of a workbook holds (docs/daily-workbooks.md,
  * "Structure"), under the heading AMP prints for it. */
@@ -519,6 +520,20 @@ export function WorksheetHubView({ page }: { page: WorksheetHubPage }) {
           areas, the level and the lesson can each be chosen, and the next
           workbook avoids what the last ones printed.
         </p>
+      </section>
+      <section className="library-links" aria-labelledby={GUIDES_ID}>
+        <h2 id={GUIDES_ID}>Where to begin</h2>
+        <ul>
+          <li>
+            <a href={guidePagePath("placement")}>Free math placement test</a>
+          </li>
+          <li>
+            <a href={guidePagePath("algebra")}>How to learn algebra</a>
+          </li>
+          <li>
+            <a href={guidePagePath("math-ai")}>Math AI, checked by code</a>
+          </li>
+        </ul>
       </section>
       <TryPanel heading="What AMP adds to a workbook" />
     </>

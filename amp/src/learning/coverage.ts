@@ -53,6 +53,10 @@ export const coverageArea = (skill: { id: string; strand: string }): string =>
 export const coverageNeed = (size: number, share: number) =>
   Math.max(1, Math.ceil(share * size));
 
+/** Electives earn credit without increasing the number of required skills. */
+export const isElectiveSkill = (id: string) =>
+  discreteExtensions.has(id) || /^(aq|fa|pcx)-/.test(id);
+
 export function gradeCoverage(options: {
   /** Where practice starts: the grade the birth year or roster gives. */
   start: number;
@@ -94,7 +98,7 @@ export function gradeCoverage(options: {
       }
       // A completed extension counts as work at this level. Adding
       // elective problem families must not raise the grade's denominator.
-      if (asked(skill) && !discreteExtensions.has(skill.id)) {
+      if (asked(skill) && !isElectiveSkill(skill.id)) {
         size += 1;
         areas.add(skill.area);
       }
