@@ -285,9 +285,10 @@ await registerAccessGiftRoutes(app, {
   authenticate,
   development,
 });
+const insights = ai ? insightService(ai) : undefined;
 const families = await registerFamilyRoutes(app, {
   billingConfig,
-  insights: ai ? insightService(ai) : undefined,
+  insights,
   pool: repository.pool,
   authenticate,
   development,
@@ -313,7 +314,7 @@ await registerSchoolRoutes(app, {
   authenticate,
   services: {
     ...(schoolNow ? { now: schoolNow } : {}),
-    ...(ai ? { classInsights: classInsights(ai) } : {}),
+    ...(ai ? { classInsights: classInsights(ai), insights } : {}),
     ...(cleverConfig && lmsConnect
       ? { lms: { environment: cleverConfig.environment } }
       : {}),

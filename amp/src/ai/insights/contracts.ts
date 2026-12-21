@@ -53,7 +53,7 @@ export type InsightPart = { records: string; suggestion: string };
 export const insightAnswerSchema = insightStatusSchema.extend({
   /** As the model wrote it, to send back; null: AMP's own records only. */
   reply: insightReplySchema.nullable(),
-  /** Stands for the children the answer numbered, in order. */
+  /** Stands for the people the answer numbered, in order. */
   people: z.string(),
   records: z.string(),
   suggestion: z.string().nullable(),
@@ -62,6 +62,7 @@ export const insightAnswerSchema = insightStatusSchema.extend({
       label: z.string(),
       to: z.discriminatedUnion("kind", [
         z.object({ kind: z.literal("child"), learner: z.string() }),
+        z.object({ kind: z.literal("student"), person: z.string() }),
         z.object({ kind: z.literal("skill"), skill: z.string() }),
       ]),
     }),

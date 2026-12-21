@@ -115,6 +115,40 @@ function stuckOn(
   ).length;
 }
 
+/** Who keeps missing what, by Today's own rules: a skill enough students
+ * share, or one a student is stuck on alone. The most shared first. */
+export function keepMissing(
+  rows: TodayInput["skills"],
+  today: string,
+  policy: GradePolicy = DEFAULT_GRADE_POLICY,
+): ReadonlyMap<string, readonly string[]> {
+  const { sharedGapMisses, sharedGapStudents, stuckMisses } = policy.today;
+  const bySkill = new Map<string, { studentId: string; misses: number }[]>();
+  for (const { studentId, skillId, recent } of rows) {
+    const misses = stuckOn(recent, today, policy);
+    if (misses >= Math.min(sharedGapMisses, stuckMisses))
+      bySkill.set(skillId, [
+        ...(bySkill.get(skillId) ?? []),
+        { studentId, misses },
+      ]);
+  }
+  return new Map(
+    [...bySkill]
+      .map(([skillId, all]): [string, string[]] => {
+        const group = all.filter((s) => s.misses >= sharedGapMisses);
+        return [
+          skillId,
+          (group.length >= sharedGapStudents
+            ? group
+            : all.filter((s) => s.misses >= stuckMisses)
+          ).map((s) => s.studentId),
+        ];
+      })
+      .filter(([, who]) => who.length)
+      .sort(([a, x], [b, y]) => y.length - x.length || a.localeCompare(b)),
+  );
+}
+
 /** The latest miss without help, to replay from a "keeps missing" item. */
 function latestMiss(
   studentId: string,

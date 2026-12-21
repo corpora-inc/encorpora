@@ -1,3 +1,4 @@
+import { inSentence } from "../../schools/today";
 import type { AiMessage } from "../client";
 import { insightReplySchema, type InsightReply } from "./contracts";
 import { hideNames, sheetText, type Sheet } from "./sheet";
@@ -44,15 +45,119 @@ const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
   };
 };
 
-const PLACEHOLDER = /\{([fs]\d+)\}/g;
-/** Labels back to names, and ids to AMP's own values. */
-export function fillIn(sheet: Sheet, text: string): string {
+/** An id as the model writes it, in braces or, by mistake, bare or in
+ * capitals. */
+const ID = /\{?\b(as|[fsa])(\d+)\b\}?/gi;
+const BRACED = /\{([^{}]*(?:\b(?:as|[fsa])\d+\b|Student \d+)[^{}]*)\}/gi;
+
+/** Labels back to names, and ids to AMP's own values. Each value is joined to
+ * the words around it, and an id AMP does not know goes: none is ever shown. */
+export function fillIn(
+  sheet: Pick<Sheet, "people" | "facts" | "skills">,
+  text: string,
+): string {
   const names = new Map(sheet.people.map((p) => [p.label, p.name]));
   const values = new Map([
     ...sheet.facts.map((f) => [f.id, f.value] as const),
-    ...sheet.skills.map((s) => [s.id, s.title] as const),
+    ...sheet.skills.flatMap((s) => [
+      [s.id, s.title] as const,
+      // The action that opens it.
+      [`a${s.id}`, s.title] as const,
+    ]),
+    ...sheet.people.map(
+      ({ label }) => [label.replace("Student ", "a"), label] as const,
+    ),
   ]);
-  return text
-    .replace(PLACEHOLDER, (whole, id: string) => values.get(id) ?? whole)
+  const written = text
+    .replace(BRACED, "$1")
+    // "Students 3 and 5" are two labels.
+    .replace(/\bStudents \d+(?:(?:,? and |, )\d+)*/g, (list) =>
+      list.slice("Students ".length).replace(/\d+/g, "Student $&"),
+    );
+  let out = "";
+  let at = 0;
+  let unknown = false;
+  for (const found of written.matchAll(ID)) {
+    out += written.slice(at, found.index);
+    at = found.index + found[0].length;
+    const kind = found[1]!.toLowerCase();
+    const value = values.get(kind + found[2]!);
+    if (value === undefined) {
+      unknown = true;
+      continue;
+    }
+    // A value of several lines has them to itself, and its own full stops.
+    if (value.includes("\n")) {
+      out = `${out.trimEnd()}\n${value}\n`;
+      at += /^[ .,;:]*/.exec(written.slice(at))![0].length;
+      continue;
+    }
+    // The model has just said it: once is enough.
+    const said = out.replace(/[\s.,:;]+$/, "");
+    if (
+      kind === "f" &&
+      value.split(" ").length > 3 &&
+      !value.includes("Student") &&
+      shared(said, value) === value.length
+    ) {
+      out = said;
+      continue;
+    }
+    // "Two students have tried it: 2 of 24 students have tried it: Ana and
+    // Ben": the names are all that is left to say.
+    const [head, tail] = value.split(/: (.*)/s, 2) as [string, string?];
+    if (
+      tail &&
+      wordsOf(head).slice(-4).join(" ") === wordsOf(said).slice(-4).join(" ")
+    ) {
+      out = `${said}: ${tail}`;
+      continue;
+    }
+    // A student's value has its own verb: "has did 10 problems".
+    if (VERB.test(value)) out = out.replace(/\b(?:did|has|is|got) $/, "");
+    const again = shared(out, value);
+    const rest = again ? value.slice(again).trimStart() : value;
+    const first = /(?:^|[.!?]["”)]?\s|\n)\s*$/.test(out);
+    out += first
+      ? rest.charAt(0).toUpperCase() + rest.slice(1)
+      : kind.endsWith("s")
+        ? inSentence(rest)
+        : rest;
+    at += shared(value, written.slice(at));
+    // Two sentences with no full stop between them.
+    if (/^\s+(?:Student \d|[fF]\d)/.test(written.slice(at))) out += ".";
+  }
+  out += written.slice(at);
+  if (unknown)
+    out = out
+      .replace(/\(\s*\)/g, "")
+      .replace(/[^\S\n]+(?=[.,;:!?)])/g, "")
+      .replace(/[^\S\n]{2,}/g, " ");
+  return out
+    .trim()
     .replace(/Student \d+/g, (label) => names.get(label) ?? "a student");
+}
+
+const VERB = /^(?:did|has|is|got|spent|keeps|last practiced|could) /;
+const wordsOf = (text: string) =>
+  text.toLowerCase().match(/[\p{L}\p{N}’'-]+/gu) ?? [];
+
+/** A value has no full stop of its own, and the model can leave it off. */
+export const closed = (text: string) => text.replace(/[\p{L}\p{N})]$/u, "$&.");
+
+/** Where the words around a value say again what it says ("27 skills" and
+ * then "skills Strong"): how much of `after` is the end of `before`, in
+ * whole words. */
+function shared(before: string, after: string): number {
+  const end = ` ${before.trimEnd().toLowerCase()}`;
+  let read = 0;
+  let run = "";
+  let most = 0;
+  for (const word of after.matchAll(/\s*[\p{L}\p{N}][\p{L}\p{N}’'-]*/gu)) {
+    if (word.index !== read || run.length > end.length) break;
+    read += word[0].length;
+    run += ` ${word[0].trim().toLowerCase()}`;
+    if (end.endsWith(run)) most = read;
+  }
+  return most;
 }

@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, type QueryKey } from "@tanstack/react-query";
 import { create } from "zustand";
 import {
   insightAnswerSchema,
@@ -13,19 +13,33 @@ import { readAnswer } from "../../../lib/event-stream";
 import { queryClient } from "../../../lib/query";
 import { adult, familyOptions, key } from "../api";
 
-const path = (family: string) =>
-  `/families/${encodeURIComponent(family)}/insights`;
+/** Whose records a conversation is about: a family's, or a class's. */
+export type InsightPlace = {
+  /** Its thread in this tab, by account and place. */
+  id: string;
+  path: string;
+  /** Where how many questions are left is kept. */
+  status: QueryKey;
+};
+export const familyInsights = (
+  session: AuthSession,
+  family: string,
+): InsightPlace => ({
+  id: `${session.accountId}:${family}`,
+  path: `/families/${encodeURIComponent(family)}/insights`,
+  status: key(session, family, "insights"),
+});
 
 /** How many questions are left to this account. */
-export const insightStatusOptions = (session: AuthSession, family: string) =>
+export const insightStatusOptions = (
+  session: AuthSession,
+  { path, status }: InsightPlace,
+) =>
   queryOptions({
-    queryKey: key(session, family, "insights"),
-    enabled: adult(session) && !!family,
+    queryKey: status,
+    enabled: adult(session),
     queryFn: ({ signal }) =>
-      request(path(family), insightStatusSchema, {
-        token: session.token,
-        signal,
-      }),
+      request(path, insightStatusSchema, { token: session.token, signal }),
   });
 
 /** Before the screen shows: how many questions are left. */
@@ -35,7 +49,9 @@ export async function loadInsights(session: AuthSession, family: string) {
       familyOptions(session, family),
     );
     if (capabilities.askInsights)
-      await queryClient.ensureQueryData(insightStatusOptions(session, family));
+      await queryClient.ensureQueryData(
+        insightStatusOptions(session, familyInsights(session, family)),
+      );
   } catch (error) {
     // The screen asks again and shows what failed.
     console.error("Questions not loaded", error);
@@ -50,7 +66,7 @@ export type InsightExchange = {
   part?: InsightPart;
 };
 type Store = {
-  /** By account and family. In this tab's memory only: AMP stores none of
+  /** By `InsightPlace`. In this tab's memory only: AMP stores none of
    * it, and closing the tab ends it. */
   threads: Record<string, readonly InsightExchange[]>;
   set: (
@@ -65,16 +81,14 @@ export const useInsightThreads = create<Store>()((set) => ({
       threads: { ...threads, [id]: change(threads[id] ?? []) },
     })),
 }));
-export const threadId = (session: AuthSession, family: string) =>
-  `${session.accountId}:${family}`;
 
 /** Asks, and keeps the answer whether or not the screen is still open. */
 export async function askInsight(
   session: AuthSession,
-  family: string,
+  place: InsightPlace,
   question: string,
 ) {
-  const id = threadId(session, family);
+  const { id, path } = place;
   const { threads, set } = useInsightThreads.getState();
   const before = threads[id] ?? [];
   // A question tried again takes its own place.
@@ -83,7 +97,7 @@ export async function askInsight(
   const settle = (exchange: InsightExchange) =>
     set(id, (now) => [...now.slice(0, -1), exchange]);
   try {
-    const answer = await request(path(family), insightAnswerSchema, {
+    const answer = await request(path, insightAnswerSchema, {
       token: session.token,
       headers: { Accept: "text/event-stream" },
       read: (response) =>
@@ -106,7 +120,7 @@ export async function askInsight(
       } satisfies InsightAsk,
     });
     settle({ question, state: "done", answer });
-    queryClient.setQueryData(insightStatusOptions(session, family).queryKey, {
+    queryClient.setQueryData(insightStatusOptions(session, place).queryKey, {
       left: answer.left,
       none: answer.none,
     });

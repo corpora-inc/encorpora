@@ -33,7 +33,7 @@ import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { classInsights } from "../src/ai/insights/class";
-import { noUsage } from "../src/ai/models";
+import { insightService } from "../src/ai/insights/service";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import { buildApp } from "../src/server/app";
@@ -47,6 +47,7 @@ import {
   shellRecord,
   shiftRecorder,
 } from "./app-shell-probe";
+import { classStandIn, walkClassQuestions } from "./class-questions";
 import { migrate } from "./migrate";
 import {
   DAY,
@@ -101,6 +102,23 @@ const learning = new PostgresRepository(scoped.href);
 const db = learning.pool;
 const schools = new SchoolRepository(db);
 const authenticate = refuseStudentTokens(developmentAuth());
+const standIn = classStandIn({
+  try: "Mark ½ on a strip split into sixths. How far do you get if you move another ⅓ of the strip?",
+  listen:
+    "Three sixths plus two sixths makes five sixths. The pieces must be the same size to count them together.",
+});
+const ai = {
+  pool: db,
+  client: standIn.client,
+  config: {
+    audience: "all" as const,
+    dailyBudgetMicros: 1_000_000,
+    models: {
+      explain: "claude-sonnet-4-6",
+      insights: "claude-sonnet-4-6",
+    } as const,
+  },
+};
 const api = buildApp({ repository: learning, authenticate });
 await registerFamilyRoutes(api, { pool: db, authenticate });
 await registerSchoolRoutes(api, {
@@ -109,30 +127,8 @@ await registerSchoolRoutes(api, {
   services: {
     origin: "",
     secret: randomUUID(),
-    classInsights: classInsights({
-      pool: db,
-      config: {
-        audience: "all",
-        dailyBudgetMicros: 1_000_000,
-        models: { explain: "claude-sonnet-4-6", insights: "claude-sonnet-4-6" },
-      },
-      client: {
-        ask: async (request) => {
-          await new Promise((resolve) => setTimeout(resolve, 250));
-          return {
-            ok: true,
-            value: request.schema.parse({
-              try: "Mark ½ on a strip split into sixths. How far do you get if you move another ⅓ of the strip?",
-              listen:
-                "Three sixths plus two sixths makes five sixths. The pieces must be the same size to count them together.",
-            }),
-            costMicros: 10,
-            usage: noUsage,
-            ms: 250,
-          };
-        },
-      },
-    }),
+    classInsights: classInsights(ai),
+    insights: insightService(ai),
   },
 });
 await registerUnavailableBilling(api, authenticate);
@@ -801,7 +797,70 @@ async function journey(browser: Browser, engine: string, width: number) {
 
 /** Every screen at every width and theme: geometry, stable layout, a failed
  * request, Back and reload. */
+/** The same class as a demo school's, whose records AMP may answer from. */
+async function questions(
+  page: Page,
+  label: string,
+  width: number,
+  theme: string,
+) {
+  const demo = (on: boolean) =>
+    db.query(
+      on
+        ? "UPDATE amp_orgs SET demo=true,demo_kind='class',demo_seen_at=now(),created_by=$2 WHERE id=$1"
+        : "UPDATE amp_orgs SET demo=false,demo_kind=NULL,demo_seen_at=NULL WHERE id=$1 AND $2<>''",
+      [orgId, TEACHER],
+    );
+  await demo(true);
+  try {
+    await open(page, classUrl("today"), "Grade 5 Math");
+    await walkClassQuestions(page, {
+      label,
+      check,
+      geometry: (at) => geometry(page, at),
+      shot: (name) => shot(page, name, width, theme),
+      settle: (ms) => settle(page, ms),
+      names: ["Diego", "Noor", "Lena"].map((first) => {
+        const person = PEOPLE.find((one) => one.name[0] === first)!;
+        return person.name.join(" ");
+      }),
+    });
+    for (const [first, last] of PEOPLE.map((person) => person.name))
+      check(
+        `${label} no name leaves AMP`,
+        !standIn.sent.some((body) => body.includes(`${first} ${last}`)),
+        first,
+      );
+    if (width !== 390 || theme !== "light") return;
+    // The model fails: the class's week in AMP's words, and still a box.
+    const panel = page.getByRole("dialog", { name: "Ask AMP" });
+    const box = panel.getByRole("textbox", { name: "Your question" });
+    standIn.model.fails = true;
+    await box.fill("How was the week?");
+    await box.press("Enter");
+    await panel.getByText(/no AI answer to that one/).waitFor();
+    assert.match(await panel.innerText(), /students practiced this week/);
+    await settle(page, 700);
+    await shot(page, "class-question-records", width, theme);
+    standIn.model.fails = false;
+    // The day's questions are used.
+    await db.query("UPDATE amp_ai_usage SET calls=99");
+    await box.fill("And now?");
+    await box.press("Enter");
+    await panel.getByText(/all the questions for today/).waitFor();
+    assert.equal(await panel.getByRole("textbox").count(), 0);
+    await settle(page, 700);
+    await geometry(page, `${label} questions used`);
+    await shot(page, "class-questions-used", width, theme);
+  } finally {
+    standIn.model.fails = false;
+    await demo(false);
+    await db.query("DELETE FROM amp_ai_usage");
+  }
+}
 async function sweep(browser: Browser, engine: string) {
+  // A kept schema has an earlier run's questions.
+  await db.query("DELETE FROM amp_ai_usage");
   const amara = people.get("Amara")!.personId;
   const screens = [
     // Titled by the class (docs/design/ia.md), never a greeting.
@@ -892,6 +951,8 @@ async function sweep(browser: Browser, engine: string) {
           assert.match(await panel.innerText(), /Three sixths/);
           assert.deepEqual(await ask.boundingBox(), before);
           await geometry(page, label + " insights");
+          // A real school's records stay in AMP: its tasks, and no box.
+          assert.equal(await panel.getByRole("textbox").count(), 0);
           await shot(page, "class-insights", width, theme);
           if (width === 320 && theme === "light") {
             await page.route(
@@ -924,6 +985,7 @@ async function sweep(browser: Browser, engine: string) {
           await settle(page, 250);
           if (flag("--insights-only")) {
             await shot(page, "class-entry", width, theme);
+            await questions(page, label, width, theme);
             await open(page, classUrl("settings"), "Settings");
             await page
               .getByText(/teachers can ask for teaching ideas/)

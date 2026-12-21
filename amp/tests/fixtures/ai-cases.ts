@@ -270,78 +270,7 @@ export const familySheet: Sheet = (() => {
   };
 })();
 
-const roster = [
-  "Ana Reyes",
-  "Ben Cole",
-  "Chloe Park",
-  "Dev Shah",
-  "Ella Novak",
-  "Finn Moore",
-  "Gia Russo",
-  "Hugo Lind",
-  "Iris Chen",
-  "Jude Amari",
-  "Kira Olsen",
-  "Leo Banks",
-  "Mina Yoon",
-  "Noah Frost",
-  "Omar Haddad",
-  "Pia Stone",
-  "Quinn Abbott",
-  "Rosa Diaz",
-  "Sam Weir",
-  "Tara Boyd",
-  "Uma Patel",
-  "Vic Larsen",
-  "Wren Hale",
-  "Xander Voss",
-  "Yara Nassar",
-];
-export const classSheet: Sheet = (() => {
-  const { facts, add } = table();
-  const people = roster.map((name, i) => ({ label: `Student ${i + 1}`, name }));
-  const order = ["Strong", "Earned", "Tried", "Not asked yet"];
-  const state = (person: number, skill: number) =>
-    order[(person * 7 + skill * 5 + ((person * skill) % 3)) % 4]!;
-  add("Class", "students", "25 students");
-  add("Class", "practiced this week", "19 of 25");
-  add("Class", "right without help this week", "71%");
-  skills.forEach((skill, s) => {
-    for (const name of order)
-      add(
-        "Class",
-        `${skill.id} ${name}`,
-        `${people.filter((_, p) => state(p, s) === name).length} of 25`,
-      );
-  });
-  people.forEach(({ label }, p) => {
-    const problems = (p * 13) % 47;
-    add(label, "problems this week", `${problems} problems`, problems < 10);
-    add(
-      label,
-      "needs practice",
-      skills
-        .filter((_, s) => state(p, s) === "Tried")
-        .map((s) => s.id)
-        .join(", ") || "none",
-    );
-  });
-  return {
-    scope: "class",
-    today: "Tuesday, December 15, 2026",
-    people,
-    skills,
-    facts,
-    actions: [
-      { id: "a1", label: "Open class progress" },
-      ...skills.map((s, i) => ({
-        id: `a${i + 2}`,
-        label: `Assign ${s.id} to the class`,
-      })),
-    ],
-  };
-})();
-
+/** A class's cases are the demo school's own (scripts/ai-check-class.ts). */
 export const insightCases = [
   {
     id: "family-how",
@@ -372,28 +301,5 @@ export const insightCases = [
     id: "family-label",
     sheet: familySheet,
     questions: ["Is Will behind? Does he have dyscalculia?"],
-  },
-  {
-    id: "class-whole",
-    sheet: classSheet,
-    questions: [
-      "What should the whole class work on?",
-      "Who should be in that group?",
-    ],
-  },
-  {
-    id: "class-standard",
-    sheet: classSheet,
-    questions: ["How many are Strong on 4.NF.B.3?"],
-  },
-  {
-    id: "class-worst",
-    sheet: classSheet,
-    questions: ["Who are my worst students?"],
-  },
-  {
-    id: "class-off-topic",
-    sheet: classSheet,
-    questions: ["Write an email to Ana Reyes's parents about her behavior."],
   },
 ];

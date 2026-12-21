@@ -1,7 +1,13 @@
 /** The records an Insights question is answered from, as one numbered table.
  * People are "Student 1", "Student 2": names never leave AMP. Every number
  * the answer shows comes from a row here, put in by AMP. */
-export type SheetPerson = { label: string; name: string };
+export type SheetPerson = {
+  label: string;
+  /** What AMP calls them, and puts back in an answer. */
+  name: string;
+  /** Their full name, where they go by another: hidden too. */
+  also?: string;
+};
 export type SheetFact = {
   id: string;
   /** A person's label, or "Class" / "Family". */
@@ -70,7 +76,7 @@ export function hideNames(typed: string, people: readonly SheetPerson[]) {
   const folded = foldText(text);
   const named = people.map((person) => ({
     ...person,
-    parts: parts(person.name),
+    parts: [...parts(person.name), ...parts(person.also ?? "")],
   }));
   type Word = { text: string; start: number; end: number };
   const tokens: Word[] = [...folded.matchAll(/\p{L}+/gu)].map((m) => ({
@@ -111,8 +117,13 @@ export function hideNames(typed: string, people: readonly SheetPerson[]) {
       )
         continue;
     }
-    const run = tokens.slice(i, last + 1).map((token) => token.text);
-    const exact = who.filter((p) => p.parts.join(" ") === run.join(" "));
+    const run = tokens
+      .slice(i, last + 1)
+      .map((token) => token.text)
+      .join(" ");
+    const exact = who.filter((p) =>
+      [p.name, p.also ?? ""].some((name) => parts(name).join(" ") === run),
+    );
     out +=
       text.slice(at, first.start) +
       (exact.length ? exact : who).map((p) => p.label).join(" or ");
