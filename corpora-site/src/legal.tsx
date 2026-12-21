@@ -358,6 +358,49 @@ export function Legal({
               does not establish an exception or permission to collect it.
             </p>
           )}
+          <h2>Rewards and games in an account</h2>
+          <p>
+            A parent or teacher can turn rewards on or off. They are off by
+            default, except in an account made from the free games, where the
+            sign-up offers earned play. When rewards are on, AMP records the
+            time a learner earns and spends, the avatar pieces they own and
+            wear, what they buy inside a game with earned time, how long each
+            visit to the market lasts and how much of it goes to games, and each
+            game’s saved progress, such as a best score or a level. We use these
+            records to run the rewards, keep to the limits the adult set and
+            show the adult how the time was used, not for advertising. They
+            follow the retention and deletion rules for the learner’s other
+            learning records. A family’s export includes them; a school’s
+            includes all but the avatar.
+          </p>
+          <h2>Free games without an account</h2>
+          <p>
+            AMP’s free games and avatar maker are made for children and need no
+            account. They do not ask for a name, an age or an email, and nothing
+            in them lets a child post or share anything publicly. Their pages
+            set no cookies and load no advertising and nothing from another
+            company’s site. Game progress, the avatar and the day’s play time
+            are stored in the browser, not on our servers. When someone chooses
+            to make an account from a game, a learner using that browser that
+            day can start from its progress and avatar; what is then saved in
+            the account is part of that learner’s records. Clearing the
+            browser’s site data removes the browser’s copy.
+          </p>
+          <p>
+            Our servers receive the visitor’s IP address, the address requested
+            and browser information. On these pages we use them only to deliver
+            the pages, fix faults, limit excessive requests and leave automated
+            traffic out of our counts. Google Cloud, which hosts AMP, keeps them
+            in a request log for 30 days. Cookies from our other pages can
+            arrive with a request; apart from an AMP sign-in, which the server
+            uses to limit requests, they are not used here, and none are written
+            to the log. To keep this information from being used to contact a
+            child, build a profile or advertise, we keep the log apart from
+            account records, put no visitor identifier in our counts and let
+            these pages connect only to our own site. The counts are daily
+            totals of how often each page is opened and played, and how often
+            the account prompt is shown and chosen.
+          </p>
           <h2>Trial milestones</h2>
           <p>
             AMP records its own trial milestones to understand how families move
@@ -536,7 +579,9 @@ export function Legal({
             Parents can review and export learning records, withdraw consent,
             and request learning-data deletion from the family’s privacy
             controls. Withdrawal stops further consent-dependent learning.
-            Contact us for help reviewing or deleting account information.
+            Any parent, with or without an account, can contact{" "}
+            <Contact config={config} /> to review or delete their child’s
+            information or to refuse further collection or use.
             Learning-data deletion does not necessarily erase purchase records
             that must be retained for accounting, refunds, or legal obligations.
           </p>
@@ -544,8 +589,9 @@ export function Legal({
           <p>
             Data is used to provide the service, secure accounts, process
             purchases, respond to requests, and share study records when an
-            adult chooses to join the AMP study. This site contains no
-            advertising integration or sale-of-data mechanism. Hosting,
+            adult chooses to join the AMP study. The corpora.inc
+            website contains no advertising integration or sale-of-data
+            mechanism; what AMP shares about ads is described above. Hosting,
             database, email, authentication, and payment providers may process
             data to perform their roles.
           </p>
