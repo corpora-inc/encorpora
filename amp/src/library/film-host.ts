@@ -1,4 +1,5 @@
 import { DATA } from "./contract";
+import { followFilm, type FilmReport } from "./watched";
 
 /*
  * A page's films (library/film-player.tsx), in the browser. At rest a box
@@ -13,8 +14,6 @@ import { DATA } from "./contract";
  * reach it (Space plays and pauses), and it has no close or report.
  */
 
-/** What a box reports: its film started, and played to its end. */
-export type FilmStep = "play" | "complete";
 type Player = typeof import("../web/library-film");
 
 /** Shown the player's own state (loading, or a way to retry) after this
@@ -67,7 +66,7 @@ function loadPlayer(load: ImportPlayer): Promise<Player> {
 /** One box: its placeholder, then the player. */
 function setUp(
   box: HTMLElement,
-  report: (film: string, step: FilmStep) => void,
+  report: (film: string, what: FilmReport) => void,
   load: ImportPlayer,
 ) {
   const start = box.querySelector<HTMLButtonElement>(`[${DATA.filmStart}]`);
@@ -105,8 +104,7 @@ function setUp(
       start.setAttribute("aria-hidden", "true");
     };
     const patience = setTimeout(show, PATIENCE_MS);
-    let played = false;
-    let completed = false;
+    const watching = followFilm(audio, (what) => report(film, what));
     loadPlayer(load)
       .then(({ mountFilmPlayer }) => {
         mountFilmPlayer(stage, {
@@ -119,15 +117,9 @@ function setUp(
           onPlayingChange: (playing) => {
             if (!playing) return;
             show();
-            if (played) return;
-            played = true;
-            report(film, "play");
+            watching.playing();
           },
-          onEnded: () => {
-            if (completed) return;
-            completed = true;
-            report(film, "complete");
-          },
+          onEnded: watching.ended,
           onError: show,
         });
       })
@@ -141,7 +133,7 @@ function setUp(
 
 /** Every film box on the page. */
 export function filmBoxes(
-  report: (film: string, step: FilmStep) => void,
+  report: (film: string, what: FilmReport) => void,
   load: ImportPlayer = importPlayer,
 ) {
   for (const box of document.querySelectorAll<HTMLElement>(`[${DATA.film}]`))

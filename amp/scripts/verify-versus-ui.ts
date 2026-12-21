@@ -343,7 +343,7 @@ try {
       missing.html.includes("Page not found") &&
         !missing.html.includes('type="module"'),
     );
-    // The index (sitemap.xml) names the pages sitemap, which lists them.
+    // The sitemap lists them.
     const sitemap = await readFile(join(dist, PAGES_SITEMAP), "utf8");
     for (const path of [
       "/versus",

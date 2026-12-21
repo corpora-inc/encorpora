@@ -16,6 +16,7 @@ import {
 import { FilmPlayer } from "./film-player";
 import { DATA } from "./contract";
 import { FILMS_PATH } from "./search/format";
+import { gradeSubject, worksheetPath } from "./search-pages";
 import { CheckedProblem } from "./checked-problem";
 import { tryProblems, workedExamples } from "./problems";
 import { ExampleSheet, ReferenceSheet, ShortSheet } from "./lesson-sheet";
@@ -236,6 +237,16 @@ function Neighbors({ page }: { page: SkillPage }) {
       {list("Builds on", "library-builds-on", neighbors.buildsOn)}
       {list("Leads to", "library-leads-to", neighbors.leadsTo)}
       {list("Related", "library-related", neighbors.related)}
+      <section className="library-links" aria-labelledby="library-on-paper">
+        <h2 id="library-on-paper">On paper</h2>
+        <ul>
+          <li>
+            <a href={worksheetPath(page.band)}>
+              {gradeSubject(page.band)} worksheets
+            </a>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }
