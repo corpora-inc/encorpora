@@ -82,6 +82,20 @@ function firstProblems(
   return { start, ids: attempts.map((attempt) => attempt.templateId) };
 }
 
+test("initial placement favors established items but a limited catalog can start with electives", () => {
+  const electives = ["pcx-hole", "fa-equity", "aq-density"].map(
+    (id) => byId.get(id)!,
+  );
+  const established = byId.get("linear-equation")!;
+  for (const item of electives) {
+    assert.deepEqual(
+      firstProblems(2010, item.id, 1, [item, established]).ids,
+      [established.id],
+    );
+    assert.deepEqual(firstProblems(2010, item.id, 1, [item]).ids, [item.id]);
+  }
+});
+
 /** Clients as they exist: the current web app (everything), older native
  * builds without scenes, builds missing any one figure family, typed-only
  * clients, and a client that draws no figures at all. */

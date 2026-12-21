@@ -6,6 +6,7 @@ import {
   coverageArea,
   coverageNeed,
   gradeCoverage,
+  isElectiveSkill,
   type CoverageRules,
   type CoverageSkill,
 } from "../src/learning/coverage";
@@ -326,7 +327,7 @@ test("the bar for each grade of the catalog: two thirds of its skills", () => {
   ];
   expected.forEach(([size, need, broad], grade) => {
     const own = real.filter(
-      (skill) => skill.grade === grade && !discreteExtensions.has(skill.id),
+      (skill) => skill.grade === grade && !isElectiveSkill(skill.id),
     );
     assert.equal(own.length, size, `grade ${grade} size`);
     assert.equal(
@@ -363,7 +364,7 @@ test("no grade can hold a learner, on a client that draws everything or nothing:
         (skill) =>
           skill.grade === grade &&
           askable.has(skill.id) &&
-          !discreteExtensions.has(skill.id),
+          !isElectiveSkill(skill.id),
       );
       const cover = (picked: readonly (typeof own)[number][]) =>
         gradeCoverage({

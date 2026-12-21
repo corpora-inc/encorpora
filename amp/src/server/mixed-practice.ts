@@ -337,12 +337,21 @@ export function planMixedPractice(options: {
   // Placement asks whole skill items only; method-step scaffolds return once
   // the learner is placed. The first answers follow the scripted openers.
   const answered = frontier.overall.answered;
-  const placementPool =
+  const assessments =
     answered < policy.placement.assessmentOnlyAttempts
       ? templates.filter(
           (template) => templateRole(template.id) === "assessment",
         )
       : templates;
+  // New electives have provisional difficulty estimates. Keep general
+  // placement on established items, but honor focused and limited catalogs.
+  const anchors =
+    answered < policy.placement.assessmentOnlyAttempts &&
+    !options.chosen &&
+    !options.curriculumGoals?.length
+      ? assessments.filter((item) => !/^(aq|fa|pcx)-/.test(item.id))
+      : assessments;
+  const placementPool = anchors.length ? anchors : assessments;
   const catalogFloor = Math.min(
     ...placementPool.map((template) => gradeOfTemplate.get(template.id)!),
   );
