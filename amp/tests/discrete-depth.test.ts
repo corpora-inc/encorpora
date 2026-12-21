@@ -279,7 +279,7 @@ test("public exam evidence reconciles by part, paper and supported skill", () =>
   assert.deepEqual(marks, discreteMarks);
 });
 
-test("ordinary mixed practice reaches discrete work without enrollment or a focus goal", () => {
+test("ordinary mixed practice reaches all four advanced subjects without enrollment or a focus goal", () => {
   function batch(level: number, seed: number) {
     return planMixedPractice({
       skills,
@@ -304,8 +304,14 @@ test("ordinary mixed practice reaches discrete work without enrollment or a focu
     [9, "fd-route-via"],
     [10, "fd-conflict-plan"],
     [12.5, "dm-spanning-cost"],
+    [9, "aq-index"],
+    [9, "fa-equity"],
+    [11, "pcx-tangent"],
   ] as const) {
-    const seeds = [25, 18, 20, 30, 39, 45, 50, 52, 77, 106, 125, 217, 222, 275];
+    const seeds = [
+      0, 12, 16, 25, 18, 20, 30, 39, 45, 50, 52, 77, 106, 125, 217, 220, 222,
+      275,
+    ];
     const found = seeds.some((i) => batch(level, i).includes(target));
     assert.ok(found, target);
   }

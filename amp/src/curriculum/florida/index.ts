@@ -2,7 +2,10 @@ import type { SourceInventory } from "../source-reconciliation";
 import { floridaInventory, type FloridaBand } from "./inventory";
 import { floridaG35ExpectedIds, floridaG35Rows } from "./g35";
 import { floridaG68ExpectedIds, floridaG68Rows } from "./g68";
-import { highSchoolIds, highSchoolRows } from "./discrete";
+import {
+  financialHighSchoolIds,
+  financialHighSchoolRows,
+} from "./financial-algebra";
 import { floridaK2ExpectedIds, floridaK2Rows } from "./k2";
 import { floridaMtrRows } from "./mtr";
 
@@ -36,13 +39,13 @@ export const floridaBands: readonly FloridaBand[] = [
     ],
   },
   {
-    id: `florida-912-best-2025-2026-12-20`,
+    id: `florida-912-best-2025-2026-12-21`,
     grade:
-      "Algebra 1, Geometry, Algebra 2, Precalculus, Discrete Mathematics Honors",
-    rows: highSchoolRows,
-    expectedIds: highSchoolIds,
+      "Algebra 1, Geometry, Algebra 2, Precalculus, Discrete Mathematics Honors, Financial Literacy",
+    rows: financialHighSchoolRows,
+    expectedIds: financialHighSchoolIds,
     limitations: [
-      "The five high-school courses share 212 distinct benchmarks. Course membership is recorded separately from verified mastery.",
+      "The five high-school courses and Financial Literacy strand include 236 distinct benchmarks. Three financial benchmarks also belong to algebra courses. Financial Algebra uses the strand as a reference. Spreadsheet work, research and explanations require separate teacher review.",
       "A benchmark shared by several courses carries every stated course limit; template presence satisfies it only where sampled cases respect the strictest relevant limit.",
     ],
   },

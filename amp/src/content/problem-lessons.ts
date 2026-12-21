@@ -1,4 +1,3 @@
-import { isDiscreteType } from "../curriculum/discrete-extension";
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
@@ -419,7 +418,7 @@ export function problemLesson(
     example = generateProblem(templateId, `${seed}:lesson:${i}`);
   // A shortest route and a saving can share a template. Illustrate the
   // learner's question with different givens when that target is available.
-  const target = isDiscreteType(templateId)
+  const target = usesOwnExample(templateId)
     ? learnerProblem?.variant?.axes?.target
     : undefined;
   if (target !== undefined) {
@@ -435,7 +434,7 @@ export function problemLesson(
   const walks = (p: typeof example) =>
     p.public.figure?.kind === "scene" && !!p.public.figure.scene.steps?.length;
   if (
-    !(isDiscreteType(templateId) && example.walkthrough?.steps?.length) &&
+    !(usesOwnExample(templateId) && example.walkthrough?.steps?.length) &&
     !walks(example)
   )
     for (let i = 8; i < 24; i++) {
@@ -639,4 +638,9 @@ function workGivens(p: GeneratedProblem): string {
     return `proof:${r.goal}:${canonicalJson(p.public.figure ?? null)}`;
   // Labeled values: the story without its mode sentence, and the labels.
   return `fields:${p.public.prompt.replace(/ (?:Enter each step|Some steps are filled in\. Enter the others)\.$/, "")}:${JSON.stringify(r.rows.map((row) => row.label ?? ""))}`;
+}
+
+// Use the generated walkthrough for the requested type even on shared skills.
+function usesOwnExample(id: string) {
+  return /^(dm|fd|fa|aq|pcx)-/.test(id);
 }

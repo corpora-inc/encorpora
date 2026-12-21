@@ -5,7 +5,7 @@
  * (`GET /api/v1/search`). Offline, or when the API fails, the lexical
  * results stay, and the failure is logged.
  */
-import { isDiscreteType } from "../../curriculum/discrete-extension";
+import { courseQuery, inCourse } from "../../curriculum/course-filter";
 import { useEffect, useMemo, useState } from "react";
 import { z } from "zod";
 import { blend } from "../../search/blend";
@@ -79,10 +79,11 @@ const view = (doc: SearchDoc, terms: string[]): SearchResult => ({
 /** A subject search asks for the whole collection across grade bands.
  * Use the registered problem types so shared skills appear once, without
  * drawing in every other lesson attached to those skills. */
-export function discreteCollection(docs: readonly SearchDoc[], query: string) {
-  if (!/^discrete(?:\s+math(?:s|ematics)?)?$/i.test(query.trim())) return null;
+export function courseCollection(docs: readonly SearchDoc[], query: string) {
+  const course = courseQuery(query);
+  if (!course) return null;
   const types = docs.filter(
-    (d) => d.kind === "type" && isDiscreteType(d.target),
+    (d) => d.kind === "type" && inCourse(course, d.target),
   );
   const skills = new Set(types.map((t) => t.skill));
   return [

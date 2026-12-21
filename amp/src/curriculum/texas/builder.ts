@@ -25,7 +25,7 @@ export const texasTeksSources = {
     id: "tx-teks-high-school-2015",
     url: "https://tea.texas.gov/laws-and-rules/sboe-rules-tac/sboe-tac-currently-effect/ch111c.pdf",
     edition:
-      "Chapter 111 Subchapter C, October 2015 Update; §111.39–§111.42 adopted 2012, effective September 10, 2012",
+      "Chapter 111 Subchapter C, October 2015 Update; §111.39–§111.42 and §111.44 adopted 2012, effective September 10, 2012",
     retrievedAt: "2026-10-26",
     sha256: "2072fface9fa886c09965ba7ab5a027c0f4bf8aeb3a7456d352326b01aefedfe",
   },
@@ -56,6 +56,8 @@ export interface TexasCourse {
   /** Section and knowledge-and-skills subsection, such as "§111.2(b)". */
   citation: string;
   processPage: number;
+  reviewedAt?: string;
+  limitations?: readonly string[];
   /** Independent outline of the official document: [knowledge number, lettered count], count 0 when unlettered. */
   outline: readonly (readonly [number, number])[];
   rows: readonly RequirementRow[];
@@ -99,7 +101,7 @@ export function texasInventory(course: TexasCourse): SourceInventory {
     ...course.rows,
   ];
   return {
-    id: `texas-${course.slug}-2012-2026-10-26`,
+    id: `texas-${course.slug}-2012-${course.reviewedAt ?? "2026-10-26"}`,
     targetId: "US.TX",
     grade: course.grade,
     sources: [source],
@@ -125,7 +127,7 @@ export function texasInventory(course: TexasCourse): SourceInventory {
         evidence: [],
       }),
     ),
-    limitations: [
+    limitations: course.limitations ?? [
       `Identifier inventory covers every lettered or unlettered student expectation in ${course.citation} for ${course.grade}; the process standards (1)(A)–(G) are one cross-cutting group. It is not component-level reconciliation or complete Texas coverage.`,
       "The course introduction controls positive rational scope, no-calculator expectations, integrated process standards, and required 'including' content versus illustrative 'such as' examples. Template presence does not certify these.",
       "Related-practice records establish only the representation and scope stated in their limitations, from generated samples reviewed on 2026-10-26; sample ranges do not certify a full range. Missing-family records name a concrete absent demand. Open-ended demands (explain, describe, create, draw, list) and every unlinked requirement remain unreviewed.",
