@@ -39,7 +39,7 @@ export interface MultiPartChoiceResponse {
   layout: "inline" | "table" | "slots" | "cards";
   blanks: MultiPartBlank[];
   /** Inline and cards: text runs and blanks in reading order, each blank
-   * once. A line break in a cards sentence starts a new line. */
+   * once. A newline separates lines on screen and in print. */
   sentence?: MultiPartSentence;
   /** Cards only: a card can fill more than one box (operation symbols). */
   reuse?: true;
