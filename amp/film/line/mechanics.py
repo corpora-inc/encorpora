@@ -21,6 +21,19 @@ segments, polygons, circles, vectors, plots, axes, labels and their actions.
 Available example-figure part names are in each problem type in facts.json. Components and their
 implementation are readable in runtime/amp/film; schema.ts is the JSON contract.
 
+Numbered cells: a grid writes in its own cells, and tint is colour that stays.
+  part:    {"id":"s","grid":[8,3],"at":"T","cells":{"from":51,"to":73},"start":true}
+  actions: {"do":"tint","target":["s.6","s.14"],"fill":"gold-fill","at":"eight"}
+           {"do":"dim","target":["s.1-5","s.7-13"],"at":"rest"}
+           {"do":"given","target":"s.9-16","at":"half"}
+cells may also be a list of texts, row by row. A cell is named by its place, not its
+number (s.6 holds 56): s.6, s.8-14, s.row.2, s.col.3, s.cells. "later":true leaves the
+cells empty until show s.6; fills lists starting colours. tint lasts until the next tint
+("none" removes it) and also works on table cells (t.row.1) and on a whole poly, circle,
+angle or sweep; highlight is only for a moment. dim sets something back for good. given
+frames a run of cells and dims the rest; the next given slides the frame (binary search),
+and target "s" releases it. Keep cells large: about 10 columns of two-digit numbers.
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects

@@ -121,8 +121,10 @@ of them too, except a type with an approved film of its own, which always wins.
 A type taught by two such films is reported and gets neither until one
 screenplay drops it. `teaches` is not part of the reviewed film, so changing it
 needs no new review. Review records, notes, voiced data and audio stay outside
-Git. A film using a `tape` part requires `lesson-film-v6`. A film using a
-`bill` scene element and no such part is published as `lesson-film-v5` and
+Git. A film is published as `lesson-film-v6` when it uses a `tape` part, a grid with
+its own cells (`cells`, `fills`, or a cell named by an action), `tint` or `dim`; a
+newer part adds its name to `NEEDS_V6` in `publication.ts`. A film using a
+`bill` scene element and none of these is published as `lesson-film-v5` and
 reaches clients from v5 on. A film with a board header (`{"do": "header"}`) and no bill
 requires v4; a shot's own scene (`{"scene": ...}`) without either requires v3.
 Each player receives films at or below its capability. Other films also reach

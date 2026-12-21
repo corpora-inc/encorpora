@@ -928,6 +928,7 @@ test("a bill film requires v5, including a bill in the template's example figure
   assert.equal(make(script, { kind: "scene", scene: billScene }).capability, "lesson-film-v2");
   for (const capability of [undefined, "future-unsupported", "lesson-film-v1", "lesson-film-v2", "lesson-film-v3", "lesson-film-v4"])
     assert.equal(filmForClient(v5, capability), undefined, String(capability));
+  assert.equal(filmForClient(v5, "lesson-film-v5"), v5);
   assert.equal(filmForClient(v5, FILM_CAPABILITY), v5);
   // The new client draws every preceding film; preceding clients keep their films.
   for (const capability of ["lesson-film-v2", "lesson-film-v3", "lesson-film-v4", "lesson-film-v5"] as const) {
@@ -954,7 +955,23 @@ for (const [name, part] of Object.entries(v6Parts))
       assert.equal(filmForClient(v6, older), undefined, String(older));
   });
 
-test("the server sends a bill film only to v5 clients and separates the cached answers", async () => {
+test("a film that names a grid's cells or tints is published for v6 players only", () => {
+  const raw = {
+    ...script,
+    shots: [{
+      figure: { points: { T: [0, 1] }, parts: [{ id: "s", grid: [5, 1], at: "T", cells: { from: 1 }, start: true }] },
+      beats: [{ say: "One dot.", do: [{ do: "tint", target: "s.1", fill: "gold-fill" }] }],
+    }],
+  };
+  const v6 = planFilm(script.id, { ...exported(), script: structuredClone(raw) }, raw, audio, new Set([script.id])).film;
+  assert.equal(v6.capability, "lesson-film-v6");
+  assert.doesNotThrow(() => filmManifestSchema.parse({ [script.id]: v6 }));
+  assert.equal(filmForClient(v6, FILM_CAPABILITY), v6);
+  for (const older of [undefined, "future-unsupported", "lesson-film-v1", "lesson-film-v2", "lesson-film-v3", "lesson-film-v4", "lesson-film-v5"])
+    assert.equal(filmForClient(v6, older), undefined, String(older));
+});
+
+test("the server sends a bill film only to v5 and later clients and separates the cached answers", async () => {
   const id = "count-objects";
   const published = lessonFilms[id];
   assert.ok(published);
