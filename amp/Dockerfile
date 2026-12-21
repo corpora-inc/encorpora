@@ -226,12 +226,12 @@ RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
 # Each public page's sitemap date: the previous image's while the page says
 # the same, else this build's (scripts/sitemap-dates.mjs, docs/seo.md).
 COPY scripts/sitemap-dates.mjs ./scripts/sitemap-dates.mjs
-COPY --from=build /app/dist/sitemap-pages.xml ./sitemap-pages.built.xml
+COPY --from=build /app/dist/sitemap.xml ./sitemap.built.xml
 COPY --from=build /app/artifacts/page-digests.json ./page-digests.json
 RUN --mount=type=bind,from=web-seed,source=/usr/share,target=/seed \
     BUILT_AT="$BUILT_AT" node scripts/sitemap-dates.mjs date \
-      ./sitemap-pages.built.xml ./page-digests.json \
-      /seed/amp-web/page-dates.json ./sitemap-pages.xml ./page-dates.json
+      ./sitemap.built.xml ./page-digests.json \
+      /seed/amp-web/page-dates.json ./sitemap.xml ./page-dates.json
 
 # 1.27 is end of life and misses the October 2026 stable fixes (1.30.6).
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS web
@@ -242,5 +242,5 @@ COPY --from=build /app/artifacts/document-routes-nginx-map.conf /etc/nginx/conf.
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY --from=web-assets /app/assets /usr/share/nginx/html/assets
 COPY --from=web-assets /app/releases.json /usr/share/amp-web/releases.json
-COPY --from=web-assets /app/sitemap-pages.xml /usr/share/nginx/html/sitemap-pages.xml
+COPY --from=web-assets /app/sitemap.xml /usr/share/nginx/html/sitemap.xml
 COPY --from=web-assets /app/page-dates.json /usr/share/amp-web/page-dates.json

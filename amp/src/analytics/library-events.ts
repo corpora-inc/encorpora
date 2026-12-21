@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { skills } from "../curriculum/catalog.js";
 import { gradeBandOrder } from "../content/lesson-text.js";
+import { MAX_WATCHED_SECONDS } from "../library/watched.js";
 import {
   FUNNEL_EVENTS,
   MAX_EVENTS_PER_BATCH,
@@ -63,6 +64,10 @@ const film = z
   .string()
   .max(96)
   .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*(?:--[a-z0-9-]+)?$/);
+/** Where a film played: its skill's page, its own, or the app with nobody
+ * signed in (features/films/LessonFilmPlayer.tsx; a learner's own watching
+ * is in the learner's record, never here). */
+const filmPlace = z.enum(["skill", "film", "app"]);
 const asked = z.strictObject({ kind });
 /** Where a search was made: over a page, on the search screen, or on the
  * films' page (films only). */
@@ -86,12 +91,24 @@ export const libraryPropsSchemas = {
     skill,
     index: z.number().int().min(1).max(3),
   }),
-  /** A library video played, then played to its end. */
-  library_video: z.strictObject({
-    film,
-    place: z.enum(["skill", "film"]),
-    step: z.enum(["play", "complete"]),
-  }),
+  /** A library video played, then played to its end; and, as its page is
+   * hidden or left and as it ends, how many seconds were watched since the
+   * last such row and where in the film that stopped (library/watched.ts). A
+   * viewing's rows add up to its time. */
+  library_video: z.discriminatedUnion("step", [
+    z.strictObject({
+      film,
+      place: filmPlace,
+      step: z.enum(["play", "complete"]),
+    }),
+    z.strictObject({
+      film,
+      place: filmPlace,
+      step: z.literal("watched"),
+      seconds: z.number().int().min(1).max(MAX_WATCHED_SECONDS),
+      at: z.number().int().min(0).max(MAX_WATCHED_SECONDS),
+    }),
+  ]),
   /** The retired ask card came into view, was followed, or was quieted. */
   library_ask_view: asked,
   library_ask_click: asked,

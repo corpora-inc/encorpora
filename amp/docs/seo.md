@@ -140,8 +140,11 @@ Only what the page itself says. No ratings, reviews or prices.
 
 ## Sitemap and robots
 
-- `/sitemap.xml` is an index. `/sitemap-pages.xml` lists every public page
-  (`src/library/sitemap.ts`).
+- `/sitemap.xml` lists every public page (`src/library/sitemap.ts`). It is the
+  list itself, not an index of one file: a crawler that reads the index does
+  not always go on to the file. The list's address until 2026-12-21,
+  `/sitemap-pages.xml`, still answers with it. Neither is cached, so a
+  release's new pages are listed as it goes live.
 - `<lastmod>` is the date a page's words last changed, not the date of the last
   build. Search engines trust a lastmod only while it stays accurate.
   `scripts/sitemap-dates.mjs digest` records a digest of each page's title,
@@ -178,6 +181,7 @@ Only what the page itself says. No ratings, reviews or prices.
   - exactly one `h1` and at least 600 characters of text without JavaScript;
   - static words not marked hidden;
   - a sitemap `lastmod`;
+  - a way to it from `/` by links;
   - no robots.txt rule that shuts it out.
 - Against a served site: `npm run check:public-documents -- --origin https://amp.corpora.inc`.
   This adds three checks: a missing page is a 404, `/sign-in` says noindex,
@@ -263,7 +267,7 @@ words are the form's labels and the study's terms.
 
 `/films` lists every lesson film by grade and area, as cards in the HTML
 (`src/library/films-page.tsx`, written by `scripts/build-library.tsx`). It is
-in `/sitemap-pages.xml`. The library's header and footer, every watch page,
+in `/sitemap.xml`. The library's header and footer, every watch page,
 skill page with a film, grade's worksheet page and the home page link to it.
 A search of it is `/films/find/<words>`, kept out of search engines
 ([deployment.md](deployment.md)).
@@ -276,7 +280,7 @@ the 2026-12-14 paid-media read (generic learn-and-practice searches such as
 algebra"), and the worksheet searches below. `src/library/search-pages.ts`
 owns their addresses, titles and descriptions; `src/library/search-page.tsx`
 renders them; `scripts/build-library.tsx` writes them with the library's
-shell, stylesheet and script. They are in `/sitemap-pages.xml` after the
+shell, stylesheet and script. They are in `/sitemap.xml` after the
 site's own pages.
 
 | Page | Search | What it holds |
@@ -309,6 +313,13 @@ Rules every page keeps (`src/library/__tests__/search-pages.test.ts`):
   from its address without keeping them (`src/library/collect.ts`); the
   landing pages that keep a click (docs/ad-click-attribution.md) are
   unchanged.
+- A film's `library_video` rows are `play`, `complete` and `watched`:
+  `watched` carries the seconds watched since the last such row and where in
+  the film the viewer was, sent as the page is hidden or left and as the film
+  ends or is closed (`src/library/watched.ts`). Their sum is the time watched;
+  the last one is where a viewer stopped. `place` is `skill` or `film`, the
+  page, or `app`: a film opened in the app with nobody signed in. A learner's
+  own watching is in the learner's record, never here.
 - nginx serves `/worksheets/<grade>` with or without a trailing slash, and an
   unknown grade is a 404.
 
