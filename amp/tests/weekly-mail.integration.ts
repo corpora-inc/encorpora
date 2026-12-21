@@ -15,6 +15,7 @@ import {
   leaseRow,
   type Transport,
 } from "../src/parent-followup/worker.js";
+import { unsubscribe } from "../src/parent-followup/repository.js";
 import { weeklyCount } from "../src/parent-followup/weekly/audience.js";
 import {
   FREE_PLAN_DAILY,
@@ -883,5 +884,94 @@ test(
         served: async () => assert.fail("asked for the picture"),
       });
       assert.equal(done.failed, false);
+    }),
+);
+
+test(
+  "an unsubscribe during a send closes its record: nothing holds the person's later mail",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a", "b", "c");
+      const optOut = async (email: string) =>
+        unsubscribe(
+          pool,
+          (
+            await pool.query(
+              "SELECT unsubscribe_token FROM amp_parent_followups WHERE email=$1",
+              [email],
+            )
+          ).rows[0].unsubscribe_token,
+        );
+      const states = async () =>
+        (
+          await pool.query(
+            `SELECT m.recipient,m.status,o.stopped_reason FROM amp_acquisition_messages m
+           JOIN amp_parent_followup_outbox o ON o.id=m.outbox_id ORDER BY m.created_at`,
+          )
+        ).rows;
+      // While the request is out: accepted, then lost.
+      const accepted = await run(pool, { limit: 1 }, async (mail) => {
+        await optOut(mail.to);
+        return { accepted: "re_1" };
+      });
+      assert.equal(accepted.sent, 1);
+      const lost = await run(pool, { limit: 1 }, async (mail) => {
+        await optOut(mail.to);
+        return null;
+      });
+      assert.equal(lost.sent, 0);
+      // Between the claim and the last look: never offered.
+      await pool.query(`CREATE FUNCTION optout() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='unsubscribed',lease_until=NULL WHERE id=NEW.outbox_id;
+      UPDATE amp_parent_followups SET unsubscribed_at=now(),newsletter=false WHERE user_id=NEW.user_id; RETURN NEW; END $$`);
+      await pool.query(
+        "CREATE TRIGGER optout AFTER INSERT ON amp_acquisition_messages FOR EACH ROW EXECUTE FUNCTION optout()",
+      );
+      const never = await run(pool, { limit: 1 });
+      assert.deepEqual(never.to, []);
+      assert.deepEqual(await states(), [
+        {
+          recipient: accepted.to[0],
+          status: "sent",
+          stopped_reason: "unsubscribed",
+        },
+        {
+          recipient: lost.to[0],
+          status: "cancelled",
+          stopped_reason: "unsubscribed",
+        },
+        {
+          recipient: ["a", "b", "c"]
+            .map(address)
+            .find((to) => to !== accepted.to[0] && to !== lost.to[0]),
+          status: "cancelled",
+          stopped_reason: "preferences-changed",
+        },
+      ]);
+      const { rows: last } = await pool.query(
+        "SELECT first_dispatch_at FROM amp_parent_followup_outbox WHERE stopped_reason='preferences-changed'",
+      );
+      assert.deepEqual(last, [{ first_dispatch_at: null }]);
+    }),
+);
+
+test(
+  "an issue that is re-dated after it began reaches only the rest",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a", "b", "c");
+      const first = await run(pool, { limit: 1 });
+      await backdateSends(pool, "5 hours");
+      const redated: WeeklyIssue = {
+        ...weeklyIssue({ ...SAMPLE_ISSUE, date: "2026-01-07" }),
+        sendAt: new Date(Date.now() - 60_000),
+      };
+      const rest = await run(pool, { issues: () => [redated] });
+      assert.deepEqual(
+        [...first.to, ...rest.to].sort(),
+        ["a", "b", "c"].map(address),
+      );
     }),
 );

@@ -13,8 +13,8 @@ address in an issue is refused.
    `npx tsx scripts/render-emails.ts <dir> weekly-<date>- --shots`.
 4. Merge it so that it is live before its time. An issue that is not live
    within 6 hours of its time is not sent.
-5. Once it has begun, do not rename or re-date it. A new date is a new issue,
-   and everyone would get it again.
+5. Give each issue its own subject. Whoever had a weekly with that subject
+   does not get it again.
 
 Our own links need no campaign label: the mail adds `utm_campaign=weekly-<date>`.
 How it is sent, stopped and counted: `docs/weekly-mail.md`.

@@ -423,6 +423,7 @@ export async function runWeekly(
         template: WEEKLY_TEMPLATE,
         sendAt: issue.sendAt,
         sendBy: new Date(issue.sendAt.getTime() + SEND_HOURS * HOUR),
+        subject: issue.content.subject,
       });
     // A row that stops or waits costs the provider nothing, so only copies
     // offered to it count toward the pace; the bound is on all of them.

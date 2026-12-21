@@ -78,7 +78,8 @@ END`;
 /** Queues an issue for everyone who gets it, in one statement: all of them
  * or none, and never a second time, so the audience is fixed at the moment
  * the issue goes. A person who had a message in the last 4 hours is queued
- * for when that window has passed. */
+ * for when that window has passed. Whoever had a weekly with this subject
+ * already is left out: it is the same issue under another date. */
 export async function queueWeekly(
   pool: Pool,
   {
@@ -86,7 +87,14 @@ export async function queueWeekly(
     template,
     sendAt,
     sendBy,
-  }: { key: string; template: string; sendAt: Date; sendBy: Date },
+    subject,
+  }: {
+    key: string;
+    template: string;
+    sendAt: Date;
+    sendBy: Date;
+    subject: string;
+  },
 ) {
   const queued = await pool.query(
     `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by)
@@ -98,8 +106,10 @@ export async function queueWeekly(
      CROSS JOIN LATERAL ${lastMail("u.id", "p.email")} mail
      WHERE NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox q WHERE q.stage=$1)
        AND ${WEEKLY_HOLD("$1")} IS NULL
+       AND NOT EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE (m.user_id=u.id OR m.recipient=lower(p.email))
+         AND m.intent_key LIKE '${WEEKLY_PREFIX}%' AND m.subject=$5 AND m.status IN ('sending','sent'))
      ON CONFLICT (user_id,stage) DO NOTHING`,
-    [key, template, sendAt, sendBy],
+    [key, template, sendAt, sendBy, subject],
   );
   return queued.rowCount ?? 0;
 }

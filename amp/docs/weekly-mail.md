@@ -79,8 +79,10 @@ copies by what differs in them.
 - The answer is written to the row and to the record together or not at all,
   and only by the run that holds the row's lease.
 
-A new date is a new issue. Once an issue has begun, correct its file if you
-must, but do not rename it: everyone would get it again.
+A new date is a new issue, but whoever already had a weekly with the same
+subject is left out of it. So an issue that was re-dated after it began goes
+only to the people it had not reached. Changed the subject too, it goes to
+everyone again.
 
 ## Turning it on
 
