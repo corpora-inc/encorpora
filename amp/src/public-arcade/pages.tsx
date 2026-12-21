@@ -34,7 +34,9 @@ import { ARCADE } from "./page-contract";
  *
  * They are directed to children, so they load only AMP's own files: no
  * analytics tag, no ad or remarketing pixel, no other site's script, image
- * or font, and nothing on them can be typed into (16 CFR 312.2, 312.5).
+ * or font, and nothing on them can be typed into (16 CFR 312.2, 312.5). The
+ * site's request log holds a visitor's address, as for any page, so each
+ * links the notice that says so (312.4(d), 312.5(c)(7)).
  * tests/public-arcade.test.ts and scripts/lib/public-arcade-build.ts fail if
  * one appears.
  */
@@ -261,7 +263,7 @@ function MoreGames({
           <Tile key={game.id} page={gamePage(game)} assets={assets} />
         ))}
       </ul>
-      <a className="arcade-all" href={GAMES_PATH}>
+      <a className="arcade-link" href={GAMES_PATH}>
         All the games
       </a>
     </section>
@@ -280,6 +282,11 @@ function GrownUps() {
         </li>
         <li>Games play free for {freePlayWords} a day.</li>
       </ul>
+      <p>
+        <a className="arcade-link" href="https://corpora.inc/legal/privacy/">
+          Privacy &amp; children’s data
+        </a>
+      </p>
     </section>
   );
 }

@@ -5,7 +5,7 @@
  * own host, the one a child's arcade runs, and never the app: no router, no
  * session, no analytics.
  */
-import { lazy, Suspense, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { parseManifest } from "../arcade-kit/manifest";
 import {
@@ -18,12 +18,6 @@ import { GamePlayer } from "./features/public-arcade/GamePlayer";
 import "./ui/scrim.css";
 import "./ui/loading.css";
 
-const AvatarMaker = lazy(() =>
-  import("./features/public-arcade/AvatarMaker").then((module) => ({
-    default: module.AvatarMaker,
-  })),
-);
-
 async function shelf(): Promise<PublicShelf> {
   const response = await fetch(SHELF_PATH, { credentials: "omit" });
   if (!response.ok) throw new Error(`${SHELF_PATH} answered ${response.status}`);
@@ -31,23 +25,22 @@ async function shelf(): Promise<PublicShelf> {
 }
 
 /** Opens a game, or the avatar maker, over the page. Resolves once it is
- * up; closing it (its ✕, or the browser's Back) gives the page back, with
- * focus where it was. */
+ * up, and rejects with the page untouched when it can't be; closing it (its
+ * ✕, or the browser's Back) gives the page back, with focus where it was. So
+ * does breaking down later, which `onBroken` hears of. */
 export async function openPlayer(
   id: string,
   opener: HTMLElement,
   picture: string,
+  onBroken: (error: unknown) => void,
 ): Promise<void> {
   const { games, earns } = await shelf();
   const close = () => history.back();
   let view: ReactNode;
   if (id === AVATAR_MAKER) {
+    const { AvatarMaker } = await import("./features/public-arcade/AvatarMaker");
     count({ page: AVATAR_MAKER, what: "started" });
-    view = (
-      <Suspense fallback={null}>
-        <AvatarMaker earns={earns} onClose={close} />
-      </Suspense>
-    );
+    view = <AvatarMaker earns={earns} onClose={close} />;
   } else {
     const found = games
       .map(({ manifest, entry }) => ({ parsed: parseManifest(manifest), entry }))
@@ -71,7 +64,12 @@ export async function openPlayer(
   document.body.append(holder);
   for (const element of others) element.inert = true;
   document.documentElement.style.overflow = "hidden";
-  const root = createRoot(holder);
+  const root = createRoot(holder, {
+    onUncaughtError: (error) => {
+      onBroken(error);
+      close();
+    },
+  });
   root.render(view);
 
   // Back closes the player, as it leaves a game in the app.

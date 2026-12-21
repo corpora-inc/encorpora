@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { showcaseSlides } from "../src/web/features/pitch/showcase-slides";
 import { publicOrigin } from "../src/web/app/route-head";
 import { withoutMathFontPreloads } from "./lib/math-font-preloads";
-import { prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
+import { appSheets, prerenderedWords, sheetsFor, withStaticWords } from "./lib/static-words";
 import { homeJsonLd } from "./lib/structured-data";
 
 /**
@@ -139,9 +139,9 @@ const pitch = (
 if (!pitch) throw new Error("build-home-document: run build-prerender first");
 const sheets = new Map(
   await Promise.all(
-    assets
-      .filter((file) => file.endsWith(".css"))
-      .map(async (file) => [`/assets/${file}`, await readFile(new URL(`assets/${file}`, dist), "utf8")] as const),
+    appSheets(manifest).map(
+      async (file) => [`/${file}`, await readFile(new URL(file, dist), "utf8")] as const,
+    ),
   ),
 );
 const linked = new Set([...home.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)].map((match) => match[1]!));

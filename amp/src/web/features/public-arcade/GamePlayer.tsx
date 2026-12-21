@@ -218,6 +218,14 @@ export function GamePlayer({
     kit.current?.setSettings({ sound: sound.on });
   }, [sound.on]);
 
+  // Whatever was over the game is gone: keys go to it again, as when it
+  // opened (the kit's `mountGame`).
+  const clear = phase === "playing" && !held && !idle && !ask;
+  useEffect(() => {
+    if (clear)
+      frame.current?.querySelector("iframe")?.focus({ preventScroll: true });
+  }, [clear]);
+
   const playOn = useCallback(() => {
     setAsk(null);
     kit.current?.resume("closed");

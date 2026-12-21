@@ -138,6 +138,18 @@ test("a page directed to children loads only AMP's own files, and nothing on it 
   assert.doesNotMatch(entry, /collect|analytics\/|library-entry/);
 });
 
+test("each page links the notice of what is collected from children", () => {
+  // The site's request log holds the visitor's address, for running and
+  // protecting the site: no consent is asked for that (16 CFR 312.5(c)(7)),
+  // but the notice must be linked from where children land (312.4(d)).
+  for (const [page, html] of documents)
+    assert.match(
+      html.slice(html.indexOf("<main"), html.indexOf("</main>")),
+      /<a [^>]*href="https:\/\/corpora\.inc\/legal\/privacy\/">Privacy (?:&amp;|&#x26;) children’s data<\/a>/,
+      page.path,
+    );
+});
+
 test("the server's own policy keeps every other site off an arcade page", () => {
   const policies = arcadePageHeaders()["Content-Security-Policy"]!;
   assert.equal(policies.length, 2, "the site's, and the stricter one");

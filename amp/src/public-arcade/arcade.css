@@ -78,7 +78,7 @@ html:not([data-ask="off"]) .arcade-line-student {
     display: none;
   }
 }
-.arcade-all {
+.arcade-link {
   display: inline-flex;
   align-items: center;
   min-height: var(--target-size);

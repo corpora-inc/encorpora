@@ -4,6 +4,7 @@ import { bringSave } from "../../games/brought";
 import type { GameCalls } from "../../games/api";
 import {
   broughtLook,
+  broughtSave,
   freeLeftNow,
   freePlayNow,
   keepLook,
@@ -97,4 +98,20 @@ test("the avatar goes along the same way", () => {
   expect(broughtLook()).toEqual({});
   takeAlong();
   expect(broughtLook()).toEqual({ hair: "hair-coils-black" });
+});
+
+test("an ask taken and left there brings nothing to whoever learns here another day", () => {
+  keepSave("canyon", { data: { best: 7 }, base: 0 });
+  takeAlong(new Date(2027, 0, 4, 20));
+  expect(broughtSave("canyon", new Date(2027, 0, 4, 23))?.data).toEqual({ best: 7 });
+  expect(broughtSave("canyon", new Date(2027, 0, 5, 8))).toBeNull();
+});
+
+test("a learner's store forgets this browser's save only when it is the one that was brought", async () => {
+  keepSave("canyon", { data: { best: 7 }, base: 0 });
+  // No ask taken: a learner here with a game of their own to start.
+  const calls = bringSave(account(null).calls, "canyon");
+  await calls.loadSave();
+  await calls.storeSave({ data: { best: 1 }, base: 0 });
+  expect(keptSave("canyon")?.data).toEqual({ best: 7 });
 });

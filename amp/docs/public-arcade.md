@@ -31,13 +31,17 @@ An ask is never inside a round. It speaks to the grown-up, and always leaves a w
 
 **The free amount** is `FREE_PLAY_SECONDS` (`src/public-arcade/free-play.ts`), 600. The longest game's round is 8 minutes, so every visitor finishes a round before being asked; a test holds it above every public game's round. Only play counts: loading, a pause, an ask and 2 minutes with no touch do not. It is kept in the browser, so clearing the browser starts it again. That is accepted: a lock would need an identifier, which these pages may not keep ([below](#what-the-law-requires)).
 
-**What moves into an account.** Best scores, levels and the avatar stay in the browser. When an ask here was taken, a game the learner has no save for starts from the browser's (`features/games/brought.ts`), and a studio where nothing is worn yet opens with the avatar tried on. Pieces are not given: what is not a starter is still earned.
+**What moves into an account.** Best scores, levels and the avatar stay in the browser. For the rest of the day an ask here was taken, a game the learner has no save for starts from the browser's (`features/games/brought.ts`), and a studio where nothing is worn yet opens with the avatar tried on. Pieces are not given: what is not a starter is still earned.
 
 ## What the law requires
 
 The pages are directed to children, so COPPA's rule applies to them whether or not anyone says their age (16 CFR 312.2, "Web site or online service directed to children"). A persistent identifier that can recognize a visitor over time is personal information (312.2), and collecting it needs a parent's verifiable consent first (312.5(a)), as does letting a third party collect it through the page (312.2, "Operator").
 
-So these pages load nothing from another site, keep no identifier, set no cookie, and have nothing to type into. They are not screens of the app and do not use the library's script, since the app loads Google Analytics and the library posts events with a visitor id. Four things hold it there:
+So these pages load nothing from another site, set no identifier and no cookie, and have nothing to type into. They are not screens of the app and do not use the library's script, since the app loads Google Analytics and the library posts events with a visitor id.
+
+One thing is collected: the visitor's network address, in the site's request log, as for any page. Running and protecting the site with it needs no consent, but does need the online notice (312.5(c)(7)), linked where children land (312.4(d)) and saying what the address is for and that it is used for nothing else (312.4(d)(3)). Every arcade page links [Privacy & children's data](https://corpora.inc/legal/privacy/) under "For grown-ups".
+
+Four things hold it there:
 
 - The build stops if a page, script or stylesheet names another site (`scripts/lib/child-directed.ts`).
 - `tests/public-arcade.test.ts` checks the pages, and that the check refuses an analytics tag, a pixel, a font, a frame and a field.
@@ -54,8 +58,9 @@ Totals by day and page in `amp_public_arcade_counts`: opened, started, an ask sh
 
 ## Turning it on
 
-1. Offer rewards to every family: `AMP_REWARDS=all` on the API ([rewards](rewards.md)). Until then the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
-2. Set `PUBLIC_ARCADE` to `true` in `src/public-arcade/switch.ts` and deploy. The web build and the server read the same line.
+1. Have the notice at `corpora.inc/legal/privacy/` say what the request log's network address is for on the games' pages ([above](#what-the-law-requires)); the text is that site's.
+2. Offer rewards to every family: `AMP_REWARDS=all` on the API ([rewards](rewards.md)). Until then the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
+3. Set `PUBLIC_ARCADE` to `true` in `src/public-arcade/switch.ts` and deploy. The web build and the server read the same line.
 
 To try it without that: `AMP_PUBLIC_ARCADE=on` (or `off`) for one web build and one server.
 

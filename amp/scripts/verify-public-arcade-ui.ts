@@ -224,6 +224,16 @@ try {
     assert.deepEqual(await context.cookies(), [], `${width}: cookies`);
     await context.close();
   }
+  // The avatar maker's own code does not arrive: the page stays usable.
+  {
+    const { context, page } = await open({ width: 390, height: 844 });
+    await go(page, "/games/avatar-maker");
+    await page.route(/AvatarMaker/, (route) => route.abort());
+    await page.locator(".arcade-play").click();
+    await page.getByText("That didn’t start.").waitFor();
+    assert.equal(await page.locator("[inert]").count(), 0, "the page is given back");
+    await context.close();
+  }
   console.log("ok every game");
 
   // ─── The ladder ────────────────────────────────────────────────────────────
@@ -259,6 +269,11 @@ try {
     assert.ok((await used(page)) - held < 0.5, `${width}: an ask spends no play`);
     await page.getByRole("button", { name: "Keep playing" }).click();
     await ask(page, "halfway").waitFor({ state: "detached" });
+    assert.equal(
+      await page.evaluate(() => document.activeElement?.tagName),
+      "IFRAME",
+      `${width}: keys go to the game again`,
+    );
     // The game's clock runs again: it plays on where it was.
     await page.waitForFunction(
       (was) => (JSON.parse(localStorage.getItem("amp.arcade.free")!) as { used: number }).used > was + 1,
@@ -336,8 +351,11 @@ try {
   {
     const { context, page } = await open({ width: 768, height: 1024 });
     await go(page, "/games/foldfox");
+    // It became a student's while the page was open: Play opens nothing.
     await page.evaluate(() => localStorage.setItem("amp.student", "{}"));
-    await page.reload();
+    await page.locator(".arcade-play").click();
+    await settle(page, 300);
+    assert.equal(await page.locator("[data-game-page]").count(), 0, "no game on a student's device");
     assert.equal(await page.locator("html").getAttribute("data-ask"), "off");
     assert.equal(await page.locator(".arcade-play").isVisible(), false, "no way in on a student's device");
     assert.ok(await page.getByRole("link", { name: "Open AMP" }).isVisible());

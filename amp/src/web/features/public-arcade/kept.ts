@@ -59,12 +59,14 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 // ─── Into an account ─────────────────────────────────────────────────────────
 
-/** An ask here was taken: what this browser keeps goes along. Without it, a
- * visitor's score on a shared computer never becomes the next learner's. */
-export const takeAlong = () => write(JOINING, true);
-const along = () => read(JOINING) === true;
-export const broughtSave = (gameId: string) => (along() ? keptSave(gameId) : null);
-export const broughtLook = () => (along() ? keptLook() : {});
+/** An ask here was taken: for the rest of the day, what this browser keeps
+ * goes along. Without it, or on another day, a visitor's score on a shared
+ * computer never becomes the next learner's. */
+export const takeAlong = (at = new Date()) => write(JOINING, localDay(at));
+const along = (at: Date) => read(JOINING) === localDay(at);
+export const broughtSave = (gameId: string, at = new Date()) =>
+  along(at) ? keptSave(gameId) : null;
+export const broughtLook = (at = new Date()) => (along(at) ? keptLook() : {});
 
 // ─── A game's save ───────────────────────────────────────────────────────────
 
