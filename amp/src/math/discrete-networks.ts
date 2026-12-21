@@ -1,3 +1,4 @@
+import * as viz from "./discrete-visual";
 import type { DiscreteTask, Random } from "./discrete-kit";
 import { shuffle } from "./distribution-practice";
 
@@ -39,6 +40,14 @@ export const networks: DiscreteTask[] = [
         pair(r, vs[3]!, vs[4]!),
       ]);
       return {
+        walkthrough: viz.network(
+          vs,
+          es,
+          focus,
+          es.filter((e) => e.includes(focus)),
+          `Start at ${focus}. Count only touching links.`,
+          `${k} of the five other stops are neighbors.${missing ? ` That leaves ${5 - k} without a direct link.` : ""}`,
+        ),
         prompt: `There are 6 stops ${edgeList(vs)}. The ${es.length} two-way links are ${edgeList(es)}. Each pair gives the two ends of a link. How many other stops have ${missing ? "no direct" : "a direct"} link to $${focus}$?`,
         answer: missing ? 5 - k : k,
         hint: `Look for $${focus}$ at either end of each of the ${es.length} pairs. Circle the other letter.`,
@@ -87,6 +96,20 @@ export const networks: DiscreteTask[] = [
         ),
       );
       return {
+        walkthrough: viz.ledger(
+          "One valid schedule",
+          "Slot",
+          ["Rivals", "Others"],
+          groups.map((g, i) => [
+            String(i + 1),
+            g[0]!,
+            g.slice(1).join(", ") || "—",
+          ]),
+          [
+            `${vs.slice(0, k).join(", ")} all conflict. Each needs its own time.`,
+            `Fit the other committees without sharing a slot with a rival.${spare ? ` There are ${5 - k} unused slots.` : ""}`,
+          ],
+        ),
         prompt: `Six committees ${edgeList(vs)} each meet once. The ${es.length} conflicting ${es.length === 1 ? "pair is" : "pairs are"} ${edgeList(es)}. Each pair must meet at different times. All others may meet together. ${spare ? "Of 5 slots, how many can be left unused at most?" : "How many slots are needed at minimum?"}`,
         answer: spare ? 5 - k : k,
         hint: `Use the ${es.length} ${es.length === 1 ? "pair" : "pairs"} to find committees that all conflict with one another. Each needs its own time.`,
@@ -134,6 +157,15 @@ export const networks: DiscreteTask[] = [
       const arrows = (xs: string[]) =>
         edgeList(xs.map((s) => s[0] + "\\to " + s[1]));
       return {
+        walkthrough: viz.network(
+          stops,
+          es,
+          v,
+          found,
+          `Look for arrows ${out ? "leaving" : "entering"} ${v}.`,
+          `Count the matching arrows only. There are ${found.length}.`,
+          true,
+        ),
         prompt: `The ${es.length} one-way links are ${arrows(es)}. How many ${out ? "start" : "end"} at $${v}$?`,
         answer: found.length,
         hint: `Check the ${out ? "first" : "second"} letter in each of the ${es.length} arrows for $${v}$.`,
@@ -173,6 +205,14 @@ export const networks: DiscreteTask[] = [
             .flatMap((v, i) => (i + 1 === k ? [] : [pair(r, vs[i]!, v)])),
         );
       return {
+        walkthrough: viz.network(
+          vs,
+          es,
+          vs[0]!,
+          es.filter((e) => vs.indexOf(e[0]!) < k),
+          `Start at ${vs[0]}. Count the starting stop too.`,
+          `The reachable group is ${vs.slice(0, k).join(", ")}. The other ${7 - k} cannot be reached.`,
+        ),
         prompt: `There are 7 stops ${edgeList(vs)}. The only two-way links are ${edgeList(es)}. Starting at $${vs[0]}$, how many stops ${out ? "cannot be reached" : "can be reached, including the start"}?`,
         answer: out ? 7 - k : k,
         hint: `Mark $${vs[0]}$ among the 7 stops. Scan the list in both directions for links to marked stops.`,
@@ -215,6 +255,41 @@ export const networks: DiscreteTask[] = [
         a + d + "=" + v,
       ]);
       return {
+        walkthrough: viz.trails(
+          { [a]: [-144, 0], [b]: [144, 0], [c]: [0, 92], [d]: [0, -92] },
+          [
+            { edge: a + b, cost: x },
+            { edge: b + c, cost: y },
+            { edge: a + c, cost: z },
+            { edge: b + d, cost: u },
+            { edge: a + d, cost: v },
+          ],
+          [
+            { edge: a + b, cost: x, take: true, why: `Keep ${a + b}.` },
+            {
+              edge: b + c,
+              cost: y,
+              take: true,
+              why: `Keep ${b + c}. Now ${a} and ${c} are connected through ${b}.`,
+            },
+            {
+              edge: a + c,
+              cost: z,
+              take: false,
+              why: `Skip ${a + c}. Adding it would close a loop.`,
+            },
+            {
+              edge: b + d,
+              cost: u,
+              take: true,
+              why: `Use ${b + d}, the cheaper way to reach ${d}.`,
+            },
+          ],
+          "Solid links are in the tree.",
+          join
+            ? `The next accepted link costs ${u}.`
+            : `The first skipped link costs ${z}.`,
+        ),
         prompt: `Build a least-cost tree on 4 stops. Two-way links $${a + b}=${x}$ and $${b + c}=${y}$ are in. The remaining links and costs are ${edgeList(es)}. What is the cost of the next link to ${join ? "accept" : "skip because it closes a cycle"}?`,
         answer: join ? u : z,
         hint: `Trace the route along the links costing ${x} and ${y}. Which of the 4 stops is still separate?`,
@@ -250,6 +325,7 @@ export const networks: DiscreteTask[] = [
       const a = r(3, 11),
         b = r(3, 10);
       return {
+        walkthrough: viz.twin(a, b, required),
         prompt: `Two disjoint rings have ${a} and ${b} distinct edges. A single bridge joins them. There are no other edges. How many spanning trees are possible${required ? " if a particular edge of the first ring must stay" : ""}?`,
         answer: (a - Number(required)) * b,
         hint: `List deletions on the ${a}-edge ring${required ? ", keeping the required edge" : ""}. Then consider the ${b}-edge ring.`,
@@ -285,6 +361,7 @@ export const networks: DiscreteTask[] = [
         k = r(1, n - 1),
         ans = n + k - Number(questions);
       return {
+        walkthrough: viz.split(d, k, questions),
         prompt: `A binary decision tree asks ${d} yes-or-no questions on every path. All answer sequences are possible. At ${k} distinct leaves add one more yes-or-no question each. How many ${questions ? "question nodes" : "leaves"} are in the whole new tree?`,
         answer: ans,
         hint: `Double the number of paths at each of the first ${d} levels. Examine what one of the ${k} new splits adds.`,
@@ -321,6 +398,7 @@ export const networks: DiscreteTask[] = [
         f = r(1, n - 2),
         e = n - 1 + f;
       return {
+        walkthrough: viz.planar(n, f),
         prompt: `A connected map has ${n} towns. Roads meet only at towns. ${edges ? `It encloses ${f} ${f === 1 ? "region" : "regions"}. How many roads are there?` : `Its ${e} roads enclose how many regions? Exclude the outside.`}`,
         answer: edges ? e : f,
         hint: `How many roads connect ${n} towns without enclosing any region?`,
@@ -355,6 +433,19 @@ export const networks: DiscreteTask[] = [
         n = r(3, 12),
         k = r(1, m * n - 1);
       return {
+        walkthrough: viz.bars(
+          "Student and project links",
+          [
+            ["Possible", m * n],
+            ["Present", k],
+            ["Missing", m * n - k],
+          ],
+          [
+            `Each of ${m} students can join ${n} projects, giving ${m * n} possible pairs.`,
+            `${k} pairs are already linked.`,
+            `The unfilled part has ${m * n - k} pairs.`,
+          ],
+        ),
         prompt: `Each of ${m} students can join each of ${n} projects once. There ${k === 1 ? "is" : "are"} ${k} student-project ${k === 1 ? "link" : "links"}. ${left ? "How many more links complete the graph?" : "How many links does the complete graph contain?"}`,
         answer: m * n - (left ? k : 0),
         hint: `Give each of the ${m} students a row with ${n} possible projects.`,
@@ -390,6 +481,7 @@ export const networks: DiscreteTask[] = [
       const n = 2 * r(2, 12) + 1,
         k = (n * (n - 1)) / 2;
       return {
+        walkthrough: viz.circuit(n, edges),
         prompt: `Every pair of ${n} stops has exactly one two-way trail. Starting and ending at the same stop, how many trails do you traverse if you ${edges ? "use every trail exactly once" : "visit each stop exactly once before returning"}?`,
         answer: edges ? k : n,
         hint: `Each of the ${n} stops has one link to every other stop. Does ${edges ? "every link need to be used" : "each stop need just one departure"}?`,
@@ -424,6 +516,7 @@ export const networks: DiscreteTask[] = [
         hub = !!r(0, 1),
         k = 2 + (n % 2) + Number(hub);
       return {
+        walkthrough: viz.cycle(n, hub, clubs),
         prompt: clubs
           ? `In a ring of ${n} committees, each shares members only with its two neighbors${hub ? " and one extra committee that shares members with all ring committees" : ""}. Committees sharing members must meet at different times. What is the fewest time slots needed?`
           : `A map has ${n} regions in a ring. Each borders only its two neighbors${hub ? " and a central region bordering the whole ring" : ""}. What is the fewest colors needed so bordering regions differ?`,
@@ -465,6 +558,7 @@ export const networks: DiscreteTask[] = [
       ] as const;
       const t = Math.max(a + b + e, c + d);
       return {
+        walkthrough: viz.agenda(a + e, b, c, d, f, false, "hours", e),
         prompt: `On a Gantt chart, one task starts at hour ${a} and lasts ${b} hours. Another starts at hour ${c} and lasts ${d} hours. The first task starts ${e} hour${e === 1 ? "" : "s"} late. A final ${f}-hour test begins as soon as both finish. At what hour does the test ${end ? "end" : "begin"}?`,
         answer: t + (end ? f : 0),
         hint: `Move the first bar from hour ${a} by ${e} hour${e === 1 ? "" : "s"}. Keep its length at ${b} hours.`,
@@ -502,6 +596,15 @@ export const networks: DiscreteTask[] = [
         a = total(x),
         b = total(y);
       return {
+        walkthrough: viz.segments(
+          "Distance in kilometers",
+          [x.join(" + ") + " = " + a, y.join(" + ") + " = " + b],
+          [x, y],
+          [
+            `The first path totals ${a} km.`,
+            `The second totals ${b} km. ${gap ? `The gap is ${Math.abs(a - b)} km.` : `The minimum is ${Math.min(a, b)} km.`}`,
+          ],
+        ),
         prompt: `Two paths join the same stops. Their segment lengths in km are ${x.join(" and ")} on the first and ${y.join(", ")} on the second. ${gap ? "How many km apart are their total lengths?" : "What is the minimum length in km among these two paths?"}`,
         answer: gap ? Math.abs(a - b) : Math.min(a, b),
         hint: `Add ${x[0]} and ${x[1]} for the first path. Keep the other segments separate.`,

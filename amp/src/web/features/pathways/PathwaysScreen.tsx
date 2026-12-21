@@ -29,6 +29,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { isDiscreteType } from "../../../curriculum/discrete-extension";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { meOptions } from "../../lib/query";
@@ -55,7 +56,7 @@ import { canDrawMap } from "./drawable";
 import {
   areas,
   bandLabel,
-  bands,
+  courseChoices,
   skillLight,
   areaSlot,
   progressSchema,
@@ -146,7 +147,7 @@ function savedView(): MapMode {
 }
 const bandOptions: ListboxOption[] = [
   { value: "", label: "All grades & courses" },
-  ...bands.map((b) => ({ value: b, label: bandLabel(b) })),
+  ...courseChoices.map((b) => ({ value: b, label: bandLabel(b) })),
 ];
 /** A lesson, problem type or film a search found, offered first in its
  * skill's panel. */
@@ -419,7 +420,7 @@ export function MapView({
   const [typed, setTyped] = useState(savedQuery);
   const search = useRef<{ flush: () => void }>(null);
   const query = useDeferredValue(typed);
-  const band = bands.includes(mapView.band) ? mapView.band : "";
+  const band = courseChoices.includes(mapView.band) ? mapView.band : "";
   // One area of math, chosen in the key; else all five.
   const area = mapView.area;
   const { shown } = useCurriculumDetails();
@@ -450,7 +451,7 @@ export function MapView({
   // A shared search opens its results, unless the link names a skill: then
   // the skill is what it shows, its search kept in the field.
   const [browse, setBrowse] = useState(
-    () => savedQuery.trim().length > 0 && !selectedId,
+    () => (savedQuery.trim().length > 0 || band === "discrete") && !selectedId,
   );
   // Where the page was when the search or the list opened, and, once one
   // of their skills is chosen, where closing that skill returns: exactly
@@ -501,8 +502,23 @@ export function MapView({
     stack.filter((layer) => layer.kind === "lesson").at(-1)?.id ?? null;
   // The one search (docs/design/ia.md): skills, lessons, films and math
   // words, grouped, once there is something typed.
-  const searching = query.trim().length > 0;
-  const found = useSiteSearch(query, browse);
+  const course = band === "discrete";
+  const searching = query.trim().length > 0 || course;
+  const found = useSiteSearch(
+    course && !query.trim() ? "discrete" : query,
+    browse,
+  );
+  const courseSkills = useMemo(
+    () =>
+      new Set(
+        course
+          ? catalog.data?.templates
+              .filter((t) => isDiscreteType(t.id))
+              .map((t) => t.skillId)
+          : [],
+      ),
+    [course, catalog.data],
+  );
   const keys = useResultKeys();
   // On Pathways every result selects its skill in the map, as the list
   // without a search does (founder): the camera frames it, its panel opens,
@@ -525,12 +541,18 @@ export function MapView({
   // A chosen grade or course narrows the results too; math words stay.
   const results = useMemo(
     () =>
-      band
-        ? found.results.filter(
-            (result) => result.kind === "term" || result.band === band,
+      course
+        ? found.results.filter((result) =>
+            result.kind === "type" || result.kind === "film"
+              ? isDiscreteType(result.target)
+              : result.kind === "skill" && courseSkills.has(result.target),
           )
-        : found.results,
-    [found.results, band],
+        : band
+          ? found.results.filter(
+              (result) => result.kind === "term" || result.band === band,
+            )
+          : found.results,
+    [found.results, band, course, courseSkills],
   );
   const skills = catalog.data?.skills;
   const selected = skills?.find((s) => s.id === selectedId);
@@ -568,7 +590,7 @@ export function MapView({
   const filtered =
     skills?.filter(
       (s) =>
-        (!band || s.gradeBand === band) &&
+        (course ? courseSkills.has(s.id) : !band || s.gradeBand === band) &&
         (!area || areaSlot(s) === areas.findIndex((a) => a.id === area)),
     ) ?? [];
   const range = frontier ? frontierRange(frontier, selected?.strand) : null;

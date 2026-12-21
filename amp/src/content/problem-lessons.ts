@@ -1,3 +1,4 @@
+import { isDiscreteType } from "../curriculum/discrete-extension";
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
 import { clauseMethods } from "./clause-methods";
@@ -394,11 +395,27 @@ export function problemLesson(
   };
   for (let i = 1; i < 8 && repeatsProblem(example); i++)
     example = generateProblem(templateId, `${seed}:lesson:${i}`);
+  // A shortest route and a saving can share a template. Illustrate the
+  // learner's question with different givens when that target is available.
+  const target = isDiscreteType(templateId)
+    ? learnerProblem?.variant?.axes?.target
+    : undefined;
+  if (target !== undefined) {
+    for (let i = 8; i < NEAR_SEEDS; i++) {
+      if (example.variant?.axes?.target === target && !repeatsProblem(example))
+        break;
+      const next = generateProblem(templateId, `${seed}:lesson:${i}`);
+      if (!repeatsProblem(next)) example = next;
+    }
+  }
   // A type whose figures carry a walkthrough in some frames shows one: the
   // example prefers an instance whose scene has steps to play.
   const walks = (p: typeof example) =>
     p.public.figure?.kind === "scene" && !!p.public.figure.scene.steps?.length;
-  if (!walks(example))
+  if (
+    !(isDiscreteType(templateId) && example.walkthrough?.steps?.length) &&
+    !walks(example)
+  )
     for (let i = 8; i < 24; i++) {
       const next = generateProblem(templateId, `${seed}:lesson:${i}`);
       if (walks(next) && !repeatsProblem(next)) {

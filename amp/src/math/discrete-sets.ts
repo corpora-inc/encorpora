@@ -1,3 +1,4 @@
+import * as walk from "./discrete-sets-scenes";
 import { table, venn } from "./scene/author";
 import type { DiscreteTask } from "./discrete-kit";
 import type { Random } from "./variation/axes";
@@ -46,6 +47,7 @@ export const sets: DiscreteTask[] = [
       const ordered = b.sort((x, y) => x - y);
       const common = a.find((v) => v !== missing)!;
       return {
+        walkthrough: walk.subset(a, b, trim),
         prompt:
           `Set $A$ is ${roster(a)}. Set $B$ is ${roster(ordered)}. ` +
           (trim
@@ -89,6 +91,7 @@ export const sets: DiscreteTask[] = [
         const n = r(4, 15),
           label = r(1, n);
         return {
+          walkthrough: walk.requiredSubset(n, label),
           prompt: `A set contains the integers from 1 through ${n}. How many of its subsets contain ${label}?`,
           answer: 2 ** (n - 1),
           hint: `Put ${label} into every subset. Which of the ${n} membership decisions are still open?`,
@@ -111,6 +114,7 @@ export const sets: DiscreteTask[] = [
         a,
       ].map(roster);
       return {
+        walkthrough: walk.missingSubset(a, pairs, k),
         prompt: `The power set of ${roster(a)} lists all its subsets. A learner listed ${shown.join(", ")} but omitted one subset. Enter the digits of the missing subset together in increasing order.`,
         answer: Number(missing.join("")),
         hint: `Group the subsets of ${roster(a)} by size. Check which pairs appear in the list.`,
@@ -150,6 +154,7 @@ export const sets: DiscreteTask[] = [
       else pairs.splice(i, 1);
       const ans = del ? y[j]! : y[i]!;
       return {
+        walkthrough: walk.repair(y, i, ans, del),
         prompt:
           `Match inputs 1 through 4 to outputs ${lo} through ${lo + 3}, using each exactly once. The pairs are ${pairs.join(", ")}. ` +
           (del
@@ -191,6 +196,7 @@ export const sets: DiscreteTask[] = [
         matches = shared ? x.slice(0, 2) : x.slice(0, 1);
       const pairs = permutation(r, 4, 0).map((i) => pair(x[i]!, y[i]!));
       return {
+        walkthrough: walk.inverse(x, y, to),
         prompt: `A function has the pairs ${pairs.join(", ")}. Reverse each pair to form the inverse relation. ${shared ? "What is the sum of all outputs" : "What is the single output"} for input ${to} in this relation?`,
         answer: total(matches),
         hint: `Locate ${to} in the second position of each original pair. Which first entries accompany it?`,
@@ -229,6 +235,7 @@ export const sets: DiscreteTask[] = [
         rem = anchor % step;
       const members = run(n + 1, 0).filter((x) => x % step === rem);
       return {
+        walkthrough: walk.remainders(members, step, anchor, n, last),
         prompt: `Group the integers from 0 through ${n} by their remainders after division by ${step}. ${last ? "What is the largest integer in" : "How many integers belong to"} the same group as ${anchor}?`,
         answer: last ? members.at(-1)! : members.length,
         hint: `Divide ${anchor} by ${step}. Use the remainder as the first member of the group.`,
@@ -269,6 +276,7 @@ export const sets: DiscreteTask[] = [
       if (overlap) groups[r(1, 2)]!.splice(r(0, 3), 0, member);
       else groups[0]!.shift();
       return {
+        walkthrough: walk.partition(groups, start, member, overlap),
         prompt: `Partition the integers from ${start} through ${start + 7} into groups so each integer appears once. The proposed groups are ${groups.map(roster).join(", ")}. Which integer ${overlap ? "occurs in two groups" : "has no group"}?`,
         answer: member,
         hint: `Write one tally box for each integer from ${start} through ${start + 7}. Mark it every time the number occurs.`,
@@ -332,6 +340,7 @@ export const sets: DiscreteTask[] = [
         "(A\\cup B)^c",
       ][variant];
       return {
+        walkthrough: walk.membership(all, a, b, keep, variant),
         prompt: `Use the integers from ${all[0]} through ${all.at(-1)}. Set $A$ is ${roster(a)} and set $B$ is ${roster(b)}. What is the sum of the integers ${commands[variant]}?`,
         answer: total(keep),
         hint: `For each integer from ${all[0]} through ${all.at(-1)}, make a mark in column $A$ if it belongs to $A$ and in column $B$ if it belongs to $B$.`,
@@ -375,6 +384,7 @@ export const sets: DiscreteTask[] = [
         (x) => b.filter((y) => (sum ? x + y <= cap : x < y)).length,
       );
       return {
+        walkthrough: walk.orderedPairs(a, b, cap, sum, rows),
         prompt: `Choose the first entry from ${roster(a)} and the second from ${roster(b)}. How many ordered pairs ${sum ? "have a sum of at most " + cap : "have a first entry smaller than the second"}?`,
         answer: total(rows),
         hint: `Hold the first entry at ${lo}. Which second entries ${sum ? "keep the sum at or below " + cap : "are larger than " + lo}?`,
@@ -418,6 +428,7 @@ export const sets: DiscreteTask[] = [
         art = a + both,
         band = b + both;
       return {
+        walkthrough: walk.regions(a, both, b, neither, outside),
         figure: {
           kind: "scene",
           scene: venn("Art", "Band", { universe: `${n} students` })
@@ -475,6 +486,7 @@ export const sets: DiscreteTask[] = [
         band = r(6, n - 4);
       const k = max ? Math.min(art, band) : Math.max(0, art + band - n);
       return {
+        walkthrough: walk.bound(n, art, band, k, max),
         figure: {
           kind: "scene",
           scene: venn("Art", "Band", { universe: `${n} students` })
@@ -527,6 +539,7 @@ export const sets: DiscreteTask[] = [
         ab = r(1, 10),
         none = r(1, 9);
       return {
+        walkthrough: walk.counterexamples(a, ab, b, none, intersection),
         figure: {
           kind: "scene",
           scene: venn("Art", "Band", { universe: "Students" })
@@ -576,6 +589,7 @@ export const sets: DiscreteTask[] = [
         a = r(2, 19),
         b = r(2, 21);
       return {
+        walkthrough: walk.differences(d, a, b, chain),
         prompt:
           `Relate two integers when their difference is a multiple of ${d}. Suppose $x-y=${d}\\times ${a}$` +
           (chain
@@ -626,6 +640,7 @@ export const sets: DiscreteTask[] = [
         union ? x % m === 0 || x > k : x % m !== 0 && x <= k,
       );
       return {
+        walkthrough: walk.cardsEvent(cards, m, k, union, matches),
         prompt:
           `Cards are numbered from ${first} through ${n}, one card per number. Draw one card. The event is drawing a number ` +
           (union
@@ -671,6 +686,7 @@ export const sets: DiscreteTask[] = [
         c = r(2, 9),
         d = b + r(1, 5);
       return {
+        walkthrough: walk.branches(a, b, c, d, outfit),
         prompt: outfit
           ? `A costume uses one shirt and one hat of matching style. There are ${a} striped shirts and ${b} striped hats, plus ${c} plain shirts and ${d} plain hats. Every item is distinct. How many costumes can you make?`
           : `Choose a bus and a connecting train. Each of ${a} morning buses connects to ${b} trains. Each of ${c} evening buses connects to ${d} trains. How many different bus and train pairs are possible?`,
@@ -710,6 +726,7 @@ export const sets: DiscreteTask[] = [
         joint = a * (10 - b),
         answer = either ? 10 * a + 10 * (10 - b) - joint : joint;
       return {
+        walkthrough: walk.digits(a, b, either, answer),
         prompt: `Draw two digits independently and uniformly from 0 through 9. Repeats are allowed. What is the percent chance that the first is below ${a} ${either ? "or" : "and"} the second is at least ${b}${either ? ", including when both occur" : ""}? Enter the number before the percent sign.`,
         answer,
         hint: `List the first digits below ${a}, starting at 0. List the second digits from ${b} through 9. Count pairs meeting both conditions first.`,
@@ -752,6 +769,7 @@ export const sets: DiscreteTask[] = [
         ordered = factors.reduce((a, b) => a * b);
       const orders = run(k).reduce((a, b) => a * b);
       return {
+        walkthrough: walk.ranking(factors, ordered, orders, team),
         prompt: team
           ? `From ${n} finalists, choose ${k} for a team whose members have equal roles. How many different teams are possible?`
           : `From ${n} finalists, award the top ${k} places with no ties. How many different results are possible for those places?`,
@@ -794,6 +812,8 @@ export const sets: DiscreteTask[] = [
       const labels = permutation(r, 9, 1).slice(0, 3),
         lo = r(10, 21),
         hi = lo + r(4, 9);
+      const lists: { label: number; inputs: number[]; outputs: number[] }[] =
+        [];
       const lines = labels
         .map((digit, i) => {
           const x = permutation(r, 3, lo),
@@ -803,11 +823,17 @@ export const sets: DiscreteTask[] = [
             else x.pop();
           }
           if (i === 1) y[0] = y[1]!;
+          lists.push({
+            label: digit,
+            inputs: x,
+            outputs: y.slice(0, x.length),
+          });
           return `[${digit}] ${x.map((v, j) => pair(v, y[j]!)).join(", ")}`;
         })
         .sort();
       const answer = Number(labels.join(""));
       return {
+        walkthrough: walk.classify(lists, lo, hi),
         prompt: `Inputs run from ${lo} through ${lo + 2}. Outputs run from ${hi} through ${hi + 2}. ${lines.join(" · ")}. Enter three digits together in this order. First identify the relation that fails the function rule, then the function that fails to be a bijection, then the bijection.`,
         answer,
         hint: `Tally inputs ${lo}, ${lo + 1} and ${lo + 2} separately in each list. Which list fails to use each input once?`,
@@ -854,6 +880,7 @@ export const sets: DiscreteTask[] = [
         [labels[left], labels[2 + right], labels[4 + right]].join(""),
       );
       return {
+        walkthrough: walk.proof(intersection, labels, formulas, answer),
         prompt: `Prove $(A ${symbols[left]} B)^c=A^c ${symbols[right]} B^c$. For arbitrary $x$, let $P$ mean $x\\in A$ and $Q$ mean $x\\in B$. ${cards.join(" · ")}. Enter three digits together. First translate membership on the left with one outer negation. Then push it inward. Finally translate back to set membership.`,
         answer,
         hint: `Start with card [${Math.min(...labels)}]. Does it negate the whole ${intersection ? "intersection" : "union"} test? Check each other card the same way.`,
@@ -899,6 +926,7 @@ export const sets: DiscreteTask[] = [
       );
       const answer = Number(hits.map((row) => row.label).join(""));
       return {
+        walkthrough: walk.twoDraws(rows, first, second, neither, answer),
         figure: {
           kind: "scene",
           scene: table({

@@ -1,3 +1,4 @@
+import { joins } from "./discrete-visual";
 import type { DiscreteTask } from "./discrete-kit";
 import { shuffle } from "./distribution-practice";
 
@@ -47,6 +48,7 @@ export const forest: DiscreteTask[] = [
       const group = new Map(stops.map((x) => [x, x]));
       let chosen = 0;
       const explanation: string[] = [];
+      const history: Parameters<typeof joins>[0] = [];
       function describe(index: number) {
         const { edge, cost } = links[index];
         return "$" + edge + "=" + cost + "$";
@@ -61,6 +63,15 @@ export const forest: DiscreteTask[] = [
             if (id === right) group.set(vertex, left!);
           if (i >= 2) chosen++;
         }
+        history.push({
+          edge,
+          cost,
+          joined,
+          group: stops
+            .filter((x) => group.get(x) === left)
+            .sort()
+            .join(""),
+        });
         const together = stops
           .filter((x) => group.get(x) === left)
           .sort()
@@ -102,6 +113,7 @@ export const forest: DiscreteTask[] = [
                   : "first link skipped") +
                 "?",
               answer: cost,
+              walkthrough: joins(history),
               hint:
                 "After " +
                 describe(0) +

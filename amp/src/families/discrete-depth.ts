@@ -77,7 +77,15 @@ const generate = dispatch(
           ...(instance.figure ? { figure: instance.figure } : {}),
         }),
       });
-      return [t.id, (seed: string) => generator.generate(seed).problem];
+      return [
+        t.id,
+        (seed: string) => {
+          const { model, problem } = generator.generate(seed);
+          if (model.instance.walkthrough)
+            problem.walkthrough = model.instance.walkthrough;
+          return problem;
+        },
+      ];
     }),
   ),
 );

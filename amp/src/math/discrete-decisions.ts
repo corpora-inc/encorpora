@@ -1,3 +1,4 @@
+import * as walk from "./discrete-decisions-scenes";
 import type { DiscreteTask } from "./discrete-kit";
 import { table } from "./scene/author";
 
@@ -28,6 +29,7 @@ export const decisions: DiscreteTask[] = [
         c = r(2, 21),
         d = r(1, 23);
       return {
+        walkthrough: walk.approval([a, b, c, d], first),
         prompt: `Voters rank candidates from best to worst. The groups are ${a} for Oak, Pine, Elm, ${b} for Elm, Oak, Pine, ${c} for Pine, Elm, Oak and ${d} for Oak, Elm, Pine. Each approves their top two. How many ${first ? "first-choice votes" : "approvals"} does Oak get?`,
         answer: a + d + (first ? 0 : b),
         hint: `The ${a} voters ranking Oak first count under either rule. Check the position of Oak for the ${b} voters.`,
@@ -76,6 +78,7 @@ export const decisions: DiscreteTask[] = [
         rows: [a, b, c].map((v, i) => ({ label: String(v), cells: rows[i]! })),
       }).scene({ title: "Voters and their rankings" });
       return {
+        walkthrough: walk.cycle([a, b, c], rows, last),
         prompt: `In first-to-last order, ${a} voters rank Oak, Elm, Pine. Another ${b} rank Elm, Pine, Oak. The other ${c} rank Pine, Oak, Elm. By how many votes does ${last ? "Pine beat Oak" : "Oak beat Elm"} head to head?`,
         answer: last ? b + c - a : a + c - b,
         figure: { kind: "scene", scene: figure },
@@ -116,6 +119,7 @@ export const decisions: DiscreteTask[] = [
         p = k + r(1, 12),
         o = p + gap;
       return {
+        walkthrough: walk.runoff(o, p, k, final),
         prompt: `Oak has ${o} first choices, Pine has ${p} and Elm has ${k}. Everyone placing Elm first puts Pine next. Elm withdraws. What is the winning margin in votes ${final ? "after the transfer" : "before the withdrawal"}?`,
         answer: final ? k - gap : gap,
         hint: `Compare Oak’s ${o} with Pine’s ${p}. Decide when the ${k} Elm ballots count for Pine.`,
@@ -157,6 +161,7 @@ export const decisions: DiscreteTask[] = [
       const groups = [0, b, v, b + v],
         won = groups.filter((g) => g < q && g + w >= q);
       return {
+        walkthrough: walk.pivotal(groups, w, q, delegate),
         prompt: `A council needs at least ${q} votes. The chair controls ${a}, the treasurer ${b} and the delegate ${c}. Each votes as a block. In how many winning coalitions is the ${delegate ? "delegate" : "chair"} pivotal, meaning removal would defeat the proposal?`,
         answer: won.length,
         hint: `Set aside the ${delegate ? "delegate’s" : "chair’s"} ${w} ${w === 1 ? "vote" : "votes"}. Which groups of the other two fall short of ${q}?`,
@@ -193,6 +198,7 @@ export const decisions: DiscreteTask[] = [
         need = Math.ceil((q - a) / v),
         gap = Math.max(0, q - n * v);
       return {
+        walkthrough: walk.blocs(n, v, a, q, need, gap, short),
         prompt: `A motion needs ${q} votes. One group controls ${a} votes and ${n} other groups control ${v} votes each. Groups vote as blocks. ${short ? "Without the first group, how many votes short are all the others together? Enter zero if they can pass it." : "How many other groups at minimum must join the first to pass the motion?"}`,
         answer: short ? gap : need,
         hint: `Compare the threshold of ${q} with ${short ? "the combined votes of the " + n + " smaller groups" : "the first group’s " + a + " votes"}.`,
@@ -231,6 +237,7 @@ export const decisions: DiscreteTask[] = [
         x = 5 * r(3, 29),
         big = small + 2 * x;
       return {
+        walkthrough: walk.inheritance(big, small, x, net),
         prompt: `Two heirs agree a bicycle is worth ${big} dollars and a camera ${small} dollars. One keeps the bicycle and pays the camera owner enough to equalize the shares. How many dollars ${net ? "is each net share worth" : "must change hands"}?`,
         answer: net ? small + x : x,
         hint: `Combine the ${big} and ${small} dollars before finding half the estate.`,
@@ -269,6 +276,7 @@ export const decisions: DiscreteTask[] = [
         gap = r(0, n - 1),
         cap = fixed + q * n + gap;
       return {
+        walkthrough: walk.payroll(n, fixed, cap, q, gap, left),
         prompt: `A team can pay at most ${cap} million dollars. It has committed ${fixed} million and must offer ${n} new players the same whole number of millions each. ${left ? "How many millions remain unused after the largest equal offers?" : "What is the largest offer per player in millions?"}`,
         answer: left ? gap : q,
         hint: `Start with ${cap} million and remove the ${fixed} million already committed.`,
@@ -320,6 +328,7 @@ export const decisions: DiscreteTask[] = [
         who = smallest ? 2 : 0;
       const answer = (100 * swings[who]!) / total;
       return {
+        walkthrough: walk.power(weights, names, quota, swings, who, answer),
         prompt: `A proposal needs at least ${quota} votes. Lee has ${high} shares, Jo has ${mid} and Sam has ${low}. Each shareholder votes as a block with one vote per share. Count one swing each time removing a shareholder turns a winning group into a losing one. What percent of all swings belong to ${names[who]}? Enter the number before the percent sign.`,
         answer,
         hint: `Set ${names[who]}’s ${weights[who]} votes aside. Which groups of ${smallest ? "Lee and Jo" : "Jo and Sam"} fall short of ${quota} but reach it with ${names[who]}? Repeat for each person.`,

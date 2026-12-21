@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { EntityLink } from "../../nav/links";
 import { SkillKey, STANDING, StandingSwatch } from "../learners/SkillKey";
-import { bandLabel, bands, type Evidence } from "../pathways/model";
+import { bandLabel, courseChoices, type Evidence } from "../pathways/model";
 import { shortBand, standingOf, type IndexSection } from "./grade-index";
 import styles from "./Inventory.module.css";
 
@@ -186,7 +186,7 @@ function GradeRow({
       aria-label="Grade"
       data-grade-row=""
     >
-      {bands.map((grade) => (
+      {courseChoices.map((grade) => (
         <button
           key={grade}
           type="button"

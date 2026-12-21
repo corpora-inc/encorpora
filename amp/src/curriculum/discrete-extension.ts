@@ -35,3 +35,7 @@ export const discreteExtensions: ReadonlySet<string> = new Set([
   "voting-power",
   "allocation-bounds",
 ]);
+
+/** A course spans grade bands. Include shared skills by their Discrete
+ * problem types, without adding their other lessons to the course. */
+export const isDiscreteType = (id: string) => /^(dm|fd)-/.test(id);

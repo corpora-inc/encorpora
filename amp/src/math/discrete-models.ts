@@ -1,14 +1,17 @@
+import * as walk from "./discrete-model-scenes";
+import type { Scene } from "./scene/spec";
 import type { DiscreteTask } from "./discrete-kit";
 
 // For each model, the two questions ask for different features of the same
 // situation. The worked solution connects the features.
 function worked(
+  walkthrough: Scene,
   prompt: string,
   answer: number,
   hint: string,
   ...explanation: string[]
 ) {
-  return { prompt, answer, hint, explanation };
+  return { prompt, answer, hint, explanation, walkthrough };
 }
 
 export const models: DiscreteTask[] = [
@@ -40,6 +43,7 @@ export const models: DiscreteTask[] = [
         left = r(0, bump - 1),
         budget = n * a + bump * y + left;
       return worked(
+        walk.order(n, a, b, y, budget, alt),
         `Buy exactly ${n} kits. Basic kits cost ${a} dollars each and deluxe kits cost ${b} dollars each. Spend at most ${budget} dollars. What is the ${alt ? "smallest possible number of basic" : "largest possible number of deluxe"} kits?`,
         alt ? n - y : y,
         `Price all ${n} kits at ${a} dollars before making any upgrades.`,
@@ -79,6 +83,7 @@ export const models: DiscreteTask[] = [
         high = low + r(2, 10),
         max = a * x + b * high + r(0, b - 1);
       return worked(
+        walk.loads(x, a, b, low, high, max, alt),
         `A van must carry at least ${x + low} crates. Their total weight cannot exceed ${max} kg. It already holds ${x} light crates of ${a} kg each. Add only heavy crates of ${b} kg each. ${alt ? "What is the greatest number of heavy crates you can add?" : "How many different numbers of heavy crates can you add?"}`,
         alt ? high : high - low + 1,
         alt
@@ -119,6 +124,7 @@ export const models: DiscreteTask[] = [
         a = r(6, 12),
         b = r(0, 2) ? a + r(1, 4) : 2 * a + r(1, 4);
       return worked(
+        walk.corners(x, y, a, b, false, alt),
         `A stool uses 2 boards and 1 hour for ${a} dollars of profit. A shelf uses 1 board and 2 hours for ${b} dollars of profit. With ${wood} boards and ${hours} hours available, ${alt ? "how many stools should the shop make to maximize profit?" : "what is the maximum profit in dollars?"}`,
         alt ? (b > 2 * a ? 0 : x) : Math.max((b * hours) / 2, a * x + b * y),
         `Write the board limit using ${wood} boards. Count twice as many boards per stool as per shelf.`,
@@ -160,6 +166,7 @@ export const models: DiscreteTask[] = [
         a = r(5, 12),
         b = r(0, 2) ? a + r(1, 4) : 2 * a + r(1, 4);
       return worked(
+        walk.corners(x, y, a, b, true, alt),
         `A warm pack supplies 2 red tiles and 1 blue tile for ${a} dollars. A cool pack supplies 1 red tile and 2 blue tiles for ${b} dollars. Buy at least ${red} red tiles and at least ${blue} blue tiles. ${alt ? "How many cool packs are in the cheapest order?" : "What is the minimum cost in dollars?"}`,
         alt ? (b > 2 * a ? 0 : y) : Math.min(a * blue, a * x + b * y),
         `For the ${blue} blue tiles, count one per warm pack and two per cool pack. Which inequality allows extra tiles?`,
@@ -203,6 +210,7 @@ export const models: DiscreteTask[] = [
         v = a + (j - 1) * d,
         answer = a + (k - 1) * d;
       return worked(
+        walk.seats(i, j, k, u, v, d, answer),
         `Every row of a theater has the same increase in seats over the previous row. Row ${i} has ${u} seats and row ${j} has ${v}. How many seats are in row ${k}?`,
         answer,
         `Count the jumps between rows ${i} and ${j} before dividing the increase in seats.`,
@@ -238,6 +246,7 @@ export const models: DiscreteTask[] = [
         final = base + k * d,
         target = final - extra;
       return worked(
+        walk.savings(base, d, k, final, target, alt),
         `A saver starts with ${base} dollars and adds ${d} dollars at the end of each week. No other changes occur. The goal is at least ${target} dollars. ${alt ? "How many dollars above the goal is the balance when it first reaches the goal?" : "How many weeks pass before the balance first reaches the goal?"}`,
         alt ? extra : k,
         `Subtract the starting ${base} dollars from the goal of ${target} dollars before counting deposits.`,
@@ -275,6 +284,7 @@ export const models: DiscreteTask[] = [
         final = prev * q,
         target = r(prev + 1, final);
       return worked(
+        walk.growth(a, q, n, target, alt),
         `A design has ${a} marks at stage zero and ${a * q} at stage one. Each stage multiplies the previous count by the same factor. ${alt ? "What is the factor?" : `Which stage first has at least ${target} marks?`}`,
         alt ? q : n,
         `Divide the count of ${a * q} marks by the starting count of ${a} to find the factor for one step.`,
@@ -309,6 +319,7 @@ export const models: DiscreteTask[] = [
         n = r(2, 5),
         start = end * q ** n;
       return worked(
+        walk.contest(start, q, n, alt),
         `In each round of a contest, exactly one out of every ${q} contestants advances. ${alt ? `After ${n} rounds, ${end} remain. How many started?` : `There are ${start} at the start. How many remain after ${n} rounds?`}`,
         alt ? start : end,
         `One round divides the count by ${q}. What factor accounts for all ${n} rounds?`,
@@ -344,6 +355,7 @@ export const models: DiscreteTask[] = [
         k = r(3, 11),
         v = a + d * (k - 1);
       return worked(
+        walk.trays(a, d, k, v, alt),
         `Tray 1 holds ${a} rolls. Each successive tray holds the same number more than the tray before it. Tray ${k} holds ${v} rolls. Let $f(n)$ count rolls on tray $n$. ${alt ? `Given $f(1)=${a}$, complete $f(n)=f(n-1)+d$ for $n\\ge2$. What is $d$?` : `Write $f(n)=mn+b$. What is $b$?`}`,
         alt ? d : a - d,
         `From tray 1 to tray ${k}, how many equal increases produce the change from ${a} to ${v}?`,
@@ -378,6 +390,7 @@ export const models: DiscreteTask[] = [
         rem = r(0, b - 1),
         s = b * k + rem;
       return worked(
+        walk.batches(s, b, k, rem, alt),
         `A machine counts blanks before starting and after each full batch. No restocking occurs. The count after $n$ batches is given by ${alt ? `$f(0)=${s}$ and $f(n)=f(n-1)-${b}$ for each later reading` : `$f(n)=${s}-${b}n$`}. ${alt ? "How many different inputs are in the domain?" : "What is the largest possible input?"}`,
         alt ? k + 1 : k,
         `Use the ${s} starting blanks to find how many complete batches of ${b} can run.`,
@@ -412,6 +425,7 @@ export const models: DiscreteTask[] = [
         n = counts[r(0, counts.length - 1)]!,
         angle = 360 / n;
       return worked(
+        walk.symmetry(n, angle, alt),
         `Walking around an unmarked regular polygon, you turn ${angle} degrees at each corner. ${alt ? "How many distinct lines of reflection symmetry does the polygon have?" : "How many rotations about the center through angles from 0 degrees up to but excluding 360 degrees map the polygon onto itself?"}`,
         n,
         `Count how many turns of ${angle} degrees make one complete revolution.`,
@@ -451,6 +465,7 @@ export const models: DiscreteTask[] = [
       let rows = 1;
       while ((rows * offset) % p !== 0) rows++;
       return worked(
+        walk.tiles(p, offset, width, rows, alt),
         `Square tiles of side ${width} cm form an infinite grid. Each row repeats a cycle of ${p} different colors. The row above shifts the colors ${offset} tile ${offset === 1 ? "space" : "spaces"} right. What is the shortest positive slide in cm straight ${alt ? "up" : "right"} that preserves the pattern?`,
         width * (alt ? rows : p),
         alt
@@ -498,6 +513,7 @@ export const models: DiscreteTask[] = [
         b = rem;
       }
       return worked(
+        walk.remainders(first, second, alt),
         `Start with ${first} and ${second}. Divide the larger by the smaller. Repeat with the smaller number and the remainder until the remainder is zero. ${alt ? "How many divisions does this take, including the final division?" : "What is the greatest common divisor of the starting numbers?"}`,
         alt ? steps.length : a,
         `Find the remainder when ${first} is divided by ${second}. Use that remainder to decide whether another division is needed.`,
@@ -534,6 +550,7 @@ export const models: DiscreteTask[] = [
       const n = r(3, 12),
         before = 2 ** (n - 1) - 1;
       return worked(
+        walk.disks(n, before, alt),
         `Three pegs hold one tower of ${n} disks of different sizes, smallest on top. Move one top disk at a time. Never place a larger disk on a smaller one. Transfer the tower to another peg in the fewest moves. ${alt ? "On which move does the largest disk move?" : "How many moves are needed?"}`,
         alt ? before + 1 : before * 2 + 1,
         `To move the bottom disk of the ${n}-disk tower, where must all smaller disks go first?`,
@@ -571,6 +588,7 @@ export const models: DiscreteTask[] = [
         length = piece * p ** n,
         count = k ** n;
       return worked(
+        walk.fractal(length, p, k, n, piece, count, alt),
         `Start with a segment ${length} mm long. In each round, divide every surviving segment into ${p} equal parts. Keep alternate parts, starting with the first, and discard the others. After ${n} rounds, ${alt ? "what is the total surviving length in mm?" : "how many segments remain?"}`,
         alt ? count * piece : count,
         `Number the ${p} equal parts starting at one. How many odd positions survive one round?`,
@@ -613,6 +631,7 @@ export const models: DiscreteTask[] = [
       const v = values[n - 1]!,
         u = values[n - 2]!;
       return worked(
+        walk.fibonacci(values, alt),
         `Starting with term 3, every term is the sum of the two preceding terms. ${alt ? `Term ${n - 1} is ${u} and term ${n} is ${v}. What is term 1?` : `Term 1 is ${a} and term 2 is ${b}. What is term ${n}?`}`,
         alt ? a : v,
         alt
@@ -653,6 +672,7 @@ export const models: DiscreteTask[] = [
         n = r(5, 10),
         v = a + n * d + (c * n * (n - 1)) / 2;
       return worked(
+        walk.differences(a, d, c, n, v, alt),
         `A sequence begins with ${a}, ${a + d}, ${a + 2 * d + c}, ${a + 3 * d + 3 * c}. Its consecutive jumps increase by a constant amount. ${alt ? `What is the term at index ${n}, with the first term at index zero?` : "By how much does each jump increase?"}`,
         alt ? v : c,
         `Find the jump from ${a} to ${a + d}, then compare it with the jump from ${a + d} to ${a + 2 * d + c}.`,
@@ -692,6 +712,7 @@ export const models: DiscreteTask[] = [
       for (let i = 1; i <= n; i++) terms.push(q * terms[i - 1]! + b);
       const last = terms[n]!;
       return worked(
+        walk.deposits(terms, q, b, alt),
         `Each round multiplies the current point balance by ${q} and then adds ${b} points. ${alt ? `After ${n} rounds the balance is ${last} points. How many points were there originally?` : `With ${seed} starting points, how many points are there after ${n} rounds?`}`,
         alt ? seed : last,
         alt
@@ -731,6 +752,7 @@ export const models: DiscreteTask[] = [
       while ((m * k) % n !== 0) m++;
       const revolutions = (m * k) / n;
       return worked(
+        walk.turns(n, k, m, revolutions, alt),
         `Mark a corner of a regular polygon with ${n} sides. Each turn moves every corner forward ${k} corner positions clockwise about the center. ${alt ? "How many complete revolutions has the mark traveled when it first returns to its start at the end of a turn?" : "What is the smallest positive number of turns that returns every corner to its original position?"}`,
         alt ? revolutions : m,
         `Track the marked corner in steps of ${k}. After how many steps has it traveled a multiple of ${n} positions?`,
@@ -774,6 +796,7 @@ export const models: DiscreteTask[] = [
         ? r(Math.ceil(after), Math.ceil(before) - 1)
         : r(Math.floor(before) + 1, Math.floor(after));
       return worked(
+        walk.pond(value, n, goal, factor, fall),
         `At day zero a pond holds ${a} liters. Each day its volume ${fall ? "decreases" : "increases"} by ${10 * rate} percent of the previous day’s volume. On which day does it first hold at ${fall ? "most" : "least"} ${goal} liters?`,
         n,
         `Write ${10 * rate} percent as a decimal. ${fall ? "Subtract it from" : "Add it to"} one to get the daily multiplier.`,
@@ -816,6 +839,7 @@ export const models: DiscreteTask[] = [
         (_, i) => first + i * gap,
       );
       return worked(
+        walk.readings(times, gap, stop, missing),
         `A sensor records at minute ${first} and every ${gap} minutes afterward through minute ${stop}, inclusive. At each recorded minute $t$, its reading is $f(t)=${base}+2t$. ${missing ? `How many whole minutes from ${first} through ${stop}, including both ends, are missing from the domain of $f$?` : "What is the largest input in the domain of $f$?"}`,
         missing ? stop - first - steps : last,
         `Start at minute ${first}. Add ${gap} for each new reading, stopping before the first time that exceeds ${stop}.`,
@@ -852,6 +876,7 @@ export const models: DiscreteTask[] = [
         second = start * ratio ** 2,
         fourth = start * ratio ** 4;
       return worked(
+        walk.copies(start, ratio, second, fourth, multiplier),
         `A printer replaces every design with the same whole number of copies each round. There are ${second} designs after round 2 and ${fourth} after round 4. Let $f(n)$ count designs after $n$ rounds. ${multiplier ? "Write $f(n)=qf(n-1)$ for later rounds. What is $q$?" : "Write $f(n)=bq^n$ starting at round zero. What is $b$?"}`,
         multiplier ? ratio : start,
         `How many times as large is ${fourth} as ${second}? That factor covers two rounds.`,

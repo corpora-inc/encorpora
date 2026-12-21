@@ -303,3 +303,21 @@ test("a link to a child's grade sets the view it lands on, and keeps the rest", 
     .set(path, { topic: "", collection: "", view: "" });
   expect(useInventoryViewStore.getState().views[path]).toBeUndefined();
 });
+
+test("Discrete spans existing levels and lists only its own problem types on shared skills", () => {
+  expect(viewedBand("discrete", undefined)).toBe("discrete");
+  expect(bands).not.toContain("discrete");
+  const course = gradeIndex({ skills: catalog, templates }, "discrete").flatMap(
+    (s) => s.skills,
+  );
+  expect(new Set(course.map((s) => s.skill.id)).size).toBe(41);
+  const ids = course.flatMap((s) => s.types.map((t) => t.id)).sort();
+  expect(ids.length).toBe(104);
+  expect(ids).toEqual(
+    templates
+      .map((t) => t.id)
+      .filter((id) => /^(fd|dm)-/.test(id))
+      .sort(),
+  );
+  expect(new Set(course.map((s) => s.skill.gradeBand)).size).toBeGreaterThan(1);
+});

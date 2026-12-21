@@ -1,3 +1,4 @@
+import * as walk from "./discrete-logic-scenes";
 import { table, venn } from "./scene/author";
 import type { DiscreteTask } from "./discrete-kit";
 import type { Random } from "./variation/axes";
@@ -49,11 +50,20 @@ function rowTask(
   question: string,
   hint: string,
   reason: string,
+  work: walk.TruthColumn[],
 ) {
   const c = cards(r, rowNames);
   const codes = c.digits.filter((_, i) => values[i]).sort((a, b) => a - b);
   const answer = Number(codes.join(""));
   return {
+    walkthrough: walk.truthTable(c.labels, rows, work, {
+      matches: values,
+      caption: codes.length
+        ? "Read the marked row labels in increasing order. Enter " +
+          answer +
+          "."
+        : "No row passes the test. Enter 0.",
+    }),
     figure: {
       kind: "scene" as const,
       scene: table({
@@ -92,14 +102,54 @@ function rowTask(
   };
 }
 
-const translation = [
-  ["both $P$ and $Q$", "P \\land Q"],
-  ["at least one of $P$ and $Q$", "P \\lor Q"],
-  ["if $P$, then $Q$", implies("P", "Q")],
-  ["$P$ exactly when $Q$", "P \\leftrightarrow Q"],
-  ["$P$ and not $Q$", "P \\land \\neg Q"],
-  ["neither $P$ nor $Q$", "\\neg(P \\lor Q)"],
-  ["if $Q$, then $P$", implies("Q", "P")],
+const translation: [
+  string,
+  string,
+  (p: boolean, q: boolean) => boolean,
+  string,
+][] = [
+  [
+    "both $P$ and $Q$",
+    "P \\land Q",
+    (p, q) => p && q,
+    "Both inputs must be true.",
+  ],
+  [
+    "at least one of $P$ and $Q$",
+    "P \\lor Q",
+    (p, q) => p || q,
+    "Either true input is enough, including when both are true.",
+  ],
+  [
+    "if $P$, then $Q$",
+    implies("P", "Q"),
+    (p, q) => !p || q,
+    "The implication fails only when $P$ is true and $Q$ is false.",
+  ],
+  [
+    "$P$ exactly when $Q$",
+    "P \\leftrightarrow Q",
+    (p, q) => p === q,
+    "The two truth values must agree.",
+  ],
+  [
+    "$P$ and not $Q$",
+    "P \\land \\neg Q",
+    (p, q) => p && !q,
+    "The first input must hold and the second must fail.",
+  ],
+  [
+    "neither $P$ nor $Q$",
+    "\\neg(P \\lor Q)",
+    (p, q) => !(p || q),
+    "Negating the entire OR makes this true only when both inputs are false.",
+  ],
+  [
+    "if $Q$, then $P$",
+    implies("Q", "P"),
+    (p, q) => !q || p,
+    "The implication fails only when $Q$ is true and $P$ is false.",
+  ],
 ];
 
 const vocabulary = [
@@ -160,6 +210,23 @@ export const logic: DiscreteTask[] = [
       const labels = items.map(([words, tex]) => (alt ? words : math(tex)));
       const c = cards(r, labels);
       return {
+        walkthrough: walk.truthTable(
+          rowNames,
+          rows,
+          items.slice(0, 3).map(([words, tex, test, reason], i) => ({
+            heading: c.labels[i],
+            values: rows.map(([p, q]) => test(p, q)),
+            caption:
+              "Card " +
+              c.labels[i] +
+              " pairs “" +
+              words +
+              "” with " +
+              math(tex) +
+              ". " +
+              reason,
+          })),
+        ),
         prompt:
           "Match each of these three expressions to a card. " +
           phrases.slice(0, 3).join(" / ") +
@@ -227,6 +294,27 @@ export const logic: DiscreteTask[] = [
           " gives " +
           patterns(values) +
           ".",
+        [
+          {
+            heading: "¬" + vars[flip],
+            values: rows.map((row) => !row[flip]),
+            caption:
+              "Negate " +
+              math(vars[flip]) +
+              " by reversing each truth value in its column.",
+          },
+          {
+            heading: alt ? "OR" : "AND",
+            values,
+            caption:
+              "Compare the new column with " +
+              math(vars[1 - flip]) +
+              ". " +
+              (alt
+                ? "OR needs at least one true input."
+                : "AND needs two true inputs."),
+          },
+        ],
       );
     },
   },
@@ -264,6 +352,48 @@ export const logic: DiscreteTask[] = [
       ];
       const c = cards(r, forms.map(math));
       return {
+        walkthrough: walk.sequence(
+          "Changing a conditional",
+          "Form",
+          ["If", "Then", "Card"],
+          [
+            [
+              "Given",
+              a,
+              b,
+              "Read the starting condition on the left of the arrow and the consequence on the right.",
+            ],
+            [
+              "Converse",
+              b,
+              a,
+              "Swap the two parts. Keep the signs attached to their letters.",
+            ],
+            [
+              "Inverse",
+              na,
+              nb,
+              "Return to the given statement. Negate both parts, cancelling any double negation.",
+            ],
+            [
+              "Contrapositive",
+              nb,
+              na,
+              "Swap the two parts of the inverse. The result is equivalent to the given statement.",
+            ],
+          ].map(([label, left, right, instruction], i) => {
+            const index = (i + 3) % 4;
+            return {
+              label,
+              cells: [
+                left.replace("\\neg ", "¬"),
+                right.replace("\\neg ", "¬"),
+                c.labels[index],
+              ],
+              caption: instruction + " This gives " + math(forms[index]) + ".",
+            };
+          }),
+        ),
         prompt:
           "Start with " +
           math(forms[3]) +
@@ -319,6 +449,13 @@ export const logic: DiscreteTask[] = [
         badge = r(1, 14),
         neither = r(1, 10);
       return {
+        walkthrough: walk.regions(
+          alt ? "agreement" : "pass",
+          pass,
+          badge,
+          both,
+          neither,
+        ),
         figure: {
           kind: "scene",
           scene: venn("Pass", "Badge", {
@@ -408,6 +545,13 @@ export const logic: DiscreteTask[] = [
         b = r(2, 10),
         n = l + rr + b + r(2, 19);
       return {
+        walkthrough: walk.regions(
+          alt ? "nor" : "xor",
+          l,
+          rr,
+          b,
+          n - l - rr - b,
+        ),
         prompt:
           "Across " +
           n +
@@ -510,6 +654,39 @@ export const logic: DiscreteTask[] = [
           " and the second gives " +
           patterns(second) +
           ".",
+        [
+          {
+            heading: "Left",
+            values: first,
+            caption:
+              "Evaluate " +
+              math(left) +
+              ". " +
+              (alt
+                ? "Negating OR leaves only the case where both inputs are false."
+                : "An implication fails only when the first part is true and the second false."),
+          },
+          {
+            heading: "Right",
+            values: second,
+            caption:
+              "Now evaluate " +
+              math(right) +
+              " on the same inputs. " +
+              (alt
+                ? "Negate both inputs before combining them."
+                : "Negate the first letter of this formula before applying OR."),
+          },
+          {
+            heading: "Differ?",
+            values: first.map((v, i) => v !== second[i]),
+            caption:
+              "Compare across each row. " +
+              (same
+                ? "Every pair agrees, so the formulas are equivalent."
+                : "A single difference is enough to rule out equivalence."),
+          },
+        ],
       );
       task.explanation.push(
         same
@@ -575,6 +752,35 @@ export const logic: DiscreteTask[] = [
           ". Check " +
           math(sign(conclusion)) +
           " only there.",
+        [
+          {
+            heading: "Given",
+            values: survivors,
+            caption:
+              "Mark T only where both premises hold, " +
+              math(implies(x, y)) +
+              " and " +
+              math(sign(second)) +
+              ".",
+          },
+          {
+            heading: "Claim",
+            values: rows.map((row) => row[vars.indexOf(conclusion)] !== alt),
+            caption:
+              "Evaluate the conclusion " +
+              math(sign(conclusion)) +
+              " in each row.",
+          },
+          {
+            heading: "Fails?",
+            values: challenge,
+            caption:
+              "Look for T under Given and F under Claim. " +
+              (valid
+                ? "No such row exists, so the conclusion follows."
+                : "This combination gives a counterexample to the argument."),
+          },
+        ],
       );
       task.explanation.push(
         valid
@@ -614,6 +820,46 @@ export const logic: DiscreteTask[] = [
       );
       const indices = selected.map((item) => vocabulary.indexOf(item));
       return {
+        walkthrough: walk.sequence(
+          "The role of each phrase",
+          "No.",
+          ["Clue", "Term", "Card"],
+          selected.map(([term, definition, example], i) => {
+            const index = indices[i];
+            return {
+              label: "[" + (i + 1) + "]",
+              cells: [
+                [
+                  "Basic idea",
+                  "Assumed",
+                  "Proved",
+                  "Steps",
+                  "Pattern",
+                  "Apply rule",
+                ][index],
+                [
+                  "Undefined",
+                  "Axiom",
+                  "Theorem",
+                  "Proof",
+                  "Inductive",
+                  "Deductive",
+                ][index],
+                c.labels[index],
+              ],
+              caption:
+                "“" +
+                (alt ? example : definition) +
+                "” describes " +
+                (index < 4 ? (index < 2 ? "an " : "a ") : "") +
+                term +
+                ". " +
+                (alt
+                  ? "Look for " + definition + "."
+                  : "One example is " + example + "."),
+            };
+          }),
+        ),
         prompt:
           "Choose a term for each phrase. " +
           selected.map((item) => item[alt ? 2 : 1]).join(" / ") +
@@ -666,6 +912,58 @@ export const logic: DiscreteTask[] = [
       const b = alt ? 3 * a : 2 * a,
         c = alt ? 2 * a : a;
       return {
+        walkthrough: walk.sequence(
+          "Coefficients of the sum",
+          "Part",
+          ["k²", "k", "Constant"],
+          [
+            {
+              label: "Old sum",
+              cells: [a, alt ? a : 0, 0],
+              caption:
+                "Separate the coefficients of " +
+                math(current) +
+                ". " +
+                (alt
+                  ? "Distribute the product to find the linear term."
+                  : "The old sum has no linear term."),
+            },
+            {
+              label: "New term",
+              cells: [0, 2 * a, c],
+              caption:
+                "Substitute $k+1$ for $i$ in " +
+                math(term) +
+                ". This adds " +
+                math(2 * a + "k+" + c) +
+                ".",
+            },
+            {
+              label: "New sum",
+              cells: [a, b, c],
+              caption:
+                "Add down each column. The resulting polynomial is " +
+                math(a + "k^2+" + b + "k+" + c) +
+                ", which factors as " +
+                math(next) +
+                ".",
+            },
+          ],
+          {
+            row: 2,
+            column: 1,
+            caption:
+              "The coefficient of $k$ is " +
+              (alt ? a : 0) +
+              " + " +
+              2 * a +
+              " = " +
+              b +
+              ", so " +
+              math("b=" + b) +
+              ".",
+          },
+        ),
         prompt:
           "Term $i$ is " +
           math(term) +
@@ -759,6 +1057,31 @@ export const logic: DiscreteTask[] = [
           a +
           ".";
       return {
+        walkthrough: walk.sequence(
+          alt ? "Proof by contradiction" : "Direct proof",
+          "Step",
+          ["Reason", "Card"],
+          steps.map((line, i) => ({
+            label: "[" + (i + 1) + "]",
+            cells: [
+              (alt
+                ? [
+                    "Assume opposite",
+                    "Definition",
+                    "Rearrange",
+                    "Contradiction",
+                  ]
+                : ["Choose x", "Definition", "Regroup", "Conclude"])[i],
+              c.labels[i],
+            ],
+            caption:
+              "Card " +
+              c.labels[i] +
+              ". " +
+              line +
+              (alt && i === 3 ? " Reject the starting assumption." : ""),
+          })),
+        ),
         prompt:
           "Prove this claim. " +
           goal +
@@ -812,6 +1135,7 @@ export const logic: DiscreteTask[] = [
         target = r(3, 18);
       const capacity = boxes * (target - 1);
       return {
+        walkthrough: walk.capacity(boxes, target, threshold),
         prompt:
           "Cards go into " +
           boxes +
@@ -900,6 +1224,7 @@ export const logic: DiscreteTask[] = [
         member(b) + ".",
       ]);
       return {
+        walkthrough: walk.nesting(a, b, c, alt, deck.labels[0], deck.labels[1]),
         prompt:
           "In the Euler diagram, circle " +
           math(a) +
@@ -967,7 +1292,43 @@ export const logic: DiscreteTask[] = [
           s + " \\land " + s,
         ].map(math),
       );
+      const inner = rows.map(([pv, qv]) => (alt ? pv || qv : pv && qv));
       return {
+        walkthrough: walk.truthTable(rowNames, rows, [
+          {
+            heading: "S",
+            values: inner,
+            caption:
+              "Let $S$ stand for " +
+              math(s) +
+              ". " +
+              (alt
+                ? "At least one true input makes it true."
+                : "Both inputs must be true."),
+          },
+          {
+            heading: "¬S",
+            values: inner.map((v) => !v),
+            caption:
+              "Reverse each value of $S$. Every row now contains one true and one false value in these two columns.",
+          },
+          {
+            heading: deck.labels[0],
+            values: inner.map((v) => v || !v),
+            caption:
+              "Card " +
+              deck.labels[0] +
+              " joins the opposites with OR. Every row is true, so this is a tautology.",
+          },
+          {
+            heading: deck.labels[1],
+            values: inner.map((v) => v && !v),
+            caption:
+              "Card " +
+              deck.labels[1] +
+              " joins them with AND. Every row is false, so this is a contradiction.",
+          },
+        ]),
         prompt:
           "Use every possible truth assignment to $P$ and $Q$. " +
           deck.text +
@@ -1022,7 +1383,54 @@ export const logic: DiscreteTask[] = [
       const condition = alt
         ? "is divisible by " + a + " and has a square divisible by " + d
         : "is divisible by " + a;
+      const candidates = [first, first + a, first + 2 * a];
       return {
+        walkthrough: walk.columns(
+          "Checking each eligible integer",
+          "n",
+          candidates.map(String),
+          [
+            {
+              heading: "n÷" + a,
+              values: candidates.map((n) => n / a),
+              caption:
+                "Starting at " +
+                lo +
+                ", take only multiples of " +
+                a +
+                ". The quotients show that these are consecutive multiples.",
+            },
+            ...(alt
+              ? [
+                  {
+                    heading: "n²÷" + d,
+                    values: candidates.map((n) => (n * n) / d),
+                    caption:
+                      "Squaring a multiple of " +
+                      a +
+                      " produces a multiple of " +
+                      d +
+                      ". The square passes the extra test in every row.",
+                  },
+                ]
+              : []),
+            {
+              heading: "Remainder",
+              values: candidates.map((n) => n % d),
+              caption:
+                "Divide each original number by " +
+                d +
+                ". A nonzero remainder makes the conclusion false.",
+            },
+          ],
+          {
+            matches: candidates.map((n) => n === answer),
+            caption:
+              "The first nonzero remainder occurs at " +
+              answer +
+              ". This is the least counterexample.",
+          },
+        ),
         prompt:
           "A claim about integers from " +
           lo +
@@ -1125,7 +1533,65 @@ export const logic: DiscreteTask[] = [
       const deck = cards(r, [rule, reversed, violation, other].map(math));
       const first = Number(only),
         second = first + 2;
+      const breaches = rows.map(([c, badge]) =>
+        only ? badge && !c : c && !badge,
+      );
       return {
+        walkthrough: walk.columns(
+          "When does the policy fail?",
+          "Case",
+          rowNames,
+          [
+            {
+              heading: "C",
+              values: rows.map(([c]) => c),
+              caption:
+                "Let $C$ mean " +
+                math(condition) +
+                ". " +
+                (both
+                  ? "Both requirements must hold."
+                  : "Either requirement is enough."),
+            },
+            {
+              heading: "B",
+              values: rows.map(([, badge]) => badge),
+              caption:
+                "Pair each condition value with each possible badge outcome.",
+            },
+            {
+              heading: deck.labels[first],
+              values: rows.map(([c, badge]) =>
+                only ? !badge || c : !c || badge,
+              ),
+              caption:
+                (only
+                  ? "“Only if” makes the badge the trigger."
+                  : "“If” makes the condition the trigger.") +
+                " Card " +
+                deck.labels[first] +
+                " gives " +
+                math(only ? reversed : rule) +
+                ".",
+            },
+            {
+              heading: deck.labels[second],
+              values: breaches,
+              caption:
+                "A true trigger with a false consequence violates the rule. Card " +
+                deck.labels[second] +
+                " gives " +
+                math(only ? other : violation) +
+                ".",
+            },
+          ],
+          {
+            matches: breaches,
+            caption: only
+              ? "A badge issued despite a failed condition breaks the rule."
+              : "The condition holds but the badge is missing.",
+          },
+        ),
         prompt:
           "Let $B$ mean receiving a badge, $S$ signing in and $P$ having a pass. A student receives a badge " +
           (only ? "only if" : "if") +
@@ -1203,6 +1669,7 @@ export const logic: DiscreteTask[] = [
       const answer = Math.min(first, second);
       const earliest = Math.min(next(a), next(b));
       return {
+        walkthrough: walk.multiples(a, b, lo, answer, xor),
         prompt:
           "For integers from " +
           lo +
@@ -1298,6 +1765,7 @@ export const logic: DiscreteTask[] = [
       const silent = low ? hi - cut : cut - lo;
       const total = hi - lo + 1;
       return {
+        walkthrough: walk.alarm(lo, hi, cut, low, silent, total),
         prompt:
           "Two readings are integers from " +
           lo +

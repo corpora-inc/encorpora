@@ -79,7 +79,7 @@
     "id": "dm-spanning-cost",
     "skill": "spanning-trees",
     "title": "Building a minimum spanning tree",
-    "goal": "Find the cost of a minimum network and the cost of a required link.",
+    "goal": "Find the shortest network connecting all stops, with or without a required trail.",
     "method": [
       "Begin with one group per vertex. Include any required link first.",
       "Take a cheapest remaining edge between separate groups until all vertices are connected. Add only accepted costs."
@@ -91,7 +91,7 @@
       "Ignore the diagonals. How many different single sides could you remove while keeping the square connected?"
     ],
     "brief": "Keep the five cable costs visible. Accept AB 2 and BC 3. Test AC 4, trace its cycle and leave it out. Add CD 5. The final tree highlights exactly AB, BC and CD for 10. Switch to a separate single-trip view before highlighting AD 8.",
-    "opening": "A town pays for each trail it builds once. All stops must be reachable. A loop of built trails lets us remove a trail while keeping every stop connected. Positive lengths make such a loop wasteful.",
+    "opening": "A town wants to connect every stop using as few kilometers of trail as possible. A loop wastes trail. Remove one link from the loop and you can still get around the other way. A network that connects every stop without a loop is a spanning tree.",
     "coach": "Ask the learner to point to the two groups joined by each purchase. Why is the shortest trip a different question?"
   },
   "Dependencies and completion time": {

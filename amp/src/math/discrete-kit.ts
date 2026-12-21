@@ -1,6 +1,7 @@
 import type { Random } from "./variation/axes";
 export type { Random };
 export interface DiscreteInstance {
+  walkthrough?: import("./scene/spec").Scene;
   figure?: import("./variation/compose").Surface["figure"];
   prompt: string;
   answer: number;

@@ -1,3 +1,6 @@
+import * as viz from "./discrete-visual";
+import type { Scene } from "./scene/spec";
+type Illustrated = Surface & { walkthrough: Scene };
 import entries from "../content/discrete-mathematics.json";
 import { chainFamily, dispatch, numberSurface, pick } from "./chain-kit";
 import { defineAxis, type Random } from "./variation/axes";
@@ -18,24 +21,28 @@ export function discreteNotation(text: string) {
   });
 }
 function item(
+  walkthrough: Scene,
   prompt: string,
   answer: number,
   hint: string,
   ...explanation: string[]
 ) {
-  return numberSurface({
-    prompt: discreteNotation(prompt),
-    answer: String(answer),
-    hint: discreteNotation(hint),
-    explanation: explanation.map(discreteNotation),
-  });
+  return {
+    walkthrough,
+    ...numberSurface({
+      prompt: discreteNotation(prompt),
+      answer: String(answer),
+      hint: discreteNotation(hint),
+      explanation: explanation.map(discreteNotation),
+    }),
+  };
 }
 const sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const range = (length: number) => Array.from({ length }, (_, i) => i);
 function task(
   first: string,
   second: string,
-  make: (r: Random, alternate: boolean) => Surface,
+  make: (r: Random, alternate: boolean) => Illustrated,
 ) {
   return { first, second, make };
 }
@@ -74,6 +81,22 @@ function roles(ordered: boolean) {
       ? `${n} runners finish without ties. How many lists of the top ${k} in order are possible${fixed ? " if Lee is known to finish first" : ""}?`
       : `How many different teams of ${k} can be chosen from ${n} people${fixed ? " if Lee must be included" : ""}? All members have the same role.`;
     return item(
+      viz.ledger(
+        ordered ? "Ordered places" : "Choosing a team",
+        fixed ? "Open" : "Place",
+        ["Choices", "Lists"],
+        choices.map((v, i) => [
+          String(i + 1),
+          v,
+          String(choices.slice(0, i + 1).reduce((x, y) => x * y)),
+        ]),
+        [
+          "Each new place has one fewer candidate.",
+          ordered
+            ? "Multiply the choices. Swapping two runners changes the list."
+            : `Each team appears ${arrangements} times. Divide the last count by ${arrangements}.`,
+        ],
+      ),
       prompt,
       ordered ? ways : ways / arrangements,
       ordered
@@ -98,6 +121,14 @@ const tasks = {
     const incident = edges.filter((e) => e.includes(start));
     if (!distance)
       return item(
+        viz.network(
+          points,
+          edges,
+          start,
+          incident,
+          `Find ${start} on the diagram.`,
+          `Only links meeting ${start} count. There are ${incident.length}.`,
+        ),
         intro + `What is the degree of ${start}?`,
         incident.length,
         `Look for ${start} at either end of each link.`,
@@ -116,6 +147,7 @@ const tasks = {
       layers.push(next.join(", "));
     }
     return item(
+      viz.distances(points, edges, layers, end),
       intro + `What is the minimum number of links from ${start} to ${end}?`,
       layers.length - 1,
       `From ${start}, mark the stops reachable in one link, then two, skipping stops already marked.`,
@@ -131,6 +163,34 @@ const tasks = {
       ? `An undirected graph has ${edges.length} edges and six vertices. Five degrees are ${degrees.join(", ")}. What is the sixth degree?`
       : `An undirected graph has degrees ${[...degrees, unknown].join(", ")}. How many edges does it have?`;
     return item(
+      missing
+        ? viz.bars(
+            "Count edge ends",
+            [
+              ["All", edges.length * 2],
+              ["Known", known],
+              ["Missing", unknown],
+            ],
+            [
+              `Each edge has two ends, giving ${edges.length * 2} ends.`,
+              `The five given degrees account for ${known} ends.`,
+              `Subtract to find the missing degree of ${unknown}.`,
+            ],
+          )
+        : viz.ledger(
+            "Two ends per edge",
+            "Stop",
+            ["Ends", "Total"],
+            [...degrees, unknown].map((v, i, xs) => [
+              "ABCDEF"[i]!,
+              v,
+              sum(xs.slice(0, i + 1)),
+            ]),
+            [
+              "Count one end for every link touching a stop.",
+              `The total is ${2 * edges.length} ends. Pair them to get ${edges.length} edges.`,
+            ],
+          ),
       question,
       missing ? unknown : edges.length,
       `${missing ? "Start with both ends of all " + edges.length + " edges." : "Add " + degrees.join(" + ") + " + " + unknown + "."} Every edge has two ends. Which quantity counts all the ends?`,
@@ -144,6 +204,7 @@ const tasks = {
     const n = r(3, 38),
       odd = n + (n % 2);
     return item(
+      viz.hub(n),
       `A hub has a single link to each of ${n} leaves. There are no other links. ` +
         (trails
           ? "What is the minimum number of trails covering every link exactly once? A trail may revisit a vertex."
@@ -160,10 +221,11 @@ const tasks = {
     );
   }),
   "dm-route-cost": task("length", "saving", (r, saving) => {
-    const { weights, prompt } = network(r);
+    const { edges, weights, prompt } = network(r);
     const [a, b, c, d, e] = weights as [number, number, number, number, number];
     const best = Math.min(a + b, c + d, e);
     return item(
+      viz.trip(edges, saving),
       prompt +
         (saving
           ? "How many km can a shortest trip from A to D save compared with AD?"
@@ -178,7 +240,8 @@ const tasks = {
   "dm-spanning-cost": task("minimum", "required", (r, required) => {
     const { edges, prompt, weights } = network(r);
     const group = new Map([..."ABCD"].map((v) => [v, v]));
-    const accepted = [];
+    const accepted: number[] = [];
+    const choices: viz.Decision[] = [];
     const trace: string[] = [];
     const priority = (e: (typeof edges)[number]) =>
       required && e.edge === "AD" ? 0 : e.cost;
@@ -186,15 +249,35 @@ const tasks = {
       const u = group.get(link.edge[0]!)!,
         v = group.get(link.edge[1]!)!;
       if (u === v) {
+        choices.push({
+          ...link,
+          take: false,
+          why: `Skip ${link.edge}. Its ends are already connected, so it closes a loop.`,
+        });
         trace.push("skip " + link.edge + " (cycle)");
         continue;
       }
       for (const [key, value] of group) if (value === v) group.set(key, u);
       accepted.push(link.cost);
+      choices.push({
+        ...link,
+        take: true,
+        why: `${required && accepted.length === 1 ? "Keep the required link" : "Join two groups with"} ${link.edge}. The total is ${sum(accepted)} km.`,
+      });
       trace.push(link.edge + " at " + link.cost + " km");
       if (accepted.length === 3) break;
     }
     return item(
+      viz.trails(
+        viz.diamond,
+        edges,
+        choices,
+        required
+          ? "Start with the required link. Dashed trails are still available."
+          : "Start with four groups, one per stop. Each solid trail merges two groups.",
+        `All four stops connect. ${accepted.join(" + ")} = ${sum(accepted)} km.`,
+        " in km",
+      ),
       prompt +
         `What is the least total length in km connecting all four stops${required ? " if AD must be included" : ""}?`,
       sum(accepted),
@@ -209,6 +292,7 @@ const tasks = {
       c = r(2, 13),
       d = r(2, 5);
     return item(
+      viz.agenda(a, b, a, c, d, slack, "days"),
       `Setup takes ${a} days. Then B and C start together and take ${b} and ${c} days respectively. Testing takes ${d} days after both finish. ` +
         (slack
           ? "How many days can B start late without delaying completion?"
@@ -225,6 +309,7 @@ const tasks = {
     const n = r(3, 20),
       last = distinct ? n - 2 : n - 1;
     return item(
+      viz.colors(n, last),
       `A flag has three stripes in order from top to bottom. Choose from ${n} colors. ${distinct ? "All colors used must be different." : "Touching stripes must differ. The ends may match."} How many flags are possible?`,
       n * (n - 1) * last,
       `Start with ${n} colors. After the first two choices, which colors are forbidden at the bottom?`,
@@ -240,6 +325,27 @@ const tasks = {
     for (let i = 2; i <= n; i++) counts.push(counts[i - 1]! + counts[i - 2]!);
     const k = last ? n - 2 : n;
     return item(
+      viz.ledger(
+        "Ways to reach the last few positions",
+        "Position",
+        ["−1", "−2", "Ways"],
+        counts
+          .slice(0, k + 1)
+          .map((v, i): [string, number | string, number | string, number] => [
+            String(i),
+            counts[i - 1] ?? "—",
+            counts[i - 2] ?? "—",
+            v,
+          ])
+          .slice(Math.max(2, k - 4)),
+        [
+          "A jump of one starts at the previous position.",
+          "A jump of two starts two positions back.",
+          last
+            ? `Reach ${k} first, then take the required final jump of two.`
+            : "Add the two counts. The last jumps are different.",
+        ],
+      ),
       `Starting at 0, jump forward by 1 or 2 each time. How many different jump sequences land exactly on ${n}${last ? " with a final jump of 2" : ""}?`,
       counts[k]!,
       `Work backward from ${n}. Remove the last jump. Which smaller positions could precede the finish?`,
@@ -261,6 +367,7 @@ const tasks = {
       else hi = mid - 1;
     }
     return item(
+      viz.searchRanges(n, x, trace),
       `Search the integers 1 through ${n} in order by binary search. Check the lower middle entry when there are two middles. ` +
         (worst
           ? "What is the largest number of entries checked in a successful search?"
@@ -278,6 +385,18 @@ const tasks = {
       b = r(n + 1, 2 * n - 2),
       left = 2 * n - b;
     return item(
+      viz.segments(
+        "Two ways to make " + 2 * n,
+        [`${b} + ${left} ones`, `${n} + ${n}`],
+        [
+          [b, ...Array<number>(left).fill(1)],
+          [n, n],
+        ],
+        [
+          `Taking ${b} leaves only room for ones. That uses ${left + 1} coins.`,
+          `Two ${n}s make the same amount with just two coins.`,
+        ],
+      ),
       `Coins have values 1, ${n} and ${b}. Make ${2 * n} using unlimited coins. Always take the largest coin that fits. ` +
         (excess
           ? "How many more coins does this use than the minimum?"
@@ -292,6 +411,24 @@ const tasks = {
     const k = r(2, 13),
       allowed = and ? 1 : 3;
     return item(
+      viz.ledger(
+        "Test the four starting pairs",
+        "P",
+        ["Q", "Allowed", "Ways"],
+        [
+          ["T", "T", "Yes", 2 ** k],
+          ["T", "F", "No", 0],
+          ["F", "T", and ? "No" : "Yes", and ? 0 : 2 ** k],
+          ["F", "F", and ? "No" : "Yes", and ? 0 : 2 ** k],
+        ],
+        [
+          "Start with two truth values for each statement.",
+          and
+            ? "Keep the row with both true."
+            : "Exclude only a true premise followed by a false conclusion.",
+          `Each allowed row gives ${2 ** k} ways to choose the other statements.`,
+        ],
+      ),
       `Each of P, Q and ${k} other statements independently takes true or false. How many assignments make ${and ? "both P and Q true" : "the statement “if P then Q” true"}?`,
       allowed * 2 ** k,
       `List the four possibilities for P and Q before considering the ${k} free statements.`,
@@ -308,6 +445,7 @@ const tasks = {
     const a = Math.floor(limit / n),
       b = Math.floor(limit / (n * m));
     return item(
+      viz.multiples(n, m, a),
       `For integers from 1 through ${limit}, divisibility by ${n * m} implies divisibility by ${n}. ` +
         (count
           ? "How many integers disprove the converse?"
@@ -324,6 +462,22 @@ const tasks = {
     const n = r(2, 28),
       limit = n + r(2, 25);
     return item(
+      viz.ledger(
+        "Where the inequality changes",
+        "Input",
+        ["Square", `${n}×`, "Holds"],
+        [n - 1, n, n + 1, n + 2].map((v) => [
+          String(v),
+          v * v,
+          n * v,
+          v <= n ? "Yes" : "No",
+        ]),
+        [
+          "Check the squares near the boundary.",
+          "Compare each square to the same input times the fixed number.",
+          `Equality at ${n} is allowed. The first failure is ${n + 1}.`,
+        ],
+      ),
       `For each integer from 1 through ${limit}, the claim is that its square is at most ${n} times that integer. ` +
         (count
           ? "How many values violate it?"
@@ -340,6 +494,25 @@ const tasks = {
       c = r(3, 18),
       n = a + b + c;
     return item(
+      viz.ledger(
+        "Candidate A",
+        "Rank",
+        ["Ballots", score ? "Weight" : "First", score ? "Points" : "Votes"],
+        [
+          ["First", a, score ? 2 : 1, score ? 2 * a : a],
+          ["Second", b, score ? 1 : 0, score ? b : 0],
+          ["Third", c, 0, 0],
+        ],
+        [
+          `All ${n} ballots count toward the total.`,
+          score
+            ? "Use the weight of each rank."
+            : "Only first-place ballots count toward a majority.",
+          score
+            ? `Add the contributions for ${2 * a + b} points.`
+            : `More than half of ${n} requires at least ${Math.floor(n / 2) + 1} votes.`,
+        ],
+      ),
       `On complete ballots, ${a} voters rank A first, ${b} second and ${c} third. ` +
         (score
           ? "With 2 points for first, 1 for second and 0 for third, how many points does A earn?"
@@ -362,6 +535,21 @@ const tasks = {
     const votes = second ? b : a,
       gain = second ? c - x : x;
     return item(
+      viz.ledger(
+        "Transfer every vote once",
+        "Name",
+        ["Before", "Move", "After"],
+        [
+          ["A", a, "+" + x, a + x],
+          ["B", b, "+" + (c - x), b + c - x],
+          ["C", c, "−" + c, 0],
+        ],
+        [
+          "The smallest first tally belongs to C.",
+          `Move ${x} to A. The other ${c - x} go to B.`,
+          `Check the total. The two finalists have all ${a + b + c} votes.`,
+        ],
+      ),
       `First choices are A ${a}, B ${b} and C ${c}. Among C voters, ${x} rank A second and the rest rank B second. How many votes does ${second ? "B" : "A"} have after eliminating the lowest candidate?`,
       votes + gain,
       `Split C’s ${c} votes. Set aside the ${x} going to A. Where do the rest go?`,
@@ -374,6 +562,21 @@ const tasks = {
       b = r(4, 23),
       c = r(2, 20);
     return item(
+      viz.ledger(
+        "Compare C and A",
+        "Order",
+        ["Voters", "Wins", "C"],
+        [
+          ["ABC", a, "A", 0],
+          ["BCA", b, "C", b],
+          ["CAB", c, "C", c],
+        ],
+        [
+          "Each row represents one group of voters.",
+          "Ignore B and keep the other two names in order.",
+          `C gets ${b + c} votes. A gets ${a}.`,
+        ],
+      ),
       `From favorite to last, ${a} voters rank A B C, ${b} rank B C A and ${c} rank C A B. ` +
         (margin
           ? "What is the absolute vote margin between C and A?"
@@ -389,6 +592,22 @@ const tasks = {
       seats = r(6, 26),
       q = (people * seats) / 100;
     return item(
+      viz.ledger(
+        "Same fraction of people and seats",
+        "Group",
+        ["People", "Seats"],
+        [
+          ["District", people, q],
+          ["Others", 100 - people, Number((seats - q).toFixed(2))],
+          ["Region", 100, seats],
+        ],
+        [
+          "Compare the population to the entire region.",
+          upper
+            ? `Round ${q} up to the least whole number at least that large.`
+            : `Multiply ${seats} seats by the district’s share of the population.`,
+        ],
+      ),
       `One district has ${people} of the region’s 100 residents. Divide ${seats} seats proportionally. What is this district’s ${upper ? "upper quota" : "exact quota before rounding"}?`,
       upper ? Math.ceil(q) : q,
       `Multiply the fraction ${people}/100 by the ${seats} seats.`,
@@ -413,6 +632,17 @@ const tasks = {
     const order = [0, 1, 2].sort((i, j) => rem[j]! - rem[i]!).slice(0, open);
     const final = seats.map((s, i) => s + Number(order.includes(i)));
     return item(
+      viz.ledger(
+        "Assign the remaining seats",
+        "Group",
+        ["Whole", "Fraction", "Final"],
+        seats.map((v, i) => ["ABC"[i]!, v, rem[i]! / 10, final[i]!]),
+        [
+          `The whole parts use ${sum(seats)} seats.`,
+          `Rank just these fractional parts. There are ${open} more to assign.`,
+          `The final counts sum to ${total}.`,
+        ],
+      ),
       `Exact quotas for A, B and C are ${seats.map((s, i) => s + "." + rem[i]).join(", ")} seats respectively. Use largest remainders for ${total} seats. How many seats does ${second ? "B" : "A"} receive?`,
       final[Number(second)]!,
       `Start with ${total} seats. Reserve the whole parts, then rank just the fractional parts.`,
@@ -426,6 +656,24 @@ const tasks = {
       e = d + r(4, 9);
     const at = (v: number) => pops.map((n) => Math.floor(n / v));
     return item(
+      viz.ledger(
+        "Round down before adding",
+        "Group",
+        ["People", "÷" + d, ...(lost ? ["÷" + e] : [])],
+        pops.map((v, i) => [
+          "ABC"[i]!,
+          v,
+          at(d)[i]!,
+          ...(lost ? [at(e)[i]!] : []),
+        ]),
+        [
+          "Use the same population for both steps.",
+          `At ${d} people per seat, the whole parts total ${sum(at(d))}.`,
+          ...(lost
+            ? [`At ${e} people per seat, the total is ${sum(at(e))}.`]
+            : []),
+        ],
+      ),
       `Populations are ${pops.join(", ")}. Divide each by ${d} and round each down. ` +
         (lost
           ? `How many fewer seats in total result if the divisor increases to ${e}?`
@@ -446,6 +694,21 @@ const tasks = {
     const total = a + b + c,
       best = Math.max(a, b, c);
     return item(
+      viz.bars(
+        "Points from Kim’s perspective",
+        [
+          ["Kim", a],
+          ["Second", b],
+          ["Third", c],
+        ],
+        [
+          `Kim receives ${a} points.`,
+          `The second share is worth ${b}.`,
+          `The third is worth ${c}.`,
+          `The dashed line marks an equal share of ${total / 3}. The largest value is ${best}.`,
+        ],
+        total / 3,
+      ),
       `Three people each get one share. Kim values the shares at ${a}, ${b} and ${c} points and receives the first. ` +
         (gap
           ? "How many points could Kim gain by switching to a better share? Give the maximum, or zero if none is better."
@@ -463,6 +726,18 @@ const tasks = {
       left = 5 * k * a,
       right = k * a + 20 * b;
     return item(
+      viz.segments(
+        "Value on each side of the cut",
+        ["Cutter   50 | 50", `Chooser   ${left} | ${right}`],
+        [
+          [50, 50],
+          [left, right],
+        ],
+        [
+          `The cutter divides 100 points in half at minute ${5 * k}.`,
+          `Compare the same pieces using the chooser’s values. Take a piece worth ${Math.max(left, right)} points.`,
+        ],
+      ),
       `A cutter values the first ${6 * k} minutes at 60 points in total and the next 20 at 40, uniformly within each block. The chooser values each minute at ${a} points in the first block and ${b} in the second. The cutter makes one equal-value cut. ` +
         (choice
           ? "How many points does the chooser get by taking a most valuable piece?"
@@ -478,6 +753,20 @@ const tasks = {
       high = low + 4 * r(1, 19),
       extra = (high - low) / 2;
     return item(
+      viz.ledger(
+        "Divide the winning deposit",
+        "Person",
+        ["Bid", "Half", "Payout"],
+        [
+          ["High", high, high / 2, high / 2 + extra / 2],
+          ["Other", low, low / 2, low / 2 + extra / 2],
+        ],
+        [
+          "The winning bid funds the division.",
+          `After both half bids are paid, ${extra} dollars remain.`,
+          `Split that remainder evenly. The payouts together equal ${high} dollars.`,
+        ],
+      ),
       `Two people bid ${low} and ${high} dollars for one item. The winner deposits the high bid. Each receives half their own bid, then they split the surplus equally. ` +
         (payment
           ? "What is the winner’s net payment in dollars?"
@@ -529,7 +818,13 @@ export const generate = dispatch(
   Object.fromEntries(
     templates.map((t) => {
       const family = forTemplate(t);
-      return [t.id, (seed: string) => family.generate(seed).problem];
+      return [
+        t.id,
+        (seed: string) => {
+          const { model, problem } = family.generate(seed);
+          return { ...problem, walkthrough: model.surface.walkthrough };
+        },
+      ];
     }),
   ),
 );
