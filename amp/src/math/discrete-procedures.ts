@@ -483,11 +483,11 @@ export const procedures: DiscreteTask[] = [
           "?",
         answer: result,
         hint:
-          "The diagonal entry " +
-          rows[i]![i] +
-          " counts links from " +
+          "Find the diagonal entry for links from " +
           label(focus) +
-          " back to itself. Include it once when adding the " +
+          " back to itself. Include " +
+          rows[i]![i] +
+          " once when adding the " +
           axis +
           " for " +
           label(focus) +

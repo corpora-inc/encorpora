@@ -49,3 +49,7 @@ Solve 9ˣ − 5 · 3ˣ − 14 = 0. Then solve tan²(2x) = 1 for 0 ≤ x < π. Ju
 ## State extensions
 
 The [state checks](../src/curriculum/precalculus-audit.ts) group 65 mathematics benchmarks from [Florida Precalculus Honors](https://web02.fldoe.org/rules/Uploads/mathematics2025%206A-1.09412.pdf#page=241) and 50 content and seven process expectations from [Texas Precalculus](https://tea.texas.gov/curriculum-and-instruction/instructional-materials/review-and-adoption-process/breakout-documents/math-precalculus-breakout-p2015.pdf). Each group includes an original prompt and a key. Use them to check additional demands such as writing equations from foci, drawing polar curves and stating inequality solutions in interval notation. Groups with no practice link need separate instruction. A grouped prompt samples the listed standards and cannot establish mastery of every clause.
+
+## Independent investigations
+
+The student book ends with [15 independent investigations](../src/curriculum/precalculus-labs.ts) for objectives where online questions provide preparation. The matching pages in the teacher guide include reasoning and criteria for evaluation. Collect the student’s graph, model, calculation or argument before using the key. For the regression investigation, use a calculator or spreadsheet with linear and polynomial regression.

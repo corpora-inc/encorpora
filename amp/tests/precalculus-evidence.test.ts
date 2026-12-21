@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { labs } from "../src/curriculum/precalculus-labs";
 import { objectives, stateChecks } from "../src/curriculum/precalculus-audit";
 import {
   examBlueprint,
@@ -172,4 +173,14 @@ test("The secant endpoints, observed values and signed gap agree with the readin
       assert.equal(estimate.y - observed.y, Number(p.answer));
     } else assert.equal(estimate.y, Number(p.answer));
   }
+});
+
+test("every preparatory link has an independent task and a worked key in the companion", () => {
+  assert.deepEqual(
+    labs.map((l) => l.id),
+    objectives.filter((o) => o.level === "preparation").map((o) => o.id),
+  );
+  for (const l of labs)
+    for (const t of [l.prompt, l.key, l.check])
+      assert.ok(t.trim() && t.split("$").length % 2 === 1, l.id);
 });

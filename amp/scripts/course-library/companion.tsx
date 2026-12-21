@@ -31,6 +31,7 @@ import {
   objectives,
   stateChecks,
 } from "../../src/curriculum/precalculus-audit";
+import { labs } from "../../src/curriculum/precalculus-labs";
 import { frqPoints } from "../../src/curriculum/precalculus-evidence";
 
 const out = process.argv[2];
@@ -85,8 +86,19 @@ function pair(id: string) {
   let practice = generateProblem(id, "course-practice");
   // The same generator can also ask for a derivation of the quadratic
   // formula. Pair this factoring lesson with a factoring exercise.
+  // Identical stems can introduce different option sets or graphs.
+  const differentOptions = () => {
+    const r = practice.public.response;
+    if (
+      (r.kind !== "choice" && r.kind !== "multi-select") ||
+      !lesson.example.choices
+    )
+      return false;
+    return r.options.some((o) => !lesson.example.choices!.includes(o.label));
+  };
   const suitable = () =>
     (practice.public.prompt !== sample.prompt ||
+      differentOptions() ||
       (practice.public.figure &&
         JSON.stringify(practice.public.figure) !==
           JSON.stringify(sample.figure) &&
@@ -385,6 +397,34 @@ try {
           </>,
         );
       }
+      if (slug === "precalculus")
+        for (const lab of labs) {
+          sheet(
+            guide.title,
+            <>
+              <p className="tag">Independent investigation · {lab.id}</p>
+              <h1>{lab.title}</h1>
+              <div className="callout">
+                <Text text={lab.prompt} />
+              </div>
+              {teacher ? (
+                <>
+                  <h3>Worked reasoning</h3>
+                  <p>
+                    <Text text={lab.key} />
+                  </p>
+                </>
+              ) : (
+                <>
+                  <div className="ruled" />
+                  <div className="ruled" />
+                </>
+              )}
+              <h3>{teacher ? "Evidence to collect" : "Check your work"}</h3>
+              <p>{lab.check}</p>
+            </>,
+          );
+        }
       if (teacher)
         for (let i = 0; i < guide.benchmarks.length; i += 5) {
           sheet(
