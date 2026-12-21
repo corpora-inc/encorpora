@@ -42,10 +42,12 @@ try {
   // stages name it. Its trouble never holds back the notes or read-back.
   let weekly = null;
   try {
-    // A refused key or sender (`halted`) would refuse the weekly too.
-    if (!run.halted)
+    const on = weeklySwitchedOn(process.env);
+    // A refused key or sender (`halted`) would refuse the weekly too. Off, it
+    // sends nothing and only closes what was queued.
+    if (!on || !run.halted)
       weekly = await runWeekly(pool, config, resendTransport(config), {
-        on: weeklySwitchedOn(process.env),
+        on,
         until: WEEKLY_UNTIL,
       });
     if (weekly?.failed) process.exitCode = 1;

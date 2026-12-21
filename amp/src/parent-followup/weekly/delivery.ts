@@ -19,6 +19,7 @@ import {
   deferRow,
   dispatchRow,
   leaseRow,
+  providerDisclosed,
   settleRow,
   stopRow,
   type Delivery,
@@ -80,46 +81,51 @@ const pictureServed: PictureCheck = async (url) => {
   }
 };
 
-/** Queues an issue whose time has come, once, for everyone who gets it now.
- * `picture-missing` queues nothing and is asked again next run: a letter to
- * everyone never goes out with a hole in it. */
-export async function planWeekly(
-  pool: Pool,
-  config: MailConfig,
-  issue: WeeklyIssue,
-  served: PictureCheck = pictureServed,
-): Promise<{ queued: number } | { refused: "picture-missing" } | null> {
-  const now = Date.now();
-  const at = issue.sendAt.getTime();
-  if (now < at || now >= at + START_HOURS * HOUR) return null;
-  const planned = await pool.query(
-    "SELECT 1 FROM amp_parent_followup_outbox WHERE stage=$1 LIMIT 1",
+/** Whether an issue has something to do now: to be queued, once, for everyone
+ * who gets it, or copies due. */
+async function agenda(pool: Pool, issue: WeeklyIssue) {
+  const { rows } = await pool.query<{ queued: boolean; due: boolean }>(
+    `SELECT EXISTS(SELECT 1 FROM amp_parent_followup_outbox WHERE stage=$1) AS queued,
+       EXISTS(SELECT 1 FROM amp_parent_followup_outbox WHERE stage=$1 AND accepted_at IS NULL AND stopped_at IS NULL
+         AND available_at<=now() AND (lease_until IS NULL OR lease_until<=now())) AS due`,
     [issue.key],
   );
-  if (planned.rowCount) return null;
-  const picture = imageUrl(config.origin, issue);
-  if (picture && !(await served(picture)))
-    return { refused: "picture-missing" };
+  const age = Date.now() - issue.sendAt.getTime();
   return {
-    queued: await queueWeekly(pool, {
-      key: issue.key,
-      template: WEEKLY_TEMPLATE,
-      sendAt: issue.sendAt,
-      sendBy: new Date(at + SEND_HOURS * HOUR),
-    }),
+    queue: !rows[0]!.queued && age >= 0 && age < START_HOURS * HOUR,
+    due: rows[0]!.due,
   };
+}
+
+/** Stops for good what is queued and unsent of any issue, for one reason: a
+ * row past its deadline, or all of them. It asks no issue's file, so an issue
+ * that was renamed or taken out of the release leaves nothing open: an open
+ * record would hold every other message to that person (ledger.ts). */
+async function stopQueued(pool: Pool, reason: "window-ended" | "stage-off") {
+  const { rows } = await pool.query<{ n: number }>(
+    `WITH stopped AS (UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason=$1,lease_until=NULL
+         WHERE stage LIKE '${WEEKLY_PREFIX}%' AND accepted_at IS NULL AND stopped_at IS NULL
+           AND (lease_until IS NULL OR lease_until<=now()) AND ($1='stage-off' OR send_by<=now()) RETURNING id),
+       given AS (UPDATE amp_acquisition_messages SET status='cancelled'
+         WHERE outbox_id IN (SELECT id FROM stopped) AND status='sending')
+     SELECT count(*)::int AS n FROM stopped`,
+    [reason],
+  );
+  return rows[0]!.n;
 }
 
 /** A queued row with its reader and its gates, as of now. */
 const ROW = `SELECT o.id,o.user_id,o.stage,o.payload,o.attempts,o.first_dispatch_at,o.send_by,
     p.email,p.unsubscribe_token,u.name AS account_name,
     ${WEEKLY_HOLD("o.stage", "o.id")} AS hold,
-    (SELECT count(*)::int FROM amp_learners l JOIN amp_attempts t ON t.learner_id=l.id
-      WHERE l.account_id='amp|'||u.id AND l.deleted_at IS NULL AND NOT l.simulation) AS answers
+    a.answers,a.child_answers
   FROM amp_parent_followup_outbox o JOIN amp_auth_users u ON u.id=o.user_id
   LEFT JOIN amp_parent_followups p ON p.user_id=u.id
   LEFT JOIN amp_acquisition_contacts c ON c.user_id=u.id
-  LEFT JOIN amp_account_classifications k ON k.user_id=u.id`;
+  LEFT JOIN amp_account_classifications k ON k.user_id=u.id
+  CROSS JOIN LATERAL (SELECT count(*)::int AS answers,(count(*) FILTER (WHERE NOT l.adult))::int AS child_answers
+    FROM amp_learners l JOIN amp_attempts t ON t.learner_id=l.id
+    WHERE l.account_id='amp|'||u.id AND l.deleted_at IS NULL AND NOT l.simulation) a`;
 interface Row {
   id: string;
   user_id: string;
@@ -133,6 +139,7 @@ interface Row {
   account_name: string | null;
   hold: string | null;
   answers: number;
+  child_answers: number;
 }
 
 /** Why a row may not go, or null: the audience's own rule, asked again, then
@@ -249,7 +256,11 @@ async function deliverOne(
         { email: row.email, token: row.unsubscribe_token },
         {
           firstName: clearFirstName(row.account_name),
-          answers: row.answers,
+          answered: row.answers > 0,
+          answers:
+            row.child_answers && !(await providerDisclosed(db))
+              ? null
+              : row.answers,
           fundsProgram: await accountProgram(db, row.user_id),
         },
       );
@@ -352,7 +363,7 @@ export async function runWeekly(
   {
     on,
     issues = loadIssues,
-    served,
+    served = pictureServed,
     live = ACQUISITION_MAIL_LIVE,
     limit = WEEKLY_PER_RUN,
     spacingMs = WEEKLY_SPACING_MS,
@@ -372,40 +383,47 @@ export async function runWeekly(
   };
   const report = (severity: string, event: string, detail: object) =>
     log(JSON.stringify({ event: `weekly-${event}`, severity, ...detail }));
+  const stopAll = async (reason: "window-ended" | "stage-off") => {
+    const stopped = await stopQueued(pool, reason);
+    if (stopped) run.stopped[reason] = stopped;
+  };
   if (!on) {
     // Switched off, what is still queued stops for good, as any stage's rows
     // do (worker.ts). To pause an issue and go on with it, hold it.
     run.state = "off";
-    const stopped = await pool.query(
-      `WITH stopped AS (UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='stage-off',lease_until=NULL
-         WHERE stage LIKE '${WEEKLY_PREFIX}%' AND accepted_at IS NULL AND stopped_at IS NULL
-           AND (lease_until IS NULL OR lease_until<=now()) RETURNING id),
-       given AS (UPDATE amp_acquisition_messages SET status='cancelled'
-         WHERE outbox_id IN (SELECT id FROM stopped) AND status='sending')
-       SELECT count(*)::int AS n FROM stopped`,
-    );
-    if (stopped.rows[0].n) run.stopped["stage-off"] = stopped.rows[0].n;
+    await stopAll("stage-off");
     return run;
   }
+  await stopAll("window-ended");
   if (await held(pool)) {
     run.state = "held";
     return run;
   }
   const now = Date.now();
-  // An issue's rows are all settled well inside a week of its time.
+  // Past its last copy's deadline an issue has nothing left to do.
   const current = issues().filter(
     ({ sendAt }) =>
-      sendAt.getTime() <= now && now < sendAt.getTime() + 7 * 24 * HOUR,
+      sendAt.getTime() <= now && now < sendAt.getTime() + SEND_HOURS * HOUR,
   );
   let offered = 0;
   for (const issue of current) {
-    const plan = await planWeekly(pool, config, issue, served);
-    if (plan && "refused" in plan) {
+    const { queue, due } = await agenda(pool, issue);
+    if (!queue && !due) continue;
+    // Asked again in every run that sends: an issue may be corrected while
+    // it goes out, and a letter to everyone never goes with a hole in it.
+    const picture = imageUrl(config.origin, issue);
+    if (picture && !(await served(picture))) {
       run.failed = true;
-      report("ERROR", plan.refused, { issue: issue.key });
+      report("ERROR", "picture-missing", { issue: issue.key });
       continue;
     }
-    run.queued += plan?.queued ?? 0;
+    if (queue)
+      run.queued += await queueWeekly(pool, {
+        key: issue.key,
+        template: WEEKLY_TEMPLATE,
+        sendAt: issue.sendAt,
+        sendBy: new Date(issue.sendAt.getTime() + SEND_HOURS * HOUR),
+      });
     // A row that stops or waits costs the provider nothing, so only copies
     // offered to it count toward the pace; the bound is on all of them.
     for (let looked = 0; looked < 20 * limit && !run.ended; looked++) {

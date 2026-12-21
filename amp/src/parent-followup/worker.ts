@@ -265,7 +265,7 @@ export function stopReason(
 /** Whether the consent notice in force names the mail provider: only then
  * may a child's learning numbers go in a mail. Production's answer:
  * `SELECT policy->'notice'->'processors' FROM amp_consent_policy`. */
-async function providerDisclosed(db: PoolClient) {
+export async function providerDisclosed(db: PoolClient) {
   const row = (
     await db.query<{ policy: ConsentPolicy }>(
       "SELECT policy FROM amp_consent_policy WHERE singleton AND enabled AND reviewed_until>now()",
@@ -520,20 +520,24 @@ export async function leaseRow(
   return { id: row.id, lease, mail };
 }
 
-/** Stops a leased row whose gates changed between its claim and its send. */
+/** Stops a leased row whose gates changed between its claim and its send, and
+ * gives back its record. Only while the lease is still this run's: a run that
+ * stalled past it leaves both to the run that took the row over. */
 export async function abandonRow(
   pool: Pool,
   { id, lease }: LeasedRow,
 ): Promise<Delivery> {
-  await pool.query(
-    "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL",
+  const stopped = await pool.query(
+    `WITH mine AS (UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL
+         WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL AND stopped_at IS NULL RETURNING id),
+       given AS (UPDATE amp_acquisition_messages SET status='cancelled'
+         WHERE outbox_id IN (SELECT id FROM mine) AND status='sending')
+     SELECT id FROM mine`,
     [id, lease],
   );
-  await pool.query(
-    "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-    [id],
-  );
-  return { stopped: "preferences-changed" };
+  return stopped.rowCount
+    ? { stopped: "preferences-changed" }
+    : { unclear: "superseded" };
 }
 
 /** Hands a leased row to the provider, under the row's own idempotency key,
@@ -551,7 +555,9 @@ export async function dispatchRow(
   }
 }
 
-/** Records the provider's answer on the row and in the founder's record. */
+/** Records the provider's answer on the row and in the founder's record, both
+ * or neither: a run that dies here leaves the row leased, and the next one
+ * repeats the same send under the same key. */
 export async function settleRow(
   pool: Pool,
   { id, lease }: LeasedRow,
@@ -559,31 +565,43 @@ export async function settleRow(
 ): Promise<Delivery> {
   const accepted = result && "accepted" in result ? result.accepted : null;
   const stopped = result && "stopped" in result ? result.stopped : null;
-  // A setup fault (401, 403) is an unclear outcome for the row: neither
-  // accepted nor stopped, same key next time, under the usual limits.
-  const updated = await pool.query(
-    `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
+  const db = await pool.connect();
+  let mine: boolean;
+  try {
+    await db.query("BEGIN");
+    // A setup fault (401, 403) is an unclear outcome for the row: neither
+    // accepted nor stopped, same key next time, under the usual limits.
+    const updated = await db.query(
+      `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
     receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
     available_at=now()+interval '5 minutes',lease_until=NULL WHERE id=$1 AND lease_id=$4 AND accepted_at IS NULL AND stopped_at IS NULL`,
-    [id, accepted, stopped, lease],
-  );
-  if (updated.rowCount && accepted)
-    await pool.query(
-      `WITH sent AS (UPDATE amp_acquisition_messages SET status='sent',sent_at=now(),provider_message_id=$2,provider_thread_id=$2
+      [id, accepted, stopped, lease],
+    );
+    mine = Boolean(updated.rowCount);
+    if (mine && accepted)
+      await db.query(
+        `WITH sent AS (UPDATE amp_acquisition_messages SET status='sent',sent_at=now(),provider_message_id=$2,provider_thread_id=$2
          WHERE outbox_id=$1 AND status='sending' RETURNING user_id,intent_key,sent_at)
        INSERT INTO amp_acquisition_contact_events(id,user_id,event_key,kind,occurred_at,details)
        SELECT $3,user_id,'app-sent-'||$1,'sent',sent_at,jsonb_build_object('channel','app','intentKey',intent_key,'outboxId',$1::text)
        FROM sent ON CONFLICT(user_id,event_key) DO NOTHING`,
-      [id, accepted, randomUUID()],
-    );
-  else if (updated.rowCount && stopped)
-    // The provider refused it: never sent.
-    await pool.query(
-      "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-      [id],
-    );
+        [id, accepted, randomUUID()],
+      );
+    else if (mine && stopped)
+      // The provider refused it: never sent.
+      await db.query(
+        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+        [id],
+      );
+    await db.query("COMMIT");
+  } catch (error) {
+    await db.query("ROLLBACK");
+    throw error;
+  } finally {
+    db.release();
+  }
   if (result && "setup" in result) throw new ProviderSetupError(result.setup);
-  if (!updated.rowCount) return { unclear: "superseded" };
+  if (!mine) return { unclear: "superseded" };
   if (accepted) return { sent: accepted };
   if (stopped) return { stopped };
   return { unclear: "no-answer" };

@@ -24,7 +24,12 @@ const config = {
   postalAddress: "Example Company, 123 Main St, Example, NY 10001",
   apiKey: "test",
 };
-const reader = { firstName: null, answers: 0, fundsProgram: null };
+const reader = {
+  firstName: null,
+  answered: false,
+  answers: 0,
+  fundsProgram: null,
+};
 const mail = (over: Partial<Parameters<typeof weeklyMail>[3]> = {}) =>
   weeklyMail(
     config,
@@ -123,13 +128,18 @@ test("a reader's copy: greeting, own count, funds program", () => {
   assert.match(mail().text, /Start a problem:\nhttps/);
   assert.doesNotMatch(mail().text, /You have answered/);
   assert.match(
-    mail({ answers: 1 }).text,
+    mail({ answered: true, answers: 1 }).text,
     /You have answered 1 problem so far\. [^]*Pick up where you left off/,
   );
   assert.match(
-    mail({ answers: 41 }).text,
+    mail({ answered: true, answers: 41 }).text,
     /You have answered 41 problems so far\./,
   );
+  // The number withheld: the button still knows there is something to go on
+  // with, and no number is written.
+  const withheld = mail({ answered: true, answers: null }).text;
+  assert.match(withheld, /Pick up where you left off/);
+  assert.doesNotMatch(withheld, /You have answered|null/);
   assert.doesNotMatch(mail().text, /approved vendor/);
   for (const { id, name } of Object.values(fundedPrograms)) {
     const { text } = mail({ fundsProgram: id });

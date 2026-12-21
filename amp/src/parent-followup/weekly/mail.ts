@@ -19,8 +19,12 @@ export const WEEKLY_REPLY_TO = "skylar@corpora.inc";
 /** What a reader's copy depends on. */
 export interface WeeklyReader {
   firstName: string | null;
-  /** Problems the account's learners have answered. */
-  answers: number;
+  /** Whether the account's learners have answered a problem. */
+  answered: boolean;
+  /** How many, or null when the number may not go in a mail: a child's
+   * learning numbers go only when the consent notice in force names the mail
+   * provider (worker.ts `providerDisclosed`). */
+  answers: number | null;
   /** The account's funds program (program.ts), or null. */
   fundsProgram: string | null;
 }
@@ -67,13 +71,13 @@ export function weeklyMail(
   config: MailConfig,
   issue: WeeklyIssue,
   to: { email: string; token: string },
-  { firstName, answers, fundsProgram }: WeeklyReader,
+  { firstName, answered, answers, fundsProgram }: WeeklyReader,
 ): FollowupMail {
   const { content, key } = issue;
   const own = (url: string) => tagged(url, key);
   const turn = content.turn ?? {};
   const next = turn.cta ?? {
-    label: answers ? "Pick up where you left off" : "Start a problem",
+    label: answered ? "Pick up where you left off" : "Start a problem",
     url: new URL("/", config.origin).href,
   };
   const program = Object.values(fundedPrograms).find(

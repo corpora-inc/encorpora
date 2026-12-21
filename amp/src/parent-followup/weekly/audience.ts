@@ -9,6 +9,9 @@ import { POSSIBLY_A_CHILD, WEEKLY_PREFIX } from "../contracts.js";
  * this many days of it. */
 export const WELCOME_GAP_DAYS = 3;
 
+/** An account `s` with the address of the account asked about. */
+const SAME_ADDRESS = "lower(s.email)=lower(p.email)";
+
 /** The automatic welcome is queued, or the account was verified inside the
  * planner's window for one (planner.ts, 6 hours) and has had none. */
 const WELCOME_TO_COME = `(EXISTS(SELECT 1 FROM amp_parent_followup_outbox w WHERE w.user_id=u.id AND w.stage='welcome'
@@ -37,18 +40,25 @@ const WELCOME_TO_COME = `(EXISTS(SELECT 1 FROM amp_parent_followup_outbox w WHER
  * - A student rostered through a school org uses AMP as a school service:
  *   California SOPIPA, Bus. & Prof. Code 22584(b)(1), as in worker.ts
  *   `stopReason`.
+ * - An opt-out, a suppression, a bounce and a recent welcome are the
+ *   address's, not the account's: two accounts whose addresses differ only
+ *   in case are one person (an opt-out binds the recipient's address:
+ *   CAN-SPAM, 15 U.S.C. 7704(a)(4)(A)).
  * - The issue counts as sent when any record of it exists for the account, a
- *   hand send's reservation included, or when the same address had it
- *   through another account.
+ *   hand send's reservation included, or when the same address had it, or may
+ *   have had it, through another account: a copy once offered to the provider
+ *   counts even if its answer was never known.
  * - A message in the last 4 hours is no hold: the row waits (ledger.ts).
  */
 export const WEEKLY_HOLD = (key: string, ownRow?: string) => `CASE
   WHEN u."emailVerified" IS NOT TRUE THEN 'email-unverified'
   WHEN p.user_id IS NULL OR c.user_id IS NULL THEN 'no-contact'
-  WHEN p.unsubscribed_at IS NOT NULL OR NOT p.newsletter THEN 'unsubscribed'
-  WHEN c.suppressed_at IS NOT NULL THEN 'suppressed'
-  WHEN EXISTS(SELECT 1 FROM amp_parent_followup_outbox b WHERE b.user_id=u.id
-    AND b.delivery_status IN ('bounced','complained')) THEN 'undeliverable'
+  WHEN NOT p.newsletter OR EXISTS(SELECT 1 FROM amp_parent_followups s WHERE ${SAME_ADDRESS}
+    AND s.unsubscribed_at IS NOT NULL) THEN 'unsubscribed'
+  WHEN EXISTS(SELECT 1 FROM amp_parent_followups s JOIN amp_acquisition_contacts sc ON sc.user_id=s.user_id
+    WHERE ${SAME_ADDRESS} AND sc.suppressed_at IS NOT NULL) THEN 'suppressed'
+  WHEN EXISTS(SELECT 1 FROM amp_parent_followups s JOIN amp_parent_followup_outbox b ON b.user_id=s.user_id
+    WHERE ${SAME_ADDRESS} AND b.delivery_status IN ('bounced','complained')) THEN 'undeliverable'
   WHEN c.hold_reason IS NOT NULL
     AND NOT (k.category IS NOT DISTINCT FROM 'friends_family' AND c.hold_reason LIKE 'Family member%') THEN 'held'
   WHEN k.category='internal' OR lower(u.email) ~ '@(corpora[.]inc|free2z[.]com)$' THEN 'internal'
@@ -58,8 +68,10 @@ export const WEEKLY_HOLD = (key: string, ownRow?: string) => `CASE
   WHEN EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.intent_key=${key}
     AND (m.user_id=u.id OR (m.recipient=lower(p.email) AND m.status IN ('sending','sent')))
     ${ownRow ? `AND (m.outbox_id IS NULL OR m.outbox_id<>${ownRow})` : ""}) THEN 'already-sent'
-  WHEN EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=u.id AND m.intent_key='welcome'
-    AND m.status='sent' AND m.sent_at>now()-interval '${WELCOME_GAP_DAYS} days') THEN 'welcomed-recently'
+  WHEN EXISTS(SELECT 1 FROM amp_parent_followups s JOIN amp_parent_followup_outbox b ON b.user_id=s.user_id
+    WHERE ${SAME_ADDRESS} AND s.user_id<>u.id AND b.stage=${key} AND b.first_dispatch_at IS NOT NULL) THEN 'already-sent'
+  WHEN EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE (m.user_id=u.id OR m.recipient=lower(p.email))
+    AND m.intent_key='welcome' AND m.status='sent' AND m.sent_at>now()-interval '${WELCOME_GAP_DAYS} days') THEN 'welcomed-recently'
   WHEN ${WELCOME_TO_COME} THEN 'welcome-first'
 END`;
 

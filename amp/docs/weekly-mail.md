@@ -12,7 +12,9 @@ picture in `public/email/weekly/<date>/`, reviewed in a pull request. No code
 changes from week to week: [how to write one](../src/parent-followup/weekly/issues/README.md).
 The mail around it (`weekly/mail.ts`) is the same every week: greeting, lead
 story, picture, links, the reader's next step, a line on education funds for
-an account with a program, the question and the footer. Replies go to the
+an account with a program, the question and the footer. How many problems a
+child has answered is written only while the consent notice in force names the
+mail provider, as in the automatic notes. Replies go to the
 founder. One click unsubscribes from all optional mail (RFC 8058), and the
 postal address is in every copy (CAN-SPAM, 15 U.S.C. 7704(a)(5)).
 
@@ -44,6 +46,10 @@ issue is queued and again right before each copy leaves.
 | `welcomed-recently` | welcomed in the last 3 days                                                                                                        |
 | `welcome-first`     | the automatic welcome is still to come                                                                                             |
 
+An opt-out, a suppression, a bounce, a recent welcome and a copy already sent
+count for the address, so they hold for a second account with the same one
+(an opt-out binds the address: CAN-SPAM, 15 U.S.C. 7704(a)(4)(A)).
+
 People who once replied, friends and family, and school staff get it. Someone
 who had another message in the last 4 hours gets it when that window has
 passed ([One message at a time](parent-signup.md#one-message-at-a-time)). The
@@ -69,7 +75,12 @@ copies by what differs in them.
 - A send whose answer was lost is repeated with the same key and the same
   words, which the provider refuses to deliver twice, for 23 hours
   (`first_dispatch_at`; the provider keeps a key for 24). After that the copy
-  stays unsent.
+  stays unsent, and still counts as sent for its address.
+- The answer is written to the row and to the record together or not at all,
+  and only by the run that holds the row's lease.
+
+A new date is a new issue. Once an issue has begun, correct its file if you
+must, but do not rename it: everyone would get it again.
 
 ## Turning it on
 
@@ -79,7 +90,7 @@ copies by what differs in them.
 
 An issue starts within 6 hours of its time or not at all, so switching on
 never sends an old one, and a copy unsent after 36 hours stays unsent. If the
-picture is not being served yet, nothing is queued, the job logs
+picture is not being served, nothing goes, the job logs
 `weekly-picture-missing` and exits 1, and the next run asks again.
 
 ## Stopping it
@@ -89,7 +100,8 @@ picture is not being served yet, nothing is queued, the job logs
 It works in the middle of an issue: it is read before each copy, so at most
 the one being sent still goes. What is left stays queued. `release-weekly`
 goes on with it, inside the same 36 hours. Taking `weekly` out of the job's
-stages stops it too, and for good: what was queued ends `stage-off`.
+stages stops it too, from the next run and for good: what was queued ends
+`stage-off`.
 
 ## Pace and the provider's limits
 

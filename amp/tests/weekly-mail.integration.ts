@@ -10,7 +10,11 @@ import {
   planFollowups,
   planReminders,
 } from "../src/parent-followup/planner.js";
-import type { Transport } from "../src/parent-followup/worker.js";
+import {
+  abandonRow,
+  leaseRow,
+  type Transport,
+} from "../src/parent-followup/worker.js";
 import { weeklyCount } from "../src/parent-followup/weekly/audience.js";
 import {
   FREE_PLAN_DAILY,
@@ -142,7 +146,12 @@ test(
   () =>
     withSchema(async (pool) => {
       await readers(pool, "a", "b", "c");
-      await answer(pool, await learner(pool, "b"), 3, "2 days");
+      await answer(
+        pool,
+        await learner(pool, "b", { adult: true }),
+        3,
+        "2 days",
+      );
       const first = await run(pool);
       assert.deepEqual(first.to, ["a", "b", "c"].map(address));
       assert.equal(first.queued, 3);
@@ -663,4 +672,216 @@ test("a run sends its share and stops at its deadline", options, () =>
     assert.equal(refused.failed, true);
     assert.equal(refused.ended, "provider-401");
   }),
+);
+
+test(
+  "a child's number of answers goes only when the consent notice names the mail provider",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a", "b");
+      for (const id of ["a", "b"])
+        await answer(pool, await learner(pool, id), 3, "2 days");
+      const before = await run(pool, { limit: 1 });
+      assert.match(before.mail[0]!.text, /Pick up where you left off/);
+      assert.doesNotMatch(before.mail[0]!.text, /You have answered/);
+      await pool.query(
+        `INSERT INTO amp_consent_policy(singleton,generation,digest,notice_digest,policy,enabled,reviewed_until)
+         VALUES (true,$1,'test','test','{"notice":{"processors":[{"name":"Resend"}]}}',true,'infinity')`,
+        [randomUUID()],
+      );
+      assert.match(
+        (await run(pool)).mail[0]!.text,
+        /You have answered 3 problems so far\./,
+      );
+    }),
+);
+
+/** Two accounts whose addresses differ only in case. */
+async function shared(pool: Pool) {
+  await readers(pool, "one", "two");
+  for (const [id, email] of [
+    ["one", "shared@example.com"],
+    ["two", "Shared@example.com"],
+  ]) {
+    await pool.query("UPDATE amp_auth_users SET email=$2 WHERE id=$1", [
+      id,
+      email,
+    ]);
+    await pool.query(
+      "UPDATE amp_parent_followups SET email=$2 WHERE user_id=$1",
+      [id, email],
+    );
+  }
+}
+
+test(
+  "an opt-out, a suppression, a bounce and a welcome are the address's",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await shared(pool);
+      const holds = async () =>
+        (await weeklyCount(pool, "2026-01-06")).held as Record<string, number>;
+      assert.deepEqual(await holds(), {});
+      const during = async (set: string, unset: string, reason: string) => {
+        await pool.query(set);
+        assert.deepEqual(await holds(), { [reason]: 2 });
+        await pool.query(unset);
+      };
+      await during(
+        "UPDATE amp_parent_followups SET unsubscribed_at=now() WHERE user_id='one'",
+        "UPDATE amp_parent_followups SET unsubscribed_at=NULL",
+        "unsubscribed",
+      );
+      await during(
+        "UPDATE amp_acquisition_contacts SET suppressed_at=now(),suppression_reason='test' WHERE user_id='one'",
+        "UPDATE amp_acquisition_contacts SET suppressed_at=NULL,suppression_reason=NULL",
+        "suppressed",
+      );
+      await during(
+        `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,available_at,send_by,accepted_at,receipt,delivery_status,delivery_status_at)
+       VALUES (gen_random_uuid(),'one','nudge',now()-interval '9 days',now(),now()-interval '9 days','re_x','complained',now())`,
+        "DELETE FROM amp_parent_followup_outbox",
+        "undeliverable",
+      );
+      await during(
+        `INSERT INTO amp_acquisition_messages(id,user_id,purpose,intent_key,sender,recipient,subject,status,sent_at,provider_message_id,provider_thread_id)
+       VALUES (gen_random_uuid(),'one','welcome','welcome','founder@example.com','shared@example.com','Welcome','sent',now()-interval '2 days','w','w')`,
+        "DELETE FROM amp_acquisition_messages",
+        "welcomed-recently",
+      );
+      assert.deepEqual(await holds(), {});
+    }),
+);
+
+test(
+  "a copy whose answer was never known still counts for its address",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await shared(pool);
+      const lost = await run(pool, {}, async () => null);
+      assert.equal(lost.unclear, 1);
+      // Its retry window ends: it stops, and its record no longer holds
+      // other mail. The other account still gets no second copy.
+      await pool.query(
+        "UPDATE amp_parent_followup_outbox SET first_dispatch_at=first_dispatch_at-interval '23 hours'",
+      );
+      await backdateSends(pool, "23 hours");
+      await later(pool);
+      const after = await run(pool);
+      assert.deepEqual(after.to, []);
+      assert.deepEqual(after.stopped, {
+        "retry-window-ended": 1,
+        "already-sent": 1,
+      });
+    }),
+);
+
+test("a run that stalled past its lease changes nothing", options, () =>
+  withSchema(async (pool) => {
+    await readers(pool, "a");
+    await run(pool, {}, async () => ({ limited: "rate" }));
+    const db = await pool.connect();
+    const row = (
+      await db.query(
+        "SELECT id,user_id,payload FROM amp_parent_followup_outbox",
+      )
+    ).rows[0];
+    const record = {
+      purpose: "followup",
+      intentKey: KEY,
+      approvedAt: new Date(),
+      approval: "test",
+    } as const;
+    const stalled = await leaseRow(db, row, row.payload, record);
+    await leaseRow(db, row, row.payload, record);
+    db.release();
+    assert.deepEqual(await abandonRow(pool, stalled), {
+      unclear: "superseded",
+    });
+    const { rows: states } = await pool.query(
+      `SELECT o.stopped_at,m.status FROM amp_parent_followup_outbox o JOIN amp_acquisition_messages m ON m.outbox_id=o.id`,
+    );
+    assert.deepEqual(states, [{ stopped_at: null, status: "sending" }]);
+  }),
+);
+
+test(
+  "a crash while the answer is written leaves nothing half done",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a");
+      await pool.query(`CREATE FUNCTION crash() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'the pod is gone'; END $$`);
+      await pool.query(
+        "CREATE TRIGGER crash BEFORE INSERT ON amp_acquisition_contact_events FOR EACH ROW EXECUTE FUNCTION crash()",
+      );
+      const keys: string[] = [];
+      const note: Transport = async (_mail, key) => {
+        keys.push(key);
+        return { accepted: "re_same" };
+      };
+      await assert.rejects(run(pool, {}, note), /the pod is gone/);
+      assert.deepEqual(await rows(pool), { a: "queued" });
+      // While its lease lasts nobody else takes it.
+      assert.deepEqual((await run(pool, {}, note)).to, []);
+      await pool.query("DROP TRIGGER crash ON amp_acquisition_contact_events");
+      await later(pool);
+      assert.equal((await run(pool, {}, note)).sent, 1);
+      assert.equal(new Set(keys).size, 1, "the provider's one key");
+      assert.equal(keys.length, 2);
+      assert.equal((await record(pool, "a"))[0].status, "sent");
+    }),
+);
+
+test("an issue taken out of the release leaves nothing open", options, () =>
+  withSchema(async (pool) => {
+    await readers(pool, "a", "b");
+    await run(pool, {}, async () => null);
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT 1 FROM amp_acquisition_messages WHERE status='sending'",
+        )
+      ).rowCount,
+      1,
+    );
+    await pool.query(
+      "UPDATE amp_parent_followup_outbox SET send_by=now(),lease_until=NULL",
+    );
+    // Held or not, whatever files are there.
+    await command(pool, "hold-weekly");
+    const swept = await run(pool, { issues: () => [] });
+    assert.deepEqual(swept.stopped, { "window-ended": 2 });
+    assert.equal(
+      (
+        await pool.query(
+          "SELECT 1 FROM amp_acquisition_messages WHERE status='sending'",
+        )
+      ).rowCount,
+      0,
+    );
+  }),
+);
+
+test(
+  "an issue whose picture goes missing on the way waits for it",
+  options,
+  () =>
+    withSchema(async (pool) => {
+      await readers(pool, "a", "b");
+      await run(pool, { limit: 1 });
+      const missing = await run(pool, { served: async () => false });
+      assert.deepEqual(missing.to, []);
+      assert.equal(missing.failed, true);
+      assert.equal((await run(pool)).sent, 1);
+      // Nothing left to send: nothing left to ask.
+      const done = await run(pool, {
+        served: async () => assert.fail("asked for the picture"),
+      });
+      assert.equal(done.failed, false);
+    }),
 );
