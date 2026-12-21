@@ -1,0 +1,1453 @@
+{
+  "id": "number-system-closure-classify--micro",
+  "title": "Is the sum or product rational or irrational?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -2,
+          11.7,
+          8.2
+        ],
+        "points": {
+          "A1": [
+            0.815,
+            3.6
+          ],
+          "A2": [
+            7.886,
+            3.6
+          ],
+          "A3": [
+            7.886,
+            5.4
+          ],
+          "A4": [
+            0.815,
+            5.4
+          ],
+          "H1": [
+            7.886,
+            3.6
+          ],
+          "H2": [
+            10.386,
+            3.6
+          ],
+          "H3": [
+            10.386,
+            5.4
+          ],
+          "H4": [
+            7.886,
+            5.4
+          ],
+          "AM": [
+            4.3505,
+            5.4
+          ],
+          "HM": [
+            9.136,
+            5.4
+          ],
+          "T1": [
+            0.815,
+            3.6
+          ],
+          "T2": [
+            10.386,
+            3.6
+          ],
+          "K": [
+            5.6,
+            -0.6
+          ],
+          "k1": [
+            1.2,
+            -1.4
+          ],
+          "k2": [
+            10,
+            -1.4
+          ],
+          "k3": [
+            10,
+            0.2
+          ],
+          "k4": [
+            1.2,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "root",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true,
+            "group": "rootG"
+          },
+          {
+            "id": "rootL",
+            "label": "\\sqrt{2}",
+            "at": "AM",
+            "dir": "n",
+            "size": "xl",
+            "ink": "accent",
+            "start": true,
+            "group": "rootG"
+          },
+          {
+            "id": "half",
+            "poly": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "group": "halfG"
+          },
+          {
+            "id": "halfL",
+            "label": "\\tfrac{1}{2}",
+            "at": "HM",
+            "dir": "n",
+            "size": "xl",
+            "ink": "gold",
+            "group": "halfG"
+          },
+          {
+            "id": "stepsA",
+            "grid": [
+              16,
+              1
+            ],
+            "at": "A4",
+            "size": [
+              0.441938,
+              1.8
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "group": "rootG"
+          },
+          {
+            "id": "stepsH",
+            "grid": [
+              6,
+              1
+            ],
+            "at": "H4",
+            "size": [
+              0.416667,
+              1.8
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "group": "halfG"
+          },
+          {
+            "id": "total",
+            "dim": [
+              "T1",
+              "T2"
+            ],
+            "side": "s",
+            "tex": "\\sqrt{2}+\\dfrac{1}{2}"
+          },
+          {
+            "id": "totalF",
+            "dim": [
+              "T1",
+              "T2"
+            ],
+            "side": "s",
+            "tex": "\\text{if it were }\\dfrac{a}{b}"
+          },
+          {
+            "id": "totalS",
+            "dim": [
+              "T1",
+              "T2"
+            ],
+            "side": "s",
+            "tex": "2a\\text{ steps of }\\dfrac{1}{2b}"
+          },
+          {
+            "id": "halfS",
+            "dim": [
+              "H1",
+              "H2"
+            ],
+            "side": "s",
+            "tex": "b\\text{ steps}",
+            "ink": "gold",
+            "group": "halfG"
+          },
+          {
+            "id": "left",
+            "dim": [
+              "A1",
+              "A2"
+            ],
+            "side": "s",
+            "tex": "2a-b\\text{ steps}",
+            "ink": "accent",
+            "group": "rootG"
+          },
+          {
+            "id": "ints",
+            "label": "\\text{Integers: }\\ldots,-2,-1,0,1,2,\\ldots",
+            "at": "K",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "known",
+            "label": "\\text{Known: }\\sqrt{2}\\text{ is irrational}",
+            "at": "K",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "kbox",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 5
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Take the square root of two, and add one half. The answer is about one point nine one four. Is it rational or irrational?",
+          "do": [
+            {
+              "do": "header",
+              "text": "Is $\\sqrt{2}+\\frac{1}{2}$ rational or irrational?"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half",
+                "halfL"
+              ],
+              "at": "add"
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "answer"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{2}+\\frac{1}{2}\\approx 1.914",
+              "at": "answer"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "One half is rational. A rational number can be written as a fraction of two integers. Integers are the whole numbers and their negatives.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "half",
+              "at": "half"
+            },
+            {
+              "do": "clear",
+              "at": "rational",
+              "nth": 2
+            },
+            {
+              "do": "term",
+              "word": "Rational",
+              "meaning": "can be written as $\\frac{a}{b}$, with integers $a$ and $b\\ne 0$",
+              "at": "rational",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "ints",
+              "at": "Integers"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "An irrational number cannot be written that way. It is known that the square root of two is irrational.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Irrational",
+              "meaning": "cannot be written that way",
+              "at": "irrational"
+            },
+            {
+              "do": "highlight",
+              "target": "root",
+              "at": "square"
+            },
+            {
+              "do": "hide",
+              "target": "ints",
+              "at": "known"
+            },
+            {
+              "do": "show",
+              "target": "known",
+              "at": "irrational",
+              "nth": 2
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, what about the total? Suppose it were rational. Then it would be *a* over *b*, a fraction of integers.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Suppose"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Suppose }\\sqrt{2}+\\frac{1}{2}=\\frac{a}{b}",
+              "at": "Suppose"
+            },
+            {
+              "do": "hide",
+              "target": "total",
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": "totalF",
+              "at": "over"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the total into equal steps, each one over two *b* long. The whole total is two *a* of those steps, and the half is *b* of them.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "stepsA",
+                "stepsH"
+              ],
+              "dur": 1.6,
+              "at": "steps"
+            },
+            {
+              "do": "hide",
+              "target": "totalF",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "totalS",
+              "at": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "stepsH",
+              "at": "half"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now undo the addition. Slide the half away.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "totalS",
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "halfG",
+              "by": [
+                0.75,
+                0
+              ],
+              "dur": 2,
+              "at": "Slide"
+            },
+            {
+              "do": "slide",
+              "target": "rootG",
+              "by": [
+                -0.75,
+                0
+              ],
+              "dur": 2,
+              "at": "Slide"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "It takes its *b* steps with it. That leaves two *a* minus *b* steps: a whole number of them.",
+          "do": [
+            {
+              "do": "show",
+              "target": "halfS",
+              "at": "b"
+            },
+            {
+              "do": "highlight",
+              "target": "stepsH",
+              "until": "That",
+              "at": "b"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "stepsA",
+              "at": "two"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "In symbols, subtract one half from both sides: two *a* over two *b*, minus *b* over two *b*. That is two *a* minus *b*, all over two *b*.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\sqrt{2}=\\frac{2a}{2b}-\\frac{b}{2b}",
+              "at": "subtract"
+            },
+            {
+              "do": "highlight",
+              "target": "stepsH",
+              "at": "minus",
+              "until": "That"
+            },
+            {
+              "do": "highlight",
+              "target": "stepsA",
+              "at": "That"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{2}=\\frac{2a-b}{2b}",
+              "id": "last",
+              "at": "That"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is a fraction of integers. But the square root of two is irrational, so it cannot be one.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "fraction",
+              "until": "But"
+            },
+            {
+              "do": "show",
+              "target": "kbox",
+              "at": "irrational"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "stepsA",
+                "stepsH",
+                "left",
+                "halfS"
+              ],
+              "at": "cannot"
+            },
+            {
+              "do": "strike",
+              "target": "last",
+              "at": "cannot"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the square root of two plus one half is irrational.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "kbox"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{2}+\\frac{1}{2}\\ne\\frac{a}{b}"
+            },
+            {
+              "do": "slide",
+              "target": "halfG",
+              "by": [
+                -0.75,
+                0
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "rootG",
+              "by": [
+                0.75,
+                0
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "total",
+              "at": "plus"
+            },
+            {
+              "do": "answer",
+              "tex": "\\sqrt{2}+\\frac{1}{2}\\text{ is irrational}",
+              "at": "irrational"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -2,
+          11.7,
+          8.2
+        ],
+        "points": {
+          "a0": [
+            0.5,
+            3.6
+          ],
+          "a1": [
+            3.894,
+            3.6
+          ],
+          "a2": [
+            7.288,
+            3.6
+          ],
+          "a3": [
+            10.682,
+            3.6
+          ],
+          "b0": [
+            0.5,
+            5.4
+          ],
+          "b1": [
+            3.894,
+            5.4
+          ],
+          "b2": [
+            7.288,
+            5.4
+          ],
+          "b3": [
+            10.682,
+            5.4
+          ],
+          "m1": [
+            2.197,
+            5.4
+          ],
+          "m2": [
+            5.591,
+            5.4
+          ],
+          "m3": [
+            8.985,
+            5.4
+          ],
+          "K": [
+            5.6,
+            -0.6
+          ],
+          "k1": [
+            1.2,
+            -1.4
+          ],
+          "k2": [
+            10,
+            -1.4
+          ],
+          "k3": [
+            10,
+            0.2
+          ],
+          "k4": [
+            1.2,
+            0.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "s1",
+            "poly": [
+              "a0",
+              "a1",
+              "b1",
+              "b0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "l1",
+            "label": "\\sqrt{2}",
+            "at": "m1",
+            "dir": "n",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "s2",
+            "poly": [
+              "a1",
+              "a2",
+              "b2",
+              "b1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "extra"
+          },
+          {
+            "id": "l2",
+            "label": "\\sqrt{2}",
+            "at": "m2",
+            "dir": "n",
+            "size": "xl",
+            "ink": "accent",
+            "group": "extra"
+          },
+          {
+            "id": "s3",
+            "poly": [
+              "a2",
+              "a3",
+              "b3",
+              "b2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "extra"
+          },
+          {
+            "id": "l3",
+            "label": "\\sqrt{2}",
+            "at": "m3",
+            "dir": "n",
+            "size": "xl",
+            "ink": "accent",
+            "group": "extra"
+          },
+          {
+            "id": "tot",
+            "dim": [
+              "a0",
+              "a3"
+            ],
+            "side": "s",
+            "tex": "3\\sqrt{2}"
+          },
+          {
+            "id": "totF",
+            "dim": [
+              "a0",
+              "a3"
+            ],
+            "side": "s",
+            "tex": "\\text{if it were }\\dfrac{a}{b}"
+          },
+          {
+            "id": "one",
+            "dim": [
+              "a0",
+              "a1"
+            ],
+            "side": "s",
+            "tex": "\\tfrac{1}{3}\\text{ of }\\dfrac{a}{b}"
+          },
+          {
+            "id": "known",
+            "label": "\\text{Known: }\\sqrt{2}\\text{ is irrational}",
+            "at": "K",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "kbox",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "none",
+            "ink": "accent",
+            "w": 5
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same move works for multiplying. Is three times the square root of two rational?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is $3\\sqrt{2}$ rational or irrational?"
+            },
+            {
+              "do": "show",
+              "target": "extra",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "3\\sqrt{2}=\\sqrt{2}+\\sqrt{2}+\\sqrt{2}",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "tot",
+              "at": "square"
+            }
+          ],
+          "pause": 0.7
+        },
+        {
+          "speaker": "teacher",
+          "say": "Suppose it were *a* over *b*. Undo it: divide by three. Then the square root of two would be *a* over three times *b*, a fraction of integers. But it is irrational, so it cannot be one.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Suppose }3\\sqrt{2}=\\frac{a}{b}",
+              "at": "Suppose"
+            },
+            {
+              "do": "hide",
+              "target": "tot",
+              "at": "over"
+            },
+            {
+              "do": "show",
+              "target": "totF",
+              "at": "over"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "extra",
+                "totF"
+              ],
+              "at": "divide"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{2}=\\frac{a}{3b}",
+              "id": "last3",
+              "at": "over",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "kbox",
+              "at": "irrational"
+            },
+            {
+              "do": "strike",
+              "target": "last3",
+              "at": "cannot"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So three times the square root of two is irrational.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "kbox"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "3\\sqrt{2}\\ne\\frac{a}{b}"
+            },
+            {
+              "do": "hide",
+              "target": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "extra",
+                "tot"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "answer",
+              "tex": "3\\sqrt{2}\\text{ is irrational}",
+              "at": "irrational"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.32,
+          -0.45,
+          2.3,
+          1.05
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "eL": [
+            -0.3,
+            0
+          ],
+          "eR": [
+            2.28,
+            0
+          ],
+          "one": [
+            1,
+            0
+          ],
+          "p1": [
+            1.41421,
+            0
+          ],
+          "p2": [
+            1.41421,
+            0.3
+          ],
+          "p3": [
+            0,
+            0.3
+          ],
+          "q1": [
+            0.5,
+            0
+          ],
+          "q2": [
+            0.5,
+            0.3
+          ],
+          "q3": [
+            0,
+            0.3
+          ],
+          "pl": [
+            1.41421,
+            0.6
+          ],
+          "ql": [
+            0.5,
+            0.6
+          ],
+          "pa": [
+            1.17,
+            0.48
+          ],
+          "pz": [
+            0.07,
+            0.03
+          ],
+          "qa": [
+            0.39,
+            0.42
+          ],
+          "qz": [
+            0.05,
+            0.06
+          ]
+        },
+        "parts": [
+          {
+            "id": "line",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lineL",
+            "vector": [
+              "one",
+              "eL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lineR",
+            "vector": [
+              "one",
+              "eR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "big",
+            "poly": [
+              "O",
+              "p1",
+              "p2",
+              "p3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "bigL",
+            "label": "\\sqrt{2}",
+            "at": "pl",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "small",
+            "poly": [
+              "O",
+              "q1",
+              "q2",
+              "q3"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4
+          },
+          {
+            "id": "smallL",
+            "label": "\\tfrac{1}{2}",
+            "at": "ql",
+            "dir": "c",
+            "size": "xl",
+            "ink": "gold"
+          },
+          {
+            "id": "bigA",
+            "vector": [
+              "pa",
+              "pz"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "smallA",
+            "vector": [
+              "qa",
+              "qz"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dot",
+            "dot": "O",
+            "ink": "ink",
+            "r": 16
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One number breaks the pattern: zero. Multiply by zero, and the bar shrinks all the way down to zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is $0\\cdot\\sqrt{2}$ rational or irrational?"
+            },
+            {
+              "do": "write",
+              "tex": "0\\cdot\\sqrt{2}=0",
+              "at": "Multiply"
+            },
+            {
+              "do": "move",
+              "points": {
+                "p1": [
+                  0,
+                  0
+                ],
+                "p2": [
+                  0,
+                  0
+                ],
+                "p3": [
+                  0,
+                  0
+                ]
+              },
+              "dur": 1.6,
+              "at": "shrinks"
+            },
+            {
+              "do": "show",
+              "target": "dot",
+              "at": "down"
+            },
+            {
+              "do": "hide",
+              "target": "big",
+              "at": "zero",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": "bigA",
+              "at": "zero",
+              "nth": 3
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take one half. It shrinks to the same zero. Every length does, so you cannot tell where you started. Undoing it would mean dividing by zero, and that is not allowed.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "small",
+                "smallL"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "q1": [
+                  0,
+                  0
+                ],
+                "q2": [
+                  0,
+                  0
+                ],
+                "q3": [
+                  0,
+                  0
+                ]
+              },
+              "dur": 1.2,
+              "at": "shrinks"
+            },
+            {
+              "do": "write",
+              "tex": "0\\cdot\\frac{1}{2}=0",
+              "fresh": true,
+              "at": "same"
+            },
+            {
+              "do": "hide",
+              "target": "small",
+              "at": "Every"
+            },
+            {
+              "do": "draw",
+              "target": "smallA",
+              "at": "Every"
+            },
+            {
+              "do": "highlight",
+              "target": "dot",
+              "at": "started"
+            },
+            {
+              "do": "text",
+              "text": "You cannot divide by $0$.",
+              "at": "dividing"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And zero is rational: it is zero over one. So zero times the square root of two is rational.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "0\\cdot\\sqrt{2}=0=\\frac{0}{1}",
+              "at": "zero"
+            },
+            {
+              "do": "answer",
+              "tex": "0\\cdot\\sqrt{2}\\text{ is rational}",
+              "at": "rational",
+              "nth": 2
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          0.2,
+          11.7,
+          8.2
+        ],
+        "points": {
+          "A1": [
+            0.815,
+            3.6
+          ],
+          "A2": [
+            7.886,
+            3.6
+          ],
+          "A3": [
+            7.886,
+            5.4
+          ],
+          "A4": [
+            0.815,
+            5.4
+          ],
+          "H1": [
+            7.886,
+            3.6
+          ],
+          "H2": [
+            10.386,
+            3.6
+          ],
+          "H3": [
+            10.386,
+            5.4
+          ],
+          "H4": [
+            7.886,
+            5.4
+          ],
+          "AM": [
+            4.3505,
+            5.4
+          ],
+          "HM": [
+            9.136,
+            5.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "root",
+            "poly": [
+              "A1",
+              "A2",
+              "A3",
+              "A4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true,
+            "group": "rootG"
+          },
+          {
+            "id": "rootL",
+            "label": "\\text{irrational}",
+            "at": "AM",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "start": true,
+            "group": "rootG"
+          },
+          {
+            "id": "half",
+            "poly": [
+              "H1",
+              "H2",
+              "H3",
+              "H4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "group": "halfG",
+            "start": true
+          },
+          {
+            "id": "halfL",
+            "label": "\\text{rational}",
+            "at": "HM",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold",
+            "group": "halfG",
+            "start": true
+          },
+          {
+            "id": "sum",
+            "dim": [
+              "A1",
+              "H2"
+            ],
+            "side": "s",
+            "tex": "\\text{irrational}"
+          },
+          {
+            "id": "sumF",
+            "dim": [
+              "A1",
+              "H2"
+            ],
+            "side": "s",
+            "tex": "\\text{if it were a fraction}"
+          },
+          {
+            "id": "still",
+            "dim": [
+              "A1",
+              "A2"
+            ],
+            "side": "s",
+            "tex": "\\text{this would be a fraction}",
+            "ink": "accent",
+            "group": "rootG"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So ask: can I undo it? Suppose the answer were a fraction. A fraction minus a fraction is a fraction.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Can I undo it?"
+            },
+            {
+              "do": "show",
+              "target": "sumF",
+              "at": "Suppose"
+            },
+            {
+              "do": "text",
+              "text": "Fraction $-$ fraction $=$ fraction",
+              "at": "minus"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A fraction divided by a nonzero fraction is a fraction, too.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Fraction $\\div$ nonzero fraction $=$ fraction",
+              "at": "divided"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So undoing it would turn the irrational number into a fraction. That never happens.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "sumF",
+              "at": "undoing"
+            },
+            {
+              "do": "slide",
+              "target": "halfG",
+              "by": [
+                0.75,
+                0
+              ],
+              "dur": 1.6,
+              "at": "undoing"
+            },
+            {
+              "do": "slide",
+              "target": "rootG",
+              "by": [
+                -0.75,
+                0
+              ],
+              "dur": 1.6,
+              "at": "undoing"
+            },
+            {
+              "do": "show",
+              "target": "still",
+              "at": "irrational"
+            },
+            {
+              "do": "text",
+              "text": "Irrational $=$ fraction",
+              "id": "no",
+              "at": "irrational"
+            },
+            {
+              "do": "strike",
+              "target": "no",
+              "at": "never"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a rational number plus an irrational number is irrational. A rational number times an irrational number is irrational too, unless the rational number is zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": "still"
+            },
+            {
+              "do": "slide",
+              "target": "halfG",
+              "by": [
+                -0.75,
+                0
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "rootG",
+              "by": [
+                0.75,
+                0
+              ],
+              "dur": 1.2
+            },
+            {
+              "do": "text",
+              "text": "Rational $+$ irrational is irrational.",
+              "at": "rational"
+            },
+            {
+              "do": "show",
+              "target": "sum",
+              "at": "irrational",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Rational $\\times$ irrational is irrational,",
+              "at": "times"
+            },
+            {
+              "do": "text",
+              "text": "unless the rational number is $0$.",
+              "at": "unless"
+            }
+          ],
+          "pause": 3
+        }
+      ]
+    }
+  ]
+}

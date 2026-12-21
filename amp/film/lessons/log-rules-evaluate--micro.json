@@ -1,0 +1,2239 @@
+{
+  "id": "log-rules-evaluate--micro",
+  "title": "Use the rules of logarithms",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find log base six of four, plus log base six of nine, with no calculator.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Find $\\log_6 4+\\log_6 9$ with no calculator."
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Neither log is a whole number, but their total is. One fact explains it: a logarithm is an exponent.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Neither log is a whole number.",
+              "at": "Neither"
+            },
+            {
+              "do": "text",
+              "text": "The total is a whole number.",
+              "at": "total"
+            },
+            {
+              "do": "text",
+              "text": "A logarithm is an exponent.",
+              "at": "logarithm"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -1.75,
+          5.8,
+          3.85
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            5.65,
+            0
+          ],
+          "n1": [
+            1,
+            0
+          ],
+          "n2": [
+            2,
+            0
+          ],
+          "n3": [
+            3,
+            0
+          ],
+          "n4": [
+            4,
+            0
+          ],
+          "n5": [
+            5,
+            0
+          ],
+          "ta1": [
+            1,
+            0.13
+          ],
+          "tb1": [
+            1,
+            -0.13
+          ],
+          "ta2": [
+            2,
+            0.13
+          ],
+          "tb2": [
+            2,
+            -0.13
+          ],
+          "ta3": [
+            3,
+            0.13
+          ],
+          "tb3": [
+            3,
+            -0.13
+          ],
+          "ta4": [
+            4,
+            0.13
+          ],
+          "tb4": [
+            4,
+            -0.13
+          ],
+          "ta5": [
+            5,
+            0.13
+          ],
+          "tb5": [
+            5,
+            -0.13
+          ],
+          "l0": [
+            0,
+            0.24
+          ],
+          "l1": [
+            1,
+            0.24
+          ],
+          "l2": [
+            2,
+            0.24
+          ],
+          "l3": [
+            3,
+            0.24
+          ],
+          "u0": [
+            0,
+            1.14
+          ],
+          "u1": [
+            1,
+            1.14
+          ],
+          "u2": [
+            2,
+            1.14
+          ],
+          "u3": [
+            3,
+            1.14
+          ],
+          "c1": [
+            0.5,
+            0.69
+          ],
+          "c2": [
+            1.5,
+            0.69
+          ],
+          "c3": [
+            2.5,
+            0.69
+          ],
+          "am": [
+            1,
+            1.14
+          ],
+          "bm": [
+            1.5,
+            1.14
+          ],
+          "s0": [
+            0,
+            1.95
+          ],
+          "s5": [
+            5,
+            1.95
+          ],
+          "d0": [
+            0,
+            -0.72
+          ],
+          "d2": [
+            2,
+            -0.72
+          ],
+          "d5": [
+            5,
+            -0.72
+          ]
+        },
+        "parts": [
+          {
+            "id": "track",
+            "vector": [
+              "O",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "dot": "O",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "w": 5,
+            "group": "ticks",
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "w": 5,
+            "group": "ticks",
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "w": 5,
+            "group": "ticks",
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "w": 5,
+            "group": "ticks",
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "w": 5,
+            "group": "ticks",
+            "start": true
+          },
+          {
+            "id": "N0",
+            "label": "1",
+            "at": "O",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N1",
+            "label": "2",
+            "at": "n1",
+            "dir": "s"
+          },
+          {
+            "id": "N2",
+            "label": "4",
+            "at": "n2",
+            "dir": "s"
+          },
+          {
+            "id": "N3",
+            "label": "8",
+            "at": "n3",
+            "dir": "s"
+          },
+          {
+            "id": "N4",
+            "label": "16",
+            "at": "n4",
+            "dir": "s"
+          },
+          {
+            "id": "N5",
+            "label": "32",
+            "at": "n5",
+            "dir": "s"
+          },
+          {
+            "id": "A1",
+            "poly": [
+              "l0",
+              "l1",
+              "u1",
+              "u0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "A2",
+            "poly": [
+              "l1",
+              "l2",
+              "u2",
+              "u1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "Ax1",
+            "label": "\\times 2",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "Ax2",
+            "label": "\\times 2",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "AL",
+            "label": "\\log_2 4=2",
+            "at": "am",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "l0",
+              "l1",
+              "u1",
+              "u0"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "B2",
+            "poly": [
+              "l1",
+              "l2",
+              "u2",
+              "u1"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "B3",
+            "poly": [
+              "l2",
+              "l3",
+              "u3",
+              "u2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "Bx1",
+            "label": "\\times 2",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "Bx2",
+            "label": "\\times 2",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "Bx3",
+            "label": "\\times 2",
+            "at": "c3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "BL",
+            "label": "\\log_2 8=3",
+            "at": "bm",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "S",
+            "dim": [
+              "s0",
+              "s5"
+            ],
+            "side": "n",
+            "tex": "\\log_2 32=5"
+          },
+          {
+            "id": "M4",
+            "dim": [
+              "d0",
+              "d2"
+            ],
+            "side": "s",
+            "tex": "\\times 4",
+            "ink": "accent"
+          },
+          {
+            "id": "M8",
+            "dim": [
+              "d2",
+              "d5"
+            ],
+            "side": "s",
+            "tex": "\\times 8",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try an easy one. Log base two of eight asks: two to what power is eight? Two is called the base. Eight is the number inside.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_2 8",
+              "label": "An easier one first"
+            },
+            {
+              "do": "text",
+              "text": "$\\log_2 8$ asks: 2 to what power is 8?",
+              "at": "Log"
+            },
+            {
+              "do": "text",
+              "text": "Base: 2. Number inside: 8.",
+              "tone": "muted",
+              "at": "Two",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start at one, and keep doubling. Two. Four. Eight. That took three steps, so log base two of eight is three.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "N0",
+              "at": "one",
+              "until": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "B1",
+                "Bx1",
+                "N1"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "B2",
+                "Bx2",
+                "N2"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "B3",
+                "Bx3",
+                "N3"
+              ],
+              "at": "Eight"
+            },
+            {
+              "do": "write",
+              "tex": "2^3=8",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\log_2 8}=3",
+              "at": "log"
+            },
+            {
+              "do": "show",
+              "target": "BL",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The exponent counts the steps from one. So on this track, a logarithm is a length.",
+          "pause": 2.43,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "B1",
+                "B2",
+                "B3"
+              ],
+              "until": "So",
+              "at": "counts"
+            },
+            {
+              "do": "show",
+              "target": [
+                "N4",
+                "N5"
+              ],
+              "at": "track"
+            },
+            {
+              "do": "highlight",
+              "target": "BL",
+              "at": "logarithm"
+            },
+            {
+              "do": "text",
+              "text": "A logarithm is a length.",
+              "at": "length"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lift that out of the way. From one to four is two steps, so log base two of four is two.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_2 4",
+              "label": "One more"
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                0,
+                1.95
+              ],
+              "at": "Lift"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A1",
+                "Ax1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "A2",
+                "Ax2"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\log_2 4}=2",
+              "fresh": true,
+              "at": "log"
+            },
+            {
+              "do": "show",
+              "target": "AL",
+              "at": "two",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now add the two logs. Set the three steps on the end of the two steps.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "add"
+            },
+            {
+              "do": "header",
+              "tex": "\\ca{\\log_2 4}+\\cw{\\log_2 8}",
+              "label": "Add the logs",
+              "at": "add"
+            },
+            {
+              "do": "text",
+              "text": "Set the lengths end to end.",
+              "at": "Set"
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                2,
+                0
+              ],
+              "at": "Set",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                0,
+                -1.95
+              ],
+              "at": "end",
+              "dur": 1.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "They land on thirty-two. Here is why. Two steps multiply by four. Three more steps multiply by eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "N5",
+              "until": "Here",
+              "at": "land"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "A1",
+                "A2"
+              ],
+              "until": "Three",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": "M4",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B1",
+                "B2",
+                "B3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": "M8",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So when the steps add, the numbers multiply. Four times eight is thirty-two.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear",
+              "at": "multiply"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "AL",
+                "BL"
+              ],
+              "until": "numbers",
+              "at": "steps"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "M4",
+                "M8"
+              ],
+              "until": "thirty-two",
+              "at": "numbers"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_2(\\ca{4}\\times\\cw{8})",
+              "at": "multiply"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_2 32",
+              "at": "thirty-two"
+            },
+            {
+              "do": "highlight",
+              "target": "N5",
+              "at": "thirty-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two steps plus three is five steps.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "S",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "=5",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -1.75,
+          5.8,
+          3.85
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            5.65,
+            0
+          ],
+          "n1": [
+            2.5,
+            0
+          ],
+          "n2": [
+            5,
+            0
+          ],
+          "ta1": [
+            2.5,
+            0.13
+          ],
+          "tb1": [
+            2.5,
+            -0.13
+          ],
+          "ta2": [
+            5,
+            0.13
+          ],
+          "tb2": [
+            5,
+            -0.13
+          ],
+          "p4": [
+            1.9343,
+            0
+          ],
+          "p9": [
+            3.0657,
+            0
+          ],
+          "a0": [
+            0,
+            0.24
+          ],
+          "a1": [
+            1.9343,
+            0.24
+          ],
+          "a2": [
+            1.9343,
+            1.14
+          ],
+          "a3": [
+            0,
+            1.14
+          ],
+          "ac": [
+            0.967,
+            0.69
+          ],
+          "at": [
+            0.967,
+            1.14
+          ],
+          "b0": [
+            0,
+            2.19
+          ],
+          "b1": [
+            3.0657,
+            2.19
+          ],
+          "b2": [
+            3.0657,
+            3.09
+          ],
+          "b3": [
+            0,
+            3.09
+          ],
+          "bc": [
+            1.533,
+            2.64
+          ],
+          "bt": [
+            1.533,
+            3.09
+          ],
+          "s0": [
+            0,
+            1.95
+          ],
+          "s2": [
+            5,
+            1.95
+          ],
+          "d0": [
+            0,
+            -0.72
+          ],
+          "d1": [
+            2.5,
+            -0.72
+          ],
+          "d2": [
+            5,
+            -0.72
+          ]
+        },
+        "parts": [
+          {
+            "id": "track",
+            "vector": [
+              "O",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "dot": "O",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "N0",
+            "label": "1",
+            "at": "O",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N1",
+            "label": "6",
+            "at": "n1",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N2",
+            "label": "36",
+            "at": "n2",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "M1",
+            "dim": [
+              "d0",
+              "d1"
+            ],
+            "side": "s",
+            "tex": "\\times 6",
+            "ink": "muted"
+          },
+          {
+            "id": "M2",
+            "dim": [
+              "d1",
+              "d2"
+            ],
+            "side": "s",
+            "tex": "\\times 6",
+            "ink": "muted"
+          },
+          {
+            "id": "g9",
+            "seg": [
+              "b1",
+              "p9"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "A1",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "Ax",
+            "label": "\\times 4",
+            "at": "ac",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "AL",
+            "label": "\\log_6 4",
+            "at": "at",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "group": "A"
+          },
+          {
+            "id": "P4",
+            "dot": "p4",
+            "ink": "accent"
+          },
+          {
+            "id": "L4",
+            "label": "4",
+            "at": "p4",
+            "dir": "s",
+            "ink": "accent"
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "b0",
+              "b1",
+              "b2",
+              "b3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "Bx",
+            "label": "\\times 9",
+            "at": "bc",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "BL",
+            "label": "\\log_6 9",
+            "at": "bt",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "P9",
+            "dot": "p9",
+            "ink": "warm"
+          },
+          {
+            "id": "L9",
+            "label": "9",
+            "at": "p9",
+            "dir": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "S",
+            "dim": [
+              "s0",
+              "s2"
+            ],
+            "side": "n",
+            "tex": "\\log_6 36=2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Back to our problem. Now every step multiplies by six.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_6 4+\\log_6 9",
+              "label": "Our problem"
+            },
+            {
+              "do": "text",
+              "text": "Every step multiplies by 6.",
+              "at": "every"
+            },
+            {
+              "do": "show",
+              "target": [
+                "M1",
+                "M2"
+              ],
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four comes before six, so log base six of four is less than one step.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "A",
+                "P4",
+                "L4"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\log_6 4}<1",
+              "fresh": true,
+              "at": "log"
+            },
+            {
+              "do": "highlight",
+              "target": "M1",
+              "at": "less"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine comes after six, but before thirty-six. So log base six of nine is between one step and two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "B",
+                "g9",
+                "P9",
+                "L9"
+              ],
+              "at": "Nine"
+            },
+            {
+              "do": "highlight",
+              "target": "N1",
+              "until": "but",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "N2",
+              "until": "So",
+              "at": "thirty-six"
+            },
+            {
+              "do": "write",
+              "tex": "1<\\cw{\\log_6 9}<2",
+              "fresh": true,
+              "at": "log"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now set them end to end. Times four, then times nine, and they land exactly on thirty-six.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "g9",
+                "P9",
+                "L9"
+              ],
+              "at": "set"
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                1.9343,
+                0
+              ],
+              "dur": 1.1,
+              "at": "set"
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                0,
+                -1.95
+              ],
+              "dur": 1.1,
+              "at": "they"
+            },
+            {
+              "do": "text",
+              "text": "End to end, they land on 36.",
+              "at": "land"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "N2",
+                "A1",
+                "B1"
+              ],
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Do not add four and nine. That makes thirteen, and we landed on thirty-six.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "add"
+            },
+            {
+              "do": "write",
+              "id": "slip",
+              "tex": "\\log_6(\\ca{4}+\\cw{9})",
+              "fresh": true,
+              "at": "add"
+            },
+            {
+              "do": "strike",
+              "target": "slip",
+              "at": "thirteen"
+            },
+            {
+              "do": "text",
+              "text": "4 + 9 is 13, but we landed on 36.",
+              "at": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "N2",
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "When the lengths add, the insides multiply. Four times nine is thirty-six.",
+          "pause": 1.33,
+          "do": [
+            {
+              "do": "clear",
+              "at": "insides"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_6(\\ca{4}\\times\\cw{9})",
+              "at": "insides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ax",
+                "Bx"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_6 36",
+              "at": "thirty-six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six to what power is thirty-six? Six squared is thirty-six: two whole steps. So the answer is two.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$\\log_6 36$: 6 to what power is 36?",
+              "at": "Six"
+            },
+            {
+              "do": "write",
+              "tex": "6^2=36",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "M1",
+                "M2"
+              ],
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "S",
+              "at": "answer"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_6 4+\\log_6 9=2",
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -1.75,
+          6.75,
+          3.85
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            6.6,
+            0
+          ],
+          "n1": [
+            1,
+            0
+          ],
+          "n2": [
+            2,
+            0
+          ],
+          "n3": [
+            3,
+            0
+          ],
+          "n4": [
+            4,
+            0
+          ],
+          "n5": [
+            5,
+            0
+          ],
+          "n6": [
+            6,
+            0
+          ],
+          "ta1": [
+            1,
+            0.13
+          ],
+          "tb1": [
+            1,
+            -0.13
+          ],
+          "ta2": [
+            2,
+            0.13
+          ],
+          "tb2": [
+            2,
+            -0.13
+          ],
+          "ta3": [
+            3,
+            0.13
+          ],
+          "tb3": [
+            3,
+            -0.13
+          ],
+          "ta4": [
+            4,
+            0.13
+          ],
+          "tb4": [
+            4,
+            -0.13
+          ],
+          "ta5": [
+            5,
+            0.13
+          ],
+          "tb5": [
+            5,
+            -0.13
+          ],
+          "ta6": [
+            6,
+            0.13
+          ],
+          "tb6": [
+            6,
+            -0.13
+          ],
+          "l0": [
+            0,
+            0.24
+          ],
+          "l1": [
+            1,
+            0.24
+          ],
+          "l2": [
+            2,
+            0.24
+          ],
+          "l3": [
+            3,
+            0.24
+          ],
+          "l4": [
+            4,
+            0.24
+          ],
+          "l5": [
+            5,
+            0.24
+          ],
+          "u0": [
+            0,
+            1.14
+          ],
+          "u1": [
+            1,
+            1.14
+          ],
+          "u2": [
+            2,
+            1.14
+          ],
+          "u3": [
+            3,
+            1.14
+          ],
+          "u4": [
+            4,
+            1.14
+          ],
+          "u5": [
+            5,
+            1.14
+          ],
+          "c1": [
+            0.5,
+            0.69
+          ],
+          "c2": [
+            1.5,
+            0.69
+          ],
+          "c3": [
+            2.5,
+            0.69
+          ],
+          "c4": [
+            3.5,
+            0.69
+          ],
+          "c5": [
+            4.5,
+            0.69
+          ],
+          "am": [
+            1,
+            1.14
+          ],
+          "bm": [
+            3.5,
+            1.14
+          ],
+          "cm": [
+            3,
+            1.14
+          ],
+          "dm": [
+            5,
+            1.14
+          ],
+          "s0": [
+            0,
+            1.35
+          ],
+          "s5": [
+            5,
+            1.35
+          ],
+          "z0": [
+            0,
+            1.95
+          ],
+          "z6": [
+            6,
+            1.95
+          ],
+          "v2": [
+            2,
+            2.19
+          ],
+          "v3": [
+            3,
+            2.19
+          ],
+          "v4": [
+            4,
+            2.19
+          ],
+          "v5": [
+            5,
+            2.19
+          ],
+          "v6": [
+            6,
+            2.19
+          ],
+          "w2": [
+            2,
+            3.09
+          ],
+          "w3": [
+            3,
+            3.09
+          ],
+          "w4": [
+            4,
+            3.09
+          ],
+          "w5": [
+            5,
+            3.09
+          ],
+          "w6": [
+            6,
+            3.09
+          ],
+          "e3": [
+            2.5,
+            2.64
+          ],
+          "e4": [
+            3.5,
+            2.64
+          ],
+          "e5": [
+            4.5,
+            2.64
+          ],
+          "e6": [
+            5.5,
+            2.64
+          ],
+          "d0": [
+            0,
+            -0.72
+          ],
+          "d2": [
+            2,
+            -0.72
+          ],
+          "d4": [
+            4,
+            -0.72
+          ],
+          "d6": [
+            6,
+            -0.72
+          ]
+        },
+        "parts": [
+          {
+            "id": "track",
+            "vector": [
+              "O",
+              "E"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k0",
+            "dot": "O",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "k1",
+            "seg": [
+              "ta1",
+              "tb1"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "seg": [
+              "ta2",
+              "tb2"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "seg": [
+              "ta3",
+              "tb3"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "seg": [
+              "ta4",
+              "tb4"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "seg": [
+              "ta5",
+              "tb5"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "seg": [
+              "ta6",
+              "tb6"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "N0",
+            "label": "1",
+            "at": "O",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N1",
+            "label": "2",
+            "at": "n1",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N2",
+            "label": "4",
+            "at": "n2",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N3",
+            "label": "8",
+            "at": "n3",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N4",
+            "label": "16",
+            "at": "n4",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N5",
+            "label": "32",
+            "at": "n5",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "N6",
+            "label": "64",
+            "at": "n6",
+            "dir": "s",
+            "start": true
+          },
+          {
+            "id": "A1",
+            "poly": [
+              "l0",
+              "l1",
+              "u1",
+              "u0"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "A",
+            "start": true
+          },
+          {
+            "id": "A2",
+            "poly": [
+              "l1",
+              "l2",
+              "u2",
+              "u1"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "A",
+            "start": true
+          },
+          {
+            "id": "Ax1",
+            "label": "\\times 2",
+            "at": "c1",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "A",
+            "start": true
+          },
+          {
+            "id": "Ax2",
+            "label": "\\times 2",
+            "at": "c2",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "A",
+            "start": true
+          },
+          {
+            "id": "AL",
+            "label": "\\log_2 4",
+            "at": "am",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "B1",
+            "poly": [
+              "l2",
+              "l3",
+              "u3",
+              "u2"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "B2",
+            "poly": [
+              "l3",
+              "l4",
+              "u4",
+              "u3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "B3",
+            "poly": [
+              "l4",
+              "l5",
+              "u5",
+              "u4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "Bx1",
+            "label": "\\times 2",
+            "at": "c3",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "Bx2",
+            "label": "\\times 2",
+            "at": "c4",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "Bx3",
+            "label": "\\times 2",
+            "at": "c5",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "B",
+            "start": true
+          },
+          {
+            "id": "BL",
+            "label": "\\log_2 8",
+            "at": "bm",
+            "dir": "n",
+            "size": "m",
+            "ink": "warm",
+            "group": "B"
+          },
+          {
+            "id": "S",
+            "dim": [
+              "s0",
+              "s5"
+            ],
+            "side": "n",
+            "tex": "\\log_2 32",
+            "start": true
+          },
+          {
+            "id": "C1",
+            "poly": [
+              "v2",
+              "v3",
+              "w3",
+              "w2"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "C"
+          },
+          {
+            "id": "C2",
+            "poly": [
+              "v3",
+              "v4",
+              "w4",
+              "w3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "C"
+          },
+          {
+            "id": "Cx1",
+            "label": "\\times 2",
+            "at": "e3",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "C"
+          },
+          {
+            "id": "Cx2",
+            "label": "\\times 2",
+            "at": "e4",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "C"
+          },
+          {
+            "id": "CL",
+            "label": "\\log_2 4",
+            "at": "cm",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "D1",
+            "poly": [
+              "v4",
+              "v5",
+              "w5",
+              "w4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "D"
+          },
+          {
+            "id": "D2",
+            "poly": [
+              "v5",
+              "v6",
+              "w6",
+              "w5"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "group": "D"
+          },
+          {
+            "id": "Dx1",
+            "label": "\\times 2",
+            "at": "e5",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "D"
+          },
+          {
+            "id": "Dx2",
+            "label": "\\times 2",
+            "at": "e6",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "D"
+          },
+          {
+            "id": "DL",
+            "label": "\\log_2 4",
+            "at": "dm",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "Z",
+            "dim": [
+              "z0",
+              "z6"
+            ],
+            "side": "n",
+            "tex": "\\log_2 64=6"
+          },
+          {
+            "id": "M1",
+            "dim": [
+              "d0",
+              "d2"
+            ],
+            "side": "s",
+            "tex": "\\times 4",
+            "ink": "accent"
+          },
+          {
+            "id": "M2",
+            "dim": [
+              "d2",
+              "d4"
+            ],
+            "side": "s",
+            "tex": "\\times 4",
+            "ink": "accent"
+          },
+          {
+            "id": "M3",
+            "dim": [
+              "d4",
+              "d6"
+            ],
+            "side": "s",
+            "tex": "\\times 4",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now subtract. Log base two of thirty-two, minus log base two of eight.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_2 32-\\log_2 8",
+              "label": "Subtract"
+            },
+            {
+              "do": "text",
+              "text": "Subtracting takes steps off."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "B1",
+                "B2",
+                "B3"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take three steps off the end, and you are back at four. That is thirty-two divided by eight. So we get log base two of four, which is two.",
+          "pause": 2.45,
+          "do": [
+            {
+              "do": "hide",
+              "target": "S",
+              "at": "Take"
+            },
+            {
+              "do": "slide",
+              "target": "B",
+              "by": [
+                0,
+                1.95
+              ],
+              "at": "three",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "BL",
+              "at": "end"
+            },
+            {
+              "do": "highlight",
+              "target": "N2",
+              "at": "four",
+              "until": "That"
+            },
+            {
+              "do": "clear",
+              "at": "thirty-two"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_2(32\\div\\cw{8})",
+              "at": "thirty-two"
+            },
+            {
+              "do": "write",
+              "tex": "=\\log_2 4",
+              "at": "log"
+            },
+            {
+              "do": "show",
+              "target": "AL",
+              "at": "log"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_2 32-\\log_2 8=2",
+              "at": "two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now a power inside the log. Four cubed is four times four times four. So lay the two-step length down three times, to sixty-four.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\log_2(4^3)",
+              "label": "A power inside"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "B"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "4^3=4\\times4\\times4",
+              "at": "cubed"
+            },
+            {
+              "do": "show",
+              "target": "M1",
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "C",
+                "M2"
+              ],
+              "at": "four",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": [
+                "D",
+                "M3"
+              ],
+              "at": "four",
+              "nth": 4
+            },
+            {
+              "do": "slide",
+              "target": "C",
+              "by": [
+                0,
+                -1.95
+              ],
+              "at": "lay",
+              "dur": 1.1
+            },
+            {
+              "do": "slide",
+              "target": "D",
+              "by": [
+                0,
+                -1.95
+              ],
+              "at": "length",
+              "dur": 1.1
+            },
+            {
+              "do": "highlight",
+              "target": "N6",
+              "at": "sixty-four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three comes out front: three times log base two of four. Three times two is six.",
+          "pause": 2.17,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "CL",
+                "DL"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "front"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\,\\ca{\\log_2 4}",
+              "at": "front"
+            },
+            {
+              "do": "write",
+              "tex": "=3\\times 2",
+              "at": "Three",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "Z",
+              "at": "six"
+            },
+            {
+              "do": "answer",
+              "tex": "\\log_2(4^3)=6",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "With the same base, adding logs multiplies the insides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\log_b \\ca{m}+\\log_b \\cw{n}=\\log_b(\\ca{m}\\cw{n})",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtracting logs divides the insides.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\log_b \\ca{m}-\\log_b \\cw{n}=\\log_b\\tfrac{\\ca{m}}{\\cw{n}}",
+              "fresh": true,
+              "at": "Subtracting"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A power inside comes out front. A number in front goes back in as a power.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\log_b(\\ca{m}^p)=p\\log_b \\ca{m}",
+              "fresh": true,
+              "at": "power"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So two logs that are not whole numbers can add to exactly two.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\log_6 4+\\log_6 9=\\log_6 36=2",
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2024 @@
+{
+  "id": "inscribed-polygon-reasoning--micro",
+  "title": "Why a regular hexagon's side equals the radius",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.3,
+          -4.7,
+          5.9,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            4,
+            0
+          ],
+          "B": [
+            2,
+            3.4641
+          ],
+          "C": [
+            -2,
+            3.4641
+          ],
+          "D": [
+            -4,
+            0
+          ],
+          "E": [
+            -2,
+            -3.4641
+          ],
+          "F": [
+            2,
+            -3.4641
+          ],
+          "Lside": [
+            4.5,
+            2.6
+          ],
+          "LO": [
+            1.26,
+            0.73
+          ],
+          "LA": [
+            2.74,
+            0.73
+          ],
+          "LB": [
+            2,
+            2.01
+          ],
+          "a3": {
+            "on": "kA",
+            "deg": 240
+          },
+          "a4": {
+            "on": "kA",
+            "deg": 220
+          },
+          "a5": {
+            "on": "kA",
+            "deg": 200
+          },
+          "a0": {
+            "on": "kA",
+            "deg": 160
+          },
+          "a1": {
+            "on": "kA",
+            "deg": 140
+          },
+          "b1": {
+            "on": "kB",
+            "deg": 280
+          },
+          "b2": {
+            "on": "kB",
+            "deg": 260
+          },
+          "b3": {
+            "on": "kB",
+            "deg": 220
+          },
+          "b4": {
+            "on": "kB",
+            "deg": 200
+          },
+          "c1": {
+            "on": "kC",
+            "deg": 340
+          },
+          "c2": {
+            "on": "kC",
+            "deg": 320
+          },
+          "c3": {
+            "on": "kC",
+            "deg": 280
+          },
+          "c4": {
+            "on": "kC",
+            "deg": 260
+          },
+          "d1": {
+            "on": "kD",
+            "deg": 40
+          },
+          "d2": {
+            "on": "kD",
+            "deg": 20
+          },
+          "d3": {
+            "on": "kD",
+            "deg": -20
+          },
+          "d4": {
+            "on": "kD",
+            "deg": -40
+          },
+          "e1": {
+            "on": "kE",
+            "deg": 100
+          },
+          "e2": {
+            "on": "kE",
+            "deg": 80
+          },
+          "e3": {
+            "on": "kE",
+            "deg": 40
+          },
+          "e4": {
+            "on": "kE",
+            "deg": 20
+          },
+          "f1": {
+            "on": "kF",
+            "deg": 160
+          },
+          "f2": {
+            "on": "kF",
+            "deg": 140
+          },
+          "f3": {
+            "on": "kF",
+            "deg": 100
+          },
+          "f4": {
+            "on": "kF",
+            "deg": 80
+          }
+        },
+        "parts": [
+          {
+            "id": "kA",
+            "circle": "A",
+            "r": 4
+          },
+          {
+            "id": "kB",
+            "circle": "B",
+            "r": 4
+          },
+          {
+            "id": "kC",
+            "circle": "C",
+            "r": 4
+          },
+          {
+            "id": "kD",
+            "circle": "D",
+            "r": 4
+          },
+          {
+            "id": "kE",
+            "circle": "E",
+            "r": 4
+          },
+          {
+            "id": "kF",
+            "circle": "F",
+            "r": 4
+          },
+          {
+            "id": "t1",
+            "poly": [
+              "O",
+              "A",
+              "B"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "t2",
+            "poly": [
+              "O",
+              "B",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "t3",
+            "poly": [
+              "O",
+              "C",
+              "D"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "t4",
+            "poly": [
+              "O",
+              "D",
+              "E"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "t5",
+            "poly": [
+              "O",
+              "E",
+              "F"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "t6",
+            "poly": [
+              "O",
+              "F",
+              "A"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 1
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 4,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "arcA",
+            "curve": [
+              "O",
+              "a0",
+              "a1",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcB",
+            "curve": [
+              "A",
+              "b1",
+              "b2",
+              "O",
+              "b3",
+              "b4",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcC",
+            "curve": [
+              "B",
+              "c1",
+              "c2",
+              "O",
+              "c3",
+              "c4",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcD",
+            "curve": [
+              "C",
+              "d1",
+              "d2",
+              "O",
+              "d3",
+              "d4",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcE",
+            "curve": [
+              "D",
+              "e1",
+              "e2",
+              "O",
+              "e3",
+              "e4",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcF",
+            "curve": [
+              "E",
+              "f1",
+              "f2",
+              "O",
+              "f3",
+              "f4",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "arcG",
+            "curve": [
+              "F",
+              "a3",
+              "a4",
+              "a5",
+              "O"
+            ],
+            "ink": "gold",
+            "w": 2.5,
+            "group": "arcs"
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46
+          },
+          {
+            "id": "w2",
+            "angle": [
+              "B",
+              "O",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "fan"
+          },
+          {
+            "id": "w3",
+            "angle": [
+              "C",
+              "O",
+              "D"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "fan"
+          },
+          {
+            "id": "w4",
+            "angle": [
+              "D",
+              "O",
+              "E"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "fan"
+          },
+          {
+            "id": "w5",
+            "angle": [
+              "E",
+              "O",
+              "F"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "fan"
+          },
+          {
+            "id": "w6",
+            "angle": [
+              "F",
+              "O",
+              "A"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "fan"
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "B",
+              "A",
+              "O"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 46
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "O",
+              "B",
+              "A"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "r": 46
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "sBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "sCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "sDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "sEF",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "sFA",
+            "seg": [
+              "F",
+              "A"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "start": true,
+            "group": "hex"
+          },
+          {
+            "id": "rC",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "rD",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "rE",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "rF",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "group": "spokes"
+          },
+          {
+            "id": "rA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "rB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "g1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "g2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "g3",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "g4",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "g5",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "g6",
+            "seg": [
+              "F",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 8
+          },
+          {
+            "id": "stick",
+            "seg": [
+              "A",
+              "O"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "dA",
+            "dot": "A",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dB",
+            "dot": "B",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dC",
+            "dot": "C",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dD",
+            "dot": "D",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dE",
+            "dot": "E",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dF",
+            "dot": "F",
+            "start": true,
+            "group": "corners"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "e",
+            "size": "m"
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "ne",
+            "size": "m"
+          },
+          {
+            "id": "lr",
+            "label": "10\\text{ cm}",
+            "at": "rA",
+            "dir": "s",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "lq",
+            "label": "?",
+            "at": "Lside",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "ls",
+            "label": "10\\text{ cm}",
+            "at": "Lside",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "vO",
+            "label": "60^\\circ",
+            "at": "LO",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "vA",
+            "label": "60^\\circ",
+            "at": "LA",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "vB",
+            "label": "60^\\circ",
+            "at": "LB",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a regular hexagon, inscribed in a circle of radius ten centimeters. What is its perimeter, the distance around it?",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "text": "A regular hexagon is inscribed in a circle of radius $10$ cm. What is its perimeter?"
+            },
+            {
+              "do": "highlight",
+              "target": "hex",
+              "at": "hexagon",
+              "until": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": "hex",
+              "at": "perimeter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Regular means its six sides are equal, and its six angles are equal. Inscribed means every corner sits on the circle.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Regular: equal sides and angles",
+              "at": "Regular"
+            },
+            {
+              "do": "highlight",
+              "target": "hex",
+              "at": "sides",
+              "until": "angles"
+            },
+            {
+              "do": "text",
+              "text": "Inscribed: corners on the circle",
+              "at": "Inscribed"
+            },
+            {
+              "do": "highlight",
+              "target": "corners",
+              "at": "corner"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We know the radius, from the center *O* out to the circle. We don't know a side. So let's build a shape that has both.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "rA",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "lr",
+              "at": "center"
+            },
+            {
+              "do": "highlight",
+              "target": "sAB",
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "lq",
+              "at": "side"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw radii to two neighboring corners, *A* and *B*. The angle between them, at the center, is called a central angle.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "A"
+            },
+            {
+              "do": "draw",
+              "target": "rB",
+              "at": "B"
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "B"
+            },
+            {
+              "do": "show",
+              "target": "angO",
+              "at": "angle"
+            },
+            {
+              "do": "text",
+              "text": "Central angle: at the center",
+              "at": "central"
+            },
+            {
+              "do": "highlight",
+              "target": "angO",
+              "at": "central"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Radii to all six corners make six triangles. They match: each has two radii and one hexagon side. Their equal central angles fill one full turn, three hundred sixty degrees. So each one is three hundred sixty divided by six: sixty degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "rC",
+                "rD",
+                "rE",
+                "rF"
+              ],
+              "at": "Radii"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "spokes"
+              ],
+              "at": "radii",
+              "nth": 2,
+              "until": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "hex",
+              "at": "hexagon",
+              "until": "Their"
+            },
+            {
+              "do": "show",
+              "target": "fan",
+              "at": "angles",
+              "dur": 1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "fan"
+              ],
+              "at": "full",
+              "until": "So"
+            },
+            {
+              "do": "clear",
+              "at": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "360^\\circ \\div 6 = \\cw{60^\\circ}",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "show",
+              "target": "vO",
+              "at": "sixty",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at one triangle. Two of its sides are radii, so they are equal. That makes its other two angles equal too. A triangle's angles add to one hundred eighty degrees. Take away sixty, and one hundred twenty is left. Split in two, that is sixty each.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "spokes",
+                "fan"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB"
+              ],
+              "at": "radii",
+              "until": "That"
+            },
+            {
+              "do": "show",
+              "target": [
+                "angA",
+                "angB"
+              ],
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "angA",
+                "angB"
+              ],
+              "at": "add",
+              "until": "Take"
+            },
+            {
+              "do": "clear",
+              "at": "Take"
+            },
+            {
+              "do": "highlight",
+              "target": "angO",
+              "at": "Take",
+              "until": "and"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ - \\cw{60^\\circ} = 120^\\circ",
+              "fresh": true,
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "angA",
+                "angB"
+              ],
+              "at": "twenty",
+              "until": "each"
+            },
+            {
+              "do": "write",
+              "tex": "120^\\circ \\div 2 = \\cb{60^\\circ}",
+              "at": "sixty",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "vA",
+                "vB"
+              ],
+              "at": "sixty",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three equal angles mean three equal sides: the triangle is equilateral. So the hexagon's side must match the radius. Watch the radius swing over. A perfect fit: ten centimeters.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "angO",
+                "angA",
+                "angB"
+              ],
+              "at": "angles",
+              "until": "sides"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "sAB"
+              ],
+              "at": "sides",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{side = radius} = \\cg{10\\text{ cm}}",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "stick",
+              "at": "Watch"
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "A",
+              "deg": -60,
+              "at": "swing",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "arcA",
+              "at": "swing",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "lq",
+              "at": "fit"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ls",
+                "g1"
+              ],
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the first side. The second. The third. The fourth. The fifth. And the sixth, landing exactly where we began.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "angO",
+                "angA",
+                "angB",
+                "vO",
+                "vA",
+                "vB"
+              ]
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "B",
+              "deg": -120,
+              "at": "second",
+              "dur": 0.75
+            },
+            {
+              "do": "draw",
+              "target": "arcB",
+              "at": "second",
+              "dur": 0.75
+            },
+            {
+              "do": "show",
+              "target": [
+                "t2",
+                "g2"
+              ],
+              "at": "second",
+              "dur": 0.75
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "C",
+              "deg": -120,
+              "at": "third",
+              "dur": 0.75
+            },
+            {
+              "do": "draw",
+              "target": "arcC",
+              "at": "third",
+              "dur": 0.75
+            },
+            {
+              "do": "show",
+              "target": [
+                "t3",
+                "g3"
+              ],
+              "at": "third",
+              "dur": 0.75
+            },
+            {
+              "do": "hide",
+              "target": "lr",
+              "at": "fourth"
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "D",
+              "deg": -120,
+              "at": "fourth",
+              "dur": 0.75
+            },
+            {
+              "do": "draw",
+              "target": "arcD",
+              "at": "fourth",
+              "dur": 0.75
+            },
+            {
+              "do": "show",
+              "target": [
+                "t4",
+                "g4"
+              ],
+              "at": "fourth",
+              "dur": 0.75
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "E",
+              "deg": -120,
+              "at": "fifth",
+              "dur": 0.75
+            },
+            {
+              "do": "draw",
+              "target": "arcE",
+              "at": "fifth",
+              "dur": 0.75
+            },
+            {
+              "do": "show",
+              "target": [
+                "t5",
+                "g5"
+              ],
+              "at": "fifth",
+              "dur": 0.75
+            },
+            {
+              "do": "turn",
+              "target": "stick",
+              "about": "F",
+              "deg": -120,
+              "at": "sixth",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "arcF",
+              "at": "sixth",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "t6",
+                "g6"
+              ],
+              "at": "sixth",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": "dA",
+              "at": "began"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six sides, ten centimeters each. The perimeter is sixty centimeters.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "stick"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g1",
+                "g2",
+                "g3",
+                "g4",
+                "g5",
+                "g6"
+              ],
+              "at": "sides"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{perimeter} = 6 \\times 10 = 60\\text{ cm}",
+              "at": "perimeter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Those swings are how a compass draws a hexagon. Keep it open to the radius, and take six steps around the circle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "arcG",
+              "at": "swings"
+            },
+            {
+              "do": "highlight",
+              "target": "arcs",
+              "at": "compass",
+              "until": "Keep"
+            },
+            {
+              "do": "highlight",
+              "target": "rA",
+              "at": "radius",
+              "until": "take"
+            },
+            {
+              "do": "highlight",
+              "target": "corners",
+              "at": "six"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.3,
+          -4.7,
+          5.9,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            4,
+            0
+          ],
+          "B": [
+            2,
+            3.4641
+          ],
+          "C": [
+            -2,
+            3.4641
+          ],
+          "D": [
+            -4,
+            0
+          ],
+          "E": [
+            -2,
+            -3.4641
+          ],
+          "F": [
+            2,
+            -3.4641
+          ],
+          "N": [
+            0,
+            4
+          ],
+          "S": [
+            0,
+            -4
+          ],
+          "L120": [
+            0.65,
+            1.13
+          ],
+          "L1": [
+            1.26,
+            0.73
+          ],
+          "L2": [
+            0,
+            1.4
+          ],
+          "L90": [
+            1.15,
+            1.15
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "C",
+              "E"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "sq",
+            "poly": [
+              "A",
+              "N",
+              "D",
+              "S"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 4,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ang3",
+            "angle": [
+              "A",
+              "O",
+              "C"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46
+          },
+          {
+            "id": "half1",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "halves"
+          },
+          {
+            "id": "half2",
+            "angle": [
+              "B",
+              "O",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "warm",
+            "r": 46,
+            "group": "halves"
+          },
+          {
+            "id": "st1",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "dash": true,
+            "group": "steps"
+          },
+          {
+            "id": "st2",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "dash": true,
+            "group": "steps"
+          },
+          {
+            "id": "h1",
+            "label": "60^\\circ",
+            "at": "L1",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "group": "halves"
+          },
+          {
+            "id": "h2",
+            "label": "60^\\circ",
+            "at": "L2",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "group": "halves"
+          },
+          {
+            "id": "ang4",
+            "angle": [
+              "A",
+              "O",
+              "N"
+            ],
+            "right": true,
+            "ink": "warm",
+            "r": 34
+          },
+          {
+            "id": "sB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "sA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "tr"
+          },
+          {
+            "id": "sC",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "tr"
+          },
+          {
+            "id": "sE",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "tr"
+          },
+          {
+            "id": "dh",
+            "seg": [
+              "D",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "dv",
+            "seg": [
+              "S",
+              "N"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "mA",
+            "dot": "A",
+            "start": true
+          },
+          {
+            "id": "mB",
+            "dot": "B",
+            "start": true,
+            "group": "odd"
+          },
+          {
+            "id": "mC",
+            "dot": "C",
+            "start": true,
+            "group": "ev"
+          },
+          {
+            "id": "mD",
+            "dot": "D",
+            "start": true
+          },
+          {
+            "id": "mE",
+            "dot": "E",
+            "start": true,
+            "group": "ev"
+          },
+          {
+            "id": "mF",
+            "dot": "F",
+            "start": true,
+            "group": "odd"
+          },
+          {
+            "id": "mN",
+            "dot": "N",
+            "group": "sqd"
+          },
+          {
+            "id": "mS",
+            "dot": "S",
+            "group": "sqd"
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "l3",
+            "label": "120^\\circ",
+            "at": "L120",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "l4",
+            "label": "90^\\circ",
+            "at": "L90",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "That first step works for every regular polygon: divide the full turn by the number of sides. An equilateral triangle has three. Three hundred sixty divided by three is one hundred twenty degrees.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Central angle of a regular polygon",
+              "tex": "360^\\circ \\div \\text{number of sides}",
+              "keep": true
+            },
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "full",
+              "until": "number"
+            },
+            {
+              "do": "draw",
+              "target": "tri",
+              "at": "triangle"
+            },
+            {
+              "do": "draw",
+              "target": "tr",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Triangle: } 360^\\circ \\div 3 = \\cw{120^\\circ}",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ang3",
+                "l3"
+              ],
+              "at": "twenty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is two of our sixty degree steps. So to draw this triangle, join every second compass mark.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ang3",
+                "l3"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sB",
+                "steps"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "halves",
+              "at": "two"
+            },
+            {
+              "do": "text",
+              "text": "Join every second compass mark",
+              "at": "join"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "mA",
+                "mC",
+                "mE"
+              ],
+              "at": "second"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A square has four sides. Three hundred sixty divided by four is ninety degrees. So draw two perpendicular diameters: lines through the center, crossing at right angles. Join their ends.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tri",
+                "tr",
+                "sB",
+                "steps",
+                "halves",
+                "odd",
+                "ev"
+              ],
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Square: } 360^\\circ \\div 4 = \\cw{90^\\circ}",
+              "fresh": true,
+              "at": "divided"
+            },
+            {
+              "do": "text",
+              "text": "Join ends of perpendicular diameters",
+              "at": "diameters"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dh",
+                "dv"
+              ],
+              "at": "diameters"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ang4",
+                "l4"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "sqd",
+              "at": "ends"
+            },
+            {
+              "do": "draw",
+              "target": "sq",
+              "at": "Join"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.3,
+          -4.7,
+          5.9,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            4,
+            0
+          ],
+          "B": [
+            2,
+            3.4641
+          ],
+          "C": [
+            -2,
+            3.4641
+          ],
+          "D": [
+            -4,
+            0
+          ],
+          "E": [
+            -2,
+            -3.4641
+          ],
+          "F": [
+            2,
+            -3.4641
+          ],
+          "Lside": [
+            4.05,
+            2.35
+          ],
+          "LO": [
+            1.26,
+            0.73
+          ]
+        },
+        "parts": [
+          {
+            "id": "hex",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 4,
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "angO",
+            "angle": [
+              "A",
+              "O",
+              "B"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "r": 46,
+            "start": true
+          },
+          {
+            "id": "s3",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s4",
+            "seg": [
+              "O",
+              "D"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s5",
+            "seg": [
+              "O",
+              "E"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "s6",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "rA",
+            "seg": [
+              "O",
+              "A"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "rB",
+            "seg": [
+              "O",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "sAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "gold",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "dO",
+            "dot": "O",
+            "start": true
+          },
+          {
+            "id": "nO",
+            "label": "O",
+            "at": "O",
+            "dir": "sw",
+            "size": "m",
+            "start": true,
+            "halo": true
+          },
+          {
+            "id": "vO",
+            "label": "60^\\circ",
+            "at": "LO",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "lr",
+            "label": "r",
+            "at": "rA",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "ls",
+            "label": "r",
+            "at": "Lside",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So remember: divide three hundred sixty degrees by the number of sides to get the central angle. In a regular hexagon, that is sixty degrees. The triangle is equilateral, so each side equals the radius.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "hex",
+              "at": "sides",
+              "until": "get"
+            },
+            {
+              "do": "highlight",
+              "target": "angO",
+              "at": "central",
+              "until": "In"
+            },
+            {
+              "do": "clear",
+              "at": "In"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Hexagon: } 360^\\circ \\div 6 = \\cw{60^\\circ}",
+              "fresh": true,
+              "at": "hexagon"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "rA",
+                "rB",
+                "sAB"
+              ],
+              "at": "triangle",
+              "until": "so",
+              "untilNth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{hexagon side} = \\text{radius}",
+              "at": "side"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sAB",
+                "rA"
+              ],
+              "at": "side"
+            },
+            {
+              "do": "show",
+              "target": "ls",
+              "at": "side"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1646 @@
+{
+  "id": "parabola-derive-equation--micro",
+  "title": "A parabola's equation from its focus and directrix",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -0.9,
+          11.6,
+          8.8
+        ],
+        "points": {
+          "F": [
+            5,
+            4
+          ],
+          "DM": [
+            5,
+            2
+          ],
+          "DL": [
+            -1.5,
+            2
+          ],
+          "DR": [
+            11.4,
+            2
+          ],
+          "Dname": [
+            5,
+            2
+          ],
+          "P": {
+            "on": "full",
+            "x": 1
+          },
+          "D": {
+            "on": "floor",
+            "x": 1
+          },
+          "Q": {
+            "on": "len",
+            "x": 1
+          },
+          "P0": [
+            1,
+            7
+          ],
+          "R1": [
+            2.6,
+            8.3
+          ],
+          "R2": [
+            2.6,
+            7.4
+          ],
+          "P1": [
+            9,
+            7
+          ],
+          "D1": [
+            9,
+            2
+          ],
+          "C": [
+            9,
+            4
+          ],
+          "xLab": [
+            7.7,
+            4
+          ],
+          "V": [
+            5,
+            3
+          ],
+          "O1": [
+            5,
+            3.62
+          ],
+          "Vlab": [
+            7,
+            2.85
+          ],
+          "Vin": [
+            5.3,
+            2.98
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "yevery": 4,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "floor",
+            "plot": "2+0*x",
+            "from": 0,
+            "to": 11,
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "len",
+            "plot": "(x-5)^2/4+1",
+            "from": 0,
+            "to": 10,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "dirL",
+            "group": "dir",
+            "vector": [
+              "DM",
+              "DL"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "dirR",
+            "group": "dir",
+            "vector": [
+              "DM",
+              "DR"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "dirName",
+            "label": "\\text{directrix } y=2",
+            "at": "Dname",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "trail",
+            "plot": "(x-5)^2/4+3",
+            "from": 1,
+            "to": 9,
+            "upto": "P",
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "full",
+            "plot": "(x-5)^2/4+3",
+            "from": 0.35,
+            "to": 9.65,
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "tri",
+            "seg": [
+              "F",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "F",
+              "C",
+              "P1"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "toD",
+            "seg": [
+              "P",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "toF",
+            "seg": [
+              "P",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "copy",
+            "seg": [
+              "P0",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 13
+          },
+          {
+            "id": "five1",
+            "label": "5",
+            "at": "toF",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "l"
+          },
+          {
+            "id": "five2",
+            "label": "5",
+            "at": "toD",
+            "dir": "e",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "read1",
+            "label": "\\text{to focus: }@y",
+            "at": "R1",
+            "of": "Q",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "read2",
+            "label": "\\text{to directrix: }@y",
+            "at": "R2",
+            "of": "Q",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "vF",
+            "seg": [
+              "V",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "vD",
+            "seg": [
+              "V",
+              "DM"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "one1",
+            "label": "1",
+            "at": "O1",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "one2",
+            "label": "1",
+            "at": "vD",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "Fdot",
+            "dot": "F",
+            "ink": "accent",
+            "r": 15
+          },
+          {
+            "id": "FnameE",
+            "label": "\\text{focus } (5,4)",
+            "at": "F",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "FnameW",
+            "label": "(5,4)",
+            "at": "F",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "FnameN",
+            "label": "(5,4)",
+            "at": "F",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "P0name",
+            "label": "(1,7)",
+            "at": "P0",
+            "dir": "ne",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "Pname",
+            "label": "P(x,y)",
+            "at": "P1",
+            "dir": "nw",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "across",
+            "label": "x-5",
+            "at": "xLab",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "up",
+            "dim": [
+              "P1",
+              "C"
+            ],
+            "side": "e",
+            "tex": "y-4",
+            "ink": "ink"
+          },
+          {
+            "id": "drop",
+            "dim": [
+              "P1",
+              "D1"
+            ],
+            "side": "e",
+            "tex": "y-2",
+            "ink": "warm"
+          },
+          {
+            "id": "Vlead",
+            "seg": [
+              "Vin",
+              "Vlab"
+            ],
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "Vdot",
+            "dot": "V",
+            "ink": "ink",
+            "r": 13
+          },
+          {
+            "id": "Vname",
+            "label": "\\text{vertex } (5,3)",
+            "at": "Vlab",
+            "dir": "e",
+            "far": 0.3,
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a point, called the focus, and a line, called the directrix. A parabola is every point that is equally far from both. Find its equation: the rule *x* and *y* follow on this curve only.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "text": "Focus $(5,4)$, directrix $y=2$"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Fdot",
+                "FnameE"
+              ],
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "dirL",
+                "dirR"
+              ],
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "dirName",
+              "at": "directrix"
+            },
+            {
+              "do": "term",
+              "word": "Parabola",
+              "meaning": "every point equally far from the focus and the directrix",
+              "at": "parabola"
+            },
+            {
+              "do": "text",
+              "text": "Find its equation in $x$ and $y$.",
+              "at": "equation"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This point is five from the focus. Its distance to the line is the shortest one, straight down: also five. Swing one length onto the other: they match.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "Pdot",
+              "at": "point"
+            },
+            {
+              "do": "draw",
+              "target": "toF",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "five1",
+              "at": "five"
+            },
+            {
+              "do": "draw",
+              "target": "toD",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "five2",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "copy",
+              "at": "Swing",
+              "dur": 0.1
+            },
+            {
+              "do": "turn",
+              "target": "copy",
+              "about": "P0",
+              "deg": -53.130102,
+              "at": "Swing",
+              "dur": 2.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "five1",
+                "five2"
+              ],
+              "at": "match"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let the point move, keeping those two lengths equal, and it draws the parabola.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "five1",
+                "five2",
+                "copy",
+                "FnameE"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "read1",
+                "read2",
+                "trail"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 9,
+              "at": "move",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "x": 9,
+              "at": "move",
+              "dur": 5
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 9,
+              "at": "move",
+              "dur": 5
+            },
+            {
+              "do": "show",
+              "target": "FnameW",
+              "at": "parabola"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Call any point on the curve *x*, *y*. Now write the rule in symbols.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "read1",
+                "read2"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "full",
+              "at": "curve"
+            },
+            {
+              "do": "show",
+              "target": "Pname",
+              "at": "x"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The distance to the focus is the long side of a right triangle: *x* minus five across, *y* minus four up. Square those, add, and take the square root.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Distance to the focus:"
+            },
+            {
+              "do": "highlight",
+              "target": "toF",
+              "at": "distance",
+              "until": "triangle"
+            },
+            {
+              "do": "draw",
+              "target": "tri",
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "triangle"
+            },
+            {
+              "do": "show",
+              "target": "across",
+              "at": "x"
+            },
+            {
+              "do": "show",
+              "target": "up",
+              "at": "y"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\sqrt{(x{-}5)^2+(y{-}4)^2}}",
+              "at": "Square",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, the distance to the directrix, straight down: *y* minus two. Distance is never negative, so take the absolute value.",
+          "pause": 1.33,
+          "do": [
+            {
+              "do": "hide",
+              "target": "up"
+            },
+            {
+              "do": "text",
+              "text": "Distance to the directrix:"
+            },
+            {
+              "do": "highlight",
+              "target": "toD",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "y"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{|y{-}2|}",
+              "at": "absolute",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "These are equal at every point of the parabola, and nowhere else.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\sqrt{(x{-}5)^2+(y{-}4)^2}}=\\cw{|y{-}2|}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "toF",
+                "toD"
+              ],
+              "at": "equal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Square both sides. The square root and absolute value are gone. Neither side was negative, so we keep the same points.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Square both sides:",
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2+(y{-}4)^2=(y{-}2)^2",
+              "at": "root"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "toF",
+                "toD"
+              ],
+              "at": "Neither",
+              "until": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Expand *y* minus four, squared: *y* squared minus eight *y* plus sixteen. And *y* minus two, squared: *y* squared minus four *y* plus four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2+(y{-}4)^2=(y{-}2)^2",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Expand the squares:",
+              "at": "minus"
+            },
+            {
+              "do": "write",
+              "fresh": true,
+              "tex": "(y{-}4)^2=\\cg{y^2}{-}8y{+}16",
+              "at": "y",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "fresh": true,
+              "tex": "(y{-}2)^2=\\cg{y^2}{-}4y{+}4",
+              "at": "y",
+              "nth": 5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*y* squared is on both sides, so it cancels.",
+          "pause": 2.82,
+          "do": [
+            {
+              "do": "text",
+              "text": "Cancel $\\cg{y^2}$:",
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2{-}8y{+}16=-4y{+}4",
+              "at": "cancels"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Add eight *y* and subtract sixteen on both sides, leaving four *y* minus twelve.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2{-}8y{+}16=-4y{+}4",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2=4y{-}12",
+              "at": "leaving"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Factor out the four. *x* minus five, squared, equals four times the quantity *y* minus three.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "(x-5)^2=4(y-3)",
+              "at": "x"
+            },
+            {
+              "do": "highlight",
+              "target": "full",
+              "at": "equals"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test our first point, one, seven. Negative four, squared, is sixteen, and so is four times four.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "(x-5)^2=4(y-3)"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "tri",
+                "sq",
+                "across",
+                "drop",
+                "Pname",
+                "FnameW"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "FnameN"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 1,
+              "at": "Test",
+              "dur": 1.8
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "x": 1,
+              "at": "Test",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "P0name",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "(1-5)^2=4(7-3)",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "16=16",
+              "at": "times"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The five and three in the equation give the turning point, the vertex: one from the focus, one from the directrix.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "answer",
+              "tex": "(x-5)^2=4(y-3)"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "toF",
+                "toD",
+                "Pdot",
+                "P0name"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "Vdot",
+                "Vname",
+                "Vlead"
+              ],
+              "at": "vertex"
+            },
+            {
+              "do": "text",
+              "text": "Vertex $(5,3)$: the turning point",
+              "at": "vertex"
+            },
+            {
+              "do": "draw",
+              "target": "vF",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "one1",
+              "at": "one"
+            },
+            {
+              "do": "draw",
+              "target": "vD",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "one2",
+              "at": "one",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.9,
+          -10.9,
+          10.4,
+          0.9
+        ],
+        "points": {
+          "F": [
+            5,
+            -6
+          ],
+          "DM": [
+            3,
+            -6
+          ],
+          "DT": [
+            3,
+            0.7
+          ],
+          "DB": [
+            3,
+            -10.7
+          ],
+          "Dname": [
+            3,
+            -9.2
+          ],
+          "P": [
+            8,
+            -2
+          ],
+          "D": [
+            3,
+            -2
+          ],
+          "C": [
+            8,
+            -6
+          ],
+          "yLab": [
+            8,
+            -4
+          ],
+          "xLab": [
+            6.9,
+            -6
+          ],
+          "Fn": [
+            5,
+            -6
+          ],
+          "c1": [
+            8.84,
+            -10.4
+          ],
+          "c2": [
+            8,
+            -10
+          ],
+          "c3": [
+            6.25,
+            -9
+          ],
+          "c4": [
+            5,
+            -8
+          ],
+          "c5": [
+            4.25,
+            -7
+          ],
+          "c6": [
+            4,
+            -6
+          ],
+          "c7": [
+            4.25,
+            -5
+          ],
+          "c8": [
+            5,
+            -4
+          ],
+          "c9": [
+            6.25,
+            -3
+          ],
+          "c10": [
+            8,
+            -2
+          ],
+          "c11": [
+            8.84,
+            -1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 10,
+            "yevery": 5,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "dirT",
+            "vector": [
+              "DM",
+              "DT"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dirB",
+            "vector": [
+              "DM",
+              "DB"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dirName",
+            "label": "x=3",
+            "at": "Dname",
+            "dir": "w",
+            "ink": "warm",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "curve",
+            "curve": [
+              "c1",
+              "c2",
+              "c3",
+              "c4",
+              "c5",
+              "c6",
+              "c7",
+              "c8",
+              "c9",
+              "c10",
+              "c11"
+            ],
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "tri",
+            "seg": [
+              "F",
+              "C"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "leg",
+            "seg": [
+              "C",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "F",
+              "C",
+              "P"
+            ],
+            "right": true,
+            "ink": "ink"
+          },
+          {
+            "id": "toD",
+            "seg": [
+              "P",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 12
+          },
+          {
+            "id": "toF",
+            "seg": [
+              "P",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 12
+          },
+          {
+            "id": "Fdot",
+            "dot": "F",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "Fname",
+            "label": "\\text{focus } (5,-6)",
+            "at": "Fn",
+            "dir": "se",
+            "flies": true,
+            "ink": "accent",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "Pname",
+            "label": "P(x,y)",
+            "at": "P",
+            "dir": "e",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "Pname2",
+            "label": "P(x,y)",
+            "at": "P",
+            "dir": "se",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "up",
+            "label": "y+6",
+            "at": "yLab",
+            "dir": "e",
+            "far": 0.5,
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "across",
+            "label": "x-5",
+            "at": "xLab",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "drop",
+            "label": "x-3",
+            "at": "toD",
+            "dir": "n",
+            "far": 0.6,
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a vertical directrix: *x* equals three, with focus five, negative six. The shortest way to it is straight across: the absolute value of *x* minus three.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Focus $(5,-6)$, directrix $x=3$"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Pdot",
+                "Pname"
+              ],
+              "at": "focus"
+            },
+            {
+              "do": "text",
+              "text": "Distance to the directrix:",
+              "at": "shortest"
+            },
+            {
+              "do": "draw",
+              "target": "toD",
+              "at": "straight"
+            },
+            {
+              "do": "show",
+              "target": "drop",
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{|x{-}3|}",
+              "at": "absolute",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To the focus: *x* minus five across, and *y* minus negative six, which is *y* plus six, up.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "text",
+              "text": "Distance to the focus:"
+            },
+            {
+              "do": "draw",
+              "target": "toF",
+              "at": "focus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Fn": [
+                  5.2,
+                  -7.3
+                ]
+              },
+              "at": "focus"
+            },
+            {
+              "do": "draw",
+              "target": "tri",
+              "at": "x"
+            },
+            {
+              "do": "show",
+              "target": "across",
+              "at": "x"
+            },
+            {
+              "do": "draw",
+              "target": "leg",
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": "up",
+              "at": "plus"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\sqrt{(x{-}5)^2+(y{+}6)^2}}",
+              "at": "plus",
+              "fresh": true
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Set the two distances equal, then square both sides.",
+          "pause": 2.35,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\sqrt{(x{-}5)^2+(y{+}6)^2}}=\\cw{|x{-}3|}",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "toF",
+                "toD"
+              ],
+              "at": "distances",
+              "until": "square"
+            },
+            {
+              "do": "text",
+              "text": "Square both sides:",
+              "at": "square"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2+(y{+}6)^2=(x{-}3)^2",
+              "at": "sides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This time, expand the *x* squares. *x* squared is on both sides, so it cancels.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(x{-}5)^2+(y{+}6)^2=(x{-}3)^2",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Expand the squares:",
+              "at": "expand"
+            },
+            {
+              "do": "write",
+              "fresh": true,
+              "tex": "(x{-}5)^2=\\cg{x^2}{-}10x{+}25",
+              "at": "squares"
+            },
+            {
+              "do": "write",
+              "fresh": true,
+              "tex": "(x{-}3)^2=\\cg{x^2}{-}6x{+}9",
+              "at": "x",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Collect: four *x* minus sixteen. Factor: *y* plus six, squared, equals four times the quantity *x* minus four.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up",
+                "tri",
+                "leg",
+                "sq",
+                "drop",
+                "across",
+                "Pname"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "Pname2"
+            },
+            {
+              "do": "move",
+              "points": {
+                "Fn": [
+                  5,
+                  -6
+                ]
+              }
+            },
+            {
+              "do": "write",
+              "tex": "(y{+}6)^2=4x{-}16",
+              "at": "Collect",
+              "fresh": true
+            },
+            {
+              "do": "answer",
+              "tex": "(y+6)^2=4(x-4)",
+              "at": "Factor"
+            },
+            {
+              "do": "draw",
+              "target": "curve",
+              "at": "y",
+              "dur": 2.4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -0.9,
+          11.6,
+          8.8
+        ],
+        "points": {
+          "F": [
+            5,
+            4
+          ],
+          "DM": [
+            5,
+            2
+          ],
+          "DL": [
+            -1.5,
+            2
+          ],
+          "DR": [
+            11.4,
+            2
+          ],
+          "Dname": [
+            5,
+            2
+          ],
+          "P": {
+            "on": "full",
+            "x": 1
+          },
+          "D": {
+            "on": "floor",
+            "x": 1
+          },
+          "Q": {
+            "on": "len",
+            "x": 1
+          },
+          "R1": [
+            2.6,
+            8.3
+          ],
+          "R2": [
+            2.6,
+            7.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "yevery": 4,
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "floor",
+            "plot": "2+0*x",
+            "from": 0,
+            "to": 11,
+            "ink": "warm",
+            "w": 1
+          },
+          {
+            "id": "len",
+            "plot": "(x-5)^2/4+1",
+            "from": 0,
+            "to": 10,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "dirL",
+            "vector": [
+              "DM",
+              "DL"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dirR",
+            "vector": [
+              "DM",
+              "DR"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "dirName",
+            "label": "\\text{directrix}",
+            "at": "Dname",
+            "dir": "s",
+            "ink": "warm",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "full",
+            "plot": "(x-5)^2/4+3",
+            "from": 0.35,
+            "to": 9.65,
+            "ink": "blue",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "toD",
+            "seg": [
+              "P",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "toF",
+            "seg": [
+              "P",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 12,
+            "start": true
+          },
+          {
+            "id": "read1",
+            "label": "\\text{to focus: }@y",
+            "at": "R1",
+            "of": "Q",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "read2",
+            "label": "\\text{to directrix: }@y",
+            "at": "R2",
+            "of": "Q",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Fdot",
+            "dot": "F",
+            "ink": "accent",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "Fname",
+            "label": "\\text{focus}",
+            "at": "F",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One rule: distance to the focus equals distance to the directrix. Write it in *x* and *y*, square both sides, then cancel, collect and factor.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "One rule makes the equation"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": 9,
+              "at": "distance",
+              "dur": 8
+            },
+            {
+              "do": "glide",
+              "point": "D",
+              "x": 9,
+              "at": "distance",
+              "dur": 8
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 9,
+              "at": "distance",
+              "dur": 8
+            },
+            {
+              "do": "write",
+              "tex": "\\ca{\\text{to focus}}=\\cw{\\text{to directrix}}",
+              "at": "distance",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Fname",
+              "at": "Write"
+            },
+            {
+              "do": "text",
+              "text": "1. Write it in $x$ and $y$.",
+              "at": "Write"
+            },
+            {
+              "do": "text",
+              "text": "2. Square both sides.",
+              "at": "square"
+            },
+            {
+              "do": "text",
+              "text": "3. Cancel, collect, factor.",
+              "at": "cancel"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

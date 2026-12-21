@@ -1,0 +1,475 @@
+{
+  "id": "matrix-operations--micro",
+  "title": "Multiply two matrices",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.1, 0.35, 10, 8.9],
+        "points": {
+          "AN": [0.55, 2.6], "BN": [0.55, 1.1],
+          "HT": [1.95, 3.7], "HD": [3.8, 3.7],
+          "A11": [1.95, 2.6], "A12": [3.8, 2.6], "A21": [1.95, 1.1], "A22": [3.8, 1.1],
+          "a1": [1.325, 2.1], "a2": [4.425, 2.1], "a3": [4.425, 3.1], "a4": [1.325, 3.1],
+          "b1": [1.325, 0.6], "b2": [4.425, 0.6], "b3": [4.425, 1.6], "b4": [1.325, 1.6],
+          "PT": [3.05, 7.3], "PD": [3.05, 5.45],
+          "S1": [6.4, 8.42], "S2": [9.2, 8.42],
+          "B11": [6.4, 7.3], "B21": [6.4, 5.45], "B12": [9.2, 7.3], "B22": [9.2, 5.45],
+          "c1": [5.9, 4.825], "c2": [6.9, 4.825], "c3": [6.9, 7.925], "c4": [5.9, 7.925],
+          "d1": [8.7, 4.825], "d2": [9.7, 4.825], "d3": [9.7, 7.925], "d4": [8.7, 7.925],
+          "p1": [5.7, 2.05], "p2": [7.1, 2.05], "p3": [7.1, 3.15], "p4": [5.7, 3.15],
+          "q1": [8.5, 2.05], "q2": [9.9, 2.05], "q3": [9.9, 3.15], "q4": [8.5, 3.15],
+          "r1": [5.7, 0.55], "r2": [7.1, 0.55], "r3": [7.1, 1.65], "r4": [5.7, 1.65],
+          "s1": [8.5, 0.55], "s2": [9.9, 0.55], "s3": [9.9, 1.65], "s4": [8.5, 1.65],
+          "T11": [6.4, 3.95], "T12": [9.2, 3.95], "C21": [6.4, 1.1], "C22": [9.2, 1.1],
+          "X1a": [5.575, 7.3], "X1b": [5.575, 5.45], "X2a": [8.4, 7.3], "X2b": [8.4, 5.45],
+          "ta1": [1.325, 2.1], "ta2": [4.425, 2.1], "ta3": [4.425, 3.1], "ta4": [1.325, 3.1], "ta5": [1.95, 2.6], "ta6": [3.8, 2.6],
+          "tb1": [1.325, 0.6], "tb2": [4.425, 0.6], "tb3": [4.425, 1.6], "tb4": [1.325, 1.6], "tb5": [1.95, 1.1], "tb6": [3.8, 1.1],
+          "l1": [4.425, 2.6], "l2": [5.7, 2.6], "l3": [7.1, 2.6], "l4": [8.5, 2.6],
+          "m1": [4.425, 1.1], "m2": [5.7, 1.1], "m3": [7.1, 1.1], "m4": [8.5, 1.1],
+          "v1": [6.4, 4.825], "v2": [6.4, 3.15], "v3": [6.4, 2.05], "v4": [6.4, 1.65],
+          "g1": [4.36, 6.8], "g2": [6.79, 6.8], "g3": [6.79, 7.8], "g4": [4.36, 7.8],
+          "h1": [4.36, 4.95], "h2": [6.79, 4.95], "h3": [6.79, 5.95], "h4": [4.36, 5.95],
+          "w1": [9.2, 4.825], "w2": [9.2, 3.15], "w3": [9.2, 2.05], "w4": [9.2, 1.65]
+        },
+        "parts": [
+          { "id": "anaCard", "poly": ["a1", "a2", "a3", "a4"], "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "benCard", "poly": ["b1", "b2", "b3", "b4"], "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "shop1Card", "poly": ["c1", "c2", "c3", "c4"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "shop2Card", "poly": ["d1", "d2", "d3", "d4"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "box11", "group": "boxes", "poly": ["p1", "p2", "p3", "p4"], "fill": "paper", "ink": "accent", "w": 4 },
+          { "id": "box12", "group": "boxes", "poly": ["q1", "q2", "q3", "q4"], "fill": "paper", "ink": "accent", "w": 4 },
+          { "id": "box21", "group": "boxes", "poly": ["r1", "r2", "r3", "r4"], "fill": "paper", "ink": "accent", "w": 4 },
+          { "id": "box22", "group": "boxes", "poly": ["s1", "s2", "s3", "s4"], "fill": "paper", "ink": "accent", "w": 4 },
+          { "id": "anaLane1", "seg": ["l1", "l2"], "ink": "warm", "w": 7 },
+          { "id": "anaLane2", "seg": ["l3", "l4"], "ink": "warm", "w": 7 },
+          { "id": "benLane1", "seg": ["m1", "m2"], "ink": "warm", "w": 7 },
+          { "id": "benLane2", "seg": ["m3", "m4"], "ink": "warm", "w": 7 },
+          { "id": "shop1Lane1", "seg": ["v1", "v2"], "ink": "blue", "w": 7 },
+          { "id": "shop1Lane2", "seg": ["v3", "v4"], "ink": "blue", "w": 7 },
+          { "id": "shop2Lane1", "seg": ["w1", "w2"], "ink": "blue", "w": 7 },
+          { "id": "shop2Lane2", "seg": ["w3", "w4"], "ink": "blue", "w": 7 },
+          { "id": "anaName", "label": "\\text{Ana}", "at": "AN", "dir": "c", "ink": "warm", "start": true },
+          { "id": "benName", "label": "\\text{Ben}", "at": "BN", "dir": "c", "ink": "warm", "start": true },
+          { "id": "headT", "label": "\\text{tacos}", "at": "HT", "dir": "c", "ink": "muted", "start": true },
+          { "id": "headD", "label": "\\text{drinks}", "at": "HD", "dir": "c", "ink": "muted", "start": true },
+          { "id": "n11", "label": "2", "at": "A11", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "n12", "label": "3", "at": "A12", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "n21", "label": "1", "at": "A21", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "n22", "label": "4", "at": "A22", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "priceT", "label": "\\text{tacos}", "at": "PT", "dir": "c", "ink": "muted", "start": true },
+          { "id": "priceD", "label": "\\text{drinks}", "at": "PD", "dir": "c", "ink": "muted", "start": true },
+          { "id": "shop1Name", "label": "\\text{Shop 1}", "at": "S1", "dir": "c", "ink": "blue", "start": true },
+          { "id": "shop2Name", "label": "\\text{Shop 2}", "at": "S2", "dir": "c", "ink": "blue", "start": true },
+          { "id": "m11", "label": "3", "at": "B11", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "m21", "label": "2", "at": "B21", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "m12", "label": "4", "at": "B12", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "m22", "label": "3", "at": "B22", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "x1a", "label": "\\times", "at": "X1a", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "x1b", "label": "\\times", "at": "X1b", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "x2a", "label": "\\times", "at": "X2a", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "x2b", "label": "\\times", "at": "X2b", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "anaTile", "group": "anaUp", "poly": ["ta1", "ta2", "ta3", "ta4"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true },
+          { "id": "anaT", "group": "anaUp", "label": "2", "at": "ta5", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "anaD", "group": "anaUp", "label": "3", "at": "ta6", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "benTile", "group": "benUp", "poly": ["tb1", "tb2", "tb3", "tb4"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true },
+          { "id": "benT", "group": "benUp", "label": "1", "at": "tb5", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "benD", "group": "benUp", "label": "4", "at": "tb6", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "pairT", "poly": ["g1", "g2", "g3", "g4"], "fill": "none", "ink": "gold", "w": 7 },
+          { "id": "pairD", "poly": ["h1", "h2", "h3", "h4"], "fill": "none", "ink": "gold", "w": 7 },
+          { "id": "t11", "label": "12", "at": "T11", "dir": "c", "size": "l", "ink": "accent", "flies": true, "halo": true },
+          { "id": "t12", "label": "17", "at": "T12", "dir": "c", "size": "l", "ink": "accent", "flies": true, "halo": true },
+          { "id": "t21", "label": "11", "at": "C21", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "t22", "label": "16", "at": "C22", "dir": "c", "size": "l", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two friends are ordering lunch. Ana wants two tacos and three drinks. Ben wants one taco and four drinks.",
+          "pause": 0.3,
+          "do": [
+            { "do": "problem", "text": "Two friends, two shops. What would each friend pay at each shop?" },
+            { "do": "show", "target": "n11", "at": "two", "nth": 2 },
+            { "do": "show", "target": "n12", "at": "three" },
+            { "do": "show", "target": "n21", "at": "one" },
+            { "do": "show", "target": "n22", "at": "four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At shop one, a taco costs three dollars and a drink costs two. At shop two, a taco costs four and a drink costs three.",
+          "pause": 0.3,
+          "do": [
+            { "do": "highlight", "target": "shop1Name", "at": "shop", "until": "At", "untilNth": 2 },
+            { "do": "show", "target": "m11", "at": "three" },
+            { "do": "show", "target": "m21", "at": "two" },
+            { "do": "highlight", "target": "shop2Name", "at": "shop", "nth": 2 },
+            { "do": "show", "target": "m12", "at": "four" },
+            { "do": "show", "target": "m22", "at": "three", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What would each friend pay at each shop? That is four totals.",
+          "pause": 0.4,
+          "do": [
+            { "do": "show", "target": "boxes", "at": "four" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each grid of numbers is a matrix. Rows run across: here, each friend's order. Columns run down: here, each shop's prices.",
+          "pause": 0.5,
+          "do": [
+            { "do": "term", "word": "matrix", "meaning": "A grid of numbers. Rows run across. Columns run down." },
+            { "do": "highlight", "target": ["anaCard", "benCard"], "at": "rows", "until": "columns" },
+            { "do": "highlight", "target": ["shop1Card", "shop2Card"], "at": "columns" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiplying the two matrices finds all four totals. Here the prices sit higher, so every row can cross every column.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "write", "tex": "\\underset{\\cw{\\text{orders}}}{\\begin{bmatrix}\\cw{2}&\\cw{3}\\\\\\cw{1}&\\cw{4}\\end{bmatrix}}\\underset{\\cb{\\text{prices}}}{\\begin{bmatrix}\\cb{3}&\\cb{4}\\\\\\cb{2}&\\cb{3}\\end{bmatrix}}", "fresh": true },
+            { "do": "text", "text": "Orders times prices gives totals.", "at": "finds" },
+            { "do": "highlight", "target": ["shop1Card", "shop2Card"], "at": "prices", "until": "row" },
+            { "do": "highlight", "target": "boxes", "at": "cross" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with Ana at shop one. Lift her row, and stand it up beside that shop's column. Each number has a partner: tacos with the taco price, drinks with the drink price.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "\\begin{bmatrix}\\cw{2}&\\cw{3}\\\\\\cw{1}&\\cw{4}\\end{bmatrix}\\begin{bmatrix}\\cb{3}&\\cb{4}\\\\\\cb{2}&\\cb{3}\\end{bmatrix}" },
+            { "do": "text", "text": "Ana at shop 1, in dollars" },
+            { "do": "show", "target": "anaUp", "at": "Lift", "dur": 0.2 },
+            { "do": "move", "points": { "ta1": [1.325, 4.05], "ta2": [4.425, 4.05], "ta3": [4.425, 5.05], "ta4": [1.325, 5.05], "ta5": [1.95, 4.55], "ta6": [3.8, 4.55] }, "at": "Lift", "dur": 0.9 },
+            { "do": "move", "points": { "ta1": [4.25, 7.925], "ta2": [4.25, 4.825], "ta3": [5.25, 4.825], "ta4": [5.25, 7.925], "ta5": [4.75, 7.3], "ta6": [4.75, 5.45] }, "at": "stand", "dur": 1.6 },
+            { "do": "show", "target": "pairT", "at": "tacos" },
+            { "do": "show", "target": "pairD", "at": "drinks" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Multiply the partners. Two tacos at three dollars is six dollars. Three drinks at two dollars is six dollars.",
+          "pause": 0.4,
+          "do": [
+            { "do": "hide", "target": ["pairT", "pairD"], "dur": 0.3 },
+            { "do": "show", "target": ["x1a", "x1b"], "at": "Multiply" },
+            { "do": "write", "tex": "\\cw{2}\\times\\cb{3}=6", "note": "tacos", "fresh": true, "at": "Two" },
+            { "do": "write", "tex": "\\cw{3}\\times\\cb{2}=6", "note": "drinks", "fresh": true, "at": "Three", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then add. Six plus six is twelve. Ana would pay twelve dollars at shop one.",
+          "pause": 0.7,
+          "do": [
+            { "do": "write", "tex": "6+6=\\ca{12}", "fresh": true, "at": "Six" },
+            { "do": "show", "target": "t11", "at": "twelve" },
+            { "do": "highlight", "target": ["anaName", "shop1Name"], "at": "Ana" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The twelve goes where her row and that column cross: row one, column one.",
+          "pause": 0.9,
+          "do": [
+            { "do": "highlight", "target": "t11", "at": "twelve", "until": "her" },
+            { "do": "draw", "target": "anaLane1", "at": "row" },
+            { "do": "draw", "target": "shop1Lane1", "at": "column" },
+            { "do": "move", "points": { "T11": [6.4, 2.6] }, "at": "cross", "dur": 1.1 },
+            { "do": "highlight", "target": "t11", "at": "one" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same row, next column. Two times four is eight. Three times three is nine. Eight plus nine is seventeen, in row one, column two.",
+          "pause": 1,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Ana at shop 2, in dollars" },
+            { "do": "hide", "target": ["x1a", "x1b"], "dur": 0.2 },
+            { "do": "move", "points": { "ta1": [7.1, 7.925], "ta2": [7.1, 4.825], "ta3": [8.1, 4.825], "ta4": [8.1, 7.925], "ta5": [7.6, 7.3], "ta6": [7.6, 5.45] }, "at": "next", "dur": 1.1 },
+            { "do": "show", "target": ["x2a", "x2b"], "at": "Two" },
+            { "do": "write", "tex": "\\cw{2}\\times\\cb{4}=8", "note": "tacos", "fresh": true, "at": "Two" },
+            { "do": "write", "tex": "\\cw{3}\\times\\cb{3}=9", "note": "drinks", "fresh": true, "at": "Three" },
+            { "do": "write", "tex": "8+9=\\ca{17}", "fresh": true, "at": "Eight", "nth": 2 },
+            { "do": "show", "target": "t12", "at": "seventeen" },
+            { "do": "draw", "target": ["anaLane2", "shop2Lane1"], "at": "row", "nth": 2 },
+            { "do": "move", "points": { "T12": [9.2, 2.6] }, "at": "column", "nth": 2, "dur": 0.9 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now Ben's row, beside shop one. One times three is three. Four times two is eight. Three plus eight is eleven.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Ben at shop 1, in dollars" },
+            { "do": "hide", "target": ["anaUp", "x2a", "x2b"], "dur": 0.3 },
+            { "do": "show", "target": "benUp", "at": "Ben's", "dur": 0.2 },
+            { "do": "move", "points": { "tb1": [1.325, 4.05], "tb2": [4.425, 4.05], "tb3": [4.425, 5.05], "tb4": [1.325, 5.05], "tb5": [1.95, 4.55], "tb6": [3.8, 4.55] }, "at": "Ben's", "dur": 0.7 },
+            { "do": "move", "points": { "tb1": [4.25, 7.925], "tb2": [4.25, 4.825], "tb3": [5.25, 4.825], "tb4": [5.25, 7.925], "tb5": [4.75, 7.3], "tb6": [4.75, 5.45] }, "at": "beside", "dur": 1 },
+            { "do": "show", "target": ["x1a", "x1b"], "at": "times" },
+            { "do": "write", "tex": "\\cw{1}\\times\\cb{3}=3", "note": "tacos", "fresh": true, "at": "times" },
+            { "do": "write", "tex": "\\cw{4}\\times\\cb{2}=8", "note": "drinks", "fresh": true, "at": "Four" },
+            { "do": "write", "tex": "3+8=\\ca{11}", "fresh": true, "at": "Three", "nth": 3 },
+            { "do": "draw", "target": ["benLane1", "shop1Lane2"], "at": "eight", "nth": 2 },
+            { "do": "show", "target": "t21", "at": "eleven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then shop two. One times four is four. Four times three is twelve. Four plus twelve is sixteen.",
+          "pause": 1.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "Ben at shop 2, in dollars" },
+            { "do": "hide", "target": ["x1a", "x1b"], "dur": 0.2 },
+            { "do": "move", "points": { "tb1": [7.1, 7.925], "tb2": [7.1, 4.825], "tb3": [8.1, 4.825], "tb4": [8.1, 7.925], "tb5": [7.6, 7.3], "tb6": [7.6, 5.45] }, "at": "shop", "dur": 0.9 },
+            { "do": "show", "target": ["x2a", "x2b"], "at": "times" },
+            { "do": "write", "tex": "\\cw{1}\\times\\cb{4}=4", "note": "tacos", "fresh": true, "at": "times" },
+            { "do": "write", "tex": "\\cw{4}\\times\\cb{3}=12", "note": "drinks", "fresh": true, "at": "Four", "nth": 3 },
+            { "do": "write", "tex": "4+12=\\ca{16}", "fresh": true, "at": "Four", "nth": 4 },
+            { "do": "draw", "target": ["benLane2", "shop2Lane2"], "at": "twelve", "nth": 2 },
+            { "do": "show", "target": "t22", "at": "sixteen" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This grid of totals is the product. Ana pays twelve dollars at shop one, or seventeen at shop two. Ben pays eleven, or sixteen.",
+          "pause": 1.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "hide", "target": ["benUp", "x2a", "x2b"], "dur": 0.3 },
+            { "do": "answer", "tex": "\\begin{bmatrix}12&17\\\\11&16\\end{bmatrix}" },
+            { "do": "highlight", "target": "t11", "at": "twelve", "until": "seventeen" },
+            { "do": "highlight", "target": "t12", "at": "seventeen", "until": "Ben" },
+            { "do": "highlight", "target": "t21", "at": "eleven", "until": "sixteen" },
+            { "do": "highlight", "target": "t22", "at": "sixteen" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.4, -1.15, 8.6, 8.7],
+        "points": {
+          "Aat": [0, 3], "Bat": [6, 7.6], "Pat": [6, 3],
+          "t1": [0, 2], "t2": [4, 2], "t3": [4, 3], "t4": [0, 3],
+          "e1": [0.5, 2.5], "e2": [1.5, 2.5], "e3": [2.5, 2.5], "e4": [3.5, 2.5],
+          "u1": [5.52, 7.1], "u2": [5.52, 6.1], "u3": [5.52, 5.1], "u4": [5.52, 4.1],
+          "g1": [6.18, 7.1], "g2": [6.18, 6.1], "g3": [6.18, 5.1], "g4": [6.18, 4.1],
+          "PV": [5.15, 2.45],
+          "LA": [2, -0.6], "LB": [7, 8.2], "LP": [7, -0.6]
+        },
+        "parts": [
+          { "id": "gridA", "grid": [4, 3], "at": "Aat", "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "dotsA", "counters": "gridA", "n": 12, "ink": "warm", "start": true },
+          { "id": "gridB", "grid": [2, 4], "at": "Bat", "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "dotsB", "counters": "gridB", "n": 8, "ink": "blue", "start": true },
+          { "id": "gridP", "grid": [2, 3], "at": "Pat", "fill": "accent-fill", "ink": "accent", "w": 4 },
+          { "id": "tile", "group": "up", "poly": ["t1", "t2", "t3", "t4"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true },
+          { "id": "f1", "group": "up", "dot": "e1", "ink": "warm", "r": 31 },
+          { "id": "f2", "group": "up", "dot": "e2", "ink": "warm", "r": 31 },
+          { "id": "f3", "group": "up", "dot": "e3", "ink": "warm", "r": 31 },
+          { "id": "f4", "group": "up", "dot": "e4", "ink": "warm", "r": 31 },
+          { "id": "k1", "group": "links", "seg": ["u1", "g1"], "ink": "gold", "w": 8 },
+          { "id": "k2", "group": "links", "seg": ["u2", "g2"], "ink": "gold", "w": 8 },
+          { "id": "k3", "group": "links", "seg": ["u3", "g3"], "ink": "gold", "w": 8 },
+          { "id": "k4", "group": "links", "seg": ["u4", "g4"], "ink": "gold", "w": 8 },
+          { "id": "sizeA", "label": "A:\\;3\\times\\cg{4}", "at": "LA", "dir": "c", "ink": "warm" },
+          { "id": "sizeB", "label": "B:\\;\\cg{4}\\times2", "at": "LB", "dir": "c", "ink": "blue" },
+          { "id": "sizeP", "label": "AB:\\;3\\times2", "at": "LP", "dir": "c", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Can we multiply any two matrices? Each dot here is a number. *A* is three by four: three rows, four columns. *B* is four by two.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$A$ is $3\\times4$ and $B$ is $4\\times2$. Is the product $AB$ defined?" },
+            { "do": "show", "target": "sizeA", "at": "three" },
+            { "do": "show", "target": "sizeB", "at": "four", "nth": 3 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stand a row of *A* beside a column of *B*. Four numbers meet four, and every number has a partner, so the product is defined.",
+          "pause": 0.6,
+          "do": [
+            { "do": "show", "target": "up", "dur": 0.2 },
+            { "do": "turn", "target": "up", "about": "PV", "deg": -90, "at": "row", "dur": 1.6 },
+            { "do": "draw", "target": "links", "at": "meet" },
+            { "do": "write", "tex": "3\\times\\cg{4}\\qquad\\cg{4}\\times2", "fresh": true, "at": "Four" },
+            { "do": "highlight", "target": ["f1", "f2", "f3", "f4"], "at": "partner" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two inner numbers match. The outer numbers give the size of the answer: one row for each row of *A*, and one column for each column of *B*.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": ["sizeA", "sizeB"], "at": "inner", "until": "outer" },
+            { "do": "text", "text": "The inner numbers match.", "at": "inner" },
+            { "do": "show", "target": "gridP", "at": "size" },
+            { "do": "highlight", "target": "sizeA", "at": "row", "nth": 2, "until": "and" },
+            { "do": "highlight", "target": "sizeB", "at": "column", "nth": 2 },
+            { "do": "show", "target": "sizeP", "at": "size" },
+            { "do": "answer", "tex": "\\text{Yes: }AB\\text{ is }3\\times2", "at": "column", "nth": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.4, -1.15, 8.6, 8.7],
+        "points": {
+          "Aat": [0, 3], "Bat": [6, 7.6],
+          "t1": [0, 2], "t2": [4, 2], "t3": [4, 3], "t4": [0, 3],
+          "e1": [0.5, 2.5], "e2": [1.5, 2.5], "e3": [2.5, 2.5], "e4": [3.5, 2.5],
+          "u1": [5.52, 7.1], "u2": [5.52, 6.1], "u3": [5.52, 5.1], "u4": [6.5, 4.1],
+          "g1": [6.18, 7.1], "g2": [6.18, 6.1], "g3": [6.18, 5.1],
+          "PV": [5.15, 2.45],
+          "LA": [2, -0.6], "LB": [7, 8.2], "LN": [6.7, 1.5]
+        },
+        "parts": [
+          { "id": "gridA", "grid": [4, 3], "at": "Aat", "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "dotsA", "counters": "gridA", "n": 12, "ink": "warm", "start": true },
+          { "id": "gridB", "grid": [2, 3], "at": "Bat", "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "dotsB", "counters": "gridB", "n": 6, "ink": "blue", "start": true },
+          { "id": "tile", "group": "up", "poly": ["t1", "t2", "t3", "t4"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true },
+          { "id": "f1", "group": "up", "dot": "e1", "ink": "warm", "r": 31 },
+          { "id": "f2", "group": "up", "dot": "e2", "ink": "warm", "r": 31 },
+          { "id": "f3", "group": "up", "dot": "e3", "ink": "warm", "r": 31 },
+          { "id": "f4", "group": "up", "dot": "e4", "ink": "warm", "r": 31 },
+          { "id": "k1", "group": "links", "seg": ["u1", "g1"], "ink": "gold", "w": 8 },
+          { "id": "k2", "group": "links", "seg": ["u2", "g2"], "ink": "gold", "w": 8 },
+          { "id": "k3", "group": "links", "seg": ["u3", "g3"], "ink": "gold", "w": 8 },
+          { "id": "alone", "label": "?", "at": "u4", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "sizeA", "label": "A:\\;3\\times\\cg{4}", "at": "LA", "dir": "c", "ink": "warm", "start": true },
+          { "id": "sizeB", "label": "B:\\;\\cg{3}\\times2", "at": "LB", "dir": "c", "ink": "blue", "start": true },
+          { "id": "none", "label": "\\text{not defined}", "at": "LN", "dir": "c", "ink": "ink" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now let *B* be three by two. The row has four numbers, but the column has only three.",
+          "pause": 0.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$A$ is $3\\times4$ and $B$ is $3\\times2$. Is the product $AB$ defined?" },
+            { "do": "show", "target": "up", "at": "row", "dur": 0.2 },
+            { "do": "turn", "target": "up", "about": "PV", "deg": -90, "at": "row", "dur": 1.4 },
+            { "do": "draw", "target": "links", "at": "column" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One number is left without a partner. Four and three don't match, so the product is not defined.",
+          "pause": 1.5,
+          "do": [
+            { "do": "show", "target": "alone", "at": "without" },
+            { "do": "highlight", "target": "f4", "at": "left", "until": "Four" },
+            { "do": "write", "tex": "3\\times\\cg{4}\\qquad\\cg{3}\\times2", "fresh": true, "at": "Four" },
+            { "do": "show", "target": "none", "at": "not" },
+            { "do": "answer", "tex": "AB\\text{ is not defined}", "at": "not" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.1, 0.35, 10, 8.9],
+        "points": {
+          "AN": [0.55, 2.6], "BN": [0.55, 1.1],
+          "HT": [1.95, 3.7], "HD": [3.8, 3.7],
+          "A11": [1.95, 2.6], "A12": [3.8, 2.6], "A21": [1.95, 1.1], "A22": [3.8, 1.1],
+          "a1": [1.325, 2.1], "a2": [4.425, 2.1], "a3": [4.425, 3.1], "a4": [1.325, 3.1],
+          "b1": [1.325, 0.6], "b2": [4.425, 0.6], "b3": [4.425, 1.6], "b4": [1.325, 1.6],
+          "PT": [3.05, 7.3], "PD": [3.05, 5.45],
+          "S1": [6.4, 8.42], "S2": [9.2, 8.42],
+          "B11": [6.4, 7.3], "B21": [6.4, 5.45], "B12": [9.2, 7.3], "B22": [9.2, 5.45],
+          "c1": [5.9, 4.825], "c2": [6.9, 4.825], "c3": [6.9, 7.925], "c4": [5.9, 7.925],
+          "d1": [8.7, 4.825], "d2": [9.7, 4.825], "d3": [9.7, 7.925], "d4": [8.7, 7.925],
+          "p1": [5.7, 2.05], "p2": [7.1, 2.05], "p3": [7.1, 3.15], "p4": [5.7, 3.15],
+          "q1": [8.5, 2.05], "q2": [9.9, 2.05], "q3": [9.9, 3.15], "q4": [8.5, 3.15],
+          "r1": [5.7, 0.55], "r2": [7.1, 0.55], "r3": [7.1, 1.65], "r4": [5.7, 1.65],
+          "s1": [8.5, 0.55], "s2": [9.9, 0.55], "s3": [9.9, 1.65], "s4": [8.5, 1.65],
+          "T11": [6.4, 3.95], "C12": [9.2, 2.6], "C21": [6.4, 1.1], "C22": [9.2, 1.1],
+          "X1a": [5.575, 7.3], "X1b": [5.575, 5.45],
+          "ta1": [1.325, 2.1], "ta2": [4.425, 2.1], "ta3": [4.425, 3.1], "ta4": [1.325, 3.1], "ta5": [1.95, 2.6], "ta6": [3.8, 2.6],
+          "l1": [4.425, 2.6], "l2": [5.7, 2.6], "v1": [6.4, 4.825], "v2": [6.4, 3.15]
+        },
+        "parts": [
+          { "id": "anaCard", "poly": ["a1", "a2", "a3", "a4"], "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "benCard", "poly": ["b1", "b2", "b3", "b4"], "fill": "warm-fill", "ink": "warm", "w": 3, "start": true },
+          { "id": "shop1Card", "poly": ["c1", "c2", "c3", "c4"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "shop2Card", "poly": ["d1", "d2", "d3", "d4"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true },
+          { "id": "box11", "poly": ["p1", "p2", "p3", "p4"], "fill": "paper", "ink": "accent", "w": 4, "start": true },
+          { "id": "box12", "poly": ["q1", "q2", "q3", "q4"], "fill": "paper", "ink": "accent", "w": 4, "start": true },
+          { "id": "box21", "poly": ["r1", "r2", "r3", "r4"], "fill": "paper", "ink": "accent", "w": 4, "start": true },
+          { "id": "box22", "poly": ["s1", "s2", "s3", "s4"], "fill": "paper", "ink": "accent", "w": 4, "start": true },
+          { "id": "anaLane1", "seg": ["l1", "l2"], "ink": "warm", "w": 7 },
+          { "id": "shop1Lane1", "seg": ["v1", "v2"], "ink": "blue", "w": 7 },
+          { "id": "anaName", "label": "\\text{Ana}", "at": "AN", "dir": "c", "ink": "warm", "start": true },
+          { "id": "benName", "label": "\\text{Ben}", "at": "BN", "dir": "c", "ink": "warm", "start": true },
+          { "id": "headT", "label": "\\text{tacos}", "at": "HT", "dir": "c", "ink": "muted", "start": true },
+          { "id": "headD", "label": "\\text{drinks}", "at": "HD", "dir": "c", "ink": "muted", "start": true },
+          { "id": "n11", "label": "2", "at": "A11", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "n12", "label": "3", "at": "A12", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "n21", "label": "1", "at": "A21", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "n22", "label": "4", "at": "A22", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "priceT", "label": "\\text{tacos}", "at": "PT", "dir": "c", "ink": "muted", "start": true },
+          { "id": "priceD", "label": "\\text{drinks}", "at": "PD", "dir": "c", "ink": "muted", "start": true },
+          { "id": "shop1Name", "label": "\\text{Shop 1}", "at": "S1", "dir": "c", "ink": "blue", "start": true },
+          { "id": "shop2Name", "label": "\\text{Shop 2}", "at": "S2", "dir": "c", "ink": "blue", "start": true },
+          { "id": "m11", "label": "3", "at": "B11", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "m21", "label": "2", "at": "B21", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "m12", "label": "4", "at": "B12", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "m22", "label": "3", "at": "B22", "dir": "c", "size": "l", "ink": "ink", "start": true },
+          { "id": "x1a", "label": "\\times", "at": "X1a", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "x1b", "label": "\\times", "at": "X1b", "dir": "c", "size": "m", "ink": "ink" },
+          { "id": "anaTile", "group": "anaUp", "poly": ["ta1", "ta2", "ta3", "ta4"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true },
+          { "id": "anaT", "group": "anaUp", "label": "2", "at": "ta5", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "anaD", "group": "anaUp", "label": "3", "at": "ta6", "dir": "c", "size": "l", "ink": "warm", "flies": true },
+          { "id": "t11", "label": "12", "at": "T11", "dir": "c", "size": "l", "ink": "accent", "flies": true, "halo": true },
+          { "id": "t12", "label": "17", "at": "C12", "dir": "c", "size": "l", "ink": "accent", "start": true },
+          { "id": "t21", "label": "11", "at": "C21", "dir": "c", "size": "l", "ink": "accent", "start": true },
+          { "id": "t22", "label": "16", "at": "C22", "dir": "c", "size": "l", "ink": "accent", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To multiply two matrices, the inner numbers must match. Then row meets column. Multiply the partners, add them up, and put the answer where they cross.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "The inner numbers must match." },
+            { "do": "text", "text": "Row meets column.", "at": "row" },
+            { "do": "show", "target": "anaUp", "at": "match", "dur": 0.2 },
+            { "do": "move", "points": { "ta1": [1.325, 4.05], "ta2": [4.425, 4.05], "ta3": [4.425, 5.05], "ta4": [1.325, 5.05], "ta5": [1.95, 4.55], "ta6": [3.8, 4.55] }, "at": "match", "dur": 0.9 },
+            { "do": "move", "points": { "ta1": [4.25, 7.925], "ta2": [4.25, 4.825], "ta3": [5.25, 4.825], "ta4": [5.25, 7.925], "ta5": [4.75, 7.3], "ta6": [4.75, 5.45] }, "at": "row", "dur": 1.4 },
+            { "do": "text", "text": "Multiply the partners.", "at": "Multiply", "nth": 2 },
+            { "do": "show", "target": ["x1a", "x1b"], "at": "Multiply", "nth": 2 },
+            { "do": "text", "text": "Add them up.", "at": "add" },
+            { "do": "show", "target": "t11", "at": "add" },
+            { "do": "text", "text": "Put the answer where they cross.", "at": "put" },
+            { "do": "draw", "target": ["anaLane1", "shop1Lane1"], "at": "answer" },
+            { "do": "move", "points": { "T11": [6.4, 2.6] }, "at": "cross", "dur": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

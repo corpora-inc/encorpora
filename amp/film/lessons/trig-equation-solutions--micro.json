@@ -1,0 +1,2449 @@
+{
+  "id": "trig-equation-solutions--micro",
+  "title": "Solve a trigonometric equation",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.62,
+          -1.5,
+          1.62,
+          1.72
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -1.35,
+            0
+          ],
+          "XR": [
+            1.35,
+            0
+          ],
+          "YB": [
+            0,
+            -1.35
+          ],
+          "YT": [
+            0,
+            1.35
+          ],
+          "R": [
+            1,
+            0
+          ],
+          "G": {
+            "on": "c",
+            "deg": 0
+          },
+          "F": {
+            "foot": "G"
+          },
+          "K": {
+            "on": "c",
+            "deg": 0
+          },
+          "M": [
+            -0.5,
+            0
+          ],
+          "LT": [
+            -0.5,
+            1.32
+          ],
+          "LB": [
+            -0.5,
+            -1.32
+          ],
+          "U": {
+            "on": "c",
+            "deg": 120
+          },
+          "L": {
+            "on": "c",
+            "deg": 240
+          },
+          "tag": [
+            0.3,
+            0.5
+          ],
+          "big": [
+            -0.62,
+            0.17
+          ],
+          "h0": {
+            "on": "c",
+            "deg": 0
+          },
+          "h1": {
+            "on": "c",
+            "deg": 10
+          },
+          "h2": {
+            "on": "c",
+            "deg": 20
+          },
+          "h3": {
+            "on": "c",
+            "deg": 30
+          },
+          "h4": {
+            "on": "c",
+            "deg": 40
+          },
+          "h5": {
+            "on": "c",
+            "deg": 50
+          },
+          "h6": {
+            "on": "c",
+            "deg": 60
+          },
+          "h7": {
+            "on": "c",
+            "deg": 70
+          },
+          "h8": {
+            "on": "c",
+            "deg": 80
+          },
+          "h9": {
+            "on": "c",
+            "deg": 90
+          },
+          "h10": {
+            "on": "c",
+            "deg": 100
+          },
+          "h11": {
+            "on": "c",
+            "deg": 110
+          },
+          "h12": {
+            "on": "c",
+            "deg": 120
+          },
+          "h13": {
+            "on": "c",
+            "deg": 130
+          },
+          "h14": {
+            "on": "c",
+            "deg": 140
+          },
+          "h15": {
+            "on": "c",
+            "deg": 150
+          },
+          "h16": {
+            "on": "c",
+            "deg": 160
+          },
+          "h17": {
+            "on": "c",
+            "deg": 170
+          },
+          "h18": {
+            "on": "c",
+            "deg": 180
+          },
+          "a0": {
+            "on": "ring",
+            "deg": 0
+          },
+          "a1": {
+            "on": "ring",
+            "deg": 20
+          },
+          "a2": {
+            "on": "ring",
+            "deg": 40
+          },
+          "a3": {
+            "on": "ring",
+            "deg": 60
+          },
+          "a4": {
+            "on": "ring",
+            "deg": 80
+          },
+          "a5": {
+            "on": "ring",
+            "deg": 100
+          },
+          "a6": {
+            "on": "ring",
+            "deg": 120
+          },
+          "a7": {
+            "on": "ring",
+            "deg": 140
+          },
+          "a8": {
+            "on": "ring",
+            "deg": 160
+          },
+          "a9": {
+            "on": "ring",
+            "deg": 180
+          },
+          "a10": {
+            "on": "ring",
+            "deg": 200
+          },
+          "a11": {
+            "on": "ring",
+            "deg": 220
+          },
+          "a12": {
+            "on": "ring",
+            "deg": 240
+          },
+          "uT": [
+            -0.9,
+            1.08
+          ],
+          "lT": [
+            -0.9,
+            -1.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 0.32,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "axR",
+            "group": "ax",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axL",
+            "group": "ax",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "group": "ax",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "group": "ax",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "fill": "gold-fill",
+            "back": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "top",
+            "curve": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "ink": "accent",
+            "w": 14
+          },
+          {
+            "id": "lineUp",
+            "group": "cut",
+            "vector": [
+              "M",
+              "LT"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lineDown",
+            "group": "cut",
+            "vector": [
+              "M",
+              "LB"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "lineTag",
+            "label": "\\cos\\theta=-\\frac{1}{2}",
+            "at": "LT",
+            "dir": "n",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "waiting",
+            "circle": "L",
+            "r": 0.13,
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "turned",
+            "sweep": "G",
+            "r": 112,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "tex": "\\theta",
+            "size": "l"
+          },
+          {
+            "id": "drop",
+            "seg": [
+              "G",
+              "F"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "bar",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 11
+          },
+          {
+            "id": "spokeG",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "startDot",
+            "dot": "R",
+            "ink": "ink",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "startTag",
+            "label": "\\text{start}",
+            "at": "R",
+            "dir": "se",
+            "size": "s",
+            "ink": "ink"
+          },
+          {
+            "id": "arcU",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "arcF",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "arcBig",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "a9",
+              "a10",
+              "a11",
+              "a12"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "spokeU",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "spokeF",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "spokeL",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "darkU",
+            "dot": "U",
+            "ink": "muted",
+            "r": 15
+          },
+          {
+            "id": "darkL",
+            "dot": "L",
+            "ink": "muted",
+            "r": 15
+          },
+          {
+            "id": "Gdot",
+            "dot": "G",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "Kdot",
+            "dot": "K",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Fdot",
+            "dot": "U",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Ldot",
+            "dot": "L",
+            "ink": "warm",
+            "r": 18
+          },
+          {
+            "id": "tagF",
+            "label": "\\frac{2\\pi}{3}",
+            "at": "tag",
+            "dir": "c",
+            "ink": "gold",
+            "size": "m",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "Utag",
+            "label": "\\frac{2\\pi}{3}",
+            "at": "uT",
+            "dir": "c",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "Ltag",
+            "label": "\\frac{4\\pi}{3}",
+            "at": "lT",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "Udeg",
+            "label": "120^\\circ",
+            "at": "uT",
+            "dir": "c",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "Ldeg",
+            "label": "240^\\circ",
+            "at": "lT",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two cosine theta plus one equals zero. A calculator gives one angle that makes this true. Is it the only one?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "header",
+              "text": "Solve $2\\cos\\theta+1=0$ for $0\\le\\theta<2\\pi$."
+            },
+            {
+              "do": "text",
+              "text": "Which angles $\\theta$ make this true?",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Theta is the angle turned counterclockwise from this start. We want every answer in one full turn, which is two pi.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "turned",
+              "at": "angle",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 75,
+              "at": "angle",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "startTag",
+              "at": "start"
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 360,
+              "at": "full",
+              "dur": 2.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This circle has radius one. Cosine theta is the *x*-coordinate of the point where the turn ends: positive on the right, negative on the left.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "turned"
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 410,
+              "at": "circle",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": [
+                "bar",
+                "drop"
+              ],
+              "at": "cosine"
+            },
+            {
+              "do": "clear",
+              "at": "cosine"
+            },
+            {
+              "do": "text",
+              "text": "$\\cos\\theta$ is the point's $x$-coordinate.",
+              "at": "cosine"
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 510,
+              "at": "negative",
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So get the cosine alone to find that *x*-coordinate. Subtract one from both sides. Divide both sides by two. Cosine theta equals negative one half.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Gdot",
+                "spokeG",
+                "bar",
+                "drop"
+              ],
+              "at": "Subtract"
+            },
+            {
+              "do": "write",
+              "tex": "2\\cos\\theta=-1",
+              "at": "Subtract",
+              "note": "-1"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=-\\frac{1}{2}",
+              "at": "Divide",
+              "note": "\\div 2"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now draw the vertical line where the *x*-coordinate is negative one half. It crosses the circle at two points. Two points, two angles.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "lineUp",
+                "lineDown"
+              ],
+              "at": "vertical",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "lineTag",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": [
+                "darkU",
+                "darkL"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The calculator's inverse cosine gives an angle with that cosine: one hundred twenty degrees, or two pi over three in radians.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos\\theta=-\\frac{1}{2}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\cos^{-1}\\left(-\\tfrac{1}{2}\\right)=120^\\circ",
+              "at": "inverse",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Kdot",
+              "at": "gives",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 120,
+              "at": "gives",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "arcU",
+              "at": "gives",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "spokeU",
+              "at": "degrees"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{2\\pi}{3}",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Utag",
+                "tagF"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But inverse cosine only gives angles from zero to pi, the top half of the circle. How do we find the lower point?",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "draw",
+              "target": "top",
+              "at": "zero",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "waiting",
+              "at": "lower",
+              "dur": 0.7
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold the circle along the horizontal axis.",
+          "pause": 2.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "top"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sheet",
+                "arcF",
+                "spokeF",
+                "Fdot"
+              ],
+              "at": "Fold",
+              "dur": 0.6
+            },
+            {
+              "do": "flip",
+              "target": [
+                "sheet",
+                "arcF",
+                "spokeF",
+                "Fdot",
+                "tagF"
+              ],
+              "over": [
+                "XL",
+                "XR"
+              ],
+              "at": "circle",
+              "dur": 2.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands exactly on the lower point, the partner of the first. The *x*-coordinate did not change, so the cosine is still negative one half, and this angle works too.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "Ldot",
+              "at": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "Ldot",
+              "at": "exactly",
+              "until": "x-coordinate"
+            },
+            {
+              "do": "hide",
+              "target": "waiting",
+              "at": "x-coordinate"
+            },
+            {
+              "do": "highlight",
+              "target": "cut",
+              "at": "x-coordinate",
+              "until": "this"
+            },
+            {
+              "do": "highlight",
+              "target": "Ldot",
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How big is it? The folded angle is two pi over three, but clockwise from the start. Counterclockwise, it is the rest of the full turn: two pi minus two pi over three, which is four pi over three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sheet",
+                "Fdot"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arcF",
+                "tagF"
+              ],
+              "at": "two",
+              "until": "Counterclockwise"
+            },
+            {
+              "do": "show",
+              "target": "spokeL",
+              "at": "Counterclockwise"
+            },
+            {
+              "do": "hide",
+              "target": "spokeF",
+              "at": "Counterclockwise"
+            },
+            {
+              "do": "draw",
+              "target": "arcBig",
+              "at": "Counterclockwise",
+              "dur": 2.2
+            },
+            {
+              "do": "clear",
+              "at": "rest"
+            },
+            {
+              "do": "text",
+              "text": "The partner is $2\\pi-\\theta$.",
+              "at": "rest"
+            },
+            {
+              "do": "write",
+              "tex": "2\\pi-\\frac{2\\pi}{3}=\\frac{4\\pi}{3}",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Ltag",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two answers: two pi over three, and four pi over three. In degrees, one hundred twenty and two hundred forty.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\theta=\\frac{2\\pi}{3},\\ \\frac{4\\pi}{3}",
+              "at": "answers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Kdot",
+                "Utag"
+              ],
+              "at": "two",
+              "nth": 2,
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ldot",
+                "Ltag"
+              ],
+              "at": "four",
+              "until": "degrees"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Utag",
+                "Ltag",
+                "tagF"
+              ],
+              "at": "degrees",
+              "dur": 0.4
+            },
+            {
+              "do": "show",
+              "target": "Udeg",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "Ldeg",
+              "at": "forty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.62,
+          -1.5,
+          1.62,
+          1.72
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -1.35,
+            0
+          ],
+          "XR": [
+            1.35,
+            0
+          ],
+          "YB": [
+            0,
+            -1.35
+          ],
+          "YT": [
+            0,
+            1.35
+          ],
+          "R": [
+            1,
+            0
+          ],
+          "K": {
+            "on": "c",
+            "deg": 0
+          },
+          "J": {
+            "on": "c",
+            "deg": 120
+          },
+          "M": [
+            0,
+            0.8660254
+          ],
+          "LW": [
+            -1.4,
+            0.8660254
+          ],
+          "LE": [
+            1.4,
+            0.8660254
+          ],
+          "U": {
+            "on": "c",
+            "deg": 60
+          },
+          "L": {
+            "on": "c",
+            "deg": 120
+          },
+          "G": {
+            "on": "c",
+            "deg": 0
+          },
+          "GF": {
+            "foot": "G"
+          },
+          "tag": [
+            0.56,
+            0.3
+          ],
+          "half": [
+            0,
+            -0.42
+          ],
+          "h0": {
+            "on": "c",
+            "deg": -90
+          },
+          "h1": {
+            "on": "c",
+            "deg": -80
+          },
+          "h2": {
+            "on": "c",
+            "deg": -70
+          },
+          "h3": {
+            "on": "c",
+            "deg": -60
+          },
+          "h4": {
+            "on": "c",
+            "deg": -50
+          },
+          "h5": {
+            "on": "c",
+            "deg": -40
+          },
+          "h6": {
+            "on": "c",
+            "deg": -30
+          },
+          "h7": {
+            "on": "c",
+            "deg": -20
+          },
+          "h8": {
+            "on": "c",
+            "deg": -10
+          },
+          "h9": {
+            "on": "c",
+            "deg": 0
+          },
+          "h10": {
+            "on": "c",
+            "deg": 10
+          },
+          "h11": {
+            "on": "c",
+            "deg": 20
+          },
+          "h12": {
+            "on": "c",
+            "deg": 30
+          },
+          "h13": {
+            "on": "c",
+            "deg": 40
+          },
+          "h14": {
+            "on": "c",
+            "deg": 50
+          },
+          "h15": {
+            "on": "c",
+            "deg": 60
+          },
+          "h16": {
+            "on": "c",
+            "deg": 70
+          },
+          "h17": {
+            "on": "c",
+            "deg": 80
+          },
+          "h18": {
+            "on": "c",
+            "deg": 90
+          },
+          "a0": {
+            "on": "ring",
+            "deg": 0
+          },
+          "a1": {
+            "on": "ring",
+            "deg": 20
+          },
+          "a2": {
+            "on": "ring",
+            "deg": 40
+          },
+          "a3": {
+            "on": "ring",
+            "deg": 60
+          },
+          "a4": {
+            "on": "ring",
+            "deg": 80
+          },
+          "a5": {
+            "on": "ring",
+            "deg": 100
+          },
+          "a6": {
+            "on": "ring",
+            "deg": 120
+          },
+          "UT": [
+            0.74,
+            1.26
+          ],
+          "LT": [
+            -0.78,
+            1.26
+          ]
+        },
+        "parts": [
+          {
+            "id": "c",
+            "circle": "O",
+            "r": 1,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 0.32,
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "axR",
+            "group": "ax",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axL",
+            "group": "ax",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axT",
+            "group": "ax",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "axB",
+            "group": "ax",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "fill": "gold-fill",
+            "back": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "lineE",
+            "group": "cut",
+            "vector": [
+              "M",
+              "LE"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "lineW",
+            "group": "cut",
+            "vector": [
+              "M",
+              "LW"
+            ],
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "lineTag",
+            "label": "\\sin\\theta=\\frac{\\sqrt{3}}{2}",
+            "at": "YT",
+            "dir": "n",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "height",
+            "seg": [
+              "GF",
+              "G"
+            ],
+            "ink": "violet",
+            "w": 11
+          },
+          {
+            "id": "spokeG",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "startDot",
+            "dot": "R",
+            "ink": "ink",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "Gdot",
+            "dot": "G",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "startTag",
+            "label": "\\text{start}",
+            "at": "R",
+            "dir": "se",
+            "size": "s",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "arcU",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "arcF",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3"
+            ],
+            "ink": "gold",
+            "w": 7
+          },
+          {
+            "id": "arcBig",
+            "curve": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "spokeU",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "spokeF",
+            "seg": [
+              "O",
+              "U"
+            ],
+            "ink": "gold",
+            "w": 5
+          },
+          {
+            "id": "spokeL",
+            "seg": [
+              "O",
+              "L"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "darkU",
+            "dot": "U",
+            "ink": "muted",
+            "r": 15
+          },
+          {
+            "id": "darkL",
+            "dot": "L",
+            "ink": "muted",
+            "r": 15
+          },
+          {
+            "id": "Fdot",
+            "dot": "U",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Kdot",
+            "dot": "K",
+            "ink": "gold",
+            "r": 18
+          },
+          {
+            "id": "Ldot",
+            "dot": "J",
+            "ink": "warm",
+            "r": 18
+          },
+          {
+            "id": "tagF",
+            "label": "\\frac{\\pi}{3}",
+            "at": "tag",
+            "dir": "c",
+            "ink": "gold",
+            "size": "m",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "Utag",
+            "label": "\\frac{\\pi}{3}",
+            "at": "UT",
+            "dir": "c",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "Ltag",
+            "label": "\\frac{2\\pi}{3}",
+            "at": "LT",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a sine equation: two sine theta equals the square root of three. Sine is the point's height, its *y*-coordinate.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Solve $2\\sin\\theta=\\sqrt{3}$ for $0\\le\\theta<2\\pi$."
+            },
+            {
+              "do": "show",
+              "target": "height",
+              "at": "Sine",
+              "nth": 3,
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "G",
+              "deg": 40,
+              "at": "Sine",
+              "dur": 1.6,
+              "nth": 3
+            },
+            {
+              "do": "text",
+              "text": "$\\sin\\theta$ is the point's $y$-coordinate.",
+              "at": "Sine",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Get the sine alone. Divide both sides by two: sine theta equals the square root of three, over two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2\\sin\\theta=\\sqrt{3}",
+              "at": "Get",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{\\sqrt{3}}{2}",
+              "at": "Divide",
+              "note": "\\div 2"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the horizontal line at that height. Again, it crosses the circle at two points.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Gdot",
+                "spokeG",
+                "height"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lineE",
+                "lineW"
+              ],
+              "at": "horizontal",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "lineTag",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": [
+                "darkU",
+                "darkL"
+              ],
+              "at": "crosses"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inverse sine gives sixty degrees, the point on the right. In radians, that is pi over three.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin\\theta=\\frac{\\sqrt{3}}{2}",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\sin^{-1}\\left(\\tfrac{\\sqrt{3}}{2}\\right)=60^\\circ",
+              "at": "sine",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Kdot",
+              "at": "gives",
+              "dur": 0.2
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 60,
+              "at": "gives",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "arcU",
+              "at": "gives",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "spokeU",
+              "at": "degrees"
+            },
+            {
+              "do": "write",
+              "tex": "=\\frac{\\pi}{3}",
+              "at": "pi"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Utag",
+                "tagF"
+              ],
+              "at": "pi"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both points have the same height, so this time fold along the vertical axis, side to side.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "cut",
+              "at": "same",
+              "until": "fold"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sheet",
+                "arcF",
+                "spokeF",
+                "Fdot"
+              ],
+              "at": "this",
+              "dur": 0.5
+            },
+            {
+              "do": "flip",
+              "target": [
+                "sheet",
+                "arcF",
+                "spokeF",
+                "Fdot",
+                "tagF"
+              ],
+              "over": [
+                "YB",
+                "YT"
+              ],
+              "at": "vertical",
+              "dur": 2.4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The partner is pi over three short of a half turn, and a half turn is pi. So its angle is pi minus pi over three, which is two pi over three.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "Ldot",
+              "at": "partner"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "sheet",
+                "Fdot"
+              ],
+              "at": "partner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "arcF",
+                "tagF"
+              ],
+              "at": "pi",
+              "until": "half"
+            },
+            {
+              "do": "show",
+              "target": "spokeL",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "spokeF",
+              "at": "So"
+            },
+            {
+              "do": "draw",
+              "target": "arcBig",
+              "at": "So",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "text",
+              "text": "The partner is $\\pi-\\theta$.",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi-\\frac{\\pi}{3}=\\frac{2\\pi}{3}",
+              "at": "minus",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "Ltag",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two answers: pi over three, and two pi over three.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\theta=\\frac{\\pi}{3},\\ \\frac{2\\pi}{3}",
+              "at": "answers"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Kdot",
+                "Utag"
+              ],
+              "at": "pi",
+              "until": "two",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Ldot",
+                "Ltag"
+              ],
+              "at": "two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What if the problem sets no interval? Every extra full turn lands on the same two points.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Every"
+            },
+            {
+              "do": "header",
+              "text": "Find every solution of $2\\sin\\theta=\\sqrt{3}$.",
+              "at": "Every"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "arcF",
+                "tagF",
+                "arcU",
+                "arcBig",
+                "spokeU",
+                "spokeL"
+              ],
+              "at": "Every"
+            },
+            {
+              "do": "text",
+              "text": "One full turn is $2\\pi$.",
+              "at": "Every"
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 420,
+              "at": "Every",
+              "dur": 3
+            },
+            {
+              "do": "glide",
+              "point": "J",
+              "deg": 480,
+              "at": "Every",
+              "dur": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One turn adds two pi, so *n* turns add two pi *n*, where *n* is any integer. Zero gives the two answers we found. One gives the next two, a full turn later. A negative number turns clockwise.",
+          "pause": 2.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\theta=\\frac{\\pi}{3}+2\\pi n",
+              "at": "add",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\theta=\\frac{2\\pi}{3}+2\\pi n",
+              "at": "add",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "$n$ is any integer.",
+              "at": "integer"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Kdot",
+                "Ldot",
+                "Utag",
+                "Ltag"
+              ],
+              "at": "Zero",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 780,
+              "at": "next",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "J",
+              "deg": 840,
+              "at": "next",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 420,
+              "at": "negative",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "J",
+              "deg": 480,
+              "at": "negative",
+              "dur": 2.6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.75,
+          -2.25,
+          2.75,
+          1.5
+        ],
+        "points": {
+          "P": [
+            -1.4,
+            0
+          ],
+          "Q": [
+            1.4,
+            0
+          ],
+          "PW": [
+            -2.55,
+            0
+          ],
+          "PE": [
+            -0.25,
+            0
+          ],
+          "QS": [
+            1.4,
+            -1.25
+          ],
+          "QN": [
+            1.4,
+            1.25
+          ],
+          "PM": [
+            -1.9,
+            0
+          ],
+          "PT": [
+            -1.9,
+            1.25
+          ],
+          "PB": [
+            -1.9,
+            -1.25
+          ],
+          "QM": [
+            1.4,
+            0.8660254
+          ],
+          "QW": [
+            0.2,
+            0.8660254
+          ],
+          "QE": [
+            2.6,
+            0.8660254
+          ],
+          "PC": [
+            -1.4,
+            -1.3
+          ],
+          "QC": [
+            1.4,
+            -1.3
+          ],
+          "PU": {
+            "on": "p",
+            "deg": 120
+          },
+          "PL": {
+            "on": "p",
+            "deg": 240
+          },
+          "QU": {
+            "on": "q",
+            "deg": 60
+          },
+          "QL": {
+            "on": "q",
+            "deg": 120
+          },
+          "h0": {
+            "on": "p",
+            "deg": 0
+          },
+          "h1": {
+            "on": "p",
+            "deg": 10
+          },
+          "h2": {
+            "on": "p",
+            "deg": 20
+          },
+          "h3": {
+            "on": "p",
+            "deg": 30
+          },
+          "h4": {
+            "on": "p",
+            "deg": 40
+          },
+          "h5": {
+            "on": "p",
+            "deg": 50
+          },
+          "h6": {
+            "on": "p",
+            "deg": 60
+          },
+          "h7": {
+            "on": "p",
+            "deg": 70
+          },
+          "h8": {
+            "on": "p",
+            "deg": 80
+          },
+          "h9": {
+            "on": "p",
+            "deg": 90
+          },
+          "h10": {
+            "on": "p",
+            "deg": 100
+          },
+          "h11": {
+            "on": "p",
+            "deg": 110
+          },
+          "h12": {
+            "on": "p",
+            "deg": 120
+          },
+          "h13": {
+            "on": "p",
+            "deg": 130
+          },
+          "h14": {
+            "on": "p",
+            "deg": 140
+          },
+          "h15": {
+            "on": "p",
+            "deg": 150
+          },
+          "h16": {
+            "on": "p",
+            "deg": 160
+          },
+          "h17": {
+            "on": "p",
+            "deg": 170
+          },
+          "h18": {
+            "on": "p",
+            "deg": 180
+          },
+          "k0": {
+            "on": "q",
+            "deg": -90
+          },
+          "k1": {
+            "on": "q",
+            "deg": -80
+          },
+          "k2": {
+            "on": "q",
+            "deg": -70
+          },
+          "k3": {
+            "on": "q",
+            "deg": -60
+          },
+          "k4": {
+            "on": "q",
+            "deg": -50
+          },
+          "k5": {
+            "on": "q",
+            "deg": -40
+          },
+          "k6": {
+            "on": "q",
+            "deg": -30
+          },
+          "k7": {
+            "on": "q",
+            "deg": -20
+          },
+          "k8": {
+            "on": "q",
+            "deg": -10
+          },
+          "k9": {
+            "on": "q",
+            "deg": 0
+          },
+          "k10": {
+            "on": "q",
+            "deg": 10
+          },
+          "k11": {
+            "on": "q",
+            "deg": 20
+          },
+          "k12": {
+            "on": "q",
+            "deg": 30
+          },
+          "k13": {
+            "on": "q",
+            "deg": 40
+          },
+          "k14": {
+            "on": "q",
+            "deg": 50
+          },
+          "k15": {
+            "on": "q",
+            "deg": 60
+          },
+          "k16": {
+            "on": "q",
+            "deg": 70
+          },
+          "k17": {
+            "on": "q",
+            "deg": 80
+          },
+          "k18": {
+            "on": "q",
+            "deg": 90
+          },
+          "PF": [
+            -1.4,
+            -1.98
+          ],
+          "QF": [
+            1.4,
+            -1.98
+          ]
+        },
+        "parts": [
+          {
+            "id": "p",
+            "circle": "P",
+            "r": 1,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "q",
+            "circle": "Q",
+            "r": 1,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pAxis",
+            "seg": [
+              "PW",
+              "PE"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "qAxis",
+            "seg": [
+              "QS",
+              "QN"
+            ],
+            "ink": "muted",
+            "w": 4,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "pSheet",
+            "poly": [
+              "h0",
+              "h1",
+              "h2",
+              "h3",
+              "h4",
+              "h5",
+              "h6",
+              "h7",
+              "h8",
+              "h9",
+              "h10",
+              "h11",
+              "h12",
+              "h13",
+              "h14",
+              "h15",
+              "h16",
+              "h17",
+              "h18"
+            ],
+            "fill": "gold-fill",
+            "back": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "qSheet",
+            "poly": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12",
+              "k13",
+              "k14",
+              "k15",
+              "k16",
+              "k17",
+              "k18"
+            ],
+            "fill": "gold-fill",
+            "back": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "solid": true,
+            "sheer": true
+          },
+          {
+            "id": "pUp",
+            "vector": [
+              "PM",
+              "PT"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pDown",
+            "vector": [
+              "PM",
+              "PB"
+            ],
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "qE",
+            "vector": [
+              "QM",
+              "QE"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "qW",
+            "vector": [
+              "QM",
+              "QW"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "pU",
+            "dot": "PU",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "qU",
+            "dot": "QU",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "pF",
+            "dot": "PU",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "qF",
+            "dot": "QU",
+            "ink": "gold",
+            "r": 16
+          },
+          {
+            "id": "pL",
+            "dot": "PL",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "qL",
+            "dot": "QL",
+            "ink": "warm",
+            "r": 16
+          },
+          {
+            "id": "pName",
+            "label": "\\text{cosine}",
+            "at": "PC",
+            "dir": "s",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "qName",
+            "label": "\\text{sine}",
+            "at": "QC",
+            "dir": "s",
+            "ink": "violet",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "pForm",
+            "label": "\\theta,\\ \\ 2\\pi-\\theta",
+            "at": "PF",
+            "dir": "c",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "qForm",
+            "label": "\\theta,\\ \\ \\pi-\\theta",
+            "at": "QF",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So, get the cosine or sine alone. Use the inverse function to find one angle, theta. Then fold the circle to find its partner.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Solve a trigonometric equation"
+            },
+            {
+              "do": "text",
+              "text": "1. Get the cosine or sine alone.",
+              "at": "get"
+            },
+            {
+              "do": "text",
+              "text": "2. Find $\\theta$ with the inverse.",
+              "at": "inverse"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pU",
+                "qU"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "text",
+              "text": "3. Fold to find its partner.",
+              "at": "fold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For cosine, fold top to bottom: the partner is two pi minus theta. For sine, fold side to side: the partner is pi minus theta.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "pSheet",
+                "pF"
+              ],
+              "at": "cosine",
+              "dur": 0.4
+            },
+            {
+              "do": "flip",
+              "target": [
+                "pSheet",
+                "pF"
+              ],
+              "over": [
+                "PW",
+                "PE"
+              ],
+              "at": "top",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "pL",
+              "at": "partner"
+            },
+            {
+              "do": "show",
+              "target": "pForm",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qSheet",
+                "qF"
+              ],
+              "at": "sine",
+              "dur": 0.4
+            },
+            {
+              "do": "flip",
+              "target": [
+                "qSheet",
+                "qF"
+              ],
+              "over": [
+                "QS",
+                "QN"
+              ],
+              "at": "side",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "qL",
+              "at": "partner",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "qForm",
+              "at": "pi",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then add or subtract full turns to get every answer the problem asks for.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "text",
+              "text": "4. Add or subtract $2\\pi$ as needed.",
+              "at": "add"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pU",
+                "pL",
+                "qU",
+                "qL"
+              ],
+              "at": "every"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

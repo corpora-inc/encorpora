@@ -1,0 +1,358 @@
+{
+  "id": "triangle-circle-centers--micro",
+  "title": "Find the center of a triangle's circle",
+  "cast": {"teacher": {}},
+  "shots": [
+    {
+      "figure": {
+        "view": [-6.1, -6.2, 7.7, 7.0],
+        "points": {
+          "A": [-4, -3], "B": [4, -3], "C": [-1.4, 4.8],
+          "O": [0, 0], "P1": [0, 1], "P": [1.2, 0.4],
+          "WA": [4.6, -4.8], "WB": [4.6, 3.2], "WC": [-3.2, -2.2],
+          "M": {"mid": ["A", "B"]}, "K": {"mid": ["A", "C"]},
+          "l1": [0, -5.7], "l2": [0, 6.2],
+          "m1": [-5.692, 1.8973], "m2": [5.692, -1.8973],
+
+          "ha1": {"along": ["A", "WA"], "t": 0.149896}, "ha2": {"along": ["A", "WA"], "t": 0.266846}, "ha3": {"along": ["A", "WA"], "t": 0.366025}, "ha4": {"along": ["A", "WA"], "t": 0.456256}, "ha5": {"along": ["A", "WA"], "t": 0.543744}, "ha6": {"along": ["A", "WA"], "t": 0.633975}, "ha7": {"along": ["A", "WA"], "t": 0.733154}, "ha8": {"along": ["A", "WA"], "t": 0.850104},
+          "ha10": {"along": ["WA", "a18"], "t": 0.149896}, "ha11": {"along": ["WA", "a18"], "t": 0.266846}, "ha12": {"along": ["WA", "a18"], "t": 0.366025}, "ha13": {"along": ["WA", "a18"], "t": 0.456256}, "ha14": {"along": ["WA", "a18"], "t": 0.543744}, "ha15": {"along": ["WA", "a18"], "t": 0.633975}, "ha16": {"along": ["WA", "a18"], "t": 0.733154}, "ha17": {"along": ["WA", "a18"], "t": 0.850104},
+          "a1": {"along": ["P", "ha1"], "t": 1.158456}, "a2": {"along": ["P", "ha2"], "t": 1.281713}, "a3": {"along": ["P", "ha3"], "t": 1.366025}, "a4": {"along": ["P", "ha4"], "t": 1.408832}, "a5": {"along": ["P", "ha5"], "t": 1.408832}, "a6": {"along": ["P", "ha6"], "t": 1.366025}, "a7": {"along": ["P", "ha7"], "t": 1.281713}, "a8": {"along": ["P", "ha8"], "t": 1.158456},
+          "a10": {"along": ["P", "ha10"], "t": 1.158456}, "a11": {"along": ["P", "ha11"], "t": 1.281713}, "a12": {"along": ["P", "ha12"], "t": 1.366025}, "a13": {"along": ["P", "ha13"], "t": 1.408832}, "a14": {"along": ["P", "ha14"], "t": 1.408832}, "a15": {"along": ["P", "ha15"], "t": 1.366025}, "a16": {"along": ["P", "ha16"], "t": 1.281713}, "a17": {"along": ["P", "ha17"], "t": 1.158456},
+          "a18": {"along": ["A", "P"], "t": 2}, "a19": {"along": ["a1", "P"], "t": 2}, "a20": {"along": ["a2", "P"], "t": 2}, "a21": {"along": ["a3", "P"], "t": 2}, "a22": {"along": ["a4", "P"], "t": 2}, "a23": {"along": ["a5", "P"], "t": 2}, "a24": {"along": ["a6", "P"], "t": 2}, "a25": {"along": ["a7", "P"], "t": 2}, "a26": {"along": ["a8", "P"], "t": 2}, "a27": {"along": ["WA", "P"], "t": 2}, "a28": {"along": ["a10", "P"], "t": 2}, "a29": {"along": ["a11", "P"], "t": 2}, "a30": {"along": ["a12", "P"], "t": 2}, "a31": {"along": ["a13", "P"], "t": 2}, "a32": {"along": ["a14", "P"], "t": 2}, "a33": {"along": ["a15", "P"], "t": 2}, "a34": {"along": ["a16", "P"], "t": 2}, "a35": {"along": ["a17", "P"], "t": 2},
+
+          "hb1": {"along": ["B", "WB"], "t": 0.149896}, "hb2": {"along": ["B", "WB"], "t": 0.266846}, "hb3": {"along": ["B", "WB"], "t": 0.366025}, "hb4": {"along": ["B", "WB"], "t": 0.456256}, "hb5": {"along": ["B", "WB"], "t": 0.543744}, "hb6": {"along": ["B", "WB"], "t": 0.633975}, "hb7": {"along": ["B", "WB"], "t": 0.733154}, "hb8": {"along": ["B", "WB"], "t": 0.850104},
+          "hb10": {"along": ["WB", "b18"], "t": 0.149896}, "hb11": {"along": ["WB", "b18"], "t": 0.266846}, "hb12": {"along": ["WB", "b18"], "t": 0.366025}, "hb13": {"along": ["WB", "b18"], "t": 0.456256}, "hb14": {"along": ["WB", "b18"], "t": 0.543744}, "hb15": {"along": ["WB", "b18"], "t": 0.633975}, "hb16": {"along": ["WB", "b18"], "t": 0.733154}, "hb17": {"along": ["WB", "b18"], "t": 0.850104},
+          "b1": {"along": ["P", "hb1"], "t": 1.158456}, "b2": {"along": ["P", "hb2"], "t": 1.281713}, "b3": {"along": ["P", "hb3"], "t": 1.366025}, "b4": {"along": ["P", "hb4"], "t": 1.408832}, "b5": {"along": ["P", "hb5"], "t": 1.408832}, "b6": {"along": ["P", "hb6"], "t": 1.366025}, "b7": {"along": ["P", "hb7"], "t": 1.281713}, "b8": {"along": ["P", "hb8"], "t": 1.158456},
+          "b10": {"along": ["P", "hb10"], "t": 1.158456}, "b11": {"along": ["P", "hb11"], "t": 1.281713}, "b12": {"along": ["P", "hb12"], "t": 1.366025}, "b13": {"along": ["P", "hb13"], "t": 1.408832}, "b14": {"along": ["P", "hb14"], "t": 1.408832}, "b15": {"along": ["P", "hb15"], "t": 1.366025}, "b16": {"along": ["P", "hb16"], "t": 1.281713}, "b17": {"along": ["P", "hb17"], "t": 1.158456},
+          "b18": {"along": ["B", "P"], "t": 2}, "b19": {"along": ["b1", "P"], "t": 2}, "b20": {"along": ["b2", "P"], "t": 2}, "b21": {"along": ["b3", "P"], "t": 2}, "b22": {"along": ["b4", "P"], "t": 2}, "b23": {"along": ["b5", "P"], "t": 2}, "b24": {"along": ["b6", "P"], "t": 2}, "b25": {"along": ["b7", "P"], "t": 2}, "b26": {"along": ["b8", "P"], "t": 2}, "b27": {"along": ["WB", "P"], "t": 2}, "b28": {"along": ["b10", "P"], "t": 2}, "b29": {"along": ["b11", "P"], "t": 2}, "b30": {"along": ["b12", "P"], "t": 2}, "b31": {"along": ["b13", "P"], "t": 2}, "b32": {"along": ["b14", "P"], "t": 2}, "b33": {"along": ["b15", "P"], "t": 2}, "b34": {"along": ["b16", "P"], "t": 2}, "b35": {"along": ["b17", "P"], "t": 2},
+
+          "hc1": {"along": ["C", "WC"], "t": 0.149896}, "hc2": {"along": ["C", "WC"], "t": 0.266846}, "hc3": {"along": ["C", "WC"], "t": 0.366025}, "hc4": {"along": ["C", "WC"], "t": 0.456256}, "hc5": {"along": ["C", "WC"], "t": 0.543744}, "hc6": {"along": ["C", "WC"], "t": 0.633975}, "hc7": {"along": ["C", "WC"], "t": 0.733154}, "hc8": {"along": ["C", "WC"], "t": 0.850104},
+          "hc10": {"along": ["WC", "c18"], "t": 0.149896}, "hc11": {"along": ["WC", "c18"], "t": 0.266846}, "hc12": {"along": ["WC", "c18"], "t": 0.366025}, "hc13": {"along": ["WC", "c18"], "t": 0.456256}, "hc14": {"along": ["WC", "c18"], "t": 0.543744}, "hc15": {"along": ["WC", "c18"], "t": 0.633975}, "hc16": {"along": ["WC", "c18"], "t": 0.733154}, "hc17": {"along": ["WC", "c18"], "t": 0.850104},
+          "c1": {"along": ["P", "hc1"], "t": 1.158456}, "c2": {"along": ["P", "hc2"], "t": 1.281713}, "c3": {"along": ["P", "hc3"], "t": 1.366025}, "c4": {"along": ["P", "hc4"], "t": 1.408832}, "c5": {"along": ["P", "hc5"], "t": 1.408832}, "c6": {"along": ["P", "hc6"], "t": 1.366025}, "c7": {"along": ["P", "hc7"], "t": 1.281713}, "c8": {"along": ["P", "hc8"], "t": 1.158456},
+          "c10": {"along": ["P", "hc10"], "t": 1.158456}, "c11": {"along": ["P", "hc11"], "t": 1.281713}, "c12": {"along": ["P", "hc12"], "t": 1.366025}, "c13": {"along": ["P", "hc13"], "t": 1.408832}, "c14": {"along": ["P", "hc14"], "t": 1.408832}, "c15": {"along": ["P", "hc15"], "t": 1.366025}, "c16": {"along": ["P", "hc16"], "t": 1.281713}, "c17": {"along": ["P", "hc17"], "t": 1.158456},
+          "c18": {"along": ["C", "P"], "t": 2}, "c19": {"along": ["c1", "P"], "t": 2}, "c20": {"along": ["c2", "P"], "t": 2}, "c21": {"along": ["c3", "P"], "t": 2}, "c22": {"along": ["c4", "P"], "t": 2}, "c23": {"along": ["c5", "P"], "t": 2}, "c24": {"along": ["c6", "P"], "t": 2}, "c25": {"along": ["c7", "P"], "t": 2}, "c26": {"along": ["c8", "P"], "t": 2}, "c27": {"along": ["WC", "P"], "t": 2}, "c28": {"along": ["c10", "P"], "t": 2}, "c29": {"along": ["c11", "P"], "t": 2}, "c30": {"along": ["c12", "P"], "t": 2}, "c31": {"along": ["c13", "P"], "t": 2}, "c32": {"along": ["c14", "P"], "t": 2}, "c33": {"along": ["c15", "P"], "t": 2}, "c34": {"along": ["c16", "P"], "t": 2}, "c35": {"along": ["c17", "P"], "t": 2}
+        },
+        "parts": [
+          {"id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "ink", "w": 6, "start": true},
+          {"id": "half", "poly": ["P1", "M", "A"], "fill": "blue-fill", "back": "blue-fill", "ink": "blue", "w": 5},
+          {"id": "ringA", "curve": ["A", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "WA", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19", "a20", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a29", "a30", "a31", "a32", "a33", "a34", "a35", "A"],"ink": "blue", "w": 5, "group": "rings"},
+          {"id": "ringB", "curve": ["B", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "WB", "b10", "b11", "b12", "b13", "b14", "b15", "b16", "b17", "b18", "b19", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b29", "b30", "b31", "b32", "b33", "b34", "b35", "B"],"ink": "violet", "w": 5, "group": "rings"},
+          {"id": "ringC", "curve": ["C", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "WC", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "c21", "c22", "c23", "c24", "c25", "c26", "c27", "c28", "c29", "c30", "c31", "c32", "c33", "c34", "c35", "C"],"ink": "warm", "w": 5, "group": "rings"},
+          {"id": "circ", "circle": "O", "r": 5, "ink": "accent", "w": 9},
+          {"id": "ab1", "vector": ["l1", "l2"], "ink": "ink", "w": 5, "group": "bisAB"},
+          {"id": "ab2", "vector": ["l2", "l1"], "ink": "ink", "w": 5, "group": "bisAB"},
+          {"id": "bc1", "vector": ["m1", "m2"], "ink": "ink", "w": 5, "group": "bisBC"},
+          {"id": "bc2", "vector": ["m2", "m1"], "ink": "ink", "w": 5, "group": "bisBC"},
+          {"id": "tM", "seg": ["A", "B"], "ink": "ink", "w": 6, "ticks": 1, "tickAt": [0.25, 0.75], "group": "markAB"},
+          {"id": "sqM", "angle": ["B", "M", "l2"], "right": true, "fill": "paper", "ink": "ink", "r": 44, "group": "markAB"},
+          {"id": "tK", "seg": ["A", "C"], "ink": "ink", "w": 6, "ticks": 2, "tickAt": [0.25, 0.75], "group": "markAC"},
+          {"id": "sqK", "angle": ["C", "K", "m1"], "right": true, "fill": "paper", "ink": "ink", "r": 44, "group": "markAC"},
+          {"id": "sA", "seg": ["P", "A"], "ink": "blue", "w": 7, "group": "spokes"},
+          {"id": "sB", "seg": ["P", "B"], "ink": "violet", "w": 7, "group": "spokes"},
+          {"id": "sC", "seg": ["P", "C"], "ink": "warm", "w": 7, "group": "spokes"},
+          {"id": "dA", "dot": "A", "r": 11, "start": true, "group": "corners"},
+          {"id": "dB", "dot": "B", "r": 11, "start": true, "group": "corners"},
+          {"id": "dC", "dot": "C", "r": 11, "start": true, "group": "corners"},
+          {"id": "dP", "dot": "P", "ink": "ink", "r": 13},
+          {"id": "dO", "dot": "O", "ink": "accent", "r": 15},
+          {"id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true},
+          {"id": "nB", "label": "B", "at": "B", "dir": "se", "size": "l", "halo": true, "start": true},
+          {"id": "nC", "label": "C", "at": "C", "dir": "w", "far": 0.8, "size": "l", "halo": true, "start": true},
+          {"id": "nO", "label": "\\text{circumcenter}", "at": "O", "dir": "s", "size": "m", "halo": true, "ink": "accent"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every triangle has one circle that passes through all three of its corners. It is called the circumcircle, and its center is the circumcenter.",
+          "pause": 0.6,
+          "do": [
+            {"do": "problem", "id": "q1", "text": "Which construction finds the circumcenter, the center of the circle through $A$, $B$ and $C$?"},
+            {"do": "draw", "target": "circ", "at": "circle", "dur": 2.2},
+            {"do": "highlight", "target": "corners", "at": "corners", "until": "called"},
+            {"do": "show", "target": "dO", "at": "center"},
+            {"do": "show", "target": "nO", "at": "circumcenter"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our problem gives only the triangle, and asks how to find that center.",
+          "pause": 0.4,
+          "do": [
+            {"do": "hide", "target": ["circ", "dO", "nO"], "at": "only"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let's guess a point. Measure to each corner, and draw a circle at each distance. Three different distances, three different circles.",
+          "pause": 0.6,
+          "do": [
+            {"do": "show", "target": "dP", "at": "point"},
+            {"do": "draw", "target": "spokes", "at": "Measure", "dur": 1.2},
+            {"do": "draw", "target": "rings", "at": "circle", "dur": 2},
+            {"do": "highlight", "target": "spokes", "at": "distances", "until": "circles"},
+            {"do": "highlight", "target": "rings", "at": "circles"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To get one circle, the center must be equally far from *A*, *B* and *C*.",
+          "pause": 0.6,
+          "do": [
+            {"do": "text", "text": "The center must be equally far from $A$, $B$ and $C$.", "at": "center"},
+            {"do": "highlight", "target": "spokes", "at": "equally"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match two corners first. This line crosses side *A* *B* at its midpoint, at a right angle. It is the perpendicular bisector of that side.",
+          "pause": 0.4,
+          "do": [
+            {"do": "highlight", "target": ["dA", "dB"], "at": "two", "until": "This"},
+            {"do": "draw", "target": "bisAB", "at": "line", "dur": 1.4},
+            {"do": "show", "target": "markAB", "at": "midpoint"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide our point onto it, and two circles become one.",
+          "pause": 0.8,
+          "do": [
+            {"do": "move", "points": {"P": [0, 1], "WA": [4, -3], "WB": [4, 5], "WC": [-3.8, -0.4]}, "at": "Slide", "dur": 2.4}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? Fold along the line, and *A* lands exactly on *B*. So every point on the line is equally far from *A* and *B*.",
+          "pause": 0.5,
+          "do": [
+            {"do": "show", "target": "half", "at": "Why"},
+            {"do": "flip", "target": "half", "over": ["l1", "l2"], "at": "Fold", "dur": 2},
+            {"do": "highlight", "target": ["sA", "sB"], "at": "equally"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *A* *C* has a perpendicular bisector too. Every point on that line is equally far from *A* and *C*.",
+          "pause": 0.3,
+          "do": [
+            {"do": "hide", "target": "half"},
+            {"do": "draw", "target": "bisBC", "at": "perpendicular", "dur": 1.4},
+            {"do": "show", "target": "markAC", "at": "bisector"},
+            {"do": "highlight", "target": ["dA", "dC"], "at": "equally"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide to where the two lines cross.",
+          "pause": 1.6,
+          "do": [
+            {"do": "move", "points": {"P": [0, 0], "WA": [3, -4], "WB": [3, 4], "WC": [-4.8, -1.4]}, "at": "slide", "dur": 3.4}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All three distances are equal. Three circles have become one, through every corner.",
+          "pause": 1.2,
+          "do": [
+            {"do": "highlight", "target": "spokes", "at": "distances", "until": "Three", "untilNth": 2},
+            {"do": "draw", "target": "circ", "at": "one", "dur": 1.8},
+            {"do": "show", "target": "dO", "at": "one"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So construct the perpendicular bisectors of two sides. They meet at the circumcenter.",
+          "pause": 2.2,
+          "do": [
+            {"do": "answer", "tex": "\\text{Perpendicular bisectors of two sides}", "at": "perpendicular"},
+            {"do": "highlight", "target": ["bisAB", "bisBC"], "at": "bisectors", "until": "They"},
+            {"do": "highlight", "target": "dO", "at": "meet"}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-5.4, -4.4, 5.4, 6.0],
+        "points": {
+          "A": [-4, -3], "B": [4, -3], "C": [-1.4, 4.8],
+          "I": [-0.6324, -0.5728], "P": [-1.2, 0.9],
+          "F1": [-1.2, -3], "F2": [-2.55, 1.35], "F3": [0.49, 2.07],
+          "T1": [-0.6324, -3], "T2": [-2.9351, 0.1949], "T3": [1.3632, 0.8087],
+          "rb": [-3.875, 1.126], "rc": [-0.1565, -3.904]
+        },
+        "parts": [
+          {"id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "ink", "w": 6, "start": true},
+          {"id": "b1", "angle": ["C", "B", "I"], "fill": "blue-fill", "ink": "blue", "r": 105, "group": "halvesB"},
+          {"id": "b2", "angle": ["I", "B", "A"], "fill": "blue-fill", "ink": "blue", "r": 105, "group": "halvesB"},
+          {"id": "c1", "angle": ["A", "C", "I"], "fill": "violet-fill", "ink": "violet", "r": 105, "group": "halvesC"},
+          {"id": "c2", "angle": ["I", "C", "B"], "fill": "violet-fill", "ink": "violet", "r": 105, "group": "halvesC"},
+          {"id": "inc", "circle": "I", "r": 2.4272, "ink": "accent", "w": 9},
+          {"id": "ray1", "vector": ["B", "rb"], "ink": "ink", "w": 5},
+          {"id": "ray2", "vector": ["C", "rc"], "ink": "ink", "w": 5},
+          {"id": "q1", "angle": ["P", "F1", "B"], "right": true, "fill": "paper", "ink": "blue", "r": 38, "group": "squares"},
+          {"id": "q2", "angle": ["P", "F2", "C"], "right": true, "fill": "paper", "ink": "violet", "r": 38, "group": "squares"},
+          {"id": "q3", "angle": ["P", "F3", "C"], "right": true, "fill": "paper", "ink": "warm", "r": 38, "group": "squares"},
+          {"id": "s1", "seg": ["P", "F1"], "ink": "blue", "w": 7, "group": "spokes"},
+          {"id": "s2", "seg": ["P", "F2"], "ink": "violet", "w": 7, "group": "spokes"},
+          {"id": "s3", "seg": ["P", "F3"], "ink": "warm", "w": 7, "group": "spokes"},
+          {"id": "t1", "dot": "T1", "ink": "accent", "r": 12, "group": "touch"},
+          {"id": "t2", "dot": "T2", "ink": "accent", "r": 12, "group": "touch"},
+          {"id": "t3", "dot": "T3", "ink": "accent", "r": 12, "group": "touch"},
+          {"id": "dA", "dot": "A", "r": 11, "start": true},
+          {"id": "dB", "dot": "B", "r": 11, "start": true},
+          {"id": "dC", "dot": "C", "r": 11, "start": true},
+          {"id": "dP", "dot": "P", "ink": "ink", "r": 13},
+          {"id": "dI", "dot": "I", "ink": "accent", "r": 15},
+          {"id": "nI", "label": "\\text{incenter}", "at": "I", "dir": "s", "size": "m", "halo": true, "ink": "accent"},
+          {"id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true},
+          {"id": "nB", "label": "B", "at": "B", "dir": "se", "size": "l", "halo": true, "start": true},
+          {"id": "nC", "label": "C", "at": "C", "dir": "n", "size": "l", "halo": true, "start": true}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different circle: the one inside, that just touches all three sides. It is the incircle, and its center is the incenter.",
+          "pause": 0.6,
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "id": "q2", "text": "Which construction finds the incenter, the center of the circle touching all three sides?"},
+            {"do": "draw", "target": "inc", "at": "circle", "dur": 2},
+            {"do": "show", "target": "touch", "at": "touches"},
+            {"do": "show", "target": "dI", "at": "center"},
+            {"do": "show", "target": "nI", "at": "incenter"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same idea, but now we measure to the sides. The shortest way to a side meets it at a right angle.",
+          "pause": 0.6,
+          "do": [
+            {"do": "hide", "target": ["inc", "touch", "dI", "nI"], "at": "Same"},
+            {"do": "show", "target": "dP", "at": "measure"},
+            {"do": "draw", "target": "spokes", "at": "sides", "dur": 1.2},
+            {"do": "text", "text": "The center must be equally far from all three sides.", "at": "sides"},
+            {"do": "show", "target": "squares", "at": "right"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match two sides first. This ray cuts angle *B* in half. It is the angle bisector. From any point on it, the distances to those two sides are equal, because folding along the ray puts one side on the other.",
+          "pause": 0.6,
+          "do": [
+            {"do": "draw", "target": "ray1", "at": "ray", "dur": 1.2},
+            {"do": "show", "target": "halvesB", "at": "half"},
+            {"do": "move", "points": {"P": [1.2206, -1.5437], "F1": [1.2206, -3], "F2": [-3.041, -0.1231], "F3": [2.4179, -0.7148]}, "at": "point", "dur": 2.2},
+            {"do": "highlight", "target": ["s1", "s3"], "at": "equal"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bisect angle *C* too, and slide to where the rays cross.",
+          "pause": 1.4,
+          "do": [
+            {"do": "draw", "target": "ray2", "at": "Bisect", "dur": 1.2},
+            {"do": "show", "target": "halvesC", "at": "C"},
+            {"do": "move", "points": {"P": "I", "F1": "T1", "F2": "T2", "F3": "T3"}, "at": "slide", "dur": 3}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three equal distances, so one circle touches every side.",
+          "pause": 1,
+          "do": [
+            {"do": "highlight", "target": "spokes", "at": "equal", "until": "one"},
+            {"do": "draw", "target": "inc", "at": "circle", "dur": 1.6},
+            {"do": "show", "target": ["touch", "dI"], "at": "touches"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So for this circle, construct the bisectors of two angles. They meet at the incenter.",
+          "pause": 2.2,
+          "do": [
+            {"do": "answer", "tex": "\\text{Bisectors of two angles}", "at": "bisectors"},
+            {"do": "highlight", "target": ["ray1", "ray2"], "at": "bisectors", "until": "They"},
+            {"do": "highlight", "target": "dI", "at": "meet"}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-6.0, -5.9, 6.0, 6.3],
+        "points": {
+          "A": [-4, -3], "B": [4, -3], "C": [-1.4, 4.8],
+          "O": [0, 0], "I": [-0.6324, -0.5728],
+          "T1": [-0.6324, -3], "T2": [-2.9351, 0.1949], "T3": [1.3632, 0.8087]
+        },
+        "parts": [
+          {"id": "tri", "poly": ["A", "B", "C"], "fill": "gold-fill", "ink": "ink", "w": 6, "start": true},
+          {"id": "inc", "circle": "I", "r": 2.4272, "ink": "warm", "fill": "warm-fill", "w": 8, "start": true},
+          {"id": "circ", "circle": "O", "r": 5, "ink": "blue", "w": 8, "start": true},
+          {"id": "i1", "seg": ["I", "T1"], "ink": "warm", "w": 6, "group": "toSides"},
+          {"id": "i2", "seg": ["I", "T2"], "ink": "warm", "w": 6, "group": "toSides"},
+          {"id": "i3", "seg": ["I", "T3"], "ink": "warm", "w": 6, "group": "toSides"},
+          {"id": "t1", "dot": "T1", "ink": "warm", "r": 11, "group": "toSides"},
+          {"id": "t2", "dot": "T2", "ink": "warm", "r": 11, "group": "toSides"},
+          {"id": "t3", "dot": "T3", "ink": "warm", "r": 11, "group": "toSides"},
+          {"id": "dI", "dot": "I", "ink": "warm", "r": 14, "group": "toSides"},
+          {"id": "o1", "seg": ["O", "A"], "ink": "blue", "w": 6, "group": "toCorners"},
+          {"id": "o2", "seg": ["O", "B"], "ink": "blue", "w": 6, "group": "toCorners"},
+          {"id": "o3", "seg": ["O", "C"], "ink": "blue", "w": 6, "group": "toCorners"},
+          {"id": "dO", "dot": "O", "ink": "blue", "r": 14, "group": "toCorners"},
+          {"id": "dA", "dot": "A", "r": 11, "start": true},
+          {"id": "dB", "dot": "B", "r": 11, "start": true},
+          {"id": "dC", "dot": "C", "r": 11, "start": true},
+          {"id": "nA", "label": "A", "at": "A", "dir": "sw", "size": "l", "halo": true, "start": true},
+          {"id": "nB", "label": "B", "at": "B", "dir": "se", "size": "l", "halo": true, "start": true},
+          {"id": "nC", "label": "C", "at": "C", "dir": "n", "size": "l", "halo": true, "start": true}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To remember which is which, many students say: Are Bringing In Peanut Butter Cookies.",
+          "pause": 0.5,
+          "do": [
+            {"do": "clear"},
+            {"do": "text", "text": "Are Bringing In Peanut Butter Cookies"},
+            {"do": "highlight", "target": "inc", "at": "Bringing", "until": "Peanut"},
+            {"do": "highlight", "target": "circ", "at": "Peanut"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The first letters tell you. Angle Bisectors, Incenter.",
+          "pause": 0.9,
+          "do": [
+            {"do": "text", "text": "Angle Bisectors $\\to$ Incenter", "at": "Angle"},
+            {"do": "show", "target": "toSides", "at": "Incenter"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Perpendicular Bisectors, Circumcenter.",
+          "pause": 0.9,
+          "do": [
+            {"do": "text", "text": "Perpendicular Bisectors $\\to$ Circumcenter", "at": "Perpendicular"},
+            {"do": "hide", "target": "toSides", "at": "Circumcenter"},
+            {"do": "show", "target": "toCorners", "at": "Circumcenter"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the reason never changes. The center of a circle is equally far from everything the circle must reach: three corners, or three sides.",
+          "pause": 2.2,
+          "do": [
+            {"do": "highlight", "target": "dO", "at": "center", "until": "equally"},
+            {"do": "highlight", "target": "toCorners", "at": "equally", "until": "or"},
+            {"do": "show", "target": "toSides", "at": "sides"}
+          ]
+        }
+      ]
+    }
+  ]
+}

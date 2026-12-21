@@ -1,0 +1,4016 @@
+{
+  "id": "measurement-formula-justifications--micro",
+  "title": "Why the circle and pyramid formulas work",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -5.9,
+          -9.0,
+          6.9,
+          3.4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "p0": {
+            "on": "disc",
+            "deg": 0
+          },
+          "p1": {
+            "on": "disc",
+            "deg": 11.25
+          },
+          "p2": {
+            "on": "disc",
+            "deg": 22.5
+          },
+          "p3": {
+            "on": "disc",
+            "deg": 33.75
+          },
+          "p4": {
+            "on": "disc",
+            "deg": 45
+          },
+          "p5": {
+            "on": "disc",
+            "deg": 56.25
+          },
+          "p6": {
+            "on": "disc",
+            "deg": 67.5
+          },
+          "p7": {
+            "on": "disc",
+            "deg": 78.75
+          },
+          "p8": {
+            "on": "disc",
+            "deg": 90
+          },
+          "p9": {
+            "on": "disc",
+            "deg": 101.25
+          },
+          "p10": {
+            "on": "disc",
+            "deg": 112.5
+          },
+          "p11": {
+            "on": "disc",
+            "deg": 123.75
+          },
+          "p12": {
+            "on": "disc",
+            "deg": 135
+          },
+          "p13": {
+            "on": "disc",
+            "deg": 146.25
+          },
+          "p14": {
+            "on": "disc",
+            "deg": 157.5
+          },
+          "p15": {
+            "on": "disc",
+            "deg": 168.75
+          },
+          "p16": {
+            "on": "disc",
+            "deg": 180
+          },
+          "p17": {
+            "on": "disc",
+            "deg": 191.25
+          },
+          "p18": {
+            "on": "disc",
+            "deg": 202.5
+          },
+          "p19": {
+            "on": "disc",
+            "deg": 213.75
+          },
+          "p20": {
+            "on": "disc",
+            "deg": 225
+          },
+          "p21": {
+            "on": "disc",
+            "deg": 236.25
+          },
+          "p22": {
+            "on": "disc",
+            "deg": 247.5
+          },
+          "p23": {
+            "on": "disc",
+            "deg": 258.75
+          },
+          "p24": {
+            "on": "disc",
+            "deg": 270
+          },
+          "p25": {
+            "on": "disc",
+            "deg": 281.25
+          },
+          "p26": {
+            "on": "disc",
+            "deg": 292.5
+          },
+          "p27": {
+            "on": "disc",
+            "deg": 303.75
+          },
+          "p28": {
+            "on": "disc",
+            "deg": 315
+          },
+          "p29": {
+            "on": "disc",
+            "deg": 326.25
+          },
+          "p30": {
+            "on": "disc",
+            "deg": 337.5
+          },
+          "p31": {
+            "on": "disc",
+            "deg": 348.75
+          },
+          "m0": {
+            "on": "disc",
+            "deg": 5.625
+          },
+          "R1": [
+            -4.712,
+            -7.3
+          ],
+          "R2": [
+            4.712,
+            -7.3
+          ],
+          "R3": [
+            4.712,
+            -4.3
+          ],
+          "R4": [
+            -4.712,
+            -4.3
+          ],
+          "X1": [
+            4.2637,
+            -7.3
+          ],
+          "X2": [
+            4.2637,
+            -4.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "disc",
+            "circle": "O",
+            "r": 3,
+            "fill": "paper",
+            "ink": "muted",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "a0s",
+            "group": "a0",
+            "poly": [
+              "O",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "a1s",
+            "group": "a1",
+            "poly": [
+              "O",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "a2s",
+            "group": "a2",
+            "poly": [
+              "O",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "a3s",
+            "group": "a3",
+            "poly": [
+              "O",
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "b0s",
+            "group": "b0",
+            "poly": [
+              "O",
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "b1s",
+            "group": "b1",
+            "poly": [
+              "O",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "b2s",
+            "group": "b2",
+            "poly": [
+              "O",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "b3s",
+            "group": "b3",
+            "poly": [
+              "O",
+              "p28",
+              "p29",
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "a0r",
+            "group": "a0",
+            "curve": [
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "a1r",
+            "group": "a1",
+            "curve": [
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "a2r",
+            "group": "a2",
+            "curve": [
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "a3r",
+            "group": "a3",
+            "curve": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "b0r",
+            "group": "b0",
+            "curve": [
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "b1r",
+            "group": "b1",
+            "curve": [
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "b2r",
+            "group": "b2",
+            "curve": [
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "b3r",
+            "group": "b3",
+            "curve": [
+              "p28",
+              "p29",
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "radA",
+            "group": "a3",
+            "seg": [
+              "O",
+              "p2"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "c0s",
+            "group": "c0",
+            "poly": [
+              "O",
+              "p14",
+              "p15",
+              "p16"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c1s",
+            "group": "c1",
+            "poly": [
+              "O",
+              "p12",
+              "p13",
+              "p14"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c2s",
+            "group": "c2",
+            "poly": [
+              "O",
+              "p10",
+              "p11",
+              "p12"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c3s",
+            "group": "c3",
+            "poly": [
+              "O",
+              "p8",
+              "p9",
+              "p10"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c4s",
+            "group": "c4",
+            "poly": [
+              "O",
+              "p6",
+              "p7",
+              "p8"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c5s",
+            "group": "c5",
+            "poly": [
+              "O",
+              "p4",
+              "p5",
+              "p6"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c6s",
+            "group": "c6",
+            "poly": [
+              "O",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c7s",
+            "group": "c7",
+            "poly": [
+              "O",
+              "p0",
+              "p1",
+              "p2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d0s",
+            "group": "d0",
+            "poly": [
+              "O",
+              "p16",
+              "p17",
+              "p18"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d1s",
+            "group": "d1",
+            "poly": [
+              "O",
+              "p18",
+              "p19",
+              "p20"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d2s",
+            "group": "d2",
+            "poly": [
+              "O",
+              "p20",
+              "p21",
+              "p22"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d3s",
+            "group": "d3",
+            "poly": [
+              "O",
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d4s",
+            "group": "d4",
+            "poly": [
+              "O",
+              "p24",
+              "p25",
+              "p26"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d5s",
+            "group": "d5",
+            "poly": [
+              "O",
+              "p26",
+              "p27",
+              "p28"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d6s",
+            "group": "d6",
+            "poly": [
+              "O",
+              "p28",
+              "p29",
+              "p30"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "d7s",
+            "group": "d7",
+            "poly": [
+              "O",
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 2.5
+          },
+          {
+            "id": "c0r",
+            "group": "c0",
+            "curve": [
+              "p14",
+              "p15",
+              "p16"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c1r",
+            "group": "c1",
+            "curve": [
+              "p12",
+              "p13",
+              "p14"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c2r",
+            "group": "c2",
+            "curve": [
+              "p10",
+              "p11",
+              "p12"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c3r",
+            "group": "c3",
+            "curve": [
+              "p8",
+              "p9",
+              "p10"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c4r",
+            "group": "c4",
+            "curve": [
+              "p6",
+              "p7",
+              "p8"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c5r",
+            "group": "c5",
+            "curve": [
+              "p4",
+              "p5",
+              "p6"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c6r",
+            "group": "c6",
+            "curve": [
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "c7r",
+            "group": "c7",
+            "curve": [
+              "p0",
+              "p1",
+              "p2"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "d0r",
+            "group": "d0",
+            "curve": [
+              "p16",
+              "p17",
+              "p18"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d1r",
+            "group": "d1",
+            "curve": [
+              "p18",
+              "p19",
+              "p20"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d2r",
+            "group": "d2",
+            "curve": [
+              "p20",
+              "p21",
+              "p22"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d3r",
+            "group": "d3",
+            "curve": [
+              "p22",
+              "p23",
+              "p24"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d4r",
+            "group": "d4",
+            "curve": [
+              "p24",
+              "p25",
+              "p26"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d5r",
+            "group": "d5",
+            "curve": [
+              "p26",
+              "p27",
+              "p28"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d6r",
+            "group": "d6",
+            "curve": [
+              "p28",
+              "p29",
+              "p30"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "d7r",
+            "group": "d7",
+            "curve": [
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "radC",
+            "group": "c7",
+            "seg": [
+              "O",
+              "p1"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "e0s",
+            "group": "e0",
+            "poly": [
+              "O",
+              "p15",
+              "p16"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e1s",
+            "group": "e1",
+            "poly": [
+              "O",
+              "p14",
+              "p15"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e2s",
+            "group": "e2",
+            "poly": [
+              "O",
+              "p13",
+              "p14"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e3s",
+            "group": "e3",
+            "poly": [
+              "O",
+              "p12",
+              "p13"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e4s",
+            "group": "e4",
+            "poly": [
+              "O",
+              "p11",
+              "p12"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e5s",
+            "group": "e5",
+            "poly": [
+              "O",
+              "p10",
+              "p11"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e6s",
+            "group": "e6",
+            "poly": [
+              "O",
+              "p9",
+              "p10"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e7s",
+            "group": "e7",
+            "poly": [
+              "O",
+              "p8",
+              "p9"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e8s",
+            "group": "e8",
+            "poly": [
+              "O",
+              "p7",
+              "p8"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e9s",
+            "group": "e9",
+            "poly": [
+              "O",
+              "p6",
+              "p7"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e10s",
+            "group": "e10",
+            "poly": [
+              "O",
+              "p5",
+              "p6"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e11s",
+            "group": "e11",
+            "poly": [
+              "O",
+              "p4",
+              "p5"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e12s",
+            "group": "e12",
+            "poly": [
+              "O",
+              "p3",
+              "p4"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e13s",
+            "group": "e13",
+            "poly": [
+              "O",
+              "p2",
+              "p3"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e14s",
+            "group": "e14",
+            "poly": [
+              "O",
+              "p1",
+              "p2"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e15s",
+            "group": "e15",
+            "poly": [
+              "O",
+              "p0",
+              "p1"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f0s",
+            "group": "f0",
+            "poly": [
+              "O",
+              "p16",
+              "p17"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f1s",
+            "group": "f1",
+            "poly": [
+              "O",
+              "p17",
+              "p18"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f2s",
+            "group": "f2",
+            "poly": [
+              "O",
+              "p18",
+              "p19"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f3s",
+            "group": "f3",
+            "poly": [
+              "O",
+              "p19",
+              "p20"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f4s",
+            "group": "f4",
+            "poly": [
+              "O",
+              "p20",
+              "p21"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f5s",
+            "group": "f5",
+            "poly": [
+              "O",
+              "p21",
+              "p22"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f6s",
+            "group": "f6",
+            "poly": [
+              "O",
+              "p22",
+              "p23"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f7s",
+            "group": "f7",
+            "poly": [
+              "O",
+              "p23",
+              "p24"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f8s",
+            "group": "f8",
+            "poly": [
+              "O",
+              "p24",
+              "p25"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f9s",
+            "group": "f9",
+            "poly": [
+              "O",
+              "p25",
+              "p26"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f10s",
+            "group": "f10",
+            "poly": [
+              "O",
+              "p26",
+              "p27"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f11s",
+            "group": "f11",
+            "poly": [
+              "O",
+              "p27",
+              "p28"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f12s",
+            "group": "f12",
+            "poly": [
+              "O",
+              "p28",
+              "p29"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f13s",
+            "group": "f13",
+            "poly": [
+              "O",
+              "p29",
+              "p30"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f14s",
+            "group": "f14",
+            "poly": [
+              "O",
+              "p30",
+              "p31"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "f15s",
+            "group": "f15",
+            "poly": [
+              "O",
+              "p31",
+              "p0"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 1.5
+          },
+          {
+            "id": "e0r",
+            "group": "e0",
+            "seg": [
+              "p15",
+              "p16"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e1r",
+            "group": "e1",
+            "seg": [
+              "p14",
+              "p15"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e2r",
+            "group": "e2",
+            "seg": [
+              "p13",
+              "p14"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e3r",
+            "group": "e3",
+            "seg": [
+              "p12",
+              "p13"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e4r",
+            "group": "e4",
+            "seg": [
+              "p11",
+              "p12"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e5r",
+            "group": "e5",
+            "seg": [
+              "p10",
+              "p11"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e6r",
+            "group": "e6",
+            "seg": [
+              "p9",
+              "p10"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e7r",
+            "group": "e7",
+            "seg": [
+              "p8",
+              "p9"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e8r",
+            "group": "e8",
+            "seg": [
+              "p7",
+              "p8"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e9r",
+            "group": "e9",
+            "seg": [
+              "p6",
+              "p7"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e10r",
+            "group": "e10",
+            "seg": [
+              "p5",
+              "p6"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e11r",
+            "group": "e11",
+            "seg": [
+              "p4",
+              "p5"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e12r",
+            "group": "e12",
+            "seg": [
+              "p3",
+              "p4"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e13r",
+            "group": "e13",
+            "seg": [
+              "p2",
+              "p3"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e14r",
+            "group": "e14",
+            "seg": [
+              "p1",
+              "p2"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "e15r",
+            "group": "e15",
+            "seg": [
+              "p0",
+              "p1"
+            ],
+            "ink": "blue",
+            "w": 10
+          },
+          {
+            "id": "f0r",
+            "group": "f0",
+            "seg": [
+              "p16",
+              "p17"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f1r",
+            "group": "f1",
+            "seg": [
+              "p17",
+              "p18"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f2r",
+            "group": "f2",
+            "seg": [
+              "p18",
+              "p19"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f3r",
+            "group": "f3",
+            "seg": [
+              "p19",
+              "p20"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f4r",
+            "group": "f4",
+            "seg": [
+              "p20",
+              "p21"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f5r",
+            "group": "f5",
+            "seg": [
+              "p21",
+              "p22"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f6r",
+            "group": "f6",
+            "seg": [
+              "p22",
+              "p23"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f7r",
+            "group": "f7",
+            "seg": [
+              "p23",
+              "p24"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f8r",
+            "group": "f8",
+            "seg": [
+              "p24",
+              "p25"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f9r",
+            "group": "f9",
+            "seg": [
+              "p25",
+              "p26"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f10r",
+            "group": "f10",
+            "seg": [
+              "p26",
+              "p27"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f11r",
+            "group": "f11",
+            "seg": [
+              "p27",
+              "p28"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f12r",
+            "group": "f12",
+            "seg": [
+              "p28",
+              "p29"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f13r",
+            "group": "f13",
+            "seg": [
+              "p29",
+              "p30"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f14r",
+            "group": "f14",
+            "seg": [
+              "p30",
+              "p31"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "f15r",
+            "group": "f15",
+            "seg": [
+              "p31",
+              "p0"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "radE",
+            "group": "e15",
+            "seg": [
+              "O",
+              "m0"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "halfTop",
+            "poly": [
+              "p0",
+              "p1",
+              "p2",
+              "p3",
+              "p4",
+              "p5",
+              "p6",
+              "p7",
+              "p8",
+              "p9",
+              "p10",
+              "p11",
+              "p12",
+              "p13",
+              "p14",
+              "p15",
+              "p16"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2
+          },
+          {
+            "id": "halfLow",
+            "poly": [
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2
+          },
+          {
+            "id": "rimAll",
+            "circle": "O",
+            "r": 3,
+            "fill": "none",
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "rimTop",
+            "curve": [
+              "p16",
+              "p15",
+              "p14",
+              "p13",
+              "p12",
+              "p11",
+              "p10",
+              "p9",
+              "p8",
+              "p7",
+              "p6",
+              "p5",
+              "p4",
+              "p3",
+              "p2",
+              "p1",
+              "p0"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "rimLow",
+            "curve": [
+              "p16",
+              "p17",
+              "p18",
+              "p19",
+              "p20",
+              "p21",
+              "p22",
+              "p23",
+              "p24",
+              "p25",
+              "p26",
+              "p27",
+              "p28",
+              "p29",
+              "p30",
+              "p31",
+              "p0"
+            ],
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "edgeTop",
+            "seg": [
+              "R4",
+              "R3"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "edgeLow",
+            "seg": [
+              "R1",
+              "R2"
+            ],
+            "ink": "gold",
+            "w": 14
+          },
+          {
+            "id": "rad",
+            "seg": [
+              "O",
+              "p2"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "radUp",
+            "seg": [
+              "X1",
+              "X2"
+            ],
+            "ink": "warm",
+            "w": 14
+          },
+          {
+            "id": "radBig",
+            "seg": [
+              "O",
+              "p2"
+            ],
+            "ink": "warm",
+            "w": 14
+          },
+          {
+            "id": "ctr",
+            "dot": "O",
+            "r": 9
+          },
+          {
+            "id": "radL",
+            "label": "3\\text{ cm}",
+            "at": "rad",
+            "dir": "n",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "sideL",
+            "group": "sides",
+            "seg": [
+              "R1",
+              "R4"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "sideR",
+            "group": "sides",
+            "seg": [
+              "R2",
+              "R3"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "hgt",
+            "dim": [
+              "R2",
+              "R3"
+            ],
+            "side": "e",
+            "tex": "3\\text{ cm}",
+            "ink": "warm"
+          },
+          {
+            "id": "wid",
+            "dim": [
+              "R1",
+              "R2"
+            ],
+            "side": "s",
+            "tex": "3\\pi\\text{ cm}",
+            "ink": "ink"
+          },
+          {
+            "id": "hgtR",
+            "dim": [
+              "R2",
+              "R3"
+            ],
+            "side": "e",
+            "tex": "r",
+            "ink": "warm"
+          },
+          {
+            "id": "widR",
+            "dim": [
+              "R1",
+              "R2"
+            ],
+            "side": "s",
+            "tex": "\\pi r",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Circles have no straight sides. So why is a circle's area pi *r* squared? Let's justify it: show why it has to be true.",
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\text{Why is a circle's area }\\pi r^2\\text{?}"
+            },
+            {
+              "do": "term",
+              "word": "Justify",
+              "meaning": "show why it has to be true",
+              "at": "justify"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radius, from the center to the rim, is three centimeters. The circumference is the distance around: two pi times the radius.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "ctr",
+                "rad"
+              ],
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "radL",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "rimAll",
+              "at": "circumference",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{circumference}=2\\pi r",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the circle into equal slices, called sectors. Lay them in a row. As the slices get thinner, what shape does the row approach, and what is its area?",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "radL",
+                "rimAll"
+              ],
+              "at": "slices"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a0",
+                "a1",
+                "a2",
+                "a3",
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "slices"
+            },
+            {
+              "do": "turn",
+              "target": "a0",
+              "about": "O",
+              "deg": -67.5,
+              "at": "Lay",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "a0",
+              "by": [
+                -4.0182,
+                -7.3
+              ],
+              "at": "Lay",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "b0",
+              "about": "O",
+              "deg": 67.5,
+              "at": "row",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "b0",
+              "by": [
+                -2.8701,
+                -4.5284
+              ],
+              "at": "row",
+              "dur": 1.8
+            },
+            {
+              "do": "clear",
+              "at": "As"
+            },
+            {
+              "do": "problem",
+              "text": "The radius is 3 cm. As the sectors get thinner, what shape does the row approach? What is its area?",
+              "at": "As"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a0s",
+                "b0s"
+              ],
+              "at": "shape"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Blue slices, from the top half, point down. Gold slices, from the bottom half, point up and fill the gaps.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "turn",
+              "target": "a1",
+              "about": "O",
+              "deg": -22.5,
+              "at": "blue",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "a1",
+              "by": [
+                -1.7221,
+                -7.3
+              ],
+              "at": "blue",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "a2",
+              "about": "O",
+              "deg": 22.5,
+              "at": "from",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "a2",
+              "by": [
+                0.574,
+                -7.3
+              ],
+              "at": "from",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "a3",
+              "about": "O",
+              "deg": 67.5,
+              "at": "half",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "a3",
+              "by": [
+                2.8701,
+                -7.3
+              ],
+              "at": "half",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "b1",
+              "about": "O",
+              "deg": 22.5,
+              "at": "gold",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "b1",
+              "by": [
+                -0.574,
+                -4.5284
+              ],
+              "at": "gold",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "b2",
+              "about": "O",
+              "deg": -22.5,
+              "at": "bottom",
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "b2",
+              "by": [
+                1.7221,
+                -4.5284
+              ],
+              "at": "bottom",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "b3",
+              "about": "O",
+              "deg": -67.5,
+              "at": "point",
+              "nth": 2,
+              "dur": 1.8
+            },
+            {
+              "do": "slide",
+              "target": "b3",
+              "by": [
+                4.0182,
+                -4.5284
+              ],
+              "at": "point",
+              "nth": 2,
+              "dur": 1.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nothing was added or lost, so the row has exactly the circle's area.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{row's area}=\\text{circle's area}",
+              "fresh": true,
+              "at": "row"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But it's bumpy. So cut thinner slices, and lay them out again.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "a0",
+                "a1",
+                "a2",
+                "a3",
+                "b0",
+                "b1",
+                "b2",
+                "b3"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "show",
+              "target": [
+                "c0",
+                "c1",
+                "c2",
+                "c3",
+                "c4",
+                "c5",
+                "c6",
+                "c7",
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "turn",
+              "target": "c0",
+              "about": "O",
+              "deg": -78.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c0",
+              "by": [
+                -4.3895,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c1",
+              "about": "O",
+              "deg": -56.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c1",
+              "by": [
+                -3.219,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c2",
+              "about": "O",
+              "deg": -33.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c2",
+              "by": [
+                -2.0484,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c3",
+              "about": "O",
+              "deg": -11.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c3",
+              "by": [
+                -0.8779,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c4",
+              "about": "O",
+              "deg": 11.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c4",
+              "by": [
+                0.2926,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c5",
+              "about": "O",
+              "deg": 33.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c5",
+              "by": [
+                1.4632,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c6",
+              "about": "O",
+              "deg": 56.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c6",
+              "by": [
+                2.6337,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "c7",
+              "about": "O",
+              "deg": 78.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "c7",
+              "by": [
+                3.8043,
+                -7.3
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d0",
+              "about": "O",
+              "deg": 78.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d0",
+              "by": [
+                -3.8043,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d1",
+              "about": "O",
+              "deg": 56.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                -2.6337,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d2",
+              "about": "O",
+              "deg": 33.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d2",
+              "by": [
+                -1.4632,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d3",
+              "about": "O",
+              "deg": 11.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                -0.2926,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d4",
+              "about": "O",
+              "deg": -11.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d4",
+              "by": [
+                0.8779,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d5",
+              "about": "O",
+              "deg": -33.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d5",
+              "by": [
+                2.0484,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d6",
+              "about": "O",
+              "deg": -56.25,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d6",
+              "by": [
+                3.219,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "turn",
+              "target": "d7",
+              "about": "O",
+              "deg": -78.75,
+              "at": "lay",
+              "dur": 2
+            },
+            {
+              "do": "slide",
+              "target": "d7",
+              "by": [
+                4.3895,
+                -4.3576
+              ],
+              "at": "lay",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thinner still. The bumps flatten, the ends straighten, and the row closes in on a rectangle.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "c0",
+                "c1",
+                "c2",
+                "c3",
+                "c4",
+                "c5",
+                "c6",
+                "c7",
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4",
+                "d5",
+                "d6",
+                "d7"
+              ],
+              "at": "Thinner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "e0",
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6",
+                "e7",
+                "e8",
+                "e9",
+                "e10",
+                "e11",
+                "e12",
+                "e13",
+                "e14",
+                "e15",
+                "f0",
+                "f1",
+                "f2",
+                "f3",
+                "f4",
+                "f5",
+                "f6",
+                "f7",
+                "f8",
+                "f9",
+                "f10",
+                "f11",
+                "f12",
+                "f13",
+                "f14",
+                "f15"
+              ],
+              "at": "Thinner"
+            },
+            {
+              "do": "turn",
+              "target": "e0",
+              "about": "O",
+              "deg": -84.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e0",
+              "by": [
+                -4.5578,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e1",
+              "about": "O",
+              "deg": -73.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e1",
+              "by": [
+                -3.9697,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e2",
+              "about": "O",
+              "deg": -61.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e2",
+              "by": [
+                -3.3816,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e3",
+              "about": "O",
+              "deg": -50.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e3",
+              "by": [
+                -2.7935,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e4",
+              "about": "O",
+              "deg": -39.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e4",
+              "by": [
+                -2.2054,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e5",
+              "about": "O",
+              "deg": -28.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e5",
+              "by": [
+                -1.6173,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e6",
+              "about": "O",
+              "deg": -16.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e6",
+              "by": [
+                -1.0292,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e7",
+              "about": "O",
+              "deg": -5.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e7",
+              "by": [
+                -0.4411,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e8",
+              "about": "O",
+              "deg": 5.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e8",
+              "by": [
+                0.147,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e9",
+              "about": "O",
+              "deg": 16.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e9",
+              "by": [
+                0.7351,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e10",
+              "about": "O",
+              "deg": 28.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e10",
+              "by": [
+                1.3232,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e11",
+              "about": "O",
+              "deg": 39.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e11",
+              "by": [
+                1.9113,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e12",
+              "about": "O",
+              "deg": 50.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e12",
+              "by": [
+                2.4994,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e13",
+              "about": "O",
+              "deg": 61.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e13",
+              "by": [
+                3.0875,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e14",
+              "about": "O",
+              "deg": 73.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e14",
+              "by": [
+                3.6756,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "e15",
+              "about": "O",
+              "deg": 84.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "e15",
+              "by": [
+                4.2637,
+                -7.3
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f0",
+              "about": "O",
+              "deg": 84.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f0",
+              "by": [
+                -4.2637,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f1",
+              "about": "O",
+              "deg": 73.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f1",
+              "by": [
+                -3.6756,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f2",
+              "about": "O",
+              "deg": 61.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f2",
+              "by": [
+                -3.0875,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f3",
+              "about": "O",
+              "deg": 50.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f3",
+              "by": [
+                -2.4994,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f4",
+              "about": "O",
+              "deg": 39.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f4",
+              "by": [
+                -1.9113,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f5",
+              "about": "O",
+              "deg": 28.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f5",
+              "by": [
+                -1.3232,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f6",
+              "about": "O",
+              "deg": 16.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f6",
+              "by": [
+                -0.7351,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f7",
+              "about": "O",
+              "deg": 5.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f7",
+              "by": [
+                -0.147,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f8",
+              "about": "O",
+              "deg": -5.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f8",
+              "by": [
+                0.4411,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f9",
+              "about": "O",
+              "deg": -16.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f9",
+              "by": [
+                1.0292,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f10",
+              "about": "O",
+              "deg": -28.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f10",
+              "by": [
+                1.6173,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f11",
+              "about": "O",
+              "deg": -39.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f11",
+              "by": [
+                2.2054,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f12",
+              "about": "O",
+              "deg": -50.625,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f12",
+              "by": [
+                2.7935,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f13",
+              "about": "O",
+              "deg": -61.875,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f13",
+              "by": [
+                3.3816,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f14",
+              "about": "O",
+              "deg": -73.125,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f14",
+              "by": [
+                3.9697,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "turn",
+              "target": "f15",
+              "about": "O",
+              "deg": -84.375,
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "slide",
+              "target": "f15",
+              "by": [
+                4.5578,
+                -4.3144
+              ],
+              "at": "bumps",
+              "dur": 2.4
+            },
+            {
+              "do": "draw",
+              "target": "sides",
+              "at": "rectangle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A rectangle's area is width times height. The height is a slice's length, from the center to the rim. That's the radius: three centimeters.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "That's"
+            },
+            {
+              "do": "draw",
+              "target": "radUp",
+              "at": "slice's",
+              "dur": 1.2
+            },
+            {
+              "do": "draw",
+              "target": "radBig",
+              "at": "center"
+            },
+            {
+              "do": "show",
+              "target": "hgt",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{height}=\\cw{r}=\\cw{3}\\text{ cm}",
+              "fresh": true,
+              "at": "radius"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And the width? The blue half of the rim is the top. The gold half is the bottom. So the width is half the circumference: half of two pi times three, or three pi centimeters.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "rimTop",
+                "edgeTop"
+              ],
+              "at": "blue",
+              "dur": 2.2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "rimLow",
+                "edgeLow"
+              ],
+              "at": "gold",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\tfrac12\\cdot\\text{circumference}",
+              "fresh": true,
+              "at": "width",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\tfrac12\\cdot 2\\pi\\cdot \\cw{3}=3\\pi\\text{ cm}",
+              "fresh": true,
+              "at": "half",
+              "nth": 4
+            },
+            {
+              "do": "show",
+              "target": "wid",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three pi times three is nine pi square centimeters. The slices came from the circle, so that is the circle's area. The formula agrees: pi times three squared is nine pi.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{area}=3\\pi\\cdot \\cw{3}=9\\pi\\text{ cm}^2",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "halfTop",
+                "halfLow"
+              ],
+              "at": "circle"
+            },
+            {
+              "do": "write",
+              "tex": "\\pi\\cdot \\cw{3}^2=9\\pi",
+              "fresh": true,
+              "at": "pi",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any radius *r*, the width is half of two pi *r*: pi *r*. The height is *r*. So the area is pi *r* times *r*: pi *r* squared.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "For any radius $r$:"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wid",
+                "hgt"
+              ],
+              "at": "any"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{width}=\\tfrac12\\cdot 2\\pi \\cw{r}=\\pi \\cw{r}",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "widR",
+              "at": "width"
+            },
+            {
+              "do": "show",
+              "target": "hgtR",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{height}=\\cw{r}",
+              "fresh": true,
+              "at": "height"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{area}=\\pi \\cw{r}\\cdot \\cw{r}=\\pi \\cw{r}^2",
+              "at": "area"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.4,
+          -3.2,
+          11,
+          9.4
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            6,
+            0
+          ],
+          "C": [
+            6,
+            6
+          ],
+          "D": [
+            0,
+            6
+          ],
+          "F": [
+            8.6,
+            1.8
+          ],
+          "G": [
+            8.6,
+            7.8
+          ],
+          "H": [
+            2.6,
+            7.8
+          ],
+          "vE": [
+            2.6,
+            1.8
+          ],
+          "vF": [
+            8.6,
+            1.8
+          ],
+          "vG": [
+            8.6,
+            7.8
+          ],
+          "vH": [
+            2.6,
+            7.8
+          ],
+          "vC": [
+            6.0,
+            6.0
+          ],
+          "gA": [
+            0.0,
+            0.0
+          ],
+          "gD": [
+            0.0,
+            6.0
+          ],
+          "gH": [
+            2.6,
+            7.8
+          ],
+          "gE": [
+            2.6,
+            1.8
+          ],
+          "gC": [
+            6.0,
+            6.0
+          ],
+          "bA": [
+            0.0,
+            0.0
+          ],
+          "bB": [
+            6.0,
+            0.0
+          ],
+          "bF": [
+            8.6,
+            1.8
+          ],
+          "bE": [
+            2.6,
+            1.8
+          ],
+          "bC": [
+            6.0,
+            6.0
+          ]
+        },
+        "parts": [
+          {
+            "id": "w1",
+            "group": "whole",
+            "poly": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "w2",
+            "group": "whole",
+            "poly": [
+              "B",
+              "F",
+              "G",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "w3",
+            "group": "whole",
+            "poly": [
+              "D",
+              "C",
+              "G",
+              "H"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "group": "back",
+            "poly": [
+              "vE",
+              "vF",
+              "vC"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "k2",
+            "group": "back",
+            "poly": [
+              "vE",
+              "vH",
+              "vC"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "k3",
+            "group": "back",
+            "poly": [
+              "vF",
+              "vG",
+              "vC"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "k4",
+            "group": "back",
+            "poly": [
+              "vH",
+              "vG",
+              "vC"
+            ],
+            "fill": "violet-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "l1",
+            "group": "left",
+            "poly": [
+              "gA",
+              "gE",
+              "gC"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "l2",
+            "group": "left",
+            "poly": [
+              "gA",
+              "gD",
+              "gC"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "l3",
+            "group": "left",
+            "poly": [
+              "gD",
+              "gH",
+              "gC"
+            ],
+            "fill": "gold-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "b1",
+            "group": "low",
+            "poly": [
+              "bA",
+              "bB",
+              "bC"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "b2",
+            "group": "low",
+            "poly": [
+              "bB",
+              "bF",
+              "bC"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 4
+          },
+          {
+            "id": "base1",
+            "group": "low",
+            "poly": [
+              "bA",
+              "bB",
+              "bF",
+              "bE"
+            ],
+            "fill": "none",
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "base2",
+            "group": "left",
+            "poly": [
+              "gA",
+              "gD",
+              "gH",
+              "gE"
+            ],
+            "fill": "none",
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "base3",
+            "group": "back",
+            "poly": [
+              "vE",
+              "vF",
+              "vG",
+              "vH"
+            ],
+            "fill": "none",
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "tall1",
+            "seg": [
+              "bB",
+              "bC"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "tall2",
+            "seg": [
+              "gD",
+              "gC"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "tall3",
+            "seg": [
+              "vG",
+              "vC"
+            ],
+            "ink": "warm",
+            "w": 10
+          },
+          {
+            "id": "tallL",
+            "label": "6\\text{ cm}",
+            "at": "tall1",
+            "dir": "w",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "q1",
+            "group": "cuts",
+            "seg": [
+              "C",
+              "A"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "q2",
+            "group": "cuts",
+            "seg": [
+              "C",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "q3",
+            "group": "cuts",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "tip",
+            "dot": "C",
+            "r": 14,
+            "ink": "accent"
+          },
+          {
+            "id": "edge",
+            "dim": [
+              "bA",
+              "bB"
+            ],
+            "side": "s",
+            "tex": "6\\text{ cm}",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a solid. A pyramid's volume is one third of its base area times its height. Why one third? Take a cube with six centimeter edges, cut into three matching pyramids. What is the volume of one?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Why is a pyramid }\\tfrac13 \\cb{B}\\cw{h}\\text{?}",
+              "at": "solid"
+            },
+            {
+              "do": "problem",
+              "text": "A cube with 6 cm edges is cut into three matching pyramids. What is one pyramid's volume?",
+              "at": "Take"
+            },
+            {
+              "do": "show",
+              "target": "edge",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": "cuts",
+              "at": "cut"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "All three tips meet at this corner. Pull them apart. Each base is a face of the cube, and each height is an edge.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "tip",
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "l1",
+                "l2",
+                "l3",
+                "b1",
+                "b2"
+              ],
+              "at": "corner"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "whole",
+                "cuts",
+                "tip"
+              ],
+              "at": "pull"
+            },
+            {
+              "do": "view",
+              "to": [
+                -4.9,
+                -7.2,
+                13,
+                10.6
+              ],
+              "at": "pull",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "vE": [
+                  6.4,
+                  4
+                ],
+                "vF": [
+                  12.4,
+                  4
+                ],
+                "vG": [
+                  12.4,
+                  10
+                ],
+                "vH": [
+                  6.4,
+                  10
+                ],
+                "vC": [
+                  9.8,
+                  8.2
+                ],
+                "gA": [
+                  -4.3,
+                  2.2
+                ],
+                "gD": [
+                  -4.3,
+                  8.2
+                ],
+                "gH": [
+                  -1.7,
+                  10
+                ],
+                "gE": [
+                  -1.7,
+                  4
+                ],
+                "gC": [
+                  1.7,
+                  8.2
+                ],
+                "bA": [
+                  -0.25,
+                  -4.9
+                ],
+                "bB": [
+                  5.75,
+                  -4.9
+                ],
+                "bF": [
+                  8.35,
+                  -3.1
+                ],
+                "bE": [
+                  2.35,
+                  -3.1
+                ],
+                "bC": [
+                  5.75,
+                  1.1
+                ]
+              },
+              "at": "pull",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "base1",
+                "base2",
+                "base3"
+              ],
+              "at": "base"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tall1",
+                "tall2",
+                "tall3"
+              ],
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn each one to stand on its base. They match exactly.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "vE": [
+                  6.4,
+                  4
+                ],
+                "vF": [
+                  8.667,
+                  0.8
+                ],
+                "vG": [
+                  13.533,
+                  5.4
+                ],
+                "vH": [
+                  11.267,
+                  8.6
+                ],
+                "vC": [
+                  9.8,
+                  8.2
+                ],
+                "gA": [
+                  0.567,
+                  0.8
+                ],
+                "gD": [
+                  -3.167,
+                  3.6
+                ],
+                "gH": [
+                  -5.433,
+                  6.8
+                ],
+                "gE": [
+                  -1.7,
+                  4
+                ],
+                "gC": [
+                  1.7,
+                  8.2
+                ]
+              },
+              "at": "Turn",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "vE": [
+                  6.4,
+                  4
+                ],
+                "vF": [
+                  3.8,
+                  2.2
+                ],
+                "vG": [
+                  9.8,
+                  2.2
+                ],
+                "vH": [
+                  12.4,
+                  4
+                ],
+                "vC": [
+                  9.8,
+                  8.2
+                ],
+                "gA": [
+                  4.3,
+                  4
+                ],
+                "gD": [
+                  1.7,
+                  2.2
+                ],
+                "gH": [
+                  -4.3,
+                  2.2
+                ],
+                "gE": [
+                  -1.7,
+                  4
+                ],
+                "gC": [
+                  1.7,
+                  8.2
+                ]
+              },
+              "at": "stand",
+              "dur": 0.9
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The cube's volume is six times six times six: two hundred sixteen. Three equal pyramids fill it, so each one is one third of that: seventy-two cubic centimeters.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6\\cdot 6\\cdot 6=216\\text{ cm}^3",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "base1",
+                "base2",
+                "base3",
+                "tall1",
+                "tall2",
+                "tall3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "view",
+              "to": [
+                -2.4,
+                -3.2,
+                11,
+                9.4
+              ],
+              "at": "Three",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "vE": [
+                  2.6,
+                  1.8
+                ],
+                "vF": [
+                  8.6,
+                  1.8
+                ],
+                "vG": [
+                  8.6,
+                  7.8
+                ],
+                "vH": [
+                  2.6,
+                  7.8
+                ],
+                "vC": [
+                  6.0,
+                  6.0
+                ],
+                "gA": [
+                  0.0,
+                  0.0
+                ],
+                "gD": [
+                  0.0,
+                  6.0
+                ],
+                "gH": [
+                  2.6,
+                  7.8
+                ],
+                "gE": [
+                  2.6,
+                  1.8
+                ],
+                "gC": [
+                  6.0,
+                  6.0
+                ],
+                "bA": [
+                  0.0,
+                  0.0
+                ],
+                "bB": [
+                  6.0,
+                  0.0
+                ],
+                "bF": [
+                  8.6,
+                  1.8
+                ],
+                "bE": [
+                  2.6,
+                  1.8
+                ],
+                "bC": [
+                  6.0,
+                  6.0
+                ]
+              },
+              "at": "Three",
+              "dur": 1.8
+            },
+            {
+              "do": "answer",
+              "tex": "216\\div 3=72\\text{ cm}^3",
+              "at": "seventy-two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This pyramid has the cube's base, with area thirty-six, and the cube's height, six. Its volume is one third of base area times height. Other pyramids follow the same rule.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "back",
+                "left"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "whole"
+            },
+            {
+              "do": "draw",
+              "target": "base1",
+              "at": "base"
+            },
+            {
+              "do": "clear",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{base area }\\cb{B}=6\\cdot 6=\\cb{36}",
+              "fresh": true,
+              "at": "area"
+            },
+            {
+              "do": "draw",
+              "target": "tall1",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "tallL",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{height }\\cw{h}=\\cw{6}",
+              "fresh": true,
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "\\tfrac13\\cdot\\cb{36}\\cdot\\cw{6}=72\\text{ cm}^3",
+              "fresh": true,
+              "at": "third"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{any pyramid: }V=\\tfrac13 \\cb{B}\\cw{h}",
+              "fresh": true,
+              "at": "Other"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So to see why a formula works, look for a shape you already know. Slices of a circle make a rectangle. Three matching pyramids make a cube.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "look"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Look for a shape you know}",
+              "at": "look"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{circle: }A=\\pi \\cw{r}\\cdot \\cw{r}=\\pi \\cw{r}^2",
+              "fresh": true,
+              "at": "Slices"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{pyramid: }V=\\tfrac13 \\cb{B}\\cw{h}",
+              "fresh": true,
+              "at": "pyramids"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "base1",
+                "tall1",
+                "tallL"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "l1",
+                "l2",
+                "l3"
+              ],
+              "at": "Three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4"
+              ],
+              "at": "matching"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

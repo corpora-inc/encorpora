@@ -1,0 +1,1860 @@
+{
+  "id": "rational-function-features--micro",
+  "title": "Hole or asymptote? Read the factors",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3,
+          -4.5,
+          7,
+          6.5
+        ],
+        "stretch": true,
+        "points": {
+          "A": [
+            1,
+            0
+          ],
+          "H": [
+            2,
+            1
+          ],
+          "VB": [
+            2,
+            -4.5
+          ],
+          "VT": [
+            2,
+            6.5
+          ],
+          "VL": [
+            2,
+            -3
+          ],
+          "XN": [
+            1.02,
+            0.95
+          ],
+          "ON": [
+            -2,
+            1
+          ],
+          "F": [
+            4,
+            4.8
+          ],
+          "FN": [
+            5,
+            5.4
+          ],
+          "FD": [
+            5,
+            4.2
+          ],
+          "La": [
+            1.818,
+            -4.5
+          ],
+          "Lb": [
+            1.75,
+            -3
+          ],
+          "Lc": [
+            1.65,
+            -1.857
+          ],
+          "Ld": [
+            1.5,
+            -1
+          ],
+          "Le": [
+            1.3,
+            -0.429
+          ],
+          "Lf": [
+            1.15,
+            -0.176
+          ],
+          "Lg": [
+            1,
+            0
+          ],
+          "Lh": [
+            0.824,
+            0.15
+          ],
+          "Li": [
+            0.571,
+            0.3
+          ],
+          "Lj": [
+            0,
+            0.5
+          ],
+          "Lk": [
+            -0.857,
+            0.65
+          ],
+          "Ll": [
+            -2,
+            0.75
+          ],
+          "Lm": [
+            -3,
+            0.8
+          ],
+          "Ra": [
+            2.182,
+            6.5
+          ],
+          "Rb": [
+            2.25,
+            5
+          ],
+          "Rc": [
+            2.35,
+            3.857
+          ],
+          "Rd": [
+            2.5,
+            3
+          ],
+          "Re": [
+            2.7,
+            2.429
+          ],
+          "Rf": [
+            2.85,
+            2.176
+          ],
+          "Rg": [
+            3,
+            2
+          ],
+          "Rh": [
+            3.176,
+            1.85
+          ],
+          "Ri": [
+            3.429,
+            1.7
+          ],
+          "Rj": [
+            4,
+            1.5
+          ],
+          "Rk": [
+            4.857,
+            1.35
+          ],
+          "Rl": [
+            6,
+            1.25
+          ],
+          "Rm": [
+            7,
+            1.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "va",
+            "seg": [
+              "VB",
+              "VT"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "left",
+            "curve": [
+              "La",
+              "Lb",
+              "Lc",
+              "Ld",
+              "Le",
+              "Lf",
+              "Lg",
+              "Lh",
+              "Li",
+              "Lj",
+              "Lk",
+              "Ll",
+              "Lm"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "right",
+            "curve": [
+              "Ra",
+              "Rb",
+              "Rc",
+              "Rd",
+              "Re",
+              "Rf",
+              "Rg",
+              "Rh",
+              "Ri",
+              "Rj",
+              "Rk",
+              "Rl",
+              "Rm"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "flat",
+            "plot": "1",
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "top",
+            "dot": "A",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "holeRim",
+            "dot": "H",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "holeIn",
+            "dot": "H",
+            "ink": "paper",
+            "r": 9
+          },
+          {
+            "id": "rule",
+            "label": "\\dfrac{\\cb{x-@x}}{\\cw{x-2}}",
+            "at": "F",
+            "of": "A",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "start": true,
+            "pin": true
+          },
+          {
+            "id": "nName",
+            "label": "\\text{numerator}",
+            "at": "FN",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "dName",
+            "label": "\\text{denominator}",
+            "at": "FD",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "vaName",
+            "label": "\\text{vertical asymptote}",
+            "at": "VL",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "xiName",
+            "label": "(1,\\,0)",
+            "at": "XN",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "oneName",
+            "label": "y=1",
+            "at": "ON",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "holeName",
+            "label": "\\text{hole}",
+            "at": "H",
+            "dir": "ne",
+            "size": "l",
+            "ink": "accent",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A rational function is one polynomial divided by another. The zeros of the numerator and the denominator tell us what the graph does.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "What does the graph of $f(x)=\\dfrac{x-1}{x-2}$ do where the top or the bottom is 0?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "polynomial",
+              "until": "zeros"
+            },
+            {
+              "do": "show",
+              "target": "nName",
+              "at": "numerator"
+            },
+            {
+              "do": "show",
+              "target": "dName",
+              "at": "denominator"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "graph"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals one, the numerator is zero, so the whole fraction is zero. The graph meets the *x* axis there: an *x* intercept.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "show",
+              "target": "top",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "nName",
+              "at": "numerator",
+              "until": "whole"
+            },
+            {
+              "do": "highlight",
+              "target": "top",
+              "at": "meets"
+            },
+            {
+              "do": "show",
+              "target": "xiName",
+              "at": "intercept"
+            },
+            {
+              "do": "text",
+              "text": "$\\cb{x=1}$: $x$‑intercept",
+              "at": "intercept"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *x* equals two, the denominator is zero, so there is no value. Close to two, we divide by a tiny number, so the values get huge. The graph shoots up or down along this line: a vertical asymptote.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": "va",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "dName",
+              "at": "denominator",
+              "until": "value"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "tiny",
+              "until": "graph"
+            },
+            {
+              "do": "highlight",
+              "target": "va",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "vaName",
+              "at": "asymptote"
+            },
+            {
+              "do": "text",
+              "text": "$\\cw{x=2}$: vertical asymptote",
+              "at": "asymptote"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now slide the numerator's zero toward two. The curve flattens onto the line *y* equals one. When the top's zero meets the bottom's zero, the asymptote is gone. Only one point is missing: a hole.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Slide the top's zero to $\\cb{x=2}$"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "xiName",
+                "vaName",
+                "nName",
+                "dName"
+              ]
+            },
+            {
+              "do": "move",
+              "at": "slide",
+              "dur": 4.5,
+              "points": {
+                "A": [
+                  1.8,
+                  0
+                ],
+                "La": [
+                  1.964,
+                  -4.5
+                ],
+                "Lb": [
+                  1.95,
+                  -3
+                ],
+                "Lc": [
+                  1.93,
+                  -1.857
+                ],
+                "Ld": [
+                  1.9,
+                  -1
+                ],
+                "Le": [
+                  1.85,
+                  -0.333
+                ],
+                "Lf": [
+                  1.77,
+                  0.13
+                ],
+                "Lg": [
+                  1.553,
+                  0.553
+                ],
+                "Lh": [
+                  1.13,
+                  0.77
+                ],
+                "Li": [
+                  0.667,
+                  0.85
+                ],
+                "Lj": [
+                  0,
+                  0.9
+                ],
+                "Lk": [
+                  -0.857,
+                  0.93
+                ],
+                "Ll": [
+                  -2,
+                  0.95
+                ],
+                "Lm": [
+                  -3,
+                  0.96
+                ],
+                "Ra": [
+                  2.036,
+                  6.5
+                ],
+                "Rb": [
+                  2.05,
+                  5
+                ],
+                "Rc": [
+                  2.07,
+                  3.857
+                ],
+                "Rd": [
+                  2.1,
+                  3
+                ],
+                "Re": [
+                  2.15,
+                  2.333
+                ],
+                "Rf": [
+                  2.23,
+                  1.87
+                ],
+                "Rg": [
+                  2.447,
+                  1.447
+                ],
+                "Rh": [
+                  2.87,
+                  1.23
+                ],
+                "Ri": [
+                  3.333,
+                  1.15
+                ],
+                "Rj": [
+                  4,
+                  1.1
+                ],
+                "Rk": [
+                  4.857,
+                  1.07
+                ],
+                "Rl": [
+                  6,
+                  1.05
+                ],
+                "Rm": [
+                  7,
+                  1.04
+                ]
+              }
+            },
+            {
+              "do": "move",
+              "at": "When",
+              "dur": 2.4,
+              "points": {
+                "A": [
+                  2,
+                  0
+                ],
+                "La": [
+                  2,
+                  -4.5
+                ],
+                "Lb": [
+                  2,
+                  -3
+                ],
+                "Lc": [
+                  2,
+                  -1.857
+                ],
+                "Ld": [
+                  2,
+                  -1
+                ],
+                "Le": [
+                  2,
+                  -0.333
+                ],
+                "Lf": [
+                  2,
+                  0.13
+                ],
+                "Lg": [
+                  2,
+                  1
+                ],
+                "Lh": [
+                  1.13,
+                  1
+                ],
+                "Li": [
+                  0.667,
+                  1
+                ],
+                "Lj": [
+                  0,
+                  1
+                ],
+                "Lk": [
+                  -0.857,
+                  1
+                ],
+                "Ll": [
+                  -2,
+                  1
+                ],
+                "Lm": [
+                  -3,
+                  1
+                ],
+                "Ra": [
+                  2,
+                  6.5
+                ],
+                "Rb": [
+                  2,
+                  5
+                ],
+                "Rc": [
+                  2,
+                  3.857
+                ],
+                "Rd": [
+                  2,
+                  3
+                ],
+                "Re": [
+                  2,
+                  2.333
+                ],
+                "Rf": [
+                  2,
+                  1.87
+                ],
+                "Rg": [
+                  2,
+                  1
+                ],
+                "Rh": [
+                  2.87,
+                  1
+                ],
+                "Ri": [
+                  3.333,
+                  1
+                ],
+                "Rj": [
+                  4,
+                  1
+                ],
+                "Rk": [
+                  4.857,
+                  1
+                ],
+                "Rl": [
+                  6,
+                  1
+                ],
+                "Rm": [
+                  7,
+                  1
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "flat",
+              "at": "asymptote",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "oneName",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "va",
+                "left",
+                "right",
+                "top"
+              ],
+              "at": "gone"
+            },
+            {
+              "do": "show",
+              "target": [
+                "holeRim",
+                "holeIn"
+              ],
+              "at": "missing"
+            },
+            {
+              "do": "show",
+              "target": "holeName",
+              "at": "hole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why? The top and bottom are now the same factor. It cancels, and leaves one. But at two, it is still zero over zero, so that point has no value.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\dfrac{x-2}{x-2}=1 \\quad (x\\neq 2)",
+              "fresh": true,
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": "rule",
+              "at": "same",
+              "until": "cancels"
+            },
+            {
+              "do": "hide",
+              "target": "rule",
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": "flat",
+              "at": "cancels",
+              "until": "But"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "holeRim",
+                "holeName"
+              ],
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7,
+          -6,
+          9,
+          8
+        ],
+        "stretch": true,
+        "points": {
+          "N": [
+            -2,
+            0
+          ],
+          "T": [
+            3,
+            0
+          ],
+          "H": [
+            -2,
+            1.2
+          ],
+          "X": [
+            1,
+            0
+          ],
+          "Y": [
+            0,
+            0.6667
+          ],
+          "VB": [
+            3,
+            -6
+          ],
+          "VT": [
+            3,
+            8
+          ],
+          "VL": [
+            3,
+            -4.6
+          ],
+          "WB": [
+            -2,
+            -6
+          ],
+          "WT": [
+            -2,
+            8
+          ],
+          "WL": [
+            -2,
+            6.6
+          ],
+          "GL": [
+            -7,
+            2
+          ],
+          "GR": [
+            9,
+            2
+          ],
+          "GN": [
+            -5,
+            2
+          ],
+          "ZL": [
+            -7,
+            0
+          ],
+          "ZR": [
+            9,
+            0
+          ],
+          "ZN": [
+            7.4,
+            0.5
+          ],
+          "HN": [
+            -2,
+            1.6
+          ],
+          "La": [
+            -7,
+            1.6
+          ],
+          "Lb": [
+            -5.5,
+            1.529
+          ],
+          "Lc": [
+            -4.2,
+            1.444
+          ],
+          "Ld": [
+            -3.3,
+            1.365
+          ],
+          "Le": [
+            -2.8,
+            1.31
+          ],
+          "Lf": [
+            -2.5,
+            1.273
+          ],
+          "Lg": [
+            -2.3,
+            1.245
+          ],
+          "Lh": [
+            -2,
+            1.2
+          ],
+          "Ma": [
+            -2,
+            1.2
+          ],
+          "Mb": [
+            -1.9,
+            1.184
+          ],
+          "Mc": [
+            -1.7,
+            1.149
+          ],
+          "Md": [
+            -1.5,
+            1.111
+          ],
+          "Me": [
+            -1.2,
+            1.048
+          ],
+          "Mf": [
+            -0.7,
+            0.919
+          ],
+          "Mg": [
+            0,
+            0.667
+          ],
+          "Mh": [
+            1,
+            0
+          ],
+          "Mi": [
+            1.6,
+            -0.857
+          ],
+          "Mj": [
+            1.85,
+            -1.478
+          ],
+          "Mk": [
+            2.05,
+            -2.211
+          ],
+          "Ml": [
+            2.2,
+            -3
+          ],
+          "Mm": [
+            2.33,
+            -3.97
+          ],
+          "Mn": [
+            2.42,
+            -4.897
+          ],
+          "Mo": [
+            2.5,
+            -6
+          ],
+          "Ra": [
+            3.667,
+            8
+          ],
+          "Rb": [
+            3.9,
+            6.444
+          ],
+          "Rc": [
+            4.2,
+            5.333
+          ],
+          "Rd": [
+            4.6,
+            4.5
+          ],
+          "Re": [
+            5.2,
+            3.818
+          ],
+          "Rf": [
+            6,
+            3.333
+          ],
+          "Rg": [
+            7.2,
+            2.952
+          ],
+          "Rh": [
+            9,
+            2.667
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "xrange": [
+              -7,
+              1
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "axR",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 4,
+            "xrange": [
+              1,
+              9
+            ],
+            "size": "m",
+            "start": true,
+            "ink": "muted"
+          },
+          {
+            "id": "ax6",
+            "axes": true,
+            "step": 1,
+            "every": 6,
+            "yevery": 2,
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "ha",
+            "seg": [
+              "GL",
+              "GR"
+            ],
+            "dash": true,
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "ha0",
+            "seg": [
+              "ZL",
+              "ZR"
+            ],
+            "dash": true,
+            "ink": "violet",
+            "w": 6
+          },
+          {
+            "id": "va",
+            "seg": [
+              "VB",
+              "VT"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "va2",
+            "seg": [
+              "WB",
+              "WT"
+            ],
+            "dash": true,
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "left",
+            "curve": [
+              "La",
+              "Lb",
+              "Lc",
+              "Ld",
+              "Le",
+              "Lf",
+              "Lg",
+              "Lh"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "mid",
+            "curve": [
+              "Ma",
+              "Mb",
+              "Mc",
+              "Md",
+              "Me",
+              "Mf",
+              "Mg",
+              "Mh",
+              "Mi",
+              "Mj",
+              "Mk",
+              "Ml",
+              "Mm",
+              "Mn",
+              "Mo"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "right",
+            "curve": [
+              "Ra",
+              "Rb",
+              "Rc",
+              "Rd",
+              "Re",
+              "Rf",
+              "Rg",
+              "Rh"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "n2",
+            "dot": "N",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "p3",
+            "dot": "T",
+            "ink": "warm",
+            "r": 12
+          },
+          {
+            "id": "holeRim",
+            "dot": "H",
+            "ink": "accent",
+            "r": 17
+          },
+          {
+            "id": "holeIn",
+            "dot": "H",
+            "ink": "paper",
+            "r": 9
+          },
+          {
+            "id": "xi",
+            "dot": "X",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "yi",
+            "dot": "Y",
+            "ink": "blue",
+            "r": 14
+          },
+          {
+            "id": "holeName",
+            "label": "\\text{hole}",
+            "at": "HN",
+            "dir": "n",
+            "size": "m",
+            "ink": "accent",
+            "halo": true
+          },
+          {
+            "id": "vaName",
+            "label": "x=3",
+            "at": "VL",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "va2Name",
+            "label": "x=-2",
+            "at": "WL",
+            "dir": "w",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "haName",
+            "label": "y=2",
+            "at": "GN",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "ha0Name",
+            "label": "y=0",
+            "at": "ZN",
+            "dir": "n",
+            "size": "m",
+            "ink": "violet",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now read every feature of this function. The denominator is zero at negative two and at three. So the domain, the inputs we may use, is every real number except those two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "R(x)=\\dfrac{2(x-1)(x+2)}{(x+2)(x-3)}",
+              "label": "Read every feature"
+            },
+            {
+              "do": "show",
+              "target": "n2",
+              "at": "negative"
+            },
+            {
+              "do": "show",
+              "target": "p3",
+              "at": "three"
+            },
+            {
+              "do": "text",
+              "text": "Domain: $x\\neq -2,\\ x\\neq 3$",
+              "at": "domain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factor *x* plus two cancels, so there is a hole at negative two. Put negative two into what is left, and its height is six fifths.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear",
+              "at": "cancels"
+            },
+            {
+              "do": "header",
+              "tex": "R(x)=\\dfrac{2(x-1)\\;\\;\\cm{\\cancel{(x+2)}}\\,}{\\,\\cm{\\cancel{(x+2)}}\\;\\;(x-3)}",
+              "label": "Read every feature",
+              "at": "cancels"
+            },
+            {
+              "do": "text",
+              "text": "Domain: $x\\neq -2,\\ x\\neq 3$",
+              "at": "cancels"
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "negative",
+              "until": "Put"
+            },
+            {
+              "do": "text",
+              "text": "Hole: $x=-2,\\ y=\\tfrac{2(-3)}{-5}=\\tfrac{6}{5}$",
+              "at": "height"
+            },
+            {
+              "do": "hide",
+              "target": "n2",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": [
+                "holeRim",
+                "holeIn",
+                "holeName"
+              ],
+              "at": "height"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factor *x* minus three stays, so the line *x* equals three is a vertical asymptote.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "draw",
+              "target": "va",
+              "at": "line"
+            },
+            {
+              "do": "show",
+              "target": "vaName",
+              "at": "asymptote"
+            },
+            {
+              "do": "text",
+              "text": "Vertical asymptote: $x=3$",
+              "at": "asymptote"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On top, *x* minus one is left, so the *x* intercept is at one. Negative two is a hole, not an intercept. For the *y* intercept, put in zero: negative two over negative three is two thirds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "xi",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "holeRim",
+                "holeName"
+              ],
+              "at": "hole",
+              "until": "For"
+            },
+            {
+              "do": "text",
+              "text": "Intercepts: $(1,\\,0)$ and $(0,\\,\\tfrac{2}{3})$",
+              "at": "thirds"
+            },
+            {
+              "do": "show",
+              "target": "yi",
+              "at": "zero"
+            },
+            {
+              "do": "highlight",
+              "target": "yi",
+              "at": "thirds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Far out, taking away one or three hardly matters. The fraction is close to two *x* over *x*, which is two. So *y* equals two is the horizontal asymptote.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "ax",
+                "axR"
+              ],
+              "at": "Far",
+              "until": "hardly"
+            },
+            {
+              "do": "draw",
+              "target": "ha",
+              "at": "close"
+            },
+            {
+              "do": "show",
+              "target": "haName",
+              "at": "horizontal"
+            },
+            {
+              "do": "text",
+              "text": "Horizontal asymptote: $y=2$",
+              "at": "horizontal"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the graph, with every feature in its place.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "draw",
+              "target": "left",
+              "at": "Here",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "mid",
+              "at": "graph",
+              "dur": 1.6
+            },
+            {
+              "do": "draw",
+              "target": "right",
+              "at": "feature",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take *x* plus two off the top. What happens to the hole?",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "off"
+            },
+            {
+              "do": "header",
+              "tex": "S(x)=\\dfrac{2(x-1)}{(x+2)(x-3)}",
+              "label": "One factor taken off the top",
+              "at": "off"
+            },
+            {
+              "do": "text",
+              "text": "What happens to the hole?",
+              "at": "What"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ha",
+                "haName",
+                "yi"
+              ],
+              "at": "off"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "holeRim",
+                "holeName"
+              ],
+              "at": "hole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The bottom's *x* plus two stays now, so the hole tears open into a second vertical asymptote.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "holeRim",
+                "holeIn",
+                "holeName"
+              ],
+              "at": "tears"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ax",
+                "axR"
+              ],
+              "at": "tears"
+            },
+            {
+              "do": "show",
+              "target": "ax6",
+              "at": "tears"
+            },
+            {
+              "do": "draw",
+              "target": "va2",
+              "at": "tears"
+            },
+            {
+              "do": "move",
+              "at": "tears",
+              "dur": 3.5,
+              "points": {
+                "La": [
+                  -7,
+                  -0.32
+                ],
+                "Lb": [
+                  -5.5,
+                  -0.437
+                ],
+                "Lc": [
+                  -4.2,
+                  -0.657
+                ],
+                "Ld": [
+                  -3.3,
+                  -1.05
+                ],
+                "Le": [
+                  -2.8,
+                  -1.638
+                ],
+                "Lf": [
+                  -2.5,
+                  -2.545
+                ],
+                "Lg": [
+                  -2.3,
+                  -4.151
+                ],
+                "Lh": [
+                  -2.205,
+                  -6
+                ],
+                "Ma": [
+                  -1.853,
+                  8
+                ],
+                "Mb": [
+                  -1.8,
+                  5.833
+                ],
+                "Mc": [
+                  -1.7,
+                  3.83
+                ],
+                "Md": [
+                  -1.5,
+                  2.222
+                ],
+                "Me": [
+                  -1.2,
+                  1.31
+                ],
+                "Mf": [
+                  -0.7,
+                  0.707
+                ],
+                "Mg": [
+                  0,
+                  0.333
+                ],
+                "Mh": [
+                  1,
+                  0
+                ],
+                "Mi": [
+                  1.6,
+                  -0.238
+                ],
+                "Mj": [
+                  2.1,
+                  -0.596
+                ],
+                "Mk": [
+                  2.5,
+                  -1.333
+                ],
+                "Ml": [
+                  2.65,
+                  -2.028
+                ],
+                "Mm": [
+                  2.75,
+                  -2.947
+                ],
+                "Mn": [
+                  2.82,
+                  -4.196
+                ],
+                "Mo": [
+                  2.872,
+                  -6
+                ],
+                "Ra": [
+                  3.103,
+                  8
+                ],
+                "Rb": [
+                  3.15,
+                  5.566
+                ],
+                "Rc": [
+                  3.25,
+                  3.429
+                ],
+                "Rd": [
+                  3.4,
+                  2.222
+                ],
+                "Re": [
+                  3.7,
+                  1.353
+                ],
+                "Rf": [
+                  4.4,
+                  0.759
+                ],
+                "Rg": [
+                  6.5,
+                  0.37
+                ],
+                "Rh": [
+                  9,
+                  0.242
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "va2Name",
+              "at": "asymptote"
+            },
+            {
+              "do": "text",
+              "text": "A second vertical asymptote",
+              "at": "asymptote"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The degree counts the *x* factors: one on top, two on the bottom. So far out, the bottom outgrows the top, and *y* settles toward zero.",
+          "pause": 1.76,
+          "do": [
+            {
+              "do": "text",
+              "text": "Degree: $1$ on top, $2$ below",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "left",
+                "right"
+              ],
+              "at": "far",
+              "until": "settles"
+            },
+            {
+              "do": "draw",
+              "target": "ha0",
+              "at": "settles"
+            },
+            {
+              "do": "show",
+              "target": "ha0Name",
+              "at": "zero"
+            },
+            {
+              "do": "text",
+              "text": "Horizontal asymptote: $y=0$",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bigger degree on the bottom: *y* equals zero. Bigger on top: no horizontal asymptote. The same degree: divide the leading coefficients, like two *x* over *x*, which is two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Compare the degrees",
+              "label": "Horizontal asymptote"
+            },
+            {
+              "do": "text",
+              "text": "Bigger on the bottom: $y=0$",
+              "at": "bottom"
+            },
+            {
+              "do": "highlight",
+              "target": "ha0",
+              "at": "zero",
+              "until": "top"
+            },
+            {
+              "do": "text",
+              "text": "Bigger on top: no horizontal asymptote",
+              "at": "top"
+            },
+            {
+              "do": "text",
+              "text": "Same degree: divide the leading coefficients",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "$y=\\dfrac{2x}{x}=2$",
+              "at": "like"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Wherever the denominator is zero, look at the factor. If it stays, a vertical asymptote. If it cancels completely, a hole.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Look at the factor",
+              "label": "Where the denominator is 0"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ha0",
+                "ha0Name"
+              ]
+            },
+            {
+              "do": "text",
+              "text": "Factor stays: vertical asymptote",
+              "at": "stays"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "va",
+                "va2"
+              ],
+              "at": "stays",
+              "until": "cancels"
+            },
+            {
+              "do": "text",
+              "text": "Factor cancels completely: hole",
+              "at": "cancels"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "va2",
+                "va2Name",
+                "ax6"
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ax",
+                "axR"
+              ],
+              "at": "cancels"
+            },
+            {
+              "do": "move",
+              "at": "cancels",
+              "dur": 1.8,
+              "points": {
+                "La": [
+                  -7,
+                  1.6
+                ],
+                "Lb": [
+                  -5.5,
+                  1.529
+                ],
+                "Lc": [
+                  -4.2,
+                  1.444
+                ],
+                "Ld": [
+                  -3.3,
+                  1.365
+                ],
+                "Le": [
+                  -2.8,
+                  1.31
+                ],
+                "Lf": [
+                  -2.5,
+                  1.273
+                ],
+                "Lg": [
+                  -2.3,
+                  1.245
+                ],
+                "Lh": [
+                  -2,
+                  1.2
+                ],
+                "Ma": [
+                  -2,
+                  1.2
+                ],
+                "Mb": [
+                  -1.9,
+                  1.184
+                ],
+                "Mc": [
+                  -1.7,
+                  1.149
+                ],
+                "Md": [
+                  -1.5,
+                  1.111
+                ],
+                "Me": [
+                  -1.2,
+                  1.048
+                ],
+                "Mf": [
+                  -0.7,
+                  0.919
+                ],
+                "Mg": [
+                  0,
+                  0.667
+                ],
+                "Mh": [
+                  1,
+                  0
+                ],
+                "Mi": [
+                  1.6,
+                  -0.857
+                ],
+                "Mj": [
+                  1.85,
+                  -1.478
+                ],
+                "Mk": [
+                  2.05,
+                  -2.211
+                ],
+                "Ml": [
+                  2.2,
+                  -3
+                ],
+                "Mm": [
+                  2.33,
+                  -3.97
+                ],
+                "Mn": [
+                  2.42,
+                  -4.897
+                ],
+                "Mo": [
+                  2.5,
+                  -6
+                ],
+                "Ra": [
+                  3.667,
+                  8
+                ],
+                "Rb": [
+                  3.9,
+                  6.444
+                ],
+                "Rc": [
+                  4.2,
+                  5.333
+                ],
+                "Rd": [
+                  4.6,
+                  4.5
+                ],
+                "Re": [
+                  5.2,
+                  3.818
+                ],
+                "Rf": [
+                  6,
+                  3.333
+                ],
+                "Rg": [
+                  7.2,
+                  2.952
+                ],
+                "Rh": [
+                  9,
+                  2.667
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "holeRim",
+                "holeIn",
+                "holeName"
+              ],
+              "at": "hole"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

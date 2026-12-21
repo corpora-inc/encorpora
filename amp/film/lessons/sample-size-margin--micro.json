@@ -1,0 +1,438 @@
+{
+ "id": "sample-size-margin--micro",
+ "title": "Sample size and margin of error",
+ "cast": {"teacher": {}},
+ "shots": [
+  {
+   "figure": {
+    "view": [43.6, -2, 56.4, 14.2],
+    "points": {
+     "T0": [50, 0], "T1": [50, 13.9], "X": [50, -1.1], "FAR": [52.4, 0.2], "FN": [52.9, 1.4], "HIT": [50, 12],
+     "aL": [44, 8.6], "aR": [56, 8.6], "aN": [46, 11.2],
+     "aP1": [46.2, 8.6], "aP2": [53.8, 8.6], "aP3": [53.8, 12.4], "aP4": [46.2, 12.4], "aM": [50, 12.4],
+     "bL": [44, 0], "bR": [56, 0], "bN": [47.8, 4.4],
+     "bP1": [48.1, 0], "bP2": [51.9, 0], "bP3": [51.9, 6.9], "bP4": [48.1, 6.9], "bM": [50, 6.9],
+     "V1": [51.7, 8.9], "V2": [48.1, 8.9],
+     "gaa": [46.2, 10.2], "gab": [46.6, 10.6], "gac": [47, 11], "gad": [47.4, 11.4], "gae": [47.8, 11.8], "gaf": [48.2, 12.2], "gag": [48.6, 12.6], "gah": [49, 13], "gai": [49.8, 13.4], "gal": [45.4, 10.2], "gar": [53.8, 10.2],
+     "gba": [48.2, 2.8], "gbb": [48.6, 4.4], "gbc": [49, 5.6], "gbd": [49, 6], "gbe": [49.4, 7.2], "gbf": [49.8, 7.6], "gbg": [49.8, 8], "gbl": [47.4, 1.6], "gbm": [47.8, 2], "gbr": [51.8, 1.6]
+    },
+    "parts": [
+     {"id": "aband", "poly": ["aP1", "aP2", "aP3", "aP4"], "fill": "warm-fill", "ink": "warm", "w": 2},
+     {"id": "bband", "poly": ["bP1", "bP2", "bP3", "bP4"], "fill": "blue-fill", "ink": "blue", "w": 2},
+     {"id": "axis", "axes": true, "y": false, "step": 1, "every": 2, "xrange": [44, 56], "size": "m", "ink": "muted", "start": true},
+     {"id": "xname", "label": "\\text{percent who say yes}", "at": "X", "dir": "s", "size": "s", "ink": "muted", "start": true},
+     {"id": "aline", "seg": ["aL", "aR"], "ink": "muted", "w": 3, "start": true},
+     {"id": "truth", "seg": ["T0", "T1"], "ink": "ink", "w": 3, "dash": true},
+     {"id": "true", "label": "\\text{truth: }50\\%", "at": "T1", "dir": "w", "size": "m"},
+     {"id": "adim", "seg": ["aM", "aP3"], "ink": "warm", "w": 8},
+     {"id": "bdim", "seg": ["bM", "bP3"], "ink": "blue", "w": 8},
+     {"id": "farRing", "circle": "FAR", "r": 0.36, "ink": "ink", "w": 5},
+     {"id": "hitRing", "circle": "HIT", "r": 0.36, "ink": "ink", "w": 5},
+     {"id": "farName", "label": "\\text{off by }2.4", "at": "FN", "dir": "e", "far": 0.3, "size": "m"},
+     {"id": "aname", "label": "\\text{A: }700", "at": "aN", "dir": "w", "far": 0.1, "size": "l", "ink": "warm"},
+     {"id": "bname", "label": "\\text{B: }2{,}800", "at": "bN", "dir": "w", "far": 0.1, "size": "l", "ink": "blue"},
+     {"id": "aval", "at": "aP3", "dir": "e", "size": "m", "label":"3.8\\text{ points}", "ink": "warm"},
+     {"id": "bval", "at": "bP3", "dir": "e", "size": "m", "label":"1.9\\text{ points}", "ink": "blue"},
+     {"id": "v1", "label": "51.2\\%", "at": "V1", "dir": "n", "size": "m", "ink": "warm"},
+     {"id": "v2", "label": "48.4\\%", "at": "V2", "dir": "n", "size": "m", "ink": "warm"},
+     {"id": "Gaa", "grid": [19, 1], "at": "gaa", "size": 0.4}, {"id": "aa", "counters": "Gaa", "n": 19, "ink": "warm"},
+     {"id": "Gab", "grid": [17, 1], "at": "gab", "size": 0.4}, {"id": "ab", "counters": "Gab", "n": 17, "ink": "warm"},
+     {"id": "Gac", "grid": [15, 1], "at": "gac", "size": 0.4}, {"id": "ac", "counters": "Gac", "n": 15, "ink": "warm"},
+     {"id": "Gad", "grid": [13, 1], "at": "gad", "size": 0.4}, {"id": "ad", "counters": "Gad", "n": 13, "ink": "warm"},
+     {"id": "Gae", "grid": [10, 1], "at": "gae", "size": 0.4}, {"id": "ae", "counters": "Gae", "n": 10, "ink": "warm"},
+     {"id": "Gaf", "grid": [9, 1], "at": "gaf", "size": 0.4}, {"id": "af", "counters": "Gaf", "n": 9, "ink": "warm"},
+     {"id": "Gag", "grid": [7, 1], "at": "gag", "size": 0.4}, {"id": "ag", "counters": "Gag", "n": 7, "ink": "warm"},
+     {"id": "Gah", "grid": [4, 1], "at": "gah", "size": 0.4}, {"id": "ah", "counters": "Gah", "n": 4, "ink": "warm"},
+     {"id": "Gai", "grid": [1, 1], "at": "gai", "size": 0.4}, {"id": "ai", "counters": "Gai", "n": 1, "ink": "warm"},
+     {"id": "Gal", "grid": [2, 1], "at": "gal", "size": 0.4}, {"id": "al", "counters": "Gal", "n": 2, "ink": "warm"},
+     {"id": "Gar", "grid": [3, 1], "at": "gar", "size": 0.4}, {"id": "ar", "counters": "Gar", "n": 3, "ink": "warm"},
+     {"id": "Gba", "grid": [9, 4], "at": "gba", "size": 0.4}, {"id": "ba", "counters": "Gba", "n": 36, "ink": "blue"},
+     {"id": "Gbb", "grid": [7, 4], "at": "gbb", "size": 0.4}, {"id": "bb", "counters": "Gbb", "n": 28, "ink": "blue"},
+     {"id": "Gbc", "grid": [5, 3], "at": "gbc", "size": 0.4}, {"id": "bc", "counters": "Gbc", "n": 15, "ink": "blue"},
+     {"id": "Gbd", "grid": [4, 1], "at": "gbd", "size": 0.4}, {"id": "bd", "counters": "Gbd", "n": 4, "ink": "blue"},
+     {"id": "Gbe", "grid": [3, 3], "at": "gbe", "size": 0.4}, {"id": "be", "counters": "Gbe", "n": 9, "ink": "blue"},
+     {"id": "Gbf", "grid": [2, 1], "at": "gbf", "size": 0.4}, {"id": "bf", "counters": "Gbf", "n": 2, "ink": "blue"},
+     {"id": "Gbg", "grid": [1, 1], "at": "gbg", "size": 0.4}, {"id": "bg", "counters": "Gbg", "n": 1, "ink": "blue"},
+     {"id": "Gbl", "grid": [2, 1], "at": "gbl", "size": 0.4}, {"id": "bl", "counters": "Gbl", "n": 2, "ink": "blue"},
+     {"id": "Gbm", "grid": [1, 1], "at": "gbm", "size": 0.4}, {"id": "bm", "counters": "Gbm", "n": 1, "ink": "blue"},
+     {"id": "Gbr", "grid": [2, 1], "at": "gbr", "size": 0.4}, {"id": "br", "counters": "Gbr", "n": 2, "ink": "blue"}
+    ]
+   },
+   "beats": [
+    {
+     "speaker": "teacher",
+     "say": "Two surveys ask the same question of people picked at random. Survey *a* asks seven hundred. Survey B asks two thousand eight hundred. Only the sample size, the number asked, is different. Which has the smaller margin of error?",
+     "pause": 0.8,
+     "do": [
+      {"do": "clear"},
+      {"do": "header", "label": "The problem", "text": "A asks 700. B asks 2,800. Which has the smaller margin of error?"},
+      {"do": "text", "text": "Same question, random people", "at": "same"},
+      {"do": "show", "target": "aname", "at": "a"},
+      {"do": "show", "target": "bname", "at": "B"},
+      {"do": "text", "text": "Only the sample size differs.", "at": "Only"},
+      {"do": "highlight", "target": ["aname", "bname"], "at": "number", "until": "Which"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Each survey's result estimates the whole population. The margin of error is how far off it could reasonably be: ninety-five times in one hundred, it lands within that distance of the truth.",
+     "pause": 0.8,
+     "do": [
+      {"do": "highlight", "target": "xname", "at": "result", "until": "margin"},
+      {"do": "clear", "at": "margin"},
+      {"do": "term", "word": "Margin of error", "meaning": "how far off an estimate could reasonably be", "at": "margin"},
+      {"do": "text", "text": "95 of 100 land within it.", "at": "hundred"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "A real survey never knows the truth. Pretend we do: exactly fifty percent say yes.",
+     "pause": 0.4,
+     "do": [
+      {"do": "draw", "target": "truth", "at": "truth"},
+      {"do": "show", "target": "true", "at": "fifty"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Ask seven hundred random people, and we might get fifty-one point two percent. That's one dot. Ask seven hundred others: forty-eight point four.",
+     "pause": 0.5,
+     "do": [
+      {"do": "show", "target": "aa13", "at": "might", "dur": 0.2},
+      {"do": "slide", "target": "aa13", "by": [0, -1.2], "at": "get", "dur": 0.7},
+      {"do": "show", "target": "v1", "at": "two"},
+      {"do": "highlight", "target": "aa13", "at": "dot", "until": "Ask", "untilNth": 2},
+      {"do": "show", "target": "aa6", "at": "others", "dur": 0.2},
+      {"do": "slide", "target": "aa6", "by": [0, -1.2], "at": "forty-eight", "dur": 0.7},
+      {"do": "show", "target": "v2", "at": "four"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Now run survey *a* one hundred times.",
+     "pause": 3,
+     "do": [
+      {"do": "hide", "target": ["v1", "v2"]},
+      {"do": "show", "target": ["aa2", "aa9", "aa11", "aa17", "aa5", "al2"], "dur": 0.15},
+      {"do": "slide", "target": ["aa2", "aa9", "aa11", "aa17", "aa5", "al2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["aa8", "aa14", "aa10", "aa3", "aa16", "ar1"], "dur": 0.15},
+      {"do": "slide", "target": ["aa8", "aa14", "aa10", "aa3", "aa16", "ar1"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ab8", "ab10", "aa7", "aa12", "aa15", "aa4", "aa18"], "dur": 0.15},
+      {"do": "slide", "target": ["ab8", "ab10", "aa7", "aa12", "aa15", "aa4", "aa18"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["aa1", "aa19", "ab7", "ab9", "ab12", "ab5", "ab2"], "dur": 0.15},
+      {"do": "slide", "target": ["aa1", "aa19", "ab7", "ab9", "ab12", "ab5", "ab2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ab11", "ab6", "ab14", "ab3", "ac7", "ac9", "ar2"], "dur": 0.15},
+      {"do": "slide", "target": ["ab11", "ab6", "ab14", "ab3", "ac7", "ac9", "ar2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ab13", "ab4", "ab15", "ac8", "ac6", "ac11", "al1"], "dur": 0.15},
+      {"do": "slide", "target": ["ab13", "ab4", "ab15", "ac8", "ac6", "ac11", "al1"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ab1", "ab17", "ab16", "ac10", "ac5", "ac4", "ad6", "ad8"], "dur": 0.15},
+      {"do": "slide", "target": ["ab1", "ab17", "ab16", "ac10", "ac5", "ac4", "ad6", "ad8"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ac12", "ac3", "ac13", "ad7", "ad5", "ad9", "ad10", "ar3"], "dur": 0.15},
+      {"do": "slide", "target": ["ac12", "ac3", "ac13", "ad7", "ad5", "ad9", "ad10", "ar3"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ac2", "ac14", "ad4", "ad11", "ae6", "ae5", "ae7"], "dur": 0.15},
+      {"do": "slide", "target": ["ac2", "ac14", "ad4", "ad11", "ae6", "ae5", "ae7"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ac1", "ac15", "ad3", "ad12", "ae4", "ae8", "ae3", "ae9", "af5"], "dur": 0.15},
+      {"do": "slide", "target": ["ac1", "ac15", "ad3", "ad12", "ae4", "ae8", "ae3", "ae9", "af5"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ad2", "ad13", "ad1", "ae2", "ae10", "af4", "af6", "af7", "ag4"], "dur": 0.15},
+      {"do": "slide", "target": ["ad2", "ad13", "ad1", "ae2", "ae10", "af4", "af6", "af7", "ag4"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ae1", "af3", "af8", "af2", "ag3", "ag5", "ah3"], "dur": 0.15},
+      {"do": "slide", "target": ["ae1", "af3", "af8", "af2", "ag3", "ag5", "ah3"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["af9", "af1", "ag2", "ag6", "ag1", "ah2", "ah4", "ai1", "ag7", "ah1"], "dur": 0.15},
+      {"do": "slide", "target": ["af9", "af1", "ag2", "ag6", "ag1", "ah2", "ah4", "ai1", "ag7", "ah1"], "by": [0, -1.2], "dur": 0.6}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Ninety-five of the hundred dots land within three point eight percentage points of the truth. That distance is survey *a*'s margin of error, at ninety-five percent confidence.",
+     "pause": 0.8,
+     "do": [
+      {"do": "clear", "at": "Ninety-five"},
+      {"do": "text", "text": "95 of 100 land within the margin", "at": "Ninety-five"},
+      {"do": "show", "target": "aband", "at": "Ninety-five"},
+      {"do": "draw", "target": "adim", "at": "three"},
+      {"do": "show", "target": "aval", "at": "three"},
+      {"do": "text", "text": "A's margin: about $3.8$ points", "at": "distance"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Now survey B: two thousand eight hundred people, every time.",
+     "pause": 1,
+     "do": [
+      {"do": "show", "target": ["ba32", "ba30", "ba34", "ba29", "br1", "ba33"], "dur": 0.15},
+      {"do": "slide", "target": ["ba32", "ba30", "ba34", "ba29", "br1", "ba33"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba31", "ba35", "ba28", "ba23", "ba25", "ba21", "bl2"], "dur": 0.15},
+      {"do": "slide", "target": ["ba31", "ba35", "ba28", "ba23", "ba25", "ba21", "bl2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba36", "ba22", "ba24", "ba26", "ba20", "ba14", "ba12"], "dur": 0.15},
+      {"do": "slide", "target": ["ba36", "ba22", "ba24", "ba26", "ba20", "ba14", "ba12"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba13", "ba15", "ba19", "ba27", "ba17", "ba5", "ba11"], "dur": 0.15},
+      {"do": "slide", "target": ["ba13", "ba15", "ba19", "ba27", "ba17", "ba5", "ba11"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba4", "ba6", "ba16", "ba10", "ba18", "ba3", "bb25"], "dur": 0.15},
+      {"do": "slide", "target": ["ba4", "ba6", "ba16", "ba10", "ba18", "ba3", "bb25"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba7", "ba8", "ba2", "bb24", "bb26", "bb18", "bl1"], "dur": 0.15},
+      {"do": "slide", "target": ["ba7", "ba8", "ba2", "bb24", "bb26", "bb18", "bl1"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["ba1", "ba9", "bb23", "bb27", "bb17", "bb19", "bb11"], "dur": 0.15},
+      {"do": "slide", "target": ["ba1", "ba9", "bb23", "bb27", "bb17", "bb19", "bb11"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bb22", "bb28", "bb16", "bb20", "bb10", "bb12", "bb4", "br2"], "dur": 0.15},
+      {"do": "slide", "target": ["bb22", "bb28", "bb16", "bb20", "bb10", "bb12", "bb4", "br2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bb15", "bb21", "bb9", "bb13", "bb3", "bb5", "bc13"], "dur": 0.15},
+      {"do": "slide", "target": ["bb15", "bb21", "bb9", "bb13", "bb3", "bb5", "bc13"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bb8", "bb14", "bb2", "bb6", "bc12", "bc14", "bc8", "bm1"], "dur": 0.15},
+      {"do": "slide", "target": ["bb8", "bb14", "bb2", "bb6", "bc12", "bc14", "bc8", "bm1"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bb1", "bb7", "bc11", "bc15", "bc7", "bc9", "bc3"], "dur": 0.15},
+      {"do": "slide", "target": ["bb1", "bb7", "bc11", "bc15", "bc7", "bc9", "bc3"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bc6", "bc10", "bc2", "bc4", "bd3"], "dur": 0.15},
+      {"do": "slide", "target": ["bc6", "bc10", "bc2", "bc4", "bd3"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bc1", "bc5", "bd2", "bd4", "be8"], "dur": 0.15},
+      {"do": "slide", "target": ["bc1", "bc5", "bd2", "bd4", "be8"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bd1", "be7", "be9", "be5"], "dur": 0.15},
+      {"do": "slide", "target": ["bd1", "be7", "be9", "be5"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["be4", "be6", "be2"], "dur": 0.15},
+      {"do": "slide", "target": ["be4", "be6", "be2"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["be1", "be3", "bf1"], "dur": 0.15},
+      {"do": "slide", "target": ["be1", "be3", "bf1"], "by": [0, -1.2], "dur": 0.6},
+      {"do": "show", "target": ["bf2", "bg1"], "dur": 0.15},
+      {"do": "slide", "target": ["bf2", "bg1"], "by": [0, -1.2], "dur": 0.6}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Much tighter! Ninety-five of these dots land within one point nine points. Four times the people, half the margin.",
+     "pause": 1.5,
+     "do": [
+      {"do": "show", "target": "bband", "at": "Ninety-five"},
+      {"do": "draw", "target": "bdim", "at": "one"},
+      {"do": "show", "target": "bval", "at": "one"},
+      {"do": "text", "text": "B's margin: about $1.9$ points", "at": "one"},
+      {"do": "text", "text": "$4\\times$ the people, half the margin", "at": "Four"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Why? Suppose chance picks ten extra people who say yes. In seven hundred, that moves the result one point four points. In two thousand eight hundred, only about point four. Each unusual pick counts for less, and more of them cancel out.",
+     "pause": 0.6,
+     "do": [
+      {"do": "clear", "at": "Suppose"},
+      {"do": "text", "text": "What 10 extra yeses add:", "at": "ten"},
+      {"do": "write", "tex": "\\cw{\\text{A: }\\tfrac{10}{700} \\approx 1.4\\%}", "fresh": true, "at": "seven"},
+      {"do": "write", "tex": "\\cb{\\text{B: }\\tfrac{10}{2800} \\approx 0.4\\%}", "fresh": true, "at": "two"},
+      {"do": "highlight", "target": "bband", "at": "counts"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "So survey B generally has the smaller margin.",
+     "pause": 2,
+     "do": [
+      {"do": "clear"},
+      {"do": "answer", "tex": "\\begin{gathered}\\textsf{B generally has}\\\\ \\textsf{the smaller margin.}\\end{gathered}", "at": "B"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Generally, not guaranteed. This B survey missed by two point four points, one of the five in one hundred outside the margin. And this *a* survey hit fifty exactly. Bigger samples make close results more likely, never certain.",
+     "pause": 1.2,
+     "do": [
+      {"do": "draw", "target": "farRing", "at": "This"},
+      {"do": "show", "target": "farName", "at": "missed"},
+      {"do": "draw", "target": "hitRing", "at": "this", "nth": 2},
+      {"do": "highlight", "target": "farName", "at": "five", "until": "And"},
+      {"do": "text", "text": "Closer is likelier, never certain.", "at": "Bigger"}
+     ]
+    }
+   ]
+  },
+  {
+   "figure": {
+    "view": [43.6, -2, 56.4, 13],
+    "points": {
+     "T0": [50, 0], "T1": [50, 12.7], "X": [50, -1.1],
+     "aL": [44, 5.8], "aR": [56, 5.8], "aN": [47.3, 8.8],
+     "aP1": [47.5, 5.8], "aP2": [52.5, 5.8], "aP3": [52.5, 11.1], "aP4": [47.5, 11.1], "aM": [50, 11.1],
+     "bN": [46.3, 2.8],
+     "bP1": [46.5, 0], "bP2": [53.5, 0], "bP3": [53.5, 3.7], "bP4": [46.5, 3.7], "bM": [50, 3.7],
+     "gca": [47.4, 7.8], "gcb": [47.8, 8.2], "gcc": [48.2, 9], "gcd": [48.2, 9.4], "gce": [48.6, 10.2], "gcf": [49, 11], "gcg": [49.4, 11.4], "gch": [49.4, 11.8], "gci": [49.8, 12.2], "gcl": [46.6, 7.4], "gcr": [52.6, 7.4], "gcs": [52.6, 7.8],
+     "gda": [46.6, 2], "gdb": [47, 2.4], "gdc": [47.4, 2.8], "gdd": [47.8, 3.2], "gde": [48.2, 3.6], "gdf": [48.6, 4], "gdg": [49, 4.4], "gdh": [49.4, 4.8], "gdl": [45.8, 1.6], "gdr": [53.4, 1.6], "gds": [53.4, 2]
+    },
+    "parts": [
+     {"id": "aband", "poly": ["aP1", "aP2", "aP3", "aP4"], "fill": "warm-fill", "ink": "warm", "w": 2},
+     {"id": "bband", "poly": ["bP1", "bP2", "bP3", "bP4"], "fill": "blue-fill", "ink": "blue", "w": 2},
+     {"id": "axis", "axes": true, "y": false, "step": 1, "every": 2, "xrange": [44, 56], "size": "m", "ink": "muted", "start": true},
+     {"id": "xname", "label": "\\text{percent who say yes}", "at": "X", "dir": "s", "size": "s", "ink": "muted", "start": true},
+     {"id": "aline", "seg": ["aL", "aR"], "ink": "muted", "w": 3, "start": true},
+     {"id": "truth", "seg": ["T0", "T1"], "ink": "ink", "w": 3, "dash": true, "start": true},
+     {"id": "true", "label": "\\text{truth: }50\\%", "at": "T1", "dir": "w", "size": "m", "start": true},
+     {"id": "adim", "seg": ["aM", "aP3"], "ink": "warm", "w": 8},
+     {"id": "bdim", "seg": ["bM", "bP3"], "ink": "blue", "w": 8},
+     {"id": "aname", "label": "\\text{A: }1{,}600", "at": "aN", "dir": "w", "far": 0.1, "size": "l", "ink": "warm"},
+     {"id": "bname", "label": "\\text{B: }800", "at": "bN", "dir": "w", "far": 0.1, "size": "l", "ink": "blue"},
+     {"id": "aval", "at": "aP3", "dir": "e", "size": "m", "label":"2.5\\text{ points}", "ink": "warm"},
+     {"id": "bval", "at": "bP3", "dir": "e", "size": "m", "label":"3.5\\text{ points}", "ink": "blue"},
+     {"id": "Gca", "grid": [13, 2], "at": "gca", "size": 0.4}, {"id": "ca", "counters": "Gca", "n": 26, "ink": "warm"},
+     {"id": "Gcb", "grid": [11, 1], "at": "gcb", "size": 0.4}, {"id": "cb", "counters": "Gcb", "n": 11, "ink": "warm"},
+     {"id": "Gcc", "grid": [9, 2], "at": "gcc", "size": 0.4}, {"id": "cc", "counters": "Gcc", "n": 18, "ink": "warm"},
+     {"id": "Gcd", "grid": [8, 1], "at": "gcd", "size": 0.4}, {"id": "cd", "counters": "Gcd", "n": 8, "ink": "warm"},
+     {"id": "Gce", "grid": [7, 2], "at": "gce", "size": 0.4}, {"id": "ce", "counters": "Gce", "n": 14, "ink": "warm"},
+     {"id": "Gcf", "grid": [5, 2], "at": "gcf", "size": 0.4}, {"id": "cf", "counters": "Gcf", "n": 10, "ink": "warm"},
+     {"id": "Gcg", "grid": [4, 1], "at": "gcg", "size": 0.4}, {"id": "cg", "counters": "Gcg", "n": 4, "ink": "warm"},
+     {"id": "Gch", "grid": [3, 1], "at": "gch", "size": 0.4}, {"id": "ch", "counters": "Gch", "n": 3, "ink": "warm"},
+     {"id": "Gci", "grid": [1, 1], "at": "gci", "size": 0.4}, {"id": "ci", "counters": "Gci", "n": 1, "ink": "warm"},
+     {"id": "Gcl", "grid": [2, 1], "at": "gcl", "size": 0.4}, {"id": "cl", "counters": "Gcl", "n": 2, "ink": "warm"},
+     {"id": "Gcr", "grid": [2, 1], "at": "gcr", "size": 0.4}, {"id": "cr", "counters": "Gcr", "n": 2, "ink": "warm"},
+     {"id": "Gcs", "grid": [1, 1], "at": "gcs", "size": 0.4}, {"id": "cs", "counters": "Gcs", "n": 1, "ink": "warm"},
+     {"id": "Gda", "grid": [17, 2], "at": "gda", "size": 0.4}, {"id": "da", "counters": "Gda", "n": 34, "ink": "blue"},
+     {"id": "Gdb", "grid": [14, 1], "at": "gdb", "size": 0.4}, {"id": "db", "counters": "Gdb", "n": 14, "ink": "blue"},
+     {"id": "Gdc", "grid": [12, 1], "at": "gdc", "size": 0.4}, {"id": "dc", "counters": "Gdc", "n": 12, "ink": "blue"},
+     {"id": "Gdd", "grid": [11, 1], "at": "gdd", "size": 0.4}, {"id": "dd", "counters": "Gdd", "n": 11, "ink": "blue"},
+     {"id": "Gde", "grid": [9, 1], "at": "gde", "size": 0.4}, {"id": "de", "counters": "Gde", "n": 9, "ink": "blue"},
+     {"id": "Gdf", "grid": [7, 1], "at": "gdf", "size": 0.4}, {"id": "df", "counters": "Gdf", "n": 7, "ink": "blue"},
+     {"id": "Gdg", "grid": [5, 1], "at": "gdg", "size": 0.4}, {"id": "dg", "counters": "Gdg", "n": 5, "ink": "blue"},
+     {"id": "Gdh", "grid": [3, 1], "at": "gdh", "size": 0.4}, {"id": "dh", "counters": "Gdh", "n": 3, "ink": "blue"},
+     {"id": "Gdl", "grid": [2, 1], "at": "gdl", "size": 0.4}, {"id": "dl", "counters": "Gdl", "n": 2, "ink": "blue"},
+     {"id": "Gdr", "grid": [2, 1], "at": "gdr", "size": 0.4}, {"id": "dr", "counters": "Gdr", "n": 2, "ink": "blue"},
+     {"id": "Gds", "grid": [1, 1], "at": "gds", "size": 0.4}, {"id": "ds", "counters": "Gds", "n": 1, "ink": "blue"}
+    ]
+   },
+   "beats": [
+    {
+     "speaker": "teacher",
+     "say": "Now *a* asks one thousand six hundred, and B asks eight hundred. Everything else matches. Which margin is smaller?",
+     "pause": 1.5,
+     "do": [
+      {"do": "clear"},
+      {"do": "header", "label": "Try this one", "text": "A asks 1,600. B asks 800. Which has the smaller margin of error?"},
+      {"do": "show", "target": "aname", "at": "a"},
+      {"do": "show", "target": "bname", "at": "B"},
+      {"do": "text", "text": "Everything else matches.", "at": "Everything"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Go by the size, not the letter. *a* is bigger, so *a* generally has the smaller margin.",
+     "pause": 1.8,
+     "do": [
+      {"do": "show", "target": ["ca", "cl", "cr", "da", "dl", "dr"], "dur": 0.2},
+      {"do": "slide", "target": ["ca", "cl", "cr", "da", "dl", "dr"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["cb", "cs", "db", "ds"], "dur": 0.2},
+      {"do": "slide", "target": ["cb", "cs", "db", "ds"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["cc", "dc"], "dur": 0.2},
+      {"do": "slide", "target": ["cc", "dc"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["cd", "dd"], "dur": 0.2},
+      {"do": "slide", "target": ["cd", "dd"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["ce", "de"], "dur": 0.2},
+      {"do": "slide", "target": ["ce", "de"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["cf", "df"], "dur": 0.2},
+      {"do": "slide", "target": ["cf", "df"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["cg", "dg"], "dur": 0.2},
+      {"do": "slide", "target": ["cg", "dg"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": ["ch", "dh"], "dur": 0.2},
+      {"do": "slide", "target": ["ch", "dh"], "by": [0, -1.2], "dur": 0.7},
+      {"do": "show", "target": "ci", "dur": 0.2},
+      {"do": "slide", "target": "ci", "by": [0, -1.2], "dur": 0.7},
+      {"do": "answer", "tex": "\\begin{gathered}\\textsf{A generally has}\\\\ \\textsf{the smaller margin.}\\end{gathered}", "at": "generally"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "Here's an easy estimate. Near fifty percent, the margin is about one over the square root of the sample size.",
+     "pause": 0.8,
+     "do": [
+      {"do": "clear", "at": "Near"},
+      {"do": "write", "tex": "\\text{margin} \\approx \\frac{1}{\\sqrt{\\text{sample size}}}", "fresh": true, "at": "margin"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "For *a*, that's one over forty: two point five points. For B, about three point five.",
+     "pause": 1.8,
+     "do": [
+      {"do": "write", "tex": "\\cw{\\text{A: }\\tfrac{1}{\\sqrt{1600}}} = \\cw{\\tfrac{1}{40} = 2.5\\%}", "fresh": true, "at": "a"},
+      {"do": "show", "target": "aband", "at": "two"},
+      {"do": "draw", "target": "adim", "at": "two"},
+      {"do": "show", "target": "aval", "at": "two"},
+      {"do": "write", "tex": "\\cb{\\text{B: }\\tfrac{1}{\\sqrt{800}}} \\approx \\cb{3.5\\%}", "fresh": true, "at": "B"},
+      {"do": "show", "target": "bband", "at": "three"},
+      {"do": "draw", "target": "bdim", "at": "three"},
+      {"do": "show", "target": "bval", "at": "three"}
+     ]
+    }
+   ]
+  },
+  {
+   "figure": {
+    "view": [43.6, -2, 56.4, 14.2],
+    "points": {
+     "T0": [50, 0], "T1": [50, 13.9], "X": [50, -1.1], "FAR": [52.4, 0.2], "FN": [52.6, 1.3], "HIT": [50, 12],
+     "aL": [44, 8.6], "aR": [56, 8.6], "aN": [46, 11.2],
+     "aP1": [46.2, 8.6], "aP2": [53.8, 8.6], "aP3": [53.8, 12.4], "aP4": [46.2, 12.4], "aM": [50, 12.4],
+     "bN": [47.8, 4.4],
+     "bP1": [48.1, 0], "bP2": [51.9, 0], "bP3": [51.9, 6.9], "bP4": [48.1, 6.9], "bM": [50, 6.9],
+     "gaa": [46.2, 9], "gab": [46.6, 9.4], "gac": [47, 9.8], "gad": [47.4, 10.2], "gae": [47.8, 10.6], "gaf": [48.2, 11], "gag": [48.6, 11.4], "gah": [49, 11.8], "gai": [49.8, 12.2], "gal": [45.4, 9], "gar": [53.8, 9],
+     "gba": [48.2, 1.6], "gbb": [48.6, 3.2], "gbc": [49, 4.4], "gbd": [49, 4.8], "gbe": [49.4, 6], "gbf": [49.8, 6.4], "gbg": [49.8, 6.8], "gbl": [47.4, 0.4], "gbm": [47.8, 0.8], "gbr": [51.8, 0.4]
+    },
+    "parts": [
+     {"id": "aband", "poly": ["aP1", "aP2", "aP3", "aP4"], "fill": "warm-fill", "ink": "warm", "w": 2, "start": true},
+     {"id": "bband", "poly": ["bP1", "bP2", "bP3", "bP4"], "fill": "blue-fill", "ink": "blue", "w": 2, "start": true},
+     {"id": "axis", "axes": true, "y": false, "step": 1, "every": 2, "xrange": [44, 56], "size": "m", "ink": "muted", "start": true},
+     {"id": "xname", "label": "\\text{percent who say yes}", "at": "X", "dir": "s", "size": "s", "ink": "muted", "start": true},
+     {"id": "aline", "seg": ["aL", "aR"], "ink": "muted", "w": 3, "start": true},
+     {"id": "truth", "seg": ["T0", "T1"], "ink": "ink", "w": 3, "dash": true, "start": true},
+     {"id": "aname", "label": "\\text{A: }700", "at": "aN", "dir": "w", "far": 0.1, "size": "l", "ink": "warm", "start": true},
+     {"id": "true", "label": "\\text{truth: }50\\%", "at": "T1", "dir": "w", "size": "m", "start": true},
+     {"id": "adim", "seg": ["aM", "aP3"], "ink": "warm", "w": 8, "start": true},
+     {"id": "bdim", "seg": ["bM", "bP3"], "ink": "blue", "w": 8, "start": true},
+     {"id": "bname", "label": "\\text{B: }2{,}800", "at": "bN", "dir": "w", "far": 0.1, "size": "l", "ink": "blue", "start": true},
+     {"id": "aval", "at": "aP3", "dir": "e", "size": "m", "label":"3.8\\text{ points}", "ink": "warm", "start": true},
+     {"id": "bval", "at": "bP3", "dir": "e", "size": "m", "label":"1.9\\text{ points}", "ink": "blue", "start": true},
+     {"id": "Gaa", "grid": [19, 1], "at": "gaa", "size": 0.4}, {"id": "aa", "counters": "Gaa", "n": 19, "ink": "warm", "start": true},
+     {"id": "Gab", "grid": [17, 1], "at": "gab", "size": 0.4}, {"id": "ab", "counters": "Gab", "n": 17, "ink": "warm", "start": true},
+     {"id": "Gac", "grid": [15, 1], "at": "gac", "size": 0.4}, {"id": "ac", "counters": "Gac", "n": 15, "ink": "warm", "start": true},
+     {"id": "Gad", "grid": [13, 1], "at": "gad", "size": 0.4}, {"id": "ad", "counters": "Gad", "n": 13, "ink": "warm", "start": true},
+     {"id": "Gae", "grid": [10, 1], "at": "gae", "size": 0.4}, {"id": "ae", "counters": "Gae", "n": 10, "ink": "warm", "start": true},
+     {"id": "Gaf", "grid": [9, 1], "at": "gaf", "size": 0.4}, {"id": "af", "counters": "Gaf", "n": 9, "ink": "warm", "start": true},
+     {"id": "Gag", "grid": [7, 1], "at": "gag", "size": 0.4}, {"id": "ag", "counters": "Gag", "n": 7, "ink": "warm", "start": true},
+     {"id": "Gah", "grid": [4, 1], "at": "gah", "size": 0.4}, {"id": "ah", "counters": "Gah", "n": 4, "ink": "warm", "start": true},
+     {"id": "Gai", "grid": [1, 1], "at": "gai", "size": 0.4}, {"id": "ai", "counters": "Gai", "n": 1, "ink": "warm", "start": true},
+     {"id": "Gal", "grid": [2, 1], "at": "gal", "size": 0.4}, {"id": "al", "counters": "Gal", "n": 2, "ink": "warm", "start": true},
+     {"id": "Gar", "grid": [3, 1], "at": "gar", "size": 0.4}, {"id": "ar", "counters": "Gar", "n": 3, "ink": "warm", "start": true},
+     {"id": "Gba", "grid": [9, 4], "at": "gba", "size": 0.4}, {"id": "ba", "counters": "Gba", "n": 36, "ink": "blue", "start": true},
+     {"id": "Gbb", "grid": [7, 4], "at": "gbb", "size": 0.4}, {"id": "bb", "counters": "Gbb", "n": 28, "ink": "blue", "start": true},
+     {"id": "Gbc", "grid": [5, 3], "at": "gbc", "size": 0.4}, {"id": "bc", "counters": "Gbc", "n": 15, "ink": "blue", "start": true},
+     {"id": "Gbd", "grid": [4, 1], "at": "gbd", "size": 0.4}, {"id": "bd", "counters": "Gbd", "n": 4, "ink": "blue", "start": true},
+     {"id": "Gbe", "grid": [3, 3], "at": "gbe", "size": 0.4}, {"id": "be", "counters": "Gbe", "n": 9, "ink": "blue", "start": true},
+     {"id": "Gbf", "grid": [2, 1], "at": "gbf", "size": 0.4}, {"id": "bf", "counters": "Gbf", "n": 2, "ink": "blue", "start": true},
+     {"id": "Gbg", "grid": [1, 1], "at": "gbg", "size": 0.4}, {"id": "bg", "counters": "Gbg", "n": 1, "ink": "blue", "start": true},
+     {"id": "Gbl", "grid": [2, 1], "at": "gbl", "size": 0.4}, {"id": "bl", "counters": "Gbl", "n": 2, "ink": "blue", "start": true},
+     {"id": "Gbm", "grid": [1, 1], "at": "gbm", "size": 0.4}, {"id": "bm", "counters": "Gbm", "n": 1, "ink": "blue", "start": true},
+     {"id": "Gbr", "grid": [2, 1], "at": "gbr", "size": 0.4}, {"id": "br", "counters": "Gbr", "n": 2, "ink": "blue", "start": true}
+    ]
+   },
+   "beats": [
+    {
+     "speaker": "teacher",
+     "say": "It fits the first pair too: three point eight, and one point nine. Four times the people doubles the square root, so the margin is cut in half.",
+     "pause": 0.8,
+     "do": [
+      {"do": "clear"},
+      {"do": "write", "tex": "\\text{margin} \\approx \\frac{1}{\\sqrt{\\text{sample size}}}", "fresh": true},
+      {"do": "write", "tex": "\\cw{\\text{A: }\\tfrac{1}{\\sqrt{700}}} \\approx \\cw{3.8\\%}", "fresh": true, "at": "three"},
+      {"do": "highlight", "target": "aval", "at": "three", "until": "one"},
+      {"do": "write", "tex": "\\cb{\\text{B: }\\tfrac{1}{\\sqrt{2800}}} \\approx \\cb{1.9\\%}", "fresh": true, "at": "one"},
+      {"do": "highlight", "target": "bval", "at": "one", "until": "Four"},
+      {"do": "text", "text": "$4\\times$ the people, half the margin", "at": "Four"},
+      {"do": "highlight", "target": ["adim", "bdim"], "at": "half"}
+     ]
+    },
+    {
+     "speaker": "teacher",
+     "say": "When everything else matches, the bigger random sample generally has the smaller margin of error.",
+     "pause": 3,
+     "do": [
+      {"do": "text", "text": "Bigger sample, smaller margin", "at": "bigger"},
+      {"do": "highlight", "target": "bband", "at": "smaller"}
+     ]
+    }
+   ]
+  }
+ ]
+}
