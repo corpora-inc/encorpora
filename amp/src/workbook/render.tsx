@@ -1206,7 +1206,7 @@ body{margin:0}
 .wb--high .wb-plan li{border-top-width:2px}
 
 /* Section openers. */
-.wb-section-head{display:flex;align-items:center;gap:12px;margin:0.14in 0 0.06in;padding:0 0 6px;border-bottom:2px solid var(--section);break-after:avoid}
+.wb-section-head{display:flex;align-items:center;gap:12px;margin:0.14in 0 0.06in;padding:3px 0;border-bottom:2px solid var(--section);break-after:avoid}
 .wb-page-content>.wb-section-head:first-child{margin-top:0}
 .wb-section-number{flex:none;display:inline-grid;place-items:center;width:calc(var(--h-section) * 1.55);height:calc(var(--h-section) * 1.55);border-radius:var(--radius);background:var(--section);color:var(--color-on-primary);font-family:"WB Display",Georgia,serif;font-variation-settings:"SOFT" var(--soft);font-weight:700;font-size:calc(var(--h-section) * 0.85);line-height:1}
 .wb--early .wb-section-number{border-radius:50%}
@@ -1304,6 +1304,8 @@ background-image:${gridLines};background-size:var(--grid) var(--grid);background
 .wb-lesson--visual .wb-example{margin-top:0.1in}
 .wb-example p{margin:0 0 4px}
 .wb-example .figure{max-height:1.8in;margin:4px auto}
+/* Fit the column while keeping each scene's own inline maximum width. */
+.wb-example-figure .scene-figure,.wb-key-example .scene-figure{width:100%}
 .wb-example-steps{list-style:none;counter-reset:step;margin:4px 0 6px;padding:0}
 .wb-example-steps li{counter-increment:step;position:relative;margin:0 0 3px;padding-left:0.3in;line-height:1.42}
 .wb-example-steps li::before{content:counter(step);position:absolute;left:0;top:0.02in;display:inline-grid;place-items:center;width:0.2in;height:0.2in;border-radius:50%;border:1.3px solid var(--accent);color:var(--accent);font-size:8pt;font-weight:800;line-height:1;box-sizing:border-box}

@@ -79,6 +79,27 @@ if (process.env.WORKBOOK_GEOMETRY_ONLY !== "fixture") {
     });
     byBand.set(band, items);
   }
+  // The two-up exercise sweep does not draw the lesson's worked example.
+  // This scene is wider than the example column on both paper sizes.
+  const ballot = [...byBand.values()]
+    .flat()
+    .find((item) => item.templateId === "dm-ballot-score")!;
+  const voting = lessons.find((lesson) =>
+    lesson.templateIds.includes(ballot.templateId),
+  )!;
+  for (const paper of ["letter", "a4"] as const)
+    cases.push({
+      label: `voting lesson, ${paper}`,
+      paper,
+      spec: {
+        version: 1,
+        date: "2026-11-18",
+        number: 654,
+        minutes: 30,
+        level: 11,
+        sections: [{ kind: "lesson", lessonId: voting.id, items: [ballot] }],
+      },
+    });
   for (const [band, items] of byBand)
     for (let start = 0; start < items.length; start += 40)
       cases.push({
