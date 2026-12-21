@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { KIT_SRC } from "./imports.ts"
 import { AMP_CARDS, AMP_RECORD, publicRecord, webpSize } from "./public.ts"
 
-const GAMES = resolve(KIT_SRC, "../../games")
+const GAMES = resolve(KIT_SRC, "..", "..", "games")
 
 test("AMP's record is exactly what npm run public writes now", () => {
   const { json, cards } = publicRecord(GAMES)
