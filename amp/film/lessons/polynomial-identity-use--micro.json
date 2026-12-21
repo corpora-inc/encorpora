@@ -1,0 +1,259 @@
+{
+  "id": "polynomial-identity-use--micro",
+  "title": "Use a polynomial identity",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-3.6, -3.4, 27.4, 23.6],
+        "points": {
+          "O": [0, 0], "R": [20, 0], "E": [24, 0], "ET": [24, 16], "RT": [20, 16], "LT": [0, 16],
+          "T": [0, 20], "C": [20, 20], "M": [16, 16], "MT": [16, 20],
+          "pivot": [10, 6], "pivot2": [9, 4], "E2": [23, 0]
+        },
+        "parts": [
+          { "id": "main", "poly": ["O", "R", "RT", "LT"], "fill": "blue-fill", "ink": "blue" },
+          { "id": "whole", "poly": ["O", "E", "ET", "LT"], "fill": "blue-fill", "ink": "blue", "start": true },
+          { "id": "cutline", "seg": ["R", "RT"], "ink": "warm", "dash": true },
+          { "id": "gapT", "seg": ["T", "C"], "ink": "muted", "dash": true, "group": "ghost" },
+          { "id": "gapR", "seg": ["C", "RT"], "ink": "muted", "dash": true, "group": "ghost" },
+          { "id": "gapL", "seg": ["LT", "T"], "ink": "muted", "dash": true, "group": "ghost" },
+          { "id": "strip2", "poly": ["LT", "M", "MT", "T"], "fill": "gold-fill", "ink": "gold", "solid": true },
+          { "id": "stripG", "poly": ["R", "E", "ET", "RT"], "fill": "gold-fill", "ink": "gold", "solid": true },
+          { "id": "w24", "dim": ["O", "E"], "side": "s", "tex": "24" },
+          { "id": "h16", "dim": ["O", "LT"], "side": "w", "tex": "16" },
+          { "id": "bw", "dim": ["R", "E2"], "side": "s", "tex": "b", "ink": "warm" },
+          { "id": "hab", "dim": ["O", "LT"], "side": "w", "tex": "a-b" },
+          { "id": "w20", "dim": ["O", "R"], "side": "s", "tex": "20", "ink": "blue" },
+          { "id": "w4", "dim": ["R", "E"], "side": "s", "tex": "4", "ink": "warm" },
+          { "id": "g4", "dim": ["LT", "T"], "side": "w", "tex": "4", "ink": "warm" },
+          { "id": "h20", "dim": ["O", "T"], "side": "w", "tex": "20", "ink": "blue" },
+          { "id": "s16", "dim": ["T", "MT"], "side": "n", "tex": "16" },
+          { "id": "c4n", "dim": ["MT", "C"], "side": "n", "tex": "4", "ink": "warm" },
+          { "id": "c4e", "dim": ["RT", "C"], "side": "e", "tex": "4", "ink": "warm" },
+          { "id": "aw", "dim": ["O", "R"], "side": "s", "tex": "a", "ink": "blue" },
+          { "id": "ah", "dim": ["O", "T"], "side": "w", "tex": "a", "ink": "blue" },
+          { "id": "bn", "dim": ["MT", "C"], "side": "n", "tex": "b", "ink": "warm" },
+          { "id": "be", "dim": ["RT", "C"], "side": "e", "tex": "b", "ink": "warm" },
+          { "id": "sab", "dim": ["T", "MT"], "side": "n", "tex": "a-b" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find twenty-four times sixteen without a calculator. That is the area of this rectangle: twenty-four wide, sixteen tall.",
+          "pause": 0.5,
+          "do": [
+            { "do": "header", "text": "Use an identity to find $24\\times16$" },
+            { "do": "text", "text": "$24\\times16$ is the area of this rectangle.", "at": "area" },
+            { "do": "highlight", "target": "whole", "at": "area", "until": "wide" },
+            { "do": "draw", "target": "w24", "at": "twenty-four", "nth": 2 },
+            { "do": "draw", "target": "h16", "at": "sixteen", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We are asked to use an identity: an equation that is true for every value of its letters. This picture will show us the one we need.",
+          "pause": 0.8,
+          "do": [
+            { "do": "term", "word": "Identity", "meaning": "an equation that is true for every value of its letters", "at": "identity" },
+            { "do": "highlight", "target": "whole", "at": "picture" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look for a round number halfway between them. Twenty-four is twenty plus four. Sixteen is twenty minus four.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": ["w24", "h16"], "at": "halfway", "until": "twenty" },
+            { "do": "hide", "target": "w24", "at": "twenty", "dur": 0.3 },
+            { "do": "draw", "target": "w20", "at": "twenty" },
+            { "do": "draw", "target": ["w4", "cutline"], "at": "plus" },
+            { "do": "clear", "at": "Sixteen" },
+            { "do": "write", "tex": "24\\times16=(20+4)(20-4)", "at": "Sixteen" },
+            { "do": "draw", "target": ["gapL", "gapT", "gapR"], "at": "twenty", "nth": 2 },
+            { "do": "draw", "target": "g4", "at": "minus" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So compare it with a square, twenty by twenty. Our rectangle sticks out four on the right, and stops four short of the top.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": ["gapL", "gapT", "gapR"], "at": "square", "until": "Our" },
+            { "do": "show", "target": ["main", "stripG"], "at": "sticks" },
+            { "do": "hide", "target": ["whole", "cutline"], "at": "four" },
+            { "do": "highlight", "target": "w4", "at": "four", "until": "stops" },
+            { "do": "highlight", "target": "g4", "at": "stops" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut off the piece that sticks out. Turn it, and lay it across the top.",
+          "pause": 1.6,
+          "do": [
+            { "do": "highlight", "target": "stripG", "at": "piece", "until": "Turn" },
+            { "do": "hide", "target": "w4", "at": "Turn", "dur": 0.4 },
+            { "do": "turn", "target": "stripG", "about": "pivot", "deg": 90, "at": "Turn", "dur": 2.6 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is four thick, so it fills the gap. But it is only sixteen long, so one corner stays empty: four by four.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": "g4", "at": "four", "until": "But" },
+            { "do": "draw", "target": "s16", "at": "sixteen" },
+            { "do": "draw", "target": "c4n", "at": "four", "nth": 2 },
+            { "do": "draw", "target": "c4e", "at": "four", "nth": 3 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The pieces are the same, so the area is the same: twenty squared, minus the missing four squared.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": ["h16", "g4"], "at": "twenty", "dur": 0.3 },
+            { "do": "draw", "target": "h20", "at": "twenty" },
+            { "do": "write", "tex": "24\\times16=20^2-4^2", "at": "twenty" },
+            { "do": "highlight", "target": ["c4n", "c4e"], "at": "missing" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four hundred minus sixteen is three hundred eighty-four.",
+          "pause": 2.6,
+          "do": [
+            { "do": "write", "tex": "24\\times16=400-16", "at": "Four" },
+            { "do": "answer", "tex": "24\\times16=384", "at": "three" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now call the twenty *a*, and the four *b*. Change their sizes, and the same piece still fits. The empty corner is always *b* by *b*.",
+          "pause": 1,
+          "do": [
+            { "do": "show", "target": "strip2", "dur": 0.05 },
+            { "do": "hide", "target": "stripG", "dur": 0.3 },
+            { "do": "hide", "target": ["w20", "h20", "s16"], "at": "twenty", "dur": 0.3 },
+            { "do": "show", "target": ["aw", "ah"], "at": "twenty" },
+            { "do": "hide", "target": ["c4n", "c4e"], "at": "four", "dur": 0.3 },
+            { "do": "show", "target": ["bn", "be", "sab"], "at": "four" },
+            { "do": "move", "points": { "RT": [20, 12], "LT": [0, 12], "M": [12, 12], "MT": [12, 20] }, "at": "Change", "dur": 1.8 },
+            { "do": "move", "points": { "R": [18, 0], "RT": [18, 13], "LT": [0, 13], "M": [13, 13], "MT": [13, 18], "T": [0, 18], "C": [18, 18] }, "at": "still", "dur": 1.8 },
+            { "do": "highlight", "target": ["bn", "be"], "at": "always" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is our identity. *a* plus *b*, times *a* minus *b*, equals *a* squared minus *b* squared.",
+          "pause": 1.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "(a+b)(a-b)=a^2-b^2", "label": "Identity: difference of squares", "keep": true },
+            { "do": "text", "text": "Rectangle: $a+b$ wide, $a-b$ tall", "at": "plus" },
+            { "do": "text", "text": "Same area: $a^2$ with $b^2$ missing", "at": "equals" },
+            { "do": "hide", "target": ["ah", "bn", "be", "sab"], "dur": 0.4 },
+            { "do": "turn", "target": "strip2", "about": "pivot2", "deg": -90, "dur": 1.5 },
+            { "do": "draw", "target": "bw", "at": "plus" },
+            { "do": "draw", "target": "hab", "at": "minus" },
+            { "do": "hide", "target": ["bw", "hab"], "at": "equals", "dur": 0.3 },
+            { "do": "turn", "target": "strip2", "about": "pivot2", "deg": 90, "at": "equals", "dur": 1.5 },
+            { "do": "draw", "target": "ah", "at": "squared" },
+            { "do": "draw", "target": ["bn", "be"], "at": "squared", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To prove it for every number, even negatives, multiply out. Minus *a* *b* and plus *a* *b* cancel, so only the two squares are left.",
+          "pause": 1.4,
+          "do": [
+            { "do": "clear", "at": "every" },
+            { "do": "write", "tex": "(a+b)(a-b)", "at": "every" },
+            { "do": "write", "tex": "=a^2-ab+ab-b^2", "at": "multiply" },
+            { "do": "write", "tex": "=a^2-b^2", "at": "cancel" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.8, -1.7, 13.7, 11.8],
+        "points": {
+          "O": [0, 0], "R": [10, 0], "E": [12, 0], "ET": [12, 8], "RT": [10, 8], "LT": [0, 8],
+          "T": [0, 10], "C": [10, 10], "M": [8, 8], "MT": [8, 10],
+          "pivot": [5, 3]
+        },
+        "parts": [
+          { "id": "main", "poly": ["O", "R", "RT", "LT"], "fill": "blue-fill", "ink": "blue", "start": true },
+          { "id": "gapT", "seg": ["MT", "C"], "ink": "muted", "dash": true, "start": true },
+          { "id": "gapR", "seg": ["C", "RT"], "ink": "muted", "dash": true, "start": true },
+          { "id": "strip", "poly": ["LT", "M", "MT", "T"], "fill": "gold-fill", "ink": "gold", "solid": true, "start": true },
+          { "id": "xw", "dim": ["O", "R"], "side": "s", "tex": "x", "ink": "blue" },
+          { "id": "xh", "dim": ["O", "T"], "side": "w", "tex": "x", "ink": "blue" },
+          { "id": "yn", "dim": ["MT", "C"], "side": "n", "tex": "y", "ink": "warm" },
+          { "id": "ye", "dim": ["RT", "C"], "side": "e", "tex": "y", "ink": "warm" },
+          { "id": "sum", "dim": ["O", "E"], "side": "s", "tex": "x+y=12" },
+          { "id": "diff", "dim": ["O", "LT"], "side": "w", "tex": "x-y=8" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different one. *x* plus *y* is twelve, and *x* minus *y* is eight. What is *x* squared minus *y* squared?",
+          "pause": 1.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "$x+y=12,\\;\\; x-y=8$ What is $x^2-y^2$?" },
+            { "do": "draw", "target": ["xw", "xh"], "at": "squared" },
+            { "do": "draw", "target": ["yn", "ye"], "at": "squared", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You do not need *x* or *y* alone. This is a square with a square missing, so use the same identity, from right to left.",
+          "pause": 0.6,
+          "do": [
+            { "do": "highlight", "target": ["xw", "xh"], "at": "square", "until": "missing" },
+            { "do": "highlight", "target": ["yn", "ye"], "at": "missing", "until": "so" },
+            { "do": "write", "tex": "x^2-y^2=(x+y)(x-y)", "at": "identity" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing the strip back down. The rectangle is *x* plus *y* wide, and *x* minus *y* tall. We were given both.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": ["xw", "xh", "yn", "ye"], "at": "Swing", "dur": 0.4 },
+            { "do": "turn", "target": "strip", "about": "pivot", "deg": -90, "at": "Swing", "dur": 2.2 },
+            { "do": "hide", "target": ["gapT", "gapR"], "at": "down" },
+            { "do": "draw", "target": "sum", "at": "plus" },
+            { "do": "draw", "target": "diff", "at": "minus" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve times eight is ninety-six.",
+          "pause": 2.6,
+          "do": [
+            { "do": "write", "tex": "x^2-y^2=12\\times8", "at": "Twelve" },
+            { "do": "answer", "tex": "x^2-y^2=96", "at": "ninety-six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Remember: a sum times a difference equals the difference of the squares. It is the same area in two forms, so use whichever form makes your numbers easy.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear", "at": "sum" },
+            { "do": "text", "text": "A sum times a difference equals the difference of the squares.", "at": "sum" },
+            { "do": "text", "text": "Same area, two forms.", "at": "same" },
+            { "do": "hide", "target": ["sum", "diff"], "at": "same", "dur": 0.4 },
+            { "do": "turn", "target": "strip", "about": "pivot", "deg": 90, "at": "same", "dur": 2.2 },
+            { "do": "show", "target": ["gapT", "gapR", "xw", "xh", "yn", "ye"], "at": "forms" }
+          ]
+        }
+      ]
+    }
+  ]
+}

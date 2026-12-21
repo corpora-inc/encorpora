@@ -1,0 +1,1409 @@
+{
+  "id": "compare-representations--micro",
+  "title": "Comparing a formula with a table",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.7,
+          -3.8,
+          6.9,
+          11.7
+        ],
+        "stretch": true,
+        "points": {
+          "T": [
+            -1.45,
+            11.5
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            6.5,
+            0
+          ],
+          "YT": [
+            0,
+            6.2
+          ],
+          "g0": {
+            "anchor": [
+              "t",
+              "cell:1,1"
+            ]
+          },
+          "g1": {
+            "anchor": [
+              "t",
+              "cell:1,2"
+            ]
+          },
+          "g2": {
+            "anchor": [
+              "t",
+              "cell:1,3"
+            ]
+          },
+          "g3": {
+            "anchor": [
+              "t",
+              "cell:1,4"
+            ]
+          },
+          "g4": {
+            "anchor": [
+              "t",
+              "cell:1,5"
+            ]
+          },
+          "Vg": [
+            2,
+            5
+          ],
+          "Vf": [
+            3,
+            7
+          ],
+          "L1": [
+            -0.2,
+            2
+          ],
+          "L2": [
+            6.4,
+            2
+          ],
+          "G1": [
+            -0.2,
+            5
+          ],
+          "G2": [
+            6.4,
+            5
+          ],
+          "F1": [
+            -0.2,
+            7
+          ],
+          "F2": [
+            6.4,
+            7
+          ],
+          "Nf": [
+            5.5,
+            1.2
+          ],
+          "Ng": [
+            3.2,
+            1
+          ],
+          "If": [
+            0,
+            -2
+          ],
+          "Ig": [
+            0,
+            1
+          ],
+          "Y1": [
+            0,
+            -3
+          ],
+          "Y2": [
+            0,
+            7
+          ],
+          "M1": [
+            2,
+            0
+          ],
+          "M2": [
+            2,
+            6.4
+          ],
+          "NVg": [
+            2.85,
+            5.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "$x$",
+            "head": [
+              "$0$",
+              "$1$",
+              "$2$",
+              "$3$",
+              "$4$"
+            ],
+            "rows": [
+              {
+                "label": "$g(x)$",
+                "cells": [
+                  "$1$",
+                  "$4$",
+                  "$5$",
+                  "$4$",
+                  "$1$"
+                ]
+              }
+            ],
+            "cell": [
+              1.27,
+              1.45
+            ],
+            "labelW": 1.75,
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              -1,
+              6
+            ],
+            "yrange": [
+              -3,
+              7
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yaxis",
+            "seg": [
+              "Y1",
+              "Y2"
+            ],
+            "ink": "violet",
+            "w": 8
+          },
+          {
+            "id": "mirror",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "gcurve",
+            "plot": "-(x-2)^2+5",
+            "from": -0.3,
+            "to": 4.3,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "fcurve",
+            "plot": "-(x-3)^2+7",
+            "from": -0.08,
+            "to": 5.75,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "gline",
+            "seg": [
+              "G1",
+              "G2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "fline",
+            "seg": [
+              "F1",
+              "F2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "L1",
+              "L2"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "d0",
+            "dot": "g0",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d1",
+            "dot": "g1",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d2",
+            "dot": "g2",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d3",
+            "dot": "g3",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d4",
+            "dot": "g4",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "dVg",
+            "dot": "Vg",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "dVf",
+            "dot": "Vf",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "dIf",
+            "dot": "If",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "dIg",
+            "dot": "Ig",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "nf",
+            "label": "f",
+            "at": "Nf",
+            "dir": "e",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ng",
+            "label": "g",
+            "at": "Ng",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "p1",
+            "label": "(1,4)",
+            "at": "g1",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lVg",
+            "label": "(2,5)",
+            "at": "NVg",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "lVf",
+            "label": "(3,7)",
+            "at": "Vf",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two functions in different forms: *f* is a formula, and *g* is a table. Which one has the greater maximum?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "header",
+              "tex": "f(x)=-(x-3)^2+7"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "table"
+            },
+            {
+              "do": "problem",
+              "text": "$g$ is quadratic. Which has the greater maximum?",
+              "at": "table"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The maximum is the greatest output. On a graph, it is the height of the highest point.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "term",
+              "word": "Maximum",
+              "meaning": "the greatest output: the height of the highest point",
+              "at": "maximum"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This column says input one gives output four. That is a point on the graph: across one, up four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "t.col.2",
+              "at": "column",
+              "until": "That"
+            },
+            {
+              "do": "show",
+              "target": "d1",
+              "at": "That"
+            },
+            {
+              "do": "move",
+              "points": {
+                "g1": [
+                  1,
+                  4
+                ]
+              },
+              "at": "point",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "p1",
+              "at": "up"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plot the rest of the table. *g* is quadratic, so its graph has a mirror line. The outputs at one and three are equal, so the line is halfway between, at two. The highest point is on it: input two, output five.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "p1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d2",
+                "d3",
+                "d4"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "g0": [
+                  0,
+                  1
+                ],
+                "g2": [
+                  2,
+                  5
+                ],
+                "g3": [
+                  3,
+                  4
+                ],
+                "g4": [
+                  4,
+                  1
+                ]
+              },
+              "at": "rest",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "gcurve",
+              "at": "graph",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "ng",
+              "at": "mirror"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.1.4",
+                "d1",
+                "d3"
+              ],
+              "at": "outputs",
+              "until": "halfway"
+            },
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "halfway",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "dVg",
+              "at": "highest"
+            },
+            {
+              "do": "show",
+              "target": "lVg",
+              "at": "input"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The formula is seven minus a square. A square is never negative, so *f* can never be more than seven. The square takes away nothing only when *x* is three. So the highest point of *f* is input three, output seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=-(x-3)^2+7",
+              "label": "Which has the greater maximum?"
+            },
+            {
+              "do": "hide",
+              "target": "mirror"
+            },
+            {
+              "do": "move",
+              "points": {
+                "NVg": [
+                  2.1,
+                  3.5
+                ]
+              },
+              "dur": 0.8
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=7-(x-3)^2",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "(x-3)^2\\ge 0",
+              "fresh": true,
+              "at": "never"
+            },
+            {
+              "do": "write",
+              "tex": "f(3)=7-0=7",
+              "fresh": true,
+              "at": "nothing"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dVf",
+                "lVf"
+              ],
+              "at": "highest"
+            },
+            {
+              "do": "draw",
+              "target": "fcurve",
+              "at": "highest",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "nf",
+              "at": "output"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take a horizontal line. Every point on it has the same output. Let it rise.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "lVg",
+                "lVf"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "level",
+              "at": "horizontal",
+              "dur": 0.9
+            },
+            {
+              "do": "move",
+              "points": {
+                "L1": [
+                  -0.2,
+                  5
+                ],
+                "L2": [
+                  6.4,
+                  5
+                ]
+              },
+              "at": "rise",
+              "dur": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At height five, it touches the top of *g*. No point of *g* is higher.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{maximum of }g=5",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": "dVg",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "gline",
+              "at": "No"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But *f* reaches up to seven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "L1": [
+                  -0.2,
+                  7
+                ],
+                "L2": [
+                  6.4,
+                  7
+                ]
+              },
+              "at": "reaches",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "\\text{maximum of }f=7",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "dVf",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Seven is greater than five, so *f* has the greater maximum.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "show",
+              "target": "fline"
+            },
+            {
+              "do": "hide",
+              "target": "level"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{greater maximum: }f",
+              "at": "greater"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now compare the *y*-intercepts, the outputs at input zero. Which is greater?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=-(x-3)^2+7"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "gline",
+                "fline",
+                "dVg",
+                "dVf"
+              ]
+            },
+            {
+              "do": "problem",
+              "text": "Which has the greater $y\\text{-intercept}$, the output when $x$ is $0$?"
+            },
+            {
+              "do": "draw",
+              "target": "yaxis",
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the formula, put in zero. Zero minus three is negative three, and its square is nine. Negative nine plus seven is negative two. In the table, read under zero: one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=-(x-3)^2+7",
+              "label": "Which has the greater y-intercept?"
+            },
+            {
+              "do": "write",
+              "tex": "f(0)=-(0-3)^2+7",
+              "at": "put"
+            },
+            {
+              "do": "write",
+              "tex": "f(0)=-9+7=-2",
+              "at": "Negative"
+            },
+            {
+              "do": "show",
+              "target": "dIf",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "t.col.1",
+              "at": "table"
+            },
+            {
+              "do": "write",
+              "tex": "g(0)=1",
+              "fresh": true,
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "dIg",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One is greater than negative two, so this time it is *g*. The answer depends on the feature you compare.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{greater }y\\text{-intercept: }g",
+              "at": "greater"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dIg",
+                "dIf"
+              ],
+              "at": "greater",
+              "until": "answer"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dVf",
+                "dVg",
+                "fline",
+                "gline"
+              ],
+              "at": "answer"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.8,
+          -1.3,
+          3.8,
+          16.6
+        ],
+        "stretch": true,
+        "points": {
+          "T": [
+            -4.55,
+            16.4
+          ],
+          "g0": {
+            "anchor": [
+              "t",
+              "cell:1,1"
+            ]
+          },
+          "g1": {
+            "anchor": [
+              "t",
+              "cell:1,2"
+            ]
+          },
+          "g2": {
+            "anchor": [
+              "t",
+              "cell:1,3"
+            ]
+          },
+          "g3": {
+            "anchor": [
+              "t",
+              "cell:1,4"
+            ]
+          },
+          "g4": {
+            "anchor": [
+              "t",
+              "cell:1,5"
+            ]
+          },
+          "Vf": [
+            -2,
+            3
+          ],
+          "Vg": [
+            0,
+            3
+          ],
+          "NVg": [
+            0.85,
+            1.75
+          ],
+          "E1": [
+            -4,
+            11
+          ],
+          "E2": [
+            0,
+            11
+          ],
+          "M1": [
+            -2,
+            0
+          ],
+          "M2": [
+            -2,
+            11
+          ],
+          "L1": [
+            -4.4,
+            0.3
+          ],
+          "L2": [
+            3.4,
+            0.3
+          ],
+          "Nf": [
+            -3.6,
+            6
+          ],
+          "Ng": [
+            2.45,
+            8.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "T",
+            "corner": "$x$",
+            "head": [
+              "$-2$",
+              "$-1$",
+              "$0$",
+              "$1$",
+              "$2$"
+            ],
+            "rows": [
+              {
+                "label": "$g(x)$",
+                "cells": [
+                  "$7$",
+                  "$4$",
+                  "$3$",
+                  "$4$",
+                  "$7$"
+                ]
+              }
+            ],
+            "cell": [
+              1.27,
+              1.7
+            ],
+            "labelW": 1.75,
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "axes",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 5,
+            "xrange": [
+              -4,
+              3
+            ],
+            "yrange": [
+              0,
+              11
+            ],
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gcurve",
+            "plot": "x^2+3",
+            "from": -2.45,
+            "to": 2.45,
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "fcurve",
+            "plot": "2x^2+8x+11",
+            "from": -4,
+            "to": 0,
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "mirror",
+            "seg": [
+              "M1",
+              "M2"
+            ],
+            "ink": "violet",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "E1",
+              "E2"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "level",
+            "seg": [
+              "L1",
+              "L2"
+            ],
+            "ink": "violet",
+            "w": 7
+          },
+          {
+            "id": "d0",
+            "dot": "g0",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d1",
+            "dot": "g1",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d2",
+            "dot": "g2",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d3",
+            "dot": "g3",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "d4",
+            "dot": "g4",
+            "ink": "warm",
+            "r": 13
+          },
+          {
+            "id": "dE1",
+            "dot": "E1",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "dE2",
+            "dot": "E2",
+            "ink": "blue",
+            "r": 13
+          },
+          {
+            "id": "lE1",
+            "label": "(-4,11)",
+            "at": "E1",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lE2",
+            "label": "(0,11)",
+            "at": "E2",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "dVf",
+            "dot": "Vf",
+            "ink": "blue",
+            "r": 17
+          },
+          {
+            "id": "dVg",
+            "dot": "Vg",
+            "ink": "warm",
+            "r": 17
+          },
+          {
+            "id": "lVf",
+            "label": "(-2,3)",
+            "at": "Vf",
+            "dir": "s",
+            "size": "m",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "lVg",
+            "label": "(0,3)",
+            "at": "NVg",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "nf",
+            "label": "f",
+            "at": "Nf",
+            "dir": "w",
+            "size": "l",
+            "ink": "blue"
+          },
+          {
+            "id": "ng",
+            "label": "g",
+            "at": "Ng",
+            "dir": "e",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This time, compare the minimums, the least outputs.",
+          "pause": 2.17,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=2x^2+8x+11"
+            },
+            {
+              "do": "problem",
+              "text": "The table shows a quadratic function $g$. Compare the minimums of $f$ and $g$."
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "minimums"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Plot the table. The outputs match on both sides of zero, so the lowest point of *g* is at zero: three. Can *f* go lower?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "f(x)=2x^2+8x+11",
+              "label": "Compare the minimums of f and g"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d0",
+                "d1",
+                "d2",
+                "d3",
+                "d4"
+              ]
+            },
+            {
+              "do": "move",
+              "points": {
+                "g0": [
+                  -2,
+                  7
+                ],
+                "g1": [
+                  -1,
+                  4
+                ],
+                "g2": [
+                  0,
+                  3
+                ],
+                "g3": [
+                  1,
+                  4
+                ],
+                "g4": [
+                  2,
+                  7
+                ]
+              },
+              "at": "Plot",
+              "dur": 1.8
+            },
+            {
+              "do": "draw",
+              "target": "gcurve",
+              "at": "both",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "ng",
+              "at": "lowest"
+            },
+            {
+              "do": "show",
+              "target": "dVg",
+              "at": "lowest"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{minimum of }g=3",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "lVg",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Match *f* to *a* *x* squared plus *b* *x* plus *c*: *a* is two and *b* is eight. Since *a* is positive, *f* opens up, and its turning point, the vertex, is its lowest point.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "f(x)=ax^2+bx+c",
+              "at": "Match"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{$a=2,\\ b=8,\\ c=11$}",
+              "fresh": true,
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{$a>0$, so $f$ opens up}",
+              "fresh": true,
+              "at": "positive"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The vertex is at *x* equals negative *b* over two *a*: negative eight over four, negative two. That is halfway between zero and negative four, where the outputs are both eleven.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=-\\frac{b}{2a}",
+              "at": "equals"
+            },
+            {
+              "do": "write",
+              "tex": "x=-\\frac{8}{4}=-2",
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "halfway",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE2",
+                "lE2"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dE1",
+                "lE1"
+              ],
+              "at": "four",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "outputs",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put negative two into *f*: eight minus sixteen plus eleven is three.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "write",
+              "tex": "f(-2)=2(4)+8(-2)+11",
+              "fresh": true,
+              "at": "Put"
+            },
+            {
+              "do": "write",
+              "tex": "f(-2)=8-16+11=3",
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "lE1",
+                "lE2"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "dVf",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "fcurve",
+              "at": "three",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "nf",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Raise a horizontal line from below. It touches both graphs at the same height, three. Different inputs, but equal minimums.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "mirror",
+                "dE1",
+                "dE2",
+                "lVg"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\text{minimum of }g=3"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{minimum of }f=3",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "level"
+            },
+            {
+              "do": "move",
+              "points": {
+                "L1": [
+                  -4.4,
+                  3
+                ],
+                "L2": [
+                  3.4,
+                  3
+                ]
+              },
+              "at": "line",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dVf",
+                "dVg"
+              ],
+              "at": "both"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Both minimums are }3",
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lVf",
+                "lVg"
+              ],
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So whatever the form, choose the feature, find it in each function, and compare the two numbers.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear",
+              "at": "choose"
+            },
+            {
+              "do": "header",
+              "off": true,
+              "at": "choose"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{1. Choose the feature.}",
+              "fresh": true,
+              "at": "choose"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{2. Find it in each one.}",
+              "fresh": true,
+              "at": "find"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{3. Compare the two.}\\hspace{0.63em}",
+              "fresh": true,
+              "at": "compare"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

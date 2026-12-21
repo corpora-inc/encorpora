@@ -1,0 +1,2738 @@
+{
+  "id": "scope-of-inference-choice--micro",
+  "title": "What can this study support?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -0.3,
+          20.5,
+          17.7
+        ],
+        "points": {
+          "S": [
+            0,
+            16
+          ],
+          "S1": [
+            -0.3,
+            16.3
+          ],
+          "S2": [
+            20.3,
+            16.3
+          ],
+          "S3": [
+            20.3,
+            10.7
+          ],
+          "S4": [
+            -0.3,
+            10.7
+          ],
+          "T1": [
+            -0.3,
+            8.2
+          ],
+          "T2": [
+            20.3,
+            8.2
+          ],
+          "T3": [
+            20.3,
+            0
+          ],
+          "T4": [
+            -0.3,
+            0
+          ],
+          "M1": [
+            0.1,
+            6.5
+          ],
+          "M2": [
+            5.5,
+            6.5
+          ],
+          "M3": [
+            5.5,
+            0.5
+          ],
+          "M4": [
+            0.1,
+            0.5
+          ],
+          "Q1": [
+            14.5,
+            6.5
+          ],
+          "Q2": [
+            19.9,
+            6.5
+          ],
+          "Q3": [
+            19.9,
+            0.5
+          ],
+          "Q4": [
+            14.5,
+            0.5
+          ],
+          "MG": [
+            0.3,
+            4.6
+          ],
+          "QG": [
+            14.7,
+            4.6
+          ],
+          "PG": [
+            7.5,
+            6.4
+          ],
+          "tl": [
+            4.1,
+            17.1
+          ],
+          "tr": [
+            16.1,
+            17.1
+          ],
+          "trn": [
+            15,
+            17.1
+          ],
+          "inA": [
+            8.7,
+            10.5
+          ],
+          "inB": [
+            8.7,
+            8.4
+          ],
+          "inL": [
+            8.3,
+            9.45
+          ],
+          "inR": [
+            9.1,
+            9.45
+          ],
+          "wh": [
+            10,
+            7.4
+          ],
+          "mech": [
+            10,
+            4.8
+          ],
+          "mechT": [
+            10,
+            5.9
+          ],
+          "rk": [
+            10,
+            2.35
+          ],
+          "rk2": [
+            10,
+            1.3
+          ],
+          "pc": [
+            10,
+            1.4
+          ],
+          "la": [
+            9.2,
+            3.35
+          ],
+          "lb": [
+            6.2,
+            3.35
+          ],
+          "ra": [
+            10.8,
+            3.35
+          ],
+          "rb": [
+            13.8,
+            3.35
+          ],
+          "mn": [
+            2.8,
+            5.6
+          ],
+          "qn": [
+            17.2,
+            5.6
+          ],
+          "mc": [
+            2.8,
+            1.5
+          ],
+          "qc": [
+            17.2,
+            1.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "sbox",
+            "poly": [
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "tbox",
+            "poly": [
+              "T1",
+              "T2",
+              "T3",
+              "T4"
+            ],
+            "fill": "paper",
+            "ink": "muted",
+            "w": 3
+          },
+          {
+            "id": "mbox",
+            "poly": [
+              "M1",
+              "M2",
+              "M3",
+              "M4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3
+          },
+          {
+            "id": "qbox",
+            "poly": [
+              "Q1",
+              "Q2",
+              "Q3",
+              "Q4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "school",
+            "grid": [
+              20,
+              5
+            ],
+            "at": "S"
+          },
+          {
+            "id": "pool",
+            "grid": [
+              5,
+              4
+            ],
+            "at": "PG"
+          },
+          {
+            "id": "mus",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "MG"
+          },
+          {
+            "id": "qui",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "QG"
+          },
+          {
+            "id": "PA",
+            "counters": "school",
+            "from": 1,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PB",
+            "counters": "school",
+            "from": 4,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PC",
+            "counters": "school",
+            "from": 7,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PD",
+            "counters": "school",
+            "from": 10,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PE",
+            "counters": "school",
+            "from": 13,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PF",
+            "counters": "school",
+            "from": 17,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PG_",
+            "counters": "school",
+            "from": 20,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PH",
+            "counters": "school",
+            "from": 23,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PI",
+            "counters": "school",
+            "from": 26,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PJ",
+            "counters": "school",
+            "from": 29,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PK",
+            "counters": "school",
+            "from": 31,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PL",
+            "counters": "school",
+            "from": 35,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PM",
+            "counters": "school",
+            "from": 38,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PN",
+            "counters": "school",
+            "from": 40,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PO",
+            "counters": "school",
+            "from": 42,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PP",
+            "counters": "school",
+            "from": 45,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PQ",
+            "counters": "school",
+            "from": 48,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PR",
+            "counters": "school",
+            "from": 51,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PS",
+            "counters": "school",
+            "from": 53,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PT",
+            "counters": "school",
+            "from": 56,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PU",
+            "counters": "school",
+            "from": 59,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PV",
+            "counters": "school",
+            "from": 62,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PW",
+            "counters": "school",
+            "from": 64,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PX",
+            "counters": "school",
+            "from": 68,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PY",
+            "counters": "school",
+            "from": 70,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "PZ",
+            "counters": "school",
+            "from": 72,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QA",
+            "counters": "school",
+            "from": 75,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QB",
+            "counters": "school",
+            "from": 77,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QC",
+            "counters": "school",
+            "from": 80,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QD",
+            "counters": "school",
+            "from": 83,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QE",
+            "counters": "school",
+            "from": 87,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QF",
+            "counters": "school",
+            "from": 89,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QG_",
+            "counters": "school",
+            "from": 91,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QH",
+            "counters": "school",
+            "from": 95,
+            "n": 2,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "QI",
+            "counters": "school",
+            "from": 98,
+            "n": 3,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "HA",
+            "counters": "school",
+            "from": 12,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HB",
+            "counters": "school",
+            "from": 28,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HC",
+            "counters": "school",
+            "from": 37,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HD",
+            "counters": "school",
+            "from": 39,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HE",
+            "counters": "school",
+            "from": 41,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HF",
+            "counters": "school",
+            "from": 50,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HG",
+            "counters": "school",
+            "from": 55,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HH",
+            "counters": "school",
+            "from": 61,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HI",
+            "counters": "school",
+            "from": 69,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HJ",
+            "counters": "school",
+            "from": 74,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HK",
+            "counters": "school",
+            "from": 79,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HL",
+            "counters": "school",
+            "from": 82,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HM",
+            "counters": "school",
+            "from": 88,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "HN",
+            "counters": "school",
+            "from": 97,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VA",
+            "counters": "school",
+            "from": 3,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VB",
+            "counters": "school",
+            "from": 9,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VC",
+            "counters": "school",
+            "from": 16,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VD",
+            "counters": "school",
+            "from": 25,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VE",
+            "counters": "school",
+            "from": 34,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VF",
+            "counters": "school",
+            "from": 47,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VG",
+            "counters": "school",
+            "from": 52,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VH",
+            "counters": "school",
+            "from": 63,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VI",
+            "counters": "school",
+            "from": 71,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VJ",
+            "counters": "school",
+            "from": 86,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "VK",
+            "counters": "school",
+            "from": 94,
+            "n": 1,
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "WA",
+            "counters": "school",
+            "from": 6,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WB",
+            "counters": "school",
+            "from": 19,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WC",
+            "counters": "school",
+            "from": 22,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WD",
+            "counters": "school",
+            "from": 30,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WE",
+            "counters": "school",
+            "from": 44,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WF",
+            "counters": "school",
+            "from": 58,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WG",
+            "counters": "school",
+            "from": 67,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WH",
+            "counters": "school",
+            "from": 76,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "WI",
+            "counters": "school",
+            "from": 90,
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "popL",
+            "label": "\\text{Population: 100}",
+            "at": "tl",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "goldL",
+            "label": "\\text{Gold: musicians}",
+            "at": "tr",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "goldN",
+            "label": "\\text{Musicians: 25 of 100}",
+            "at": "trn",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "inArrow",
+            "vector": [
+              "inA",
+              "inB"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "whoIn",
+            "label": "\\text{Who gets in?}",
+            "at": "inL",
+            "dir": "w",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "volL",
+            "label": "\\text{They volunteer.}",
+            "at": "inR",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "drawL",
+            "label": "\\text{Random sampling}",
+            "at": "inR",
+            "dir": "e",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "whoWhich",
+            "label": "\\text{Who gets which treatment?}",
+            "at": "wh",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "toM",
+            "vector": [
+              "la",
+              "lb"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "toQ",
+            "vector": [
+              "ra",
+              "rb"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "chooseL",
+            "label": "\\text{They choose.}",
+            "at": "mech",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "dealT",
+            "label": "\\text{Random}",
+            "at": "mechT",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "dealL"
+          },
+          {
+            "id": "dealB",
+            "label": "\\text{assignment}",
+            "at": "mech",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent",
+            "group": "dealL"
+          },
+          {
+            "id": "ifT",
+            "label": "\\text{What if}",
+            "at": "mechT",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "ifL"
+          },
+          {
+            "id": "ifB",
+            "label": "\\text{they choose?}",
+            "at": "mech",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "ifL"
+          },
+          {
+            "id": "ringT",
+            "label": "\\text{Ringed:}",
+            "at": "rk",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "tired"
+          },
+          {
+            "id": "ringB",
+            "label": "\\text{slept badly}",
+            "at": "rk2",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "tired"
+          },
+          {
+            "id": "rWB",
+            "circle": "WB1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rVG",
+            "circle": "VG1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rWF",
+            "circle": "WF1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rWC",
+            "circle": "WC1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rWA",
+            "circle": "WA1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rVE",
+            "circle": "VE1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rWH",
+            "circle": "WH1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rVF",
+            "circle": "VF1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "rVJ",
+            "circle": "VJ1",
+            "r": 0.43,
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "group": "tired"
+          },
+          {
+            "id": "mName",
+            "label": "\\text{Music}",
+            "at": "mn",
+            "dir": "c",
+            "size": "m",
+            "ink": "violet"
+          },
+          {
+            "id": "qName",
+            "label": "\\text{Quiet}",
+            "at": "qn",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "p11",
+            "label": "\\text{11 of 20}",
+            "at": "pc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "p6",
+            "label": "\\text{6 of 20}",
+            "at": "pc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "m9",
+            "label": "\\text{9 of 10}",
+            "at": "mc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q2",
+            "label": "\\text{2 of 10}",
+            "at": "qc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "m5",
+            "label": "\\text{5 of 10}",
+            "at": "mc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q6",
+            "label": "\\text{6 of 10}",
+            "at": "qc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "q1",
+            "label": "\\text{1 of 10}",
+            "at": "qc",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Does music help you remember what you study? A school tests it. These one hundred students are the population, the whole group we want to learn about. The gold ones are musicians.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "text": "What can this study support?"
+            },
+            {
+              "do": "text",
+              "text": "Does music help you remember?",
+              "at": "music"
+            },
+            {
+              "do": "highlight",
+              "target": "sbox",
+              "at": "hundred",
+              "until": "gold"
+            },
+            {
+              "do": "text",
+              "text": "Population: the whole group we want to learn about.",
+              "at": "population"
+            },
+            {
+              "do": "show",
+              "target": "goldL",
+              "at": "gold"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The study needs two decisions. Who gets in? And who gets which treatment? Here the treatment is music, or quiet.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "tbox",
+              "at": "study"
+            },
+            {
+              "do": "draw",
+              "target": "inArrow",
+              "at": "Who"
+            },
+            {
+              "do": "show",
+              "target": "whoIn",
+              "at": "Who"
+            },
+            {
+              "do": "show",
+              "target": "whoWhich",
+              "at": "who",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "mbox",
+                "mName"
+              ],
+              "at": "music"
+            },
+            {
+              "do": "show",
+              "target": [
+                "qbox",
+                "qName"
+              ],
+              "at": "quiet"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Chance can make either one. When chance picks who gets in, that is random sampling. When chance picks who gets which treatment, that is random assignment.",
+          "pause": 2.85,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "whoIn",
+              "at": "picks",
+              "until": "sampling"
+            },
+            {
+              "do": "clear",
+              "at": "sampling"
+            },
+            {
+              "do": "term",
+              "word": "Random sampling",
+              "meaning": "chance picks who gets in.",
+              "at": "sampling"
+            },
+            {
+              "do": "show",
+              "target": "drawL",
+              "at": "sampling"
+            },
+            {
+              "do": "highlight",
+              "target": "whoWhich",
+              "at": "picks",
+              "nth": 2,
+              "until": "assignment"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dealL",
+                "toM",
+                "toQ"
+              ],
+              "at": "assignment"
+            },
+            {
+              "do": "term",
+              "word": "Random assignment",
+              "meaning": "chance picks who gets which treatment.",
+              "at": "assignment"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Try this one. Twenty students volunteer. The researcher randomly assigns ten to music and ten to quiet.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "drawL",
+                "dealL",
+                "toM",
+                "toQ"
+              ]
+            },
+            {
+              "do": "header",
+              "text": "Generalize? Show a cause?",
+              "keep": true
+            },
+            {
+              "do": "problem",
+              "text": "Study 1: 20 volunteers, randomly assigned to music or quiet."
+            },
+            {
+              "do": "highlight",
+              "target": "mbox",
+              "at": "music",
+              "until": "quiet"
+            },
+            {
+              "do": "highlight",
+              "target": "qbox",
+              "at": "quiet"
+            },
+            {
+              "do": "show",
+              "target": "volL",
+              "at": "volunteer"
+            },
+            {
+              "do": "move",
+              "at": "volunteer",
+              "dur": 1.8,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "pool",
+                    1
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "pool",
+                    2
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "pool",
+                    3
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "pool",
+                    4
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "pool",
+                    5
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "pool",
+                    6
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "pool",
+                    7
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "pool",
+                    8
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "pool",
+                    9
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "pool",
+                    10
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "pool",
+                    11
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "pool",
+                    12
+                  ]
+                },
+                "WF1": {
+                  "cell": [
+                    "pool",
+                    13
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "pool",
+                    14
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "pool",
+                    15
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "pool",
+                    16
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "pool",
+                    17
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "pool",
+                    18
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "pool",
+                    19
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "pool",
+                    20
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two questions. Can we generalize: would the results hold for the whole school? And can we show a cause: did the music itself make the difference?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "sbox",
+              "at": "whole",
+              "until": "cause"
+            },
+            {
+              "do": "highlight",
+              "target": "mbox",
+              "at": "music"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, who got in? They volunteered. Eleven of these twenty are musicians, more than half. In the whole school, it is one in four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "whoIn",
+                "volL"
+              ],
+              "at": "who",
+              "until": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "p11",
+              "at": "eleven"
+            },
+            {
+              "do": "hide",
+              "target": "goldL",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "goldN",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Volunteers can differ from everyone else, so we cannot generalize to the whole school.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "p11",
+                "goldN"
+              ],
+              "at": "Volunteers",
+              "until": "generalize"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Generalize: no}",
+              "at": "generalize"
+            },
+            {
+              "do": "highlight",
+              "target": "sbox",
+              "at": "whole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, who gets which? Suppose they chose for themselves. Most of the musicians pick music. If that side remembers more, is it the music, or the musicians?",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "whoWhich",
+              "at": "who",
+              "until": "chose"
+            },
+            {
+              "do": "hide",
+              "target": "p11",
+              "at": "chose"
+            },
+            {
+              "do": "move",
+              "at": "chose",
+              "dur": 1.8,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "mus",
+                    1
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "mus",
+                    2
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "mus",
+                    3
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "mus",
+                    4
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "mus",
+                    5
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "mus",
+                    6
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "mus",
+                    7
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "mus",
+                    8
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "mus",
+                    9
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "mus",
+                    10
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "qui",
+                    1
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "qui",
+                    2
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "qui",
+                    3
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "qui",
+                    4
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "qui",
+                    5
+                  ]
+                },
+                "WF1": {
+                  "cell": [
+                    "qui",
+                    6
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "qui",
+                    7
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "qui",
+                    8
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "qui",
+                    9
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "qui",
+                    10
+                  ]
+                }
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "ifL",
+                "toM",
+                "toQ"
+              ],
+              "at": "chose"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m9",
+                "q2"
+              ],
+              "at": "pick"
+            },
+            {
+              "do": "highlight",
+              "target": "mbox",
+              "at": "side",
+              "until": "musicians",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "VA1",
+                "VB1",
+                "VC1",
+                "VD1",
+                "VE1",
+                "VF1",
+                "VG1",
+                "VH1",
+                "VI1"
+              ],
+              "at": "musicians",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We can't tell. So let chance decide. Bring everyone back, mix them up, and deal them out.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ifL",
+                "toM",
+                "toQ",
+                "m9",
+                "q2"
+              ],
+              "at": "chance"
+            },
+            {
+              "do": "move",
+              "at": "Bring",
+              "dur": 1.1,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "pool",
+                    1
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "pool",
+                    2
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "pool",
+                    3
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "pool",
+                    4
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "pool",
+                    5
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "pool",
+                    6
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "pool",
+                    7
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "pool",
+                    8
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "pool",
+                    9
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "pool",
+                    10
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "pool",
+                    11
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "pool",
+                    12
+                  ]
+                },
+                "WF1": {
+                  "cell": [
+                    "pool",
+                    13
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "pool",
+                    14
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "pool",
+                    15
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "pool",
+                    16
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "pool",
+                    17
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "pool",
+                    18
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "pool",
+                    19
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "pool",
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "do": "move",
+              "at": "mix",
+              "dur": 1.1,
+              "points": {
+                "WF1": {
+                  "cell": [
+                    "pool",
+                    1
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "pool",
+                    2
+                  ]
+                },
+                "VA1": {
+                  "cell": [
+                    "pool",
+                    3
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "pool",
+                    4
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "pool",
+                    5
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "pool",
+                    6
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "pool",
+                    7
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "pool",
+                    8
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "pool",
+                    9
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "pool",
+                    10
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "pool",
+                    11
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "pool",
+                    12
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "pool",
+                    13
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "pool",
+                    14
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "pool",
+                    15
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "pool",
+                    16
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "pool",
+                    17
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "pool",
+                    18
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "pool",
+                    19
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "pool",
+                    20
+                  ]
+                }
+              }
+            },
+            {
+              "do": "move",
+              "at": "deal",
+              "dur": 1.6,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "mus",
+                    1
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "mus",
+                    2
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "mus",
+                    3
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "mus",
+                    4
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "mus",
+                    5
+                  ]
+                },
+                "WF1": {
+                  "cell": [
+                    "mus",
+                    6
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "mus",
+                    7
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "mus",
+                    8
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "mus",
+                    9
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "mus",
+                    10
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "qui",
+                    1
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "qui",
+                    2
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "qui",
+                    3
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "qui",
+                    4
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "qui",
+                    5
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "qui",
+                    6
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "qui",
+                    7
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "qui",
+                    8
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "qui",
+                    9
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "qui",
+                    10
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at the gold now: five here, six there. Chance tends to balance the groups, even on things nobody measured, like who slept badly.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "m5",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "q6",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dealL",
+                "toM",
+                "toQ"
+              ],
+              "at": "Chance"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "m5",
+                "q6"
+              ],
+              "at": "balance",
+              "until": "nobody"
+            },
+            {
+              "do": "show",
+              "target": "tired",
+              "at": "slept"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "If one side does better than luck would explain, we can say the treatment caused it, for these twenty students.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mbox",
+              "at": "side",
+              "until": "caused"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Cause: yes, for these 20}",
+              "at": "caused"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the other eighty never moved. Shuffling inside the study cannot change who got in.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sbox",
+                "volL"
+              ],
+              "at": "eighty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now switch it around. Twenty names are drawn at random from all one hundred, and each student chooses music or quiet.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "volL",
+                "dealL",
+                "toM",
+                "toQ",
+                "m5",
+                "q6",
+                "tired"
+              ]
+            },
+            {
+              "do": "move",
+              "at": "switch",
+              "dur": 1.2,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "school",
+                    3
+                  ]
+                },
+                "VB1": {
+                  "cell": [
+                    "school",
+                    9
+                  ]
+                },
+                "VC1": {
+                  "cell": [
+                    "school",
+                    16
+                  ]
+                },
+                "VD1": {
+                  "cell": [
+                    "school",
+                    25
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "school",
+                    34
+                  ]
+                },
+                "VF1": {
+                  "cell": [
+                    "school",
+                    47
+                  ]
+                },
+                "VG1": {
+                  "cell": [
+                    "school",
+                    52
+                  ]
+                },
+                "VH1": {
+                  "cell": [
+                    "school",
+                    63
+                  ]
+                },
+                "VI1": {
+                  "cell": [
+                    "school",
+                    71
+                  ]
+                },
+                "VJ1": {
+                  "cell": [
+                    "school",
+                    86
+                  ]
+                },
+                "VK1": {
+                  "cell": [
+                    "school",
+                    94
+                  ]
+                },
+                "WA1": {
+                  "cell": [
+                    "school",
+                    6
+                  ]
+                },
+                "WB1": {
+                  "cell": [
+                    "school",
+                    19
+                  ]
+                },
+                "WC1": {
+                  "cell": [
+                    "school",
+                    22
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "school",
+                    30
+                  ]
+                },
+                "WE1": {
+                  "cell": [
+                    "school",
+                    44
+                  ]
+                },
+                "WF1": {
+                  "cell": [
+                    "school",
+                    58
+                  ]
+                },
+                "WG1": {
+                  "cell": [
+                    "school",
+                    67
+                  ]
+                },
+                "WH1": {
+                  "cell": [
+                    "school",
+                    76
+                  ]
+                },
+                "WI1": {
+                  "cell": [
+                    "school",
+                    90
+                  ]
+                }
+              }
+            },
+            {
+              "do": "problem",
+              "text": "Study 2: 20 names drawn at random. Each student chooses music or quiet.",
+              "at": "switch"
+            },
+            {
+              "do": "show",
+              "target": "drawL",
+              "at": "random"
+            },
+            {
+              "do": "move",
+              "at": "random",
+              "dur": 1.8,
+              "points": {
+                "PB2": {
+                  "cell": [
+                    "pool",
+                    1
+                  ]
+                },
+                "VA1": {
+                  "cell": [
+                    "pool",
+                    2
+                  ]
+                },
+                "PC2": {
+                  "cell": [
+                    "pool",
+                    3
+                  ]
+                },
+                "PE2": {
+                  "cell": [
+                    "pool",
+                    4
+                  ]
+                },
+                "HA1": {
+                  "cell": [
+                    "pool",
+                    5
+                  ]
+                },
+                "PF2": {
+                  "cell": [
+                    "pool",
+                    6
+                  ]
+                },
+                "PH2": {
+                  "cell": [
+                    "pool",
+                    7
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "pool",
+                    8
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "pool",
+                    9
+                  ]
+                },
+                "PL2": {
+                  "cell": [
+                    "pool",
+                    10
+                  ]
+                },
+                "PO2": {
+                  "cell": [
+                    "pool",
+                    11
+                  ]
+                },
+                "HF1": {
+                  "cell": [
+                    "pool",
+                    12
+                  ]
+                },
+                "PQ2": {
+                  "cell": [
+                    "pool",
+                    13
+                  ]
+                },
+                "PT2": {
+                  "cell": [
+                    "pool",
+                    14
+                  ]
+                },
+                "PW3": {
+                  "cell": [
+                    "pool",
+                    15
+                  ]
+                },
+                "HI1": {
+                  "cell": [
+                    "pool",
+                    16
+                  ]
+                },
+                "PZ2": {
+                  "cell": [
+                    "pool",
+                    17
+                  ]
+                },
+                "QD3": {
+                  "cell": [
+                    "pool",
+                    18
+                  ]
+                },
+                "HM1": {
+                  "cell": [
+                    "pool",
+                    19
+                  ]
+                },
+                "QH2": {
+                  "cell": [
+                    "pool",
+                    20
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Who got in? Chance picked. Six of the twenty are musicians, close to the school's one in four. So we can generalize to the whole school, with some uncertainty.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "whoIn",
+                "drawL"
+              ],
+              "at": "Who",
+              "until": "Six"
+            },
+            {
+              "do": "show",
+              "target": "p6",
+              "at": "Six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p6",
+                "goldN"
+              ],
+              "at": "close",
+              "until": "generalize"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Generalize: yes}",
+              "at": "generalize"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Who got which? They chose, and the musicians crowd into music again. More students would not fix that. So we cannot say the music caused a difference.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "p6",
+              "at": "chose"
+            },
+            {
+              "do": "move",
+              "at": "chose",
+              "dur": 1.6,
+              "points": {
+                "VA1": {
+                  "cell": [
+                    "mus",
+                    1
+                  ]
+                },
+                "PB2": {
+                  "cell": [
+                    "mus",
+                    2
+                  ]
+                },
+                "HA1": {
+                  "cell": [
+                    "mus",
+                    3
+                  ]
+                },
+                "VE1": {
+                  "cell": [
+                    "mus",
+                    4
+                  ]
+                },
+                "PF2": {
+                  "cell": [
+                    "mus",
+                    5
+                  ]
+                },
+                "PO2": {
+                  "cell": [
+                    "mus",
+                    6
+                  ]
+                },
+                "HF1": {
+                  "cell": [
+                    "mus",
+                    7
+                  ]
+                },
+                "HM1": {
+                  "cell": [
+                    "mus",
+                    8
+                  ]
+                },
+                "PT2": {
+                  "cell": [
+                    "mus",
+                    9
+                  ]
+                },
+                "PZ2": {
+                  "cell": [
+                    "mus",
+                    10
+                  ]
+                },
+                "PC2": {
+                  "cell": [
+                    "qui",
+                    1
+                  ]
+                },
+                "PE2": {
+                  "cell": [
+                    "qui",
+                    2
+                  ]
+                },
+                "PH2": {
+                  "cell": [
+                    "qui",
+                    3
+                  ]
+                },
+                "WD1": {
+                  "cell": [
+                    "qui",
+                    4
+                  ]
+                },
+                "PL2": {
+                  "cell": [
+                    "qui",
+                    5
+                  ]
+                },
+                "PQ2": {
+                  "cell": [
+                    "qui",
+                    6
+                  ]
+                },
+                "HI1": {
+                  "cell": [
+                    "qui",
+                    7
+                  ]
+                },
+                "PW3": {
+                  "cell": [
+                    "qui",
+                    8
+                  ]
+                },
+                "QD3": {
+                  "cell": [
+                    "qui",
+                    9
+                  ]
+                },
+                "QH2": {
+                  "cell": [
+                    "qui",
+                    10
+                  ]
+                }
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "chooseL",
+                "toM",
+                "toQ"
+              ],
+              "at": "crowd"
+            },
+            {
+              "do": "show",
+              "target": [
+                "m5",
+                "q1"
+              ],
+              "at": "again"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Cause: no}",
+              "at": "caused"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.4,
+          -0.4,
+          19.4,
+          13.4
+        ],
+        "points": {
+          "TL": [
+            0,
+            13
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "TL",
+            "head": [
+              "Study 1",
+              "Study 2"
+            ],
+            "rows": [
+              {
+                "label": "Who got in?",
+                "cells": [
+                  "Volunteers",
+                  "Chance"
+                ]
+              },
+              {
+                "label": "Generalize?",
+                "cells": [
+                  "no",
+                  "yes"
+                ]
+              },
+              {
+                "label": "Who got which?",
+                "cells": [
+                  "Chance",
+                  "They chose"
+                ]
+              },
+              {
+                "label": "Cause?",
+                "cells": [
+                  "yes",
+                  "no"
+                ]
+              }
+            ],
+            "cell": [
+              6,
+              2.6
+            ],
+            "labelW": 7,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Put the two studies side by side. Random sampling means chance picks who gets in, so the results can generalize to the population. Random assignment means chance picks who gets which treatment, so the results can show a cause.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.1.2",
+                "t.cell.2.2"
+              ],
+              "at": "chance",
+              "until": "assignment"
+            },
+            {
+              "do": "clear",
+              "at": "sampling"
+            },
+            {
+              "do": "term",
+              "word": "Random sampling",
+              "meaning": "results can generalize to the population.",
+              "at": "sampling"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.cell.3.1",
+                "t.cell.4.1"
+              ],
+              "at": "chance",
+              "nth": 2
+            },
+            {
+              "do": "term",
+              "word": "Random assignment",
+              "meaning": "results can show a cause.",
+              "at": "assignment"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

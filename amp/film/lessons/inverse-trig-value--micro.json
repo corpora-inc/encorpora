@@ -1,0 +1,2685 @@
+{
+  "id": "inverse-trig-value--micro",
+  "title": "Find arcsin(1/2)",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.32,
+          1.4,
+          1.32
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.28,
+            0
+          ],
+          "XL": [
+            -1.28,
+            0
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "a0": {
+            "on": "C",
+            "deg": 0
+          },
+          "a1": {
+            "on": "C",
+            "deg": 15
+          },
+          "a2": {
+            "on": "C",
+            "deg": 30
+          },
+          "a3": {
+            "on": "C",
+            "deg": 45
+          },
+          "a4": {
+            "on": "C",
+            "deg": 60
+          },
+          "a5": {
+            "on": "C",
+            "deg": 75
+          },
+          "a6": {
+            "on": "C",
+            "deg": 90
+          },
+          "a7": {
+            "on": "C",
+            "deg": 105
+          },
+          "a8": {
+            "on": "C",
+            "deg": 120
+          },
+          "a9": {
+            "on": "C",
+            "deg": 135
+          },
+          "a10": {
+            "on": "C",
+            "deg": 150
+          },
+          "a11": {
+            "on": "C",
+            "deg": 165
+          },
+          "a12": {
+            "on": "C",
+            "deg": 180
+          },
+          "a13": {
+            "on": "C",
+            "deg": 195
+          },
+          "a14": {
+            "on": "C",
+            "deg": 210
+          },
+          "a15": {
+            "on": "C",
+            "deg": 225
+          },
+          "a16": {
+            "on": "C",
+            "deg": 240
+          },
+          "a17": {
+            "on": "C",
+            "deg": 255
+          },
+          "a18": {
+            "on": "C",
+            "deg": 270
+          },
+          "a19": {
+            "on": "C",
+            "deg": 285
+          },
+          "a20": {
+            "on": "C",
+            "deg": 300
+          },
+          "a21": {
+            "on": "C",
+            "deg": 315
+          },
+          "a22": {
+            "on": "C",
+            "deg": 330
+          },
+          "a23": {
+            "on": "C",
+            "deg": 345
+          },
+          "P": {
+            "on": "C",
+            "deg": 0
+          },
+          "F": {
+            "foot": "P"
+          },
+          "PM": {
+            "mid": [
+              "F",
+              "P"
+            ]
+          },
+          "A1": {
+            "on": "C",
+            "deg": 0
+          },
+          "A2": {
+            "on": "C",
+            "deg": 0
+          },
+          "W": {
+            "on": "C",
+            "deg": -90
+          },
+          "WF": {
+            "foot": "W"
+          },
+          "H": [
+            0,
+            0.5
+          ],
+          "HR": [
+            1.28,
+            0.5
+          ],
+          "HL": [
+            -1.28,
+            0.5
+          ],
+          "HT": [
+            1.13,
+            0.28
+          ],
+          "F1": {
+            "foot": "a2"
+          },
+          "F2": {
+            "foot": "a10"
+          },
+          "LS": [
+            0.33,
+            -1.17
+          ]
+        },
+        "parts": [
+          {
+            "id": "half",
+            "poly": [
+              "a18",
+              "a19",
+              "a20",
+              "a21",
+              "a22",
+              "a23",
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "C",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax3",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax4",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sw2",
+            "sweep": "A2",
+            "r": 150,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "sw1",
+            "sweep": "A1",
+            "r": 80,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "swQ",
+            "sweep": "P",
+            "r": 110,
+            "fill": "gold-fill",
+            "ink": "gold",
+            "tex": "\\cg{?}"
+          },
+          {
+            "id": "swP",
+            "sweep": "P",
+            "r": 80,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ansUp",
+            "plot": "sqrt(1-x^2)",
+            "from": 0,
+            "to": 1,
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "ansDown",
+            "plot": "-sqrt(1-x^2)",
+            "from": 0,
+            "to": 1,
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "radP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "hP",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "dP",
+            "dot": "P",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "hPl",
+            "label": "\\text{height}",
+            "at": "PM",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "one",
+            "label": "1",
+            "at": "rad0",
+            "dir": "s",
+            "ink": "ink",
+            "size": "m"
+          },
+          {
+            "id": "rad0",
+            "seg": [
+              "O",
+              "a0"
+            ],
+            "ink": "ink",
+            "w": 7
+          },
+          {
+            "id": "lr",
+            "vector": [
+              "H",
+              "HR"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "ll",
+            "vector": [
+              "H",
+              "HL"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "O",
+              "A1"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "O",
+              "A2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "F1",
+              "a2"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "F2",
+              "a10"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "halfL",
+            "label": "\\frac{1}{2}",
+            "at": "HT",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "hW",
+            "seg": [
+              "WF",
+              "W"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "dW",
+            "dot": "W",
+            "ink": "accent",
+            "r": 16
+          },
+          {
+            "id": "rt",
+            "angle": [
+              "O",
+              "F1",
+              "a2"
+            ],
+            "right": true,
+            "ink": "muted",
+            "fill": "none"
+          },
+          {
+            "id": "q1",
+            "dot": "a2",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "q2",
+            "dot": "a10",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "t1",
+            "label": "30^\\circ",
+            "at": "a2",
+            "dir": "ne",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "t2",
+            "label": "150^\\circ",
+            "at": "a10",
+            "dir": "nw",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "eN",
+            "dot": "a6",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "eS",
+            "dot": "a18",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "n90",
+            "label": "90^\\circ",
+            "at": "a6",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "s90",
+            "label": "-90^\\circ",
+            "at": "LS",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find arc sine of one half. That means: which angle has a sine of one half?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\text{Find }\\arcsin\\left(\\tfrac{1}{2}\\right)"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(\\cg{\\text{angle}})=\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "which"
+            },
+            {
+              "do": "show",
+              "target": [
+                "swQ",
+                "radP",
+                "dP"
+              ],
+              "at": "which"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 70,
+              "dur": 2.2,
+              "at": "angle"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is also written like this. The small negative one means inverse, or going backward, not one over sine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "\\arcsin\\left(\\tfrac{1}{2}\\right)=\\sin^{-1}\\left(\\tfrac{1}{2}\\right)",
+              "fresh": true,
+              "at": "written"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin^{-1}\\ \\text{is not}\\ \\tfrac{1}{\\sin}",
+              "fresh": true,
+              "at": "not"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This circle has radius one. Start at the right and turn counterclockwise: sine is the point's height. At ninety degrees, the height is one, so arc sine of one is ninety degrees.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "hide",
+              "target": "swQ"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 0,
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "rad0",
+              "at": "radius"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "dP",
+              "until": "turn",
+              "at": "Start"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "rad0",
+                "one"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": [
+                "swP",
+                "hP"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 60,
+              "dur": 2.0,
+              "at": "turn"
+            },
+            {
+              "do": "clear",
+              "at": "Sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{sine}=\\cw{\\text{height}}",
+              "fresh": true,
+              "at": "Sine"
+            },
+            {
+              "do": "highlight",
+              "target": "hP",
+              "until": "At",
+              "at": "height",
+              "untilNth": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 90,
+              "dur": 1.2,
+              "at": "At",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "n90",
+              "at": "degrees"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 90^\\circ=1",
+              "fresh": true,
+              "at": "height",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\arcsin 1=90^\\circ",
+              "fresh": true,
+              "at": "arc"
+            },
+            {
+              "do": "show",
+              "target": "hPl",
+              "at": "height",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now our problem. We know the height, one half, and want the angle. A level line there meets the circle twice.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "swP",
+                "radP",
+                "dP",
+                "hP",
+                "hPl",
+                "n90"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(\\cg{\\text{angle}})=\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "know"
+            },
+            {
+              "do": "draw",
+              "target": "h1",
+              "at": "half"
+            },
+            {
+              "do": "show",
+              "target": "halfL",
+              "at": "half"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lr",
+                "ll"
+              ],
+              "dur": 1.4,
+              "at": "level"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "meets"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "twice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the first right triangle, the height is half the longest side. That is a thirty, sixty, ninety triangle, with thirty degrees across from the height.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sw1",
+                "r1"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "glide",
+              "point": "A1",
+              "deg": 30,
+              "dur": 1.0,
+              "at": "first"
+            },
+            {
+              "do": "show",
+              "target": "rt",
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "h1",
+              "until": "longest",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": "r1",
+              "until": "thirty",
+              "at": "longest"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "thirty",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 30^\\circ=\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "thirty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "t1",
+              "until": "height",
+              "untilNth": 2,
+              "at": "thirty",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "h1",
+              "at": "height",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Its mirror image, one hundred fifty degrees, has the same height, so the same sine. Two angles. Which one is arc sine of one half?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sw2",
+                "r2"
+              ],
+              "at": "mirror"
+            },
+            {
+              "do": "glide",
+              "point": "A2",
+              "deg": 150,
+              "dur": 1.8,
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "fifty"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin 150^\\circ=\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "degrees"
+            },
+            {
+              "do": "draw",
+              "target": "h2",
+              "at": "same"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "until": "Two",
+              "at": "height"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2",
+                "t1",
+                "t2"
+              ],
+              "at": "Two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A function gives just one answer, so by agreement, arc sine uses only the right half, where each height appears once. Clockwise is negative, so that is negative ninety to ninety degrees.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "until": "agreement",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half"
+              ],
+              "dur": 1.2,
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ansUp",
+                "ansDown"
+              ],
+              "dur": 1.8,
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "whole",
+                "q2",
+                "r2",
+                "h2",
+                "t2",
+                "sw2",
+                "rt"
+              ],
+              "dur": 1.6,
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eS",
+                "s90"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "eN",
+                "n90"
+              ],
+              "at": "ninety",
+              "nth": 2
+            },
+            {
+              "do": "clear",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "-90^\\circ\\le\\text{angle}\\le 90^\\circ",
+              "fresh": true,
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "dW",
+                "hW"
+              ],
+              "at": "each"
+            },
+            {
+              "do": "glide",
+              "point": "W",
+              "deg": 90,
+              "dur": 2.8,
+              "at": "each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is thirty degrees, not one hundred fifty. One hundred eighty degrees is pi radians, so thirty degrees is pi over six.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "dW",
+                "hW"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "t1"
+              ],
+              "at": "thirty"
+            },
+            {
+              "do": "answer",
+              "tex": "\\arcsin\\left(\\tfrac{1}{2}\\right)=30^\\circ",
+              "at": "thirty"
+            },
+            {
+              "do": "write",
+              "tex": "180^\\circ\\text{ is }\\pi\\text{ radians}",
+              "fresh": true,
+              "at": "eighty"
+            },
+            {
+              "do": "write",
+              "tex": "30^\\circ=\\tfrac{\\pi}{6}",
+              "fresh": true,
+              "at": "thirty",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.32,
+          1.4,
+          1.32
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.28,
+            0
+          ],
+          "XL": [
+            -1.28,
+            0
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "a0": {
+            "on": "C",
+            "deg": 0
+          },
+          "a1": {
+            "on": "C",
+            "deg": 15
+          },
+          "a2": {
+            "on": "C",
+            "deg": 30
+          },
+          "a3": {
+            "on": "C",
+            "deg": 45
+          },
+          "a4": {
+            "on": "C",
+            "deg": 60
+          },
+          "a5": {
+            "on": "C",
+            "deg": 75
+          },
+          "a6": {
+            "on": "C",
+            "deg": 90
+          },
+          "a7": {
+            "on": "C",
+            "deg": 105
+          },
+          "a8": {
+            "on": "C",
+            "deg": 120
+          },
+          "a9": {
+            "on": "C",
+            "deg": 135
+          },
+          "a10": {
+            "on": "C",
+            "deg": 150
+          },
+          "a11": {
+            "on": "C",
+            "deg": 165
+          },
+          "a12": {
+            "on": "C",
+            "deg": 180
+          },
+          "a13": {
+            "on": "C",
+            "deg": 195
+          },
+          "a14": {
+            "on": "C",
+            "deg": 210
+          },
+          "a15": {
+            "on": "C",
+            "deg": 225
+          },
+          "a16": {
+            "on": "C",
+            "deg": 240
+          },
+          "a17": {
+            "on": "C",
+            "deg": 255
+          },
+          "a18": {
+            "on": "C",
+            "deg": 270
+          },
+          "a19": {
+            "on": "C",
+            "deg": 285
+          },
+          "a20": {
+            "on": "C",
+            "deg": 300
+          },
+          "a21": {
+            "on": "C",
+            "deg": 315
+          },
+          "a22": {
+            "on": "C",
+            "deg": 330
+          },
+          "a23": {
+            "on": "C",
+            "deg": 345
+          },
+          "A1": {
+            "on": "C",
+            "deg": 0
+          },
+          "A2": {
+            "on": "C",
+            "deg": 0
+          },
+          "M": [
+            0.5,
+            0
+          ],
+          "K": [
+            -0.5,
+            0
+          ],
+          "KT": [
+            -0.5,
+            1.28
+          ],
+          "KB": [
+            -0.5,
+            -1.28
+          ]
+        },
+        "parts": [
+          {
+            "id": "notHalf",
+            "poly": [
+              "a18",
+              "a19",
+              "a20",
+              "a21",
+              "a22",
+              "a23",
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 0
+          },
+          {
+            "id": "half",
+            "poly": [
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6",
+              "a7",
+              "a8",
+              "a9",
+              "a10",
+              "a11",
+              "a12"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "C",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax3",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax4",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sw2",
+            "sweep": "A2",
+            "r": 150,
+            "fill": "violet-fill",
+            "ink": "violet"
+          },
+          {
+            "id": "sw1",
+            "sweep": "A1",
+            "r": 80,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ansArc",
+            "plot": "sqrt(1-x^2)",
+            "from": -1,
+            "to": 1,
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "side",
+            "seg": [
+              "O",
+              "K"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "side0",
+            "group": "sixty",
+            "seg": [
+              "O",
+              "M"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "drop0",
+            "group": "sixty",
+            "seg": [
+              "M",
+              "a4"
+            ],
+            "ink": "blue",
+            "w": 4,
+            "dash": true
+          },
+          {
+            "id": "q0",
+            "group": "sixty",
+            "dot": "a4",
+            "ink": "muted",
+            "r": 13
+          },
+          {
+            "id": "t0",
+            "group": "sixty",
+            "label": "60^\\circ",
+            "at": "a4",
+            "dir": "ne",
+            "ink": "muted",
+            "size": "m"
+          },
+          {
+            "id": "m0",
+            "group": "sixty",
+            "label": "\\frac{1}{2}",
+            "at": "M",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "lu",
+            "vector": [
+              "K",
+              "KT"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "ld",
+            "vector": [
+              "K",
+              "KB"
+            ],
+            "ink": "blue",
+            "w": 5
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "O",
+              "A1"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "O",
+              "A2"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "kL",
+            "label": "-\\frac{1}{2}",
+            "at": "K",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "q1",
+            "dot": "a8",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "q2",
+            "dot": "a16",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "t1",
+            "label": "120^\\circ",
+            "at": "a8",
+            "dir": "nw",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "t2",
+            "label": "240^\\circ",
+            "at": "a16",
+            "dir": "sw",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "eE",
+            "dot": "a0",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "eW",
+            "dot": "a12",
+            "ink": "accent",
+            "r": 14
+          },
+          {
+            "id": "e0",
+            "label": "0^\\circ",
+            "at": "a0",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "w180",
+            "label": "180^\\circ",
+            "at": "a12",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Next, arc cosine of negative one half. Cosine is the point's sideways position, so draw an upright line at negative one half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Find }\\arccos\\left(-\\tfrac{1}{2}\\right)"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{cosine}=\\cb{\\text{sideways}}",
+              "fresh": true,
+              "at": "Cosine",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "side",
+              "at": "sideways"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "lu",
+                "ld"
+              ],
+              "dur": 1.4,
+              "at": "upright"
+            },
+            {
+              "do": "show",
+              "target": "kL",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1",
+                "q2"
+              ],
+              "at": "half",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine of sixty degrees is one half. Its mirror image, one hundred twenty degrees, gives negative one half. So does two hundred forty degrees.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sw1",
+                "r1"
+              ],
+              "at": "Cosine"
+            },
+            {
+              "do": "glide",
+              "point": "A1",
+              "deg": 60,
+              "dur": 1.1,
+              "at": "Cosine"
+            },
+            {
+              "do": "show",
+              "target": "sixty",
+              "at": "degrees"
+            },
+            {
+              "do": "clear",
+              "at": "half"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos 60^\\circ=\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "half"
+            },
+            {
+              "do": "glide",
+              "point": "A1",
+              "deg": 120,
+              "dur": 1.1,
+              "at": "mirror"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "twenty"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos 120^\\circ=-\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "degrees",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sw2",
+                "r2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "glide",
+              "point": "A2",
+              "deg": 240,
+              "dur": 1.7,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "t2",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos 240^\\circ=-\\tfrac{1}{2}",
+              "fresh": true,
+              "at": "degrees",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The right half has no negative sideways positions. The top half has every sideways position once, so arc cosine answers from zero to one hundred eighty degrees.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "notHalf",
+              "dur": 0.6,
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": "notHalf",
+              "dur": 0.8,
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "half",
+              "dur": 1.2,
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": "ansArc",
+              "dur": 1.8,
+              "at": "top"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "whole",
+                "q2",
+                "r2",
+                "t2",
+                "sw2"
+              ],
+              "dur": 1.6,
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eE",
+                "e0"
+              ],
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eW",
+                "w180"
+              ],
+              "at": "eighty"
+            },
+            {
+              "do": "clear",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "0^\\circ\\le\\text{angle}\\le 180^\\circ",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That leaves one hundred twenty degrees, two thirds of one eighty: two pi over three.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "r1",
+                "q1"
+              ],
+              "at": "twenty"
+            },
+            {
+              "do": "answer",
+              "tex": "\\arccos\\left(-\\tfrac{1}{2}\\right)=120^\\circ",
+              "at": "degrees"
+            },
+            {
+              "do": "write",
+              "tex": "120^\\circ=\\tfrac{2\\pi}{3}",
+              "fresh": true,
+              "at": "pi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.32,
+          1.4,
+          1.32
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XR": [
+            1.28,
+            0
+          ],
+          "XL": [
+            -1.28,
+            0
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "a0": {
+            "on": "C",
+            "deg": 0
+          },
+          "a1": {
+            "on": "C",
+            "deg": 15
+          },
+          "a2": {
+            "on": "C",
+            "deg": 30
+          },
+          "a3": {
+            "on": "C",
+            "deg": 45
+          },
+          "a4": {
+            "on": "C",
+            "deg": 60
+          },
+          "a5": {
+            "on": "C",
+            "deg": 75
+          },
+          "a6": {
+            "on": "C",
+            "deg": 90
+          },
+          "a7": {
+            "on": "C",
+            "deg": 105
+          },
+          "a8": {
+            "on": "C",
+            "deg": 120
+          },
+          "a9": {
+            "on": "C",
+            "deg": 135
+          },
+          "a10": {
+            "on": "C",
+            "deg": 150
+          },
+          "a11": {
+            "on": "C",
+            "deg": 165
+          },
+          "a12": {
+            "on": "C",
+            "deg": 180
+          },
+          "a13": {
+            "on": "C",
+            "deg": 195
+          },
+          "a14": {
+            "on": "C",
+            "deg": 210
+          },
+          "a15": {
+            "on": "C",
+            "deg": 225
+          },
+          "a16": {
+            "on": "C",
+            "deg": 240
+          },
+          "a17": {
+            "on": "C",
+            "deg": 255
+          },
+          "a18": {
+            "on": "C",
+            "deg": 270
+          },
+          "a19": {
+            "on": "C",
+            "deg": 285
+          },
+          "a20": {
+            "on": "C",
+            "deg": 300
+          },
+          "a21": {
+            "on": "C",
+            "deg": 315
+          },
+          "a22": {
+            "on": "C",
+            "deg": 330
+          },
+          "a23": {
+            "on": "C",
+            "deg": 345
+          },
+          "F1": {
+            "foot": "a21"
+          },
+          "F2": {
+            "foot": "a9"
+          },
+          "LS": [
+            -0.33,
+            -1.17
+          ]
+        },
+        "parts": [
+          {
+            "id": "half",
+            "poly": [
+              "a18",
+              "a19",
+              "a20",
+              "a21",
+              "a22",
+              "a23",
+              "a0",
+              "a1",
+              "a2",
+              "a3",
+              "a4",
+              "a5",
+              "a6"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "C",
+            "circle": "O",
+            "r": 1,
+            "ink": "muted",
+            "w": 1.5,
+            "start": true
+          },
+          {
+            "id": "ax1",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax2",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax3",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ax4",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "ang",
+            "angle": [
+              "a0",
+              "O",
+              "a21"
+            ],
+            "r": 110,
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "whole",
+            "circle": "O",
+            "r": 1,
+            "ink": "ink",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "ansUp",
+            "plot": "sqrt(1-x^2)",
+            "from": 0,
+            "to": 1,
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "ansDown",
+            "plot": "-sqrt(1-x^2)",
+            "from": 0,
+            "to": 1,
+            "ink": "accent",
+            "w": 11
+          },
+          {
+            "id": "r1",
+            "seg": [
+              "O",
+              "a21"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "r2",
+            "seg": [
+              "O",
+              "a9"
+            ],
+            "ink": "ink",
+            "w": 5
+          },
+          {
+            "id": "x1",
+            "seg": [
+              "O",
+              "F1"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "y1",
+            "seg": [
+              "F1",
+              "a21"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "x2",
+            "seg": [
+              "O",
+              "F2"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "y2",
+            "seg": [
+              "F2",
+              "a9"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "q1",
+            "dot": "a21",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "q2",
+            "dot": "a9",
+            "ink": "ink",
+            "r": 16
+          },
+          {
+            "id": "t1",
+            "label": "-45^\\circ",
+            "at": "a21",
+            "dir": "se",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "t2",
+            "label": "135^\\circ",
+            "at": "a9",
+            "dir": "nw",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "eN",
+            "circle": "a6",
+            "r": 0.045,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "eS",
+            "circle": "a18",
+            "r": 0.045,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 6
+          },
+          {
+            "id": "n90",
+            "label": "90^\\circ",
+            "at": "a6",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "s90",
+            "label": "-90^\\circ",
+            "at": "LS",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Last, arc tangent of negative one. Tangent is height divided by sideways position. It is negative one when they are the same size with opposite signs: here, and here.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Find }\\arctan(-1)"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{tangent}=\\frac{\\cw{\\text{height}}}{\\cb{\\text{sideways}}}",
+              "fresh": true,
+              "at": "Tangent",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "x2",
+                "y2",
+                "r2"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "x1",
+                "y1",
+                "r1"
+              ],
+              "at": "same"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q2",
+                "t2"
+              ],
+              "at": "here"
+            },
+            {
+              "do": "show",
+              "target": [
+                "q1"
+              ],
+              "at": "here",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Arc tangent uses the right half, where each value appears once, but not its ends. There, the sideways position is zero, and we cannot divide by zero.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "half",
+              "dur": 1.2,
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ansUp",
+                "ansDown"
+              ],
+              "dur": 1.6,
+              "at": "right"
+            },
+            {
+              "do": "hide",
+              "target": "whole",
+              "dur": 1.4,
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "eN",
+                "n90",
+                "eS",
+                "s90"
+              ],
+              "at": "ends"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "eN",
+                "eS"
+              ],
+              "at": "There"
+            },
+            {
+              "do": "write",
+              "tex": "-90^\\circ<\\text{angle}<90^\\circ",
+              "fresh": true,
+              "at": "zero"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So one hundred thirty-five degrees is out. The other point is forty-five degrees clockwise: negative forty-five degrees, or negative pi over four.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "q2",
+                "r2",
+                "t2",
+                "x2",
+                "y2"
+              ],
+              "dur": 1.0,
+              "at": "out"
+            },
+            {
+              "do": "draw",
+              "target": "ang",
+              "dur": 1.2,
+              "at": "clockwise"
+            },
+            {
+              "do": "show",
+              "target": "t1",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "q1",
+                "t1"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "\\arctan(-1)=-45^\\circ",
+              "at": "negative"
+            },
+            {
+              "do": "write",
+              "tex": "-45^\\circ=-\\tfrac{\\pi}{4}",
+              "fresh": true,
+              "at": "pi"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.75,
+          -3.2,
+          2.75,
+          3.05
+        ],
+        "points": {
+          "S": [
+            -1.4,
+            1.05
+          ],
+          "T": [
+            1.4,
+            1.05
+          ],
+          "K": [
+            0,
+            -1.65
+          ],
+          "s0": {
+            "on": "Sc",
+            "deg": -90
+          },
+          "s1": {
+            "on": "Sc",
+            "deg": -75
+          },
+          "s2": {
+            "on": "Sc",
+            "deg": -60
+          },
+          "s3": {
+            "on": "Sc",
+            "deg": -45
+          },
+          "s4": {
+            "on": "Sc",
+            "deg": -30
+          },
+          "s5": {
+            "on": "Sc",
+            "deg": -15
+          },
+          "s6": {
+            "on": "Sc",
+            "deg": 0
+          },
+          "s7": {
+            "on": "Sc",
+            "deg": 15
+          },
+          "s8": {
+            "on": "Sc",
+            "deg": 30
+          },
+          "s9": {
+            "on": "Sc",
+            "deg": 45
+          },
+          "s10": {
+            "on": "Sc",
+            "deg": 60
+          },
+          "s11": {
+            "on": "Sc",
+            "deg": 75
+          },
+          "s12": {
+            "on": "Sc",
+            "deg": 90
+          },
+          "t0": {
+            "on": "Tc",
+            "deg": -90
+          },
+          "t1": {
+            "on": "Tc",
+            "deg": -75
+          },
+          "t2": {
+            "on": "Tc",
+            "deg": -60
+          },
+          "t3": {
+            "on": "Tc",
+            "deg": -45
+          },
+          "t4": {
+            "on": "Tc",
+            "deg": -30
+          },
+          "t5": {
+            "on": "Tc",
+            "deg": -15
+          },
+          "t6": {
+            "on": "Tc",
+            "deg": 0
+          },
+          "t7": {
+            "on": "Tc",
+            "deg": 15
+          },
+          "t8": {
+            "on": "Tc",
+            "deg": 30
+          },
+          "t9": {
+            "on": "Tc",
+            "deg": 45
+          },
+          "t10": {
+            "on": "Tc",
+            "deg": 60
+          },
+          "t11": {
+            "on": "Tc",
+            "deg": 75
+          },
+          "t12": {
+            "on": "Tc",
+            "deg": 90
+          },
+          "k0": {
+            "on": "Kc",
+            "deg": 0
+          },
+          "k1": {
+            "on": "Kc",
+            "deg": 15
+          },
+          "k2": {
+            "on": "Kc",
+            "deg": 30
+          },
+          "k3": {
+            "on": "Kc",
+            "deg": 45
+          },
+          "k4": {
+            "on": "Kc",
+            "deg": 60
+          },
+          "k5": {
+            "on": "Kc",
+            "deg": 75
+          },
+          "k6": {
+            "on": "Kc",
+            "deg": 90
+          },
+          "k7": {
+            "on": "Kc",
+            "deg": 105
+          },
+          "k8": {
+            "on": "Kc",
+            "deg": 120
+          },
+          "k9": {
+            "on": "Kc",
+            "deg": 135
+          },
+          "k10": {
+            "on": "Kc",
+            "deg": 150
+          },
+          "k11": {
+            "on": "Kc",
+            "deg": 165
+          },
+          "k12": {
+            "on": "Kc",
+            "deg": 180
+          },
+          "kb": {
+            "on": "Kc",
+            "deg": 270
+          },
+          "SN": [
+            -1.4,
+            2.78
+          ],
+          "TN": [
+            1.4,
+            2.78
+          ],
+          "KN": [
+            0,
+            -2.95
+          ]
+        },
+        "parts": [
+          {
+            "id": "sH",
+            "group": "sG",
+            "poly": [
+              "s0",
+              "s1",
+              "s2",
+              "s3",
+              "s4",
+              "s5",
+              "s6",
+              "s7",
+              "s8",
+              "s9",
+              "s10",
+              "s11",
+              "s12"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "tH",
+            "group": "tG",
+            "poly": [
+              "t0",
+              "t1",
+              "t2",
+              "t3",
+              "t4",
+              "t5",
+              "t6",
+              "t7",
+              "t8",
+              "t9",
+              "t10",
+              "t11",
+              "t12"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "kH",
+            "group": "kG",
+            "poly": [
+              "k0",
+              "k1",
+              "k2",
+              "k3",
+              "k4",
+              "k5",
+              "k6",
+              "k7",
+              "k8",
+              "k9",
+              "k10",
+              "k11",
+              "k12"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 0
+          },
+          {
+            "id": "Sc",
+            "circle": "S",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "Tc",
+            "circle": "T",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "Kc",
+            "circle": "K",
+            "r": 1,
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sA",
+            "plot": "1.05+sqrt(1-(x+1.4)^2)",
+            "from": -1.4,
+            "to": -0.4,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "sB",
+            "plot": "1.05-sqrt(1-(x+1.4)^2)",
+            "from": -1.4,
+            "to": -0.4,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "tA",
+            "plot": "1.05+sqrt(1-(x-1.4)^2)",
+            "from": 1.4,
+            "to": 2.4,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "tB",
+            "plot": "1.05-sqrt(1-(x-1.4)^2)",
+            "from": 1.4,
+            "to": 2.4,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "kA",
+            "plot": "-1.65+sqrt(1-x^2)",
+            "from": -1,
+            "to": 1,
+            "ink": "accent",
+            "w": 10
+          },
+          {
+            "id": "sN",
+            "group": "sG",
+            "dot": "s12",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "sS",
+            "group": "sG",
+            "dot": "s0",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "tN",
+            "group": "tG",
+            "circle": "t12",
+            "r": 0.07,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "tS",
+            "group": "tG",
+            "circle": "t0",
+            "r": 0.07,
+            "fill": "paper",
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "kE",
+            "group": "kG",
+            "dot": "k0",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "kW",
+            "group": "kG",
+            "dot": "k12",
+            "ink": "accent",
+            "r": 12
+          },
+          {
+            "id": "sL",
+            "label": "\\arcsin",
+            "at": "SN",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "tL",
+            "label": "\\arctan",
+            "at": "TN",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "kL",
+            "label": "\\arccos",
+            "at": "KN",
+            "dir": "c",
+            "ink": "ink",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "s9n",
+            "group": "sG",
+            "label": "90^\\circ",
+            "at": "s12",
+            "dir": "n",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "s9s",
+            "group": "sG",
+            "label": "-90^\\circ",
+            "at": "s0",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "t9n",
+            "group": "tG",
+            "label": "90^\\circ",
+            "at": "t12",
+            "dir": "n",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "t9s",
+            "group": "tG",
+            "label": "-90^\\circ",
+            "at": "t0",
+            "dir": "s",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "k0l",
+            "group": "kG",
+            "label": "0^\\circ",
+            "at": "k0",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "k18",
+            "group": "kG",
+            "label": "180^\\circ",
+            "at": "k12",
+            "dir": "w",
+            "ink": "accent",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An inverse trig function asks: which angle has this value? Arc sine and arc tangent answer from the right half. Arc cosine answers from the top half.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Which angle has this value?}",
+              "fresh": true,
+              "at": "inverse"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sA",
+                "sB",
+                "tA",
+                "tB"
+              ],
+              "dur": 1.4,
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sG",
+                "tG"
+              ],
+              "dur": 0.8,
+              "at": "right"
+            },
+            {
+              "do": "write",
+              "tex": "\\arcsin,\\ \\arctan\\text{: right half}",
+              "fresh": true,
+              "at": "right"
+            },
+            {
+              "do": "draw",
+              "target": "kA",
+              "dur": 1.4,
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "kG",
+              "dur": 0.8,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "\\arccos\\text{: top half}",
+              "fresh": true,
+              "at": "top"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,2018 @@
+{
+  "id": "composition-value--micro",
+  "title": "Evaluate f(g(3))",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0.6,
+          10,
+          9.4
+        ],
+        "points": {
+          "F": [
+            1.5,
+            8
+          ],
+          "CL": [
+            6.05,
+            8
+          ],
+          "EQ": [
+            7.9,
+            8
+          ],
+          "S1": [
+            2.4,
+            7.05
+          ],
+          "S2": [
+            5.6,
+            7.05
+          ],
+          "S3": [
+            5.6,
+            8.95
+          ],
+          "S4": [
+            2.4,
+            8.95
+          ],
+          "SC": [
+            4,
+            8
+          ],
+          "INP": [
+            4,
+            6.45
+          ],
+          "OUT": [
+            1.4,
+            6.45
+          ],
+          "T": [
+            2.9,
+            6
+          ],
+          "X": [
+            6.35,
+            3.4
+          ],
+          "W": [
+            2.9,
+            6
+          ],
+          "R2": [
+            2.9,
+            6
+          ],
+          "R3": [
+            2.9,
+            6
+          ],
+          "R4": [
+            2.9,
+            6
+          ],
+          "N3": [
+            8.6,
+            5.42
+          ],
+          "N4": [
+            8.6,
+            5.42
+          ],
+          "N16": [
+            8.7,
+            3.7
+          ],
+          "G": [
+            1.35,
+            5.42
+          ],
+          "D3": [
+            0.65,
+            3.6
+          ],
+          "D3o": [
+            1.05,
+            3.6
+          ],
+          "Gi": [
+            1.8,
+            3.6
+          ],
+          "GB": [
+            2.65,
+            3.6
+          ],
+          "Go": [
+            3.45,
+            3.6
+          ],
+          "Mi": [
+            4.15,
+            3.6
+          ],
+          "DM": [
+            5.1,
+            3.6
+          ],
+          "Mo": [
+            6.05,
+            3.6
+          ],
+          "Fi": [
+            6.75,
+            3.6
+          ],
+          "FB": [
+            7.6,
+            3.6
+          ],
+          "Fo": [
+            8.4,
+            3.6
+          ],
+          "Qi": [
+            9.05,
+            3.6
+          ],
+          "DQ": [
+            9.5,
+            3.6
+          ],
+          "g1": [
+            1.85,
+            2.8
+          ],
+          "g2": [
+            3.45,
+            2.8
+          ],
+          "g3": [
+            3.45,
+            4.4
+          ],
+          "g4": [
+            1.85,
+            4.4
+          ],
+          "f1": [
+            6.8,
+            2.8
+          ],
+          "f2": [
+            8.4,
+            2.8
+          ],
+          "f3": [
+            8.4,
+            4.4
+          ],
+          "f4": [
+            6.8,
+            4.4
+          ],
+          "DOUT": [
+            5.1,
+            2.3
+          ],
+          "DIN": [
+            5.1,
+            1.5
+          ],
+          "DC": [
+            5.1,
+            5.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "slot",
+            "poly": [
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "fill": "paper",
+            "ink": "blue",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "fopen",
+            "label": "f\\,(",
+            "at": "F",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "fclose",
+            "label": ")",
+            "at": "CL",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "inside",
+            "label": "g(3)",
+            "at": "SC",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "ask",
+            "label": "=\\;?",
+            "at": "EQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "innm",
+            "label": "\\text{inside}",
+            "at": "INP",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "outnm",
+            "label": "\\text{outside}",
+            "at": "OUT",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "d3",
+            "label": "3",
+            "at": "D3",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "chain"
+          },
+          {
+            "id": "da1",
+            "vector": [
+              "D3o",
+              "Gi"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "chain"
+          },
+          {
+            "id": "dgb",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 5,
+            "group": "chain"
+          },
+          {
+            "id": "dg",
+            "label": "g",
+            "at": "GB",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "chain"
+          },
+          {
+            "id": "da2",
+            "vector": [
+              "Go",
+              "Mi"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "chain"
+          },
+          {
+            "id": "dm",
+            "label": "g(3)",
+            "at": "DM",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "group": "chain"
+          },
+          {
+            "id": "dout",
+            "label": "\\text{output of }g",
+            "at": "DOUT",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "group": "chain"
+          },
+          {
+            "id": "din",
+            "label": "\\text{input of }f",
+            "at": "DIN",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue",
+            "group": "chain"
+          },
+          {
+            "id": "da3",
+            "vector": [
+              "Mo",
+              "Fi"
+            ],
+            "ink": "warm",
+            "w": 6,
+            "group": "chain"
+          },
+          {
+            "id": "dfb",
+            "poly": [
+              "f1",
+              "f2",
+              "f3",
+              "f4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 5,
+            "group": "chain"
+          },
+          {
+            "id": "df",
+            "label": "f",
+            "at": "FB",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "group": "chain"
+          },
+          {
+            "id": "da4",
+            "vector": [
+              "Fo",
+              "Qi"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "group": "chain"
+          },
+          {
+            "id": "dq",
+            "label": "?",
+            "at": "DQ",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted",
+            "group": "chain"
+          },
+          {
+            "id": "dc",
+            "label": "\\text{composition}",
+            "at": "DC",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink",
+            "group": "chain"
+          },
+          {
+            "id": "result",
+            "label": "=16",
+            "at": "EQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "r4",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "R4",
+            "size": 1.15,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "rows"
+          },
+          {
+            "id": "r3",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "R3",
+            "size": 1.15,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "rows"
+          },
+          {
+            "id": "r2",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "R2",
+            "size": 1.15,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "rows"
+          },
+          {
+            "id": "three",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "T",
+            "size": 1.15,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "extra",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "X",
+            "size": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "four",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "W",
+            "size": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "r1",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "W",
+            "size": 1.15,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "N4",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "n16",
+            "label": "16",
+            "at": "N16",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "gdoes",
+            "label": "g\\text{ adds }1",
+            "at": "G",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "fdoes",
+            "label": "f\\text{ squares}",
+            "at": "G",
+            "dir": "c",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are two functions. *g* adds one to its input. *f* squares its input. What is *f* of *g* of three?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cw{g(x)=x+1}\\qquad\\cb{f(x)=x^2}"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "g",
+              "until": "f"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fopen",
+                "fclose"
+              ],
+              "at": "f",
+              "until": "What"
+            },
+            {
+              "do": "problem",
+              "text": "What is $f(g(3))$?",
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* is the inside function, and *f* is the outside function.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "g",
+              "until": "f"
+            },
+            {
+              "do": "show",
+              "target": "innm",
+              "at": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "fopen",
+                "fclose"
+              ],
+              "at": "f"
+            },
+            {
+              "do": "show",
+              "target": "outnm",
+              "at": "outside"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three goes into *g*. Then the output of *g* becomes the input of *f*. Connecting functions this way is called composition.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "Three"
+            },
+            {
+              "do": "draw",
+              "target": "da1",
+              "at": "goes"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dgb",
+                "dg"
+              ],
+              "at": "g"
+            },
+            {
+              "do": "draw",
+              "target": "da2",
+              "at": "output"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dm",
+                "dout"
+              ],
+              "at": "output"
+            },
+            {
+              "do": "draw",
+              "target": "da3",
+              "at": "becomes"
+            },
+            {
+              "do": "show",
+              "target": "din",
+              "at": "input"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dfb",
+                "df"
+              ],
+              "at": "f"
+            },
+            {
+              "do": "draw",
+              "target": "da4",
+              "at": "Connecting"
+            },
+            {
+              "do": "show",
+              "target": "dq",
+              "at": "Connecting"
+            },
+            {
+              "do": "show",
+              "target": "dc",
+              "at": "composition"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dout",
+                "din"
+              ],
+              "at": "way"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So these parentheses don't mean multiply. They hold the input of *f*, so we need the value of *g* of three first.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "fopen",
+                "fclose"
+              ],
+              "at": "parentheses",
+              "until": "hold"
+            },
+            {
+              "do": "highlight",
+              "target": "slot",
+              "at": "hold",
+              "until": "g"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "g"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the inside function. Here is three, as three tiles. *g* adds one. *g* of three is four.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "innm",
+                "outnm",
+                "chain"
+              ],
+              "at": "function"
+            },
+            {
+              "do": "show",
+              "target": [
+                "three",
+                "n3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gdoes",
+                "extra"
+              ],
+              "at": "g"
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  6.35,
+                  6
+                ]
+              },
+              "at": "adds",
+              "dur": 1.1
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{g(3)}=3+1=\\cw{4}",
+              "at": "g",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "n3",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "four",
+                "n4"
+              ],
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*g* of three equals four, so the four goes exactly where *g* of three was. Four is now the input of *f*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "gdoes",
+                "three",
+                "extra"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "n4",
+              "at": "four",
+              "until": "goes"
+            },
+            {
+              "do": "move",
+              "points": {
+                "N4": "SC"
+              },
+              "at": "goes",
+              "dur": 1.9
+            },
+            {
+              "do": "hide",
+              "target": "inside",
+              "at": "exactly",
+              "dur": 0.7
+            },
+            {
+              "do": "highlight",
+              "target": "slot",
+              "at": "input"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*f* squares its input. One row of four grows into four rows of four: sixteen tiles.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "fdoes",
+              "at": "squares"
+            },
+            {
+              "do": "show",
+              "target": "rows",
+              "at": "row",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "r1",
+              "at": "grows",
+              "dur": 0.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "R2": [
+                  2.9,
+                  4.85
+                ],
+                "R3": [
+                  2.9,
+                  3.7
+                ],
+                "R4": [
+                  2.9,
+                  2.55
+                ]
+              },
+              "at": "grows",
+              "dur": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(}\\cw{4}\\cb{)}=4^2=\\cb{16}",
+              "at": "sixteen"
+            },
+            {
+              "do": "show",
+              "target": "n16",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *f* of *g* of three is sixteen.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ask",
+              "at": "is"
+            },
+            {
+              "do": "show",
+              "target": "result",
+              "at": "sixteen"
+            },
+            {
+              "do": "answer",
+              "tex": "f(g(3))=16",
+              "at": "sixteen"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          -0.7,
+          10.9,
+          8.8
+        ],
+        "points": {
+          "LH": [
+            2.6,
+            7.6
+          ],
+          "LS": [
+            0.6,
+            6
+          ],
+          "LN": [
+            2.6,
+            1.1
+          ],
+          "LC": [
+            2.6,
+            -0.1
+          ],
+          "GO": [
+            6.4,
+            7.6
+          ],
+          "GC": [
+            9.95,
+            7.6
+          ],
+          "S1": [
+            7,
+            6.95
+          ],
+          "S2": [
+            9.6,
+            6.95
+          ],
+          "S3": [
+            9.6,
+            8.25
+          ],
+          "S4": [
+            7,
+            8.25
+          ],
+          "SC": [
+            8.3,
+            7.6
+          ],
+          "T": [
+            6.3,
+            6
+          ],
+          "Q2": [
+            6.3,
+            6
+          ],
+          "Q3": [
+            6.3,
+            6
+          ],
+          "X": [
+            9.4,
+            1.8
+          ],
+          "N9": [
+            7.8,
+            2.1
+          ],
+          "L1": [
+            3.6,
+            6
+          ],
+          "L2": [
+            0.6,
+            3
+          ],
+          "RN": [
+            8.3,
+            1.1
+          ],
+          "RC": [
+            8.3,
+            -0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "lsq",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "LS",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gaincol",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "L1",
+            "size": 1,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "gain"
+          },
+          {
+            "id": "gainrow",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "L2",
+            "size": 1,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "gain"
+          },
+          {
+            "id": "lh",
+            "label": "\\cb{f(}\\cw{g(3)}\\cb{)}",
+            "at": "LH",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "l16",
+            "label": "16",
+            "at": "LN",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "lcap",
+            "label": "\\text{add 1, then square}",
+            "at": "LC",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "slot",
+            "poly": [
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "gopen",
+            "label": "g\\,(",
+            "at": "GO",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gclose",
+            "label": ")",
+            "at": "GC",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "inside",
+            "label": "f(3)",
+            "at": "SC",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "q3",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "Q3",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "rows"
+          },
+          {
+            "id": "q2",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "Q2",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "group": "rows"
+          },
+          {
+            "id": "three",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "T",
+            "size": 1,
+            "fill": "accent-fill",
+            "ink": "accent"
+          },
+          {
+            "id": "q1",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "T",
+            "size": 1,
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "extra",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "X",
+            "size": 1,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "n9",
+            "label": "9",
+            "at": "N9",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "flies": true
+          },
+          {
+            "id": "r10",
+            "label": "10",
+            "at": "RN",
+            "dir": "c",
+            "size": "xl",
+            "ink": "ink"
+          },
+          {
+            "id": "rcap",
+            "label": "\\text{square, then add 1}",
+            "at": "RC",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now swap the order: *g* of *f* of three. Will the answer be sixteen again?",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\cw{g(x)=x+1}\\qquad\\cb{f(x)=x^2}"
+            },
+            {
+              "do": "problem",
+              "text": "What is $g(f(3))$?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gopen",
+                "gclose",
+                "inside"
+              ],
+              "at": "g",
+              "until": "Will"
+            },
+            {
+              "do": "highlight",
+              "target": "l16",
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the same three tiles. Now *f* is inside, so square first: three rows of three make nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "three",
+              "at": "tiles"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "inside",
+              "until": "square"
+            },
+            {
+              "do": "show",
+              "target": "rows",
+              "at": "square",
+              "dur": 0.1
+            },
+            {
+              "do": "show",
+              "target": "q1",
+              "at": "first",
+              "dur": 0.6
+            },
+            {
+              "do": "move",
+              "points": {
+                "Q2": [
+                  6.3,
+                  5
+                ],
+                "Q3": [
+                  6.3,
+                  4
+                ]
+              },
+              "at": "first",
+              "dur": 1.6
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(3)}=3^2=\\cb{9}",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "n9",
+              "at": "nine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine is now the input of *g*. *g* adds one tile: ten.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "N9": "SC"
+              },
+              "at": "Nine",
+              "dur": 1.5
+            },
+            {
+              "do": "hide",
+              "target": "inside",
+              "at": "now",
+              "dur": 0.5
+            },
+            {
+              "do": "show",
+              "target": "extra",
+              "at": "adds"
+            },
+            {
+              "do": "move",
+              "points": {
+                "X": [
+                  9.4,
+                  4
+                ]
+              },
+              "at": "adds",
+              "dur": 1.1
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{g(}\\cb{9}\\cw{)}=9+1=\\cw{10}",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "r10",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the answer is ten, not sixteen. The functions and the starting number are the same. Only the order changed.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "g(f(3))=10",
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "r10",
+              "at": "ten",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "l16",
+              "at": "sixteen",
+              "until": "functions"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lcap",
+                "rcap"
+              ],
+              "at": "order"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Look at what adding one does. After squaring, it adds just one tile to the nine. Before squaring, it makes every side longer, and that adds seven tiles.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "extra",
+                "rcap"
+              ],
+              "at": "After",
+              "until": "Before"
+            },
+            {
+              "do": "highlight",
+              "target": "lcap",
+              "at": "Before"
+            },
+            {
+              "do": "show",
+              "target": "gain",
+              "at": "longer",
+              "dur": 0.8
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So swapping the order usually changes the answer. Always work out the inside function first.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "l16",
+                "r10"
+              ],
+              "at": "changes",
+              "until": "Always"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "lcap",
+                "rcap"
+              ],
+              "at": "inside"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.8,
+          10,
+          9.4
+        ],
+        "points": {
+          "GO": [
+            1.6,
+            8
+          ],
+          "GC": [
+            6.05,
+            8
+          ],
+          "EQ": [
+            7.75,
+            8
+          ],
+          "S1": [
+            2.4,
+            7.05
+          ],
+          "S2": [
+            5.6,
+            7.05
+          ],
+          "S3": [
+            5.6,
+            8.95
+          ],
+          "S4": [
+            2.4,
+            8.95
+          ],
+          "SC": [
+            4,
+            8
+          ],
+          "TB": [
+            0.7,
+            6.3
+          ],
+          "H2": {
+            "anchor": [
+              "t",
+              "cell:0,1"
+            ]
+          },
+          "F2": {
+            "anchor": [
+              "t",
+              "cell:1,1"
+            ]
+          },
+          "H4": {
+            "anchor": [
+              "t",
+              "cell:0,3"
+            ]
+          },
+          "G4": {
+            "anchor": [
+              "t",
+              "cell:2,3"
+            ]
+          },
+          "A": {
+            "anchor": [
+              "t",
+              "cell:0,1"
+            ]
+          },
+          "B": {
+            "anchor": [
+              "t",
+              "cell:0,3"
+            ]
+          },
+          "C": {
+            "anchor": [
+              "t",
+              "cell:1,1"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "TB",
+            "corner": "$x$",
+            "head": [
+              "$2$",
+              "$3$",
+              "$4$"
+            ],
+            "rows": [
+              {
+                "label": "$f(x)$",
+                "cells": [
+                  "$4$",
+                  "$2$",
+                  "$3$"
+                ]
+              },
+              {
+                "label": "$g(x)$",
+                "cells": [
+                  "$3$",
+                  "$8$",
+                  "$7$"
+                ]
+              }
+            ],
+            "cell": [
+              2.1,
+              1.6
+            ],
+            "labelW": 2.3,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "slot",
+            "poly": [
+              "S1",
+              "S2",
+              "S3",
+              "S4"
+            ],
+            "fill": "paper",
+            "ink": "warm",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "gopen",
+            "label": "g\\,(",
+            "at": "GO",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "gclose",
+            "label": ")",
+            "at": "GC",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "inside",
+            "label": "f(2)",
+            "at": "SC",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "filled",
+            "label": "4",
+            "at": "SC",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "ask",
+            "label": "=\\;?",
+            "at": "EQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "result",
+            "label": "=7",
+            "at": "EQ",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "ringA",
+            "circle": "A",
+            "r": 0.66,
+            "fill": "none",
+            "ink": "blue",
+            "w": 8
+          },
+          {
+            "id": "ringB",
+            "circle": "B",
+            "r": 0.66,
+            "fill": "none",
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "carry",
+            "label": "4",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "ink": "blue",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are two new functions, with no formulas, only a table. The top row lists the inputs. Below each input are its outputs from *f* and *g*. What is *g* of *f* of two?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "What is $g(f(2))$?"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.0",
+              "at": "top",
+              "until": "Below"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "t.row.1",
+                "t.row.2"
+              ],
+              "at": "outputs",
+              "until": "What"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gopen",
+                "gclose",
+                "inside"
+              ],
+              "at": "What"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You may also see this written with a small circle. Read it as *g* of *f* of two. The function next to the input works first, so go from right to left: *f*, then *g*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "(g\\circ f)(2)=g(f(2))",
+              "at": "circle"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gopen",
+                "gclose",
+                "inside"
+              ],
+              "at": "Read",
+              "until": "function"
+            },
+            {
+              "do": "highlight",
+              "target": "inside",
+              "at": "function",
+              "until": "g",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gopen",
+                "gclose"
+              ],
+              "at": "g",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start inside. Find two in the top row. In the *f* row below it, *f* of two is four.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": "ringA",
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "F2"
+              },
+              "at": "below",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(2)}=\\cb{4}",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now carry that four back up to the top row, because it is the input for *g*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "carry",
+              "at": "carry",
+              "dur": 0.1
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": "H4",
+                "A": "H4"
+              },
+              "at": "carry",
+              "dur": 2.2
+            },
+            {
+              "do": "hide",
+              "target": "carry",
+              "at": "top",
+              "dur": 0.35
+            },
+            {
+              "do": "hide",
+              "target": "inside",
+              "at": "input"
+            },
+            {
+              "do": "show",
+              "target": "filled",
+              "at": "input"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Under the four in the top row, in the *g* row, is seven. So *g* of *f* of two is seven.",
+          "pause": 2.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ringA"
+            },
+            {
+              "do": "show",
+              "target": "ringB"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": "G4"
+              },
+              "at": "four",
+              "dur": 1.4
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{g(}\\cb{4}\\cw{)}=\\cw{7}",
+              "at": "seven"
+            },
+            {
+              "do": "hide",
+              "target": "ask",
+              "at": "is",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "result",
+              "at": "seven",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "g(f(2))=7",
+              "at": "seven",
+              "nth": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.2,
+          10,
+          9.1
+        ],
+        "points": {
+          "N3": [
+            2.8,
+            8.06
+          ],
+          "N4": [
+            2.8,
+            5.98
+          ],
+          "N16": [
+            2.8,
+            3.9
+          ],
+          "a1": [
+            2.8,
+            7.42
+          ],
+          "a2": [
+            2.8,
+            6.58
+          ],
+          "b1": [
+            2.8,
+            5.34
+          ],
+          "b2": [
+            2.8,
+            4.5
+          ],
+          "GL": [
+            3.1,
+            7.02
+          ],
+          "FL": [
+            3.1,
+            4.94
+          ],
+          "T3": [
+            4.2,
+            8.5
+          ],
+          "T4": [
+            4.2,
+            6.42
+          ],
+          "T16": [
+            4.2,
+            4.34
+          ]
+        },
+        "parts": [
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "t3",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "T3",
+            "size": 0.88,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "ga",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "gl",
+            "label": "g\\text{ adds }1",
+            "at": "GL",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "N4",
+            "dir": "c",
+            "size": "xl",
+            "ink": "warm"
+          },
+          {
+            "id": "t4",
+            "grid": [
+              4,
+              1
+            ],
+            "at": "T4",
+            "size": 0.88,
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "fa",
+            "vector": [
+              "b1",
+              "b2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "fl",
+            "label": "f\\text{ squares}",
+            "at": "FL",
+            "dir": "e",
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "n16",
+            "label": "16",
+            "at": "N16",
+            "dir": "c",
+            "size": "xl",
+            "ink": "blue"
+          },
+          {
+            "id": "t16",
+            "grid": [
+              4,
+              4
+            ],
+            "at": "T16",
+            "size": 0.88,
+            "fill": "blue-fill",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three goes into *g*. The output, four, goes into *f*. The final output is sixteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "What is $f(g(3))$?"
+            },
+            {
+              "do": "write",
+              "tex": "\\cb{f(}\\cw{g(3)}\\cb{)}=\\cb{f(}\\cw{4}\\cb{)}",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\phantom{f(g(3))}=\\cb{16}",
+              "at": "sixteen"
+            },
+            {
+              "do": "draw",
+              "target": "ga",
+              "at": "g"
+            },
+            {
+              "do": "show",
+              "target": "gl",
+              "at": "g"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n4",
+                "t4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": "fa",
+              "at": "f"
+            },
+            {
+              "do": "show",
+              "target": "fl",
+              "at": "f"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n16",
+                "t16"
+              ],
+              "at": "sixteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The order matters, so start with the inside function. Its output becomes the input of the outside function.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "Start with the inside function.",
+              "at": "start"
+            },
+            {
+              "do": "text",
+              "text": "Its output is the input of the outside function.",
+              "at": "Its"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

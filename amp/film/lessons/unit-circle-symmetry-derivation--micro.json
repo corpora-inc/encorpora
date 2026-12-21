@@ -1,0 +1,1884 @@
+{
+  "id": "unit-circle-symmetry-derivation--micro",
+  "title": "Derive a symmetry from the unit circle",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -1.4,
+          -1.38,
+          1.8,
+          1.38
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "S": [
+            1,
+            0
+          ],
+          "XL": [
+            -1.3,
+            0
+          ],
+          "XR": [
+            1.38,
+            0
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 0
+          },
+          "Q": {
+            "on": "circ",
+            "deg": 0
+          },
+          "F": {
+            "foot": "P"
+          },
+          "PC": [
+            0.86,
+            0.66
+          ],
+          "QC": [
+            0.86,
+            -0.66
+          ],
+          "CL": [
+            0.56,
+            0
+          ],
+          "HL": [
+            1.0,
+            0.32
+          ],
+          "HM": [
+            1.0,
+            -0.32
+          ],
+          "TP": [
+            0.42,
+            0.135
+          ],
+          "TQ": [
+            0.42,
+            -0.135
+          ],
+          "ASK": [
+            -1.02,
+            -1.02
+          ],
+          "PL": [
+            -0.17,
+            0.7
+          ],
+          "MI": [
+            -0.17,
+            -0.7
+          ],
+          "U0": [
+            0.698,
+            0.049
+          ],
+          "U1": [
+            0.669,
+            0.205
+          ],
+          "U2": [
+            0.606,
+            0.35
+          ],
+          "U3": [
+            0.512,
+            0.477
+          ],
+          "U4": [
+            0.391,
+            0.58
+          ],
+          "U5": [
+            0.251,
+            0.654
+          ],
+          "U6": [
+            0.122,
+            0.689
+          ],
+          "U7": [
+            0.049,
+            0.698
+          ],
+          "D0": [
+            0.698,
+            -0.049
+          ],
+          "D1": [
+            0.669,
+            -0.205
+          ],
+          "D2": [
+            0.606,
+            -0.35
+          ],
+          "D3": [
+            0.512,
+            -0.477
+          ],
+          "D4": [
+            0.391,
+            -0.58
+          ],
+          "D5": [
+            0.251,
+            -0.654
+          ],
+          "D6": [
+            0.122,
+            -0.689
+          ],
+          "D7": [
+            0.049,
+            -0.698
+          ],
+          "H0": {
+            "on": "circ",
+            "deg": 0
+          },
+          "H1": {
+            "on": "circ",
+            "deg": 9
+          },
+          "H2": {
+            "on": "circ",
+            "deg": 18
+          },
+          "H3": {
+            "on": "circ",
+            "deg": 27
+          },
+          "H4": {
+            "on": "circ",
+            "deg": 36
+          },
+          "H5": {
+            "on": "circ",
+            "deg": 45
+          },
+          "H6": {
+            "on": "circ",
+            "deg": 54
+          },
+          "H7": {
+            "on": "circ",
+            "deg": 63
+          },
+          "H8": {
+            "on": "circ",
+            "deg": 72
+          },
+          "H9": {
+            "on": "circ",
+            "deg": 81
+          },
+          "H10": {
+            "on": "circ",
+            "deg": 90
+          },
+          "H11": {
+            "on": "circ",
+            "deg": 99
+          },
+          "H12": {
+            "on": "circ",
+            "deg": 108
+          },
+          "H13": {
+            "on": "circ",
+            "deg": 117
+          },
+          "H14": {
+            "on": "circ",
+            "deg": 126
+          },
+          "H15": {
+            "on": "circ",
+            "deg": 135
+          },
+          "H16": {
+            "on": "circ",
+            "deg": 144
+          },
+          "H17": {
+            "on": "circ",
+            "deg": 153
+          },
+          "H18": {
+            "on": "circ",
+            "deg": 162
+          },
+          "H19": {
+            "on": "circ",
+            "deg": 171
+          },
+          "H20": {
+            "on": "circ",
+            "deg": 180
+          }
+        },
+        "parts": [
+          {
+            "id": "xr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 1,
+            "fill": "none",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arcP",
+            "angle": [
+              "S",
+              "O",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 74,
+            "start": true
+          },
+          {
+            "id": "arcQ",
+            "angle": [
+              "S",
+              "O",
+              "Q"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 74
+          },
+          {
+            "id": "mirror",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "sheet",
+            "poly": [
+              "H0",
+              "H1",
+              "H2",
+              "H3",
+              "H4",
+              "H5",
+              "H6",
+              "H7",
+              "H8",
+              "H9",
+              "H10",
+              "H11",
+              "H12",
+              "H13",
+              "H14",
+              "H15",
+              "H16",
+              "H17",
+              "H18",
+              "H19",
+              "H20"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "sheer": true,
+            "group": "fold"
+          },
+          {
+            "id": "sheetR",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "fold"
+          },
+          {
+            "id": "ccw",
+            "curve": [
+              "U0",
+              "U1",
+              "U2",
+              "U3",
+              "U4",
+              "U5",
+              "U6"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "plus"
+          },
+          {
+            "id": "ccwTip",
+            "vector": [
+              "U6",
+              "U7"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "plus"
+          },
+          {
+            "id": "plusl",
+            "label": "+",
+            "at": "PL",
+            "dir": "c",
+            "ink": "accent",
+            "size": "l",
+            "group": "plus"
+          },
+          {
+            "id": "cw",
+            "curve": [
+              "D0",
+              "D1",
+              "D2",
+              "D3",
+              "D4",
+              "D5",
+              "D6"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "minus"
+          },
+          {
+            "id": "cwTip",
+            "vector": [
+              "D6",
+              "D7"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "minus"
+          },
+          {
+            "id": "minusl",
+            "label": "-",
+            "at": "MI",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l",
+            "group": "minus"
+          },
+          {
+            "id": "radP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "radQ",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "down",
+            "seg": [
+              "F",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "Qdot",
+            "dot": "Q",
+            "ink": "violet",
+            "r": 16
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "Pname",
+            "label": "P",
+            "at": "P",
+            "dir": "n",
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "Qname",
+            "label": "Q",
+            "at": "Q",
+            "dir": "s",
+            "ink": "violet",
+            "size": "l"
+          },
+          {
+            "id": "Pco",
+            "label": "(0.8,\\ 0.6)",
+            "at": "PC",
+            "dir": "e",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "Qco",
+            "label": "(0.8,\\ {-0.6})",
+            "at": "QC",
+            "dir": "e",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "one",
+            "label": "1",
+            "at": "radP",
+            "dir": "nw",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "cosl",
+            "label": "0.8",
+            "at": "CL",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "sinl",
+            "label": "0.6",
+            "at": "HL",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "sinm",
+            "label": "-0.6",
+            "at": "HM",
+            "dir": "e",
+            "ink": "warm",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "thl",
+            "label": "\\theta",
+            "at": "TP",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "nthl",
+            "label": "-\\theta",
+            "at": "TQ",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "ask",
+            "label": "-\\theta\\,?",
+            "at": "ASK",
+            "dir": "c",
+            "ink": "violet",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The angle theta lands at a point, *P*, on the unit circle. Where does negative theta land, and what does that show about cosine and sine?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "problem",
+              "text": "On the unit circle, $\\theta$ lands at $P(0.8,\\ 0.6)$ and $-\\theta$ lands at $Q$. Where is $Q$?"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 36.8699,
+              "at": "theta",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": [
+                "Pco",
+                "thl"
+              ],
+              "at": "circle"
+            },
+            {
+              "do": "show",
+              "target": "ask",
+              "at": "negative"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "cosine"
+            },
+            {
+              "do": "draw",
+              "target": "up",
+              "at": "sine"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The unit circle has radius one, centered at the origin. We turn from the positive *x* axis: counterclockwise for a positive angle, clockwise for a negative one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "circ",
+              "at": "circle",
+              "until": "radius"
+            },
+            {
+              "do": "highlight",
+              "target": "radP",
+              "at": "radius",
+              "until": "turn"
+            },
+            {
+              "do": "show",
+              "target": "one",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "xr",
+              "at": "positive",
+              "until": "counterclockwise"
+            },
+            {
+              "do": "hide",
+              "target": "one",
+              "at": "turn"
+            },
+            {
+              "do": "show",
+              "target": "plus",
+              "at": "counterclockwise"
+            },
+            {
+              "do": "show",
+              "target": "minus",
+              "at": "clockwise"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the unit circle, the *x* coordinate of *P* is cosine theta: zero point eight. The *y* coordinate is sine theta: zero point six.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "plus",
+                "minus"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "x",
+              "until": "y"
+            },
+            {
+              "do": "show",
+              "target": "cosl",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "P=(\\cb{\\cos\\theta},\\ \\cw{\\sin\\theta})",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": "up",
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": "sinl",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now send two points from the same start. One turns counterclockwise and the other clockwise, always by the same amount.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "Pname",
+                "Pco",
+                "cosl",
+                "sinl",
+                "thl",
+                "ask"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 0,
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": [
+                "Qdot",
+                "radQ",
+                "arcQ",
+                "down"
+              ],
+              "at": "start"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 145,
+              "at": "turns",
+              "dur": 4.5
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -145,
+              "at": "turns",
+              "dur": 4.5
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop at theta and negative theta. The angles are the same size, one above the *x* axis and one below. Fold along the axis. Where does *P* land?",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Pname",
+                "thl"
+              ],
+              "at": "theta"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Qname",
+                "nthl"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 36.8699,
+              "at": "Stop",
+              "dur": 2.6
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -36.8699,
+              "at": "Stop",
+              "dur": 2.6
+            },
+            {
+              "do": "highlight",
+              "target": "arcP",
+              "at": "above",
+              "until": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "arcQ",
+              "at": "below",
+              "until": "Fold"
+            },
+            {
+              "do": "show",
+              "target": "fold",
+              "at": "Fold"
+            },
+            {
+              "do": "draw",
+              "target": "mirror",
+              "at": "along"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Exactly on *Q*. So *Q* is the reflection of *P* across the *x* axis.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "flip",
+              "target": "fold",
+              "over": [
+                "O",
+                "S"
+              ],
+              "at": "Exactly",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "Pdot",
+                "Qdot"
+              ],
+              "at": "reflection"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The *x* coordinate stays zero point eight. The *y* coordinate changes sign: negative zero point six.",
+          "pause": 2.37,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "fold",
+                "mirror"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "x",
+              "until": "y"
+            },
+            {
+              "do": "highlight",
+              "target": "down",
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sinl",
+                "sinm"
+              ],
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "Q=(0.8,\\ {-0.6})",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Pco",
+                "Qco"
+              ],
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "What does that show? The *x* coordinates match at every angle, so cosine of negative theta equals cosine theta. The value stays the same, so cosine is called even.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "What does this show about cosine, sine and tangent?"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "coordinates",
+              "until": "equals"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "Pname",
+                "Qname",
+                "Pco",
+                "Qco",
+                "sinl",
+                "sinm"
+              ],
+              "at": "match"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 125,
+              "at": "every",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -125,
+              "at": "every",
+              "dur": 3.4
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(-\\theta)=\\cos\\theta\\quad\\text{even}",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "across",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The *y* coordinates are opposites at every angle, so sine of negative theta is negative sine theta. The value changes sign, so sine is called odd.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "down"
+              ],
+              "at": "coordinates",
+              "until": "negative",
+              "untilNth": 2
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 36.8699,
+              "at": "every",
+              "dur": 3.4
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -36.8699,
+              "at": "every",
+              "dur": 3.4
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(-\\theta)=-\\sin\\theta\\quad\\text{odd}",
+              "fresh": true,
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "down"
+              ],
+              "at": "changes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Tangent is sine over cosine. The top changes sign and the bottom does not, so tangent is odd too.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "Pname",
+                "Qname",
+                "Pco",
+                "Qco",
+                "sinl",
+                "sinm"
+              ]
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(-\\theta)=\\frac{-\\sin\\theta}{\\cos\\theta}",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(-\\theta)=-\\tan\\theta\\quad\\text{odd}",
+              "at": "odd"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.38,
+          1.6,
+          1.38
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "S": [
+            1,
+            0
+          ],
+          "XL": [
+            -1.38,
+            0
+          ],
+          "XR": [
+            1.38,
+            0
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 53
+          },
+          "Q": {
+            "on": "circ",
+            "deg": 53
+          },
+          "F": {
+            "foot": "P"
+          },
+          "NA": [
+            -0.47,
+            0
+          ],
+          "NB": [
+            -0.77,
+            -0.38
+          ],
+          "PI": [
+            -0.17,
+            0.48
+          ],
+          "TH": [
+            0.36,
+            0.17
+          ],
+          "QL": [
+            -1.08,
+            -1.04
+          ],
+          "ASK": [
+            -1.1,
+            1.08
+          ]
+        },
+        "parts": [
+          {
+            "id": "xr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 1,
+            "fill": "none",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "half",
+            "angle": [
+              "P",
+              "O",
+              "Q"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "r": 74
+          },
+          {
+            "id": "arcP",
+            "angle": [
+              "S",
+              "O",
+              "P"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "r": 74,
+            "start": true
+          },
+          {
+            "id": "radQ",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "radP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "acrossQ",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "upQ",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "Qdot",
+            "dot": "Q",
+            "ink": "violet",
+            "r": 16
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "Pname",
+            "label": "P\\,(a,\\ b)",
+            "at": "P",
+            "dir": "ne",
+            "ink": "accent",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Qname",
+            "label": "Q\\,({-a},\\ {-b})",
+            "at": "QL",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "al",
+            "label": "a",
+            "at": "across",
+            "dir": "s",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "bl",
+            "label": "b",
+            "at": "up",
+            "dir": "w",
+            "far": 0.7,
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "nal",
+            "label": "-a",
+            "at": "NA",
+            "dir": "n",
+            "far": 0.45,
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "nbl",
+            "label": "-b",
+            "at": "NB",
+            "dir": "c",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "thl",
+            "label": "\\theta",
+            "at": "TH",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "Qn",
+            "label": "Q",
+            "at": "Q",
+            "dir": "w",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "pil",
+            "label": "\\pi",
+            "at": "PI",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          },
+          {
+            "id": "ask",
+            "label": "\\pi+\\theta\\,?",
+            "at": "ASK",
+            "dir": "c",
+            "ink": "violet",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Try another. Now *P* is any point *a*, *b*, with *a* not zero, and *Q* is the point for pi plus theta. What happens to tangent?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "$\\theta$ lands at $P(a,\\ b)$, $a\\ne 0$, and $\\pi+\\theta$ lands at $Q$. Where is $Q$, and what happens to tangent?"
+            },
+            {
+              "do": "show",
+              "target": "al",
+              "at": "a"
+            },
+            {
+              "do": "show",
+              "target": "bl",
+              "at": "b"
+            },
+            {
+              "do": "show",
+              "target": "ask",
+              "at": "pi"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "across",
+                "up"
+              ],
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A full turn is two pi, so adding pi is a half turn. *P* swings around to the opposite side of the circle.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ask",
+              "at": "adding"
+            },
+            {
+              "do": "show",
+              "target": [
+                "Qdot",
+                "Qn",
+                "radQ",
+                "half",
+                "acrossQ",
+                "upQ"
+              ],
+              "at": "adding"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": 232.99,
+              "at": "half",
+              "dur": 3.6
+            },
+            {
+              "do": "turn",
+              "target": [
+                "acrossQ",
+                "upQ"
+              ],
+              "about": "O",
+              "deg": 180,
+              "at": "half",
+              "dur": 3.6
+            },
+            {
+              "do": "show",
+              "target": "pil",
+              "at": "opposite"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The *x* coordinate, *a*, becomes negative *a*. The *y* coordinate, *b*, becomes negative *b*. Both change sign.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "across",
+                "acrossQ"
+              ],
+              "at": "x",
+              "until": "y"
+            },
+            {
+              "do": "show",
+              "target": "nal",
+              "at": "negative"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "upQ"
+              ],
+              "at": "y"
+            },
+            {
+              "do": "show",
+              "target": "nbl",
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "Qn",
+              "at": "Both"
+            },
+            {
+              "do": "show",
+              "target": "Qname",
+              "at": "Both"
+            },
+            {
+              "do": "write",
+              "tex": "Q=({-a},\\ {-b})",
+              "at": "Both"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So cosine and sine both change sign. But tangent is negative *b* over negative *a*. The two negatives cancel, so tangent stays the same.",
+          "pause": 2.42,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\tan(\\pi+\\theta)=\\frac{-b}{-a}=\\frac{b}{a}",
+              "fresh": true,
+              "at": "over"
+            },
+            {
+              "do": "answer",
+              "tex": "\\tan(\\pi+\\theta)=\\tan\\theta",
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That does not make tangent even. Even and odd compare theta with negative theta. This says tangent is periodic: it repeats every half turn.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(\\pi+\\theta)=\\tan\\theta"
+            },
+            {
+              "do": "watch",
+              "text": "Even and odd compare $\\theta$ with $-\\theta$.",
+              "at": "Even"
+            },
+            {
+              "do": "text",
+              "text": "Tangent repeats every $\\pi$.",
+              "at": "periodic"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "half",
+                "pil"
+              ],
+              "at": "periodic"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -1.6,
+          -1.38,
+          1.6,
+          1.38
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "S": [
+            1,
+            0
+          ],
+          "XL": [
+            -1.38,
+            0
+          ],
+          "XR": [
+            1.38,
+            0
+          ],
+          "YB": [
+            0,
+            -1.28
+          ],
+          "YT": [
+            0,
+            1.28
+          ],
+          "P": {
+            "on": "circ",
+            "deg": 0
+          },
+          "Q": {
+            "on": "circ",
+            "deg": 0
+          },
+          "F": {
+            "foot": "P"
+          },
+          "G": {
+            "foot": "Q"
+          }
+        },
+        "parts": [
+          {
+            "id": "xr",
+            "vector": [
+              "O",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xl",
+            "vector": [
+              "O",
+              "XL"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yt",
+            "vector": [
+              "O",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "yb",
+            "vector": [
+              "O",
+              "YB"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "xname",
+            "label": "x",
+            "at": "XR",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "yname",
+            "label": "y",
+            "at": "YT",
+            "dir": "e",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "circ",
+            "circle": "O",
+            "r": 1,
+            "fill": "none",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "radP",
+            "seg": [
+              "O",
+              "P"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "radQ",
+            "seg": [
+              "O",
+              "Q"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "F"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "up",
+            "seg": [
+              "F",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "acrossQ",
+            "seg": [
+              "O",
+              "G"
+            ],
+            "ink": "blue",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "down",
+            "seg": [
+              "G",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "origin",
+            "dot": "O",
+            "ink": "ink",
+            "r": 8,
+            "start": true
+          },
+          {
+            "id": "Qdot",
+            "dot": "Q",
+            "ink": "violet",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "Pdot",
+            "dot": "P",
+            "ink": "accent",
+            "r": 16,
+            "start": true
+          },
+          {
+            "id": "Pname",
+            "label": "\\theta",
+            "at": "P",
+            "dir": "n",
+            "ink": "accent",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "Qname",
+            "label": "-\\theta",
+            "at": "Q",
+            "dir": "s",
+            "ink": "violet",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "Qhalf",
+            "label": "\\pi+\\theta",
+            "at": "Q",
+            "dir": "s",
+            "ink": "violet",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So whenever the angle changes, ask where the point goes. Then see which coordinates change sign.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Where does the point go?",
+              "at": "angle"
+            },
+            {
+              "do": "text",
+              "text": "Which coordinates change sign?",
+              "at": "which"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "deg": 50,
+              "at": "whenever",
+              "dur": 4
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -50,
+              "at": "whenever",
+              "dur": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For negative theta, only the *y* coordinate changes sign. So cosine is even, and sine and tangent are odd.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "up",
+                "down"
+              ],
+              "at": "y",
+              "until": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos(-\\theta)=\\cos\\theta",
+              "note": "\\text{even}",
+              "at": "cosine"
+            },
+            {
+              "do": "write",
+              "tex": "\\sin(-\\theta)=-\\sin\\theta",
+              "note": "\\text{odd}",
+              "fresh": true,
+              "at": "sine"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(-\\theta)=-\\tan\\theta",
+              "note": "\\text{odd}",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For a half turn, both coordinates change sign. So tangent stays the same.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "Qname"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "deg": -130,
+              "at": "half",
+              "dur": 2.2
+            },
+            {
+              "do": "show",
+              "target": "Qhalf",
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "\\tan(\\pi+\\theta)=\\tan\\theta",
+              "fresh": true,
+              "at": "tangent"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

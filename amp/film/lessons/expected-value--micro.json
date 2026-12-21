@@ -1,0 +1,364 @@
+{
+  "id": "expected-value--micro",
+  "title": "Expected value",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.2, -1.9, 13.2, 12.9],
+        "points": {
+          "O": [6, 5.4],
+          "R0": { "on": "rim", "deg": 0 },
+          "R10": { "on": "rim", "deg": 10 },
+          "R20": { "on": "rim", "deg": 20 },
+          "R30": { "on": "rim", "deg": 30 },
+          "R40": { "on": "rim", "deg": 40 },
+          "R50": { "on": "rim", "deg": 50 },
+          "R60": { "on": "rim", "deg": 60 },
+          "R70": { "on": "rim", "deg": 70 },
+          "R80": { "on": "rim", "deg": 80 },
+          "R90": { "on": "rim", "deg": 90 },
+          "R180": { "on": "rim", "deg": 180 },
+          "R270": { "on": "rim", "deg": 270 },
+          "tip": { "on": "track", "deg": 135 },
+          "S1": { "on": "ring", "deg": 45 },
+          "S2": { "on": "ring", "deg": 135 },
+          "S3": { "on": "ring", "deg": 225 },
+          "S4": { "on": "ring", "deg": 315 },
+          "t1": [0.6, 0.55], "t2": [0.6, 1.55], "t3": [0.6, 2.55], "t4": [0.6, 3.55],
+          "t5": [0.6, 4.55], "t6": [0.6, 5.55], "t7": [0.6, 6.55], "t8": [0.6, 7.55],
+          "t9": [0.6, 8.55], "t10": [0.6, 9.55], "t11": [0.6, 10.55], "t12": [0.6, 11.55],
+          "F1": [0.6, -1], "F2": [4, -1], "F3": [7.4, -1], "F4": [10.8, -1],
+          "B1a": [-0.4, 0], "B1b": [1.6, 0],
+          "B2a": [3, 0], "B2b": [5, 0],
+          "B3a": [6.4, 0], "B3b": [8.4, 0],
+          "B4a": [9.8, 0], "B4b": [11.8, 0],
+          "La": [-0.7, 3.15], "Lb": [12.1, 3.15]
+        },
+        "parts": [
+          { "id": "track", "circle": "O", "r": 1.45, "fill": "none", "ink": "paper", "w": 1 },
+          { "id": "ring", "circle": "O", "r": 2.25, "fill": "none", "ink": "paper", "w": 1 },
+          { "id": "prize", "poly": ["O", "R0", "R10", "R20", "R30", "R40", "R50", "R60", "R70", "R80", "R90"], "fill": "gold-fill", "ink": "gold", "w": 1, "group": "spinner", "start": true },
+          { "id": "rim", "circle": "O", "r": 3.1, "fill": "none", "ink": "ink", "w": 5, "group": "spinner", "start": true },
+          { "id": "cutA", "seg": ["R0", "R180"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "cutB", "seg": ["R90", "R270"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "n1", "label": "12", "at": "S1", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n2", "label": "0", "at": "S2", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n3", "label": "0", "at": "S3", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n4", "label": "0", "at": "S4", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "needle", "vector": ["O", "tip"], "ink": "warm", "w": 9, "group": "spinner", "start": true },
+          { "id": "hub", "dot": "O", "ink": "warm", "r": 13, "group": "spinner", "start": true },
+          { "id": "b1", "seg": ["B1a", "B1b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b2", "seg": ["B2a", "B2b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b3", "seg": ["B3a", "B3b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b4", "seg": ["B4a", "B4b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "k1", "dot": "t1", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k2", "dot": "t2", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k3", "dot": "t3", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k4", "dot": "t4", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k5", "dot": "t5", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k6", "dot": "t6", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k7", "dot": "t7", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k8", "dot": "t8", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k9", "dot": "t9", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k10", "dot": "t10", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k11", "dot": "t11", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "k12", "dot": "t12", "r": 26, "ink": "gold", "group": "tokens" },
+          { "id": "f1", "label": "12", "at": "F1", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "f2", "label": "0", "at": "F2", "dir": "c", "size": "l", "ink": "ink", "group": "zeros" },
+          { "id": "f3", "label": "0", "at": "F3", "dir": "c", "size": "l", "ink": "ink", "group": "zeros" },
+          { "id": "f4", "label": "0", "at": "F4", "dir": "c", "size": "l", "ink": "ink", "group": "zeros" },
+          { "id": "level", "seg": ["La", "Lb"], "ink": "accent", "w": 6, "dash": true },
+          { "id": "mean", "label": "3", "at": "Lb", "dir": "e", "size": "xl", "ink": "accent" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Spin the arrow, and win the number of tokens it lands on. The four sections are equal. One pays twelve. Three pay nothing. What is the expected value?",
+          "pause": 0.6,
+          "do": [
+            { "do": "problem", "text": "A spinner has 4 equal sections: one pays 12 tokens, three pay 0. What is the expected value?" },
+            { "do": "view", "to": [1.8, 1.2, 10.2, 9.6], "dur": 0.05 },
+            { "do": "glide", "point": "tip", "deg": 945, "dur": 3, "at": "Spin" },
+            { "do": "highlight", "target": ["cutA", "cutB"], "at": "four", "until": "One" },
+            { "do": "highlight", "target": ["prize", "n1"], "at": "One", "until": "Three" },
+            { "do": "highlight", "target": ["n2", "n3", "n4"], "at": "Three", "until": "What" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This spin paid zero. Another might pay twelve. The expected value is the average number of tokens per spin, over many, many spins.",
+          "pause": 1,
+          "do": [
+            { "do": "highlight", "target": "n3", "at": "zero", "until": "Another" },
+            { "do": "glide", "point": "tip", "deg": 1485, "dur": 1.6, "at": "Another" },
+            { "do": "text", "text": "Expected value: the average per spin, over many spins", "at": "expected" },
+            { "do": "glide", "point": "tip", "deg": 3285, "dur": 2.4, "at": "over" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every section is equally likely. So picture four spins, one landing in each section. One spin wins twelve tokens. The other three win none.",
+          "pause": 0.6,
+          "do": [
+            { "do": "view", "to": [-1.2, -1.9, 13.2, 12.9], "at": "Every", "dur": 1.2 },
+            { "do": "move", "points": { "O": [7.4, 8.4] }, "at": "Every", "dur": 1.2 },
+            { "do": "draw", "target": "trays", "at": "picture" },
+            { "do": "show", "target": "f1", "at": "One", "nth": 2 },
+            { "do": "show", "target": "tokens", "at": "twelve" },
+            { "do": "show", "target": "zeros", "at": "other" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now share the twelve tokens equally among all four spins. Three go to the fourth spin. Three go to the third. Three go to the second. And three stay with the first.",
+          "pause": 1.2,
+          "do": [
+            { "do": "move", "points": { "t1": [10.8, 0.55], "t2": [10.8, 1.55], "t3": [10.8, 2.55] }, "at": "Three", "dur": 0.9 },
+            { "do": "move", "points": { "t4": [0.6, 0.55], "t5": [0.6, 1.55], "t6": [0.6, 2.55], "t7": [0.6, 3.55], "t8": [0.6, 4.55], "t9": [0.6, 5.55], "t10": [0.6, 6.55], "t11": [0.6, 7.55], "t12": [0.6, 8.55] }, "at": "fourth", "dur": 0.45 },
+            { "do": "move", "points": { "t4": [7.4, 0.55], "t5": [7.4, 1.55], "t6": [7.4, 2.55] }, "at": "Three", "nth": 2, "dur": 0.9 },
+            { "do": "move", "points": { "t7": [0.6, 0.55], "t8": [0.6, 1.55], "t9": [0.6, 2.55], "t10": [0.6, 3.55], "t11": [0.6, 4.55], "t12": [0.6, 5.55] }, "at": "third", "dur": 0.45 },
+            { "do": "move", "points": { "t7": [4, 0.55], "t8": [4, 1.55], "t9": [4, 2.55] }, "at": "Three", "nth": 3, "dur": 0.9 },
+            { "do": "move", "points": { "t10": [0.6, 0.55], "t11": [0.6, 1.55], "t12": [0.6, 2.55] }, "at": "second", "dur": 0.45 },
+            { "do": "move", "points": { "O": [5.7, 8.4] }, "at": "stay", "dur": 0.9 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twelve tokens, shared by four spins, is three tokens per spin. No single spin pays three. Three is the average.",
+          "pause": 1.5,
+          "do": [
+            { "do": "write", "tex": "\\frac{12+0+0+0}{4}=3", "fresh": true, "at": "shared" },
+            { "do": "draw", "target": "level", "at": "three" },
+            { "do": "show", "target": "mean", "at": "three" },
+            { "do": "highlight", "target": ["n1", "n2", "n3", "n4"], "at": "No", "until": "average" },
+            { "do": "highlight", "target": "mean", "at": "average" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A quicker way uses chance, or probability. Twelve has a chance of one fourth. Twelve times one fourth is three.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "4 equal sections: one pays 12, three pay 0. What is the expected value (average per spin)?" },
+            { "do": "highlight", "target": ["prize", "n1"], "at": "Twelve", "until": "times" },
+            { "do": "write", "tex": "12\\cdot\\tfrac14=3", "fresh": true, "at": "times" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero has a chance of three fourths. Zero times three fourths is zero. Add, and the expected value is three tokens. It is a weighted average: each value is weighted by its chance.",
+          "pause": 2.2,
+          "do": [
+            { "do": "highlight", "target": ["n2", "n3", "n4"], "at": "Zero", "until": "Add" },
+            { "do": "write", "tex": "0\\cdot\\tfrac34=0", "fresh": true, "at": "times" },
+            { "do": "answer", "tex": "3+0=3\\text{ tokens}", "at": "expected" },
+            { "do": "highlight", "target": ["level", "mean"], "at": "average", "until": "each" },
+            { "do": "highlight", "target": "spinner", "at": "weighted", "nth": 2 }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.2, -1.9, 14.2, 13.3],
+        "points": {
+          "O": [6.5, 5.6],
+          "R0": { "on": "rim", "deg": 0 },
+          "R9": { "on": "rim", "deg": 9 },
+          "R18": { "on": "rim", "deg": 18 },
+          "R27": { "on": "rim", "deg": 27 },
+          "R36": { "on": "rim", "deg": 36 },
+          "R45": { "on": "rim", "deg": 45 },
+          "R54": { "on": "rim", "deg": 54 },
+          "R63": { "on": "rim", "deg": 63 },
+          "R72": { "on": "rim", "deg": 72 },
+          "R144": { "on": "rim", "deg": 144 },
+          "R216": { "on": "rim", "deg": 216 },
+          "R288": { "on": "rim", "deg": 288 },
+          "tip": { "on": "track", "deg": 36 },
+          "S1": { "on": "ring", "deg": 36 },
+          "S2": { "on": "ring", "deg": 108 },
+          "S3": { "on": "ring", "deg": 180 },
+          "S4": { "on": "ring", "deg": 252 },
+          "S5": { "on": "ring", "deg": 324 },
+          "t1": [0.6, 0.55], "t2": [0.6, 1.55], "t3": [0.6, 2.55], "t4": [0.6, 3.55], "t5": [0.6, 4.55],
+          "t6": [0.6, 5.55], "t7": [0.6, 6.55], "t8": [0.6, 7.55], "t9": [0.6, 8.55], "t10": [0.6, 9.55],
+          "p1": [3, 0.55], "p2": [3, 1.55], "p3": [3, 2.55], "p4": [3, 3.55], "p5": [3, 4.55],
+          "q1": [5.4, 0.55], "q2": [5.4, 1.55], "q3": [5.4, 2.55], "q4": [5.4, 3.55], "q5": [5.4, 4.55],
+          "r1": [7.8, 0.55], "r2": [7.8, 1.55], "r3": [7.8, 2.55], "r4": [7.8, 3.55], "r5": [7.8, 4.55],
+          "s1": [10.2, 0.55], "s2": [10.2, 1.55], "s3": [10.2, 2.55], "s4": [10.2, 3.55], "s5": [10.2, 4.55],
+          "B1a": [-0.3, 0], "B1b": [1.5, 0],
+          "B2a": [2.1, 0], "B2b": [3.9, 0],
+          "B3a": [4.5, 0], "B3b": [6.3, 0],
+          "B4a": [6.9, 0], "B4b": [8.7, 0],
+          "B5a": [9.3, 0], "B5b": [11.1, 0],
+          "F1": [0.6, -1], "F2": [3, -1], "F3": [5.4, -1], "F4": [7.8, -1], "F5": [10.2, -1],
+          "La": [-0.7, 6.1], "Lb": [11.6, 6.1],
+          "Ca": [-0.7, 7.1], "Cb": [11.6, 7.1],
+          "Lt": [12.6, 6.1], "Ct": [12.6, 7.1],
+          "Da": [11.1, 7.1], "Db": [11.1, 6.1], "Dm": [12.6, 6.6]
+        },
+        "parts": [
+          { "id": "track", "circle": "O", "r": 1.1, "fill": "none", "ink": "paper", "w": 1 },
+          { "id": "ring", "circle": "O", "r": 1.68, "fill": "none", "ink": "paper", "w": 1 },
+          { "id": "prize", "poly": ["O", "R0", "R9", "R18", "R27", "R36", "R45", "R54", "R63", "R72"], "fill": "gold-fill", "ink": "gold", "w": 1, "group": "spinner", "start": true },
+          { "id": "rim", "circle": "O", "r": 2.45, "fill": "none", "ink": "ink", "w": 5, "group": "spinner", "start": true },
+          { "id": "c1", "seg": ["O", "R0"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "c2", "seg": ["O", "R72"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "c3", "seg": ["O", "R144"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "c4", "seg": ["O", "R216"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "c5", "seg": ["O", "R288"], "ink": "ink", "w": 4, "group": "spinner", "start": true },
+          { "id": "n1", "label": "10", "at": "S1", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n2", "label": "5", "at": "S2", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n3", "label": "5", "at": "S3", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n4", "label": "5", "at": "S4", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "n5", "label": "5", "at": "S5", "dir": "c", "size": "l", "ink": "ink", "group": "spinner", "start": true },
+          { "id": "needle", "vector": ["O", "tip"], "ink": "warm", "w": 8, "group": "spinner", "start": true },
+          { "id": "hub", "dot": "O", "ink": "warm", "r": 11, "group": "spinner", "start": true },
+          { "id": "b1", "seg": ["B1a", "B1b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b2", "seg": ["B2a", "B2b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b3", "seg": ["B3a", "B3b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b4", "seg": ["B4a", "B4b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "b5", "seg": ["B5a", "B5b"], "ink": "wood", "w": 9, "group": "trays" },
+          { "id": "k1", "dot": "t1", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k2", "dot": "t2", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k3", "dot": "t3", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k4", "dot": "t4", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k5", "dot": "t5", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k6", "dot": "t6", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k7", "dot": "t7", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k8", "dot": "t8", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k9", "dot": "t9", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "k10", "dot": "t10", "r": 25, "ink": "gold", "group": "tens" },
+          { "id": "kp1", "dot": "p1", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kp2", "dot": "p2", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kp3", "dot": "p3", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kp4", "dot": "p4", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kp5", "dot": "p5", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kq1", "dot": "q1", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kq2", "dot": "q2", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kq3", "dot": "q3", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kq4", "dot": "q4", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kq5", "dot": "q5", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kr1", "dot": "r1", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kr2", "dot": "r2", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kr3", "dot": "r3", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kr4", "dot": "r4", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "kr5", "dot": "r5", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "ks1", "dot": "s1", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "ks2", "dot": "s2", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "ks3", "dot": "s3", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "ks4", "dot": "s4", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "ks5", "dot": "s5", "r": 25, "ink": "blue", "group": "fives" },
+          { "id": "f1", "label": "10", "at": "F1", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "f2", "label": "5", "at": "F2", "dir": "c", "size": "l", "ink": "ink", "group": "fiveNames" },
+          { "id": "f3", "label": "5", "at": "F3", "dir": "c", "size": "l", "ink": "ink", "group": "fiveNames" },
+          { "id": "f4", "label": "5", "at": "F4", "dir": "c", "size": "l", "ink": "ink", "group": "fiveNames" },
+          { "id": "f5", "label": "5", "at": "F5", "dir": "c", "size": "l", "ink": "ink", "group": "fiveNames" },
+          { "id": "level", "seg": ["La", "Lb"], "ink": "accent", "w": 6, "dash": true },
+          { "id": "mean", "label": "\\text{win }6", "at": "Lt", "dir": "s", "size": "l", "ink": "accent" },
+          { "id": "price", "seg": ["Ca", "Cb"], "ink": "warm", "w": 6 },
+          { "id": "cost", "label": "\\text{pay }7", "at": "Ct", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "gap", "vector": ["Da", "Db"], "ink": "warm", "w": 7 },
+          { "id": "loss", "label": "-1", "at": "Dm", "dir": "c", "size": "l", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This game costs seven tokens to play. It has five equal sections. One pays ten. Four pay five. Find the expected net gain: the average you win, minus what you pay.",
+          "pause": 1,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "5 equal sections: one pays 10, four pay 5. A play costs 7. What is the expected net gain?" },
+            { "do": "view", "to": [3, 2.1, 10, 9.1], "dur": 0.05 },
+            { "do": "glide", "point": "tip", "deg": 828, "dur": 2.4, "at": "play" },
+            { "do": "highlight", "target": ["prize", "n1", "c1", "c2"], "at": "One", "until": "Four" },
+            { "do": "highlight", "target": ["n2", "n3", "n4", "n5"], "at": "Four", "until": "Find" },
+            { "do": "text", "text": "Net gain = winnings − cost", "at": "average" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Don't just average ten and five. Look: one section pays ten, but four sections pay five. Five is four times as likely, so it must count four times as much.",
+          "pause": 0.9,
+          "do": [
+            { "do": "write", "tex": "\\frac{10+5}{2}=7.5", "id": "trap", "fresh": true, "at": "average" },
+            { "do": "view", "to": [-1.2, -1.9, 14.2, 13.3], "at": "average", "dur": 1.2 },
+            { "do": "move", "points": { "O": [6.7, 10.3] }, "at": "average", "dur": 1.2 },
+            { "do": "draw", "target": "trays", "at": "Look" },
+            { "do": "show", "target": ["f1", "tens"], "at": "one" },
+            { "do": "show", "target": ["fiveNames", "fives"], "at": "four" },
+            { "do": "strike", "target": "trap", "at": "likely" },
+            { "do": "highlight", "target": ["n2", "n3", "n4", "n5", "fiveNames"], "at": "four", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So weight each value by its chance. Ten has a chance of one fifth, and ten times one fifth is two. Five has a chance of four fifths, and five times four fifths is four. Add them: the average win is six.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "5 equal sections: one pays 10, four pay 5. A play costs 7. What is the expected net gain (average win − cost)?" },
+            { "do": "write", "tex": "10\\cdot\\frac15+5\\cdot\\frac45", "fresh": true, "at": "Ten" },
+            { "do": "write", "tex": "2+4=6", "at": "Add" },
+            { "do": "highlight", "target": ["prize", "n1", "f1", "c1", "c2"], "at": "Ten", "until": "Five" },
+            { "do": "highlight", "target": ["n2", "n3", "n4", "n5", "fiveNames"], "at": "Five", "until": "Add" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The picture agrees. The ten has five extra tokens. Keep one, and give one to each of the other four spins. Now every spin wins six.",
+          "pause": 1.2,
+          "do": [
+            { "do": "move", "points": { "t6": [0.6, 6.25], "t7": [0.6, 7.25], "t8": [0.6, 8.25], "t9": [0.6, 9.25], "t10": [0.6, 10.25] }, "at": "five", "dur": 0.7 },
+            { "do": "move", "points": { "t6": [0.6, 5.55] }, "at": "Keep", "dur": 0.6 },
+            { "do": "move", "points": { "t10": [3, 5.55] }, "at": "give", "dur": 0.9 },
+            { "do": "move", "points": { "t9": [5.4, 5.55] }, "at": "each", "dur": 0.9 },
+            { "do": "move", "points": { "t8": [7.8, 5.55] }, "at": "other", "dur": 0.9 },
+            { "do": "move", "points": { "t7": [10.2, 5.55] }, "at": "four", "dur": 0.9 },
+            { "do": "draw", "target": "level", "at": "wins" },
+            { "do": "show", "target": "mean", "at": "six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But each play costs seven. Would you play?",
+          "pause": 2,
+          "do": [
+            { "do": "draw", "target": "price", "at": "costs" },
+            { "do": "show", "target": "cost", "at": "seven" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six minus seven is negative one. On average, you lose one token per play. In one hundred plays, expect to lose about one hundred tokens.",
+          "pause": 2.5,
+          "do": [
+            { "do": "draw", "target": "gap", "at": "negative" },
+            { "do": "show", "target": "loss", "at": "negative" },
+            { "do": "answer", "tex": "6-7=-1\\text{ token}", "at": "negative" },
+            { "do": "highlight", "target": ["gap", "loss"], "at": "lose", "until": "In" },
+            { "do": "highlight", "target": ["price", "cost"], "at": "hundred", "until": "expect" },
+            { "do": "highlight", "target": ["gap", "loss"], "at": "lose", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To find an expected value, multiply each value by its chance, then add. If there is a cost, subtract it once. A negative result means you lose on average.",
+          "pause": 2.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "term", "word": "Expected value", "meaning": "Multiply each value by its chance. Then add.", "at": "expected" },
+            { "do": "text", "text": "If there is a cost, subtract it once.", "at": "cost" },
+            { "do": "text", "text": "Negative: on average, you lose.", "at": "negative" },
+            { "do": "highlight", "target": ["gap", "loss"], "at": "negative" }
+          ]
+        }
+      ]
+    }
+  ]
+}

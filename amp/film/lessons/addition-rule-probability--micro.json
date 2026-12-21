@@ -1,0 +1,436 @@
+{
+  "id": "addition-rule-probability--micro",
+  "title": "The addition rule for probability",
+  "cast": {"teacher": {}},
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.3, -7.1, 13.3, 3.4],
+        "points": {
+          "h1a": [0.04, 0], "h1b": [0.96, 0], "h1c": [0.96, -1.4], "h1d": [0.04, -1.4], "h1m": [0.5, -0.7],
+          "h2a": [1.04, 0], "h2b": [1.96, 0], "h2c": [1.96, -1.4], "h2d": [1.04, -1.4], "h2m": [1.5, -0.7],
+          "h3a": [2.04, 0], "h3b": [2.96, 0], "h3c": [2.96, -1.4], "h3d": [2.04, -1.4], "h3m": [2.5, -0.7],
+          "h4a": [3.04, 0], "h4b": [3.96, 0], "h4c": [3.96, -1.4], "h4d": [3.04, -1.4], "h4m": [3.5, -0.7],
+          "h5a": [4.04, 0], "h5b": [4.96, 0], "h5c": [4.96, -1.4], "h5d": [4.04, -1.4], "h5m": [4.5, -0.7],
+          "h6a": [5.04, 0], "h6b": [5.96, 0], "h6c": [5.96, -1.4], "h6d": [5.04, -1.4], "h6m": [5.5, -0.7],
+          "h7a": [6.04, 0], "h7b": [6.96, 0], "h7c": [6.96, -1.4], "h7d": [6.04, -1.4], "h7m": [6.5, -0.7],
+          "h8a": [7.04, 0], "h8b": [7.96, 0], "h8c": [7.96, -1.4], "h8d": [7.04, -1.4], "h8m": [7.5, -0.7],
+          "h9a": [8.04, 0], "h9b": [8.96, 0], "h9c": [8.96, -1.4], "h9d": [8.04, -1.4], "h9m": [8.5, -0.7],
+          "h10a": [9.04, 0], "h10b": [9.96, 0], "h10c": [9.96, -1.4], "h10d": [9.04, -1.4], "h10m": [9.5, -0.7],
+          "h11a": [10.04, 0], "h11b": [10.96, 0], "h11c": [10.96, -1.4], "h11d": [10.04, -1.4], "h11r": [10.5, -0.4], "h11s": [10.5, -1.04],
+          "h12a": [11.04, 0], "h12b": [11.96, 0], "h12c": [11.96, -1.4], "h12d": [11.04, -1.4], "h12r": [11.5, -0.4], "h12s": [11.5, -1.04],
+          "h13a": [12.04, 0], "h13b": [12.96, 0], "h13c": [12.96, -1.4], "h13d": [12.04, -1.4], "h13r": [12.5, -0.4], "h13s": [12.5, -1.04],
+          "x11r": [10.5, -0.4], "x11s": [10.5, -1.04], "x12r": [11.5, -0.4], "x12s": [11.5, -1.04], "x13r": [12.5, -0.4], "x13s": [12.5, -1.04],
+          "s1a": [0.04, -1.5], "s1b": [0.96, -1.5], "s1c": [0.96, -2.9], "s1d": [0.04, -2.9], "s1m": [0.5, -2.2],
+          "s2a": [1.04, -1.5], "s2b": [1.96, -1.5], "s2c": [1.96, -2.9], "s2d": [1.04, -2.9], "s2m": [1.5, -2.2],
+          "s3a": [2.04, -1.5], "s3b": [2.96, -1.5], "s3c": [2.96, -2.9], "s3d": [2.04, -2.9], "s3m": [2.5, -2.2],
+          "s4a": [3.04, -1.5], "s4b": [3.96, -1.5], "s4c": [3.96, -2.9], "s4d": [3.04, -2.9], "s4m": [3.5, -2.2],
+          "s5a": [4.04, -1.5], "s5b": [4.96, -1.5], "s5c": [4.96, -2.9], "s5d": [4.04, -2.9], "s5m": [4.5, -2.2],
+          "s6a": [5.04, -1.5], "s6b": [5.96, -1.5], "s6c": [5.96, -2.9], "s6d": [5.04, -2.9], "s6m": [5.5, -2.2],
+          "s7a": [6.04, -1.5], "s7b": [6.96, -1.5], "s7c": [6.96, -2.9], "s7d": [6.04, -2.9], "s7m": [6.5, -2.2],
+          "s8a": [7.04, -1.5], "s8b": [7.96, -1.5], "s8c": [7.96, -2.9], "s8d": [7.04, -2.9], "s8m": [7.5, -2.2],
+          "s9a": [8.04, -1.5], "s9b": [8.96, -1.5], "s9c": [8.96, -2.9], "s9d": [8.04, -2.9], "s9m": [8.5, -2.2],
+          "s10a": [9.04, -1.5], "s10b": [9.96, -1.5], "s10c": [9.96, -2.9], "s10d": [9.04, -2.9], "s10m": [9.5, -2.2],
+          "s11a": [10.04, -1.5], "s11b": [10.96, -1.5], "s11c": [10.96, -2.9], "s11d": [10.04, -2.9], "s11m": [10.5, -2.2],
+          "s12a": [11.04, -1.5], "s12b": [11.96, -1.5], "s12c": [11.96, -2.9], "s12d": [11.04, -2.9], "s12m": [11.5, -2.2],
+          "s13a": [12.04, -1.5], "s13b": [12.96, -1.5], "s13c": [12.96, -2.9], "s13d": [12.04, -2.9], "s13m": [12.5, -2.2],
+          "d1a": [0.04, -3], "d1b": [0.96, -3], "d1c": [0.96, -4.4], "d1d": [0.04, -4.4], "d1m": [0.5, -3.7],
+          "d2a": [1.04, -3], "d2b": [1.96, -3], "d2c": [1.96, -4.4], "d2d": [1.04, -4.4], "d2m": [1.5, -3.7],
+          "d3a": [2.04, -3], "d3b": [2.96, -3], "d3c": [2.96, -4.4], "d3d": [2.04, -4.4], "d3m": [2.5, -3.7],
+          "d4a": [3.04, -3], "d4b": [3.96, -3], "d4c": [3.96, -4.4], "d4d": [3.04, -4.4], "d4m": [3.5, -3.7],
+          "d5a": [4.04, -3], "d5b": [4.96, -3], "d5c": [4.96, -4.4], "d5d": [4.04, -4.4], "d5m": [4.5, -3.7],
+          "d6a": [5.04, -3], "d6b": [5.96, -3], "d6c": [5.96, -4.4], "d6d": [5.04, -4.4], "d6m": [5.5, -3.7],
+          "d7a": [6.04, -3], "d7b": [6.96, -3], "d7c": [6.96, -4.4], "d7d": [6.04, -4.4], "d7m": [6.5, -3.7],
+          "d8a": [7.04, -3], "d8b": [7.96, -3], "d8c": [7.96, -4.4], "d8d": [7.04, -4.4], "d8m": [7.5, -3.7],
+          "d9a": [8.04, -3], "d9b": [8.96, -3], "d9c": [8.96, -4.4], "d9d": [8.04, -4.4], "d9m": [8.5, -3.7],
+          "d10a": [9.04, -3], "d10b": [9.96, -3], "d10c": [9.96, -4.4], "d10d": [9.04, -4.4], "d10m": [9.5, -3.7],
+          "d11a": [10.04, -3], "d11b": [10.96, -3], "d11c": [10.96, -4.4], "d11d": [10.04, -4.4], "d11m": [10.5, -3.7],
+          "d12a": [11.04, -3], "d12b": [11.96, -3], "d12c": [11.96, -4.4], "d12d": [11.04, -4.4], "d12m": [11.5, -3.7],
+          "d13a": [12.04, -3], "d13b": [12.96, -3], "d13c": [12.96, -4.4], "d13d": [12.04, -4.4], "d13m": [12.5, -3.7],
+          "c1a": [0.04, -4.5], "c1b": [0.96, -4.5], "c1c": [0.96, -5.9], "c1d": [0.04, -5.9], "c1m": [0.5, -5.2],
+          "c2a": [1.04, -4.5], "c2b": [1.96, -4.5], "c2c": [1.96, -5.9], "c2d": [1.04, -5.9], "c2m": [1.5, -5.2],
+          "c3a": [2.04, -4.5], "c3b": [2.96, -4.5], "c3c": [2.96, -5.9], "c3d": [2.04, -5.9], "c3m": [2.5, -5.2],
+          "c4a": [3.04, -4.5], "c4b": [3.96, -4.5], "c4c": [3.96, -5.9], "c4d": [3.04, -5.9], "c4m": [3.5, -5.2],
+          "c5a": [4.04, -4.5], "c5b": [4.96, -4.5], "c5c": [4.96, -5.9], "c5d": [4.04, -5.9], "c5m": [4.5, -5.2],
+          "c6a": [5.04, -4.5], "c6b": [5.96, -4.5], "c6c": [5.96, -5.9], "c6d": [5.04, -5.9], "c6m": [5.5, -5.2],
+          "c7a": [6.04, -4.5], "c7b": [6.96, -4.5], "c7c": [6.96, -5.9], "c7d": [6.04, -5.9], "c7m": [6.5, -5.2],
+          "c8a": [7.04, -4.5], "c8b": [7.96, -4.5], "c8c": [7.96, -5.9], "c8d": [7.04, -5.9], "c8m": [7.5, -5.2],
+          "c9a": [8.04, -4.5], "c9b": [8.96, -4.5], "c9c": [8.96, -5.9], "c9d": [8.04, -5.9], "c9m": [8.5, -5.2],
+          "c10a": [9.04, -4.5], "c10b": [9.96, -4.5], "c10c": [9.96, -5.9], "c10d": [9.04, -5.9], "c10m": [9.5, -5.2],
+          "c11a": [10.04, -4.5], "c11b": [10.96, -4.5], "c11c": [10.96, -5.9], "c11d": [10.04, -5.9], "c11m": [10.5, -5.2],
+          "c12a": [11.04, -4.5], "c12b": [11.96, -4.5], "c12c": [11.96, -5.9], "c12d": [11.04, -5.9], "c12m": [11.5, -5.2],
+          "c13a": [12.04, -4.5], "c13b": [12.96, -4.5], "c13c": [12.96, -5.9], "c13d": [12.04, -5.9], "c13m": [12.5, -5.2],
+          "atA": [0.04, 0.75], "atB": [12.96, -6.55], "atTop": [0.04, 1.9], "atN": [5, -3], "atX": [5, -4.7]
+        },
+        "parts": [
+          {"id": "ph1", "group": "hp", "poly": ["h1a", "h1b", "h1c", "h1d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph2", "group": "hp", "poly": ["h2a", "h2b", "h2c", "h2d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph3", "group": "hp", "poly": ["h3a", "h3b", "h3c", "h3d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph4", "group": "hp", "poly": ["h4a", "h4b", "h4c", "h4d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph5", "group": "hp", "poly": ["h5a", "h5b", "h5c", "h5d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph6", "group": "hp", "poly": ["h6a", "h6b", "h6c", "h6d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph7", "group": "hp", "poly": ["h7a", "h7b", "h7c", "h7d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph8", "group": "hp", "poly": ["h8a", "h8b", "h8c", "h8d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph9", "group": "hp", "poly": ["h9a", "h9b", "h9c", "h9d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph10", "group": "hp", "poly": ["h10a", "h10b", "h10c", "h10d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph11", "group": "hp", "poly": ["h11a", "h11b", "h11c", "h11d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph12", "group": "hp", "poly": ["h12a", "h12b", "h12c", "h12d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "ph13", "group": "hp", "poly": ["h13a", "h13b", "h13c", "h13d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s1", "group": "rest", "poly": ["s1a", "s1b", "s1c", "s1d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s2", "group": "rest", "poly": ["s2a", "s2b", "s2c", "s2d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s3", "group": "rest", "poly": ["s3a", "s3b", "s3c", "s3d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s4", "group": "rest", "poly": ["s4a", "s4b", "s4c", "s4d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s5", "group": "rest", "poly": ["s5a", "s5b", "s5c", "s5d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s6", "group": "rest", "poly": ["s6a", "s6b", "s6c", "s6d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s7", "group": "rest", "poly": ["s7a", "s7b", "s7c", "s7d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s8", "group": "rest", "poly": ["s8a", "s8b", "s8c", "s8d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s9", "group": "rest", "poly": ["s9a", "s9b", "s9c", "s9d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s10", "group": "rest", "poly": ["s10a", "s10b", "s10c", "s10d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s11", "group": "fp", "poly": ["s11a", "s11b", "s11c", "s11d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s12", "group": "fp", "poly": ["s12a", "s12b", "s12c", "s12d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "s13", "group": "fp", "poly": ["s13a", "s13b", "s13c", "s13d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d1", "group": "rest", "poly": ["d1a", "d1b", "d1c", "d1d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d2", "group": "rest", "poly": ["d2a", "d2b", "d2c", "d2d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d3", "group": "rest", "poly": ["d3a", "d3b", "d3c", "d3d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d4", "group": "rest", "poly": ["d4a", "d4b", "d4c", "d4d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d5", "group": "rest", "poly": ["d5a", "d5b", "d5c", "d5d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d6", "group": "rest", "poly": ["d6a", "d6b", "d6c", "d6d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d7", "group": "rest", "poly": ["d7a", "d7b", "d7c", "d7d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d8", "group": "rest", "poly": ["d8a", "d8b", "d8c", "d8d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d9", "group": "rest", "poly": ["d9a", "d9b", "d9c", "d9d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d10", "group": "rest", "poly": ["d10a", "d10b", "d10c", "d10d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d11", "group": "fp", "poly": ["d11a", "d11b", "d11c", "d11d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d12", "group": "fp", "poly": ["d12a", "d12b", "d12c", "d12d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "d13", "group": "fp", "poly": ["d13a", "d13b", "d13c", "d13d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c1", "group": "rest", "poly": ["c1a", "c1b", "c1c", "c1d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c2", "group": "rest", "poly": ["c2a", "c2b", "c2c", "c2d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c3", "group": "rest", "poly": ["c3a", "c3b", "c3c", "c3d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c4", "group": "rest", "poly": ["c4a", "c4b", "c4c", "c4d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c5", "group": "rest", "poly": ["c5a", "c5b", "c5c", "c5d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c6", "group": "rest", "poly": ["c6a", "c6b", "c6c", "c6d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c7", "group": "rest", "poly": ["c7a", "c7b", "c7c", "c7d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c8", "group": "rest", "poly": ["c8a", "c8b", "c8c", "c8d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c9", "group": "rest", "poly": ["c9a", "c9b", "c9c", "c9d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c10", "group": "rest", "poly": ["c10a", "c10b", "c10c", "c10d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c11", "group": "fp", "poly": ["c11a", "c11b", "c11c", "c11d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c12", "group": "fp", "poly": ["c12a", "c12b", "c12c", "c12d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+          {"id": "c13", "group": "fp", "poly": ["c13a", "c13b", "c13c", "c13d"], "fill": "paper", "ink": "muted", "w": 2.5, "start": true},
+
+          {"id": "h1", "group": "A", "poly": ["h1a", "h1b", "h1c", "h1d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h2", "group": "A", "poly": ["h2a", "h2b", "h2c", "h2d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h3", "group": "A", "poly": ["h3a", "h3b", "h3c", "h3d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h4", "group": "A", "poly": ["h4a", "h4b", "h4c", "h4d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h5", "group": "A", "poly": ["h5a", "h5b", "h5c", "h5d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h6", "group": "A", "poly": ["h6a", "h6b", "h6c", "h6d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h7", "group": "A", "poly": ["h7a", "h7b", "h7c", "h7d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h8", "group": "A", "poly": ["h8a", "h8b", "h8c", "h8d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h9", "group": "A", "poly": ["h9a", "h9b", "h9c", "h9d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h10", "group": "A", "poly": ["h10a", "h10b", "h10c", "h10d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h11", "group": "A", "poly": ["h11a", "h11b", "h11c", "h11d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h12", "group": "A", "poly": ["h12a", "h12b", "h12c", "h12d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+          {"id": "h13", "group": "A", "poly": ["h13a", "h13b", "h13c", "h13d"], "fill": "warm-fill", "ink": "warm", "w": 3, "solid": true},
+
+          {"id": "bs11", "group": "B", "poly": ["s11a", "s11b", "s11c", "s11d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bs12", "group": "B", "poly": ["s12a", "s12b", "s12c", "s12d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bs13", "group": "B", "poly": ["s13a", "s13b", "s13c", "s13d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bd11", "group": "B", "poly": ["d11a", "d11b", "d11c", "d11d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bd12", "group": "B", "poly": ["d12a", "d12b", "d12c", "d12d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bd13", "group": "B", "poly": ["d13a", "d13b", "d13c", "d13d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bc11", "group": "B", "poly": ["c11a", "c11b", "c11c", "c11d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bc12", "group": "B", "poly": ["c12a", "c12b", "c12c", "c12d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "bc13", "group": "B", "poly": ["c13a", "c13b", "c13c", "c13d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "x11", "group": "X", "poly": ["h11a", "h11b", "h11c", "h11d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "x12", "group": "X", "poly": ["h12a", "h12b", "h12c", "h12d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "x13", "group": "X", "poly": ["h13a", "h13b", "h13c", "h13d"], "fill": "blue-fill", "ink": "blue", "w": 3, "solid": true},
+          {"id": "g11", "group": "both", "poly": ["h11a", "h11b", "h11c", "h11d"], "fill": "gold-fill", "ink": "gold", "w": 5, "solid": true},
+          {"id": "g12", "group": "both", "poly": ["h12a", "h12b", "h12c", "h12d"], "fill": "gold-fill", "ink": "gold", "w": 5, "solid": true},
+          {"id": "g13", "group": "both", "poly": ["h13a", "h13b", "h13c", "h13d"], "fill": "gold-fill", "ink": "gold", "w": 5, "solid": true},
+
+          {"id": "lh1", "group": "hl", "label": "\\begin{matrix}\\text{A}\\\\\\text{♥}\\end{matrix}", "at": "h1m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh2", "group": "hl", "label": "\\begin{matrix}2\\\\\\text{♥}\\end{matrix}", "at": "h2m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh3", "group": "hl", "label": "\\begin{matrix}3\\\\\\text{♥}\\end{matrix}", "at": "h3m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh4", "group": "hl", "label": "\\begin{matrix}4\\\\\\text{♥}\\end{matrix}", "at": "h4m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh5", "group": "hl", "label": "\\begin{matrix}5\\\\\\text{♥}\\end{matrix}", "at": "h5m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh6", "group": "hl", "label": "\\begin{matrix}6\\\\\\text{♥}\\end{matrix}", "at": "h6m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh7", "group": "hl", "label": "\\begin{matrix}7\\\\\\text{♥}\\end{matrix}", "at": "h7m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh8", "group": "hl", "label": "\\begin{matrix}8\\\\\\text{♥}\\end{matrix}", "at": "h8m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh9", "group": "hl", "label": "\\begin{matrix}9\\\\\\text{♥}\\end{matrix}", "at": "h9m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh10", "group": "hl", "label": "\\begin{matrix}10\\\\\\text{♥}\\end{matrix}", "at": "h10m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh11", "group": "hl", "label": "\\text{J}", "at": "h11r", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh12", "group": "hl", "label": "\\text{Q}", "at": "h12r", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lh13", "group": "hl", "label": "\\text{K}", "at": "h13r", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "su11", "group": "hsuit", "label": "\\text{♥}", "at": "h11s", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "su12", "group": "hsuit", "label": "\\text{♥}", "at": "h12s", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "su13", "group": "hsuit", "label": "\\text{♥}", "at": "h13s", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "xr11", "group": "xl", "label": "\\text{J}", "at": "x11r", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+          {"id": "xr12", "group": "xl", "label": "\\text{Q}", "at": "x12r", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+          {"id": "xr13", "group": "xl", "label": "\\text{K}", "at": "x13r", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+          {"id": "xs11", "group": "xl", "label": "\\text{♥}", "at": "x11s", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+          {"id": "xs12", "group": "xl", "label": "\\text{♥}", "at": "x12s", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+          {"id": "xs13", "group": "xl", "label": "\\text{♥}", "at": "x13s", "dir": "c", "size": "s", "ink": "warm", "flies": true},
+
+          {"id": "ls1", "group": "rest", "label": "\\begin{matrix}\\text{A}\\\\\\text{♠}\\end{matrix}", "at": "s1m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls2", "group": "rest", "label": "\\begin{matrix}2\\\\\\text{♠}\\end{matrix}", "at": "s2m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls3", "group": "rest", "label": "\\begin{matrix}3\\\\\\text{♠}\\end{matrix}", "at": "s3m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls4", "group": "rest", "label": "\\begin{matrix}4\\\\\\text{♠}\\end{matrix}", "at": "s4m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls5", "group": "rest", "label": "\\begin{matrix}5\\\\\\text{♠}\\end{matrix}", "at": "s5m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls6", "group": "rest", "label": "\\begin{matrix}6\\\\\\text{♠}\\end{matrix}", "at": "s6m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls7", "group": "rest", "label": "\\begin{matrix}7\\\\\\text{♠}\\end{matrix}", "at": "s7m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls8", "group": "rest", "label": "\\begin{matrix}8\\\\\\text{♠}\\end{matrix}", "at": "s8m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls9", "group": "rest", "label": "\\begin{matrix}9\\\\\\text{♠}\\end{matrix}", "at": "s9m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls10", "group": "rest", "label": "\\begin{matrix}10\\\\\\text{♠}\\end{matrix}", "at": "s10m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls11", "label": "\\begin{matrix}\\text{J}\\\\\\text{♠}\\end{matrix}", "at": "s11m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls12", "label": "\\begin{matrix}\\text{Q}\\\\\\text{♠}\\end{matrix}", "at": "s12m", "dir": "c", "size": "s", "start": true},
+          {"id": "ls13", "label": "\\begin{matrix}\\text{K}\\\\\\text{♠}\\end{matrix}", "at": "s13m", "dir": "c", "size": "s", "start": true},
+          {"id": "ld1", "group": "rest", "label": "\\begin{matrix}\\text{A}\\\\\\text{♦}\\end{matrix}", "at": "d1m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld2", "group": "rest", "label": "\\begin{matrix}2\\\\\\text{♦}\\end{matrix}", "at": "d2m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld3", "group": "rest", "label": "\\begin{matrix}3\\\\\\text{♦}\\end{matrix}", "at": "d3m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld4", "group": "rest", "label": "\\begin{matrix}4\\\\\\text{♦}\\end{matrix}", "at": "d4m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld5", "group": "rest", "label": "\\begin{matrix}5\\\\\\text{♦}\\end{matrix}", "at": "d5m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld6", "group": "rest", "label": "\\begin{matrix}6\\\\\\text{♦}\\end{matrix}", "at": "d6m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld7", "group": "rest", "label": "\\begin{matrix}7\\\\\\text{♦}\\end{matrix}", "at": "d7m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld8", "group": "rest", "label": "\\begin{matrix}8\\\\\\text{♦}\\end{matrix}", "at": "d8m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld9", "group": "rest", "label": "\\begin{matrix}9\\\\\\text{♦}\\end{matrix}", "at": "d9m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld10", "group": "rest", "label": "\\begin{matrix}10\\\\\\text{♦}\\end{matrix}", "at": "d10m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld11", "label": "\\begin{matrix}\\text{J}\\\\\\text{♦}\\end{matrix}", "at": "d11m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld12", "label": "\\begin{matrix}\\text{Q}\\\\\\text{♦}\\end{matrix}", "at": "d12m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "ld13", "label": "\\begin{matrix}\\text{K}\\\\\\text{♦}\\end{matrix}", "at": "d13m", "dir": "c", "size": "s", "ink": "warm", "start": true},
+          {"id": "lc1", "group": "rest", "label": "\\begin{matrix}\\text{A}\\\\\\text{♣}\\end{matrix}", "at": "c1m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc2", "group": "rest", "label": "\\begin{matrix}2\\\\\\text{♣}\\end{matrix}", "at": "c2m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc3", "group": "rest", "label": "\\begin{matrix}3\\\\\\text{♣}\\end{matrix}", "at": "c3m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc4", "group": "rest", "label": "\\begin{matrix}4\\\\\\text{♣}\\end{matrix}", "at": "c4m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc5", "group": "rest", "label": "\\begin{matrix}5\\\\\\text{♣}\\end{matrix}", "at": "c5m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc6", "group": "rest", "label": "\\begin{matrix}6\\\\\\text{♣}\\end{matrix}", "at": "c6m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc7", "group": "rest", "label": "\\begin{matrix}7\\\\\\text{♣}\\end{matrix}", "at": "c7m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc8", "group": "rest", "label": "\\begin{matrix}8\\\\\\text{♣}\\end{matrix}", "at": "c8m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc9", "group": "rest", "label": "\\begin{matrix}9\\\\\\text{♣}\\end{matrix}", "at": "c9m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc10", "group": "rest", "label": "\\begin{matrix}10\\\\\\text{♣}\\end{matrix}", "at": "c10m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc11", "label": "\\begin{matrix}\\text{J}\\\\\\text{♣}\\end{matrix}", "at": "c11m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc12", "label": "\\begin{matrix}\\text{Q}\\\\\\text{♣}\\end{matrix}", "at": "c12m", "dir": "c", "size": "s", "start": true},
+          {"id": "lc13", "label": "\\begin{matrix}\\text{K}\\\\\\text{♣}\\end{matrix}", "at": "c13m", "dir": "c", "size": "s", "start": true},
+
+          {"id": "nameA", "group": "hl", "label": "\\text{Event }A\\text{: 13 hearts}", "at": "atA", "dir": "e", "far": 0, "size": "m", "ink": "warm"},
+          {"id": "nameB", "label": "\\text{Event }B\\text{: 12 face cards}", "at": "atB", "dir": "w", "far": 0, "size": "m", "ink": "blue"},
+          {"id": "n52", "label": "\\text{52 cards}", "at": "atTop", "dir": "e", "far": 0, "size": "m", "ink": "muted"},
+          {"id": "all52", "label": "\\text{52 cards, all equally likely}", "at": "atTop", "dir": "e", "far": 0, "size": "m", "ink": "muted"},
+          {"id": "extra", "label": "\\text{3 cards counted twice}", "at": "atX", "dir": "c", "size": "m", "ink": "gold"},
+          {"id": "n25","label": "25", "at": "atN", "dir": "c", "size": "xl"},
+          {"id": "q25", "label": "25\\text{ out of }52\\text{?}", "at": "atN", "dir": "c", "size": "xl"},
+          {"id": "n22", "label": "22", "at": "atN", "dir": "c", "size": "xl", "ink": "accent"},
+          {"id": "of52", "label": "\\text{22 of the 52 cards}", "at": "atTop", "dir": "e", "far": 0, "size": "m", "ink": "accent"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One card is drawn at random from a standard deck of fifty-two cards. What is the probability that it is a heart or a face card?",
+          "pause": 1,
+          "do": [
+            {"do": "problem", "text": "One card is drawn at random from a standard deck of 52 cards. What is the probability that it is a heart or a face card?"},
+            {"do": "highlight", "target": "s7", "at": "card", "until": "standard"},
+            {"do": "show", "target": "n52", "at": "fifty-two"},
+            {"do": "show", "target": "A", "at": "heart"},
+            {"do": "show", "target": ["B", "X"], "at": "face"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each card is one outcome, and all fifty-two are equally likely. So the probability is the number of cards that are a heart or a face card, divided by fifty-two.",
+          "pause": 1,
+          "do": [
+            {"do": "highlight", "target": "s7", "at": "card", "until": "all"},
+            {"do": "hide", "target": "n52", "at": "all", "dur": 0.2},
+            {"do": "show", "target": "all52", "at": "all"},
+            {"do": "write", "tex": "P=\\frac{\\text{hearts or face cards}}{\\text{all 52 cards}}", "at": "probability", "fresh": true},
+            {"do": "highlight", "target": "A", "at": "heart", "until": "or"},
+            {"do": "highlight", "target": ["B", "X"], "at": "face", "until": "divided"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An event is a group of outcomes. Event *A* is the thirteen hearts. Event *B* is the twelve face cards: every jack, queen and king. In probability, *A* or *B* means in *A*, in *B*, or in both *A* and *B*.",
+          "pause": 1,
+          "do": [
+            {"do": "show", "target": "nameA", "at": "hearts"},
+            {"do": "highlight", "target": "A", "at": "hearts", "until": "Event", "untilNth": 3},
+            {"do": "show", "target": "nameB", "at": "face"},
+            {"do": "highlight", "target": ["B", "X"], "at": "face", "until": "In"},
+            {"do": "text", "text": "$A$ or $B$: in $A$, in $B$, or in both", "at": "or"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count each group separately. Thirteen hearts, plus twelve face cards, makes twenty-five.",
+          "pause": 1,
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "tex": "P(\\text{heart or face card})"},
+            {"do": "hide", "target": ["hp", "fp", "rest", "both", "all52"]},
+            {"do": "slide", "target": ["A", "hl", "hsuit"], "by": [0, 1.9], "at": "group", "dur": 1.4},
+            {"do": "show", "target": "xl", "at": "Thirteen"},
+            {"do": "write", "tex": "\\cw{13}+\\cb{12}=25", "at": "plus"},
+            {"do": "show", "target": "n25", "at": "twenty-five"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So is the probability twenty-five out of fifty-two? Look closely at the two groups.",
+          "pause": 2.5,
+          "do": [
+            {"do": "hide", "target": "n25", "at": "twenty-five", "dur": 0.2},
+            {"do": "show", "target": "q25", "at": "twenty-five"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring the groups together. The jack, queen and king of hearts are in both. Each is only one card, but we counted it twice: once as a heart, and once as a face card.",
+          "pause": 1.5,
+          "do": [
+            {"do": "hide", "target": "q25", "at": "Bring"},
+            {"do": "hide", "target": "hsuit", "at": "Bring"},
+            {"do": "slide", "target": ["A", "hl", "hsuit"], "by": [0, -1.24], "at": "Bring", "dur": 1.5},
+            {"do": "show", "target": "both", "at": "jack"},
+            {"do": "highlight", "target": ["h11", "h12", "h13", "both"], "at": "both", "until": "Each"},
+            {"do": "show", "target": "extra", "at": "twice"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So take off one count for each of these three cards. Twenty-five minus three leaves twenty-two.",
+          "pause": 1.8,
+          "do": [
+            {"do": "slide", "target": ["A", "hl", "hsuit"], "by": [0, -0.66], "at": "take", "dur": 1.5},
+            {"do": "hide", "target": ["lh11", "lh12", "lh13"], "at": "take", "dur": 0.25},
+            {"do": "hide", "target": "extra", "at": "Twenty-five"},
+            {"do": "show", "target": "n25", "at": "Twenty-five"},
+            {"do": "write", "tex": "\\cw{13}+\\cb{12}-\\cg{3}=22", "at": "minus"},
+            {"do": "hide", "target": "n25", "at": "leaves", "dur": 0.2},
+            {"do": "show", "target": "n22", "at": "twenty-two"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put the rest of the deck back. Twenty-two of the fifty-two cards are a heart or a face card. So the probability is twenty-two divided by fifty-two, which simplifies to eleven twenty-sixths.",
+          "pause": 2,
+          "do": [
+            {"do": "hide", "target": "n22", "at": "Put", "dur": 0.25},
+            {"do": "show", "target": "rest", "at": "rest"},
+            {"do": "show", "target": "of52", "at": "Twenty-two"},
+            {"do": "highlight", "target": ["A", "both"], "at": "heart", "until": "or"},
+            {"do": "highlight", "target": ["B", "both"], "at": "face", "until": "So"},
+            {"do": "answer", "tex": "\\frac{22}{52}=\\frac{11}{26}", "at": "twenty-two", "nth": 2}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is the addition rule. The probability of *A* or *B* is the probability of *A*, plus the probability of *B*, minus the probability of *A* and *B*, because that overlap was counted twice.",
+          "pause": 1.5,
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "text": "The addition rule"},
+            {"do": "write", "tex": "\\begin{array}{l}P(A\\text{ or }B)\\\\=\\cw{P(A)}+\\cb{P(B)}\\\\\\quad-\\;\\cg{P(A\\text{ and }B)}\\end{array}", "at": "probability"},
+            {"do": "highlight", "target": ["A", "both"], "at": "probability", "nth": 2, "until": "plus"},
+            {"do": "highlight", "target": ["B", "both"], "at": "probability", "nth": 3, "until": "minus"},
+            {"do": "highlight", "target": "both", "at": "probability", "nth": 4}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For our cards, divide each count by fifty-two to get its probability. Thirteen fifty-seconds, plus twelve fifty-seconds, minus three fifty-seconds, is twenty-two fifty-seconds.",
+          "pause": 2,
+          "do": [
+            {"do": "text", "text": "For our cards:", "at": "our", "tone": "muted"},
+            {"do": "write", "tex": "\\cw{\\frac{13}{52}}+\\cb{\\frac{12}{52}}-\\cg{\\frac{3}{52}}=\\frac{22}{52}", "at": "Thirteen", "fresh": true}
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.07, -0.32, 1.07, 0.79],
+        "points": {
+          "w0": [0, 0.06], "w1": [1, 0.06], "w2": [1, 0.28], "w3": [0, 0.28],
+          "a0": [0, 0.06], "a1": [0.3, 0.06], "a2": [0.3, 0.28], "a3": [0, 0.28],
+          "p0": [0.25, 0.06], "p3": [0.25, 0.28],
+          "b0": [0.45, 0.06], "b1": [1, 0.06], "b2": [1, 0.28], "b3": [0.45, 0.28],
+          "q1": [0.5, 0.06], "q2": [0.5, 0.28],
+          "z0": [0.25, 0], "z1": [0.3, 0], "z2": [0.35, 0],
+          "t0": [0, 0.28], "t85": [0.85, 0.28], "t80": [0.8, 0.28]
+        },
+        "parts": [
+          {"id": "line", "axes": true, "y": false, "step": 0.1, "every": 0.2, "xrange": [0, 1], "size": "m", "start": true},
+          {"id": "whole", "poly": ["w0", "w1", "w2", "w3"], "fill": "paper", "ink": "muted", "w": 3, "start": true},
+          {"id": "barA", "group": "GA", "poly": ["a0", "a1", "a2", "a3"], "fill": "warm-fill", "ink": "warm", "w": 4, "solid": true},
+          {"id": "goldA", "poly": ["p0", "a1", "a2", "p3"], "fill": "gold-fill", "ink": "gold", "w": 4},
+          {"id": "barB", "group": "GB", "poly": ["b0", "b1", "b2", "b3"], "fill": "blue-fill", "ink": "blue", "w": 4, "solid": true},
+          {"id": "goldB", "group": "GBg", "poly": ["b0", "q1", "q2", "b3"], "fill": "gold-fill", "ink": "gold", "w": 4},
+          {"id": "dimA", "group": "GA", "dim": ["a3", "a2"], "side": "n", "tex": "A\\text{: }0.30", "ink": "warm"},
+          {"id": "dimB", "group": "GB", "dim": ["b3", "b2"], "side": "n", "far": 4.2, "tex": "B\\text{: }0.55", "ink": "blue"},
+          {"id": "dimG", "dim": ["z0", "z1"], "side": "s", "far": 2.8, "tex": "P(A\\text{ and }B)=0.05", "ink": "gold"},
+          {"id": "dimGG", "dim": ["z0", "z2"], "side": "s", "far": 2.8, "tex": "\\text{overlap, twice}", "ink": "gold"},
+          {"id": "dim85", "dim": ["t0", "t85"], "side": "n", "far": 7.4, "tex": "0.85", "ink": "ink"},
+          {"id": "dim80", "dim": ["t0", "t80"], "side": "n", "far": 7.4, "tex": "P(A\\text{ or }B)=0.80", "ink": "accent"}
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Sometimes the probabilities are given. The probability of *A* is zero point three. The probability of *B* is zero point five five. The probability of *A* and *B* is zero point zero five.",
+          "pause": 0.8,
+          "do": [
+            {"do": "clear"},
+            {"do": "problem", "text": "$\\begin{gathered}P(A)=0.30\\\\P(B)=0.55\\\\P(A\\text{ and }B)=0.05\\end{gathered}$ Find $P(A\\text{ or }B)$."},
+            {"do": "show", "target": "GA", "at": "zero"},
+            {"do": "show", "target": "GB", "at": "zero", "nth": 2}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put *A* and *B* end to end, and they reach zero point eight five. But each bar includes the overlap, shown in gold, so it is in there twice.",
+          "pause": 1,
+          "do": [
+            {"do": "slide", "target": ["GB", "GBg"], "by": [-0.15, 0], "at": "end", "dur": 1.2},
+            {"do": "show", "target": "dim85", "at": "reach"},
+            {"do": "write", "tex": "\\cw{0.30}+\\cb{0.55}=0.85", "at": "zero"},
+            {"do": "show", "target": ["goldA", "goldB"], "at": "overlap"},
+            {"do": "highlight", "target": ["goldA", "goldB"], "at": "gold"},
+            {"do": "show", "target": "dimGG", "at": "twice"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So slide *B* back until the two gold parts match. Now the overlap counts once, and the total drops by zero point zero five.",
+          "pause": 0.8,
+          "do": [
+            {"do": "hide", "target": ["dim85", "dimGG"], "at": "slide"},
+            {"do": "slide", "target": ["GB", "GBg"], "by": [-0.05, 0], "at": "slide", "dur": 2},
+            {"do": "show", "target": "dimG", "at": "overlap"},
+            {"do": "highlight", "target": "goldA", "at": "overlap"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Zero point eight five, minus zero point zero five, is zero point eight. That is the probability of *A* or *B*.",
+          "pause": 2,
+          "do": [
+            {"do": "answer", "tex": "0.85-\\cg{0.05}=0.80", "at": "minus"},
+            {"do": "show", "target": "dim80", "at": "is"}
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So when a question says or, add the two probabilities, then subtract the overlap once. That way, everything is counted exactly one time.",
+          "pause": 2.5,
+          "do": [
+            {"do": "clear"},
+            {"do": "header", "text": "The addition rule"},
+            {"do": "write", "tex": "\\begin{array}{l}P(A\\text{ or }B)\\\\=\\cw{P(A)}+\\cb{P(B)}\\\\\\quad-\\;\\cg{P(A\\text{ and }B)}\\end{array}", "at": "add"},
+            {"do": "text", "text": "Add both probabilities.", "at": "probabilities"},
+            {"do": "text", "text": "Subtract the overlap once.", "at": "subtract"},
+            {"do": "highlight", "target": "goldA", "at": "overlap", "until": "That"}
+          ]
+        }
+      ]
+    }
+  ]
+}

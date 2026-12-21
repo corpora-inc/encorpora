@@ -1,0 +1,3744 @@
+{
+  "id": "combination-count--micro",
+  "title": "Count combinations",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          0,
+          0.2,
+          10,
+          9.2
+        ],
+        "points": {
+          "A": [
+            1.2,
+            7.6
+          ],
+          "B": [
+            3.1,
+            7.6
+          ],
+          "C": [
+            5,
+            7.6
+          ],
+          "D": [
+            6.9,
+            7.6
+          ],
+          "E": [
+            8.8,
+            7.6
+          ],
+          "S1": [
+            2,
+            4.6
+          ],
+          "S2": [
+            5,
+            4.6
+          ],
+          "S3": [
+            8,
+            4.6
+          ],
+          "O1": [
+            2,
+            3.1
+          ],
+          "O2": [
+            5,
+            3.1
+          ],
+          "O3": [
+            8,
+            3.1
+          ],
+          "N1": [
+            2,
+            1.7
+          ],
+          "N2": [
+            5,
+            1.7
+          ],
+          "N3": [
+            8,
+            1.7
+          ],
+          "X1": [
+            3.5,
+            1.7
+          ],
+          "X2": [
+            6.5,
+            1.7
+          ],
+          "K1": [
+            0.5,
+            1.7
+          ],
+          "K1c": [
+            1.7,
+            1
+          ],
+          "K1t": [
+            3.1,
+            1
+          ],
+          "h1a": [
+            1.1,
+            1.7
+          ],
+          "h1b": [
+            1.1,
+            2.45
+          ],
+          "h1c": [
+            1.4,
+            2.8
+          ],
+          "h1d": [
+            2,
+            2.8
+          ],
+          "h1e": [
+            2.3,
+            2.45
+          ],
+          "h1f": [
+            2.3,
+            2.15
+          ],
+          "K2": [
+            5.3,
+            1.7
+          ],
+          "K2c": [
+            6.5,
+            1
+          ],
+          "K2t": [
+            7.9,
+            1
+          ],
+          "h2a": [
+            5.9,
+            1.7
+          ],
+          "h2b": [
+            5.9,
+            2.15
+          ],
+          "h2c": [
+            6.2,
+            2.5
+          ],
+          "h2d": [
+            6.8,
+            2.5
+          ],
+          "h2e": [
+            7.1,
+            2.15
+          ],
+          "h2f": [
+            7.1,
+            1.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "slot1",
+            "circle": "S1",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "group": "slots"
+          },
+          {
+            "id": "slot2",
+            "circle": "S2",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "group": "slots"
+          },
+          {
+            "id": "slot3",
+            "circle": "S3",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "group": "slots"
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cC",
+            "circle": "C",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cD",
+            "circle": "D",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cE",
+            "circle": "E",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "\\mathsf{A}",
+            "at": "A",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "\\mathsf{B}",
+            "at": "B",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "\\mathsf{C}",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lD",
+            "label": "\\mathsf{D}",
+            "at": "D",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lE",
+            "label": "\\mathsf{E}",
+            "at": "E",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "o1",
+            "label": "\\text{1st pick}",
+            "at": "O1",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "o2",
+            "label": "\\text{2nd pick}",
+            "at": "O2",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "o3",
+            "label": "\\text{3rd pick}",
+            "at": "O3",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "n1",
+            "label": "5",
+            "at": "N1",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n2",
+            "label": "4",
+            "at": "N2",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "N3",
+            "dir": "c",
+            "size": "xl",
+            "ink": "accent"
+          },
+          {
+            "id": "x1",
+            "label": "\\times",
+            "at": "X1",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "x2",
+            "label": "\\times",
+            "at": "X2",
+            "dir": "c",
+            "size": "l",
+            "ink": "muted"
+          },
+          {
+            "id": "hoop1",
+            "curve": [
+              "h1a",
+              "h1b",
+              "h1c",
+              "h1d",
+              "h1e",
+              "h1f"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "group": "lock1"
+          },
+          {
+            "id": "body1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "K1",
+            "size": [
+              2.4,
+              1.4
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "group": "lock1"
+          },
+          {
+            "id": "code1",
+            "label": "4\\ 7\\ 2",
+            "at": "K1c",
+            "dir": "c",
+            "size": "m",
+            "group": "lock1"
+          },
+          {
+            "id": "says1",
+            "label": "\\text{opens}",
+            "at": "K1t",
+            "dir": "e",
+            "far": 0,
+            "size": "s",
+            "group": "lock1"
+          },
+          {
+            "id": "hoop2",
+            "curve": [
+              "h2a",
+              "h2b",
+              "h2c",
+              "h2d",
+              "h2e",
+              "h2f"
+            ],
+            "ink": "gold",
+            "w": 9,
+            "group": "lock2"
+          },
+          {
+            "id": "body2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "K2",
+            "size": [
+              2.4,
+              1.4
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "group": "lock2"
+          },
+          {
+            "id": "code2",
+            "label": "2\\ 7\\ 4",
+            "at": "K2c",
+            "dir": "c",
+            "size": "m",
+            "group": "lock2"
+          },
+          {
+            "id": "says2",
+            "label": "\\text{stays shut}",
+            "at": "K2t",
+            "dir": "e",
+            "far": 0,
+            "size": "s",
+            "group": "lock2"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are five students. We want to choose three of them for a committee, and all three will have the same job. How many different committees could we make?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Choose 3 of 5 students. All 3 get the same job. How many different committees?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB",
+                "cC",
+                "cD",
+                "cE"
+              ],
+              "at": "five",
+              "until": "choose"
+            },
+            {
+              "do": "show",
+              "target": "slots",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "slots",
+              "at": "same",
+              "until": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Pick *A*, then *B*, then *C*. Now pick the same three in another order: *C*, *A*, *B*. It is still the same committee. A group where order does not matter is called a combination.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "A": "S1"
+              },
+              "at": "A"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": "S2"
+              },
+              "at": "B"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": "S3"
+              },
+              "at": "C"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": "S1",
+                "A": "S2",
+                "B": "S3"
+              },
+              "at": "another",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB",
+                "cC"
+              ],
+              "at": "still",
+              "until": "group"
+            },
+            {
+              "do": "term",
+              "word": "Combination",
+              "meaning": "A group where order does not matter.",
+              "at": "group"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So a combination lock has the wrong name! If four, seven, two opens it, two, seven, four does not. On a lock, order matters.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "hoop1",
+                "body1"
+              ],
+              "at": "lock"
+            },
+            {
+              "do": "show",
+              "target": [
+                "code1",
+                "says1"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "lock2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "code1",
+                "code2"
+              ],
+              "at": "order"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "To count the committees, first pretend that order matters. There are five choices for the first pick. That leaves four for the second, and three for the third.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "lock1",
+                "lock2"
+              ]
+            },
+            {
+              "do": "header",
+              "text": "How many groups of 3 from 5?",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "First, pretend order matters.",
+              "at": "pretend"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": [
+                  1.2,
+                  7.6
+                ],
+                "B": [
+                  3.1,
+                  7.6
+                ],
+                "C": [
+                  5,
+                  7.6
+                ]
+              },
+              "at": "To",
+              "dur": 1.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cB",
+                "cC",
+                "cD",
+                "cE"
+              ],
+              "at": "five",
+              "until": "pick"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n1",
+                "o1"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "S1"
+              },
+              "at": "pick"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cB",
+                "cC",
+                "cD",
+                "cE"
+              ],
+              "at": "four",
+              "until": "second"
+            },
+            {
+              "do": "show",
+              "target": [
+                "x1",
+                "n2",
+                "o2"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "B": "S2"
+              },
+              "at": "second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cC",
+                "cD",
+                "cE"
+              ],
+              "at": "three",
+              "until": "third"
+            },
+            {
+              "do": "show",
+              "target": [
+                "x2",
+                "n3",
+                "o3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": "S3"
+              },
+              "at": "third"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five times four times three is sixty ordered picks.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5\\times4\\times3=60",
+              "at": "sixty"
+            },
+            {
+              "do": "highlight",
+              "target": "n1",
+              "at": "Five",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "n2",
+              "at": "four",
+              "until": "three"
+            },
+            {
+              "do": "highlight",
+              "target": "n3",
+              "at": "three",
+              "until": "sixty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.7,
+          10,
+          10.2
+        ],
+        "points": {
+          "pABC": [
+            1.3,
+            9.3
+          ],
+          "pABD": [
+            1.3,
+            8.64
+          ],
+          "pABE": [
+            1.3,
+            7.98
+          ],
+          "pACB": [
+            1.3,
+            7.32
+          ],
+          "pACD": [
+            1.3,
+            6.66
+          ],
+          "pACE": [
+            1.3,
+            6
+          ],
+          "pADB": [
+            1.3,
+            4.9
+          ],
+          "pADC": [
+            1.3,
+            4.24
+          ],
+          "pADE": [
+            1.3,
+            3.58
+          ],
+          "pAEB": [
+            1.3,
+            2.92
+          ],
+          "pAEC": [
+            1.3,
+            2.26
+          ],
+          "pAED": [
+            1.3,
+            1.6
+          ],
+          "pBAC": [
+            3.15,
+            9.3
+          ],
+          "pBAD": [
+            3.15,
+            8.64
+          ],
+          "pBAE": [
+            3.15,
+            7.98
+          ],
+          "pBCA": [
+            3.15,
+            7.32
+          ],
+          "pBCD": [
+            3.15,
+            6.66
+          ],
+          "pBCE": [
+            3.15,
+            6
+          ],
+          "pBDA": [
+            3.15,
+            4.9
+          ],
+          "pBDC": [
+            3.15,
+            4.24
+          ],
+          "pBDE": [
+            3.15,
+            3.58
+          ],
+          "pBEA": [
+            3.15,
+            2.92
+          ],
+          "pBEC": [
+            3.15,
+            2.26
+          ],
+          "pBED": [
+            3.15,
+            1.6
+          ],
+          "pCAB": [
+            5,
+            9.3
+          ],
+          "pCAD": [
+            5,
+            8.64
+          ],
+          "pCAE": [
+            5,
+            7.98
+          ],
+          "pCBA": [
+            5,
+            7.32
+          ],
+          "pCBD": [
+            5,
+            6.66
+          ],
+          "pCBE": [
+            5,
+            6
+          ],
+          "pCDA": [
+            5,
+            4.9
+          ],
+          "pCDB": [
+            5,
+            4.24
+          ],
+          "pCDE": [
+            5,
+            3.58
+          ],
+          "pCEA": [
+            5,
+            2.92
+          ],
+          "pCEB": [
+            5,
+            2.26
+          ],
+          "pCED": [
+            5,
+            1.6
+          ],
+          "pDAB": [
+            6.85,
+            9.3
+          ],
+          "pDAC": [
+            6.85,
+            8.64
+          ],
+          "pDAE": [
+            6.85,
+            7.98
+          ],
+          "pDBA": [
+            6.85,
+            7.32
+          ],
+          "pDBC": [
+            6.85,
+            6.66
+          ],
+          "pDBE": [
+            6.85,
+            6
+          ],
+          "pDCA": [
+            6.85,
+            4.9
+          ],
+          "pDCB": [
+            6.85,
+            4.24
+          ],
+          "pDCE": [
+            6.85,
+            3.58
+          ],
+          "pDEA": [
+            6.85,
+            2.92
+          ],
+          "pDEB": [
+            6.85,
+            2.26
+          ],
+          "pDEC": [
+            6.85,
+            1.6
+          ],
+          "pEAB": [
+            8.7,
+            9.3
+          ],
+          "pEAC": [
+            8.7,
+            8.64
+          ],
+          "pEAD": [
+            8.7,
+            7.98
+          ],
+          "pEBA": [
+            8.7,
+            7.32
+          ],
+          "pEBC": [
+            8.7,
+            6.66
+          ],
+          "pEBD": [
+            8.7,
+            6
+          ],
+          "pECA": [
+            8.7,
+            4.9
+          ],
+          "pECB": [
+            8.7,
+            4.24
+          ],
+          "pECD": [
+            8.7,
+            3.58
+          ],
+          "pEDA": [
+            8.7,
+            2.92
+          ],
+          "pEDB": [
+            8.7,
+            2.26
+          ],
+          "pEDC": [
+            8.7,
+            1.6
+          ],
+          "k1": [
+            0.5,
+            8.31
+          ],
+          "k2": [
+            2.1,
+            8.31
+          ],
+          "k3": [
+            0.5,
+            6.99
+          ],
+          "k4": [
+            2.1,
+            6.99
+          ],
+          "g1": [
+            0.5,
+            9.7
+          ],
+          "g2": [
+            2.35,
+            9.7
+          ],
+          "g3": [
+            4.2,
+            9.7
+          ],
+          "g4": [
+            6.05,
+            9.7
+          ],
+          "g5": [
+            7.9,
+            9.7
+          ],
+          "g6": [
+            0.5,
+            5.3
+          ],
+          "g7": [
+            2.35,
+            5.3
+          ],
+          "g8": [
+            4.2,
+            5.3
+          ],
+          "g9": [
+            6.05,
+            5.3
+          ],
+          "g10": [
+            7.9,
+            5.3
+          ],
+          "m1": [
+            1.3,
+            7.65
+          ],
+          "m2": [
+            3.15,
+            7.65
+          ],
+          "m3": [
+            5,
+            7.65
+          ],
+          "m4": [
+            6.85,
+            7.65
+          ],
+          "m5": [
+            8.7,
+            7.65
+          ],
+          "m6": [
+            1.3,
+            3.25
+          ],
+          "m7": [
+            3.15,
+            3.25
+          ],
+          "m8": [
+            5,
+            3.25
+          ],
+          "m9": [
+            6.85,
+            3.25
+          ],
+          "m10": [
+            8.7,
+            3.25
+          ]
+        },
+        "parts": [
+          {
+            "id": "r1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g1",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cut1",
+            "seg": [
+              "k1",
+              "k2"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "k3",
+              "k4"
+            ],
+            "ink": "warm",
+            "w": 4
+          },
+          {
+            "id": "r2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g2",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r3",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g3",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g4",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g5",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r6",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g6",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r7",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g7",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g8",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r9",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g9",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "r10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g10",
+            "size": [
+              1.6,
+              4.1
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "group": "stacks"
+          },
+          {
+            "id": "ABC",
+            "label": "\\small\\boxed{\\mathsf{A\\,B\\,C}}",
+            "at": "pABC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain",
+            "start": true
+          },
+          {
+            "id": "ABD",
+            "label": "\\small\\boxed{\\mathsf{A\\,B\\,D}}",
+            "at": "pABD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ABE",
+            "label": "\\small\\boxed{\\mathsf{A\\,B\\,E}}",
+            "at": "pABE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ACB",
+            "label": "\\small\\boxed{\\mathsf{A\\,C\\,B}}",
+            "at": "pACB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain",
+            "start": true
+          },
+          {
+            "id": "ACD",
+            "label": "\\small\\boxed{\\mathsf{A\\,C\\,D}}",
+            "at": "pACD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ACE",
+            "label": "\\small\\boxed{\\mathsf{A\\,C\\,E}}",
+            "at": "pACE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ADB",
+            "label": "\\small\\boxed{\\mathsf{A\\,D\\,B}}",
+            "at": "pADB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ADC",
+            "label": "\\small\\boxed{\\mathsf{A\\,D\\,C}}",
+            "at": "pADC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "ADE",
+            "label": "\\small\\boxed{\\mathsf{A\\,D\\,E}}",
+            "at": "pADE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "AEB",
+            "label": "\\small\\boxed{\\mathsf{A\\,E\\,B}}",
+            "at": "pAEB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "AEC",
+            "label": "\\small\\boxed{\\mathsf{A\\,E\\,C}}",
+            "at": "pAEC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "AED",
+            "label": "\\small\\boxed{\\mathsf{A\\,E\\,D}}",
+            "at": "pAED",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colA",
+            "start": true
+          },
+          {
+            "id": "BAC",
+            "label": "\\small\\boxed{\\mathsf{B\\,A\\,C}}",
+            "at": "pBAC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain"
+          },
+          {
+            "id": "BAD",
+            "label": "\\small\\boxed{\\mathsf{B\\,A\\,D}}",
+            "at": "pBAD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BAE",
+            "label": "\\small\\boxed{\\mathsf{B\\,A\\,E}}",
+            "at": "pBAE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BCA",
+            "label": "\\small\\boxed{\\mathsf{B\\,C\\,A}}",
+            "at": "pBCA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain"
+          },
+          {
+            "id": "BCD",
+            "label": "\\small\\boxed{\\mathsf{B\\,C\\,D}}",
+            "at": "pBCD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BCE",
+            "label": "\\small\\boxed{\\mathsf{B\\,C\\,E}}",
+            "at": "pBCE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BDA",
+            "label": "\\small\\boxed{\\mathsf{B\\,D\\,A}}",
+            "at": "pBDA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BDC",
+            "label": "\\small\\boxed{\\mathsf{B\\,D\\,C}}",
+            "at": "pBDC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BDE",
+            "label": "\\small\\boxed{\\mathsf{B\\,D\\,E}}",
+            "at": "pBDE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BEA",
+            "label": "\\small\\boxed{\\mathsf{B\\,E\\,A}}",
+            "at": "pBEA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BEC",
+            "label": "\\small\\boxed{\\mathsf{B\\,E\\,C}}",
+            "at": "pBEC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "BED",
+            "label": "\\small\\boxed{\\mathsf{B\\,E\\,D}}",
+            "at": "pBED",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colB"
+          },
+          {
+            "id": "CAB",
+            "label": "\\small\\boxed{\\mathsf{C\\,A\\,B}}",
+            "at": "pCAB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain"
+          },
+          {
+            "id": "CAD",
+            "label": "\\small\\boxed{\\mathsf{C\\,A\\,D}}",
+            "at": "pCAD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CAE",
+            "label": "\\small\\boxed{\\mathsf{C\\,A\\,E}}",
+            "at": "pCAE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CBA",
+            "label": "\\small\\boxed{\\mathsf{C\\,B\\,A}}",
+            "at": "pCBA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "plain"
+          },
+          {
+            "id": "CBD",
+            "label": "\\small\\boxed{\\mathsf{C\\,B\\,D}}",
+            "at": "pCBD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CBE",
+            "label": "\\small\\boxed{\\mathsf{C\\,B\\,E}}",
+            "at": "pCBE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CDA",
+            "label": "\\small\\boxed{\\mathsf{C\\,D\\,A}}",
+            "at": "pCDA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CDB",
+            "label": "\\small\\boxed{\\mathsf{C\\,D\\,B}}",
+            "at": "pCDB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CDE",
+            "label": "\\small\\boxed{\\mathsf{C\\,D\\,E}}",
+            "at": "pCDE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CEA",
+            "label": "\\small\\boxed{\\mathsf{C\\,E\\,A}}",
+            "at": "pCEA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CEB",
+            "label": "\\small\\boxed{\\mathsf{C\\,E\\,B}}",
+            "at": "pCEB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "CED",
+            "label": "\\small\\boxed{\\mathsf{C\\,E\\,D}}",
+            "at": "pCED",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colC"
+          },
+          {
+            "id": "DAB",
+            "label": "\\small\\boxed{\\mathsf{D\\,A\\,B}}",
+            "at": "pDAB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DAC",
+            "label": "\\small\\boxed{\\mathsf{D\\,A\\,C}}",
+            "at": "pDAC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DAE",
+            "label": "\\small\\boxed{\\mathsf{D\\,A\\,E}}",
+            "at": "pDAE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DBA",
+            "label": "\\small\\boxed{\\mathsf{D\\,B\\,A}}",
+            "at": "pDBA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DBC",
+            "label": "\\small\\boxed{\\mathsf{D\\,B\\,C}}",
+            "at": "pDBC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DBE",
+            "label": "\\small\\boxed{\\mathsf{D\\,B\\,E}}",
+            "at": "pDBE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DCA",
+            "label": "\\small\\boxed{\\mathsf{D\\,C\\,A}}",
+            "at": "pDCA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DCB",
+            "label": "\\small\\boxed{\\mathsf{D\\,C\\,B}}",
+            "at": "pDCB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DCE",
+            "label": "\\small\\boxed{\\mathsf{D\\,C\\,E}}",
+            "at": "pDCE",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DEA",
+            "label": "\\small\\boxed{\\mathsf{D\\,E\\,A}}",
+            "at": "pDEA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DEB",
+            "label": "\\small\\boxed{\\mathsf{D\\,E\\,B}}",
+            "at": "pDEB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "DEC",
+            "label": "\\small\\boxed{\\mathsf{D\\,E\\,C}}",
+            "at": "pDEC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colD"
+          },
+          {
+            "id": "EAB",
+            "label": "\\small\\boxed{\\mathsf{E\\,A\\,B}}",
+            "at": "pEAB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EAC",
+            "label": "\\small\\boxed{\\mathsf{E\\,A\\,C}}",
+            "at": "pEAC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EAD",
+            "label": "\\small\\boxed{\\mathsf{E\\,A\\,D}}",
+            "at": "pEAD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EBA",
+            "label": "\\small\\boxed{\\mathsf{E\\,B\\,A}}",
+            "at": "pEBA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EBC",
+            "label": "\\small\\boxed{\\mathsf{E\\,B\\,C}}",
+            "at": "pEBC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EBD",
+            "label": "\\small\\boxed{\\mathsf{E\\,B\\,D}}",
+            "at": "pEBD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "ECA",
+            "label": "\\small\\boxed{\\mathsf{E\\,C\\,A}}",
+            "at": "pECA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "ECB",
+            "label": "\\small\\boxed{\\mathsf{E\\,C\\,B}}",
+            "at": "pECB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "ECD",
+            "label": "\\small\\boxed{\\mathsf{E\\,C\\,D}}",
+            "at": "pECD",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EDA",
+            "label": "\\small\\boxed{\\mathsf{E\\,D\\,A}}",
+            "at": "pEDA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EDB",
+            "label": "\\small\\boxed{\\mathsf{E\\,D\\,B}}",
+            "at": "pEDB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "EDC",
+            "label": "\\small\\boxed{\\mathsf{E\\,D\\,C}}",
+            "at": "pEDC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "colE"
+          },
+          {
+            "id": "wABC",
+            "label": "\\small\\boxed{\\mathsf{A\\,B\\,C}}",
+            "at": "pABC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "wACB",
+            "label": "\\small\\boxed{\\mathsf{A\\,C\\,B}}",
+            "at": "pACB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "wBAC",
+            "label": "\\small\\boxed{\\mathsf{B\\,A\\,C}}",
+            "at": "pBAC",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "wBCA",
+            "label": "\\small\\boxed{\\mathsf{B\\,C\\,A}}",
+            "at": "pBCA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "wCAB",
+            "label": "\\small\\boxed{\\mathsf{C\\,A\\,B}}",
+            "at": "pCAB",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "wCBA",
+            "label": "\\small\\boxed{\\mathsf{C\\,B\\,A}}",
+            "at": "pCBA",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "six",
+            "ink": "warm"
+          },
+          {
+            "id": "t1",
+            "label": "\\mathsf{ABC}",
+            "at": "m1",
+            "dir": "c",
+            "size": "m",
+            "group": "names",
+            "ink": "warm"
+          },
+          {
+            "id": "t2",
+            "label": "\\mathsf{ABD}",
+            "at": "m2",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t3",
+            "label": "\\mathsf{ABE}",
+            "at": "m3",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t4",
+            "label": "\\mathsf{ACD}",
+            "at": "m4",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t5",
+            "label": "\\mathsf{ACE}",
+            "at": "m5",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t6",
+            "label": "\\mathsf{ADE}",
+            "at": "m6",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t7",
+            "label": "\\mathsf{BCD}",
+            "at": "m7",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t8",
+            "label": "\\mathsf{BCE}",
+            "at": "m8",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t9",
+            "label": "\\mathsf{BDE}",
+            "at": "m9",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          },
+          {
+            "id": "t10",
+            "label": "\\mathsf{CDE}",
+            "at": "m10",
+            "dir": "c",
+            "size": "m",
+            "group": "names"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are all sixty ordered picks, one on each card. Now look for the committee *A*, *B*, *C*. Six different cards show it.",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "$5\\times4\\times3=60$ ordered picks"
+            },
+            {
+              "do": "show",
+              "target": [
+                "colB",
+                "BAC",
+                "BCA"
+              ],
+              "at": "are"
+            },
+            {
+              "do": "show",
+              "target": [
+                "colC",
+                "CAB",
+                "CBA"
+              ],
+              "at": "all"
+            },
+            {
+              "do": "show",
+              "target": "colD",
+              "at": "sixty"
+            },
+            {
+              "do": "show",
+              "target": "colE",
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ABC",
+                "ACB",
+                "BAC",
+                "BCA",
+                "CAB",
+                "CBA"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide those six cards together. Six cards, but only one committee.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "move",
+              "at": "Slide",
+              "dur": 1.8,
+              "points": {
+                "pACB": [
+                  1.3,
+                  8.64
+                ],
+                "pBAC": [
+                  1.3,
+                  7.98
+                ],
+                "pBCA": [
+                  1.3,
+                  7.32
+                ],
+                "pCAB": [
+                  1.3,
+                  6.66
+                ],
+                "pCBA": [
+                  1.3,
+                  6
+                ],
+                "pABD": [
+                  3.15,
+                  9.3
+                ],
+                "pABE": [
+                  3.15,
+                  7.32
+                ],
+                "pACD": [
+                  5,
+                  9.3
+                ],
+                "pACE": [
+                  5,
+                  7.32
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "r1",
+              "at": "together"
+            },
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Why six? These are all the ways to line up *A*, *B* and *C*. Three can go first, then two are left, then one. Three times two times one is six orders.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "These",
+              "until": "Three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "cut1",
+                "cut2"
+              ],
+              "at": "first"
+            },
+            {
+              "do": "text",
+              "text": "$3\\times2\\times1=\\cw{6}$ orders of $\\mathsf{ABC}$",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any three people have six orders, so every committee is on exactly six cards. Watch all sixty cards slide into stacks of six.",
+          "pause": 1.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "cut1",
+                "cut2"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "r1",
+              "at": "Any",
+              "until": "Watch"
+            },
+            {
+              "do": "move",
+              "at": "Watch",
+              "dur": 2.6,
+              "points": {
+                "pABD": [
+                  3.15,
+                  9.3
+                ],
+                "pADB": [
+                  3.15,
+                  8.64
+                ],
+                "pBAD": [
+                  3.15,
+                  7.98
+                ],
+                "pBDA": [
+                  3.15,
+                  7.32
+                ],
+                "pDAB": [
+                  3.15,
+                  6.66
+                ],
+                "pDBA": [
+                  3.15,
+                  6
+                ],
+                "pABE": [
+                  5,
+                  9.3
+                ],
+                "pAEB": [
+                  5,
+                  8.64
+                ],
+                "pBAE": [
+                  5,
+                  7.98
+                ],
+                "pBEA": [
+                  5,
+                  7.32
+                ],
+                "pEAB": [
+                  5,
+                  6.66
+                ],
+                "pEBA": [
+                  5,
+                  6
+                ],
+                "pACD": [
+                  6.85,
+                  9.3
+                ],
+                "pADC": [
+                  6.85,
+                  8.64
+                ],
+                "pCAD": [
+                  6.85,
+                  7.98
+                ],
+                "pCDA": [
+                  6.85,
+                  7.32
+                ],
+                "pDAC": [
+                  6.85,
+                  6.66
+                ],
+                "pDCA": [
+                  6.85,
+                  6
+                ],
+                "pACE": [
+                  8.7,
+                  9.3
+                ],
+                "pAEC": [
+                  8.7,
+                  8.64
+                ],
+                "pCAE": [
+                  8.7,
+                  7.98
+                ],
+                "pCEA": [
+                  8.7,
+                  7.32
+                ],
+                "pEAC": [
+                  8.7,
+                  6.66
+                ],
+                "pECA": [
+                  8.7,
+                  6
+                ],
+                "pADE": [
+                  1.3,
+                  4.9
+                ],
+                "pAED": [
+                  1.3,
+                  4.24
+                ],
+                "pDAE": [
+                  1.3,
+                  3.58
+                ],
+                "pDEA": [
+                  1.3,
+                  2.92
+                ],
+                "pEAD": [
+                  1.3,
+                  2.26
+                ],
+                "pEDA": [
+                  1.3,
+                  1.6
+                ],
+                "pBCD": [
+                  3.15,
+                  4.9
+                ],
+                "pBDC": [
+                  3.15,
+                  4.24
+                ],
+                "pCBD": [
+                  3.15,
+                  3.58
+                ],
+                "pCDB": [
+                  3.15,
+                  2.92
+                ],
+                "pDBC": [
+                  3.15,
+                  2.26
+                ],
+                "pDCB": [
+                  3.15,
+                  1.6
+                ],
+                "pBCE": [
+                  5,
+                  4.9
+                ],
+                "pBEC": [
+                  5,
+                  4.24
+                ],
+                "pCBE": [
+                  5,
+                  3.58
+                ],
+                "pCEB": [
+                  5,
+                  2.92
+                ],
+                "pEBC": [
+                  5,
+                  2.26
+                ],
+                "pECB": [
+                  5,
+                  1.6
+                ],
+                "pBDE": [
+                  6.85,
+                  4.9
+                ],
+                "pBED": [
+                  6.85,
+                  4.24
+                ],
+                "pDBE": [
+                  6.85,
+                  3.58
+                ],
+                "pDEB": [
+                  6.85,
+                  2.92
+                ],
+                "pEBD": [
+                  6.85,
+                  2.26
+                ],
+                "pEDB": [
+                  6.85,
+                  1.6
+                ],
+                "pCDE": [
+                  8.7,
+                  4.9
+                ],
+                "pCED": [
+                  8.7,
+                  4.24
+                ],
+                "pDCE": [
+                  8.7,
+                  3.58
+                ],
+                "pDEC": [
+                  8.7,
+                  2.92
+                ],
+                "pECD": [
+                  8.7,
+                  2.26
+                ],
+                "pEDC": [
+                  8.7,
+                  1.6
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "stacks",
+              "at": "stacks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixty divided by six is ten stacks. Each stack is one committee, so there are ten committees.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "60\\div\\cw{6}=10",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "answer",
+              "tex": "10\\text{ committees}",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "at": "Each",
+              "dur": 1.2,
+              "points": {
+                "pABC": "m1",
+                "pACB": "m1",
+                "pBAC": "m1",
+                "pBCA": "m1",
+                "pCAB": "m1",
+                "pCBA": "m1",
+                "pABD": "m2",
+                "pADB": "m2",
+                "pBAD": "m2",
+                "pBDA": "m2",
+                "pDAB": "m2",
+                "pDBA": "m2",
+                "pABE": "m3",
+                "pAEB": "m3",
+                "pBAE": "m3",
+                "pBEA": "m3",
+                "pEAB": "m3",
+                "pEBA": "m3",
+                "pACD": "m4",
+                "pADC": "m4",
+                "pCAD": "m4",
+                "pCDA": "m4",
+                "pDAC": "m4",
+                "pDCA": "m4",
+                "pACE": "m5",
+                "pAEC": "m5",
+                "pCAE": "m5",
+                "pCEA": "m5",
+                "pEAC": "m5",
+                "pECA": "m5",
+                "pADE": "m6",
+                "pAED": "m6",
+                "pDAE": "m6",
+                "pDEA": "m6",
+                "pEAD": "m6",
+                "pEDA": "m6",
+                "pBCD": "m7",
+                "pBDC": "m7",
+                "pCBD": "m7",
+                "pCDB": "m7",
+                "pDBC": "m7",
+                "pDCB": "m7",
+                "pBCE": "m8",
+                "pBEC": "m8",
+                "pCBE": "m8",
+                "pCEB": "m8",
+                "pEBC": "m8",
+                "pECB": "m8",
+                "pBDE": "m9",
+                "pBED": "m9",
+                "pDBE": "m9",
+                "pDEB": "m9",
+                "pEBD": "m9",
+                "pEDB": "m9",
+                "pCDE": "m10",
+                "pCED": "m10",
+                "pDCE": "m10",
+                "pDEC": "m10",
+                "pECD": "m10",
+                "pEDC": "m10"
+              }
+            },
+            {
+              "do": "hide",
+              "target": [
+                "six",
+                "colA",
+                "colB",
+                "colC",
+                "colD",
+                "colE"
+              ],
+              "at": "Each",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "names",
+              "at": "one"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the usual way to write it. Five choose three means the number of groups of three from five. It equals five times four times three, over three times two times one. That is sixty over six, which is ten.",
+          "pause": 1.83,
+          "do": [
+            {
+              "do": "clear",
+              "at": "five"
+            },
+            {
+              "do": "header",
+              "text": "$\\binom{5}{3}$: how many groups of 3 from 5",
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "$\\large\\displaystyle\\binom{5}{3}=\\frac{5\\times4\\times3}{\\cw{3\\times2\\times1}}$",
+              "at": "equals"
+            },
+            {
+              "do": "text",
+              "text": "Top: ordered picks",
+              "at": "over"
+            },
+            {
+              "do": "text",
+              "text": "Bottom: orders of one group",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "60\\div\\cw{6}=10",
+              "fresh": true,
+              "at": "ten"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0,
+          10,
+          10
+        ],
+        "points": {
+          "A": [
+            5,
+            8.9
+          ],
+          "B": [
+            7.292,
+            8.155
+          ],
+          "C": [
+            8.709,
+            6.205
+          ],
+          "D": [
+            8.709,
+            3.795
+          ],
+          "E": [
+            7.292,
+            1.845
+          ],
+          "F": [
+            5,
+            1.1
+          ],
+          "G": [
+            2.708,
+            1.845
+          ],
+          "H": [
+            1.291,
+            3.795
+          ],
+          "I": [
+            1.291,
+            6.205
+          ],
+          "J": [
+            2.708,
+            8.155
+          ],
+          "a1": [
+            5.57,
+            8.387
+          ],
+          "a2": [
+            8.397,
+            4.496
+          ],
+          "d1": [
+            8.139,
+            4.308
+          ],
+          "d2": [
+            5.312,
+            8.199
+          ]
+        },
+        "parts": [
+          {
+            "id": "wAB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAG",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAH",
+            "seg": [
+              "A",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAI",
+            "seg": [
+              "A",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wAJ",
+            "seg": [
+              "A",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBC",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBD",
+            "seg": [
+              "B",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBE",
+            "seg": [
+              "B",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBF",
+            "seg": [
+              "B",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBG",
+            "seg": [
+              "B",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBH",
+            "seg": [
+              "B",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBI",
+            "seg": [
+              "B",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wBJ",
+            "seg": [
+              "B",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCD",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCE",
+            "seg": [
+              "C",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCF",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCG",
+            "seg": [
+              "C",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCH",
+            "seg": [
+              "C",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCI",
+            "seg": [
+              "C",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wCJ",
+            "seg": [
+              "C",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDE",
+            "seg": [
+              "D",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDF",
+            "seg": [
+              "D",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDG",
+            "seg": [
+              "D",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDH",
+            "seg": [
+              "D",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDI",
+            "seg": [
+              "D",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wDJ",
+            "seg": [
+              "D",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wEF",
+            "seg": [
+              "E",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wEG",
+            "seg": [
+              "E",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wEH",
+            "seg": [
+              "E",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wEI",
+            "seg": [
+              "E",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wEJ",
+            "seg": [
+              "E",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wFG",
+            "seg": [
+              "F",
+              "G"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wFH",
+            "seg": [
+              "F",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wFI",
+            "seg": [
+              "F",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wFJ",
+            "seg": [
+              "F",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wGH",
+            "seg": [
+              "G",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wGI",
+            "seg": [
+              "G",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wGJ",
+            "seg": [
+              "G",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wHI",
+            "seg": [
+              "H",
+              "I"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wHJ",
+            "seg": [
+              "H",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "wIJ",
+            "seg": [
+              "I",
+              "J"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "group": "web"
+          },
+          {
+            "id": "fB",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fC",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fD",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fE",
+            "seg": [
+              "A",
+              "E"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fF",
+            "seg": [
+              "A",
+              "F"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fG",
+            "seg": [
+              "A",
+              "G"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fH",
+            "seg": [
+              "A",
+              "H"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fI",
+            "seg": [
+              "A",
+              "I"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "fJ",
+            "seg": [
+              "A",
+              "J"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "fan"
+          },
+          {
+            "id": "vAD",
+            "vector": [
+              "a1",
+              "a2"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "vDA",
+            "vector": [
+              "d1",
+              "d2"
+            ],
+            "ink": "blue",
+            "w": 7
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cC",
+            "circle": "C",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cD",
+            "circle": "D",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cE",
+            "circle": "E",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cF",
+            "circle": "F",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cG",
+            "circle": "G",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cH",
+            "circle": "H",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cI",
+            "circle": "I",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "cJ",
+            "circle": "J",
+            "r": 0.52,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "w": 4,
+            "group": "people"
+          },
+          {
+            "id": "lA",
+            "label": "\\mathsf{A}",
+            "at": "A",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "people"
+          },
+          {
+            "id": "lB",
+            "label": "\\mathsf{B}",
+            "at": "B",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lC",
+            "label": "\\mathsf{C}",
+            "at": "C",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lD",
+            "label": "\\mathsf{D}",
+            "at": "D",
+            "dir": "c",
+            "size": "s",
+            "flies": true,
+            "group": "people"
+          },
+          {
+            "id": "lE",
+            "label": "\\mathsf{E}",
+            "at": "E",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lF",
+            "label": "\\mathsf{F}",
+            "at": "F",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lG",
+            "label": "\\mathsf{G}",
+            "at": "G",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lH",
+            "label": "\\mathsf{H}",
+            "at": "H",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lI",
+            "label": "\\mathsf{I}",
+            "at": "I",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          },
+          {
+            "id": "lJ",
+            "label": "\\mathsf{J}",
+            "at": "J",
+            "dir": "c",
+            "size": "s",
+            "group": "people"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now try handshakes. Ten people meet, and every pair shakes hands once. How many handshakes is that?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "10 people meet. Every pair shakes hands once. How many handshakes?"
+            },
+            {
+              "do": "show",
+              "target": "people",
+              "at": "Ten"
+            },
+            {
+              "do": "draw",
+              "target": "fD",
+              "at": "shakes"
+            },
+            {
+              "do": "highlight",
+              "target": "fD",
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A handshake is a group of two. Each of the ten people shakes nine hands. Ten times nine is ninety.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cD"
+              ],
+              "at": "two",
+              "until": "Each"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fB",
+                "fC",
+                "fE",
+                "fF",
+                "fG",
+                "fH",
+                "fI",
+                "fJ"
+              ],
+              "at": "shakes",
+              "dur": 1.2
+            },
+            {
+              "do": "write",
+              "tex": "10\\times9=90",
+              "at": "ninety"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But that counts every handshake twice. *A* shaking hands with *D* is the same handshake as *D* shaking hands with *A*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "fan",
+              "at": "twice"
+            },
+            {
+              "do": "draw",
+              "target": "vAD",
+              "at": "shaking"
+            },
+            {
+              "do": "draw",
+              "target": "vDA",
+              "at": "shaking",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cD"
+              ],
+              "at": "shaking"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One handshake has two orders, so divide by two. Ninety divided by two is forty-five handshakes.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "vAD",
+                "vDA"
+              ],
+              "at": "two",
+              "until": "divide"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "vAD",
+                "vDA"
+              ],
+              "at": "Ninety"
+            },
+            {
+              "do": "draw",
+              "target": "web",
+              "at": "Ninety",
+              "dur": 1.8
+            },
+            {
+              "do": "write",
+              "tex": "90\\div\\cw{2}=45",
+              "at": "forty-five"
+            },
+            {
+              "do": "answer",
+              "tex": "45\\text{ handshakes}",
+              "at": "handshakes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How do you know when to divide?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "cA",
+                "cD"
+              ],
+              "at": "How"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          0,
+          0.6,
+          10,
+          9.4
+        ],
+        "points": {
+          "S1": [
+            2,
+            7.9
+          ],
+          "S2": [
+            5,
+            7.9
+          ],
+          "S3": [
+            8,
+            7.9
+          ],
+          "A": [
+            2,
+            7.9
+          ],
+          "B": [
+            5,
+            7.9
+          ],
+          "C": [
+            8,
+            7.9
+          ],
+          "T1": [
+            5,
+            6.1
+          ],
+          "H1": [
+            3.2,
+            3.4
+          ],
+          "H2": [
+            6.8,
+            3.4
+          ],
+          "P": [
+            3.2,
+            3.4
+          ],
+          "Q": [
+            6.8,
+            3.4
+          ],
+          "T2": [
+            5,
+            1.6
+          ]
+        },
+        "parts": [
+          {
+            "id": "slot1",
+            "circle": "S1",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "slot2",
+            "circle": "S2",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "slot3",
+            "circle": "S3",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "shake",
+            "seg": [
+              "H1",
+              "H2"
+            ],
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "slot4",
+            "circle": "H1",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "slot5",
+            "circle": "H2",
+            "r": 1,
+            "ink": "muted",
+            "fill": "paper",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "cA",
+            "circle": "A",
+            "r": 0.78,
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "cB",
+            "circle": "B",
+            "r": 0.78,
+            "ink": "blue",
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "cC",
+            "circle": "C",
+            "r": 0.78,
+            "ink": "accent",
+            "fill": "accent-fill",
+            "start": true
+          },
+          {
+            "id": "cP",
+            "circle": "P",
+            "r": 0.78,
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "cQ",
+            "circle": "Q",
+            "r": 0.78,
+            "ink": "blue",
+            "fill": "blue-fill",
+            "start": true
+          },
+          {
+            "id": "lA",
+            "label": "\\mathsf{A}",
+            "at": "A",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lB",
+            "label": "\\mathsf{B}",
+            "at": "B",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lC",
+            "label": "\\mathsf{C}",
+            "at": "C",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "\\mathsf{A}",
+            "at": "P",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "\\mathsf{D}",
+            "at": "Q",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "same1",
+            "label": "\\text{same committee}",
+            "at": "T1",
+            "dir": "c",
+            "size": "m",
+            "group": "same"
+          },
+          {
+            "id": "same2",
+            "label": "\\text{same handshake}",
+            "at": "T2",
+            "dir": "c",
+            "size": "m",
+            "group": "same"
+          },
+          {
+            "id": "six",
+            "label": "\\cw{6}\\text{ orders}",
+            "at": "T1",
+            "dir": "c",
+            "size": "m"
+          },
+          {
+            "id": "two",
+            "label": "\\cw{2}\\text{ orders}",
+            "at": "T2",
+            "dir": "c",
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Swap two people. If the group is still the same, order does not matter, and each group is counted once for every order.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Combination",
+              "text": "Order does not matter."
+            },
+            {
+              "do": "text",
+              "text": "Swap two. Same group?",
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "A": "S2",
+                "B": "S1",
+                "P": "H2",
+                "Q": "H1"
+              },
+              "at": "two",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "same",
+              "at": "same"
+            },
+            {
+              "do": "text",
+              "text": "Then divide.",
+              "at": "counted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A committee of three has six orders. A handshake has two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "same1",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "six",
+              "at": "six"
+            },
+            {
+              "do": "hide",
+              "target": "same2",
+              "at": "handshake"
+            },
+            {
+              "do": "show",
+              "target": "two",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So count the ordered picks, then divide by the number of orders of one group.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\small\\frac{\\text{ordered picks}}{\\cw{\\text{orders of one group}}}",
+              "fresh": true,
+              "at": "ordered"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "six",
+                "two"
+              ],
+              "at": "orders"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
