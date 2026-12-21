@@ -143,7 +143,8 @@ Only what the page itself says. No ratings, reviews or prices.
 - `/sitemap.xml` lists every public page (`src/library/sitemap.ts`). It is the
   list itself, not an index of one file: a crawler that reads the index does
   not always go on to the file. The list's address until 2026-12-21,
-  `/sitemap-pages.xml`, still answers with it.
+  `/sitemap-pages.xml`, still answers with it. Neither is cached, so a
+  release's new pages are listed as it goes live.
 - `<lastmod>` is the date a page's words last changed, not the date of the last
   build. Search engines trust a lastmod only while it stays accurate.
   `scripts/sitemap-dates.mjs digest` records a digest of each page's title,
