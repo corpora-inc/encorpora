@@ -271,6 +271,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_trial_events: "account",
   amp_trials: "account",
   amp_visitor_journeys: "account",
+  // The stop for AMP Weekly: about no one.
+  amp_weekly_holds: "none",
   amp_workbooks: "learner",
 };
 
