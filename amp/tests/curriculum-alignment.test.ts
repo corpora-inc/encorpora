@@ -4,6 +4,7 @@ import { skills, standards } from "../src/curriculum/catalog";
 import { templates } from "../src/math/engine";
 import { compileEdition } from "../src/curriculum/alignment/compiler";
 import {
+  alignmentEnabled,
   curriculumCatalog,
   previewEnabled,
   editionSources,
@@ -83,7 +84,7 @@ test("a topic and module inherit a scoped target without expanding it to every s
     compiled.focusRevision(reviewed.id),
   );
 });
-test("a missing course, missing lesson, open review or absent inventory blocks the edition", () => {
+test("a missing course, missing lesson, open review or absent inventory keeps the preview label", () => {
   const e = subset();
   const gap = { ...reviewed, review: "gap" as const, links: [] };
   for (const value of [
@@ -195,22 +196,46 @@ test("numbered Math² lessons keep their sources and observed matches outrank ra
   assert(!indexed.has("5-6-19"));
   assert(!indexed.has("5-4-31"));
 });
-test("incomplete catalogs stay private even if a production allowlist names them", async (t) => {
+test("production offers explicit suggestions in catalog order without certifying incomplete mappings", async (t) => {
   const previous = { ...process.env };
   t.after(() => {
     process.env = previous;
   });
+  process.env.NODE_ENV = "production";
   delete process.env.AMP_CURRICULUM_EDITIONS;
   delete process.env.AMP_CURRICULUM_PREVIEW;
-  assert.equal((await curriculumCatalog()).size, 0);
+  const ids = ["eureka-original-2015", "eureka-squared-2027", "im-k12-2021"];
+  assert.equal(alignmentEnabled(), true);
+  const all = await curriculumCatalog();
+  assert.deepEqual([...all.keys()], ids);
+  for (const edition of all.values()) {
+    assert.equal(edition.summary.preview, true);
+    assert.ok(edition.pending.length > 0);
+  }
   process.env.AMP_CURRICULUM_PREVIEW = "1";
+  process.env.AMP_AUTH_MODE = "development";
+  assert.equal(previewEnabled(), false);
+  process.env.AMP_CURRICULUM_EDITIONS = [
+    ids[2],
+    "unknown",
+    " " + ids[0],
+    ids[2],
+  ].join(",");
+  assert.deepEqual([...(await curriculumCatalog()).keys()], [ids[0], ids[2]]);
+  for (const rollback of ["", "   ", "off", "unknown", "__proto__,toString"]) {
+    process.env.AMP_CURRICULUM_EDITIONS = rollback;
+    assert.equal(alignmentEnabled(), false);
+    assert.equal((await curriculumCatalog()).size, 0);
+  }
   process.env.NODE_ENV = "development";
   process.env.AMP_AUTH_MODE = "accounts";
   assert.equal(previewEnabled(), false);
   process.env.AMP_AUTH_MODE = "development";
-  const all = await curriculumCatalog();
-  assert.equal(all.size, 3);
-  process.env.AMP_CURRICULUM_EDITIONS = [...all.keys(), "unknown"].join(",");
-  process.env.NODE_ENV = "production";
+  assert.equal(previewEnabled(), true);
   assert.equal((await curriculumCatalog()).size, 0);
+  delete process.env.AMP_CURRICULUM_EDITIONS;
+  assert.deepEqual(
+    [...(await curriculumCatalog()).keys()],
+    (await editionSources()).map(({ edition }) => edition.id),
+  );
 });

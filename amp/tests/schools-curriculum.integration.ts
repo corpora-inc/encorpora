@@ -42,8 +42,8 @@ test(
       await app.close();
       await learning.close?.();
     });
-    process.env.NODE_ENV = "test";
-    process.env.AMP_CURRICULUM_PREVIEW = "1";
+    delete process.env.AMP_CURRICULUM_PREVIEW;
+    delete process.env.AMP_CURRICULUM_EDITIONS;
     const district = await repo.createOrg(
       { name: "District", kind: "district", timezone: "America/New_York" },
       { version: "fixture-1", signerName: "Test", signerTitle: "Principal" },
@@ -114,9 +114,20 @@ test(
     const goals = () => learnerCurriculumGoals(db, child.learnerId);
     const manifest = await app.inject("/api/v1/curricula");
     assert.equal(manifest.statusCode, 200, manifest.body);
-    assert(
-      manifest.json().editions.some((e: { id: string }) => e.id === edition),
+    const editions = manifest.json().editions;
+    assert.deepEqual(
+      editions.map((e: { id: string }) => e.id),
+      [edition, "eureka-squared-2027", "im-k12-2021"],
     );
+    assert(editions.every((e: { preview: boolean }) => e.preview));
+    assert.deepEqual(await goals(), []);
+    for (const id of [edition, "eureka-squared-2027", "im-k12-2021"]) {
+      assert.equal(
+        (await app.inject("/api/v1/curricula/" + id + "/courses/g5"))
+          .statusCode,
+        200,
+      );
+    }
     assert.equal(
       (
         await app.inject(
@@ -141,6 +152,8 @@ test(
       (await settings(teacher, first)).json().effectiveEdition,
       edition,
     );
+    assert.equal((await settings(teacher, first)).json().focus, null);
+    assert.deepEqual(await goals(), []);
     assert.equal((await settings(aide, first)).json().canWrite, false);
     assert.equal((await settings(aide, first, save)).statusCode, 404);
     assert.equal((await settings(teacher, second, save)).statusCode, 404);
@@ -168,44 +181,124 @@ test(
     assert.equal(set.statusCode, 200, set.body);
     assert.deepEqual(set.json().focus, focus);
     assert.deepEqual((await goals()).length, 1);
+    // A teacher cannot select a known gap, even with a direct request.
+    const im = "im-k12-2021";
+    assert.equal(
+      (
+        await settings(teacher, first, {
+          edition: im,
+          focus: { ...focus, edition: im, course: "g1", node: "g1-u5-l4" },
+        })
+      ).statusCode,
+      409,
+    );
+    assert.deepEqual((await settings(teacher, first)).json().focus, focus);
+    // Restricting or disabling the catalog suppresses a saved focus without
+    // rewriting the class. Re-enabling the edition restores it.
+    for (const value of [im, "off"]) {
+      process.env.AMP_CURRICULUM_EDITIONS = value;
+      assert.deepEqual(await goals(), []);
+      assert.equal((await settings(teacher, first)).json().focus, null);
+    }
+    delete process.env.AMP_CURRICULUM_EDITIONS;
+    assert.deepEqual((await settings(teacher, first)).json().focus, focus);
+    const [named] = await goals();
+    const target = named!.links.find((l) => l.role === "target")!;
+    const templateId = target.templateIds![0]!;
+    const prior = named!.links.find(
+      (l) => l.role === "prerequisite" && l.templateIds?.length,
+    )!;
+    const prerequisite = prior.templateIds![0]!;
+    assert.equal(
+      (
+        await settings(admin, second, {
+          edition,
+          focus: { ...focus, course: "g3", node: "g3-m1-l1" },
+        })
+      ).statusCode,
+      200,
+    );
+    const plain = await goals();
+    const whole = plain.find((g) => g.revision !== named!.revision)!;
+    const skill = whole.links.find((l) => l.role === "target")!;
+    assert.equal(skill.templateIds, undefined);
     const client = await db.connect();
     try {
       const tx = new PgTransaction(client, child.learnerId);
-      const templateId = (await goals())[0]!.links.find(
-        (l) => l.templateIds?.length,
-      )!.templateIds![0]!;
+      const at = Date.now();
+      // Interleave two goals, a named prerequisite and a sibling type. The
+      // timestamps run backwards to distinguish ingestion order from wall time.
       for (let i = 0; i < 8; i++) {
-        const problem = randomUUID();
-        await client.query(
-          "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3)",
-          [problem, child.learnerId, { practiceEpoch: i === 7 ? 1 : 0 }],
-        );
-        await client.query(
-          "INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome) VALUES($1,$2,$1,$1,$3)",
-          [
-            problem,
-            child.learnerId,
-            {
-              id: problem,
-              skillId: "math",
-              createdAt: new Date().toISOString(),
-              templateId: i === 6 ? "other" : templateId,
-              correct: i !== 1,
-              assisted: i === 3,
-              evidenceWeight: i === 4 ? 0.5 : 1,
-            },
-          ],
-        );
+        for (const [skillId, family] of [
+          [target.skillId, i === 6 ? "sibling" : templateId],
+          [prior.skillId, prerequisite],
+          [skill.skillId, "whole-" + (i % 2)],
+        ]) {
+          const problem = randomUUID();
+          await client.query(
+            "INSERT INTO amp_instances(id,learner_id,content) VALUES($1,$2,$3)",
+            [problem, child.learnerId, { practiceEpoch: i === 7 ? 1 : 0 }],
+          );
+          await client.query(
+            "INSERT INTO amp_attempts(id,learner_id,problem_id,request_id,outcome) VALUES($1,$2,$1,$1,$3)",
+            [
+              problem,
+              child.learnerId,
+              {
+                id: problem,
+                skillId,
+                createdAt: new Date(at - i * 1000).toISOString(),
+                templateId: family,
+                response: "private response",
+                answer: "private answer",
+                correct: i !== 1,
+                assisted: i === 3,
+                evidenceWeight: i === 4 ? 0.5 : 1,
+              },
+            ],
+          );
+        }
       }
-      const [personal] = await tx.curriculumGoals();
-      assert.deepEqual(personal?.familyOutcomes?.get(templateId), [
-        false,
-        true,
-        false,
-        false,
-        true,
-      ]);
-      assert.equal((await goals())[0]?.familyOutcomes, undefined);
+      const personal = await tx.curriculumGoals();
+      const scoped = personal.find((g) => g.revision === named!.revision)!;
+      const unscoped = personal.find((g) => g.revision === whole.revision)!;
+      const results = [true, false, true, false, false, true, true];
+      assert.deepEqual(
+        scoped.targetOutcomes,
+        results.slice(0, 6).map((independent) => ({
+          skillId: target.skillId,
+          templateId,
+          independent,
+        })),
+      );
+      assert.deepEqual(
+        unscoped.targetOutcomes,
+        results.map((independent, i) => ({
+          skillId: skill.skillId,
+          templateId: "whole-" + (i % 2),
+          independent,
+        })),
+      );
+      assert.deepEqual(
+        scoped.familyOutcomes?.get(templateId),
+        results.slice(1, 6),
+      );
+      assert.deepEqual(
+        scoped.familyOutcomes?.get(prerequisite),
+        results.slice(-5),
+      );
+      assert.deepEqual(
+        unscoped.skillOutcomes?.get(skill.skillId),
+        results.slice(-5),
+      );
+      // Neither the shared catalog nor the worker's paper input gains evidence.
+      assert.deepEqual(await goals(), plain);
+      assert.deepEqual(await tx.curriculumGoals(false), plain);
+      for (const g of plain) {
+        assert.equal(g.familyOutcomes, undefined);
+        assert.equal(g.skillOutcomes, undefined);
+        assert.equal(g.targetOutcomes, undefined);
+      }
     } finally {
       client.release();
     }
@@ -260,7 +353,19 @@ test(
     assert(events.rows.length > 0);
     assert(!JSON.stringify(events.rows).includes(child.learnerId));
     process.env.NODE_ENV = "production";
+    process.env.AMP_CURRICULUM_EDITIONS = "off";
     assert.equal((await settings(teacher, first)).json().canWrite, false);
+    assert.deepEqual(await goals(), []);
+    assert.equal(
+      (await app.inject("/api/v1/curricula/" + edition + "/courses/g5"))
+        .statusCode,
+      404,
+    );
+    assert.equal(
+      (await raw(teacher, first, { ...save, version: "0".repeat(64) }))
+        .statusCode,
+      404,
+    );
     assert.deepEqual((await app.inject("/api/v1/curricula")).json(), {
       editions: [],
     });

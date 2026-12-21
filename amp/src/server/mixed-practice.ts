@@ -46,10 +46,14 @@ export async function mixedCurriculumGoals(
     LearnerTransaction,
     "curriculumGoals" | "satMathFocus" | "practiceSettings"
   >,
-  known: { satMathFocus?: boolean; focusSkillId?: string | null } = {},
+  known: {
+    satMathFocus?: boolean;
+    focusSkillId?: string | null;
+    includeEvidence?: boolean;
+  } = {},
 ) {
   if (known.satMathFocus || known.focusSkillId) return;
-  const goals = await tx.curriculumGoals?.();
+  const goals = await tx.curriculumGoals?.(known.includeEvidence);
   if (!goals?.length) return;
   if (known.satMathFocus === undefined && (await tx.satMathFocus())) return;
   if (
@@ -655,20 +659,37 @@ export function planMixedPractice(options: {
         skillGap: bySkill.gap(template.skillId),
       };
     });
-    // Keep the usual working ceiling even on a probe or foundation turn.
-    // Filtering happens before support reservation and the utility window.
+    // The strand estimate is soft evidence for lesson work. The client's
+    // pool, coverage, confirmation, placement and offline ceilings are hard.
+    const gap = ({ template, strand }: (typeof candidates)[number]) =>
+      gradeOfTemplate.get(template.id)! -
+      targetOf(strand, "working") -
+      policy.challenge.workingReach;
     const lessonPool =
       focus && !warm && !recoveringFromSkip
-        ? candidates.filter(
-            ({ template, strand }) =>
-              !skippedTemplates.has(template.id) &&
-              (!options.strictCeiling ||
-                !chosen.some((c) => c.template.id === template.id)) &&
-              withinWorkingReach(
-                gradeOfTemplate.get(template.id)!,
-                targetOf(strand, "working"),
-              ),
-          )
+        ? candidates.filter((entry) => {
+            const { template, strand } = entry;
+            if (
+              skippedTemplates.has(template.id) ||
+              chosen.some((c) => c.template.id === template.id)
+            )
+              return false;
+            const grade = gradeOfTemplate.get(template.id)!;
+            if (options.strictCeiling || !focus.rules.readiness)
+              return (
+                (!options.strictCeiling || entry.poolEligible) &&
+                withinWorkingReach(grade, targetOf(strand, "working"))
+              );
+            const ceiling = frontier.confirmation
+              ? Math.min(
+                  frontier.confirmation[strand]?.level ??
+                    frontier.unconfirmedCeiling ??
+                    frontier.expected,
+                  coverage?.ceiling ?? Infinity,
+                )
+              : Math.max(frontier.expected, targetOf(strand, "working"));
+            return withinWorkingReach(grade, ceiling);
+          })
         : [];
     let ceilinged =
       options.strictCeiling || frontier.confirmation
@@ -748,7 +769,7 @@ export function planMixedPractice(options: {
     );
     const distribution =
       focus && lessonPool.length
-        ? lessonDistribution(base, lessonPool, focus, policy)
+        ? lessonDistribution(base, lessonPool, focus, policy, gap)
         : base;
     const { candidate, trace } = drawSelection(distribution, `${seed}:${slot}`);
     const guided = !!trace.curriculum?.stage && trace.curriculum.weight > 0;

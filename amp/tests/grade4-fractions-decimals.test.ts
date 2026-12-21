@@ -4,6 +4,10 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { type GeneratedProblem } from "../src/math/engine";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { PrintExerciseBody } from "../src/content/print-exercise";
+import { MultiPartChoiceInput } from "../src/web/MultiPartChoiceInput";
 import { generatedProblemSchema } from "../src/math/contracts";
 import { methods } from "../src/content/problem-methods";
 import { describeScene } from "../src/math/scene";
@@ -397,6 +401,58 @@ test("fraction decompositions, mixed sums and join stories", () => {
   assert.ok(stories.hour >= 40, `part-of-one contexts ${stories.hour}`);
 });
 
+test("unit-fraction equations keep separate lines on screen and on paper", () => {
+  const id = "unit-fraction-multiple-blanks";
+  // Three eighths in the first equation, four groups of two eighths in the second.
+  const seed = "g4:290";
+  const current = generateProblem(id, seed);
+  assert.equal(current.public.templateVersion, 3);
+  for (const [version, frozen] of [
+    [1, "1ac92836599fd84fc5e07f36"],
+    [2, "332d13072f06c12eccffe466"],
+  ] as const) {
+    const saved = generateProblem(id, seed, version);
+    assert.equal(
+      createHash("sha256")
+        .update(JSON.stringify(saved))
+        .digest("hex")
+        .slice(0, 24),
+      frozen,
+    );
+    assert.equal(saved.answer, current.answer);
+    assert.deepEqual(saved.public.response, current.public.response);
+  }
+  const { response } = current.public;
+  assert.equal(response.kind, "multi-part-choice");
+  const screen = renderToStaticMarkup(
+    createElement(MultiPartChoiceInput, {
+      response,
+      value: current.answer,
+      onChange: () => {},
+      locked: true,
+      review: null,
+    }),
+  );
+  assert.match(
+    screen,
+    /multi-part-blank[^>]*>.*?<br\s*\/?>.*?multi-part-blank/s,
+  );
+  assert.match(screen, /class="sr-only">[^<]*blank[^<]*\. [^<]*blank/);
+  for (const solutions of [false, true]) {
+    const paper = renderToStaticMarkup(
+      createElement(PrintExerciseBody, {
+        number: 1,
+        problem: current,
+        solutions,
+      }),
+    );
+    assert.match(
+      paper,
+      /class="print-blank".*?<br\s*\/?>.*?class="print-blank"/s,
+    );
+  }
+});
+
 test("unit-fraction multiples and number-line names", () => {
   let commute = 0;
   let pastOne = 0;
@@ -450,7 +506,10 @@ test("unit-fraction multiples and number-line names", () => {
     assert.equal(figure?.kind, "fraction-strips");
     if (figure?.kind === "fraction-strips") {
       assert.equal(figure.parts, denominator);
-      assert.equal(figure.rows[0]!.selected, group);
+      assert.deepEqual(figure.rows, [
+        { selected: copies, label: "First fraction" },
+        { selected: group, label: `One of ${groups} groups` },
+      ]);
     }
     const key = JSON.parse(multiple.answer) as Record<string, string>;
     const label = (id: string, choice: string) =>

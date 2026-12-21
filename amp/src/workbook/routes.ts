@@ -216,7 +216,7 @@ async function composeInput(
       input.choices?.areas.length ||
       (choices && choices.lean !== "level")
         ? undefined
-        : await mixedCurriculumGoals(tx),
+        : await mixedCurriculumGoals(tx, { includeEvidence: false }),
     recentTemplateIds: recent.map((a) => a.templateId),
     history: (await tx.workbooks(undefined, WORKBOOK_HISTORY)).map(
       (w) => w.spec,
