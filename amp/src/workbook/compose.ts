@@ -624,15 +624,20 @@ export function composeWorkbook(options: {
     };
   }
 
-  // Warm-up: quick work the learner is close to securing or has secured,
-  // then material comfortably below the strand frontier.
+  // A learner can be well ahead in one strand. Even familiar work there
+  // can make the warm-up harder than the main practice. Start below both
+  // estimates and allow the catalog floor for beginners.
+  const warmUpCeiling = Math.max(0, options.frontier.overall.level - 0.75);
   const warmUpSection: WorkbookSection = {
     kind: "warm-up",
     items: spread(
       budget.warmUp,
       [[-1.5, 0.25]],
       perStrand(budget.warmUp),
-      (t) => strong(t.skillId),
+      (t) =>
+        strong(t.skillId) &&
+        gradeOf.get(t.id)! <=
+          Math.min(warmUpCeiling, Math.max(0, levelOf(strandOf(t)) - 0.5)),
     ).map((t) => item(t, "warm-up")),
   };
   warmUpSection.items.push(

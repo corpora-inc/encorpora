@@ -166,8 +166,12 @@ test("sections climb from warm-up through practice to the challenge", () => {
       const list = spec.sections.find((s) => s.kind === kind)!.items;
       return list.reduce((sum, i) => sum + i.grade, 0) / list.length;
     };
-    assert.ok(mean("warm-up") < mean("practice") + 0.25, `${id} warm-up`);
-    assert.ok(mean("practice") < mean("challenge"), `${id} challenge`);
+    const warm = mean("warm-up");
+    const practice = mean("practice");
+    const challenge = mean("challenge");
+    const levels = `${id}: warm-up ${warm}, practice ${practice}, challenge ${challenge}`;
+    assert.ok(warm < practice + 0.25, levels);
+    assert.ok(practice < challenge, levels);
   }
 });
 
