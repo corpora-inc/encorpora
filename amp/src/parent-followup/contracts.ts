@@ -90,22 +90,38 @@ export const DEFAULT_STAGES: readonly AutomaticStage[] = [
   "first_result",
 ];
 
+/** AMP Weekly (weekly/): its name in `AMP_PARENT_FOLLOWUP_STAGES`, and how
+ * an issue's rows and ledger records start (`weekly-2026-12-29`). Off unless
+ * the list names it. It is one mail to many people at a set time, not a note
+ * about one account, so it is no `AutomaticStage`: it has its own audience,
+ * words and pace. */
+export const WEEKLY_STAGE = "weekly";
+export const WEEKLY_PREFIX = "weekly-";
+const stageNames = (env: NodeJS.ProcessEnv) =>
+  (env.AMP_PARENT_FOLLOWUP_STAGES ?? "")
+    .split(",")
+    .map((name) => name.trim())
+    .filter(Boolean);
+export const weeklySwitchedOn = (env: NodeJS.ProcessEnv) =>
+  stageNames(env).includes(WEEKLY_STAGE);
+
 /** The stages the follow-up job plans and sends: `AMP_PARENT_FOLLOWUP_STAGES`,
  * a comma-separated list of stage names, or `DEFAULT_STAGES` when it is unset
  * or empty. The variable adds stages; it never takes a live one away: a list
  * that leaves out any of `DEFAULT_STAGES`, or names an unknown stage, fails
- * the job rather than silently stopping mail. (The job's own switch is
+ * the job rather than silently stopping mail. `weekly` in the list is AMP
+ * Weekly's own switch (`weeklySwitchedOn`). (The job's own switch is
  * `AMP_PARENT_FOLLOWUP`, mail.ts `followupConfiguration`.) */
 export function followupStages(
   env: NodeJS.ProcessEnv,
 ): readonly AutomaticStage[] {
-  const named = (env.AMP_PARENT_FOLLOWUP_STAGES ?? "")
-    .split(",")
-    .map((name) => name.trim())
-    .filter(Boolean);
+  const named = stageNames(env);
   if (!named.length) return DEFAULT_STAGES;
   for (const name of named)
-    if (!(automaticStages as readonly string[]).includes(name))
+    if (
+      name !== WEEKLY_STAGE &&
+      !(automaticStages as readonly string[]).includes(name)
+    )
       throw new Error(
         `AMP_PARENT_FOLLOWUP_STAGES names an unknown stage: ${name}`,
       );
@@ -154,3 +170,14 @@ export const ACQUISITION_INTENTS = {
  * the account never chose. */
 export type MailPersona =
   "parent" | "myself" | "tutor" | "teacher" | "school" | null;
+
+/** Possibly a child's own account: it first answered "I'm learning for
+ * myself", then has no adult learner of its own, which is what the starter's
+ * under-13 answer leads to ("Under 13, a parent sets up AMP for you"). No
+ * automatic mail goes to it. A later notice to the child's parent would
+ * start from this test. */
+export const POSSIBLY_A_CHILD = (account: string) =>
+  `(EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id=${account}
+      AND m.step='persona_chosen' AND m.persona='myself')
+    AND NOT EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id=${account}
+      AND l.adult AND NOT l.simulation AND l.deleted_at IS NULL))`;
