@@ -41,8 +41,7 @@ function schoolNoon(wall: number): number {
   }
 }
 const good: InsightReply = {
-  records:
-    "In this class {f00005} practiced this week. Student 1 did {f10002}.",
+  records: "{f00005}. Student 1 {f10001}.",
   suggestion: "Check in with Student 1.",
   actions: ["a1", "a999"],
   next: ["How is Student 1 doing?"],
@@ -73,7 +72,7 @@ test(
         const spent = { costMicros: 20_000, usage: noUsage, ms: 10 };
         if (!model.reply) return { ...spent, ok: false, reason: "refused" };
         const json = JSON.stringify(model.reply);
-        request.onText?.(json.slice(0, json.indexOf(" practiced")));
+        request.onText?.(json.slice(0, json.indexOf(" {f10001}")));
         request.onText?.(json);
         return { ...spent, ok: true, value: model.reply as T };
       },
@@ -198,10 +197,14 @@ test(
         // Past the route too: the one door to a class's records.
         await assert.rejects(classRecords(db, period.id), /not_found/);
         await assert.rejects(
-          insightService(ai).askClass(teacher, period.id, {
-            question: "How is Zebulon?",
-            earlier: [],
-          }),
+          insightService(ai).askClass(
+            teacher,
+            { classId: period.id },
+            {
+              question: "How is Zebulon?",
+              earlier: [],
+            },
+          ),
           /not_found/,
         );
         assert.deepEqual(asked, []);
@@ -294,8 +297,8 @@ test(
       const answer = response.json();
       const practiced = today.json().week.working as number;
       assert.equal(
-        answer.records,
-        `In this class ${practiced} of ${students.length} students practiced this week. ${first.name} did ${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}.`,
+        answer.records.replace(/ in \d.*$/, ""),
+        `${practiced} of ${students.length} students practiced this week. ${first.name} did ${first.weekProblems ? `${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}` : "not practice this week."}`,
         "the figures are Today's own",
       );
       assert.equal(answer.suggestion, `Check in with ${first.name}.`);
@@ -350,12 +353,12 @@ test(
       );
       const events = response.body.match(/^event: \w+/gm);
       assert.deepEqual(events, ["event: part", "event: part", "event: answer"]);
-      assert.match(response.body, /In this class \d+ of \d+ students/);
+      assert.match(response.body, /"\d+ of \d+ students practiced this week\./);
       const shown = response.body.slice(
         0,
         response.body.indexOf("event: answer"),
       );
-      assert.match(shown, /did \d+ problems?\./);
+      assert.match(shown, / did (?:\d+ problems? in|not practice)/);
       assert.ok(!shown.includes("Student 1"), "names, as the page shows them");
     });
 
@@ -405,7 +408,7 @@ test(
       "the limits a parent has: a day's questions, the shared budget, the class's setting",
       async () => {
         await db.query(
-          "UPDATE amp_ai_usage SET calls=$2 WHERE owner=$1 AND surface='class'",
+          "UPDATE amp_ai_usage SET calls=$2 WHERE owner=$1 AND surface='demo'",
           [one.account, FAMILY_QUESTIONS_A_DAY],
         );
         const before = asked.length;
@@ -432,6 +435,22 @@ test(
           ).json().none,
           "paused",
         );
+        await db.query("DELETE FROM amp_ai_usage WHERE owner='amp|someone'");
+
+        // The demo's own part of it: it pauses, and a teacher's or a
+        // family's questions go on.
+        await db.query(
+          `INSERT INTO amp_ai_usage(day,surface,owner,calls,cost_micros)
+         VALUES((now() AT TIME ZONE 'UTC')::date,'demo','amp|someone',1,1000000)`,
+        );
+        const service = insightService(ai);
+        const none = async (asked: Parameters<typeof service.classStatus>[1]) =>
+          (await service.classStatus(two.account, asked)).none;
+        assert.equal(await none({ classId, demo: true }), "paused");
+        assert.equal(await none({ classId }), null);
+        const paused = (await ask(two.account, classId, "Mine?")).json();
+        assert.equal(paused.reply, null);
+        assert.equal(paused.none, "paused");
         await db.query("DELETE FROM amp_ai_usage WHERE owner='amp|someone'");
 
         model.reply = null;

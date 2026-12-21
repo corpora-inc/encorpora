@@ -160,7 +160,11 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
     handler: async ({ request, actor, target, pool, services }) => {
       const insights = await teacherInsights(pool, actor, target, services);
       if (!insights) throw new SchoolError(404, "not_found");
-      return insights.ask(actor.accountId, classQuestion.parse(request.body));
+      return insights.ask(
+        actor.accountId,
+        classQuestion.parse(request.body),
+        target.demo,
+      );
     },
   });
   define({
@@ -171,7 +175,7 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
     handler: async ({ actor, target, pool, services }) => {
       const insights = await recordInsights(pool, actor, target, services);
       if (!insights) throw new SchoolError(404, "not_found");
-      return insights.classStatus(actor.accountId, target.classId);
+      return insights.classStatus(actor.accountId, target);
     },
   });
   define({
@@ -184,13 +188,7 @@ export function defineTeacherRoutes(define: typeof defineSchoolRoute) {
       if (!insights) throw new SchoolError(404, "not_found");
       const ask = insightAskSchema.parse(request.body);
       return answerStream(request, reply, (show) =>
-        insights.askClass(
-          actor.accountId,
-          target.classId,
-          ask,
-          show,
-          services.now?.(),
-        ),
+        insights.askClass(actor.accountId, target, ask, show, services.now?.()),
       );
     },
   });

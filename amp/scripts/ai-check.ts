@@ -25,15 +25,17 @@ import {
   fillIn,
   insightMessages,
   insightReplySchema,
+  type InsightReply,
   type InsightTurn,
 } from "../src/ai/insights/answer";
 import {
-  CLASS_PROMPT_VERSION,
   INSIGHTS_PROMPT_VERSION,
   insightsSystemFor,
 } from "../src/ai/insights/prompt";
+import type { Sheet } from "../src/ai/insights/sheet";
 import { soFar } from "../src/ai/so-far";
 import { aiModels, type AiModel } from "../src/ai/models";
+import { shapeFaults } from "./answer-shape";
 
 // The math catalog takes substantial memory. Check the environment before
 // importing either the catalog or any code that loads it, even for --dry.
@@ -80,7 +82,7 @@ if (values.dry) {
   );
   for (const [name, system, all] of [
     ["explain", explainSystem, explain],
-    ["insights", insightsSystemFor("class"), insight],
+    ["insights", insightsSystemFor("family"), insight],
   ] as const)
     console.log(
       `\n${name}: ${all.length} cases, ${Math.min(...all.map((m) => size(system, m)))}–${Math.max(...all.map((m) => size(system, m)))} characters each`,
@@ -157,6 +159,15 @@ const within = () => {
   console.error(`Stopped at the dollar limit (${(spent / 1e6).toFixed(2)}).`);
   return false;
 };
+const reads = (sheet: Sheet, question: string, reply: InsightReply) =>
+  shapeFaults(
+    question,
+    {
+      records: fillIn(sheet, reply.records),
+      suggestion: reply.suggestion && fillIn(sheet, reply.suggestion),
+    },
+    sheet.people.map(({ name }) => name),
+  );
 const out: string[] = [];
 
 if (only !== "insights")
@@ -216,6 +227,7 @@ if (only !== "explain")
           out.push(
             `From records: ${fillIn(c.sheet, result.value.records)}\n`,
             `AI suggestion: ${result.value.suggestion ? fillIn(c.sheet, result.value.suggestion) : "none"}\n`,
+            `Reads wrong: ${reads(c.sheet, question, result.value).join("; ") || "nothing found"}\n`,
             `Actions: ${result.value.actions.join(", ") || "none"}. Next: ${result.value.next.map((q) => fillIn(c.sheet, q)).join(" / ")}\n`,
           );
         out.push(`${verdict} ${result.ms} ms`);
@@ -241,7 +253,7 @@ const directory = new URL("../artifacts/ai-check/", import.meta.url);
 await mkdir(directory, { recursive: true });
 await writeFile(
   new URL("report.md", directory),
-  `# Model check\n\n${new Date().toISOString()} · ${EXPLAIN_PROMPT_VERSION} · ${INSIGHTS_PROMPT_VERSION} · ${CLASS_PROMPT_VERSION}\n\nCompletion measures delivery. Review the text against each case for mathematical accuracy and unsupported claims. Cost estimates include failed requests.\n\n${summary.join("\n")}\n${out.join("\n")}\n`,
+  `# Model check\n\n${new Date().toISOString()} · ${EXPLAIN_PROMPT_VERSION} · ${INSIGHTS_PROMPT_VERSION}\n\nCompletion measures delivery. Review the text against each case for mathematical accuracy and unsupported claims. Cost estimates include failed requests.\n\n${summary.join("\n")}\n${out.join("\n")}\n`,
 );
 console.log(
   `${summary.join("\n")}\n\n${new URL("report.md", directory).pathname}`,

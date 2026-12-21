@@ -36,8 +36,10 @@ export function classStandIn(idea: object) {
   return { client, model, sent };
 }
 
-/** Three kinds of question: about a student, about who is ready, and about
- * what the class needs. Every figure is a fact of the sheet. */
+/** Four kinds of question: about a student, groups, who is ready, and what
+ * the class needs. Every figure is a fact of the sheet, used as the
+ * instructions say (src/ai/insights/prompt.ts). How a real answer reads is
+ * for scripts/ai-check-class.ts. */
 export function answerClass(sheet: string, question: string): InsightReply {
   const fact = (who: string, what: string) => {
     const id = new RegExp(`^(f\\d+) \\| ${who} \\| ${what} \\|`, "m").exec(
@@ -46,46 +48,47 @@ export function answerClass(sheet: string, question: string): InsightReply {
     return id && `{${id}}`;
   };
   const student = /Student \d+/.exec(question)?.[0];
-  // The skill the most of them share.
-  const skill = [
-    ...sheet.matchAll(
-      /^f0\d+ \| Class \| (s\d+) keep missing, who \| ([^|]+)/gm,
-    ),
-  ].sort((a, b) => b[2]!.length - a[2]!.length)[0]?.[1];
-  const missing = skill && fact("Class", `${skill} keep missing, who`);
   if (student) {
     const level = fact(student, "likely level");
     return {
-      records: `${student} did ${fact(student, "problems this week")} this week, ${fact(student, "right without help in the last 28 days")} right without help in the last 28 days.${level ? ` Their likely level is ${level}.` : ""}`,
-      suggestion: `Sit with ${student} for one problem, then let them try the next alone. That follows from the last 28 days.`,
+      records: `${student} ${fact(student, "practice, 28 days")}${level ? ` and ${level}` : ""}. ${student} ${fact(student, "keeps missing")}.`,
+      suggestion: `Sit with ${student} for one problem, then let them try the next alone.`,
       actions: [`a${student.split(" ")[1]}`],
-      next: ["Which skills do several students keep missing?"],
+      next: ["What do several students keep missing?"],
     };
   }
-  const ready = fact("Class", "above .+ in every strand, who");
-  const above = fact("Class", "likely level above .+, who");
-  if (ready && /ready/i.test(question))
+  if (/groups/i.test(question))
     return {
-      records: `${ready} are above the course in every strand.`,
+      records: `Here is the class in groups for tomorrow. ${fact("Class", "the class in .+")}`,
       suggestion:
-        "Give them the next grade’s fractions while you reteach the others.",
+        "Start each group with one problem on the board, then let them practice.",
+      actions: [],
+      next: ["Who is ready for more?"],
+    };
+  if (/ready/i.test(question)) {
+    const above = fact("Class", "likely level above .+, who");
+    return {
+      records: `${fact("Class", "ready for more: .+?(?:, who)?")}.${above ? ` ${above}.` : ""}`,
+      suggestion: "Give each of them one new skill to try on their own.",
       actions: [],
       next: ["Whose level went up this month?"],
     };
-  if (above && /ready/i.test(question))
-    return {
-      records: `${fact("Class", "likely level above [^,]+")} have a likely level above the course: ${above}. No one is above it in every strand yet.`,
-      suggestion:
-        "Start with those students’ own skills Tried: one new skill each, on their own.",
-      actions: [],
-      next: ["Whose level went up this month?"],
-    };
+  }
+  const missing = fact("Class", "what several students keep missing.+");
+  // The skill the most of them share is the list's first.
+  const title = / what several students keep missing[^|]+\| ([^|(]+) \(/.exec(
+    sheet,
+  )?.[1];
+  const skill = sheet
+    .split("\n")
+    .find((line) => title && line.includes(` | ${title} | `))
+    ?.split(" | ")[0];
   return {
     records: missing
-      ? `${missing} keep missing {${skill}}. In the class, ${fact("Class", "practiced this week")} practiced this week.`
-      : `In the class, ${fact("Class", "practiced this week")} practiced this week.`,
+      ? `These are the skills to look at first. ${missing}`
+      : `${fact("Class", "practiced this week")}.`,
     suggestion: skill
-      ? `Take that group for ten minutes on {${skill}}. Work one problem together, then have each explain the next.`
+      ? `Take the first group for ten minutes. Work one problem together, then have each explain the next.`
       : null,
     actions: skill ? [`a${skill}`] : [],
     next: ["What else do they need?", "Who is ready for more?"],
@@ -112,6 +115,10 @@ export async function walkClassQuestions(
   const box = panel.getByRole("textbox", { name: "Your question" });
   await box.waitFor();
   await panel.getByRole("button", { name: "Reteach" }).waitFor();
+  check(
+    `${label} says to leave real students out`,
+    await panel.getByText("Leave real students out.").isVisible(),
+  );
   await settle(350);
   await geometry(`${label} questions`);
   await shot("class-questions");
@@ -161,9 +168,20 @@ export async function walkClassQuestions(
   await geometry(`${label} answer`);
   await panel.getByRole("button", { name: "Who is ready for more?" }).click();
   await answered(2);
+  await box.fill("Make three groups for tomorrow.");
+  await box.press("Enter");
+  await answered(3);
+  await settle(700);
+  const groups = await panel
+    .locator("[data-exchange]")
+    .last()
+    .locator("p", { hasText: /^Group \d/ })
+    .count();
+  check(`${label} a line for each group`, groups === 3, groups);
+  await shot("class-groups");
   await box.fill(`How is ${at.names[0]} doing?`);
   await panel.getByRole("button", { name: "Ask", exact: true }).click();
-  await answered(3);
+  await answered(4);
   await settle(700);
   check(`${label} a follow-up takes the top`, Math.abs(await top()) <= 1);
   await shot("class-follow-up");
@@ -176,5 +194,5 @@ export async function walkClassQuestions(
   await page.keyboard.press("Escape");
   await layer.waitFor({ state: "hidden" });
   await panel.waitFor();
-  await answered(3);
+  await answered(4);
 }

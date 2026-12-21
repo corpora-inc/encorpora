@@ -28,6 +28,7 @@ import {
   useWindowFrame,
 } from "../../../family/insights/Conversation";
 import type { AuthSession } from "../../../../auth";
+import { useDemoOrg } from "../../demo/DemoSetupAction";
 import { classKey } from "../teacher-api";
 import styles from "./ClassInsights.module.css";
 
@@ -260,6 +261,8 @@ function Ask({ today }: { today: TodayResponse }) {
 
 export function ClassInsights({ today }: { today: TodayResponse }) {
   const sheet = useSheet("class-insights");
+  // Anyone can type a real student's details into the demo's box.
+  const demo = useDemoOrg(today.class.orgId);
   const session = useSession();
   // What is left to ask is here before the sheet opens.
   useQuery({
@@ -285,7 +288,9 @@ export function ClassInsights({ today }: { today: TodayResponse }) {
         open={sheet.open}
         onOpenChange={sheet.onOpenChange}
         title="Ask AMP"
-        description={today.class.name}
+        description={
+          demo ? "Made-up class. Leave real students out." : today.class.name
+        }
         tall
       >
         {sheet.open &&

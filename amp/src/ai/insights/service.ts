@@ -9,8 +9,8 @@ import { aiAudience } from "../audience";
 import type { AiClient } from "../client";
 import type { AiConfiguration } from "../config";
 import { soFar } from "../so-far";
-import { settleCall, takeCall, type AiSurface } from "../usage";
-import { fillIn, insightMessages, insightReplySchema } from "./answer";
+import { budgetSpent, settleCall, takeCall, type AiSurface } from "../usage";
+import { closed, fillIn, insightMessages, insightReplySchema } from "./answer";
 import {
   FAMILY_QUESTIONS_A_DAY,
   FREE_QUESTIONS,
@@ -31,10 +31,14 @@ const MAX_TOKENS = 4000;
 const TIMEOUT_MS = 30_000;
 
 type Asked = {
-  surface: Extract<AiSurface, "family" | "class">;
+  surface: Exclude<AiSurface, "explain">;
   /** The learners on the sheet, in its order. */
   learners: readonly string[];
 };
+/** A class a teacher asks about, as the route found it. The demo school's
+ * has its own part of the day's budget. */
+export type AskedClass = { classId: string; demo?: boolean };
+const classSurface = ({ demo }: AskedClass) => (demo ? "demo" : "class");
 /** What a question is asked over: a family's records, or a class's. */
 type Records = Asked & {
   sheet: (conversation: Conversation) => RecordsSheet;
@@ -74,10 +78,10 @@ export function insightService(options: {
     };
   };
   /** The route has checked the teacher; `classRecords` checks the class. */
-  const ofClass = async (classId: string, now?: Date): Promise<Records> => {
-    const records = await classRecords(pool, classId, now);
+  const ofClass = async (asked: AskedClass, now?: Date): Promise<Records> => {
+    const records = await classRecords(pool, asked.classId, now);
     return {
-      surface: "class",
+      surface: classSurface(asked),
       learners: records.students.map((student) => student.learnerId),
       sheet: (conversation) => classSheet(records, conversation),
       inWords: () => classInWords(records),
@@ -87,7 +91,7 @@ export function insightService(options: {
   /** Without a plan a family has a few questions, ever. A plan for any child
    * is the family's. A class has no such limit. */
   async function questionsEver({ surface, learners }: Asked) {
-    if (surface === "class") return null;
+    if (surface !== "family") return null;
     const access = await accessGrantsFor(pool, learners);
     return access.grants.some((grant) => grantInForce(grant, access.now))
       ? null
@@ -100,31 +104,34 @@ export function insightService(options: {
     asked: Asked,
   ): Promise<InsightStatus & { daily: number | null; total: number | null }> {
     if (!(await available(account)))
-      throw asked.surface === "class"
-        ? new SchoolError(404, "not_found")
-        : new FamilyError(404, "insights_unavailable");
+      throw asked.surface === "family"
+        ? new FamilyError(404, "insights_unavailable")
+        : new SchoolError(404, "not_found");
     const free = await questionsEver(asked);
     const { rows } = await pool.query<{
       today: number;
       ever: number;
-      spent: string;
+      all: string;
+      demo: string;
     }>(
       `WITH mine AS (SELECT * FROM amp_ai_usage WHERE owner=$1 AND surface=$2)
        SELECT (SELECT COALESCE(sum(GREATEST(calls,unshown)),0) FROM mine
            WHERE day=(now() AT TIME ZONE 'UTC')::date)::int AS today,
          (SELECT COALESCE(sum(calls),0) FROM mine)::int AS ever,
-         (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage
-           WHERE day=(now() AT TIME ZONE 'UTC')::date)::text AS spent`,
+         COALESCE(sum(cost_micros),0)::text AS all,
+         COALESCE(sum(cost_micros) FILTER (WHERE surface='demo'),0)::text AS demo
+       FROM amp_ai_usage WHERE day=(now() AT TIME ZONE 'UTC')::date`,
       [account, asked.surface],
     );
-    const { today, ever, spent } = rows[0]!;
+    const { today, ever, all, demo } = rows[0]!;
     const unmetered = await internal(account);
     const daily = unmetered ? null : FAMILY_QUESTIONS_A_DAY;
     const total = unmetered ? null : free;
     const limit = { daily, total };
     if (total !== null && ever >= total)
       return { ...limit, left: 0, none: "free" };
-    if (Number(spent) >= config.dailyBudgetMicros)
+    const spent = { all: Number(all), demo: Number(demo) };
+    if (budgetSpent(asked.surface, spent, config.dailyBudgetMicros))
       return { ...limit, left: 0, none: "paused" };
     if (daily === null) return { ...limit, left: null, none: null };
     const left = Math.max(
@@ -219,8 +226,8 @@ export function insightService(options: {
     const reply = result.value;
     return answer({
       reply,
-      records: fill(reply.records),
-      suggestion: reply.suggestion && fill(reply.suggestion),
+      records: closed(fill(reply.records)),
+      suggestion: reply.suggestion && closed(fill(reply.suggestion)),
       actions: reply.actions.flatMap((id) => targets.get(id) ?? []).slice(0, 3),
       next:
         input.earlier.length + 1 < MAX_INSIGHT_TURNS
@@ -240,17 +247,17 @@ export function insightService(options: {
       show?: (part: InsightPart) => void,
     ) => askOf(account, await ofFamily(account, family), input, show),
     /** A class's teacher asks about the class (docs/ai-help.md). */
-    classStatus: async (account: string, classId: string) => {
-      if (!(await aiMayReadRecords(pool, classId)))
+    classStatus: async (account: string, asked: AskedClass) => {
+      if (!(await aiMayReadRecords(pool, asked.classId)))
         throw new SchoolError(404, "not_found");
-      return statusOf(account, { surface: "class", learners: [] });
+      return statusOf(account, { surface: classSurface(asked), learners: [] });
     },
     askClass: async (
       account: string,
-      classId: string,
+      asked: AskedClass,
       input: InsightAsk,
       show?: (part: InsightPart) => void,
       now?: Date,
-    ) => askOf(account, await ofClass(classId, now), input, show),
+    ) => askOf(account, await ofClass(asked, now), input, show),
   };
 }

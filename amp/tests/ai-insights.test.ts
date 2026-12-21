@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { fillIn, insightMessages } from "../src/ai/insights/answer.js";
 import { hideNames } from "../src/ai/insights/sheet.js";
-import { classSheet, familySheet, insightCases } from "./fixtures/ai-cases.js";
+import { familySheet, insightCases } from "./fixtures/ai-cases.js";
 
 const reply = (records: string, suggestion: string | null = null) => ({
   records,
@@ -105,6 +105,71 @@ test("numbers come from the records, put in by AMP", () => {
   );
   assert.equal(
     fillIn(familySheet, good.records),
-    "Ava did 88 problems, 71 of 88 without help. multiply a two-digit number by a two-digit number needs practice.",
+    "Ava did 88 problems, 71 of 88 without help. Multiply a two-digit number by a two-digit number needs practice.",
   );
+});
+
+const table = {
+  people: [
+    { label: "Student 3", name: "Diego Salas" },
+    { label: "Student 5", name: "Elias Frost" },
+  ],
+  facts: [
+    ["f1", "did 10 problems in 36 minutes this week"],
+    ["f2", "27 skills Strong"],
+    ["f3", "2 of 6 students have tried ratios: Student 3 and Student 5"],
+    ["f4", "Group 1: Student 3.\nGroup 2: Student 5."],
+    ["f5", "no one practiced yesterday"],
+  ].map(([id, value]) => ({ id: id!, who: "Class", what: "", value: value! })),
+  skills: [{ id: "s9", title: "The coordinate plane", standards: "" }],
+} as unknown as Parameters<typeof fillIn>[0];
+
+test("no id reaches a reader: a bare one is filled, one AMP does not know goes", () => {
+  for (const [written, shown] of [
+    ["Student 3 f1.", "Diego Salas did 10 problems in 36 minutes this week."],
+    ["Open {as9} with a5.", "Open the coordinate plane with Elias Frost."],
+    [
+      "This follows ({f999}) from practice {f01115}.",
+      "This follows from practice.",
+    ],
+    [
+      "{Student 3, f1}.",
+      "Diego Salas, did 10 problems in 36 minutes this week.",
+    ],
+    ["Students 3 and 5 practiced.", "Diego Salas and Elias Frost practiced."],
+    ["Student 12 did {s400}.", "a student did."],
+  ] as const) {
+    assert.equal(fillIn(table, written), shown, written);
+    assert.doesNotMatch(fillIn(table, written), /[{}]|\b(?:as|[fsa])\d/);
+  }
+});
+
+test("a value reads as part of its sentence", () => {
+  for (const [written, shown] of [
+    ["Student 3 has {f2}.", "Diego Salas has 27 skills Strong."],
+    ["Student 3 has {f2} skills Strong.", "Diego Salas has 27 skills Strong."],
+    [
+      "Student 3 did {f1}.",
+      "Diego Salas did 10 problems in 36 minutes this week.",
+    ],
+    [
+      "Student 3 has {f1}.",
+      "Diego Salas did 10 problems in 36 minutes this week.",
+    ],
+    ["{f5}.", "No one practiced yesterday."],
+    ["No one practiced yesterday. {f5}.", "No one practiced yesterday."],
+    [
+      "Two students have tried ratios: {f3}.",
+      "Two students have tried ratios: Diego Salas and Elias Frost.",
+    ],
+    [
+      "Two groups. {f4}. Start there.",
+      "Two groups.\nGroup 1: Diego Salas.\nGroup 2: Elias Frost.\nStart there.",
+    ],
+    [
+      "Practice {s9}. {s9} is next.",
+      "Practice the coordinate plane. The coordinate plane is next.",
+    ],
+  ] as const)
+    assert.equal(fillIn(table, written), shown, written);
 });

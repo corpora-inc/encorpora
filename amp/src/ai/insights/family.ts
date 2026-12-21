@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 import { familyDashboard } from "../../family/projection";
+import { gradeName } from "../../learning/level-check";
 import {
   levels,
   totals,
@@ -10,20 +11,28 @@ import {
 import {
   count,
   dayName,
+  FEW,
   inOrder,
   latestSkills,
+  levelChange,
   minutes,
+  order,
+  outOf,
   peopleAskedAbout,
-  personRows,
   resetSince,
+  rightLately,
   sheetRows,
   shiftDay,
   skillRecords,
   skillRows,
   skillsAskedAbout,
+  skillSheetId,
+  standing,
+  standings,
   type Conversation,
   type PersonRecords,
   type RecordsSheet,
+  type SheetRows,
 } from "./records";
 
 /** A family's records as one sheet. */
@@ -78,7 +87,7 @@ export function familySheet(
       label: `${child.name}’s progress`,
       to: { kind: "child", learner: child.learnerId },
     });
-    if (whole.has(who)) personRows(rows, i + 1, child, listed, asking);
+    if (whole.has(who)) childRows(rows, i + 1, child, listed, asking);
     else
       rows.fact(
         i + 1,
@@ -98,6 +107,91 @@ export function familySheet(
       actions: rows.actions,
     },
   };
+}
+
+/** All of one child's records. `about` are the skills the conversation is
+ * about: each has a line even when it was never asked, so that can be said.
+ * A row keeps its number for good: an open tab's earlier replies cite it. */
+function childRows(
+  rows: SheetRows,
+  person: number,
+  records: ChildRecords,
+  listed: readonly string[],
+  about: ReadonlySet<string>,
+) {
+  const add = (row: number, what: string, value: string, thin = false) =>
+    rows.fact(person, row, what, value, thin);
+  for (const [start, period, activity] of [
+    [0, "this week", records.week],
+    [10, "in the last 28 days", records.month],
+  ] as const) {
+    const { problems, independent } = activity;
+    add(start, `days practiced ${period}`, count(activity.daysActive, "day"));
+    add(start + 1, `time ${period}`, minutes(activity.activeMinutes));
+    add(start + 2, `problems ${period}`, count(problems, "problem"));
+    if (problems)
+      add(
+        start + 3,
+        `right without help ${period}`,
+        outOf(independent, problems),
+        problems < FEW,
+      );
+  }
+  records.daily.forEach((day, at) =>
+    add(
+      20 + at,
+      `practice on ${dayName(day.day, "long")}`,
+      day.problems || day.minutes
+        ? `${count(day.problems, "problem")} in ${minutes(day.minutes)}`
+        : "none",
+    ),
+  );
+  if (records.level && records.gradeShown) {
+    const { level, low, high, answered } = records.level;
+    const few = answered < FEW;
+    add(30, "likely level", gradeName(level), few);
+    const range = [gradeName(low), gradeName(high)];
+    if (range[0] !== range[1])
+      add(31, "level could be anywhere in", range.join(" to "), few);
+    const change = levelChange(level, records.before);
+    if (change !== null)
+      add(
+        32,
+        "level change in 28 days",
+        change
+          ? `${change > 0 ? "up" : "down"} ${Math.abs(change)} of a grade`
+          : "no change",
+        few,
+      );
+    records.areas.forEach((area, at) => {
+      if (area.level !== null)
+        add(40 + at, `level in ${area.title}`, gradeName(area.level));
+    });
+  }
+  const mine = records.evidence.map(standing);
+  standings.forEach((word, at) =>
+    add(
+      50 + at,
+      `skills ${word}`,
+      count(mine.filter((s) => s === word).length, "skill"),
+    ),
+  );
+  const evidenceOf = new Map(records.evidence.map((e) => [e.skillId, e]));
+  for (const skill of listed) {
+    const at = order.get(skill)!;
+    const evidence = evidenceOf.get(skill);
+    if (!evidence?.attempts && !about.has(skill)) continue;
+    const id = skillSheetId(skill);
+    add(1000 + at, `${id} state`, standing(evidence));
+    const recent = evidence?.recent ?? [];
+    if (recent.length)
+      add(
+        2000 + at,
+        `${id} latest answers right without help`,
+        rightLately(recent),
+        recent.length < 5,
+      );
+  }
 }
 
 /** The week in AMP's own words, when there is no AI answer. */
@@ -140,11 +234,6 @@ export async function familyRecords(
         roster.find((member) => member.learnerId === learner)!.personId,
     );
   const none = { problems: 0, independent: 0, activeMinutes: 0, daysActive: 0 };
-  const month28 = (learner: string) => {
-    const { problems, independent, activeMinutes, daysActive } =
-      rowOf(month, learner) ?? none;
-    return { problems, independent, activeMinutes, daysActive };
-  };
   return {
     today: board.today,
     children: board.children.map((child) => ({
@@ -157,7 +246,7 @@ export async function familyRecords(
         activeMinutes: child.week.minutes,
         daysActive: child.week.days,
       },
-      month: month28(child.id),
+      month: rowOf(month, child.id) ?? none,
       daily: child.daily,
       level: child.level,
       before: reset.has(child.id)

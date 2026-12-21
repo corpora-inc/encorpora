@@ -154,6 +154,91 @@ test("the day's budget stops everyone", { skip }, async (t) => {
   });
 });
 
+test("the demo pauses first, and no one else notices", { skip }, async (t) => {
+  const pool = await fixture(t);
+  const ask = { owner: "a", daily: 40, ...budget };
+  const demo = { ...ask, surface: "demo" as const };
+  const spend = async (
+    surface: "demo" | "family" | "class",
+    owner: string,
+    costMicros: number,
+  ) => {
+    const tap = await takeCall(pool, { ...ask, surface, owner });
+    assert.ok(tap.ok, `${surface} ${costMicros}`);
+    await settleCall(pool, {
+      surface,
+      owner,
+      day: tap.day,
+      costMicros,
+      shown: true,
+    });
+  };
+  // A fifth of the day's million, whoever in the demo spends it.
+  await spend("demo", "one", 120_000);
+  await spend("demo", "two", 80_000);
+  assert.deepEqual(await takeCall(pool, demo), { ok: false, reason: "budget" });
+  // Families have all the rest, down to the last call.
+  await spend("family", "a", 400_000);
+  await spend("class", "a", 390_000);
+  await spend("family", "b", 5_000);
+  await spend("family", "b", 5_000);
+  assert.deepEqual(await takeCall(pool, { ...ask, surface: "family" }), {
+    ok: false,
+    reason: "budget",
+  });
+
+  // And when families have used all but that fifth, the demo waits.
+  await pool.query("DELETE FROM amp_ai_usage");
+  await spend("family", "a", 800_000);
+  assert.deepEqual(await takeCall(pool, demo), { ok: false, reason: "budget" });
+  assert.ok((await takeCall(pool, { ...ask, surface: "family" })).ok);
+});
+
+test(
+  "calls still running count, so many at once cannot pass the budget together",
+  { skip },
+  async (t) => {
+    const pool = await fixture(t);
+    const ask = { surface: "family" as const, daily: 40, ...budget };
+    const left = await takeCall(pool, { ...ask, owner: "a" });
+    assert.ok(left.ok);
+    await settleCall(pool, {
+      ...ask,
+      owner: "a",
+      day: left.day,
+      costMicros: 950_000,
+      shown: true,
+    });
+    const taps = [];
+    for (const owner of ["b", "c", "d", "e"])
+      taps.push({ owner, tap: await takeCall(pool, { ...ask, owner }) });
+    assert.deepEqual(
+      taps.map(({ tap }) => tap.ok),
+      [true, true, false, false],
+    );
+    // Settled for what they cost, which is less: the rest is free again.
+    for (const { owner, tap } of taps)
+      if (tap.ok)
+        await settleCall(pool, {
+          ...ask,
+          owner,
+          day: tap.day,
+          costMicros: 10_000,
+          shown: true,
+        });
+    assert.ok((await takeCall(pool, { ...ask, owner: "d" })).ok);
+    const { rows } = await pool.query(
+      "SELECT owner,cost_micros::int AS cost,held_micros::int AS held FROM amp_ai_usage ORDER BY owner",
+    );
+    assert.deepEqual(rows, [
+      { owner: "a", cost: 950_000, held: 0 },
+      { owner: "b", cost: 10_000, held: 0 },
+      { owner: "c", cost: 10_000, held: 0 },
+      { owner: "d", cost: 0, held: 30_000 },
+    ]);
+  },
+);
+
 test(
   "a learner's counts go with the learner, and after 90 days",
   { skip },

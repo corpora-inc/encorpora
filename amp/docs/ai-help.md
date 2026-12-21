@@ -39,7 +39,9 @@ Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US prof
 
 ## Limits
 
-`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
+`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. A call holds an estimate of its cost from the start until it is settled (`held_micros`), so many calls in flight cannot pass the day's budget together. Two taken in the same few milliseconds still can, by one call's cost.
+
+The demo's questions are counted apart (`demo`). Anyone can open the demo, so it may spend a fifth of the day's budget, and it pauses when only a fifth is left for everyone. Families and teachers keep the rest (`budgetSpent` in `src/ai/usage.ts`).
 
 ## Explain in the app
 
@@ -92,13 +94,34 @@ A teacher types a question about one student, a group or the class, and follows 
 - Skills: how many students are Strong, Earned and Tried, and who keeps missing it, by the rule Today uses (`keepMissing` in `src/schools/today.ts`).
 - Students: a few lines each, and all their records for those the question or an earlier answer is about. A group an answer named is the group a follow-up is about.
 
-A list of students is one fact. The model cites it and AMP puts in the names.
+**Every value reads in a sentence by itself.** The model writes a fact's ID, and AMP puts the value there word for word. So a value has its verb, unit and time: a student's is "did 10 problems in 27 minutes on 1 day this week (7 right without help)", the class's is "16 of 24 students practiced today". The class has its own instructions (`classInsightsSystem` in `src/ai/insights/prompt.ts`); the family's table and instructions are as they were.
 
-**Size.** At most 40 students have lines (those asked about, then the most active), 8 have all their records, and 8 skills come from the conversation. A class of 35 is about 30,000 characters, and up to twice that when the question is about several students.
+**AMP makes the groups, the model does not** (`src/ai/insights/class-groups.ts`). Each is one fact, used whole, with every name in it:
+
+- The class in as many groups as were asked for, three when no number was given: by level, sizes within one, every student once, each group with a skill near its level to work on. A student with too few answers for a level is listed apart.
+- What several students keep missing, and who.
+- Who practiced little or not at all this week.
+- Who to check in with first, each with two reasons or more.
+
+**No ID is ever shown.** `fillIn` (`src/ai/insights/answer.ts`) fills an ID written without its braces and drops one AMP does not know. It also joins a value to the words around it, so nothing is said twice. That is formatting: the model's own words are not checked or changed.
+
+**Size.** At most 40 students have lines (those asked about, then the most active), 8 have all their records, and 8 skills come from the conversation. A class of 35 is about 30,000 characters (about 4 cents a question), and up to twice that when the question is about several students.
+
+**In the demo**, the panel says "Made-up class. Leave real students out." AMP can't tell when a visitor types a real student's details.
 
 **Demo visitors never see each other.** The sheet lists the class's students only, never its teachers, and a visitor is a teacher of the demo class. Asked about another visitor by name, the model has no record of them.
 
-With a disposable `AMP_TEST_DATABASE_URL`, run `npx tsx scripts/verify-school-teacher-ui.ts --engine chromium --insights-only` for the browser checks with synthetic records and a local model stand-in. It walks the tasks in a real class, then the questions with the same class as a demo.
+With a disposable `AMP_TEST_DATABASE_URL`, run `npx tsx scripts/verify-school-teacher-ui.ts --engine chromium --insights-only` for the browser checks with synthetic records and a local model stand-in. It walks the tasks in a real class, then the questions with the same class as a demo. The stand-in shows how the page works, not how an answer reads.
+
+**How the answers read** is for a live run: `npx tsx scripts/ai-check-class.ts`, with the same kind of database. It seeds the demo school, asks 27 questions through the service, prints each answer and ends with an error when `scripts/answer-shape.ts` finds one of these:
+
+- a record ID, a doubled word, the same words or the same names again, a value that does not fit its sentence;
+- a student in two groups, or in none;
+- more than three sentences or 65 words before a list (two more sentences for two students), or more than two sentences or 45 words of suggestion;
+- a fact beside a student it does not belong to, or a student no one asked about;
+- a number in "From records" that no fact put there.
+
+Read the answers too. When one is wrong, change the table or the instructions: nothing filters a live answer.
 
 ## Parent Insights
 
@@ -128,7 +151,7 @@ In Insights the model cites a record's ID and AMP puts in the value and the name
 
 ## Choosing a model
 
-Run the comparison in a separate development checkout with its own memory budget. Never run evaluations or load another copy of the math catalog in a serving container. Use generated cases only. Keep learner records and production credentials out of the evaluation environment.
+Run the comparison in a separate development checkout with its own memory budget. Never run evaluations or load another copy of the math catalog in a serving container. Use generated cases only. A class's questions have their own check ([above](#questions-about-the-class)). Keep learner records and production credentials out of the evaluation environment.
 
 1. Run `npx tsx scripts/ai-check.ts --dry` to inspect synthetic requests without making a model call. For a live run, supply the Bedrock key and region for the evaluation account. List available models with `--models`, separated by commas. Use `--only explain` or `--only insights` to limit the scope. The script checks `--max-usd` (default 2) before each request. The last request can take the estimate over that amount.
 2. Read `artifacts/ai-check/report.md` by model and surface. It records prompt versions, time to first complete words, completion time and estimated cost per 1,000 completed replies including the cost of failures. Compare the same initial questions across models. Follow-ups may differ.

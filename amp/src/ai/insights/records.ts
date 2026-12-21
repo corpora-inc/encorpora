@@ -2,7 +2,7 @@ import type { Pool } from "pg";
 import { skills } from "../../curriculum/catalog";
 import { practiceCatalog } from "../../family/dashboard";
 import { isEarned } from "../../learning/earned";
-import { gradeName } from "../../learning/level-check";
+import { gradeNumber } from "../../learning/item-calibration";
 import type { ActivityTotals } from "../../schools/evidence";
 import type { InsightTurn } from "./answer";
 import type { InsightTarget } from "./contracts";
@@ -40,8 +40,7 @@ export type SkillRecord = {
 export type Activity = Pick<
   ActivityTotals,
   "problems" | "independent" | "activeMinutes" | "daysActive"
-> &
-  Partial<Pick<ActivityTotals, "review" | "reviewIndependent">>;
+>;
 export type PersonRecords = {
   learnerId: string;
   name: string;
@@ -74,6 +73,11 @@ const asked = new Set(practiceCatalog.map((skill) => skill.id));
 const byId = new Map(skills.map((skill) => [skill.id, skill]));
 export const skillSheetId = (id: string) => `s${order.get(id)}`;
 export const skillTitle = (id: string) => byId.get(id)?.title ?? id;
+/** Its place on the grade axis levels are on. */
+export const skillLevel = (id: string) => {
+  const skill = byId.get(id);
+  return skill ? gradeNumber[skill.gradeBand] : NaN;
+};
 
 export const number = (n: number) => n.toLocaleString("en-US");
 export const count = (n: number, one: string) =>
@@ -246,135 +250,12 @@ export function sheetRows() {
 }
 export type SheetRows = ReturnType<typeof sheetRows>;
 
-const MONTH = "in the last 28 days";
-export function rightRow(
-  { fact }: SheetRows,
-  person: number,
-  row: number,
-  period: string,
-  { problems, independent }: Pick<Activity, "problems" | "independent">,
-) {
-  if (problems)
-    fact(
-      person,
-      row,
-      `right without help ${period}`,
-      outOf(independent, problems),
-      problems < FEW,
-    );
-}
-export function reviewRow(
-  { fact }: SheetRows,
-  person: number,
-  { review = 0, reviewIndependent = 0 }: Partial<Activity>,
-) {
-  if (review)
-    fact(
-      person,
-      14,
-      `review right without help ${MONTH}`,
-      outOf(reviewIndependent, review),
-      review < FEW,
-    );
-}
-export function levelRows(
-  { fact }: SheetRows,
-  person: number,
-  { level: estimate, gradeShown, before }: PersonRecords,
-  whole = true,
-) {
-  if (!estimate || !gradeShown) return;
-  const { level, low, high, answered } = estimate;
-  const few = answered < FEW;
-  fact(person, 30, "likely level", gradeName(level), few);
-  const range = [gradeName(low), gradeName(high)];
-  if (whole && range[0] !== range[1])
-    fact(person, 31, "level could be anywhere in", range.join(" to "), few);
-  const change = levelChange(level, before);
-  if (change !== null)
-    fact(
-      person,
-      32,
-      "level change in 28 days",
-      change
-        ? `${change > 0 ? "up" : "down"} ${Math.abs(change)} of a grade`
-        : "no change",
-      few,
-    );
-}
 /** To a tenth of a grade; null with nothing to compare. */
 export const levelChange = (level: number, before: number | null) =>
   before === null ? null : Math.round((level - before) * 10) / 10;
-export function standingRows(
-  { fact }: SheetRows,
-  person: number,
-  { evidence }: PersonRecords,
-) {
-  const mine = evidence.map(standing);
-  standings.forEach((word, at) =>
-    fact(
-      person,
-      50 + at,
-      `skills ${word}`,
-      count(mine.filter((s) => s === word).length, "skill"),
-    ),
-  );
-}
-
-/** All of one person's records. `about` are the skills the conversation is
- * about: each has a line even when it was never asked, so that can be said. */
-export function personRows(
-  rows: SheetRows,
-  person: number,
-  records: PersonRecords,
-  listed: readonly string[],
-  about: ReadonlySet<string>,
-) {
-  const add = (row: number, what: string, value: string, thin = false) =>
-    rows.fact(person, row, what, value, thin);
-  for (const [start, period, activity] of [
-    [0, "this week", records.week],
-    [10, MONTH, records.month],
-  ] as const) {
-    add(start, `days practiced ${period}`, count(activity.daysActive, "day"));
-    add(start + 1, `time ${period}`, minutes(activity.activeMinutes));
-    add(start + 2, `problems ${period}`, count(activity.problems, "problem"));
-    rightRow(rows, person, start + 3, period, activity);
-  }
-  reviewRow(rows, person, records.month);
-  records.daily.forEach((day, at) =>
-    add(
-      20 + at,
-      `practice on ${dayName(day.day, "long")}`,
-      day.problems || day.minutes
-        ? `${count(day.problems, "problem")} in ${minutes(day.minutes)}`
-        : "none",
-    ),
-  );
-  levelRows(rows, person, records);
-  if (records.level && records.gradeShown)
-    records.areas.forEach((area, at) => {
-      if (area.level !== null)
-        add(60 + at, `level in ${area.title}`, gradeName(area.level));
-    });
-  standingRows(rows, person, records);
-  const mine = new Map(records.evidence.map((e) => [e.skillId, e]));
-  for (const skill of listed) {
-    const at = order.get(skill)!;
-    const evidence = mine.get(skill);
-    if (!evidence?.attempts && !about.has(skill)) continue;
-    const id = skillSheetId(skill);
-    add(1000 + at, `${id} state`, standing(evidence));
-    const recent = evidence?.recent ?? [];
-    if (recent.length)
-      add(
-        2000 + at,
-        `${id} latest answers right without help`,
-        `${recent.filter((r) => r.correct && !r.assisted && (r.evidenceWeight ?? 1) >= 1).length} of the last ${recent.length}`,
-        recent.length < 5,
-      );
-  }
-}
+/** Of the last answers to a skill, how many were right without help. */
+export const rightLately = (recent: NonNullable<SkillRecord["recent"]>) =>
+  `${recent.filter((r) => r.correct && !r.assisted && (r.evidenceWeight ?? 1) >= 1).length} of the last ${recent.length}`;
 
 /** Skills in the catalog's order. */
 export const inOrder = (ids: Iterable<string>) =>

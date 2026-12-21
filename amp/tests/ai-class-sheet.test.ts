@@ -117,23 +117,43 @@ test("the sheet names no one, and every figure is AMP's", () => {
     assert.ok(!sent.includes(secret), secret);
   const fact = (who: string, what: string) =>
     sheet.facts.find((f) => f.who === who && f.what === what)?.value;
-  assert.equal(fact("Class", "students"), "4 students");
-  assert.equal(fact("Class", "practiced this week"), "3 of 4 students");
-  assert.equal(fact("Class", "no answers yet this week"), "1 of 4 students");
-  assert.equal(fact("Class", "no answers yet this week, who"), "Student 4");
-  assert.equal(fact("Class", "problems this week"), "90 problems");
-  assert.equal(fact("Class", "right without help this week"), "63 of 90");
-  assert.equal(fact("Class", "problems last week"), "40 problems");
-  assert.equal(
-    fact("Class", "review right without help in the last 28 days"),
-    "88 of 120",
-  );
-  assert.equal(fact("Student 1", "problems this week"), "30 problems");
-  assert.equal(
-    fact("Student 1", "level change in 28 days"),
-    "up 0.3 of a grade",
-  );
-  assert.equal(fact("Student 1", "skills Strong"), "1 skill");
+  for (const [what, value] of [
+    ["students", "the class has 4 students"],
+    ["practiced this week", "3 of 4 students practiced this week"],
+    [
+      "no answers yet this week",
+      "1 of 4 students has no answers yet this week",
+    ],
+    [
+      "no answers yet this week, who",
+      "1 of 4 students has no answers yet this week: Student 4",
+    ],
+    [
+      "class practice, this week",
+      "the class did 90 problems in 90 minutes this week (63 right without help)",
+    ],
+    [
+      "the class last week",
+      "the class did 40 problems in 35 minutes last week",
+    ],
+    [
+      "review",
+      "the class got 88 of 120 review problems right without help in the last 28 days",
+    ],
+  ] as const)
+    assert.equal(fact("Class", what), value);
+  for (const [what, value] of [
+    [
+      "practice, this week",
+      "did 30 problems in 30 minutes on 2 days this week (21 right without help)",
+    ],
+    [
+      "likely level",
+      "has a likely level of Grade 5 (up 0.3 of a grade in 28 days)",
+    ],
+    ["skills", "has 1 skill Strong, 0 Earned and 1 Tried"],
+  ] as const)
+    assert.equal(fact("Student 1", what), value);
   assert.equal(new Set(sheet.facts.map((f) => f.id)).size, sheet.facts.length);
 });
 
@@ -142,10 +162,9 @@ test("who shares a difficulty is one fact, and AMP puts the names in", () => {
   const row = sheet.skills.find((s) => s.title === second!.title)!;
   assert.ok(row, "a skill they keep missing is on the sheet unasked");
   const who = sheet.facts.find((f) => f.what === `${row.id} keep missing, who`);
-  assert.equal(who!.value, "Student 1, Student 2 and Student 3");
   assert.equal(
-    fillIn(sheet, `{${who!.id}} keep missing {${row.id}}.`),
-    `Zebulon Quillfeather, Ottoline Marsh and Ines Barrowby keep missing ${second!.title}.`,
+    fillIn(sheet, `{${who!.id}}.`),
+    `3 of 4 students keep missing ${inSentence(second!.title)}: Zebulon Quillfeather, Ottoline Marsh and Ines Barrowby.`,
   );
 });
 
@@ -211,9 +230,10 @@ test("who is above the course is Today's own list", () => {
     nothing,
   );
   assert.equal(
-    sheet.facts.find((f) => f.what === "above Grade 5 in every strand, who")
-      ?.value,
-    "Student 3",
+    sheet.facts.find((f) =>
+      f.what.endsWith("above Grade 5 in every strand, who"),
+    )?.value,
+    "1 of 4 students is above Grade 5 in every strand: Student 3",
   );
 });
 
@@ -233,8 +253,9 @@ test("who is above and below the course, by likely level, never on a few answers
   const who = (what: string) =>
     sheet.facts.find((f) => f.what === `likely level ${what} Grade 5, who`)
       ?.value;
-  assert.equal(who("above"), "Student 1");
-  assert.equal(who("below"), "Student 2");
+  assert.match(who("above")!, /above Grade 5: Student 1$/);
+  assert.match(who("below")!, /below Grade 5: Student 2$/);
+  assert.match(who("at")!, /at Grade 5: Student 3$/);
 });
 
 test("a student asked about has all their records, the others a few lines", () => {
@@ -245,12 +266,12 @@ test("a student asked about has all their records, the others a few lines", () =
   assert.ok(rowsOf(sheet, "Student 2") > rowsOf(sheet, "Student 1") + 5);
   assert.ok(
     sheet.facts.some(
-      (f) => f.who === "Student 2" && f.what === "practice on Monday",
+      (f) => f.who === "Student 2" && f.value.endsWith(" yesterday"),
     ),
   );
   assert.ok(
     !sheet.facts.some(
-      (f) => f.who === "Student 1" && f.what === "practice on Monday",
+      (f) => f.who === "Student 1" && f.value.endsWith(" yesterday"),
     ),
   );
 });
@@ -290,10 +311,37 @@ test("a skill asked about says who is where, and who has not been asked", () => 
   const fact = (what: string) =>
     sheet.facts.find((f) => f.who === "Class" && f.what === `${row.id} ${what}`)
       ?.value;
-  assert.equal(fact("Strong"), "3 of 4 students");
-  assert.equal(fact("Strong, who"), "Student 1, Student 2 and Student 3");
-  assert.equal(fact("Not asked yet"), "1 of 4 students");
-  assert.equal(fact("Not asked yet, who"), "Student 4");
+  const title = inSentence(first!.title);
+  assert.equal(
+    fact("Strong, who"),
+    `3 of 4 students are Strong in ${title}: Student 1, Student 2 and Student 3`,
+  );
+  assert.equal(
+    fact("Not asked yet, who"),
+    `1 of 4 students has not been asked ${title} yet: Student 4`,
+  );
+});
+
+test("a skill no one has been asked says only that", () => {
+  const { sheet } = classSheet(klass(four()), {
+    question: `Who has tried ${fourth!.title}?`,
+    earlier: [],
+  });
+  const row = sheet.skills.find((s) => s.title === fourth!.title)!;
+  assert.deepEqual(
+    sheet.facts
+      .filter((f) => f.who === "Class" && f.what.startsWith(`${row.id} `))
+      .map((f) => f.value),
+    [`no student has been asked ${inSentence(fourth!.title)} yet`],
+  );
+});
+
+test("two skills next to each other in the catalog have facts of their own", () => {
+  const { sheet } = classSheet(klass(four()), {
+    question: `Who is Strong on ${first!.title}, ${second!.title} or ${third!.title}?`,
+    earlier: [],
+  });
+  assert.equal(new Set(sheet.facts.map((f) => f.id)).size, sheet.facts.length);
 });
 
 test("a figure that rests on little work says so", () => {
@@ -312,16 +360,11 @@ test("a figure that rests on little work says so", () => {
       .filter((f) => f.who === who && f.thin)
       .map((f) => f.what)
       .sort();
-  assert.deepEqual(few("Student 1"), [
-    "level change in 28 days",
-    "likely level",
-    "review right without help in the last 28 days",
-    "right without help in the last 28 days",
-  ]);
+  assert.deepEqual(few("Student 1"), ["likely level", "practice, 28 days"]);
   assert.deepEqual(few("Student 2"), []);
   assert.equal(
-    sheet.facts.find((f) => f.what === "middle likely level")?.value,
-    "Grade 5",
+    sheet.facts.find((f) => f.what === "middle level")?.value,
+    "the class’s middle level is Grade 5",
     "and counts for nothing in the class's middle",
   );
 });
@@ -363,7 +406,7 @@ test("what a question costs is bounded for a full class and a crafted request", 
   const everyone = Array.from({ length: 35 }, (_, i) => busy(i).name).join(" ");
   assert.ok(size(35, "How is the class doing?") < 45_000);
   assert.ok(size(35, everyone.slice(0, 500), all) < 80_000);
-  assert.ok(size(300, everyone.slice(0, 500), all) < 110_000);
+  assert.ok(size(300, everyone.slice(0, 500), all) < 120_000);
 });
 
 test("a student who goes by another name is hidden by either", () => {
@@ -399,5 +442,72 @@ test("without an AI answer, the class's week in AMP's words", () => {
       "No answers yet this week: Tobias Fenwick.",
       `Zebulon Quillfeather, Ottoline Marsh and Ines Barrowby keep missing ${inSentence(second!.title)}.`,
     ].join("\n"),
+  );
+});
+
+const ranked = (count: number) =>
+  klass(
+    Array.from({ length: count }, (_, i) =>
+      student(`Kid${String.fromCharCode(65 + i)}q`, {
+        level: { level: 2 + i / 4, low: 2, high: 8, answered: 120 },
+      }),
+    ),
+  );
+const inGroups = (records: ClassRecords, question: string) => {
+  const facts = classSheet(records, { question, earlier: [] }).sheet.facts;
+  return facts
+    .find((f) => f.what.startsWith("the class in "))!
+    .value.split("\n")
+    .map((line) => line.match(/Student \d+/g)!);
+};
+
+test("a class in groups has every student once, in as many as were asked for", () => {
+  for (const [question, groups] of [
+    ["Make three groups for tomorrow.", 3],
+    ["Put them in 4 teams", 4],
+    ["split the class in half, two groups", 2],
+    ["Make groups of three", 4],
+    ["Put them in pairs", 5],
+    ["How is the class doing?", 3],
+  ] as const) {
+    const found = inGroups(ranked(11), question);
+    assert.equal(found.length, groups, question);
+    assert.equal(new Set(found.flat()).size, 11, question);
+    assert.equal(found.flat().length, 11, question);
+    const sizes = found.map((group) => group.length);
+    assert.ok(Math.max(...sizes) - Math.min(...sizes) <= 1, question);
+  }
+});
+
+test("a group lists its students in the class's order, not by level", () => {
+  const { students } = ranked(6);
+  const [first] = inGroups(klass([...students].reverse()), "Two groups");
+  assert.deepEqual(first, ["Student 4", "Student 5", "Student 6"]);
+});
+
+test("a student with no level yet is listed too", () => {
+  const records = klass([
+    ...ranked(7).students,
+    student("Newcomer Low", { ...quiet, level: null }),
+  ]);
+  assert.equal(new Set(inGroups(records, "Make groups").flat()).size, 8);
+});
+
+test("who to see first has a reason each, and one reason is not enough", () => {
+  const { sheet } = classSheet(
+    klass([
+      student("Ana Poe", { ...quiet, before: 5.6, evidence: [] }),
+      student("Ben Low", { evidence: [] }),
+      student("Cal Dow", { ...quiet, before: 5.2 }),
+    ]),
+    nothing,
+  );
+  assert.equal(
+    sheet.facts.find((f) => f.what.startsWith("to check in with first"))?.value,
+    "Student 1: no answers yet this week; level down 0.4 of a grade in 28 days.",
+  );
+  assert.equal(
+    sheet.facts.find((f) => f.what.startsWith("who practiced little"))?.value,
+    "No answers yet (2 students): Student 1 and Student 3.\nThe least of the others: Student 2 (30 problems in 30 minutes).",
   );
 });
