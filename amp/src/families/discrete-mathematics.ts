@@ -1,4 +1,4 @@
-import { discreteSenses } from "../content/discrete-glossary";
+import { discreteNoLink, discreteSenses } from "../content/discrete-glossary";
 import type { ContentFamily } from "./registry/types";
 import {
   discreteExample,
@@ -19,6 +19,7 @@ export const family = {
     const p = discreteExample(l.id);
     return chainLesson({
       senses: discreteSenses(l.id),
+      noLink: discreteNoLink(l.id),
       id: l.id,
       title: l.title,
       summary: l.opening,

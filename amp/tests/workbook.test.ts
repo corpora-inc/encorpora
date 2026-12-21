@@ -381,6 +381,23 @@ test("the challenge comes from the curated pool, which is printable", () => {
     }
 });
 
+test("workbook vocabulary distinguishes scores, votes and shares from unrelated meanings", () => {
+  for (const [template, unwanted] of [
+    ["dm-ballot-score", "point"],
+    ["dm-equal-cut", "point"],
+    ["dm-share-envy", "proportional-relationship"],
+    ["fd-pivotal", "weight"],
+    ["fd-runoff-change", "withdrawal"],
+    ["fd-supply-cost", "supply"],
+  ] as const) {
+    const lesson = lessons.find((l) => l.templateIds.includes(template))!;
+    const ids = cardWords(lesson).map((entry) => entry.id);
+    assert.ok(!ids.includes(unwanted), template);
+    if (template === "dm-share-envy")
+      assert.ok(ids.includes("proportional-share"));
+  }
+});
+
 test("the lesson card defines up to six glossary words its own text uses", () => {
   let carded = 0;
   for (const lesson of lessons) {

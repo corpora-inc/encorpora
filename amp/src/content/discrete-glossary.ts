@@ -91,3 +91,26 @@ export function discreteSenses(id: string): Record<string, string> {
   }
   return senses;
 }
+
+// The same words name unrelated concepts in other strands. A vote has
+// a weight without being heavy, and a candidate can withdraw without
+// taking money from an account. Apply these exclusions to print and play.
+const ordinaryForms: Record<string, string[]> = {
+  "dm-ballot-score": ["point", "points"],
+  "dm-equal-cut": ["point", "points"],
+  "dm-share-envy": ["point", "points", "proportional", "benchmark"],
+  "dm-edge-trails": ["line", "lines"],
+  "dm-vertex-degree": ["line", "lines"],
+  "fd-directed-links": ["point", "points"],
+  "fd-induction-step": ["point"],
+  "fd-pivotal": ["weight", "weights"],
+  "fd-repeated-deposit": ["point", "points"],
+  "fd-runoff-change": ["withdrawal", "withdrawals"],
+  "fd-separating-value": ["point"],
+  "fd-supply-cost": ["supply"],
+  "fd-translate-logic": ["points"],
+};
+
+export function discreteNoLink(id: string): string[] | undefined {
+  return ordinaryForms[id];
+}

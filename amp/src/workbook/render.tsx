@@ -1206,7 +1206,7 @@ body{margin:0}
 .wb--high .wb-plan li{border-top-width:2px}
 
 /* Section openers. */
-.wb-section-head{display:flex;align-items:center;gap:12px;margin:0.14in 0 0.06in;padding:0 0 6px;border-bottom:2px solid var(--section);break-after:avoid}
+.wb-section-head{display:flex;align-items:center;gap:12px;margin:0.14in 0 0.06in;padding:3px 0;border-bottom:2px solid var(--section);break-after:avoid}
 .wb-page-content>.wb-section-head:first-child{margin-top:0}
 .wb-section-number{flex:none;display:inline-grid;place-items:center;width:calc(var(--h-section) * 1.55);height:calc(var(--h-section) * 1.55);border-radius:var(--radius);background:var(--section);color:var(--color-on-primary);font-family:"WB Display",Georgia,serif;font-variation-settings:"SOFT" var(--soft);font-weight:700;font-size:calc(var(--h-section) * 0.85);line-height:1}
 .wb--early .wb-section-number{border-radius:50%}

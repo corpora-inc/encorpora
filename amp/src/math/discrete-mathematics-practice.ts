@@ -1,4 +1,4 @@
-import { discreteSenses } from "../content/discrete-glossary";
+import { discreteNoLink, discreteSenses } from "../content/discrete-glossary";
 import * as viz from "./discrete-visual";
 import type { Scene } from "./scene/spec";
 type Illustrated = Surface & { walkthrough: Scene };
@@ -813,6 +813,7 @@ export const templates: TemplateMetadata[] = Object.values(entries).map(
     title: e.title,
     description: e.goal,
     glossarySenses: discreteSenses(e.id),
+    glossaryNoLink: discreteNoLink(e.id),
     ...(e.id === "dm-spanning-cost" || e.id === "dm-project-slack"
       ? { version: 2, reprintsFrom: 1, previousSkillId: "network-optimization" }
       : { version: 1 }),

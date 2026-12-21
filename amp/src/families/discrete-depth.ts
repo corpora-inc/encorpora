@@ -1,4 +1,4 @@
-import { discreteSenses } from "../content/discrete-glossary";
+import { discreteNoLink, discreteSenses } from "../content/discrete-glossary";
 import { forest } from "../math/discrete-forest";
 import { chainLesson } from "../content/chain-lesson-kit";
 import { chainFamily, dispatch, numberSurface } from "../math/chain-kit";
@@ -44,6 +44,7 @@ const templates: TemplateMetadata[] = tasks.map((t) => ({
   title: t.title,
   description: t.goal,
   glossarySenses: discreteSenses(t.id),
+  glossaryNoLink: discreteNoLink(t.id),
   version: 1,
   gradeBand:
     t.skill === "paired-records"
@@ -104,6 +105,7 @@ export const family = {
     }, false);
     return chainLesson({
       senses: discreteSenses(t.id),
+      noLink: discreteNoLink(t.id),
       id: t.id,
       title: t.title,
       templateIds: [t.id],
