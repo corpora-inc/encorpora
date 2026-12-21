@@ -62,7 +62,9 @@ if (start && button && line) {
     button.setAttribute("aria-busy", "true");
     line.innerHTML = freeLine;
     player()
-      .then(({ openPlayer }) => openPlayer(id, button))
+      .then(({ openPlayer }) =>
+        openPlayer(id, button, start.querySelector("img")!.currentSrc),
+      )
       .catch((error: unknown) => {
         console.error(`${id} did not start`, error);
         line.textContent =

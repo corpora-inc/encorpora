@@ -203,8 +203,8 @@ test("the public arcade alone loads the shelf, and lists no game for the meter",
   const files = made();
   const env = { AMP_ARCADE_SHELF: files.directory };
   try {
-    assert.equal(await arcadeShelf(env, false, false), undefined);
-    assert.equal((await arcadeShelf(env, false, true))?.games.length, 2);
+    assert.equal(await arcadeShelf(env, undefined, false), undefined);
+    assert.equal((await arcadeShelf(env, undefined, true))?.games.length, 2);
   } finally {
     files.remove();
   }

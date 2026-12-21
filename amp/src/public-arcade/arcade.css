@@ -72,6 +72,21 @@ html:not([data-ask="off"]) .arcade-line-student {
 .library-main .arcade-tiles li + li {
   margin-top: 0;
 }
+/* Two to a line: a row of three would leave one alone. */
+@media (max-width: 599px) {
+  .library-main .arcade-tiles-row li:nth-child(n + 3) {
+    display: none;
+  }
+}
+.arcade-all {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-size);
+  margin-top: var(--space-3);
+}
+.library-main .arcade-try {
+  margin-top: var(--space-4);
+}
 .library .arcade-tile {
   display: grid;
   gap: var(--space-1);

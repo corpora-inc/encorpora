@@ -223,21 +223,47 @@ function Tile({ page, assets }: { page: ArcadePage; assets: ArcadeAssets }) {
   );
 }
 
-/** What AMP is, and what an account changes about playing, for the adult. */
+/** Whose games these are. What an account changes about playing is said at
+ * the ask (web/features/public-arcade/Ask.tsx), where the server's word on it
+ * is known. */
 function InAmp() {
   return (
     <section className="library-section">
-      <h2>More play, with math</h2>
+      <h2>Made by AMP</h2>
       <p>
-        AMP teaches math one problem at a time and picks the next one from
-        every answer. When a grown-up turns on rewards, right answers earn play
-        time for these games and pieces for an avatar.
+        These games are part of AMP, which teaches math one problem at a time
+        and picks the next one from every answer.
       </p>
-      <p>
+      <p className="arcade-try">
         <a className="library-button" href={TRY_PATH}>
           Try AMP free
         </a>
       </p>
+    </section>
+  );
+}
+
+/** A row of other games, then the way to them all. */
+function MoreGames({
+  title,
+  games,
+  assets,
+}: {
+  title: string;
+  games: readonly PublicGame[];
+  assets: ArcadeAssets;
+}) {
+  return (
+    <section className="library-section">
+      <h2>{title}</h2>
+      <ul className="arcade-tiles arcade-tiles-row">
+        {games.map((game) => (
+          <Tile key={game.id} page={gamePage(game)} assets={assets} />
+        ))}
+      </ul>
+      <a className="arcade-all" href={GAMES_PATH}>
+        All the games
+      </a>
     </section>
   );
 }
@@ -344,17 +370,7 @@ export function renderGame(game: PublicGame, assets: ArcadeAssets): string {
           ))}
         </dl>
       </section>
-      <section className="library-section">
-        <h2>More games</h2>
-        <ul className="arcade-tiles">
-          {next.map((other) => (
-            <Tile key={other.id} page={gamePage(other)} assets={assets} />
-          ))}
-        </ul>
-        <p>
-          <a href={GAMES_PATH}>All the games</a>
-        </p>
-      </section>
+      <MoreGames title="More games" games={next} assets={assets} />
       <GrownUps />
       <InAmp />
     </Document>,
@@ -392,17 +408,7 @@ export function renderAvatarMaker(assets: ArcadeAssets): string {
           turn it round.
         </p>
       </section>
-      <section className="library-section">
-        <h2>Games</h2>
-        <ul className="arcade-tiles">
-          {publicGames.slice(0, 3).map((game) => (
-            <Tile key={game.id} page={gamePage(game)} assets={assets} />
-          ))}
-        </ul>
-        <p>
-          <a href={GAMES_PATH}>All the games</a>
-        </p>
-      </section>
+      <MoreGames title="Games" games={publicGames.slice(0, 3)} assets={assets} />
       <GrownUps />
       <InAmp />
     </Document>,

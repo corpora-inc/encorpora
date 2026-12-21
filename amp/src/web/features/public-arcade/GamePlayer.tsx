@@ -24,6 +24,7 @@ import game from "../games/Game.module.css";
 import { useGameSound } from "../games/sound";
 import { Countdown } from "../market/Countdown";
 import { Ask, signedInHere } from "./Ask";
+import styles from "./PublicArcade.module.css";
 import { freeLeftNow, keepSave, keptSave, playedFree } from "./kept";
 
 /** Seconds with no touch before the game waits for one, as in a child's
@@ -73,11 +74,14 @@ type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
 export function GamePlayer({
   manifest,
   entry,
+  picture,
   earns,
   onClose,
 }: {
   manifest: GameManifest;
   entry: string;
+  /** The page's own picture of the game, under the ask when no game loads. */
+  picture: string;
   earns: boolean;
   onClose: () => void;
 }) {
@@ -268,6 +272,7 @@ export function GamePlayer({
         </div>
         <div className={game.stage}>
           <div ref={frame} className={game.frame} />
+          {spent ? <img className={styles.picture} src={picture} alt="" /> : null}
           {phase === "loading" && !spent ? (
             <div className={game.cover}>
               <Loading />

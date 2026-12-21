@@ -263,6 +263,7 @@ jobs:
           name: amp-rewards-${{ github.run_attempt }}
           path: |
             amp/artifacts/arcade/
+            amp/artifacts/public-arcade/
             amp/artifacts/avatar/
             amp/artifacts/practice-loop/
             amp/artifacts/rewards-adult/

@@ -54,7 +54,11 @@ export function Ask({
       : "Grown-ups: AMP teaches math one problem at a time. Starting is free.";
   const join = (
     <a
-      className={buttonClass(kind === "limit" ? "primary" : "secondary")}
+      className={
+        kind === "limit"
+          ? `${buttonClass("primary")} ${styles.join}`
+          : `${buttonClass("secondary")} ${styles.joinLater}`
+      }
       href={member ? "/" : "/sign-up"}
       data-arcade-join=""
       onClick={() => {

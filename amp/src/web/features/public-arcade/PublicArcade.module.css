@@ -6,7 +6,7 @@
 /* Fits a phone held sideways (a game's stage is about 300 px tall there). */
 .ask {
   box-sizing: border-box;
-  width: min(420px, calc(100% - 2 * var(--space-4)));
+  width: min(460px, calc(100% - 2 * var(--space-4)));
   max-height: calc(100% - 2 * var(--space-3));
   overflow-y: auto;
   padding: var(--space-5);
@@ -27,13 +27,32 @@
 }
 .ways {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
 .ways > * {
   box-sizing: border-box;
   width: 100%;
+}
+
+/* A page's own link color (library.css `.library a`) is for its text: a
+   button that is a link keeps the button's. */
+.ways .join {
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+.ways .joinLater {
+  color: var(--button-on-secondary);
+  text-decoration: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .name {
@@ -46,6 +65,8 @@
   --shell-bar: 0px;
   position: absolute;
   inset: 0;
+  /* Its pinned stage stays under an ask. */
+  z-index: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
   background: var(--color-surface);

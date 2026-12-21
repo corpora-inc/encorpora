@@ -33,7 +33,11 @@ async function shelf(): Promise<PublicShelf> {
 /** Opens a game, or the avatar maker, over the page. Resolves once it is
  * up; closing it (its ✕, or the browser's Back) gives the page back, with
  * focus where it was. */
-export async function openPlayer(id: string, opener: HTMLElement): Promise<void> {
+export async function openPlayer(
+  id: string,
+  opener: HTMLElement,
+  picture: string,
+): Promise<void> {
   const { games, earns } = await shelf();
   const close = () => history.back();
   let view: ReactNode;
@@ -53,6 +57,7 @@ export async function openPlayer(id: string, opener: HTMLElement): Promise<void>
       <GamePlayer
         manifest={found.parsed.manifest}
         entry={found.entry}
+        picture={picture}
         earns={earns}
         onClose={close}
       />
