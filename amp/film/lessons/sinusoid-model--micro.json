@@ -1,0 +1,430 @@
+{
+  "id": "sinusoid-model--micro",
+  "title": "Write a periodic model",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-15, -4, 14.5, 20],
+        "points": {
+          "C": [-8, 8],
+          "FL": [-10.6, 0], "FR": [-5.4, 0],
+          "GL": [-14.4, 0], "GR": [-1.8, 0],
+          "A": { "on": "rim", "deg": 90 },
+          "S1": { "on": "rim", "deg": 60 }, "S2": { "on": "rim", "deg": 30 }, "S3": { "on": "rim", "deg": 0 },
+          "S4": { "on": "rim", "deg": -30 }, "S5": { "on": "rim", "deg": -60 }, "S6": { "on": "rim", "deg": -90 },
+          "S7": { "on": "rim", "deg": -120 }, "S8": { "on": "rim", "deg": -150 }, "S9": { "on": "rim", "deg": 180 },
+          "S10": { "on": "rim", "deg": 150 }, "S11": { "on": "rim", "deg": 120 },
+          "Top": [-8, 14], "Next": [-2.804, 11], "Slice": [-6.75, 12.3],
+          "TopR": [13, 14], "Bot": [-8, 2], "BotR": [13, 2], "MidR": [13, 8],
+          "Y14": [0, 14], "Y8": [0, 8], "Y2": [0, 2],
+          "Pen": { "on": "wave", "x": 0 },
+          "Q": { "on": "wave", "x": 0 },
+          "QF": { "foot": "Q" },
+          "M12": [12, 8], "P12": [12, 14],
+          "AH": [-2.804, 8], "Half": [-2.804, 5], "HalfN": [-1.3, 6.5], "Sixty": [-5.5, 4.8], "Five": [1.95, 3.5],
+          "D0": [0, -1.7], "D12": [12, -1.7],
+          "XE": [13, 0], "YE": [0, 15.6],
+          "Eq": [-0.4, 18.6]
+        },
+        "parts": [
+          { "id": "ground", "seg": ["GL", "GR"], "ink": "muted", "w": 4, "start": true },
+          { "id": "legL", "seg": ["C", "FL"], "ink": "wood", "w": 6, "start": true },
+          { "id": "legR", "seg": ["C", "FR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "slice", "angle": ["S1", "C", "Top"], "r": 90, "fill": "gold-fill", "ink": "gold" },
+          { "id": "rim", "circle": "C", "r": 6, "fill": "none", "ink": "ink", "w": 5, "start": true },
+          { "id": "k1", "seg": ["C", "S1"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k2", "seg": ["C", "S2"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k3", "seg": ["C", "S3"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k4", "seg": ["C", "S4"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k5", "seg": ["C", "S5"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k6", "seg": ["C", "S6"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k7", "seg": ["C", "S7"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k8", "seg": ["C", "S8"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k9", "seg": ["C", "S9"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k10", "seg": ["C", "S10"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k11", "seg": ["C", "S11"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "armA", "seg": ["C", "A"], "ink": "accent", "w": 4, "start": true },
+          { "id": "axes", "axes": true, "step": 2, "every": 4, "ystep": 2, "yevery": 100, "xrange": [0, 13], "yrange": [0, 15], "size": "m", "ink": "muted", "start": true },
+          { "id": "tname", "label": "t", "at": "XE", "dir": "e", "size": "m", "ink": "muted", "start": true },
+          { "id": "hname", "label": "h(t)", "at": "YE", "dir": "e", "size": "m", "ink": "muted", "start": true },
+          { "id": "topline", "seg": ["Top", "TopR"], "ink": "muted", "w": 2, "dash": true },
+          { "id": "botline", "seg": ["Bot", "BotR"], "ink": "muted", "w": 2, "dash": true },
+          { "id": "midline", "seg": ["C", "MidR"], "ink": "blue", "w": 5 },
+          { "id": "n14", "label": "14", "at": "Y14", "dir": "w", "size": "m", "halo": true },
+          { "id": "n2", "label": "2", "at": "Y2", "dir": "w", "size": "m", "halo": true },
+          { "id": "n8", "label": "8", "at": "MidR", "dir": "e", "size": "l", "ink": "blue", "halo": true },
+          { "id": "wave", "plot": "6*cos(0.5235987755982988*x)+8", "from": 0, "to": 13, "upto": "Pen", "ink": "accent", "w": 6, "start": true },
+          { "id": "ampW", "seg": ["C", "Top"], "ink": "warm", "w": 8 },
+          { "id": "ampG", "seg": ["M12", "P12"], "ink": "warm", "w": 8 },
+          { "id": "ampWn", "label": "6", "at": "ampW", "dir": "w", "size": "l", "ink": "warm", "halo": true },
+          { "id": "ampGn", "label": "6", "at": "ampG", "dir": "e", "size": "l", "ink": "warm", "halo": true },
+          { "id": "turn12", "dim": ["D0", "D12"], "side": "s", "tex": "\\text{one turn: }12\\text{ min}", "ink": "gold" },
+          { "id": "sliceN", "label": "\\frac{\\pi}{6}", "at": "Slice", "dir": "c", "size": "s", "ink": "gold", "halo": true },
+          { "id": "sixty", "angle": ["Bot", "C", "Half"], "r": 70, "fill": "gold-fill", "ink": "gold" },
+          { "id": "sixtyN", "label": "60^\\circ", "at": "Sixty", "dir": "c", "size": "s", "ink": "gold", "halo": true },
+          { "id": "below", "seg": ["AH", "Half"], "ink": "warm", "w": 8 },
+          { "id": "belowN", "label": "3", "at": "HalfN", "dir": "c", "size": "m", "ink": "warm", "halo": true },
+          { "id": "hub", "dot": "C", "ink": "ink", "r": 10, "start": true },
+          { "id": "guide", "seg": ["A", "Pen"], "ink": "accent", "w": 3, "dash": true },
+          { "id": "pen", "dot": "Pen", "ink": "accent", "r": 13 },
+          { "id": "guideQ", "seg": ["A", "Q"], "ink": "accent", "w": 3, "dash": true },
+          { "id": "drop", "seg": ["Q", "QF"], "ink": "accent", "w": 4 },
+          { "id": "q", "dot": "Q", "ink": "accent", "r": 14 },
+          { "id": "qn", "label": "5\\text{ m}", "at": "Five", "dir": "c", "size": "m", "ink": "accent", "halo": true },
+          { "id": "cabin", "dot": "A", "ink": "accent", "r": 19, "start": true },
+          { "id": "E0", "label": "h(t)=\\square\\cos(\\square\\,t)+\\square", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E0a", "label": "h(t)=\\cw{\\square}\\cos(\\square\\,t)+\\square", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E0b", "label": "h(t)=\\cw{\\square}\\cos(\\cg{\\square}\\,t)+\\square", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E0c", "label": "h(t)=\\cw{\\square}\\cos(\\cg{\\square}\\,t)+\\cb{\\square}", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E1", "label": "h(t)=\\cw{\\square}\\cos(\\cg{\\square}\\,t)+\\cb{8}", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E2", "label": "h(t)=\\cw{6}\\cos(\\cg{\\square}\\,t)+\\cb{8}", "at": "Eq", "dir": "c", "size": "l" },
+          { "id": "E3", "label": "h(t)=\\cw{6}\\cos\\left(\\cg{\\tfrac{\\pi}{6}}\\,t\\right)+\\cb{8}", "at": "Eq", "dir": "c", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A Ferris wheel cabin starts at the top, fourteen meters up. Its lowest point is two meters, and one turn takes twelve minutes. Write a rule for *h* of *t*, its height after *t* minutes.",
+          "pause": 0.8,
+          "do": [
+            { "do": "problem", "text": "A cabin starts at the top, 14 m up. Lowest point: 2 m. One turn: 12 min. Write its height $h(t)$ after $t$ minutes." },
+            { "do": "highlight", "target": "cabin", "at": "cabin", "until": "lowest" },
+            { "do": "highlight", "target": ["rim", "wheel"], "at": "turn", "until": "Write" },
+            { "do": "draw", "target": "turn12", "at": "twelve" },
+            { "do": "draw", "target": "topline", "at": "fourteen" },
+            { "do": "show", "target": "n14", "at": "fourteen" },
+            { "do": "draw", "target": "botline", "at": "two" },
+            { "do": "show", "target": "n2", "at": "two" },
+            { "do": "highlight", "target": "hname", "at": "h", "until": "after" },
+            { "do": "highlight", "target": "tname", "at": "after" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Watch one turn. A level line carries the cabin's height across to a pen, and the pen draws a wave.",
+          "pause": 2.6,
+          "do": [
+            { "do": "show", "target": ["guide", "pen"] },
+            { "do": "glide", "point": "A", "at": "turn", "dur": 8, "deg": -270 },
+            { "do": "glide", "point": "Pen", "at": "turn", "dur": 8, "x": 12 },
+            { "do": "turn", "target": "wheel", "about": "C", "deg": -360, "at": "turn", "dur": 8 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The wave starts at its highest point. Cosine does too: cosine of zero is one, its greatest value. So our rule uses cosine.",
+          "pause": 0.4,
+          "do": [
+            { "do": "hide", "target": ["guide", "pen"] },
+            { "do": "show", "target": "q", "at": "highest" },
+            { "do": "highlight", "target": "q", "at": "highest", "until": "Cosine" },
+            { "do": "show", "target": "E0", "at": "Cosine" },
+            { "do": "highlight", "target": "E0", "at": "rule" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Three numbers are missing: how far the cabin swings, how quickly it repeats, and its middle height.",
+          "pause": 0.6,
+          "do": [
+            { "do": "hide", "target": "q" },
+            { "do": "hide", "target": "E0", "at": "far" },
+            { "do": "show", "target": "E0a", "at": "far" },
+            { "do": "hide", "target": "E0a", "at": "quickly" },
+            { "do": "show", "target": "E0b", "at": "quickly" },
+            { "do": "hide", "target": "E0b", "at": "middle" },
+            { "do": "show", "target": "E0c", "at": "middle" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Start with the middle. The level line halfway between the highest and lowest points is the midline. Fourteen plus two, divided by two, is eight. So the rule adds eight.",
+          "pause": 0.7,
+          "do": [
+            { "do": "highlight", "target": "hub", "at": "middle", "until": "halfway" },
+            { "do": "draw", "target": "midline", "at": "halfway", "dur": 1.4 },
+            { "do": "write", "tex": "\\text{midline: }(14+2)\\div2=\\cb{8}", "at": "Fourteen" },
+            { "do": "show", "target": "n8", "at": "eight" },
+            { "do": "hide", "target": "E0c", "at": "adds" },
+            { "do": "show", "target": "E1", "at": "adds" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The amplitude is the distance from the midline to the top. Fourteen minus eight is six, the radius of the wheel.",
+          "pause": 0.5,
+          "do": [
+            { "do": "draw", "target": ["ampW", "ampG"], "at": "distance" },
+            { "do": "highlight", "target": "n14", "at": "Fourteen", "until": "minus" },
+            { "do": "highlight", "target": "n8", "at": "eight", "until": "six" },
+            { "do": "show", "target": ["ampWn", "ampGn"], "at": "six" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You can also take half the distance from lowest to highest. Fourteen minus two, divided by two, is six. Six goes in front of cosine.",
+          "pause": 0.7,
+          "do": [
+            { "do": "highlight", "target": ["topline", "botline"], "at": "distance", "until": "Fourteen" },
+            { "do": "write", "tex": "\\text{amplitude: }(14-2)\\div2=\\cw{6}", "at": "Fourteen", "fresh": true },
+            { "do": "hide", "target": "E1", "at": "front" },
+            { "do": "show", "target": "E2", "at": "front" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the time. One turn takes twelve minutes. That is the period. In one period the wheel turns through two pi radians, and cosine draws one full wave.",
+          "pause": 1.6,
+          "do": [
+            { "do": "clear", "at": "twelve" },
+            { "do": "hide", "target": ["ampG", "ampGn"] },
+            { "do": "show", "target": ["q", "guideQ"] },
+            { "do": "write", "tex": "\\text{period: }12\\text{ min}", "at": "twelve" },
+            { "do": "highlight", "target": "turn12", "at": "twelve", "until": "wheel" },
+            { "do": "glide", "point": "A", "at": "wheel", "dur": 5, "deg": -630 },
+            { "do": "glide", "point": "Q", "at": "wheel", "dur": 5, "x": 12 },
+            { "do": "turn", "target": "wheel", "about": "C", "deg": -360, "at": "wheel", "dur": 5 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the number in front of *t*, times twelve, must equal two pi.",
+          "pause": 0.6,
+          "do": [
+            { "do": "hide", "target": ["q", "guideQ"] },
+            { "do": "write", "tex": "\\cg{\\square}\\cdot12=2\\pi", "at": "number", "fresh": true },
+            { "do": "highlight", "target": "E2", "at": "front", "until": "must" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide two pi by twelve: pi over six. The wheel turns that many radians each minute, one of these twelve slices. This number sets the frequency: how quickly the wave repeats.",
+          "pause": 0.8,
+          "do": [
+            { "do": "glide", "point": "Q", "at": "Divide", "dur": 0.4, "x": 0 },
+            { "do": "write", "tex": "\\cg{\\square}=2\\pi\\div12=\\cg{\\tfrac{\\pi}{6}}", "at": "Divide" },
+            { "do": "show", "target": ["slice", "sliceN"], "at": "turns" },
+            { "do": "hide", "target": "E2", "at": "sets" },
+            { "do": "show", "target": "E3", "at": "sets" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is the whole rule: *h* of *t* equals six cosine of pi over six *t*, plus eight.",
+          "pause": 2.6,
+          "do": [
+            { "do": "answer", "tex": "h(t)=\\cw{6}\\cos\\left(\\cg{\\tfrac{\\pi}{6}}t\\right)+\\cb{8}", "at": "rule" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now test it. Four minutes is a third of a turn. Will the cabin be above the hub, or below it?",
+          "pause": 2.4,
+          "do": [
+            { "do": "clear" },
+            { "do": "hide", "target": ["slice", "sliceN", "ampW", "ampWn"] },
+            { "do": "text", "text": "After 4 minutes, is the cabin above the hub or below it?" },
+            { "do": "highlight", "target": "turn12", "at": "third", "until": "Will" },
+            { "do": "highlight", "target": "hub", "at": "hub" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put four in for *t*. Pi over six, times four, is two pi over three.",
+          "pause": 1.2,
+          "do": [
+            { "do": "clear", "at": "four" },
+            { "do": "show", "target": ["q", "guideQ"] },
+            { "do": "write", "tex": "h(4)=6\\cos\\left(\\tfrac{\\pi}{6}\\cdot4\\right)+8", "at": "four" },
+            { "do": "glide", "point": "A", "at": "four", "dur": 3.2, "deg": -750 },
+            { "do": "glide", "point": "Q", "at": "four", "dur": 3.2, "x": 4 },
+            { "do": "turn", "target": "wheel", "about": "C", "deg": -120, "at": "four", "dur": 3.2 },
+            { "do": "write", "tex": "h(4)=6\\cos\\left(\\tfrac{2\\pi}{3}\\right)+8", "at": "two" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The arm has turned two pi over three, or one hundred twenty degrees. That leaves sixty degrees to straight down. Cosine of sixty degrees is one half. Below the hub, cosine is negative: negative one half.",
+          "pause": 0.8,
+          "do": [
+            { "do": "highlight", "target": "armA", "at": "arm", "until": "leaves" },
+            { "do": "show", "target": ["sixty", "sixtyN"], "at": "leaves" },
+            { "do": "draw", "target": "below", "at": "half" },
+            { "do": "highlight", "target": "below", "at": "Below", "until": "negative" },
+            { "do": "write", "tex": "h(4)=6\\left(-\\tfrac{1}{2}\\right)+8", "at": "negative", "nth": 2 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six times negative one half is negative three: three meters below the midline. Eight minus three is five meters. The wave agrees.",
+          "pause": 2.2,
+          "do": [
+            { "do": "show", "target": "belowN", "at": "three" },
+            { "do": "highlight", "target": ["midline", "n8"], "at": "midline", "until": "Eight" },
+            { "do": "answer", "tex": "h(4)=5\\text{ m}", "at": "five" },
+            { "do": "draw", "target": "drop", "at": "wave" },
+            { "do": "show", "target": "qn", "at": "five" },
+            { "do": "highlight", "target": "q", "at": "wave" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-15, -4, 14.5, 20],
+        "points": {
+          "C": [-8, 8],
+          "FL": [-10.6, 0], "FR": [-5.4, 0],
+          "GL": [-14.4, 0], "GR": [-1.8, 0],
+          "A": { "on": "rim", "deg": -90 },
+          "S1": { "on": "rim", "deg": 60 }, "S2": { "on": "rim", "deg": 30 }, "S3": { "on": "rim", "deg": 0 },
+          "S4": { "on": "rim", "deg": -30 }, "S5": { "on": "rim", "deg": -60 }, "S6": { "on": "rim", "deg": 90 },
+          "S7": { "on": "rim", "deg": -120 }, "S8": { "on": "rim", "deg": -150 }, "S9": { "on": "rim", "deg": 180 },
+          "S10": { "on": "rim", "deg": 150 }, "S11": { "on": "rim", "deg": 120 },
+          "Top": [-8, 14],
+          "TopR": [13, 14], "Bot": [-8, 2], "BotR": [13, 2], "MidR": [13, 8],
+          "Y14": [0, 14], "Y8": [0, 8], "Y2": [0, 2],
+          "Pen": { "on": "wave", "x": 0 },
+          "Start": [0, 2],
+          "M6": [12, 8], "P6": [12, 2],
+          "D0": [0, -1.7], "D12": [12, -1.7],
+          "XE": [13, 0], "YE": [0, 15.6],
+          "Eq": [-0.4, 18.6]
+        },
+        "parts": [
+          { "id": "ground", "seg": ["GL", "GR"], "ink": "muted", "w": 4, "start": true },
+          { "id": "legL", "seg": ["C", "FL"], "ink": "wood", "w": 6, "start": true },
+          { "id": "legR", "seg": ["C", "FR"], "ink": "wood", "w": 6, "start": true },
+          { "id": "rim", "circle": "C", "r": 6, "fill": "none", "ink": "ink", "w": 5, "start": true },
+          { "id": "k1", "seg": ["C", "S1"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k2", "seg": ["C", "S2"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k3", "seg": ["C", "S3"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k4", "seg": ["C", "S4"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k5", "seg": ["C", "S5"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k6", "seg": ["C", "S6"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k7", "seg": ["C", "S7"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k8", "seg": ["C", "S8"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k9", "seg": ["C", "S9"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k10", "seg": ["C", "S10"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "k11", "seg": ["C", "S11"], "group": "wheel", "ink": "muted", "w": 2, "start": true },
+          { "id": "armA", "seg": ["C", "A"], "ink": "accent", "w": 4, "start": true },
+          { "id": "axes", "axes": true, "step": 2, "every": 4, "ystep": 2, "yevery": 100, "xrange": [0, 13], "yrange": [0, 15], "size": "m", "ink": "muted", "start": true },
+          { "id": "tname", "label": "t", "at": "XE", "dir": "e", "size": "m", "ink": "muted", "start": true },
+          { "id": "hname", "label": "h(t)", "at": "YE", "dir": "e", "size": "m", "ink": "muted", "start": true },
+          { "id": "topline", "seg": ["Top", "TopR"], "ink": "muted", "w": 2, "dash": true, "start": true },
+          { "id": "botline", "seg": ["Bot", "BotR"], "ink": "muted", "w": 2, "dash": true, "start": true },
+          { "id": "midline", "seg": ["C", "MidR"], "ink": "blue", "w": 5, "start": true },
+          { "id": "n14", "label": "14", "at": "Y14", "dir": "w", "size": "m", "halo": true, "start": true },
+          { "id": "n2", "label": "2", "at": "Y2", "dir": "w", "size": "m", "halo": true, "start": true },
+          { "id": "n8", "label": "8", "at": "MidR", "dir": "e", "size": "l", "ink": "blue", "halo": true, "start": true },
+          { "id": "old", "plot": "6*cos(0.5235987755982988*x)+8", "from": 0, "to": 12, "ink": "muted", "w": 3, "start": true },
+          { "id": "flipW", "plot": "6*cos(0.5235987755982988*x)+8", "from": 0, "to": 12, "ink": "warm", "w": 6 },
+          { "id": "wave", "plot": "-6*cos(0.5235987755982988*x)+8", "from": 0, "to": 13, "upto": "Pen", "ink": "accent", "w": 6, "start": true },
+          { "id": "ampG", "seg": ["M6", "P6"], "ink": "warm", "w": 8 },
+          { "id": "ampGn", "label": "6", "at": "ampG", "dir": "e", "size": "l", "ink": "warm", "halo": true },
+          { "id": "turn12", "dim": ["D0", "D12"], "side": "s", "tex": "\\text{one turn: }12\\text{ min}", "ink": "gold", "start": true },
+          { "id": "hub", "dot": "C", "ink": "ink", "r": 10, "start": true },
+          { "id": "guide", "seg": ["A", "Pen"], "ink": "accent", "w": 3, "dash": true, "start": true },
+          { "id": "pen", "dot": "Pen", "ink": "accent", "r": 13, "start": true },
+          { "id": "startDot", "dot": "Start", "ink": "accent", "r": 14 },
+          { "id": "cabin", "dot": "A", "ink": "accent", "r": 19, "start": true },
+          { "id": "E3", "label": "h(t)=\\square\\,\\cw{6}\\cos\\left(\\cg{\\tfrac{\\pi}{6}}\\,t\\right)+\\cb{8}", "at": "Eq", "dir": "c", "size": "l", "start": true },
+          { "id": "E4", "label": "h(t)=\\cw{-6}\\cos\\left(\\cg{\\tfrac{\\pi}{6}}\\,t\\right)+\\cb{8}", "at": "Eq", "dir": "c", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "What if the cabin starts at the bottom instead? The midline, the amplitude, and the period are all the same. Only the start is different.",
+          "pause": 1.0,
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Same wheel, but the cabin starts at the bottom. Write $h(t)$." },
+            { "do": "highlight", "target": "cabin", "at": "cabin", "until": "midline" },
+            { "do": "glide", "point": "A", "at": "instead", "dur": 6.5, "deg": -450 },
+            { "do": "glide", "point": "Pen", "at": "instead", "dur": 6.5, "x": 12 },
+            { "do": "turn", "target": "wheel", "about": "C", "deg": -360, "at": "instead", "dur": 6.5 },
+            { "do": "highlight", "target": "midline", "at": "midline", "until": "amplitude" },
+            { "do": "show", "target": ["ampG", "ampGn"], "at": "amplitude" },
+            { "do": "highlight", "target": "turn12", "at": "period", "until": "Only" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At time zero, cosine is one. So positive six would start at the top, like the old gray wave.",
+          "pause": 0.6,
+          "do": [
+            { "do": "hide", "target": ["guide", "pen", "ampG", "ampGn"] },
+            { "do": "highlight", "target": "old", "at": "top" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can one minus sign turn it upside down? Negative six turns every distance above the midline into the same distance below. The old wave flips onto the new one.",
+          "pause": 1.8,
+          "do": [
+            { "do": "show", "target": "flipW", "at": "upside" },
+            { "do": "highlight", "target": "midline", "at": "midline", "until": "below" },
+            { "do": "flip", "target": "flipW", "over": ["C", "MidR"], "at": "flips", "dur": 2.4 }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the start is negative six plus eight. That is two meters: the bottom.",
+          "pause": 0.8,
+          "do": [
+            { "do": "hide", "target": "flipW" },
+            { "do": "write", "tex": "h(0)=\\cw{-6}(1)+\\cb{8}=2", "at": "negative", "fresh": true },
+            { "do": "show", "target": "startDot", "at": "two" },
+            { "do": "highlight", "target": ["startDot", "cabin"], "at": "bottom" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the rule is *h* of *t* equals negative six cosine of pi over six *t*, plus eight.",
+          "pause": 2.6,
+          "do": [
+            { "do": "hide", "target": "E3", "at": "negative" },
+            { "do": "show", "target": "E4", "at": "negative" },
+            { "do": "answer", "tex": "h(t)=\\cw{-6}\\cos\\left(\\cg{\\tfrac{\\pi}{6}}t\\right)+\\cb{8}", "at": "negative" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any wheel like this, read three numbers. The midline, *d*, is halfway between the highest and lowest points. The amplitude, *a*, is half the distance between them.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear", "at": "midline" },
+            { "do": "highlight", "target": "wave", "at": "wheel", "until": "midline" },
+            { "do": "write", "tex": "\\text{midline }\\cb{d}=\\tfrac{1}{2}(\\text{high}+\\text{low})", "at": "midline" },
+            { "do": "highlight", "target": "midline", "at": "midline", "until": "amplitude" },
+            { "do": "write", "tex": "\\text{amplitude }\\cw{a}=\\tfrac{1}{2}(\\text{high}-\\text{low})", "at": "amplitude", "fresh": true },
+            { "do": "draw", "target": "ampG", "at": "amplitude" },
+            { "do": "show", "target": "ampGn", "at": "amplitude" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The number in front of *t*, *b*, is two pi divided by the period, the time for one turn.",
+          "pause": 0.6,
+          "do": [
+            { "do": "write", "tex": "\\cg{b}=2\\pi\\div\\text{period}", "at": "number", "fresh": true },
+            { "do": "highlight", "target": "turn12", "at": "period" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "From the top, use positive cosine. From the bottom, use negative cosine.",
+          "pause": 3,
+          "do": [
+            { "do": "answer", "tex": "h(t)=\\pm\\cw{a}\\cos(\\cg{b}t)+\\cb{d}", "at": "top" },
+            { "do": "text", "text": "$+$ from the top, $-$ from the bottom", "at": "top" },
+            { "do": "highlight", "target": "old", "at": "top", "until": "From", "untilNth": 2 },
+            { "do": "highlight", "target": ["wave", "startDot"], "at": "bottom" }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4529 @@
+{
+  "id": "simulation-consistency-check--micro",
+  "title": "Is the result consistent with the model?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          2.9,
+          -2.4,
+          17.1,
+          12.4
+        ],
+        "points": {
+          "c1": [
+            4.8,
+            8.9
+          ],
+          "c2": [
+            7.4,
+            8.9
+          ],
+          "c3": [
+            10,
+            8.9
+          ],
+          "c4": [
+            12.6,
+            8.9
+          ],
+          "c5": [
+            15.2,
+            8.9
+          ],
+          "c6": [
+            4.8,
+            6.1
+          ],
+          "c7": [
+            7.4,
+            6.1
+          ],
+          "c8": [
+            10,
+            6.1
+          ],
+          "c9": [
+            12.6,
+            6.1
+          ],
+          "c10": [
+            15.2,
+            6.1
+          ],
+          "c11": [
+            4.8,
+            3.3
+          ],
+          "c12": [
+            7.4,
+            3.3
+          ],
+          "c13": [
+            10,
+            3.3
+          ],
+          "c14": [
+            12.6,
+            3.3
+          ],
+          "c15": [
+            15.2,
+            3.3
+          ],
+          "c16": [
+            4.8,
+            0.5
+          ],
+          "c17": [
+            7.4,
+            0.5
+          ],
+          "c18": [
+            10,
+            0.5
+          ],
+          "c19": [
+            12.6,
+            0.5
+          ],
+          "c20": [
+            15.2,
+            0.5
+          ],
+          "d1": [
+            5.2,
+            9.2
+          ],
+          "d2": [
+            7.6,
+            9.2
+          ],
+          "d3": [
+            10,
+            9.2
+          ],
+          "d4": [
+            12.4,
+            9.2
+          ],
+          "d5": [
+            14.8,
+            9.2
+          ],
+          "d6": [
+            5.2,
+            7
+          ],
+          "d7": [
+            7.6,
+            7
+          ],
+          "d8": [
+            10,
+            7
+          ],
+          "d9": [
+            12.4,
+            7
+          ],
+          "d10": [
+            14.8,
+            7
+          ],
+          "d11": [
+            5.2,
+            4.8
+          ],
+          "d12": [
+            7.6,
+            4.8
+          ],
+          "d13": [
+            10,
+            4.8
+          ],
+          "d14": [
+            12.4,
+            4.8
+          ],
+          "d15": [
+            14.8,
+            4.8
+          ],
+          "d16": [
+            5.2,
+            2.6
+          ],
+          "d17": [
+            7.6,
+            2.6
+          ],
+          "d18": [
+            10,
+            2.6
+          ],
+          "d19": [
+            12.4,
+            2.6
+          ],
+          "d20": [
+            14.8,
+            2.6
+          ],
+          "capA": [
+            10,
+            10.7
+          ],
+          "capB": [
+            10,
+            10.7
+          ],
+          "axName": [
+            10,
+            -1.95
+          ],
+          "p4": [
+            3.5,
+            0
+          ],
+          "p5": [
+            4.5,
+            0
+          ],
+          "p6": [
+            5.5,
+            0
+          ],
+          "p7": [
+            6.5,
+            0
+          ],
+          "p8": [
+            7.5,
+            0
+          ],
+          "p9": [
+            8.5,
+            0
+          ],
+          "p10": [
+            9.5,
+            0
+          ],
+          "p11": [
+            10.5,
+            0
+          ],
+          "p12": [
+            11.5,
+            0
+          ],
+          "p13": [
+            12.5,
+            0
+          ],
+          "p14": [
+            13.5,
+            0
+          ],
+          "p15": [
+            14.5,
+            0
+          ],
+          "p16": [
+            15.5,
+            0
+          ],
+          "p17": [
+            16.5,
+            0
+          ],
+          "s4": [
+            3.5,
+            0.5
+          ],
+          "u4": [
+            4.5,
+            0.5
+          ],
+          "s5": [
+            4.5,
+            0.5
+          ],
+          "u5": [
+            5.5,
+            0.5
+          ],
+          "s6": [
+            5.5,
+            2
+          ],
+          "u6": [
+            6.5,
+            2
+          ],
+          "s7": [
+            6.5,
+            2.5
+          ],
+          "u7": [
+            7.5,
+            2.5
+          ],
+          "s8": [
+            7.5,
+            7.5
+          ],
+          "u8": [
+            8.5,
+            7.5
+          ],
+          "s9": [
+            8.5,
+            7.5
+          ],
+          "u9": [
+            9.5,
+            7.5
+          ],
+          "s10": [
+            9.5,
+            9
+          ],
+          "u10": [
+            10.5,
+            9
+          ],
+          "s11": [
+            10.5,
+            8
+          ],
+          "u11": [
+            11.5,
+            8
+          ],
+          "s12": [
+            11.5,
+            6
+          ],
+          "u12": [
+            12.5,
+            6
+          ],
+          "s13": [
+            12.5,
+            3.5
+          ],
+          "u13": [
+            13.5,
+            3.5
+          ],
+          "s14": [
+            13.5,
+            2
+          ],
+          "u14": [
+            14.5,
+            2
+          ],
+          "s15": [
+            14.5,
+            0.5
+          ],
+          "u15": [
+            15.5,
+            0.5
+          ],
+          "s16": [
+            15.5,
+            0.5
+          ],
+          "u16": [
+            16.5,
+            0.5
+          ],
+          "w1": [
+            3.5,
+            9.7
+          ],
+          "w2": [
+            7.5,
+            9.7
+          ],
+          "w3": [
+            7.5,
+            10.7
+          ],
+          "w4": [
+            3.5,
+            10.7
+          ],
+          "m1": [
+            4.3,
+            9.7
+          ],
+          "n1": [
+            4.3,
+            10.7
+          ],
+          "m2": [
+            5.1,
+            9.7
+          ],
+          "n2": [
+            5.1,
+            10.7
+          ],
+          "m3": [
+            5.9,
+            9.7
+          ],
+          "n3": [
+            5.9,
+            10.7
+          ],
+          "m4": [
+            6.7,
+            9.7
+          ],
+          "n4": [
+            6.7,
+            10.7
+          ],
+          "rowEnd": [
+            14.2,
+            9.1
+          ],
+          "first": [
+            10.5,
+            7.75
+          ],
+          "firstLab": [
+            11.4,
+            7.5
+          ],
+          "l1": [
+            3.5,
+            4.5
+          ],
+          "l2": [
+            11.5,
+            4.5
+          ],
+          "l3": [
+            5.5,
+            6
+          ],
+          "l4": [
+            6.5,
+            6.5
+          ],
+          "l5": [
+            7.5,
+            7.5
+          ],
+          "l6": [
+            7.5,
+            8.5
+          ],
+          "l7": [
+            7.5,
+            10
+          ],
+          "l8": [
+            7.5,
+            11.5
+          ],
+          "l9": [
+            9.5,
+            12
+          ],
+          "l10": [
+            9.5,
+            12.3
+          ],
+          "q1": [
+            12.5,
+            0.5
+          ],
+          "q2": [
+            12.5,
+            1
+          ],
+          "q3": [
+            12.5,
+            1.5
+          ],
+          "q4": [
+            12.5,
+            2
+          ],
+          "q5": [
+            12.5,
+            2.5
+          ],
+          "q6": [
+            12.5,
+            3
+          ],
+          "q7": [
+            12.5,
+            3.5
+          ],
+          "q8": [
+            13.5,
+            0.5
+          ],
+          "q9": [
+            13.5,
+            1
+          ],
+          "q10": [
+            13.5,
+            1.5
+          ],
+          "q11": [
+            13.5,
+            2
+          ],
+          "q12": [
+            14.5,
+            0.5
+          ],
+          "q13": [
+            15.5,
+            0.5
+          ],
+          "k13": [
+            13,
+            3.5
+          ],
+          "k14": [
+            14,
+            2
+          ],
+          "k15": [
+            15,
+            0.5
+          ],
+          "k16": [
+            16,
+            0.5
+          ],
+          "ourDot": [
+            13,
+            10.4
+          ],
+          "bB": [
+            13,
+            5.3
+          ],
+          "rayB": [
+            16.8,
+            5.3
+          ],
+          "rayLab": [
+            14.9,
+            5.4
+          ],
+          "slotLab": [
+            3.4,
+            11.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "a1",
+            "circle": "c1",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a2",
+            "circle": "c2",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a3",
+            "circle": "c3",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a4",
+            "circle": "c4",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a5",
+            "circle": "c5",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a6",
+            "circle": "c6",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a7",
+            "circle": "c7",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a8",
+            "circle": "c8",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a9",
+            "circle": "c9",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a10",
+            "circle": "c10",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a11",
+            "circle": "c11",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a12",
+            "circle": "c12",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a13",
+            "circle": "c13",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a14",
+            "circle": "c14",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a15",
+            "circle": "c15",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a16",
+            "circle": "c16",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a17",
+            "circle": "c17",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a18",
+            "circle": "c18",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a19",
+            "circle": "c19",
+            "r": 1.15,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "a20",
+            "circle": "c20",
+            "r": 1.15,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at1",
+            "label": "\\text{H}",
+            "at": "c1",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at2",
+            "label": "\\text{H}",
+            "at": "c2",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at3",
+            "label": "\\text{T}",
+            "at": "c3",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at4",
+            "label": "\\text{H}",
+            "at": "c4",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at5",
+            "label": "\\text{H}",
+            "at": "c5",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at6",
+            "label": "\\text{T}",
+            "at": "c6",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at7",
+            "label": "\\text{H}",
+            "at": "c7",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at8",
+            "label": "\\text{H}",
+            "at": "c8",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at9",
+            "label": "\\text{H}",
+            "at": "c9",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at10",
+            "label": "\\text{T}",
+            "at": "c10",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at11",
+            "label": "\\text{H}",
+            "at": "c11",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at12",
+            "label": "\\text{T}",
+            "at": "c12",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at13",
+            "label": "\\text{H}",
+            "at": "c13",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at14",
+            "label": "\\text{H}",
+            "at": "c14",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at15",
+            "label": "\\text{T}",
+            "at": "c15",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at16",
+            "label": "\\text{H}",
+            "at": "c16",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at17",
+            "label": "\\text{T}",
+            "at": "c17",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at18",
+            "label": "\\text{H}",
+            "at": "c18",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at19",
+            "label": "\\text{H}",
+            "at": "c19",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "at20",
+            "label": "\\text{T}",
+            "at": "c20",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "capObs",
+            "label": "\\text{The real coin: 13 heads in 20 tosses}",
+            "at": "capA",
+            "dir": "n",
+            "size": "m",
+            "group": "coinsA",
+            "start": true
+          },
+          {
+            "id": "f4",
+            "poly": [
+              "p4",
+              "p5",
+              "u4",
+              "s4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f5",
+            "poly": [
+              "p5",
+              "p6",
+              "u5",
+              "s5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f6",
+            "poly": [
+              "p6",
+              "p7",
+              "u6",
+              "s6"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f7",
+            "poly": [
+              "p7",
+              "p8",
+              "u7",
+              "s7"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f8",
+            "poly": [
+              "p8",
+              "p9",
+              "u8",
+              "s8"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f9",
+            "poly": [
+              "p9",
+              "p10",
+              "u9",
+              "s9"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f10",
+            "poly": [
+              "p10",
+              "p11",
+              "u10",
+              "s10"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f11",
+            "poly": [
+              "p11",
+              "p12",
+              "u11",
+              "s11"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f12",
+            "poly": [
+              "p12",
+              "p13",
+              "u12",
+              "s12"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f13",
+            "poly": [
+              "p13",
+              "p14",
+              "u13",
+              "s13"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f14",
+            "poly": [
+              "p14",
+              "p15",
+              "u14",
+              "s14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f15",
+            "poly": [
+              "p15",
+              "p16",
+              "u15",
+              "s15"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "f16",
+            "poly": [
+              "p16",
+              "p17",
+              "u16",
+              "s16"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "group": "bars"
+          },
+          {
+            "id": "z13",
+            "poly": [
+              "p13",
+              "p14",
+              "u13",
+              "s13"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "z14",
+            "poly": [
+              "p14",
+              "p15",
+              "u14",
+              "s14"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "zFar"
+          },
+          {
+            "id": "z15",
+            "poly": [
+              "p15",
+              "p16",
+              "u15",
+              "s15"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "zFar"
+          },
+          {
+            "id": "z16",
+            "poly": [
+              "p16",
+              "p17",
+              "u16",
+              "s16"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "zFar"
+          },
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              3.4,
+              16.6
+            ],
+            "size": "m",
+            "ink": "ink",
+            "group": "axisAll"
+          },
+          {
+            "id": "axTitle",
+            "label": "\\text{heads in 20 tosses}",
+            "at": "axName",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "group": "axisAll"
+          },
+          {
+            "id": "r1",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "l1",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r2",
+            "grid": [
+              5,
+              1
+            ],
+            "at": "l2",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r3",
+            "grid": [
+              9,
+              3
+            ],
+            "at": "l3",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r4",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "l4",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r5",
+            "grid": [
+              6,
+              2
+            ],
+            "at": "l5",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r6",
+            "grid": [
+              5,
+              2
+            ],
+            "at": "l6",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r7",
+            "grid": [
+              5,
+              3
+            ],
+            "at": "l7",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r8",
+            "grid": [
+              4,
+              3
+            ],
+            "at": "l8",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r9",
+            "grid": [
+              2,
+              1
+            ],
+            "at": "l9",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "r10",
+            "grid": [
+              1,
+              2
+            ],
+            "at": "l10",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5,
+            "group": "layers"
+          },
+          {
+            "id": "firstTile",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "first",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2.5
+          },
+          {
+            "id": "firstName",
+            "label": "\\text{11 heads}",
+            "at": "firstLab",
+            "dir": "e",
+            "far": 0.3,
+            "size": "m",
+            "ink": "blue"
+          },
+          {
+            "id": "ra",
+            "counters": "r1",
+            "n": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "rb",
+            "counters": "r2",
+            "n": 1,
+            "ink": "blue"
+          },
+          {
+            "id": "rbT",
+            "counters": "r2",
+            "n": 4,
+            "from": 2,
+            "ink": "blue"
+          },
+          {
+            "id": "rc",
+            "counters": "r3",
+            "n": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "rcT",
+            "counters": "r3",
+            "n": 2,
+            "from": 8,
+            "ink": "blue"
+          },
+          {
+            "id": "rd",
+            "counters": "r3",
+            "n": 7,
+            "from": 10,
+            "ink": "blue"
+          },
+          {
+            "id": "rdT",
+            "counters": "r3",
+            "n": 2,
+            "from": 17,
+            "ink": "blue"
+          },
+          {
+            "id": "re",
+            "counters": "r3",
+            "n": 7,
+            "from": 19,
+            "ink": "blue"
+          },
+          {
+            "id": "reT",
+            "counters": "r3",
+            "n": 2,
+            "from": 26,
+            "ink": "blue"
+          },
+          {
+            "id": "rf",
+            "counters": "r4",
+            "n": 6,
+            "ink": "blue"
+          },
+          {
+            "id": "rfT",
+            "counters": "r4",
+            "n": 1,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "rg",
+            "counters": "r5",
+            "n": 5,
+            "ink": "blue"
+          },
+          {
+            "id": "rgT",
+            "counters": "r5",
+            "n": 1,
+            "from": 6,
+            "ink": "blue"
+          },
+          {
+            "id": "rh",
+            "counters": "r5",
+            "n": 5,
+            "from": 7,
+            "ink": "blue"
+          },
+          {
+            "id": "rhT",
+            "counters": "r5",
+            "n": 1,
+            "from": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "ri",
+            "counters": "r6",
+            "n": 10,
+            "ink": "blue"
+          },
+          {
+            "id": "rj",
+            "counters": "r7",
+            "n": 15,
+            "ink": "blue"
+          },
+          {
+            "id": "rk",
+            "counters": "r8",
+            "n": 12,
+            "ink": "blue"
+          },
+          {
+            "id": "rl",
+            "counters": "r9",
+            "n": 2,
+            "ink": "blue"
+          },
+          {
+            "id": "rm",
+            "counters": "r10",
+            "n": 2,
+            "ink": "blue"
+          },
+          {
+            "id": "rn",
+            "counters": "firstTile",
+            "n": 1,
+            "ink": "blue"
+          },
+          {
+            "id": "slotBox",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "group": "slots"
+          },
+          {
+            "id": "cut1",
+            "seg": [
+              "m1",
+              "n1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "m2",
+              "n2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut3",
+            "seg": [
+              "m3",
+              "n3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut4",
+            "seg": [
+              "m4",
+              "n4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "slotName",
+            "label": "\\text{cutoff: 5 of 100 sets}",
+            "at": "slotLab",
+            "dir": "e",
+            "far": 0,
+            "size": "m"
+          },
+          {
+            "id": "ya",
+            "counters": "t1",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yb",
+            "counters": "t2",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yc",
+            "counters": "t3",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yd",
+            "counters": "t4",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "ye",
+            "counters": "t5",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yf",
+            "counters": "t6",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yg",
+            "counters": "t7",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yh",
+            "counters": "t8",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yi",
+            "counters": "t9",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yj",
+            "counters": "t10",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yk",
+            "counters": "t11",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yl",
+            "counters": "t12",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "ym",
+            "counters": "t13",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "rowName",
+            "label": "\\text{13 of 100 sets}",
+            "at": "rowEnd",
+            "dir": "c",
+            "size": "m",
+            "ink": "gold"
+          },
+          {
+            "id": "t1",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q1",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t2",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q2",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t3",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q3",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q4",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q5",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t6",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q6",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t7",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q7",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t8",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q8",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t9",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q9",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t10",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q10",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t11",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q11",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t12",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q12",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "t13",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "q13",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "group": "gold"
+          },
+          {
+            "id": "v13",
+            "label": "7",
+            "at": "k13",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold",
+            "group": "tally"
+          },
+          {
+            "id": "v14",
+            "label": "4",
+            "at": "k14",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold",
+            "group": "tally"
+          },
+          {
+            "id": "v15",
+            "label": "1",
+            "at": "k15",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold",
+            "group": "tally"
+          },
+          {
+            "id": "v16",
+            "label": "1",
+            "at": "k16",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold",
+            "group": "tally"
+          },
+          {
+            "id": "ourBall",
+            "dot": "ourDot",
+            "ink": "warm",
+            "r": 20,
+            "group": "ours"
+          },
+          {
+            "id": "ourName",
+            "label": "\\text{real: 13}",
+            "at": "ourDot",
+            "dir": "e",
+            "far": 0.6,
+            "size": "m",
+            "flies": true,
+            "ink": "warm",
+            "group": "ours"
+          },
+          {
+            "id": "edge",
+            "dot": "bB",
+            "ink": "gold",
+            "r": 11,
+            "group": "range"
+          },
+          {
+            "id": "beyond",
+            "vector": [
+              "bB",
+              "rayB"
+            ],
+            "ink": "gold",
+            "w": 5,
+            "group": "range"
+          },
+          {
+            "id": "beyondName",
+            "label": "\\text{13 or more}",
+            "at": "rayLab",
+            "dir": "n",
+            "size": "m",
+            "ink": "gold",
+            "group": "range"
+          },
+          {
+            "id": "e1",
+            "circle": "d1",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s1"
+          },
+          {
+            "id": "e2",
+            "circle": "d2",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s1"
+          },
+          {
+            "id": "e3",
+            "circle": "d3",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s1"
+          },
+          {
+            "id": "e4",
+            "circle": "d4",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s1"
+          },
+          {
+            "id": "e5",
+            "circle": "d5",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s1"
+          },
+          {
+            "id": "e6",
+            "circle": "d6",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s2"
+          },
+          {
+            "id": "e7",
+            "circle": "d7",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s2"
+          },
+          {
+            "id": "e8",
+            "circle": "d8",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s2"
+          },
+          {
+            "id": "e9",
+            "circle": "d9",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s2"
+          },
+          {
+            "id": "e10",
+            "circle": "d10",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s2"
+          },
+          {
+            "id": "e11",
+            "circle": "d11",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s3"
+          },
+          {
+            "id": "e12",
+            "circle": "d12",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s3"
+          },
+          {
+            "id": "e13",
+            "circle": "d13",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s3"
+          },
+          {
+            "id": "e14",
+            "circle": "d14",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s3"
+          },
+          {
+            "id": "e15",
+            "circle": "d15",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s3"
+          },
+          {
+            "id": "e16",
+            "circle": "d16",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s4"
+          },
+          {
+            "id": "e17",
+            "circle": "d17",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s4"
+          },
+          {
+            "id": "e18",
+            "circle": "d18",
+            "r": 0.95,
+            "fill": "paper",
+            "ink": "muted",
+            "group": "s4"
+          },
+          {
+            "id": "e19",
+            "circle": "d19",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s4"
+          },
+          {
+            "id": "e20",
+            "circle": "d20",
+            "r": 0.95,
+            "fill": "warm-fill",
+            "ink": "warm",
+            "group": "s4"
+          },
+          {
+            "id": "et1",
+            "label": "\\text{T}",
+            "at": "d1",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s1"
+          },
+          {
+            "id": "et2",
+            "label": "\\text{H}",
+            "at": "d2",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s1"
+          },
+          {
+            "id": "et3",
+            "label": "\\text{H}",
+            "at": "d3",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s1"
+          },
+          {
+            "id": "et4",
+            "label": "\\text{T}",
+            "at": "d4",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s1"
+          },
+          {
+            "id": "et5",
+            "label": "\\text{H}",
+            "at": "d5",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s1"
+          },
+          {
+            "id": "et6",
+            "label": "\\text{T}",
+            "at": "d6",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s2"
+          },
+          {
+            "id": "et7",
+            "label": "\\text{T}",
+            "at": "d7",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s2"
+          },
+          {
+            "id": "et8",
+            "label": "\\text{H}",
+            "at": "d8",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s2"
+          },
+          {
+            "id": "et9",
+            "label": "\\text{H}",
+            "at": "d9",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s2"
+          },
+          {
+            "id": "et10",
+            "label": "\\text{T}",
+            "at": "d10",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s2"
+          },
+          {
+            "id": "et11",
+            "label": "\\text{H}",
+            "at": "d11",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s3"
+          },
+          {
+            "id": "et12",
+            "label": "\\text{T}",
+            "at": "d12",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s3"
+          },
+          {
+            "id": "et13",
+            "label": "\\text{H}",
+            "at": "d13",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s3"
+          },
+          {
+            "id": "et14",
+            "label": "\\text{T}",
+            "at": "d14",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s3"
+          },
+          {
+            "id": "et15",
+            "label": "\\text{T}",
+            "at": "d15",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s3"
+          },
+          {
+            "id": "et16",
+            "label": "\\text{H}",
+            "at": "d16",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s4"
+          },
+          {
+            "id": "et17",
+            "label": "\\text{H}",
+            "at": "d17",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s4"
+          },
+          {
+            "id": "et18",
+            "label": "\\text{T}",
+            "at": "d18",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s4"
+          },
+          {
+            "id": "et19",
+            "label": "\\text{H}",
+            "at": "d19",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s4"
+          },
+          {
+            "id": "et20",
+            "label": "\\text{H}",
+            "at": "d20",
+            "dir": "c",
+            "size": "l",
+            "ink": "ink",
+            "flies": true,
+            "group": "s4"
+          },
+          {
+            "id": "capSim",
+            "label": "\\text{One simulated set of 20 tosses}",
+            "at": "capB",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A coin maker says this coin is fair. But in 20 tosses, it lands heads 13 times. Does the coin favor heads, or could a fair coin easily do this?",
+          "pause": 1,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Claim: a coin lands heads with probability 1/2. In 20 tosses, it lands heads 13 times. Does it favor heads, or could a fair coin easily do this?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "a4",
+                "a5",
+                "a7",
+                "a8",
+                "a9",
+                "a11",
+                "a13",
+                "a14",
+                "a16",
+                "a18",
+                "a19"
+              ],
+              "at": "lands",
+              "until": "Does"
+            },
+            {
+              "do": "highlight",
+              "target": "capObs",
+              "at": "Does"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The claim, a one half chance of heads, is called the model. A result is consistent with the model if the model could easily produce it, so it is not rare.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "13 heads in 20 tosses: could a fair coin easily do this?"
+            },
+            {
+              "do": "term",
+              "word": "Model",
+              "meaning": "heads has probability 1/2",
+              "at": "chance"
+            },
+            {
+              "do": "highlight",
+              "target": "capObs",
+              "at": "result",
+              "until": "easily"
+            },
+            {
+              "do": "term",
+              "word": "Consistent",
+              "meaning": "not rare for the model",
+              "at": "consistent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "a1",
+                "a2",
+                "a4",
+                "a5",
+                "a7",
+                "a8",
+                "a9",
+                "a11",
+                "a13",
+                "a14",
+                "a16",
+                "a18",
+                "a19"
+              ],
+              "at": "easily"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test that with a simulation: a computer acts out the model. Twenty fair tosses make one simulated set. This one has 11 heads.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "coinsA",
+              "at": "simulation"
+            },
+            {
+              "do": "show",
+              "target": "capSim",
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": "s1",
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": "s2",
+              "at": "fair"
+            },
+            {
+              "do": "show",
+              "target": "s3",
+              "at": "tosses"
+            },
+            {
+              "do": "show",
+              "target": "s4",
+              "at": "make"
+            },
+            {
+              "do": "show",
+              "target": "axisAll",
+              "at": "This"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e2",
+                "e3",
+                "e5",
+                "e8",
+                "e9",
+                "e11",
+                "e13",
+                "e16",
+                "e17",
+                "e19",
+                "e20"
+              ],
+              "at": "11"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fold that whole set into one dot, and drop it above 11.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "capSim",
+                "et1",
+                "et2",
+                "et3",
+                "et4",
+                "et5",
+                "et6",
+                "et7",
+                "et8",
+                "et9",
+                "et10",
+                "et11",
+                "et12",
+                "et13",
+                "et14",
+                "et15",
+                "et16",
+                "et17",
+                "et18",
+                "et19",
+                "et20"
+              ]
+            },
+            {
+              "do": "move",
+              "dur": 1,
+              "points": {
+                "d1": [
+                  11,
+                  7.5
+                ],
+                "d2": [
+                  11,
+                  7.5
+                ],
+                "d3": [
+                  11,
+                  7.5
+                ],
+                "d4": [
+                  11,
+                  7.5
+                ],
+                "d5": [
+                  11,
+                  7.5
+                ],
+                "d6": [
+                  11,
+                  7.5
+                ],
+                "d7": [
+                  11,
+                  7.5
+                ],
+                "d8": [
+                  11,
+                  7.5
+                ],
+                "d9": [
+                  11,
+                  7.5
+                ],
+                "d10": [
+                  11,
+                  7.5
+                ],
+                "d11": [
+                  11,
+                  7.5
+                ],
+                "d12": [
+                  11,
+                  7.5
+                ],
+                "d13": [
+                  11,
+                  7.5
+                ],
+                "d14": [
+                  11,
+                  7.5
+                ],
+                "d15": [
+                  11,
+                  7.5
+                ],
+                "d16": [
+                  11,
+                  7.5
+                ],
+                "d17": [
+                  11,
+                  7.5
+                ],
+                "d18": [
+                  11,
+                  7.5
+                ],
+                "d19": [
+                  11,
+                  7.5
+                ],
+                "d20": [
+                  11,
+                  7.5
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": [
+                "rn",
+                "firstName"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s1",
+                "s2",
+                "s3",
+                "s4"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "move",
+              "points": {
+                "first": [
+                  10.5,
+                  0.5
+                ],
+                "firstLab": [
+                  11.4,
+                  0.8
+                ]
+              },
+              "at": "drop"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now do that 100 times. One hundred sets, one hundred dots. Each bar's height counts its sets. A fair coin usually gives about 10 heads, but look how far it can wander, by chance alone.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "hide",
+              "target": "firstName"
+            },
+            {
+              "do": "show",
+              "target": [
+                "ra",
+                "rb",
+                "rbT"
+              ],
+              "at": "do"
+            },
+            {
+              "do": "move",
+              "dur": 0.8,
+              "points": {
+                "l1": [
+                  3.5,
+                  0.5
+                ],
+                "l2": [
+                  11.5,
+                  0.5
+                ]
+              },
+              "at": "do"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rc",
+                "rcT",
+                "rd",
+                "rdT",
+                "re",
+                "reT"
+              ],
+              "at": "that"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l3": [
+                  5.5,
+                  2
+                ]
+              },
+              "at": "that"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rf",
+                "rfT"
+              ],
+              "at": "100"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l4": [
+                  6.5,
+                  2.5
+                ]
+              },
+              "at": "100"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rg",
+                "rgT",
+                "rh",
+                "rhT"
+              ],
+              "at": "times"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l5": [
+                  7.5,
+                  3.5
+                ]
+              },
+              "at": "times"
+            },
+            {
+              "do": "show",
+              "target": "ri",
+              "at": "One"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l6": [
+                  7.5,
+                  4.5
+                ]
+              },
+              "at": "One"
+            },
+            {
+              "do": "show",
+              "target": "rj",
+              "at": "hundred"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l7": [
+                  7.5,
+                  6
+                ]
+              },
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "rk",
+              "at": "sets"
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l8": [
+                  7.5,
+                  7.5
+                ]
+              },
+              "at": "sets"
+            },
+            {
+              "do": "show",
+              "target": "rl",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l9": [
+                  9.5,
+                  8
+                ]
+              },
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "rm",
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "dur": 0.9,
+              "points": {
+                "l10": [
+                  9.5,
+                  9
+                ]
+              },
+              "at": "hundred",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "bars",
+              "at": "bar's"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f9",
+                "f10",
+                "f11"
+              ],
+              "at": "usually",
+              "until": "look"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f4",
+                "f5",
+                "f15",
+                "f16"
+              ],
+              "at": "look"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now drop in our real coin: 13. Is it in the crowd, or out at the edge? To measure that, count the sets at least as extreme as ours. We suspect too many heads, so that means 13 or more.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "ours",
+              "at": "drop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "ourDot": [
+                  13,
+                  4.05
+                ]
+              },
+              "at": "coin",
+              "dur": 1.1
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f9",
+                "f10",
+                "f11"
+              ],
+              "at": "crowd",
+              "until": "edge"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f4",
+                "f5",
+                "f15",
+                "f16"
+              ],
+              "at": "edge",
+              "until": "To"
+            },
+            {
+              "do": "hide",
+              "target": "ours",
+              "at": "suspect"
+            },
+            {
+              "do": "clear",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "At least as extreme: 13 or more",
+              "at": "means"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z13",
+                "ya",
+                "yb",
+                "yc",
+                "yd",
+                "ye",
+                "yf",
+                "yg"
+              ],
+              "at": "13",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "edge",
+              "at": "means"
+            },
+            {
+              "do": "draw",
+              "target": "beyond",
+              "at": "means"
+            },
+            {
+              "do": "show",
+              "target": "beyondName",
+              "at": "13",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "zFar",
+                "yh",
+                "yi",
+                "yj",
+                "yk",
+                "yl",
+                "ym"
+              ],
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count those sets. Seven, and four, and one, and one. That is 13 of the 100 sets: 13 percent.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "range",
+                "rbT",
+                "rcT",
+                "rdT",
+                "reT",
+                "rfT",
+                "rgT",
+                "rhT"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "v13",
+              "at": "Seven"
+            },
+            {
+              "do": "show",
+              "target": "v14",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "v15",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "v16",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{7+4+1+1}{100}=13\\%",
+              "at": "100"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that rare? Take a cutoff of 5 percent. If fewer than 5 in every 100 sets are this extreme, that is rare: evidence against the model. Line up the sets we counted. They run far past 5 sets.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "slots",
+                "slotName"
+              ],
+              "at": "cutoff"
+            },
+            {
+              "do": "highlight",
+              "target": "slotBox",
+              "at": "fewer",
+              "until": "extreme"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z13",
+                "z14",
+                "z15",
+                "z16"
+              ],
+              "at": "extreme",
+              "until": "Line"
+            },
+            {
+              "do": "move",
+              "dur": 1.8,
+              "at": "Line",
+              "points": {
+                "q1": [
+                  3.4,
+                  10.45
+                ],
+                "q2": [
+                  4.2,
+                  10.45
+                ],
+                "q3": [
+                  5,
+                  10.45
+                ],
+                "q4": [
+                  5.8,
+                  10.45
+                ],
+                "q5": [
+                  6.6,
+                  10.45
+                ],
+                "q6": [
+                  7.4,
+                  10.45
+                ],
+                "q7": [
+                  8.2,
+                  10.45
+                ],
+                "q8": [
+                  9,
+                  10.45
+                ],
+                "q9": [
+                  9.8,
+                  10.45
+                ],
+                "q10": [
+                  10.6,
+                  10.45
+                ],
+                "q11": [
+                  11.4,
+                  10.45
+                ],
+                "q12": [
+                  12.2,
+                  10.45
+                ],
+                "q13": [
+                  13,
+                  10.45
+                ]
+              }
+            },
+            {
+              "do": "show",
+              "target": "rowName",
+              "at": "far"
+            },
+            {
+              "do": "write",
+              "tex": "13\\% > 5\\%",
+              "fresh": true,
+              "at": "past"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So 13 heads is consistent with the model. That does not prove the coin is fair. It means a fair coin does this often enough that we cannot rule it out.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{consistent with the model}",
+              "at": "consistent"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ya",
+                "yb",
+                "yc",
+                "yd",
+                "ye",
+                "yf",
+                "yg",
+                "yh",
+                "yi",
+                "yj",
+                "yk",
+                "yl",
+                "ym"
+              ],
+              "at": "means"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          2.9,
+          -2.4,
+          17.1,
+          12.4
+        ],
+        "points": {
+          "axName": [
+            10,
+            -1.95
+          ],
+          "p4": [
+            3.5,
+            0
+          ],
+          "p5": [
+            4.5,
+            0
+          ],
+          "p6": [
+            5.5,
+            0
+          ],
+          "p7": [
+            6.5,
+            0
+          ],
+          "p8": [
+            7.5,
+            0
+          ],
+          "p9": [
+            8.5,
+            0
+          ],
+          "p10": [
+            9.5,
+            0
+          ],
+          "p11": [
+            10.5,
+            0
+          ],
+          "p12": [
+            11.5,
+            0
+          ],
+          "p13": [
+            12.5,
+            0
+          ],
+          "p14": [
+            13.5,
+            0
+          ],
+          "p15": [
+            14.5,
+            0
+          ],
+          "p16": [
+            15.5,
+            0
+          ],
+          "p17": [
+            16.5,
+            0
+          ],
+          "s4": [
+            3.5,
+            0.5
+          ],
+          "u4": [
+            4.5,
+            0.5
+          ],
+          "s5": [
+            4.5,
+            0.5
+          ],
+          "u5": [
+            5.5,
+            0.5
+          ],
+          "s6": [
+            5.5,
+            2
+          ],
+          "u6": [
+            6.5,
+            2
+          ],
+          "s7": [
+            6.5,
+            2.5
+          ],
+          "u7": [
+            7.5,
+            2.5
+          ],
+          "s8": [
+            7.5,
+            7.5
+          ],
+          "u8": [
+            8.5,
+            7.5
+          ],
+          "s9": [
+            8.5,
+            7.5
+          ],
+          "u9": [
+            9.5,
+            7.5
+          ],
+          "s10": [
+            9.5,
+            9
+          ],
+          "u10": [
+            10.5,
+            9
+          ],
+          "s11": [
+            10.5,
+            8
+          ],
+          "u11": [
+            11.5,
+            8
+          ],
+          "s12": [
+            11.5,
+            6
+          ],
+          "u12": [
+            12.5,
+            6
+          ],
+          "s13": [
+            12.5,
+            3.5
+          ],
+          "u13": [
+            13.5,
+            3.5
+          ],
+          "s14": [
+            13.5,
+            2
+          ],
+          "u14": [
+            14.5,
+            2
+          ],
+          "s15": [
+            14.5,
+            0.5
+          ],
+          "u15": [
+            15.5,
+            0.5
+          ],
+          "s16": [
+            15.5,
+            0.5
+          ],
+          "u16": [
+            16.5,
+            0.5
+          ],
+          "w1": [
+            3.5,
+            9.7
+          ],
+          "w2": [
+            7.5,
+            9.7
+          ],
+          "w3": [
+            7.5,
+            10.7
+          ],
+          "w4": [
+            3.5,
+            10.7
+          ],
+          "m1": [
+            4.3,
+            9.7
+          ],
+          "n1": [
+            4.3,
+            10.7
+          ],
+          "m2": [
+            5.1,
+            9.7
+          ],
+          "n2": [
+            5.1,
+            10.7
+          ],
+          "m3": [
+            5.9,
+            9.7
+          ],
+          "n3": [
+            5.9,
+            10.7
+          ],
+          "m4": [
+            6.7,
+            9.7
+          ],
+          "n4": [
+            6.7,
+            10.7
+          ],
+          "hub": [
+            5.2,
+            6.2
+          ],
+          "tip": {
+            "on": "reach",
+            "deg": 60
+          },
+          "o1": {
+            "on": "wheel",
+            "deg": 90
+          },
+          "o2": {
+            "on": "wheel",
+            "deg": 105
+          },
+          "o3": {
+            "on": "wheel",
+            "deg": 120
+          },
+          "o4": {
+            "on": "wheel",
+            "deg": 135
+          },
+          "o5": {
+            "on": "wheel",
+            "deg": 150
+          },
+          "o6": {
+            "on": "wheel",
+            "deg": 165
+          },
+          "o7": {
+            "on": "wheel",
+            "deg": 180
+          },
+          "o8": {
+            "on": "wheel",
+            "deg": 195
+          },
+          "o9": {
+            "on": "wheel",
+            "deg": 210
+          },
+          "o10": {
+            "on": "wheel",
+            "deg": 225
+          },
+          "o11": {
+            "on": "wheel",
+            "deg": 240
+          },
+          "o12": {
+            "on": "wheel",
+            "deg": 255
+          },
+          "o13": {
+            "on": "wheel",
+            "deg": 270
+          },
+          "ourDot": [
+            16,
+            10.4
+          ],
+          "ourLab": [
+            15.4,
+            11
+          ],
+          "g4": [
+            3.5,
+            0.5
+          ],
+          "g5": [
+            4.5,
+            0.5
+          ],
+          "g6": [
+            5.5,
+            2
+          ],
+          "g7": [
+            6.5,
+            2.5
+          ],
+          "g8": [
+            7.5,
+            7.5
+          ],
+          "g9": [
+            8.5,
+            7.5
+          ],
+          "g10": [
+            9.5,
+            9
+          ],
+          "g11": [
+            10.5,
+            8
+          ],
+          "g12": [
+            11.5,
+            6
+          ],
+          "g13": [
+            12.5,
+            3.5
+          ],
+          "g14": [
+            13.5,
+            2
+          ],
+          "g15": [
+            14.5,
+            0.5
+          ],
+          "g16": [
+            15.5,
+            0.5
+          ],
+          "qL": [
+            3.5,
+            0.5
+          ],
+          "qR": [
+            15.5,
+            0.5
+          ],
+          "k4": [
+            4,
+            0.5
+          ],
+          "k16": [
+            16,
+            0.5
+          ],
+          "mid": [
+            10,
+            9.7
+          ],
+          "right": [
+            16,
+            9.7
+          ],
+          "left": [
+            4,
+            9.7
+          ],
+          "rightLow": [
+            16,
+            0.7
+          ],
+          "leftLow": [
+            4,
+            0.7
+          ],
+          "slotLab": [
+            3.4,
+            11.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "f4",
+            "poly": [
+              "p4",
+              "p5",
+              "u4",
+              "s4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f5",
+            "poly": [
+              "p5",
+              "p6",
+              "u5",
+              "s5"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f6",
+            "poly": [
+              "p6",
+              "p7",
+              "u6",
+              "s6"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f7",
+            "poly": [
+              "p7",
+              "p8",
+              "u7",
+              "s7"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f8",
+            "poly": [
+              "p8",
+              "p9",
+              "u8",
+              "s8"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f9",
+            "poly": [
+              "p9",
+              "p10",
+              "u9",
+              "s9"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f10",
+            "poly": [
+              "p10",
+              "p11",
+              "u10",
+              "s10"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f11",
+            "poly": [
+              "p11",
+              "p12",
+              "u11",
+              "s11"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f12",
+            "poly": [
+              "p12",
+              "p13",
+              "u12",
+              "s12"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f13",
+            "poly": [
+              "p13",
+              "p14",
+              "u13",
+              "s13"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f14",
+            "poly": [
+              "p14",
+              "p15",
+              "u14",
+              "s14"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f15",
+            "poly": [
+              "p15",
+              "p16",
+              "u15",
+              "s15"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "f16",
+            "poly": [
+              "p16",
+              "p17",
+              "u16",
+              "s16"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "z4",
+            "poly": [
+              "p4",
+              "p5",
+              "u4",
+              "s4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "z16",
+            "poly": [
+              "p16",
+              "p17",
+              "u16",
+              "s16"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "axis",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "xrange": [
+              3.4,
+              16.6
+            ],
+            "size": "m",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "axTitle",
+            "label": "\\text{blues in 20 spins}",
+            "at": "axName",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "b4",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g4",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b5",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g5",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b6",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "g6",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b7",
+            "grid": [
+              1,
+              5
+            ],
+            "at": "g7",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b8",
+            "grid": [
+              1,
+              15
+            ],
+            "at": "g8",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b9",
+            "grid": [
+              1,
+              15
+            ],
+            "at": "g9",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b10",
+            "grid": [
+              1,
+              18
+            ],
+            "at": "g10",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b11",
+            "grid": [
+              1,
+              16
+            ],
+            "at": "g11",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b12",
+            "grid": [
+              1,
+              12
+            ],
+            "at": "g12",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b13",
+            "grid": [
+              1,
+              7
+            ],
+            "at": "g13",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b14",
+            "grid": [
+              1,
+              4
+            ],
+            "at": "g14",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b15",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g15",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "b16",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "g16",
+            "size": [
+              1,
+              0.5
+            ]
+          },
+          {
+            "id": "da",
+            "counters": "b4",
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "db",
+            "counters": "b5",
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dc",
+            "counters": "b6",
+            "n": 4,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dd",
+            "counters": "b7",
+            "n": 5,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "de",
+            "counters": "b8",
+            "n": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "df",
+            "counters": "b9",
+            "n": 15,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dg",
+            "counters": "b10",
+            "n": 18,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dh",
+            "counters": "b11",
+            "n": 16,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "di",
+            "counters": "b12",
+            "n": 12,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dj",
+            "counters": "b13",
+            "n": 7,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dk",
+            "counters": "b14",
+            "n": 4,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dl",
+            "counters": "b15",
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "dm",
+            "counters": "b16",
+            "n": 1,
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "wheel",
+            "circle": "hub",
+            "r": 1.7,
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "group": "spinner",
+            "start": true
+          },
+          {
+            "id": "blueHalf",
+            "poly": [
+              "o1",
+              "o2",
+              "o3",
+              "o4",
+              "o5",
+              "o6",
+              "o7",
+              "o8",
+              "o9",
+              "o10",
+              "o11",
+              "o12",
+              "o13"
+            ],
+            "fill": "blue-fill",
+            "ink": "ink",
+            "w": 4,
+            "group": "spinner",
+            "start": true
+          },
+          {
+            "id": "reach",
+            "circle": "hub",
+            "r": 1.3
+          },
+          {
+            "id": "needle",
+            "vector": [
+              "hub",
+              "tip"
+            ],
+            "ink": "warm",
+            "w": 7,
+            "group": "spinner",
+            "start": true
+          },
+          {
+            "id": "pin",
+            "dot": "hub",
+            "ink": "ink",
+            "r": 11,
+            "group": "spinner",
+            "start": true
+          },
+          {
+            "id": "ourBall",
+            "dot": "ourDot",
+            "ink": "warm",
+            "r": 20,
+            "group": "ours"
+          },
+          {
+            "id": "ourName",
+            "label": "\\text{real: 16}",
+            "at": "ourLab",
+            "dir": "n",
+            "size": "m",
+            "flies": true,
+            "ink": "warm",
+            "group": "ours"
+          },
+          {
+            "id": "slotBox",
+            "poly": [
+              "w1",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 4,
+            "group": "slots"
+          },
+          {
+            "id": "cut1",
+            "seg": [
+              "m1",
+              "n1"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "m2",
+              "n2"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut3",
+            "seg": [
+              "m3",
+              "n3"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "cut4",
+            "seg": [
+              "m4",
+              "n4"
+            ],
+            "ink": "ink",
+            "w": 2,
+            "group": "slots"
+          },
+          {
+            "id": "slotName",
+            "label": "\\text{cutoff: 5 of 100 sets}",
+            "at": "slotLab",
+            "dir": "e",
+            "far": 0,
+            "size": "m"
+          },
+          {
+            "id": "tL",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "qL",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "tR",
+            "grid": [
+              1,
+              1
+            ],
+            "at": "qR",
+            "size": [
+              1,
+              0.5
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "yL",
+            "counters": "tL",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "yR",
+            "counters": "tR",
+            "n": 1,
+            "ink": "gold"
+          },
+          {
+            "id": "v4",
+            "label": "1",
+            "at": "k4",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "v16",
+            "label": "1",
+            "at": "k16",
+            "dir": "n",
+            "far": 0.4,
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "goR",
+            "vector": [
+              "mid",
+              "right"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "goL",
+            "vector": [
+              "mid",
+              "left"
+            ],
+            "ink": "warm",
+            "w": 5
+          },
+          {
+            "id": "sixR",
+            "label": "6",
+            "at": "goR",
+            "dir": "n",
+            "far": 0.4,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "sixL",
+            "label": "6",
+            "at": "goL",
+            "dir": "n",
+            "far": 0.4,
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "downR",
+            "seg": [
+              "right",
+              "rightLow"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "downL",
+            "seg": [
+              "left",
+              "leftLow"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a spinner. The model says blue has probability one half, so the same 100 sets work. In 20 spins, it lands on blue 16 times. Is that in the crowd, or out at the edge?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Model: a spinner lands on blue with probability 1/2. In 20 spins, it lands on blue 16 times. Count both directions. Is 16 consistent with the model? Cutoff: fewer than 5%."
+            },
+            {
+              "do": "glide",
+              "point": "tip",
+              "deg": 880,
+              "dur": 2.6,
+              "at": "spinner"
+            },
+            {
+              "do": "highlight",
+              "target": "blueHalf",
+              "at": "probability",
+              "until": "In"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f4",
+                "f5",
+                "f6",
+                "f7",
+                "f8",
+                "f9",
+                "f10",
+                "f11",
+                "f12",
+                "f13",
+                "f14",
+                "f15",
+                "f16"
+              ],
+              "at": "same",
+              "until": "In"
+            },
+            {
+              "do": "show",
+              "target": "ours",
+              "at": "lands"
+            },
+            {
+              "do": "move",
+              "points": {
+                "ourDot": [
+                  16,
+                  1.05
+                ],
+                "ourLab": [
+                  15.4,
+                  1.2
+                ]
+              },
+              "at": "16",
+              "dur": 1.3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f9",
+                "f10",
+                "f11"
+              ],
+              "at": "crowd",
+              "until": "edge"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "f4",
+                "f5",
+                "f15",
+                "f16"
+              ],
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nobody suspects blue in particular, so too many blues or too few would make us doubt the model. Sixteen is 6 above 10. Just as far below is 4. So count 16 or more, and 4 or fewer.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "draw",
+              "target": "goR",
+              "at": "Sixteen"
+            },
+            {
+              "do": "show",
+              "target": "sixR",
+              "at": "6"
+            },
+            {
+              "do": "draw",
+              "target": "downR",
+              "at": "6"
+            },
+            {
+              "do": "draw",
+              "target": "goL",
+              "at": "far"
+            },
+            {
+              "do": "show",
+              "target": "sixL",
+              "at": "below"
+            },
+            {
+              "do": "draw",
+              "target": "downL",
+              "at": "below"
+            },
+            {
+              "do": "highlight",
+              "target": "f16",
+              "at": "many",
+              "until": "few"
+            },
+            {
+              "do": "highlight",
+              "target": "f4",
+              "at": "few",
+              "until": "Sixteen"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "spinner",
+                "ours"
+              ],
+              "at": "Sixteen"
+            },
+            {
+              "do": "clear",
+              "at": "Sixteen"
+            },
+            {
+              "do": "header",
+              "label": "Cutoff: fewer than 5%",
+              "text": "16 blues in 20 spins: consistent with probability 1/2?",
+              "at": "Sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "10+6=16",
+              "at": "above"
+            },
+            {
+              "do": "write",
+              "tex": "10-6=4",
+              "at": "below"
+            },
+            {
+              "do": "text",
+              "text": "Count 16 or more, and 4 or fewer.",
+              "at": "count"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z16",
+                "yR"
+              ],
+              "at": "16"
+            },
+            {
+              "do": "hide",
+              "target": "dm",
+              "at": "more"
+            },
+            {
+              "do": "show",
+              "target": [
+                "z4",
+                "yL"
+              ],
+              "at": "4",
+              "nth": 2
+            },
+            {
+              "do": "hide",
+              "target": "da",
+              "at": "fewer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One set on the right, and one on the left. That makes two of the 100 sets: 2 percent. That is below the 5 percent cutoff.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "goL",
+                "goR",
+                "sixL",
+                "sixR",
+                "downL",
+                "downR"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "v16",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "v4",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": [
+                "slots",
+                "slotName"
+              ],
+              "at": "makes"
+            },
+            {
+              "do": "move",
+              "dur": 1.5,
+              "at": "two",
+              "points": {
+                "qL": [
+                  3.4,
+                  10.45
+                ],
+                "qR": [
+                  4.2,
+                  10.45
+                ]
+              }
+            },
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{1+1}{100}=\\frac{2}{100}=2\\%",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "2\\% < 5\\%",
+              "fresh": true,
+              "at": "below"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So 16 blues is not consistent with the model. If blue really had a one half chance, a result this extreme would be rare. That is evidence against the claim.",
+          "pause": 1.8,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{not consistent with the model}",
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "yL",
+                "yR"
+              ],
+              "at": "result",
+              "until": "evidence"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So act out the model many times. Count the sets at least as extreme as yours: one side if you suspect that side, both sides if you do not. Below the cutoff, here 5 percent, the result is evidence against the model. If not, it is consistent: not rare for the model.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Is a result consistent with a model?"
+            },
+            {
+              "do": "text",
+              "text": "Act out the model many times.",
+              "at": "act"
+            },
+            {
+              "do": "text",
+              "text": "Count those at least as extreme.",
+              "at": "Count"
+            },
+            {
+              "do": "text",
+              "text": "One suspected side, or both.",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": "z16",
+              "at": "one",
+              "until": "both"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z4",
+                "z16"
+              ],
+              "at": "both",
+              "until": "Below"
+            },
+            {
+              "do": "text",
+              "text": "Below the cutoff: not consistent.",
+              "at": "Below"
+            },
+            {
+              "do": "text",
+              "text": "At the cutoff or above: consistent.",
+              "at": "If",
+              "nth": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

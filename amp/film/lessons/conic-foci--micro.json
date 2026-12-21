@@ -1,0 +1,2309 @@
+{
+  "id": "conic-foci--micro",
+  "title": "Find the foci",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6.7,
+          -4.5,
+          6.7,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -6.4,
+            0
+          ],
+          "XR": [
+            6.4,
+            0
+          ],
+          "YB": [
+            0,
+            -3.9
+          ],
+          "YT": [
+            0,
+            4.3
+          ],
+          "F1": [
+            -4,
+            0
+          ],
+          "F2": [
+            4,
+            0
+          ],
+          "L": [
+            -5,
+            0
+          ],
+          "R": [
+            5,
+            0
+          ],
+          "T": [
+            0,
+            3
+          ],
+          "BL": [
+            -5,
+            -3
+          ],
+          "BR": [
+            5,
+            -3
+          ],
+          "K": {
+            "on": "ring",
+            "deg": 180
+          },
+          "KF": {
+            "foot": "K"
+          },
+          "P": {
+            "along": [
+              "KF",
+              "K"
+            ],
+            "t": 0.6
+          },
+          "G": {
+            "along": [
+              "KF",
+              "K"
+            ],
+            "t": 0.6721311475
+          },
+          "E": {
+            "along": [
+              "O",
+              "G"
+            ],
+            "t": 1.22
+          },
+          "N1": [
+            -3,
+            0
+          ],
+          "N2": [
+            3,
+            0
+          ],
+          "S1": [
+            4,
+            0
+          ],
+          "S2": [
+            5,
+            0
+          ],
+          "H1": [
+            -3.42,
+            1.31
+          ],
+          "H2": [
+            3.42,
+            1.31
+          ]
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 5,
+            "ink": "muted"
+          },
+          {
+            "id": "lowTrace",
+            "plot": "-3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "cover",
+            "plot": "-3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "upto": "P",
+            "ink": "paper",
+            "w": 16
+          },
+          {
+            "id": "axisX",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "axisY",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "F2",
+              "T"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "square",
+            "angle": [
+              "F2",
+              "O",
+              "T"
+            ],
+            "right": true,
+            "r": 50,
+            "fill": "none",
+            "ink": "ink"
+          },
+          {
+            "id": "upTrace",
+            "plot": "3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "upto": "P",
+            "ink": "accent",
+            "w": 8
+          },
+          {
+            "id": "up",
+            "plot": "3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "low",
+            "plot": "-3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "R"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "tall",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "F2"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "s1",
+            "seg": [
+              "F1",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "s2",
+            "seg": [
+              "F2",
+              "P"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "spare",
+            "seg": [
+              "S1",
+              "S2"
+            ],
+            "ink": "blue",
+            "w": 14
+          },
+          {
+            "id": "pencil",
+            "seg": [
+              "P",
+              "E"
+            ],
+            "ink": "wood",
+            "w": 20
+          },
+          {
+            "id": "lead",
+            "dot": "P",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "pin1",
+            "dot": "F1",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "pin2",
+            "dot": "F2",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "name1",
+            "label": "\\text{focus}",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "name2",
+            "label": "\\text{focus}",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "lowC",
+            "label": "c",
+            "at": "base",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "low4",
+            "label": "4",
+            "at": "base",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "nameC",
+            "label": "c",
+            "at": "base",
+            "dir": "n",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "five",
+            "label": "5",
+            "at": "across",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "three",
+            "label": "3",
+            "at": "tall",
+            "dir": "e",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "dim10",
+            "dim": [
+              "BL",
+              "BR"
+            ],
+            "side": "s",
+            "tex": "10",
+            "ink": "warm"
+          },
+          {
+            "id": "half1",
+            "label": "5",
+            "at": "H1",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "half2",
+            "label": "5",
+            "at": "H2",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "at1",
+            "label": "(-4,0)",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "at2",
+            "label": "(4,0)",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let's find the foci of this ellipse. First, what are foci?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "label": "Find the foci",
+              "tex": "\\frac{x^2}{25}+\\frac{y^2}{9}=1"
+            },
+            {
+              "do": "text",
+              "text": "What are the foci?",
+              "at": "what"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You can draw an ellipse with string. Pin both ends, and pull it tight with a pencil.",
+          "pause": 0.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "up",
+                "low"
+              ],
+              "at": "draw"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "Pin"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "pull"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pencil",
+                "lead"
+              ],
+              "at": "pencil"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Trace over the top, then back under.",
+          "pause": 1.3,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "upTrace",
+                "cover"
+              ],
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": 0,
+              "at": "Trace",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": [
+                "up",
+                "lowTrace"
+              ],
+              "at": "back",
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": -180,
+              "at": "back",
+              "dur": 1.6
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each pin is at a focus; the two are the foci. From any point on the ellipse, the distances to the foci add to the same total: the string. Let *c* be the distance from the center to a focus.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "show",
+              "target": "low",
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "pin",
+              "until": "From"
+            },
+            {
+              "do": "show",
+              "target": [
+                "name1",
+                "name2"
+              ],
+              "at": "focus"
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": -300,
+              "at": "any",
+              "dur": 4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "distances",
+              "until": "Let"
+            },
+            {
+              "do": "text",
+              "text": "The distances add to one total.",
+              "at": "distances"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "s1",
+                "s2",
+                "pencil",
+                "lead"
+              ],
+              "at": "Let"
+            },
+            {
+              "do": "draw",
+              "target": "base",
+              "at": "distance"
+            },
+            {
+              "do": "show",
+              "target": "nameC",
+              "at": "c"
+            },
+            {
+              "do": "text",
+              "text": "$c$ = distance from center to focus",
+              "at": "distance"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Where *y* is zero, *x* squared is twenty-five, so the curve reaches five across. Where *x* is zero, *y* squared is nine, so it reaches three up.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "base",
+                "nameC",
+                "name1",
+                "name2",
+                "pin1",
+                "pin2"
+              ]
+            },
+            {
+              "do": "clear",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "x^2=25\\quad\\text{5 across}",
+              "at": "squared"
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "reaches"
+            },
+            {
+              "do": "show",
+              "target": "five",
+              "at": "five"
+            },
+            {
+              "do": "write",
+              "tex": "y^2=9\\quad\\text{3 up}",
+              "fresh": true,
+              "at": "squared",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": "tall",
+              "at": "reaches",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "three",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Stop the pencil at the right tip, the far end. The string goes out to it, then doubles back.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "across",
+                "tall",
+                "five",
+                "three"
+              ]
+            },
+            {
+              "do": "show",
+              "target": [
+                "pin1",
+                "pin2",
+                "s1",
+                "s2",
+                "pencil",
+                "lead"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": -360,
+              "at": "Stop",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "s1",
+              "at": "goes",
+              "until": "doubles"
+            },
+            {
+              "do": "show",
+              "target": "spare",
+              "at": "doubles"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide that doubled piece left, and it exactly fills the gap. So how long is the string?",
+          "pause": 0.7,
+          "do": [
+            {
+              "do": "hide",
+              "target": "s2",
+              "at": "Slide",
+              "dur": 0.05
+            },
+            {
+              "do": "move",
+              "points": {
+                "S1": [
+                  -5,
+                  0
+                ],
+                "S2": [
+                  -4,
+                  0
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "spare",
+              "at": "fills",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "spare"
+              ],
+              "at": "long"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "As long as the whole ellipse is wide: ten.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": "dim10",
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "The string is $10$ long.",
+              "at": "ten"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now stop at the very top. It's the same distance from both pins, and the two parts still add to ten, so each is five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "spare",
+                "dim10"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "s2"
+            },
+            {
+              "do": "glide",
+              "point": "K",
+              "deg": -270,
+              "at": "stop",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2"
+              ],
+              "at": "parts",
+              "until": "five"
+            },
+            {
+              "do": "show",
+              "target": [
+                "half1",
+                "half2"
+              ],
+              "at": "five"
+            },
+            {
+              "do": "text",
+              "text": "At the top, each part is $5$.",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "See the right triangle? The slanted side is five, the height three, and the bottom *c*.",
+          "pause": 0.3,
+          "do": [
+            {
+              "do": "hide",
+              "target": "half1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tri",
+                "square"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "highlight",
+              "target": "s2",
+              "at": "slanted",
+              "until": "height"
+            },
+            {
+              "do": "draw",
+              "target": "tall",
+              "at": "height"
+            },
+            {
+              "do": "show",
+              "target": "three",
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": "base",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "lowC",
+              "at": "bottom"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "By the Pythagorean theorem, *c* squared plus three squared is five squared. So *c* squared is twenty-five minus nine, or sixteen, and *c* is four.",
+          "pause": 1.95,
+          "do": [
+            {
+              "do": "clear",
+              "at": "c"
+            },
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "Pythagorean",
+              "until": "So"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}^2+\\cv{3}^2=\\cw{5}^2",
+              "at": "c"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}^2=25-9=16",
+              "at": "c",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}=4",
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": "lowC",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "low4",
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The foci are at four, zero, and negative four, zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each focus is $4$ from the center."
+            },
+            {
+              "do": "hide",
+              "target": "low4",
+              "at": "foci"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "foci"
+            },
+            {
+              "do": "show",
+              "target": "at2",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "at1",
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "(4,0)\\text{ and }(-4,0)",
+              "at": "four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.9,
+          -5.7,
+          5.9,
+          5.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -5.6,
+            0
+          ],
+          "XR": [
+            5.6,
+            0
+          ],
+          "YB": [
+            0,
+            -5.6
+          ],
+          "YT": [
+            0,
+            5.6
+          ],
+          "F1": [
+            -4,
+            0
+          ],
+          "F2": [
+            4,
+            0
+          ],
+          "T": [
+            0,
+            3
+          ],
+          "U1": [
+            0,
+            4
+          ],
+          "U2": [
+            0,
+            -4
+          ],
+          "W": [
+            -3,
+            0
+          ],
+          "N1": [
+            2,
+            4.3
+          ],
+          "N2": [
+            2,
+            -4.3
+          ],
+          "mSlant": {
+            "mid": [
+              "U1",
+              "W"
+            ]
+          },
+          "mShort": {
+            "mid": [
+              "O",
+              "W"
+            ]
+          },
+          "mLong": {
+            "mid": [
+              "O",
+              "U1"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "axisX",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "axisY",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "F2",
+              "T"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "up",
+            "plot": "3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "low",
+            "plot": "-3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "tall",
+            "seg": [
+              "O",
+              "T"
+            ],
+            "ink": "violet",
+            "w": 9,
+            "start": true
+          },
+          {
+            "id": "base",
+            "seg": [
+              "O",
+              "F2"
+            ],
+            "ink": "gold",
+            "w": 10,
+            "start": true
+          },
+          {
+            "id": "slant",
+            "seg": [
+              "F2",
+              "T"
+            ],
+            "ink": "warm",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "pin1",
+            "dot": "F1",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "pin2",
+            "dot": "F2",
+            "ink": "ink",
+            "r": 15,
+            "start": true
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "mSlant",
+            "dir": "nw",
+            "size": "l",
+            "ink": "warm",
+            "halo": true,
+            "far": 0.6
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "mShort",
+            "dir": "s",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "mLong",
+            "dir": "e",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "at1",
+            "label": "(0,4)",
+            "at": "N1",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "far": 0.7
+          },
+          {
+            "id": "at2",
+            "label": "(0,-4)",
+            "at": "N2",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "far": 0.7
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now turn the ellipse tall. Twenty-five is under the *y* squared, so the long way, with the foci, is up and down.",
+          "pause": 0.97,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Find the foci",
+              "tex": "\\frac{x^2}{9}+\\frac{y^2}{25}=1"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "tri",
+                "up",
+                "low",
+                "tall",
+                "base",
+                "slant",
+                "pin1",
+                "pin2"
+              ],
+              "about": "O",
+              "deg": 90,
+              "at": "turn",
+              "dur": 2.2
+            },
+            {
+              "do": "text",
+              "text": "$25$ is under $y^2$: the long way is up.",
+              "at": "Twenty-five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "foci"
+            },
+            {
+              "do": "text",
+              "text": "The foci are on the $y$-axis.",
+              "at": "foci"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same triangle, so *c* is still four. The foci are zero, four, and zero, negative four.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "show",
+              "target": [
+                "n5",
+                "n3"
+              ],
+              "at": "triangle"
+            },
+            {
+              "do": "write",
+              "tex": "c^2=25-9=16",
+              "at": "triangle"
+            },
+            {
+              "do": "write",
+              "tex": "c=4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": "at1",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "at2",
+              "at": "zero",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "(0,4)\\text{ and }(0,-4)",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.3,
+          -4.7,
+          7.3,
+          4.7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "XL": [
+            -7.1,
+            0
+          ],
+          "XR": [
+            7.1,
+            0
+          ],
+          "YB": [
+            0,
+            -4.5
+          ],
+          "YT": [
+            0,
+            4.5
+          ],
+          "F1": [
+            -5,
+            0
+          ],
+          "F2": [
+            5,
+            0
+          ],
+          "V1": [
+            -4,
+            0
+          ],
+          "V": [
+            4,
+            0
+          ],
+          "C": [
+            4,
+            3
+          ],
+          "TT": [
+            2,
+            0
+          ],
+          "M1": [
+            -1.4,
+            0.81
+          ],
+          "M2": [
+            5,
+            1.05
+          ],
+          "A1": [
+            -6,
+            -4.5
+          ],
+          "A2": [
+            6,
+            4.5
+          ],
+          "N1": [
+            -6.05,
+            0
+          ],
+          "N2": [
+            6.05,
+            0
+          ],
+          "Q": {
+            "on": "ru",
+            "x": 4
+          },
+          "S": {
+            "on": "ring",
+            "deg": 36.8698976
+          }
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "O",
+            "r": 5,
+            "ink": "muted"
+          },
+          {
+            "id": "axisX",
+            "seg": [
+              "XL",
+              "XR"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "axisY",
+            "seg": [
+              "YB",
+              "YT"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "guide1",
+            "vector": [
+              "O",
+              "A1"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "guide2",
+            "vector": [
+              "O",
+              "A2"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "O",
+              "V",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "ru",
+            "plot": "3*sqrt(x^2/16-1)",
+            "from": 4,
+            "to": 7,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "rl",
+            "plot": "-3*sqrt(x^2/16-1)",
+            "from": 4,
+            "to": 7,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "lu",
+            "plot": "3*sqrt(x^2/16-1)",
+            "from": -7,
+            "to": -4,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "ll",
+            "plot": "-3*sqrt(x^2/16-1)",
+            "from": -7,
+            "to": -4,
+            "ink": "accent",
+            "w": 8,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "seg": [
+              "F1",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "d2",
+            "seg": [
+              "F2",
+              "Q"
+            ],
+            "ink": "warm",
+            "w": 7
+          },
+          {
+            "id": "qdot",
+            "dot": "Q",
+            "ink": "ink",
+            "r": 11
+          },
+          {
+            "id": "across",
+            "seg": [
+              "O",
+              "V"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "tall",
+            "seg": [
+              "V",
+              "C"
+            ],
+            "ink": "violet",
+            "w": 9
+          },
+          {
+            "id": "slant",
+            "seg": [
+              "O",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 9
+          },
+          {
+            "id": "swing",
+            "seg": [
+              "O",
+              "S"
+            ],
+            "ink": "gold",
+            "w": 11
+          },
+          {
+            "id": "gap",
+            "seg": [
+              "V1",
+              "V"
+            ],
+            "ink": "warm",
+            "w": 9
+          },
+          {
+            "id": "gapName",
+            "label": "\\text{tip to tip}",
+            "at": "TT",
+            "dir": "s",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "wide",
+            "seg": [
+              "F1",
+              "F2"
+            ],
+            "ink": "blue",
+            "w": 9
+          },
+          {
+            "id": "wideName",
+            "label": "10",
+            "at": "TT",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "gap8",
+            "label": "8",
+            "at": "TT",
+            "dir": "s",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "far",
+            "label": "10.25",
+            "at": "M1",
+            "dir": "n",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "near",
+            "label": "2.25",
+            "at": "M2",
+            "dir": "e",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "tip1",
+            "dot": "V1",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "tip2",
+            "dot": "V",
+            "ink": "accent",
+            "r": 13
+          },
+          {
+            "id": "pin1",
+            "dot": "F1",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "pin2",
+            "dot": "F2",
+            "ink": "ink",
+            "r": 15
+          },
+          {
+            "id": "n4",
+            "label": "4",
+            "at": "across",
+            "dir": "s",
+            "size": "l",
+            "ink": "blue",
+            "halo": true
+          },
+          {
+            "id": "n3",
+            "label": "3",
+            "at": "tall",
+            "dir": "w",
+            "size": "l",
+            "ink": "violet",
+            "halo": true
+          },
+          {
+            "id": "nc",
+            "label": "c",
+            "at": "slant",
+            "dir": "nw",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "far": 0.6
+          },
+          {
+            "id": "n5",
+            "label": "5",
+            "at": "slant",
+            "dir": "nw",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "far": 0.6
+          },
+          {
+            "id": "at1",
+            "label": "(-5,0)",
+            "at": "N1",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "at2",
+            "label": "(5,0)",
+            "at": "N2",
+            "dir": "s",
+            "size": "m",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The minus sign makes this a hyperbola. Its foci are beyond its two tips. Now the difference of the distances stays the same: tip to tip.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "label": "Find the foci",
+              "tex": "\\frac{x^2}{16}-\\frac{y^2}{9}=1"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "foci"
+            },
+            {
+              "do": "show",
+              "target": [
+                "tip1",
+                "tip2"
+              ],
+              "at": "tips"
+            },
+            {
+              "do": "text",
+              "text": "The foci are beyond the tips.",
+              "at": "beyond"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d1",
+                "d2",
+                "qdot"
+              ],
+              "at": "Now"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 6.2,
+              "at": "difference",
+              "dur": 2.6
+            },
+            {
+              "do": "text",
+              "text": "The difference stays the same.",
+              "at": "difference"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "tip"
+            },
+            {
+              "do": "show",
+              "target": "gapName",
+              "at": "tip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sixteen is four squared: go four across to the tip. Nine is three squared: go three up to the asymptote, the line the curve hugs. The rule: this slanted side is *c*. Swing it down to the focus.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "d1",
+                "d2",
+                "qdot",
+                "gap",
+                "gapName"
+              ]
+            },
+            {
+              "do": "draw",
+              "target": "across",
+              "at": "across"
+            },
+            {
+              "do": "show",
+              "target": "n4",
+              "at": "across"
+            },
+            {
+              "do": "clear",
+              "at": "across"
+            },
+            {
+              "do": "write",
+              "tex": "16=4^2\\quad\\text{4 across}",
+              "at": "across"
+            },
+            {
+              "do": "draw",
+              "target": "tall",
+              "at": "up"
+            },
+            {
+              "do": "show",
+              "target": "n3",
+              "at": "up"
+            },
+            {
+              "do": "write",
+              "tex": "9=3^2\\quad\\text{3 up}",
+              "fresh": true,
+              "at": "up"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "guide1",
+                "guide2"
+              ],
+              "at": "asymptote"
+            },
+            {
+              "do": "show",
+              "target": "tri",
+              "at": "rule"
+            },
+            {
+              "do": "draw",
+              "target": "slant",
+              "at": "slanted"
+            },
+            {
+              "do": "show",
+              "target": "nc",
+              "at": "c"
+            },
+            {
+              "do": "show",
+              "target": "swing",
+              "at": "Swing",
+              "dur": 0.05
+            },
+            {
+              "do": "glide",
+              "point": "S",
+              "deg": 0,
+              "at": "Swing",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "pin2",
+              "at": "focus"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *c* is the longest side, so *c* squared is sixteen plus nine, or twenty-five, and *c* is five.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "squared"
+            },
+            {
+              "do": "hide",
+              "target": "swing"
+            },
+            {
+              "do": "highlight",
+              "target": "slant",
+              "at": "longest",
+              "until": "sixteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}^2=16+9=25",
+              "at": "squared"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}=5",
+              "at": "five"
+            },
+            {
+              "do": "hide",
+              "target": "nc",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "n5",
+              "at": "five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Test the rule. Above this focus, the curve is two and a quarter high. The other focus is ten across, so ten and a quarter away. The difference is eight: tip to tip.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "tri",
+                "across",
+                "tall",
+                "slant",
+                "guide1",
+                "guide2",
+                "n4",
+                "n3",
+                "n5"
+              ]
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 5,
+              "dur": 0.05
+            },
+            {
+              "do": "highlight",
+              "target": "pin2",
+              "at": "focus",
+              "until": "curve"
+            },
+            {
+              "do": "show",
+              "target": "qdot",
+              "at": "curve"
+            },
+            {
+              "do": "draw",
+              "target": "d2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "near",
+              "at": "two"
+            },
+            {
+              "do": "clear",
+              "at": "two"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{5^2}{16}-\\frac{2.25^2}{9}=1",
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": "wide",
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": "wideName",
+              "at": "ten"
+            },
+            {
+              "do": "draw",
+              "target": "d1",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "far",
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\sqrt{10^2+2.25^2}=10.25",
+              "fresh": true,
+              "at": "ten",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "10.25-2.25=8",
+              "fresh": true,
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wide",
+                "wideName"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "draw",
+              "target": "gap",
+              "at": "tip"
+            },
+            {
+              "do": "show",
+              "target": "gap8",
+              "at": "tip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The foci are at five, zero, and negative five, zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Each focus is $5$ from the center."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pin1",
+                "pin2"
+              ],
+              "at": "foci"
+            },
+            {
+              "do": "show",
+              "target": "at2",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "at1",
+              "at": "negative"
+            },
+            {
+              "do": "answer",
+              "tex": "(5,0)\\text{ and }(-5,0)",
+              "at": "five"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7,
+          -8.2,
+          7,
+          7.4
+        ],
+        "points": {
+          "A": [
+            0,
+            4
+          ],
+          "AF1": [
+            -4,
+            4
+          ],
+          "AF2": [
+            4,
+            4
+          ],
+          "AT": [
+            0,
+            7
+          ],
+          "AL": [
+            -5,
+            4
+          ],
+          "AR": [
+            5,
+            4
+          ],
+          "B": [
+            0,
+            -4.2
+          ],
+          "BF1": [
+            -5,
+            -4.2
+          ],
+          "BF2": [
+            5,
+            -4.2
+          ],
+          "BV1": [
+            -4,
+            -4.2
+          ],
+          "BV2": [
+            4,
+            -4.2
+          ],
+          "BC": [
+            4,
+            -1.2
+          ],
+          "AX1": [
+            -6.7,
+            4
+          ],
+          "AX2": [
+            6.7,
+            4
+          ],
+          "BX1": [
+            -6.7,
+            -4.2
+          ],
+          "BX2": [
+            6.7,
+            -4.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "seg": [
+              "AX1",
+              "AX2"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "bx",
+            "seg": [
+              "BX1",
+              "BX2"
+            ],
+            "ink": "muted",
+            "w": 2.5,
+            "start": true
+          },
+          {
+            "id": "atri",
+            "poly": [
+              "A",
+              "AF2",
+              "AT"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "btri",
+            "poly": [
+              "B",
+              "BV2",
+              "BC"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 3
+          },
+          {
+            "id": "au",
+            "plot": "4+3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "al",
+            "plot": "4-3*sqrt(1-x^2/25)",
+            "from": -5,
+            "to": 5,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "bru",
+            "plot": "-4.2+3*sqrt(x^2/16-1)",
+            "from": 4,
+            "to": 6.4,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "brl",
+            "plot": "-4.2-3*sqrt(x^2/16-1)",
+            "from": 4,
+            "to": 6.4,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "blu",
+            "plot": "-4.2+3*sqrt(x^2/16-1)",
+            "from": -6.4,
+            "to": -4,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "bll",
+            "plot": "-4.2-3*sqrt(x^2/16-1)",
+            "from": -6.4,
+            "to": -4,
+            "ink": "accent",
+            "w": 7,
+            "start": true
+          },
+          {
+            "id": "ac",
+            "seg": [
+              "A",
+              "AF2"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "bc",
+            "seg": [
+              "B",
+              "BC"
+            ],
+            "ink": "gold",
+            "w": 10
+          },
+          {
+            "id": "at1",
+            "dot": "AL",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "at2",
+            "dot": "AR",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "bt1",
+            "dot": "BV1",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "bt2",
+            "dot": "BV2",
+            "ink": "accent",
+            "r": 12,
+            "start": true
+          },
+          {
+            "id": "ap1",
+            "dot": "AF1",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "ap2",
+            "dot": "AF2",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "bp1",
+            "dot": "BF1",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "bp2",
+            "dot": "BF2",
+            "ink": "ink",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "acn",
+            "label": "c",
+            "at": "ac",
+            "dir": "s",
+            "size": "l",
+            "ink": "gold",
+            "halo": true
+          },
+          {
+            "id": "bcn",
+            "label": "c",
+            "at": "bc",
+            "dir": "nw",
+            "size": "l",
+            "ink": "gold",
+            "halo": true,
+            "far": 0.6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In an ellipse, the foci are inside the tips, so *c* squared is the larger denominator minus the smaller. In a hyperbola, they are beyond them, so *c* squared is the two denominators added.",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Where are the foci?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ap1",
+                "ap2"
+              ],
+              "at": "inside",
+              "until": "c"
+            },
+            {
+              "do": "text",
+              "text": "Ellipse: inside, so subtract.",
+              "at": "inside"
+            },
+            {
+              "do": "show",
+              "target": [
+                "atri",
+                "ac",
+                "acn"
+              ],
+              "at": "c"
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}^2=\\text{larger}-\\text{smaller}",
+              "fresh": true,
+              "at": "larger"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "bp1",
+                "bp2"
+              ],
+              "at": "beyond",
+              "until": "c",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "Hyperbola: beyond, so add.",
+              "at": "beyond"
+            },
+            {
+              "do": "show",
+              "target": [
+                "btri",
+                "bc",
+                "bcn"
+              ],
+              "at": "c",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cg{c}^2=\\text{sum of the two}",
+              "fresh": true,
+              "at": "two"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

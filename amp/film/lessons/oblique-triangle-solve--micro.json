@@ -1,0 +1,395 @@
+{
+  "id": "oblique-triangle-solve--micro",
+  "title": "Law of sines or law of cosines?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.6, -2.9, 13.9, 5.3],
+        "points": {
+          "A": [0, 0],
+          "C": [6.928, 4],
+          "B1": [11.4, 0],
+          "B2": [2.456, 0],
+          "H": [6.928, 0],
+          "E": [13.6, 0],
+          "G": { "on": "reach", "deg": 318.19 },
+          "LA": [-0.95, 0],
+          "LH": [5.55, 1.3],
+          "LK": [8.13, 1.3],
+          "LB": [9.4, 0.46],
+          "LV": [9.05, 0.6],
+          "LI": [4.7, 0.6],
+          "q1": [10.119, -1.081],
+          "q2": [8.589, -1.766],
+          "q3": [6.928, -2],
+          "q4": [5.267, -1.766],
+          "q5": [3.737, -1.081]
+        },
+        "parts": [
+          { "id": "reach", "circle": "C", "r": 6 },
+          { "id": "t1", "poly": ["A", "B1", "C"], "fill": "blue-fill", "ink": "muted", "w": 2, "start": true },
+          { "id": "t2", "poly": ["A", "B2", "C"], "fill": "gold-fill", "ink": "muted", "w": 2 },
+          { "id": "ray", "vector": ["A", "E"], "ink": "muted", "w": 3 },
+          { "id": "base", "seg": ["A", "B1"], "ink": "ink", "w": 4, "start": true },
+          { "id": "trail", "curve": ["B1", "q1", "q2", "q3", "q4", "q5", "B2"], "ink": "accent", "w": 2 },
+          { "id": "angA", "angle": ["C", "A", "B1"], "ink": "accent", "fill": "accent-fill", "r": 34 },
+          { "id": "angB", "angle": ["A", "B1", "C"], "ink": "warm", "fill": "warm-fill", "r": 40 },
+          { "id": "angI", "angle": ["B1", "B2", "C"], "ink": "blue", "fill": "blue-fill", "r": 40 },
+          { "id": "angN", "angle": ["C", "B2", "A"], "ink": "warm", "fill": "warm-fill", "r": 34 },
+          { "id": "bigA", "angle": ["C", "A", "B1"], "ink": "accent", "fill": "accent-fill", "r": 120 },
+          { "id": "bigB", "angle": ["A", "B1", "C"], "ink": "warm", "fill": "warm-fill", "r": 120 },
+          { "id": "height", "seg": ["C", "H"], "ink": "violet", "w": 4, "dash": true },
+          { "id": "sq", "angle": ["C", "H", "B1"], "right": true, "ink": "violet" },
+          { "id": "sb", "seg": ["A", "C"], "ink": "warm", "w": 6, "start": true },
+          { "id": "sa", "seg": ["C", "B1"], "ink": "accent", "w": 6, "start": true },
+          { "id": "gate", "seg": ["C", "G"], "ink": "accent", "w": 7 },
+          { "id": "dA", "dot": "A", "start": true },
+          { "id": "dC", "dot": "C", "start": true },
+          { "id": "dB", "dot": "B1", "start": true },
+          { "id": "dG", "dot": "G", "ink": "accent" },
+          { "id": "nA", "label": "\\ca{A}", "at": "A", "dir": "nw", "size": "l", "start": true },
+          { "id": "nC", "label": "C", "at": "C", "dir": "n", "size": "l", "start": true },
+          { "id": "nB", "label": "\\cw{B}", "at": "B1", "dir": "s", "size": "l", "start": true },
+          { "id": "la", "label": "\\ca{a}", "at": "sa", "dir": "ne", "size": "l", "start": true },
+          { "id": "lb", "label": "\\cw{b}", "at": "sb", "dir": "nw", "size": "l", "start": true },
+          { "id": "la6", "label": "\\ca{a=6}", "at": "sa", "dir": "ne", "size": "l" },
+          { "id": "lb8", "label": "\\cw{b=8}", "at": "sb", "dir": "nw", "size": "l" },
+          { "id": "l30", "label": "\\ca{30^\\circ}", "at": "LA", "dir": "c", "size": "m" },
+          { "id": "lq", "label": "\\cw{?}", "at": "LB", "dir": "c", "size": "l" },
+          { "id": "lh", "label": "\\cv{\\text{height}}", "at": "LH", "dir": "c", "size": "m" },
+          { "id": "lh8", "label": "\\cv{8\\sin 30^\\circ}", "at": "LH", "dir": "c", "size": "s" },
+          { "id": "lh6", "label": "\\cv{6\\sin B}", "at": "LK", "dir": "c", "size": "s" },
+          { "id": "l6", "label": "\\ca{6}", "at": "gate", "dir": "e", "size": "l", "flies": true },
+          { "id": "b1v", "label": "\\cw{B\\approx41.8^\\circ}", "at": "B1", "dir": "s", "size": "l" },
+          { "id": "b2n", "label": "\\cw{B'}", "at": "B2", "dir": "s", "size": "l" },
+          { "id": "b2v", "label": "\\cw{B'\\approx138.2^\\circ}", "at": "B2", "dir": "s", "size": "l" },
+          { "id": "i1", "label": "\\cw{41.8^\\circ}", "at": "LV", "dir": "c", "size": "m" },
+          { "id": "i2", "label": "\\cb{41.8^\\circ}", "at": "LI", "dir": "c", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This triangle has no right angle. The law of sines or the law of cosines can find a missing side or angle. To choose, look for a pair: a side and the angle across from it.",
+          "do": [
+            { "do": "text", "text": "No right angle. Which law?" },
+            { "do": "highlight", "target": ["sa", "sb", "base"], "until": "law", "at": "triangle" },
+            { "do": "text", "text": "Law of sines", "at": "sines" },
+            { "do": "text", "text": "Law of cosines", "at": "cosines" },
+            { "do": "term", "word": "pair", "meaning": "a side and the angle across from it", "at": "pair" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *a* faces angle *A*. Side *b* faces angle *B*.",
+          "do": [
+            { "do": "highlight", "target": ["sa", "la"], "until": "Side", "untilNth": 2, "at": "Side" },
+            { "do": "draw", "target": "bigA", "at": "faces" },
+            { "do": "highlight", "target": ["sb", "lb"], "nth": 2, "at": "side" },
+            { "do": "draw", "target": "bigB", "nth": 2, "at": "faces" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here, angle *A* is thirty degrees, side *a* is six, and side *b* is eight. Find angle *B*.",
+          "do": [
+            { "do": "clear" },
+            { "do": "hide", "target": ["bigA", "bigB"] },
+            { "do": "show", "target": ["angA", "angB"] },
+            { "do": "problem", "text": "In triangle $ABC$, angle $A$ is 30°, side $a$ is 6 and side $b$ is 8. Find angle $B$ to the nearest tenth of a degree." },
+            { "do": "show", "target": "l30", "at": "thirty" },
+            { "do": "hide", "target": "la", "at": "six" },
+            { "do": "show", "target": "la6", "at": "six" },
+            { "do": "hide", "target": "lb", "at": "eight" },
+            { "do": "show", "target": "lb8", "at": "eight" },
+            { "do": "show", "target": "lq", "at": "Find" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "We know side *a* and its angle, *A*. That is a complete pair, so use the law of sines. The sine of each angle, divided by the side it faces, is the same number.",
+          "do": [
+            { "do": "highlight", "target": ["sa", "la6", "angA", "l30"], "at": "side", "until": "law" },
+            { "do": "highlight", "target": ["angB", "lq", "angA", "l30"], "at": "angle", "nth": 2, "until": "side", "untilNth": 2 },
+            { "do": "highlight", "target": ["sb", "lb8", "sa", "la6"], "at": "side", "nth": 2 },
+            { "do": "text", "text": "Complete pair: law of sines", "at": "complete" },
+            { "do": "write", "tex": "\\frac{\\sin \\cw{B}}{\\cw{b}}=\\frac{\\sin \\ca{A}}{\\ca{a}}", "at": "sine" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Here is why. Sine is opposite over hypotenuse, so the height from *C* is eight sine thirty. From the other side, it is six sine *B*. So the two are equal: the law of sines, cross-multiplied.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "$A=30^\\circ,\\ a=6,\\ b=8$. Find $B$.", "label": "The problem" },
+            { "do": "write", "tex": "\\frac{\\sin \\cw{B}}{\\cw{b}}=\\frac{\\sin \\ca{A}}{\\ca{a}}" },
+            { "do": "draw", "target": ["height", "sq"], "at": "height" },
+            { "do": "show", "target": "lh", "at": "height" },
+            { "do": "highlight", "target": ["sb", "lb8", "angA", "l30"], "until": "From", "untilNth": 2, "at": "eight" },
+            { "do": "hide", "target": "lh", "at": "eight" },
+            { "do": "show", "target": "lh8", "at": "eight" },
+            { "do": "highlight", "target": ["sa", "la6", "angB", "lq"], "until": "So", "untilNth": 2, "at": "six" },
+            { "do": "show", "target": "lh6", "at": "six" },
+            { "do": "write", "tex": "6\\sin \\cw{B}=8\\sin 30^\\circ", "at": "equal" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Divide by six. Sine *B* is about zero point six six seven, and inverse sine gives forty-one point eight degrees.",
+          "do": [
+            { "do": "write", "tex": "\\sin \\cw{B}=\\frac{8\\sin 30^\\circ}{6}\\approx0.667", "at": "Divide" },
+            { "do": "highlight", "target": ["angB", "lq"], "at": "Sine", "until": "and" },
+            { "do": "write", "tex": "\\cw{B}\\approx41.8^\\circ", "at": "forty-one" },
+            { "do": "hide", "target": ["lq", "lh8", "lh6"], "at": "forty-one" },
+            { "do": "show", "target": "i1", "at": "forty-one" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is one answer. Could a different triangle fit the same facts?",
+          "do": [
+            { "do": "clear" },
+            { "do": "write", "tex": "\\cw{B}\\approx41.8^\\circ" },
+            { "do": "hide", "target": ["height", "sq"] },
+            { "do": "text", "text": "Could another triangle fit?", "at": "Could" },
+            { "do": "highlight", "target": ["angA", "l30", "sa", "la6", "sb", "lb8"], "at": "same" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep side *a* six long, and turn it about *C*. Watch where it lands.",
+          "do": [
+            { "do": "show", "target": ["gate", "dG", "ray"], "at": "side" },
+            { "do": "highlight", "target": ["gate", "la6"], "until": "Watch", "at": "six" },
+            { "do": "glide", "point": "G", "deg": 221.81, "dur": 3.4, "at": "Watch" },
+            { "do": "draw", "target": "trail", "dur": 3.4, "at": "Watch" }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "It lands a second time! Angle *A* and both side lengths are the same, so this triangle fits too.",
+          "do": [
+            { "do": "show", "target": ["t2", "l6"], "at": "lands" },
+            { "do": "highlight", "target": ["angA", "l30"], "until": "both", "at": "Angle" },
+            { "do": "highlight", "target": ["gate", "l6", "sb", "lb8"], "until": "this", "at": "both" },
+            { "do": "highlight", "target": "t2", "at": "this" },
+            { "do": "show", "target": "b2n", "at": "lands" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two sixes make an isosceles triangle, so its base angles are equal. The new angle, *B* prime, is the rest of the straight line: one hundred thirty-eight point two degrees.",
+          "do": [
+            { "do": "hide", "target": "trail" },
+            { "do": "highlight", "target": ["sa", "la6", "gate", "l6"], "until": "base", "at": "sixes" },
+            { "do": "draw", "target": "angI", "at": "base" },
+            { "do": "show", "target": "i2", "at": "equal" },
+            { "do": "draw", "target": "angN", "at": "new" },
+            { "do": "write", "tex": "180^\\circ-41.8^\\circ=138.2^\\circ", "fresh": true, "at": "straight" },
+            { "do": "hide", "target": "b2n", "at": "hundred" },
+            { "do": "show", "target": "b2v", "at": "hundred" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both angles have the same sine, but a calculator gives only the smaller one.",
+          "do": [
+            { "do": "highlight", "target": ["angB", "i1", "angN", "b2v"], "until": "calculator", "at": "Both" },
+            { "do": "write", "tex": "\\sin 138.2^\\circ=\\sin 41.8^\\circ", "fresh": true, "at": "same" },
+            { "do": "highlight", "target": ["angB", "i1"], "at": "smaller" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A triangle's angles add to one hundred eighty. Thirty plus one hundred thirty-eight point two is less, so a third angle fits. Both answers work.",
+          "do": [
+            { "do": "highlight", "target": ["angA", "l30", "angN", "b2v"], "until": "third", "at": "Thirty" },
+            { "do": "write", "tex": "30^\\circ+138.2^\\circ<180^\\circ", "fresh": true, "at": "Thirty" },
+            { "do": "hide", "target": "nB", "at": "Both" },
+            { "do": "show", "target": "b1v", "at": "Both" },
+            { "do": "answer", "tex": "\\cw{B}\\approx41.8^\\circ\\ \\text{or}\\ 138.2^\\circ", "at": "Both" }
+          ],
+          "pause": 2.4
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-2.2, -2.2, 17, 9],
+        "points": {
+          "C": [0, 0],
+          "B": [15, 0],
+          "A": { "on": "turn", "deg": 60 },
+          "LC": [2.1, 1.1]
+        },
+        "parts": [
+          { "id": "turn", "circle": "C", "r": 7 },
+          { "id": "t", "poly": ["C", "B", "A"], "fill": "violet-fill", "ink": "muted", "w": 2, "start": true },
+          { "id": "angC", "angle": ["B", "C", "A"], "ink": "violet", "fill": "violet-fill", "r": 44, "start": true },
+          { "id": "sqC", "angle": ["B", "C", "A"], "right": true, "ink": "violet" },
+          { "id": "sa", "seg": ["C", "B"], "ink": "accent", "w": 6, "start": true },
+          { "id": "sb", "seg": ["C", "A"], "ink": "warm", "w": 6, "start": true },
+          { "id": "sc", "seg": ["A", "B"], "ink": "violet", "w": 6, "start": true },
+          { "id": "dC", "dot": "C", "start": true },
+          { "id": "dB", "dot": "B", "start": true },
+          { "id": "dA", "dot": "A", "start": true },
+          { "id": "nC", "label": "\\cv{C}", "at": "C", "dir": "sw", "size": "l", "start": true },
+          { "id": "nB", "label": "\\cw{B}", "at": "B", "dir": "se", "size": "l", "start": true },
+          { "id": "nA", "label": "\\ca{A}", "at": "A", "dir": "n", "size": "l", "start": true, "flies": true },
+          { "id": "la", "label": "\\ca{a=15}", "at": "sa", "dir": "s", "size": "l", "start": true },
+          { "id": "lb", "label": "\\cw{b=7}", "at": "sb", "dir": "nw", "size": "l", "start": true },
+          { "id": "lc", "label": "\\cv{c=\\,?}", "at": "sc", "dir": "ne", "size": "l", "start": true },
+          { "id": "lc13", "label": "\\cv{c=13}", "at": "sc", "dir": "ne", "size": "l" },
+          { "id": "l60", "label": "\\cv{60^\\circ}", "at": "LC", "dir": "c", "size": "l", "start": true },
+          { "id": "l90", "label": "\\cv{90^\\circ}", "at": "LC", "dir": "c", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a different triangle. Two sides are fifteen and seven, with sixty degrees between them. Find side *c*.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "In triangle $ABC$, side $a$ is 15, side $b$ is 7 and angle $C$ is 60°. Find side $c$." },
+            { "do": "highlight", "target": ["sa", "la"], "at": "fifteen", "until": "seven" },
+            { "do": "highlight", "target": ["sb", "lb"], "at": "seven", "until": "sixty" },
+            { "do": "highlight", "target": ["angC", "l60"], "at": "sixty", "until": "Find" },
+            { "do": "highlight", "target": ["sc", "lc"], "at": "Find" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sixty degrees faces side *c*, which we don't know. No complete pair, so use the law of cosines.",
+          "do": [
+            { "do": "highlight", "target": ["angC", "l60"], "at": "sixty", "until": "side" },
+            { "do": "highlight", "target": ["sc", "lc"], "at": "side", "until": "No" },
+            { "do": "text", "text": "No complete pair: law of cosines", "at": "No" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Open the angle to ninety degrees, and the Pythagorean theorem works: *c* squared is *a* squared plus *b* squared. Close it to sixty, and side *c* gets shorter, so subtract. The exact amount is two *a* *b* cosine *C*. At ninety degrees it is zero, so nothing is subtracted.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "$a=15,b=7,C=60^\\circ$. Find $c$.", "label": "The problem" },
+            { "do": "hide", "target": ["l60", "lc"], "at": "Open" },
+            { "do": "glide", "point": "A", "deg": 90, "dur": 1.6, "at": "Open" },
+            { "do": "hide", "target": "angC", "at": "degrees" },
+            { "do": "show", "target": ["sqC", "l90"], "at": "degrees" },
+            { "do": "write", "tex": "\\cv{c}^2=\\ca{a}^2+\\cw{b}^2\\ \\text{ at }90^\\circ", "at": "squared" },
+            { "do": "hide", "target": ["sqC", "l90"], "at": "Close" },
+            { "do": "show", "target": "angC", "at": "Close" },
+            { "do": "glide", "point": "A", "deg": 60, "dur": 1.8, "at": "Close" },
+            { "do": "show", "target": ["l60", "lc"], "at": "shorter" },
+            { "do": "write", "tex": "\\cv{c}^2=\\ca{a}^2+\\cw{b}^2-2\\ca{a}\\cw{b}\\cos \\cv{C}", "at": "two" },
+            { "do": "text", "text": "$\\cos 90^\\circ=0$: nothing to subtract", "at": "zero" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cosine sixty is one half. Put in the numbers. Fifteen squared plus seven squared is two hundred seventy-four. Two times fifteen times seven times one half is one hundred five. That leaves one hundred sixty-nine, and its square root is thirteen.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "\\cv{c}^2=\\ca{a}^2+\\cw{b}^2-2\\ca{a}\\cw{b}\\cos \\cv{C}", "label": "Law of cosines" },
+            { "do": "write", "tex": "\\cv{c}^2=\\ca{15}^2+\\cw{7}^2-2(\\ca{15})(\\cw{7})(\\tfrac{1}{2})", "at": "numbers" },
+            { "do": "highlight", "target": ["sa", "la"], "until": "seven", "at": "Fifteen" },
+            { "do": "highlight", "target": ["sb", "lb"], "until": "two", "at": "seven" },
+            { "do": "highlight", "target": ["angC", "l60"], "until": "Put", "at": "Cosine" },
+            { "do": "highlight", "target": ["sa", "la", "sb", "lb", "angC", "l60"], "until": "five", "at": "times" },
+            { "do": "write", "tex": "\\cv{c}^2=274-105=169", "at": "five" },
+            { "do": "answer", "tex": "\\cv{c}=\\sqrt{169}=13", "at": "thirteen" },
+            { "do": "hide", "target": "lc", "at": "thirteen" },
+            { "do": "show", "target": "lc13", "at": "thirteen" }
+          ],
+          "pause": 2.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-2.4, -9.8, 16, 6.4],
+        "points": {
+          "A": [0, 0],
+          "C": [6.928, 4],
+          "B1": [11.4, 0],
+          "E": [13.6, 0],
+          "G": { "on": "reach", "deg": 318.19 },
+          "LA": [1.65, 0.4],
+          "P": [0, -8.4],
+          "Q": [15, -8.4],
+          "R": [3.5, -2.338],
+          "LP": [2.0, -7.4]
+        },
+        "parts": [
+          { "id": "reach", "circle": "C", "r": 6 },
+          { "id": "t1", "poly": ["A", "B1", "C"], "fill": "blue-fill", "ink": "muted", "w": 2, "start": true },
+          { "id": "t2", "poly": ["A", "G", "C"], "fill": "gold-fill", "ink": "muted", "w": 2 },
+          { "id": "ray", "vector": ["A", "E"], "ink": "muted", "w": 3, "start": true },
+          { "id": "angA", "angle": ["C", "A", "B1"], "ink": "accent", "fill": "accent-fill", "r": 30, "start": true },
+          { "id": "sb", "seg": ["A", "C"], "ink": "warm", "w": 5, "start": true },
+          { "id": "sa", "seg": ["C", "B1"], "ink": "accent", "w": 6, "start": true },
+          { "id": "gate", "seg": ["C", "G"], "ink": "accent", "w": 6 },
+          { "id": "dA", "dot": "A", "start": true },
+          { "id": "dC", "dot": "C", "start": true },
+          { "id": "dB", "dot": "B1", "start": true },
+          { "id": "dG", "dot": "G", "ink": "accent" },
+          { "id": "l30", "label": "\\ca{30^\\circ}", "at": "A", "dir": "w", "size": "m", "start": true },
+          { "id": "l6", "label": "\\ca{6}", "at": "sa", "dir": "ne", "size": "l", "start": true },
+          { "id": "l8", "label": "\\cw{8}", "at": "sb", "dir": "nw", "size": "l", "start": true },
+          { "id": "u", "poly": ["P", "Q", "R"], "fill": "violet-fill", "ink": "muted", "w": 2, "start": true },
+          { "id": "angP", "angle": ["Q", "P", "R"], "ink": "violet", "fill": "violet-fill", "r": 40, "start": true },
+          { "id": "ua", "seg": ["P", "Q"], "ink": "accent", "w": 5, "start": true },
+          { "id": "ub", "seg": ["P", "R"], "ink": "warm", "w": 5, "start": true },
+          { "id": "uc", "seg": ["R", "Q"], "ink": "violet", "w": 5, "start": true },
+          { "id": "l15", "label": "\\ca{15}", "at": "ua", "dir": "s", "size": "l", "start": true },
+          { "id": "l7", "label": "\\cw{7}", "at": "ub", "dir": "nw", "size": "l", "start": true },
+          { "id": "lc", "label": "\\cv{c}", "at": "uc", "dir": "ne", "size": "l", "start": true },
+          { "id": "l60", "label": "\\cv{60^\\circ}", "at": "LP", "dir": "c", "size": "m", "start": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So if you know a side and the angle it faces, and one more part, use the law of sines, and when you find an angle, test for a second triangle.",
+          "do": [
+            { "do": "clear" },
+            { "do": "highlight", "target": ["sa", "l6", "angA", "l30"], "until": "one", "at": "side" },
+            { "do": "text", "text": "A pair, and one more: law of sines", "at": "know" },
+            { "do": "highlight", "target": ["sb", "l8"], "until": "use", "at": "one" },
+            { "do": "write", "tex": "\\frac{\\sin \\cw{B}}{\\cw{b}}=\\frac{\\sin \\ca{A}}{\\ca{a}}", "fresh": true, "at": "sines" },
+            { "do": "show", "target": ["gate", "dG", "t2"], "at": "when" },
+            { "do": "glide", "point": "G", "deg": 221.81, "dur": 2.2, "at": "find" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "If you know two sides and the angle between them, or all three sides, use the law of cosines.",
+          "do": [
+            { "do": "highlight", "target": ["ua", "l15", "ub", "l7"], "until": "angle", "at": "two" },
+            { "do": "highlight", "target": ["angP", "l60"], "until": "or", "at": "angle" },
+            { "do": "highlight", "target": ["ua", "l15", "ub", "l7", "uc", "lc"], "until": "law", "at": "three" },
+            { "do": "text", "text": "Two sides and the angle between, or three sides: law of cosines", "at": "two" },
+            { "do": "write", "tex": "\\cv{c}^2=\\ca{a}^2+\\cw{b}^2-2\\ca{a}\\cw{b}\\cos \\cv{C}", "fresh": true, "at": "cosines" }
+          ],
+          "pause": 2.8
+        }
+      ]
+    }
+  ]
+}

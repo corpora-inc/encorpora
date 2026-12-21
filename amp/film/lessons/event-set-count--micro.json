@@ -1,0 +1,445 @@
+{
+  "id": "event-set-count--micro",
+  "title": "Count with a Venn diagram",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-6.4, -5.2, 6.4, 5.7],
+        "points": {
+          "TL": [-6.3, 4.4], "TR": [6.3, 4.4], "BR": [6.3, -5.1], "BL": [-6.3, -5.1],
+          "G0": [-5.6, 2.35], "TS": [-3.2, 1.45], "TI": [3.2, 1.45],
+          "CS": [-3.2, 0], "CI": [3.2, 0],
+          "MS": [-1.7, 0], "MI": [1.7, 0],
+          "NS": [-3.1, 3.6], "NI": [3.1, 3.6], "NB": [0, 5.05],
+          "QS": [-3, 1.25], "QB": [0, 1.25], "QI": [3, 1.25], "QN": [3.2, -4.1],
+
+          "S1": { "cell": ["seats", 1] }, "S2": { "cell": ["seats", 2] }, "S3": { "cell": ["seats", 3] }, "S4": { "cell": ["seats", 4] },
+          "S5": { "cell": ["seats", 5] }, "S6": { "cell": ["seats", 6] }, "S7": { "cell": ["seats", 7] }, "S8": { "cell": ["seats", 8] },
+          "S9": { "cell": ["seats", 9] }, "S10": { "cell": ["seats", 10] }, "S11": { "cell": ["seats", 11] }, "S12": { "cell": ["seats", 12] },
+          "S13": { "cell": ["seats", 13] }, "S14": { "cell": ["seats", 14] },
+          "S15": { "cell": ["seats", 15] }, "S16": { "cell": ["seats", 16] }, "S17": { "cell": ["seats", 17] }, "S18": { "cell": ["seats", 18] }, "S19": { "cell": ["seats", 19] }, "S20": { "cell": ["seats", 20] },
+
+          "I1": { "cell": ["seats", 21] }, "I2": { "cell": ["seats", 22] }, "I3": { "cell": ["seats", 23] }, "I4": { "cell": ["seats", 24] }, "I5": { "cell": ["seats", 25] },
+          "I6": { "cell": ["seats", 15] }, "I7": { "cell": ["seats", 16] }, "I8": { "cell": ["seats", 17] }, "I9": { "cell": ["seats", 18] }, "I10": { "cell": ["seats", 19] }, "I11": { "cell": ["seats", 20] },
+
+          "K1": { "cell": ["seats", 15] }, "K2": { "cell": ["seats", 16] }, "K3": { "cell": ["seats", 17] }, "K4": { "cell": ["seats", 18] }, "K5": { "cell": ["seats", 19] }, "K6": { "cell": ["seats", 20] },
+
+          "P1": { "cell": ["seats", 1] },
+          "P2": { "cell": ["seats", 2] },
+          "P3": { "cell": ["seats", 3] },
+          "P4": { "cell": ["seats", 4] },
+          "P5": { "cell": ["seats", 5] },
+          "P6": { "cell": ["seats", 6] },
+          "P7": { "cell": ["seats", 7] },
+          "P8": { "cell": ["seats", 8] },
+          "P9": { "cell": ["seats", 9] },
+          "P10": { "cell": ["seats", 10] },
+          "P11": { "cell": ["seats", 11] },
+          "P12": { "cell": ["seats", 12] },
+          "P13": { "cell": ["seats", 13] },
+          "P14": { "cell": ["seats", 14] },
+          "P15": { "cell": ["seats", 15] },
+          "P16": { "cell": ["seats", 16] },
+          "P17": { "cell": ["seats", 17] },
+          "P18": { "cell": ["seats", 18] },
+          "P19": { "cell": ["seats", 19] },
+          "P20": { "cell": ["seats", 20] },
+          "P21": { "cell": ["seats", 21] },
+          "P22": { "cell": ["seats", 22] },
+          "P23": { "cell": ["seats", 23] },
+          "P24": { "cell": ["seats", 24] },
+          "P25": { "cell": ["seats", 25] },
+          "P26": { "cell": ["seats", 26] },
+          "P27": { "cell": ["seats", 27] },
+          "P28": { "cell": ["seats", 28] },
+          "P29": { "cell": ["seats", 29] },
+          "P30": { "cell": ["seats", 30] },
+          "P31": { "cell": ["seats", 31] },
+          "P32": { "cell": ["seats", 32] },
+
+          "N1": [-3.2, -4.1], "N2": [-2.4, -4.1], "N3": [-1.6, -4.1], "N4": [-0.8, -4.1], "N5": [0.0, -4.1], "N6": [0.8, -4.1], "N7": [1.6, -4.1],
+
+          "a0": { "on": "mapS", "deg": -55.47 }, "a1": { "on": "mapS", "deg": -45 }, "a2": { "on": "mapS", "deg": -35 }, "a3": { "on": "mapS", "deg": -25 },
+          "a4": { "on": "mapS", "deg": -15 }, "a5": { "on": "mapS", "deg": -5 }, "a6": { "on": "mapS", "deg": 5 }, "a7": { "on": "mapS", "deg": 15 },
+          "a8": { "on": "mapS", "deg": 25 }, "a9": { "on": "mapS", "deg": 35 }, "a10": { "on": "mapS", "deg": 45 }, "a11": { "on": "mapS", "deg": 55.47 },
+
+          "b1": { "on": "mapI", "deg": 135 }, "b2": { "on": "mapI", "deg": 145 }, "b3": { "on": "mapI", "deg": 155 }, "b4": { "on": "mapI", "deg": 165 }, "b5": { "on": "mapI", "deg": 175 },
+          "b6": { "on": "mapI", "deg": 185 }, "b7": { "on": "mapI", "deg": 195 }, "b8": { "on": "mapI", "deg": 205 }, "b9": { "on": "mapI", "deg": 215 }, "b10": { "on": "mapI", "deg": 225 },
+
+          "c1": { "on": "mapS", "deg": 68 }, "c2": { "on": "mapS", "deg": 80 }, "c3": { "on": "mapS", "deg": 92 }, "c4": { "on": "mapS", "deg": 104 }, "c5": { "on": "mapS", "deg": 116 },
+          "c6": { "on": "mapS", "deg": 128 }, "c7": { "on": "mapS", "deg": 140 }, "c8": { "on": "mapS", "deg": 152 }, "c9": { "on": "mapS", "deg": 164 }, "c10": { "on": "mapS", "deg": 176 },
+          "c11": { "on": "mapS", "deg": 188 }, "c12": { "on": "mapS", "deg": 200 }, "c13": { "on": "mapS", "deg": 212 }, "c14": { "on": "mapS", "deg": 224 }, "c15": { "on": "mapS", "deg": 236 },
+          "c16": { "on": "mapS", "deg": 248 }, "c17": { "on": "mapS", "deg": 260 }, "c18": { "on": "mapS", "deg": 272 }, "c19": { "on": "mapS", "deg": 284 }, "c20": { "on": "mapS", "deg": 294 },
+
+          "d1": { "on": "mapI", "deg": -114 }, "d2": { "on": "mapI", "deg": -104 }, "d3": { "on": "mapI", "deg": -92 }, "d4": { "on": "mapI", "deg": -80 }, "d5": { "on": "mapI", "deg": -68 },
+          "d6": { "on": "mapI", "deg": -56 }, "d7": { "on": "mapI", "deg": -44 }, "d8": { "on": "mapI", "deg": -32 }, "d9": { "on": "mapI", "deg": -20 }, "d10": { "on": "mapI", "deg": -8 },
+          "d11": { "on": "mapI", "deg": 4 }, "d12": { "on": "mapI", "deg": 16 }, "d13": { "on": "mapI", "deg": 28 }, "d14": { "on": "mapI", "deg": 40 }, "d15": { "on": "mapI", "deg": 52 },
+          "d16": { "on": "mapI", "deg": 64 }, "d17": { "on": "mapI", "deg": 76 }, "d18": { "on": "mapI", "deg": 88 }, "d19": { "on": "mapI", "deg": 100 }, "d20": { "on": "mapI", "deg": 112 }
+        },
+        "parts": [
+          { "id": "mapS", "circle": "MS", "r": 3 },
+          { "id": "mapI", "circle": "MI", "r": 3 },
+
+          { "id": "lightN", "poly": ["TL", "TR", "BR", "BL", "TL", "c9", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "a0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15", "d16", "d17", "d18", "d19", "d20", "a11", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9"], "fill": "gold-fill" },
+          { "id": "lightS", "poly": ["a11", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c11", "c12", "c13", "c14", "c15", "c16", "c17", "c18", "c19", "c20", "a0", "b10", "b9", "b8", "b7", "b6", "b5", "b4", "b3", "b2", "b1"], "fill": "gold-fill" },
+          { "id": "lightI", "poly": ["a0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8", "d9", "d10", "d11", "d12", "d13", "d14", "d15", "d16", "d17", "d18", "d19", "d20", "a11", "a10", "a9", "a8", "a7", "a6", "a5", "a4", "a3", "a2", "a1"], "fill": "gold-fill" },
+          { "id": "lightB", "poly": ["a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10"], "fill": "gold-fill" },
+
+          { "id": "box", "poly": ["TL", "TR", "BR", "BL"], "ink": "muted", "w": 4, "start": true },
+          { "id": "fillS", "circle": "CS", "r": 3, "fill": "accent-fill", "w": 0 },
+          { "id": "fillI", "circle": "CI", "r": 3, "fill": "warm-fill", "w": 0 },
+          { "id": "circS", "circle": "CS", "r": 3, "ink": "accent", "w": 6 },
+          { "id": "circI", "circle": "CI", "r": 3, "ink": "warm", "w": 6 },
+
+          { "id": "seats", "grid": [8, 4], "at": "G0", "size": [1.4, 1.35] },
+          { "id": "crowd1", "dot": "P1", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd2", "dot": "P2", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd3", "dot": "P3", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd4", "dot": "P4", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd5", "dot": "P5", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd6", "dot": "P6", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd7", "dot": "P7", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd8", "dot": "P8", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd9", "dot": "P9", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd10", "dot": "P10", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd11", "dot": "P11", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd12", "dot": "P12", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd13", "dot": "P13", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd14", "dot": "P14", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd15", "dot": "P15", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd16", "dot": "P16", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd17", "dot": "P17", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd18", "dot": "P18", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd19", "dot": "P19", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd20", "dot": "P20", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd21", "dot": "P21", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd22", "dot": "P22", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd23", "dot": "P23", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd24", "dot": "P24", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd25", "dot": "P25", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd26", "dot": "P26", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd27", "dot": "P27", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd28", "dot": "P28", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd29", "dot": "P29", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd30", "dot": "P30", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd31", "dot": "P31", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+          { "id": "crowd32", "dot": "P32", "ink": "muted", "r": 20, "group": "crowd", "start": true },
+
+          { "id": "i1", "dot": "I1", "ink": "warm", "r": 20, "group": "iOnly" },
+          { "id": "i2", "dot": "I2", "ink": "warm", "r": 20, "group": "iOnly" },
+          { "id": "i3", "dot": "I3", "ink": "warm", "r": 20, "group": "iOnly" },
+          { "id": "i4", "dot": "I4", "ink": "warm", "r": 20, "group": "iOnly" },
+          { "id": "i5", "dot": "I5", "ink": "warm", "r": 20, "group": "iOnly" },
+          { "id": "i6", "dot": "I6", "ink": "warm", "r": 20, "group": "iBoth" },
+          { "id": "i7", "dot": "I7", "ink": "warm", "r": 20, "group": "iBoth" },
+          { "id": "i8", "dot": "I8", "ink": "warm", "r": 20, "group": "iBoth" },
+          { "id": "i9", "dot": "I9", "ink": "warm", "r": 20, "group": "iBoth" },
+          { "id": "i10", "dot": "I10", "ink": "warm", "r": 20, "group": "iBoth" },
+          { "id": "i11", "dot": "I11", "ink": "warm", "r": 20, "group": "iBoth" },
+
+          { "id": "s1", "dot": "S1", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s2", "dot": "S2", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s3", "dot": "S3", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s4", "dot": "S4", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s5", "dot": "S5", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s6", "dot": "S6", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s7", "dot": "S7", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s8", "dot": "S8", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s9", "dot": "S9", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s10", "dot": "S10", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s11", "dot": "S11", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s12", "dot": "S12", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s13", "dot": "S13", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s14", "dot": "S14", "ink": "accent", "r": 20, "group": "sOnly" },
+          { "id": "s15", "dot": "S15", "ink": "accent", "r": 20, "group": "sBoth" },
+          { "id": "s16", "dot": "S16", "ink": "accent", "r": 20, "group": "sBoth" },
+          { "id": "s17", "dot": "S17", "ink": "accent", "r": 20, "group": "sBoth" },
+          { "id": "s18", "dot": "S18", "ink": "accent", "r": 20, "group": "sBoth" },
+          { "id": "s19", "dot": "S19", "ink": "accent", "r": 20, "group": "sBoth" },
+          { "id": "s20", "dot": "S20", "ink": "accent", "r": 20, "group": "sBoth" },
+
+          { "id": "k1", "dot": "K1", "ink": "warm", "r": 11, "group": "core" },
+          { "id": "k2", "dot": "K2", "ink": "warm", "r": 11, "group": "core" },
+          { "id": "k3", "dot": "K3", "ink": "warm", "r": 11, "group": "core" },
+          { "id": "k4", "dot": "K4", "ink": "warm", "r": 11, "group": "core" },
+          { "id": "k5", "dot": "K5", "ink": "warm", "r": 11, "group": "core" },
+          { "id": "k6", "dot": "K6", "ink": "warm", "r": 11, "group": "core" },
+
+          { "id": "n1", "dot": "N1", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n2", "dot": "N2", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n3", "dot": "N3", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n4", "dot": "N4", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n5", "dot": "N5", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n6", "dot": "N6", "ink": "muted", "r": 20, "group": "out" },
+          { "id": "n7", "dot": "N7", "ink": "muted", "r": 20, "group": "out" },
+
+          { "id": "plainS", "label": "\\text{Sport}", "at": "NS", "dir": "c", "ink": "accent", "size": "m" },
+          { "id": "plainI", "label": "\\text{Instrument}", "at": "NI", "dir": "c", "ink": "warm", "size": "m" },
+          { "id": "tot20", "label": "20", "at": "TS", "dir": "c", "ink": "accent", "size": "xl" },
+          { "id": "tot11", "label": "11", "at": "TI", "dir": "c", "ink": "warm", "size": "xl" },
+          { "id": "nameS", "label": "\\text{Sport: }20", "at": "NS", "dir": "c", "ink": "accent", "size": "m" },
+          { "id": "nameI", "label": "\\text{Instrument: }11", "at": "NI", "dir": "c", "ink": "warm", "size": "m" },
+          { "id": "letS", "label": "S\\text{: sport}", "at": "NS", "dir": "c", "ink": "accent", "size": "m" },
+          { "id": "letI", "label": "I\\text{: instrument}", "at": "NI", "dir": "c", "ink": "warm", "size": "m" },
+          { "id": "nameB", "label": "\\text{32 students}", "at": "NB", "dir": "c", "ink": "muted", "size": "m", "start": true },
+          { "id": "num14", "label": "14", "at": "QS", "dir": "c", "size": "xl" },
+          { "id": "num6", "label": "6", "at": "QB", "dir": "c", "size": "xl" },
+          { "id": "num5", "label": "5", "at": "QI", "dir": "c", "size": "xl" },
+          { "id": "num7", "label": "7", "at": "QN", "dir": "c", "size": "xl" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a group of students. Some play a sport, some play an instrument, and some do both. How many do neither? To find out, count the others without counting anyone twice.",
+          "do": [
+            { "do": "text", "text": "Count every student once." },
+            { "do": "highlight", "target": ["crowd1", "crowd2", "crowd3", "crowd4", "crowd5", "crowd6", "crowd7", "crowd8", "crowd9", "crowd10", "crowd11", "crowd12", "crowd13", "crowd14", "crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20"], "at": "sport", "until": "instrument" },
+            { "do": "highlight", "target": ["crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20", "crowd21", "crowd22", "crowd23", "crowd24", "crowd25"], "at": "instrument", "until": "both" },
+            { "do": "highlight", "target": ["crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20"], "at": "both", "until": "How" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Of thirty-two students, twenty play a sport, eleven play an instrument, and six do both. How many do neither: no sport and no instrument?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Of 32 students, 20 play a sport, 11 play an instrument, and 6 do both. How many do neither?" },
+            { "do": "highlight", "target": "nameB", "at": "thirty-two", "until": "twenty" },
+            { "do": "highlight", "target": ["crowd1", "crowd2", "crowd3", "crowd4", "crowd5", "crowd6", "crowd7", "crowd8", "crowd9", "crowd10", "crowd11", "crowd12", "crowd13", "crowd14", "crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20"], "at": "twenty", "until": "eleven" },
+            { "do": "highlight", "target": ["crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20", "crowd21", "crowd22", "crowd23", "crowd24", "crowd25"], "at": "eleven", "until": "six" },
+            { "do": "highlight", "target": ["crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20"], "at": "six", "until": "How" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Give each sport player a teal dot, and each instrument player a rust dot.",
+          "do": [
+            { "do": "show", "target": ["sOnly", "sBoth"], "at": "teal" },
+            { "do": "hide", "target": ["crowd1", "crowd2", "crowd3", "crowd4", "crowd5", "crowd6", "crowd7", "crowd8", "crowd9", "crowd10", "crowd11", "crowd12", "crowd13", "crowd14", "crowd15", "crowd16", "crowd17", "crowd18", "crowd19", "crowd20"], "at": "teal" },
+            { "do": "show", "target": ["iOnly", "iBoth", "core"], "at": "rust" },
+            { "do": "hide", "target": ["crowd21", "crowd22", "crowd23", "crowd24", "crowd25"], "at": "rust" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now sort the dots into circles: twenty for sport, eleven for instrument.",
+          "do": [
+            { "do": "hide", "target": ["core", "box", "nameB", "crowd26", "crowd27", "crowd28", "crowd29", "crowd30", "crowd31", "crowd32"] },
+            { "do": "move", "points": { "S1": [-5.7, 0.1], "S2": [-4.9, 0.1], "S3": [-4.1, 0.1], "S4": [-3.3, 0.1], "S5": [-5.6, -0.7], "S6": [-4.8, -0.7], "S7": [-4, -0.7], "S8": [-3.2, -0.7], "S9": [-5.3, -1.5], "S10": [-4.5, -1.5], "S11": [-3.7, -1.5], "S12": [-2.9, -1.5], "S13": [-4.2, -2.25], "S14": [-3.4, -2.25], "S15": [-1.9, 0.1], "S16": [-1.1, 0.1], "S17": [-1.9, -0.7], "S18": [-1.1, -0.7], "S19": [-1.9, -1.5], "S20": [-1.1, -1.5], "I1": [3.7, 0.1], "I2": [4.5, 0.1], "I3": [5.3, 0.1], "I4": [4.1, -0.7], "I5": [4.9, -0.7], "I6": [1.1, 0.1], "I7": [1.9, 0.1], "I8": [1.1, -0.7], "I9": [1.9, -0.7], "I10": [1.1, -1.5], "I11": [1.9, -1.5] }, "at": "sort", "dur": 2 },
+            { "do": "move", "points": { "K1": [-0.4, 0.1], "K2": [0.4, 0.1], "K3": [-0.4, -0.7], "K4": [0.4, -0.7], "K5": [-0.4, -1.5], "K6": [0.4, -1.5] }, "at": "twenty", "dur": 0.05 },
+            { "do": "show", "target": ["fillS", "circS", "plainS", "fillI", "circI", "plainI"], "at": "circles" },
+            { "do": "show", "target": "tot20", "at": "twenty" },
+            { "do": "show", "target": "tot11", "at": "eleven" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty plus eleven is thirty-one. It is tempting to say thirty-one students.",
+          "do": [
+            { "do": "write", "tex": "20+11=31", "note": "\\text{dots}", "at": "is" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "But look at these six, and these six. They are the same six students, counted once for sport and again for instrument.",
+          "do": [
+            { "do": "highlight", "target": "sBoth", "at": "these", "until": "counted" },
+            { "do": "highlight", "target": "iBoth", "at": "these", "nth": 2, "until": "counted" },
+            { "do": "highlight", "target": "sBoth", "at": "once", "until": "again" },
+            { "do": "highlight", "target": "iBoth", "at": "again" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "So slide the circles together. Each of the six lands on their own second dot.",
+          "do": [
+            { "do": "hide", "target": ["fillS", "fillI", "tot20", "tot11", "plainS", "plainI"] },
+            { "do": "show", "target": ["nameS", "nameI"], "at": "circles" },
+            { "do": "slide", "target": ["circS", "sOnly", "sBoth"], "by": [1.5, 0], "at": "slide", "dur": 2.6 },
+            { "do": "slide", "target": ["circI", "iOnly", "iBoth"], "by": [-1.5, 0], "at": "slide", "dur": 2.6 },
+            { "do": "show", "target": "core", "at": "second" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six students have two dots, so take away six: twenty-five students. The quick way: add the groups, then subtract the overlap.",
+          "do": [
+            { "do": "write", "tex": "31-6=25", "note": "\\text{students}", "at": "take" },
+            { "do": "text", "text": "Add the groups, then subtract the overlap.", "at": "add" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "This picture is a Venn diagram. Each circle is a group, the overlap holds the students in both, and a box around it holds all thirty-two.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "32 students: 20 sport, 11 instrument, 6 both. How many do neither?", "label": "Venn diagram" },
+            { "do": "term", "word": "Venn diagram", "meaning": "a circle for each group, inside a box for everyone" },
+            { "do": "highlight", "target": ["circS", "circI"], "at": "circle", "until": "overlap" },
+            { "do": "show", "target": "lightB", "at": "overlap" },
+            { "do": "hide", "target": "lightB", "at": "box" },
+            { "do": "show", "target": ["box", "nameB"], "at": "box" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fill it in from the middle out. Six go in the overlap.",
+          "do": [
+            { "do": "highlight", "target": "core", "at": "middle", "until": "Six" },
+            { "do": "show", "target": "num6", "at": "Six" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The twenty in sport include those six. So twenty minus six leaves fourteen who play only a sport.",
+          "do": [
+            { "do": "highlight", "target": ["nameS", "circS"], "at": "twenty", "until": "So" },
+            { "do": "clear", "at": "leaves" },
+            { "do": "text", "text": "Sport only: $20-6=14$", "at": "leaves" },
+            { "do": "show", "target": "num14", "at": "fourteen" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same way, eleven minus six leaves five who play only an instrument.",
+          "do": [
+            { "do": "highlight", "target": ["nameI", "circI"], "at": "eleven", "until": "leaves" },
+            { "do": "text", "text": "Instrument only: $11-6=5$", "at": "leaves" },
+            { "do": "show", "target": "num5", "at": "five" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inside the circles, fourteen plus six plus five is twenty-five.",
+          "do": [
+            { "do": "highlight", "target": ["num14", "num6", "num5"], "at": "fourteen", "until": "is" },
+            { "do": "text", "text": "Inside: $14+6+5=25$", "at": "is" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Everyone else is outside. Thirty-two minus twenty-five is seven. These seven do neither.",
+          "do": [
+            { "do": "show", "target": "lightN", "at": "outside" },
+            { "do": "answer", "tex": "32-25=7\\text{ do neither}", "at": "seven" },
+            { "do": "show", "target": ["out", "num7"], "at": "seven" }
+          ],
+          "pause": 2
+        },
+        {
+          "speaker": "teacher",
+          "say": "And check: fourteen, six, five and seven make thirty-two. Every student is in exactly one region.",
+          "do": [
+            { "do": "hide", "target": "lightN" },
+            { "do": "clear", "at": "fourteen" },
+            { "do": "write", "tex": "14+6+5+7=32", "at": "fourteen" },
+            { "do": "highlight", "target": "num14", "at": "fourteen", "until": "six" },
+            { "do": "highlight", "target": "num6", "at": "six", "until": "five" },
+            { "do": "highlight", "target": "num5", "at": "five", "until": "seven" },
+            { "do": "highlight", "target": "num7", "at": "seven", "until": "make" },
+            { "do": "text", "text": "Every student is in one region.", "at": "Every" }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same picture answers other questions. Call the sport circle *S* and the instrument circle *I*.",
+          "do": [
+            { "do": "highlight", "target": ["num14", "num6", "num5", "num7"], "at": "picture", "until": "Call" },
+            { "do": "hide", "target": "nameS", "at": "sport" },
+            { "do": "show", "target": "letS", "at": "S" },
+            { "do": "highlight", "target": "circS", "at": "S", "until": "instrument" },
+            { "do": "hide", "target": "nameI", "at": "instrument" },
+            { "do": "show", "target": "letI", "at": "I" },
+            { "do": "highlight", "target": "circI", "at": "I" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sport or instrument? Light everything in either circle, overlap included: twenty-five. That is the union, written like a U.",
+          "do": [
+            { "do": "clear", "at": "twenty-five" },
+            { "do": "header", "text": "$S$: plays a sport. $I$: plays an instrument.", "at": "twenty-five" },
+            { "do": "text", "text": "Or (union): $S\\cup I$ has $25$", "at": "twenty-five" },
+            { "do": "show", "target": ["lightS", "lightI"], "at": "Light" },
+            { "do": "show", "target": "lightB", "at": "overlap" },
+            { "do": "highlight", "target": ["circS", "circI"], "at": "union" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sport and instrument? Light only the overlap: six. That is the intersection, the same symbol upside down.",
+          "do": [
+            { "do": "text", "text": "And (intersection): $S\\cap I$ has $6$", "at": "six" },
+            { "do": "hide", "target": ["lightS", "lightI"], "at": "only" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not instrument? Light everyone outside circle *I*: fourteen plus seven, twenty-one. The tick means not. Say *I* prime.",
+          "do": [
+            { "do": "hide", "target": "lightB", "at": "Light" },
+            { "do": "show", "target": ["lightS", "lightN"], "at": "Light" },
+            { "do": "highlight", "target": ["num14", "num7"], "at": "fourteen", "until": "The" },
+            { "do": "text", "text": "Not $I$: $I'$ has $21$", "at": "twenty-one" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Sport and not instrument? Keep the part of circle *S* outside circle *I*: fourteen.",
+          "do": [
+            { "do": "hide", "target": "lightN", "at": "Keep" },
+            { "do": "text", "text": "Sport only: $S\\cap I'$ has $14$", "at": "fourteen" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "And neither? Light everyone outside both circles: seven. The tick means not in the union.",
+          "do": [
+            { "do": "text", "text": "Neither: $(S\\cup I)'$ has $7$", "at": "seven" },
+            { "do": "hide", "target": "lightS", "at": "Light" },
+            { "do": "show", "target": "lightN", "at": "Light" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "So fill in the overlap first. Subtract it from each group, so no one is counted twice. Then add the regions you need.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Counting with a Venn diagram" },
+            { "do": "hide", "target": "lightN" },
+            { "do": "text", "text": "1. Fill in the overlap first.", "at": "fill" },
+            { "do": "show", "target": "lightB", "at": "overlap" },
+            { "do": "text", "text": "2. Subtract it from each group.", "at": "Subtract" },
+            { "do": "hide", "target": "lightB", "at": "Subtract" },
+            { "do": "show", "target": ["lightS", "lightI"], "at": "each" },
+            { "do": "text", "text": "3. Add the regions you need.", "at": "add" },
+            { "do": "show", "target": "lightB", "at": "add" }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

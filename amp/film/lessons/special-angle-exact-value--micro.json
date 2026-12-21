@@ -1,0 +1,389 @@
+{
+  "id": "special-angle-exact-value--micro",
+  "title": "Exact values at special angles",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-1.42, -1.3, 1.42, 1.4],
+        "points": {
+          "O": [0, 0],
+          "XE": [1.27, 0],
+          "XN": [1.3, 0],
+          "YN": [0, 1.25],
+          "YU": [0, 1],
+          "P": { "on": "c", "deg": 0 },
+          "R": { "on": "reach", "deg": 0 },
+          "T": [-0.5, 0.8660254],
+          "L": [-1, 0],
+          "F": [-0.5, 0],
+          "A60": [-0.235, 0.125],
+          "A602": [0.235, 0.125],
+          "H": [-0.665, 0.23],
+          "AT": [-0.5, 0.575],
+          "AL": [-0.765, 0.125],
+          "A120": [0.2, 0.17],
+          "S3": [-0.62, 0.36],
+          "F2": [0.5, 0]
+        },
+        "parts": [
+          { "id": "reach", "circle": "O", "r": 1.27 },
+          { "id": "c", "circle": "O", "r": 1, "ink": "blue", "w": 5 },
+          { "id": "sw", "sweep": "P", "r": 150 },
+          { "id": "tri", "poly": ["O", "T", "L"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "tri2", "group": "copy", "poly": ["O", "T", "L"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "axes", "axes": true, "step": 1, "every": 1, "xrange": [-1.27, 1.27], "yrange": [-1.22, 1.22], "size": "m", "start": true },
+          { "id": "xname", "label": "x", "at": "XN", "dir": "e", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "yname", "label": "y", "at": "YN", "dir": "n", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "aT", "angle": ["O", "T", "L"], "r": 130, "fill": "warm-fill", "ink": "warm" },
+          { "id": "aL", "angle": ["T", "L", "O"], "r": 130, "fill": "warm-fill", "ink": "warm" },
+          { "id": "ref", "angle": ["L", "O", "T"], "r": 130, "fill": "warm-fill", "ink": "warm" },
+          { "id": "ref2", "group": "copy", "angle": ["L", "O", "T"], "r": 130, "fill": "warm-fill", "ink": "warm" },
+          { "id": "l120", "label": "120^\\circ", "at": "A120", "dir": "c", "size": "m", "ink": "gold" },
+          { "id": "alt", "seg": ["T", "F"], "ink": "violet", "w": 6, "dash": true },
+          { "id": "alt2", "group": "copy", "seg": ["T", "F"], "ink": "violet", "w": 6, "dash": true },
+          { "id": "sq", "angle": ["O", "F", "T"], "right": true, "r": 32, "fill": "none", "ink": "violet" },
+          { "id": "initial", "vector": ["O", "XE"], "ink": "ink", "w": 7 },
+          { "id": "half", "seg": ["O", "F"], "ink": "warm", "w": 11 },
+          { "id": "half2", "group": "copy", "seg": ["O", "F"], "ink": "warm", "w": 11 },
+          { "id": "ray", "vector": ["O", "R"], "ink": "ink", "w": 7 },
+          { "id": "origin", "dot": "O", "r": 10, "start": true },
+          { "id": "dot", "dot": "P", "ink": "accent", "r": 14 },
+          { "id": "dot2", "group": "copy", "dot": "T", "ink": "accent", "r": 14 },
+          { "id": "l60", "label": "60^\\circ", "at": "A60", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "lT", "label": "60^\\circ", "at": "AT", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "lL", "label": "60^\\circ", "at": "AL", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "l602", "label": "60^\\circ", "at": "A602", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "r1", "label": "1", "at": "tR", "dir": "ne", "size": "l", "ink": "accent", "far": 0.7 },
+          { "id": "r2", "label": "1", "at": "F", "dir": "s", "size": "l", "ink": "accent" },
+          { "id": "r3", "label": "1", "at": "S3", "dir": "c", "size": "l", "ink": "accent" },
+          { "id": "tR", "seg": ["O", "T"], "ink": "accent", "w": 7 },
+          { "id": "tL", "seg": ["L", "T"], "ink": "accent", "w": 7 },
+          { "id": "ask", "label": "?", "at": "half", "dir": "s", "size": "l", "ink": "warm" },
+          { "id": "lhalf", "label": "\\frac{1}{2}", "at": "half", "dir": "s", "size": "l", "ink": "warm" },
+          { "id": "lneg", "label": "-\\frac{1}{2}", "at": "half", "dir": "s", "size": "l", "ink": "warm" },
+          { "id": "lpos", "label": "+\\frac{1}{2}", "at": "hpos", "dir": "s", "size": "l", "ink": "warm" },
+          { "id": "hpos", "seg": ["O", "F2"], "ink": "warm", "w": 11 },
+          { "id": "lh", "label": "h", "at": "H", "dir": "c", "size": "l", "ink": "violet" },
+          { "id": "lht", "label": "\\frac{\\sqrt{3}}{2}", "at": "H", "dir": "c", "size": "m", "ink": "violet" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Find the exact value of the cosine of one hundred twenty degrees. Exact means not rounded: keep fractions and roots. One triangle will give it.",
+          "pause": 0.6,
+          "do": [
+            { "do": "header", "text": "Find the exact value of $\\cos 120^\\circ$." },
+            { "do": "text", "text": "Exact: not rounded", "tone": "muted", "at": "rounded" },
+            { "do": "draw", "target": "c", "dur": 1.6, "at": "cosine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is the unit circle: center at the origin, radius one. From the positive *x* axis, turn counterclockwise one hundred twenty degrees.",
+          "pause": 0.7,
+          "do": [
+            { "do": "highlight", "target": "c", "at": "circle", "until": "From" },
+            { "do": "draw", "target": "initial", "at": "From" },
+            { "do": "show", "target": ["ray", "dot", "sw"], "at": "positive" },
+            { "do": "glide", "point": "P", "deg": 120, "at": "turn", "dur": 2.4 },
+            { "do": "glide", "point": "R", "deg": 120, "at": "turn", "dur": 2.4 },
+            { "do": "show", "target": "l120", "at": "twenty" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The turn stops at this ray, the terminal side. It meets the circle here. The cosine is this point's *x* coordinate: how far right or left it is.",
+          "pause": 0.7,
+          "do": [
+            { "do": "highlight", "target": "ray", "at": "ray", "until": "meets" },
+            { "do": "highlight", "target": "dot", "at": "here" },
+            { "do": "text", "text": "Cosine: the point's $x$-coordinate", "at": "cosine" },
+            { "do": "draw", "target": "alt", "at": "coordinate" },
+            { "do": "draw", "target": "half", "at": "far" },
+            { "do": "show", "target": "ask", "at": "left" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The acute angle from the terminal side to the *x* axis is the reference angle. A half turn is one hundred eighty, so sixty remain.",
+          "pause": 0.7,
+          "do": [
+            { "do": "draw", "target": "ref", "at": "acute" },
+            { "do": "highlight", "target": "ref", "at": "reference", "until": "half" },
+            { "do": "text", "text": "Reference angle: $180^\\circ-120^\\circ=60^\\circ$", "at": "eighty" },
+            { "do": "show", "target": "l60", "at": "sixty" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Join the point to the left end of the circle. Two sides are radii, so both are one. Equal sides make equal angles. All three add to one hundred eighty, so each is sixty, and every side is one.",
+          "pause": 0.6,
+          "do": [
+            { "do": "hide", "target": ["ask", "alt", "half"], "at": "Join" },
+            { "do": "draw", "target": "tL", "at": "Join" },
+            { "do": "show", "target": "tri", "at": "left" },
+            { "do": "show", "target": ["r1", "r2"], "at": "radii" },
+            { "do": "draw", "target": ["aT", "aL"], "at": "angles" },
+            { "do": "write", "tex": "60^\\circ+60^\\circ+60^\\circ=180^\\circ", "fresh": true, "at": "three" },
+            { "do": "show", "target": ["lT", "lL"], "at": "sixty" },
+            { "do": "show", "target": "r3", "at": "side" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This equilateral triangle is symmetric, so its top is over the middle of its base. Half of one is one half.",
+          "pause": 0.6,
+          "do": [
+            { "do": "hide", "target": ["aT", "aL", "lT", "lL"], "at": "symmetric" },
+            { "do": "draw", "target": "alt", "at": "top" },
+            { "do": "show", "target": "sq", "at": "middle" },
+            { "do": "highlight", "target": "r2", "until": "Half", "at": "base" },
+            { "do": "hide", "target": "r2", "at": "Half" },
+            { "do": "draw", "target": "half", "at": "Half" },
+            { "do": "show", "target": "lhalf", "nth": 2, "at": "half" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our point is left of zero, so *x* is negative one half. That is the cosine of one hundred twenty degrees.",
+          "pause": 2.5,
+          "do": [
+            { "do": "highlight", "target": "dot", "until": "negative", "at": "point" },
+            { "do": "hide", "target": "lhalf", "at": "negative" },
+            { "do": "show", "target": "lneg", "at": "negative" },
+            { "do": "write", "at": "negative", "tex": "x=-\\tfrac{1}{2}", "fresh": true },
+            { "do": "answer", "tex": "\\cos 120^\\circ=-\\frac{1}{2}", "at": "cosine" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the triangle to the right. At sixty degrees, the cosine is positive one half. Same distance, opposite sign.",
+          "pause": 1.2,
+          "do": [
+            { "do": "hide", "target": ["sw", "l120", "r1", "r3"] },
+            { "do": "show", "target": "copy", "at": "Flip", "dur": 0.1 },
+            { "do": "flip", "target": "copy", "over": ["O", "YU"], "at": "Flip" },
+            { "do": "show", "target": "l602", "at": "sixty" },
+            { "do": "show", "target": "lpos", "at": "positive" },
+            { "do": "write", "tex": "\\cos 60^\\circ=\\frac{1}{2}", "fresh": true, "at": "positive" },
+            { "do": "highlight", "target": ["lneg", "lpos"], "at": "Same" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same triangle gives the sine: the point's *y* coordinate, its height, *h*.",
+          "pause": 0.5,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "The same triangle gives $\\sin 120^\\circ$." },
+            { "do": "hide", "target": ["copy", "lpos", "l602"] },
+            { "do": "text", "text": "Sine: the point's $y$-coordinate", "at": "sine" },
+            { "do": "highlight", "target": "alt", "at": "height" },
+            { "do": "show", "target": "lh", "at": "height" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The long side is one, the short side one half. By the Pythagorean theorem, *h* squared plus one half squared is one squared. So *h* squared is three fourths.",
+          "pause": 0.8,
+          "do": [
+            { "do": "show", "target": "r1", "at": "long" },
+            { "do": "highlight", "target": "tR", "until": "short", "at": "long" },
+            { "do": "highlight", "target": "half", "until": "Pythagorean", "at": "short" },
+            { "do": "write", "tex": "h^2+(\\tfrac{1}{2})^2=1^2", "fresh": true, "at": "h" },
+            { "do": "write", "nth": 2, "tex": "h^2=1-\\tfrac{1}{4}=\\tfrac{3}{4}", "at": "h" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square root is root three over two. Above the axis, *y* is positive, so that is the sine.",
+          "pause": 3,
+          "do": [
+            { "do": "hide", "target": "lh", "nth": 2, "at": "root" },
+            { "do": "show", "target": "lht", "nth": 2, "at": "root" },
+            { "do": "highlight", "target": "dot", "until": "sine", "at": "Above" },
+            { "do": "write", "at": "root", "tex": "h=\\tfrac{\\sqrt{3}}{\\sqrt{4}}=\\tfrac{\\sqrt{3}}{2}" },
+            { "do": "answer", "tex": "\\sin 120^\\circ=\\frac{\\sqrt{3}}{2}", "at": "sine" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.42, -1.3, 1.42, 1.4],
+        "points": {
+          "O": [0, 0],
+          "XE": [1.27, 0],
+          "XN": [1.3, 0],
+          "YN": [0, 1.25],
+          "P": { "on": "c", "deg": 0 },
+          "R": { "on": "reach", "deg": 0 },
+          "T": [0.70710678, -0.70710678],
+          "F": [0.70710678, 0],
+          "A45": [0.3, -0.115],
+          "A315": [-0.4, 0.26],
+          "B45": [0.55, -0.36],
+          "LY": [0.83, -0.27]
+        },
+        "parts": [
+          { "id": "reach", "circle": "O", "r": 1.27 },
+          { "id": "c", "circle": "O", "r": 1, "ink": "blue", "w": 5, "start": true },
+          { "id": "sw", "sweep": "P", "r": 92 },
+          { "id": "l315", "label": "315^\\circ", "at": "A315", "dir": "c", "size": "m", "ink": "gold" },
+          { "id": "l45b", "label": "45^\\circ", "at": "B45", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "tri", "poly": ["O", "F", "T"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "axes", "axes": true, "step": 1, "every": 1, "xrange": [-1.27, 1.27], "yrange": [-1.22, 1.22], "size": "m", "start": true },
+          { "id": "xname", "label": "x", "at": "XN", "dir": "e", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "yname", "label": "y", "at": "YN", "dir": "n", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "ref", "angle": ["F", "O", "T"], "r": 160, "fill": "warm-fill", "ink": "warm" },
+          { "id": "ang2", "angle": ["O", "T", "F"], "r": 160, "fill": "warm-fill", "ink": "warm" },
+          { "id": "sq", "angle": ["O", "F", "T"], "right": true, "r": 36, "fill": "none", "ink": "violet" },
+          { "id": "initial", "vector": ["O", "XE"], "ink": "ink", "w": 7, "start": true },
+          { "id": "xleg", "seg": ["O", "F"], "ink": "warm", "w": 11 },
+          { "id": "yleg", "seg": ["F", "T"], "ink": "violet", "w": 11 },
+          { "id": "ray", "vector": ["O", "R"], "ink": "ink", "w": 7, "start": true },
+          { "id": "origin", "dot": "O", "r": 10, "start": true },
+          { "id": "dot", "dot": "P", "ink": "accent", "r": 14, "start": true },
+          { "id": "l45", "label": "45^\\circ", "at": "A45", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "lx", "label": "x", "at": "xleg", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "ly", "label": "y", "at": "LY", "dir": "c", "size": "l", "ink": "violet" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now find the tangent of three hundred fifteen degrees. Tangent is sine over cosine: *y* divided by *x*.",
+          "pause": 0.6,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Find the exact value of $\\tan 315^\\circ$." },
+            { "do": "text", "text": "Tangent: $y \\div x$", "at": "Tangent" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn counterclockwise three hundred fifteen. A full turn is three hundred sixty, so the reference angle is forty-five.",
+          "pause": 0.7,
+          "do": [
+            { "do": "show", "target": "sw" },
+            { "do": "glide", "point": "P", "deg": 315, "at": "Turn", "dur": 2.6 },
+            { "do": "glide", "point": "R", "deg": 315, "at": "Turn", "dur": 2.6 },
+            { "do": "write", "tex": "360^\\circ-315^\\circ=45^\\circ", "at": "sixty" },
+            { "do": "show", "target": "l315", "at": "full" },
+            { "do": "draw", "target": "ref", "at": "reference" },
+            { "do": "show", "target": "l45", "at": "forty-five" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the triangle. A right angle and a forty-five leave another forty-five. Equal angles make equal legs. Equal lengths divide to one, so the tangent of forty-five degrees is one.",
+          "pause": 0.6,
+          "do": [
+            { "do": "draw", "target": ["yleg", "xleg"], "at": "Draw" },
+            { "do": "show", "target": "tri", "at": "triangle" },
+            { "do": "show", "target": "sq", "at": "right" },
+            { "do": "draw", "target": "ang2", "at": "another" },
+            { "do": "show", "target": "l45b", "at": "forty-five", "nth": 2 },
+            { "do": "highlight", "target": ["xleg", "yleg"], "at": "legs" },
+            { "do": "show", "target": ["lx", "ly"], "at": "legs" },
+            { "do": "write", "tex": "\\tan 45^\\circ=1", "fresh": true, "at": "tangent" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Our point has positive *x* but negative *y*. Negative divided by positive is negative, so this tangent is negative one.",
+          "pause": 2.5,
+          "do": [
+            { "do": "highlight", "target": "xleg", "until": "negative", "at": "positive" },
+            { "do": "highlight", "target": "yleg", "until": "divided", "at": "negative" },
+            { "do": "answer", "nth": 3, "tex": "\\tan 315^\\circ=-1", "at": "negative" }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.42, -1.3, 1.42, 1.4],
+        "points": {
+          "O": [0, 0],
+          "XN": [1.3, 0],
+          "YN": [0, 1.25],
+          "YU": [0, 1],
+          "XU": [1, 0],
+          "T": [0.5, 0.8660254],
+          "E": [1, 0],
+          "F": [0.5, 0],
+          "A60": [0.27, 0.13],
+          "G1": [0.6, 1.07],
+          "G2": [-0.6, 1.07],
+          "G3": [-0.6, -1.07],
+          "G4": [0.6, -1.07],
+          "Q1": [1.1, 0.8],
+          "Q2": [-1.1, 0.8],
+          "Q3": [-1.1, -0.8],
+          "Q4": [1.1, -0.8]
+        },
+        "parts": [
+          { "id": "c", "circle": "O", "r": 1, "ink": "blue", "w": 5, "start": true },
+          { "id": "a1", "poly": ["O", "T", "E"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true, "start": true },
+          { "id": "b1", "group": "b", "poly": ["O", "T", "E"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "d1", "group": "d", "poly": ["O", "T", "E"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "e1", "group": "e", "poly": ["O", "T", "E"], "fill": "accent-fill", "ink": "accent", "w": 5, "sheer": true },
+          { "id": "axes", "axes": true, "step": 1, "every": 2, "xrange": [-1.27, 1.27], "yrange": [-1.22, 1.22], "size": "m", "start": true },
+          { "id": "xname", "label": "x", "at": "XN", "dir": "e", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "yname", "label": "y", "at": "YN", "dir": "n", "size": "m", "ink": "muted", "far": 0.5, "start": true },
+          { "id": "a2", "angle": ["E", "O", "T"], "r": 80, "fill": "warm-fill", "ink": "warm", "start": true },
+          { "id": "b2", "group": "b", "angle": ["E", "O", "T"], "r": 80, "fill": "warm-fill", "ink": "warm" },
+          { "id": "d2", "group": "d", "angle": ["E", "O", "T"], "r": 80, "fill": "warm-fill", "ink": "warm" },
+          { "id": "e2", "group": "e", "angle": ["E", "O", "T"], "r": 80, "fill": "warm-fill", "ink": "warm" },
+          { "id": "origin", "dot": "O", "r": 10, "start": true },
+          { "id": "a3", "dot": "T", "ink": "accent", "r": 14, "start": true },
+          { "id": "b3", "group": "b", "dot": "T", "ink": "accent", "r": 14 },
+          { "id": "d3", "group": "d", "dot": "T", "ink": "accent", "r": 14 },
+          { "id": "e3", "group": "e", "dot": "T", "ink": "accent", "r": 14 },
+          { "id": "g1", "label": "60^\\circ", "at": "G1", "dir": "c", "size": "m", "ink": "warm", "start": true },
+          { "id": "g2", "label": "120^\\circ", "at": "G2", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "g3", "label": "240^\\circ", "at": "G3", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "g4", "label": "300^\\circ", "at": "G4", "dir": "c", "size": "m", "ink": "warm" },
+          { "id": "s1", "label": "(+,+)", "at": "Q1", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "s2", "label": "(-,+)", "at": "Q2", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "s3", "label": "(-,-)", "at": "Q3", "dir": "c", "size": "l", "ink": "ink" },
+          { "id": "s4", "label": "(+,-)", "at": "Q4", "dir": "c", "size": "l", "ink": "ink" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One triangle, flipped, fits all four quarters of the plane: the quadrants. Its sides never change, so the reference angle gives the number.",
+          "pause": 0.8,
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "Exact values at special angles" },
+            { "do": "show", "target": ["b", "d", "e"], "dur": 0.1, "at": "flipped" },
+            { "do": "flip", "target": "b", "over": ["O", "YU"], "dur": 1.3, "at": "flipped" },
+            { "do": "show", "target": "g2", "at": "four" },
+            { "do": "flip", "target": "d", "over": ["O", "XU"], "dur": 1.3, "at": "flipped" },
+            { "do": "show", "target": "g4", "at": "four" },
+            { "do": "turn", "target": "e", "about": "O", "deg": 180, "dur": 1.4, "at": "four" },
+            { "do": "show", "target": "g3", "at": "quadrants" },
+            { "do": "text", "text": "Reference angle: the number", "at": "reference" }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The quadrant gives the sign. Cosine takes the sign of *x*, sine the sign of *y*. Tangent is positive when they match, negative when they differ.",
+          "pause": 3,
+          "do": [
+            { "do": "show", "target": ["s1", "s2", "s3", "s4"], "at": "sign" },
+            { "do": "text", "text": "Quadrant: the sign", "at": "quadrant" },
+            { "do": "text", "text": "Cosine: sign of $x$", "at": "Cosine" },
+            { "do": "text", "text": "Sine: sign of $y$", "at": "sine" },
+            { "do": "text", "text": "Tangent: sign of $y \\div x$", "at": "Tangent" }
+          ]
+        }
+      ]
+    }
+  ]
+}

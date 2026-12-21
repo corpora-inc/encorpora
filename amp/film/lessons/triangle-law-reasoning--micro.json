@@ -1,0 +1,2439 @@
+{
+  "id": "triangle-law-reasoning--micro",
+  "title": "Where the laws of sines and cosines come from",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.5,
+          -2.5,
+          17.5,
+          13.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ],
+          "F": [
+            8.4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "left",
+            "poly": [
+              "A",
+              "F",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "right",
+            "poly": [
+              "B",
+              "F",
+              "C"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "sideA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "sideB",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "gold",
+            "w": 6
+          },
+          {
+            "id": "sideC",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "alt",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "sq",
+            "angle": [
+              "C",
+              "F",
+              "B"
+            ],
+            "right": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "sideA",
+            "dir": "ne",
+            "ink": "blue",
+            "size": "l"
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "sideB",
+            "dir": "nw",
+            "ink": "gold",
+            "size": "l"
+          },
+          {
+            "id": "nc",
+            "label": "c",
+            "at": "sideC",
+            "dir": "s",
+            "ink": "warm",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Two laws work in every triangle: the law of sines and the law of cosines. Where do they come from? One move gives both.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "tri",
+              "at": "triangle",
+              "until": "Where"
+            },
+            {
+              "do": "text",
+              "text": "The law of sines",
+              "at": "sines"
+            },
+            {
+              "do": "text",
+              "text": "The law of cosines",
+              "at": "cosines"
+            },
+            {
+              "do": "text",
+              "text": "Where do they come from?",
+              "at": "Where"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Side *a* is across from corner *A*, *b* is across from *B*, and *c* is across from *C*.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "sideA",
+                "na"
+              ],
+              "at": "Side"
+            },
+            {
+              "do": "show",
+              "target": "nA",
+              "at": "corner"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sideB",
+                "nb"
+              ],
+              "at": "across",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "nB",
+              "at": "from",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "sideC",
+                "nc"
+              ],
+              "at": "across",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "nC",
+              "at": "from",
+              "nth": 3
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop an altitude: a segment from a corner that meets the opposite side at a right angle. Here it makes two right triangles, where sine and cosine already work.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "sideA",
+                "sideB",
+                "sideC"
+              ],
+              "at": "Drop"
+            },
+            {
+              "do": "draw",
+              "target": "alt",
+              "at": "Drop"
+            },
+            {
+              "do": "term",
+              "word": "altitude",
+              "meaning": "a segment from a corner that meets the opposite side at a right angle",
+              "at": "altitude"
+            },
+            {
+              "do": "show",
+              "target": "sq",
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "left",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "right",
+              "at": "triangles"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.5,
+          -2.5,
+          17.5,
+          13.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arcC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill"
+          },
+          {
+            "id": "sideA",
+            "seg": [
+              "B",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sideB",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sideC",
+            "seg": [
+              "A",
+              "B"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "gold",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "sideA",
+            "dir": "ne",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "sideB",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nc",
+            "label": "c",
+            "at": "sideC",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "If corner *C* were a right angle, *c* squared would be *a* squared plus *b* squared. What is it for any angle *C*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which formula gives $c^2$ for any angle $C$?",
+              "choices": [
+                "$c^2=a^2+b^2$",
+                "$c^2=a^2+b^2-ab\\cos C$",
+                "$c^2=a^2+b^2-2ab\\cos C$"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "arcC",
+              "at": "corner"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sideC",
+                "nc"
+              ],
+              "at": "c",
+              "nth": 2,
+              "until": "would"
+            },
+            {
+              "do": "highlight",
+              "target": "arcC",
+              "at": "angle",
+              "nth": 2
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -14,
+          -18,
+          28.5,
+          22
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ],
+          "Ab": [
+            -11.2,
+            8.4
+          ],
+          "Cb": [
+            -2.8,
+            19.6
+          ],
+          "Ca": [
+            19.6,
+            17.8
+          ],
+          "Ba": [
+            26.2,
+            6.6
+          ],
+          "Ac": [
+            0,
+            -15
+          ],
+          "Bc": [
+            15,
+            -15
+          ],
+          "D": [
+            11.13373,
+            6.56095
+          ],
+          "D2": [
+            22.33373,
+            13.16095
+          ],
+          "E": [
+            5.4,
+            7.2
+          ],
+          "E2": [
+            -5.8,
+            15.6
+          ],
+          "F": [
+            8.4,
+            0
+          ],
+          "F2": [
+            8.4,
+            -15
+          ],
+          "q2": [
+            5.4,
+            7.2
+          ],
+          "q3": [
+            -5.8,
+            15.6
+          ],
+          "q4": [
+            -11.2,
+            8.4
+          ],
+          "w2": [
+            11.13373,
+            6.56095
+          ],
+          "w3": [
+            22.33373,
+            13.16095
+          ],
+          "w4": [
+            26.2,
+            6.6
+          ],
+          "ma": {
+            "mid": [
+              "Ba",
+              "D2"
+            ]
+          },
+          "mb": {
+            "mid": [
+              "Ab",
+              "E2"
+            ]
+          },
+          "mc": {
+            "mid": [
+              "Ac",
+              "Bc"
+            ]
+          },
+          "ra": {
+            "mid": [
+              "C",
+              "D2"
+            ]
+          },
+          "rb": {
+            "mid": [
+              "C",
+              "E2"
+            ]
+          },
+          "la": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.36
+          },
+          "lb": {
+            "along": [
+              "A",
+              "C"
+            ],
+            "t": 0.36
+          },
+          "lc": [
+            7.5,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "sa",
+            "poly": [
+              "B",
+              "C",
+              "Ca",
+              "Ba"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sb",
+            "poly": [
+              "A",
+              "C",
+              "Cb",
+              "Ab"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "sc",
+            "poly": [
+              "A",
+              "B",
+              "Bc",
+              "Ac"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3
+          },
+          {
+            "id": "blue0",
+            "poly": [
+              "A",
+              "E",
+              "E2",
+              "Ab"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "gold0",
+            "poly": [
+              "B",
+              "D",
+              "D2",
+              "Ba"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "red1",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "Ca"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "red2",
+            "poly": [
+              "C",
+              "E",
+              "E2",
+              "Cb"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm"
+          },
+          {
+            "id": "blue1",
+            "poly": [
+              "A",
+              "F",
+              "F2",
+              "Ac"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue"
+          },
+          {
+            "id": "gold1",
+            "poly": [
+              "B",
+              "F",
+              "F2",
+              "Bc"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold"
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "ha",
+            "seg": [
+              "A",
+              "D"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "alts"
+          },
+          {
+            "id": "hb",
+            "seg": [
+              "B",
+              "E"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "alts"
+          },
+          {
+            "id": "hc",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "alts"
+          },
+          {
+            "id": "ha2",
+            "seg": [
+              "D",
+              "D2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "hb2",
+            "seg": [
+              "E",
+              "E2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "hc2",
+            "seg": [
+              "F",
+              "F2"
+            ],
+            "ink": "accent",
+            "w": 3,
+            "dash": true,
+            "group": "cuts"
+          },
+          {
+            "id": "blueQ",
+            "poly": [
+              "A",
+              "q2",
+              "q3",
+              "q4"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "sheer": true
+          },
+          {
+            "id": "goldW",
+            "poly": [
+              "B",
+              "w2",
+              "w3",
+              "w4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "sheer": true
+          },
+          {
+            "id": "arcC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill"
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "ink": "gold",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "la",
+            "dir": "w",
+            "far": 0.5,
+            "halo": true,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "lb",
+            "dir": "e",
+            "far": 0.5,
+            "halo": true,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nc",
+            "label": "c",
+            "at": "lc",
+            "dir": "n",
+            "far": 0.5,
+            "halo": true,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "a2",
+            "label": "a^2",
+            "at": "ma",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "b2",
+            "label": "b^2",
+            "at": "mb",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "c2",
+            "label": "c^2",
+            "at": "mc",
+            "dir": "s",
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A length squared is the area of a square, so build a square on each side.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "sa",
+                "a2"
+              ],
+              "at": "build"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sb",
+                "b2"
+              ],
+              "at": "square",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sc",
+                "c2"
+              ],
+              "at": "each"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "To cut the squares, drop all three altitudes and run them on through. Each square splits into two rectangles.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "na",
+                "nb",
+                "nc"
+              ],
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ha",
+                "hb",
+                "hc"
+              ],
+              "at": "drop",
+              "dur": 1.3
+            },
+            {
+              "do": "draw",
+              "target": [
+                "ha2",
+                "hb2",
+                "hc2"
+              ],
+              "at": "run",
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": [
+                "blue0",
+                "gold0",
+                "red1",
+                "red2"
+              ],
+              "at": "splits"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Take the blue rectangle in the square on *b*. Slide one side along its altitude: same base, same height, same area. Turn it ninety degrees. Slide again, down the altitude from *C*. It fits in the square on *c*.",
+          "do": [
+            {
+              "do": "show",
+              "target": "blueQ",
+              "at": "blue"
+            },
+            {
+              "do": "highlight",
+              "target": "hb",
+              "at": "Slide",
+              "until": "same"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q2": [
+                  15,
+                  0
+                ],
+                "q3": [
+                  3.8,
+                  8.4
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.8
+            },
+            {
+              "do": "turn",
+              "target": "blueQ",
+              "about": "A",
+              "deg": -90,
+              "at": "Turn",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "hc",
+              "at": "again",
+              "until": "fits"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q4": [
+                  0,
+                  8.4
+                ],
+                "q3": [
+                  15,
+                  8.4
+                ]
+              },
+              "at": "again",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "blue1",
+              "at": "square",
+              "nth": 2
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the gold one in the square on *a*. Slide it along its altitude. Turn it the other way. Slide it down. Together, blue and gold fill the square on *c* exactly.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "blueQ",
+              "at": "Now"
+            },
+            {
+              "do": "show",
+              "target": "goldW",
+              "at": "gold"
+            },
+            {
+              "do": "move",
+              "points": {
+                "w2": [
+                  0,
+                  0
+                ],
+                "w3": [
+                  11.2,
+                  6.6
+                ]
+              },
+              "at": "Slide",
+              "dur": 1.2
+            },
+            {
+              "do": "turn",
+              "target": "goldW",
+              "about": "B",
+              "deg": 90,
+              "at": "Turn",
+              "dur": 1.2
+            },
+            {
+              "do": "move",
+              "points": {
+                "w4": [
+                  15,
+                  6.6
+                ],
+                "w3": [
+                  0,
+                  6.6
+                ]
+              },
+              "at": "Slide",
+              "nth": 2,
+              "dur": 1.3
+            },
+            {
+              "do": "show",
+              "target": "gold1",
+              "at": "blue"
+            },
+            {
+              "do": "hide",
+              "target": "goldW",
+              "at": "fill"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "blue1",
+                "gold1"
+              ],
+              "at": "fill"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *a* squared plus *b* squared equals *c* squared plus the two red strips.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "So"
+            },
+            {
+              "do": "hide",
+              "target": "alts",
+              "at": "So"
+            },
+            {
+              "do": "write",
+              "tex": "a^2+b^2=c^2+\\cw{\\text{2 strips}}",
+              "fresh": true,
+              "at": "squared"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "red1",
+                "red2"
+              ],
+              "at": "two"
+            }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.5,
+          -2.5,
+          28.5,
+          20
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ],
+          "Ca": [
+            19.6,
+            17.8
+          ],
+          "Ba": [
+            26.2,
+            6.6
+          ],
+          "D": [
+            11.13373,
+            6.56095
+          ],
+          "D2": [
+            22.33373,
+            13.16095
+          ],
+          "ma": {
+            "mid": [
+              "Ba",
+              "D2"
+            ]
+          },
+          "ra": {
+            "mid": [
+              "C",
+              "D2"
+            ]
+          }
+        },
+        "parts": [
+          {
+            "id": "gold0",
+            "poly": [
+              "B",
+              "D",
+              "D2",
+              "Ba"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "red1",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "Ca"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "rt",
+            "poly": [
+              "A",
+              "D",
+              "C"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "arcC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "sideB",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "top",
+            "seg": [
+              "C",
+              "Ca"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "hyp",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "ink": "accent",
+            "w": 7
+          },
+          {
+            "id": "leg",
+            "seg": [
+              "C",
+              "D"
+            ],
+            "ink": "warm",
+            "w": 8
+          },
+          {
+            "id": "sqD",
+            "angle": [
+              "C",
+              "D",
+              "A"
+            ],
+            "right": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "gold",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "sideB",
+            "dir": "nw",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nlen",
+            "label": "a",
+            "at": "top",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "a2",
+            "label": "a^2",
+            "at": "ma",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wid1",
+            "dim": [
+              "Ca",
+              "D2"
+            ],
+            "side": "ne",
+            "tex": "b\\cos C",
+            "ink": "warm"
+          },
+          {
+            "id": "ar1",
+            "label": "ab\\cos C",
+            "at": "ra",
+            "dir": "c",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "How big is a strip? The red strip in the square on *a* is *a* long. Its width is a leg of this right triangle, adjacent to angle *C*. The hypotenuse is *b*. Adjacent over hypotenuse is cosine, so the width is *b* cosine *C*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "red1",
+              "at": "red",
+              "until": "Its"
+            },
+            {
+              "do": "show",
+              "target": "nlen",
+              "at": "long"
+            },
+            {
+              "do": "show",
+              "target": [
+                "rt",
+                "sqD"
+              ],
+              "at": "right"
+            },
+            {
+              "do": "show",
+              "target": "leg",
+              "at": "adjacent"
+            },
+            {
+              "do": "show",
+              "target": "hyp",
+              "at": "hypotenuse"
+            },
+            {
+              "do": "write",
+              "tex": "\\cos C=\\frac{\\cw{\\text{width}}}{b}",
+              "fresh": true,
+              "at": "Adjacent",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "wid1",
+              "at": "so"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "So its area is *a* times *b* cosine *C*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "rt",
+                "hyp",
+                "leg",
+                "sqD"
+              ],
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "ar1",
+              "at": "area"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{\\text{1 strip}}=ab\\cos C",
+              "fresh": true,
+              "at": "times"
+            }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -14,
+          -18,
+          28.5,
+          22
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ],
+          "Ab": [
+            -11.2,
+            8.4
+          ],
+          "Cb": [
+            -2.8,
+            19.6
+          ],
+          "Ca": [
+            19.6,
+            17.8
+          ],
+          "Ba": [
+            26.2,
+            6.6
+          ],
+          "Ac": [
+            0,
+            -15
+          ],
+          "Bc": [
+            15,
+            -15
+          ],
+          "D": [
+            11.13373,
+            6.56095
+          ],
+          "D2": [
+            22.33373,
+            13.16095
+          ],
+          "E": [
+            5.4,
+            7.2
+          ],
+          "E2": [
+            -5.8,
+            15.6
+          ],
+          "F": [
+            8.4,
+            0
+          ],
+          "F2": [
+            8.4,
+            -15
+          ],
+          "ma": {
+            "mid": [
+              "Ba",
+              "D2"
+            ]
+          },
+          "mb": {
+            "mid": [
+              "Ab",
+              "E2"
+            ]
+          },
+          "mc": {
+            "mid": [
+              "Ac",
+              "Bc"
+            ]
+          },
+          "ra": {
+            "mid": [
+              "C",
+              "D2"
+            ]
+          },
+          "rb": {
+            "mid": [
+              "C",
+              "E2"
+            ]
+          },
+          "la": {
+            "along": [
+              "B",
+              "C"
+            ],
+            "t": 0.36
+          },
+          "lb": {
+            "along": [
+              "A",
+              "C"
+            ],
+            "t": 0.36
+          }
+        },
+        "parts": [
+          {
+            "id": "sa",
+            "poly": [
+              "B",
+              "C",
+              "Ca",
+              "Ba"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sb",
+            "poly": [
+              "A",
+              "C",
+              "Cb",
+              "Ab"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "sc",
+            "poly": [
+              "A",
+              "B",
+              "Bc",
+              "Ac"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "blue0",
+            "poly": [
+              "A",
+              "E",
+              "E2",
+              "Ab"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gold0",
+            "poly": [
+              "B",
+              "D",
+              "D2",
+              "Ba"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "red1",
+            "poly": [
+              "C",
+              "D",
+              "D2",
+              "Ca"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "red2",
+            "poly": [
+              "C",
+              "E",
+              "E2",
+              "Cb"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "blue1",
+            "poly": [
+              "A",
+              "F",
+              "F2",
+              "Ac"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "start": true
+          },
+          {
+            "id": "gold1",
+            "poly": [
+              "B",
+              "F",
+              "F2",
+              "Bc"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "start": true
+          },
+          {
+            "id": "tri",
+            "poly": [
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "arcC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "ink": "warm",
+            "fill": "warm-fill",
+            "start": true
+          },
+          {
+            "id": "sqC",
+            "angle": [
+              "A",
+              "C",
+              "B"
+            ],
+            "right": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "w",
+            "ink": "blue",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "e",
+            "ink": "gold",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "la",
+            "dir": "w",
+            "far": 0.5,
+            "halo": true,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "lb",
+            "dir": "e",
+            "far": 0.5,
+            "halo": true,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "a2",
+            "label": "a^2",
+            "at": "ma",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "b2",
+            "label": "b^2",
+            "at": "mb",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "c2",
+            "label": "c^2",
+            "at": "mc",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "wid1",
+            "dim": [
+              "Ca",
+              "D2"
+            ],
+            "side": "ne",
+            "tex": "b\\cos C",
+            "ink": "warm",
+            "start": true
+          },
+          {
+            "id": "wid2",
+            "dim": [
+              "Cb",
+              "E2"
+            ],
+            "side": "nw",
+            "tex": "a\\cos C",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The other strip is *b* long and *a* cosine *C* wide: the same area.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "red2",
+              "at": "other",
+              "until": "wide"
+            },
+            {
+              "do": "show",
+              "target": "wid2",
+              "at": "cosine"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "red1",
+                "red2"
+              ],
+              "at": "same"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Subtract both strips. *c* squared equals *a* squared plus *b* squared, minus two *a* *b* cosine *C*. That is the law of cosines.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "red1",
+                "red2"
+              ],
+              "at": "both",
+              "until": "equals"
+            },
+            {
+              "do": "answer",
+              "tex": "c^2=a^2+b^2-2ab\\cos C",
+              "at": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "red1",
+                "red2"
+              ],
+              "at": "minus"
+            }
+          ],
+          "pause": 2.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now open corner *C* to a right angle. The strips thin out and vanish, because the cosine of ninety degrees is zero. That leaves the Pythagorean theorem.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "header",
+              "tex": "c^2=a^2+b^2-2ab\\cos C",
+              "label": "Law of cosines",
+              "at": "Now"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "wid1",
+                "wid2"
+              ],
+              "at": "open"
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  6.9,
+                  9.2
+                ],
+                "Ab": [
+                  -9.2,
+                  6.9
+                ],
+                "Cb": [
+                  -2.3,
+                  16.1
+                ],
+                "E2": [
+                  -3.8,
+                  14.1
+                ],
+                "D": [
+                  8.44992,
+                  7.4396
+                ],
+                "D2": [
+                  17.64992,
+                  15.5396
+                ],
+                "Ca": [
+                  16.1,
+                  17.3
+                ],
+                "Ba": [
+                  24.2,
+                  8.1
+                ],
+                "F": [
+                  6.9,
+                  0
+                ],
+                "F2": [
+                  6.9,
+                  -15
+                ]
+              },
+              "at": "open",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "C": [
+                  5.4,
+                  7.2
+                ],
+                "Ab": [
+                  -7.2,
+                  5.4
+                ],
+                "Cb": [
+                  -1.8,
+                  12.6
+                ],
+                "E2": [
+                  -1.8,
+                  12.6
+                ],
+                "D": [
+                  5.4,
+                  7.2
+                ],
+                "D2": [
+                  12.6,
+                  16.8
+                ],
+                "Ca": [
+                  12.6,
+                  16.8
+                ],
+                "Ba": [
+                  22.2,
+                  9.6
+                ],
+                "F": [
+                  5.4,
+                  0
+                ],
+                "F2": [
+                  5.4,
+                  -15
+                ]
+              },
+              "at": "strips",
+              "dur": 1.8
+            },
+            {
+              "do": "hide",
+              "target": [
+                "red1",
+                "red2",
+                "arcC"
+              ],
+              "at": "because"
+            },
+            {
+              "do": "show",
+              "target": "sqC",
+              "at": "because"
+            },
+            {
+              "do": "text",
+              "text": "$C=90^\\circ$, so $\\cos C=0$",
+              "at": "cosine"
+            },
+            {
+              "do": "answer",
+              "tex": "c^2=a^2+b^2",
+              "at": "leaves"
+            }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5,
+          -2.5,
+          20,
+          13.5
+        ],
+        "points": {
+          "A": [
+            0,
+            0
+          ],
+          "B": [
+            15,
+            0
+          ],
+          "C": [
+            8.4,
+            11.2
+          ],
+          "F": [
+            8.4,
+            0
+          ],
+          "C1": [
+            8.4,
+            11.2
+          ],
+          "F1": [
+            8.4,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "left",
+            "poly": [
+              "A",
+              "F",
+              "C"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "group": "L",
+            "start": true
+          },
+          {
+            "id": "right",
+            "poly": [
+              "B",
+              "F1",
+              "C1"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 4,
+            "group": "R",
+            "start": true
+          },
+          {
+            "id": "h1",
+            "seg": [
+              "C",
+              "F"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "L"
+          },
+          {
+            "id": "h2",
+            "seg": [
+              "C1",
+              "F1"
+            ],
+            "ink": "accent",
+            "w": 6,
+            "group": "R"
+          },
+          {
+            "id": "sideA",
+            "seg": [
+              "B",
+              "C1"
+            ],
+            "w": 5,
+            "group": "R",
+            "start": true
+          },
+          {
+            "id": "sideB",
+            "seg": [
+              "A",
+              "C"
+            ],
+            "w": 5,
+            "group": "L",
+            "start": true
+          },
+          {
+            "id": "sq1",
+            "angle": [
+              "C",
+              "F",
+              "A"
+            ],
+            "right": true,
+            "group": "L"
+          },
+          {
+            "id": "sq2",
+            "angle": [
+              "C1",
+              "F1",
+              "B"
+            ],
+            "right": true,
+            "group": "R"
+          },
+          {
+            "id": "angA",
+            "angle": [
+              "F",
+              "A",
+              "C"
+            ],
+            "ink": "blue",
+            "fill": "paper",
+            "group": "L",
+            "start": true
+          },
+          {
+            "id": "angB",
+            "angle": [
+              "C1",
+              "B",
+              "F1"
+            ],
+            "ink": "gold",
+            "fill": "paper",
+            "group": "R",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "A",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "l",
+            "group": "L",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "B",
+            "dir": "se",
+            "ink": "gold",
+            "size": "l",
+            "group": "R",
+            "start": true
+          },
+          {
+            "id": "nC",
+            "label": "C",
+            "at": "C",
+            "dir": "n",
+            "ink": "warm",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "na",
+            "label": "a",
+            "at": "sideA",
+            "dir": "ne",
+            "size": "l",
+            "group": "R",
+            "start": true
+          },
+          {
+            "id": "nb",
+            "label": "b",
+            "at": "sideB",
+            "dir": "nw",
+            "size": "l",
+            "group": "L",
+            "start": true
+          },
+          {
+            "id": "nh1",
+            "label": "h",
+            "at": "h1",
+            "dir": "w",
+            "ink": "accent",
+            "size": "l",
+            "group": "L"
+          },
+          {
+            "id": "nh2",
+            "label": "h",
+            "at": "h2",
+            "dir": "e",
+            "ink": "accent",
+            "size": "l",
+            "group": "R"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The same move gives the other law. Drop the altitude from *C*, and call its length *h*. Which two formulas give *h*?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which formulas give $h$?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "Drop"
+            },
+            {
+              "do": "show",
+              "target": [
+                "sq1",
+                "sq2"
+              ],
+              "at": "altitude"
+            },
+            {
+              "do": "show",
+              "target": [
+                "nh1"
+              ],
+              "at": "length"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the left, the hypotenuse is *b*, and *h* is opposite angle *A*. Opposite over hypotenuse is sine, so *h* equals *b* sine *A*.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "nC",
+              "at": "On"
+            },
+            {
+              "do": "slide",
+              "target": "L",
+              "by": [
+                -1.8,
+                0
+              ],
+              "at": "left"
+            },
+            {
+              "do": "slide",
+              "target": "R",
+              "by": [
+                1.8,
+                0
+              ],
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "nh2",
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sideB",
+                "nb"
+              ],
+              "at": "hypotenuse",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "nh1",
+                "angA"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "h=b\\sin A",
+              "at": "so"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the right, the hypotenuse is *a*, and *h* is opposite angle *B*. So *h* equals *a* sine *B*.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sideA",
+                "na"
+              ],
+              "at": "hypotenuse",
+              "until": "opposite"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h2",
+                "nh2",
+                "angB"
+              ],
+              "at": "opposite"
+            },
+            {
+              "do": "write",
+              "tex": "h=a\\sin B",
+              "fresh": true,
+              "at": "So"
+            }
+          ],
+          "pause": 1
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is one height, so the two are equal. Divide both sides by sine *A* times sine *B*, and there is the law of sines.",
+          "do": [
+            {
+              "do": "slide",
+              "target": "L",
+              "by": [
+                1.8,
+                0
+              ],
+              "at": "one"
+            },
+            {
+              "do": "slide",
+              "target": "R",
+              "by": [
+                -1.8,
+                0
+              ],
+              "at": "one"
+            },
+            {
+              "do": "hide",
+              "target": "nh2",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "nC",
+              "at": "height"
+            },
+            {
+              "do": "write",
+              "tex": "b\\sin A=a\\sin B",
+              "at": "equal"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}",
+              "at": "there"
+            }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Altitudes give both laws. Cut the squares and move the pieces: the law of cosines. Measure one altitude two ways: the law of sines.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2"
+              ],
+              "at": "Altitudes",
+              "until": "Cut"
+            },
+            {
+              "do": "clear",
+              "at": "Cut"
+            },
+            {
+              "do": "text",
+              "text": "Cut the squares, move the pieces:",
+              "at": "Cut"
+            },
+            {
+              "do": "write",
+              "tex": "c^2=a^2+b^2-2ab\\cos C",
+              "fresh": true,
+              "at": "law"
+            },
+            {
+              "do": "text",
+              "text": "Measure one altitude two ways:",
+              "at": "Measure"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "nh1"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{a}{\\sin A}=\\frac{b}{\\sin B}",
+              "fresh": true,
+              "at": "ways"
+            }
+          ],
+          "pause": 2.6
+        }
+      ]
+    }
+  ]
+}
