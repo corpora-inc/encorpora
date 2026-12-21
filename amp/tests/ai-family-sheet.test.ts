@@ -242,3 +242,48 @@ test("in a very large family, the child asked about has all their records", () =
   assert.equal(facts("How is everyone?"), 1);
   assert.ok(facts("How is Zebulon?") > 10);
 });
+
+/** A conversation open in a browser through a deployment cites these, so a
+ * row keeps its number for good. */
+test("a family's facts keep their ids", () => {
+  const { sheet } = familySheet(
+    "2026-12-15",
+    [
+      child("Ava", {
+        areas: ["Number", "Algebra", "Fractions", "Geometry", "Data"].map(
+          (title) => ({ title, level: 4 }),
+        ),
+      }),
+    ],
+    none,
+  );
+  assert.deepEqual(
+    sheet.facts.map(({ id, what }) => `${id} ${what}`),
+    [
+      "f10000 days practiced this week",
+      "f10001 time this week",
+      "f10002 problems this week",
+      "f10003 right without help this week",
+      "f10010 days practiced in the last 28 days",
+      "f10011 time in the last 28 days",
+      "f10012 problems in the last 28 days",
+      "f10013 right without help in the last 28 days",
+      "f10020 practice on Monday",
+      "f10030 likely level",
+      "f10031 level could be anywhere in",
+      "f10032 level change in 28 days",
+      "f10040 level in Number",
+      "f10041 level in Algebra",
+      "f10042 level in Fractions",
+      "f10043 level in Geometry",
+      "f10044 level in Data",
+      "f10050 skills Strong",
+      "f10051 skills Earned",
+      "f10052 skills Tried",
+      "f11001 s1 state",
+      "f12001 s1 latest answers right without help",
+      "f11002 s2 state",
+      "f12002 s2 latest answers right without help",
+    ],
+  );
+});

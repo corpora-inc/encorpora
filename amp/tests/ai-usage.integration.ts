@@ -35,6 +35,13 @@ async function learner(pool: Pool, account = `amp|${randomUUID()}`) {
   );
   return id;
 }
+async function waitFor<T>(read: () => Promise<T>, done: (value: T) => boolean) {
+  for (let tries = 0; ; tries++) {
+    const value = await read();
+    if (done(value) || tries === 100) return value;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 const skip = !process.env.AMP_TEST_DATABASE_URL;
 const budget = { dailyBudgetMicros: 1_000_000 };
 
@@ -153,6 +160,130 @@ test("the day's budget stops everyone", { skip }, async (t) => {
     reason: "budget",
   });
 });
+
+test("the demo pauses first, and no one else notices", { skip }, async (t) => {
+  const pool = await fixture(t);
+  const ask = { owner: "a", daily: 40, ...budget };
+  const demo = { ...ask, surface: "demo" as const };
+  const spend = async (
+    surface: "demo" | "family" | "class",
+    owner: string,
+    costMicros: number,
+  ) => {
+    const tap = await takeCall(pool, { ...ask, surface, owner });
+    assert.ok(tap.ok, `${surface} ${costMicros}`);
+    await settleCall(pool, {
+      surface,
+      owner,
+      day: tap.day,
+      costMicros,
+      shown: true,
+    });
+  };
+  // A fifth of the day's million, whoever in the demo spends it.
+  await spend("demo", "one", 120_000);
+  await spend("demo", "two", 80_000);
+  assert.deepEqual(await takeCall(pool, demo), { ok: false, reason: "budget" });
+  // Families have all the rest, down to the last call.
+  await spend("family", "a", 400_000);
+  await spend("class", "a", 390_000);
+  await spend("family", "b", 5_000);
+  await spend("family", "b", 5_000);
+  assert.deepEqual(await takeCall(pool, { ...ask, surface: "family" }), {
+    ok: false,
+    reason: "budget",
+  });
+
+  // And when families have used all but that fifth, the demo waits.
+  await pool.query("DELETE FROM amp_ai_usage");
+  await spend("family", "a", 800_000);
+  assert.deepEqual(await takeCall(pool, demo), { ok: false, reason: "budget" });
+  assert.ok((await takeCall(pool, { ...ask, surface: "family" })).ok);
+});
+
+test(
+  "the demo's visitors are judged one at a time, each on all that was spent",
+  { skip },
+  async (t) => {
+    const pool = await fixture(t);
+    const visitors = Array.from({ length: 6 }, (_, i) => `visitor-${i}`);
+    const at = (owner: string) => ({
+      surface: "demo" as const,
+      owner,
+      daily: 40,
+      ...budget,
+    });
+    const together = () =>
+      Promise.all(visitors.map((owner) => takeCall(pool, at(owner))));
+
+    // Someone else is being admitted: all six wait, and a family does not.
+    const other = await pool.connect();
+    const judged: string[] = [];
+    try {
+      await other.query("BEGIN");
+      await other.query(
+        "SELECT pg_advisory_xact_lock(hashtextextended('amp-ai:demo',0))",
+      );
+      const waiting = visitors.map(async (owner) => {
+        const tap = await takeCall(pool, at(owner));
+        judged.push(owner);
+        return tap;
+      });
+      const { rows: waits } = await waitFor(
+        () =>
+          pool.query(
+            `SELECT count(*)::int AS n FROM pg_stat_activity
+             WHERE wait_event_type='Lock' AND query LIKE '%pg_advisory_xact_lock%'
+               AND datname=current_database()`,
+          ),
+        ({ rows }) => rows[0].n >= visitors.length,
+      );
+      assert.ok(waits[0].n >= visitors.length, "all six wait");
+      assert.ok(
+        (await takeCall(pool, { ...at("a"), surface: "family" })).ok,
+        "a family's question goes on",
+      );
+      assert.deepEqual(judged, []);
+      // The demo's part is spent while they wait, so none gets in.
+      await other.query(
+        `INSERT INTO amp_ai_usage(day,surface,owner,calls,cost_micros)
+         VALUES((now() AT TIME ZONE 'UTC')::date,'demo','someone',1,200000)`,
+      );
+      await other.query("COMMIT");
+      assert.deepEqual(
+        await Promise.all(waiting),
+        visitors.map(() => ({ ok: false, reason: "budget" })),
+      );
+    } finally {
+      other.release();
+    }
+
+    // Under it, all of them do, and each is counted.
+    await pool.query("DELETE FROM amp_ai_usage");
+    const taps = await together();
+    assert.ok(taps.every((tap) => tap.ok));
+    const { rows } = await pool.query(
+      "SELECT owner,calls FROM amp_ai_usage ORDER BY owner",
+    );
+    assert.deepEqual(
+      rows,
+      visitors.map((owner) => ({ owner, calls: 1 })),
+    );
+    // What they cost counts once settled: together they pass the fifth, and
+    // the next six are refused.
+    await Promise.all(
+      taps.map((tap, i) =>
+        settleCall(pool, {
+          ...at(visitors[i]!),
+          day: tap.ok ? tap.day : "",
+          costMicros: 40_000,
+          shown: true,
+        }),
+      ),
+    );
+    assert.ok((await together()).every((tap) => !tap.ok));
+  },
+);
 
 test(
   "a learner's counts go with the learner, and after 90 days",

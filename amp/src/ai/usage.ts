@@ -7,7 +7,21 @@ import type { Pool, PoolClient } from "pg";
  * cost and gives the call back when the person got a prebaked answer
  * instead. A call that cost money and showed nothing is counted apart, up to
  * the same daily number, so no one can spend without end on refused replies. */
-export type AiSurface = "explain" | "family" | "class";
+export type AiSurface = "explain" | "family" | "class" | "demo";
+
+/** The demo school's part of the day's budget. Anyone can open the demo, so
+ * it pauses before a family or a teacher does: when it has spent this part,
+ * or when this part is all that is left for everyone. */
+const DEMO_SHARE = 0.2;
+export function budgetSpent(
+  surface: AiSurface,
+  spent: { all: number; demo: number },
+  dailyBudgetMicros: number,
+): boolean {
+  if (surface !== "demo") return spent.all >= dailyBudgetMicros;
+  const share = dailyBudgetMicros * DEMO_SHARE;
+  return spent.demo >= share || spent.all >= dailyBudgetMicros - share;
+}
 
 export type CallTaken =
   { ok: true; day: string } | { ok: false; reason: "limit" | "budget" };
@@ -45,12 +59,15 @@ async function take(
 ): Promise<CallTaken> {
   const { surface, owner, daily, total } = input;
   // Its own statement: the counts below are read after the lock is held.
+  // The demo's visitors share one lock, as they share its part of the budget.
+  // Costs count once settled: calls in flight can pass it by a few cents each.
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
-    `amp-ai:${surface}:${owner}`,
+    surface === "demo" ? "amp-ai:demo" : `amp-ai:${surface}:${owner}`,
   ]);
   const { rows } = await client.query<{
     day: string;
     micros: string;
+    demo: string;
     today: number;
     unshown: number;
     ever: number;
@@ -60,6 +77,8 @@ async function take(
        WHERE owner=$1 AND surface=$2)
      SELECT now.day::text,
        (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage u WHERE u.day=now.day)::text AS micros,
+       (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage u
+         WHERE u.day=now.day AND surface='demo')::text AS demo,
        (SELECT COALESCE(sum(calls) FILTER (WHERE today),0) FROM mine)::int AS today,
        (SELECT COALESCE(sum(unshown) FILTER (WHERE today),0) FROM mine)::int AS unshown,
        (SELECT COALESCE(sum(calls),0) FROM mine)::int AS ever
@@ -67,7 +86,8 @@ async function take(
     [owner, surface],
   );
   const now = rows[0]!;
-  if (Number(now.micros) >= input.dailyBudgetMicros)
+  const spent = { all: Number(now.micros), demo: Number(now.demo) };
+  if (budgetSpent(surface, spent, input.dailyBudgetMicros))
     return { ok: false, reason: "budget" };
   if (
     (daily !== null && (now.today >= daily || now.unshown >= daily)) ||

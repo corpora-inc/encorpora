@@ -47,3 +47,33 @@ button.entry {
   line-height: 1.4;
   font-size: var(--text-table);
 }
+/* The tasks and the thread scroll; the question box stands at the foot, on
+   an on-screen keyboard when there is one (`useWindowFrame`). */
+.panel {
+  --ask-gutter: 0px;
+  /* The sheet has its own foot. */
+  --ask-foot: 0px;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: min(
+    100%,
+    100% - (100dvh - var(--ask-height, 100dvh) - var(--ask-top, 0px))
+  );
+}
+/* The thread's top edge fades over 16 px (`--scroll-fade-ends`): the tasks
+   start below it, over the sheet's own space above. */
+.panel > :first-child {
+  margin-top: calc(-1 * var(--space-2));
+}
+.lead {
+  padding-top: var(--space-4);
+}
+.start {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  padding-block: var(--space-5) var(--space-3);
+}
+.start p {
+  margin: 0;
+}

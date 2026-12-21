@@ -48,9 +48,14 @@ export function classInsights({
   async function ask(
     account: string,
     input: ClassQuestion,
+    /** The demo school has its own part of the day's budget. */
+    demo = false,
   ): Promise<ClassAnswer> {
     const content = classPrompt(input);
-    const owner = { surface: "class", owner: account } as const;
+    const owner = {
+      surface: demo ? "demo" : "class",
+      owner: account,
+    } as const;
     const taken = await takeCall(pool, {
       ...owner,
       daily: (await internal(account)) ? null : FAMILY_QUESTIONS_A_DAY,

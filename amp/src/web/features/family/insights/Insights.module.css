@@ -189,7 +189,7 @@
   max-width: var(--page-standard);
   margin-inline: auto;
   padding: var(--space-2) var(--ask-gutter)
-    max(var(--space-3), env(safe-area-inset-bottom));
+    var(--ask-foot, max(var(--space-3), env(safe-area-inset-bottom)));
 }
 .composer {
   display: grid;
