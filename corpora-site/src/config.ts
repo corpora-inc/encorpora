@@ -14,6 +14,7 @@ const https = z.url().refine((v) => {
   const u = new URL(v);
   return u.protocol === "https:" && !u.username && !u.password;
 });
+const minor = z.number().int().positive().max(100_000_000);
 const route = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   program: text,
@@ -97,6 +98,23 @@ export const configSchema = z
       .max(2)
       .default([]),
     funding: z.array(route).max(100).default([]),
+    // The Corpora Command list. Its page exists only when this is set.
+    command: z
+      .strictObject({
+        currency: z.literal("USD"),
+        listYear: z.number().int().min(2026).max(2100),
+        firstDeliveries: text.max(40),
+        openPerPageMinor: minor,
+        openMinimumMinor: minor,
+        privatePerPageMinor: minor,
+        privateMinimumMinor: minor,
+        learnerPerYearMinor: minor,
+        // Past this many learners at a site, each further learner costs less.
+        learnerTierLimit: z.number().int().positive().max(1_000_000),
+        learnerAfterTierMinor: minor,
+        siteMinimumMinor: minor,
+      })
+      .optional(),
     discovery: z.strictObject({
       indexNowKey: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
       googleSiteVerification: z.string().regex(/^[A-Za-z0-9_-]{10,200}$/).optional(),
@@ -122,6 +140,11 @@ export const configSchema = z
     }
     if (new Set(value.plans.map((p) => p.interval)).size !== value.plans.length)
       ctx.addIssue({ code: "custom", message: "Duplicate plan interval" });
+    if (value.command && (value.command.siteMinimumMinor % value.command.learnerPerYearMinor !== 0 ||
+        value.command.siteMinimumMinor / value.command.learnerPerYearMinor > value.command.learnerTierLimit ||
+        value.command.learnerAfterTierMinor > value.command.learnerPerYearMinor ||
+        !value.supportEmail))
+      ctx.addIssue({ code: "custom", path: ["command"], message: "Command prices need a contact address, a site minimum that is a whole number of learners inside the first tier, and a later rate no higher than the first" });
     if (
       value.mode === "production" &&
       (!value.siteUrl ||
