@@ -516,8 +516,12 @@ export const networks: DiscreteTask[] = [
           ],
           [
             `Each of ${m} students can join ${n} projects, giving ${m * n} possible pairs.`,
-            `${k} pairs are already linked.`,
-            `The unfilled part has ${m * n - k} pairs.`,
+            k === 1
+              ? "One pair is already linked."
+              : `${k} pairs are already linked.`,
+            m * n - k === 1
+              ? "One pair is missing."
+              : `${m * n - k} pairs are missing.`,
           ],
         ),
         prompt: `Each of ${m} students can join each of ${n} projects once. There ${k === 1 ? "is" : "are"} ${k} student-project ${k === 1 ? "link" : "links"}. ${left ? "How many more links are needed to connect every student to every project?" : "How many links would the complete bipartite graph contain?"}`,

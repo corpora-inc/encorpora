@@ -711,7 +711,7 @@ export function split(d: number, k: number, questions: boolean) {
         ...["left", "right", "nl", "yl"].map((id) => act.appear(id)),
       ),
       step(
-        `Each split adds one question and one leaf. After ${k} splits, ${questions ? "questions" : "leaves"} total ${n - Number(questions)} + ${k} = ${n + k - Number(questions)}.`,
+        `Each split adds one question and one leaf. After ${k} ${k === 1 ? "split" : "splits"}, ${questions ? "questions" : "leaves"} total ${n - Number(questions)} + ${k} = ${n + k - Number(questions)}.`,
         act.highlight(questions ? "root" : "left"),
         ...(questions ? [] : [act.highlight("right")]),
       ),
@@ -786,7 +786,12 @@ export function colors(n: number, last: number) {
         )[i],
         stroke: "axis",
       },
-      mark([95, y + 25], count + " choices", "ink", "label" + i),
+      mark(
+        [95, y + 25],
+        count === 1 ? "1 choice" : count + " choices",
+        "ink",
+        "label" + i,
+      ),
     );
     steps.push(
       step(
