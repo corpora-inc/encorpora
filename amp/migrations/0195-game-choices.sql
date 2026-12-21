@@ -27,6 +27,8 @@ CREATE UNIQUE INDEX amp_reward_game_choices_person
 -- The bank is the ledger's sum, read by each right answer and each check-in
 -- in the market: the same index carrying the amount answers it alone, so a
 -- year of answers costs little to sum (docs/rewards.md, "What rewards cost
--- practice").
+-- practice"). Built before the old one goes, so reads wait only for the drop;
+-- writes wait for the build, which is short while the ledger is small (it is
+-- written only where rewards are offered).
+CREATE INDEX amp_reward_ledger_learner_amount ON amp_reward_ledger(learner_id, created_at) INCLUDE (amount);
 DROP INDEX amp_reward_ledger_learner;
-CREATE INDEX amp_reward_ledger_learner ON amp_reward_ledger(learner_id, created_at) INCLUDE (amount);

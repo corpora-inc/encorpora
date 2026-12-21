@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useRef, useState, type ComponentType } from "react";
 import type {
   RewardClassOpen,
   RewardGame,
@@ -16,7 +16,6 @@ import {
   rewardGamesOptions,
   rewardsFailure,
   useRewardGameWrite,
-  type RewardGameChange,
 } from "./api";
 import type { GameTryProps } from "./GameTry";
 import type { RewardWords } from "./RewardsControls";
@@ -51,40 +50,70 @@ export function RewardsGames({
   const session = useSessionOrNull();
   const client = useQueryClient();
   const query = useQuery(rewardGamesOptions(session, classId));
-  const write = useRewardGameWrite(session, classId);
+  const { mutate: send } = useRewardGameWrite(session, classId, (failure) =>
+    onError(rewardsFailure(failure, "That change")),
+  );
   const [shown, setShown] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const [trying, setTrying] = useState<{
     Try: ComponentType<GameTryProps>;
     game: GameTryProps["game"];
   } | null>(null);
+  /** The sheet as it was opened: a game still on its way when it closed
+   * doesn't open. */
+  const sheet = useRef(0);
   useEffect(() => {
     if (query.isError)
       console.error("The arcade's games didn't load", query.error);
   }, [query.isError, query.error]);
-  const games = query.data?.games ?? [];
+  // The page's loader reads them ahead. Where it couldn't, the row says so.
+  if (!query.data) {
+    if (!query.errorUpdateCount) return null;
+    return (
+      <section
+        className={experience.row}
+        aria-labelledby="rewards-games"
+        data-setting="games"
+      >
+        <div className={experience.rowText}>
+          <h2 id="rewards-games">Games</h2>
+          <p>The games didn’t load.</p>
+        </div>
+        <div>
+          <Button
+            variant="secondary"
+            aria-busy={query.isFetching || undefined}
+            onClick={() => {
+              if (!query.isFetching) void query.refetch();
+            }}
+          >
+            Try again
+          </Button>
+        </div>
+      </section>
+    );
+  }
+  const { games } = query.data;
   if (!games.length) return null;
   const { canEdit, students } = rewards;
-  const send = (change: RewardGameChange) =>
-    write.mutate(change, {
-      onError: (failure) => onError(rewardsFailure(failure, "That change")),
-    });
   const game = games.find((entry) => entry.id === shown);
   /** The game's files and the code that plays them, then the game: it opens
    * whole, or says why it didn't. */
   const tryIt = async (id: string) => {
+    const from = sheet.current;
     setOpening(true);
     try {
       const [{ GameTry }, files] = await Promise.all([
         import("./GameTry"),
         client.fetchQuery(rewardGameOptions(session, classId, id)),
       ]);
-      setTrying({ Try: GameTry, game: files });
+      if (from === sheet.current) setTrying({ Try: GameTry, game: files });
     } catch (error) {
       console.error(`The game ${id} didn't open to try`, error);
-      onError("That game didn’t open. Try again in a moment.");
+      if (from === sheet.current)
+        onError("That game didn’t open. Try again in a moment.");
     } finally {
-      setOpening(false);
+      if (from === sheet.current) setOpening(false);
     }
   };
   return (
@@ -141,7 +170,10 @@ export function RewardsGames({
         <Dialog
           open={!trying}
           onOpenChange={(open) => {
-            if (!open && !trying) setShown(null);
+            if (open || trying) return;
+            sheet.current += 1;
+            setOpening(false);
+            setShown(null);
           }}
           title={game.title}
           compactHeader

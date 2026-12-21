@@ -282,11 +282,19 @@ export function useMarketSession(
     carriedPractice(historyState) ??
     practiceReturn(previousEntry(historyState), learnerId);
 
+  // The place the server would not let this page into: a game its adults
+  // turned off (docs/rewards.md, "Adults choose the games").
+  const [refusedAt, setRefusedAt] = useState<string | null>(null);
   const tick = useMutation({
     mutationFn: (word: CheckInWord) => checkIn(session, learnerId, word),
-    onSuccess: (reply) => putSession(client, session, learnerId, reply),
-    onError: (error) => {
+    onSuccess: (reply) => {
+      setRefusedAt(null);
+      putSession(client, session, learnerId, reply);
+    },
+    onError: (error, word) => {
       console.error("A market check-in failed", error);
+      if (error instanceof AppError && error.code === "game-not-found")
+        setRefusedAt(word.activity);
       // Rewards turned off, or the market closed under the page: read the
       // state again, and the screen says so.
       if (error instanceof AppError && error.status === 409)
@@ -381,6 +389,8 @@ export function useMarketSession(
     /** Whether the state was read at all (the loader read it). */
     read: state.data !== undefined,
     open,
+    /** This game is off for the learner, and the visit is not in it. */
+    refused: refusedAt === activity,
     left,
     practice,
   };

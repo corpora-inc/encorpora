@@ -107,6 +107,7 @@ async function mount(
   view: ReactNode,
   answer?: (url: string, body: unknown) => Response | undefined,
   games: RewardGame[] = [],
+  read?: (url: string) => Response | Promise<Response> | undefined,
 ) {
   const posts: { url: string; body: Record<string, unknown> }[] = [];
   const gets: string[] = [];
@@ -159,6 +160,8 @@ async function mount(
       return json({ settings: held.settings });
     }
     gets.push(url);
+    const answered = read?.(url);
+    if (answered) return answered;
     if (url.endsWith("/rewards/games")) return json({ games: shelf });
     return json(url.includes("/rewards/students") ? report : held);
   });
@@ -359,6 +362,83 @@ test("the arcade's games: each on until turned off, one child left off one, a re
   expect(await screen.findByText(/That change didn’t save/)).toBeTruthy();
   await waitFor(() => expect(all.getAttribute("aria-checked")).toBe("true"));
   expect(logged).toHaveBeenCalled();
+});
+
+test("two switches tapped in a row: the first one refused still says so", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const { posts } = await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <ClassRewardsSection orgId={O} classId={C} family />,
+    (url) =>
+      url.endsWith("/canyon-run")
+        ? json({ error: "not_found" }, 404)
+        : undefined,
+    arcade,
+  );
+  const list = await screen.findByRole("list", { name: "Games" });
+  const [canyon, garden] = ["canyon-run", "sum-garden"].map((id) =>
+    within(list).getByRole("switch", { name: `Game ${id}` }),
+  );
+  fireEvent.click(canyon!);
+  fireEvent.click(garden!);
+  expect(await screen.findByText(/That change didn’t save/)).toBeTruthy();
+  await waitFor(() => expect(posts).toHaveLength(2));
+  await waitFor(() =>
+    expect(canyon!.getAttribute("aria-checked")).toBe("true"),
+  );
+  expect(garden!.getAttribute("aria-checked")).toBe("false");
+});
+
+test("the games couldn't be read: the row says so and reads them again", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  let down = true;
+  await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <ClassRewardsSection orgId={O} classId={C} family />,
+    undefined,
+    arcade,
+    (url) =>
+      down && url.endsWith("/rewards/games")
+        ? json({ error: "not_found" }, 404)
+        : undefined,
+  );
+  expect(await screen.findByText("The games didn’t load.")).toBeTruthy();
+  down = false;
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByRole("list", { name: "Games" })).toBeTruthy();
+});
+
+test("a game's sheet closed while the game is on its way: it doesn't open", async () => {
+  let arrive: (reply: Response) => void = () => {};
+  const { gets } = await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <ClassRewardsSection orgId={O} classId={C} family />,
+    undefined,
+    arcade,
+    (url) =>
+      url.endsWith("/games/sum-garden")
+        ? new Promise((resolve) => (arrive = resolve))
+        : undefined,
+  );
+  const list = await screen.findByRole("list", { name: "Games" });
+  fireEvent.click(within(list).getByRole("button", { name: /sum-garden/ }));
+  const sheet = await screen.findByRole("dialog", { name: "Game sum-garden" });
+  fireEvent.click(within(sheet).getByRole("button", { name: "Try it" }));
+  await waitFor(() =>
+    expect(gets.some((url) => url.endsWith("/games/sum-garden"))).toBe(true),
+  );
+  fireEvent.click(within(sheet).getByRole("button", { name: /close/i }));
+  await act(async () => {
+    arrive(
+      json({
+        manifest: { id: "sum-garden", title: "S", orientation: "any" },
+        entry: "/api/arcade/x/y/index.html",
+      }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  });
+  expect(document.querySelector("[data-game-try]")).toBeNull();
+  expect(document.querySelector("iframe")).toBeNull();
 });
 
 test("no games to choose from: no games row", async () => {

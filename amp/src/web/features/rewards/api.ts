@@ -199,7 +199,13 @@ export function useRewardLeaveOff(session: Session, classId: string) {
 export type RewardGameChange =
   | { game: string; on: boolean }
   | { game: string; student: string; leftOff: boolean };
-export function useRewardGameWrite(session: Session, classId: string) {
+export function useRewardGameWrite(
+  session: Session,
+  classId: string,
+  /** Told of every change refused: a callback given to `mutate` is dropped
+   * when another change follows it. */
+  onFailure: (error: unknown) => void,
+) {
   const client = useQueryClient();
   const { queryKey } = rewardGamesOptions(session, classId);
   const mutationKey = classKey(session, classId, "game");
@@ -244,6 +250,7 @@ export function useRewardGameWrite(session: Session, classId: string) {
     },
     onError: (error, _change, context) => {
       console.error("A choice of games didn't save", error);
+      onFailure(error);
       if (context?.before && client.isMutating({ mutationKey }) <= 1)
         client.setQueryData(queryKey, context.before);
     },

@@ -107,7 +107,9 @@ const PRACTICE_SURFACES = ["practice", "lesson", "feedback"];
  * dates, no archived class, no `AMP_REWARDS` list), never narrower: false
  * means rewards are off for them with nothing to close, so a request by a
  * learner whose classes have rewards off makes no query about them
- * (docs/rewards.md, "What rewards cost practice").
+ * (docs/rewards.md, "What rewards cost practice"). It is read as the request
+ * takes the learner's lock: a switch or a visit another request changes in
+ * that moment is the next request's.
  */
 export const rewardsPossibleSql = (learner: string) =>
   `(EXISTS(SELECT 1 FROM amp_people rp JOIN amp_enrollments re ON re.person_id=rp.id AND re.role='student'
