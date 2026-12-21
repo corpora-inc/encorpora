@@ -468,6 +468,27 @@
     ],
     "skill": "addition-within-20"
   },
+  "addition-rule-probability": {
+    "id": "addition-rule-probability--micro",
+    "version": "6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488",
+    "title": "The addition rule for probability",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/addition-rule-probability--micro/6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/addition-rule-probability--micro/6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488/audio.m4a",
+    "duration": 178.62997732426305,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/addition-rule-probability--micro/6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/addition-rule-probability--micro/6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488/audio.m4a",
+        "version": "6be99834cd2cc0abe647b08c28f5de85a90b009811f5af1dde6eff8e68e4a488",
+        "duration": 178.62997732426305
+      }
+    ]
+  },
   "additive-multiplicative-select": {
     "id": "related-patterns-relationship--sr",
     "version": "13f5c41f1ea42a8847932ef9f859f80bbd1bde4b7d0d7cd1c51b41d53d62b35a",
@@ -1885,6 +1906,27 @@
     ],
     "skill": "causal-claims"
   },
+  "cavalieri-sphere-argument": {
+    "id": "cavalieri-sphere-argument--micro",
+    "version": "2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61",
+    "title": "Why a hemisphere's volume is two thirds of its cylinder's",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cavalieri-sphere-argument--micro/2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cavalieri-sphere-argument--micro/2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61/audio.m4a",
+    "duration": 178.73,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cavalieri-sphere-argument--micro/2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/cavalieri-sphere-argument--micro/2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61/audio.m4a",
+        "version": "2935bc6797bb50e1f02adc831e3263b84f6306fcbebd532ae6ca655ec514db61",
+        "duration": 178.73
+      }
+    ]
+  },
   "check-equation-candidate": {
     "id": "grouped-both-sides-solve--sg",
     "version": "1092015819b91c412ebb772db42bcc58a130124e6c38d76449d414ce8390312a",
@@ -2599,6 +2641,27 @@
       }
     ]
   },
+  "combination-count": {
+    "id": "combination-count--micro",
+    "version": "25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1",
+    "title": "Count combinations",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combination-count--micro/25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combination-count--micro/25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1/audio.m4a",
+    "duration": 171.27,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combination-count--micro/25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/combination-count--micro/25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1/audio.m4a",
+        "version": "25753c2cf8627da06f1fca15a852c85f94e71afc1bda9af32602af74565811e1",
+        "duration": 171.27
+      }
+    ]
+  },
   "combine-like-coefficient": {
     "id": "combine-like-coefficient--sc",
     "version": "78751d1b8136899579a2ac2e901acac5cc13093a71cd436b21b1c417e5122e31",
@@ -3070,6 +3133,27 @@
       }
     ],
     "skill": "large-place-value"
+  },
+  "compare-representations": {
+    "id": "compare-representations--micro",
+    "version": "140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984",
+    "title": "Comparing a formula with a table",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-representations--micro/140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-representations--micro/140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984/audio.m4a",
+    "duration": 172.68,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-representations--micro/140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-representations--micro/140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984/audio.m4a",
+        "version": "140b1ce3caf792075b0505f1c2b94ff318c1fc80dfb4cfe090b0f8d735bb7984",
+        "duration": 172.68
+      }
+    ]
   },
   "compare-symbol-blanks": {
     "id": "digit-value-ratio--sd",
@@ -3902,6 +3986,27 @@
     ],
     "skill": "composite-shapes"
   },
+  "composition-value": {
+    "id": "composition-value--micro",
+    "version": "6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0",
+    "title": "Evaluate f(g(3))",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composition-value--micro/6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composition-value--micro/6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0/audio.m4a",
+    "duration": 183.55004535147393,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composition-value--micro/6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/composition-value--micro/6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0/audio.m4a",
+        "version": "6a731e3d8a47aede6e80400f6b8b234001a02102c35b05a79dfb4c1fea5933c0",
+        "duration": 183.55004535147393
+      }
+    ]
+  },
   "compound-event-simulation": {
     "id": "compound-event-simulation--sc",
     "version": "634d4380ff2c7ea2564da06ec84a050b224533aca7501c85fe23e2b9fe4daf96",
@@ -4166,6 +4271,27 @@
       }
     ],
     "skill": "unit-fractions"
+  },
+  "conic-foci": {
+    "id": "conic-foci--micro",
+    "version": "a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5",
+    "title": "Find the foci",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conic-foci--micro/a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conic-foci--micro/a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5/audio.m4a",
+    "duration": 172.71,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conic-foci--micro/a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/conic-foci--micro/a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5/audio.m4a",
+        "version": "a7d93f45cf285d3904de2f50e4fecdd654dff9adb9f9bb5518b322709602cae5",
+        "duration": 172.71
+      }
+    ]
   },
   "constraint-feasible": {
     "id": "system-model-value--ss",
@@ -7256,6 +7382,27 @@
     ],
     "skill": "odd-and-even"
   },
+  "event-set-count": {
+    "id": "event-set-count--micro",
+    "version": "e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe",
+    "title": "Count with a Venn diagram",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/event-set-count--micro/e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/event-set-count--micro/e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe/audio.m4a",
+    "duration": 175.02,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/event-set-count--micro/e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/event-set-count--micro/e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe/audio.m4a",
+        "version": "e063b0318c6d489121bd160527a10a63b6bead7982be1029e4c11a8e4e1639fe",
+        "duration": 175.02
+      }
+    ]
+  },
   "exchange-base-ten": {
     "id": "hundreds-model--sh",
     "version": "49530b5879c44af55f637e32c6ca64927b494e98eb20e49be6955bf707533c46",
@@ -7437,6 +7584,27 @@
       }
     ],
     "skill": "probability"
+  },
+  "expected-value": {
+    "id": "expected-value--micro",
+    "version": "3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5",
+    "title": "Expected value",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/expected-value--micro/3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/expected-value--micro/3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5/audio.m4a",
+    "duration": 161.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/expected-value--micro/3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/expected-value--micro/3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5/audio.m4a",
+        "version": "3bfba39c0b526cd9dd5aa53c4bf04795ee01c373db4e8e1d057c121c28e125f5",
+        "duration": 161.91
+      }
+    ]
   },
   "experimental-probability-predict": {
     "id": "simple-probability--ss",
@@ -10360,6 +10528,27 @@
       }
     ]
   },
+  "geometric-design-constraint": {
+    "id": "geometric-design-constraint--micro",
+    "version": "963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9",
+    "title": "Same fence, more area",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-design-constraint--micro/963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-design-constraint--micro/963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9/audio.m4a",
+    "duration": 174.7199319727891,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-design-constraint--micro/963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/geometric-design-constraint--micro/963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9/audio.m4a",
+        "version": "963e399e2a263df62cff3fe6e0e300d83f42b9664b96aa9db39d879ae24324b9",
+        "duration": 174.7199319727891
+      }
+    ]
+  },
   "geometric-model-choice": {
     "id": "geometric-model-choice--sg",
     "version": "08dd6ac64f4f396f0c14ff1663a8de4025f9bec40be6a56c8a284f2f41dfef94",
@@ -11742,6 +11931,27 @@
     ],
     "skill": "linear-models"
   },
+  "inscribed-polygon-reasoning": {
+    "id": "inscribed-polygon-reasoning--micro",
+    "version": "a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13",
+    "title": "Why a regular hexagon's side equals the radius",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inscribed-polygon-reasoning--micro/a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inscribed-polygon-reasoning--micro/a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13/audio.m4a",
+    "duration": 168.31,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inscribed-polygon-reasoning--micro/a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inscribed-polygon-reasoning--micro/a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13/audio.m4a",
+        "version": "a995d2804a2bed45bd94cf642b5622a45d02eaf3f29fba45e83a7e3f7e057b13",
+        "duration": 168.31
+      }
+    ]
+  },
   "integer-addition": {
     "id": "integer-addition--si",
     "version": "430e0b5b85f54f851aa1e560c8e3d48521ebec2ec7c50b04f027b1431c754e7a",
@@ -11940,6 +12150,48 @@
       }
     ],
     "skill": "decimal-place-value"
+  },
+  "inverse-trig-value": {
+    "id": "inverse-trig-value--micro",
+    "version": "40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55",
+    "title": "Find arcsin(1/2)",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-trig-value--micro/40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-trig-value--micro/40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55/audio.m4a",
+    "duration": 170.97,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-trig-value--micro/40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-trig-value--micro/40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55/audio.m4a",
+        "version": "40f0586ff9e5064aba6bf25fbdcb4f3c2ff5ebbdafbaf61a8e8ea3f437546b55",
+        "duration": 170.97
+      }
+    ]
+  },
+  "inverse-value": {
+    "id": "inverse-value--micro",
+    "version": "3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5",
+    "title": "Find an inverse value",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-value--micro/3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-value--micro/3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5/audio.m4a",
+    "duration": 145.37,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-value--micro/3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/inverse-value--micro/3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5/audio.m4a",
+        "version": "3bebe50e771fd2f881ce039f033d117a43391f225b9fc25b0b9add02ee24d2c5",
+        "duration": 145.37
+      }
+    ]
   },
   "isolate-two-term-formula": {
     "id": "formula-isolate--sf",
@@ -12254,6 +12506,27 @@
       }
     ],
     "skill": "probability"
+  },
+  "line-angle-proof-reasons": {
+    "id": "line-angle-proof-reasons--micro",
+    "version": "0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769",
+    "title": "Which reason proves this step?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-angle-proof-reasons--micro/0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-angle-proof-reasons--micro/0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769/audio.m4a",
+    "duration": 153.26,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-angle-proof-reasons--micro/0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/line-angle-proof-reasons--micro/0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769/audio.m4a",
+        "version": "0001d5f474a67ac4cd4e95cb5076d0a656bb36afe44cd523ca8733da279bc769",
+        "duration": 153.26
+      }
+    ]
   },
   "line-equation-forms": {
     "id": "line-equation-forms--sf",
@@ -12990,6 +13263,27 @@
     ],
     "skill": "logarithms"
   },
+  "log-rules-evaluate": {
+    "id": "log-rules-evaluate--micro",
+    "version": "9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59",
+    "title": "Use the rules of logarithms",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/log-rules-evaluate--micro/9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/log-rules-evaluate--micro/9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59/audio.m4a",
+    "duration": 186.15,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/log-rules-evaluate--micro/9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/log-rules-evaluate--micro/9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59/audio.m4a",
+        "version": "9c086f6e71a9ead38d8c5b3aae7375ab38ea6b3cecf89cffcdf33e4a42f4ab59",
+        "duration": 186.15
+      }
+    ]
+  },
   "logarithm-integer": {
     "id": "logarithm-value--sl",
     "version": "cced10b9313839898b5199c1bb54fa209e6787237dd229583142a8122c0a6c57",
@@ -13328,6 +13622,27 @@
       }
     ],
     "skill": "clock-half-hours"
+  },
+  "matrix-operations": {
+    "id": "matrix-operations--micro",
+    "version": "5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095",
+    "title": "Multiply two matrices",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-operations--micro/5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-operations--micro/5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095/audio.m4a",
+    "duration": 180.63002267573697,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-operations--micro/5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-operations--micro/5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095/audio.m4a",
+        "version": "5ab70c93d3d07978ec8af2f0c248cb3744178cba3133d10652510f20e0252095",
+        "duration": 180.63002267573697
+      }
+    ]
   },
   "mcas-circle-equation-select": {
     "id": "circle-equation--sc",
@@ -14089,6 +14404,27 @@
       }
     ],
     "skill": "units-and-precision"
+  },
+  "measurement-formula-justifications": {
+    "id": "measurement-formula-justifications--micro",
+    "version": "5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1",
+    "title": "Why the circle and pyramid formulas work",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measurement-formula-justifications--micro/5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measurement-formula-justifications--micro/5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1/audio.m4a",
+    "duration": 169.47,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measurement-formula-justifications--micro/5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measurement-formula-justifications--micro/5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1/audio.m4a",
+        "version": "5aa176f9ac4dfc8c9e868eac5729d4c1fd2fb50eb6be77bb0e6fee86ceba49c1",
+        "duration": 169.47
+      }
+    ]
   },
   "measurement-line-fraction-story": {
     "id": "unit-rename-larger--su",
@@ -15847,6 +16183,27 @@
     ],
     "skill": "signed-numbers"
   },
+  "number-system-closure-classify": {
+    "id": "number-system-closure-classify--micro",
+    "version": "44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c",
+    "title": "Is the sum or product rational or irrational?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/number-system-closure-classify--micro/44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/number-system-closure-classify--micro/44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c/audio.m4a",
+    "duration": 169.78,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/number-system-closure-classify--micro/44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/number-system-closure-classify--micro/44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c/audio.m4a",
+        "version": "44959af4867f218d51644e721bed62d1785adcdf5037b7697fbdcc57e7a5b05c",
+        "duration": 169.78
+      }
+    ]
+  },
   "numeral-for-quantity": {
     "id": "numeral-for-quantity--sn",
     "version": "190af679363e9804159eae8a5727191bc2c4f012a6330d56f861c5ff9efe63fa",
@@ -15892,6 +16249,27 @@
       }
     ],
     "skill": "unit-conversion"
+  },
+  "oblique-triangle-solve": {
+    "id": "oblique-triangle-solve--micro",
+    "version": "89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c",
+    "title": "Law of sines or law of cosines?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/oblique-triangle-solve--micro/89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/oblique-triangle-solve--micro/89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c/audio.m4a",
+    "duration": 189.68997732426303,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/oblique-triangle-solve--micro/89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/oblique-triangle-solve--micro/89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c/audio.m4a",
+        "version": "89d451d405429a4c9902b04e6d31359f0fb16f4976f7ca23394c15a886955f6c",
+        "duration": 189.68997732426303
+      }
+    ]
   },
   "odd-sine-parameters": {
     "id": "sinusoid-compare-rule",
@@ -16364,6 +16742,27 @@
       }
     ],
     "skill": "quadratic-graphs"
+  },
+  "parabola-derive-equation": {
+    "id": "parabola-derive-equation--micro",
+    "version": "207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4",
+    "title": "A parabola's equation from its focus and directrix",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parabola-derive-equation--micro/207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parabola-derive-equation--micro/207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4/audio.m4a",
+    "duration": 182.23,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parabola-derive-equation--micro/207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/parabola-derive-equation--micro/207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4/audio.m4a",
+        "version": "207e6d31b5928910ad728788ea53893d4d3d5ea7f39913e7420ba8b8313601d4",
+        "duration": 182.23
+      }
+    ]
   },
   "parabola-shift": {
     "id": "graph-quadratic-points--sg",
@@ -17648,6 +18047,27 @@
       }
     ],
     "skill": "polynomial-behavior"
+  },
+  "polynomial-identity-use": {
+    "id": "polynomial-identity-use--micro",
+    "version": "12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795",
+    "title": "Use a polynomial identity",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-identity-use--micro/12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-identity-use--micro/12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795/audio.m4a",
+    "duration": 141.94,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-identity-use--micro/12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-identity-use--micro/12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795/audio.m4a",
+        "version": "12996b5000e6b2bcc9032af2996d4b3c1dad2a1fd46afd230dc2145bded94795",
+        "duration": 141.94
+      }
+    ]
   },
   "polynomial-inequality-solve": {
     "id": "zero-multiplicity--sz",
@@ -19243,6 +19663,27 @@
     ],
     "skill": "pythagorean-theorem"
   },
+  "randomization-test-decision": {
+    "id": "randomization-test-decision--micro",
+    "version": "f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a",
+    "title": "Is the treatment difference significant?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/randomization-test-decision--micro/f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/randomization-test-decision--micro/f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a/audio.m4a",
+    "duration": 167.91,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/randomization-test-decision--micro/f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/randomization-test-decision--micro/f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a/audio.m4a",
+        "version": "f61c2481202d10eb6f7d2df10550031debb4e7de4315fb8770fc2889be1ad47a",
+        "duration": 167.91
+      }
+    ]
+  },
   "range-data": {
     "id": "interquartile-range-data--si",
     "version": "524ff1306dc7a0f091b94fd10e97ec8225b9d0a549d9f7f91bc9cc290bf0b2d8",
@@ -19659,6 +20100,27 @@
       }
     ],
     "skill": "rational-equation-one-denominator"
+  },
+  "rational-function-features": {
+    "id": "rational-function-features--micro",
+    "version": "71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a",
+    "title": "Hole or asymptote? Read the factors",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-function-features--micro/71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-function-features--micro/71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a/audio.m4a",
+    "duration": 172.2,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-function-features--micro/71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-function-features--micro/71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a/audio.m4a",
+        "version": "71b36ab9630f76afbbfe54020e04e583ad7bc469c0fa4608b473e15106ea679a",
+        "duration": 172.2
+      }
+    ]
   },
   "rational-inequality-solve": {
     "id": "rational-expression-operation--sr",
@@ -20532,6 +20994,27 @@
       }
     ],
     "skill": "arithmetic-patterns"
+  },
+  "report-flaw-critique": {
+    "id": "report-flaw-critique--micro",
+    "version": "910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78",
+    "title": "Find the flaw in a report",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/report-flaw-critique--micro/910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/report-flaw-critique--micro/910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78/audio.m4a",
+    "duration": 172.47,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/report-flaw-critique--micro/910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/report-flaw-critique--micro/910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78/audio.m4a",
+        "version": "910222ec3016c5452672d1dbfd2df06aaf6c6d8aa6d4d58cdc6784870e0eff78",
+        "duration": 172.47
+      }
+    ]
   },
   "representative-sample-choice": {
     "id": "representative-sample-choice--sr",
@@ -21708,6 +22191,27 @@
     ],
     "skill": "sampling"
   },
+  "sample-size-margin": {
+    "id": "sample-size-margin--micro",
+    "version": "c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da",
+    "title": "Sample size and margin of error",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sample-size-margin--micro/c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sample-size-margin--micro/c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da/audio.m4a",
+    "duration": 169.12,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sample-size-margin--micro/c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sample-size-margin--micro/c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da/audio.m4a",
+        "version": "c4ce9588207da8beba56f0f3f963c8ae1e0c518f4644ce6dee4ad2db92dbc0da",
+        "duration": 169.12
+      }
+    ]
+  },
   "sas-area-steps": {
     "id": "trig-triangle-area--st",
     "version": "7792b71bf65495f01f17910c3dedd75d9bfa5794d7b995ce9e0fd11219238b95",
@@ -22414,6 +22918,27 @@
       }
     ],
     "skill": "scientific-notation"
+  },
+  "scope-of-inference-choice": {
+    "id": "scope-of-inference-choice--micro",
+    "version": "72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353",
+    "title": "What can this study support?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scope-of-inference-choice--micro/72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scope-of-inference-choice--micro/72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353/audio.m4a",
+    "duration": 167.6300453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scope-of-inference-choice--micro/72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/scope-of-inference-choice--micro/72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353/audio.m4a",
+        "version": "72a2911d0ffc0852b9e708d6fd3d2d0fbc0c0df33b7de74e66cf978eabe73353",
+        "duration": 167.6300453514739
+      }
+    ]
   },
   "seats-needed": {
     "id": "seats-needed--ss",
@@ -23192,6 +23717,27 @@
     ],
     "skill": "rational-exponents"
   },
+  "simulation-consistency-check": {
+    "id": "simulation-consistency-check--micro",
+    "version": "99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b",
+    "title": "Is the result consistent with the model?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simulation-consistency-check--micro/99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simulation-consistency-check--micro/99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b/audio.m4a",
+    "duration": 177.8500453514739,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simulation-consistency-check--micro/99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/simulation-consistency-check--micro/99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b/audio.m4a",
+        "version": "99462b62b9dcace65bc9922ddd3562868cf578a2e2757b59263ba647f9559d5b",
+        "duration": 177.8500453514739
+      }
+    ]
+  },
   "sinusoid-compare-rule": {
     "id": "sinusoid-compare-rule",
     "version": "5133ddacda4644759eca7a7a5cd8fea9c771bb5559c8cd44161e0a6877c3443b",
@@ -23213,6 +23759,27 @@
       }
     ],
     "skill": "trigonometric-graphs"
+  },
+  "sinusoid-model": {
+    "id": "sinusoid-model--micro",
+    "version": "8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d",
+    "title": "Write a periodic model",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sinusoid-model--micro/8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sinusoid-model--micro/8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d/audio.m4a",
+    "duration": 218.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sinusoid-model--micro/8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/sinusoid-model--micro/8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d/audio.m4a",
+        "version": "8f33e29f59650999896c1cdc20df840fda9fe9a1d3017c123b32a0052189072d",
+        "duration": 218.56
+      }
+    ]
   },
   "sinusoid-parameters": {
     "id": "sinusoid-compare-rule",
@@ -23795,6 +24362,27 @@
       }
     ],
     "skill": "pythagorean-theorem"
+  },
+  "special-angle-exact-value": {
+    "id": "special-angle-exact-value--micro",
+    "version": "a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de",
+    "title": "Exact values at special angles",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-angle-exact-value--micro/a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-angle-exact-value--micro/a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de/audio.m4a",
+    "duration": 180.51997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-angle-exact-value--micro/a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/special-angle-exact-value--micro/a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de/audio.m4a",
+        "version": "a8a5524a854bde71a3443da0aa691dd6a508e95ba49d89defe62120c76cf71de",
+        "duration": 180.51997732426304
+      }
+    ]
   },
   "special-right-triangle": {
     "id": "special-right-triangle--ss",
@@ -25747,6 +26335,27 @@
     ],
     "skill": "categorical-data"
   },
+  "tangent-construct-steps": {
+    "id": "tangent-construct-steps--micro",
+    "version": "86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea",
+    "title": "Construct a tangent from a point outside a circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tangent-construct-steps--micro/86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tangent-construct-steps--micro/86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea/audio.m4a",
+    "duration": 181.46997732426303,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tangent-construct-steps--micro/86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tangent-construct-steps--micro/86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea/audio.m4a",
+        "version": "86ad41152ea6a0f513d4e1539f833ee44f15b293773275abdaa3b9bd5fb661ea",
+        "duration": 181.46997732426303
+      }
+    ]
+  },
   "tangent-quadrant-cosine": {
     "id": "trig-identity-value--st",
     "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
@@ -26041,6 +26650,27 @@
       }
     ],
     "skill": "rectangle-area"
+  },
+  "tilted-rectangle": {
+    "id": "tilted-rectangle--micro",
+    "version": "745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5",
+    "title": "Area and perimeter of a tilted rectangle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tilted-rectangle--micro/745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tilted-rectangle--micro/745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5/audio.m4a",
+    "duration": 166.64,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tilted-rectangle--micro/745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/tilted-rectangle--micro/745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5/audio.m4a",
+        "version": "745e87be6a94db842fda11ebcf18c366469310bd5d342de6c4499c4d193b95c5",
+        "duration": 166.64
+      }
+    ]
   },
   "times-as-many-comparison": {
     "id": "comparison-amount--sc",
@@ -26529,6 +27159,27 @@
     ],
     "skill": "triangle-area"
   },
+  "triangle-circle-centers": {
+    "id": "triangle-circle-centers--micro",
+    "version": "6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e",
+    "title": "Find the center of a triangle's circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-circle-centers--micro/6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-circle-centers--micro/6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e/audio.m4a",
+    "duration": 155.56,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-circle-centers--micro/6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-circle-centers--micro/6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e/audio.m4a",
+        "version": "6b57d280e45ba3504d96df232716ff7ee48f7470751ca6551218f6a0d7a11f7e",
+        "duration": 155.56
+      }
+    ]
+  },
   "triangle-conditions": {
     "id": "triangle-conditions--st",
     "version": "b62eef4999dd638cb180e05c57a5af905caa0a2d9a5853aca6bc2d03a72c35c0",
@@ -26616,6 +27267,27 @@
       }
     ],
     "skill": "triangle-angle-theorems"
+  },
+  "triangle-law-reasoning": {
+    "id": "triangle-law-reasoning--micro",
+    "version": "e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49",
+    "title": "Where the laws of sines and cosines come from",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-law-reasoning--micro/e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-law-reasoning--micro/e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49/audio.m4a",
+    "duration": 188.99,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-law-reasoning--micro/e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/triangle-law-reasoning--micro/e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49/audio.m4a",
+        "version": "e71ae91863abec3ac6ee74169e2f1a7c9a88df26eb0d774fcf452b4f32c28f49",
+        "duration": 188.99
+      }
+    ]
   },
   "triangle-side-test": {
     "id": "triangle-conditions--st",
@@ -26814,6 +27486,27 @@
       }
     ],
     "skill": "right-triangle-trigonometry"
+  },
+  "trig-equation-solutions": {
+    "id": "trig-equation-solutions--micro",
+    "version": "190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f",
+    "title": "Solve a trigonometric equation",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-equation-solutions--micro/190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-equation-solutions--micro/190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f/audio.m4a",
+    "duration": 215.04,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-equation-solutions--micro/190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-equation-solutions--micro/190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f/audio.m4a",
+        "version": "190cf13d6bd0b8c790c879cb549d8a24ae4ad4b25cc487aba6e5745e2134350f",
+        "duration": 215.04
+      }
+    ]
   },
   "trig-identity-value": {
     "id": "trig-identity-value--st",
@@ -27437,6 +28130,27 @@
       }
     ],
     "skill": "radians-unit-circle"
+  },
+  "unit-circle-symmetry-derivation": {
+    "id": "unit-circle-symmetry-derivation--micro",
+    "version": "ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f",
+    "title": "Derive a symmetry from the unit circle",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-circle-symmetry-derivation--micro/ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-circle-symmetry-derivation--micro/ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f/audio.m4a",
+    "duration": 174.09,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-circle-symmetry-derivation--micro/ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-circle-symmetry-derivation--micro/ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f/audio.m4a",
+        "version": "ad6a19cea2b87bab1c2931064e9bbdbf8e2b5cee33c42359c9558f12e48a8a7f",
+        "duration": 174.09
+      }
+    ]
   },
   "unit-cube-volume": {
     "id": "unit-cube-volume--su",
