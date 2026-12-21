@@ -5,6 +5,20 @@ import { readFileSync, realpathSync } from "node:fs";
 import { extname } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/** A library lesson is a separate document. In a full preview, serve the
+ * built pages before Vite can fall back to the app's index.html. */
+const devLibrary: Plugin = {
+  name: "amp-dev-library",
+  apply: "serve",
+  async configureServer(server) {
+    if (server.config.env.VITE_AMP_PREVIEW_LIBRARY !== "1") return;
+    const { libraryPreview } = await import("./scripts/lib/dist-server.ts");
+    server.middlewares.use(
+      libraryPreview(fileURLToPath(new URL("dist/", import.meta.url))),
+    );
+  },
+};
+
 const serverCrypto = "\0server-only:node-crypto";
 /** The browser bundle reaches server-only problem generators (which hash with
  * node:crypto) through the family registry. The dev server cannot externalize
@@ -248,6 +262,7 @@ export default defineConfig({
   cacheDir: process.env.AMP_VITE_CACHE_DIR || undefined,
   plugins: [
     serverOnlyCrypto,
+    devLibrary,
     devFixtures,
     devSiteIcons,
     previewPrices,

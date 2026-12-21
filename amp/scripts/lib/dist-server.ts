@@ -49,15 +49,9 @@ function legacyMap(amp: string): Map<string, string> {
   return map;
 }
 
-export function distServer({
-  dist,
-  port,
-  api,
-}: {
-  dist: string;
-  port: number;
-  api?: ApiHandler;
-}) {
+/** Resolve built documents the same way for a full preview and a
+ * development server serving the library alongside the live app. */
+function builtFiles(dist: string) {
   const root = resolve(dist);
   const pathways = legacyMap(resolve(root, ".."));
   const isFile = (path: string) => {
@@ -103,6 +97,58 @@ export function distServer({
     if (extname(path)) return isFile(path);
     return knownDocumentPath(path) ? isFile("/index.html") : null;
   };
+  return { served, root };
+}
+
+/** Only the library and its assets. Vite owns the app, including the
+ * learner's map at /pathways, and proxies /api to the local server. */
+export function libraryPreview(dist: string) {
+  const { served } = builtFiles(dist);
+  return (
+    request: http.IncomingMessage,
+    response: http.ServerResponse,
+    next: () => void,
+  ) => {
+    if (request.method !== "GET" && request.method !== "HEAD") return next();
+    const url = new URL("http://localhost" + (request.url ?? "/"));
+    const path = url.pathname;
+    const asset = path.startsWith("/assets/");
+    const library =
+      /^\/pathways\/[^/]+\/?$/.test(path) ||
+      /^\/(find|films|worksheets)(\/|$)/.test(path) ||
+      /^\/(math-placement-test|math-ai|learn-algebra)\/?$/.test(path);
+    if (!asset && !library) return next();
+    const file = served(path, url.searchParams);
+    if (!file) {
+      if (asset) return next();
+      response.writeHead(404, { "Cache-Control": "no-store" });
+      response.end("Page not found");
+      return;
+    }
+    sendFile(file, response);
+  };
+}
+
+function sendFile(file: string, response: http.ServerResponse) {
+  response.writeHead(200, {
+    "Content-Type": types[extname(file)] ?? "application/octet-stream",
+    "Cache-Control": "no-cache",
+  });
+  createReadStream(file)
+    .on("error", (error) => response.destroy(error))
+    .pipe(response);
+}
+
+export function distServer({
+  dist,
+  port,
+  api,
+}: {
+  dist: string;
+  port: number;
+  api?: ApiHandler;
+}) {
+  const { served, root } = builtFiles(dist);
   const server = http.createServer((request, response) => {
     const url = new URL(request.url ?? "/", `http://127.0.0.1:${port}`);
     let path = url.pathname;
@@ -129,11 +175,7 @@ export function distServer({
       createReadStream(join(root, "404.html")).pipe(response);
       return;
     }
-    response.writeHead(200, {
-      "Content-Type": types[extname(file)] ?? "application/octet-stream",
-      "Cache-Control": "no-cache",
-    });
-    createReadStream(file).pipe(response);
+    sendFile(file, response);
   });
   return {
     origin: `http://127.0.0.1:${port}`,
