@@ -28,8 +28,10 @@ assertTestDatabaseTarget(url);
 assert(["127.0.0.1", "localhost", "[::1]"].includes(new URL(url).hostname));
 process.env.NODE_ENV = "development";
 process.env.AMP_AUTH_MODE = "development";
-process.env.AMP_CURRICULUM_PREVIEW = "1";
-process.env.VITE_AMP_CURRICULUM = "1";
+// Use the shipped availability defaults in both the server and the UI.
+delete process.env.AMP_CURRICULUM_PREVIEW;
+delete process.env.AMP_CURRICULUM_EDITIONS;
+delete process.env.VITE_AMP_CURRICULUM;
 
 const origin = "http://127.0.0.1:5586";
 const output = "artifacts/class-curriculum";
@@ -188,6 +190,12 @@ try {
   const setDefault = async (edition: RegExp) => {
     await region(principal, "Curriculum default").getByRole("button").click();
     await choose(principal, "Curriculum", edition);
+    await dialog(principal)
+      .getByText(/Teachers choose the focus/)
+      .waitFor();
+    await dialog(principal)
+      .getByText(/Suggested matches are under review/)
+      .waitFor();
     await save(principal);
     await region(principal, "Curriculum default")
       .getByRole("button", { name: edition })
@@ -203,6 +211,11 @@ try {
   await page.goto(today);
   await button(page, "Choose a lesson").click();
   assert.deepEqual(catalog, []);
+  assert.equal(await button(page, "Course").getAttribute("data-value"), "");
+  assert(await button(page, "Save").isDisabled());
+  await dialog(page)
+    .getByText(/Choosing a curriculum alone leaves practice mixed/)
+    .waitFor();
   await choose(page, "Course", "Grade 5");
   assert(await button(page, "Save").isDisabled());
   await choose(page, "Module", /^Module 3 ·/);
@@ -238,6 +251,18 @@ try {
   await dialog(page)
     .getByText(/Module 1 Teach book .*979-8-89997-215-7/)
     .waitFor();
+  await choose(page, "Module", "Module 2");
+  await choose(page, "Lesson", "Lesson 14");
+  await dialog(page)
+    .getByText("Target practice · Partial match")
+    .first()
+    .waitFor();
+  await save(page);
+  const fourteen = /Grade 5 · Module 2 .*Lesson 14$/;
+  await button(page, fourteen).waitFor();
+  // The index omits lesson 15. Do not advance silently to lesson 16.
+  assert(await button(page, "Next lesson").isDisabled());
+  await button(page, fourteen).click();
   await choose(page, "Module", "Module 4");
   // Select by module number without knowing the topic. Step into a
   // topic-specific match and back across the former gap.
@@ -257,6 +282,16 @@ try {
   await save(page);
   await button(page, /Topic C · Lesson 18$/).click();
   await choose(page, "Curriculum", /^IM®/);
+  await dialog(page)
+    .locator('a[href="https://creativecommons.org/licenses/by/4.0/"]')
+    .waitFor();
+  await choose(page, "Course", "Grade 1");
+  await choose(page, "Unit", /^Unit 5 ·/);
+  await button(page, "Lesson").click();
+  const gap = page.getByRole("option", { name: /^Lesson 4 .*No match$/ });
+  await gap.waitFor();
+  assert.equal(await gap.getAttribute("aria-disabled"), "true");
+  await page.getByRole("option", { name: /^Lesson 3 ·/ }).click();
   await choose(page, "Course", "Algebra 1");
   await choose(page, "Unit", /^Unit 7 ·/);
   await choose(page, "Lesson", /^Lesson 16 ·/);

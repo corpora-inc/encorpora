@@ -24,6 +24,11 @@ import { projectSkillEvidence } from "../src/server/evidence.js";
 import { planMixedPractice } from "../src/server/mixed-practice.js";
 import type { Outcome } from "../src/server/repository.js";
 
+// Retain replay coverage for the explicitly selectable staged policy.
+const staged = createPracticePolicy({
+  ...practiceParameters(),
+  lessonFocus: { ...DEFAULT_LESSON_FOCUS },
+});
 const now = Date.parse("2026-11-19T13:00:00Z");
 const family = (id: string, skillId = id): TemplateMetadata => ({
   id,
@@ -235,6 +240,7 @@ test("evidence fades guidance, without sibling, assisted or partial credit", () 
   const evidence = [...ready.values()];
   const review = planMixedPractice({
     ...plan,
+    policy: staged,
     evidence,
     curriculumGoals: active,
   })[0]!.selection!.curriculum!;
@@ -386,8 +392,9 @@ function odds(
   answers: Outcome[],
   goals = [mapped],
   available = [first, sibling, near, parent, other, next],
+  policy = staged,
+  gap = (_template: TemplateMetadata) => 0,
 ) {
-  const policy = DEFAULT_PRACTICE_POLICY;
   const candidates = available.map((template) => ({
     template,
     fresh: true,
@@ -400,6 +407,7 @@ function odds(
     candidates,
     lessonFocus(goals, stats(answers), nodes, policy),
     policy,
+    (c) => gap(c.template),
   );
   let sum = 0;
   for (const { candidate, trace } of entries) {
@@ -499,4 +507,122 @@ test("distinct lessons share attention, repeated goals do not multiply it", () =
   );
   parameters.lessonFocus.review = 1;
   assert.throws(() => createPracticePolicy(parameters));
+});
+
+function gradient(answers: Outcome[], goals = [mapped], distance = 0) {
+  const withEvidence = goals.map((g) => ({
+    ...g,
+    targetOutcomes: answers.map(
+      ({ skillId, templateId, correct, assisted, evidenceWeight }) => ({
+        skillId,
+        templateId,
+        independent: correct && !assisted && (evidenceWeight ?? 1) >= 1,
+      }),
+    ),
+  }));
+  return odds(answers, withEvidence, undefined, DEFAULT_PRACTICE_POLICY, (t) =>
+    t === first ? distance : 0,
+  );
+}
+const winsOn = (t: TemplateMetadata, n: number) =>
+  Array.from({ length: n }, (_, i) => outcome(t, i));
+
+test("readiness transfers weight continuously from earlier work to the selected family", () => {
+  const early = gradient([], [mapped], 1);
+  assert.ok(early.p(first) > 0 && early.p(first) < 0.1);
+  assert.ok(early.p(parent) > 0);
+  let last = early.p(first);
+  for (let n = 1; n <= 5; n++) {
+    const result = gradient(winsOn(near, n), [mapped], 1);
+    assert.ok(result.p(first) > last);
+    close(result.p(first) + result.p(near) + result.p(parent), 0.8);
+    close(result.p(next), 0);
+    close(result.p(sibling), 0);
+    last = result.p(first);
+  }
+  assert.ok(last > 0.65);
+  for (const override of [
+    { assisted: true },
+    { correct: false },
+    { evidenceWeight: 0.5 },
+  ]) {
+    const miss = gradient(
+      [...winsOn(near, 4), { ...outcome(near, 4), ...override }],
+      [mapped],
+      1,
+    );
+    assert.ok(miss.p(first) < last);
+  }
+  // Unrelated successes cannot unlock the lesson on a particular turn.
+  for (const n of [47, 48, 49, 60, 120])
+    close(gradient(winsOn(other, n), [mapped], 1).p(first), early.p(first));
+});
+test("lesson work holds through qualification, tapers with further evidence and recovers after misses", () => {
+  const earlier = winsOn(near, 5);
+  const at = (n: number) => gradient([...earlier, ...winsOn(first, n)]);
+  for (const n of [0, 2, 4, 5]) {
+    const result = at(n);
+    assert.ok(result.p(first) > 0.72);
+    close(result.p(other), 0.2);
+    close(result.p(next), 0);
+  }
+  for (let n = 6; n <= 10; n++) {
+    assert.ok(at(n).p(first) < at(n - 1).p(first));
+    close(at(n).p(next), (0.1 * (n - 5)) / 5);
+  }
+  close(at(10).p(first), 0.2);
+  close(at(10).p(other), 0.7);
+  assert.equal(at(10).stage, "review");
+  const miss = gradient([
+    ...earlier,
+    ...winsOn(first, 10),
+    { ...outcome(first, 11), correct: false },
+  ]);
+  assert.ok(miss.p(first) > 0.2);
+  assert.ok(miss.p(next) < 0.1);
+  const both = goal({ ...target, templateIds: [first.id, sibling.id] });
+  const one = gradient(winsOn(first, 20), [both]);
+  close(one.p(other), 0.2);
+  assert.ok(one.p(sibling) > one.p(first));
+  const enough = gradient(
+    [...winsOn(first, 5), ...winsOn(sibling, 10)],
+    [both],
+  );
+  close(enough.p(first) + enough.p(sibling), 0.2);
+});
+test("separate goals share attention regardless of size and duplicate enrollment", () => {
+  const big = goal({ ...target, templateIds: [first.id, sibling.id] });
+  const small = goal({ skillId: near.skillId, role: "target", distance: 0 });
+  for (const list of [
+    [big, small],
+    [small, big, small],
+  ]) {
+    const mixed = gradient(winsOn(near, 10), list);
+    close(mixed.p(near), 0.1);
+    close(mixed.p(first) + mixed.p(sibling), 0.4);
+    close(mixed.p(other), 0.5);
+  }
+});
+
+test("online lessons can reach beyond the estimate but respect confirmation and the offline working range", () => {
+  const lower = { ...other, gradeBand: "K–2" as const };
+  const starting = {
+    ...frontier,
+    overall: { ...frontier.overall, level: 3.25 },
+    confirmation: {},
+  };
+  const work = { ...plan, templates: [first, lower], frontier: starting };
+  const online = planMixedPractice({ ...work, curriculumGoals: active })[0]!
+    .selection!.curriculum!;
+  assert.equal(online.policyVersion, "lesson-readiness-v3");
+  assert.ok(online.share > 0 && online.share < 0.8);
+  for (const constrained of [
+    { ...work, strictCeiling: true },
+    { ...work, frontier: { ...starting, unconfirmedCeiling: 3 } },
+  ]) {
+    assert.deepEqual(
+      planMixedPractice({ ...constrained, curriculumGoals: active }),
+      planMixedPractice(constrained),
+    );
+  }
 });

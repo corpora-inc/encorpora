@@ -14,6 +14,15 @@ export type CurriculumGoal = {
   /** Request-local independent results for specifically named problem types.
    * Never attached to the shared catalog. */
   familyOutcomes?: ReadonlyMap<string, readonly boolean[]>;
+  /** Last five observations per unscoped skill, in the current practice epoch. */
+  skillOutcomes?: ReadonlyMap<string, readonly boolean[]>;
+  /** Target attempts in ingestion order, once per attempt within this goal.
+   * The transition to review can span more than five observations. */
+  targetOutcomes?: readonly {
+    skillId: string;
+    templateId: string;
+    independent: boolean;
+  }[];
 };
 
 export type CatalogLink = Omit<PracticeLink, "distance"> & {

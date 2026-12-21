@@ -52,12 +52,40 @@ function moduleLessons(course: CurriculumCourse) {
       const owner = owners.get(n.parentId ?? "");
       if (!owner) continue;
       owners.set(n.id, owner);
-      if (n.kind === "lesson" && n.selectable) groups.get(owner)!.push(n);
+      if (n.kind === "lesson") groups.get(owner)!.push(n);
     }
   }
   for (const lessons of groups.values())
     lessons.sort((a, b) => a.order - b.order);
   return groups;
+}
+
+// Do not silently jump across an unmatched lesson or an omitted number.
+// Teachers can pick the next available lesson explicitly in the editor.
+function adjacent(
+  course: CurriculumCourse,
+  node: Node,
+  other: Node | undefined,
+) {
+  if (!other?.selectable) return false;
+  if (node.kind !== "lesson") return true;
+  const first = hierarchy(course, node)[0]!;
+  const second = hierarchy(course, other)[0]!;
+  if (first.id === second.id) return Math.abs(node.order - other.order) === 1;
+  if (Math.abs(first.order - second.order) !== 1) return false;
+  return (first.order < second.order ? other : node).order === 1;
+}
+
+function attribution(text: string) {
+  return text.split(/(https:\/\/[^\s]+\/)(?=\.|\s|$)/g).map((part, i) =>
+    part.startsWith("https://") ? (
+      <a href={part} key={i} target="_blank" rel="noopener noreferrer">
+        {part}
+      </a>
+    ) : (
+      part
+    ),
+  );
 }
 
 /** Each level can be the focus. Use the catalog's actual depth and vocabulary. */
@@ -90,7 +118,9 @@ function NodePicker({
   return [undefined, ...chain].map((parent, i) => {
     if (numbered && parent?.kind === "topic") return null;
     const choices = course.nodes.filter(
-      (n) => n.parentId === (parent?.id ?? null) && reachable.has(n.id),
+      (n) =>
+        n.parentId === (parent?.id ?? null) &&
+        (n.kind === "lesson" || reachable.has(n.id)),
     );
     if (!choices.length) return null;
     if (numbered && parent?.kind === "module") {
@@ -123,8 +153,9 @@ function NodePicker({
           >
             <option value="">{topic ? "Whole topic" : "Whole module"}</option>
             {lessons.map((n) => (
-              <option key={n.id} value={n.id}>
+              <option key={n.id} value={n.id} disabled={!n.selectable}>
                 {n.label}
+                {!n.selectable && " · No match"}
               </option>
             ))}
           </SelectField>
@@ -149,8 +180,13 @@ function NodePicker({
           {parent?.selectable ? "Whole " + parent.kind : "Choose " + kind}
         </option>
         {choices.map((n) => (
-          <option key={n.id} value={n.id}>
+          <option
+            key={n.id}
+            value={n.id}
+            disabled={n.kind === "lesson" && !n.selectable}
+          >
             {n.label}
+            {n.kind === "lesson" && !n.selectable && " · No match"}
           </option>
         ))}
       </SelectField>
@@ -312,6 +348,30 @@ function Editor({
           )}
         </>
       )}
+      {edition === "inherit" && <p>Default · {inherited?.label ?? "None"}</p>}
+      {selected?.preview && (
+        <p className={styles.note}>
+          Suggested matches are under review. Check the skill against your
+          lesson. Some lessons have no match. Partial matches cover only part of
+          a lesson.
+        </p>
+      )}
+      {course.data?.editionCheck && (
+        <p className={styles.note}>{course.data.editionCheck}</p>
+      )}
+      {view.canWrite && kind === "org" && (
+        <p className={styles.note}>
+          Teachers choose the focus for each class. Changing this default clears
+          the focus in classes that follow it. Classes with their own curriculum
+          keep it.
+        </p>
+      )}
+      {view.canWrite && kind === "class" && !focus && (
+        <p className={styles.note}>
+          Choosing a curriculum alone leaves practice mixed. Save a focus to
+          guide practice. Choose None to ignore the school default.
+        </p>
+      )}
       {view.canWrite && (
         <Button
           variant="primary"
@@ -326,7 +386,6 @@ function Editor({
       {course.data && !available.length && (
         <p>No lessons are available for this course.</p>
       )}
-      {edition === "inherit" && <p>Default · {inherited?.label ?? "None"}</p>}
       {focus && (
         <>
           <p className={styles.note}>
@@ -337,22 +396,9 @@ function Editor({
           <LessonPreview focus={focus} />
         </>
       )}
-      {course.data?.editionCheck && (
-        <p className={styles.note}>{course.data.editionCheck}</p>
-      )}
-      {selected?.preview && (
-        <p className={styles.note}>
-          Preview · Suggested matches are under review. Only mapped lessons are
-          available.
-        </p>
-      )}
-      <p className={styles.note}>
-        {kind === "org"
-          ? "Classes follow this curriculum unless a teacher chooses another. None turns off the inherited curriculum."
-          : "Choose None to ignore the school default."}
-      </p>
+      {!view.canWrite && <p className={styles.note}>View only</p>}
       {selected?.attribution && (
-        <p className={styles.note}>{selected.attribution}</p>
+        <p className={styles.note}>{attribution(selected.attribution)}</p>
       )}
     </div>
   );
@@ -386,8 +432,16 @@ export default function Curriculum(scope: Scope) {
   const all =
     node?.kind === "lesson" && course.data?.lessonNumbering === "module"
       ? [...moduleLessons(course.data).values()].flat()
-      : available.filter((n) => n.kind === node?.kind);
+      : (course.data?.nodes ?? []).filter((n) => n.kind === node?.kind);
   const index = node ? all.indexOf(node) : -1;
+  const previous =
+    node && course.data && adjacent(course.data, node, all[index - 1])
+      ? all[index - 1]
+      : undefined;
+  const next =
+    node && course.data && adjacent(course.data, node, all[index + 1])
+      ? all[index + 1]
+      : undefined;
   const summary =
     node && course.data
       ? [
@@ -438,11 +492,11 @@ export default function Curriculum(scope: Scope) {
             <Button
               variant="quiet"
               aria-label={`Previous ${node.kind}`}
-              disabled={write.isPending || !all[index - 1]}
+              disabled={write.isPending || !previous}
               onClick={() =>
                 save({
                   edition: view.edition,
-                  focus: { ...focus, node: all[index - 1]!.id },
+                  focus: { ...focus, node: previous!.id },
                 })
               }
             >
@@ -464,11 +518,11 @@ export default function Curriculum(scope: Scope) {
             <Button
               variant="quiet"
               aria-label={`Next ${node.kind}`}
-              disabled={write.isPending || !all[index + 1]}
+              disabled={write.isPending || !next}
               onClick={() =>
                 save({
                   edition: view.edition,
-                  focus: { ...focus, node: all[index + 1]!.id },
+                  focus: { ...focus, node: next!.id },
                 })
               }
             >

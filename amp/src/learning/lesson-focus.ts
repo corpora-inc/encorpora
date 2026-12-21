@@ -4,7 +4,7 @@ import type {
 } from "../curriculum/alignment/contracts.js";
 import type { SkillEvidence } from "../server/evidence.js";
 import {
-  DEFAULT_LESSON_FOCUS,
+  DEFAULT_LESSON_READINESS,
   type PracticePolicy,
 } from "./practice-policy.js";
 import {
@@ -13,7 +13,8 @@ import {
   type WeightedCandidate,
 } from "./selection-policy.js";
 
-type Stage = "prerequisites" | "targets" | "review";
+import { prepareLesson } from "./lesson-readiness.js";
+type Stage = "prerequisites" | "targets" | "review" | "mixed";
 type Family = SelectionCandidate["template"];
 type Candidate = SelectionCandidate & { fresh: boolean };
 type Outcomes = SkillEvidence["recentOutcomes"];
@@ -42,10 +43,13 @@ function contains(links: readonly PracticeLink[]) {
 export function lessonFocus(
   goals: readonly CurriculumGoal[],
   stats: ReadonlyMap<string, SkillEvidence>,
-  nodes: ReadonlyMap<string, { prerequisites: readonly string[] }>,
+  nodes: ReadonlyMap<
+    string,
+    { prerequisites: readonly string[]; strand?: string }
+  >,
   policy: PracticePolicy,
 ) {
-  const rules = policy.lessonFocus ?? DEFAULT_LESSON_FOCUS;
+  const rules = policy.lessonFocus ?? DEFAULT_LESSON_READINESS;
   const unique = new Map<string, CurriculumGoal>();
   const revisions = new Set<string>();
   for (const g of goals) {
@@ -66,8 +70,12 @@ export function lessonFocus(
     unique.set(key, g);
     revisions.add(g.revision);
   }
-  const groups = [...unique.keys()].sort().map((key) => {
-    const goal = unique.get(key)!;
+  const distinct = [...unique.keys()].sort().map((k) => unique.get(k)!);
+  const settings = rules.readiness;
+  const gradual = settings
+    ? distinct.map((goal) => prepareLesson(goal, stats, nodes, rules, settings))
+    : [];
+  const groups = (settings ? [] : distinct).map((goal) => {
     const recent = (l: PracticeLink) =>
       stats.get(l.skillId)?.recentOutcomes ?? [];
     const ready = (l: PracticeLink) =>
@@ -185,7 +193,7 @@ export function lessonFocus(
       }
     };
   });
-  return { groups, revisions: [...revisions].sort(), rules };
+  return { groups, gradual, revisions: [...revisions].sort(), rules };
 }
 
 type Focus = ReturnType<typeof lessonFocus>;
@@ -198,6 +206,7 @@ export function lessonDistribution<T extends Candidate>(
   pool: readonly T[],
   focus: Focus,
   policy: PracticePolicy,
+  gap: (candidate: T) => number = () => 0,
 ): WeightedCandidate<T>[] {
   const { rules } = focus;
   type Row = WeightedCandidate<T>;
@@ -226,6 +235,17 @@ export function lessonDistribution<T extends Candidate>(
       undefined,
       policy,
     );
+  }
+  for (const allocate of focus.gradual) {
+    const group = allocate(pool, base, rank, gap);
+    if (!group) continue;
+    for (const { row, weight } of group.guided) add([row], weight, "lesson");
+    add(group.next, group.extra, "lesson");
+    add(group.rest, 1 - group.share, "other");
+    stages.add(group.stage);
+    guidedShare += group.share;
+    extensionShare += group.extra;
+    count++;
   }
   for (const resolve of focus.groups) {
     const group = resolve(pool);

@@ -248,7 +248,10 @@ export { ApiError };
 export type PracticeChangeSource = "student" | "account";
 export interface LearnerTransaction {
   practiceSettings(): Promise<PracticeSettings>;
-  curriculumGoals?(): Promise<readonly CurriculumGoal[]>;
+  /** Paper composition only needs the links, never a learner's answer history. */
+  curriculumGoals?(
+    includeEvidence?: boolean,
+  ): Promise<readonly CurriculumGoal[]>;
   /** What this learner's classes say about look (`learning/look.ts`). */
   classLooks(): Promise<ClassLook[]>;
   practiceChange(
@@ -848,33 +851,85 @@ export class PgTransaction implements LearnerTransaction {
           : defaultPracticeSettings(),
       ));
   }
-  async curriculumGoals(): Promise<readonly CurriculumGoal[]> {
+  async curriculumGoals(
+    includeEvidence = true,
+  ): Promise<readonly CurriculumGoal[]> {
     const goals = await learnerCurriculumGoals(this.db, this.learnerId);
-    const types = [
-      ...new Set(
-        goals.flatMap((g) => g.links.flatMap((l) => l.templateIds ?? [])),
+    if (!includeEvidence || !goals.length) return goals;
+
+    const scope = (links: CurriculumGoal["links"]) => ({
+      skills: new Set(
+        links.filter((l) => !l.templateIds).map((l) => l.skillId),
       ),
-    ];
-    if (!types.length) return goals;
-    // The skill projection retains five answers across all families. A
-    // different type must neither earn nor evict evidence for a named one.
+      families: new Set(links.flatMap((l) => l.templateIds ?? [])),
+    });
+    const links = goals.flatMap((g) => g.links);
+    const all = scope(links);
+    const targets = scope(links.filter((l) => l.role === "target"));
     const settings = await this.practiceSettings();
-    const { rows } = await this.db.query(
-      `SELECT family, array_agg(independent ORDER BY seq) AS recent FROM (
-        SELECT a.outcome->>'templateId' AS family,a.evidence_sequence AS seq,
-          (a.outcome->>'correct')::boolean AND NOT (a.outcome->>'assisted')::boolean
-          AND COALESCE((a.outcome->>'evidenceWeight')::float,1)>=1 AS independent,
-          row_number() OVER (PARTITION BY a.outcome->>'templateId' ORDER BY a.evidence_sequence DESC) AS n
-        FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
-        WHERE a.learner_id=$1 AND a.outcome->>'templateId'=ANY($2::text[])
-          AND COALESCE((i.content->>'practiceEpoch')::int,0)=$3
-      ) ranked WHERE n<=5 GROUP BY family`,
-      [this.learnerId, types, settings.epoch],
+    // Collect evidence once across classes. Keep every matching target attempt
+    // for the taper, but only the last five per other skill or named family.
+    // The skill projection spans epochs and can evict a named family's evidence.
+    type Result = NonNullable<CurriculumGoal["targetOutcomes"]>[number];
+    const { rows } = await this.db.query<Result>(
+      `WITH relevant AS (
+         SELECT a.outcome->>'skillId' AS skill, a.outcome->>'templateId' AS family,
+           a.evidence_sequence AS seq,
+           (a.outcome->>'correct')::boolean IS TRUE
+           AND (a.outcome->>'assisted')::boolean IS FALSE
+           AND COALESCE((a.outcome->>'evidenceWeight')::float,1)>=1 AS independent
+         FROM amp_attempts a JOIN amp_instances i ON i.id=a.problem_id
+         WHERE a.learner_id=$1 AND COALESCE((i.content->>'practiceEpoch')::int,0)=$2
+           AND (a.outcome->>'skillId'=ANY($3::text[]) OR a.outcome->>'templateId'=ANY($4::text[]))
+       ), ranked AS (
+         SELECT *, row_number() OVER (PARTITION BY skill ORDER BY seq DESC) AS skill_n,
+           row_number() OVER (PARTITION BY family ORDER BY seq DESC) AS family_n
+         FROM relevant
+       )
+       SELECT skill AS "skillId", family AS "templateId", independent FROM ranked
+       WHERE skill=ANY($5::text[]) OR family=ANY($6::text[])
+          OR (skill_n<=5 AND skill=ANY($3::text[]))
+          OR (family_n<=5 AND family=ANY($4::text[]))
+       ORDER BY seq`,
+      [
+        this.learnerId,
+        settings.epoch,
+        [...all.skills],
+        [...all.families],
+        [...targets.skills],
+        [...targets.families],
+      ],
     );
-    const familyOutcomes = new Map<string, boolean[]>(
-      rows.map((r) => [r.family, r.recent]),
-    );
-    return goals.map((g) => ({ ...g, familyOutcomes }));
+    const familyOutcomes = new Map<string, boolean[]>();
+    const skillOutcomes = new Map<string, boolean[]>();
+    function remember(
+      map: Map<string, boolean[]>,
+      id: string,
+      independent: boolean,
+    ) {
+      const recent = map.get(id) ?? [];
+      if (recent.length === 5) recent.shift();
+      recent.push(independent);
+      map.set(id, recent);
+    }
+    for (const { skillId, templateId, independent } of rows) {
+      if (all.skills.has(skillId))
+        remember(skillOutcomes, skillId, independent);
+      if (all.families.has(templateId))
+        remember(familyOutcomes, templateId, independent);
+    }
+    return goals.map((goal) => {
+      const target = scope(goal.links.filter((l) => l.role === "target"));
+      return {
+        ...goal,
+        familyOutcomes,
+        skillOutcomes,
+        targetOutcomes: rows.filter(
+          (r) =>
+            target.skills.has(r.skillId) || target.families.has(r.templateId),
+        ),
+      };
+    });
   }
   classLooks(): Promise<ClassLook[]> {
     return learnerClassLooks(this.db, this.learnerId);

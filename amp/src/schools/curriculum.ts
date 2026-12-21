@@ -286,8 +286,6 @@ export async function learnerCurriculumGoals(
   learnerId: string,
 ): Promise<readonly CurriculumGoal[]> {
   if (!alignmentEnabled()) return [];
-  const catalog = await curriculumCatalog();
-  if (!catalog.size) return [];
   const result = await db.query(
     `SELECT c.session_id, jsonb_build_object('curriculum',cs."values"->'curriculum',
      'curriculumFocus',cs."values"->'curriculumFocus') AS here, ARRAY(
@@ -303,6 +301,9 @@ export async function learnerCurriculumGoals(
    AND ${studentInClassSql("e", "p", "c", "o")} ORDER BY c.id`,
     [learnerId],
   );
+  if (!result.rows.length) return [];
+  const catalog = await curriculumCatalog();
+  if (!catalog.size) return [];
   const seen = new Map<string, CurriculumGoal>();
   for (const row of result.rows) {
     const active = activeGoal(catalog, row.above, row.here, row.session_id);
