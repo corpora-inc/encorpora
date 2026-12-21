@@ -1552,6 +1552,292 @@ test(
       },
     );
 
+    // ─── An adult's choice of games ─────────────────────────────────────
+    type Adult = { parent: string; classId: string };
+    const choices = (adult: Adult, credential = adult.parent) =>
+      call("GET", `${settings(adult.classId)}/games`, credential);
+    const turn = (
+      adult: Adult,
+      gameId: string,
+      on: boolean,
+      credential = adult.parent,
+    ) =>
+      call("POST", `${settings(adult.classId)}/games/${gameId}`, credential, {
+        on,
+      });
+    const shelfIds = async (kid: Kid) => {
+      const shelfOf = await call("GET", games(kid.learnerId), kid.parent);
+      assert.equal(shelfOf.statusCode, 200, shelfOf.body);
+      return (shelfOf.json().games as { id: string }[]).map(({ id }) => id);
+    };
+    const save = (kid: Kid, level: number, base: number) =>
+      call("PUT", `${games(kid.learnerId)}/canyon-run/save`, kid.parent, {
+        data: { level },
+        base,
+      });
+    /** Every way into a game, and what it answers. */
+    const ways = (kid: Kid): [string, () => ReturnType<typeof call>][] => [
+      [
+        "its page",
+        () => call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent),
+      ],
+      ["its start", () => start(kid, "game:canyon-run")],
+      [
+        "its save read",
+        () =>
+          call("GET", `${games(kid.learnerId)}/canyon-run/save`, kid.parent),
+      ],
+      ["a save", () => save(kid, 9, 1)],
+      ["a spend", () => spend(kid, "wheels-gold")],
+      ["an award", () => award(kid, "first-flip")],
+      ["a problem", () => openProblem(kid)],
+    ];
+    const refused = async (
+      [name, ask]: [string, () => ReturnType<typeof call>],
+      note = "",
+    ) => {
+      const reply = await ask();
+      assert.equal(reply.statusCode, 404, `${name} ${note}: ${reply.body}`);
+      assert.equal(reply.json().error, "game-not-found", `${name} ${note}`);
+    };
+
+    await t.test(
+      "an adult who does nothing sees every game on; one turned off is gone from the shelf and refused every way in",
+      async () => {
+        const kid = await family("Ada Fixture", "Abe", { seconds: 5000 });
+        const listed = await choices(kid);
+        assert.equal(listed.statusCode, 200, listed.body);
+        assert.deepEqual(listed.json(), {
+          games: ["canyon-run", "sum-garden"].map((id) => ({
+            id,
+            title: `Game ${id}`,
+            line: "A made-up game.",
+            image: `/api/arcade/${id}/${files.hashes[id]}/media/card.webp`,
+            on: true,
+            leftOff: [],
+          })),
+        });
+        await play(kid);
+        assert.equal((await spend(kid, "paint-lime")).json().ok, true);
+        assert.equal((await save(kid, 4, 0)).json().ok, true);
+        await end(kid);
+
+        const off = await turn(kid, "canyon-run", false);
+        assert.equal(off.statusCode, 200, off.body);
+        assert.deepEqual(off.json(), { id: "canyon-run", on: false });
+        assert.deepEqual(
+          (await choices(kid))
+            .json()
+            .games.map((game: { on: boolean }) => game.on),
+          [false, true],
+        );
+        assert.deepEqual(await shelfIds(kid), ["sum-garden"]);
+        await ago(kid.learnerId, 3600);
+        for (const way of ways(kid)) await refused(way, "with no visit");
+        // From the hub, and from another game: still no way in, and the
+        // visit they are in goes on.
+        await start(kid, "hub");
+        for (const way of ways(kid)) await refused(way, "from the hub");
+        await refused(["a check-in", () => checkIn(kid, "game:canyon-run")]);
+        assert.equal((await visitOf(kid.learnerId))!.activity, "hub");
+        await play(kid, "sum-garden");
+        await refused(["a check-in", () => checkIn(kid, "game:canyon-run")]);
+        assert.equal(
+          (await visitOf(kid.learnerId))!.activity,
+          "game:sum-garden",
+        );
+        // Another family's child still has it.
+        const other = await family("Bea Fixture", "Bo");
+        assert.deepEqual(await shelfIds(other), ["canyon-run", "sum-garden"]);
+
+        // Off deleted nothing: on again, what was bought and saved is there.
+        await end(kid);
+        assert.equal((await turn(kid, "canyon-run", true)).statusCode, 200);
+        assert.deepEqual(await shelfIds(kid), ["canyon-run", "sum-garden"]);
+        const back = await call(
+          "GET",
+          `${games(kid.learnerId)}/canyon-run`,
+          kid.parent,
+        );
+        assert.deepEqual(back.json().owned, ["paint-lime"]);
+        const kept = await call(
+          "GET",
+          `${games(kid.learnerId)}/canyon-run/save`,
+          kid.parent,
+        );
+        assert.deepEqual(kept.json().save, { data: { level: 4 }, revision: 1 });
+      },
+    );
+
+    await t.test(
+      "a game turned off while it is played runs to the end of that visit, its last save kept; then there is no way back in",
+      async () => {
+        const kid = await family("Cal Fixture", "Cy", { seconds: 5000 });
+        await play(kid);
+        assert.equal((await save(kid, 1, 0)).json().ok, true);
+        assert.equal((await turn(kid, "canyon-run", false)).statusCode, 200);
+        // The visit under way keeps everything: the meter, a reload of the
+        // page, a spend, an award, a problem and saves.
+        await ago(kid.learnerId, 30);
+        const on = await checkIn(kid, "game:canyon-run");
+        assert.equal(on.statusCode, 200, on.body);
+        assert.equal(on.json().session.activity, "game:canyon-run");
+        assert.equal(
+          (await call("GET", `${games(kid.learnerId)}/canyon-run`, kid.parent))
+            .statusCode,
+          200,
+        );
+        assert.equal((await start(kid, "game:canyon-run")).statusCode, 200);
+        assert.equal((await spend(kid, "paint-lime")).json().ok, true);
+        assert.equal((await award(kid, "first-flip")).json().ok, true);
+        assert.equal((await openProblem(kid)).json().ok, true);
+        assert.equal((await closeProblem(kid)).statusCode, 200);
+        assert.equal((await save(kid, 2, 1)).json().ok, true);
+        // Its card is gone from the shelf already.
+        assert.deepEqual(await shelfIds(kid), ["sum-garden"]);
+        // Leaving for the hub, the hub's word lands before the game's last
+        // save: the save is kept.
+        assert.equal((await checkIn(kid, "hub")).statusCode, 200);
+        assert.equal((await save(kid, 3, 2)).json().ok, true);
+        for (const way of ways(kid).filter(([name]) => name !== "a save"))
+          await refused(way, "after leaving it");
+        // The visit over, past its resume window: no save either.
+        await end(kid);
+        await ago(kid.learnerId, 3600);
+        for (const way of ways(kid)) await refused(way, "after the visit");
+        assert.deepEqual(
+          (
+            await db.query(
+              "SELECT data FROM amp_game_saves WHERE learner_id=$1",
+              [kid.learnerId],
+            )
+          ).rows,
+          [{ data: { level: 3 } }],
+        );
+      },
+    );
+
+    await t.test(
+      "a visit left in a game that was turned off, gone past resuming, is over: no way back in",
+      async () => {
+        const kid = await family("Dee Fixture", "Dov", { seconds: 5000 });
+        await play(kid);
+        await turn(kid, "canyon-run", false);
+        await ago(kid.learnerId, 3600);
+        for (const way of ways(kid)) await refused(way);
+        // A page still open on it hears that its visit is over, as ever.
+        const late = await checkIn(kid, "game:canyon-run");
+        assert.equal(late.statusCode, 200, late.body);
+        assert.equal(late.json().session, null);
+      },
+    );
+
+    await t.test(
+      "one child left off one game: the others keep it, and a class's off holds over a child's on",
+      async () => {
+        const kid = await family("Eli Fixture", "Eve", { seconds: 5000 });
+        const second = await call("POST", "/api/v1/learners", kid.parent, {
+          name: "Emi",
+          birthYear: 2018,
+        });
+        assert.equal(second.statusCode, 201, second.body);
+        const sibling = { ...kid, learnerId: second.json().id as string };
+        const personOf = async (learnerId: string) =>
+          (
+            await db.query("SELECT id FROM amp_people WHERE learner_id=$1", [
+              learnerId,
+            ])
+          ).rows[0].id as string;
+        const person = await personOf(kid.learnerId);
+        const leave = (leftOff: boolean, student = person) =>
+          call(
+            "POST",
+            `${settings(kid.classId)}/games/canyon-run/students/${student}`,
+            kid.parent,
+            { leftOff },
+          );
+        const left = await leave(true);
+        assert.equal(left.statusCode, 200, left.body);
+        assert.deepEqual(left.json(), {
+          id: "canyon-run",
+          student: person,
+          leftOff: true,
+        });
+        // Twice is once.
+        assert.equal((await leave(true)).statusCode, 200);
+        const row = (await choices(kid)).json().games[0];
+        assert.equal(row.on, true);
+        assert.deepEqual(row.leftOff, [person]);
+        assert.deepEqual(await shelfIds(kid), ["sum-garden"]);
+        assert.deepEqual(await shelfIds(sibling), ["canyon-run", "sum-garden"]);
+        await refused(["its start", () => start(kid, "game:canyon-run")]);
+        // Off for the family, back for the child: still off.
+        await turn(kid, "canyon-run", false);
+        assert.equal((await leave(false)).statusCode, 200);
+        assert.deepEqual(await shelfIds(kid), ["sum-garden"]);
+        await turn(kid, "canyon-run", true);
+        assert.deepEqual(await shelfIds(kid), ["canyon-run", "sum-garden"]);
+        // Only a child of this family.
+        const other = await family("Fay Fixture", "Flo");
+        assert.equal(
+          (await leave(true, await personOf(other.learnerId))).statusCode,
+          404,
+        );
+      },
+    );
+
+    await t.test(
+      "only the class's own adults choose, only a game on the shelf, only where rewards are open",
+      async () => {
+        const kid = await family("Gil Fixture", "Gus");
+        const other = await family("Hal Fixture", "Hope");
+        for (const reply of [
+          await choices(kid, other.parent),
+          await turn(kid, "canyon-run", false, other.parent),
+          await turn(kid, "not-a-game", false),
+        ])
+          assert.equal(reply.statusCode, 404, reply.body);
+        assert.equal(
+          (
+            await call(
+              "POST",
+              `${settings(kid.classId)}/games/canyon-run`,
+              kid.parent,
+              { on: false, everywhere: true },
+            )
+          ).statusCode,
+          400,
+        );
+        const { app: closed } = await server(new Set([randomUUID()]), shelf);
+        for (const [method, path, body] of [
+          ["GET", "/games", undefined],
+          ["POST", "/games/canyon-run", { on: false }],
+        ] as const)
+          assert.equal(
+            (
+              await call(
+                method,
+                `${settings(kid.classId)}${path}`,
+                kid.parent,
+                body,
+                closed,
+              )
+            ).statusCode,
+            404,
+            path,
+          );
+        assert.equal(
+          (
+            await db.query(
+              "SELECT count(*)::int AS n FROM amp_reward_game_choices WHERE class_id=$1",
+              [kid.classId],
+            )
+          ).rows[0].n,
+          0,
+        );
+      },
+    );
+
     await t.test(
       "what a learner bought and saved in a game is in the family's export and goes with deletion",
       async () => {
@@ -1563,6 +1849,19 @@ test(
           `${games(kid.learnerId)}/canyon-run/save`,
           kid.parent,
           { data: { level: 4 }, base: 0 },
+        );
+        // What the family's adult chose about games, for all and for one.
+        await turn(kid, "sum-garden", false);
+        const person = (
+          await db.query("SELECT id FROM amp_people WHERE learner_id=$1", [
+            kid.learnerId,
+          ])
+        ).rows[0].id as string;
+        await call(
+          "POST",
+          `${settings(kid.classId)}/games/canyon-run/students/${person}`,
+          kid.parent,
+          { leftOff: true },
         );
         const families = new FamilyRepository(db);
         let exported = "";
@@ -1582,6 +1881,15 @@ test(
         assert.equal(purchase?.data.sku, "paint-lime");
         const saved = lines.find((line) => line.type === "game-save");
         assert.deepEqual(saved?.data.data, { level: 4 });
+        assert.deepEqual(
+          lines
+            .filter((line) => line.type === "game-choice")
+            .map(({ data }) => [data.gameId, data.learnerId, data.allowed]),
+          [
+            ["canyon-run", kid.learnerId, false],
+            ["sum-garden", null, false],
+          ],
+        );
         await end(kid);
         await families.deleteLearning(kid.parent, kid.learnerId);
         for (const table of ["amp_game_purchases", "amp_game_saves"])
@@ -1595,6 +1903,16 @@ test(
             0,
             table,
           );
+        // The child's own choice goes with them; the family's stays theirs.
+        assert.deepEqual(
+          (
+            await db.query(
+              "SELECT game_id,person_id FROM amp_reward_game_choices WHERE class_id=$1",
+              [kid.classId],
+            )
+          ).rows,
+          [{ game_id: "sum-garden", person_id: null }],
+        );
       },
     );
   },

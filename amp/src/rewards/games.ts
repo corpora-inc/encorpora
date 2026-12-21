@@ -79,15 +79,54 @@ export function gameRate(game: MeteredGame, values: RewardValues): number {
   return Math.min(MAX_BURN_RATE, Math.max(0, base * game.burnFactor));
 }
 
-/**
- * Whether this learner may play this game. The one place an adult's
- * per-game choice will plug in (the arcade's next step): today every listed
- * game is allowed, with no query. The shelf endpoint and a session's move
- * into a game both ask here.
- */
-export async function gameAllowedFor(
-  _learner: { learnerId: string },
+/** Every game is on until an adult turns it off, one added later too. The
+ * choices are stored as made, on or off, so this can change without
+ * touching a row. */
+export const GAMES_ON_BY_DEFAULT = true;
+
+/** A choice a class's adults made about a game (`amp_reward_game_choices`):
+ * on or off for the class, or one child (`personId`) left off it. */
+export type GameChoice = {
+  readonly classId: string;
+  readonly personId: string | null;
+  readonly gameId: string;
+  readonly allowed: boolean;
+  /** When it became this, by the server's clock (ms). */
+  readonly since: number;
+};
+
+/** What a class's adults chose for a game, for everyone in it. */
+export const gameOnInClass = (
+  choices: readonly GameChoice[],
+  classId: string,
   gameId: string,
-): Promise<boolean> {
-  return listed.has(gameId);
-}
+): boolean =>
+  choices.find(
+    (choice) =>
+      choice.classId === classId &&
+      choice.gameId === gameId &&
+      choice.personId === null,
+  )?.allowed ?? GAMES_ON_BY_DEFAULT;
+
+/**
+ * Whether a learner's adults have this game on for them: it is on in every
+ * class that counts for their rewards (`learnerRewardSettings`), and none of
+ * those left them off it. The strictest choice holds, as with the dials.
+ * `choices`: those classes' choices, for the class or for this learner.
+ * Whether a visit already in the game may go on is the store's
+ * (`RewardStore`, "Games").
+ */
+export const gameAllowedFor = (
+  learner: {
+    readonly classIds: readonly string[];
+    readonly choices: readonly GameChoice[];
+  },
+  gameId: string,
+): boolean =>
+  listed.has(gameId) &&
+  learner.classIds.every((classId) =>
+    gameOnInClass(learner.choices, classId, gameId),
+  ) &&
+  !learner.choices.some(
+    (choice) => choice.gameId === gameId && choice.personId !== null,
+  );

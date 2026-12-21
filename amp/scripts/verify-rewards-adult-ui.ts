@@ -8,6 +8,11 @@
  *   and back off with nothing above it moving, and the rows it opens fold
  *   open only after the press (ui/Reveal); the market's rule, the day's game
  *   time and a child left off each save, and survive a reload.
+ * - The arcade's games (a real shelf: `--shelf <dir>`, built to
+ *   artifacts/arcade-shelf when missing): every one on; turning one off
+ *   moves nothing above it and is saved; its sheet says what it is, leaves
+ *   one child off it, and the game itself opens to try, over the page, and
+ *   closes back to the sheet, with no request but its own files.
  * - The report paints whole from its route, keeps its period across a
  *   reload, and changing the period moves nothing above the figures.
  * - Not open to the class (the server's `{available: false}`): the same
@@ -23,7 +28,10 @@
  */
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir } from "node:fs/promises";
+import { resolve } from "node:path";
 import pg from "pg";
 import {
   chromium as rawChromium,
@@ -51,8 +59,17 @@ const WIDTHS = (argument("widths") ?? "320,390,768,1280")
   .split(",")
   .map(Number);
 await mkdir(OUT, { recursive: true });
-// The stack's API reads it: rewards open to every class and family here.
+// The shelf: every shippable game, built as AMP serves it.
+const shelfDir = resolve(argument("shelf") ?? "artifacts/arcade-shelf");
+if (!existsSync(`${shelfDir}/shelf.json`))
+  execFileSync("npm", ["run", "-s", "shelf", "--", shelfDir], {
+    cwd: "../arcade/kit",
+    stdio: "inherit",
+  });
+// The stack's API reads them: rewards open to every class and family here,
+// and the shelf.
 process.env.AMP_REWARDS = "all";
+process.env.AMP_ARCADE_SHELF = shelfDir;
 const stack = await startPersonaStack({
   webPort: Number(argument("port") ?? 4996),
   personas: ["teacher-class", "family", "second-parent"],
@@ -311,7 +328,30 @@ try {
         headers,
         data: { leftOff: false },
       });
+    for (const game of await gamesOf(context, headers, klass)) {
+      await context.request.post(`${api(klass)}/games/${game.id}`, {
+        headers,
+        data: { on: true },
+      });
+      for (const student of game.leftOff)
+        await context.request.post(
+          `${api(klass)}/games/${game.id}/students/${student}`,
+          { headers, data: { leftOff: false } },
+        );
+    }
   };
+  const gamesOf = async (
+    context: BrowserContext,
+    headers: Record<string, string>,
+    klass: string,
+  ) =>
+    (
+      (await (
+        await context.request.get(`${api(klass)}/games`, { headers })
+      ).json()) as {
+        games: { id: string; title: string; on: boolean; leftOff: string[] }[];
+      }
+    ).games;
   const stored = async (
     context: BrowserContext,
     headers: Record<string, string>,
@@ -326,6 +366,121 @@ try {
       };
       students: { id: string; name: string; leftOff: boolean }[];
     };
+
+  /** The arcade's games: one turned off, one child left off another, and
+   * that one tried. */
+  async function gamesRow(
+    page: Page,
+    tag: string,
+    shot: (name: string) => Promise<unknown>,
+    target: {
+      klass: string;
+      context: BrowserContext;
+      headers: Record<string, string>;
+    },
+  ) {
+    const row = page.locator('[data-setting="games"]');
+    const shelf = await gamesOf(target.context, target.headers, target.klass);
+    const [first, second] = shelf as [(typeof shelf)[0], (typeof shelf)[0]];
+    check(
+      (await row.locator("[data-reward-game]").count()) === shelf.length &&
+        (await row.getByRole("switch", { checked: true }).count()) ===
+          shelf.length,
+      `${tag}: every game on the shelf, on`,
+    );
+    const small = await row
+      .locator("[data-reward-game] button")
+      .evaluateAll((nodes) =>
+        nodes
+          .map((node) => node.getBoundingClientRect())
+          .filter((box) => box.width < 44 || box.height < 44)
+          .map((box) => [box.width, box.height]),
+      );
+    check(small.length === 0, `${tag}: a game's targets are 44 px`, small);
+    const toggle = row.getByRole("switch", { name: first.title });
+    await toggle.scrollIntoViewIfNeeded();
+    // A row wider than its place would slide every row under the fold.
+    const edges = await page
+      .locator("[data-rewards-controls] [data-setting] h2")
+      .evaluateAll((nodes) => [
+        ...new Set(nodes.map((node) => node.getBoundingClientRect().left)),
+      ]);
+    check(edges.length === 1, `${tag}: every row starts at one edge`, edges);
+    await settle(page);
+    await resetShift(page);
+    const before = await boxes(page, "main");
+    await toggle.click();
+    await row.getByText(`${shelf.length - 1} of ${shelf.length} on.`).waitFor();
+    await settle(page, 700);
+    const after = await boxes(page, "main");
+    check(
+      before.filter((box) => !after.includes(box)).length === 0 &&
+        (await shiftOf(page)) === 0,
+      `${tag}: a game turned off moves nothing`,
+      before.filter((box) => !after.includes(box)).slice(0, 4),
+    );
+    await shot("games");
+    // What the next one is.
+    await row
+      .locator(`[data-reward-game="${second.id}"] button`)
+      .first()
+      .click();
+    const sheet = page.getByRole("dialog", { name: second.title });
+    await sheet.locator("img").waitFor();
+    await settle(page);
+    await fits(page, "[data-reward-game-sheet]", `${tag} a game`);
+    const child = sheet
+      .getByRole("group", { name: `Left off ${second.title}` })
+      .getByRole("button")
+      .first();
+    const several = (await child.count()) > 0;
+    if (several) {
+      await child.click();
+      await settle(page, 700);
+    }
+    await page.screenshot({
+      path: `${OUT}/${tag.replaceAll(" ", "-")}-game.png`,
+    });
+    const saved = await gamesOf(target.context, target.headers, target.klass);
+    check(
+      saved.find((game) => game.id === first.id)?.on === false &&
+        saved.find((game) => game.id === second.id)?.on === true &&
+        saved.find((game) => game.id === second.id)?.leftOff.length ===
+          (several ? 1 : 0),
+      `${tag}: the choice of games is saved`,
+      saved.filter((game) => !game.on || game.leftOff.length),
+    );
+    // Tried: the game itself, over the page.
+    const asked: string[] = [];
+    const listen = (request: { url(): string }) =>
+      asked.push(new URL(request.url()).pathname);
+    await sheet.getByRole("button", { name: "Try it" }).click();
+    const tried = page.locator(`[data-game-try="${second.id}"]`);
+    await tried.and(page.locator('[data-phase="playing"]')).waitFor();
+    page.on("request", listen);
+    await settle(page, 1500);
+    page.off("request", listen);
+    const box = await tried.boundingBox();
+    const view = page.viewportSize()!;
+    check(
+      box?.width === view.width && box.height === view.height,
+      `${tag}: a game tried fills the screen`,
+      box,
+    );
+    check(
+      asked.every((path) => path.startsWith(`/api/arcade/${second.id}/`)),
+      `${tag}: a game tried asks for nothing but its own files`,
+      asked.filter((path) => !path.startsWith("/api/arcade/")),
+    );
+    await page.screenshot({
+      path: `${OUT}/${tag.replaceAll(" ", "-")}-game-try.png`,
+    });
+    await tried.getByRole("button", { name: "Close" }).click();
+    await sheet.waitFor();
+    await sheet.getByRole("button", { name: "Close" }).click();
+    await sheet.waitFor({ state: "detached" });
+    await settle(page);
+  }
 
   /** One Settings page: load, toggle, each control, reload. */
   async function settingsPage(
@@ -390,6 +545,7 @@ try {
       .scrollIntoViewIfNeeded();
     await settle(page);
     await shot("on");
+    await gamesRow(page, tag, shot, target);
     // The market's rule: set days, then a day more.
     const segmented = section.getByRole("radiogroup", {
       name: "When the market opens",
@@ -451,6 +607,13 @@ try {
         .getByRole("radio", { name: "Set days" })
         .getAttribute("aria-checked")) === "true",
       `${tag}: the reload keeps the market's rule`,
+    );
+    check(
+      (await page
+        .locator('[data-setting="games"]')
+        .getByRole("switch", { checked: false })
+        .count()) === 1,
+      `${tag}: the reload keeps the game turned off`,
     );
     // Off again: the rows fold away, their values kept.
     await toggle.scrollIntoViewIfNeeded();

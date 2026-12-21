@@ -246,6 +246,9 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_game_sessions: "learner",
   amp_reward_policy_assignments: "learner-or-place",
   amp_reward_class_settings: "place",
+  // Which games a class's adults chose (migration 0195), for the class or
+  // for one child in it: the class's, as its other controls are.
+  amp_reward_game_choices: "place",
   // The time bank (migration 0189): a learner's sessions; the terms rows
   // hold only a policy and its values, nothing about a person.
   amp_reward_sessions: "learner",

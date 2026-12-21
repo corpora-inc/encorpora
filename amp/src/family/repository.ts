@@ -639,6 +639,13 @@ export class FamilyRepository {
           .rows[0]?.relation
       )
         rollups.push(table);
+    // A game an adult left this child off (migration 0195) names their
+    // roster person, who can outlive the learner.
+    const gameChoices = !!(
+      await client.query(
+        "SELECT to_regclass('amp_reward_game_choices') AS relation",
+      )
+    ).rows[0]?.relation;
     let retained = 0,
       linked =
         !learnerId && stripe
@@ -735,6 +742,11 @@ export class FamilyRepository {
         await client.query(`DELETE FROM ${table} WHERE learner_id=$1`, [
           row.id,
         ]);
+      if (gameChoices)
+        await client.query(
+          "DELETE FROM amp_reward_game_choices WHERE person_id IN (SELECT id FROM amp_people WHERE learner_id=$1)",
+          [row.id],
+        );
       // Reports outlive the learner only as notes-free reports on content.
       if (flags)
         await client.query(
@@ -974,6 +986,19 @@ export class FamilyRepository {
             "SELECT to_jsonb(x) AS value FROM amp_reward_policy_assignments x JOIN amp_learners l ON l.id=x.learner_id WHERE (l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1)) ORDER BY x.learner_id,x.assigned_at,x.id",
           ],
         );
+      // Which games their adults chose (migration 0195): the family's own
+      // choices, and any of a child's classes that left them off one.
+      if (
+        (
+          await client.query(
+            "SELECT to_regclass('amp_reward_game_choices') AS relation",
+          )
+        ).rows[0]?.relation
+      )
+        datasets.push([
+          "game-choice",
+          "SELECT jsonb_build_object('classId',x.class_id,'gameId',x.game_id,'learnerId',l.id,'allowed',x.allowed,'updatedAt',x.updated_at) AS value FROM amp_reward_game_choices x LEFT JOIN amp_people p ON p.id=x.person_id LEFT JOIN amp_learners l ON l.id=p.learner_id WHERE (x.person_id IS NULL AND x.class_id IN (SELECT f.class_id FROM amp_families f WHERE f.account_id=$1)) OR l.account_id=$1 OR EXISTS (SELECT 1 FROM amp_trials t WHERE t.learner_id=l.id AND t.owner_account_id=$1) ORDER BY x.game_id,l.id NULLS FIRST,x.class_id",
+        ]);
       // When a parent or a teacher checked in on a child (migration 0145).
       if (
         (

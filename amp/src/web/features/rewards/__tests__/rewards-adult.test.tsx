@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import type {
   RewardClass,
+  RewardGame,
   RewardReport,
 } from "../../../../rewards/class-contracts";
 import { DEFAULT_REWARD_SETTINGS } from "../../../../rewards/settings";
@@ -49,6 +50,14 @@ const open = (over: Partial<Extract<RewardClass, { available: true }>> = {}) =>
     ],
     ...over,
   }) satisfies RewardClass;
+const arcade: RewardGame[] = ["canyon-run", "sum-garden"].map((id) => ({
+  id,
+  title: `Game ${id}`,
+  line: `What ${id} is.`,
+  image: `/api/arcade/${id}/abc/media/card.webp`,
+  on: true,
+  leftOff: [],
+}));
 const report: RewardReport = {
   range: { from: "2026-11-30", to: "2026-12-06" },
   settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true },
@@ -96,12 +105,14 @@ const json = (body: unknown, status = 200) =>
 async function mount(
   settings: RewardClass,
   view: ReactNode,
-  answer?: (url: string, body: unknown) => Response,
+  answer?: (url: string, body: unknown) => Response | undefined,
+  games: RewardGame[] = [],
 ) {
   const posts: { url: string; body: Record<string, unknown> }[] = [];
   const gets: string[] = [];
   // The server's side: what it holds after each accepted change.
   let held = structuredClone(settings);
+  let shelf = structuredClone(games);
   vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
     const url = String(input instanceof Request ? input.url : input);
     if (init?.method === "POST") {
@@ -110,6 +121,18 @@ async function mount(
       const refused = answer?.(url, body);
       if (refused) return refused;
       if (!held.available) return json({ error: "not_found" }, 404);
+      const [, gameId, , student] =
+        url.match(/\/games\/([^/]+)(\/students\/(.+))?$/) ?? [];
+      if (gameId) {
+        shelf = shelf.map((game) =>
+          game.id !== gameId
+            ? game
+            : student
+              ? { ...game, leftOff: body.leftOff ? [student] : [] }
+              : { ...game, on: body.on as boolean },
+        );
+        return json({ id: gameId, ...body });
+      }
       if (url.includes("/students/")) {
         const id = url.split("/").pop()!;
         held = {
@@ -136,6 +159,7 @@ async function mount(
       return json({ settings: held.settings });
     }
     gets.push(url);
+    if (url.endsWith("/rewards/games")) return json({ games: shelf });
     return json(url.includes("/rewards/students") ? report : held);
   });
   vi.stubGlobal(
@@ -290,6 +314,60 @@ test("the market's rule, each dial and a child left off each save alone, in plai
       .getByRole("button", { name: "Ben T." })
       .getAttribute("aria-pressed"),
   ).toBe("true");
+});
+
+test("the arcade's games: each on until turned off, one child left off one, a refusal put back", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+  let refuse = false;
+  const { posts } = await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <ClassRewardsSection orgId={O} classId={C} family />,
+    () => (refuse ? json({ error: "not_found" }, 404) : undefined),
+    arcade,
+  );
+  const list = await screen.findByRole("list", { name: "Games" });
+  expect(screen.getByText("All on.")).toBeTruthy();
+  const canyon = within(list).getByRole("switch", { name: "Game canyon-run" });
+  fireEvent.click(canyon);
+  await waitFor(() => expect(posts).toHaveLength(1));
+  expect(canyon.getAttribute("aria-checked")).toBe("false");
+  expect(posts[0]!.url).toMatch(/\/rewards\/games\/canyon-run$/);
+  expect(posts[0]!.body).toEqual({ on: false });
+  expect(await screen.findByText("1 of 2 on.")).toBeTruthy();
+
+  // What a game is, and one child left off it.
+  fireEvent.click(within(list).getByRole("button", { name: /sum-garden/ }));
+  const sheet = await screen.findByRole("dialog", { name: "Game sum-garden" });
+  expect(within(sheet).getByText("What sum-garden is.")).toBeTruthy();
+  expect(within(sheet).getByRole("button", { name: "Try it" })).toBeTruthy();
+  const ben = within(
+    within(sheet).getByRole("group", { name: "Left off Game sum-garden" }),
+  ).getByRole("button", { name: "Ben T." });
+  fireEvent.click(ben);
+  await waitFor(() => expect(posts).toHaveLength(2));
+  expect(ben.getAttribute("aria-pressed")).toBe("true");
+  expect(posts[1]!.url).toMatch(
+    new RegExp(`/rewards/games/sum-garden/students/${BEN}$`),
+  );
+  expect(posts[1]!.body).toEqual({ leftOff: true });
+  await waitFor(() => expect(screen.getByText("Off for 1")).toBeTruthy());
+
+  // Refused: back to what the server has, said and logged.
+  refuse = true;
+  const all = within(sheet).getByRole("switch", { name: "On for the family" });
+  fireEvent.click(all);
+  expect(await screen.findByText(/That change didn’t save/)).toBeTruthy();
+  await waitFor(() => expect(all.getAttribute("aria-checked")).toBe("true"));
+  expect(logged).toHaveBeenCalled();
+});
+
+test("no games to choose from: no games row", async () => {
+  await mount(
+    open({ settings: { ...DEFAULT_REWARD_SETTINGS, enabled: true } }),
+    <ClassRewardsSection orgId={O} classId={C} family />,
+  );
+  await screen.findByRole("switch", { name: "Rewards" });
+  expect(screen.queryByRole("heading", { name: "Games" })).toBeNull();
 });
 
 test("a refused change goes back and says why, in a toast, logged", async () => {
