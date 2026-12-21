@@ -39,9 +39,9 @@ Claude on Amazon Bedrock, through the `bedrock-runtime` endpoint and the US prof
 
 ## Limits
 
-`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. A call holds an estimate of its cost from the start until it is settled (`held_micros`), so many calls in flight cannot pass the day's budget together. Two taken in the same few milliseconds still can, by one call's cost.
+`amp_ai_usage` counts calls and cost by day, surface and owner (a learner for Explain, an account for Insights). A call is counted before it is made, so taps at once cannot pass the limit. It is given back when no AI reply was shown; its cost still counts, and an owner gets at most a day's limit of those. The budget is checked the same way, so calls already in flight can pass it by their own small cost.
 
-The demo's questions are counted apart (`demo`). Anyone can open the demo, so it may spend a fifth of the day's budget, and it pauses when only a fifth is left for everyone. Families and teachers keep the rest (`budgetSpent` in `src/ai/usage.ts`).
+The demo's questions are counted apart (`demo`). Anyone can open the demo, so it may spend a fifth of the day's budget, and it pauses when only a fifth is left for everyone. Families and teachers keep the rest (`budgetSpent` in `src/ai/usage.ts`). Its visitors are admitted one at a time, on what is settled so far.
 
 ## Explain in the app
 
@@ -103,7 +103,7 @@ A teacher types a question about one student, a group or the class, and follows 
 - Who practiced little or not at all this week.
 - Who to check in with first, each with two reasons or more.
 
-**No ID is ever shown.** `fillIn` (`src/ai/insights/answer.ts`) fills an ID written without its braces and drops one AMP does not know. It also joins a value to the words around it, so nothing is said twice. That is formatting: the model's own words are not checked or changed.
+**No ID is ever shown.** `fillIn` (`src/ai/insights/answer.ts`) fills an ID written without its braces or in capitals, and drops one AMP does not know. It also joins a value to the words around it, so nothing is said twice. That is formatting: the model's own words are not checked or changed.
 
 **Size.** At most 40 students have lines (those asked about, then the most active), 8 have all their records, and 8 skills come from the conversation. A class of 35 is about 30,000 characters (about 4 cents a question), and up to twice that when the question is about several students.
 

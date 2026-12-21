@@ -25,7 +25,8 @@ test("an answer that reads wrong is caught", () => {
     ["10 of 24 students students have Earned it.", null, /doubled word/],
     ["Ava's level has gone up up 0.4 of a grade.", null, /doubled word/],
     ["They Earned it.", "This follows from f01115 and f03115.", /raw id/],
-    ["Student 3 is on their way.", null, /raw id/],
+    ["They Earned it (F20001).", null, /raw id/],
+    ["Student 3 is on their way.", null, /raw label/],
     ["The class has Grade 5 and is busy.", null, /not a sentence/],
     ["Hana Sato has 19 skills and 7 skills.", null, /not a sentence/],
     [
@@ -126,6 +127,12 @@ test("each figure belongs to who the sentence names, and none is made up", () =>
     { facts: 3, misplaced: [], numbers: [] },
   );
   assert.equal(of("Student 2 did {f10001}.").misplaced.length, 1);
+  assert.equal(of("Student 2 did F10001.").misplaced.length, 1);
+  assert.deepEqual(of("Student 1 did F10001."), {
+    facts: 1,
+    misplaced: [],
+    numbers: [],
+  });
   assert.equal(of("They did {f10001}.").misplaced.length, 1);
   assert.equal(of("Student 1 did {f00005}.").misplaced.length, 1);
   assert.equal(of("Student 1 did {f99999}.").misplaced.length, 1);

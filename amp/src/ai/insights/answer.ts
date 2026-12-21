@@ -45,9 +45,10 @@ const scrub = (reply: InsightReply, sheet: Sheet): InsightReply => {
   };
 };
 
-/** An id as the model writes it, in braces or, by mistake, bare. */
-const ID = /\{?\b(as|[fsa])(\d+)\b\}?/g;
-const BRACED = /\{([^{}]*(?:\b(?:as|[fsa])\d+\b|Student \d+)[^{}]*)\}/g;
+/** An id as the model writes it, in braces or, by mistake, bare or in
+ * capitals. */
+const ID = /\{?\b(as|[fsa])(\d+)\b\}?/gi;
+const BRACED = /\{([^{}]*(?:\b(?:as|[fsa])\d+\b|Student \d+)[^{}]*)\}/gi;
 
 /** Labels back to names, and ids to AMP's own values. Each value is joined to
  * the words around it, and an id AMP does not know goes: none is ever shown. */
@@ -79,7 +80,8 @@ export function fillIn(
   for (const found of written.matchAll(ID)) {
     out += written.slice(at, found.index);
     at = found.index + found[0].length;
-    const value = values.get(found[1]! + found[2]!);
+    const kind = found[1]!.toLowerCase();
+    const value = values.get(kind + found[2]!);
     if (value === undefined) {
       unknown = true;
       continue;
@@ -93,7 +95,7 @@ export function fillIn(
     // The model has just said it: once is enough.
     const said = out.replace(/[\s.,:;]+$/, "");
     if (
-      found[1] === "f" &&
+      kind === "f" &&
       value.split(" ").length > 3 &&
       !value.includes("Student") &&
       shared(said, value) === value.length
@@ -118,12 +120,12 @@ export function fillIn(
     const first = /(?:^|[.!?]["”)]?\s|\n)\s*$/.test(out);
     out += first
       ? rest.charAt(0).toUpperCase() + rest.slice(1)
-      : found[1]!.endsWith("s")
+      : kind.endsWith("s")
         ? inSentence(rest)
         : rest;
     at += shared(value, written.slice(at));
     // Two sentences with no full stop between them.
-    if (/^\s+(?:Student \d|f\d)/.test(written.slice(at))) out += ".";
+    if (/^\s+(?:Student \d|[fF]\d)/.test(written.slice(at))) out += ".";
   }
   out += written.slice(at);
   if (unknown)

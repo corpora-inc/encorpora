@@ -167,7 +167,7 @@ export function skillsAskedAbout(
     const cited = `${turn.reply.records} ${turn.reply.suggestion ?? ""} ${turn.reply.next.join(" ")}`;
     // A fact's last four digits are its row; from 1000 on, a skill's.
     for (const [, skill, row] of cited.matchAll(
-      /\{(?:s(\d+)|f\d+?[1-9](\d{3}))\}/g,
+      /\{(?:s(\d+)|f\d+?[1-9](\d{3}))\}/gi,
     )) {
       const found = skills[Number(skill ?? row) - 1];
       if (found) about.add(found.id);

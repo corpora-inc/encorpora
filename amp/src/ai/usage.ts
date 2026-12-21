@@ -23,14 +23,6 @@ export function budgetSpent(
   return spent.demo >= share || spent.all >= dailyBudgetMicros - share;
 }
 
-/** What a call is expected to cost, held until it is settled. */
-const HELD_MICROS: Record<AiSurface, number> = {
-  explain: 10_000,
-  family: 30_000,
-  class: 50_000,
-  demo: 50_000,
-};
-
 export type CallTaken =
   { ok: true; day: string } | { ok: false; reason: "limit" | "budget" };
 
@@ -67,12 +59,14 @@ async function take(
 ): Promise<CallTaken> {
   const { surface, owner, daily, total } = input;
   // Its own statement: the counts below are read after the lock is held.
+  // The demo's visitors share one lock, as they share its part of the budget.
+  // Costs count once settled: calls in flight can pass it by a few cents each.
   await client.query("SELECT pg_advisory_xact_lock(hashtextextended($1,0))", [
-    `amp-ai:${surface}:${owner}`,
+    surface === "demo" ? "amp-ai:demo" : `amp-ai:${surface}:${owner}`,
   ]);
   const { rows } = await client.query<{
     day: string;
-    all: string;
+    micros: string;
     demo: string;
     today: number;
     unshown: number;
@@ -80,19 +74,19 @@ async function take(
   }>(
     `WITH now AS (SELECT (now() AT TIME ZONE 'UTC')::date AS day),
      mine AS (SELECT u.*, u.day=now.day AS today FROM amp_ai_usage u, now
-       WHERE owner=$1 AND surface=$2),
-     spent AS (SELECT COALESCE(sum(cost_micros+held_micros),0) AS all_of_it,
-         COALESCE(sum(cost_micros+held_micros) FILTER (WHERE surface='demo'),0) AS demo
-       FROM amp_ai_usage u, now WHERE u.day=now.day)
-     SELECT now.day::text, spent.all_of_it::text AS all, spent.demo::text AS demo,
+       WHERE owner=$1 AND surface=$2)
+     SELECT now.day::text,
+       (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage u WHERE u.day=now.day)::text AS micros,
+       (SELECT COALESCE(sum(cost_micros),0) FROM amp_ai_usage u
+         WHERE u.day=now.day AND surface='demo')::text AS demo,
        (SELECT COALESCE(sum(calls) FILTER (WHERE today),0) FROM mine)::int AS today,
        (SELECT COALESCE(sum(unshown) FILTER (WHERE today),0) FROM mine)::int AS unshown,
        (SELECT COALESCE(sum(calls),0) FROM mine)::int AS ever
-     FROM now, spent`,
+     FROM now`,
     [owner, surface],
   );
   const now = rows[0]!;
-  const spent = { all: Number(now.all), demo: Number(now.demo) };
+  const spent = { all: Number(now.micros), demo: Number(now.demo) };
   if (budgetSpent(surface, spent, input.dailyBudgetMicros))
     return { ok: false, reason: "budget" };
   if (
@@ -101,17 +95,10 @@ async function take(
   )
     return { ok: false, reason: "limit" };
   await client.query(
-    `INSERT INTO amp_ai_usage AS u (day,surface,owner,learner_id,calls,held_micros)
-     VALUES ($1,$2,$3,$4,1,$5)
-     ON CONFLICT (day,surface,owner) DO UPDATE SET calls=u.calls+1,
-       held_micros=u.held_micros+$5`,
-    [
-      now.day,
-      surface,
-      owner,
-      surface === "explain" ? owner : null,
-      HELD_MICROS[surface],
-    ],
+    `INSERT INTO amp_ai_usage AS u (day,surface,owner,learner_id,calls)
+     VALUES ($1,$2,$3,$4,1)
+     ON CONFLICT (day,surface,owner) DO UPDATE SET calls=u.calls+1`,
+    [now.day, surface, owner, surface === "explain" ? owner : null],
   );
   return { ok: true, day: now.day };
 }
@@ -129,7 +116,6 @@ export async function settleCall(
 ): Promise<void> {
   await pool.query(
     `UPDATE amp_ai_usage SET cost_micros=cost_micros+$4,
-       held_micros=GREATEST(0,held_micros-$6),
        calls=GREATEST(0,calls-$5::int),
        unshown=unshown+CASE WHEN $4>0 THEN $5::int ELSE 0 END
      WHERE day=$1::date AND surface=$2 AND owner=$3`,
@@ -139,7 +125,6 @@ export async function settleCall(
       input.owner,
       input.costMicros,
       input.shown ? 0 : 1,
-      HELD_MICROS[input.surface],
     ],
   );
 }

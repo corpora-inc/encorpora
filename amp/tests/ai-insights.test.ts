@@ -136,11 +136,14 @@ test("no id reaches a reader: a bare one is filled, one AMP does not know goes",
       "{Student 3, f1}.",
       "Diego Salas, did 10 problems in 36 minutes this week.",
     ],
+    ["Student 3 F1.", "Diego Salas did 10 problems in 36 minutes this week."],
+    ["Open {AS9} with A5.", "Open the coordinate plane with Elias Frost."],
+    ["See F20001 for more.", "See for more."],
     ["Students 3 and 5 practiced.", "Diego Salas and Elias Frost practiced."],
     ["Student 12 did {s400}.", "a student did."],
   ] as const) {
     assert.equal(fillIn(table, written), shown, written);
-    assert.doesNotMatch(fillIn(table, written), /[{}]|\b(?:as|[fsa])\d/);
+    assert.doesNotMatch(fillIn(table, written), /[{}]|\b(?:as|[fsa])\d/i);
   }
 });
 

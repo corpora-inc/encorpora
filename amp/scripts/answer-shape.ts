@@ -34,7 +34,8 @@ export function shapeFaults(
   const all = [records, suggestion ?? ""].join("\n");
   const flag = (what: string, found: RegExpMatchArray | null) =>
     found && faults.push(`${what}: ${found[0]}`);
-  flag("a raw id", /[{}]|\b(?:as|[fsa])\d+\b|\bStudents? \d+/.exec(all));
+  flag("a raw id", /[{}]|\b(?:as|[fsa])\d+\b/i.exec(all));
+  flag("a raw label", /\bStudents? \d+/.exec(all));
   flag("a line of nothing", /^[^\p{L}\p{N}\n]+$/mu.exec(all));
   for (const found of all.matchAll(/\b([\p{L}\p{N}’']+)\s+\1\b/giu))
     if (!/^(?:that|had)$/i.test(found[1]!))
@@ -146,7 +147,7 @@ export function sourceFaults(
     sentences,
   )) {
     let about: string | undefined;
-    for (const [token] of sentence.matchAll(/Student \d+|\bf\d+\b/g)) {
+    for (const [token] of sentence.matchAll(/Student \d+|\b[fF]\d+\b/g)) {
       if (token.startsWith("Student")) {
         about = token;
         if (asked.length && !asked.includes(token))
@@ -154,7 +155,7 @@ export function sourceFaults(
         continue;
       }
       cited++;
-      const fact = facts.get(token);
+      const fact = facts.get(token.toLowerCase());
       const list = fact?.what.endsWith(", who");
       if (!fact) misplaced.push(`${token} is not on the sheet: ${sentence}`);
       else if (fact.who.startsWith("Student") && fact.who !== about)
@@ -169,6 +170,7 @@ export function sourceFaults(
   }
   const own = reply.records
     .replace(/\{[^{}]*\}|Students? \d+/g, "")
+    .replace(/\b(?:as|[fsa])\d+\b/gi, "")
     .replace(DEFINED, "");
   // "Make three groups": said back, not made up.
   const said = question.toLowerCase();
