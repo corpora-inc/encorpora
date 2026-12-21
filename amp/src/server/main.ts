@@ -79,6 +79,7 @@ import { visitKeys } from "./visit/seal.js";
 import { registerSchoolApplicationRoutes } from "../research/school-application-routes.js";
 import { rewardsAvailability } from "../rewards/availability.js";
 import { arcadeShelf } from "../rewards/shelf.js";
+import { publicArcadeOn } from "../public-arcade/switch.js";
 import {
   arcadeProblemGate,
   developmentGate,
@@ -181,17 +182,30 @@ const ai = aiConfig && {
 const explain = ai ? explainService({ ...ai, repository }) : undefined;
 // The arcade's games (docs/rewards.md, "Games"): where rewards are offered,
 // the arcade's routes exist, and the shelf, if one is configured, is read
-// once. A shelf that is configured and cannot be read stops the start.
-const shelf = await arcadeShelf(process.env, rewards);
+// once. A shelf that is configured and cannot be read stops the start. The
+// public arcade (docs/public-arcade.md) plays the same shelf, with no account.
+const publicArcade = publicArcadeOn(process.env);
+const shelf = await arcadeShelf(process.env, rewards, publicArcade);
+const gameOrigins = accounts
+  ? [accounts.config.baseURL, ...accounts.config.trustedOrigins]
+  : [];
 const app = buildApp({
   repository,
   ...(rewards
     ? {
         arcade: {
           ...(shelf ? { shelf } : {}),
-          origins: accounts
-            ? [accounts.config.baseURL, ...accounts.config.trustedOrigins]
-            : [],
+          origins: gameOrigins,
+        },
+      }
+    : {}),
+  ...(publicArcade && shelf
+    ? {
+        publicArcade: {
+          shelf,
+          origins: gameOrigins,
+          earns: rewards === "all",
+          pool: repository.pool,
         },
       }
     : {}),

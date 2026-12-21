@@ -1,6 +1,7 @@
 import { LIBRARY_ORIGIN, absoluteUrl, libraryDocumentPaths } from "./catalog";
 import { searchPagePaths } from "./search-pages";
 import { FILMS_PATH } from "./search/format";
+import { arcadePages } from "../public-arcade/catalog";
 
 /*
  * The site's sitemaps (design §3.3): `/sitemap.xml` is an index, and each
@@ -34,13 +35,18 @@ export const escapeXml = (text: string) =>
 
 /** Every public page's path: the site's, the search pages
  * (library/search-pages.ts), the films' page, the comparisons (`versusPaths`, in their
- * catalog's order), then the library's. Each once. */
-export function publicPagePaths(versusPaths: readonly string[]): string[] {
+ * catalog's order), the public arcade's while it is on
+ * (public-arcade/switch.ts), then the library's. Each once. */
+export function publicPagePaths(
+  versusPaths: readonly string[],
+  { arcade = false }: { arcade?: boolean } = {},
+): string[] {
   const paths = [
     ...SITE_PAGES,
     ...searchPagePaths(),
     FILMS_PATH,
     ...versusPaths,
+    ...(arcade ? arcadePages().map((page) => page.path) : []),
     ...libraryDocumentPaths(),
   ];
   const seen = new Set<string>();

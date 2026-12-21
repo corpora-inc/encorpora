@@ -13,6 +13,8 @@ import {
 import fp from "fastify-plugin";
 import { registerBookRoutes } from "../books/routes.js";
 import { registerRewardRoutes } from "../rewards/routes.js";
+import type { Pool } from "pg";
+import { publicShelf, registerPublicArcade } from "../public-arcade/routes.js";
 import { registerGameFiles } from "../rewards/game-files.js";
 import type { Shelf } from "../rewards/shelf.js";
 import {
@@ -132,6 +134,17 @@ type AppOptions = {
    * nowhere): no arcade route exists. No shelf: the arcade's shelf is
    * empty, and no game's file is served. */
   arcade?: { shelf?: Shelf; origins: readonly string[] };
+  /** The games anyone may play on the web with no account
+   * (docs/public-arcade.md): the shelf, whether an account made now earns
+   * play (rewards offered to every family), and where its counts are kept.
+   * Absent: no such route exists. Where rewards are offered nowhere, only
+   * the public games' files are served. */
+  publicArcade?: {
+    shelf: Shelf;
+    origins: readonly string[];
+    earns: boolean;
+    pool?: Pool;
+  };
   /** Whether a game may ask for a problem now (rewards/game-problems.ts);
    * absent: no game may. */
   gameProblems?: GameProblemGate;
@@ -937,10 +950,16 @@ function routes(app: FastifyInstance, options: AppOptions) {
     parent,
     arcade: !!options.arcade,
   });
+  if (options.publicArcade) registerPublicArcade(app, options.publicArcade);
   if (options.arcade?.shelf)
     registerGameFiles(app, {
       shelf: options.arcade.shelf,
       origins: options.arcade.origins,
+    });
+  else if (options.publicArcade)
+    registerGameFiles(app, {
+      shelf: publicShelf(options.publicArcade.shelf),
+      origins: options.publicArcade.origins,
     });
   registerGameProblemRoute(app, {
     repository: options.repository,

@@ -1,0 +1,225 @@
+/**
+ * The public arcade (docs/public-arcade.md): off unless it is turned on, only
+ * games made for the web, a free amount that holds a round of any of them,
+ * and pages directed to children that load nothing from another site.
+ */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
+import {
+  assertChildDirected,
+  foreignInCode,
+  foreignInDocument,
+} from "../scripts/lib/child-directed.js";
+import { arcadePageHeaders } from "../scripts/lib/public-arcade-site.js";
+import { libraryScript } from "../scripts/lib/library-script.js";
+import { SiteFooter } from "../src/library/shell.js";
+import { publicPagePaths } from "../src/library/sitemap.js";
+import {
+  arcadePages,
+  avatarPage,
+  hubPage,
+  publicGames,
+} from "../src/public-arcade/catalog.js";
+import { COUNTS_PATH, SHELF_PATH, type PublicShelf } from "../src/public-arcade/contracts.js";
+import {
+  FREE_PLAY_SECONDS,
+  freePlayOn,
+  freePlayWords,
+  freeSecondsLeft,
+  localDay,
+} from "../src/public-arcade/free-play.js";
+import { arcadeDocuments, type ArcadeAssets } from "../src/public-arcade/pages.js";
+import { PUBLIC_ARCADE, publicArcadeOn } from "../src/public-arcade/switch.js";
+import { GAME_FILES, arcadeShelf, directoryFiles, loadShelf, rememberedFiles } from "../src/rewards/shelf.js";
+import { buildApp } from "../src/server/app.js";
+import { ApiError, type Repository } from "../src/server/repository.js";
+import { testManifest, writeTestShelf } from "./fixtures/arcade-shelf.js";
+
+const assets: ArcadeAssets = {
+  css: "/assets/library-x.css",
+  arcadeCss: "/assets/arcade-x.css",
+  gate: "/assets/library-gate-x.js",
+  script: "/assets/arcade-x.js",
+  player: "/assets/arcade-player-x.js",
+  playerCss: "/assets/arcade-player-x.css",
+  cards: new Map(arcadePages().map(({ image }) => [image.file, `/assets/${image.file.replace("/", "-")}`])),
+};
+const documents = new Map(
+  arcadeDocuments(assets).map(([page, html]) => [page.path, html]),
+);
+
+test("the arcade is off unless this line or the environment turns it on", () => {
+  assert.equal(PUBLIC_ARCADE, false);
+  assert.equal(publicArcadeOn({}), false);
+  assert.equal(publicArcadeOn({ AMP_PUBLIC_ARCADE: "on" }), true);
+  assert.equal(publicArcadeOn({ AMP_PUBLIC_ARCADE: "off" }), false);
+  assert.throws(() => publicArcadeOn({ AMP_PUBLIC_ARCADE: "yes" }), /"yes" is neither/);
+});
+
+test("off, nothing public names it: no sitemap address, no link", () => {
+  assert.ok(!publicPagePaths([]).some((path) => path.startsWith("/games")));
+  const footer = (games: boolean) =>
+    renderToStaticMarkup(createElement(SiteFooter, { games }));
+  assert.ok(!footer(false).includes("/games"));
+  assert.ok(footer(true).includes('href="/games"'));
+  assert.deepEqual(
+    publicPagePaths([], { arcade: true }).filter((path) => path.startsWith("/games")),
+    arcadePages().map((page) => page.path),
+  );
+});
+
+test("the free amount holds a round of every game, and a day is this browser's own", () => {
+  assert.ok(publicGames.length > 0);
+  for (const game of publicGames)
+    assert.ok(FREE_PLAY_SECONDS > game.roundSeconds, `${game.id}: ${game.roundSeconds} s a round`);
+  assert.equal(freePlayWords, "10 minutes");
+  const today = localDay(new Date(2026, 11, 21, 23, 59));
+  assert.equal(today, "2026-12-21");
+  assert.equal(freeSecondsLeft(freePlayOn(today, { day: today, used: 240 })), 360);
+  assert.equal(freeSecondsLeft(freePlayOn(today, { day: "2026-12-20", used: 600 })), 600);
+  assert.equal(freeSecondsLeft(freePlayOn(today, { day: today, used: 9e9 })), 0);
+  for (const kept of [null, "x", { day: today }, { day: today, used: -5 }, { day: today, used: "600" }])
+    assert.equal(freeSecondsLeft(freePlayOn(today, kept)), 600);
+});
+
+test("each page is whole without JavaScript: its words, its title, its picture, its link home", () => {
+  assert.equal(documents.size, publicGames.length + 2);
+  assert.ok(!documents.has("/games/hello"), "the sample is on no page");
+  const titles = new Set<string>();
+  for (const page of arcadePages()) {
+    const html = documents.get(page.path)!;
+    const text = html
+      .replace(/<head>[\s\S]*?<\/head>/, "")
+      .replace(/<script[\s\S]*?<\/script>|<[^>]+>/g, " ")
+      .replace(/\s+/g, " ");
+    assert.ok(text.length >= 600, `${page.path}: ${text.length} characters`);
+    assert.equal(html.match(/<h1[ >]/g)?.length, 1, page.path);
+    assert.ok(page.description.length >= 70 && page.description.length <= 170, `${page.path}: a description of ${page.description.length}`);
+    const title = /<title>([^<]*)</.exec(html)![1]!;
+    assert.ok(!titles.has(title), title);
+    titles.add(title);
+    assert.ok(html.includes(`<link rel="canonical" href="https://amp.corpora.inc${page.path}"`));
+    assert.match(html, /<meta property="og:image" content="https:\/\/amp\.corpora\.inc\/assets\/[^"]+\.webp"/);
+    const data = JSON.parse(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)![1]!);
+    assert.equal(data["@graph"][0].url, `https://amp.corpora.inc${page.path}`);
+    assert.ok(!/\?[a-z]+=/.test(html.replace(/<script[\s\S]*?<\/script>/g, "")), "no query string");
+  }
+  for (const page of [avatarPage, ...arcadePages().filter((page) => page !== hubPage)])
+    assert.ok(documents.get(hubPage.path)!.includes(`href="${page.path}"`), page.path);
+});
+
+test("a page directed to children loads only AMP's own files, and nothing on it can be typed into", async () => {
+  // 16 CFR 312.2 ("Personal information": a persistent identifier) and 312.5(a).
+  assertChildDirected(documents, [
+    ["arcade.js", await libraryScript("src/web/arcade-entry.ts")],
+    ["library-gate.js", await libraryScript("src/web/library-gate.ts")],
+  ]);
+  // The check itself: each of these is refused.
+  const page = documents.get(hubPage.path)!;
+  const added = (markup: string) => foreignInDocument(page.replace("</head>", `${markup}</head>`));
+  assert.deepEqual(added(""), []);
+  for (const tag of [
+    '<script async src="https://www.googletagmanager.com/gtag/js"></script>',
+    '<script src="//connect.facebook.net/en_US/fbevents.js"></script>',
+    "<script>gtag('config','G-1')</script>",
+    '<img src="https://www.facebook.com/tr?id=1" alt="">',
+    '<iframe src="https://www.youtube.com/embed/x"></iframe>',
+    '<link rel="preconnect" href="https://fonts.gstatic.com">',
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2">',
+    '<input name="email">',
+  ])
+    assert.equal(added(tag).length, 1, tag);
+  assert.deepEqual(foreignInCode('import("https://cdn.example.com/x.js")'), ["names cdn.example.com"]);
+  // The pages' script is not the site's: it loads no analytics code of ours.
+  const entry = readFileSync("src/web/arcade-entry.ts", "utf8");
+  assert.doesNotMatch(entry, /collect|analytics\/|library-entry/);
+});
+
+test("the server's own policy keeps every other site off an arcade page", () => {
+  const policies = arcadePageHeaders()["Content-Security-Policy"]!;
+  assert.equal(policies.length, 2, "the site's, and the stricter one");
+  const strict = policies[1]!;
+  assert.match(strict, /default-src 'self'/);
+  assert.doesNotMatch(strict, /https?:|\*|unsafe-eval/);
+  assert.doesNotMatch(/script-src ([^;]*)/.exec(strict)![1]!, /unsafe-inline/);
+});
+
+// ─── The server ──────────────────────────────────────────────────────────────
+
+const refuse = async () => {
+  throw new ApiError(401, "Sign in to continue");
+};
+const made = () =>
+  writeTestShelf([
+    testManifest("open-canyon", { public: true }),
+    testManifest("house-canyon"),
+    testManifest("sample-canyon", { stage: "sample", public: true }),
+  ]);
+
+test("off, the server answers none of it; on, it plays the web's games and no other", async () => {
+  const files = made();
+  try {
+    const shelf = await loadShelf(directoryFiles(files.directory));
+    const server = (publicArcade: boolean) =>
+      buildApp({
+        repository: {} as Repository,
+        authenticate: refuse,
+        ...(publicArcade ? { publicArcade: { shelf, origins: [], earns: false } } : {}),
+      });
+    const entry = (id: string) => `${GAME_FILES}/${id}/${files.hashes[id]}/index.html`;
+
+    const off = server(false);
+    for (const url of [SHELF_PATH, entry("open-canyon")])
+      assert.equal((await off.inject({ url })).statusCode, 404, url);
+    assert.equal(
+      (await off.inject({ method: "POST", url: COUNTS_PATH, payload: { page: "games", what: "opened" } })).statusCode,
+      404,
+    );
+    await off.close();
+
+    const on = server(true);
+    const reply = await on.inject({ url: SHELF_PATH });
+    assert.equal(reply.statusCode, 200);
+    assert.equal(reply.headers["set-cookie"], undefined);
+    const { games, earns } = reply.json<PublicShelf>();
+    assert.equal(earns, false);
+    assert.deepEqual(games.map((game) => (game.manifest as { id: string }).id), ["open-canyon"]);
+    assert.equal(games[0]!.entry, entry("open-canyon"));
+    const played = await on.inject({ url: entry("open-canyon") });
+    assert.equal(played.statusCode, 200);
+    assert.match(String(played.headers["content-security-policy"]), /sandbox/);
+    // Rewards are off here: a game that is not the web's stays unserved.
+    assert.equal((await on.inject({ url: entry("house-canyon") })).statusCode, 404);
+    await on.close();
+  } finally {
+    files.remove();
+  }
+});
+
+test("the public arcade alone loads the shelf, and lists no game for the meter", async () => {
+  const files = made();
+  const env = { AMP_ARCADE_SHELF: files.directory };
+  try {
+    assert.equal(await arcadeShelf(env, false, false), undefined);
+    assert.equal((await arcadeShelf(env, false, true))?.games.length, 2);
+  } finally {
+    files.remove();
+  }
+});
+
+test("a game's file is read once, however many visitors ask for it", async () => {
+  let reads = 0;
+  const files = rememberedFiles({
+    read: async () => {
+      reads++;
+      return Buffer.from("game");
+    },
+  } as unknown as Parameters<typeof rememberedFiles>[0]);
+  const path = `open-canyon/${"a".repeat(20)}/index.html`;
+  const all = await Promise.all(Array.from({ length: 50 }, () => files.read(path)));
+  assert.equal(all.length, 50);
+  assert.equal(reads, 1);
+});

@@ -4,7 +4,8 @@
  * extension is its file, `^~ /pathways/`, `^~ /versus/`, `^~ /films/` and
  * `^~ /worksheets/` are the file or its index (never the app), `/find` and
  * `^~ /find/` are the search screen, the search pages' own addresses
- * (`/worksheets`, the guides) their index, the legacy `/pathways?skill=` reads
+ * (`/worksheets`, the guides) and the public arcade's (`/games`, one address
+ * under it) their index, the legacy `/pathways?skill=` reads
  * artifacts/pathways-nginx-map.conf, and any other address the app knows
  * is index.html. Everything else is the 404 page.
  *
@@ -90,7 +91,8 @@ function builtFiles(dist: string) {
         "/math-placement-test",
         "/math-ai",
         "/learn-algebra",
-      ].includes(path.replace(/\/$/, ""))
+      ].includes(path.replace(/\/$/, "")) ||
+      /^\/games(?:\/[a-z0-9-]+)?\/?$/.test(path)
     )
       return isFile(`${path.replace(/\/$/, "")}/index.html`);
     if (path.startsWith("/research/")) return isFile(path);
@@ -115,7 +117,7 @@ export function libraryPreview(dist: string) {
     const asset = path.startsWith("/assets/");
     const library =
       /^\/pathways\/[^/]+\/?$/.test(path) ||
-      /^\/(find|films|worksheets)(\/|$)/.test(path) ||
+      /^\/(find|films|worksheets|games)(\/|$)/.test(path) ||
       /^\/(math-placement-test|math-ai|learn-algebra)\/?$/.test(path);
     if (!asset && !library) return next();
     const file = served(path, url.searchParams);

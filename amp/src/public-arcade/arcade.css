@@ -1,0 +1,122 @@
+/*
+ * The public arcade's pages (pages.tsx), over the library's stylesheet
+ * (library/library.css: the page, header, footer, buttons) and AMP's tokens.
+ * Every picture has its shape before it loads, and every line that can say
+ * something else keeps its place, so nothing moves.
+ */
+
+.arcade-start {
+  position: relative;
+  margin-top: var(--space-4);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--color-brand-arcade-night);
+}
+.arcade-start img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* The way in sits low on the picture, clear of what the picture shows. */
+.arcade-start .library-button {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--space-4);
+  width: max-content;
+  min-width: 160px;
+  margin-inline: auto;
+  font-size: var(--text-lead, var(--text-body));
+}
+/* The gate says who this is before first paint (web/library-gate.ts). With
+   no JavaScript there is nothing to start. */
+html:not([data-ask]) .arcade-play,
+html[data-ask="off"] .arcade-play,
+html:not([data-ask="off"]) .arcade-start .arcade-open-amp,
+html[data-ask="off"] .arcade-line-free,
+html:not([data-ask="off"]) .arcade-line-student {
+  display: none;
+}
+.arcade-start[data-arcade-state="starting"] .arcade-play {
+  cursor: progress;
+}
+.library-main .arcade-line {
+  margin-block: var(--space-2) 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+}
+/* Said only where it is so: a phone held upright, which turns the game. */
+.arcade-hold {
+  display: none;
+}
+@media (orientation: portrait) and (max-width: 599px) {
+  .arcade-hold {
+    display: inline;
+  }
+}
+
+.library-main .arcade-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
+  margin: var(--space-5) 0 0;
+  padding: 0;
+  list-style: none;
+}
+@media (min-width: 600px) {
+  .library-main .arcade-tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.library-main .arcade-tiles li + li {
+  margin-top: 0;
+}
+.library .arcade-tile {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-on-surface);
+  text-decoration: none;
+}
+.arcade-tile img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: var(--radius-panel);
+  background: var(--color-brand-arcade-night);
+}
+.arcade-tile-name {
+  margin-top: var(--space-1);
+  font-weight: 700;
+  line-height: 1.3;
+}
+.library .arcade-tile:hover .arcade-tile-name {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.arcade-tile-lead {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+  line-height: 1.4;
+}
+
+.arcade-facts {
+  display: grid;
+  gap: var(--space-2) var(--space-5);
+  margin: var(--space-4) 0 0;
+}
+@media (min-width: 480px) {
+  .arcade-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.arcade-facts dt {
+  color: var(--color-muted-text);
+  font-size: var(--text-small);
+}
+.arcade-facts dd {
+  margin: 0;
+  font-weight: 600;
+}

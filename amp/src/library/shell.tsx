@@ -17,6 +17,8 @@ import {
 import { WaveMark } from "../web/ui/WaveMark";
 import { FinderDialog, SearchIcon } from "./find";
 import { FILMS_PATH, FIND_PATH } from "./search/format";
+import { publicArcadeOn } from "../public-arcade/switch";
+import { GAMES_PATH } from "../public-arcade/contracts";
 
 /*
  * The library's page shell: one document frame for every library page type
@@ -150,6 +152,165 @@ const skipWords: Record<LibraryKind, string> = {
   films: "Skip to the films",
 };
 
+/* The parts of a public page's document that are the same on every kind of
+   page AMP builds as plain HTML: the library's here, and the public arcade's
+   (public-arcade/pages.tsx). They load no script but the ones they are
+   given, and nothing from another site. */
+
+/** The page's own tags (the map's head writer once adopted them). */
+const own = { "data-pathways-static": "" };
+
+/** The start of the head: encoding, the pre-paint gate, title and words. */
+export function HeadWords({
+  gate,
+  title,
+  description,
+}: {
+  gate: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1" />
+      {/* Before any stylesheet, so it never waits on one: it decides the
+          ask, the hand-off's words and the header's way in before first
+          paint. */}
+      <script src={gate} />
+      <title>{title}</title>
+      <meta name="description" content={description} />
+    </>
+  );
+}
+
+/** The page's address, the browser's colors and the site's icons. */
+export function HeadIcons({ path }: { path: string }) {
+  return (
+    <>
+      <link rel="canonical" href={absoluteUrl(path)} {...own} />
+      <meta
+        name="theme-color"
+        media="(prefers-color-scheme: light)"
+        content="#f7f6f0"
+      />
+      <meta
+        name="theme-color"
+        media="(prefers-color-scheme: dark)"
+        content="#122522"
+      />
+      <link rel="icon" href="/favicon.ico" sizes="48x48" />
+      <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+      <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+      <link rel="manifest" href="/site.webmanifest" />
+    </>
+  );
+}
+
+/** What a shared link shows, and the page's structured data. */
+export function HeadShare({
+  type,
+  path,
+  title,
+  description,
+  image,
+  data,
+}: {
+  type: "article" | "website";
+  path: string;
+  title: string;
+  description: string;
+  image?: ShareImage;
+  data: object;
+}) {
+  return (
+    <>
+      <meta property="og:type" content={type} {...own} />
+      <meta property="og:site_name" content={brandTitle} />
+      <meta property="og:title" content={title} {...own} />
+      <meta property="og:description" content={description} {...own} />
+      <meta property="og:url" content={absoluteUrl(path)} {...own} />
+      <meta name="twitter:card" content="summary_large_image" {...own} />
+      {image && (
+        <>
+          <meta property="og:image" content={image.url} {...own} />
+          <meta
+            property="og:image:width"
+            content={String(image.width ?? 1200)}
+            {...own}
+          />
+          <meta
+            property="og:image:height"
+            content={String(image.height ?? 630)}
+            {...own}
+          />
+          <meta property="og:image:alt" content={image.alt} {...own} />
+          <meta name="twitter:image" content={image.url} {...own} />
+          <meta name="twitter:image:alt" content={image.alt} {...own} />
+        </>
+      )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: jsonLdText(data) }}
+      />
+    </>
+  );
+}
+
+export function SiteHeader() {
+  return (
+    <header className="library-header">
+      <div className="library-bar">
+        {/* Named by its own words (WCAG 2.5.3), as the app's frames
+            name theirs. */}
+        <a
+          className="library-brand"
+          href="/"
+          aria-label={`${brand.name} ${brand.expansion}, home`}
+        >
+          <WaveMark />
+          <span className="library-wordmark">{brand.name}</span>{" "}
+          <span className="library-expansion">{brand.expansion}</span>
+        </a>
+        <nav aria-label="AMP">
+          <a href={FIND_PATH} className="library-find-link" {...{ [DATA.findLink]: "" }}>
+            <SearchIcon />
+            <span className="library-find-link-label">Search</span>
+          </a>
+          <a href={FILMS_PATH} className="library-films-link">Films</a>
+          <a href={MAP_PATH} className="library-map-link">Skill map</a>
+          {/* One shows, chosen by the gate before first paint. */}
+          <a href="/sign-in" {...{ [DATA.signInLink]: "" }}>
+            Sign in
+          </a>
+          <a href="/" {...{ [DATA.memberLink]: "" }}>
+            Open AMP
+          </a>
+        </nav>
+      </div>
+    </header>
+  );
+}
+
+/** The footer. `games`: the public arcade is on the web
+ * (public-arcade/switch.ts), and every public page links to it. */
+export function SiteFooter({ games = publicArcadeOn(process.env) }: { games?: boolean }) {
+  return (
+    <footer className="library-footer">
+      <div className="library-bar">
+        <p>{brandTitle}</p>
+        <nav aria-label="More from AMP">
+          <a href={MAP_PATH}>Skill map</a>
+          <a href={FILMS_PATH}>Films</a>
+          {games && <a href={GAMES_PATH}>Games</a>}
+          <a href="/schools">For schools</a>
+          <a href="https://corpora.inc/support/">Help</a>
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
 /** A whole library document. `children` is the page's `<main>` content. */
 export function LibraryDocument({
   page,
@@ -183,36 +344,16 @@ export function LibraryDocument({
   noindex?: boolean;
   children: ReactNode;
 }) {
-  const canonical = absoluteUrl(page.path);
-  // The page's own tags (the map's head writer once adopted them).
-  const own = { "data-pathways-static": "" };
   return (
     <html lang="en">
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        {/* Before any stylesheet, so it never waits on one: it decides the
-            ask, the hand-off's words and the header's way in before first
-            paint. */}
-        <script src={assets.gate} />
-        <title>{page.title}</title>
-        <meta name="description" content={page.description} />
+        <HeadWords
+          gate={assets.gate}
+          title={page.title}
+          description={page.description}
+        />
         {noindex && <meta name="robots" content="noindex, follow" />}
-        <link rel="canonical" href={canonical} {...own} />
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: light)"
-          content="#f7f6f0"
-        />
-        <meta
-          name="theme-color"
-          media="(prefers-color-scheme: dark)"
-          content="#122522"
-        />
-        <link rel="icon" href="/favicon.ico" sizes="48x48" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/site.webmanifest" />
+        <HeadIcons path={page.path} />
         {poster && (
           // Shown in the light theme only (library.css).
           <link
@@ -255,69 +396,20 @@ export function LibraryDocument({
             ))}
           </>
         )}
-        <meta property="og:type" content="article" {...own} />
-        <meta property="og:site_name" content={brandTitle} />
-        <meta property="og:title" content={page.title} {...own} />
-        <meta property="og:description" content={page.description} {...own} />
-        <meta property="og:url" content={canonical} {...own} />
-        <meta name="twitter:card" content="summary_large_image" {...own} />
-        {image && (
-          <>
-            <meta property="og:image" content={image.url} {...own} />
-            <meta
-              property="og:image:width"
-              content={String(image.width ?? 1200)}
-              {...own}
-            />
-            <meta
-              property="og:image:height"
-              content={String(image.height ?? 630)}
-              {...own}
-            />
-            <meta property="og:image:alt" content={image.alt} {...own} />
-            <meta name="twitter:image" content={image.url} {...own} />
-            <meta name="twitter:image:alt" content={image.alt} {...own} />
-          </>
-        )}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: jsonLdText(data) }}
+        <HeadShare
+          type="article"
+          path={page.path}
+          title={page.title}
+          description={page.description}
+          image={image}
+          data={data}
         />
       </head>
       <body className={LIBRARY_CLASS}>
         <a className="library-skip" href="#main">
           {skipWords[page.kind]}
         </a>
-        <header className="library-header">
-          <div className="library-bar">
-            {/* Named by its own words (WCAG 2.5.3), as the app's frames
-                name theirs. */}
-            <a
-              className="library-brand"
-              href="/"
-              aria-label={`${brand.name} ${brand.expansion}, home`}
-            >
-              <WaveMark />
-              <span className="library-wordmark">{brand.name}</span>{" "}
-              <span className="library-expansion">{brand.expansion}</span>
-            </a>
-            <nav aria-label="AMP">
-              <a href={FIND_PATH} className="library-find-link" {...{ [DATA.findLink]: "" }}>
-                <SearchIcon />
-                <span className="library-find-link-label">Search</span>
-              </a>
-              <a href={FILMS_PATH} className="library-films-link">Films</a>
-              <a href={MAP_PATH} className="library-map-link">Skill map</a>
-              {/* One shows, chosen by the gate before first paint. */}
-              <a href="/sign-in" {...{ [DATA.signInLink]: "" }}>
-                Sign in
-              </a>
-              <a href="/" {...{ [DATA.memberLink]: "" }}>
-                Open AMP
-              </a>
-            </nav>
-          </div>
-        </header>
+        <SiteHeader />
         <div className="library-page">
           <Breadcrumbs items={page.breadcrumbs} />
           <main
@@ -333,17 +425,7 @@ export function LibraryDocument({
           </main>
         </div>
         {page.kind !== "find" && page.kind !== "films" && <FinderDialog />}
-        <footer className="library-footer">
-          <div className="library-bar">
-            <p>{brandTitle}</p>
-            <nav aria-label="More from AMP">
-              <a href={MAP_PATH}>Skill map</a>
-              <a href={FILMS_PATH}>Films</a>
-              <a href="/schools">For schools</a>
-              <a href="https://corpora.inc/support/">Help</a>
-            </nav>
-          </div>
-        </footer>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -1,12 +1,14 @@
 import { gaSignupContextSchema } from "../analytics/ga-signup-context.js";
 import { z } from "zod";
 import { fundedCampaignSchema } from "../analytics/funded-campaign.js";
-/** What a parent chose on the signed-out pitch. A choice, not an ad label:
- * it routes the parent after sign-in even when measurement is declined. */
+/** What a parent chose on the signed-out pitch, or at a game's ask
+ * (docs/public-arcade.md). A choice, not an ad label: it routes the parent
+ * after sign-in even when measurement is declined. */
 export const pitchEntries = [
   "pitch-try",
   "pitch-workbook",
   "pitch-buy",
+  "pitch-arcade",
 ] as const;
 export type PitchEntry = (typeof pitchEntries)[number];
 export function isPitchEntry(value: unknown): value is PitchEntry {
