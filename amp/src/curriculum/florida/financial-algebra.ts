@@ -58,7 +58,14 @@ export const financialRows: FloridaRow[] = guide.benchmarks.map((b) => {
       old?.[6],
       b.templateIds.flatMap((id) => lessons[id]?.slice(1, 2) ?? []),
     ),
-    Array.from(new Set([originalLimits.get(b.id), old?.[7], "Additional teacher assessment is required.", evidence]))
+    Array.from(
+      new Set([
+        originalLimits.get(b.id),
+        old?.[7],
+        "Additional teacher assessment is required.",
+        evidence,
+      ]),
+    )
       .filter(Boolean)
       .join(" "),
     old?.[8] || "finance-transfer-" + b.id.slice(7).replaceAll(".", "-"),
