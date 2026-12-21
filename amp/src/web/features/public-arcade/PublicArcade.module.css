@@ -6,7 +6,7 @@
 /* Fits a phone held sideways (a game's stage is about 300 px tall there). */
 .ask {
   box-sizing: border-box;
-  width: min(460px, calc(100% - 2 * var(--space-4)));
+  width: min(var(--page-narrow), calc(100% - 2 * var(--space-4)));
   max-height: calc(100% - 2 * var(--space-3));
   overflow-y: auto;
   padding: var(--space-5);
@@ -82,7 +82,7 @@
   }
   .makerLayout {
     flex: 1 1 auto;
-    max-width: 1180px;
+    max-width: var(--page-wide);
     min-height: 420px;
   }
 }
