@@ -414,12 +414,14 @@ nav button {
   display: flex;
   flex-direction: column;
 }
-/* Its color is the one scrim's (ui/scrim.css). */
-.practice-dialog::backdrop {
+/* A glossary card takes over the panel’s backdrop while it is open. */
+.practice-dialog::backdrop,
+.practice-dialog .term-dialog::backdrop {
   --scrim-blur: 3px;
 }
 /* The problem stays legible behind its hint. */
-.practice-dialog.hint-dialog::backdrop {
+.practice-dialog.hint-dialog::backdrop,
+.practice-dialog.hint-dialog .term-dialog::backdrop {
   --scrim-strength: 55%;
   --scrim-blur: 0px;
 }

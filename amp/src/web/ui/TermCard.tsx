@@ -91,7 +91,19 @@ export function TermCard({
     if (!element.open) element.showModal();
     // Its ::backdrop is the page's one scrim while it is the top layer.
     const release = holdScrim(element);
+    // Radix listens on document in capture, before the card's key handler.
+    // Let the browser cancel this native dialog without closing its sheet.
+    const keepSheet = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        event.target instanceof Node &&
+        element.contains(event.target)
+      )
+        event.stopPropagation();
+    };
+    window.addEventListener("keydown", keepSheet, true);
     return () => {
+      window.removeEventListener("keydown", keepSheet, true);
       release();
       if (element.open) element.close();
       if (origin.isConnected) origin.focus({ preventScroll: true });
