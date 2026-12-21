@@ -128,7 +128,7 @@ test("Worked tables retain all the original observations at the right inputs", (
       const worked = p.walkthrough!.elements[0];
       assert.ok(source?.type === "table" && worked?.type === "table");
       for (const row of source.rows) {
-        const expanded = worked.rows.find(
+        const expanded: typeof row | undefined = worked.rows.find(
           (entry) => entry.label.split(" ")[0] === row.label,
         );
         assert.ok(expanded, id);
