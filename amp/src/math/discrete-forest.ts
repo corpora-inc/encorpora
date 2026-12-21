@@ -5,21 +5,28 @@ import { shuffle } from "./distribution-practice";
 export const forest: DiscreteTask[] = [
   {
     id: "fd-forest-step",
+    reasonGoal:
+      "Explain how one new link can connect two whole groups at once.",
+    secondWatch:
+      "When asked for the second new link, count accepted additions only. Leave out the links already given and any that you skip.",
     skill: "graph-cycles",
     benchmark: "LT.2.5",
     title: "Which link joins separate groups?",
-    goal: "Find the first rejected link or the second new link accepted while building a minimum spanning tree.",
+    goal: "Track which links join separate groups as you build the cheapest connected network.",
     opening:
-      "A network can start as several separate groups. Each group of stops already joined by routes is a component. A new link between two stops in one component would close a loop, called a cycle.",
+      "A component contains one stop and every stop reachable from it. A link between components makes one larger group. Inside a component, another link would close a loop, called a cycle. A minimum spanning tree connects every stop without a cycle at the least total cost.",
+    headline: "A whole group can join at once",
+    bridge:
+      "Suppose $AB$ and $CD$ are in. Testing $BC$ joins both pairs into one group of four. Now $AD$ would close the loop through $B$ and $C$. If $E$ is alone, $DE$ can be the second new link accepted even though it was the third tested.",
     method: [
-      "Put stops already connected into one group. Each untouched stop starts alone.",
-      "Examine the unused links from cheapest to most expensive. Skip a link if its ends are in the same group.",
-      "For each accepted link, merge its two groups before testing the next link. Keep separate lists of accepted and rejected links.",
+      "Group the stops joined by the starting links. Give each untouched stop a group of its own.",
+      "Test the remaining links in order of cost. Skip a link if both ends are in one group. Otherwise merge both groups.",
+      "Record decisions in order. Count new acceptances separately from the starting links and the skips.",
     ],
     watch:
       "Check the groups after every merge. A link that would have joined two groups a moment ago can now close a cycle.",
     principle:
-      "A spanning tree connects every stop without a cycle. Kruskal’s algorithm considers links in order of increasing cost and accepts each link that joins two components. It gives a spanning tree of minimum total cost for a connected network.",
+      "A forest is a network without cycles. Joining two different components keeps it a forest and reduces the number of components by one. Starting with one group per stop, Kruskal’s algorithm always takes a cheapest such link. On a connected network it builds a minimum spanning tree, a least-cost tree reaching every stop.",
     coach:
       "Before rejecting a link, trace a route between its ends using just the accepted links.",
     targets: ["reject", "second"],
@@ -88,7 +95,7 @@ export const forest: DiscreteTask[] = [
                   describe(i) +
                   ". Both ends are already in the group " +
                   together +
-                  "."
+                  ". This link would add cost without connecting any new stops."
               : "Accept " +
                   describe(i) +
                   ". Two groups merge into one containing " +

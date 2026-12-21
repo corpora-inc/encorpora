@@ -3,23 +3,59 @@ import type { DiscreteTask } from "./discrete-kit";
 import { table } from "./scene/author";
 
 const sum = (ns: number[]) => ns.reduce((a, b) => a + b, 0);
+
+// Keep groups distinct even when two voters have the same weight.
+function votingGroups(left: string, right: string) {
+  return [
+    "no other voters",
+    `${left} alone`,
+    `${right} alone`,
+    `${left} and ${right}`,
+  ];
+}
+
+function compareVotes(
+  group: string,
+  before: number,
+  added: number,
+  quota: number,
+) {
+  const after = before + added;
+  const result =
+    before >= quota
+      ? "already winning"
+      : after < quota
+        ? "still short"
+        : "loss to win";
+  return `With ${group}, the total rises from ${before} to ${after} (${result}).`;
+}
+
 export const decisions: DiscreteTask[] = [
   {
     id: "fd-approval",
+    reasonGoal:
+      "Explain how a candidate can gain many approvals without gaining any first choices.",
+    secondWatch:
+      "A voter can approve two different names but can support Oak only once. Check that Oak’s total never exceeds the number of voters.",
     skill: "election-tallies",
     benchmark: "LT.3.1",
     title: "Approval and first choices",
-    goal: "Count support for a candidate under two voting rules.",
+    goal: "Count how much support a candidate receives when voters can name one choice or approve two.",
     opening:
-      "A plurality vote counts just the first choice on each ballot. In approval voting each voter can support several candidates, giving each one vote.",
+      "A ballot records a voter’s choices. In a ranking, the preferred candidate comes first. A first-choice vote goes to just that candidate. The rule awarding the win to the person with the most first choices is called plurality. Under the approval rule here, each voter marks both of the top two candidates, and each gets one approval.",
+    headline: "A candidate who is often second",
+    bridge:
+      "Six people vote. Two rank Oak first, 3 put Oak second and 1 puts Oak last. The groups account for $2+3+1=6$ ballots. Oak gets 2 first choices but $2+3=5$ approvals. As a check, only the voter placing Oak last leaves Oak off the approval list.",
     method: [
-      "Separate voters who rank the candidate first from those who rank the candidate second.",
-      "For approval, add every group that marks the candidate. For plurality, count only the groups that put the candidate first.",
+      "Locate the requested candidate in each ranking. Read the group size as the number of people who voted that way.",
+      "For first choices, keep only groups putting that candidate first. For approvals, include groups putting that candidate second as well.",
+      "Add the sizes of the qualifying groups. Check that a single candidate’s total never exceeds the number of voters.",
     ],
     watch:
-      "Count people in each group. A group of ten contributes ten votes to each approved candidate.",
+      "A row represents all the voters with that ranking. Add the number of voters on the row each time it qualifies, even when another row has the same count.",
     principle:
-      "Plurality selects a candidate with the greatest first-choice count. Approval selects a candidate with the greatest number of approvals. Neither requires more than half the voters.",
+      "Plurality voting awards the win to the candidate with the most first choices. Approval voting compares approval totals. The rule for marking the top two is specific to this election. With $n$ ballots marking two different names each, all approval totals together must sum to $2n$.",
+    terms: ["sum"],
     coach:
       "Have each voter approve only their first choice. Ask why the two counts then agree.",
     targets: ["approval", "plurality"],
@@ -30,11 +66,15 @@ export const decisions: DiscreteTask[] = [
         d = r(1, 23);
       return {
         walkthrough: walk.approval([a, b, c, d], first),
-        prompt: `Voters rank candidates from best to worst. The groups are ${a} for Oak, Pine, Elm, ${b} for Elm, Oak, Pine, ${c} for Pine, Elm, Oak and ${d} for Oak, Elm, Pine. Each approves their top two. How many ${first ? "first-choice votes" : "approvals"} does Oak get?`,
+        prompt: `Voters rank candidates from best to worst. ${a} voters rank Oak, Pine, Elm. Another ${b} rank Elm, Oak, Pine. Another ${c} rank Pine, Elm, Oak. The last ${d} ${d === 1 ? "voter ranks" : "voters rank"} Oak, Elm, Pine. Each voter approves their top two. How many ${first ? "first-choice votes" : "approvals"} does Oak get?`,
         answer: a + d + (first ? 0 : b),
         hint: `The ${a} voters ranking Oak first count under either rule. Check the position of Oak for the ${b} voters.`,
         explanation: [
-          `Oak leads two groups, giving $${a}+${d}=${a + d}$ first choices.`,
+          `The ${a} voters who rank Oak, Pine, Elm put Oak first.`,
+          `The ${b} voters who rank Elm, Oak, Pine put Oak second.`,
+          `The ${c} voters who rank Pine, Elm, Oak put Oak last. They give Oak no vote under either rule.`,
+          `The final group ranks Oak, Elm, Pine. Its ${d === 1 ? "one ballot puts" : `${d} ballots put`} Oak first.`,
+          `The first and last groups give Oak $${a}+${d}=${a + d}$ first choices.`,
           first
             ? `The ${b} voters placing Oak second give their first choices to Elm. Only ${a + d} ballots put Oak first.`
             : `The ${b} voters placing Oak second also approve Oak. That gives $${a + d}+${b}=${a + d + b}$ approvals.`,
@@ -44,21 +84,31 @@ export const decisions: DiscreteTask[] = [
   },
   {
     id: "fd-majority-cycle",
+    reasonGoal:
+      "Explain how three voters with consistent rankings can produce a loop of group preferences.",
+    secondWatch:
+      "Winning one contest does not settle the election. Compare the winner with the remaining rival before declaring an overall winner.",
     skill: "election-fairness",
     benchmark: "LT.3.2",
     title: "A cycle of majorities",
     scene: true,
-    goal: "Use pairwise votes to find winning margins in a cycle.",
+    goal: "Compare two candidates at a time and see how the group’s choices can run in a circle.",
     opening:
-      "Compare two candidates at a time. A candidate who beats every other candidate head to head is a Condorcet winner. Even when each voter has a clear ranking, the group can cycle.",
+      "A majority means more than half the votes. In a head-to-head contest each voter supports whichever of the two candidates they rank higher. The winning margin is the winner’s total minus the loser’s total. A third candidate can lead a ballot without changing how that ballot compares the pair.",
+    headline: "Three rankings with no overall winner",
+    bridge:
+      "Three voters rank the candidates from best to worst. One prefers Oak, Elm, Pine. Another prefers Elm, Pine, Oak. The third prefers Pine, Oak, Elm. Oak beats Elm by $2-1=1$ vote. Elm beats Pine by the same margin, and Pine beats Oak by one as well. This loop is a majority cycle. Each voter has a consistent order, yet no candidate beats both rivals.",
     method: [
-      "For a pair of candidates, add the sizes of all groups that rank the first above the second.",
-      "Subtract the opposing count to measure the margin. Repeat for all three pairs before declaring an overall winner.",
+      "Read each ranking from left to right. The first of the two names you encounter wins that group’s votes.",
+      "Add the group sizes for each side. Check that the two totals together account for every voter once.",
+      "Subtract the smaller total from the larger. Repeat for the other pairs to check whether the winners form a loop.",
+      "Check whether the results give a complete ranking, one that compares every pair, and a transitive ranking, one that follows through chains. If Oak beats Elm and Elm beats Pine, transitivity requires Oak to beat Pine.",
     ],
     watch:
-      "A majority in one comparison tells you nothing certain about a different comparison.",
+      "Keep a ballot even when neither candidate being compared is first. Ignore the other names and give the ballot to the higher of the two.",
     principle:
-      "A majority cycle can make a group ranking inconsistent. Arrow’s impossibility theorem concerns all profiles with at least three alternatives. No rule always produces a complete, transitive ranking while respecting unanimity, independence of irrelevant alternatives and nondictatorship.",
+      "A Condorcet winner beats every rival head to head. Arrow’s impossibility theorem concerns a finite group of at least two voters choosing among at least three alternatives. Allow every possible combination of individual rankings. No rule always yields a complete, transitive group ranking while satisfying all three conditions. Unanimous preferences must be respected. Each pair’s ranking must depend only on how voters compare that pair. No voter may have the power to impose every strict preference regardless of the other votes.",
+    terms: ["difference-subtract"],
     coach:
       "Ask whether removing the third option changes a pairwise count. Pairwise comparisons alone leave the order of that pair unchanged.",
     targets: ["oak-over-elm", "pine-over-oak"],
@@ -90,26 +140,40 @@ export const decisions: DiscreteTask[] = [
           last
             ? `Only the first group favors Oak over Pine. Pine wins by $${b + c}-${a}=${b + c - a}$.`
             : `Only the second group favors Elm over Oak. Oak wins by $${a + c}-${b}=${a + c - b}$.`,
+          `Check the other pairs. Elm beats Pine by $${a}+${b}-${c}=${a + b - c}$ votes. ` +
+            (last
+              ? `Oak beats Elm by $${a}+${c}-${b}=${a + c - b}$.`
+              : `Pine beats Oak by $${b}+${c}-${a}=${b + c - a}$.`) +
+            " Each candidate wins once and loses once.",
         ],
       };
     },
   },
   {
     id: "fd-runoff-change",
+    reasonGoal:
+      "Explain how the leader can change even when every voter keeps the same order of preferences.",
+    secondWatch:
+      "Transfer only the departing candidate’s ballots. Check that the number of votes across all remaining candidates equals the original total.",
     skill: "election-fairness",
     benchmark: "LT.3.2",
     title: "When a withdrawal changes the winner",
-    goal: "Compare the winner’s margin before and after the last-place candidate withdraws.",
+    goal: "Find who leads and by how many votes before or after a candidate leaves.",
     opening:
-      "A candidate can lead in first choices but lose a two-person runoff. Removing the third candidate lets those voters’ next choices count.",
+      "A ballot ranks the choices from best to worst. Each ballot counts once for its highest remaining choice. When a candidate withdraws, the ballots supporting that candidate move to the next available choice. A runoff is a later contest between the remaining candidates. The winning margin is the difference between the two leading totals.",
+    headline: "One transfer changes the leader",
+    bridge:
+      "Oak starts with 8 votes, Pine with 6 and Elm with 5. Oak leads by $8-6=2$. All 5 Elm voters prefer Pine to Oak. Once Elm leaves, Pine has $6+5=11$ and wins by $11-8=3$. The total stays fixed because $8+6+5=8+11=19$.",
     method: [
-      "Order candidates by first choices. Subtract the runner-up’s count from the leader’s count.",
-      "Transfer every ballot for the withdrawn candidate to its highest remaining choice. Compare the new totals.",
+      "For the initial count, compare the top two first-choice totals. Subtract the runner-up’s votes from the leader’s.",
+      "For the later count, remove the withdrawing candidate’s votes and reassign each to the highest remaining choice on that ballot.",
+      "Check that the total number of votes stays the same. Identify the new leader before subtracting, since the earlier leader can lose.",
     ],
     watch:
-      "Track the same voters through both counts. Their relative preferences for the finalists do not change.",
+      "Mark which round the question asks about. A transferred ballot cannot count in both the departing candidate’s total and the new total in the same round.",
     principle:
-      "Independence of irrelevant alternatives asks that the group order of two options depend only on how voters rank that pair. A first-place tally can change their order even when every voter keeps that comparison fixed.",
+      "In a two-candidate runoff with complete rankings and no ties on a ballot, every voter supports one finalist. The finalist with more votes has a majority, meaning over half the total. Independence of irrelevant alternatives requires the group’s ranking of two choices to depend only on how voters compare those two. First-choice totals can reverse their order when another name disappears, even though every voter keeps the same preference between them.",
+    terms: ["difference-subtract", "sum"],
     coach:
       "Ask for a pairwise comparison using the original ballots and explain why it agrees with the runoff.",
     targets: ["initial", "final"],
@@ -134,20 +198,29 @@ export const decisions: DiscreteTask[] = [
   },
   {
     id: "fd-pivotal",
+    reasonGoal:
+      "Explain why a member with votes can have no opportunity to change a result.",
+    secondWatch:
+      "Reaching the quota exactly is a win. If a group already reaches it without the member, skip that group.",
     skill: "voting-power",
     benchmark: "LT.3.3",
     title: "When does a vote change the outcome?",
-    goal: "Count voter groups where one member changes a loss into a win.",
+    goal: "Count the groups that can win only with a particular member’s help.",
     opening:
-      "A coalition is a group voting together. Each member brings a weight, or number of votes. A member is pivotal when removing that member changes a win to a loss.",
+      "A coalition is a group voting together. Each member brings a fixed number of votes, called a weight. The quota is the least total needed to win. A member is pivotal in a winning coalition if removing that member makes its total fall below the quota.",
+    headline: "Which groups change from losing to winning?",
+    bridge:
+      "Suppose the quota is 6 and you control 3 votes. Joining the chair’s 4 votes brings the total to 7 and changes a loss to a win. Joining the treasurer’s 2 votes gives only 5. You cannot win alone, and the chair and treasurer together already have 6. You are pivotal only alongside the chair alone.",
     method: [
-      "List every group of the other voters, including the empty group. Add the weights in each group.",
-      "Count a group only if it falls short alone and reaches the required weight with the member.",
+      "Set aside the chosen member. List the empty group, each other member alone and the two together. This covers every possibility for three voters.",
+      "Write each group’s total twice, first without the chosen member and then with that member’s full weight added.",
+      "Count a row only if the first total falls short and the second reaches or exceeds the quota. Reversing the comparison shows why removing the member defeats the proposal.",
     ],
     watch:
-      "Groups with the same weight can have different members. Count each group separately.",
+      "Keep separate rows for groups with different members even when their weights match. Each group can give a separate opportunity to change the result.",
     principle:
-      "A voter’s raw Banzhaf count is the number of coalitions in which that voter is pivotal. A dummy voter has count zero, even if the voter has positive weight.",
+      "Let $s$ be the weight of a group excluding the chosen member, $w$ that member’s weight and $q$ the quota. The test $s<q\\le s+w$ means the group loses alone and wins with the member. The number of qualifying groups is the member’s raw Banzhaf count. A member with count zero is called a dummy voter.",
+    terms: ["sum"],
     coach:
       "In a shareholder vote, shares determine weights. Ask why representing a larger investment can leave a smaller shareholder with no power.",
     targets: ["chair", "delegate"],
@@ -160,33 +233,48 @@ export const decisions: DiscreteTask[] = [
         v = delegate ? a : c;
       const groups = [0, b, v, b + v],
         won = groups.filter((g) => g < q && g + w >= q);
+      const labels = votingGroups(
+        "the treasurer",
+        delegate ? "the chair" : "the delegate",
+      );
       return {
         walkthrough: walk.pivotal(groups, w, q, delegate),
         prompt: `A council needs at least ${q} votes. The chair controls ${a}, the treasurer ${b} and the delegate ${c}. Each votes as a block. In how many winning coalitions is the ${delegate ? "delegate" : "chair"} pivotal, meaning removal would defeat the proposal?`,
         answer: won.length,
         hint: `Set aside the ${delegate ? "delegate’s" : "chair’s"} ${w} ${w === 1 ? "vote" : "votes"}. Which groups of the other two fall short of ${q}?`,
         explanation: [
-          `Without that member the four groups have weights ${groups.join(", ")}. Each group must start below ${q}.`,
-          `Adding ${w} must bring it to at least ${q}. ${won.length ? (won.length === 1 ? "The qualifying starting weight is " : "The qualifying starting weights are ") + won.join(", ") + "." : "No group qualifies."} The count is ${won.length}.`,
+          `Add the ${delegate ? "delegate" : "chair"}’s ${w} ${w === 1 ? "vote" : "votes"} to each possible group. Check whether the total reaches ${q} from below.`,
+          ...groups.map((g, i) => compareVotes(labels[i]!, g, w, q)),
+          `Only a change from losing to winning makes the ${delegate ? "delegate" : "chair"} pivotal. The count is ${won.length}.`,
         ],
       };
     },
   },
   {
     id: "fd-coalitions",
+    reasonGoal:
+      "Explain why a group can block every winning vote yet lack enough votes to win alone.",
+    secondWatch:
+      "A group must contribute all its votes together. When division leaves a remainder, include one more group and check the new total.",
     skill: "voting-power",
     benchmark: "LT.3.1",
     title: "Coalitions and vetoes",
-    goal: "Find how many small groups must join a large voter and whether they can win alone.",
+    goal: "Find how many voting groups must join forces and whether one group can block every win.",
     opening:
-      "A vote can have a threshold, the least weight needed to pass. A voter has veto power when every winning group must include that voter.",
+      "A coalition is a group that votes together. A quota is the fewest votes needed to pass a motion. When a group votes as a block, it contributes all its votes or none. A group has veto power if no coalition can win without it.",
+    headline: "Why a fraction of a group cannot help",
+    bridge:
+      "A large group has 7 votes and four smaller groups have 3 each. The quota is 14. The large group needs $14-7=7$ more votes. Dividing 7 by 3 gives 2 with 1 vote left to cover. Round up to 3 groups. Two partners give $7+6=13$, while three give $7+9=16$. Three partners are necessary. Without the large group the others have only $4\\times3=12$ votes. They fall short by $14-12=2$, so the large group has a veto.",
     method: [
-      "Subtract the large voter’s weight from the required total. Divide the shortage by one smaller group’s weight.",
-      "Round up because a group votes together. To test a veto, compare all the smaller groups together with the threshold.",
+      "With the first group included, subtract its votes from the quota. Divide this gap by the weight of one partner.",
+      "If there is a remainder, add one more whole partner. Check that one fewer partner would fall short.",
+      "To test a veto, leave out the first group. Multiply the number of remaining groups by their common weight. Report the gap below the quota, or zero if they reach it.",
     ],
-    watch: "A veto does not necessarily let a voter pass a proposal alone.",
+    watch:
+      "A veto means the group can prevent a win. It need not be able to pass the motion alone. Compare the combined votes of everyone else with the quota.",
     principle:
-      "With nonnegative weights, a voter has veto power exactly when the combined weight of all other voters falls short of the threshold.",
+      "Suppose the quota is $q$ and the first group has $a$ votes, fewer than $q$. Each partner contributes $v$ positive votes. Divide $q-a$ by $v$ and round up to the next integer if needed. This minimum is feasible only if enough partners exist. With nonnegative weights, veto power is equivalent to all other votes together falling below the quota.",
+    terms: ["division", "remainder"],
     coach:
       "Ask for one threshold that gives the large voter a veto and one that removes it.",
     targets: ["partners", "shortfall"],
@@ -215,20 +303,29 @@ export const decisions: DiscreteTask[] = [
   },
   {
     id: "fd-inheritance",
+    reasonGoal:
+      "Explain why each dollar transferred reduces the difference between the two shares by two dollars.",
+    secondWatch:
+      "Pay from the more valuable share to the less valuable one. The payer’s value should decrease as the recipient’s increases.",
     skill: "allocation-bounds",
     benchmark: "LT.3.4",
     title: "Balancing an inheritance",
-    goal: "Equalize two shares with a cash transfer when goods cannot be split.",
+    goal: "Find a payment that makes two shares equal when the objects themselves stay whole.",
     opening:
-      "Two people agree on the value of each item. If one receives more than half the total, that person can pay the excess to the other.",
+      "Suppose two people agree on the values of two objects and each is entitled to half the total. One person keeps each object. A cash payment can balance the shares. Net value means the value kept after adding money received or subtracting money paid.",
+    headline: "Each dollar closes the gap twice",
+    bridge:
+      "One heir keeps an item worth 90 dollars and the other an item worth 50 dollars. The gap is $90-50=40$ dollars. A payment of 1 dollar reduces the first share by 1 and increases the second by 1. So each dollar closes 2 dollars of the gap. Transferring $40\\div2=20$ dollars gives $90-20=50+20=70$ dollars each.",
     method: [
-      "Add both values and divide by two to find a fair net share.",
-      "Subtract the fair share from the larger value. Transfer that much cash and check both net shares.",
+      "Add the agreed values and divide by 2. This gives the target value for each person.",
+      "Subtract the target from the higher value. The holder of that item pays the difference to the other person.",
+      "Add the payment to the lower value. Check that it reaches the same target, then report either the payment or the net share as requested.",
     ],
     watch:
-      "Paying the full difference reverses the inequality. A transfer changes both shares at once.",
+      "Transferring the entire gap just exchanges the two unequal values. Check the payer’s remaining value and the recipient’s new value separately.",
     principle:
-      "Under a common valuation and equal entitlements, transferring half the difference equalizes two shares. Different personal valuations require separate fairness checks.",
+      "Let $b$ be the larger value and $s$ the smaller. With shared valuations and equal rights, each net share is $\\frac{b+s}{2}$ and the payment is $\\frac{b-s}{2}$. The payment moves value between heirs, leaving the total unchanged. Different valuations require a separate fairness check.",
+    terms: ["equal-parts", "difference-subtract"],
     coach:
       "Ask what changes if one heir values a bicycle more than the other does.",
     targets: ["cash", "net"],
@@ -252,20 +349,29 @@ export const decisions: DiscreteTask[] = [
   },
   {
     id: "fd-payroll-cap",
+    reasonGoal:
+      "Show why increasing every offer by one unit would exceed the spending limit.",
+    secondWatch:
+      "Money already promised cannot fund new offers. Add the old commitments, new offers and unused money to check the original cap.",
     skill: "allocation-bounds",
     benchmark: "LT.3.4",
     title: "Sharing a fixed payroll",
-    goal: "Divide a remaining budget into equal whole amounts without exceeding a cap.",
+    goal: "Find the largest equal whole payments that fit a fixed budget and the amount left over.",
     opening:
-      "A salary cap limits the total payroll. Existing salaries use part of the cap. Equal new offers must fit inside the rest.",
+      "A cap is an upper limit on total spending. Subtract any money already promised before dividing the amount available for new offers. Each offer must use a whole number of the stated units. Any amount too small for one more unit per person stays unused.",
+    headline: "Why the last few units stay unused",
+    bridge:
+      "A club can spend 31 million dollars and has promised 12 million. That leaves $31-12=19$ million for four players. The division $19=4\\times4+3$ gives each player 4 million and leaves 3 million. Increasing every offer by 1 million would cost 4 million more. That is one million beyond the cap.",
     method: [
-      "Subtract the committed payroll first. Divide the available amount among the new players.",
-      "Keep the whole units that fit. Multiply back and subtract to check how much space remains.",
+      "Subtract the existing commitment from the cap. Keep this available amount separate from the full budget.",
+      "Divide by the number of new players. Keep the whole part of the result because a larger whole offer would exceed the available amount.",
+      "Multiply the offer by the number of players and subtract from the available amount. If the remainder could give everyone another unit, increase the offer.",
     ],
     watch:
-      "If the next whole amount would exceed the cap, keep the lower offer even when the fraction is large.",
+      "Keep all figures in millions. Check which number is requested, the amount for one player or the amount left in the budget.",
     principle:
-      "For equal whole offers, the largest offer is the quotient in division with remainder. The unused amount is smaller than the number of recipients.",
+      "For an available amount $B$ in whole units and $n$ players, division gives $B=nq+r$. The quotient $q$ is the whole offer per player and the remainder $r$ is unused. The condition $0\\le r<n$ means the remainder is nonnegative and too small to raise every offer by one unit.",
+    terms: ["quotient", "remainder", "division"],
     coach:
       "Try raising each offer by one unit. Ask why the new payroll breaks the cap.",
     targets: ["offer", "unused"],
@@ -290,20 +396,29 @@ export const decisions: DiscreteTask[] = [
 
   {
     id: "fd-power-share",
+    reasonGoal:
+      "Explain why a person’s share of voting power can differ from their share of the votes.",
+    secondWatch:
+      "Use the total number of swings across all voters as the divisor. Dividing by the number of shares measures a different quantity.",
     skill: "voting-power",
     benchmark: "LT.3.3",
     title: "A shareholder’s share of voting power",
-    goal: "Measure how often a shareholder can change the outcome compared with the others.",
+    goal: "Measure a person’s share of all the opportunities to change a vote.",
     opening:
-      "Each shareholder votes all their shares together. A shareholder can change the outcome when removing that person from a winning group makes it lose. Count each such swing for each person.",
+      "Each share gives its holder one vote. A coalition is a group that votes together. It wins when its votes reach the minimum required, called the quota. Count a swing for a person each time removing that person turns a win into a loss.",
+    headline: "Positive votes with no influence",
+    bridge:
+      "Lee holds 5 shares, Jo holds 4 and Sam holds 1. The quota is 8. Sam alone loses. Adding Sam to Lee gives 6, and joining Jo gives 5. Lee and Jo together have 9 and already win. Sam has zero swings. Both Lee and Jo are needed in each winning group, with Sam or without. Each has $2\\div4=0.5$, or 50 percent of all swings.",
     method: [
-      "Set one shareholder aside. Find every group of the other two that loses alone but wins with that shareholder.",
-      "Repeat for each shareholder. Divide the chosen person’s swing count by the sum of all swing counts and convert to a percent.",
+      "Set one person aside. List the possible groups of the others, including the empty group. Record each total before and after the person joins.",
+      "Count a swing when the original total falls below the quota and the new total reaches it. Repeat the same test for every person.",
+      "Add all swing counts. Divide the requested count by that total and multiply by 100. The percentages across all voters should sum to 100.",
     ],
     watch:
-      "The denominator counts swings across all shareholders. A single winning group can give more than one person a swing.",
+      "Count every person whose removal changes the result. One coalition can give a swing to several people. The total number of swings can exceed the number of winning groups.",
     principle:
-      "The normalized Banzhaf index is a voter’s share of all swings. A voter with no swings is a dummy voter. This index measures potential influence under the rule, without predicting voting behavior.",
+      "The normalized Banzhaf index is a person’s share of all swings. If the person has $s$ swings out of a positive total $T$, the percent is $100\\times\\frac{s}{T}$. A person with zero swings is a dummy voter. This measures potential influence under a rule, without predicting how anyone votes.",
+    terms: ["percent", "part-to-whole-ratio"],
     coach:
       "Ask why giving shareholders votes in proportion to their investment might still leave one of them unable to affect any decision.",
     targets: ["largest-share", "smallest-share"],
@@ -317,12 +432,13 @@ export const decisions: DiscreteTask[] = [
         : r(high + low + 1, high + mid);
       const weights = [high, mid, low],
         names = ["Lee", "Jo", "Sam"];
-      const tally = weights.map((w, i) => {
+      const startingWeights = weights.map((_, i) => {
         const other = weights.filter((_, j) => j !== i);
-        return [0, ...other, sum(other)].filter(
-          (v) => v < quota && v + w >= quota,
-        );
+        return [0, ...other, sum(other)];
       });
+      const tally = startingWeights.map((starts, i) =>
+        starts.filter((v) => v < quota && v + weights[i]! >= quota),
+      );
       const swings = tally.map((group) => group.length),
         total = sum(swings),
         who = smallest ? 2 : 0;
@@ -334,11 +450,14 @@ export const decisions: DiscreteTask[] = [
         hint: `Set ${names[who]}’s ${weights[who]} votes aside. Which groups of ${smallest ? "Lee and Jo" : "Jo and Sam"} fall short of ${quota} but reach it with ${names[who]}? Repeat for each person.`,
         explanation: [
           `A group of the other two gives a swing when its votes fall below ${quota} but adding the person reaches ${quota}. Check the empty group, either person alone and both together.`,
-          ...tally.map((group, i) =>
-            group.length
-              ? `For ${names[i]}, the starting ${group.length === 1 ? "total is" : "totals are"} ${group.join(", ")} before adding ${weights[i]} votes. This gives ${group.length} ${group.length === 1 ? "swing" : "swings"}.`
-              : `For ${names[i]}, no group changes outcome. This shareholder has zero swings despite owning ${weights[i]} shares.`,
-          ),
+          ...startingWeights.map((starts, i) => {
+            const others = names.filter((_, j) => j !== i);
+            const labels = votingGroups(others[0]!, others[1]!);
+            const changes = starts.map((v, j) =>
+              compareVotes(labels[j]!, v, weights[i]!, quota),
+            );
+            return `Add ${names[i]}’s ${weights[i]} votes. ${changes.join(" ")} That gives ${names[i]} ${swings[i]} ${swings[i] === 1 ? "swing" : "swings"}.`;
+          }),
           `There are $${swings.join("+")}=${total}$ swings. The share for ${names[who]} is $100\\times ${swings[who]}/${total}=${answer}$ percent.`,
         ],
       };

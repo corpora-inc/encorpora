@@ -667,18 +667,18 @@ export function circuit(n: number, all: boolean) {
     },
     ...pts.map((p) => dot(p, 6, "paper", "ink")),
   ];
-  return drawing("Visiting stops and using trails", parts, [
+  return drawing("Visiting stops and using links", parts, [
     step(
-      `Around the rim, leave each stop once. Returning to the start uses ${n} trails.`,
+      `Around the rim, leave each stop once. Returning to the start uses ${n} links.`,
       act.trace("tour"),
     ),
     step(
-      `Including the inside links, each of ${n} stops has ${n - 1} neighbors. Count each trail just once to get ${count}.`,
+      `Including the inside links, each of ${n} stops has ${n - 1} neighbors. Count each link just once to get ${count}.`,
       act.appear("edges"),
     ),
     step(
       all
-        ? `Use all ${count} trails. Every stop has even degree, so a closed tour exists.`
+        ? `Use all ${count} links. Every stop has even degree, so a closed tour exists.`
         : `The question asks for stops. The ${n} outer links suffice.`,
       act.highlight(all ? "edges" : "tour"),
     ),

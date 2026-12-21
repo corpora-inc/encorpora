@@ -128,9 +128,10 @@ def solve(p):
         return len(pairs) - (present if "more links" in text else 0)
     if tid == "fd-circuit":
         (n,) = numbers
-        if "every trail exactly once" in text:
+        if re.search(r"every (?:link|trail) exactly once", text):
             assert n % 2 == 1
             return sum(1 for _ in combinations(range(n), 2))
+        assert "visit each stop exactly once" in text
         return len(set(range(n)))
     if tid == "fd-color-ring":
         (n,) = numbers

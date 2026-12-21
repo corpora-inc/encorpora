@@ -1,3 +1,4 @@
+import { discreteSenses } from "../content/discrete-glossary";
 import { forest } from "../math/discrete-forest";
 import { chainLesson } from "../content/chain-lesson-kit";
 import { chainFamily, dispatch, numberSurface } from "../math/chain-kit";
@@ -42,6 +43,7 @@ const templates: TemplateMetadata[] = tasks.map((t) => ({
   id: t.id,
   title: t.title,
   description: t.goal,
+  glossarySenses: discreteSenses(t.id),
   version: 1,
   gradeBand:
     t.skill === "paired-records"
@@ -101,16 +103,23 @@ export const family = {
       return lo + (state % (hi - lo + 1));
     }, false);
     return chainLesson({
+      senses: discreteSenses(t.id),
       id: t.id,
       title: t.title,
       templateIds: [t.id],
       summary: t.opening,
-      objectives: [t.goal],
-      openingTitle: t.title,
-      opening: [t.opening],
+      objectives: [t.goal, t.reasonGoal],
+      openingTitle: t.headline,
+      opening: [t.bridge],
       example: {
         prompt: example.prompt,
-        ...(example.figure ? { figure: example.figure } : {}),
+        // Retain the original ballot, truth table or set diagram when it
+        // supplies the givens. The interactive lesson plays the worked steps.
+        ...(example.figure
+          ? { figure: example.figure }
+          : example.walkthrough
+            ? { figure: { kind: "scene" as const, scene: example.walkthrough } }
+            : {}),
         steps: example.explanation,
         answer: String(example.answer),
       },
@@ -118,14 +127,21 @@ export const family = {
       method: t.method,
       formalTitle: "The general rule",
       formal: [t.principle],
-      pitfalls: [t.watch],
+      pitfalls: [t.watch, t.secondWatch],
       parentGuide: t.coach,
     });
   }),
   methods: Object.fromEntries(
     tasks.map((t) => [
       t.id,
-      { goal: t.goal, intuition: t.opening, method: t.method, watch: t.watch },
+      {
+        senses: discreteSenses(t.id),
+        goal: t.goal,
+        intuition: [t.opening, t.bridge].join("\n\n"),
+        terms: t.terms,
+        method: t.method,
+        watch: t.watch,
+      },
     ]),
   ),
   principles: Object.fromEntries(tasks.map((t) => [t.id, t.principle])),

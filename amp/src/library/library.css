@@ -2063,3 +2063,47 @@ ol.library-parts strong {
   margin-top: var(--space-1);
   font-size: var(--text-dense);
 }
+
+/* Keep a lesson's question, picture and calculation together on paper.
+   Long examples may span pages, with breaks between steps. */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body.library:has(.library-lesson) {
+    background: white;
+  }
+  .library:has(.library-lesson)
+    :is(
+      .library-header nav,
+      .library-footer nav,
+      .library-crumbs,
+      .library-toc
+    ) {
+    display: none;
+  }
+  .library .problem-lesson {
+    display: block;
+    --lesson-leading: 1.45;
+    --lesson-block-gap: 8pt;
+    --lesson-step-gap: 5pt;
+    font-size: 11pt;
+  }
+  .library .problem-lesson > * + * {
+    margin-block-start: 12pt;
+  }
+  .library .problem-lesson .lesson-goal {
+    font-size: 11pt;
+  }
+  .library .library-main :is(h2, h3, h4, .lesson-example-prompt) {
+    break-after: avoid;
+  }
+  .library
+    .problem-lesson
+    :is(.lesson-example, .lesson-principle, .lesson-watch, .figure, li) {
+    break-inside: avoid;
+  }
+  .library .lesson-example-answer {
+    break-before: avoid;
+  }
+}

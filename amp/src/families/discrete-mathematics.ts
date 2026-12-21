@@ -1,24 +1,13 @@
+import { discreteSenses } from "../content/discrete-glossary";
 import type { ContentFamily } from "./registry/types";
 import {
-  discreteNotation,
   discreteExample,
   generate,
   templates,
 } from "../math/discrete-mathematics-practice";
 import { chainLesson } from "../content/chain-lesson-kit";
 import entries from "../content/discrete-mathematics.json";
-import book from "../../books/course-library/discrete.json";
-
-const lessons = book.semesters
-  .flatMap((s) => s.units.flatMap((u) => u.lessons))
-  .map((l) => {
-    const meta = entries[l.title as keyof typeof entries];
-    return {
-      ...meta,
-      idea: discreteNotation(l.idea),
-      bookTitle: l.title,
-    };
-  });
+const lessons = Object.values(entries);
 const known: Record<string, string> = {
   "dm-ranked-roles": "probability.permutations",
   "dm-committee-count": "probability.combinations",
@@ -29,33 +18,42 @@ export const family = {
   lessons: lessons.map((l) => {
     const p = discreteExample(l.id);
     return chainLesson({
+      senses: discreteSenses(l.id),
       id: l.id,
       title: l.title,
       summary: l.opening,
       templateIds: [l.id],
-      objectives: [l.goal],
-      openingTitle: l.bookTitle,
-      opening: [l.opening],
+      objectives: [l.goal, l.reasonGoal],
+      openingTitle: l.headline,
+      opening: [l.bridge],
       example: {
         prompt: p.prompt,
+        figure: { kind: "scene", scene: p.walkthrough },
         steps: p.explanation,
         answer: p.answer,
       },
       methodTitle: "How to solve it",
       method: l.method,
       formalTitle: "The general rule",
-      formal: [l.idea],
-      pitfalls: [l.watch],
+      formal: [l.principle],
+      pitfalls: [l.watch, l.secondWatch],
       parentGuide: l.coach,
     });
   }),
   methods: Object.fromEntries(
     lessons.map((l) => [
       l.id,
-      { goal: l.goal, intuition: l.opening, method: l.method, watch: l.watch },
+      {
+        senses: discreteSenses(l.id),
+        goal: l.goal,
+        intuition: [l.opening, l.bridge].join("\n\n"),
+        terms: l.terms,
+        method: l.method,
+        watch: l.watch,
+      },
     ]),
   ),
-  principles: Object.fromEntries(lessons.map((l) => [l.id, l.idea])),
+  principles: Object.fromEntries(lessons.map((l) => [l.id, l.principle])),
   facetMappings: templates.map((t) => ({
     templateId: t.id,
     facetId: t.skillId + ".core",

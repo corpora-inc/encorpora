@@ -17,20 +17,29 @@ function permutation(r: Random, n: number, start: number) {
 export const sets: DiscreteTask[] = [
   {
     id: "fd-subset-witness",
+    reasonGoal:
+      "Explain why equal counts alone cannot show that two sets have the same members.",
+    secondWatch:
+      "Repeated entries can inflate a count. Cross out duplicate copies before comparing sizes.",
     skill: "finite-sets",
     benchmark: "LT.5.1",
     title: "Comparing two finite sets",
-    goal: "Find an exception to containment or trim a larger set to match a smaller one.",
+    goal: "Decide whether one collection fits inside another and identify any unmatched members.",
     opening:
-      "A set is a collection of distinct objects. Two finite sets are equivalent when they have the same size. They are equal when their members match.",
+      "A set is a collection of distinct objects called members. Braces enclose the members, so $\\{2,5\\}$ contains 2 and 5. Order and repeated listings make no difference. Finite sets have a limited number of members. Two finite sets of the same size are called equivalent in size. One set is a subset of another when every member of the first belongs to the second.",
+    headline: "What a count can miss",
+    bridge:
+      "The sets $\\{2,5\\}$ and $\\{5,8\\}$ each have two members. The first contains 2 and the second does not. That one exception, called a counterexample, settles the question. Try $\\{2,5,8\\}$ as the second set instead. Both numbers match, and deleting just 8 makes the sets equal.",
     method: [
-      "Match each member of the first set to the same number in the second. One missing number rules out containment.",
-      "If every member matches, count the extras in the larger set. Removing those preserves all the matches.",
+      "List each distinct member of $A$ once. Find that same value in $B$ and mark the match.",
+      "If a member of $A$ has no match, give that value as evidence that containment fails.",
+      "If all match, keep the marked members in $B$. Count the unmarked ones to find how many to remove.",
     ],
     watch:
-      "Check membership even when both lists have the same length. A different order alone changes nothing.",
+      "An extra member in the second set is allowed. To disprove containment, find a number in the first set that the second lacks.",
     principle:
-      "A set is a subset of another when every member of the first belongs to the second. Equivalent finite sets with one contained in the other must be equal.",
+      "Write $A\\subseteq B$ to say that every member of $A$ belongs to $B$. The bars in $|A|$ count its members. For finite sets, meaning sets with a limited number of members, containment leaves exactly $|B|-|A|$ extras in $B$. Equal size plus containment forces equality.",
+    terms: ["counterexample"],
     coach:
       "Reorder the second list. Ask which statements about the two sets changed and why.",
     targets: ["witness", "trim"],
@@ -69,20 +78,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-power-set",
+    reasonGoal:
+      "Explain why adding one optional member doubles the number of possible selections.",
+    secondWatch:
+      "A required member has only one choice. Put it in every selection before counting the free choices.",
     skill: "finite-sets",
     benchmark: "LT.5.1",
     title: "Building a power set",
-    goal: "Recover a missing subset or count subsets under a membership condition.",
+    goal: "Find a missing selection or count all selections that include a required member.",
     opening:
-      "For each object you can keep it or leave it out. Every collection you can make this way is a subset. The set of all these subsets is called the power set.",
+      "A set is a collection of distinct objects. Any selection of its members is a subset. You can keep none, a few or all. The power set is the collection of all these selections, each listed once.",
+    headline: "Why one more choice doubles the list",
+    bridge:
+      "From $\\{2,5\\}$ you can form the empty set $\\varnothing$ containing nothing, the one-member sets $\\{2\\}$ and $\\{5\\}$, and the full set $\\{2,5\\}$. Add 7 to the original set. Keep the four old subsets and copy each with 7 added. Those four copies are exactly the subsets containing 7. Two free choices give $2^2=2\\times2=4$. The raised number tells how many factors of 2 to multiply.",
     method: [
-      "Start with the empty set. For each new member, keep the old list and copy it with that member added.",
-      "If a member must appear, put it into every collection. Only the other members double the number of choices.",
+      "To check a list, group the selections by size. This keeps a missing pair from getting lost among longer lists.",
+      "For three members, omit each member in turn to produce all three pairs. Compare those pairs with the proposed list.",
+      "If a member is required, put it in first. Double the count once for each remaining member because you can include it or leave it out.",
     ],
     watch:
-      "Include the empty set and the full set when listing every subset. Rearranging a subset does not create a new one.",
+      "Rearranging the same members gives the same subset. Sort each selection and check that the empty set and the full set both appear.",
     principle:
-      "A set of $n$ members has $2^n$ subsets because each of the $n$ membership decisions has two possibilities.",
+      "For $n$ distinct members, there are $2^n$ subsets. The exponent counts the decisions, each with two choices. If one specified member must appear, only $n-1$ decisions are free, giving $2^{n-1}$ subsets. With zero free choices, $2^0=1$.",
+    terms: ["multiplication"],
     coach:
       "Ask for the smaller list before adding the final object. Match each old subset with its new partner.",
     targets: ["missing", "required"],
@@ -96,8 +114,9 @@ export const sets: DiscreteTask[] = [
           answer: 2 ** (n - 1),
           hint: `Put ${label} into every subset. Which of the ${n} membership decisions are still open?`,
           explanation: [
-            `Fixing ${label} leaves $${n}-1=${n - 1}$ free choices.`,
-            `Each free choice doubles the count, giving $2^{${n - 1}}=${2 ** (n - 1)}$ subsets.`,
+            `Start with ${roster([label])}. The required member is already in place, leaving $${n}-1=${n - 1}$ free choices.`,
+            `Consider ${label === 1 ? 2 : 1} next. Keep the original subset and make a copy with this number added. The two subsets differ in exactly that number.`,
+            `Every remaining number also doubles the list. The copies contain the new number and the originals omit it, so none is counted twice. Altogether there are $2^{${n - 1}}=${2 ** (n - 1)}$ subsets.`,
           ],
         };
       }
@@ -119,28 +138,38 @@ export const sets: DiscreteTask[] = [
         answer: Number(missing.join("")),
         hint: `Group the subsets of ${roster(a)} by size. Check which pairs appear in the list.`,
         explanation: [
-          `The empty set, all three singletons and the full set appear. The pairs should be ${pairs.map(roster).join(", ")}.`,
-          `Only ${roster(missing)} is missing. Enter ${missing.join("")} to give its members in increasing order.`,
+          "The list contains the empty set, all three one-member sets and the full set. The missing subset must have two members.",
+          `Each pair leaves out one number. ${a.map((v, i) => `Omitting ${v} gives ${roster(pairs[i]!)}.`).join(" ")}`,
+          `The pair that leaves out ${a[k]} is absent. Its members are ${roster(missing)}, so enter ${missing.join("")} in increasing digit order.`,
         ],
       };
     },
   },
   {
     id: "fd-relation-repair",
+    reasonGoal:
+      "Explain why a complete pairing lets you start on either side and find a unique partner.",
+    secondWatch:
+      "The question asks for the output of the repaired pair. Read the second entry even if the missing input was easier to spot.",
     skill: "set-relations",
     benchmark: "LT.5.2",
     title: "Making a one-to-one pairing",
-    goal: "Repair a list of input and output pairs so every label on each side occurs exactly once.",
+    goal: "Find the pair to add or remove so every item on each side has exactly one partner.",
     opening:
-      "An ordered pair lists an input first and an output second. A collection of pairs is a relation. It is a function when each allowed input has exactly one output.",
+      "Imagine giving each student a different locker and using every locker. An ordered pair records the student first and locker second. For instance, $(2,8)$ assigns student 2 to locker 8. A list of pairings is called a relation. A perfect match using every item on each side exactly once is called a bijection.",
+    headline: "Find the crossing of two errors",
+    bridge:
+      "Students 1 and 2 need lockers 7 and 8. With only $(1,8)$ listed, student 2 and locker 7 are both unused. An arrow from student to locker gives $1\\to8$ and $2\\to7$. Add $(2,7)$. Suppose someone also lists $(1,7)$. Student 1 and locker 7 now appear twice. Removing $(1,7)$ fixes both counts together.",
     method: [
-      "Read down the first entries. Mark a missing input or an input used twice.",
-      "Check the second entries separately. To use every output once, repair the pair that resolves both problems.",
+      "Write the allowed inputs and outputs in separate columns. Tally the first and second entries of each pair in their own columns.",
+      "For a missing pair, match the unused input to the unused output. For an extra pair, find the pair whose two tallies are both 2.",
+      "Check that every tally becomes 1 after the repair. Report the second entry when asked for the output.",
     ],
     watch:
-      "A repeated output alone can occur in a function. It prevents the pairing from being one-to-one.",
+      "A repeated input alone leaves two possible deletions. Check which of those pairs also uses the repeated output.",
     principle:
-      "A bijection is a function in which every allowed output is hit exactly once. Reversing all its pairs gives a function in the opposite direction.",
+      "A function assigns exactly one output to each allowed input. A bijection is a function that also uses each allowed output exactly once. Here both lists have the same finite size, so a complete pairing is possible.",
+    terms: ["input", "output", "function"],
     coach:
       "Ask why removing the other pair with the repeated input would leave an unused output.",
     targets: ["supply", "delete"],
@@ -163,7 +192,13 @@ export const sets: DiscreteTask[] = [
         answer: ans,
         hint: `Tally the outputs from ${lo} to ${lo + 3} separately from the inputs. Which output appears ${del ? "twice" : "zero times"}?`,
         explanation: [
-          `Input ${i + 1} ${del ? "appears twice" : "is missing"}. Output ${ans} ${del ? "also appears twice" : "is the only unused output"}.`,
+          del
+            ? `Input ${i + 1} goes to both ${y[i]} and ${ans}. Output ${ans} also belongs to input ${j + 1}. The pair ${pair(i + 1, ans)} accounts for both repetitions.`
+            : `The listed inputs are ${run(4)
+                .filter((v) => v !== i + 1)
+                .join(
+                  ", ",
+                )}, leaving ${i + 1} unused. The outputs ${y.filter((_, index) => index !== i).join(", ")} leave only ${ans} unused.`,
           `${del ? "Remove" : "Add"} ${pair(i + 1, ans)}. This uses each input and output once. The requested output is ${ans}.`,
         ],
       };
@@ -171,20 +206,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-inverse-image",
+    reasonGoal:
+      "Decide whether reversing a function will give exactly one result for every starting value.",
+    secondWatch:
+      "A listed pair already has a direction. Find the new input in the second position of the original pair.",
     skill: "set-relations",
     benchmark: "LT.5.2",
     title: "Reversing ordered pairs",
-    goal: "Trace a given output back to every input that produces it.",
+    goal: "Reverse a list of pairings and find every result for a chosen input.",
     opening:
-      "An ordered pair puts the input first. Swapping the two entries in every pair gives the inverse relation. One original output can lead back to several inputs.",
+      "An input is a starting value and its output is the result. A function gives one output per input. A relation is any set of ordered pairs, each with the input first and the output second. Swapping the two entries of every pair gives the inverse relation, a record of where each result came from.",
+    headline: "Two routes to the same result",
+    bridge:
+      "The pairs $(2,9)$ and $(5,9)$ send two inputs to 9. Read the arrows backward. The arrows $2\\to9$ and $5\\to9$ become $9\\to2$ and $9\\to5$. Starting at 9 now gives two answers, with sum $2+5=7$. If the second original pair were $(5,8)$, the only way back from 9 would be 2.",
     method: [
-      "Read each pair from right to left and keep those starting at the requested value after reversal.",
-      "Collect all matching inputs. Check whether the reversed pairs give each new input exactly one output.",
+      "Find the requested number in the second position of each original pair. These are the pairs that start there after reversal.",
+      "Copy their first entries into a list. They become the outputs of the reversed pairs.",
+      "Give the single output or add all the listed outputs, as requested. Check each by sending it forward through the original rule.",
     ],
     watch:
-      "Reverse each pair separately. Reversing the order of the list leaves the pairs unchanged.",
+      "A shared output is allowed in the original function. After reversal it becomes an input with several outputs, so keep every match.",
     principle:
-      "Every relation can be reversed. The inverse of a function is a function on the entire original output set exactly when the original function is a bijection.",
+      "If $(a,b)$ belongs to a relation, $(b,a)$ belongs to its inverse. On the outputs actually reached, the inverse of a function is a function exactly when different inputs always give different outputs. For an inverse function on the whole set of allowed outputs, every allowed output must also be reached exactly once.",
+    terms: ["input", "output", "function", "inverse-function"],
     coach:
       "Ask the learner to draw each pair as an arrow. Which arrows start together when reversed?",
     targets: ["unique", "shared"],
@@ -201,7 +245,7 @@ export const sets: DiscreteTask[] = [
         answer: total(matches),
         hint: `Locate ${to} in the second position of each original pair. Which first entries accompany it?`,
         explanation: [
-          `Reversing the pairs that end at ${to} gives ${matches.map((a) => pair(to, a)).join(" and ")}.`,
+          `Look for ${to} in the second position. ${matches.map((a) => `The pair ${pair(a, to)} reverses to ${pair(to, a)}.`).join(" ")}`,
           shared
             ? `The inverse fails the function test because one input has two outputs. Their sum is $${matches.join("+")}=${total(matches)}$.`
             : `Every original output is distinct, so the inverse on those values is a function. It sends ${to} to ${matches[0]}.`,
@@ -211,20 +255,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-residue-class",
+    reasonGoal:
+      "Explain why adding a full group preserves the remainder and reaches the next matching number.",
+    secondWatch:
+      "The upper limit is included when it belongs to the group. Stop only when the next step would go past it.",
     skill: "set-equivalence",
     benchmark: "LT.5.3",
     title: "Grouping numbers by remainder",
-    goal: "Find a whole group of integers sharing a remainder, then report its size or last member.",
+    goal: "List numbers that leave the same amount over after division and find the last one or the count.",
     opening:
-      "Dividing 5 and 9 by 4 leaves 1 both times. A rule that groups numbers by the same remainder puts 5 and 9 in one group, called an equivalence class.",
+      "An integer is a whole number or its negative. Dividing 11 into groups of 4 gives two whole groups and 3 left over. The amount left is called the remainder. Adding or removing a full group of 4 leaves that remainder unchanged.",
+    headline: "Count the landing places",
+    bridge:
+      "Among the numbers from 0 through 18, start at the remainder 3. Repeatedly add 4 to get 3, 7, 11 and 15. The next value is $15+4=19$, past the limit. There are four numbers even though it took only three jumps to get from 3 to 15.",
     method: [
-      "Divide the given number by the group spacing. Start at its remainder when the list starts at zero.",
-      "Keep adding the spacing. Stop before leaving the allowed range, then read the last value or count every value.",
+      "Divide the given number by the group size. Start the list at the remainder because it is the smallest nonnegative member.",
+      "Add the group size repeatedly. Stop before the first value greater than the given limit.",
+      "For the largest member, read the last value. For the size of the group, count all entries, including the starting value.",
     ],
     watch:
-      "Count zero if it belongs. The number that names a group need not be its first member.",
+      "If division comes out evenly, the remainder is zero. Include 0 when the allowed numbers start there.",
     principle:
-      "Two integers leave the same remainder upon division by a positive integer precisely when their difference is a multiple of that integer.",
+      "For a positive integer divisor $d$, every nonnegative integer has the form $dq+r$. Here $q$ counts full groups and $0\\le r<d$ means the remainder runs from 0 through $d-1$. Numbers with the same remainder form a residue class. Their differences are integer multiples of $d$.",
+    terms: ["integer", "divisor", "remainder", "multiple"],
     coach:
       "Ask why adding the divisor preserves the remainder and why no intermediate number can join the group.",
     targets: ["size", "last"],
@@ -251,20 +304,28 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-partition-blocks",
+    reasonGoal:
+      "Explain how the same total number of entries can hide both a missing member and a repeated one.",
+    secondWatch:
+      "Two appearances in one list still describe one membership. Count the distinct groups that contain the item.",
     skill: "set-equivalence",
     benchmark: "LT.5.3",
     title: "Dividing a set into disjoint groups",
-    goal: "Repair a proposed grouping by locating a repeated or missing member.",
+    goal: "Check that every item goes into exactly one group.",
     opening:
-      "A partition splits a set into nonempty groups. Every member must be in exactly one group. A missing member breaks coverage, and a repeated member creates overlap.",
+      "A set collects distinct items. A partition divides the set into nonempty groups called blocks. Every item must have a place, and no two blocks may share an item. Groups with no common member are called disjoint.",
+    headline: "Why counting seats is insufficient",
+    bridge:
+      "Place the numbers from 1 through 4 into $\\{1,2\\}$ and $\\{2,4\\}$. Four entries fill four spaces, yet 2 occurs twice and 3 is missing. Replacing the second 2 by 3 produces two disjoint blocks covering all four numbers.",
     method: [
-      "Make a tally for every allowed number, even if it does not appear in the groups.",
-      "Read each group once. Record one mark for each of its members, then look for a blank or a double mark.",
+      "List all required members in order, including both ends of the given interval. Give each member a tally starting at zero.",
+      "Read each group once. Add a mark beside each member in that group so its tally counts how many groups contain it.",
+      "Look for a zero if asked for a gap, or a 2 if asked for an overlap. After a repair, every tally should be 1 and every group should contain something.",
     ],
     watch:
-      "Counting all entries can hide a mistake. An overlap can cancel the count of an omission.",
+      "Check the list of required members as well as the groups. A member with zero appearances will never show up on a list made only from the groups.",
     principle:
-      "A partition covers the original set and has disjoint blocks. Two members are equivalent under the corresponding relation exactly when they share a block.",
+      "A partition of a set consists of nonempty subsets whose union is the whole set and whose pairwise intersections are empty. The union collects all members. An intersection collects shared members. Calling two items equivalent when they share a block groups them consistently.",
     coach:
       "After repairing the groups, ask which other members are equivalent to the repaired member.",
     targets: ["gap", "overlap"],
@@ -294,20 +355,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-set-members",
+    reasonGoal:
+      "Explain how changing the list of allowed numbers can change which numbers belong to neither set.",
+    secondWatch:
+      "The order of a difference matters. For $A\\setminus B$, start with $A$ and remove the members also in $B$.",
     skill: "set-operations",
     benchmark: "LT.5.4",
     title: "Combining and excluding members",
-    goal: "Find the members that survive a rule using both, either or neither set.",
+    goal: "Use two membership tests to choose numbers and add their values.",
     opening:
-      "An intersection keeps members in both sets. A union keeps members in either set, including those in both. A difference keeps members of the first set outside the second.",
+      "A set is a collection of distinct objects. Call the first set $A$ and the second $B$. For each number, check whether it belongs to each set. The answers sort every number into exactly one of four groups. The difference $A\\setminus B$ keeps members of $A$ alone. A raised $c$ means complement, all the allowed numbers outside a set.",
+    headline: "Four ways to sort five numbers",
+    bridge:
+      "Use 1 through 5 as the universe, the complete list of allowed numbers. Let $A=\\{1,2,4\\}$ and $B=\\{2,3\\}$. The intersection $A\\cap B$ contains the numbers in both, here just 2. The numbers 1 and 4 belong to $A$ alone, 3 belongs to $B$ alone, and 5 belongs to neither. The union $A\\cup B$ contains the numbers in at least one set. They sum to $1+2+3+4=10$.",
     method: [
-      "Write the full set of allowed values. Mark each one for membership in the first and the second set separately.",
-      "Keep the marks required by the rule. A complement reverses which allowed values are kept. Count each retained value once.",
+      "Write the entire allowed list. Make separate marks for membership in $A$ and in $B$.",
+      "For “both” keep two marks. For “at least one” keep one or two. For “neither” keep zero. For “only $A$” require the first mark alone.",
+      "Write each selected number once, then add. Check that every unselected number fails the requested test.",
     ],
     watch:
-      "Read “or” inclusively unless exactly one is specified. For a difference, check which set comes first.",
+      "Check whether the question asks for a count or a sum. With $A=\\{1,2,4\\}$ and $B=\\{2,3\\}$, the members of $A$ alone are 1 and 4. Their count is 2 and their sum is $1+4=5$.",
     principle:
-      "Membership in $A\\cap B$ means in both. Membership in $A\\cup B$ means in at least one. The difference $A\\setminus B$ means in $A$ and outside $B$. A complement is taken within a specified universe.",
+      "The intersection $A\\cap B$ keeps members of both sets. The union $A\\cup B$ keeps members of either or both. The difference $A\\setminus B$ keeps members of $A$ outside $B$. A complement keeps everything outside a set within the universe. Thus $(A\\cup B)^c$ means neither.",
+    terms: ["union", "intersection", "sum"],
     coach:
       "Ask whether a member of both sets belongs in the union, intersection, difference and complement of the union.",
     targets: ["combine", "exclude"],
@@ -358,20 +428,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-ordered-product",
+    reasonGoal:
+      "Explain why adding the column counts includes every allowed pair exactly once.",
+    secondWatch:
+      "Multiplying the two list sizes counts every possible pair. Cross out the cells that fail the condition before counting.",
     skill: "set-operations",
     benchmark: "LT.5.4",
     title: "Counting ordered pairs in a product",
-    goal: "Build a product of two sets and count the pairs meeting a comparison or a total.",
+    goal: "Count pairs whose first and second entries satisfy a comparison or a limit on their sum.",
     opening:
-      "An ordered pair uses one member of each set in a fixed order. All such pairs form the Cartesian product. For example, $(2,3)$ has first entry 2 and second entry 3.",
+      "An ordered pair $(2,5)$ records 2 first and 5 second. Changing the order gives a different pair. A grid puts each possible first entry in its own column and each possible second entry in its own row. Every cell represents exactly one pair.",
+    headline: "How a limit cuts down the grid",
+    bridge:
+      "Choose the first entry from $\\{1,3\\}$ and the second from $\\{2,4,5\\}$. The Cartesian product is the list of all possible ordered pairs. There are $2\\times3=6$ pairs before any restriction. For a sum of at most 5, a first entry of 1 allows 2 or 4. A first entry of 3 allows only 2. That leaves $2+1=3$ pairs.",
     method: [
-      "Make a row for each possible first entry. Match it with every possible second entry.",
-      "Check the condition in each row. Each pair starts in just one row, so the row counts can be added.",
+      "Write the first choices across the top and the second choices down the side. Fix one column at a time.",
+      "If the first entry must be smaller, keep the larger second entries. If the sum has a limit, subtract the first entry from that limit to find the greatest allowed second entry.",
+      "Add the column counts, including any zeros. No pair occurs twice because it has only one first entry.",
     ],
     watch:
-      "A pair with equal entries belongs to the product when the value occurs in both sets. Check the extra condition separately.",
+      "“At most” allows equality. “Smaller than” excludes equality. Test a pair on the boundary before filling the grid.",
     principle:
-      "The product $A\\times B$ contains every ordered pair $(a,b)$ with $a$ in $A$ and $b$ in $B$. Its size is the product of the set sizes.",
+      "The Cartesian product $A\\times B$ is the set of all pairs $(x,y)$ with $x$ from $A$ and $y$ from $B$. For finite sets its size is $|A|\\times|B|$, where bars count members. With a restriction, add the allowed counts for each first entry instead.",
+    terms: ["multiplication", "sum"],
     coach:
       "Have the learner sketch a grid. Ask what changes if the two sets exchange roles.",
     targets: ["order", "sum"],
@@ -380,41 +459,51 @@ export const sets: DiscreteTask[] = [
         a = run(r(3, 5), lo),
         b = run(r(4, 7), lo + r(0, 1)),
         cap = 2 * lo + r(3, 6);
-      const rows = a.map(
+      const counts = a.map(
         (x) => b.filter((y) => (sum ? x + y <= cap : x < y)).length,
       );
       return {
-        walkthrough: walk.orderedPairs(a, b, cap, sum, rows),
+        walkthrough: walk.orderedPairs(a, b, cap, sum, counts),
         prompt: `Choose the first entry from ${roster(a)} and the second from ${roster(b)}. How many ordered pairs ${sum ? "have a sum of at most " + cap : "have a first entry smaller than the second"}?`,
-        answer: total(rows),
+        answer: total(counts),
         hint: `Hold the first entry at ${lo}. Which second entries ${sum ? "keep the sum at or below " + cap : "are larger than " + lo}?`,
         explanation: [
           sum
-            ? `With ${lo} first, the second entry can be at most $${cap}-${lo}=${cap - lo}$. That leaves ${rows[0]} choices.`
-            : `With ${lo} first, keep second entries larger than ${lo}. That leaves ${rows[0]} choices.`,
-          `For first entries ${a.join(", ")} in that order, the numbers of allowed second entries are ${rows.join(", ")}.`,
-          `Each row uses a different first entry, so add $${rows.join("+")}=${total(rows)}$.`,
+            ? `With ${lo} first, the second entry can be at most $${cap}-${lo}=${cap - lo}$. That leaves ${counts[0]} choices.`
+            : `With ${lo} first, keep second entries larger than ${lo}. That leaves ${counts[0]} choices.`,
+          `Read the columns for ${a.join(", ")} in order. The counts of allowed second entries are ${counts.join(", ")}.`,
+          `Each column uses a different first entry, so add $${counts.join("+")}=${total(counts)}$.`,
         ],
       };
     },
   },
   {
     id: "fd-venn-regions",
+    reasonGoal:
+      "Explain why adding two circle totals counts the shared region twice.",
+    secondWatch:
+      "People outside both circles still belong to the class. Check that all four region counts add to the class total.",
     scene: true,
     skill: "set-operations",
     benchmark: "LT.5.5",
     title: "Recovering missing Venn regions",
-    goal: "Find the overlap or the count outside both circles from group totals.",
+    goal: "Use group totals to find how many people belong to both groups or to neither.",
     opening:
-      "A Venn diagram shows groups with circles. Someone in both groups belongs in the overlap. Adding the two circle totals counts that person twice.",
+      "A Venn diagram uses circles to represent groups. A person in both groups goes in the overlap, the region inside both circles. Each circle total includes that region, so adding the totals counts shared people twice. All students in at least one circle form the union.",
+    headline: "Account for every student once",
+    bridge:
+      "Of 12 students, 7 play chess and 6 sing. Three do both. Subtract the duplicate count to get $7+6-3=10$ in at least one group. The other $12-10=2$ do neither. Working backward, if you knew only that 2 do neither, the excess $7+6-10=3$ would recover the overlap.",
     method: [
-      "Find the number in at least one circle, either by subtracting those outside or by subtracting the overlap from the sum of the circle totals.",
-      "Compare that number with the full group or the sum of the circle totals to find the missing region.",
+      "Identify which numbers count whole circles and which count individual regions. The rectangle represents the entire population.",
+      "If the overlap is given, subtract it once from the sum of the totals. Subtract the resulting union from the population to find neither.",
+      "If neither is given, subtract it from the population first. Subtract that union from the sum of the circle totals to find the overlap.",
+      "Check that the two single-group counts, the overlap and the outside count add to the full population.",
     ],
     watch:
-      "The total for each circle includes its overlap. The number in exactly one circle excludes the overlap entirely.",
+      "Write each total beside its circle. To fill the part belonging to just one group, subtract the overlap from that group’s total.",
     principle:
-      "The union contains everyone in at least one group. For finite sets, $|A\\cup B|=|A|+|B|-|A\\cap B|$, where the bars count members.",
+      "The union $A\\cup B$ includes everyone in at least one group. The intersection $A\\cap B$ includes those in both. Bars count members, so $|A\\cup B|=|A|+|B|-|A\\cap B|$. Everyone in the population belongs either to the union or to neither group.",
+    terms: ["union", "intersection"],
     coach:
       "Ask for the counts in all four regions. Do they sum to the full group?",
     targets: ["overlap", "outside"],
@@ -462,21 +551,30 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-venn-bound",
+    reasonGoal:
+      "Show why one more or one fewer shared member would violate a group total or the population limit.",
+    secondWatch:
+      "A negative result for the least overlap means there is room for separate groups. Use zero and place the remaining people outside both groups.",
     scene: true,
     skill: "set-operations",
     benchmark: "LT.5.5",
     title: "Proving a limit on overlap",
-    goal: "Find an extreme overlap and explain why it can actually occur.",
+    goal: "Find the least and greatest possible numbers of shared members and show that each limit can be reached.",
     opening:
-      "Two circles can share at most the size of the smaller group. If their totals add to more than the whole population, some people must be in both.",
+      "Imagine fitting two groups into one class. To share as few students as possible, fill the spaces outside the first group first. To share as many as possible, put every member of the smaller group in both.",
+    headline: "Two arrangements of the same class",
+    bridge:
+      "Among 10 students, 7 take art and 5 play music. Only $10-7=3$ places lie outside art. At least $5-3=2$ musicians must take art. A split of 5 in art only, 2 in both and 3 in music only works. For the greatest overlap, put all 5 musicians in art. That leaves 2 in art only and 3 in neither.",
     method: [
-      "For the largest overlap, fit the smaller group completely inside the larger one.",
-      "For the smallest overlap, first place as many people as possible in separate groups. Every extra membership then has to be shared.",
+      "For the minimum, subtract the population from the combined group totals. Each extra membership forces one shared person. If the groups fit separately, use zero.",
+      "For the maximum, use the smaller total. A shared person must belong to both groups, so neither total can be exceeded.",
+      "Check the construction. Subtract the proposed overlap from each group total. Count the shared group once and put everyone left in neither. No region can have a negative count.",
     ],
     watch:
-      "A bound needs an example that attains it. Check that all four region sizes are nonnegative and sum to the population.",
+      "A proposed limit needs two checks. Show why going farther is impossible, then give an arrangement that reaches the limit.",
     principle:
-      "For two sets of sizes $a$ and $b$ among $n$ people, the overlap is at least $\\max(0,a+b-n)$ and at most $\\min(a,b)$. Both extremes are possible.",
+      "Let $a$ and $b$ be group sizes among $n$ people. The overlap ranges from $\\max(0,a+b-n)$ to $\\min(a,b)$. Here $\\max$ chooses the larger value and $\\min$ the smaller. These bounds assume any assignment respecting the group totals is allowed.",
+    terms: ["proof"],
     coach:
       "Ask for one arrangement with the smallest overlap and another with the largest. What changes outside the circles?",
     targets: ["minimum", "maximum"],
@@ -515,21 +613,30 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-demorgan-proof",
+    reasonGoal:
+      "Explain how one person can disprove a claim that two descriptions always agree.",
+    secondWatch:
+      "Two false descriptions agree. Count a person only when one description is true and the other is false.",
     scene: true,
     skill: "set-identities",
     benchmark: "LT.5.6",
     title: "Proving the complement laws",
-    goal: "Test a proposed identity by identifying the members that contradict it.",
+    goal: "Count the people whose memberships disprove a claim about two groups.",
     opening:
-      "To prove two sets equal, consider an arbitrary person. Show that the conditions on both sides include exactly the same people. A single person included on only one side disproves equality.",
+      "A statement that two descriptions mean the same thing must work for every person. A counterexample is a case where one description holds and the other fails. The intersection means both groups and the union means at least one. Two circles divide the population into four regions. Check the first group alone, the second alone, both and neither.",
+    headline: "Missing one group or missing both",
+    bridge:
+      "Suppose 3 students play only chess, 2 play only tennis, 4 play both and 1 plays neither. A chess-only student is outside the intersection but still plays chess. The same disagreement occurs for tennis only. Thus $3+2=5$ students disprove the claim that everyone outside the intersection plays neither.",
     method: [
-      "Compare the two conditions for people in neither group, in each group alone and in both.",
-      "Count all people whose memberships disagree. To repair the rule, switch “and” with “or” when moving a negation across the groups.",
+      "Translate “outside the union” as missing both groups. Translate “outside the intersection” as missing at least one group.",
+      "Check both descriptions in each region, including the people outside both circles. When both descriptions fail, they agree for that region.",
+      "Add only the counts from regions where exactly one description holds. The total counts people, even if several share the same counterexample.",
     ],
     watch:
-      "“Not in both” allows membership in one group. “In neither” rules out membership in either group.",
+      "Negate the whole condition. A person who misses just one activity fails the “both” test even if that person does the other activity.",
     principle:
-      "A person outside a union belongs to neither set, and a person in neither is outside the union. A person outside an intersection misses at least one set, and conversely. These are De Morgan’s laws.",
+      "A complement contains everyone in the population outside a set. A union contains everyone in at least one group, so its complement contains everyone in neither. An intersection contains everyone in both groups, so its complement contains everyone missing at least one group. These are De Morgan’s laws.",
+    terms: ["counterexample", "proof", "union", "intersection"],
     coach:
       "Ask for one person who contradicts the proposed rule. Which repaired rule works for every person?",
     targets: ["union", "intersection"],
@@ -567,20 +674,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-equivalence-proof",
+    reasonGoal:
+      "Explain why the difference rule works for every integer, including zero and negative integers.",
+    secondWatch:
+      "The middle terms cancel only with opposite signs. Put the shared number last in one difference and first in the other.",
     skill: "set-identities",
     benchmark: "LT.5.6",
     title: "Proving a grouping rule works",
-    goal: "Complete the arithmetic that justifies reversing or chaining a relation.",
+    goal: "Explain why a difference rule still works when you reverse a pair or join two pairs.",
     opening:
-      "Two whole numbers can be grouped by a common remainder. Subtracting one from the other cancels the remainder. The difference must be a multiple of the divisor.",
+      "A relation is a rule saying which pairs belong together. Integers are whole numbers and their negatives. Pair two integers when their difference is divisible by 4. Divisible means the result of division is an integer. This rule puts numbers with the same remainder together.",
+    headline: "Follow the multiples through a chain",
+    bridge:
+      "Each number relates to itself because subtracting it from itself gives zero, as in $22-22=4\\times0$. This is reflexivity. Since $22-10=4\\times3$, reversing gives $10-22=4\\times(-3)$. This is symmetry. Now $10-2=4\\times2$. Adding the two forward differences cancels the tens, leaving $22-2=4\\times(3+2)=4\\times5$. This chaining is transitivity. The multiplier is 5, the divisor is 4 and the difference is 20.",
     method: [
-      "To reverse a comparison, reverse the subtraction. This changes the sign of the multiplier.",
-      "To chain two comparisons, add their differences. The two copies of the middle number cancel, leaving another multiple of the divisor.",
+      "Write each given difference as the divisor times an integer. For instance, $x-y=da$ means the divisor is $d$ and the multiplier is $a$.",
+      "To reverse, use $y-x=-(x-y)=d(-a)$. Negating the multiplier reverses the sign while keeping the same divisor.",
+      "To chain with $y-z=db$, add the two differences. The middle terms cancel, so $x-z=da+db=d(a+b)$. Report the new multiplier.",
     ],
     watch:
-      "Check the order of the subtraction. A negative difference is allowed and can still be a multiple.",
+      "Look at the requested quantity. In $x-z=dk$, the difference is $x-z$ and the multiplier is $k$. Keep the divisor $d$ fixed.",
     principle:
-      "An equivalence relation relates each object to itself, reverses and chains. For a positive divisor, zero is a multiple, the negative of a multiple is a multiple, and sums of multiples are multiples. This proves all three properties for the difference rule.",
+      "An equivalence relation must relate each number to itself, reverse and chain. These are called reflexivity, symmetry and transitivity. For any positive integer $d$, the difference rule satisfies all three. The difference $x-x=0=d\\times0$ handles self-pairs. Negatives and sums of integer multipliers are integers, proving the other two properties.",
+    terms: ["integer", "proof"],
     coach:
       "Ask why the proof works when the multipliers are negative or zero. Where does the middle number disappear?",
     targets: ["reverse", "chain"],
@@ -613,20 +729,37 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-event-members",
+    reasonGoal:
+      "Explain why an event and its opposite account for every possible draw exactly once.",
+    secondWatch:
+      "A card that passes both tests belongs to the combined list only once. Mark each card on a single list to avoid repeats.",
     skill: "set-operations",
     benchmark: "DP.4.1",
     title: "Which outcomes belong to an event?",
-    goal: "Identify the numbers that satisfy a combined rule for a draw.",
+    goal: "List every card number that meets a combined rule.",
     opening:
-      "The sample space lists every possible result. An event is the subset of results that meet a condition. For example, drawing an even number includes 2 and 4 but excludes 3.",
+      "An outcome is one possible result, such as drawing the card numbered 4. The sample space is the set of all possible outcomes. An event is the set of outcomes that pass a chosen test. Listing its members tells you exactly what counts as a success.",
+    headline: "Where the two tests agree",
+    bridge:
+      "Use cards numbered 1 through 6. The numbers divisible by 2, meaning division by 2 leaves no remainder, are 2, 4 and 6. The numbers greater than 4 are 5 and 6. Passing either test gives $\\{2,4,5,6\\}$. Failing both gives $\\{1,3\\}$. These lists together account for all six cards.",
     method: [
-      "List every possible result once. For each result check both conditions, including whether either condition is negated.",
-      "For “and” keep results that pass both checks. For “or” keep results that pass at least one check, counting each result once.",
+      "List the card numbers once in order. Mark multiples of the given divisor and draw a divider just after the cutoff.",
+      "For “or” keep every marked number and every number above the cutoff. A number meeting both conditions appears once.",
+      "For “not divisible and no greater” keep only unmarked numbers up to and including the cutoff. If asked for digits together, copy the selected card numbers in order.",
     ],
     watch:
-      "The complement of an event includes only outcomes that are possible in the given experiment.",
+      "Test the cutoff separately. A number equal to the cutoff satisfies “no greater than” but fails “greater than.”",
     principle:
-      "Combining events with “and” gives their intersection. “Or” gives their union. “Not” gives the complement inside the sample space.",
+      "For events $A$ and $B$, the intersection $A\\cap B$ requires both tests. The union $A\\cup B$ requires at least one. The complement $A^c$ consists of possible outcomes that fail the test for $A$. All three operations stay within the stated sample space.",
+    terms: [
+      "outcome",
+      "sample-space",
+      "event",
+      "divisible-by",
+      "union",
+      "intersection",
+      "complement-probability",
+    ],
     coach:
       "Ask for an outcome that passes just one check. What happens to it when “and” changes to “or”?",
     targets: ["intersection", "union"],
@@ -663,20 +796,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-branch-count",
+    reasonGoal:
+      "Explain when two groups of completed choices can be counted separately and added.",
+    secondWatch:
+      "Adding the shirts and hats counts individual items. Pair each shirt with every hat it can use before adding the group totals.",
     skill: "discrete-counting",
     benchmark: "DP.4.9",
     title: "Adding separate sets of choices",
-    goal: "Count ways to complete a trip or an outfit when the second choice depends on the first.",
+    goal: "Count complete trips or outfits when the available second choices depend on the first.",
     opening:
-      "If each of three shirts goes with four skirts, there are twelve pairs. If a different group of shirts has different options, count its pairs separately.",
+      "A complete choice often has two stages, such as picking a bus and then a connecting train. Count how many ways each first choice can be finished. First choices with the same number of possible endings form equal groups you can count by multiplication.",
+    headline: "Two routes with different connections",
+    bridge:
+      "Two early buses each connect to 3 trains. One late bus connects to 2 trains. Each bus and train pair counts as a trip. The early buses give $2\\times3=6$ trips and the late bus gives $1\\times2=2$. Adding gives $6+2=8$. Listing the trips by bus confirms $3+3+2=8$.",
     method: [
-      "Split the possibilities into groups so each finished choice belongs to exactly one group.",
-      "Multiply the number of first choices by the number of compatible second choices in each group. Add the group counts.",
+      "Decide what makes one result different from another. A different bus gives a different trip even when the train is the same.",
+      "Group first choices by the connections or matching styles allowed. Multiply each group’s size by its number of endings per choice.",
+      "Check that every complete result has exactly one group. Add the counts for the separate groups.",
     ],
     watch:
-      "Check which second choices are allowed after each first choice. Multiplying two overall totals may include impossible pairs.",
+      "Multiplying all buses by all trains would count connections that do not exist. Check which second choices are actually allowed for each first choice.",
     principle:
-      "The product rule counts successive choices when each first choice has the same number of continuations. The sum rule combines disjoint groups of results.",
+      "The product rule counts outcomes in successive stages. With $a$ first choices and $b$ endings per choice there are $ab$ outcomes. The sum rule adds counts of disjoint cases, meaning no outcome belongs to two cases. Two such cases give $ab+cd$ when the second has $c$ starts and $d$ endings per start.",
+    terms: ["multiplication", "addition", "product-multiply"],
     coach:
       "Draw the first branch of the choice tree and ask whether the other first choices have the same number of branches.",
     targets: ["trips", "outfits"],
@@ -703,20 +845,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-code-probability",
+    reasonGoal:
+      "Explain why adding the two separate chances requires subtracting the chance of passing both tests.",
+    secondWatch:
+      "Repeats are allowed. Keep all ten second digits available after each first digit, including the digit just drawn.",
     skill: "discrete-counting",
     benchmark: "DP.4.9",
     title: "Counting favorable outcomes",
-    goal: "Use counts to find the percent chance of meeting a rule on two random digits.",
+    goal: "Find the percent chance that two random digits pass both tests or at least one.",
     opening:
-      "With equally likely results, the chance of meeting a rule is the fraction of all results that meet it. Two independent choices let you count results in rows and columns.",
+      "Probability measures how likely an event is. An event is the collection of results that pass a test. When all results are equally likely, the fraction that pass gives the probability. A percent expresses that fraction as a number out of 100. Drawing uniformly means every digit is equally likely. Drawing independently means the first draw leaves the chances on the second unchanged.",
+    headline: "Why the shared pairs matter",
+    bridge:
+      "Draw two digits from 0 through 9 with repeats allowed and every pair equally likely. There are $10\\times10=100$ pairs. A first digit below 2 gives 20 pairs. A second digit of 9 gives 10 pairs. Only $(0,9)$ and $(1,9)$ pass both. Both tests pass 2 percent of the time. At least one passes $20+10-2=28$ percent of the time.",
     method: [
-      "Count how many digits satisfy each condition. Multiply to count pairs passing both checks.",
-      "For “or”, add the counts for the individual checks and subtract the pairs counted twice. Divide the favorable count by the total to get a probability.",
+      "Count the eligible first digits and eligible second digits. Multiply these counts because every eligible first digit can go with every eligible second digit.",
+      "For “and,” use that joint count. For “or,” count each test with all ten possibilities for the other digit, then subtract the joint count once.",
+      "Divide the selected count by all 100 pairs. Express it as a percent and check that the result lies between 0 and 100.",
     ],
     watch:
-      "A first digit of zero is allowed here. Keep pairs such as 04 and 40 separate.",
+      "Include 0 among the possible first digits. For “at least,” include the boundary digit too. List the qualifying digits to check both counts.",
     principle:
-      "For equally likely outcomes, probability is the number of favorable outcomes divided by the size of the sample space. Multiply that fraction by 100 to express it as a percent.",
+      "The draws are independent when the first result leaves the second draw’s chances unchanged. With independent uniform digits, each pair has probability $\\frac{1}{100}$. For any two events $A$ and $B$, the probability of at least one is $P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$. The last term removes the extra count for both.",
+    terms: ["probability", "equally-likely", "independent-events", "percent"],
     coach:
       "Ask the learner to shade the successful cells in a grid of ten rows and ten columns.",
     targets: ["both", "either"],
@@ -745,20 +896,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-order-choice",
+    reasonGoal:
+      "Show how many different rankings give the same team and explain why that number is constant.",
+    secondWatch:
+      "Stop multiplying when every requested place is filled. Arranging the people left over counts the same result several times.",
     skill: "discrete-counting",
     benchmark: "DP.4.10",
     title: "When order changes a selection",
-    goal: "Decide whether changing the order changes the result, then count selections without repetition.",
+    goal: "Count rankings and teams by deciding whether swapping two people changes the outcome.",
     opening:
-      "Two students can switch jobs and create a different assignment. If the students are simply on a team, swapping their names leaves the same team.",
+      "Choose two people from a group. If one will lead and one will assist, exchanging them changes the result. If both have the same job on a team, exchanging them gives the same team. This distinction determines how often each result gets counted.",
+    headline: "Six assignments from three people",
+    bridge:
+      "With Ana, Bo and Cy, there are 3 choices for leader and 2 for assistant. That gives $3\\times2=6$ assignments. For a team, Ana with Bo and Bo with Ana are identical. The number of orders of two people is called two factorial, written $2!=2\\times1=2$. Each team appears twice, so there are $6\\div2=3$ teams. They are Ana and Bo, Ana and Cy, and Bo and Cy.",
     method: [
-      "Imagine exchanging two selected people. If the result changes, count by filling distinct places in order.",
-      "Use one fewer choice each time. If only membership matters, divide by the number of ways to order the chosen people.",
+      "Identify the positions to fill. Start with every available person and remove one choice after each pick because nobody repeats.",
+      "Multiply the numbers of choices to count the ordered results. Stop there if roles or rankings matter.",
+      "For equal roles, count the ways to reorder just the selected people. Divide by that number because every team has exactly that many orders.",
     ],
     watch:
-      "Count the orders inside one chosen group when dividing. The people who were not selected have no places to exchange.",
+      "Divide out only orders that represent the same result. Gold and silver are different places even when the same two people win.",
     principle:
-      "A permutation counts ordered selections. A combination counts unordered groups. For a group of $k$ distinct people, each combination produces $k!$ permutations. The factorial multiplies the positive integers through $k$.",
+      "A permutation is an ordered selection. A combination is a selection ignoring order. For $k$ choices from $n$ different people without repetition, multiply $k$ descending numbers starting at $n$. For combinations divide that count by $k!$, called factorial, the number of orders of one team. For example, $3!=3\\times2\\times1=6$.",
+    terms: ["permutation", "combination", "factorial"],
     coach:
       "Give both versions with the same numbers. Ask how many assignments use one particular team.",
     targets: ["places", "membership"],
@@ -791,20 +951,29 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-classify-relation",
+    reasonGoal:
+      "Explain why two inputs can share an output in a function but cannot share one in a perfect pairing.",
+    secondWatch:
+      "An unused output can be hard to spot. Write every allowed output first, then mark the ones reached.",
     skill: "set-relations",
     benchmark: "LT.5.2",
     title: "Classifying relations and functions",
-    goal: "Distinguish a rule with faulty inputs, a function with a shared output and a perfect pairing.",
+    goal: "Use the input and output counts to sort pair lists into three kinds.",
     opening:
-      "A relation lists allowed input and output pairs. It is a function if every allowed input has exactly one output. A bijection is a function that uses every allowed output exactly once.",
+      "A relation records matches as ordered pairs. The first entry is the input, the second its output. The domain is the set of required inputs. A function assigns exactly one output to each input in its domain. Different inputs may share an output.",
+    headline: "Three ways to match two inputs",
+    bridge:
+      "Use inputs 1 and 2 and allowed outputs 7 and 8. The list $(1,7),(1,8)$ sends 1 two ways and leaves 2 out. The arrows $1\\to7$ and $2\\to7$ show how two inputs share an output. The list $(1,7),(2,7)$ gives each input one output, so it is a function. The list $(1,7),(2,8)$ also reaches each allowed output once. Such a perfect pairing is called a bijection.",
     method: [
-      "Count how often each allowed input appears first in a pair. Reject a missing input or one with different outputs.",
-      "For each function, tally the second entries. Look for a repeated or unused output before declaring a bijection.",
+      "For each list, tally how often every required input appears first. A missing input or two different outputs for one input break the function rule.",
+      "For lists that pass, tally the second entries. A shared output rules out a bijection. A count of one for every allowed output confirms a bijection.",
+      "Read the list labels in the requested order. Use the label of each list, keeping it separate from the numbers inside its pairs.",
     ],
     watch:
-      "An output can be shared by several inputs without breaking the function rule. The reverse pairing then fails that rule.",
+      "Check the required inputs before checking the outputs. A list can use every output once and still send one input two ways.",
     principle:
-      "A function from one finite set to another is bijective if each member of the output set has exactly one preimage, meaning an input that reaches it.",
+      "A function is one-to-one if different inputs have different outputs. It is onto if every allowed output is reached. A bijection satisfies both conditions. In this task the two sets have equal finite sizes, so a shared output also leaves an allowed output unused.",
+    terms: ["input", "output", "domain", "function"],
     coach:
       "Ask which relation can be reversed to make a function on all the allowed outputs. Have the learner show the reversed pairs.",
     targets: ["missing-input", "repeated-input"],
@@ -832,35 +1001,55 @@ export const sets: DiscreteTask[] = [
         })
         .sort();
       const answer = Number(labels.join(""));
+      const invalid = lists[0]!,
+        shared = lists[1]!,
+        bijection = lists[2]!;
+      const missing = run(3, lo).find((v) => !invalid.inputs.includes(v))!;
+      const unused = run(3, hi).find((v) => !shared.outputs.includes(v))!;
+      const arrows = bijection.inputs.map(
+        (v, i) => `$${v}\\to ${bijection.outputs[i]}$`,
+      );
       return {
         walkthrough: walk.classify(lists, lo, hi),
         prompt: `Inputs run from ${lo} through ${lo + 2}. Outputs run from ${hi} through ${hi + 2}. ${lines.join(" · ")}. Enter three digits together in this order. First identify the relation that fails the function rule, then the function that fails to be a bijection, then the bijection.`,
         answer,
         hint: `Tally inputs ${lo}, ${lo + 1} and ${lo + 2} separately in each list. Which list fails to use each input once?`,
         explanation: [
-          `List [${labels[0]}] ${repeated ? "assigns two outputs to one input and skips another input" : "leaves one input without an output"}. It fails the function rule.`,
-          `List [${labels[1]}] assigns one output to each input, but two inputs share an output. List [${labels[2]}] uses every input and output once. Enter ${answer}.`,
+          repeated
+            ? `List [${invalid.label}] sends ${invalid.inputs[0]} to both ${invalid.outputs[0]} and ${invalid.outputs[2]}. It also skips input ${missing}. Both errors break the function rule.`
+            : `List [${invalid.label}] uses inputs ${invalid.inputs.join(" and ")}. Input ${missing} has no output, so this relation fails the function rule.`,
+          `List [${shared.label}] gives each input one output, so it is a function. Inputs ${shared.inputs[0]} and ${shared.inputs[1]} both go to ${shared.outputs[0]}. Output ${unused} is unused, ruling out a bijection.`,
+          `List [${bijection.label}] gives the matches ${arrows.join(", ")}. Every input and output occurs once, so this is the bijection. Enter ${answer}.`,
         ],
       };
     },
   },
   {
     id: "fd-set-proof",
+    reasonGoal:
+      "Explain why an argument that works in both directions proves two sets are equal.",
+    secondWatch:
+      "Agreement for one chosen number is only a check. Make sure the reasoning also covers membership in both sets, one set and neither.",
     skill: "set-identities",
     benchmark: "LT.5.6",
     title: "Constructing a set identity proof",
-    goal: "Build a reversible chain from membership in a complement to membership in the set on the other side.",
+    goal: "Prove that two descriptions always select the same members.",
     opening:
-      "A complement keeps the objects outside a set. To prove two sets equal, show that any object belongs to one exactly when it belongs to the other.",
+      "Two sets are equal when every object belongs to both or to neither. The universe is the collection of objects under consideration. The complement of a set consists of the objects in that universe outside the set. Write $x\\in A$ for “$x$ belongs to $A$” and $A^c$ for the complement of $A$. In a membership test, $\\neg$ means “not,” $\\land$ means “and,” and $\\lor$ means “or.”",
+    headline: "A number that misses just one set",
+    bridge:
+      "In the universe $\\{1,2,3\\}$, let $A=\\{1,2\\}$ and $B=\\{2,3\\}$. The intersection $A\\cap B$, the members in both, contains only 2. Both 1 and 3 lie outside it because each misses at least one set. The union $A\\cup B$, the members in either set, contains all three numbers. No number misses both sets. A general proof must cover every possible membership pattern. For any object $x$, use $P$ for the statement $x\\in A$ and $Q$ for $x\\in B$.",
     method: [
-      "Start with an arbitrary object. Translate membership into logic. Union means OR, intersection means AND and a complement means NOT.",
-      "Read $\\neg$ as NOT, $\\lor$ as OR and $\\land$ as AND. Move NOT to the two separate conditions. Negating OR requires both conditions false. Negating AND requires at least one false.",
-      "Translate the resulting conditions back into sets. Check each step in reverse to prove both directions.",
+      "Let $P$ and $Q$ stand for membership in $A$ and $B$. Translate the union as “or,” written $\\lor$, and the intersection as “and,” written $\\land$.",
+      "Translate the outer complement as “not,” written $\\neg$, around the entire test. Rejecting “or” requires both tests to fail. Rejecting “and” requires at least one failure.",
+      "Move the negation to each membership test and exchange “and” with “or.” Translate each failed membership back to membership in a complement.",
+      "Check that each step works in both directions. Then record the card labels in the order of the argument.",
     ],
     watch:
-      "When negating a combined condition, change the connector as well as negating the two parts.",
+      "Check the scope of the first negation. In $\\neg(P\\lor Q)$ the entire statement inside the parentheses is denied. Negating just the first part changes the claim.",
     principle:
-      "With complements taken in the same universe, $(A\\cup B)^c=A^c\\cap B^c$ and $(A\\cap B)^c=A^c\\cup B^c$. These identities are De Morgan’s laws.",
+      "For sets in the same universe, De Morgan’s laws are $(A\\cup B)^c=A^c\\cap B^c$ and $(A\\cap B)^c=A^c\\cup B^c$. Each proof works in both directions for any object $x$. This establishes equality even when a set is empty or one contains the other.",
+    terms: ["proof", "counterexample", "union", "intersection"],
     coach:
       "Take an object in just one set. Use it to rule out a wrong connector. Why does the proof need an arbitrary object?",
     targets: ["union", "intersection"],
@@ -894,21 +1083,36 @@ export const sets: DiscreteTask[] = [
   },
   {
     id: "fd-paired-events",
+    reasonGoal:
+      "Explain when one draw sequence can satisfy both conditions and how that affects the count.",
+    secondWatch:
+      "Reversing the cards gives a different row. Read the first condition against the first column and the second against the second column.",
     scene: true,
     skill: "set-operations",
     benchmark: "DP.4.1",
     title: "An event across two draws",
-    goal: "Identify every ordered draw that meets at least one condition or neither condition.",
+    goal: "Identify the ordered draws that meet at least one condition or neither.",
     opening:
-      "Drawing two cards in order gives a pair. The first card goes on the left. Without replacement, the first card cannot appear again on the second draw.",
+      "Drawing without replacement means the first card stays out during the second draw. An outcome is a complete result, recorded in draw order. For example, $(2,5)$ puts 2 first and 5 second. The sample space is the list of all possible results. An event selects some of those results.",
+    headline: "When one row gets two marks",
+    bridge:
+      "Draw twice from 1, 2 and 3. There are $3\\times2=6$ possible rows. Starting with 1 marks $(1,2)$ and $(1,3)$. Ending in 3 marks $(1,3)$ and $(2,3)$. The common row counts once, so $2+2-1=3$ rows pass at least one test. The other $6-3=3$ pass neither.",
     method: [
-      "Look down the first column of draws for the first condition. Then check the second column for the second condition.",
-      "For inclusive OR, keep every row marked at least once. For neither, keep just the unmarked rows.",
+      "Read the first column and mark rows passing the first condition. Mark rows passing the second condition by reading the second column.",
+      "For “at least one,” keep every row with a mark, including rows with two marks. For “neither,” keep the unmarked rows.",
+      "Check that the two selections together cover every row exactly once. Copy the requested row labels in increasing order, separate from the card values.",
     ],
     watch:
-      "A row meeting both conditions is one outcome. If both conditions call for the same card, no row can meet both.",
+      "If both tests name the same card, they cannot both pass on one row. Without replacement, no possible pair repeats that card.",
     principle:
-      "The sample space is the set of all possible ordered draws. If $A$ and $B$ are the events defined by the two conditions, their union $A\\cup B$ includes every outcome in either or both. Its complement contains the outcomes in neither.",
+      "For $n$ distinct cards and two draws without replacement, there are $n(n-1)$ ordered outcomes. For events $A$ and $B$, the union $A\\cup B$ includes every row passing either or both tests. Its complement $(A\\cup B)^c$ includes precisely the rows passing neither.",
+    terms: [
+      "outcome",
+      "sample-space",
+      "event",
+      "union",
+      "complement-probability",
+    ],
     coach:
       "Ask what changes if the first card is put back before drawing again. Which ordered pairs become possible?",
     targets: ["either", "neither"],

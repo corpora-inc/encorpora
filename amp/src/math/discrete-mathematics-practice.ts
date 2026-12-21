@@ -1,3 +1,4 @@
+import { discreteSenses } from "../content/discrete-glossary";
 import * as viz from "./discrete-visual";
 import type { Scene } from "./scene/spec";
 type Illustrated = Surface & { walkthrough: Scene };
@@ -10,15 +11,19 @@ import type { TemplateMetadata } from "./contracts";
 // The manuscript uses plain labels. In AMP each vertex, option and
 // variable is a math span. Preserve the article at the start of a sentence.
 export function discreteNotation(text: string) {
-  return text.replace(/\b(?:[A-F]{1,3}|[MPQXYnrkx])\b/g, (name, offset) => {
-    if (
-      name === "A" &&
-      (offset === 0 || /[.?!] $/.test(text.slice(0, offset))) &&
-      !/^A(?: earns| has|>)/.test(text.slice(offset))
-    )
-      return name;
-    return "$" + name + "$";
-  });
+  return text.replace(
+    /\$[^$]+\$|\b(?:[A-F]{1,3}|[MPQXYnrkx])\b/g,
+    (name, offset) => {
+      if (name.startsWith("$")) return name;
+      if (
+        name === "A" &&
+        (offset === 0 || /[.?!] $/.test(text.slice(0, offset))) &&
+        !/^A(?: earns| has|>)/.test(text.slice(offset))
+      )
+        return name;
+      return "$" + name + "$";
+    },
+  );
 }
 function item(
   walkthrough: Scene,
@@ -102,10 +107,10 @@ function roles(ordered: boolean) {
       ordered
         ? `Begin with ${n} runners. Count the available runners for each unfilled place.`
         : `Set up ${k} places from ${n} candidates. Start with the open places. How often would an ordered list repeat one group?`,
-      `${fixed ? "Set Lee aside. " : ""}Fill ${places} places from ${choices[0]} people. There are ${choices.join(" × ")} = ${ways} ordered lists.`,
+      `${fixed ? "Set Lee aside. " : ""}Fill ${places} places from ${choices[0]} people. There are $${choices.join("\\times ")}=${ways}$ ordered lists.`,
       ordered
         ? `Swapping any two runners in open places changes their ranks. Keep all ${ways} lists.`
-        : `Each team occurs ${arrangements} times, once per ordering of the ${places} new members. Divide to get ${ways / arrangements} teams.`,
+        : `Each team occurs ${places === 2 ? "twice" : arrangements + " times"}, once per ordering of the ${places} new members. Divide to get $${ways}\\div ${arrangements}=${ways / arrangements}$ teams.`,
     );
   });
 }
@@ -151,8 +156,14 @@ const tasks = {
       intro + `What is the minimum number of links from ${start} to ${end}?`,
       layers.length - 1,
       `From ${start}, mark the stops reachable in one link, then two, skipping stops already marked.`,
-      `Group stops by the first step on which they can be reached. ${layers.map((l, i) => i + " → " + l).join(" / ")}.`,
-      `The first group containing ${end} is ${layers.length - 1}. No shorter route reaches it.`,
+      `Start at ${start}. Label each stop by the fewest links needed to reach it.`,
+      ...layers
+        .slice(1)
+        .map(
+          (l, i) =>
+            `At distance ${i + 1}, mark ${l}. These are the new stops reachable from distance ${i}.`,
+        ),
+      `The first label on ${end} is ${layers.length - 1}. Every shorter distance has already been checked.`,
     );
   }),
   "dm-degree-total": task("edges", "missing", (r, missing) => {
@@ -194,9 +205,9 @@ const tasks = {
       question,
       missing ? unknown : edges.length,
       `${missing ? "Start with both ends of all " + edges.length + " edges." : "Add " + degrees.join(" + ") + " + " + unknown + "."} Every edge has two ends. Which quantity counts all the ends?`,
-      `Counting both ends gives a degree sum of ${missing ? "2 × " + edges.length : [...degrees, unknown].join(" + ")} = ${2 * edges.length}.`,
+      `Counting both ends gives a degree sum of $${missing ? "2\\times " + edges.length : [...degrees, unknown].join(" + ")} = ${2 * edges.length}$.`,
       missing
-        ? `The known degrees total ${known}, leaving ${2 * edges.length} − ${known} = ${unknown}.`
+        ? `The known degrees total ${known}, leaving $${2 * edges.length}-${known}=${unknown}$.`
         : `Divide by two to get ${edges.length} edges.`,
     );
   }),
@@ -232,9 +243,9 @@ const tasks = {
           : "How many km is a shortest trip from A to D?"),
       saving ? e - best : best,
       `Compare the ${e} km direct route with each two-trail route.`,
-      `Repeating a stop adds distance. ABD costs ${a} + ${b} = ${a + b} km, ACD costs ${c} + ${d} = ${c + d} km and AD costs ${e} km.`,
+      `Repeating a stop adds distance. ABD costs $${a}+${b}=${a + b}$ km. ACD costs $${c}+${d}=${c + d}$ km. The direct link AD costs ${e} km.`,
       `The shortest length is ${best} km.` +
-        (saving ? ` The saving is ${e} − ${best} = ${e - best} km.` : ""),
+        (saving ? ` The saving is $${e}-${best}=${e - best}$ km.` : ""),
     );
   }),
   "dm-spanning-cost": task("minimum", "required", (r, required) => {
@@ -254,7 +265,11 @@ const tasks = {
           take: false,
           why: `Skip ${link.edge}. Its ends are already connected, so it closes a loop.`,
         });
-        trace.push("skip " + link.edge + " (cycle)");
+        trace.push(
+          "Skip " +
+            link.edge +
+            ". Its ends are already connected, so it would add length without reaching a new stop.",
+        );
         continue;
       }
       for (const [key, value] of group) if (value === v) group.set(key, u);
@@ -264,7 +279,9 @@ const tasks = {
         take: true,
         why: `${required && accepted.length === 1 ? "Keep the required link" : "Join two groups with"} ${link.edge}. The total is ${sum(accepted)} km.`,
       });
-      trace.push(link.edge + " at " + link.cost + " km");
+      trace.push(
+        `${required && accepted.length === 1 ? "Keep the required link" : "Join two groups with"} ${link.edge} at ${link.cost} km.`,
+      );
       if (accepted.length === 3) break;
     }
     return item(
@@ -282,8 +299,8 @@ const tasks = {
         `What is the least total length in km connecting all four stops${required ? " if AD must be included" : ""}?`,
       sum(accepted),
       `${required ? "Keep AD at " + weights[4] + " km first." : "Compare all five lengths, including AD at " + weights[4] + " km."} Add the shortest trail joining separate groups.`,
-      `${required ? "Keep AD first. " : ""}Test the links in this order, joining separate groups and skipping cycles. ${trace.join(", ")}.`,
-      `If a best network lacks a chosen link, add it. The resulting loop contains another link between the groups. Removing that link costs no extra length because we chose a cheapest crossing. Three joins connect the four stops. The total is ${accepted.join(" + ")} = ${sum(accepted)} km.`,
+      ...trace,
+      `Three joins connect the four stops. Only accepted links count toward the total, $${accepted.join(" + ")} = ${sum(accepted)}$ km.`,
     );
   }),
   "dm-project-slack": task("finish", "slack", (r, slack) => {
@@ -301,7 +318,7 @@ const tasks = {
       `Start the ${b}-day and ${c}-day tasks together after day ${a}. When are both complete?`,
       `B ends on day ${a + b} and C on day ${a + c}. Testing starts on day ${a + Math.max(b, c)}.`,
       slack
-        ? `B can slip by ${a + Math.max(b, c)} − ${a + b} = ${Math.max(0, c - b)} day${c - b === 1 ? "" : "s"}.`
+        ? `B can slip by $${a + Math.max(b, c)}-${a + b}=${Math.max(0, c - b)}$ day${c - b === 1 ? "" : "s"}.`
         : `Add ${d} days for testing to finish on day ${a + Math.max(b, c) + d}.`,
     );
   }),
@@ -314,7 +331,7 @@ const tasks = {
       n * (n - 1) * last,
       `Start with ${n} colors. After the first two choices, which colors are forbidden at the bottom?`,
       `There are ${n} options at the top and ${n - 1} in the middle.`,
-      `Exclude ${distinct ? "both used colors" : "only the middle color"} at the bottom. Multiply ${n} × ${n - 1} × ${last} = ${n * (n - 1) * last}.`,
+      `Exclude ${distinct ? "both used colors" : "only the middle color"} at the bottom. Multiply $${n}\\times ${n - 1}\\times ${last}=${n * (n - 1) * last}$.`,
     );
   }),
   "dm-ranked-roles": roles(true),
@@ -350,18 +367,27 @@ const tasks = {
       counts[k]!,
       `Work backward from ${n}. Remove the last jump. Which smaller positions could precede the finish?`,
       `${last ? "Before the required jump, reach " + k + ". " : ""}There is one empty path to 0 and one path to 1. At each later position, add the counts from one and two steps back because the final jumps differ.`,
-      `Counts from 0 through ${k} are ${counts.slice(0, k + 1).join(", ")}. So there are ${counts[k]} sequences.`,
+      `Counts from 0 through ${k - 1} are ${counts.slice(0, k).join(", ")}.`,
+      `To land on ${k}, use the ${counts[k - 1]} ways to reach ${k - 1} or the ${counts[k - 2]} ways to reach ${k - 2}. That gives $${counts[k - 1]}+${counts[k - 2]}=${counts[k]}$ ways.${last ? " Append the required jump of two to each." : ""}`,
     );
   }),
   "dm-binary-checks": task("specific", "worst", (r, worst) => {
     const n = r(10, 90),
       x = worst ? n : r(1, n),
-      trace = [];
+      trace = [],
+      checks: string[] = [];
     let lo = 1,
       hi = n;
     while (lo <= hi) {
       const mid = Math.floor((lo + hi) / 2);
       trace.push(mid);
+      const range =
+        lo === hi
+          ? `Only ${lo} remains`
+          : `From ${lo} through ${hi}, the lower middle is ${mid}`;
+      checks.push(
+        `${range}. ${mid === x ? "This matches the target." : mid < x ? `Since $${mid}<${x}$, discard ${mid} and everything below it.` : `Since $${mid}>${x}$, discard ${mid} and everything above it.`}`,
+      );
       if (mid === x) break;
       if (mid < x) lo = mid + 1;
       else hi = mid - 1;
@@ -375,9 +401,10 @@ const tasks = {
       trace.length,
       `Find the lower midpoint from 1 to ${n}. Discard each checked entry along with the side that cannot contain the target.`,
       worst
-        ? "The right side always has at least as many entries as the left. Following the larger half at every split gives a deepest search."
+        ? "The right side always has at least as many entries as the left. Always keeping that side gives a longest search, ending at the largest number."
         : "At each step keep the lower side for a smaller target and the upper side for a larger one.",
-      `To find ${x}, check ${trace.join(" → ")}. The number of checks is ${trace.length}.`,
+      ...checks,
+      `Including the match, the number of checks is ${trace.length}.`,
     );
   }),
   "dm-coin-greedy": task("greedy", "excess", (r, excess) => {
@@ -404,7 +431,7 @@ const tasks = {
       excess ? left - 1 : left + 1,
       `Subtract ${b} from ${2 * n}. Can a coin worth ${n} fit next?`,
       `After ${b}, only ones fit the remaining ${left}. That uses ${1 + left} coins.`,
-      `Two coins worth ${n} each suffice and no single coin works.${excess ? " The excess is " + (1 + left) + " − 2 = " + (left - 1) + "." : ""}`,
+      `Two coins worth ${n} each suffice and no single coin works.${excess ? ` The excess is $${1 + left}-2=${left - 1}$.` : ""}`,
     );
   }),
   "dm-truth-rows": task("implication", "conjunction", (r, and) => {
@@ -435,7 +462,7 @@ const tasks = {
       and
         ? "Only the pair (true, true) works."
         : "Only (true, false) violates the rule. Three pairs work.",
-      `Each of the ${k} other statements doubles the count. That gives ${allowed} × ${2 ** k} = ${allowed * 2 ** k} assignments.`,
+      `Each of the ${k} other statements doubles the count. There are $2^{${k}}=${2 ** k}$ choices per allowed pair. That gives $${allowed}\\times ${2 ** k}=${allowed * 2 ** k}$ assignments.`,
     );
   }),
   "dm-conditional-witness": task("least", "count", (r, count) => {
@@ -454,7 +481,7 @@ const tasks = {
       `Reverse the rule about multiples of ${n * m} and ${n}. Keep cases where its new premise holds but its conclusion fails.`,
       `Look for multiples of ${n} that are not multiples of ${n * m}.`,
       count
-        ? `Of ${a} multiples of ${n}, the number also divisible by ${n * m} is ${b}. That leaves ${a - b}.`
+        ? `The floor brackets mean round down to count complete groups. There are $\\lfloor ${limit}/${n}\\rfloor=${a}$ multiples of ${n} and $\\lfloor ${limit}/${n * m}\\rfloor=${b}$ multiples of ${n * m}. Subtract to get $${a}-${b}=${a - b}$ exceptions.`
         : `The first positive multiple is ${n} itself, too small to be a positive multiple of ${n * m}.`,
     );
   }),
@@ -484,8 +511,8 @@ const tasks = {
           : "What is the first value that violates it?"),
       count ? limit - n : n + 1,
       `All inputs through ${limit} are positive. Divide both the square and ${n} times the input by the input.`,
-      `After division the claim is that the input is at most ${n}. Equality at ${n} is allowed.`,
-      `Failures run from ${n + 1} through ${limit}, a total of ${limit} − ${n} = ${limit - n}.`,
+      `Let $x$ be the input. Divide $x^2\\le ${n}x$ by the positive number $x$ to get $x\\le ${n}$. Equality at ${n} is allowed.`,
+      `Failures run from ${n + 1} through ${limit}, a total of $${limit}-${n}=${limit - n}$.`,
     );
   }),
   "dm-ballot-score": task("majority", "points", (r, score) => {
@@ -523,7 +550,7 @@ const tasks = {
         : `Add ${a}, ${b} and ${c}. A majority must exceed half that total.`,
       `There are ${n} ballots in three separate groups.`,
       score
-        ? `A earns 2 × ${a} + ${b} + 0 × ${c} = ${2 * a + b} points.`
+        ? `A earns $2\\times ${a}+${b}+0\\times ${c}=${2 * a + b}$ points.`
         : `Half is ${n / 2}. The next integer is ${Math.floor(n / 2) + 1}.`,
     );
   }),
@@ -584,7 +611,7 @@ const tasks = {
       margin ? Math.abs(b + c - a) : b + c,
       `In the ${b} ballots ranking B first, cross out B while keeping the other names in order.`,
       `The first group favors A. The other groups favor C by ranking C above A.`,
-      `C has ${b} + ${c} = ${b + c} votes and A has ${a}.${margin ? " The gap is " + Math.abs(b + c - a) + "." : ""}`,
+      `C has $${b}+${c}=${b + c}$ votes and A has ${a}.${margin ? ` The absolute margin is $|${b + c}-${a}|=${Math.abs(b + c - a)}$.` : ""}`,
     );
   }),
   "dm-seat-quota": task("exact", "upper", (r, upper) => {
@@ -611,7 +638,7 @@ const tasks = {
       `One district has ${people} of the region’s 100 residents. Divide ${seats} seats proportionally. What is this district’s ${upper ? "upper quota" : "exact quota before rounding"}?`,
       upper ? Math.ceil(q) : q,
       `Multiply the fraction ${people}/100 by the ${seats} seats.`,
-      `The quota is ${people}/100 × ${seats} = ${q}.`,
+      `The quota is $\\frac{${people}}{100}\\times ${seats}=${q}$ seats.`,
       upper
         ? `The smallest integer at least this large is ${Math.ceil(q)}.`
         : `Keep the exact share of ${q} seats, even if the final allocation requires whole seats.`,
@@ -647,7 +674,7 @@ const tasks = {
       final[Number(second)]!,
       `Start with ${total} seats. Reserve the whole parts, then rank just the fractional parts.`,
       `The lower quotas ${seats.join(", ")} use ${sum(seats)} seats. That leaves ${open}.`,
-      `Award one extra to ${order.map((i) => "ABC"[i]).join(" and ")}. The totals are ${final.join(", ")}, adding to ${total}.`,
+      `Award one extra to ${order.map((i) => "ABC"[i]).join(" and ")}. The totals are ${final.join(", ")}, adding to ${total}. Group ${second ? "B" : "A"} receives ${final[Number(second)]} ${final[Number(second)] === 1 ? "seat" : "seats"}.`,
     );
   }),
   "dm-divisor-seats": task("total", "lost", (r, lost) => {
@@ -715,8 +742,8 @@ const tasks = {
           : "How many points is Kim’s proportional share?"),
       gap ? best - a : total / 3,
       `Use Kim’s values ${a}, ${b} and ${c} throughout. Compare with the average for proportionality and the largest value for envy.`,
-      `Kim’s total is ${total}, so the proportional benchmark is ${total} ÷ 3 = ${total / 3}.`,
-      `The best available value is ${best}. The possible gain is ${best} − ${a} = ${best - a}.`,
+      `Kim’s total is ${total}, so the proportional benchmark is $${total}\\div 3=${total / 3}$.`,
+      `The best available value is ${best}. The possible gain is $${best}-${a}=${best - a}$.`,
     );
   }),
   "dm-equal-cut": task("cut", "choice", (r, choice) => {
@@ -744,8 +771,10 @@ const tasks = {
           : "How many minutes from the start is the cut?"),
       choice ? Math.max(left, right) : 5 * k,
       `What fraction of the first ${6 * k} minutes is worth half the cutter’s total?`,
-      `The cutter needs 50 points. The fraction 50/60 of ${6 * k} minutes is ${5 * k} minutes.`,
-      `The chooser values the left at ${5 * k} × ${a} = ${left} and the right at ${k} × ${a} + 20 × ${b} = ${right}. The best value is ${Math.max(left, right)}.${left === right ? " Either piece works." : ""}`,
+      `The cutter needs half of 100 points. The first block contains 60, so the cut falls $\\frac{50}{60}\\times ${6 * k}=${5 * k}$ minutes from the start.`,
+      choice
+        ? `The chooser values the left at $${5 * k}\\times ${a}=${left}$ points. The right includes ${k} early minutes, so it is worth $${k}\\times ${a}+20\\times ${b}=${right}$ points. The best value is ${Math.max(left, right)}.${left === right ? " Either piece works." : ""}`
+        : `The ${k} early minutes after the cut are worth 10 points to the cutter. With the last 40 points this gives the other half.`,
     );
   }),
   "dm-sealed-bids": task("surplus", "payment", (r, payment) => {
@@ -773,8 +802,8 @@ const tasks = {
           : "How many dollars are in the surplus before it is split?"),
       payment ? (high + low) / 4 : extra,
       `Start with ${high} dollars. Subtract half of ${low} and half of ${high} before splitting the rest.`,
-      `The surplus is ${high} − ${high / 2} − ${low / 2} = ${extra} dollars.`,
-      `Each also gets ${extra / 2}. The winner pays ${high} − ${high / 2} − ${extra / 2} = ${(high + low) / 4} dollars net.`,
+      `Half the bids are ${high / 2} and ${low / 2} dollars. The surplus is $${high}-${high / 2}-${low / 2}=${extra}$ dollars.`,
+      `Each also gets ${extra / 2} dollars. The winner pays $${high}-${high / 2}-${extra / 2}=${(high + low) / 4}$ dollars net. This matches the other person’s payout of $${low / 2}+${extra / 2}=${(high + low) / 4}$ dollars.`,
     );
   }),
 };
@@ -783,6 +812,7 @@ export const templates: TemplateMetadata[] = Object.values(entries).map(
     id: e.id,
     title: e.title,
     description: e.goal,
+    glossarySenses: discreteSenses(e.id),
     ...(e.id === "dm-spanning-cost" || e.id === "dm-project-slack"
       ? { version: 2, reprintsFrom: 1, previousSkillId: "network-optimization" }
       : { version: 1 }),
