@@ -358,6 +358,8 @@ test("the collector takes the open library's events, with public ids only", asyn
       { event: "library_view", at: 1, props: { kind: "skill", band: "5", skill: "fraction-addition" } },
       { event: "library_check", at: 2, props: { skill: "fraction-addition", index: 3 } },
       { event: "library_video", at: 3, props: { film: "fraction-addition", place: "skill", step: "play" } },
+      { event: "library_video", at: 3, props: { film: "divide-fractions--sd", place: "film", step: "watched", seconds: 95, at: 210 } },
+      { event: "library_video", at: 3, props: { film: "divide-fractions--sd", place: "app", step: "watched", seconds: 12, at: 12 } },
       { event: "library_ask_view", at: 4, props: { kind: "skill" } },
       { event: "library_ask_click", at: 5, props: { kind: "skill" } },
       { event: "library_ask_dismiss", at: 6, props: { kind: "skill" } },
@@ -383,6 +385,15 @@ test("the collector takes the open library's events, with public ids only", asyn
     assert.equal(parse([{ event: "library_view", at: 1, props }]), false, JSON.stringify(props));
   assert.equal(parse([{ event: "library_check", at: 1, props: { skill: "fraction-addition", index: 4 } }]), false);
   assert.equal(parse([{ event: "try_click", at: 1, props: { place: "pitch" } }]), false);
+  // Time watched comes with where it stopped, in whole seconds, bounded.
+  for (const props of [
+    { step: "watched" },
+    { step: "watched", seconds: 0, at: 10 },
+    { step: "watched", seconds: 12.5, at: 10 },
+    { step: "watched", seconds: 10, at: 3601 },
+    { step: "play", seconds: 10, at: 10 },
+  ])
+    assert.equal(parse([{ event: "library_video", at: 1, props: { film: "divide-fractions--sd", place: "film", ...props } }]), false, JSON.stringify(props));
   // A search is counted, never read: no words, no address.
   for (const props of [
     { place: "dialog", results: 3, words: 1, query: "slope" },

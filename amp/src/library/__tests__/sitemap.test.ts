@@ -8,14 +8,13 @@ import {
   publicPagePaths,
   robotsAllows,
   robotsTxt,
-  sitemapIndex,
   urlset,
 } from "../sitemap";
 
 const versus = ["/versus/a", "/versus/b"];
 
-describe("the sitemaps", () => {
-  it("list every public page once: the site's, the search pages, the comparisons, then the library's", () => {
+describe("the sitemap", () => {
+  it("lists every public page once: the site's, the search pages, the comparisons, then the library's", () => {
     const paths = publicPagePaths(versus);
     expect(paths).toEqual([
       ...SITE_PAGES,
@@ -35,18 +34,16 @@ describe("the sitemaps", () => {
     expect(() => publicPagePaths(["/versus/a?x=1"])).toThrow(/path/);
   });
 
-  it("write a pages sitemap, an index naming it, and robots naming the index", () => {
+  it("is the list of pages itself, never an index, and robots names it", () => {
     const pages = urlset(["/", "/pathways/fraction-addition"]);
     expect(pages).toContain(
       "<loc>https://amp.corpora.inc/pathways/fraction-addition</loc>",
     );
     expect(pages).toContain("<loc>https://amp.corpora.inc/</loc>");
     expect(pages.match(/<url>/g)).toHaveLength(2);
-    const index = sitemapIndex([PAGES_SITEMAP]);
-    expect(index).toContain("<sitemapindex");
-    expect(index).toContain(
-      "<sitemap><loc>https://amp.corpora.inc/sitemap-pages.xml</loc></sitemap>",
-    );
+    expect(pages).toContain("<urlset");
+    expect(pages).not.toContain("<sitemapindex");
+    expect(PAGES_SITEMAP).toBe("sitemap.xml");
     expect(robotsTxt()).toMatch(/^User-agent: \*\nAllow: \/\n/m);
     expect(robotsTxt()).toContain("\nSitemap: https://amp.corpora.inc/sitemap.xml\n");
   });

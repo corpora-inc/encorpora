@@ -104,7 +104,7 @@ function readJson(path, what) {
 function main([command, ...args]) {
   if (command === "digest" && args.length === 2) {
     const [dist, out] = args;
-    const paths = sitemapPaths(readFileSync(join(dist, "sitemap-pages.xml"), "utf8"));
+    const paths = sitemapPaths(readFileSync(join(dist, "sitemap.xml"), "utf8"));
     const digests = Object.fromEntries(
       paths.map((path) => [path, digest(readFileSync(join(dist, documentFile(path)), "utf8"))]),
     );
