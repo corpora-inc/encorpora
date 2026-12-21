@@ -203,6 +203,38 @@ test("a glossary form is found only between word boundaries", () => {
   assert.deepEqual(scanForms("anything", formPattern([])), []);
 });
 
+test("large glossaries choose the earliest term, then the longest at that position", () => {
+  // The filler sorts between the long phrase and its shorter alternatives.
+  const terms = [
+    "unit rate of change",
+    "unit rate",
+    "rate of change",
+    "rate",
+    "change",
+    "unit",
+    "of",
+  ];
+  const filler = Array.from(
+    { length: 1200 },
+    (_, i) => `placeholder-${String(i).padStart(4, "0")}`,
+  );
+  const large = formPattern([...terms, ...filler]);
+  assert.ok(large.length > 1);
+  const small = formPattern(terms);
+  for (const text of [
+    "Unit rate of change. Unit rate. Rate.",
+    "rate, then unit rate of change, then change",
+    "sunit rate of change", // reject the outer phrase and retry inside
+    "unit rate of changes", // reject the suffix, keep the shorter match
+    "𝑥unit rate of change. UNIT RATE OF CHANGE",
+    "unit rate of change’s unit rate",
+    "of unit rate of change, rate of change",
+    "unit rate of change", // reuse after previous scans
+  ]) {
+    assert.deepEqual(scanForms(text, large), scanForms(text, small), text);
+  }
+});
+
 test("linkProse splits prose around the payload's terms", () => {
   const lexicon = { rate: "rate", "unit rate": "unit-rate" } as GlossaryLexicon;
   assert.deepEqual(linkProse("the unit rate and rate", lexicon), [

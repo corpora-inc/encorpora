@@ -27,7 +27,7 @@ export type LinkContext = {
 /** A form that only `autoLink: false` entries carry, met with no sense. */
 export type Unresolved = { form: string; candidates: TermId[] };
 
-type Matcher = { owners: Map<string, GlossaryEntry[]>; pattern: RegExp };
+type Matcher = { owners: Map<string, GlossaryEntry[]>; pattern: RegExp[] };
 let cached: Matcher | undefined;
 
 function matcher(): Matcher {
