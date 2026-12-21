@@ -16,7 +16,7 @@ root seed (default "film"), any app figure with your own data ({"scene": ...}, s
 "App figures" below), or a custom geometry object with points and parts.
 Custom points use mathematical coordinates. Parts have IDs. Parts with start:true
 are initially visible; other parts appear with show/draw actions. Actions target
-these IDs. The schema documents grids, counters, blocks, bars, tables, mosaics,
+these IDs. The schema documents grids, counters, blocks, bars, tapes, tables, mosaics,
 segments, polygons, circles, vectors, plots, axes, labels and their actions.
 Available example-figure part names are in each problem type in facts.json. Components and their
 implementation are readable in runtime/amp/film; schema.ts is the JSON contract.
@@ -38,7 +38,7 @@ meaning, say so: "ink":"own" keeps the part's colour and only thickens or grows 
 "hold":"shot" keeps it lit to the end of the shot, "hold":2 through two more beats
 (not together with until). So a side can take its colour as it is named and keep it:
 {"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}.
-Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars and
+Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and
 shapes with no outline keep their own colours. ink and hold are not for highlights
 inside scene.actions; there, fill changes a colour and it stays.
 
@@ -97,6 +97,25 @@ over it when it is chosen:
       { "do": "scene", "at": "Nine", "actions": [ { "do": "highlight", "target": "edgeAC" } ] },
       { "do": "scene", "at": "skip", "actions": [ { "do": "fill", "target": "edgeAC", "ink": "grid" } ] } ] } ] }
 ```
+
+## Tapes
+
+A tape is amounts to scale: bars on one shared scale, cut into named pieces. Use it
+for money, votes and other amounts that split, move, leave or meet a limit. Give
+amounts only; the kit works out widths, totals and label places. Omit view and h.
+{"figure":{"points":{"O":[0,0]},"parts":[{"id":"m","tape":"O","w":14,"unit":"$",
+"totals":true,"start":true,"rows":[{"id":"pay","name":"Take-home pay","pieces":[
+{"id":"all","n":2500}]}],"limits":[{"id":"cap","n":2000,"name":"cap"}]}]}}
+{"do":"split","target":"m.pay.all","into":{"save":{"n":450,"name":"savings"},
+"bills":{"n":1754,"name":"bills"},"left":{"n":"rest","name":"left over"}},"at":"Save"}
+{"do":"partition","target":"m.pay.left","size":41,"name":"lessons","rest":"spare","at":"lessons"}
+split amounts must add up to the piece; one may be "rest". partition takes size, or
+into (a count). Also: send pieces with "to":"m.otherRow" (that row may start with
+"pieces":[]); leave takes pieces out and the bar closes up; show m.cap brings in a
+limit line; highlight takes m, m.pay (a row), m.pay.save (a piece). A piece keeps its
+first name wherever it goes. tex on a piece replaces its amount ("19m", "?").
+A piece or row with "start":false waits for its own show. To work on a piece too thin
+to see, hang a second tape with its own scale at the point {"anchor":["m","foot"]}.
 
 The files in references/ are approved screenplays supplied as format references
 only, not a teaching template. Use the assigned film ID, never a reference ID.

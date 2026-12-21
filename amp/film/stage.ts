@@ -21,6 +21,8 @@ import {
   tableRegion, type Given, type MosaicSpec, type TableSpec,
 } from "./table";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
+import { TapeModel } from "./tape";
+import { FOOT, TapeView, type TapePart } from "./tape-view";
 import { thingArt, thingStroke } from "../src/math/scene/components/things-art";
 
 export type Frame = { w: number; h: number };
@@ -862,7 +864,10 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; a0: number }[] = [];
+  /** Each tape's plan, then its elements, by the part's id. */
+  tapes = new Map<string, TapeModel>();
+  tapeViews = new Map<string, TapeView>();
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
   /** What an action asked for that the figure cannot do; the film reports each under its shot. */
@@ -960,6 +965,10 @@ class GeoStage {
       if (m.digits.overflow) throw new Error(`blocks ${p.id}: the pieces add up to more than the chart's places can show.`);
       this.blocks.set(p.id, m);
     }
+    for (const p of geo.parts) if ("tape" in p) {
+      if (geo.stretch) throw new Error(`tape ${p.id}: a stretched graph has no one scale for lengths. Give the tape a figure of its own.`);
+      this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits));
+    }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
       const cells = new Map(this.grids().map((g) => [g.id, g.grid[0] * g.grid[1]]));
@@ -983,6 +992,7 @@ class GeoStage {
         m.fitHeaders(Math.min(box.w / (v[2] - v[0]), box.h / (v[3] - v[1])));
       }
     }
+    this.arrangeTapes();
     if (!geo.view) {
       const fp = geo.parts.find((p): p is Blocks => "blocks" in p && !!p.focus);
       this.view0 = fp ? this.blockView(fp, `${fp.id}.${fp.focus}`, 0) : this.fit();
@@ -998,6 +1008,33 @@ class GeoStage {
     // things paint above every other part: a frame, a plate or a line never covers one
     if (this.thingLayer) this.layer.appendChild(this.thingLayer);
     this.size = (Math.abs(this.view0[2]! - this.view0[0]!)) / box.w;
+  }
+  /**
+   * A tape's text is set in pixels and its bars in units, so its rows are laid
+   * out at the scale the figure will have; without a view, that scale follows
+   * from the layout. A few rounds settle it.
+   */
+  arrangeTapes() {
+    const parts = this.geo.parts.filter((p): p is TapePart => "tape" in p);
+    if (!parts.length) return;
+    const views = parts.map((p) => {
+      const v = new TapeView(p, this.tapes.get(p.id)!, { tex, prose, ink: INK, layer: this.layer, labels: this.labels });
+      this.tapeViews.set(p.id, v);
+      return v;
+    });
+    const scaleOf = (v: number[]) => Math.min(this.box.w / (v[2]! - v[0]!), this.box.h / (v[3]! - v[1]!));
+    let s = this.geo.view ? scaleOf(this.geo.view) : this.box.w / (1.14 * Math.max(...parts.map((p) => p.w)));
+    const share = (this.box.h * 0.84 - FOOT * (views.length - 1)) / views.length, view = this.geo.view;
+    for (let i = 0; i < 12; i++) {
+      // inside an author's view, a tape has the room from its corner down to the view's foot
+      for (const v of views) v.arrange(s, view ? Math.max(80, Math.min(this.box.h, (this.base(v.p.tape)[1] - view[1]) * s)) : share);
+      if (this.geo.view) break;
+      const next = scaleOf(this.fit());
+      if (Math.abs(next - s) < 0.01) break;
+      s = next;
+    }
+    // names that do not fit side by side are the author's to fix
+    for (const v of views) for (const m of v.layout.issues) this.tableIssues.add(m);
   }
   fit() {
     const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k)).map((k) => this.base(k));
@@ -1020,6 +1057,10 @@ class GeoStage {
         const a = this.base(p.bar);
         pts.push([a[0] - 3.5, a[1] - p.h - 4.6], [a[0] + p.w + 1.1, a[1] + 2.1]);
       }
+      if ("tape" in p) {
+        const a = this.base(p.tape);
+        pts.push(a, [a[0] + p.w, a[1] - this.tapeViews.get(p.id)!.tall]);
+      }
       if (!("table" in p) && !("mosaic" in p)) continue;
       const b = "table" in p ? tableBox(this.tableSpec(p, 0, true)) : slabBox(this.mosaicSpec(p, 0, true), 1);
       const whole = "table" in p ? b : { x: this.base(p.mosaic)[0], y: this.base(p.mosaic)[1] - p.h, w: p.w, h: p.h };
@@ -1027,7 +1068,8 @@ class GeoStage {
     }
     if (!pts.length) throw new Error("The figure has nothing to fit a view to.");
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-    const pad = 0.12 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    // a tape's labels already have their room in it, and a phone needs the width
+    const pad = (this.tapeViews.size ? 0.07 : 0.12) * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
     return [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
   }
   base(name: string): P {
@@ -1063,7 +1105,11 @@ class GeoStage {
     if ("table" in p) return tableAnchor(this.tableSpec(p, t, still), name);
     if ("mosaic" in p) return mosaicAnchor(this.mosaicSpec(p, t, still), name);
     if ("bar" in p) return barAnchor(this.barSpec(p, t, still), name, shadedAt(this.barShades.get(id) ?? [], t));
-    throw new Error(`anchor: ${id} is not a table, mosaic or bar`);
+    if ("tape" in p) {
+      const a = still ? this.base(p.tape) : this.at(p.tape, t), q = this.tapeViews.get(id)!.anchor(name, t);
+      return [a[0] + q[0], a[1] + q[1]];
+    }
+    throw new Error(`anchor: ${id} is not a table, mosaic, bar or tape`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1207,6 +1253,7 @@ class GeoStage {
   addEntry(e: Entry) {
     const a = e.a as any;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    if (this.tapes.size && this.tapeEntry(e, list(a.target ?? []))) return;
     if (a.do === "arrive" || a.do === "count" || a.do === "send" || a.do === "leave") {
       if (!this.thingsModel) throw new Error(`"${a.do}" acts on things, but this figure has no things part.`);
       // the plan owns the timing: one thing after another, or each on its counted word
@@ -1215,6 +1262,7 @@ class GeoStage {
       const p = this.geo.parts.find(x => x.id === a.target);
       if (!p || !("bar" in p)) throw new Error(`${a.do}: ${a.target} is not a bar.`);
       if (a.do === "partition") {
+        if (a.into === undefined || a.name !== undefined || a.rest !== undefined) throw new Error(`partition ${a.target}: a bar is cut "into" equal parts. "size", "name" and "rest" belong to a tape's piece.`);
         if (!this.barCuts.has(p.id)) this.barCuts.set(p.id, []);
         this.barCuts.get(p.id)!.push({ t0: e.t0, dur: e.dur, into: a.into });
       } else {
@@ -1226,6 +1274,7 @@ class GeoStage {
       this.blockModel(a.target, "cut").cut(a.into, e.t0, e.dur);
     } else if (a.do === "split") {
       const m = this.blockModel(a.target, "split");
+      if (a.into) throw new Error(`split "${a.target}": "into" cuts a tape's piece; base-ten blocks split into ten of the next place.`);
       const parts = a.target.split(".");
       if (parts.length !== 3 || parts[1] !== m.rowId) throw new Error(`split "${a.target}": name a pile, like ${m.chartId}.${m.rowId}.tenths.`);
       // one split may be slowed with `dur`; a run of `n` keeps its quick cuts and spends `dur` on the whole run
@@ -1301,7 +1350,7 @@ class GeoStage {
       // existing internal growth. Multiple targets share this action's id.
       const light = a.do === "highlight" && list(a.target).length > 1 ? String(this.lightSeq++) : undefined;
       if (a.do === "highlight" && a.ink && a.ink !== "own" && !list(a.target).some((n) => this.takesInk(n)))
-        throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
+        throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar, a tape or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
       const tone = a.do === "highlight" ? toneOf(a.ink) : undefined;
       for (const n of list(a.target)) {
         // a group of things, or one thing: the plan fades and lights them (a light is paint only)
@@ -1337,7 +1386,52 @@ class GeoStage {
   private takesInk(n: string) {
     if (this.thingsModel?.has(n)) return false;
     const id = n.split(".")[0];
-    return this.geo.parts.some((p) => (p.id === id || p.group === n) && !("label" in p || "things" in p || "bar" in p || ("poly" in p && !p.ink)));
+    return this.geo.parts.some((p) => (p.id === id || p.group === n) && !("label" in p || "things" in p || "bar" in p || "tape" in p || ("poly" in p && !p.ink)));
+  }
+  /** An action on a tape. True when every target was a tape's, or a group of tapes, and nothing is left to do. */
+  tapeEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any;
+    const of = (n: string) => this.tapes.get(n.split(".")[0]!);
+    const mine = targets.filter(of);
+    const shape = a.do === "split" || a.do === "partition" || a.do === "send" || a.do === "leave";
+    if (shape && mine.length) {
+      const m = of(mine[0]!)!;
+      if (targets.some((n) => of(n) !== m)) throw new Error(`${a.do}: ${targets.join(", ")} are not all pieces of one tape. Use an action for each.`);
+      if (a.dur === undefined) e.dur = { split: 1.1, partition: 1.3, send: 1.2, leave: 1 }[a.do as "split"];
+      if (a.do === "split") {
+        if (!a.into || a.n !== undefined) throw new Error(`split "${a.target}": a tape's piece splits "into" named amounts, like { "fee": 41, "left": "rest" }.`);
+        m.split(a.target, a.into, e.t0, e.dur);
+      } else if (a.do === "partition") m.partition(a.target, a, e.t0, e.dur);
+      else if (a.do === "leave") m.leave(targets, a.toward, e.t0, e.dur);
+      else {
+        if (Array.isArray(a.to)) throw new Error(`send ${targets.join(", ")}: a tape's pieces go to one row. Use a send for each.`);
+        m.send(targets, a.to, e.t0, e.dur);
+      }
+      return true;
+    }
+    if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade"].includes(a.do) && mine.length)
+      throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send and leave; move the tape with its point.`);
+    if (a.do !== "show" && a.do !== "hide" && a.do !== "draw" && a.do !== "highlight") return false;
+    if (a.do === "highlight" && a.ink && a.ink !== "own" && mine.length) throw new Error(`highlight "${mine[0]}": a tape's piece deepens in its own colour when lit. Leave "ink" out.`);
+    for (const p of this.geo.parts) {
+      const m = this.tapes.get(p.id);
+      if (!m) continue;
+      for (const n of targets) {
+        if (of(n) !== m && !(p.group && p.group === n)) continue;
+        const id = of(n) === m ? m.local(n) : "", whole = id === "" || !!m.row(id);
+        // a row or the whole tape reaches what it holds now; a piece's name also reaches whatever it is cut into later
+        if (!whole && !m.limit(id)) m.find(n, a.do);
+        const keys = !whole ? [id] : a.do === "show" || a.do === "draw" ? m.shownBy(id) : [...m.rows.map((r) => r.id).filter((r) => id === "" || r === id), ...m.live(id)];
+        const fade: Fade = { kind: a.do === "draw" ? "show" : a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd };
+        if (id === "" && a.do !== "highlight") keys.push("");
+        for (const k of keys) {
+          const key = k ? `${m.id}.${k}` : m.id;
+          if (!this.fades.has(key)) this.fades.set(key, []);
+          this.fades.get(key)!.push(fade);
+        }
+      }
+    }
+    return targets.every((n) => of(n) || this.geo.parts.every((p) => p.group !== n || "tape" in p) && this.geo.parts.some((p) => p.group === n));
   }
   viewAt(t: number) {
     let v = this.view0;
@@ -1398,7 +1492,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "things" in part, t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part, t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1468,6 +1562,13 @@ class GeoStage {
         layer.appendChild(tg);
         this.thingViews.set(th.name, { g: tg, art, tick, layers, px: 0 });
       }
+      this.parts.push(entry); return;
+    }
+    if ("tape" in p) {
+      const v = this.tapeViews.get(p.id)!;
+      v.build();
+      this.layer.appendChild(v.g);
+      entry.el = v.g; entry.tape = v; entry.extraHtml = v.html;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -1934,6 +2035,7 @@ class GeoStage {
     }
     for (const cuts of this.barCuts.values()) if (cuts.some((c) => hit(c.t0, c.dur))) return true;
     for (const shades of this.barShades.values()) if (shades.some((c) => hit(c.t0, c.dur))) return true;
+    for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
@@ -1982,6 +2084,11 @@ class GeoStage {
       if (e.table) { this.drawTable(e.table, e.el, t, map, s); continue; }
       if (e.mosaic) { this.drawMosaic(e.mosaic, e.el, t, map, s); continue; }
       if (e.bar) { this.drawBar(e.bar, e.el, t, map, s); continue; }
+      if (e.tape) {
+        const v = e.tape, tp = p as TapePart;
+        v.draw(t, map(this.at(tp.tape, t)), s / v.scale, this.opacity(p, t).o, (ids, start) => this.chainState(ids, start, t));
+        continue;
+      }
       if ("things" in p) continue;
       const { o, drawn, em, light, tone, ...lit } = this.opacity(p, t);
       // a shape with no outline has nothing to thicken: held, it still swells
@@ -4143,7 +4250,8 @@ function reshaped(g: GeoStage, list: Entry[], t: number) {
     if (e.t0 >= t) continue;
     const a = e.a as { do: string; target?: string | string[] };
     const targets = a.target === undefined ? [] : Array.isArray(a.target) ? a.target : [a.target];
-    if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
+    if (targets.some((n) => g.tapes.has(n.split(".")[0]!)) && (THING_ACTS.has(a.do) || RESHAPES.has(a.do))) targets.forEach(add);
+    else if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
     else if (RESHAPES.has(a.do)) targets.forEach(add);
     // a table's cell or a mosaic's slab shown or hidden: the part as a whole stays, its inside changes
     else if (a.do === "show" || a.do === "hide" || a.do === "draw") targets.filter((x) => x.includes(".")).forEach(add);
@@ -4521,7 +4629,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;

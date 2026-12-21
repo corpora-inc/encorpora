@@ -498,6 +498,54 @@ Bar anchors work as points: `{ "anchor": ["b", "share:0.2"] }`. Use `left`, `rig
 
 Verify changes with `npx vitest run film/bar.test.ts`, then inspect both orientations. A scale label's correct position does not by itself establish that the learner understands what the two scales measure: explain their correspondence before using it.
 
+### A tape: amounts to scale, in named pieces
+
+Use a tape when a story moves amounts around: pay cut into savings and bills, a deduction that comes off, votes that change sides, a fee beside a payment, a cap or a quota. It is one or more bars on one shared scale. You give amounts; the kit works out every width, total and label place, for both layouts. (Use a `bar` for one whole with a percent or fraction scale.)
+
+```json
+{ "figure": {
+    "points": { "O": [0, 0] },
+    "parts": [{
+      "id": "m", "tape": "O", "w": 14, "unit": "$", "totals": true, "start": true,
+      "rows": [{ "id": "pay", "name": "Take-home pay", "pieces": [{ "id": "all", "n": 2500 }] }],
+      "limits": [{ "id": "cap", "n": 2000, "name": "spending cap", "ink": "violet" }]
+    }]
+} }
+```
+
+```json
+{ "do": "split", "target": "m.pay.all", "at": "Save", "into": {
+    "save": { "n": 450, "name": "savings" }, "bills": { "n": 1754, "name": "bills" },
+    "left": { "n": "rest", "name": "left over", "ink": "blue" } } }
+{ "do": "partition", "target": "m.pay.left", "size": 41, "name": "lessons", "rest": "unassigned", "at": "lessons" }
+{ "do": "leave", "target": "m.pay.save", "at": "away" }
+{ "do": "show", "target": "m.cap", "at": "cap" }
+```
+
+`tape` names the top-left corner. Leave out `view`, and `h` (a bar's thickness), when the tape has the card to itself: the bars then share the card. `max` is the amount the full width stands for; by default the longest bar or limit of the shot. `unit` is `"$"` ($1,754 and $20.30), `"%"`, or a word that follows the number. `totals` writes each bar's live total beside its name. Up to 8 rows; 1 to 4 read best.
+
+A piece has an `id` and its amount `n`, and optionally a `name` (words, math in `$...$`), an `ink`, and a `tex` shown in place of the amount (`"19m"`, `"?"`). A row may have no pieces: others are sent to it. `"start": false` on a row or a piece keeps it hidden, its place kept, until it is shown by its own name.
+
+| Action | What happens |
+|---|---|
+| `split` with `into` | The piece becomes these pieces, left to right. The amounts must add up to it; one may be `"rest"`. Short form: `"into": {"fee": 41, "left": "rest"}` |
+| `partition` with `size` or `into` | Equal parts of a size (as many as fit; what is left over becomes `.rest`), or a number of equal parts. They are labelled together: 7 × $41. `name` and `rest` name the parts and the leftover |
+| `send` with `"to": "m.b"` | Pieces go to the end of another bar; the bar they left closes up |
+| `leave` | Pieces drop out and the bar closes up. What stays starts at 0 again, ready to be read against a limit |
+| `show`, `hide`, `highlight` | The tape (`m`), a row and what it holds now (`m.pay`), a piece (`m.pay.save`), a limit (`m.cap`) |
+
+**Names last.** A piece is `row.piece` by the row it began in, also after it is sent to another. Pieces from a `split` take the row's name (`m.pay.save`); parts from a `partition` go under the piece (`m.pay.left.3`, `m.pay.left.rest`). The name of a piece that was cut still works for `highlight`, `send` and `leave`: it means all it became.
+
+**Limits** wait for `show`, unless they have `"start": true`. `"rows": ["pay"]` draws one across those bars only.
+
+**Labels** sit in their piece when they fit, and otherwise under the bar on a leader. If the check says that labels do not fit side by side, shorten the names or split in two steps.
+
+**A small piece, up close.** Pieces stay to scale, so $9 beside $1,754 is a sliver. To work on it, hang a second tape under the first, with its own scale: `"Q": { "anchor": ["m", "foot"] }` and `{ "id": "z", "tape": "Q", "w": 14, "unit": "$", "rows": [{ "id": "left", "name": "Left over, up close", "pieces": [{ "id": "all", "n": 296 }] }] }`. Say that it is the same money, closer.
+
+A tape's places work as points: `{ "anchor": ["m", "pay.left.top"] }`, on a piece, a row or a limit, with `center`, `top`, `bottom`, `left`, `right`, `topleft`, `topright`, `bottomleft` or `bottomright`. They follow the piece.
+
+`film/fixtures/tape.ts` has four short films made this way. A film with a tape needs a `lesson-film-v6` player.
+
 ### Counting
 
 ```json
