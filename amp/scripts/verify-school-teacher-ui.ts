@@ -859,6 +859,8 @@ async function questions(
   }
 }
 async function sweep(browser: Browser, engine: string) {
+  // A kept schema has an earlier run's questions.
+  await db.query("DELETE FROM amp_ai_usage");
   const amara = people.get("Amara")!.personId;
   const screens = [
     // Titled by the class (docs/design/ia.md), never a greeting.
