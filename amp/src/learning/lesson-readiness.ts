@@ -195,11 +195,10 @@ export function prepareLesson(
         (!l.templateIds || l.templateIds.includes(c.template.id)),
     );
   const slope = DEFAULT_FRONTIER_POLICY.response.discrimination;
-  function readiness(part: Part, gap: number) {
+  function readiness(part: Part, gap: number, incoming?: Part[][]) {
     // Relative odds on the frontier response curve. With no direct evidence,
     // share attention with incoming branches. A weak branch matters more
     // under the geometric mean, but never vetoes the entire lesson.
-    const incoming = branches.get(part);
     const n = incoming?.length ?? part.parents.length;
     const prior = Math.exp(-slope * Math.max(0, gap)) / (1 + n);
     // A missed foundational task with no earlier branch remains eligible for
@@ -291,11 +290,18 @@ export function prepareLesson(
     for (const p of order) {
       const input = mass.get(p) ?? 0;
       let residual = input;
+      // A restricted client can lack a whole branch. Use exactly the
+      // same branches to estimate readiness and to route repair work.
+      const viable = branches
+        .get(p)
+        ?.map((group) => group.filter((q) => reachable.has(q)))
+        .filter((group) => group.length);
       const candidates = available.get(p);
       if (candidates)
         for (const row of rank(candidates)) {
           const probability = row.trace.probability;
-          const direct = input * probability * readiness(p, gap(row.candidate));
+          const direct =
+            input * probability * readiness(p, gap(row.candidate), viable);
           residual -= direct;
           const weight = p.target
             ? direct * rules.targets +
@@ -310,11 +316,7 @@ export function prepareLesson(
             guided.push({ row, weight });
           }
         }
-      const incoming = branches.get(p);
-      if (incoming) {
-        const viable = incoming
-          .map((group) => group.filter((q) => reachable.has(q)))
-          .filter((g) => g.length);
+      if (viable) {
         const needs = viable.map(
           (group) =>
             group.reduce((a, q) => a + 1 - q.evidence, 0) / group.length,

@@ -673,3 +673,24 @@ test("a prerequisite in the same course receives weight from its dependent lesso
   const ready = gradient(winsOn(near, 5), [course]);
   assert.ok(ready.p(first) > start.p(first));
 });
+test("a missing prerequisite branch cannot absorb the repair budget on a restricted client", () => {
+  const course: CurriculumGoal = { ...mapped, targetShares: { [first.id]: 1 } };
+  const missed = winsOn(first, 6).map((o) => ({ ...o, correct: false }));
+  for (const attempts of [[], missed]) {
+    const restricted = odds(
+      attempts,
+      [course],
+      [first, other],
+      DEFAULT_PRACTICE_POLICY,
+    );
+    close(restricted.p(first), 0.8);
+    const ancestor = odds(
+      attempts,
+      [course],
+      [first, parent, other],
+      DEFAULT_PRACTICE_POLICY,
+    );
+    assert.ok(ancestor.p(parent) > 0);
+    close(ancestor.p(first) + ancestor.p(parent), 0.8);
+  }
+});
