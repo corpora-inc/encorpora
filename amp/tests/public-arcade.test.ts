@@ -113,8 +113,11 @@ test("each page is whole without JavaScript: its words, its title, its picture, 
 
 test("a page directed to children loads only AMP's own files, and nothing on it can be typed into", async () => {
   // 16 CFR 312.2 ("Personal information": a persistent identifier) and 312.5(a).
+  const script = await libraryScript("src/web/arcade-entry.ts");
+  // Nor the library's events, which carry a visitor id (library/collect.ts).
+  assert.doesNotMatch(script, /\/api\/v1\/|library_video/);
   assertChildDirected(documents, [
-    ["arcade.js", await libraryScript("src/web/arcade-entry.ts")],
+    ["arcade.js", script],
     ["library-gate.js", await libraryScript("src/web/library-gate.ts")],
   ]);
   // The check itself: each of these is refused.

@@ -65,6 +65,8 @@ const PERSON =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36";
 /** Every address a browser asked of any site but this one. */
 const elsewhere: string[] = [];
+/** What an arcade page asked of AMP's own server, past files and pages. */
+const asked = new Set<string>();
 
 async function open(
   viewport: { width: number; height: number },
@@ -83,6 +85,8 @@ async function open(
     const url = new URL(request.url());
     if (/^(?:https?|wss?):$/.test(url.protocol) && url.origin !== fixture.origin)
       elsewhere.push(`${page.url()} asked ${url.origin}`);
+    else if (url.pathname.startsWith("/api/") && new URL(page.url()).pathname.startsWith("/games"))
+      asked.add(url.pathname);
   });
   return { context, page };
 }
@@ -330,6 +334,14 @@ try {
       elsewhere.filter((line) => !line.includes("/sign-up ")),
       [],
       "an arcade page asked another site for something",
+    );
+    // Of AMP: the shelf, the games' files and the day's totals. No event with
+    // a visitor id (library/collect.ts), so no time watched or played either.
+    assert.ok(asked.has("/api/arcade/shelf") && asked.has("/api/arcade/counts"));
+    assert.deepEqual(
+      [...asked].filter((path) => !path.startsWith("/api/arcade/")),
+      [],
+      "an arcade page asked AMP for something that is not the arcade's",
     );
     const { context, page } = await open({ width: 1440, height: 900 });
     await go(page, "/games/foldfox");
