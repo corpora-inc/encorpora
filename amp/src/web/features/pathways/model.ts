@@ -93,7 +93,7 @@ export const bands = [
   "precalculus",
 ];
 /** Display choices only. Coordinates and learner levels use bands. */
-export const courseChoices = [...bands, "discrete"];
+export const courseChoices = [...bands, "discrete", "financial-algebra", "aqr"];
 export function bandLabel(band: string) {
   return (
     (
@@ -104,6 +104,8 @@ export function bandLabel(band: string) {
         "algebra-2": "Algebra 2",
         precalculus: "Precalculus",
         discrete: "Discrete mathematics",
+        "financial-algebra": "Financial algebra",
+        aqr: "Advanced quantitative reasoning",
       } as Record<string, string>
     )[band] ?? `Grade ${band}`
   );

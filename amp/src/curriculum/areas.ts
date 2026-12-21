@@ -91,6 +91,11 @@ export const crossCuttingAreas: Readonly<Record<string, AreaId>> = {
   "model-quantities": "measurement",
   // Evidence, studies and decisions under uncertainty.
   "model-validation": "data",
+  "aq-composite-ratings": "data",
+  "aq-indirect-estimates": "data",
+  "aq-model-decisions": "algebra",
+  "pcx-log-models": "algebra",
+  "pcx-matrix-models": "algebra",
   "causal-claims": "data",
   "statistical-report-critique": "data",
   "decision-strategies": "data",

@@ -1,5 +1,35 @@
 # Four upper-level mathematics courses
 
+## Find a course in AMP
+
+In Pathways, choose **Browse skills** and select a course. In Inventory, use **By grade** or search by name. Search accepts **AQR**, **Financial Algebra**, **Discrete Mathematics** and **Precalculus**. Open a lesson to see an example or select a problem type for focused practice. Return to mixed practice to work across the graph.
+
+Each course draws from several levels. A student comparing investment returns may need to revisit signed numbers and percentage change. A student working on polar graphs may need to revisit angle measure. A prerequisite identifies earlier reasoning that can help. A unit groups related questions for teaching. The first unit is one possible starting point.
+
+| Course guide | What to check beyond a scored answer |
+| --- | --- |
+| [Advanced Quantitative Reasoning](../src/curriculum/aqr.ts) | Use the Texas expectations to examine sampling, modeling assumptions, data displays and a written defense of a decision. |
+| [Financial Algebra](../src/curriculum/financial-algebra.ts) | Use Florida’s financial literacy benchmarks to check dates, fees, assumptions and the consequences of changing a condition. Dollar amounts and rates are hypothetical. |
+| [Discrete Mathematics](../src/curriculum/discrete-guide.ts) | Use Florida’s Discrete Mathematics Honors benchmarks to check constructions, explanations and proofs. Compare the [assessment evidence](discrete/assessment.md) with the questions a student has actually answered. |
+| [Precalculus](../src/curriculum/precalculus-extension.ts) | Connect a table, a graph and an equation. The guide distinguishes the three AP exam units from additional topics and extensions. |
+
+The guides link objectives to related problem types. A match identifies a practice opportunity. Use the separate transfer tasks and scoring criteria to evaluate independent reasoning. The size of a collection gives no information about how often a topic appears on an exam.
+
+## Print the native lessons
+
+With the [course library prerequisites](../books/course-library/README.md) installed, run these commands from the AMP directory.
+
+```sh
+uni exec -- node --import tsx scripts/course-library/companion.tsx "$HOME/Documents/AMP-courses"
+uni exec -- node --import tsx --test tests/course-guides.test.ts
+```
+
+Each student book pairs a worked example with a practice problem. The teacher guide uses matching page numbers, supplies worked answers and ends with an evidence map. For a single course append `aqr`, `discrete`, `precalculus` or `financial-algebra` to the first command. The CSV files give recording outlines. The [illustrated editions](../books/course-library/README.md) provide additional investigations, tests, workshops and instructor resources.
+
+When editing a course, run `npm run build:lesson-index` to refresh the search and Inventory lists. The course tests check those lists, replay generated problems and compare answers with independent calculations from the student prompts.
+
+## Plan a sequence
+
 Use these study sequences to plan mixed practice and choose problems for discussion. Each row pairs an investigation with skills already in the [AMP catalog](../src/curriculum/catalog.ts). The investigations are teacher-led tasks. The linked skills supply practice with parts of each task. They do not establish complete coverage of a course.
 
 Begin a unit with the investigation. Ask students to record their first prediction and what assumptions it depends on. Mix the relevant skills with earlier skills, then return to the prediction. On a second example, change a quantity or a condition and ask students to explain which conclusions survive.

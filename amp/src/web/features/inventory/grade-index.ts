@@ -1,4 +1,4 @@
-import { isDiscreteType } from "../../../curriculum/discrete-extension";
+import { inCourse, isCourse } from "../../../curriculum/course-filter";
 import {
   areaIds,
   crossCuttingStrands,
@@ -44,6 +44,8 @@ const SHORT: Record<string, string> = {
   "algebra-2": "Alg 2",
   precalculus: "Precalc",
   discrete: "Discrete",
+  "financial-algebra": "Financial",
+  aqr: "AQR",
 };
 export const shortBand = (band: string) => SHORT[band] ?? band;
 
@@ -138,15 +140,13 @@ export function gradeIndex<Type extends ProblemType>(
 ): IndexSection<Type>[] {
   const types = new Map<string, Type[]>();
   for (const type of catalog.templates) {
-    if (band === "discrete" && !isDiscreteType(type.id)) continue;
+    if (isCourse(band) && !inCourse(band, type.id)) continue;
     types.set(type.skillId, [...(types.get(type.skillId) ?? []), type]);
   }
   const ordered = teachingOrder(
     catalog.skills.filter(
       (skill) =>
-        (band === "discrete"
-          ? types.has(skill.id)
-          : skill.gradeBand === band) &&
+        (isCourse(band) ? types.has(skill.id) : skill.gradeBand === band) &&
         (!found || found.has(skill.id)),
     ),
     catalog.skills,

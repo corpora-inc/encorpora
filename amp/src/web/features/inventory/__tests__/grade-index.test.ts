@@ -1,5 +1,6 @@
 // @vitest-environment node
 // (The server's own difficulty, as the catalog carries it, needs Node.)
+import { inCourse, isCourse } from "../../../../curriculum/course-filter";
 import { expect, test } from "vitest";
 import { skills } from "../../../../curriculum/catalog";
 import { areaOf } from "../../../../curriculum/areas";
@@ -234,7 +235,16 @@ test("a grade's index: area, then skill, then its problem types", () => {
   }));
   for (const band of bands) {
     const sections = gradeIndex({ skills: catalog, templates: types }, band);
-    const inGrade = catalog.filter((entry) => entry.gradeBand === band);
+    // Precalculus is both the highest level and a named course. Its
+    // index includes shared Algebra skills only for the lessons it uses.
+    const eligible = isCourse(band)
+      ? types.filter((t) => inCourse(band, t.id))
+      : types;
+    const inGrade = catalog.filter((entry) =>
+      isCourse(band)
+        ? eligible.some((t) => t.skillId === entry.id)
+        : entry.gradeBand === band,
+    );
     // Every skill of the grade once, in teaching order.
     expect(
       sections.flatMap((section) => section.skills.map((row) => row.skill.id)),
@@ -243,9 +253,9 @@ test("a grade's index: area, then skill, then its problem types", () => {
       expect(section.skills.length).toBeGreaterThan(0);
       for (const row of section.skills) {
         expect(areaOf(row.skill)).toBe(section.area);
-        // Every problem type of the skill, in the catalog's order.
+        // Every eligible problem type of the skill, in catalog order.
         expect(row.types.map((type) => type.id)).toEqual(
-          types
+          eligible
             .filter((type) => type.skillId === row.skill.id)
             .map((type) => type.id),
         );
@@ -320,4 +330,18 @@ test("Discrete spans existing levels and lists only its own problem types on sha
       .sort(),
   );
   expect(new Set(course.map((s) => s.skill.gradeBand)).size).toBeGreaterThan(1);
+});
+
+test("each named course preserves its exact problem types across grade bands", async () => {
+  const { default: courses } =
+    await import("../../../../curriculum/course-index.json");
+  for (const [key, expected] of Object.entries(courses)) {
+    expect(viewedBand(key, undefined)).toBe(key);
+    const entries = gradeIndex({ skills: catalog, templates }, key).flatMap(
+      (s) => s.skills,
+    );
+    expect(entries.flatMap((s) => s.types.map((t) => t.id)).sort()).toEqual(
+      [...expected].sort(),
+    );
+  }
 });

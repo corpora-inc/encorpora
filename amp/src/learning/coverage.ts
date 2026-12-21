@@ -94,7 +94,11 @@ export function gradeCoverage(options: {
       }
       // A completed extension counts as work at this level. Adding
       // elective problem families must not raise the grade's denominator.
-      if (asked(skill) && !discreteExtensions.has(skill.id)) {
+      if (
+        asked(skill) &&
+        !discreteExtensions.has(skill.id) &&
+        !/^(aq|fa|pcx)-/.test(skill.id)
+      ) {
         size += 1;
         areas.add(skill.area);
       }

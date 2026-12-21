@@ -330,6 +330,10 @@ set-relations|inverse-functions|extension|When each output belongs to exactly on
 set-identities|logical-arguments|application|Decide a set equality by comparing the two membership conditions for every possible element.|fd-demorgan-proof
 discrete-optimization|model-validation|application|A calculated optimum is useful only if its constraints describe the real resources available.|fd-resource-mix
 discrete-recursion|finite-algorithms|related|Build a recursive sequence by recording earlier results so repeated subproblems need only be solved once.|dm-jump-recurrence
+fa-insurance|aq-risk-decisions|application|Compare a fixed premium with the size and frequency of a possible loss. Then check whether a family can cover the largest bill.|fa-policy-choice
+aq-composite-ratings|voting-methods|related|Changing a weight can reverse two scores. A voting rule can also change the winner without changing anyone’s ranking.|aq-weighted
+aq-indirect-estimates|sampling|application|A count in a small patch predicts a population only if the patch represents the larger area.|aq-density
+fa-pay|piecewise-functions|application|The extra tax on each dollar changes at a bracket boundary. Earlier dollars keep their lower rate.|fa-deduction
 discrete-symmetry|graph-coloring|related|A rotation preserves which regions touch. A valid coloring therefore stays valid when the entire map turns.|fd-color-ring
 election-fairness|fair-random-decisions|application|When the tally ties, each candidate can receive the same chance in a fair random tie break.|fd-majority-cycle
 voting-power|election-fairness|related|A voter with positive weight may never change a decision. Count the coalitions where adding the voter changes the result.|fd-pivotal

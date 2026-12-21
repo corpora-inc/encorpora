@@ -29,7 +29,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
-import { isDiscreteType } from "../../../curriculum/discrete-extension";
+import { inCourse, isCourse } from "../../../curriculum/course-filter";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { meOptions } from "../../lib/query";
@@ -451,7 +451,7 @@ export function MapView({
   // A shared search opens its results, unless the link names a skill: then
   // the skill is what it shows, its search kept in the field.
   const [browse, setBrowse] = useState(
-    () => (savedQuery.trim().length > 0 || band === "discrete") && !selectedId,
+    () => (savedQuery.trim().length > 0 || isCourse(band)) && !selectedId,
   );
   // Where the page was when the search or the list opened, and, once one
   // of their skills is chosen, where closing that skill returns: exactly
@@ -502,22 +502,19 @@ export function MapView({
     stack.filter((layer) => layer.kind === "lesson").at(-1)?.id ?? null;
   // The one search (docs/design/ia.md): skills, lessons, films and math
   // words, grouped, once there is something typed.
-  const course = band === "discrete";
+  const course = isCourse(band);
   const searching = query.trim().length > 0 || course;
-  const found = useSiteSearch(
-    course && !query.trim() ? "discrete" : query,
-    browse,
-  );
+  const found = useSiteSearch(course && !query.trim() ? band : query, browse);
   const courseSkills = useMemo(
     () =>
       new Set(
         course
           ? catalog.data?.templates
-              .filter((t) => isDiscreteType(t.id))
+              .filter((t) => inCourse(band, t.id))
               .map((t) => t.skillId)
           : [],
       ),
-    [course, catalog.data],
+    [course, band, catalog.data],
   );
   const keys = useResultKeys();
   // On Pathways every result selects its skill in the map, as the list
@@ -544,7 +541,7 @@ export function MapView({
       course
         ? found.results.filter((result) =>
             result.kind === "type" || result.kind === "film"
-              ? isDiscreteType(result.target)
+              ? inCourse(band, result.target)
               : result.kind === "skill" && courseSkills.has(result.target),
           )
         : band
