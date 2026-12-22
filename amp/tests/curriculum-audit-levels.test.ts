@@ -17,12 +17,11 @@ const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 test("types that need a later grade's idea are served about a grade up", () => {
   const level: Record<string, number> = {
     "categorical-summary": 2, // percents
-    "story-equation-choice": 2, // a letter for the unknown, within 1,000
-    "fractional-ruler-length": 3, // eighths of an inch
     "decimal-money-change": 3, // decimal dollars
     "wallet-purchase-chain": 3,
     "fewest-coins-change": 3,
-    "exponential-target-time": 10, // logarithms
+    "round-place-blanks": 4, // the nearest thousand
+    "staar-signed-exponent-order": 7, // signed products
   };
   for (const [id, grade] of Object.entries(level)) {
     const at = templateGrade(

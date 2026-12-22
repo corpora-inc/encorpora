@@ -115,7 +115,7 @@ export const texas38Templates: readonly TemplateMetadata[] = [
     "Choose the equation for a story",
     "addition-stories",
     "3–5",
-    0.95,
+    0.5,
     "choice",
     false,
     "Choose the equation with a letter for the unknown that matches a one-step or two-step addition and subtraction story within 1,000.",
@@ -255,6 +255,8 @@ export const texas38Templates: readonly TemplateMetadata[] = [
     "Summarize categorical data",
     "categorical-data",
     "6–8",
+    // A grade up. Not 1: the planner would then open most sessions with it.
+    // It goes to 1 when the planner is fixed (curriculum-audit-levels.test.ts).
     0.95,
     "mixed",
     true,

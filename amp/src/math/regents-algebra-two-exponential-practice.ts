@@ -57,7 +57,7 @@ export const exponentialTargetTimeTemplate = meta(
   "exponential-target-time",
   "Time for an exponential model to reach a target value",
   "exponential-models",
-  0.95,
+  0.55,
   "Solve $A\\,b^t=T$ or $A\\,e^{rt}=T$ for $t$ with logarithms and a calculator, rounded to the nearest hundredth.",
   false,
 );

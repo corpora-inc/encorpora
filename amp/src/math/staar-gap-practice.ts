@@ -87,6 +87,8 @@ export const staarGapTemplates: readonly TemplateMetadata[] = [
     "Order of operations with negatives and exponents",
     "integer-powers",
     "6–8",
+    // A grade up. Not 1: the planner would then open most sessions with it.
+    // It goes to 1 when the planner is fixed (curriculum-audit-levels.test.ts).
     0.95,
     "Evaluate an integer expression that mixes a negative factor, a parenthesized difference, a squared number, products and sums or differences.",
   ),
