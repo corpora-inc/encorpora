@@ -113,3 +113,21 @@ test("the later worlds' ways are laid only once met", () => {
   assert.ok(laid(["breezes"]).has("breezes"))
   assert.ok(!laid(["breezes"]).has("snaps"))
 })
+
+test("far out, past 1,200 m, the rests grow rare", () => {
+  const restful = (from: number, to: number) => {
+    let rests = 0
+    let all = 0
+    for (let seed = 1; seed <= 12; seed++) {
+      const grower = new EndlessGrower(seed)
+      grower.grow(emptyWorld(), to)
+      grower.laid.forEach((p, i) => {
+        if ((grower.laidAt[i] ?? 0) < from) return
+        all += 1
+        if (["run", "caps", "dip", "bounces", "wave"].includes(p)) rests += 1
+      })
+    }
+    return rests / all
+  }
+  assert.ok(restful(3600, 5200) < restful(600, 1200) * 0.5)
+})

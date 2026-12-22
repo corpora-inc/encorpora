@@ -14,6 +14,8 @@ import { type Anchor, arcBerries, makeAnchor, makeThorn, type World } from "./wo
 export const ENDLESS_START = 0
 /** How far until the course is as hard as it gets. */
 export const FULL_DIFFICULTY_AT = 1200
+/** Past that the rests grow rare, and here there are hardly any: only somebody who flies far finds out. */
+export const WILD_AT = 3600
 
 export function rng(seed: number): () => number {
   let s = seed >>> 0
@@ -52,6 +54,8 @@ export const PATTERNS: readonly (readonly [Pattern, number, number])[] = [
   ["rings", 0, 1.1],
   ["floats", 0, 0.9],
 ]
+/** Stretches that let a child breathe. */
+const RESTS: ReadonlySet<Pattern> = new Set<Pattern>(["run", "caps", "dip", "bounces", "wave"])
 const WAYS: ReadonlySet<Pattern> = new Set<Pattern>(["breezes", "snaps", "rings", "floats"])
 
 export function emptyWorld(): World {
@@ -109,9 +113,15 @@ export class EndlessGrower implements Grower {
     keep(world.hoops)
   }
 
+  /** 0 until the course is as hard as its pieces get, 1 where the rests have gone. */
+  private wild(): number {
+    if (this.even !== null) return 0
+    return Math.max(0, Math.min(1, (this.x - FULL_DIFFICULTY_AT) / (WILD_AT - FULL_DIFFICULTY_AT)))
+  }
+
   private pick(d: number): Pattern {
     if (this.only) return this.only
-    const open = PATTERNS.filter(([p, from]) => d >= from && p !== this.lastPattern && (!WAYS.has(p) || this.ways.has(p)))
+    const open = PATTERNS.filter(([p, from]) => d >= from && p !== this.lastPattern && (!WAYS.has(p) || this.ways.has(p))).map(([p, from, w]) => [p, from, RESTS.has(p) ? w * (1 - 0.8 * this.wild()) : w] as const)
     const total = open.reduce((s, [, , w]) => s + w, 0)
     const r = this.rand() * total
     let acc = 0
@@ -172,7 +182,7 @@ export class EndlessGrower implements Grower {
         break
       }
       case "puffs":
-        for (let i = 0; i < count; i++) step(i % 2 === 0 ? "puff" : "still")
+        for (let i = 0; i < count; i++) step(i % 2 === 0 || this.wild() > 0.5 ? "puff" : "still")
         world.caps.push({ x: this.x - 4, y: 2.4, rx: 2.3, ry: 1.3, squash: 0 })
         break
       case "drift":

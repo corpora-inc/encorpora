@@ -44,7 +44,7 @@ holds it.
   child sees it; its drops hang where they flew. A night missed costs nothing.
 - **Endless**: opens after level 3. The course grows from a pool of 14
   patterns, and four more as their worlds are met, never the same twice in a
-  row, harder up to 1,200 m. Every 300 m it passes into another place: the
+  row, harder up to 1,200 m, and then with fewer and fewer rests. Every 300 m it passes into another place: the
   worlds a child has been to and a glimpse of the next. A signpost stands every
   100 m, and the best distance stands as a pole of light with a "BEST" ribbon.
   A fall can be undone twice a run by a problem ("Float back up").
@@ -68,8 +68,8 @@ without something new before the fiftieth.
 | 5 | 36 | level 5, Tonight's garden, hat: flowers, level 6, a place: Lantern Falls, level 7, level 8, level 9, fur: mint, hat: feather, level 10, level 11, a place: Starfall Peaks, level 12, glow: ember, hat: bell, level 13, level 14, fur: sky, hat: acorn, glow: frost, trail: leaves |
 | 10 | 68 | level 15, level 16, a place: Breezy Moor, level 17, level 18, hat: mushroom, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, glow: aqua, fur: coral, fur: storm, level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, trail: stars, trail: snow, level 30, level 31, a place: Frost Hollow, level 32, level 33, fur: night, glow: moss |
 | 20 | 81 | level 34, level 35, level 36, a place: Comet Garden, level 37, level 38, trail: hearts, level 39, level 40, hat: snap, hat: lantern, hat: wizard, trail: rainbow |
-| 50 | 90 | glow: rainbow, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
-| 100 | 98 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, glow: sunset, hat: halo, glow: firework |
+| 50 | 91 | glow: rainbow, glow: sunset, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
+| 100 | 98 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, hat: halo, glow: firework |
 
 ## Its sound
 
