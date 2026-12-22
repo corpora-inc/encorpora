@@ -191,6 +191,10 @@ export class Seam {
   // ─── A game in progress ──────────────────────────────────────────────────
 
   keepResume(resume: Resume | null): void {
+    // A harvest game is not lost, nor got out of, by playing something else: it waits.
+    const { resume: before } = this.save
+    if (resume?.mode === "run") this.save.held = null
+    else if (before?.mode === "run") this.save.held = before
     this.save.resume = resume
     void this.store()
   }
@@ -246,6 +250,8 @@ export class Seam {
       const tally = save.animals[facts.who]
       save.games += 1
       visit.games += 1
+      if (mode === "run") save.held = null
+      else if (save.resume?.mode === "run") save.held = save.resume
       save.resume = null
       let fresh = 0
       let ribbon: TwistId | null = null
@@ -312,6 +318,7 @@ export class Seam {
   startRun(seed: number): void {
     this.save.run.at = 0
     this.save.run.seed = seed
+    this.save.held = null
     void this.store()
   }
 

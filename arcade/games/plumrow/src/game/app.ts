@@ -169,7 +169,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   let bubbleLeft = 0
   let quiet = 0
   const say = (who: AnimalId, moment: Moment) => {
-    const line = words.say(who, moment)
+    const line = words.say(who, moment, match?.pos.rules.n)
+    if (match) signEl.hidden = true
     bubbleEl.textContent = line
     bubbleEl.classList.add("on")
     bubbleLeft = 1.5 + line.length * 0.055
@@ -256,7 +257,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     screenEl.hidden = true
     hush()
     view.hand = "mine"
-    sound.setMusic(0.42)
+    sound.setState("calm")
   }
 
   const fresh = () => 1 + Math.floor(Math.random() * 0x3fffffff)
@@ -282,7 +283,23 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     turn()
     if (m.start.mode === "game" && !seam.seen(SEEN_TEACH) && m.pos.moves.length === 0 && m.mine) view.teach = 3
     seam.beginRound()
-    if (greeting) say(m.start.who, greeting)
+    // Any game but the plain one says first what makes a row in it; the greeting can wait.
+    if (m.start.twist !== "classic") showRule(m)
+    else if (greeting) say(m.start.who, greeting)
+  }
+
+  /** What this game is, before the first drop: its name, what is different, and as many fruit as make a row. */
+  const showRule = (m: Match) => {
+    const { n, pop, wild, cones } = m.pos.rules
+    const parts: readonly IconName[] = [...(cones.length > 0 ? ["cones" as const] : []), ...(pop ? ["pull" as const] : []), ...(wild ? ["wild" as const] : [])]
+    signEl.classList.remove("no")
+    signEl.replaceChildren(
+      h("div", { class: "sign-name", text: twistOf(m.start.twist)?.name ?? "" }),
+      h("div", { class: "sign-ask", text: n === 5 ? "Five of yours wins" : "Four of yours wins" }),
+      h("div", { class: "pips" }, ...Array.from({ length: n }, () => icon(20, (g, s) => drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96), "pip"))),
+      ...(parts.length > 0 ? [h("div", { class: "pips" }, ...parts.map((name) => ic(name, 24)))] : []),
+    )
+    signEl.hidden = false
   }
 
   /** The harvest run: which animal, and which twist, stands at each step. */
@@ -296,8 +313,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
   const startRun = () => {
     if (arcade.over || !runOpen(seam.save)) return
-    const kept = seam.save.resume
-    if (kept?.mode === "run") {
+    const kept = seam.save.resume?.mode === "run" ? seam.save.resume : seam.save.held
+    if (kept) {
       resume(kept)
       return
     }
@@ -399,6 +416,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (!m) return
     view.holder = m.over ? null : m.mine ? "mine" : "theirs"
     view.thinking = m.theirs
+    if (!m.over) {
+      const { mine, foes } = m.threats()
+      sound.setState(foes > 0 ? "danger" : mine > 0 ? "rising" : "calm")
+    }
     marks()
     refreshHud()
   }
@@ -411,6 +432,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const before = m.threats()
     if (!m.play(move)) return false
     if (view.teach >= 0) seam.see(SEEN_TEACH)
+    signEl.hidden = true
     view.hand = "mine"
     view.played(m.pos, move, "mine")
     const moment = m.remark(m.side, move, before)
@@ -465,10 +487,13 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const { pos, side } = m
     const facts = factsOf(pos, side, { who, twist, helped: m.helped, winsOver: seam.save.animals[who].w + (pos.result === side ? 1 : 0) })
     const news = seam.finishGame(facts, mode)
+    // The next animal's card opens on the twist just won.
+    if (news.twist) twistChosen = news.twist
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     const { name } = m.animal
     const title = result === "won" ? chatter.pick(WON_TITLES) : result === "shared" ? "Shared!" : chatter.pick([`${name}'s row!`, `${name} made a row`, `This one's ${name}'s`])
     ending = { kind: "game", result, news, answer: null, title }
+    sound.setState(result)
     if (result !== "lost") seam.offerAfter()
     view.finished(pos)
     view.thinking = false
@@ -514,7 +539,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     clockEl = arcade.settings.hostClock || arcade.clock.remaining === null ? null : h("div", { class: "clock" }, ic("clock", 16, ink()), h("span", { text: "" }))
     const name = m ? m.animal.name : (animalOf(puzzle?.who ?? "")?.name ?? "")
     const n = m ? m.pos.rules.n : 4
-    const sub = m ? (m.start.mode === "run" ? `Harvest run · ${format(seam.save.run.at + 1)}` : m.start.twist === "classic" ? "Four in a row" : m.start.twist === "mix" ? (n === 5 ? "Five to a row" : "Four to a row") : (twistOf(m.start.twist)?.name ?? "")) : "Puzzle"
+    const rule = m ? (m.start.twist === "classic" ? "Four in a row" : m.start.twist === "mix" ? (n === 5 ? "Five to a row" : "Four to a row") : (twistOf(m.start.twist)?.name ?? "")) : "Puzzle"
+    const sub = m?.start.mode === "run" ? `${rule} · ${format(seam.save.run.at + 1)}` : rule
     const parts: (HTMLElement | null)[] = [
       btn("menu", "Menu", "menu", () => openMenu()),
       h("div", { class: "hud-label" }, h("div", { class: "hud-name", text: name }), h("div", { class: "hud-sub", text: sub }), ...(clockEl ? [clockEl] : [])),
@@ -526,6 +552,11 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     hudEl.hidden = false
     refreshHud()
   }
+
+  // A button pressed with a finger or a mouse lets go of the keys, so Space goes on dropping.
+  hudEl.addEventListener("click", (event) => {
+    if (event.detail > 0 && document.activeElement instanceof HTMLElement && hudEl.contains(document.activeElement)) document.activeElement.blur()
+  })
 
   const refreshHud = () => {
     if (undoBtn) undoBtn.disabled = match ? !match.canUndo() : !puzzle?.m.mine || puzzle.m.left === (puzzle.m.puzzle.kind === "save" ? 1 : puzzle.m.puzzle.n)
@@ -560,11 +591,9 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   function useHint(): void {
     if (screen !== "play" || match?.start.mode === "run") return
     if (match?.mine) {
-      const move = match.hint()
-      view.hint = { col: move & 15, pop: kindOf(move) === 1 }
-      if (kindOf(move) === DROP_WILD) view.hand = "wild"
+      match.askHint()
       seam.keepResume(match.resume())
-      refreshHud()
+      view.feel("think", 0.8)
     } else if (puzzle?.m.mine) view.hint = { col: puzzle.m.hint(), pop: false }
     else return
     sound.hint()
@@ -665,17 +694,21 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     hush()
     demo = null
     view.interactive = false
-    sound.setMusic(0.8)
+    sound.setState("shelf")
   }
   const toHome = () => closeX(() => {
     sound.click()
     showHome()
   })
 
+  /** Open, and no animal beaten in it yet: a dot says so. */
+  const untried = (id: TwistId) => id !== "classic" && twistOpen(seam.save, id) && seam.save.twists[id] === 0
+
   function showHome(): void {
     menuScreen()
     const { save } = seam
     showDemo()
+    sound.setState("title")
     const r = save.resume
     const next = animalOf(r?.who ?? nextAnimal(save)) as Animal
     const day = today()
@@ -704,7 +737,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "tiles" },
-          tile("path-tile", "path", "Animals", `Animals, ${blossoms(save)} of ${ALL_BLOSSOMS} blossoms`, () => showPath()),
+          tile("path-tile", "path", "Animals", `Animals, ${blossoms(save)} of ${ALL_BLOSSOMS} blossoms`, () => showPath(), { note: TWISTS.some((t) => untried(t.id)) }),
           tile("puzzle-tile", "puzzle", "Puzzles", "Puzzles", () => showPuzzles(Math.min(5, Math.floor(nextPuzzle(save) / BASKET)))),
           tile("today-tile", "today", done ? "Done" : "Today", done ? "Today's puzzle, solved" : "Today's puzzle", () => {
             if (daily?.date === today()) startPuzzle(daily.puzzle, 0, daily.date)
@@ -808,7 +841,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
                   },
                 },
                 ic(t.id, 32),
-                open ? (save.twists[t.id] & mark ? h("span", { class: "twist-won", attrs: { "aria-hidden": "true" } }, ic("tick", 12, "#fff")) : null) : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 11, "#fff"), h("span", { text: String(t.opens) })),
+                open ? (save.twists[t.id] & mark ? h("span", { class: "twist-won", attrs: { "aria-hidden": "true" } }, ic("tick", 12, "#fff")) : untried(t.id) ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null) : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 11, "#fff"), h("span", { text: String(t.opens) })),
               )
             }),
           ),
@@ -1227,8 +1260,11 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   let asking = false
   const askFor = async (kind: "chest" | "revive") => {
     asking = true
+    const stood = sound.state
+    sound.setState("asking")
     const answer = await seam.ask(kind)
     asking = false
+    sound.setState(stood)
     return answer
   }
 
@@ -1315,6 +1351,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   function showEnd(): void {
     closeSheet()
+    sound.setState("end")
     hudEl.hidden = true
     signEl.hidden = true
     hush()
@@ -1529,6 +1566,12 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       const threats = m.theirs ? m.threats() : null
       // A few milliseconds a frame, never more.
       const move = m.tick(dt, 6)
+      const hint = m.hinted()
+      if (hint !== null) {
+        view.hint = { col: hint & 15, pop: kindOf(hint) === 1 }
+        if (kindOf(hint) === DROP_WILD) view.hand = "wild"
+        refreshHud()
+      }
       if (m.theirs) view.watch(m.looking)
       if (move !== null && threats) {
         view.watch(move & 15)

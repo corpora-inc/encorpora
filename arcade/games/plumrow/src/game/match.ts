@@ -37,6 +37,9 @@ const PACE: Readonly<Record<AnimalId, readonly [number, number]>> = {
 }
 /** The longest any of them thinks, in seconds of play, however slow the machine. */
 const PATIENCE = 3.2
+/** How far a hint looks, and the longest it takes. */
+export const HINT_NODES = 420_000
+const HINT_PATIENCE = 1.5
 
 export class Match {
   readonly start: MatchStart
@@ -47,6 +50,8 @@ export class Match {
   revived: boolean
   private thinker: Thinker | null = null
   private thought = 0
+  private hinting: Search | null = null
+  private hintTime = 0
   private least = 0
   /** Seconds the child has had this turn. */
   waited = 0
@@ -81,6 +86,7 @@ export class Match {
     if (!this.mine || !this.pos.play(move)) return false
     this.waited = 0
     this.thinker = null
+    this.hinting = null
     return true
   }
 
@@ -90,6 +96,13 @@ export class Match {
    */
   tick(dt: number, budget: number, clock: () => number = () => performance.now()): number | null {
     if (this.mine) this.waited += dt
+    if (this.hinting && !this.hinting.done) {
+      this.hintTime += dt
+      const until = clock() + budget
+      while (!this.hinting.step(600) && clock() < until) {
+        // Carrying on.
+      }
+    }
     if (!this.theirs) return null
     if (!this.thinker) {
       this.thinker = new Thinker(this.pos, this.animal, this.start.seed, this.start.ease ?? 0)
@@ -130,13 +143,24 @@ export class Match {
   private back(count: number): void {
     this.pos = this.pos.before(count)
     this.thinker = null
+    this.hinting = null
     this.waited = 0
   }
 
-  /** A good move for the child. Quick: it is worked out between two frames. */
-  hint(): number {
+  /** Begin to look for a good move for the child, as deep as the owl does: `tick` thinks, `hinted` tells. */
+  askHint(): void {
+    if (!this.mine || this.hinting) return
     this.helped = true
-    return new Search(this.pos, { depth: 10, nodes: 9_000, farsight: true }).finish().bestMove
+    this.hinting = new Search(this.pos, { depth: 40, nodes: HINT_NODES, farsight: true })
+    this.hintTime = 0
+  }
+
+  /** The hint, once, when it has been found. */
+  hinted(): number | null {
+    const s = this.hinting
+    if (!s || !(s.done || (this.hintTime > HINT_PATIENCE && s.reached > 0))) return null
+    this.hinting = null
+    return s.bestMove
   }
 
   /**

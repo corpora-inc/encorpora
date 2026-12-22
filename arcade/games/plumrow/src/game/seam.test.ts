@@ -517,3 +517,16 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+test("a harvest game waits while another is played: it is not got out of", () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade, { wait: () => Promise.resolve() })
+  const run = { mode: "run", who: "mumble", twist: "classic", seed: 9, side: 1, moves: [3, 3], helped: false, revived: false } as const
+  seam.keepResume({ ...run, moves: [...run.moves] })
+  seam.keepResume({ mode: "game", who: "nodkin", twist: "classic", seed: 2, side: 0, moves: [1], helped: false, revived: false })
+  assert.equal(seam.save.held?.mode, "run")
+  assert.equal(readSave(JSON.parse(JSON.stringify(seam.save))).held?.who, "mumble")
+  seam.keepResume(null)
+  assert.equal(seam.save.held?.who, "mumble", "still there when the other game is over")
+  assert.equal(readSave({ v: 1 }).held, null, "an older save has none")
+})

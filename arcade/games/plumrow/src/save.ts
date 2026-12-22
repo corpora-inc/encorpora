@@ -56,6 +56,8 @@ export type SaveData = {
   trellis: string
   orchard: string
   resume: Resume | null
+  /** A harvest game in progress, put by while another is played. Absent from older saves. */
+  held: Resume | null
 }
 
 const fromAnimals = <T>(make: () => T) => Object.fromEntries(ANIMALS.map((a) => [a.id, make()])) as Record<AnimalId, T>
@@ -82,6 +84,7 @@ export const emptySave = (): SaveData => ({
   trellis: "oak",
   orchard: "morning",
   resume: null,
+  held: null,
 })
 
 type Loose = Record<string, unknown>
@@ -137,6 +140,8 @@ export function readSave(data: unknown): SaveData {
   save.trellis = str(d["trellis"], save.trellis)
   save.orchard = str(d["orchard"], save.orchard)
   save.resume = readResume(d["resume"])
+  const held = readResume(d["held"])
+  save.held = held?.mode === "run" ? held : null
   return save
 }
 
@@ -165,6 +170,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.baskets = Math.max(mine.baskets, theirs.baskets)
   out.seen = mine.seen | theirs.seen
   out.resume = mine.resume ?? theirs.resume
+  out.held = mine.held ?? theirs.held
   return out
 }
 

@@ -620,7 +620,7 @@ export class PlayView {
         const x = board.x + (Math.floor(at / this.rows) + 0.5) * cell
         const y = board.y + board.h - ((at % this.rows) + 0.5) * cell
         this.fx.bloom(x, y, cell, f.mine ? fruit.hue[0] : fruit.hue[1])
-        this.sound.place(f.rung, f.mine)
+        this.sound.place(f.rung, at % this.rows, f.mine)
         f.rung += 1
       }
       const done = f.cells.length * STEP + 0.12
@@ -923,6 +923,15 @@ export class PlayView {
       halo.addColorStop(1, "rgba(255, 230, 160, 0)")
       g.fillStyle = halo
       g.fillRect(-s * 2.3, -s * 2.3, s * 4.6, s * 4.6)
+      // Marked as the fruit are, so no color is needed: yours sits on a blossom, theirs in a ring.
+      if (m.mine) blossom(g, 0, 0, s * 2, "#fff3f8", "#ffe3a1")
+      else {
+        g.strokeStyle = "#fff6dc"
+        g.lineWidth = s * 0.34
+        g.beginPath()
+        g.arc(0, 0, s * 1.78, 0, Math.PI * 2)
+        g.stroke()
+      }
       g.rotate(wob * 0.16 + (m.mine ? 0.3 : -0.3))
       g.strokeStyle = "#2a1a1a"
       g.lineWidth = s * 0.13

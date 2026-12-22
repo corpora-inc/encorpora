@@ -120,3 +120,25 @@ test("puzzles: a wrong drop comes back out, right ones are answered, and the las
     if (puzzle.kind === "win") assert.equal(p.pos.result, p.side)
   }
 })
+
+test("a child who follows every hint can beat the fox", () => {
+  let won = 0
+  for (let seed = 1; seed <= 4; seed++) {
+    const m = new Match({ mode: "game", who: "russetail", twist: "classic", seed, side: 0 })
+    while (!m.over) {
+      if (!m.mine) {
+        until(m)
+        continue
+      }
+      m.askHint()
+      let move: number | null = null
+      for (let i = 0; move === null && i < 5000; i++) {
+        m.tick(0.0001, 50)
+        move = m.hinted()
+      }
+      assert.ok(move !== null && m.play(move))
+    }
+    if (m.pos.result === 0) won += 1
+  }
+  assert.ok(won >= 3, `${won} of 4`)
+})

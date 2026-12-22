@@ -34,7 +34,27 @@ const TUNES: Readonly<Record<string, { root: number; beat: number; bass: readonl
   frost: { root: 72, beat: 0.5, bass: [0, 2, 1, 3], walk: [5, 7, 4, 5, 2, 4, 0, 2] },
 }
 
+/**
+ * What a score needs to know, and all it is told: where the child is and how
+ * the game stands. `rising`: the child has a place to win. `danger`: the
+ * animal has one. `asking`: the host's problem is open.
+ */
+export type ScoreState = "title" | "shelf" | "calm" | "rising" | "danger" | "won" | "lost" | "shared" | "asking" | "end"
+const LEVEL: Readonly<Record<ScoreState, number>> = { title: 0.8, shelf: 0.8, calm: 0.42, rising: 0.42, danger: 0.42, won: 0.42, lost: 0.42, shared: 0.42, asking: 0.42, end: 0.42 }
+
+/** Steps of the scale, a few ways each: a moment that comes often never sounds the same twice running. */
+const WINS = [[0, 2, 4, 5, 7, 9, 10], [0, 4, 2, 5, 4, 7, 10], [5, 4, 5, 7, 9, 7, 10], [0, 0, 2, 4, 7, 5, 10], [2, 4, 5, 9, 7, 9, 12]] as const
+const LOSSES = [[5, 4, 2, 3], [4, 5, 3, 2], [3, 5, 4, 3], [5, 3, 4, 2]] as const
+const SHARES = [[2, 4, 2, 5], [4, 2, 5, 4], [2, 5, 4, 5]] as const
+const GIFTS = [[0, 1, 2, 3, 4, 5, 6, 7], [0, 2, 1, 3, 2, 4, 5, 7], [7, 5, 6, 4, 5, 7, 8, 10]] as const
+const SOFTS = [[3, 1], [2, 1], [4, 2]] as const
+
 export class Sound {
+  /** Where the game stands, for the score. */
+  state: ScoreState = "title"
+  /** The score listens here: each action by name, with its weight or height from 0 to 1. */
+  onCue: ((action: string, value: number) => void) | null = null
+  private readonly lastWay = new Map<string, number>()
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
   private wet: GainNode | null = null
@@ -94,6 +114,25 @@ export class Sound {
     return ctx
   }
 
+  /** Play tells the score where it is. */
+  setState(state: ScoreState): void {
+    this.state = state
+    this.setMusic(LEVEL[state])
+  }
+
+  /** One of several ways to say a thing: any but the last. */
+  way<T>(name: string, ways: readonly T[]): T {
+    const last = this.lastWay.get(name) ?? -1
+    let i = Math.floor(Math.random() * (last < 0 ? ways.length : ways.length - 1))
+    if (last >= 0 && i >= last) i += 1
+    this.lastWay.set(name, i)
+    return ways[i] as T
+  }
+
+  private cue(action: string, value = 0.5): void {
+    this.onCue?.(action, value)
+  }
+
   private now(): number | null {
     const ctx = this.ready()
     return ctx ? ctx.currentTime + 0.004 : null
@@ -148,6 +187,7 @@ export class Sound {
 
   /** A fruit comes to rest at `row` of `rows`, beside `kin` of its own. */
   land(row: number, rows: number, kin: number, mine: boolean): void {
+    this.cue(mine ? "land" : "their-land", row / rows)
     const t = this.now()
     if (t === null) return
     const f = 118 + (row / rows) * 120
@@ -165,24 +205,29 @@ export class Sound {
   }
 
   drop(): void {
+    this.cue("drop")
     const t = this.now()
     if (t === null) return
     this.hiss(700, 1700, t, 0.12, 0.05, 1.5)
   }
 
   aim(col: number): void {
+    this.cue("aim", (col % 9) / 8)
     const t = this.now()
     if (t === null) return
     this.tone("triangle", hz(scale(76, col % 5)), hz(scale(76, col % 5)), t, 0.045, 0.022)
   }
 
   no(): void {
+    this.cue("no")
     const t = this.now()
     if (t === null) return
-    this.tone("triangle", 190, 150, t, 0.1, 0.1)
+    const low = 0.92 + Math.random() * 0.16
+    this.tone("triangle", 190 * low, 150 * low, t, 0.1, 0.1)
   }
 
   pull(): void {
+    this.cue("pull")
     const t = this.now()
     if (t === null) return
     this.tone("sine", 240, 620, t, 0.09, 0.2)
@@ -190,52 +235,61 @@ export class Sound {
   }
 
   dew(): void {
+    this.cue("dew")
     const t = this.now()
     if (t === null) return
     for (let i = 0; i < 4; i++) this.tine(scale(84, i * 2 + 1), t + i * 0.05, 0.05, 0.6)
   }
 
   undo(): void {
+    this.cue("undo")
     const t = this.now()
     if (t === null) return
-    this.tone("triangle", 260, 620, t, 0.16, 0.1)
+    const lift = 0.9 + Math.random() * 0.2
+    this.tone("triangle", 260 * lift, 620 * lift, t, 0.16, 0.1)
   }
 
   hint(): void {
+    this.cue("hint")
     const t = this.now()
     if (t === null) return
     this.tine(scale(74, 4), t, 0.08, 0.6)
     this.tine(scale(74, 6), t + 0.09, 0.08, 0.7)
   }
 
-  /** The i-th place of a finished row. */
-  place(i: number, mine: boolean): void {
+  /** The i-th place of a finished row, `row` up the trellis: the notes climb or fall as the row does. */
+  place(i: number, row: number, mine: boolean): void {
+    this.cue(mine ? "place" : "their-place", row / 6)
     const t = this.now()
     if (t === null) return
-    this.tine(mine ? scale(69, i * 2) : scale(64, 6 - i), t, 0.2, 1.1)
+    this.tine(scale(mine ? 67 : 60, i + row * 2), t, 0.2, 1.1)
     this.tone("sine", 150, 90, t, 0.1, 0.14)
   }
 
   win(): void {
+    this.cue("win")
     const t = this.now()
     if (t === null) return
-    for (const [i, s] of [0, 2, 4, 5, 7, 9, 10].entries()) this.tine(scale(69, s), t + i * 0.075, 0.16, 1.3)
+    for (const [i, s] of this.way("win", WINS).entries()) this.tine(scale(69, s), t + i * 0.075, 0.16, 1.3)
     for (const s of [0, 2, 4]) this.tone("triangle", hz(scale(57, s)), hz(scale(57, s)), t + 0.5, 1.3, 0.06, this.master, 0.05)
   }
 
   lose(): void {
+    this.cue("lose")
     const t = this.now()
     if (t === null) return
-    for (const [i, s] of [5, 4, 2, 3].entries()) this.tine(scale(62, s), t + i * 0.15, 0.12, 1)
+    for (const [i, s] of this.way("lose", LOSSES).entries()) this.tine(scale(62, s), t + i * 0.15, 0.12, 1)
   }
 
   shared(): void {
+    this.cue("shared")
     const t = this.now()
     if (t === null) return
-    for (const [i, s] of [2, 4, 2, 5].entries()) this.tine(scale(65, s), t + i * 0.13, 0.12, 1)
+    for (const [i, s] of this.way("shared", SHARES).entries()) this.tine(scale(65, s), t + i * 0.13, 0.12, 1)
   }
 
   tumble(): void {
+    this.cue("tumble")
     const t = this.now()
     if (t === null) return
     for (let i = 0; i < 9; i++) this.tone("sine", 130 + Math.random() * 130, 80, t + i * 0.035 + Math.random() * 0.03, 0.07, 0.14)
@@ -243,19 +297,21 @@ export class Sound {
   }
 
   gift(): void {
+    this.cue("gift")
     const t = this.now()
     if (t === null) return
-    for (let i = 0; i < 8; i++) this.tine(scale(72, i), t + i * 0.05, 0.11, 0.8)
+    for (const [i, s] of this.way("gift", GIFTS).entries()) this.tine(scale(72, s), t + i * 0.05, 0.11, 0.8)
   }
 
   soft(): void {
+    this.cue("soft")
     const t = this.now()
     if (t === null) return
-    this.tine(scale(65, 3), t, 0.1, 0.8)
-    this.tine(scale(65, 1), t + 0.16, 0.09, 0.9)
+    for (const [i, s] of this.way("soft", SOFTS).entries()) this.tine(scale(65, s), t + i * 0.16, 0.1, 0.85)
   }
 
   jar(i: number): void {
+    this.cue("jar", (i % 4) / 4)
     const t = this.now()
     if (t === null) return
     const f = 1200 + (i % 4) * 180
@@ -264,9 +320,11 @@ export class Sound {
   }
 
   click(): void {
+    this.cue("click")
     const t = this.now()
     if (t === null) return
-    this.tone("triangle", 620, 480, t, 0.05, 0.07)
+    const wood = 0.93 + Math.random() * 0.14
+    this.tone("triangle", 620 * wood, 480 * wood, t, 0.05, 0.07)
     this.hiss(2400, 1800, t, 0.025, 0.06, 2)
   }
 
