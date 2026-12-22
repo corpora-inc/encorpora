@@ -298,6 +298,8 @@ async function main(): Promise<void> {
         // 3. Just over the line, in a given: the empty square beside it answers.
         const beside = s.val.findIndex((v, c) => v === 0 && c % n < n - 1 && !free[c + 1])
         if (beside >= 0) {
+          // It may be the square just chosen, and a second touch would let it go.
+          await page.keyboard.press("Escape")
           const over = Math.min(b.cell * 0.2, 7)
           await touch("touchStart", ...at(beside, b.cell / 2 + over))
           await touch("touchEnd")

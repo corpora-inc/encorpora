@@ -464,7 +464,6 @@ export function TryScreen() {
             }}
             keep={() => keep()}
             study={study}
-            signIn={signIn}
           />
         ) : (
           <Loading />

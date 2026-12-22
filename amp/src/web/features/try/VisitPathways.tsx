@@ -1,25 +1,17 @@
 import type { CSSProperties } from "react";
-import { areas } from "../../../curriculum/areas";
 import type { VisitResultData } from "./api";
 import { visitPathways, type PathwayRow } from "./visit-pathways";
 import styles from "./VisitPathways.module.css";
 
-const pct = (fraction: number) => `${(fraction * 100).toFixed(2)}%`;
-const areaTitle = (id: string | null) =>
-  areas.find((area) => area.id === id)?.title ?? null;
-
 /**
- * A visit's result as five pathways, one per area of math: the road walked
- * to where practice starts, how sure that is, the steps ahead, and the
- * skills the warm-up asked there, the right ones checked. No grade names:
- * it shows a starting point that climbs, never a verdict. The warm-up's
- * answers head it, one dot each in the area's hue, and what comes next
- * closes it, marked on its own pathway too.
+ * Where practice starts in each of the five areas of math: one line an area,
+ * from easier to harder, with a marker where practice starts, and the skills
+ * the warm-up asked there, the right ones checked. The words at the lines'
+ * ends are the whole key. No grade names: it is a starting point, never a
+ * verdict.
  */
 export function VisitPathways({ result }: { result: VisitResultData }) {
-  const { rows, answers } = visitPathways(result);
-  const right = answers.filter((answer) => answer.correct).length;
-  const nextArea = areaTitle(result.upNextArea);
+  const rows = visitPathways(result);
   return (
     <section
       className={styles.panel}
@@ -27,45 +19,17 @@ export function VisitPathways({ result }: { result: VisitResultData }) {
       data-visit-pathways=""
     >
       <div className={styles.head}>
-        <h2 id="visit-pathways">Your pathways</h2>
-        {answers.length > 0 && (
-          <span
-            className={styles.trail}
-            role="img"
-            aria-label={`Warm-up: ${answers.length} answers, ${right} right`}
-            data-answer-trail={right}
-          >
-            {answers.map((answer, i) => (
-              <i
-                key={i}
-                data-strand={answer.area ?? undefined}
-                data-right={answer.correct || undefined}
-              >
-                {answer.correct && <Check />}
-              </i>
-            ))}
-          </span>
-        )}
+        <h2 id="visit-pathways">Where practice starts</h2>
+        <p className={styles.ends} aria-hidden="true">
+          <span>Easier</span>
+          <span>Harder</span>
+        </p>
       </div>
       <ul className={styles.rows}>
         {rows.map((row) => (
           <Pathway key={row.area} row={row} />
         ))}
       </ul>
-      {result.upNext && (
-        <p className={styles.upNext} data-up-next="">
-          <span className={styles.upNextLabel}>Up next</span>
-          <strong>{result.upNext}</strong>
-          {nextArea && (
-            <span
-              className={styles.upNextArea}
-              data-strand={result.upNextArea ?? undefined}
-            >
-              {nextArea}
-            </span>
-          )}
-        </p>
-      )}
     </section>
   );
 }
@@ -78,7 +42,7 @@ function Pathway({ row }: { row: PathwayRow }) {
       {/* The row in words for a screen reader, as real text: a label on a
           list item alone is not read everywhere. */}
       <span className={styles.hidden}>
-        {row.place || asked
+        {row.at !== null || asked
           ? `${row.title}: starting point set${asked ? `, ${right} of ${asked} ${asked === 1 ? "skill" : "skills"} right` : ""}${row.next ? ", up next" : ""}.`
           : `${row.title}: starts in practice.`}
       </span>
@@ -111,12 +75,11 @@ const Check = () => (
   </svg>
 );
 
-/** The road: walked up to the marker, the likely stretch around it, then
- * dashed steps ahead to an open end. An area no answer reached is all road,
- * and says practice starts it (or that it is next). */
+/** The line: solid up to where practice starts, dashed on from there. An
+ * area no answer reached has no marker, and says practice starts it (or that
+ * it is next). */
 function Track({ row }: { row: PathwayRow }) {
-  const place = row.place;
-  if (!place)
+  if (row.at === null)
     return (
       <span className={styles.track} data-unplaced="" aria-hidden="true">
         <span className={styles.lane}>
@@ -134,26 +97,11 @@ function Track({ row }: { row: PathwayRow }) {
     <span
       className={styles.track}
       aria-hidden="true"
-      style={
-        {
-          "--at": pct(place.at),
-          "--from": pct(place.from),
-          "--to": pct(place.to),
-        } as CSSProperties
-      }
+      style={{ "--at": `${(row.at * 100).toFixed(2)}%` } as CSSProperties}
     >
       <span className={styles.lane}>
         <span className={styles.road} />
-        <span className={styles.likely} />
         <span className={styles.walked} />
-        {place.ahead.map((x, i) => (
-          <i
-            key={x}
-            className={styles.step}
-            style={{ "--x": pct(x) } as CSSProperties}
-            data-next={(row.next && i === 0) || undefined}
-          />
-        ))}
         <span className={styles.here} />
         <span className={styles.end} />
       </span>
