@@ -1267,7 +1267,7 @@ button:disabled {
     --s: 28px;
   }
   .moment-card {
-    width: min(100%, 400px);
+    width: min(100%, 330px);
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
