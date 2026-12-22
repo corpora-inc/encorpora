@@ -3038,7 +3038,9 @@ export class Game {
     const id = this.deep.diver
     const size = title ? Math.min(46, this.halfH * 0.15) : 25
     const blink = this.invuln > 0 && !title && !this.reduced ? 0.7 + 0.3 * Math.sin(t * 22) : 1
-    const y = this.py + (title && !this.reduced ? Math.sin(t * 1.6) * 7 : 0)
+    // On a phone on its side the button is close under the middle: swim a little above it.
+    const above = title && this.halfH < 270 ? this.halfH * 0.17 : 0
+    const y = this.py + above + (title && !this.reduced ? Math.sin(t * 1.6) * 7 : 0)
     // Its light, always the brightest thing in the water.
     r.sprite(this.px, y, size * 3, size * 3, 0, 1, 0.92, 0.66, 0.34, SHAPE.DISC, 1.5, 0)
     if (shine) {
