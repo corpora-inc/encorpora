@@ -42,6 +42,10 @@ export class Conductor {
   readonly score: ScoreSpec
   readonly levels: { intensity: number; danger: number; progress: number } = { intensity: 0.4, danger: 0, progress: 0 }
   private readonly composer: Composer
+  private readonly choices = new Map<string, string>()
+  private times = 1
+  /** The pace was changed by hand: the next bar has it whole. */
+  private paced = false
   private readonly rng: Rng
   private readonly places = new Map<string, Place>()
   private readonly fields = new Map<string, Field>()
@@ -68,6 +72,7 @@ export class Conductor {
     this.score = score
     this.composer = new Composer(score, seed)
     this.rng = stream(seed, `${score.id}:conductor`)
+    for (const [slot, names] of Object.entries(score.choices ?? {})) this.choices.set(slot, names[0] as string)
   }
 
   start(at: number, state: string): void {
@@ -101,6 +106,20 @@ export class Conductor {
     }
   }
 
+  /** This many times the score's own tempo, from the next bar, in every state. Between a quarter and four. */
+  pace(times: number): void {
+    if (!Number.isFinite(times)) return
+    const next = Math.max(0.25, Math.min(4, times))
+    if (next === this.times) return
+    this.times = next
+    this.paced = true
+  }
+  /** One of the score's `choices`, from the next bar. */
+  choose(slot: string, name: string): void {
+    if (!(this.score.choices?.[slot] ?? []).includes(name)) throw new Error(`score ${this.score.id}: no choice "${slot}:${name}"`)
+    this.choices.set(slot, name)
+  }
+
   /** The state sounding, or the one about to. */
   get going(): string {
     return this.pending?.state ?? this.state
@@ -109,7 +128,7 @@ export class Conductor {
   private stepFor(state: string): number {
     const s = this.known(state)
     const beat = this.score.meter.groups[0] as number
-    return 60 / (this.score.bpm * (s.tempo ?? 1) * (1 + (this.score.rush ?? 0) * this.levels.intensity) * beat)
+    return 60 / (this.score.bpm * this.times * (s.tempo ?? 1) * (1 + (this.score.rush ?? 0) * this.levels.intensity) * beat)
   }
 
   // ─── Changing state ────────────────────────────────────────────────────────
@@ -284,11 +303,12 @@ export class Conductor {
     const at = this.nextBar
     const p = this.pending
     if (p && at >= p.after - 1e-6 && (p.land !== "phrase" || this.composedBars() % PHRASE === 0)) this.enter(p.state, at)
-    // The tempo eases, 3% a bar at most.
+    // The tempo eases, 3% a bar at most, unless a state or a hand has changed it.
     const want = this.stepFor(this.state)
-    const step = this.fresh ? want : Math.max(this.step * 0.97, Math.min(this.step * 1.03, want))
+    const step = this.fresh || this.paced ? want : Math.max(this.step * 0.97, Math.min(this.step * 1.03, want))
     if (Math.abs(step - this.step) > 1e-9) this.queue.push({ kind: "tempo", time: at, step })
     this.step = step
+    this.paced = false
 
     const state = this.known(this.state)
     const place = this.place(this.state)
@@ -296,7 +316,7 @@ export class Conductor {
     const long = this.chordsOf(section).length
     const { steps } = this.score.meter
     const here = { ...place }
-    const written = this.composer.bar({ state: this.state, section, count: place.count, fresh: this.fresh, left: long - place.bar, steps, levels: { ...this.levels }, ahead: (s) => this.peek(this.state, here, s) })
+    const written = this.composer.bar({ state: this.state, section, count: place.count, fresh: this.fresh, left: long - place.bar, steps, levels: { ...this.levels }, chosen: new Set([...this.choices].map(([slot, name]) => `${slot}:${name}`)), ahead: (s) => this.peek(this.state, here, s) })
     this.fresh = false
     this.queue.push({ kind: "bar", time: at, state: this.state, section, step })
     let before: Field | null = null

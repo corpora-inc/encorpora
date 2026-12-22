@@ -150,6 +150,18 @@ export function* rehearse(score: ScoreSpec, seed: number, first: string, shop: W
       for (const name of Object.keys(score.cues)) for (const e of c.cue(name, 1)) if ("voice" in e) shop.want(e.voice, e.freq)
     }
   }
+  // What the game may choose and has not yet.
+  for (const [slot, names] of Object.entries(score.choices ?? {}))
+    for (const name of names.slice(1)) {
+      const c = new Conductor(score, seed)
+      c.choose(slot, name)
+      c.set({ intensity: 1, danger: 0, progress: 1 })
+      c.start(0, states.find((s) => s !== first) ?? first)
+      for (let bar = 1; bar <= 4; bar++) {
+        for (const e of c.advance(bar * long)) if ("voice" in e) shop.want(e.voice, e.freq)
+        yield
+      }
+    }
 }
 
 /** Plays a conductor's events on a context. The live game and the offline render share it. */
@@ -469,6 +481,14 @@ export class Music<S extends string, C extends string, E extends string> {
   /** How the play is going: each 0 to 1. Cheap: call it every frame if you like. */
   set(levels: Partial<Levels>): void {
     this.conductor.set(levels)
+  }
+  /** This many times the score's own tempo, from the next bar: for a hand on the tempo itself. A state's own `tempo` goes on top of it. */
+  pace(times: number): void {
+    this.conductor.pace(times)
+  }
+  /** One of the score's `choices` (a groove, a ground), from the next bar. */
+  choose(slot: string, name: string): void {
+    this.conductor.choose(slot, name)
   }
   cue(name: C): void {
     // A cue that leads to a state still leads there with the sound off.

@@ -20,8 +20,8 @@
 //
 // The game says:
 //   to("title" | "play" | "slow" | "quick" | "problem")   the can: three waters
-//   set({ progress })   which ground is under it: 0 the first, 1 the second,
-//                       0.5 neither, only the drone
+//   choose("ground", "first" | "second" | "none")   what is under it: one of
+//                       the bed's two, or neither, only the drone
 //   set({ intensity })  how full the bed is
 //   sound("one" | "two" | "three", { degree: row })       a flower, in one of
 //                       the bed's three instruments; "low" "high" "dry" its drums
@@ -65,14 +65,14 @@ const PLAYS = "play slow quick"
 const EVERY = `title ${PLAYS} problem`
 
 function bed(b: Bed): BedScore {
-  const under = (g: Ground, gate: "over" | "under") => ({
+  const under = (g: Ground, name: "first" | "second") => ({
     part: "groove" as const,
     groove: g.groove,
     in: PLAYS,
     kit: { [g.low]: { voice: "low" as const }, [g.high]: { voice: "high" as const, from: 0.15, level: -4 }, ...(g.dry ? { [g.dry]: { voice: "dry" as const, from: 0.3, level: -5 } } : {}) },
     fills: true,
     level: -20,
-    ...(gate === "over" ? { over: { progress: 0.7 } } : { under: { progress: 0.3 } }),
+    only: `ground:${name}`,
   })
   return defineScore<State, Cue, Hand, Voice>({
     id: b.id,
@@ -97,11 +97,12 @@ function bed(b: Bed): BedScore {
       quick: { form: "home home away", tempo: 4 / 3, fade: 1 },
       problem: { form: "away", tempo: 3 / 4, fade: 2 },
     },
+    choices: { ground: ["first", "second", "none"] },
     layers: {
       ground: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [b.tonic * 0.7, b.tonic * 1.6], level: -25 },
       bass: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: b.bass, vary: 0.6, bass: true, octave: -1, level: -18, arc: "78687" },
-      first: under(b.grounds[0], "under"),
-      second: under(b.grounds[1], "over"),
+      first: under(b.grounds[0], "first"),
+      second: under(b.grounds[1], "second"),
       // The title has a tune of its own. In play that place is the child's.
       tune: { part: "line", voice: "one", in: "title", plan: "call . other . | ~call+1 .. reply . | other-1 . call' .. reply ..", octave: b.up, level: -15 },
       // Eleven steps against the bed's eight, seven or six: it never sits under the child's tune twice the same way.

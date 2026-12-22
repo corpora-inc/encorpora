@@ -12,8 +12,8 @@ type Names<T> = keyof T & string
 type Band = Music<Names<BedScore["states"]>, Names<BedScore["cues"]>, Names<BedScore["sounds"]>>
 export type State = "title" | "play" | "problem"
 const WATERS = ["slow", "play", "quick"] as const
-/** Where the groove is chosen: the score's layers listen to `progress`. */
-const GROUNDS = [0, 1, 0.5] as const
+/** What is under the tune, as the score names it. */
+const GROUNDS = ["first", "second", "none"] as const
 
 /** A band conducted by ours: the child's flowers go out with its bars. */
 export function bandOf(arcade: Arcade, score: BedScore, seed: number): { readonly band: Band; readonly seq: Sequencer } {
@@ -58,7 +58,8 @@ export class BedSound {
     if (!here) return
     const growing: Growing | null = pot
     here.seq.growing = growing
-    here.band.set({ progress: GROUNDS[pot?.ground ?? 0] ?? 0, intensity: 0.2 + 0.6 * share })
+    here.band.choose("ground", GROUNDS[pot?.ground ?? 0] ?? "first")
+    here.band.set({ intensity: 0.2 + 0.6 * share })
   }
   /** Where the light is, or `null` when nothing sounds and the picture keeps its own time. */
   light(): { readonly col: number; readonly turn: number; readonly step: number } | null {

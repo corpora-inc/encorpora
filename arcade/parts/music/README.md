@@ -22,6 +22,8 @@ music.set({ intensity: 0.6, danger: 0.2 }) // layers come and go, touch and temp
 music.sound("place", { degree: 3, weight: 0.7, pan: -0.2 })   // what the hand did: at once, in key
 music.cue("win")                           // a flourish in the harmony sounding, then the state after it
 music.beat()                               // { state, beat, phase, bar }: for a picture that breathes with it
+music.pace(4 / 3)                          // a hand on the tempo; and one on the drums, where a score has `choices`:
+music.choose("ground", "gnawa")
 music.dispose()                            // for good: its memory and its place on the context. stop() keeps them
 ```
 
@@ -97,8 +99,14 @@ and says where.
   sounds are, and steps back when a sound or cue asks.
 
 A game with sounds of its own that a score cannot say (a growl, an engine)
-connects them to `music.desk()?.effects`, and to `.room` for the same air. A
-game that has a `Desk` from [`../audio`](../README.md#audio) can send the score
+connects them to `music.desk()?.effects`, and to `.room` for the same air.
+
+Where the child plays the music (`games/beatbloom`), the game conducts: it
+extends `Conductor`, adds its own notes to what `advance` hands out, on the bars
+and in the harmony it finds there, and gives itself to `Music.of(arcade, SCORE,
+{ conductor })`.
+
+A game that has a `Desk` from [`../audio`](../README.md#audio) can send the score
 through it: `Music.of(arcade, SCORE, { into: () => desk.patch((_, into) => into)! })`.
 
 ## From beatlounge

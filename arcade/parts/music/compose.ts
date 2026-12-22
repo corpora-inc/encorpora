@@ -21,6 +21,8 @@ export type Bar = {
   /** Steps in this bar. */
   readonly steps: number
   readonly levels: Levels
+  /** What the game has chosen, as layers name it: "ground:gnawa". */
+  readonly chosen: ReadonlySet<string>
   /** The harmony this many steps from the start of the bar; past its end is the bars to come. */
   readonly ahead: (steps: number) => Field
 }
@@ -127,7 +129,7 @@ export class Composer {
         m.wait = 0
       }
       const here = Composer.in(layer, bar.state) && (layer.sections === undefined || words(layer.sections).includes(bar.section))
-      const open = here && this.gate(layer, bar.levels, m.open)
+      const open = here && (layer.only === undefined || bar.chosen.has(layer.only)) && this.gate(layer, bar.levels, m.open)
       m.open = open
       const arc = layer.arc === undefined ? 7 : arcAt(layer.arc, Math.floor(bar.count / PHRASE))
       if (!open || arc === 0) {

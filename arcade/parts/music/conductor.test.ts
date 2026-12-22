@@ -276,6 +276,47 @@ test("a clock that jumps brings no burst of what was missed", () => {
   for (const n of after) assert.ok(n.time >= 299.9)
 })
 
+test("a hand on the tempo is felt at the next bar, whole, in every state, and changes no note", () => {
+  const s = { ...(stones as unknown as ScoreSpec), rush: 0 }
+  const bars = (pace: (c: Conductor) => void) => {
+    const c = new Conductor(s, 1)
+    c.start(0, "think")
+    const events = run(c, 0, 40, (t) => {
+      if (Math.abs(t - 6) < 0.01) pace(c)
+    })
+    return { bars: events.filter((e) => e.kind === "bar"), notes: notes(events).filter((n) => n.kind === "music").map((n) => `${n.layer} ${n.freq?.toFixed(3)}`) }
+  }
+  const plain = bars(() => {})
+  const quick = bars((c) => c.pace(4 / 3))
+  const step = (plain.bars[0] as { step: number }).step
+  const steps = quick.bars.map((b) => step / b.step)
+  assert.ok(steps.every((x) => Math.abs(x - 1) < 1e-9 || Math.abs(x - 4 / 3) < 1e-9), steps.join(" "))
+  assert.ok(Math.abs((steps[2] as number) - 4 / 3) < 1e-9, "by the bar after it was asked")
+  assert.deepEqual(quick.notes.slice(0, 60), plain.notes.slice(0, 60))
+  bars((c) => c.pace(Number.NaN))
+  // Another state keeps it, under its own tempo.
+  const c = new Conductor(s, 1)
+  c.pace(1.25)
+  c.start(0, "tight")
+  assert.ok(Math.abs((c.advance(1).find((e) => e.kind === "bar") as { step: number }).step - step / 1.25 / (7 / 8)) < 1e-9)
+})
+
+test("a game chooses between grounds by name; the first plays until it does", () => {
+  const base = tidepool as unknown as ScoreSpec
+  const { bass, marimba } = base.layers as Record<string, ScoreSpec["layers"][string]>
+  const open = (l: typeof bass, only: string) => ({ ...(l as ScoreSpec["layers"][string]), only, over: {}, arc: "7" }) as ScoreSpec["layers"][string]
+  const s = defineScore({ ...base, choices: { ground: ["still", "rolling"] }, layers: { bass: open(bass, "ground:still"), marimba: open(marimba, "ground:rolling") } })
+  const c = new Conductor(s, 1)
+  c.start(0, "play")
+  const heard = (events: Event[]) => [...new Set(notes(events).map((n) => n.layer))]
+  assert.deepEqual(heard(c.advance(5)), ["bass"])
+  c.choose("ground", "rolling")
+  c.advance(8)
+  assert.deepEqual(heard(c.advance(16)), ["marimba"])
+  assert.throws(() => c.choose("ground", "lava"), /no choice "ground:lava"/)
+  assert.throws(() => defineScore({ ...base, layers: { bass: open(bass, "ground:still") } }), /not one of the score's choices/)
+})
+
 test("asking for the state it is in calls off a change", () => {
   const c = new Conductor(stones as unknown as ScoreSpec, 1)
   c.start(0, "think")

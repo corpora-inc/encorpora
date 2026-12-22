@@ -133,6 +133,14 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
           c.set(levels)
           c.start(0, state)
           for (const n of notes(c.advance(150))) had.add(n.layer)
+          for (const [slot, names] of Object.entries(s.choices ?? {}))
+            for (const name of names.slice(1)) {
+              const other = new Conductor(s, 3)
+              other.set(levels)
+              other.choose(slot, name)
+              other.start(0, state)
+              for (const n of notes(other.advance(60))) had.add(n.layer)
+            }
         }
       assert.deepEqual(Object.keys(s.layers).filter((l) => !had.has(l)), [])
     })

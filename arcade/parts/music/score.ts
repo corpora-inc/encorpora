@@ -74,6 +74,8 @@ type Common<Voice extends string> = {
   readonly in: string
   /** Only in these sections. */
   readonly sections?: string
+  /** Only while the game has chosen this: "ground:gnawa", one of the score's `choices`. */
+  readonly only?: string
   readonly over?: Gate
   readonly under?: Gate
   readonly level: number
@@ -221,6 +223,8 @@ export type ScoreSpec<S extends string = string, C extends string = string, E ex
   /** The state for a problem on the screen, where it is not called "problem": it is held to being calmer than play. */
   readonly problem?: NoInfer<S>
   readonly layers: Readonly<Record<string, Layer<NoInfer<V>>>>
+  /** What a game may choose between, by name: `{ ground: ["gnawa", "maqsum"] }`. The first is chosen until it says otherwise. */
+  readonly choices?: Readonly<Record<string, readonly string[]>>
   readonly cues: Readonly<Record<C, Cue<NoInfer<S>, NoInfer<V>>>>
   readonly sounds: Readonly<Record<E, Sound<NoInfer<V>>>>
 }
@@ -270,6 +274,10 @@ export function defineScore<S extends string, C extends string, E extends string
     if (l.part === "double" && (l.of === name || !seen.has(l.of))) bad(where, `it doubles "${l.of}", which must be a layer named before it`)
     for (const w of words(l.in)) has(where, "state", spec.states, w)
     for (const w of words(l.sections ?? "")) has(where, "section", spec.sections, w)
+    if (l.only !== undefined) {
+      const [slot = "", name = ""] = l.only.split(":")
+      if (!(spec.choices?.[slot] ?? []).includes(name)) bad(where, `"${l.only}" is not one of the score's choices`)
+    }
     if (l.arc !== undefined && !/^[.1-9]+$/.test(l.arc)) bad(where, `an arc is digits and dots, not "${l.arc}"`)
     if (l.part === "groove") {
       const cells = l.groove.beats * l.groove.div

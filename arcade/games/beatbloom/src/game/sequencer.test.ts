@@ -202,8 +202,8 @@ test("the band the game makes has our conductor in it, and says where the light 
   const { band: live, seq } = bandOf(arcade, ALL[0] as BedScore, 3)
   // Not begun, it is nowhere; and what is asked of the band is asked of ours.
   assert.equal(live.beat(), null)
-  live.set({ progress: 0.5 })
-  assert.equal(seq.levels.progress, 0.5)
+  live.set({ intensity: 0.7 })
+  assert.equal(seq.levels.intensity, 0.7)
   seq.start(0, "play")
   seq.advance(3)
   seq.where(1)
