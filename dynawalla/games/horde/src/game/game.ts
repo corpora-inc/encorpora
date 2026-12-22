@@ -2691,7 +2691,11 @@ export class Game {
 
   /** What harm is multiplied by: the depth's, and the sea being gentle. 1 at the first depth. */
   private harm(): number {
-    return this.dive ? this.dive.tough.harm * this.dive.mercy.harm * (this.pilot ? PILOT_HARM : 1) : 1
+    const d = this.dive
+    if (!d) return 1
+    // A deep dive lets a child find their feet: half the harm at first, all of it by twenty seconds.
+    const settling = d.stage.depth > 1 ? Math.min(1, 0.5 + this.runT / 40) : 1
+    return d.tough.harm * d.mercy.harm * settling * (this.pilot ? PILOT_HARM : 1)
   }
 
   private get deep(): Deep {

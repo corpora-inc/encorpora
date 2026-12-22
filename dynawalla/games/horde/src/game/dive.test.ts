@@ -209,6 +209,20 @@ test("the water hushes as a guardian comes, and is itself again soon after", () 
   assert.ok(g.timeScale > 0.95)
 })
 
+test("a deep dive begins gently; the first depth is always what the creatures declare", () => {
+  const harmAt = (depth: number, t: number) => {
+    const g = inside(headless())
+    g.progress = { ...freshProgress(), deep: { ...freshDeep(), cleared: [depth - 1, 0, 0, 0, 0, 0] } }
+    g.water = 0
+    g.ui.onStart()
+    g.runT = t
+    return g.harm()
+  }
+  assert.equal(harmAt(1, 0), 1)
+  assert.equal(harmAt(1, 60), 1)
+  assert.ok(Math.abs(harmAt(6, 0) / harmAt(6, 30) - 0.5) < 1e-9)
+})
+
 test("divers trade one thing for another, and their words are true in the water", () => {
   const stats = (id: string) => {
     const g = inside(headless())
