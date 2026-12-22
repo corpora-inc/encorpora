@@ -705,7 +705,7 @@ button:disabled {
   background: color-mix(in srgb, var(--card) 45%, transparent);
   box-shadow: none;
 }
-.rival.locked .rival-what {
+.rival.unmet .rival-what {
   display: block;
   font-size: 13px;
 }
@@ -718,7 +718,7 @@ button:disabled {
     display: block;
     font-size: 16px;
   }
-  .rival.locked .rival-what {
+  .rival.unmet .rival-what {
     font-size: 16px;
   }
   .rival .flowers {
@@ -755,13 +755,13 @@ button:disabled {
   grid-template-columns: minmax(150px, 21%) 1fr;
   grid-template-rows: 48px 1fr;
 }
-.wide.short .rival.locked {
+.wide.short .rival.unmet {
   gap: 2px;
 }
-.wide.short .rival.locked .portrait {
+.wide.short .rival.unmet .portrait {
   --s: clamp(42px, 16vh, 64px);
 }
-.wide.short .rival.locked .rival-name {
+.wide.short .rival.unmet .rival-name {
   display: none;
 }
 .wide.short .rivals .bar {
@@ -1780,4 +1780,17 @@ button:disabled {
 
 .play.waiting {
   opacity: 0.75;
+}
+.wide .pips .ic {
+  --s: 14px;
+}
+.wide .looks-grid.frogs .look-pic {
+  --s: min(8.4vw, 15vh);
+}
+.wide.short .screen .card {
+  gap: 5px;
+  padding-block: 8px 10px;
+}
+.wide.short .coming .portrait {
+  --s: 36px;
 }

@@ -1307,7 +1307,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       const below = BOTS[botRank(b.id) - 1]
       return h(
         "button",
-        { class: `rival${met && open ? "" : " locked"}`, disabled: !met || !open, label: met ? `${b.name}. ${b.what}` : `Beat ${below?.name} to meet this rival`, on: () => openMatch(kind, b) },
+        { class: `rival${met && open ? "" : " locked"}${met ? "" : " unmet"}`, disabled: !met || !open, label: met ? `${b.name}. ${b.what}` : `Beat ${below?.name} to meet this rival`, on: () => openMatch(kind, b) },
         met
           ? lives(88, (c, s, t) => drawCaptain(c, b.id, s / 2, s * 0.53, s * 0.45, { ...STILL, t: t + botRank(b.id), lookX: Math.sin(t * 0.5 + botRank(b.id)) * 0.7, blink: blinks(t, botRank(b.id)) }), "portrait")
           : portrait(b.id, 88, "calm", met),
