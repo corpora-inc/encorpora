@@ -1848,3 +1848,11 @@ button:focus-visible {
     border-width: 2px;
   }
 }
+
+/* Dark paper on a dark card: the runner stands on a pale disc. */
+:root[data-scheme="dark"] .swatch canvas,
+:root[data-scheme="dark"] .card .portrait,
+:root[data-scheme="dark"] .screen.missions .portrait {
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6e2 0 68%, transparent 69%);
+}

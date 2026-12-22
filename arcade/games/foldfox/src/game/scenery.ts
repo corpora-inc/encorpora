@@ -416,7 +416,10 @@ function drawBubble(v: View, z: number, h: number, time: number): void {
 /** A rainbow over the whole road, its feet beside it. */
 function drawRainbow(v: View, z: number): void {
   const g = v.g
-  if (!v.project(0, 0, z)) return
+  // It fades as it nears, so the road ahead is never behind it.
+  const depth = z - v.camZ
+  if (depth < 20 || !v.project(0, 0, z)) return
+  g.globalAlpha = Math.min(g.globalAlpha, 0.85) * Math.min(1, (depth - 20) / 18)
   const s = v.ps
   const cx = v.px
   const cy = v.py
