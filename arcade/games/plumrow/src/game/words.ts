@@ -1,0 +1,189 @@
+// What the animals say. Each has its own lines for the moments that matter,
+// and shares the rest in its own way. A line said is not said again until the
+// others have had their turn. Nothing here ever judges the child's play: an
+// animal that wins talks about the game, or about itself.
+
+import type { AnimalId } from "../core/animals.ts"
+
+export type Moment =
+  | "hello" // a game begins
+  | "again" // another game with the same animal
+  | "back" // a game kept from last time goes on
+  | "ready" // the child has one place to win
+  | "two" // the child has two places to win
+  | "blocked" // the child stopped a row
+  | "stopped" // the animal stopped a row
+  | "near" // the animal has a place to win
+  | "undo"
+  | "wait" // the child is taking a while
+  | "pull"
+  | "dew"
+  | "won" // the animal won
+  | "lost" // the child won
+  | "shared"
+  | "second" // a second chance
+
+type Lines = Partial<Record<Moment, readonly string[]>>
+
+const OWN: Readonly<Record<AnimalId, Lines>> = {
+  nodkin: {
+    hello: ["Mm? Oh. A game. Lovely.", "I was only resting my eyes.", "Wake me when it's my turn.", "Is it plum time already?"],
+    again: ["Again? I just got comfy.", "One more, then a nap.", "Five more minutes. Then plums."],
+    back: ["Oh, you're back. I dozed off here."],
+    ready: ["Did something move?", "Hm? What are you looking at?", "I feel like I'm forgetting something."],
+    two: ["Was I meant to be watching those?", "Oh, two of them. That's cozy."],
+    near: ["I think I had a plan. It was warm.", "Three of mine! Or am I seeing double?"],
+    stopped: ["Oh! I was looking after all.", "My paw did that by itself."],
+    won: ["I won? In my sleep?", "Did I dream that row?", "Goodness. Was that me?"],
+    lost: ["Four! You did it while I yawned.", "I'll dream about that one.", "Lovely row. Goodnight.", "Zzz… oh! Well played."],
+    wait: ["Take your time. I'm fine here.", "Zzz…"],
+  },
+  pipwick: {
+    hello: ["Hello hello! Where will you land?", "I saw you coming from up there!", "Ready? I'm ready. I was ready first!", "Pip pip! Let's play!"],
+    again: ["Again! Again!", "Same branch, new game!", "I was hoping you'd say that!"],
+    back: ["You're back! I kept your branch!"],
+    ready: ["Ooh, that's a nice spot. Is it yours?", "Wait, wait, what's that one doing?"],
+    two: ["Which one do I sit on?", "I've only got two feet!"],
+    near: ["I'm next to you, and next to me!", "Look, look, look! Three!"],
+    stopped: ["My perch now!", "Hop! Got there first."],
+    won: ["I just kept landing near you!", "Four! I'm going to sing about it!", "It worked! Following you worked!"],
+    lost: ["What a row! Sing it with me!", "You flew right past me!", "Next time I'll land somewhere else.", "Chirp! That was beautiful!"],
+    wait: ["Any branch will do!", "I'll hum while you think. Hmm hm hmm."],
+  },
+  mumble: {
+    hello: ["Ah. Company. Where's the ground?", "I know my rows. The flat ones.", "Mind the molehill. It's my chair.", "I can smell plums from here."],
+    again: ["Down we dig again.", "Let me polish these first.", "Once more, from the bottom."],
+    back: ["Ah, that smell. It's you again."],
+    ready: ["Something smells like three.", "Is that a row, or a smudge?"],
+    two: ["I can hear trouble. In stereo.", "Two tunnels, one mole."],
+    near: ["I've dug a nice little row here.", "Three deep. Splendid earth."],
+    stopped: ["I felt that one coming.", "A plug in the tunnel."],
+    won: ["I won? Read it to me again.", "Low and steady, that's my way.", "Four! I counted them by paw."],
+    lost: ["Sideways AND up? My poor glasses.", "Oh, it slants! They always slant.", "A fine row. I'll take your word for it.", "Never saw it. Truly."],
+    wait: ["Good soil takes time.", "I've waited longer for a turnip."],
+  },
+  bristlenub: {
+    hello: ["Nothing gets past me. Hello.", "I've checked the fence twice.", "Careful of the prickles.", "I brought a leaf. It's lucky."],
+    again: ["Back to my post.", "The fence is mended. Go on."],
+    back: ["I guarded it while you were out."],
+    ready: ["I see that. I see everything.", "Halt! Who goes there?"],
+    two: ["I can't guard two gates!", "Oh, thistles. There are two."],
+    near: ["I wasn't even attacking!", "That one built itself."],
+    stopped: ["Not through this gate.", "Closed for the evening.", "That's what prickles are for."],
+    won: ["The best attack is a good fence.", "I only meant to stand there.", "Safe and sound. And four in a row."],
+    lost: ["Right over the fence! Bravo.", "I'll need a taller hedge.", "You found the gap. I'll mend it.", "That got past every prickle."],
+    wait: ["I'll keep watch while you think.", "No rush. I'm rolled up nicely."],
+  },
+  thumpkin: {
+    hello: ["Ready steady GO!", "Bet I can get four before you blink!", "My foot is already thumping!", "I ran here. Twice."],
+    again: ["Faster this time!", "Round and round we go!", "I didn't even sit down!"],
+    back: ["There you are! I ran laps!"],
+    ready: ["Whoa whoa whoa!", "Hey, that's my move!"],
+    two: ["Two at once?! I can't run both ways!", "Oh, hop."],
+    near: ["Thump thump thump! One more!", "Nearly there nearly there!"],
+    stopped: ["Leapt right in!", "Skid! Got it!"],
+    won: ["Finish line! Best race all day.", "Phew! I nearly tripped on the last one.", "Four! Want to run it back?"],
+    lost: ["You were faster! My ears are spinning.", "Zoom! Straight past me!", "What a finish!", "I need a carrot and a rematch."],
+    wait: ["I'll do a lap while you think.", "Thump… thump… thump…"],
+  },
+  hazelnip: {
+    hello: ["I've hidden something in the middle.", "Careful, I count my fruit.", "Hello. My cheeks are full. Excuse me.", "One for now, three for winter."],
+    again: ["I kept your seat warm.", "Same tree? Same tree.", "I've stored up some new ideas."],
+    back: ["Nobody touched a thing. I counted."],
+    ready: ["Hm. I was saving that place.", "Hands off my stash."],
+    two: ["I only have one nut for two holes.", "You've been gathering, too."],
+    near: ["I put three away for later.", "It's nearly winter for this row."],
+    stopped: ["I had one saved for that.", "In the cheek it goes."],
+    won: ["Patience and acorns. Works every time.", "Saved the best one till last.", "Four, all put away."],
+    lost: ["You found my hiding place!", "I'll bury that memory somewhere.", "That's going in my diary.", "Nibbles! What a neat row."],
+    wait: ["I'll just count these again.", "Think. I've got snacks."],
+  },
+  brockle: {
+    hello: ["Evening. Pull up a stump.", "There's no hurry in an orchard.", "I like the quiet places near the top.", "Let's see how it fills up."],
+    again: ["Another? The kettle's still warm.", "Slowly does it."],
+    back: ["Right where we left it."],
+    ready: ["Mm. I counted that one.", "That's a good plum you've placed."],
+    two: ["Well now. That's proper farming.", "I count two. That's one too many."],
+    near: ["It'll be ripe in a while.", "That space up there is mine, I think."],
+    stopped: ["Thought you might.", "Steady on."],
+    won: ["It all filled up just so.", "Every place gets its plum in the end.", "Good long game, that."],
+    lost: ["Well I'll be. Best row this year.", "You out-waited a badger.", "I'll take my hat off to that.", "Fine work. Fine work."],
+    wait: ["Take the whole evening.", "Good thinking sounds like this."],
+  },
+  russetail: {
+    hello: ["Why, hello. I've been expecting you.", "Watch my paws. Or don't.", "Every row has a back door.", "Shall we be clever together?"],
+    again: ["Oh, I do like you.", "New tricks, same fox."],
+    back: ["I didn't move a thing. Promise."],
+    ready: ["Clever. I see it.", "Now what might that be for?"],
+    two: ["Two traps? That's MY trick!", "Oh, you ARE good."],
+    near: ["Look over here. Not there. Here.", "Do mind that corner."],
+    stopped: ["I left that door open on purpose.", "Almost, almost."],
+    won: ["One paw here, one paw there. Voilà.", "It was behind you the whole time.", "You nearly had my tail."],
+    lost: ["Outfoxed! Me! Marvelous.", "Teach me that one.", "I'll be thinking of that all night.", "Take a bow. No, really."],
+    wait: ["I can wait. I'm very good at it.", "Mm, yes, think about it."],
+  },
+  hoolow: {
+    hello: ["Whooo is it? Ah. You.", "I have watched this trellis grow.", "The night is long. So is my patience.", "Sit. The stars are out."],
+    again: ["The moon has moved. We may begin.", "Once more, then. Whooo first?"],
+    back: ["The plums waited. So did I."],
+    ready: ["I heard that plum land.", "Ah. There is the thread."],
+    two: ["Two… In a hundred autumns, seldom.", "Whooo taught you that?"],
+    near: ["This was written ten plums ago.", "Listen. It is almost over."],
+    stopped: ["As the wind foretold.", "I was there before you were."],
+    won: ["You lasted long into the night.", "Few see so far. Look again.", "A good game sounds like wings."],
+    lost: ["The owl… bows.", "In a hundred autumns, never better.", "Tonight the stars are yours.", "I shall tell the moon about this."],
+    wait: ["Stillness is a move, too.", "I have all night. I always do."],
+  },
+}
+
+/** Anybody's lines. */
+const ANY: Record<Moment, readonly string[]> = {
+  hello: ["Nice day for plums.", "You first, or me?", "I saved you the good side."],
+  again: ["Again? Again!", "Shake the branches!", "Fresh trellis, fresh start."],
+  back: ["Now, where were we?", "All just as you left it.", "On we go, then.", "I saved your place."],
+  ready: ["Oh! Look at that.", "Hmm. That's a good place.", "I'd better look closely."],
+  two: ["Oh dear, oh dear.", "Both at once!", "Now that's a pickle."],
+  blocked: ["Oh! You saw it.", "I wanted that place!", "Good eyes.", "So close!", "You were watching!", "Rats. I mean, no offense to rats.", "Nicely stopped.", "And I'd told nobody!"],
+  stopped: ["Mine now.", "Excuse me, just squeezing in.", "Plop!"],
+  near: ["Ooh. Ooh!", "I like how this is going.", "Don't look up there."],
+  undo: ["Whoops, back up it goes.", "That never happened.", "Up, up, up.", "I saw nothing.", "Plums can fly?"],
+  wait: ["Whenever you like.", "Lovely breeze.", "I'm not going anywhere.", "Hum de dum."],
+  pull: ["Hey! They all moved!", "Rumble, rumble.", "Careful under there!", "Everything's shuffled!"],
+  dew: ["Ooh, shiny.", "That one's mine too, you know.", "Sparkly!"],
+  won: ["That was a close one.", "What a game!", "Want another go?"],
+  lost: ["Hooray for you!", "What a row!", "You did it!"],
+  shared: ["Not a place left! Let's share.", "Nobody wins, everybody has jam.", "Full to the top! Well, well.", "A whole trellis, and not one row. Wow."],
+  second: ["Shake the branch! Let's see…", "Look, they're coming back out!", "Go on, then. Let's try that bit again."],
+}
+
+/** Said in quick succession, or many lines apart: never the same one soon. */
+export class Words {
+  private readonly said = new Map<string, number>()
+  private count = 0
+  private readonly random: () => number
+
+  constructor(random: () => number = Math.random) {
+    this.random = random
+  }
+
+  say(who: AnimalId, moment: Moment): string {
+    const own = OWN[who][moment] ?? []
+    // Its own lines twice as likely as anybody's.
+    const all = [...own, ...own, ...ANY[moment]]
+    const oldest = (line: string) => this.said.get(line) ?? -1
+    const waiting = all.filter((line) => oldest(line) < 0)
+    let line: string
+    if (waiting.length > 0) line = waiting[Math.floor(this.random() * waiting.length)] as string
+    else {
+      // All said: one of the older half, so it does not run in the same order either.
+      const sorted = [...new Set(all)].sort((a, b) => oldest(a) - oldest(b))
+      line = sorted[Math.floor(this.random() * Math.max(1, Math.floor(sorted.length / 2)))] as string
+    }
+    this.count += 1
+    this.said.set(line, this.count)
+    return line
+  }
+}
+
+/** Every line there is: for the tests. */
+export const ALL_LINES: readonly string[] = [...new Set([...Object.values(OWN).flatMap((o) => Object.values(o).flat()), ...Object.values(ANY).flat()])]
