@@ -197,10 +197,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const top = l.burr.y - 44
     const s = game?.state
     if (!s) return false
-    if (l.side) return top > Math.max(...l.homes.map((r) => r.y + r.h))
-    const cx = l.burr.x + l.burr.w / 2
-    const reach = 100
-    return view.spots().every((r, i) => i >= l.cols.length || r.x > cx + reach || r.x + r.w < cx - reach || r.y + r.h < top - 4 || (s.cols[i] as number[]).length === 0)
+    if (l.side && top <= Math.max(...l.homes.map((r) => r.y + r.h))) return false
+    // The widest words there are, kept on the screen as `placeBubble` keeps them.
+    const wide = 200
+    const i = insets()
+    const from = Math.max(i.left + 6, Math.min(l.burr.x + l.burr.w / 2 - wide / 2, l.W - i.right - 6 - wide))
+    return view.spots().every((r, c) => c >= l.cols.length || r.x > from + wide || r.x + r.w < from || r.y + r.h < top - 4 || (s.cols[c] as number[]).length === 0)
   }
 
   function speak(moment: Moment, always = false): void {
@@ -345,7 +347,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     buttons.hint.toggleAttribute("disabled", finishing !== null)
     canFinish = !finishing && !g.won && finishMoves(g.state) !== null
     buttons.finish.hidden = !canFinish
-    if (canFinish) quiet()
+    // A column that grows down to Burr's words comes first.
+    if (canFinish || (bubble.classList.contains("on") && !roomToSpeak())) quiet()
     const remaining = arcade.clock.remaining
     const text = arcade.settings.hostClock || remaining === null ? null : clockText(remaining)
     clockEl.hidden = text === null

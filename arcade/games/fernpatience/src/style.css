@@ -20,6 +20,7 @@
   --focus: #14608f;
   --gold: #a87408;
   --shade: rgba(40, 50, 20, 0.46);
+  --rim: rgba(70, 48, 18, 0.72);
   --top: var(--arcade-safe-top, 0px);
   --bottom: var(--arcade-safe-bottom, 0px);
   --left: var(--arcade-safe-left, 0px);
@@ -45,6 +46,7 @@
   --focus: #8cecff;
   --gold: #ffd46b;
   --shade: rgba(2, 12, 14, 0.62);
+  --rim: rgba(236, 246, 224, 0.6);
 }
 
 html,
@@ -1075,6 +1077,10 @@ button:disabled {
     padding-bottom: calc(var(--bottom) + 6px);
     gap: 5px;
   }
+  /* The name goes up, so the picture under it can grow. */
+  .home {
+    grid-template-rows: min-content 1fr;
+  }
   .play {
     min-height: 60px;
   }
@@ -1237,5 +1243,27 @@ button:disabled {
     font-size: 16px;
     top: 10px;
     right: 10px;
+  }
+}
+
+/* Pale finds on pale paper, dark ones at dusk: a fine rim keeps each whole. */
+.find-art,
+.find-big,
+.pressed-art,
+.day-leaf {
+  filter: drop-shadow(0 0 0.8px var(--rim)) drop-shadow(0 1px 1.2px var(--rim));
+}
+.find.empty .find-art {
+  filter: none;
+}
+
+/* A tall phone: a price over the picture, and the picture back in the middle. */
+@media (max-width: 699px) and (min-height: 760px) {
+  .few .swatch.priced {
+    padding-top: 32px;
+  }
+  .few .swatch.priced .swatch-art {
+    margin-right: 0;
+    --s: 11.5vh;
   }
 }
