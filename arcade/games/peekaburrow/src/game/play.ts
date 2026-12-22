@@ -819,7 +819,7 @@ export class PlayView {
     const g = this.g
     const { dw, w, h } = this.layout
     // Evening comes down for it, whatever the hour, so the lights are seen.
-    g.fillStyle = `rgba(28,20,74,${0.5 * Math.min(1, Math.max(0, (p.t + 0.5) / 0.6))})`
+    g.fillStyle = `rgba(28,20,74,${(this.night || this.scheme === "dark" ? 0.25 : 0.5) * Math.min(1, Math.max(0, (p.t + 0.5) / 0.6))})`
     g.fillRect(0, 0, w, h)
     const r = dw * 1.15
     const glow = this.sprite("glow", r * 2, r * 2, (q) => {

@@ -80,7 +80,7 @@ export function doorway(g: G, look: Look, x: number, y: number, w: number, h: nu
   if (look === "meadow") return
   const line = Math.max(0.8, w * 0.018)
   const thick = w * 0.1
-  const each = (n: number, out: number, draw: (i: number, t: number) => void) => {
+  const each = (n: number, out: number, draw: (i: number, t: number) => unknown) => {
     for (const [i, at] of round(x, y - w * 0.015, w * (1 + out), h + w * out * 0.8, n).entries()) {
       g.save()
       g.translate(at.x, at.y)
@@ -132,7 +132,8 @@ export function doorway(g: G, look: Look, x: number, y: number, w: number, h: nu
   } else {
     // White boards, and a string of small flags.
     each(15, 0.1, () => box(g, -w * 0.075, -thick * 0.45, w * 0.14, thick * 0.9, w * 0.015, night ? "#b9c6dc" : "#ffffff", line))
-    each(9, 0.19, (i) => poly(g, [[-w * 0.04, -w * 0.02], [w * 0.04, -w * 0.02], [0, -w * 0.09]], ["#e2585a", "#ffd84a", "#4f9fe0"][i % 3] as string, line))
+    // Over the arch only: down the sides they would meet the next door's.
+    each(17, 0.19, (i, t) => t > 0.3 && t < 0.7 && poly(g, [[-w * 0.04, -w * 0.02], [w * 0.04, -w * 0.02], [0, -w * 0.09]], ["#e2585a", "#ffd84a", "#4f9fe0"][i % 3] as string, line))
   }
 }
 
