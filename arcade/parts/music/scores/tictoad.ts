@@ -27,7 +27,7 @@ export const SCORE = defineScore({
   feel: { human: 7 },
   rush: 0.05,
   space: { seconds: 1.4, bright: 4300, before: 10, level: -10 },
-  trim: 9,
+  trim: 12,
 
   voices: {
     // Logs of lusambya wood on banana stems: short, round, a knock in front.
