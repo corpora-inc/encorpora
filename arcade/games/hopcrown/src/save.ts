@@ -48,6 +48,8 @@ export type SaveData = {
   resume: Resume | null
   /** Other games left part way, the latest first. */
   parked: Resume[]
+  /** The last few games finished, by their place and first moves: another device's older save does not bring one back. */
+  ended: string[]
 }
 
 /** How many games left part way are kept beside the latest. */
@@ -55,6 +57,16 @@ export const PARKED = 6
 
 /** One place for each: a rival on a pond, and one river run. */
 export const resumeKey = (r: Resume): string => (r.mode === "up" ? "up" : `${r.kind}:${r.bot}`)
+
+const OPENING_MOVES = 8
+/** Which game this is: its place and its first moves. Nothing while it is too young to tell. */
+export const gameMark = (key: string, moves: readonly (readonly number[])[]): string | null => (moves.length < OPENING_MOVES ? null : `${key} ${moves.slice(0, OPENING_MOVES).map((m) => m.join(".")).join(" ")}`)
+
+/** A game is over: remember it. */
+export function markEnded(save: SaveData, key: string, moves: readonly (readonly number[])[]): void {
+  const mark = gameMark(key, moves)
+  if (mark) save.ended = [mark, ...save.ended.filter((x) => x !== mark)].slice(0, 12)
+}
 
 /** Nothing is lost if this one is let go: no move was made. */
 const untouched = (r: Resume) => r.game.m.length === 0 && (r.mode === "match" || r.bend === 1)
@@ -65,6 +77,9 @@ export function park(save: SaveData, r: Resume): void {
   const old = save.resume && !untouched(save.resume) ? [save.resume] : []
   save.parked = [...old, ...save.parked].filter((x) => resumeKey(x) !== key).slice(0, PARKED)
   save.resume = r
+  // Being played now, so not over: one that happens to begin as a finished one did.
+  const mark = gameMark(key, r.game.m)
+  if (mark) save.ended = save.ended.filter((x) => x !== mark)
 }
 
 /** This game is over: forget it, and the one left before it is the latest again. */
@@ -100,6 +115,7 @@ export const emptySave = (): SaveData => ({
   ease: {},
   resume: null,
   parked: [],
+  ended: [],
 })
 
 /** How many puzzles the book holds. */
@@ -176,6 +192,7 @@ export function readSave(data: unknown): SaveData {
   if (kind && bot) save.last = { kind, bot }
   for (const [key, value] of Object.entries(record(d["ease"]) ?? {})) if (botId(key)) save.ease[key] = int(value, 9)
   save.resume = readResume(d["resume"])
+  if (Array.isArray(d["ended"])) save.ended = d["ended"].filter((x): x is string => typeof x === "string" && x.length < 200).slice(0, 12)
   if (Array.isArray(d["parked"])) save.parked = distinct(save.resume, d["parked"].map(readResume))
   return save
 }
@@ -200,8 +217,12 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.since = Math.max(mine.since, theirs.since)
   out.seen = mine.seen | theirs.seen
   out.last = mine.last ?? theirs.last
-  out.resume = mine.resume ?? theirs.resume
-  out.parked = distinct(out.resume, [...mine.parked, theirs.resume, ...theirs.parked])
+  out.ended = union(mine.ended, theirs.ended).slice(0, 12)
+  // A game finished on either device is finished.
+  const going = (x: Resume | null): x is Resume => x !== null && !out.ended.includes(gameMark(resumeKey(x), x.game.m) ?? "")
+  const left = [mine.resume, theirs.resume, ...mine.parked, ...theirs.parked].filter(going)
+  out.resume = (going(mine.resume) ? mine.resume : left[0]) ?? null
+  out.parked = distinct(out.resume, [...mine.parked, theirs.resume, ...theirs.parked].filter(going))
   return out
 }
 

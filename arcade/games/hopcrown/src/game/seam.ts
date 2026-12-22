@@ -21,7 +21,7 @@ import { botRank, EASE_MOST } from "../core/bots.ts"
 import { type FeatId, featsOfMatch, featsOfSave } from "../core/feats.ts"
 import type { Kind } from "../core/kinds.ts"
 import type { Match } from "../core/match.ts"
-import { adopt, emptySave, flowerKey, flowersOf, mergeSaves, park, readSave, recordDaily, type Resume, type SaveData, unpark } from "../save.ts"
+import { adopt, emptySave, flowerKey, flowersOf, markEnded, mergeSaves, park, readSave, recordDaily, type Resume, type SaveData, unpark } from "../save.ts"
 import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -256,6 +256,7 @@ export class Seam {
       const newBits = bits & ~had
       this.save.games += 1
       unpark(this.save, flowerKey(kind.id, bot.id))
+      markEnded(this.save, flowerKey(kind.id, bot.id), match.toData().m)
       if (bits) this.save.fl[flowerKey(kind.id, bot.id)] = had | bits
       if (won) {
         this.save.wins += 1
@@ -282,6 +283,7 @@ export class Seam {
     const out = this.haul(() => {
       this.save.games += 1
       unpark(this.save, "up")
+      markEnded(this.save, "up", match.toData().m)
       if (match.over?.winner === 1) this.save.wins += 1
       if (passed) this.save.up.best = Math.max(this.save.up.best, n)
       return { bits: 0, newBits: 0, feats: featsOfMatch(match, null, bot) }

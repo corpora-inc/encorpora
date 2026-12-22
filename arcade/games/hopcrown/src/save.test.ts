@@ -3,7 +3,7 @@ import { test } from "node:test"
 
 import { BOTS, type BotId } from "./core/bots.ts"
 import type { MatchData } from "./core/match.ts"
-import { dayBefore, emptySave, flowers, leftAt, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, SAVE_VERSION, unpark } from "./save.ts"
+import { dayBefore, emptySave, flowers, leftAt, markEnded, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, SAVE_VERSION, unpark } from "./save.ts"
 
 test("anything unreadable is dropped, never thrown on", () => {
   for (const bad of [null, 1, "x", [], { fl: 3, puz: "a", daily: [], up: null, resume: { mode: "match", kind: "nope", game: {} } }]) assert.deepEqual(readSave(bad), emptySave())
@@ -103,8 +103,27 @@ test("a save written by the first version still loads, whole", () => {
   const s = readSave(old)
   assert.equal(s.v, SAVE_VERSION)
   assert.equal(s.since, 0)
-  const { v: _v, since: _since, ...rest } = s
+  assert.deepEqual(s.ended, [])
+  const { v: _v, since: _since, ended: _ended, ...rest } = s
   const { v: _w, ...was } = old
   assert.deepEqual(rest, was, "nothing of it is lost")
   assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))), s)
+})
+
+test("a game finished here is not brought back by another device's older save", () => {
+  const mine = emptySave()
+  const theirs = emptySave()
+  const nearEnd = left("dabble", 20)
+  park(theirs, river(3))
+  park(theirs, nearEnd)
+  markEnded(mine, resumeKey(nearEnd), [...nearEnd.game.m, [21, 17]])
+  const m = mergeSaves(mine, theirs)
+  assert.deepEqual([m.resume, ...m.parked].map((x) => x && resumeKey(x)), ["up"])
+  // Another game in the same place, begun another way, is kept.
+  const other = emptySave()
+  park(other, { ...nearEnd, game: { ...nearEnd.game, m: [[22, 18], ...nearEnd.game.m] } } as Resume)
+  assert.equal(mergeSaves(mine, other).resume?.mode, "match")
+  // And so is one played again move for move, once it is under way.
+  park(mine, nearEnd)
+  assert.equal(mergeSaves(emptySave(), mine).resume?.mode, "match")
 })
