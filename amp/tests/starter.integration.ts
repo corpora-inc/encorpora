@@ -7,6 +7,7 @@ import { registerFamilyRoutes } from "../src/family/routes.js";
 import { registerSchoolRoutes } from "../src/schools/routes.js";
 import { buildApp } from "../src/server/app.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
+import { AGREEMENT_VERSION } from "../src/schools/agreement.js";
 import {
   createApproval,
   mailedApprovalUrl,
@@ -825,5 +826,89 @@ test(
     await post(earlier, "/api/v1/start/choice", { answer: "myself" });
     assert.deepEqual(await setup(earlier), { persona: "myself", done: true });
     assert.ok(made.home);
+  },
+);
+
+/* A teacher's class and a school leader's school are their places. Making
+   one ends the first run, in the same transaction: someone whose class is
+   saved is never asked "What brings you to AMP?" as if they had just
+   arrived. Every name here is made up. */
+test(
+  "me.setup: making a class or a school ends a teacher's or a leader's first run",
+  database,
+  async (t) => {
+    const f = await fixture(t);
+    const as = (account: string) => ({ authorization: `Bearer ${account}` });
+    const post = (account: string, url: string, payload: object) =>
+      f.app.inject({ method: "POST", url, payload, headers: as(account) });
+    const setup = async (account: string) => (await f.me(account)).setup;
+    const klass = (name: string) => ({
+      requestId: randomUUID(),
+      schoolName: "Birchwood Elementary",
+      className: "Grade 4 Math",
+      timezone: "America/Chicago",
+      signerName: name,
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+      names: ["Ana Ruiz", "Bo Lind"],
+    });
+
+    // "I'm a teacher", then the class with its students.
+    const teacher = await f.user("Rosa Fixture");
+    await post(teacher, "/api/v1/start/choice", { answer: "teacher" });
+    assert.deepEqual(await setup(teacher), {
+      persona: "teacher",
+      done: false,
+    });
+    const request = klass("Rosa Fixture");
+    const made = await post(teacher, "/api/v1/school/start", request);
+    assert.ok(made.statusCode < 300, made.body);
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+    assert.equal((await f.me(teacher)).next, "practice");
+    // A retry of the same request makes nothing and reopens nothing.
+    const again = await post(teacher, "/api/v1/school/start", request);
+    assert.deepEqual(again.json(), made.json());
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+    // Later answers ("Add a place") never reopen a finished first run.
+    await post(teacher, "/api/v1/start/choice", { answer: "parent" });
+    assert.deepEqual(await setup(teacher), { persona: "teacher", done: true });
+
+    // Straight to class setup by a link, with no answer given: a teacher's.
+    const linked = await f.user("Dana Fixture");
+    const direct = await post(
+      linked,
+      "/api/v1/school/start",
+      klass("Dana Fixture"),
+    );
+    assert.ok(direct.statusCode < 300, direct.body);
+    assert.deepEqual(await setup(linked), { persona: "teacher", done: true });
+
+    // "I run a school": the school is the place.
+    const leader = await f.user("Lee Fixture");
+    await post(leader, "/api/v1/start/choice", { answer: "school" });
+    assert.deepEqual(await setup(leader), { persona: "school", done: false });
+    const school = await post(leader, "/api/v1/school/start-school", {
+      requestId: randomUUID(),
+      schoolName: "Alder School",
+      timezone: "America/Chicago",
+      signerName: "Lee Fixture",
+      agreementVersion: AGREEMENT_VERSION,
+      authorized: true,
+    });
+    assert.ok(school.statusCode < 300, school.body);
+    assert.deepEqual(await setup(leader), { persona: "school", done: true });
+
+    // A class that fails to save ends nothing: the answer can still change.
+    const refused = await f.user("Sam Fixture");
+    await post(refused, "/api/v1/start/choice", { answer: "teacher" });
+    const failed = await post(refused, "/api/v1/school/start", {
+      ...klass("Sam Fixture"),
+      authorized: undefined,
+    });
+    assert.ok(failed.statusCode >= 400, failed.body);
+    assert.deepEqual(await setup(refused), {
+      persona: "teacher",
+      done: false,
+    });
   },
 );

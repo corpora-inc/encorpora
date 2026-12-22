@@ -4,7 +4,9 @@ import { AGREEMENT_VERSION } from "../../../../schools/agreement";
 
 /* A teacher's class setup (`/school/start`), step by step: each step is its
    own URL, and the shared stepper (ui/FlowSteps) links back to the done
-   ones. The class is made at the last step, with its students. */
+   ones. The class is made at the last step, with its students. Once it is
+   made the setup is done, and says so: its steps stay in the tab's history
+   behind the class, so the browser's Back lands on them. */
 
 export const START_STEPS = [
   { id: "", label: "Your class" },
@@ -18,6 +20,10 @@ export const startStepUrl = (id: string) =>
 
 /** "A new school", among the schools a teacher already has. */
 export const NEW_SCHOOL = "new";
+
+/** The class a finished setup made, by its ids: its name and its students
+ * are the server's to say. */
+export type StartMade = { orgId: string; classId: string };
 
 export type StartDraft = {
   /** The account the draft is for: another account starts blank. */
@@ -35,6 +41,9 @@ export type StartDraft = {
   authorized: boolean;
   /** Student names as typed, one a line. Kept in memory only. */
   names: string;
+  /** The class this setup made, until another is begun: its steps show
+   * that class, saved, and never ask for it again. */
+  made: StartMade | null;
 };
 const blank: Omit<StartDraft, "owner"> = {
   requestId: null,
@@ -45,6 +54,7 @@ const blank: Omit<StartDraft, "owner"> = {
   signerName: null,
   authorized: false,
   names: "",
+  made: null,
 };
 
 // Session storage keeps the class's details across a refresh of a step, in
@@ -79,6 +89,8 @@ const storage = createJSONStorage(() => ({
 export const useStartDraft = create<
   StartDraft & {
     edit: (owner: string, change: Partial<StartDraft>) => void;
+    /** The class is made: what was typed is spent, what it made is kept. */
+    finish: (owner: string, made: StartMade) => void;
     clear: () => void;
   }
 >()(
@@ -92,6 +104,7 @@ export const useStartDraft = create<
             ? change
             : { owner, ...blank, requestId: crypto.randomUUID(), ...change },
         ),
+      finish: (owner, made) => set({ owner, ...blank, made }),
       clear: () => set({ owner: null, ...blank }),
     }),
     {
@@ -108,6 +121,7 @@ export const useStartDraft = create<
         course: state.course,
         signerName: state.signerName,
         authorized: state.authorized,
+        made: state.made,
         /** The version that tick was for. */
         agreement: AGREEMENT_VERSION,
       }),

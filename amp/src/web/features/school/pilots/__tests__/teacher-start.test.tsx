@@ -27,6 +27,7 @@ import { parseNames, useStartDraft } from "../start-steps";
 afterEach(() => {
   cleanup();
   queryClient.clear();
+  vi.unstubAllGlobals();
 });
 beforeEach(() => {
   useStartDraft.getState().clear();
@@ -65,6 +66,12 @@ async function open(path: string, schools: object[] = []) {
         getParentRoute: () => root,
         path: "/school/start/students",
         component: SchoolStartStudentsScreen,
+      }),
+      // Where a class opens once it is made: its own screens, not this test's.
+      createRoute({
+        getParentRoute: () => root,
+        path: "/school/$org/classes/$class/$tab",
+        component: () => <p>The class</p>,
       }),
     ]),
     history: createMemoryHistory({ initialEntries: [path] }),
@@ -238,4 +245,132 @@ test("a tick kept from before the agreement changed does not accept the new one"
     expect(kept(earlier).className).toBe("Grade 4 Math");
   }
   expect(kept(AGREEMENT_VERSION).authorized).toBe(true);
+});
+
+/* The setup's steps stay in the tab's history behind the class they made.
+ * Back to one says the class is saved and opens it: never an empty setup
+ * that reads as if nothing was kept. */
+test("Back to a setup step after the class is made shows the class, never an empty setup", async () => {
+  const school = "22222222-2222-4222-8222-222222222222";
+  const made = "33333333-3333-4333-8333-333333333333";
+  let saved = false;
+  const answer = (body: object) =>
+    new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  // The server, once the class exists: the teacher's school and its class.
+  vi.stubGlobal("fetch", async (url: string) => {
+    if (saved && url === "/api/v1/school/orgs")
+      return answer({
+        orgs: [
+          {
+            id: school,
+            kind: "school",
+            name: "Birchwood Elementary",
+            parentId: null,
+            timezone: "America/Chicago",
+            roles: ["teacher"],
+            solo: true,
+          },
+        ],
+      });
+    if (saved && url === `/api/v1/school/orgs/${school}/classes?limit=500`)
+      return answer({
+        classes: [
+          {
+            id: made,
+            orgId: school,
+            sessionId: "44444444-4444-4444-8444-444444444444",
+            name: "Grade 4 Math",
+            courseBands: ["4"],
+            gradingKind: "year",
+            joinCode: "",
+            studentCount: 2,
+          },
+        ],
+      });
+    throw new TypeError("not in this test");
+  });
+  const start = vi.spyOn(pilotApi, "start").mockImplementation(async () => {
+    saved = true;
+    return { orgId: school, classId: made };
+  });
+  useStartDraft.getState().edit(auth.accountId, {
+    schoolName: "Birchwood Elementary",
+    className: "Grade 4 Math",
+    names: "Ana Ruiz\nBo Lind",
+    authorized: true,
+  });
+  const router = await open("/school/start/students");
+  const settle = () => new Promise((resolve) => setTimeout(resolve, 50));
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Create class with 2 students" }),
+    );
+    await settle();
+  });
+  const today = `/school/${school}/classes/${made}/today`;
+  expect(router.state.location.pathname).toBe(today);
+
+  // The browser's Back: the step the class was made on.
+  await act(async () => {
+    router.history.back();
+    await settle();
+  });
+  expect(router.state.location.pathname).toBe("/school/start/students");
+  const saidSaved = () => {
+    expect(
+      screen.getByRole("heading", { name: "Grade 4 Math is set up" }),
+    ).toBeTruthy();
+    expect(screen.getByText("2 students at Birchwood Elementary")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("link", { name: "Open your class" })
+        .getAttribute("href"),
+    ).toBe(today);
+    // Nothing that asks for the class again.
+    expect(screen.queryByRole("link", { name: "Name your class" })).toBe(null);
+    expect(screen.queryByLabelText(/^Student names/)).toBe(null);
+    expect(screen.queryByLabelText("Class name")).toBe(null);
+    expect(screen.queryByRole("button", { name: /Create class/ })).toBe(null);
+  };
+  saidSaved();
+
+  // The step before it says the same.
+  await act(async () => {
+    await router.navigate({ to: "/school/start" });
+    await settle();
+  });
+  saidSaved();
+  // A refresh of the step keeps it (this tab's own storage), with no
+  // student's name written to the device.
+  const kept = sessionStorage.getItem("amp.school-start") ?? "";
+  expect(JSON.parse(kept).state.made).toEqual({ orgId: school, classId: made });
+  expect(kept).not.toMatch(/Ana|Ruiz|Lind/);
+
+  // Another class is one press away, and starts empty at the same school.
+  await act(async () => {
+    fireEvent.click(
+      screen.getByRole("button", { name: "Set up another class" }),
+    );
+    await settle();
+  });
+  expect(router.state.location.pathname).toBe("/school/start");
+  expect((screen.getByLabelText("Class name") as HTMLInputElement).value).toBe(
+    "",
+  );
+  expect(screen.queryByRole("link", { name: "Open your class" })).toBe(null);
+  expect(start).toHaveBeenCalledTimes(1);
+  start.mockRestore();
+});
+
+test("what the setup made is the account's own: another account starts empty", async () => {
+  useStartDraft.getState().finish("amp|someone-else", {
+    orgId: "22222222-2222-4222-8222-222222222222",
+    classId: "33333333-3333-4333-8333-333333333333",
+  });
+  await open("/school/start");
+  expect(screen.getByLabelText("Class name")).toBeTruthy();
+  expect(screen.queryByRole("link", { name: "Open your class" })).toBe(null);
 });

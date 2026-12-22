@@ -13,7 +13,12 @@ import { TextArea, TextField } from "../../../ui/TextField";
 import { Toast } from "../../../ui/Toast";
 import { deviceTimeZone, useStartDemo } from "../../onboarding/starter-api";
 import { StepFrame } from "../../onboarding/setup/StepFrame";
-import { currentSession, orgsOptions, refreshSchool } from "../api";
+import {
+  classesOptions,
+  currentSession,
+  orgsOptions,
+  refreshSchool,
+} from "../api";
 import { COURSE_OPTIONS, courseFromName } from "../courses";
 import { Authorization, CoveredBySchool } from "./Authorization";
 import { classAuthorizationOptions, pilotApi } from "./api";
@@ -25,6 +30,7 @@ import {
   startStepUrl,
   useStartDraft,
   type StartDraft,
+  type StartMade,
   type StartStep,
 } from "./start-steps";
 import styles from "./Start.module.css";
@@ -58,16 +64,39 @@ function useStart() {
   // What the first step needs before the students: a school and a class.
   const classReady =
     !!draft.className.trim() && (!!school || !!draft.schoolName.trim());
+  // The class this setup made, as the server has it now: its name and its
+  // students are read, never kept here. A class the server no longer lists
+  // (archived, or this teacher left it) is not shown as made.
+  const classes = useQuery({
+    ...classesOptions(session, draft.made?.orgId ?? ""),
+    enabled: !!draft.made,
+  });
+  const saved = classes.data?.find((entry) => entry.id === draft.made?.classId);
+  const made =
+    draft.made && !(classes.data && !saved)
+      ? {
+          ...draft.made,
+          name: saved?.name ?? null,
+          students: saved?.studentCount ?? null,
+          schoolName:
+            (orgs.data ?? []).find((org) => org.id === draft.made?.orgId)
+              ?.name ?? null,
+        }
+      : null;
   return {
     session,
-    loading: account.isPending || orgs.isPending,
+    loading:
+      account.isPending ||
+      orgs.isPending ||
+      (!!draft.made && classes.isPending),
     draft,
     schools,
     school,
     course,
     classReady,
+    made,
     edit,
-    clear: store.clear,
+    finish: (created: StartMade) => store.finish(session.accountId, created),
   };
 }
 
@@ -87,6 +116,8 @@ export function SchoolStartStudentsScreen() {
 function TeacherStart({ step }: { step: StartStep }) {
   const start = useStart();
   if (start.loading) return <LoadingScreen overlay />;
+  // The class is made: every step of its setup says so.
+  if (start.made) return <MadeStep start={start} step={step} />;
   return step === "students" ? (
     <StudentsStep start={start} />
   ) : (
@@ -97,6 +128,68 @@ function TeacherStart({ step }: { step: StartStep }) {
 type Start = ReturnType<typeof useStart>;
 const steps = START_STEPS;
 const index = (id: StartStep) => steps.findIndex((step) => step.id === id);
+
+/** Where a class opens: on Today with its students, and without any on its
+ * Students, whose first action adds them (a file, Clever, a paste). */
+const classHome = (students: number) =>
+  students
+    ? "/school/$org/classes/$class/today"
+    : "/school/$org/classes/$class/roster";
+
+/** A finished setup has one screen, so no progress to show. */
+const MADE_STEPS = [{ id: "", label: "Your class" }] as const;
+
+/** The class is made. Its setup's steps stay in the tab's history behind
+ * the class, so the browser's Back from the class lands on one. It shows the
+ * class, saved, and the way into it: never an empty setup, which reads as if
+ * nothing was kept and asks for the class again. Another class is one press
+ * away. */
+function MadeStep({ start, step }: { start: Start; step: StartStep }) {
+  const made = start.made!;
+  const navigate = useNavigate();
+  const count = made.students;
+  return (
+    <StepFrame
+      steps={MADE_STEPS}
+      index={0}
+      title={made.name ? `${made.name} is set up` : "Your class is set up"}
+      lede={
+        count === null || !made.schoolName
+          ? undefined
+          : count === 0
+            ? `No students yet at ${made.schoolName}`
+            : `${count} ${count === 1 ? "student" : "students"} at ${made.schoolName}`
+      }
+      next={
+        <>
+          <Button
+            type="button"
+            variant="quiet"
+            onClick={async () => {
+              // To the first step, then the empty setup: this screen is the
+              // same on both steps, so nothing else shows on the way.
+              if (step !== "")
+                await navigate({ to: startStepUrl("") as never });
+              start.edit({ made: null });
+            }}
+          >
+            Set up another class
+          </Button>
+          <Link
+            to={classHome(count ?? 1)}
+            params={{ org: made.orgId, class: made.classId }}
+            className={buttonClass("primary")}
+            data-primary
+          >
+            Open your class
+          </Link>
+        </>
+      }
+    >
+      {null}
+    </StepFrame>
+  );
+}
 
 /** Step one: the school (a teacher's own, or a new one), the class and its
  * course. Nothing is saved until the class is made. */
@@ -320,15 +413,15 @@ function StudentsStep({ start }: { start: Start }) {
     try {
       const created = await pilotApi.start(session, parsed.data);
       await refreshSchool(session);
-      start.clear();
-      // With its students, the class opens on Today; without, on its
-      // Students, whose first action adds them (a file, Clever, a paste).
       await navigate({
-        to: names.length
-          ? "/school/$org/classes/$class/today"
-          : "/school/$org/classes/$class/roster",
+        to: classHome(names.length),
         params: { org: created.orgId, class: created.classId },
       });
+      // The setup is done once the class is on screen: what was typed is
+      // spent, and its steps (still behind the class, for Back) show the
+      // class it made. After the move, so the form never changes under the
+      // press that sent it.
+      start.finish(created);
     } catch (failure) {
       console.error("The class didn’t save", failure);
       setError(
