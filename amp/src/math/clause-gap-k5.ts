@@ -197,7 +197,7 @@ function pickOddOrEven(ctx: ClauseCtx) {
     prompt: `Which of these numbers are ${word}? Select every ${word} number.`,
     response: built.response,
     answer: built.answer,
-    hint: `Start with ${shown[0]}. Put ${shown[0]} counters into pairs and see whether one is left over. Then try the next number.`,
+    hint: `Start with ${shown[0]}. Put ${count(shown[0]!, "counter")} into pairs and see whether one is left over. Then try the next number.`,
     explanation: [
       `An even number makes pairs with none left over. An odd number has 1 left over.`,
       ...shown.map((n) => `${pairsOf(n)}, so ${n} is ${parity(n)}.`),

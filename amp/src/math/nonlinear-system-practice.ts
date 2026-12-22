@@ -116,8 +116,9 @@ function plotIntersections(
   task: PlotTask,
 ) {
   const roll = surfaceStream(meta.id, seed)(0, 99);
-  const tangent = roll < 15;
-  const circle = !tangent && roll < 35;
+  // The question compares two solutions, so from version 3 there are two.
+  const tangent = roll < 15 && !wordingSince(3);
+  const circle = roll >= 15 && roll < 35;
   let quadratic = "";
   let line = "";
   let points: PlotPoint[] = [];

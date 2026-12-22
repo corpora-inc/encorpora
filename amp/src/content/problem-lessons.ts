@@ -209,7 +209,13 @@ const taskedTypes: ReadonlySet<string> = new Set([
   "circle-area-coefficient",
   "circle-circumference-coefficient",
   "plot-points",
+  "event-set-count",
 ]);
+/** Types whose forms are told apart by an axis of another name. */
+const formAxes: Readonly<Record<string, string>> = {
+  "quadratic-vertex": "rule",
+  "rationalize-radical-denominator": "denominator",
+};
 /** The example is another instance of the same template, never the problem the
  * learner is working on, so the lesson teaches the method without the answer. */
 export function problemLesson(
@@ -316,6 +322,18 @@ export function problemLesson(
         ? taskOf(learnerProblem)
         : "legacy"
       : undefined;
+  const formAxis = formAxes[templateId];
+  // A learner on the type's own exercise is never shown one of its added
+  // tasks, whichever version of the type the example is drawn at.
+  const ownExercise =
+    !!learnerProblem && !activeClause && !!clauseExtensions[templateId];
+  const onSurface = (drawn: GeneratedProblem) =>
+    (exampleTask === undefined || taskOf(drawn) === exampleTask) &&
+    (!formAxis ||
+      !learnerProblem ||
+      drawn.variant?.axes?.[formAxis] ===
+        learnerProblem.variant?.axes?.[formAxis]) &&
+    (!ownExercise || (drawn.variant?.axes?.clause ?? "legacy") === "legacy");
   // A generator turns down a seed it cannot build from ("Need four sums",
   // "Fewer than three distinct wrong options"), as its own retries expect:
   // the next seed is tried.
@@ -334,14 +352,13 @@ export function problemLesson(
   };
   const generateProblem = (id: string, exampleSeed: string) => {
     const first = firstDraw(id, exampleSeed);
-    if (exampleTask === undefined || taskOf(first) === exampleTask)
-      return first;
+    if (onSurface(first)) return first;
     // The nearest seed that draws it. A surface this client cannot draw is
     // never found, and the first draw stands.
     for (let k = 1; k < NEAR_SEEDS; k++)
       try {
         const drawn = drawProblem(id, nearSeed(exampleSeed, k));
-        if (taskOf(drawn) === exampleTask) return drawn;
+        if (onSurface(drawn)) return drawn;
       } catch (error) {
         if (!turnedDown(error)) throw error;
       }

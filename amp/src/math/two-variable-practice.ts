@@ -1428,6 +1428,9 @@ function describeSystem(r: Random): Case {
       pick(r, ["<", "<=", ">", ">="] as const),
     ] as const;
     if (slopes[0] === slopes[1]) continue;
+    // With opposite slopes and one start, the wrong-slope choice would name
+    // the same line twice.
+    if (slopes[0] === -slopes[1] && starts[0] === starts[1]) continue;
     const cross = (starts[1] - starts[0]) / (slopes[0] - slopes[1]);
     const height = slopes[0] * cross + starts[0];
     if (Math.abs(cross) >= 6 || Math.abs(height) >= 6) continue;
