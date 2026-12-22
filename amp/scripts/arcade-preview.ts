@@ -102,6 +102,16 @@ async function build() {
     JSON.stringify(Object.fromEntries(placed.map(({ id, hash }) => [id, { source: sources[id], hash }])), null, 2),
   );
 
+  // The music's listening room, for whoever judges a score. Not a game's, so
+  // it never holds back a refresh.
+  const room = join(root, "arcade/parts/music/bin/build-room.ts");
+  if (existsSync(room))
+    try {
+      execFileSync("node", [room, "--out", join(run, "music")], { cwd: root, stdio: "inherit" });
+    } catch (error) {
+      console.error("The listening room did not build: its last build stays up", error);
+    }
+
   // Loaded only now: the catalog reads the record written above.
   const { buildArcadeSite } = await import("./lib/public-arcade-site");
   const { documents, assets } = await buildArcadeSite();
@@ -133,6 +143,9 @@ const addresses = () => [
 ];
 
 const TYPES: Record<string, string> = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".ico": "image/x-icon",
@@ -160,6 +173,14 @@ async function serve() {
   registerGameFiles(app, { shelf, origins: [] });
   app.post(COUNTS_PATH, async (_request, reply) => reply.code(204).send());
   const publicDir = join(root, "amp/public");
+  const roomDir = join(run, "music");
+  app.get("/music", async (_request, reply) => reply.redirect("/music/"));
+  app.get("/music/*", async (request, reply) => {
+    const file = resolve(roomDir, (request.params as { "*": string })["*"] || "index.html");
+    const type = TYPES[extname(file)];
+    if (!type || !file.startsWith(roomDir + sep) || !existsSync(file)) return reply.callNotFound();
+    return reply.type(type).send(await readFile(file));
+  });
   app.setNotFoundHandler(async (request, reply) => {
     const path = new URL(request.url, "http://localhost").pathname;
     const file = resolve(publicDir, `.${path}`);

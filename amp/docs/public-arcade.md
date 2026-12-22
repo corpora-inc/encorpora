@@ -77,6 +77,8 @@ Two words change the copy. Nothing a release builds or runs reads them:
 - `AMP_PUBLIC_ARCADE_SHELF`: `all` (the default here), or `public` for what production would list.
 - `AMP_PUBLIC_ARCADE_FREE_SECONDS`: free play a day, 14400 by default so a session is not cut off. `40` shows the asks soon; `real` is production's. The pages go on saying the real amount.
 
+The same server has the music's listening room (`arcade/parts/music`) at `/music/`, built with each refresh.
+
 It has no database and no app: counts are dropped, and a link to the rest of AMP opens a page that says so.
 
 Off again is the same line: the pages answer 404 and leave the sitemap at the next deploy. The counts stay.

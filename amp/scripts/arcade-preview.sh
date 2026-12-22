@@ -96,6 +96,7 @@ build() {
   copy "$commit"
   deps "$SRC/amp"
   for lock in "$SRC"/arcade/games/*/package-lock.json; do deps "$(dirname "$lock")"; done
+  deps "$SRC/arcade"
   (cd "$SRC/amp" && node --import tsx scripts/arcade-preview.ts build --run "$RUN" --commit "$commit")
 }
 one_at_a_time() {
