@@ -1,0 +1,46 @@
+// What is said. Short, kind, and only what is so: each list stands beside what
+// must be true to show it. Nothing here has to be read.
+
+import type { Level } from "../core/levels.ts"
+
+export const WORDS = {
+  /** A chain of three links. */
+  three: ["Tumble!", "And again!", "One more!", "Down they come!", "Roly-poly!", "It goes on!", "Hop, hop, hop!", "Another!", "Whoops, more!", "Still going!", "Wobble on!", "Plip, plop, plip!"],
+  /** Of four or five. */
+  four: ["What a tumble!", "On and on!", "The whole garden!", "Look at them go!", "Up the ladder!", "All the way up!", "They will not stop!", "Such a chain!", "Listen to that!", "More and more!", "Jelly weather!", "Round they go!"],
+  /** Of six or more. */
+  six: ["Jellies everywhere!", "Oh my, oh my!", "To the top of the sky!", "What was that?", "The sky is wobbling!", "Did you see that?"],
+  /** The board had no swap left and is mixed. */
+  mixed: ["All change!", "Everyone up!", "Round and round!", "Change places!", "A little twirl!", "Mix, mix, mix!"],
+  /** Out of swaps. */
+  out: ["The wind dropped", "Quiet now", "A rest for the wind", "The air is still", "Everyone sits down", "The breeze went home", "Hush, says the wind", "The leaves lie still", "The wind is out of puff", "All calm", "The pinwheel stopped", "Not a leaf moves"],
+} as const satisfies Record<string, readonly string[]>
+export type Moment = keyof typeof WORDS
+
+const DONE = {
+  mist: ["The mist is gone!", "Blue sky!", "All clear!", "Now we can see!"],
+  kite: ["Safely down!", "Down it comes!", "Back on the grass!", "Hold the string!"],
+  sleeper: ["Everyone is up!", "Good morning!", "Wide awake!", "Up they get!"],
+  basket: ["A full basket!", "Filled to the brim!", "That is all of them!", "In they go!"],
+  any: ["The garden is happy!", "All done here!", "You did it!", "Lovely!", "There!", "Every bit of it!"],
+} as const
+/** For a level finished: what it asked, and nothing it did not. */
+export const doneLines = (level: Level): readonly string[] => [
+  ...DONE.any,
+  ...(level.mist.some((m) => m > 0) ? DONE.mist : []),
+  ...(level.kites.length > 0 ? DONE.kite : []),
+  ...(level.sleepers.length > 0 ? DONE.sleeper : []),
+  ...(level.basket ? DONE.basket : []),
+]
+export const CARDS = {
+  basket: "Open the basket",
+  wind: "A second wind",
+  /** A problem missed: what is still so. */
+  shut: "The basket stays shut",
+  still: "The air stays still",
+  blows: "The wind is back!",
+  noKite: "Sunshine!",
+  end: "Good night, garden",
+  beyond: "Past the last garden",
+} as const
+export const ALL_LINES: readonly string[] = [...Object.values(WORDS).flat(), ...Object.values(DONE).flat(), ...Object.values(CARDS)]

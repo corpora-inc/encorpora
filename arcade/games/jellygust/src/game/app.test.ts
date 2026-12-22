@@ -1,0 +1,238 @@
+// The game itself, on a page with no browser: what a quick child, a held key,
+// a finger and a host that runs out of time do to it.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { fakeArcade } from "../../../../parts/seam/fake.ts"
+import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import { type Board, COLS, colAt, PAIRS } from "../core/board.ts"
+import { SAVE, type SaveData } from "../save.ts"
+import { startGame } from "./app.ts"
+import type { Stage } from "./stage.ts"
+
+type Hook = { win: () => void; lose: () => void; start: (n: number) => void; board: () => Board | null; stage: Stage; at: (c: number) => { x: number; y: number } }
+
+function open(load?: Promise<LoadResult> | Partial<SaveData>, size: readonly [number, number] = [390, 844]) {
+  const page = fakePage()
+  Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: size[0], innerHeight: size[1], devicePixelRatio: 1 })
+  // Drawing goes nowhere.
+  const g: unknown = new Proxy(() => {}, { get: () => () => ({ width: 10, addColorStop: () => {} }), set: () => true })
+  FakeElement.prototype.getContext = () => g as null
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
+  const fake = fakeArcade()
+  if (load instanceof Promise) fake.arcade.saves.load = () => load
+  else if (load) fake.answers.load.push({ ok: true, save: { data: { ...SAVE.empty(), ...load } as unknown as Json, revision: 1 } })
+  startGame(fake.arcade, page.root)
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const hook = () => (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  /** Until everything is at rest. */
+  const rest = () => {
+    for (let i = 0; i < 400 && (hook().stage.busy || i < 40); i++) fake.frames(1 / 60)
+  }
+  const board = () => hook().board() as Board
+  const drag = (from: number, dx: number, dy: number, steps = 6) => {
+    const canvas = page.one("canvas") as FakeElement
+    const p = hook().at(from)
+    const send = (type: string, x: number, y: number) => {
+      for (const l of canvas.listeners.get(type) ?? []) l({ type, key: "", detail: 0, clientX: x, clientY: y, pointerId: 1, pointerType: "touch", button: 0, target: canvas, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} } as never)
+    }
+    send("pointerdown", p.x, p.y)
+    for (let i = 1; i <= steps; i++) send("pointermove", p.x + (dx * i) / steps, p.y + (dy * i) / steps)
+    send("pointerup", p.x + dx, p.y + dy)
+  }
+  return { ...fake, page, settle, hook, rest, board, drag, title: () => page.one(".hud-title")?.textContent }
+}
+const inside = (page: ReturnType<typeof fakePage>, outer: string, inner: string) => page.one(outer)?.querySelector(inner) ?? null
+/** All twists seen, so that no picture stands before the play. */
+const KNOWN = { seen: 63 }
+
+test("Play tapped before the save has come starts the child's own level, once it has", async () => {
+  let release: (r: LoadResult) => void = () => {}
+  const { page, of, settle, title, stored } = open(new Promise((resolve) => (release = resolve)))
+  page.one(".play")?.click()
+  await settle()
+  assert.equal(of("round.begin").length, 0)
+  const save = { ...SAVE.empty(), ...KNOWN, suns: SAVE.empty().suns.map((_, i) => (i < 4 ? 3 : 0)), kite: "moth", gifts: ["kite:moth"] }
+  release({ ok: true, save: { data: save as unknown as Json, revision: 3 } })
+  await settle()
+  assert.equal(of("round.begin").length, 1)
+  assert.match(title() ?? "", /^5 /)
+  assert.ok(!stored<SaveData>() || stored<SaveData>()?.kite === "moth")
+})
+
+test("a finger drags one onto the next: one swap, however long the stroke", async () => {
+  const { page, settle, rest, board, drag, stored } = open()
+  await settle()
+  page.one(".play")?.click()
+  rest()
+  const [a, b] = board().moves()[0] as [number, number]
+  drag(a, colAt(b) !== colAt(a) ? 300 : 0, colAt(b) !== colAt(a) ? 0 : 300, 40)
+  rest()
+  assert.equal(board().used, 1)
+  await settle()
+  assert.equal(stored<SaveData>()?.left[0]?.swaps.length, 1, "and it is kept")
+})
+test("two taps swap; a swap that makes nothing slides back and costs nothing", async () => {
+  for (const size of [[390, 844], [568, 276]] as const) {
+    const { page, settle, rest, board, hook, frames } = open(undefined, size)
+    await settle()
+    page.one(".play")?.click()
+    rest()
+    frames(0.6)
+    const canvas = page.one("canvas") as FakeElement
+    const tap = (c: number) => page.tap(canvas, hook().at(c))
+    const bad = PAIRS.find(([a, b]) => !board().allows(a, b)) as [number, number]
+    const before = [...board().at]
+    tap(bad[0])
+    tap(bad[1])
+    rest()
+    assert.deepEqual(board().at, before)
+    assert.equal(board().used, 0)
+    const [a, b] = board().moves()[0] as [number, number]
+    tap(a)
+    tap(b)
+    rest()
+    assert.equal(board().used, 1, `${size}`)
+  }
+})
+test("the keys play it: arrows, Space to choose, an arrow for the way; a held Space chooses once", async () => {
+  const { page, settle, rest, board, hook } = open()
+  await settle()
+  page.press("Enter")
+  rest()
+  const [a, b] = board().moves()[0] as [number, number]
+  page.press("ArrowRight")
+  const go = (n: number, key: string) => {
+    for (let i = 0; i < n; i++) page.press(key)
+  }
+  go(COLS, "ArrowLeft")
+  go(COLS, "ArrowUp")
+  go(colAt(a), "ArrowRight")
+  go(Math.floor(a / COLS), "ArrowDown")
+  page.press(" ")
+  for (let i = 0; i < 9; i++) page.press(" ", { repeat: true })
+  assert.equal(hook().stage.chosen, a)
+  page.press(b === a + 1 ? "ArrowRight" : "ArrowDown")
+  rest()
+  assert.equal(board().used, 1)
+})
+
+test("everything seen comes to rest where the rules have it, through whole levels", async () => {
+  const { settle, rest, hook, board } = open({ ...KNOWN, suns: SAVE.empty().suns.map(() => 1) })
+  await settle()
+  for (const n of [2, 7, 28, 44, 60, 75]) {
+    hook().start(n)
+    rest()
+    for (let i = 0; i < 12 && !board().over; i++) {
+      const canvas = board().moves()[i % board().moves().length] as [number, number]
+      hook().stage.play(...canvas, board().play(...canvas) as NonNullable<ReturnType<Board["play"]>>)
+      rest()
+      board().at.forEach((p, c) => {
+        if (p) assert.ok(hook().stage.settled(c), `level ${n + 1}, swap ${i + 1}, cell ${c}`)
+      })
+    }
+  }
+})
+
+test("the last swap made and time up a moment later: the level is kept", async () => {
+  for (const wait of [0, 0.1, 0.4, 0.8, 2]) {
+    const { page, of, settle, stored, emit, frames, rest, hook } = open()
+    await settle()
+    page.one(".play")?.click()
+    rest()
+    hook().win()
+    frames(wait)
+    emit("time-up")
+    await settle()
+    assert.ok((stored<SaveData>()?.suns[0] ?? 0) > 0, `${wait} s`)
+    assert.equal(stored<SaveData>()?.rounds, 1)
+    assert.equal(of("round.end").length, 1)
+    assert.ok(page.one(".end-card"))
+  }
+})
+test("time up in the middle: the level is there next time, where it was", async () => {
+  const one = open()
+  await one.settle()
+  one.page.one(".play")?.click()
+  one.rest()
+  const [a, b] = one.board().moves()[0] as [number, number]
+  one.drag(a, colAt(b) !== colAt(a) ? 60 : 0, colAt(b) !== colAt(a) ? 0 : 60)
+  const was = [...one.board().at]
+  one.emit("time-up")
+  await one.settle()
+  const two = open(one.stored<SaveData>() as SaveData)
+  await two.settle()
+  two.page.one(".play")?.click()
+  two.rest()
+  assert.deepEqual(two.board().at, was)
+})
+
+test("Enter held from the title starts one level, and presses nothing after it", async () => {
+  const { page, of, settle, frames, rest, hook } = open()
+  await settle()
+  const held = () => {
+    for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  }
+  page.press("Enter")
+  held()
+  rest()
+  hook().win()
+  rest()
+  frames(2)
+  held()
+  assert.ok(page.one(".level-card"), "the card is still up")
+  assert.equal(of("round.begin").length, 1)
+})
+test("run out: the card says what was left, a second wind goes on with the board, and Again needs no problem", async () => {
+  const { page, of, settle, frames, rest, hook, board } = open({ ...KNOWN, suns: SAVE.empty().suns.map((_, i) => (i < 30 ? 1 : 0)) })
+  await settle()
+  page.one(".play")?.click()
+  rest()
+  hook().lose()
+  const was = board()
+  rest()
+  frames(1.5)
+  assert.ok(inside(page, ".calm-card", ".goal"))
+  inside(page, ".calm-card", ".offer")?.click()
+  await settle()
+  frames(3)
+  await settle()
+  assert.equal(board(), was)
+  assert.equal(board().movesLeft, 5)
+  assert.equal(of("round.begin").length, 2)
+  hook().lose()
+  rest()
+  frames(1.5)
+  inside(page, ".calm-card", ".primary")?.click()
+  assert.equal(of("problem.ask").length, 1)
+  assert.equal(board().used, 0)
+  assert.ok(board() !== was)
+})
+test("a new thing is shown before the level that has it, once", async () => {
+  const { page, settle, rest, frames, hook } = open()
+  await settle()
+  hook().start(2)
+  assert.ok(inside(page, ".sheet", ".how-panel"))
+  frames(0.6)
+  inside(page, ".sheet", ".primary")?.click()
+  rest()
+  assert.equal(inside(page, ".sheet", ".how-panel"), null)
+  hook().start(2)
+  assert.equal(inside(page, ".sheet", ".how-panel"), null)
+})
+test("every page opens for a new child and for one who has everything", async () => {
+  for (const save of [undefined, { ...KNOWN, suns: SAVE.empty().suns.map(() => 3), far: 30, seeds: 900, rounds: 300, chain: 9, news: ["find:29", "place:9", "kite:whale"] }]) {
+    const { page, settle, frames } = open(save)
+    await settle()
+    for (const id of ["levels", "garden", "looks"]) {
+      page.one(`.tile.${id}`)?.click()
+      assert.ok(page.one(`.screen.${id}`), id)
+      frames(0.6)
+      page.one(".close-x")?.click()
+      frames(0.6)
+      assert.ok(page.one(".screen.home"))
+    }
+  }
+})
