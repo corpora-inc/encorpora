@@ -22,6 +22,7 @@ type Voice =
   | "press" | "shot" | "turn" | "treasure" | "vent" | "wish" | "chime" | "guardian" | "cleared" | "dive"
 
 const PENT = [0, 2, 4, 7, 9]
+const REVIVES = [[0, 7, 12, 16, 19, 24, 28, 31], [0, 5, 9, 12, 17, 21, 24, 29], [2, 7, 11, 14, 19, 23, 26, 31]] as const
 const LEVEL_UPS = [[0, 4, 7, 12, 16], [0, 7, 9, 12, 19], [2, 7, 11, 14, 19], [0, 5, 9, 12, 17], [4, 7, 12, 16, 21]] as const
 
 export class Audio {
@@ -422,9 +423,10 @@ export class Audio {
     this.act("fall", 1, 0.1)
     if (!this.gate("death", 24, 400)) return
     const t = this.ctx!.currentTime
-    this.tone(t, "sawtooth", 220, 30, 0.01, 1.5, 0.14)
-    this.tone(t, "sine", 110, 24, 0.01, 1.8, 0.24)
-    this.burst(t, "lowpass", 5000, 90, 0.02, 1.4, 0.13, 0.7)
+    const p = [1, 1.19, 0.84][this.turn_("death", 3)] as number
+    this.tone(t, "sawtooth", 220 * p, 30, 0.01, 1.5, 0.14)
+    this.tone(t, "sine", 110 * p, 24, 0.01, 1.8, 0.24)
+    this.burst(t, "lowpass", 5000 * p, 90, 0.02, 1.4, 0.13, 0.7)
   }
 
   riftOpen(): void {
@@ -439,7 +441,7 @@ export class Audio {
     this.act("revive", 1, 0.9)
     if (!this.gate("revive", 30, 300)) return
     const t = this.ctx!.currentTime
-    ;[0, 7, 12, 16, 19, 24, 28, 31].forEach((s, i) => {
+    ;(REVIVES[this.turn_("revive", REVIVES.length)] as readonly number[]).forEach((s, i) => {
       const f = 262 * Math.pow(2, s / 12)
       this.tone(t + i * 0.045, "triangle", f, f, 0.004, 0.85, 0.085)
     })

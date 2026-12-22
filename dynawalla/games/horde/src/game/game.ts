@@ -1048,7 +1048,8 @@ export class Game {
     const cols = g.cols
     const rows = g.rows
     const budget = this.T.separationBudget
-    const push = 260 * dt
+    // Harder in the arcade: a crowd of faces is only a crowd if each can be seen.
+    const push = (this.play ? 620 : 260) * dt
 
     for (let cy = 0; cy < rows; cy++) {
       for (let cx = 0; cx < cols; cx++) {
