@@ -49,9 +49,8 @@ setting up clears that come one after another, not just taking each one.
 - **Endless**: opens after level 3. Hands are always fair. From 300 points,
   barnacles drift in with each hand; from 1,500, kelp takes root, more and
   more as the score climbs, so every run meets its tide. Friends and pearls
-  wash in too. The best score is kept. A run left for a menu or by the clock waits: Endless carries it
-  on. Three goals sit in the bar ("Wake 5
-  friends", "Swell ×6", "Cut 4 kelp"), each met in one run for two pearls;
+  wash in too. The best score is kept. A run left for a menu or by the clock
+  waits: Endless carries it on. Three goals sit in the bar ("Wake 5 friends", "Swell ×6", "Cut 4 kelp"), each met in one run for two pearls;
   when the run ends, each met goal makes way for a new one, harder as more
   are done, and one that has waited three runs unmet makes way too
   (`src/core/goals.ts`). Past 500 points a friend may sleep
@@ -73,10 +72,9 @@ setting up clears that come one after another, not just taking each one.
 - **Wardrobe**: piece looks (sea glass, candy, moonstone, ember, aurora,
   gold, opal, night sea), pool floors (sandy, lagoon, twilight, rosy, frost,
   mossy, starry) and splashes (bubbles, sparkle, fish, sea snow, petals,
-  rainbow). Each is earned by play: shells,
-  friends found, the endless best, or days of today's pool. Points buy one
-  sooner (`skus`, priced by the host); five come only from play. A treasure clam, offered after every
-  third pool won, gives the next one when its problem is solved; the child
+  rainbow). Each is earned by play: shells, friends found, the endless best,
+  or days of today's pool. Points buy one sooner (`skus`, priced by the host);
+  five come only from play. A treasure clam, offered after every third pool won, gives the next one when its problem is solved; the child
   chooses whether to wear it.
 - **Hints and undo**: the hint (a glow on the piece and where it goes) and
   undo (up to five moves back) cost a pearl each. A hint is paid for once,
@@ -87,8 +85,8 @@ setting up clears that come one after another, not just taking each one.
 ## The seam with AMP
 
 - **Rounds**: a level is one round, scored by its shells (0 to 3). An endless
-  run is one round for each visit to it, scored by its points so far. Today's pool is one round, scored by
-  its shells.
+  run is one round for each visit to it, scored by its points so far. Today's pool
+  is one round, scored by its shells.
 - **Problems**: `chest` is the treasure clam on the card after every third
   win. `revive` is "Call a wave" when no piece fits in endless, once a run: three rows or
   columns wash clean and, if the tray still cannot all be placed, a fair hand
@@ -172,6 +170,13 @@ How many new things so far, and the last few of them:
 
 | Session | Careless | Middle | Careful |
 |---:|---|---|---|
+| 1 | 15: goal Splash 8 lines, friend Turtle hatchling, treasure Sand castle | 18: treasure Sand castle, look pool:lagoon, place Coral Garden | 23: look pieces:moonstone, friend Sea slug, treasure Mermaid's mirror |
+| 5 | 32: friend Sea lion pup, friend Octopus, friend Garden eel | 44: friend Moon jelly, friend Lanternfish, friend Anglerfish | 47: friend Anglerfish, look pieces:gold, friend Glow squid |
+| 10 | 51: friend Narwhal calf, goal 2 lines at once, goal Score 500 | 55: place Shipwreck Sound, look pieces:gold, treasure Lost barrel | 58: treasure Lost barrel, look pieces:opal, place Icy Inlet |
+| 20 | 59: goal Find a pearl, treasure Moon crystal, place Icy Inlet | 67: look pieces:opal, treasure Coral arch, place Whale Road | 71: friend Shimmering sea lion pup, friend Shimmering sculpin, treasure Brass telescope |
+| 50 | 87: goal Swell ×5, treasure Tiny submarine, goal Score 1,000 | 93: goal Find 6 pearls, goal Swell ×6, goal Wash 15 barnacles | 102: goal Cut 12 kelp, goal Score 10,000, treasure Little lighthouse |
+| 100 | 102: treasure Little lighthouse, goal Wake 12 friends, goal 3 lines at once | 109: goal 4 lines at once, friend Shimmering sea slug, goal Wake 16 friends | 114: goal Swell ×8, friend Shimmering octopus, goal Cut 16 kelp |
+| longest with nothing new | 14 (after 86) | 10 (after 90) | 22 (after 78) |
 
 ## The code
 
