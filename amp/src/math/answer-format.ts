@@ -50,9 +50,10 @@ export function plainEntry(
 }
 
 /** Mirrors the server's accepted answer forms (engine.normalizeAnswer) so a
- * malformed answer is caught at the input before any request is made. */
-export function acceptedAnswer(input: string): boolean {
-  const s = ungroupThousands(plainEntry(input))
+ * malformed answer is caught at the input before any request is made. `asked`
+ * is the problem on screen: "y = 3" where x is asked is caught here too. */
+export function acceptedAnswer(input: string, asked?: Asked): boolean {
+  const s = ungroupThousands(plainEntry(input, asked))
     .trim()
     .replaceAll("−", "-")
     .replace(/^([+-]?)\./, "$10.");
