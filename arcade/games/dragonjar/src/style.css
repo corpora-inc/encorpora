@@ -606,6 +606,21 @@ button:disabled {
     margin-right: auto;
   }
 }
+/* Play was pressed, and the save is on its way. */
+.screen[data-waiting] .play {
+  animation: waiting 900ms ease-in-out infinite;
+}
+@keyframes waiting {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(0.95);
+  }
+}
 /* A jar the child left, waiting. */
 .home-jar {
   display: flex;

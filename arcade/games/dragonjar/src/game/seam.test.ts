@@ -688,3 +688,48 @@ test("the way to a gift is kept: a child who plays one run a visit reaches it, a
   await third.seam.ask("chest")
   assert.equal(third.seam.save.sinceGift, 0)
 })
+
+test("a load that fails, then a stale store: every choice and count is the child's own, and this visit's is on top", async () => {
+  const save = emptySave()
+  Object.assign(save, { hat: "crown", glass: "honey", trail: "hearts", jar: "moon", own: ["hat-crown"], gifts: ["trail:hearts"], merges: 500, runs: 9, sinceGift: 1, mate: "moon", dragons: { moon: 2 }, stars: { pantry: 7 }, nest: { warmth: 10, hatched: 0 }, turns: { pantry: 3 } })
+  save.made[4] = 6
+  save.kept.teacup = { ...inPlay(640), turn: 0 }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  const theirs = { data: JSON.parse(JSON.stringify(save)) as Json, revision: 7 }
+  fake.answers.store.push({ ok: false, code: "stale", save: theirs } as StoreResult)
+  finish(seam, "pantry", { score: 50, merges: 40, drops: 60, highest: 7 })
+  seam.save.jar = "pantry"
+  await seam.settled()
+  const kept = lastStore(fake.of)
+  for (const choice of ["hat", "glass", "trail", "mate"] as const) assert.equal(kept[choice], save[choice], choice)
+  assert.equal(kept.merges, 540)
+  assert.equal(kept.runs, 10)
+  assert.equal(kept.sinceGift, 2)
+  assert.equal(kept.made[4], 6)
+  assert.deepEqual(kept.dragons, { moon: 2 })
+  assert.equal(kept.stars["pantry"], 7)
+  assert.equal(kept.nest.warmth, 14)
+  assert.ok(kept.kept.teacup, "the jar left waiting still waits")
+  // From now on it is one save: a second stale store adds nothing twice.
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 9 } } as StoreResult)
+  await seam.store()
+  assert.equal(lastStore(fake.of).merges, 540)
+})
+
+test("a store the host refused is tried again, a few times, for a star as for a purchase", async () => {
+  const { seam, of, answers } = await ready()
+  const refuse = () => answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  refuse()
+  refuse()
+  seam.win("pantry", 1)
+  await seam.settled()
+  assert.equal(of("save.store").length, 3)
+  assert.equal(lastStore(of).stars["pantry"], 1)
+  for (let i = 0; i < 50; i++) refuse()
+  seam.win("pantry", 2)
+  await seam.settled()
+  assert.ok(of("save.store").length < 15, "but not for ever")
+})

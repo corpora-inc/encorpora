@@ -255,9 +255,13 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     // The kept jar comes with the save: a child quicker than the save waits for it.
     if (!seam.ready && arcade.saves.available && !stress && !selfPlay && performance.now() < openedAt + 10_000) {
       waiting = () => begin(jarId, daily, fresh)
+      screenEl.toggleAttribute("data-waiting", true)
+      // A host that never answers does not keep a child from playing.
+      setTimeout(() => waiting?.(), openedAt + 10_050 - performance.now())
       return
     }
     waiting = null
+    screenEl.toggleAttribute("data-waiting", false)
     seam.dropOffer()
     closeMenu()
     const jar = jarById(jarId)
@@ -495,20 +499,25 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Offers: a problem at a pause, never while creatures fall ──────────────
 
+  /** A problem for a sweep is open. */
+  let sweeping = false
+
   async function takeRevive(): Promise<void> {
     // Quiet before the problem opens: the music waits with the child.
     score.enter("problem")
+    sweeping = true
     const answer = await seam.ask("revive")
+    sweeping = false
+    // Won is won: the top is swept as the answer comes, whatever happens to the card that says so, or to the clock.
+    if (answer?.outcome === "correct" && run && run.game.over) {
+      run.game.revive()
+      keepRun(run)
+    }
     if (arcade.over) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
       // Nothing happened: back to the full jar, every choice on it one that works.
       showRevive()
       return
-    }
-    // Won is won: the top is swept as the answer comes, whatever happens to the card that says so.
-    if (answer.outcome === "correct" && run) {
-      run.game.revive()
-      keepRun(run)
     }
     showMoment(answer, () => {
       const r = run
@@ -673,6 +682,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   const STATES: Partial<Record<Screen, PlayState>> = { home: "title", revive: "full", moment: "problem", summary: "results", end: "bye" }
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     const was = screen
+    // Gone to look at something else: the press that was waiting for the save is forgotten.
+    if (next !== was) {
+      waiting = null
+      screenEl.toggleAttribute("data-waiting", false)
+    }
     screen = next
     still = null
     score.enter(STATES[next] ?? "shelf")
@@ -1530,7 +1544,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   arcade.on("time-up", () => {
     const r = run
     jarWaits = r !== null && seam.inRound && !r.game.over && r.game.stats.drops > 0
-    if (r && seam.inRound) putAway(r)
+    // Time ran out with the problem for a sweep still open: the full jar waits for its answer.
+    if (r && seam.inRound && sweeping) seam.putAway(r.key, snapshot(r))
+    else if (r && seam.inRound) putAway(r)
     seam.endRound(0)
     seam.timeUp()
     closeMenu()

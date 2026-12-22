@@ -34,6 +34,8 @@ export const CHEST_EVERY = 2
 export const REVIVES_PER_RUN = 1
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+/** Tries again for a change the host did not keep. A purchase is tried until it is kept. */
+const KEEP_TRIES = 5
 
 export type ShopItem = {
   readonly item: Item
@@ -108,6 +110,8 @@ export class Seam {
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
+  /** The child's own save has been read: until then, `save` is only what this visit has done. */
+  private met = false
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
@@ -137,25 +141,67 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[dragonjar] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        // The kept save's choices (hat, glass, trail, jar) win over the empty one this started with.
-        this.save = mergeSaves(readSave(loaded.save.data), this.save)
+        this.save = this.welcome(readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
+      // Heard from the host, even if only that there is no save yet.
+      if (loaded.ok) this.met = true
     } catch (error) {
       console.error("[dragonjar] the save could not be loaded", error)
     } finally {
       this.loaded = true
       this.markLoaded()
     }
+    this.settleLeft()
+    this.look()
+    return changed
+  }
+
+  /**
+   * The child's save, met for the first time this visit, at the load or, when
+   * that failed, at the first store: all that is in it, and on top of it what
+   * this visit has done. A choice made in this visit stands; one never touched
+   * is the save's.
+   */
+  private welcome(theirs: SaveData): SaveData {
+    const mine = this.save
+    const start = emptySave()
+    const out = mergeSaves(theirs, mine)
+    for (const choice of ["hat", "glass", "trail", "jar", "mate"] as const) if (mine[choice] !== start[choice]) out[choice] = mine[choice]
+    // Counted from nothing this visit, so they add.
+    out.merges = theirs.merges + mine.merges
+    out.runs = theirs.runs + mine.runs
+    out.chests = theirs.chests + mine.chests
+    out.sinceGift = mine.chests > 0 ? mine.sinceGift : Math.min(99, theirs.sinceGift + mine.sinceGift)
+    out.bonus = mine.bonus || theirs.bonus
+    out.short = mine.runs > 0 ? mine.short : theirs.short
+    out.made = theirs.made.map((n, i) => n + (mine.made[i] ?? 0))
+    out.nest = warmed(theirs.nest, mine.nest.warmth)
+    for (const id of JAR_IDS) {
+      const dragons = (theirs.dragons[id] ?? 0) + (mine.dragons[id] ?? 0)
+      if (dragons > 0) out.dragons[id] = dragons
+      const grown = (theirs.grown[id] ?? 0) + (mine.grown[id] ?? 0)
+      if (grown > 0) out.grown[id] = grown
+    }
+    // A jar left waiting is still waiting; the one played further stays.
+    out.turns = { ...theirs.turns }
+    out.kept = { ...theirs.kept }
+    for (const key of JAR_KEYS) {
+      const now = mine.kept[key]
+      const then = theirs.kept[key]
+      if (now && (!then || now.game.tick > then.game.tick)) out.kept[key] = { ...now, turn: out.turns[key] ?? 0 }
+    }
+    return out
+  }
+
+  private settleLeft(): void {
     // A jar that was full when the child left has nothing left to play: it is finished now, with all it won.
     for (const key of JAR_KEYS) {
       const kept = this.save.kept[key]
       // Today's jar from another day cannot be carried on either: what it made still counts.
       if (kept && (kept.game.over || (key === "daily" && kept.day !== dayKey(new Date())))) this.settle(key, kept)
     }
-    this.look()
-    return changed
   }
 
   get ready(): boolean {
@@ -238,7 +284,7 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      if (this.unkept.size === 0 && tries >= KEEP_TRIES) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -252,13 +298,16 @@ export class Seam {
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          this.met = true
           return data
         }
         if (result.code !== "stale") {
           console.error(`[dragonjar] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        const theirs = readSave(result.save.data)
+        this.save = this.met ? mergeSaves(this.save, theirs) : this.welcome(theirs)
+        this.met = true
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[dragonjar] the save was not kept (stale three times)")
