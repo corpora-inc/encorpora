@@ -28,7 +28,7 @@
 //   sound("pull" | "wet" | "wind" | "leaf" | "tap" | "step" | "turn")
 //   cue("open" | "dance" | "good" | "soft")
 
-import { dadra, gnawa, type Groove, keherwa, malfuf, maqsum, rupak } from "../book/grooves.ts"
+import { dadra, gnawa, type Groove, keherwa, malfuf, rupak } from "../book/grooves.ts"
 import { maqamBayati } from "../book/modes.ts"
 import { defineScore, type Meter, meter, type ScoreSpec, type Space } from "../score.ts"
 import { asWritten, harmonics, ratios, type Scale } from "../tuning.ts"
@@ -86,7 +86,7 @@ function bed(b: Bed): BedScore {
     // The child's notes are on the line. The band stays close to it.
     feel: { human: 4 },
     space: b.space,
-    trim: 8,
+    trim: 10,
     voices: b.voices,
     motifs: b.motifs,
     sections: { home: { chords: b.home }, away: { chords: b.away } },
@@ -138,6 +138,12 @@ function bed(b: Bed): BedScore {
 }
 
 const wet = (rise: number, splash: number) => drip({ t60: 0.14, rise, splash, room: 0.3 })
+
+/** Maqsum as it is usually given: dum tek . tek dum . tek . The book's has its strokes elsewhere, and is being checked. */
+const lantern: Groove = {
+  id: "maqsum-lantern", name: "Maqsum", origin: "Egypt and the Levant", time: "4/4", beats: 4, div: 2, bpm: 110,
+  lanes: [{ role: "doumbek", key: true, hits: [100, 0, 0, 0, 92, 0, 0, 0] }, { role: "doumbek-tek", key: false, hits: [0, 70, 0, 66, 0, 0, 72, 0] }],
+}
 
 export const MEADOW = bed({
   id: "bed-meadow",
@@ -270,7 +276,7 @@ export const LANTERNS = bed({
   bass: ["c0:3 c0?:1 .:2 c1?:2", "c0:4 c1:2 c0?:2", "c0:6 .:2"],
   far: "3:4 2:3 4:5 1:3",
   grounds: [
-    { groove: maqsum, low: "doumbek", high: "doumbek-tek" },
+    { groove: lantern, low: "doumbek", high: "doumbek-tek" },
     { groove: { id: "bed-moths", name: "Moths", origin: "ours", time: "8/8", beats: 8, div: 1, bpm: 200, lanes: [{ role: "thud", key: true, hits: [94, 0, 0, 80, 0, 0, 84, 0] }, { role: "pat", key: false, hits: [0, 0, 60, 0, 0, 72, 0, 64] }, { role: "wing", key: false, hits: [40, 58, 40, 58, 40, 58, 40, 58] }] }, low: "thud", high: "pat", dry: "wing" },
   ],
 })
