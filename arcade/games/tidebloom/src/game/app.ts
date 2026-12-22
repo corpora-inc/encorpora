@@ -750,6 +750,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       fish: ["#ff6f7a", "#ffb13b", "#5cc8ff", "#6fe08a"],
       petals: ["#ffb8d8", "#ffe0ee"],
       snow: ["#ffffff", "#cfeeff"],
+      embers: ["#7affd8", "#ff9ad5"],
+      gold: ["#ffe27a", "#ffc83a"],
       rainbow: ["#ff6f7a", "#ffb13b", "#ffe55c", "#6fe08a", "#5cc8ff", "#9a7bff"],
     }
     const list = colors[item.id] ?? ["#ffffff"]
@@ -781,7 +783,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         g.lineTo(-r * 0.2, r * 0.07)
         g.fill()
         g.restore()
-      } else if (item.id === "sparkle") {
+      } else if (item.id === "sparkle" || item.id === "embers" || item.id === "gold") {
         const s = r * 0.1
         g.beginPath()
         g.moveTo(x, y - s * 2)

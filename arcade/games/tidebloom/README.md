@@ -73,10 +73,10 @@ setting up clears that come one after another, not just taking each one.
   from the cove swims past the pool now and then.
 - **Wardrobe**: piece looks (sea glass, candy, moonstone, ember, aurora,
   gold, opal, night sea), pool floors (sandy, lagoon, twilight, rosy, frost,
-  mossy, starry) and splashes (bubbles, sparkle, fish, sea snow, petals,
-  rainbow). Each is earned by play: shells, friends found, the endless best,
+  mossy, amber, starry) and splashes (bubbles, sparkle, fish, sea snow, glow
+  sparks, gold dust, petals, rainbow). Each is earned by play: shells, friends found, the endless best,
   or days of today's pool. Points buy one sooner (`skus`, priced by the host);
-  five come only from play. A treasure clam, offered after every third pool won, gives the next one when its problem is solved; the child
+  eight come only from play. A treasure clam, offered after every third pool won, gives the next one when its problem is solved; the child
   chooses whether to wear it. A look earned by play is told, and offered to wear,
   on the card of the pool that earned it.
 - **Hints and undo**: the hint (a glow on the piece and where it goes) and
@@ -177,9 +177,9 @@ How many new things so far, and the last few of them:
 | 5 | 32: friend Sea lion pup, friend Octopus, friend Garden eel | 44: friend Moon jelly, friend Lanternfish, friend Anglerfish | 47: friend Anglerfish, look pieces:gold, friend Glow squid |
 | 10 | 51: friend Narwhal calf, goal 2 lines at once, goal Score 500 | 55: place Shipwreck Sound, look pieces:gold, treasure Lost barrel | 58: treasure Lost barrel, look pieces:opal, place Icy Inlet |
 | 20 | 59: goal Find a pearl, treasure Moon crystal, place Icy Inlet | 67: look pieces:opal, treasure Coral arch, place Whale Road | 71: friend Shimmering sea lion pup, friend Shimmering sculpin, treasure Brass telescope |
-| 50 | 87: goal Swell ×5, treasure Tiny submarine, goal Score 1,000 | 93: goal Find 6 pearls, goal Swell ×6, goal Wash 15 barnacles | 102: goal Cut 12 kelp, goal Score 10,000, treasure Little lighthouse |
-| 100 | 102: treasure Little lighthouse, goal Wake 12 friends, goal 3 lines at once | 109: goal 4 lines at once, friend Shimmering sea slug, goal Wake 16 friends | 114: goal Swell ×8, friend Shimmering octopus, goal Cut 16 kelp |
-| longest with nothing new | 14 (after 86) | 10 (after 90) | 22 (after 78) |
+| 50 | 85: goal Find 2 pearls, friend Shimmering crab, treasure Tiny submarine | 92: treasure Kelp swing, goal Wake 12 friends, goal Wash 20 barnacles | 101: friend Shimmering crab, treasure Ship's bell, friend Shimmering sea star |
+| 100 | 108: look pieces:ember, goal Cut 16 kelp, goal Swell ×5 | 110: goal Splash 60 lines, goal Cut 16 kelp, look splash:gold | 118: look splash:gold, friend Shimmering shrimp, friend Shimmering sea slug |
+| longest with nothing new | 5 (after 76) | 9 (after 91) | 10 (after 80) |
 
 ## The code
 

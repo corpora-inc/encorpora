@@ -158,6 +158,7 @@ export const POOL_SKINS: readonly PoolSkin[] = [
   { id: "frost", name: "Frost", sand: ["#eef8ff", "#c8e2f4"], water: "rgba(120, 190, 255, 0.24)", groove: "rgba(80, 130, 180, 0.18)", rim: ["#d0e4f2", "#8fb0c8", "#557088"], speck: "rgba(255,255,255,0.8)" },
   { id: "rosy", name: "Rosy", sand: ["#ffe6e2", "#f7bfc4"], water: "rgba(255, 140, 170, 0.16)", groove: "rgba(170, 70, 90, 0.16)", rim: ["#f0c4b8", "#b87a78", "#744a54"], speck: "rgba(255,255,255,0.75)" },
   { id: "mossy", name: "Mossy", sand: ["#e6efc0", "#b9cf8a"], water: "rgba(60, 170, 110, 0.18)", groove: "rgba(70, 100, 40, 0.18)", rim: ["#a8b88a", "#6a7d52", "#3c4a30"], speck: "rgba(255,255,230,0.6)" },
+  { id: "amber", name: "Amber", sand: ["#ffe2a8", "#f2b865"], water: "rgba(255, 170, 60, 0.16)", groove: "rgba(140, 80, 20, 0.18)", rim: ["#d8a868", "#96683a", "#5a3a20"], speck: "rgba(255,250,220,0.7)" },
   { id: "starry", name: "Starry", sand: ["#2c3566", "#1c2148"], water: "rgba(80, 120, 255, 0.18)", groove: "rgba(0, 0, 20, 0.3)", rim: ["#5a6494", "#3a4270", "#1e2448"], speck: "rgba(255,250,210,0.9)" },
 ]
 
@@ -168,6 +169,8 @@ export const SPLASH_SKINS: readonly SplashSkin[] = [
   { id: "sparkle", name: "Sparkle" },
   { id: "fish", name: "Fish school" },
   { id: "snow", name: "Sea snow" },
+  { id: "embers", name: "Glow sparks" },
+  { id: "gold", name: "Gold dust" },
   { id: "petals", name: "Petals" },
   { id: "rainbow", name: "Rainbow" },
 ]

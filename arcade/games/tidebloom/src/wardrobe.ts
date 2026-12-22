@@ -2,7 +2,7 @@
 // makes. Every item is earned by play (shells, friends found, the endless
 // best, days of the daily pool); points buy one sooner, and a treasure clam
 // (a problem solved) gives the next one. Prices live in game.json as skus:
-// the host owns them. The five with no price come only from playing on.
+// the host owns them. The eight with no price come only from playing on.
 
 import { friendsFound, type SaveData, totalShells } from "./save.ts"
 
@@ -28,10 +28,13 @@ export const ITEMS: readonly Item[] = [
   { shelf: "pool", id: "starry", earn: { best: 4000 }, sku: "pool-starry" },
   { shelf: "pool", id: "rosy", earn: { daily: 5 }, sku: null },
   { shelf: "pool", id: "mossy", earn: { daily: 21 }, sku: null },
+  { shelf: "pool", id: "amber", earn: { daily: 60 }, sku: null },
   { shelf: "splash", id: "bubbles", earn: null, sku: null },
   { shelf: "splash", id: "sparkle", earn: { shells: 6 }, sku: "splash-sparkle" },
   { shelf: "splash", id: "fish", earn: { friends: 4 }, sku: "splash-fish" },
   { shelf: "splash", id: "snow", earn: { daily: 7 }, sku: null },
+  { shelf: "splash", id: "embers", earn: { daily: 75 }, sku: null },
+  { shelf: "splash", id: "gold", earn: { daily: 90 }, sku: null },
   { shelf: "splash", id: "petals", earn: { shells: 32 }, sku: "splash-petals" },
   { shelf: "splash", id: "rainbow", earn: { friends: 24 }, sku: "splash-rainbow" },
 ]
