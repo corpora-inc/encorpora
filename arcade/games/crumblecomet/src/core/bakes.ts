@@ -7,12 +7,13 @@
 //   j  jam puff      one, and a sprinkle falls out of it
 //   p  popping sugar one, and its neighbours feel it
 //   k  layer cake    three: a layer each
+//   T  a cutter      tin: never breaks, and is what is left when the dough is gone
 //   O  the oven      glides to and fro and gives a sprinkle for each knock; it
 //                    is not part of the wall, and leaves when the wall is gone
 
-export type Kind = "b" | "c" | "i" | "j" | "p" | "k" | "O"
-export const KINDS: readonly Kind[] = ["b", "j", "c", "i", "p", "O", "k"]
-export const HITS: Readonly<Record<Kind, number>> = { b: 1, c: 2, i: 1, j: 1, p: 1, k: 3, O: 3 }
+export type Kind = "b" | "c" | "i" | "j" | "p" | "k" | "O" | "T"
+export const KINDS: readonly Kind[] = ["b", "j", "c", "i", "p", "O", "k", "T"]
+export const HITS: Readonly<Record<Kind, number>> = { b: 1, c: 2, i: 1, j: 1, p: 1, k: 3, O: 3, T: 1 }
 
 /** What falls out of a puff, and what it does to the comet or the cloud. */
 export type Sprinkle = "wide" | "slow" | "two" | "sticky" | "shower" | "hot"
@@ -37,6 +38,8 @@ export type Sky = {
   readonly oven: boolean
   /** Made walls played between one picture and the next. */
   readonly between: number
+  /** The wall goes to and fro, so many units a second. */
+  readonly drift?: number
   /** The round starts with two comets. */
   readonly pair?: boolean
   /** Two sprinkles fall where one did. */
@@ -46,42 +49,45 @@ export type Sky = {
 }
 
 export const SKIES: readonly Sky[] = [
-  { id: "morning", name: "Breakfast Sky", kinds: ["b", "j"], sprinkles: ["wide", "slow"], speed: 58, half: 13, spare: null, lift: false, oven: false, between: 0 },
-  { id: "cliffs", name: "Cracker Cliffs", kinds: ["b", "j", "c"], sprinkles: ["wide", "slow", "two"], speed: 61, half: 12.5, spare: null, lift: false, oven: false, between: 1 },
-  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 61, half: 11.5, spare: null, lift: false, oven: false, between: 2 },
+  { id: "morning", name: "Breakfast Sky", kinds: ["b", "j"], sprinkles: ["wide", "slow"], speed: 64, half: 13, spare: null, lift: false, oven: false, between: 0 },
+  { id: "cliffs", name: "Cracker Cliffs", kinds: ["b", "j", "c"], sprinkles: ["wide", "slow", "two"], speed: 65, half: 12.5, spare: null, lift: false, oven: false, between: 1 },
+  { id: "frost", name: "Sugar Frost", kinds: ["b", "j", "c", "i"], sprinkles: ["wide", "two", "slow", "sticky"], speed: 65, half: 11.5, spare: null, lift: false, oven: false, between: 2 },
   { id: "roads", name: "Bird Roads", kinds: ["b", "j", "i", "p"], sprinkles: ["wide", "two", "sticky", "slow"], speed: 62, half: 11.2, spare: 6, lift: true, oven: false, between: 2 },
   { id: "ovens", name: "Oven Row", kinds: ["b", "c", "i", "p"], sprinkles: ["two", "sticky", "wide", "shower"], speed: 65, half: 11, spare: 6, lift: false, oven: true, between: 3 },
   { id: "hills", name: "Cake Hills", kinds: ["b", "j", "c", "p", "k"], sprinkles: ["two", "shower", "wide", "sticky"], speed: 67, half: 10.6, spare: 5, lift: true, oven: false, between: 3 },
   { id: "night", name: "Night Kitchen", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "shower", "wide"], speed: 68, half: 10.3, spare: 5, lift: false, oven: true, between: 3 },
   { id: "honey", name: "Honey Dawn", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "hot", "sticky", "shower", "wide"], speed: 70, half: 10, spare: 5, lift: true, oven: true, between: 3 },
+  // Later skies: their pictures come one at a time, by walls cleared (`from`).
+  { id: "drift", name: "Drifting Sky", kinds: ["b", "j", "c", "i", "p", "k"], sprinkles: ["two", "sticky", "slow", "wide"], speed: 66, half: 10.4, spare: 5, lift: true, oven: false, between: 0, drift: 9 },
+  { id: "tins", name: "Cutter Night", kinds: ["b", "j", "p", "T"], sprinkles: ["two", "wide", "sticky"], speed: 66, half: 10.4, spare: 5, lift: false, oven: false, between: 0 },
 ]
 
-export type Picture = { readonly id: string; readonly name: string; readonly sky: number; readonly rows: readonly string[] }
-const draw = (sky: number, id: string, name: string, rows: string): Picture => ({ id, name, sky, rows: rows.trim().split(/\s+/) })
+export type Picture = { readonly id: string; readonly name: string; readonly sky: number; readonly rows: readonly string[]; /** Walls cleared before it comes; `null`: in its turn. */ readonly from: number | null }
+const draw = (sky: number, id: string, name: string, rows: string): Picture => ({ id, name, sky, rows: rows.trim().split(/\s+/), from: null })
 
-export const PICTURES: readonly Picture[] = [
-  draw(0, "heart", "A heart", ".bb....bb. bbbb..bbbb bbbjbbjbbb .bbbbbbbb. ..bbbbbb.. ....bb...."),
+const MAIN: readonly Picture[] = [
+  draw(0, "heart", "A heart", ".bb....bb. bbbb..bbbb bbbjbbjbbb .bbbbbbbb. ...bbbb... ....bb...."),
   draw(0, "boat", "A boat", "....b..... ....bb.... ....bjb... ....bbbb.. ....b..... bbbbbbbbbb .bbjbbjbb."),
-  draw(0, "cup", "A cup", "..b..b.... ...b..b... bbbbbbbb.. bbjbbjbbbb bbbbbbbb.b bbbbbbbbbb .bbbbbb..."),
-  draw(0, "fish", "A fish", "...bbbb..b .bbbbbbbbb bb.bbjbbbb bbbbbbbbbb .bbbjbbbbb ...bbbb..b"),
-  draw(0, "sun", "The sun", "b...bb...b .b.bbbb.b. ..bjbbjb.. bbbbbbbbbb ..bbbbbb.. .b.bbbb.b. b...bb...b"),
+  draw(0, "cup", "A cup", ".bbbbbb... .bbbbbbbb. .bjbbjb.b. .bbbbbbbb. ..bbbb...."),
+  draw(0, "fish", "A fish", "...bbb...b .bbbbbb.bb bbjbbbbbbb .bbbbbb.bb ...bbb...b"),
+  draw(0, "sun", "The sun", "....bb.... .bb.bb.bb. ..bbbbbb.. bbbjbbjbbb ..bbbbbb.. .bb.bb.bb. ....bb...."),
 
-  draw(1, "house", "A house", "....cc.... ...cccc... ..cccccc.. .bbbbbbbb. .bjbbbbjb. .bbb..bbb. .bbb..bbb."),
-  draw(1, "turtle", "A turtle", "...cccc... ..cbcbcb.. .cbcjcbcbb .cccccccbb .bb....bb. .bb....bb."),
-  draw(1, "mushroom", "A mushroom", "...cccc... .cjcccccc. cccccjcccc cccccccccc ...bbbb... ...bbbb... ..bbbbbb.."),
-  draw(1, "crab", "A crab", "cc......cc c.b....b.c cc.b..b.cc .bbbbbbbb. .bjbbbbjb. .bbbbbbbb. b..b..b..b"),
-  draw(1, "key", "A key", ".ccc...... c...c..... c...cbbbbb c...cbbjbb c...c..b.b .ccc...b.b"),
+  draw(1, "house", "A house", "....bb.... ...cccc... ..cccccc.. .bbbbbbbb. .bjb..bjb. .bbb..bbb. .bbb..bbb."),
+  draw(1, "turtle", "A turtle", "...cbbc... ..cbcbcb.. .bbcjbcbbb .bbbbbbbbb .bb....bb."),
+  draw(1, "mushroom", "A mushroom", "..bbbbbb.. .bjbbbbjb. bbbbjjbbbb ...bbbb... ...bbbb... ..cccccc.."),
+  draw(1, "crab", "A crab", "b.b....b.b bbcj..jcbb .b.b..b.b. .bbbbbbbb. .bbbccbbb. .b.b..b.b."),
+  draw(1, "key", "A key", ".bbbb..... bb..bb.... b....bbbbb b....bbbjb bb..bb.c.c .bbbb..c.c"),
 
-  draw(2, "flake", "A snowflake", "i...ii...i .i..ii..i. ..ijiiji.. iiiibbiiii ..ijiiji.. .i..ii..i. i...ii...i"),
-  draw(2, "penguin", "A penguin", "...cccc... ..cbccbc.. ..ccjjcc.. .cciiiicc. .cciiiicc. .cciiiicc. ..ciiiic.. ..bb..bb.."),
+  draw(2, "flake", "A snowflake", "..iiiiii.. i...ii...i ii..ii..ii iiiijjiiii ii..ii..ii i...ii...i ..iiiiii.."),
+  draw(2, "penguin", "A penguin", "...cbbc... ..bbccbb.. ..bbjjbb.. .bbiiiibb. .cbiiiibc. .bbiiiibb. ..biiiib.. ..bb..bb.."),
   draw(2, "igloo", "An igloo", "...iiii... ..iiijii.. .iiiiiiii. .ijiiiiii. iiiic..cii iiiic..cii"),
-  draw(2, "mitten", "A mitten", "...bbbb... ...bbbbb.. .b.bbjbb.. .bbbbbbb.. .bbbbbbb.. ..bbbbbb.. ...iiiii.. ...ccccc.."),
+  draw(2, "mitten", "A mitten", "...bbbb... ..bbbbbb.. ..bbjbbb.. b.bbbbbb.. bbbbbbbb.. .bbbbbbb.. ..iiiiii.."),
   draw(2, "tree", "A winter tree", "....ij.... ...bbbb... ..biibbb.. ...bbbb... ..bbbiib.. .bbjbbbbb. ....cc.... ....cc...."),
 
-  draw(3, "butterfly", "A butterfly", "bb..bb..bb bpb.bb.bpb bbbbbbbbbb .bjbbbbjb. ..bbbbbb.. .bpbbbbpb. .bb.bb.bb."),
+  draw(3, "butterfly", "A butterfly", "..b....b.. bbb.ii.bbb bpbbiibbpb bjbbiibbjb .bbbiibbb. ..bbiibb.. .bpbiibpb. .bbb..bbb."),
   draw(3, "owl", "An owl", "b........b bbbbbbbbbb bi.ibbi.ib biiibbiiib bbbbjjbbbb .bpbbbbpb. .bbbbbbbb. ..bb..bb.."),
   draw(3, "flower", "A flower", "...bbbb... .bbpbbpbb. .bbbjjbbb. .bbpbbpbb. ...bbbb... ....ii.... .bb.ii.bb. ..bbiibb.."),
-  draw(3, "kite", "A kite", "....bb.... ...bpbb... ..bbbbpb.. .bbbjjbbb. ..bpbbbb.. ...bbbb... ....bb.... .....i.i.."),
+  draw(3, "kite", "A kite", "....bb.... ...bpbb... ..bbbbbb.. .bbbjjbbb. ...bbpb... ....bb.... .....i.... ....ii...."),
   draw(3, "balloon", "A balloon", "...bbbb... ..bpbbpb.. .bbbbbbbb. .bbjbbjbb. ..bbbbbb.. ...i..i... ....bb.... ....bb...."),
 
   draw(4, "train", "A train", "b.......... bb..bb.... .b..bb.ccc .bbbbbbcic bbbbpbbccc bbbbbbbccc .bb..bb.bb .bb..bb.bb".replace("b..........", "b.........")),
@@ -92,21 +98,76 @@ export const PICTURES: readonly Picture[] = [
 
   draw(5, "cake", "A birthday cake", "..j.jj.j.. ..b.bb.b.. ..kkkkkk.. ..bpbbpb.. .kkkkkkkk. .bbbbbbbb. cccccccccc"),
   draw(5, "cat", "A cat", "bb......bb bbb....bbb bbbbbbbbbb bjbbbbbbjb bbbbppbbbb bbbbbbbbbb .bbkkkkbb. ..bbbbbb.."),
-  draw(5, "apple", "An apple", ".....cc... ....c..... .bbbbbbbb. bbbpbbbbbb bbbbbbbpbb bbbbkkbbbb .bbbjjbbb. ..bb..bb.."),
+  draw(5, "apple", "An apple", ".....cc... ....cc.... .bbbbbbbb. bbbpbbbbbb bbbbbbbpbb bbbbkkbbbb .bbbjjbbb. ..bb..bb.."),
   draw(5, "frog", "A frog", ".bb....bb. bjjb..bjjb bbbbbbbbbb bbbbbbbbbb bkkkkkkkkb .bbbbbbbb. bb.bppb.bb".replace("bkkkkkkkkb", "bckkcckkcb")),
   draw(5, "bell", "A bell", "....cc.... ...bbbb... ..bbpbbb.. ..bbbbbb.. ..bbbpbb.. .bbbbbbbb. kkkkkkkkkk ....jj...."),
 
-  draw(6, "moon", "The moon", "...bbbb... .bbbb..... bbbk....p. bbb....... bbb....p.. bbbk....j. .bbbb...b. ...bbbbb.."),
+  draw(6, "moon", "The moon", "...bbbb... .bpbb..... bbbk...... bbb....... bbb....... bbbk....b. .bbpb..bb. ...bbbbb.."),
   draw(6, "rocket", "A rocket", "....bb.... ...bbbb... ...biib... ...biib... ..bbbbbb.. .kbbppbbk. .k.bbbb.k. ...j..j..."),
-  draw(6, "bat", "A bat", "...b..b... b..bbbb..b bb.bjjb.bb bbbbbbbbbb bpbbbbbbpb b.b.kk.b.b ....kk...."),
+  draw(6, "bat", "A bat", "...b..b... b..bbbb..b bb.jbbj.bb bbbbbbbbbb bbbbkkbbbb b.bbkkbb.b b..bbbb..b ....pp...."),
   draw(6, "lantern", "A lantern", "...cccc... ....cc.... ..kkkkkk.. ..bpiipb.. ..biiiib.. ..bpiipb.. ..kkkkkk.. ....jj...."),
-  draw(6, "whale", "A whale", "..i.i..... ...i....b. ...b...bbb .bbbbb..b. bbbbbbbbb. bpbbbbkbb. bbbbjbbbb. .ccccccc.."),
+  draw(6, "whale", "A whale", "..iii..... ...i....b. ...b...bbb .bbbbb..b. bbbbbbbbb. bpbbbbkbb. bbbbjbbbb. .ccccccc.."),
 
   draw(7, "crown", "A crown", "p...pp...p b...bb...b bb.bbbb.bb bbbbbbbbbb bjbbkkbbjb bbbbbbbbbb cccccccccc"),
   draw(7, "snail", "A snail", ".kkkk..b.b kbbbbk.b.b kbccbk.bbb kbcpbk.bjb kbbbbk.bbb .kkkkbbbb. bbbbbbbbb."),
-  draw(7, "dino", "A dinosaur", "......bbb. ......bjbb ......bbbb .p.p.bbb.. bbkbkbbb.. bbbbbbbb.. .cc..cc... .cc..cc..."),
-  draw(7, "ship", "A tall ship", "...b...b.. ..bb..bb.. .bpb.bpb.. bbbbbbbb.. ...i...i.. kkkkkkkkkk .bbjbbjbb. ..bbbbbb.."),
-  draw(7, "comet", "The comet", "......bbbb .....bbbbb p.i.bbjkbb ..i.bbkkbb i.ii.bbbbb .p.i..bbb. i..i.p....".replace("p.i.bbjkbb", "p.i.bjkbbb").replace("..i.bbkkbb", "..i.bbkjbb")),
+  draw(7, "dino", "A dinosaur", "bbb....... jbb....... .bb....... .bb.pppp.. .bbbbbbbb. ..bbkbbkbb ..bbbbbb.b ..cc.cc..b"),
+  draw(7, "ship", "A tall ship", ".....i.... ..bbbibb.. .bbbbibbb. bbpbbibpbb .....i.... kkkkkkkkkk .bbjbbjbb. ..bbbbbb.."),
+  draw(7, "comet", "The comet", "ii........ .iii...... ...iibbbb. ii..bbbbbb .iiibbjkbb ....bbkjbb ..iiibbbb."),
+]
+/** Seven wide, so that the wall has room to drift. */
+const DRIFTERS: readonly (readonly [string, string, string])[] = [
+  ["duck", "A duck", "..bbb.. ccbjb.. ..bbb.. ..bb..b .bbbbbb .bbpbbb ..bbbb."],
+  ["ghost", "A ghost", ".bbbbb. bbbbbbb bjbbbjb bbbbbbb bbbpbbb bbbbbbb b.b.b.b"],
+  ["umbrella", "An umbrella", "...b... .bbbbb. bbpbpbb bbbbbbb ...c... ...c... .c.c... .ccc..."],
+  ["icecream", "An ice cream", "...j... ..bbb.. .bbbbb. .bpbpb. ccccccc .ccccc. ..ccc.. ...c..."],
+  ["cactus", "A cactus", "..bbb.. b.bpb.. b.bbb.b bbbbb.b ..bbbbb ..bpb.. ..bbb.. .ccccc."],
+  ["rabbit", "A rabbit", ".b...b. .b...b. .bb.bb. .bbbbb. .bjbjb. .bbpbb. .bbbbb. ..bbb.."],
+  ["anchor", "An anchor", "..ccc.. ..c.c.. ...c... .bbjbb. ...b... b..b..b bb.b.bb .bbbbb."],
+  ["bulb", "A light bulb", "..iii.. .iiiii. .iijii. .iiiii. ..iii.. ..ccc.. ..ccc.. ...c..."],
+  ["tulip", "A tulip", "b..b..b bb.b.bb bbbjbbb bbbpbbb .bbbbb. ...i... ii.i.ii .iiiii."],
+  ["note", "Two notes", "..bbbbb ..bbbbb ..b...b ..b...b ..b...b bbb.bbb bjb.bjb .b...b."],
+]
+/** The cutters, eight wide. The dough round them is laid by `dough`. */
+const TINS: readonly (readonly [string, string, string])[] = [
+  ["tin-ladder", "A ladder", "##....## ######## ##....## ######## ##....## ########"],
+  ["tin-man", "A gingerbread man", "...##... ...##... ######## ..####.. ..####.. .##..##."],
+  ["tin-bone", "A bone", "##....## ######## ######## ##....##"],
+  ["tin-bolt", "A lightning bolt", "...####. ..####.. .######. ...###.. ..##.... .#......"],
+  ["tin-plane", "An aeroplane", "...##... ...##... ######## ######## ...##... ..####.."],
+  ["tin-sock", "A sock", "..####.. ..####.. ..####.. .#####.. ######.. #####..."],
+  ["tin-hammer", "A hammer", ".####### .####### ...##... ...##... ...##... ...##..."],
+  ["tin-glasses", "A pair of glasses", "###..### #.####.# #.#..#.# ###..###"],
+  ["tin-flag", "A flag", "#######. ######## #######. #....... #....... #......."],
+  ["tin-arrow", "An arrow", "....#... ....##.. ######## ######## ....##.. ....#..."],
+]
+/** Dough beside every tin and at its corners; none where the tins close it in, for no comet would reach it. */
+function dough(mask: string): string[] {
+  const rows = mask.split(" ")
+  const tin = (x: number, y: number) => rows[y - 1]?.[x - 1] === "#"
+  const high = rows.length + 2
+  const open = new Set<string>()
+  const go = [[0, 0]]
+  for (const [x = 0, y = 0] of go) {
+    if (x < 0 || y < 0 || x >= COLS || y >= high || tin(x, y) || open.has(`${x},${y}`)) continue
+    open.add(`${x},${y}`)
+    go.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1])
+  }
+  let n = 0
+  return Array.from({ length: high }, (_, y) => Array.from({ length: COLS }, (_, x) => {
+    if (tin(x, y)) return "T"
+    const near = [-1, 0, 1].some((a) => [-1, 0, 1].some((b) => tin(x + a, y + b)))
+    if (!near || !open.has(`${x},${y}`)) return "."
+    n += 1
+    return n % 13 === 5 ? "j" : n % 9 === 0 ? "p" : "b"
+  }).join(""))
+}
+/** The first comes after so many walls, and the next each so many more: a drifter, a cutter, a drifter. */
+const LATER_FROM = 60
+const LATER_EVERY = 32
+export const PICTURES: readonly Picture[] = [
+  ...MAIN,
+  ...DRIFTERS.map(([id, name, rows], i) => ({ id, name, sky: 8, rows: rows.split(" ").map((r) => `..${r}.`), from: LATER_FROM + LATER_EVERY * 2 * i })),
+  ...TINS.map(([id, name, mask], i) => ({ id, name, sky: 9, rows: dough(mask), from: LATER_FROM + LATER_EVERY * (2 * i + 1) })),
 ]
 export const pictureAt = (id: string): Picture | null => PICTURES.find((p) => p.id === id) ?? null
 
@@ -121,3 +182,28 @@ export const TURNS: readonly Turn[] = [
   { id: "pop", name: "Popping Night", from: 180, sky: {}, lay: (k, x, y) => (k === "b" && (x + y) % 2 === 0 ? "p" : k) },
   { id: "tower", name: "Layer on Layer", from: 218, sky: { feast: true }, lay: (k, _x, y) => (k === "b" && y === 0 ? "k" : k) },
 ]
+
+/** The biggest piece that comes away by itself. */
+export const PIECE = 3
+/** Pieces small enough to come away, standing free before anything was knocked: a wall with one would break its own rule from the start. */
+export function freePieces(rows: readonly string[]): number {
+  const seen = new Set<string>()
+  const at = (x: number, y: number) => {
+    const k = rows[y]?.[x] ?? "."
+    return k !== "." && k !== "T"
+  }
+  let n = 0
+  rows.forEach((row, y) => {
+    ;[...row].forEach((_, x) => {
+      if (!at(x, y) || seen.has(`${x},${y}`)) return
+      const piece = [[x, y]]
+      seen.add(`${x},${y}`)
+      for (const [a = 0, b = 0] of piece) for (const [c, d] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]] as const) if (at(c, d) && !seen.has(`${c},${d}`)) {
+        seen.add(`${c},${d}`)
+        piece.push([c, d])
+      }
+      if (piece.length <= PIECE) n += 1
+    })
+  })
+  return n
+}

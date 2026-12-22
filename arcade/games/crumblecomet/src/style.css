@@ -280,6 +280,18 @@ button:active:not(:disabled) {
 .short .card-wall {
   --s: 74px;
 }
+/* What the hat caught. */
+.caught {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px 18px 12px 12px;
+  background: var(--well);
+  font-weight: 900;
+}
 .end-row {
   border-radius: 18px 18px 11px 11px;
   background: var(--well);

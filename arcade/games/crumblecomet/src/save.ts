@@ -5,7 +5,7 @@ import { type Kind, PICTURES, pictureAt, SKIES, type Turn, TURNS } from "./core/
 import { wild } from "./core/wild.ts"
 
 /** A wall put down half eaten. */
-export type Left = { readonly id: string; readonly seed: number; readonly hits: string; readonly drops: number; readonly crumbs: number }
+export type Left = { readonly id: string; readonly seed: number; readonly hits: string; readonly drops: number; readonly crumbs: number; /** 1: it was started with a treat, and starts with it again. */ readonly treat: number }
 
 export const SAVE = defineSave({
   version: 1,
@@ -16,6 +16,8 @@ export const SAVE = defineSave({
     walls: tally(),
     /** Every bun baked, again and again. */
     buns: tally(),
+    /** Loose pieces caught on the hat. */
+    caught: tally(),
     /** Made walls since the last picture. */
     since: tally(9),
     /** How much gentler the comet is, for a child who has had a hard time. */
@@ -29,8 +31,8 @@ export const SAVE = defineSave({
       same: (a, b) => a.id === b.id,
       read: (v) => {
         const o = readObject(v)
-        if (!o || typeof o["id"] !== "string" || typeof o["hits"] !== "string" || !/^[0-3]{1,81}$/.test(o["hits"]) || !wallOf(o["id"], 0)) return null
-        return { id: o["id"], seed: readInt(o["seed"], 2 ** 32 - 1), hits: o["hits"], drops: readInt(o["drops"], 999), crumbs: readInt(o["crumbs"], 9999) }
+        if (!o || typeof o["id"] !== "string" || typeof o["hits"] !== "string" || !/^[0-3]{1,90}$/.test(o["hits"]) || !wallOf(o["id"], 0)) return null
+        return { id: o["id"], seed: readInt(o["seed"], 2 ** 32 - 1), hits: o["hits"], drops: readInt(o["drops"], 999), crumbs: readInt(o["crumbs"], 9999), treat: readInt(o["treat"], 1) }
       },
     }),
     /** Won, and not yet shown on a card. */
@@ -65,12 +67,18 @@ export function wallOf(id: string, seed: number): Wall | null {
 }
 
 export const picsDone = (s: SaveData): number => s.pics.filter((n) => n > 0).length
+const LAST = 7
+/** The next picture in its turn; -1 when all of those are done. */
+export const nextMain = (s: SaveData): number => PICTURES.findIndex((p, i) => p.from === null && s.pics[i] === 0)
+const due = (s: SaveData, i: number): boolean => s.walls >= (PICTURES[i]?.from ?? Number.POSITIVE_INFINITY)
+/** Whether a picture can be played now. */
+export const picOpen = (s: SaveData, i: number): boolean => (s.pics[i] ?? 0) > 0 || due(s, i) || i === nextMain(s)
 /** The sky a child has come to. */
 export function skyOf(s: SaveData): number {
-  const next = s.pics.indexOf(0)
-  return next < 0 ? SKIES.length - 1 : (PICTURES[next] as (typeof PICTURES)[number]).sky
+  const next = nextMain(s)
+  return next < 0 ? LAST : (PICTURES[next] as (typeof PICTURES)[number]).sky
 }
-export const skyOpen = (s: SaveData, sky: number): boolean => sky <= skyOf(s)
+export const skyOpen = (s: SaveData, sky: number): boolean => (sky <= LAST ? sky <= skyOf(s) : PICTURES.some((p, i) => p.sky === sky && due(s, i)))
 
 /** The changed rule for the next made wall: a new one at once, and after that each third wall has one, in turn. */
 function turnFor(s: SaveData): string {
@@ -87,7 +95,9 @@ export function nextWall(s: SaveData, seed: number): Wall {
     const wall = wallOf(left.id, left.seed)
     if (wall) return wall
   }
-  const next = s.pics.indexOf(0)
+  const later = PICTURES.findIndex((_, i) => s.pics[i] === 0 && due(s, i))
+  if (later >= 0) return wallOf((PICTURES[later] as (typeof PICTURES)[number]).id, seed) as Wall
+  const next = nextMain(s)
   if (next >= 0) {
     const pic = PICTURES[next] as (typeof PICTURES)[number]
     // The first picture of a sky comes at once: it is what is new.
@@ -95,10 +105,12 @@ export function nextWall(s: SaveData, seed: number): Wall {
     if (first || s.since >= (SKIES[pic.sky] as (typeof SKIES)[number]).between) return wallOf(pic.id, seed) as Wall
     return wallOf(`wild-${pic.sky}${turnFor(s)}`, seed) as Wall
   }
-  const short = s.pics.findIndex((n) => n < 3)
-  if (s.since >= 3 && short >= 0) return wallOf((PICTURES[short] as (typeof PICTURES)[number]).id, seed) as Wall
+  const shorts = s.pics.flatMap((n, i) => (n > 0 && n < 3 ? [i] : []))
+  // Round them all before one comes again.
+  const short = shorts[Math.floor(s.walls / 4) % Math.max(1, shorts.length)]
+  if (s.since >= 3 && short !== undefined) return wallOf((PICTURES[short] as (typeof PICTURES)[number]).id, seed) as Wall
   // The skies with everything in them, in turn.
   return wallOf(`wild-${3 + (s.walls % 5)}${turnFor(s)}`, seed) as Wall
 }
 /** Past the last picture the comet goes on getting quicker and the cloud smaller, a very little for each wall. */
-export const pushOf = (s: SaveData): number => (picsDone(s) < PICTURES.length ? 0 : Math.min(1, Math.max(0, s.walls - 90) / 160))
+export const pushOf = (s: SaveData): number => (nextMain(s) >= 0 ? 0 : Math.min(1, Math.max(0, s.walls - 90) / 160))

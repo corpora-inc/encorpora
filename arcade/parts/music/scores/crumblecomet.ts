@@ -102,6 +102,7 @@ export const SCORE = defineScore({
     // A biscuit gone: the crust, and the next note of the chord.
     crumble: { phrase: "0:2", voice: "tins", on: "chord", level: -11, body: { voice: "crust", level: -10 } },
     crack: { phrase: "0:1", voice: "board", on: "drum", level: -13, body: { voice: "crust", level: -14 } },
+    ting: { phrase: "0:1", voice: "glass", on: "chord", level: -20, octave: 1, gap: 0.05 },
     // The hat gives, and springs.
     hat: { phrase: "0:2", voice: "dough", on: "chord", level: -10, body: { voice: "pin", level: -14 } },
     throw: { phrase: "0:1 2:3", voice: "guitar", on: "chord", level: -12, octave: 1 },

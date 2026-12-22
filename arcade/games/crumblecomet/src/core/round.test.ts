@@ -1,14 +1,14 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { COLS, HITS, type Kind, KINDS, PICTURES, ROWS, SKIES, type Sky, TURNS } from "./bakes.ts"
+import { COLS, freePieces, HITS, type Kind, KINDS, PICTURES, ROWS, SKIES, type Sky, TURNS } from "./bakes.ts"
 import { CHILDREN, Follower, playOut, STILL, Sweeper } from "./players.ts"
 import { CLOUD_Y, FLAT, H, HZ, R, Round, type RoundSpec, W } from "./round.ts"
 import { wild, WILD_LEAST, WILD_MOST } from "./wild.ts"
 
 const sky = (i: number) => SKIES[i] as Sky
 const spec = (rows: readonly string[], at = 0, more: Partial<RoundSpec> = {}): RoundSpec => ({ rows, sky: sky(at), seed: 5, ease: 0, ...more })
-const every = [...PICTURES.map((p) => ({ name: p.id, rows: p.rows, sky: p.sky })), ...SKIES.flatMap((_, s) => [1, 2, 3].map((k) => ({ name: `wild ${s}:${k}`, rows: wild(k * 71 + s, s), sky: s })))]
+const every = [...PICTURES.map((p) => ({ name: p.id, rows: p.rows, sky: p.sky })), ...SKIES.slice(0, 8).flatMap((_, s) => [1, 2, 3].map((k) => ({ name: `wild ${s}:${k}`, rows: wild(k * 71 + s, s), sky: s })))]
 
 test("every picture is ten wide, fits the sky, and uses no kind before its sky has shown it", () => {
   const seen = new Set<string>()
@@ -21,6 +21,20 @@ test("every picture is ten wide, fits the sky, and uses no kind before its sky h
     for (const k of p.rows.join("").replaceAll(".", "")) assert.ok(known.has(k as Kind), `${p.id} has ${k}`)
   }
   assert.equal(seen.size, KINDS.length - 1, "all but the oven, which is not laid in a wall")
+})
+
+test("no two pictures are near twins", () => {
+  // Where there are blocks, and tin alone where a cutter has it: what is seen at the end.
+  const cells = (rows: readonly string[]) => Array.from({ length: ROWS }, (_, y) => Array.from({ length: COLS }, (_, x) => {
+    const k = rows[y]?.[x] ?? "."
+    return rows.some((r) => r.includes("T")) ? k === "T" : k !== "."
+  })).flat()
+  for (const [i, p] of PICTURES.entries()) for (const q of PICTURES.slice(i + 1)) {
+    const [a, b] = [cells(p.rows), cells(q.rows)]
+    const apart = a.filter((on, k) => on !== b[k]).length
+    assert.ok(apart >= 8, `${p.id} and ${q.id}: ${apart}`)
+  }
+  assert.equal(new Set(PICTURES.map((p) => p.name)).size, PICTURES.length)
 })
 
 test("a made wall is the same for one seed, the same both sides, and of a size a child finishes", () => {
@@ -36,24 +50,31 @@ test("a made wall is the same for one seed, the same both sides, and of a size a
   assert.ok(all.size > 330, `${all.size} of 480 differ`)
 })
 
-test("the comet is never inside a block, never through the hat, never out of the sky: every wall, at its quickest", () => {
+test("the comet is never into a block by its edge, never past the hat, never out of the sky: every wall, every step, at twice its speed", () => {
   for (const [n, one] of every.entries()) {
     const quick = { ...sky(one.sky), speed: 118, lift: true, oven: true, sprinkles: ["two", "sticky", "wide", "slow"] as const }
-    let above = new Map<object, number>()
-    playOut({ rows: one.rows, sky: quick, seed: n + 1, ease: 0 }, new Follower(CHILDREN.careful, n), 90, (r) => {
-      const now = new Map<object, number>()
+    const r = new Round({ rows: one.rows, sky: quick, seed: n + 1, ease: 0 })
+    const hand = new Follower(CHILDREN.careful, n)
+    const was = new Map<object, number>()
+    for (let i = 0; i < 60 * HZ && !r.over; i++) {
+      if (i % 2 === 0) hand.update(r, 2 / HZ)
+      r.step()
+      r.told.length = 0
       for (const c of r.comets) {
+        const before = was.get(c)
+        was.set(c, c.y)
         if (c.how !== "fly") continue
-        assert.ok(c.x >= R - 1e-6 && c.x <= W - R + 1e-6 && c.y >= R - 1e-6 && c.y <= H + R + 1, `${one.name}: at ${c.x}, ${c.y}`)
-        assert.ok(Number.isFinite(c.vx + c.vy))
-        for (const b of r.blocks) if (b.alive && b.vx === 0) assert.ok(c.x <= b.x || c.x >= b.x + b.w || c.y <= b.y || c.y >= b.y + b.h, `${one.name}: inside ${b.kind}`)
-        // Past the hat only where the hat was not. (Two steps between looks, and the hat moves.)
-        const was = above.get(c)
-        if (was !== undefined && was <= CLOUD_Y - R && c.y > CLOUD_Y - R) assert.ok(Math.abs(c.x - r.cloud) > r.half - 8, `${one.name}: through the hat`)
-        now.set(c, c.y)
+        assert.ok(c.x >= R - 1e-6 && c.x <= W - R + 1e-6 && c.y >= R - 1e-6 && Number.isFinite(c.vx + c.vy), `${one.name}: at ${c.x}, ${c.y}`)
+        for (const b of r.blocks) {
+          if (!b.alive) continue
+          const [x, y] = [Math.max(b.x, Math.min(b.x + b.w, c.x)), Math.max(b.y, Math.min(b.y + b.h, c.y))]
+          assert.ok(Math.hypot(c.x - x, c.y - y) > R - 0.3, `${one.name}: ${(R - Math.hypot(c.x - x, c.y - y)).toFixed(2)} into ${b.kind}`)
+        }
+        // On the step it goes past, the hat, edge and all, is not there.
+        const line = CLOUD_Y - R
+        if (before !== undefined && before < line && c.y >= line && c.vy > 0) assert.ok(Math.abs(c.x - r.cloud) > r.half + R, `${one.name}: past the hat`)
       }
-      above = now
-    })
+    }
   }
 })
 
@@ -191,7 +212,7 @@ test("each sprinkle does what its picture says", () => {
   assert.ok(c.y < 30 && hot.left < left - 2, "straight through")
 })
 
-test("a dropped comet costs a moment and at most three crumbs, and in the first skies never the wall", () => {
+test("a dropped comet costs a moment and never a crumb, and in the first skies never the wall", () => {
   for (const at of [0, 1, 2]) assert.equal(sky(at).spare, null)
   const r = new Round(spec(PICTURES[0]?.rows ?? []))
   r.crumbs = 10
@@ -202,10 +223,61 @@ test("a dropped comet costs a moment and at most three crumbs, and in the first 
     r.step()
     for (const e of r.told.splice(0)) if (e.t === "back") back = r.time
   }
-  assert.equal(r.crumbs, 7)
-  assert.equal(r.fell, 1)
+  assert.deepEqual([r.crumbs, r.fell, r.riding], [10, 1, true])
   assert.ok(back > 0 && back < 1.5, `${back} s`)
-  assert.equal(r.riding, true)
+})
+
+test("one of two comets lost is told and counted, and brings no bird", () => {
+  const r = new Round(spec(PICTURES[0]?.rows ?? []))
+  r.throw()
+  r.taste("two")
+  Object.assign(r.comets[0] as object, { x: 5, y: H + 1.9, vx: 0, vy: 58 })
+  Object.assign(r.comets[1] as object, { x: 60, y: 90, vx: 0, vy: -58 })
+  r.told.length = 0
+  for (let i = 0; i < 5; i++) r.step()
+  assert.deepEqual([r.twins, r.fell, r.comets.length], [1, 0, 1])
+  assert.ok(r.told.some((e) => e.t === "fell" && e.twin))
+})
+
+test("no wall ends with a piece in the air: the last one falls, may be caught, and then it is over", () => {
+  let bitesAfter = 0
+  for (const [n, one] of every.entries()) {
+    let at = -1
+    const r = playOut({ rows: one.rows, sky: sky(one.sky), seed: n, ease: 0 }, new Follower(CHILDREN.middling, n), 400, (q) => {
+      if (q.won && at < 0) at = q.bites
+    })
+    if (r.over !== "clear") continue
+    assert.equal(r.loose.length, 0, one.name)
+    bitesAfter += r.bites - at
+  }
+  assert.ok(bitesAfter > 0, "some of the last pieces are caught")
+})
+
+test("only a piece of three or fewer comes away, by cutting or by ice, early or late, and none stands free at the start", () => {
+  for (const one of every) assert.equal(freePieces(one.rows), 0, one.name)
+  for (let s = 0; s < 8; s++) for (let seed = 1; seed < 40; seed++) assert.equal(freePieces(wild(seed, s)), 0)
+  // The same post, of biscuit and of ice: what it held up falls with either.
+  for (const post of ["b", "i"]) {
+    const r = new Round(spec(["b.........", `${post}.........`, "bbbbb....."], 2))
+    r.throw()
+    Object.assign(r.comets[0] as object, { x: 16, y: 19.6, vx: -58, vy: 0.1 })
+    let fell = false
+    for (let i = 0; i < HZ && !fell; i++) {
+      r.step()
+      for (const e of r.told.splice(0)) if (e.t === "loose" && e.block.i === 0) fell = true
+    }
+    assert.ok(fell, post)
+  }
+  // However long it takes, the size does not grow.
+  for (const [n, one] of every.entries()) {
+    let run = 0
+    playOut({ rows: one.rows, sky: sky(one.sky), seed: n + 9, ease: 0 }, new Follower(CHILDREN.careless, n), 400, (q) => {
+      for (const e of q.told) if (e.t === "loose") {
+        run = e.of + 1
+        assert.ok(run <= 3, one.name)
+      }
+    })
+  }
 })
 
 test("put down and picked up, a wall is as it was", () => {
@@ -245,10 +317,12 @@ test("a careless child clears a wall in about a minute most of the time; a hat l
   assert.ok(careless.middle < 80 && careless.within > 0.75 && careless.cold === 0, JSON.stringify(careless))
   const further = run((i) => new Follower(CHILDREN.careless, i), late)
   assert.ok(further.cold < 0.4, JSON.stringify(further))
-  for (const [name, hand] of [["still", () => STILL], ["swept", () => new Sweeper()]] as const) {
-    const [a, b] = [run(hand, early), run(hand, late)]
-    assert.ok(a.fell > careless.fell * 4 && a.middle > careless.middle * 1.25, `${name}: ${JSON.stringify(a)}`)
-    assert.ok(b.cold > further.cold + 0.4, `${name}: ${JSON.stringify(b)}`)
+  const swept = [run(() => new Sweeper(), early), run(() => new Sweeper(), late)] as const
+  assert.ok(swept[0].fell > careless.fell * 4 && swept[1].cold > further.cold + 0.4, JSON.stringify(swept))
+  // Nobody there: two throws, and the wall waits for a hand.
+  for (const e of every) {
+    const r = playOut({ rows: e.rows, sky: sky(e.sky), seed: 3, ease: 0 }, STILL, 120)
+    assert.ok(r.waiting && r.over === null && r.fell === 2, `${e.name}: ${r.over} after ${r.fell}`)
   }
 })
 
@@ -267,4 +341,55 @@ test("each changed rule is one that can be seen, and its walls are cleared like 
     }
     assert.ok(clear >= 7, `${turn.id}: ${clear} of 12`)
   }
+})
+
+test("the hands of real children too: no ten seconds with nothing knocked, falls and fetches counted", () => {
+  for (const child of [CHILDREN.careless, CHILDREN.middling, CHILDREN.careful]) for (const [n, one] of every.entries()) for (let k = 0; k < 3; k++) {
+    let hits = ""
+    let since = 0
+    playOut({ rows: one.rows, sky: sky(one.sky), seed: n * 31 + k, ease: 0 }, new Follower(child, n * 17 + k), 400, (r) => {
+      if (r.hits !== hits) since = r.time
+      hits = r.hits
+      assert.ok(r.time - since < 10, `${one.name}: ${r.left} left`)
+    })
+  }
+})
+
+test("nineteen walls in twenty of the first sky take a careless child under seventy-five seconds, and none much more", () => {
+  const seconds = PICTURES.filter((p) => p.sky === 0).flatMap((p, i) => Array.from({ length: 24 }, (_, k) => playOut(spec(p.rows, 0, { seed: i * 41 + k }), new Follower(CHILDREN.careless, i * 7 + k)).time)).sort((a, b) => a - b)
+  assert.ok((seconds[Math.floor(seconds.length * 0.95)] as number) < 75, `${seconds[Math.floor(seconds.length * 0.95)]}`)
+  assert.ok((seconds.at(-1) as number) < 82, `${seconds.at(-1)}`)
+})
+
+test("a cutter's wall: tin is all that is left, it was never knocked down, and no dough is shut in", () => {
+  for (const p of PICTURES.filter((q) => q.sky === 9)) {
+    const open = new Set<string>()
+    const go = [[-1, -1]]
+    for (const [x = 0, y = 0] of go) {
+      if (x < -1 || y < -1 || x > COLS || y > p.rows.length || p.rows[y]?.[x] === "T" || open.has(`${x},${y}`)) continue
+      open.add(`${x},${y}`)
+      go.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1])
+    }
+    p.rows.forEach((row, y) => {
+      ;[...row].forEach((k, x) => {
+        assert.ok(k === "." || k === "T" || open.has(`${x},${y}`), `${p.id} at ${x},${y}`)
+      })
+    })
+    const r = playOut(spec(p.rows, 9), new Follower(CHILDREN.careful, 3))
+    assert.equal(r.over, "clear", p.id)
+    assert.ok(r.blocks.every((b) => b.alive === (b.kind === "T")), p.id)
+  }
+})
+
+test("a drifting wall goes to and fro as one, and always leaves room for a comet at the sides", () => {
+  const rows = PICTURES.find((p) => p.sky === 8)?.rows ?? []
+  let [lo, hi] = [W, 0]
+  playOut(spec(rows, 8), new Follower(CHILDREN.middling, 2), 30, (r) => {
+    for (const b of r.blocks) if (b.alive && b.vx === 0) {
+      assert.ok(b.x > 2 * R && b.x + b.w < W - 2 * R, `${b.x}`)
+      lo = Math.min(lo, b.x)
+      hi = Math.max(hi, b.x)
+    }
+  })
+  assert.ok(hi - lo > 65, `${lo} to ${hi}`)
 })

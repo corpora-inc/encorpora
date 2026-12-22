@@ -42,7 +42,7 @@ const stroke = (g: G, color: string, width: number, ...points: readonly (readonl
 // ─── Blocks, round 0, 0: drawn 10 wide and 6 tall, and stood up to 7 (`TALL`) ──────────────────────────────────
 
 /** What flies when one breaks. */
-export const CRUMB: Readonly<Record<Kind, readonly [string, string]>> = { b: ["#eeb25c", "#c97f35"], c: ["#fbe9b8", "#d9b877"], i: ["#e6fbff", "#9fdcf0"], j: ["#f6cf8f", "#d8304f"], p: ["#ff8fc0", "#fff0f7"], k: ["#fff4e4", "#8c4f34"], O: ["#c9d3dc", "#ffb04a"] }
+export const CRUMB: Readonly<Record<Kind, readonly [string, string]>> = { b: ["#eeb25c", "#c97f35"], c: ["#fbe9b8", "#d9b877"], i: ["#e6fbff", "#9fdcf0"], j: ["#f6cf8f", "#d8304f"], p: ["#ff8fc0", "#fff0f7"], k: ["#fff4e4", "#8c4f34"], O: ["#c9d3dc", "#ffb04a"], T: ["#dfe8ee", "#9fb1bf"] }
 
 export const TALL = 7 / 6
 export function drawBlock(g: G, kind: Kind, hits: number, seed: number, t: number): void {
@@ -139,6 +139,16 @@ export function drawBlock(g: G, kind: Kind, hits: number, seed: number, t: numbe
       dot(g, 0, top - 0.3, 0.62, "#d8304f", 0.4)
       break
     }
+    case "T":
+      // A cutter: a hollow tin, bright along its edge.
+      g.beginPath()
+      g.roundRect(-4.6, -2.7, 9.2, 5.4, 0.5)
+      paint(g, "#dfe8ee", 0.9)
+      g.beginPath()
+      g.roundRect(-3.1, -1.3, 6.2, 2.6, 0.4)
+      paint(g, "#5f7486", 0.5)
+      stroke(g, "#ffffff", 0.5, [-3.9, -2], [3, -2])
+      break
     case "O": {
       // The oven: 15 by 8, with a face of a door. Its lamps are the knocks it has left.
       g.beginPath()
@@ -536,7 +546,7 @@ export function drawBird(g: G, id: string, t: number): void {
 
 // ─── Small marks for buttons, in an s × s box ────────────────────────────────
 
-export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat"
+export type Mark = "play" | "book" | "hat" | "close" | "menu" | "home" | "again" | "bun" | "bun-off" | "lock" | "oven" | "check" | "clock" | "wall" | "bird" | "comet" | "prev" | "next" | "crumb" | "treat" | "basket"
 export function drawMark(g: G, name: Mark, s: number, color: string): void {
   g.scale(s / 24, s / 24)
   const line = (width: number, ...p: readonly (readonly [number, number])[]) => stroke(g, color, width, ...p)
@@ -661,6 +671,18 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
       dot(g, 10.5, 11, 1.3, "#a9632c")
       dot(g, 15, 13.5, 1.1, "#a9632c")
       break
+    case "basket":
+      path(g, [[3, 10], [21, 10], [18, 20.5], [6, 20.5]])
+      paint(g, "#d99a56", 1.6)
+      g.beginPath()
+      g.arc(12, 10, 6.4, Math.PI, 0)
+      g.strokeStyle = INK
+      g.lineWidth = 2.2
+      g.stroke()
+      stroke(g, INK, 1.1, [5, 14.6], [19, 14.6])
+      stroke(g, INK, 1.1, [9.4, 10.5], [10, 20])
+      stroke(g, INK, 1.1, [14.6, 10.5], [14, 20])
+      break
     case "treat":
       g.translate(12, 12)
       g.scale(2.4, 2.4)
@@ -675,9 +697,11 @@ export function drawWall(g: G, rows: readonly string[], w: number, h: number): v
   g.save()
   g.translate((w - 100 * s) / 2, (h - rows.length * 7 * s) / 2)
   g.scale(s, s)
+  // A cutter's wall is what is left of it.
+  const tins = rows.some((r) => r.includes("T"))
   rows.forEach((row, r) => {
     ;[...row].forEach((k, c) => {
-      if (k === ".") return
+      if (k === "." || (tins && k !== "T")) return
       g.save()
       g.translate(c * 10 + 5, r * 7 + 3.5)
       g.scale(1, TALL)

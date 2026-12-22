@@ -40,6 +40,9 @@ export class Sound {
   wall(pan: number): void {
     this.band.sound("wall", { weight: 0.3, pan })
   }
+  ting(pan: number): void {
+    this.band.sound("ting", { degree: 3, weight: 0.4, pan })
+  }
   slide(pan: number): void {
     this.band.sound("slide", { degree: 2, weight: 0.6, pan })
   }
@@ -55,8 +58,8 @@ export class Sound {
   taste(): void {
     this.band.sound("taste", { degree: 2, weight: 0.8 })
   }
-  fell(): void {
-    this.band.sound("fell", { degree: 0, weight: 0.6 })
+  fell(twin: boolean): void {
+    this.band.sound("fell", { degree: twin ? 2 : 0, weight: twin ? 0.3 : 0.6 })
   }
   wing(): void {
     this.band.sound("wing", { weight: 0.6 })

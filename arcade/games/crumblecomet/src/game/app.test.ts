@@ -52,7 +52,7 @@ test("Play tapped before the save has come starts the child's own wall, once it 
   assert.equal(stored<SaveData>()?.walls, 5)
 })
 
-test("the last block gone and time up a moment later: the wall is kept", async () => {
+test("the last block gone and time up a moment later: the wall is kept, before its last piece is down", async () => {
   for (const wait of [0, 0.1, 0.4, 0.8, 1.3]) {
     const { page, of, settle, stored, emit, frames, hook } = open()
     await settle()
@@ -168,13 +168,17 @@ test("a cold oven: one tap and the same wall goes on, with what crumbled still d
   assert.equal(hook.round()?.over, null)
 })
 
-test("nobody touches anything: the comet goes by itself, falls, comes back, and nothing ends", async () => {
+test("nobody touches anything: the comet goes by itself twice, and then waits for a hand", async () => {
   const { page, settle, frames, hook } = open()
   await settle()
   page.one(".play")?.click()
-  frames(30)
+  frames(40)
   const r = hook.round() as Round
-  assert.ok(r.fell > 0 && r.over === null)
+  assert.equal(r.over, null)
+  // Twice by itself; then it waits on the hat for a hand, and goes on with one.
+  assert.ok(r.waiting && r.riding && r.fell === 2, `${r.fell}`)
+  page.press(" ")
+  assert.equal(r.riding, false)
 })
 
 test("every screen opens and closes, with points and without", async () => {

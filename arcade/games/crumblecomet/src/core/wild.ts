@@ -3,7 +3,7 @@
 // walls differ in shape and not only in kind. A seed is the same wall for ever.
 
 import { stream } from "../../../../parts/rng/index.ts"
-import { COLS, type Kind, SKIES } from "./bakes.ts"
+import { COLS, freePieces, type Kind, SKIES } from "./bakes.ts"
 
 type Rule = (x: number, y: number, a: number, b: number) => boolean
 /** `x` counts from the middle out, 0 to 4; `y` down from the top. */
@@ -40,7 +40,7 @@ export function wild(seed: number, sky: number): string[] {
     const [a, b] = [rng.int(3), rng.int(3)]
     const half: (Kind | null)[][] = Array.from({ length: rows }, (_, y) => Array.from({ length: COLS / 2 }, (_, x) => (shape(x, y, a, b) ? "b" : null)))
     const cells = half.flatMap((row, y) => row.flatMap((k, x) => (k ? [[x, y] as const] : [])))
-    if (cells.length * 2 < WILD_LEAST || cells.length * 2 > WILD_MOST) continue
+    if (cells.length * 2 < WILD_LEAST || cells.length * 2 > WILD_MOST || freePieces(half.map((row) => [...[...row].reverse(), ...row].map((k) => k ?? ".").join(""))) > 0) continue
     // Two of the sky's kinds at most, or the wall says nothing.
     for (const kind of rng.shuffle([...extra]).slice(0, 2)) {
       const laid = rng.pick(LAID)

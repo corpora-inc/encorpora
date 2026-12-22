@@ -8,7 +8,7 @@
 // while leans toward the nearest block, more the longer it lasts.
 
 import { Bag, type Rng, stream } from "../../../../parts/rng/index.ts"
-import { HITS, type Kind, type Sky, type Sprinkle } from "./bakes.ts"
+import { HITS, type Kind, PIECE, type Sky, type Sprinkle } from "./bakes.ts"
 
 export const W = 100
 export const H = 120
@@ -32,8 +32,13 @@ const STICK = 1.3
 /** Of the way to the finger, how much the hat goes in a step. */
 const EASE = 0.35
 export const LASTS: Readonly<Record<Sprinkle, number>> = { wide: 13, slow: 9, sticky: 13, hot: 6, two: 0, shower: 0 }
-/** The biggest piece that comes away by itself. */
-export const PIECE = 3
+/** With nothing knocked for so long, a bird takes the comet over the wall. */
+export const ENOUGH = 5
+/** And if that did not help, a bird pecks the nearest block away. */
+export const PECK = 6.5
+/** Falls with nobody's hand on the hat; after them the comet waits to be thrown. */
+export const ALONE = 2
+const part = (b: Block) => b.kind !== "O" && b.kind !== "T"
 /** So many blocks left, and the comet leans at once. */
 export const FEW = 7
 
@@ -46,6 +51,7 @@ export type Told =
   | { readonly t: "break"; readonly block: Block; readonly chain: number }
   | { readonly t: "crack"; readonly block: Block }
   | { readonly t: "slide"; readonly block: Block }
+  | { readonly t: "ting"; readonly block: Block }
   | { readonly t: "loose"; readonly block: Block; readonly of: number }
   | { readonly t: "bite"; readonly block: Block; readonly x: number }
   | { readonly t: "cloud"; readonly x: number; readonly at: number }
@@ -54,9 +60,11 @@ export type Told =
   | { readonly t: "puff"; readonly what: Sprinkle; readonly x: number; readonly y: number }
   | { readonly t: "caught"; readonly what: Sprinkle; readonly x: number }
   | { readonly t: "missed"; readonly what: Sprinkle; readonly x: number }
-  | { readonly t: "fell"; readonly x: number; readonly lost: number }
+  | { readonly t: "fell"; readonly x: number; /** Another is still up. */ readonly twin: boolean }
   | { readonly t: "back" }
   | { readonly t: "lift"; readonly x: number; readonly y: number }
+  | { readonly t: "won" }
+  | { readonly t: "peck"; readonly x: number; readonly y: number }
   | { readonly t: "clear" }
   | { readonly t: "cold" }
 
@@ -85,6 +93,8 @@ export class Round {
   chain = 0
   bestChain = 0
   time = 0
+  /** Nothing is left standing. The last pieces may be on their way down. */
+  won = false
   /** Blocks of the wall still there; the oven is not one. */
   left = 0
   over: "clear" | "cold" | null = null
@@ -100,7 +110,15 @@ export class Round {
   private readonly later: { t: number; readonly run: () => void }[] = []
   private readonly ease: number
   private touches = 0
+  private way: 1 | -1 = 1
   private since = 0
+  private sinceLift = 9
+  private shift = 0
+  private twoWaits = false
+  /** Falls since a hand last moved the hat. */
+  private alone = 0
+  /** Comets that fell while another was up. */
+  twins = 0
   private birdIn: number
 
   constructor(spec: RoundSpec) {
@@ -116,7 +134,7 @@ export class Round {
       })
     })
     if (spec.sky.oven) {
-      add("O", 20, TOP + 8 * CELL_H + 4, 15, 8)
+      add("O", 20, TOP + 8 * CELL_H + 5, 15, 8)
       ;(this.blocks.at(-1) as Block).vx = 11
     }
     const { left } = spec
@@ -128,7 +146,7 @@ export class Round {
       this.fell = left.drops
       this.crumbs = left.crumbs
     }
-    this.left = this.blocks.filter((b) => b.alive && b.kind !== "O").length
+    this.left = this.blocks.filter((b) => b.alive && part(b)).length
     // A wall that was kept with nothing left would never end.
     if (this.left === 0) this.over = "clear"
     const at = 0.22 * (this.rng.chance(0.5) ? 1 : -1)
@@ -158,6 +176,10 @@ export class Round {
   get fetches(): number | null {
     return this.sky.spare === null ? null : Math.max(0, this.sky.spare + this.ease - this.fellNow)
   }
+  /** Nobody is there: the comet stays on the hat until a hand comes. */
+  get waiting(): boolean {
+    return this.alone >= ALONE
+  }
   get riding(): boolean {
     return this.comets.some((c) => c.how === "ride")
   }
@@ -166,14 +188,17 @@ export class Round {
 
   /** Where the cloud should be. */
   steer(x: number): void {
+    if (Math.abs(x - this.want) > 0.5) this.alone = 0
     this.want = x
   }
   /** So far from where it is, in the next step: for keys. */
   nudge(by: number): void {
+    if (by !== 0) this.alone = 0
     this.want = this.cloud + by / EASE
   }
   /** Throw what rides on the cloud. */
   throw(): boolean {
+    this.alone = 0
     let any = false
     for (const c of this.comets) if (c.how === "ride" && !this.over) {
       this.send(c, c.at)
@@ -202,7 +227,8 @@ export class Round {
   step(): void {
     if (this.over) return
     this.time += DT
-    this.since += DT
+    if (this.comets.some((c) => c.how !== "ride")) this.since += DT
+    this.sinceLift += DT
     for (const k of ["wide", "slow", "sticky", "hot"] as const) this.for[k] = Math.max(0, this.for[k] - DT)
     // Quick enough to be under any finger, never a jump that skips a comet.
     const { half } = this
@@ -214,18 +240,36 @@ export class Round {
       this.later.splice(this.later.indexOf(w), 1)
       w.run()
     }
+    if (this.since > PECK && this.left > 0) this.peck()
     this.moveBlocks()
     this.moveBird()
     for (const c of [...this.comets]) this.moveComet(c)
     for (const d of [...this.drops]) this.moveDrop(d)
     for (const l of [...this.loose]) this.moveLoose(l)
-    if (this.left === 0 && !this.over) {
-      this.over = "clear"
-      this.told.push({ t: "clear" })
+    if (this.left > 0 || this.over) return
+    if (!this.won) {
+      this.won = true
+      this.told.push({ t: "won" })
     }
+    // What came loose last still falls, and can be caught; then it is over.
+    if (this.loose.length > 0) return
+    this.over = "clear"
+    this.told.push({ t: "clear" })
   }
 
+  /** The whole wall, to and fro. It stops short of the sides, with room for a comet. */
+  private drift(by: number): void {
+    const up = this.blocks.filter((b) => b.alive && b.kind !== "O" && b.vx === 0)
+    if (up.length === 0) return
+    const lo = Math.min(...up.map((b) => b.x))
+    const hi = Math.max(...up.map((b) => b.x + b.w))
+    if (hi > W - 3 * R) this.way = -1
+    else if (lo < 3 * R) this.way = 1
+    this.shift += this.way * by
+    for (const b of this.blocks) if (b.kind !== "O") b.x += this.way * by
+  }
   private moveBlocks(): void {
+    if (this.sky.drift) this.drift(this.sky.drift * DT)
     for (const b of this.blocks) {
       if (!b.alive || b.vx === 0) continue
       b.x += b.vx * DT
@@ -237,7 +281,7 @@ export class Round {
         }
         continue
       }
-      const met = this.blocks.find((o) => o !== b && o.alive && o.kind !== "O" && o.y === b.y && o.x < b.x + b.w - 0.01 && o.x + o.w > b.x + 0.01)
+      const met = this.blocks.find((o) => o !== b && o.alive && o.kind !== "O" && Math.abs(o.y - b.y) < 0.01 && o.x < b.x + b.w - 0.01 && o.x + o.w > b.x + 0.01)
       if (!met && !out) continue
       this.gone(b)
       if (met) this.knock(met, b.vx)
@@ -262,10 +306,14 @@ export class Round {
 
   private moveComet(c: Comet): void {
     c.t += DT
+    if (this.twoWaits && (c.how === "fly" || c.how === "ride")) {
+      this.twoWaits = false
+      this.taste("two")
+    }
     if (c.how === "ride") {
       c.x = this.cloud + c.at * this.half
       c.y = CLOUD_Y - R
-      if (c.t >= c.from) {
+      if (c.t >= c.from && !this.waiting) {
         this.send(c, c.at)
         this.told.push({ t: "throw", x: c.x })
       }
@@ -289,9 +337,18 @@ export class Round {
       c.t = c.idle = 0
       c.vx = Math.cos(a) * this.speed * Math.sign(a)
       c.vy = Math.abs(Math.sin(a)) * this.speed
+      // Let go toward a block, where there is one in the open.
+      const to = this.nearest(c)
+      if (to) {
+        const [dx, dy] = [to.x + to.w / 2 - c.x, Math.max(4, to.y + to.h / 2 - c.y)]
+        const far = Math.hypot(dx, dy)
+        c.vx = (dx / far) * this.speed
+        c.vy = (dy / far) * this.speed
+      }
       return
     }
     this.guide(c)
+    if (c.how !== "fly") return
     const before = c.y
     c.x += c.vx * DT
     c.y += c.vy * DT
@@ -307,10 +364,7 @@ export class Round {
     }
     this.meet(c)
     if (this.bird && c.vy < 0 && Math.abs(c.x - this.bird.x) < 6 && Math.abs(c.y - BIRD_Y) < 5) {
-      c.how = "lift"
-      c.t = 0
-      c.from = c.y
-      this.told.push({ t: "lift", x: c.x, y: c.y })
+      this.lift(c)
       this.bird = null
       this.birdIn = this.sky.flock ? 2.5 : 12
       return
@@ -320,7 +374,7 @@ export class Round {
     if (c.vy > 0 && c.y >= line && before < line + 3.2) {
       const off = c.x - this.cloud
       const { half } = this
-      if (Math.abs(off) <= half + R) {
+      if (Math.abs(off) <= half + R || this.won) {
         c.y = line
         const at = clamp(off / half, -1, 1)
         this.touches += 1
@@ -338,9 +392,28 @@ export class Round {
     if (c.y > H + R) this.lose(c)
   }
 
+  private peck(): void {
+    const c = this.comets.find((o) => o.how === "fly") ?? this.comets[0]
+    const b = c && this.nearest(c, true)
+    if (!b) return
+    this.told.push({ t: "peck", x: b.x + b.w / 2, y: b.y + b.h / 2 })
+    this.gone(b)
+  }
+  /** A bird has it, and takes it over the top. */
+  private lift(c: Comet): void {
+    c.how = "lift"
+    c.t = 0
+    c.from = c.y
+    this.sinceLift = 0
+    this.told.push({ t: "lift", x: c.x, y: c.y })
+  }
   /** The nudges. */
   private guide(c: Comet): void {
     c.idle += DT
+    if (this.since > ENOUGH && this.sinceLift > 3.4 && this.left > 0) {
+      this.lift(c)
+      return
+    }
     const { speed } = this
     let angle = Math.atan2(c.vy, c.vx)
     const slope = c.vy / Math.max(1e-6, Math.hypot(c.vx, c.vy))
@@ -349,27 +422,39 @@ export class Round {
       const down = slope >= 0 ? 1 : -1
       angle += 2.6 * DT * down * (c.vx >= 0 ? 1 : -1)
     }
-    const few = this.left <= FEW || this.time > 50
-    const wait = few ? 0.9 : 2.6
-    if (this.since > wait && ((c.vy < 0 && c.y < CLOUD_Y - 8) || c.idle > 4)) {
+    // In the skies with nothing to lose it leans sooner: a small child's wall is not a long one.
+    const gentle = this.sky.spare === null
+    const few = this.left <= (gentle ? FEW * 2 : FEW) || this.time > (gentle ? 20 : 40)
+    const wait = few ? 0.8 : gentle ? 1.6 : 2.6
+    if (this.since > wait && (c.vy < 0 ? c.y < CLOUD_Y - 8 : c.y < this.foot)) {
       const to = this.nearest(c)
       if (to) {
         const want = Math.atan2(to.y + to.h / 2 - c.y, to.x + to.w / 2 - c.x)
         const turn = Math.atan2(Math.sin(want - angle), Math.cos(want - angle))
-        const most = Math.min(9, 1 + (this.since - wait) * 0.6) * DT
+        const most = Math.min(12, 1 + (this.since - wait) * 0.6 + Math.max(0, this.since - 4) * 1.5) * DT
         angle += clamp(turn, -most, most)
       }
     }
     c.vx = Math.cos(angle) * speed
     c.vy = Math.sin(angle) * speed
   }
-  private nearest(c: Comet): Block | null {
+  /** The foot of the wall: under it nothing turns a comet that is coming down. */
+  private get foot(): number {
+    return Math.max(0, ...this.blocks.filter((b) => b.alive && part(b)).map((b) => b.y))
+  }
+  /** With no tin in between. A lean toward what is behind a tin would press against it for ever. */
+  private nearest(c: Comet, any = false): Block | null {
+    const tins = this.blocks.filter((b) => b.kind === "T")
+    const hidden = (b: Block) => [0.15, 0.3, 0.45, 0.6, 0.75, 0.9].some((k) => {
+      const [x, y] = [c.x + (b.x + b.w / 2 - c.x) * k, c.y + (b.y + b.h / 2 - c.y) * k]
+      return tins.some((o) => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h)
+    })
     let best: Block | null = null
     let far = Number.POSITIVE_INFINITY
     for (const b of this.blocks) {
-      if (!b.alive || b.kind === "O") continue
+      if (!b.alive || !part(b)) continue
       const d = Math.hypot(b.x + b.w / 2 - c.x, b.y + b.h / 2 - c.y)
-      if (d < far) {
+      if (d < far && (any || !hidden(b))) {
         far = d
         best = b
       }
@@ -393,7 +478,7 @@ export class Round {
       if (!best) return
       const b = best
       c.idle = 0
-      if (this.for.hot > 0 && b.kind !== "O") {
+      if (this.for.hot > 0 && part(b)) {
         // A hot comet melts straight through, and that is all it does.
         b.hits = 1
         this.knock(b, c.vx, true)
@@ -428,6 +513,15 @@ export class Round {
       if (into < 0) {
         c.vx -= 2 * into * nx
         c.vy -= 2 * into * ny
+        if (b.kind === "T") {
+          // Tin is never quite flat: off it at a little of an angle, so that no two tins pass a comet between them for ever.
+          const a = Math.atan2(c.vy, c.vx) + (this.rng.next() - 0.5) * 0.35
+          const s = this.speed
+          if (Math.cos(a) * nx + Math.sin(a) * ny > 0.1) {
+            c.vx = Math.cos(a) * s
+            c.vy = Math.sin(a) * s
+          }
+        }
         this.knock(b, Math.abs(c.vx) > 1 ? c.vx : c.x < b.x + b.w / 2 ? 1 : -1)
       }
     }
@@ -440,6 +534,10 @@ export class Round {
 
   private knock(b: Block, way: number, melt = false): void {
     if (!b.alive) return
+    if (b.kind === "T") {
+      this.told.push({ t: "ting", block: b })
+      return
+    }
     this.since = 0
     if (b.kind === "O") {
       b.hits -= 1
@@ -452,6 +550,9 @@ export class Round {
       return
     }
     if (b.kind === "i" && b.vx === 0 && !melt) {
+      // What it held up is judged from where it stood, not from where it ends.
+      const [x, y, shift] = [b.x, b.y, this.shift]
+      this.later.push({ t: 0.2, run: () => this.cut({ x: x + this.shift - shift, y }) })
       b.vx = way >= 0 ? 62 : -62
       this.told.push({ t: "slide", block: b })
       return
@@ -471,35 +572,36 @@ export class Round {
     this.crumbs += Math.min(5, this.chain)
     this.told.push({ t: "break", block: b, chain: this.chain })
     if (b.kind === "j") this.puff(b)
-    this.later.push({ t: 0.2, run: () => this.cut(b) })
+    if (b.vx === 0) this.later.push({ t: 0.2, run: () => this.cut(b) })
     if (b.kind === "p") {
-      const near = this.blocks.filter((o) => o.alive && o.kind !== "O" && Math.abs(o.x - b.x) / CELL_W + Math.abs(o.y - b.y) / CELL_H < 1.2)
+      const near = this.blocks.filter((o) => o.alive && part(o) && Math.abs(o.x - b.x) / CELL_W + Math.abs(o.y - b.y) / CELL_H < 1.2)
       this.later.push({ t: 0.13, run: () => {
         for (const o of near) this.knock(o, o.x - b.x)
       } })
     }
   }
   /** What stood beside `b`: a piece of up to three, with nothing beside it now, comes away. */
-  private cut(b: Block): void {
+  private cut(b: { readonly x: number; readonly y: number }): void {
     for (const start of this.beside(b)) {
       const piece = [start]
       for (const o of piece) for (const n of this.beside(o)) if (!piece.includes(n) && piece.length <= PIECE) piece.push(n)
       if (piece.length > PIECE) continue
-      for (const [i, o] of piece.entries()) {
-        if (!o.alive) continue
-        o.alive = false
-        o.hits = 0
-        this.left -= 1
-        this.since = 0
-        this.crumbs += 1
-        this.loose.push({ block: o, x: o.x + o.w / 2, y: o.y + o.h / 2, vy: -14 })
-        this.told.push({ t: "loose", block: o, of: i })
-        if (o.kind === "j") this.puff(o)
-      }
+      for (const [i, o] of piece.entries()) this.release(o, i)
     }
   }
-  private beside(b: Block): Block[] {
-    return this.blocks.filter((o) => o.alive && o.kind !== "O" && o.vx === 0 && Math.abs(o.x - b.x) / CELL_W + Math.abs(o.y - b.y) / CELL_H < 1.2 && o !== b)
+  private release(o: Block, of: number): void {
+    if (!o.alive) return
+    o.alive = false
+    o.hits = 0
+    this.left -= 1
+    this.since = 0
+    this.crumbs += 1
+    this.loose.push({ block: o, x: o.x + o.w / 2, y: o.y + o.h / 2, vy: -14 })
+    this.told.push({ t: "loose", block: o, of })
+    if (o.kind === "j") this.puff(o)
+  }
+  private beside(b: { readonly x: number; readonly y: number }): Block[] {
+    return this.blocks.filter((o) => o.alive && part(o) && o.vx === 0 && Math.abs(o.x - b.x) / CELL_W + Math.abs(o.y - b.y) / CELL_H < 1.2 && o !== b)
   }
   private moveLoose(l: Loose): void {
     l.vy = Math.min(48, l.vy + 90 * DT)
@@ -534,14 +636,19 @@ export class Round {
   taste(what: Sprinkle): void {
     if (what === "two") {
       const c = this.comets.find((o) => o.how === "fly") ?? this.comets.find((o) => o.how === "ride")
-      if (!c || this.comets.length > 2) return
+      if (this.comets.length > 2) return
+      if (!c) {
+        // The bird has it: the second comes when it is back.
+        this.twoWaits = true
+        return
+      }
       if (c.how === "ride") {
         this.ride(-c.at || 0.3)
         return
       }
       this.comets.push({ ...c, vx: -c.vx, idle: 0 })
     } else if (what === "shower") {
-      const list = this.rng.shuffle(this.blocks.filter((b) => b.alive && b.kind !== "O")).slice(0, 4)
+      const list = this.rng.shuffle(this.blocks.filter((b) => b.alive && part(b))).slice(0, 4)
       list.forEach((b, i) => {
         this.later.push({ t: 0.15 + i * 0.12, run: () => this.knock(b, this.rng.chance(0.5) ? 1 : -1) })
       })
@@ -551,16 +658,16 @@ export class Round {
   private lose(c: Comet): void {
     if (this.comets.length > 1) {
       this.comets = this.comets.filter((o) => o !== c)
+      this.twins += 1
+      this.told.push({ t: "fell", x: c.x, twin: true })
       return
     }
-    // A few crumbs go down with it, and only of this wall's.
-    const lost = Math.min(3, this.crumbs)
-    this.crumbs -= lost
+    this.alone += 1
     this.fell += 1
     this.fellNow += 1
     this.chain = 0
     this.touches = Math.floor(this.touches / 2)
-    this.told.push({ t: "fell", x: c.x, lost })
+    this.told.push({ t: "fell", x: c.x, twin: false })
     if (this.sky.spare !== null && this.fellNow > this.sky.spare + this.ease) {
       this.over = "cold"
       this.told.push({ t: "cold" })

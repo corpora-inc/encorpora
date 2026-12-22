@@ -4,8 +4,8 @@
 import { defineWardrobe } from "../../../parts/wardrobe/index.ts"
 import type { SaveData } from "./save.ts"
 
-export const WARDROBE = defineWardrobe<SaveData, "walls" | "buns", "cloud" | "comet" | "bird">({
-  measures: { walls: (s) => s.walls, buns: (s) => s.buns },
+export const WARDROBE = defineWardrobe<SaveData, "walls" | "buns" | "caught", "cloud" | "comet" | "bird">({
+  measures: { walls: (s) => s.walls, buns: (s) => s.buns, caught: (s) => s.caught },
   shelves: {
     cloud: [
       { id: "puff", name: "Puff" },
@@ -19,9 +19,9 @@ export const WARDROBE = defineWardrobe<SaveData, "walls" | "buns", "cloud" | "co
     comet: [
       { id: "spark", name: "Spark" },
       { id: "cherry", name: "Cherry", earn: { walls: 3 } },
-      { id: "star", name: "Star", earn: { walls: 14 } },
+      { id: "star", name: "Star", earn: { caught: 40 } },
       { id: "moon", name: "Moonlet", earn: { walls: 82 } },
-      { id: "lemon", name: "Lemon", earn: { buns: 420 } },
+      { id: "lemon", name: "Lemon", earn: { caught: 400 } },
       { id: "button", name: "Button", earn: { walls: 136 } },
       { id: "flake", name: "Flake", earn: { walls: 330 } },
     ],

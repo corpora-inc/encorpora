@@ -11,7 +11,7 @@ import { badge, cardActions, cardSaid, cardTitle, clockText, closeButton, endRow
 import { PICTURES, SKIES, type Sky, TURNS } from "../core/bakes.ts"
 import { CHILDREN, Follower } from "../core/players.ts"
 import { CLOUD_Y, HZ, Round, type Told, W } from "../core/round.ts"
-import { HAND, nextWall, picsDone, skyOpen, type Wall, wallOf } from "../save.ts"
+import { HAND, nextWall, picOpen, picsDone, skyOpen, type Wall, wallOf } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { drawBird, drawComet, drawHat, drawMark, drawSprinkle, drawWall, INK, type Mark } from "./art.ts"
 import { type Baked, type Cleared, type OvenAnswer, Seam, type Shelf } from "./seam.ts"
@@ -62,7 +62,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const demoAgain = () => {
     const next = nextWall(seam.save, 7)
     sky = next.sky
-    const pic = PICTURES.filter((p) => p.sky === sky && skyOpen(seam.save, p.sky))
+    const pic = PICTURES.filter((p, i) => p.sky === Math.min(sky, 7) && picOpen(seam.save, i))
     const one = pic[Math.floor(Math.random() * pic.length)] ?? PICTURES[0]
     demo = { round: new Round({ rows: (one as (typeof PICTURES)[number]).rows, sky: SKIES[sky] as Sky, seed: seedNow(), ease: 0 }), hand: new Follower(CHILDREN.careful, seedNow()) }
     table.reset()
@@ -78,6 +78,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         break
       case "crack":
         sound.crack(pan(e.block.x))
+        break
+      case "ting":
+        sound.ting(pan(e.block.x))
         break
       case "slide":
         sound.slide(pan(e.block.x))
@@ -105,14 +108,21 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         sound.taste()
         break
       case "fell":
-        sound.fell()
-        keep()
+        sound.fell(e.twin)
+        if (!e.twin) keep()
         break
       case "back":
+      case "peck":
       case "lift":
         sound.wing()
         break
+      case "won":
+        win()
+        break
       case "clear":
+        seam.caughtMore(round.bites - counted)
+        reveal()
+        break
       case "cold":
         finish()
         break
@@ -123,7 +133,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** As it stands, kept: closing the page or time running out loses no crumb of it. */
   function keep(): void {
-    if (!wall || !round || round.over) return
+    if (!wall || !round || round.over || round.won) return
     kept = { hits: round.hits, at: round.time }
     seam.keep(wall, round)
   }
@@ -155,7 +165,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.setTransform(scale, 0, 0, scale, 0, 0)
     const wear = { cloud: seam.rack.wearing("cloud"), comet: seam.rack.wearing("comet"), bird: seam.rack.wearing("bird") }
     const on = shell.name === "home" ? (demo?.round ?? null) : round
-    table.draw(g, sky, on, wear, { hand: shell.name === "play" && !moved && !seam.seen(HAND), aim: shell.name === "play" && (sky === 0 || seam.save.ease >= 2) })
+    table.draw(g, sky, on, wear, { hand: shell.name === "play" && ((!moved && !seam.seen(HAND)) || (round?.waiting ?? false)), aim: shell.name === "play" && (sky === 0 || seam.save.ease >= 2) })
   }
   const resize = () => {
     const { w, h: hh, inset } = shell.size(governor.scale(window.devicePixelRatio))
@@ -214,8 +224,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show(
       "home",
       wordmark("Crumblecomet"),
-      homeFoot(playButton(shell, { art: mark("play", 26), text: "Play", sub: waiting ? `${next.name}, half crumbled` : next.name, on: playNext }), [
-        tile(shell, { id: "book", art: mark("book", 34), name: "Pictures", sub: done > 0 ? `${done} of ${PICTURES.length}` : null, on: () => seam.whenLoaded(() => showBook(nextWall(seam.save, 7).sky)) }),
+      homeFoot(playButton(shell, { art: mark("play", 26), text: "Play", sub: waiting ? `${titleOf(next)}, half crumbled` : titleOf(next), on: playNext }), [
+        tile(shell, { id: "book", art: mark("book", 34), name: "Pictures", sub: done > 0 ? `${done} of ${PICTURES.length}` : null, on: () => seam.whenLoaded(() => showBook(pageOf(nextWall(seam.save, 7)))) }),
         tile(shell, { id: "looks", art: mark("hat", 34), name: "Looks", on: () => seam.whenLoaded(() => showLooks("cloud")) }),
       ]),
     )
@@ -226,6 +236,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── A wall ────────────────────────────────────────────────────────────────
 
+  /** What a cutter is, nobody says until the dough is gone. */
+  const titleOf = (w: Wall) => (w.sky === 9 && w.picture !== null && !seam.save.pics[w.picture] ? "What is it?" : w.name)
   const crumbs = h("span", { class: "count" })
   const birds = h("span", { class: "count" })
   /** From the title, before the save has come: the wall is chosen once it has. */
@@ -244,7 +256,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     pilot = piloted ? new Follower(CHILDREN.careless, next.seed) : null
     table.reset()
     shell.hud.replaceChildren(
-      h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: next.name }), h("div", { class: "hud-left" }, h("span", { class: "tally" }, mark("crumb", 20), crumbs), round.fetches === null ? null : h("span", { class: "tally" }, mark("bird", 22), birds), clock))),
+      h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: titleOf(next) }), h("div", { class: "hud-left" }, h("span", { class: "tally" }, mark("crumb", 20), crumbs), round.fetches === null ? null : h("span", { class: "tally" }, mark("bird", 22), birds), clock))),
     )
     shell.play("play")
     sound.to("play")
@@ -252,7 +264,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     resize()
     refreshHud()
     // A wall kept with nothing left on it is won already.
-    if (round.over) finish()
+    if (round.over) {
+      win()
+      reveal()
+    }
   })
   const clock = h("span", { class: "tally" })
   function refreshHud(): void {
@@ -263,17 +278,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     clock.textContent = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
   }
   function openMenu(): void {
-    if (!round || !wall || round.over || arcade.over) return
+    if (!round || !wall || round.over || round.won || arcade.over) return
     keep()
     held.clear()
     const again = wall
     shell.openSheet(
       menuSheet(
-        wall.name,
+        titleOf(wall),
         shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
         shell.button("secondary", { on: () => {
           seam.endRound(round?.crumbs ?? 0)
-          seam.save.left = seam.save.left.filter((l) => l.id !== again.id)
+          seam.again(again)
           start(again)
         } }, h("span", { text: "Bake it again" })),
         shell.button("secondary", { on: () => {
@@ -287,29 +302,40 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   type Done = { readonly how: "clear"; readonly won: Cleared; readonly line: string } | { readonly how: "cold"; readonly wall: Wall; readonly line: string }
   let last: Done | null = null
   let news: string[] = []
-  /** The last block is gone, or the oven is cold: it is kept now, and the card comes when that has been seen. */
-  function finish(): void {
-    const [done, on] = [round, wall]
-    if (!done || !on || arcade.over) return
-    seam.see(HAND)
-    const card = () => waits.after(1.2, () => {
-      news = seam.save.fresh.slice(0, 2)
+  /** Pieces caught before the wall was won, and so already kept. */
+  let counted = 0
+  /** On the card. */
+  let caughtNow = 0
+  /** When what ended the round has been seen: the card. */
+  const reveal = () => {
+    caughtNow = round?.bites ?? 0
+    waits.after(1, () => {
+      // A cutter just out has the card to itself; what else is new is on the next.
+      news = last?.how === "clear" && last.won.first && last.won.wall.sky === 9 ? [] : seam.save.fresh.slice(0, 2)
       showCard(false)
       for (const key of news) seam.shown(key)
       if (piloted) waits.after(3, playNext, "pilot")
     }, "finish")
-    if (done.over === "cold") {
-      seam.win(() => seam.cold(on, done), () => {
-        last = { how: "cold", wall: on, line: said.from(COLD) }
-        sound.cold()
-        card()
-      })
-      return
-    }
+  }
+  /** Nothing is left standing: it is kept now, while the last pieces are still coming down. */
+  function win(): void {
+    const [done, on] = [round, wall]
+    if (!done || !on || arcade.over) return
+    seam.see(HAND)
+    counted = done.bites
     seam.win(() => seam.clear(on, done), (won) => {
       last = { how: "clear", won, line: said.from(linesFor(won)) }
       sound.win()
-      card()
+    })
+  }
+  /** The oven is cold: kept, and the card. */
+  function finish(): void {
+    const [done, on] = [round, wall]
+    if (!done || !on || arcade.over) return
+    seam.win(() => seam.cold(on, done), () => {
+      last = { how: "cold", wall: on, line: said.from(COLD) }
+      sound.cold()
+      reveal()
     })
   }
   function showCard(still: boolean): void {
@@ -319,13 +345,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const on = done.how === "clear" ? done.won.wall : done.wall
     const art = icon(120, (c, s) => {
       c.translate(0, s * 0.12)
-      drawWall(c, on.rows, s, s * 0.76)
+      // Not what a cutter is, before it is out.
+      if (on.sky === 9 && !cleared) drawMark(c, "wall", s * 0.76, INK)
+      else drawWall(c, on.rows, s, s * 0.76)
     }, "card-wall")
     shell.show(
       "result",
       resultCard(
         "round-card",
-        [cardTitle(done.line), cleared ? buns(cleared.buns, 52) : null, news.length > 0 ? h("div", { class: "news" }, ...news.map(newsRow)) : art, cleared?.first && news.length === 0 ? cardSaid(`${on.name}, for your book`) : null],
+        [cardTitle(done.line), cleared ? buns(cleared.buns, 52) : null, cleared && caughtNow > 0 ? h("span", { class: "chip caught", label: `Caught on the hat: ${caughtNow}`, attrs: { role: "img" } }, mark("basket", 24), h("span", { text: format(caughtNow) })) : null, news.length > 0 && !(cleared?.first && on.sky === 9) ? h("div", { class: "news" }, ...news.map(newsRow)) : art, cleared?.first && on.sky === 9 ? cardSaid(`It was ${on.name.charAt(0).toLowerCase()}${on.name.slice(1)}!`) : cleared?.first && news.length === 0 ? cardSaid(`${on.name}, for your book`) : null],
         [
           cardActions(
             shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
@@ -378,7 +406,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** What is new in a sky. */
   function drawKind(c: CanvasRenderingContext2D, at: number): void {
-    const rows = [["b"], ["c"], ["i"], ["p"], ["O"], ["k"]][at]
+    const rows = [["b"], ["c"], ["i"], ["p"], ["O"], ["k"], null, null, ["i"], ["T"]][at]
     if (rows) {
       if (rows[0] === "O") c.scale(0.7, 0.7)
       drawWallBlock(c, rows[0] as string)
@@ -414,24 +442,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The book of pictures ──────────────────────────────────────────────────
 
-  function showBook(at: number): void {
+  /** Five pictures to a page: the later skies have two. */
+  const BOOK = PICTURES.flatMap((p, i) => (i % 5 === 0 ? [{ sky: p.sky, from: i }] : []))
+  const pageOf = (w: Wall) => (w.picture === null ? BOOK.findIndex((b) => b.sky === w.sky) : Math.floor(w.picture / 5))
+  function showBook(page: number): void {
     const s = seam.save
+    const { sky: at, from } = BOOK[page] as (typeof BOOK)[number]
     const place = SKIES[at] as Sky
     const open = skyOpen(s, at)
-    const fresh = s.pics.indexOf(0)
+    const up = nextWall(s, 7).picture
     const cells = PICTURES.flatMap((p, i) => {
-      if (p.sky !== at) return []
+      if (i < from || i >= from + 5) return []
       const got = s.pics[i] ?? 0
-      const can = got > 0 || i === fresh
-      return [level(shell, { cls: "page-wall", open: can, chosen: i === fresh, label: can ? `${p.name}, ${got} of 3 buns` : "A picture still to come", on: () => start(wallAgain(p.id)) }, can ? wallArt(p.rows) : mark("lock", 26), h("span", { class: "wall-name", text: can ? p.name : "" }), can ? buns(got, 18) : null)]
+      const can = picOpen(s, i)
+      const secret = at === 9 && got === 0
+      return [level(shell, { cls: "page-wall", open: can, chosen: i === up, label: can ? `${secret ? "What is it?" : p.name}, ${got} of 3 buns` : "A picture still to come", on: () => start(wallAgain(p.id)) }, can ? (secret ? mark("wall", 46) : wallArt(p.rows)) : mark("lock", 26), h("span", { class: "wall-name", text: can ? (secret ? "What is it?" : p.name) : "" }), can ? buns(got, 18) : null)]
     })
     const own = `wild-${at}`
-    cells.push(level(shell, { cls: "page-wall own", open, chosen: false, label: open ? "The baker's own: a new wall each time" : "Still to come", on: () => start(wallAgain(own)) }, open ? mark("wall", 46) : mark("lock", 26), h("span", { class: "wall-name", text: open ? "Baker's own" : "" })))
+    if (at < 8) cells.push(level(shell, { cls: "page-wall own", open, chosen: false, label: open ? "The baker's own: a new wall each time" : "Still to come", on: () => start(wallAgain(own)) }, open ? mark("wall", 46) : mark("lock", 26), h("span", { class: "wall-name", text: open ? "Baker's own" : "" })))
     shell.show(
       "book",
       topbar("Pictures", close()),
       h("div", { class: "row" }, badge(mark("bun", 20), format(s.buns), "Buns baked")),
-      pager(shell, { prev: mark("prev", 22), next: mark("next", 22), title: place.name, sub: `${at + 1} of ${SKIES.length}`, turn: (by) => showBook((at + by + SKIES.length) % SKIES.length) }),
+      pager(shell, { prev: mark("prev", 22), next: mark("next", 22), title: place.name, sub: `${page + 1} of ${BOOK.length}`, turn: (by) => showBook((page + by + BOOK.length) % BOOK.length) }),
       fill("", h("div", { class: "levels walls" }, ...cells)),
     )
     sound.to("shelf")
@@ -467,7 +500,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const cells = seam.rack.shop(shelf).map((e) => {
       const { item } = e
       const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
-      const goal = item.earn && !e.have ? { art: mark("buns" in item.earn ? "bun" : "wall", 20), have, need, what: Object.keys(item.earn)[0] as string } : null
+      const goal = item.earn && !e.have ? { art: mark("buns" in item.earn ? "bun" : "caught" in item.earn ? "basket" : "wall", 20), have, need, what: Object.keys(item.earn)[0] as string } : null
       return lookCard(shell, { name: item.name, art: lookArt(shelf, item.id, 96), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "on now", wear: "choose it" }, take: () => void takeLook(shelf, item.id, e.action) })
     })
     const purse = points(arcade.wallet.balance, format)

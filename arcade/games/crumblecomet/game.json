@@ -42,7 +42,7 @@
   "awards": {},
   "events": {
     "round-over": {
-      "sky": { "type": "integer", "min": 1, "max": 8 },
+      "sky": { "type": "integer", "min": 1, "max": 10 },
       "buns": { "type": "integer", "min": 0, "max": 3 }
     },
     "offer": {

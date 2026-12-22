@@ -6,7 +6,7 @@ import { PICTURES, SKIES, TURNS } from "./core/bakes.ts"
 import { type Child, Follower, type Hand } from "./core/players.ts"
 import { HZ } from "./core/round.ts"
 import { Seam } from "./game/seam.ts"
-import { skyOf } from "./save.ts"
+import { skyOpen } from "./save.ts"
 import { WARDROBE } from "./wardrobe.ts"
 
 /** Seconds of play in a visit: about five minutes with the cards. */
@@ -37,11 +37,11 @@ export async function visits(sessions: number, who: Child | (() => Hand), seed =
         }
         left -= round.time - from + 6
         // Time ran out on it: it waits for the next visit.
-        if (!round.over) {
+        if (!round.over && !round.won) {
           seam.keep(wall, round)
           break
         }
-        if (round.over === "clear") {
+        if (round.won) {
           seconds.push(round.time)
           buns[seam.clear(wall, round).buns] += 1
         } else {
@@ -51,7 +51,7 @@ export async function visits(sessions: number, who: Child | (() => Hand), seed =
         ease = Math.max(ease, seam.save.ease)
       }
     },
-    had: ({ save }) => ({ picture: PICTURES.filter((_, i) => (save.pics[i] ?? 0) > 0).map((p) => p.id), sky: SKIES.slice(0, skyOf(save) + 1).map((s) => s.id), turn: TURNS.filter((t) => save.walls > t.from).map((t) => t.id), look: [...WARDROBE.keys(save, new Set())], wall: save.walls }),
+    had: ({ save }) => ({ picture: PICTURES.filter((_, i) => (save.pics[i] ?? 0) > 0).map((p) => p.id), sky: SKIES.filter((_, i) => skyOpen(save, i)).map((s) => s.id), turn: TURNS.filter((t) => save.walls > t.from).map((t) => t.id), look: [...WARDROBE.keys(save, new Set())], wall: save.walls }),
     notNews: ["wall"],
   })
   return { career, buns, seconds, ease }

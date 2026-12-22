@@ -26,6 +26,7 @@ export class Table {
   private trail: { x: number; y: number }[][] = []
   private glad = 0
   private right = false
+  private pecked: { x: number; y: number; t: number } | null = null
   private oh = 0
   private wallAt = { side: 0, t: 1 }
   readonly bits = new Particles(
@@ -69,6 +70,7 @@ export class Table {
     this.bits.clear()
     this.pops.clear()
     this.trail = []
+    this.pecked = null
     this.glad = this.oh = 0
   }
 
@@ -94,6 +96,7 @@ export class Table {
         this.bumps.set(e.block.i, 1)
         this.crumbs(e.block, e.block.x + e.block.w / 2, e.block.y + e.block.h, 5)
         break
+      case "ting":
       case "slide":
         this.bumps.set(e.block.i, 1)
         break
@@ -118,10 +121,13 @@ export class Table {
         this.crumbs(e.block, e.x, CLOUD_Y - 1, 8)
         break
       case "fell":
-        this.oh = 0.9
-        for (let k = this.bits.many(e.lost * 2, 1); k > 0 && e.lost > 0; k--) this.bits.add("crumb", e.x, H - 1, (Math.random() - 0.5) * 34, -40 - Math.random() * 20, 0.8, 1.1).color = "#eeb25c"
+        this.oh = e.twin ? 0.5 : 0.9
+        this.bits.add("ring", e.x, H - 1, 0, 0, 0.4, e.twin ? 4 : 7)
         break
-      case "clear":
+      case "peck":
+        this.pecked = { x: e.x, y: e.y, t: 0 }
+        break
+      case "won":
         this.glad = 3
         for (let k = this.bits.many(60, 6); k > 0; k--) this.bits.add("crumb", Math.random() * W, TOP + Math.random() * 30, (Math.random() - 0.5) * 50, -20 - Math.random() * 40, 1 + Math.random() * 0.5, 0.8 + Math.random()).color = ["#eeb25c", "#ff8fc0", "#a9e3f5", "#fff6df"][k % 4] as string
         break
@@ -143,6 +149,10 @@ export class Table {
     this.glad = Math.max(0, this.glad - dt)
     this.oh = Math.max(0, this.oh - dt)
     this.wallAt.t += dt * 5
+    if (this.pecked) {
+      this.pecked.t += dt
+      if (this.pecked.t > 1) this.pecked = null
+    }
     this.trail = (round?.comets ?? []).map((c, i) => (c.how === "fly" ? [{ x: c.x, y: c.y }, ...(this.trail[i] ?? [])].slice(0, 13) : []))
   }
 
@@ -188,6 +198,8 @@ export class Table {
       g.restore()
     }
     this.baker(g, round, wear)
+    // It had one block, and is away with it.
+    if (this.pecked) this.flying(g, wear.bird, this.pecked.x + this.pecked.t * 60, this.pecked.y - 3 - this.pecked.t * 34, 1)
     round.comets.forEach((c, i) => {
       if (c.how === "fetch") {
         // Up beside the hat and over it, the way this bird flies.

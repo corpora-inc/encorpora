@@ -13,6 +13,8 @@ export const LOOKS: readonly Look[] = [
   { top: "#5b4a86", mid: "#8a6aa3", foot: "#d391ab", near: "#583a68", far: "#7b5287" },
   { top: "#171a3e", mid: "#2a2f63", foot: "#50457f", near: "#14142f", far: "#24244f" },
   { top: "#7a4a2c", mid: "#a86a34", foot: "#d99a48", near: "#5e3420", far: "#85502c" },
+  { top: "#14333f", mid: "#1f5a5a", foot: "#3f8f78", near: "#0f2a33", far: "#1b474d" },
+  { top: "#3a1f33", mid: "#5c2f45", foot: "#96505a", near: "#26121f", far: "#46233a" },
 ]
 const TAU = Math.PI * 2
 
@@ -117,6 +119,38 @@ export function drawSky(g: G, sky: number, w: number, h: number, t: number): voi
       ridge(g, w, h, 0.05, p.near, (x) => ([0.03, 0.09, 0.09, 0.05, 0.05, 0.12, 0.12, 0.02][Math.floor(x * 7.99)] ?? 0))
       g.fillStyle = "rgba(255,196,92,0.75)"
       for (const [x, y] of [[0.19, 0.91], [0.3, 0.93], [0.68, 0.88], [0.8, 0.9], [0.5, 0.95]] as const) g.fillRect(w * x, h * y, m * 0.026, m * 0.034)
+      break
+    case 8:
+      // Curtains of light, drifting as the wall does.
+      for (let i = 0; i < 4; i++) {
+        g.beginPath()
+        const at = w * (0.1 + i * 0.27) + Math.sin(t * 0.3 + i) * m * 0.1
+        g.moveTo(at, 0)
+        g.quadraticCurveTo(at + m * 0.14, h * 0.35, at - m * 0.02, h * 0.72)
+        g.lineTo(at + m * 0.16, h * 0.66)
+        g.quadraticCurveTo(at + m * 0.3, h * 0.3, at + m * 0.17, 0)
+        g.closePath()
+        g.fillStyle = i % 2 ? "rgba(150,255,205,0.13)" : "rgba(170,190,255,0.12)"
+        g.fill()
+      }
+      ridge(g, w, h, 0.03, p.near, (x) => Math.sin(x * 6) * 0.02)
+      break
+    case 9:
+      // Pans on their hooks.
+      for (let i = 0; i < 6; i++) {
+        const x = w * (0.08 + i * 0.17)
+        const swing = Math.sin(t * 0.8 + i * 1.3) * m * 0.012
+        g.strokeStyle = g.fillStyle = "rgba(255,214,200,0.14)"
+        g.lineWidth = m * 0.012
+        g.beginPath()
+        g.moveTo(x, 0)
+        g.lineTo(x + swing, h * (0.12 + (i % 3) * 0.07))
+        g.stroke()
+        g.beginPath()
+        g.arc(x + swing, h * (0.12 + (i % 3) * 0.07) + m * 0.07, m * 0.07, 0, TAU)
+        g.fill()
+      }
+      ridge(g, w, h, 0.05, p.near, () => 0)
       break
     default: {
       // Comb.
