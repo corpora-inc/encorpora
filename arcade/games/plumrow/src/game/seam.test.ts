@@ -623,3 +623,25 @@ test("a second chance won by a problem is kept at once: time running out on its 
     assert.equal(back.seam.save.run.seed, mode === "run" ? 5 : 0)
   }
 })
+
+test("a child who plays one game a visit comes to the picnic basket too", async () => {
+  let visit = await ready()
+  const offers: unknown[] = []
+  for (let day = 1; day <= BASKET_EVERY * 2; day++) {
+    visit.seam.finishGame(facts(), "game")
+    offers.push(visit.seam.offerAfter())
+    await visit.seam.settled()
+    visit = { ...visit, ...(await nextVisit(lastStored(visit.of))) }
+  }
+  assert.deepEqual(offers, [null, null, "chest", null, null, "chest"])
+  assert.equal(readSave({ v: 1 }).since, 0, "an older save has no count")
+})
+
+test("a game ended before the save arrives counts toward the basket with those before it", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: { ...emptySave(), since: 2 } as unknown as Json, revision: 2 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  seam.finishGame(facts(), "game")
+  await seam.load()
+  assert.equal(seam.save.since, 3)
+})

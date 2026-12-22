@@ -51,6 +51,8 @@ export type SaveData = {
   own: string[]
   gifts: string[]
   baskets: number
+  /** Games and puzzles finished since the last basket was offered. Absent from older saves. */
+  since: number
   seen: number
   ladybirds: boolean
   start: StartChoice
@@ -79,6 +81,7 @@ export const emptySave = (): SaveData => ({
   own: [],
   gifts: [],
   baskets: 0,
+  since: 0,
   seen: 0,
   ladybirds: true,
   start: "turns",
@@ -135,6 +138,7 @@ export function readSave(data: unknown): SaveData {
   save.own = strs(d["own"])
   save.gifts = strs(d["gifts"])
   save.baskets = int(d["baskets"])
+  save.since = int(d["since"], 99)
   save.seen = int(d["seen"], 2 ** 30)
   save.ladybirds = d["ladybirds"] !== false
   save.start = d["start"] === "you" || d["start"] === "them" ? d["start"] : "turns"
@@ -191,6 +195,7 @@ export function takeUp(sinceStart: SaveData, loaded: SaveData): SaveData {
     if (sinceStart[key] === fresh[key]) out[key] = loaded[key]
   }
   for (const key of CHOICES) keep(key)
+  out.since = Math.min(99, sinceStart.since + loaded.since)
   // Lost since the visit began: counted on from last time. Won or shared: begun again.
   for (const { id } of ANIMALS) {
     const now = sinceStart.animals[id]

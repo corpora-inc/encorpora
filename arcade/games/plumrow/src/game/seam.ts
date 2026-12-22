@@ -92,7 +92,6 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceBasket = 0
   private asking = false
   private buying = false
   /** The basket on the card, not yet opened. */
@@ -300,7 +299,8 @@ export class Seam {
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     if (!this.arcade.over) this.arcade.report("game", { who: facts.who, twist: facts.twist, result, moves: Math.min(200, facts.total) })
     this.endRound(facts.won ? 3 : facts.shared ? 1 : 0)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
@@ -311,7 +311,7 @@ export class Seam {
     tally.r = Math.max(0, tally.r - 1)
     this.save.games = Math.max(0, this.save.games - 1)
     this.visit.games = Math.max(0, this.visit.games - 1)
-    this.sinceBasket = Math.max(0, this.sinceBasket - 1)
+    this.save.since = Math.max(0, this.save.since - 1)
     void this.store()
   }
 
@@ -353,7 +353,8 @@ export class Seam {
     })
     if (!this.arcade.over) this.arcade.report("puzzle", { kind, number: Math.min(1_000_000, index + 1), tries: Math.min(99, tries) })
     this.endRound(1)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
@@ -368,7 +369,8 @@ export class Seam {
     })
     if (!this.arcade.over) this.arcade.report("daily", { tries: Math.min(99, tries), streak: Math.max(1, Math.min(9999, this.save.daily.streak)) })
     this.endRound(1)
-    this.sinceBasket += 1
+    this.save.since += 1
+    void this.store()
     return news
   }
 
@@ -385,8 +387,9 @@ export class Seam {
   /** After a game or a puzzle: a picnic basket every few, if problems can be asked. */
   offerAfter(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceBasket < BASKET_EVERY) return null
-    this.sinceBasket = 0
+    if (!this.canAsk || this.save.since < BASKET_EVERY) return null
+    this.save.since = 0
+    void this.store()
     this.pending = "chest"
     return "chest"
   }
