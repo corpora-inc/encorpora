@@ -17,6 +17,12 @@ import {
 } from "../src/rewards/policy.js";
 import { catalog, catalogItem } from "../src/rewards/catalog.js";
 import {
+  gameAllowedFor,
+  GAMES_ON_BY_DEFAULT,
+  listMeteredGame,
+  type GameChoice,
+} from "../src/rewards/games.js";
+import {
   applyRewardSettings,
   DEFAULT_REWARD_SETTINGS,
   learnerRewardSettings,
@@ -630,4 +636,47 @@ test("no number in the reward economy outside the registry", () => {
     }
   }
   assert.deepEqual(found, [], "name the number in src/rewards/variables.ts");
+});
+
+test("a game is on by default; one class's off, or a child left off it, holds over every other choice", () => {
+  listMeteredGame("choice-check", "fun");
+  const choice = (
+    classId: string,
+    allowed: boolean,
+    personId: string | null = null,
+  ): GameChoice => ({
+    classId,
+    personId,
+    gameId: "choice-check",
+    allowed,
+    since: 0,
+  });
+  const allowed = (classIds: string[], ...choices: GameChoice[]) =>
+    gameAllowedFor({ classIds, choices }, "choice-check");
+  assert.equal(allowed(["a"]), GAMES_ON_BY_DEFAULT);
+  assert.equal(allowed(["a", "b"], choice("a", true)), GAMES_ON_BY_DEFAULT);
+  assert.equal(allowed(["a", "b"], choice("a", true), choice("b", true)), true);
+  assert.equal(
+    allowed(["a", "b"], choice("a", true), choice("b", false)),
+    false,
+  );
+  assert.equal(
+    allowed(
+      ["a", "b"],
+      choice("a", true),
+      choice("b", true),
+      choice("a", false, "kid"),
+    ),
+    false,
+  );
+  // Another game's choice is no word on this one; a game not listed is
+  // never allowed.
+  assert.equal(
+    allowed(["a"], { ...choice("a", false), gameId: "another" }),
+    GAMES_ON_BY_DEFAULT,
+  );
+  assert.equal(
+    gameAllowedFor({ classIds: ["a"], choices: [] }, "nowhere"),
+    false,
+  );
 });

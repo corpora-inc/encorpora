@@ -65,7 +65,7 @@ so identify that exception during planning, before production and upload.
 | Setting | AMP default and verification |
 | --- | --- |
 | Initial visibility | Private; verify the returned status and Studio |
-| Release | Native schedule, normally upload +24h; never an immediate-public upload |
+| Release | Native schedule, in the next free slot; never an immediate-public upload |
 | Comments | On, Everyone, Basic moderation; check the actual video in Studio |
 | Likes | Show the number of viewers who like the video |
 | Organic notifications | Publish to subscriptions feed and notify subscribers; don't disable this because the initial upload is private |

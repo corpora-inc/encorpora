@@ -1,6 +1,6 @@
 # Corpora website
 
-The Corpora site introduces AMP Mathematics through grade and course guides, comparison pages, learning-science explanations, product screenshots, written lessons, captioned videos and free printable workbooks. Families, tutors, adult learners and schools can explore the mathematics and find the appropriate access or education-fund route.
+The site for Corpora Inc: the home page, a page for each main product (`/amp/`, `/corpan/`, `/command/`), the list of shipped apps (`/apps/`), and AMP’s grade guides, lessons, workbooks, comparisons, education-fund guides and policies.
 
 The output is static HTML and local assets. It needs no running AMP server or database to build or preview. There is no client framework bundle or external font request. Production pages use the existing AMP first-party engagement and Google Analytics integrations. A small first-party script opens the browser print dialog on the printable page; native disclosure controls work without JavaScript.
 
@@ -26,7 +26,9 @@ The preview server listens only on loopback and chooses an available port. Build
 
 Each page also gets a 1200 × 630 share card at `/assets/social/<page>-<hash>.png`, rendered at build time by `src/social-card.tsx` with resvg, the AMP theme tokens and KaTeX's fonts. Cards repeat the page's eyebrow and heading from `src/page-copy.ts` beside a real AMP problem (or the state outline on funding guides). Open Graph and Twitter image tags need an absolute URL, so they appear only when `siteUrl` is configured. A character the card fonts cannot draw fails the build; overlong configured headlines shrink and then end in an ellipsis.
 
-The build extracts the `:root` token block from `amp/src/web/ui/tokens.css` and copies local KaTeX assets. `coverage.json` and the coverage section are computed from the AMP curriculum and content audit, and publish the curriculum's breadth: problem types, skills and lessons by grade band. The audit's workflow counters stay internal; gaps it finds get closed in the product, not disclaimed in copy (#1996). CI rebuilds the site when `corpora-site/` or its imported AMP source and dependency files change and reports through the existing `ci-gate` aggregate.
+The build extracts the `:root` token block from `amp/src/web/ui/tokens.css` and copies local KaTeX assets. `coverage.json` and the coverage section are computed from the AMP curriculum and content audit, and publish the curriculum's breadth: skills by level and problem types by grade band. The audit's workflow counters stay internal; gaps it finds get closed in the product, not disclaimed in copy (#1996). CI rebuilds the site when `corpora-site/` or its imported AMP source and dependency files change and reports through the existing `ci-gate` aggregate.
+
+`src/apps.ts` lists the shipped apps. Platforms, store links and logos come from `web/io/data/apps.json`, which encorpora.io also uses.
 
 ## Public presentation configuration
 
@@ -44,6 +46,7 @@ The strict schema in `src/config.ts` rejects unknown keys. Its fields are:
 | `privacy`           | Reviewed placement collection basis (`placementBasis`), concrete retention description, and provider list (`name`, `purpose`, `retention`)        |
 | `plans`             | At most one annual and one monthly entry, each with `interval` (`year`/`month`), `amountMinor`, two-decimal ISO `currency`, and explicit `renews` |
 | `funding`           | State guidance: `state`, `program`, `kind` (`marketplace`/`reimbursement`/`tax-benefit`/`school-purchase`/`information`), `instructions`, official `sourceUrl`, and `reviewedUntil` (ISO date)  |
+| `command`           | The Corpora Command list: `currency` (`USD`), `listYear`, `firstDeliveries`, and amounts in cents: `openPerPageMinor`, `privatePerPageMinor`, `includedPrivatePages` and `includedOpenPages` (source pages built once as part of the first year), an optional `purchaseLimit` (`amountMinor`, `name`, `source`) named beside first orders that fall under it, `learnerBands` (a list of `{ learners, perLearnerMinor }`: each rate applies only to the learners in its band, and the last band has no `learners`), `licenceMinimumMinor`. The `/command/` page and its footer link exist only when this is set; it needs `supportEmail` |
 
 Production mode requires the two URLs, operator contacts, privacy details, and the legal acknowledgement. The configured prices are presentation data, not checkout authority: keep them synchronized with the merchant's active offer. AMP checkout is authoritative. Missing prices send visitors to AMP to review plans. An expired review date never stops the build: it prints one warning per entry (a GitHub `::warning::` annotation in Actions), and that entry's pages say when its guide was last reviewed (an entry without a guide shows no date) instead of how long it is valid. A `reviewedOn` after the build date is a data error and fails the build. Renew review dates in the configuration; static output does not update itself. An empty funding list states that guidance is unavailable and makes no eligibility claim.
 
@@ -82,7 +85,7 @@ A funding entry may include a `page` object to publish `/esa/<slug>/`. Entries w
 
 Use program-specific facts and distinguish tax benefits from reimbursement or direct payment. Do not publish a purchase recommendation while eligibility is unresolved. Omit unsupported outcomes and approval claims. All text is rendered as plain text, not HTML. Program pages include canonical URLs, descriptive titles, WebPage and breadcrumb structured data, and sitemap entries. This makes the information accessible to readers and crawlers; it does not guarantee indexing or search placement.
 
-The funding directory groups program cards by state and displays the number of published parent guides separately from AMP purchase-status text. Inclusion in the directory does not imply vendor approval. Each card repeats its guide’s purchase status so readers see unresolved eligibility before following a purchase route. State navigation and program links work without JavaScript.
+The funding directory groups program cards by state and displays the number of published parent guides separately from AMP purchase-status text. Inclusion in the directory does not imply vendor approval. Each card shows its guide’s purchase status so readers see unresolved eligibility before following a purchase route. State navigation and program links work without JavaScript.
 
 ## Resource library and media
 

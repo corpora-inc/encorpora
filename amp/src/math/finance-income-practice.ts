@@ -1,3 +1,5 @@
+import { account, amount, breakEven } from "./money-scenes";
+import { bars, ledger } from "./discrete-visual";
 import { createHash } from "node:crypto";
 import { article } from "./agreement";
 import type {
@@ -195,6 +197,24 @@ export function profitCase(seed: string) {
         throw error;
       }
       const problem = assemble(meta, seed, r, {
+        walkthrough: account("Profit on resale", [
+          ["Sale", amount(model.sale), "Start with the amount received."],
+          [
+            "Purchase",
+            "−" + amount(model.buy),
+            "Subtract the original purchase price.",
+          ],
+          [
+            "Other costs",
+            "−" + amount(model.costs.reduce((sum, c) => sum + c, 0)),
+            "Include every extra cost before counting a profit.",
+          ],
+          [
+            "Profit",
+            amount(model.profit),
+            "Only the amount left after all expenses is profit.",
+          ],
+        ]),
         prompt: draft.prompt,
         answer: "",
         hint: draft.hint,
@@ -283,6 +303,7 @@ export function profitCase(seed: string) {
         ),
       );
     draft = {
+      walkthrough: breakEven(price, unitCost, fixedTotal, [0, n]),
       prompt: `${setup} If ${count(n)} are made and all are sold, what is the result?`,
       answer: "",
       hint: `Revenue is ${n} × ${wd(price)}. Total cost is the fixed costs (${f1} + ${f2}) plus ${n} × ${wd(unitCost)} for making them. Compare the two.`,
@@ -300,6 +321,17 @@ export function profitCase(seed: string) {
     const total = costOf(n);
     const ok = wd(total);
     draft = {
+      walkthrough: ledger(
+        "Making costs in dollars",
+        "Made",
+        ["Fixed", "Variable", "Total"],
+        [0, 1, n].map((q) => [String(q), fixedTotal, unitCost * q, costOf(q)]),
+        [
+          "Fixed expenses stay the same.",
+          "Multiply the cost per item by the number made.",
+          "Add fixed and variable expenses.",
+        ],
+      ),
       prompt: `${setup} What is the total cost of making ${count(n)}?`,
       answer: "",
       hint: `The fixed costs are paid once. The variable cost is ${wd(unitCost)} for each of the ${n} made, so multiply, then add the fixed costs.`,
@@ -334,6 +366,12 @@ export function profitCase(seed: string) {
     const ok = count(star);
     const label = (x: number) => count(x);
     draft = {
+      walkthrough: breakEven(price, unitCost, fixedTotal, [
+        0,
+        star - 1,
+        star,
+        star + 1,
+      ]),
       prompt: `${setup} The break-even number is the number sold at which revenue equals total cost. How many must be sold to break even?`,
       answer: "",
       hint: `Each sale brings in ${wd(price)} but costs ${wd(unitCost)} to make. Find how much of each sale is left to pay the ${wd(fixedTotal)} of fixed costs.`,
@@ -376,6 +414,20 @@ export function profitCase(seed: string) {
       .join(", ");
     const ok = biz.variable;
     draft = {
+      walkthrough: ledger(
+        "Making one item and two items",
+        "Made",
+        ["Fixed", "Variable"],
+        [1, 2].map((q) => [
+          String(q),
+          amounts.reduce((a, b) => a + b, 0),
+          q * unitCost,
+        ]),
+        [
+          "The three fixed costs have the same total in dollars.",
+          `The cost of ${biz.make} doubles in the second row.`,
+        ],
+      ),
       prompt: `${biz.seller} has these costs for selling ${biz.items}: ${list}, and ${biz.make} (${wd(unitCost)} for each one made). Which cost is a variable cost, one that grows with the number made?`,
       answer: "",
       hint: `Imagine making twice as many ${biz.items}. Would the ${wd(amounts[0]!)} for ${titles[0]!.toLowerCase()} change? A cost that stays at the same amount is fixed; a cost that doubles is variable. Test each listed cost this way.`,
@@ -400,6 +452,7 @@ export function profitCase(seed: string) {
     const sold = drawn * 2 === star ? drawn + 1 : drawn;
     const ok = count(star - sold);
     draft = {
+      walkthrough: breakEven(price, unitCost, fixedTotal, [0, sold, star]),
       prompt: `${setup} So far ${count(sold)} have been sold. How many more must be sold to reach the break-even number?`,
       answer: "",
       hint: `First find how much of each sale is left after its making cost: ${wd(price)} − ${wd(unitCost)}. Use it to find the break-even number, then account for the ${sold} already sold.`,
@@ -821,6 +874,16 @@ export function payrollPropertyCase(seed: string) {
     const tax = gross * rate;
     const ok = cd(tax);
     draft = {
+      walkthrough: ledger(
+        "Payroll tax in dollars",
+        "Pay",
+        ["Rate", "Tax"],
+        [[String(gross), rate + "%", amount(tax)]],
+        [
+          "Read the percent withheld from gross pay.",
+          "Multiply gross pay by the rate expressed as a decimal.",
+        ],
+      ),
       prompt: `In this problem, a payroll tax is ${rate}% of gross pay. A worker's gross pay for the week is ${wd(gross)}. How much payroll tax is withheld?`,
       answer: "",
       hint: `${rate}% means ${rate} per 100. Find ${rate}% of ${commas(gross)} dollars; the answer is the tax, not the pay that remains.`,
@@ -860,6 +923,21 @@ export function payrollPropertyCase(seed: string) {
     const net = gross * (100 - a - b);
     const ok = cd(net);
     draft = {
+      walkthrough: ledger(
+        "A paycheck in dollars",
+        "Part",
+        ["Percent", "Amount"],
+        [
+          ["Gross", "100%", gross],
+          ["Payroll tax", a + "%", amount(gross * a)],
+          ["Income tax", b + "%", amount(gross * b)],
+          ["Net", 100 - a - b + "%", amount(net)],
+        ],
+        [
+          "Both taxes use the full gross pay as their base.",
+          "Subtract both tax amounts from gross pay to find net pay.",
+        ],
+      ),
       prompt: `A worker's gross pay is ${wd(gross)}. A payroll tax of ${a}% and an income tax of ${b}% of gross pay are withheld. What is the net pay?`,
       answer: "",
       hint: `Find each tax as a percent of ${commas(gross)} dollars, or add the two percents first. Net pay is gross pay minus everything withheld.`,
@@ -900,6 +978,26 @@ export function payrollPropertyCase(seed: string) {
     const total = taxable * (100 + rate) + exempt * 100;
     const ok = cd(total);
     draft = {
+      walkthrough: ledger(
+        "The receipt in dollars",
+        "Item",
+        ["Price", "Tax", "Paid"],
+        [
+          [
+            "Jacket",
+            taxable,
+            amount(taxable * rate),
+            amount(taxable * (100 + rate)),
+          ],
+          ["Food", exempt, 0, exempt],
+          ["Total", taxable + exempt, amount(taxable * rate), amount(total)],
+        ],
+        [
+          "Include both purchases.",
+          `Apply ${rate}% only to the jacket.`,
+          "Add the tax once to the combined price.",
+        ],
+      ),
       prompt: `A sales tax of ${rate}% applies to clothing but not to groceries. A shopper buys a jacket for ${wd(taxable)} and groceries for ${wd(exempt)}. What is the total with tax?`,
       answer: "",
       hint: `Find the tax on the ${wd(taxable)} jacket only, because groceries are not taxed. Then add the tax and both prices.`,
@@ -954,6 +1052,21 @@ export function payrollPropertyCase(seed: string) {
             `The yearly property tax is ${ok}.`,
           ];
     draft = {
+      walkthrough: account("Tax on property", [
+        ["Value", value, "Start with the assessed property value."],
+        [
+          "Taxable",
+          taxable,
+          exemption
+            ? `Exclude ${exemption} dollars before counting groups of 100.`
+            : "All of the value is taxable.",
+        ],
+        [
+          "Tax",
+          amount(tax),
+          `The taxable amount contains ${taxable / 100} groups of 100 dollars. Each group costs ${amount(rateCents)} dollars in tax.`,
+        ],
+      ]),
       prompt:
         exemption > 0
           ? `${intro} A home is worth ${wd(value)}, and a homestead exemption of ${wd(exemption)} is subtracted from its value before the tax is found. What is the yearly property tax?`
@@ -1272,6 +1385,19 @@ export function budgetShareCase(seed: string) {
     const expenses = income + (income * over) / 100;
     const ok = pc(100 + over);
     draft = {
+      walkthrough: bars(
+        "Planned spending in dollars",
+        [
+          ["Income", income],
+          ["Expenses", expenses],
+        ],
+        [
+          "Use the income as one whole, or 100%.",
+          `The expenses bar extends ${expenses - income} dollars past the income mark.`,
+          `The excess is ${over}% of income, so spending reaches ${100 + over}%.`,
+        ],
+        income,
+      ),
       prompt: `A monthly budget has income of ${wd(income)} and planned expenses of ${wd(expenses)}. The expenses are what percent of the income?`,
       answer: "",
       hint: `Divide the expenses, ${commas(expenses)} dollars, by the income, ${commas(income)} dollars, and write the quotient as a percent. The spending is more than the income, so expect more than 100%.`,
@@ -1501,6 +1627,17 @@ export function netWorthCase(seed: string) {
     const good = askLiability ? debts[0]! : assets[0]!;
     const bad = askLiability ? assets : debts;
     draft = {
+      walkthrough: account(
+        "Which side of the statement?",
+        [...assets, ...debts].map((name, i) => [
+          name,
+          i < assets.length ? "Asset" : "Debt",
+          i < assets.length
+            ? "This item belongs to the person."
+            : "This amount must be repaid.",
+        ]),
+        "Type",
+      ),
       prompt: askLiability
         ? "A liability is money a person owes. Which item is a liability?"
         : "An asset is something a person owns that has value. Which item is an asset?",
@@ -1533,6 +1670,21 @@ export function netWorthCase(seed: string) {
     const L = A - net;
     const ok = wd(L);
     draft = {
+      walkthrough: account("Recover the debt", [
+        ["Assets", A, "Start with everything owned."],
+        [
+          "Net worth",
+          net,
+          "Net worth is the amount left after subtracting debts.",
+        ],
+        [
+          "Liabilities",
+          L,
+          net < 0
+            ? "A negative net worth means debt exceeds assets. Add the shortfall to assets."
+            : "Subtract net worth from assets to find the amount owed.",
+        ],
+      ]),
       prompt: `A person's total assets are ${wd(A)} and net worth is ${wd(net)}. What are the person's total liabilities?`,
       answer: "",
       hint: `Net worth, ${wd(net)}, is assets, ${wd(A)}, minus liabilities. Rearrange this for the liabilities: they are the assets minus the net worth.`,
@@ -1565,21 +1717,29 @@ export function netWorthCase(seed: string) {
     const x = 50 * r(2, 18);
     const events = [
       {
+        assets: -x,
+        debts: -x,
         text: `pays ${wd(x)} from a savings account toward a loan`,
         delta: 0,
         why: `Assets fall by ${x} (less in savings) and liabilities fall by ${x} (less owed). Net worth = assets − liabilities, so the two changes cancel.`,
       },
       {
+        assets: x,
+        debts: x,
         text: `borrows ${wd(x)} and keeps the cash in a savings account`,
         delta: 0,
         why: `Assets rise by ${x} (more cash) and liabilities rise by ${x} (more owed), so the two changes cancel.`,
       },
       {
+        assets: 0,
+        debts: 0,
         text: `buys a bicycle worth ${wd(x)} with money from a savings account`,
         delta: 0,
         why: `Savings (an asset) falls by ${x} and the bicycle (an asset) rises by ${x}. Liabilities do not change.`,
       },
       {
+        assets: -x,
+        debts: 0,
         text: `spends ${wd(x)} from a savings account on concert tickets that are used up`,
         delta: -x,
         why: `Assets fall by ${x} and nothing owned replaces it. Liabilities do not change, so net worth falls by ${x}.`,
@@ -1594,6 +1754,23 @@ export function netWorthCase(seed: string) {
     };
     const ok = e.delta === 0 ? labels.same : labels.down;
     draft = {
+      walkthrough: account("Changes in dollars", [
+        [
+          "Assets",
+          e.assets,
+          "Combine changes to everything owned. Swapping cash for an equally valuable asset leaves that total unchanged.",
+        ],
+        [
+          "Debts",
+          e.debts,
+          "Count new borrowing as positive and repayment as negative.",
+        ],
+        [
+          "Net worth",
+          e.delta,
+          "Subtract the change in debt from the change in assets.",
+        ],
+      ]),
       prompt: `A person ${e.text}. How does the person's net worth change?`,
       answer: "",
       hint: `Decide separately what happens to the person's assets and to the person's liabilities when ${wd(x)} changes hands. Then compare the two changes, since net worth is assets minus liabilities.`,
@@ -1659,6 +1836,20 @@ export function incentiveCase(seed: string) {
       `${name}, for a final cost of ${cd((P - s) * 100)}`;
     const ok = label(best);
     draft = {
+      walkthrough: ledger(
+        "Three offers in dollars",
+        "Offer",
+        ["Saved", "Final cost"],
+        [
+          ["A", a, P - a],
+          ["B", sp, P - sp],
+          ["C", b, P - b],
+        ],
+        [
+          `Convert the percent to dollars using the original price of ${P} dollars.`,
+          "Subtract each saving from the price. The rebate reduces cost after the purchase.",
+        ],
+      ),
       prompt: `A jacket costs ${wd(P)}. Offer A is a coupon for ${wd(a)} off. Offer B is ${p}% off. Offer C is a mail-in rebate: pay the full price, then receive ${wd(b)} back. Only one offer can be used. Which gives the lowest final cost?`,
       answer: "",
       hint: `Find how many dollars each offer saves: the coupon saves ${a}, the rebate returns ${b}, and the percent discount is ${p}% of ${P}. The offer that saves the most gives the lowest final cost.`,
@@ -1697,6 +1888,23 @@ export function incentiveCase(seed: string) {
       ? `The ${p}% discount is taken from the price first, and then the ${wd(a)} coupon is subtracted.`
       : `The ${wd(a)} coupon is subtracted first, and then the ${p}% discount is taken from the reduced price.`;
     draft = {
+      walkthrough: account("Apply the discounts in order", [
+        ["List price", P, "Begin with the full price."],
+        [
+          percentFirst ? "After discount" : "After coupon",
+          amount(percentFirst ? afterPercent : (P - a) * 100),
+          percentFirst
+            ? `Take ${p}% off the full price.`
+            : `Subtract the coupon of ${a} dollars first.`,
+        ],
+        [
+          "Final price",
+          amount(correct),
+          percentFirst
+            ? "Now subtract the coupon."
+            : "Use the reduced amount as the base for the percent discount.",
+        ],
+      ]),
       prompt: `A jacket costs ${wd(P)}. A shopper uses both ${article(p)} ${p}% discount and ${article(wd(a))} ${wd(a)} coupon. ${orderText} What is the final cost?`,
       answer: "",
       hint: percentFirst
@@ -1768,6 +1976,20 @@ export function incentiveCase(seed: string) {
     const ok = label(aWins ? "A" : "B", gap);
     const naive = Math.abs(PA * p - a * 100);
     draft = {
+      walkthrough: ledger(
+        "Final prices in dollars",
+        "Store",
+        ["List", "Saved", "Paid"],
+        [
+          ["A", PA, amount(PA * p), amount(finalA)],
+          ["B", PB, a, amount(finalB)],
+        ],
+        [
+          "Start each row with that store’s own price.",
+          "Convert the percent discount at A into dollars.",
+          "Subtract each saving and compare the final prices.",
+        ],
+      ),
       prompt: `The same jacket is for sale at two stores. Store A lists it at ${wd(PA)} with ${p}% off. Store B lists it at ${wd(PB)} with a coupon for ${wd(a)} off. Which store charges less, and by how much?`,
       answer: "",
       hint: `Find each store's final price: for Store A subtract ${p}% of ${PA} from ${PA}; for Store B subtract ${a} from ${PB}. Then compare the two final prices.`,

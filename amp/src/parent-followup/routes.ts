@@ -42,7 +42,9 @@ export async function registerParentFollowupRoutes(
           return reply.code(400).send({ error: "invalid_signup_intent" });
         if (advertisingOptOut(request.headers)) {
           delete intent.data.campaign;
-          delete intent.data.entry;
+          // The arcade's is no measurement: it is what turns rewards on in
+          // the family it makes (family/family-class.ts).
+          if (intent.data.entry !== "pitch-arcade") delete intent.data.entry;
           delete intent.data.analytics;
         }
         const token = await createSignupIntent(

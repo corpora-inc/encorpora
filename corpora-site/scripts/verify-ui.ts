@@ -1,6 +1,7 @@
 import { secureChromium } from "../../amp/browser-security.mjs";
 import assert from "node:assert/strict";
 import { guidedFundingFixture as fundingFixture } from "../tests/funding-fixture.js";
+import { commandFixture } from "../tests/command-fixture.js";
 import { resolve } from "node:path";
 import { buildSite } from "../src/build.js";
 import { configSchema } from "../src/config.js";
@@ -19,7 +20,7 @@ let production: Awaited<ReturnType<typeof startServer>> | undefined;
 try {
   browser = await chromium.launch();
   const checkedLinks = new Set<string>();
-  const representative = new Set(["/", "/amp/", "/grades/3/", "/grades/12/", "/workbooks/grade-3/", "/compare/amp-vs-ctcmath/", "/learn/area/", "/tutors/", "/personalized-workbooks/", "/plans/", "/resources/", "/lessons/", "/compare/", "/amp/how-it-works/", "/philosophy/guided-discovery/", "/videos/count-objects/", "/videos/rectangle-area/"]);
+  const representative = new Set(["/", "/amp/", "/corpan/", "/apps/", "/grades/3/", "/grades/12/", "/workbooks/grade-3/", "/compare/amp-vs-ctcmath/", "/learn/area/", "/tutors/", "/personalized-workbooks/", "/plans/", "/resources/", "/lessons/", "/compare/", "/amp/how-it-works/", "/philosophy/guided-discovery/", "/videos/count-objects/", "/videos/rectangle-area/"]);
   for (const width of [320, 390, 768, 1280]) {
     const context = await browser.newContext({
       viewport: { width, height: 900 },
@@ -110,7 +111,7 @@ try {
     const menu = await page.locator(".site-menu-links").boundingBox();
     assert.ok(menu && menu.x >= 0 && menu.x + menu.width <= width, `Explore menu clipped at ${width}`);
     await page.keyboard.press("Tab");
-    assert.equal(await page.locator(":focus").getAttribute("href"), "/amp/how-it-works/");
+    assert.equal(await page.locator(":focus").getAttribute("href"), "/amp/");
     await page.goto(url + "/samples/");
     await page.emulateMedia({ media: "print" });
     if (width === 1280)
@@ -161,6 +162,7 @@ try {
         { interval: "year", amountMinor: 1234, currency: "USD", renews: false },
         { interval: "month", amountMinor: 234, currency: "USD", renews: true },
       ],
+      command: commandFixture,
       funding: [fundingFixture, { ...fundingFixture, state: "AR", kind: "classwallet-direct-pay",
         page: { ...fundingFixture.page, slug: "arkansas-efa",
           presentation: { ...fundingFixture.page.presentation, invoiceForm: "arkansas-efa" } } }, { ...fundingFixture, state: "AZ", kind: "classwallet-direct-pay", page: { ...fundingFixture.page, slug: "arizona-esa", presentation: { ...fundingFixture.page.presentation, invoiceForm: "arizona-esa" } } }, { ...fundingFixture, state: "NH", program: "New Hampshire EFA", kind: "classwallet-direct-pay", page: { ...fundingFixture.page, slug: "new-hampshire-efa", presentation: { ...fundingFixture.page.presentation, invoiceForm: "new-hampshire-efa" } } }],
@@ -173,10 +175,13 @@ try {
   });
   const fixturePage = await fixtureContext.newPage();
   for (const path of [
+    "/",
     "/amp/",
+    "/apps/",
     "/esa/",
     "/esa/synthetic-program/",
     "/schools/",
+    "/command/",
     "/legal/privacy/",
   ]) {
     await fixturePage.goto(production.url + path);

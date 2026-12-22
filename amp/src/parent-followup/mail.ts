@@ -210,7 +210,7 @@ export function clearFirstName(name: string | null | undefined) {
     : null;
 }
 
-const greeting = (firstName: string | null | undefined) =>
+export const greeting = (firstName: string | null | undefined) =>
   firstName ? `Hi ${firstName},` : "Hi,";
 
 const home = (origin: string) => new URL("/", origin).href;
@@ -346,7 +346,7 @@ const REPLY: Record<Persona, string> = {
 
 const SCHOLARSHIP =
   "If cost is ever in the way, say so. I’m happy to give out scholarships.";
-const SIGNATURE: EmailBlock = { lines: ["Skylar", "Corpora Inc"] };
+export const SIGNATURE: EmailBlock = { lines: ["Skylar", "Corpora Inc"] };
 
 /** The funded programs AMP is an approved vendor for. */
 const VENDOR =
@@ -1300,16 +1300,36 @@ function body(origin: string, content: MailContent): Composed {
   return firstResult(origin, content);
 }
 
+const optout = (config: MailConfig, token: string) =>
+  new URL(`/api/v1/parent-followup/unsubscribe/${token}`, config.origin).href;
+
+/** How every optional mail ends: the postal address and the way out, one
+ * opt-out for all of them. */
+export const unsubscribeFooter = (
+  config: MailConfig,
+  token: string,
+): EmailBlock[] => [
+  // Commercial email: a valid postal address and a working opt-out
+  // (CAN-SPAM, 15 U.S.C. 7704(a)(3), (a)(5)(A)(ii)-(iii)).
+  { lines: ["Corpora Inc", config.postalAddress] },
+  {
+    link: { label: "Stop these emails", url: optout(config, token) },
+    lead: "You get these emails because you made an AMP account. Stop these emails:",
+  },
+];
+/** One-click unsubscribe (RFC 8058), required of bulk senders by Gmail's
+ * and Yahoo's sender requirements (February 2024). */
+export const unsubscribeHeaders = (config: MailConfig, token: string) => ({
+  "List-Unsubscribe": `<${optout(config, token)}>`,
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
+
 /** One automatic mail, both parts, with the support contact, the postal
  * address and a working one-click opt-out that stops all of them. */
 export function followupMail(
   config: MailConfig,
   input: { email: string; token: string; content: MailContent },
 ): FollowupMail {
-  const optout = new URL(
-    `/api/v1/parent-followup/unsubscribe/${input.token}`,
-    config.origin,
-  ).href;
   const {
     subject,
     preheader,
@@ -1324,13 +1344,7 @@ export function followupMail(
     body: blocks,
     footer: [
       `Questions? Reply, or write to ${SUPPORT_ADDRESS}.`,
-      // Commercial email: a valid postal address and a working opt-out
-      // (CAN-SPAM, 15 U.S.C. 7704(a)(3), (a)(5)(A)(ii)-(iii)).
-      { lines: ["Corpora Inc", config.postalAddress] },
-      {
-        link: { label: "Stop these emails", url: optout },
-        lead: "You get these emails because you made an AMP account. Stop these emails:",
-      },
+      ...unsubscribeFooter(config, input.token),
     ],
   });
   return {
@@ -1338,12 +1352,7 @@ export function followupMail(
     to: input.email,
     reply_to: SUPPORT_ADDRESS,
     ...email,
-    // One-click unsubscribe (RFC 8058), required of bulk senders by Gmail's
-    // and Yahoo's sender requirements (February 2024).
-    headers: {
-      "List-Unsubscribe": `<${optout}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    headers: unsubscribeHeaders(config, input.token),
   };
 }
 

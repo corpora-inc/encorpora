@@ -76,7 +76,6 @@ export function ComparisonPage({
         <p>{c.ampAngle}</p>
       </ResourceHero>
       <section className="resource-section" id="comparison">
-        <p className="eyebrow">The daily experience</p>
         <h2>What changes for the learner?</h2>
         <div
           className="comparison-scroll"
@@ -114,67 +113,34 @@ export function ComparisonPage({
       </section>
       <section className="resource-section split-story">
         <div>
-          <p className="eyebrow">A useful test</p>
           <h2>Think about the next week of math.</h2>
           <p className="scenario">{c.scenario}</p>
           <p>
-            AMP handles the continuing choice of practice. A learner can make
-            progress in a strong area, revisit a weaker foundation and retrieve
-            earlier mathematics in the same routine. Help sits beside the
-            question, so an explanation can immediately lead to another attempt.
-          </p>
-          <p>
-            <a href="/amp/how-it-works/">See how the practice routine works</a>.
+            <a href="/amp/how-it-works/">How AMP works</a> ·{" "}
+            <a href="/science/">The science</a>
           </p>
         </div>
         <ProductShot name="practice" />
       </section>
       <section className="resource-section comparison-reading">
-        <p className="eyebrow">A closer look</p>
-        <h2>Where AMP earns its place.</h2>
+        <h2>A closer look.</h2>
         {c.paragraphs.map((text, i) => (
           <p key={i}>{text}</p>
         ))}
       </section>
-      <section className="resource-section split-story">
-        <div>
-          <p className="eyebrow">Keep understanding available</p>
-          <h2>Mastery, review and discovery belong together.</h2>
-          <p>
-            A good explanation makes the mathematics visible. Independent
-            practice asks the learner to use it. Spaced returns help keep it
-            available, and mixed problems require choosing the method as well as
-            carrying it out.
-          </p>
-          <p>
-            AMP joins these ideas in a precise practice system. Separate working
-            levels let strengths grow while another strand gets attention. The
-            parent or tutor can spend more time discussing mathematics and less
-            time assembling the next assignment.
-          </p>
-          <p>
-            <a href="/science/">Read the science and implementation</a> ·{" "}
-            <a href="/philosophy/spiraling/">Spiraling and mastery</a> ·{" "}
-            <a href="/philosophy/guided-discovery/">Guided discovery</a>
-          </p>
-        </div>
-        <ProductShot name="progress" />
-      </section>
       <section className="resource-section feature-band">
-        <p className="eyebrow">A strong screen-and-paper routine</p>
-        <h2>Make the workbook fit the learner.</h2>
+        <h2>On paper.</h2>
         <p>{c.print}</p>
         <p>
-          In AMP, choose the learner or a simulated practice profile, the areas
-          and the length. Generate fresh problems, print the worked key, and
-          record paper results to inform future practice.
+          AMP makes infinite, personalized workbooks with a worked key.
+          Recorded paper results inform later practice.
         </p>
         <div className="actions">
           <a className="button" href="/workbooks/">
             Print a free workbook ↗
           </a>
           <a href="/personalized-workbooks/">
-            Explore unlimited personalized workbooks
+            Personalized workbooks
           </a>
         </div>
       </section>

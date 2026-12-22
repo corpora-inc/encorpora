@@ -1,3 +1,4 @@
+import { repayments } from "./money-scenes";
 import { chainFamily, dollars, dollarsShort, numberSurface } from "./chain-kit";
 import { defineAxis } from "./variation/axes";
 import type { TemplateMetadata } from "./contracts";
@@ -65,7 +66,7 @@ export const loanPayment = chainFamily({
       target,
     } = m;
     const decimal = rate / 100;
-    return numberSurface({
+    const exercise = numberSurface({
       prompt: `A loan starts at ${dollarsShort(start)} dollars. Each month, add ${rate}% interest to the unpaid balance, then pay ${dollarsShort(payment)} dollars. ${questions[target]}`,
       label: "Amount in dollars",
       answer: dollarsShort(m[target]),
@@ -87,5 +88,12 @@ export const loanPayment = chainFamily({
           : []),
       ],
     });
+    return {
+      ...exercise,
+      walkthrough: repayments([
+        [firstInterest, firstReduction, next],
+        [interest, principal, balance],
+      ]),
+    };
   },
 });

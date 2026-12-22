@@ -1,3 +1,5 @@
+import { spreadComparison, surveyMargins } from "./scene/sample-walkthroughs";
+import { circleReading } from "./trig-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
   assemble,
@@ -7,7 +9,11 @@ import {
 } from "./distribution-practice";
 import { scene, table, graph, f } from "./scene/author";
 import { dataGraph } from "./algebra-statistics-scenes";
-import { defineAxis, versionGatedAxes, type AxisValues } from "./variation/axes";
+import {
+  defineAxis,
+  versionGatedAxes,
+  type AxisValues,
+} from "./variation/axes";
 import { literalIsolate } from "./literal-radical-reciprocal";
 import { generateWithAxes } from "./variation/legacy";
 
@@ -243,13 +249,15 @@ export const satCompletionTemplates: readonly TemplateMetadata[] =
     skillId,
     description,
     version:
-      id === "rational-expression-operation" || id === "nonlinear-formula-isolate"
+      id === "rational-expression-operation" ||
+      id === "nonlinear-formula-isolate"
         ? 2
         : 1,
     ...(id === "exponential-time-scale"
       ? { hasNumericVariants: true as const }
       : {}),
-    ...(id === "rational-expression-operation" || id === "nonlinear-formula-isolate"
+    ...(id === "rational-expression-operation" ||
+    id === "nonlinear-formula-isolate"
       ? { reprintsFrom: 1 as const }
       : {}),
     gradeBand: "9–12",
@@ -298,9 +306,7 @@ export function rationalDivideModel(
   const top = squares
     ? fracOf(`x^{2}-${a * a}`, lin(b))
     : fracOf(lin(a), lin(b));
-  const bottom = squares
-    ? fracOf(lin(-a), lin(c))
-    : fracOf(lin(a), lin(c));
+  const bottom = squares ? fracOf(lin(-a), lin(c)) : fracOf(lin(a), lin(c));
   const answer = squares
     ? fracOf(`(${lin(a)})(${lin(c)})`, lin(b))
     : fracOf(lin(c), lin(b));
@@ -379,11 +385,7 @@ function closureExprs(op: "+" | "−" | "×" | "÷", k: number, s: number) {
             `\\frac{${k}}{x(x+${s})}`,
           ]
         : op === "×"
-          ? [
-              `\\frac{x+${s}}{${k}}`,
-              `\\frac{${k}}{x(x+${s})}`,
-              `x+${s}`,
-            ]
+          ? [`\\frac{x+${s}}{${k}}`, `\\frac{${k}}{x(x+${s})}`, `x+${s}`]
           : [
               `\\frac{x^{2}}{${k}(x+${s})}`,
               `\\frac{x+${s}}{${k}}`,
@@ -503,6 +505,7 @@ function draft(
         ? "The standard deviations are equal."
         : "Data set B has the larger standard deviation.";
     return {
+      walkthrough: spreadComparison(values, other),
       prompt: `Data set A is ${values.join(", ")}. Data set B is ${other.join(", ")}. Which statement compares their standard deviations? Standard deviation measures how far values typically lie from their mean.`,
       answer: "",
       hint: `Start with the middle value ${center} in data set A. Compare each set's distances from its own mean, rather than the size of the values.`,
@@ -539,6 +542,7 @@ function draft(
     const n = 100 * r(2, 8),
       factor = r(2, 4);
     return {
+      walkthrough: surveyMargins(n, factor),
       prompt: `Two surveys use independent simple random samples from the same large population, the same question and confidence level, and comparable sample proportions. Survey A samples ${n} people; survey B samples ${n * factor} people. Which statement is justified?`,
       answer: "",
       hint: `Survey A uses ${n} people. Compare that sample size with survey B while keeping the sampling method and confidence level fixed.`,
@@ -698,6 +702,7 @@ function draft(
     const answer = (negative ? "-" : "") + base;
     const other = base === "1/2" ? "\\sqrt{3}/2" : "1/2";
     return {
+      walkthrough: circleReading((degree * Math.PI) / 180),
       prompt: `On the unit circle centered at the origin, an angle of ${degree} degrees is measured counterclockwise from the positive $x$-axis. What is the ${sin ? "$y$" : "$x$"}-coordinate of its endpoint?`,
       answer: "",
       hint: `The angle ${degree} degrees has reference angle ${a} degrees. Use that acute triangle, then check the sign of the ${sin ? "$y$" : "$x$"}-coordinate in this quadrant.`,
@@ -992,8 +997,7 @@ function draft(
       mode = r(0, 1),
       radicalTex = (index: number, power: number) =>
         `\\sqrt${index === 2 ? "" : `[${index}]`}{${power === 1 ? "x" : `x^{${power}}`}}`,
-      expression =
-        mode === 0 ? radicalTex(n, m) : `1/${radicalTex(n, m)}`,
+      expression = mode === 0 ? radicalTex(n, m) : `1/${radicalTex(n, m)}`,
       exponent = rational(mode === 0 ? m : -m, n);
     if (axes.direction === "power-to-radical") {
       // The exponent is given; the equivalent radical may use a scaled index and power.
@@ -1123,7 +1127,11 @@ function draft(
           closureAt(op, k, s, n, 1),
           closureAt(op, k, s, n, 2),
         ];
-        if (values.some((v, i) => values.slice(i + 1).some((w) => sameFraction(v, w))))
+        if (
+          values.some((v, i) =>
+            values.slice(i + 1).some((w) => sameFraction(v, w)),
+          )
+        )
           continue;
         const exprs = closureExprs(op, k, s);
         if (new Set([exprs.simplified, ...exprs.wrong]).size !== 4) continue;
@@ -1146,10 +1154,15 @@ function draft(
             answer: "",
             hint: `Use ${n} and ${n + s} as the denominators. ${op === "×" || op === "÷" ? "Multiply by the reciprocal when you see division, and cancel a common factor." : "Add or subtract only after both fractions share the product of the denominators."}`,
             choices: choices(
-              [twinTex, ...exprs.wrong.map((_, i) => {
-                const v = closureAt(op, k, s, n, i as 0 | 1 | 2);
-                return v[0] === 0 ? `\\frac{0}{${n + (n + s)}}` : `\\frac{${v[0]}}{${v[1]}}`;
-              })].map((s) => math(s.startsWith("\\") ? s : s)),
+              [
+                twinTex,
+                ...exprs.wrong.map((_, i) => {
+                  const v = closureAt(op, k, s, n, i as 0 | 1 | 2);
+                  return v[0] === 0
+                    ? `\\frac{0}{${n + (n + s)}}`
+                    : `\\frac{${v[0]}}{${v[1]}}`;
+                }),
+              ].map((s) => math(s.startsWith("\\") ? s : s)),
               "Combine the fractions the way you would combine number fractions. Do not add the denominators.",
             ),
             explanation: [

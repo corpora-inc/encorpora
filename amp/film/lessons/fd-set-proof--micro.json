@@ -1,0 +1,1075 @@
+{
+  "id": "fd-set-proof--micro",
+  "title": "Prove a set identity",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "points": {
+          "G1": [
+            0,
+            0
+          ],
+          "G2": [
+            10,
+            0
+          ],
+          "G3": [
+            10,
+            6
+          ],
+          "G4": [
+            0,
+            6
+          ],
+          "CA": [
+            3.6,
+            3.0
+          ],
+          "CB": [
+            6.4,
+            3.0
+          ],
+          "LA": [
+            1.2,
+            5.2
+          ],
+          "LB": [
+            8.8,
+            5.2
+          ],
+          "L0": [
+            5,
+            1.175
+          ],
+          "L1": [
+            5.484,
+            1.681
+          ],
+          "L2": [
+            5.794,
+            2.308
+          ],
+          "L3": [
+            5.9,
+            3.0
+          ],
+          "L4": [
+            5.794,
+            3.692
+          ],
+          "L5": [
+            5.484,
+            4.319
+          ],
+          "L6": [
+            5,
+            4.825
+          ],
+          "L7": [
+            4.516,
+            4.319
+          ],
+          "L8": [
+            4.206,
+            3.692
+          ],
+          "L9": [
+            4.1,
+            3.0
+          ],
+          "L10": [
+            4.206,
+            2.308
+          ],
+          "L11": [
+            4.516,
+            1.681
+          ],
+          "K": [
+            0,
+            -0.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "fB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "L7",
+              "L8",
+              "L9",
+              "L10",
+              "L11"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "oA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "oB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A set identity says two descriptions pick out exactly the same members. Prove this one: the complement of *A* union *B* equals *A* complement intersect *B* complement.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "header",
+              "tex": "(A\\cup B)^c=A^c\\cap B^c",
+              "label": "Prove"
+            },
+            {
+              "do": "text",
+              "text": "Two descriptions, the same members.",
+              "at": "descriptions"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oA",
+                "oB"
+              ],
+              "at": "union",
+              "until": "equals"
+            },
+            {
+              "do": "highlight",
+              "target": "nA",
+              "at": "complement",
+              "nth": 2,
+              "until": "intersect"
+            },
+            {
+              "do": "highlight",
+              "target": "nB",
+              "at": "intersect"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The rectangle holds every member under discussion. The cup, union, means in *A*, in *B*, or in both. The cap, intersection, means in both. The small c, complement, means outside the set.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "ground",
+              "at": "rectangle",
+              "until": "cup"
+            },
+            {
+              "do": "clear",
+              "at": "cup"
+            },
+            {
+              "do": "text",
+              "text": "$\\cup$ union: in $A$, in $B$, or both",
+              "at": "cup"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oA",
+                "oB"
+              ],
+              "at": "union",
+              "until": "cap"
+            },
+            {
+              "do": "text",
+              "text": "$\\cap$ intersection: in both",
+              "at": "cap"
+            },
+            {
+              "do": "highlight",
+              "target": "lens",
+              "at": "intersection",
+              "until": "small"
+            },
+            {
+              "do": "text",
+              "text": "$A^c$ complement: outside $A$",
+              "at": "small"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "For any member *x*, let *P* mean *x* is in *A*, and *Q* mean *x* is in *B*. The little hooked bar means not, the wedge opening up means or, and the wedge pointing up, like a capital A, means and.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "let"
+            },
+            {
+              "do": "write",
+              "tex": "P:\\ x\\in A\\qquad Q:\\ x\\in B",
+              "fresh": true,
+              "at": "let"
+            },
+            {
+              "do": "highlight",
+              "target": "oA",
+              "at": "P",
+              "until": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": "oB",
+              "at": "Q",
+              "until": "little"
+            },
+            {
+              "do": "write",
+              "tex": "\\neg\\ \\text{not}",
+              "fresh": true,
+              "at": "hooked"
+            },
+            {
+              "do": "write",
+              "tex": "\\lor\\ \\text{or}",
+              "fresh": true,
+              "at": "opening"
+            },
+            {
+              "do": "write",
+              "tex": "\\land\\ \\text{and}",
+              "fresh": true,
+              "at": "pointing"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "p",
+            "cards": {
+              "c1": {
+                "tag": "1",
+                "text": "$\\neg(P \\land Q)$"
+              },
+              "c2": {
+                "tag": "2",
+                "text": "$x\\in A^c \\cup B^c$"
+              },
+              "c3": {
+                "tag": "3",
+                "text": "$x\\in A^c \\cap B^c$"
+              },
+              "c4": {
+                "tag": "4",
+                "text": "$\\neg(P \\lor Q)$"
+              },
+              "c5": {
+                "tag": "5",
+                "text": "$\\neg P \\lor \\neg Q$"
+              },
+              "c7": {
+                "tag": "7",
+                "text": "$\\neg P \\land \\neg Q$"
+              }
+            },
+            "slots": 3,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The problem gives six cards. Pick three in order. First, the left side in logic, with one not outside. Next, push the not inside. Last, back to sets.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(A\\cup B)^c=A^c\\cap B^c",
+              "label": "Prove"
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "six",
+              "until": "First"
+            },
+            {
+              "do": "text",
+              "text": "1. In logic, one not outside",
+              "at": "First"
+            },
+            {
+              "do": "text",
+              "text": "2. Push the not inside",
+              "at": "Next"
+            },
+            {
+              "do": "text",
+              "text": "3. Back to sets",
+              "at": "Last"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "G1": [
+            0,
+            0
+          ],
+          "G2": [
+            10,
+            0
+          ],
+          "G3": [
+            10,
+            6
+          ],
+          "G4": [
+            0,
+            6
+          ],
+          "CA": [
+            3.6,
+            3.0
+          ],
+          "CB": [
+            6.4,
+            3.0
+          ],
+          "LA": [
+            1.2,
+            5.2
+          ],
+          "LB": [
+            8.8,
+            5.2
+          ],
+          "L0": [
+            5,
+            1.175
+          ],
+          "L1": [
+            5.484,
+            1.681
+          ],
+          "L2": [
+            5.794,
+            2.308
+          ],
+          "L3": [
+            5.9,
+            3.0
+          ],
+          "L4": [
+            5.794,
+            3.692
+          ],
+          "L5": [
+            5.484,
+            4.319
+          ],
+          "L6": [
+            5,
+            4.825
+          ],
+          "L7": [
+            4.516,
+            4.319
+          ],
+          "L8": [
+            4.206,
+            3.692
+          ],
+          "L9": [
+            4.1,
+            3.0
+          ],
+          "L10": [
+            4.206,
+            2.308
+          ],
+          "L11": [
+            4.516,
+            1.681
+          ],
+          "K": [
+            0,
+            -0.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "fB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "L7",
+              "L8",
+              "L9",
+              "L10",
+              "L11"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "oA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "oB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Shade the left side: outside the union, the ground around both circles. This shading is the judge for every step.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(A\\cup B)^c=A^c\\cap B^c",
+              "label": "Prove"
+            },
+            {
+              "do": "write",
+              "tex": "x\\in(A\\cup B)^c",
+              "at": "left"
+            },
+            {
+              "do": "tint",
+              "target": "ground",
+              "fill": "accent-fill",
+              "at": "Shade"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "oA",
+                "oB"
+              ],
+              "at": "union",
+              "until": "ground"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "ink": "own",
+              "at": "ground",
+              "until": "judge"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "ink": "own",
+              "at": "step"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one, in logic: it is not true that *x* is in *A* or in *B*. The shading holds still.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{[4]}\\;\\neg(P\\lor Q)",
+              "fresh": true,
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "ink": "own",
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two: push the not inside. Many people try: not in *A*, or not in *B*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{[5]}\\;\\neg P\\lor\\neg Q\\ ?",
+              "fresh": true,
+              "id": "wrong",
+              "at": "try"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "But a member in *A* only is not in *B*, so this lets it in. The shading spills into both crescents: a different region.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "tint",
+              "target": "fA",
+              "fill": "warm-fill",
+              "at": "only"
+            },
+            {
+              "do": "tint",
+              "target": "fB",
+              "fill": "warm-fill",
+              "at": "this"
+            },
+            {
+              "do": "strike",
+              "target": "wrong",
+              "at": "different"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Think of a sign: no food or drink means no food and no drink. So, not in *A* and not in *B*. Only the ground outside both circles passes.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "fA",
+                "fB"
+              ],
+              "fill": "paper",
+              "at": "Think"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{[7]}\\;\\neg P\\land\\neg Q",
+              "note": "\\text{or}\\to\\text{and}",
+              "fresh": true,
+              "at": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "ink": "own",
+              "at": "passes"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step three, back to sets: outside *A* and outside *B* is *A* complement intersect *B* complement. The shading still holds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{[7]}\\;\\neg P\\land\\neg Q",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\text{[3]}\\;x\\in A^c\\cap B^c",
+              "fresh": true,
+              "at": "complement"
+            },
+            {
+              "do": "highlight",
+              "target": "ground",
+              "ink": "own",
+              "at": "holds"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Each step reads both ways for every *x*, so both sides pick out the same members.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x\\in(A\\cup B)^c\\Leftrightarrow\\text{[4]}\\,\\neg(P\\lor Q)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "\\Leftrightarrow\\text{[7]}\\,\\neg P\\land\\neg Q",
+              "fresh": true,
+              "at": "every"
+            },
+            {
+              "do": "write",
+              "tex": "\\Leftrightarrow\\text{[3]}\\,x\\in A^c\\cap B^c",
+              "fresh": true,
+              "at": "same"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The two sides are equal. Enter the cards in the order of the proof: four, seven, three.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "473",
+              "at": "Enter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "G1": [
+            0,
+            0
+          ],
+          "G2": [
+            10,
+            0
+          ],
+          "G3": [
+            10,
+            6
+          ],
+          "G4": [
+            0,
+            6
+          ],
+          "CA": [
+            3.6,
+            3.0
+          ],
+          "CB": [
+            6.4,
+            3.0
+          ],
+          "LA": [
+            1.2,
+            5.2
+          ],
+          "LB": [
+            8.8,
+            5.2
+          ],
+          "L0": [
+            5,
+            1.175
+          ],
+          "L1": [
+            5.484,
+            1.681
+          ],
+          "L2": [
+            5.794,
+            2.308
+          ],
+          "L3": [
+            5.9,
+            3.0
+          ],
+          "L4": [
+            5.794,
+            3.692
+          ],
+          "L5": [
+            5.484,
+            4.319
+          ],
+          "L6": [
+            5,
+            4.825
+          ],
+          "L7": [
+            4.516,
+            4.319
+          ],
+          "L8": [
+            4.206,
+            3.692
+          ],
+          "L9": [
+            4.1,
+            3.0
+          ],
+          "L10": [
+            4.206,
+            2.308
+          ],
+          "L11": [
+            4.516,
+            1.681
+          ],
+          "K": [
+            0,
+            -0.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "ground",
+            "poly": [
+              "G1",
+              "G2",
+              "G3",
+              "G4"
+            ],
+            "fill": "paper",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "fA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "fB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "lens",
+            "poly": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6",
+              "L7",
+              "L8",
+              "L9",
+              "L10",
+              "L11"
+            ],
+            "fill": "paper",
+            "ink": "paper",
+            "start": true
+          },
+          {
+            "id": "oA",
+            "circle": "CA",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "oB",
+            "circle": "CB",
+            "r": 2.3,
+            "fill": "none",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "nA",
+            "label": "A",
+            "at": "LA",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nB",
+            "label": "B",
+            "at": "LB",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the partner law, with union and intersection swapped; its cards have their own numbers. Shade the complement of *A* intersect *B*: everything outside the overlap.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "(A\\cap B)^c=A^c\\cup B^c",
+              "label": "Prove"
+            },
+            {
+              "do": "write",
+              "tex": "x\\in(A\\cap B)^c",
+              "at": "Shade"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "ground",
+                "fA",
+                "fB"
+              ],
+              "fill": "accent-fill",
+              "at": "Shade"
+            },
+            {
+              "do": "highlight",
+              "target": "lens",
+              "at": "overlap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step one: it is not true that *x* is in *A* and in *B*.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{[1]}\\;\\neg(P\\land Q)",
+              "fresh": true,
+              "at": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "lens",
+              "ink": "own",
+              "at": "and"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step two: to be outside the overlap, missing either circle is enough. Not in *A*, or not in *B*, and the shading holds.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{[2]}\\;\\neg P\\lor\\neg Q",
+              "note": "\\text{and}\\to\\text{or}",
+              "fresh": true,
+              "at": "Not"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "ground",
+                "fA",
+                "fB"
+              ],
+              "ink": "own",
+              "at": "holds"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Step three, back to sets: *A* complement union *B* complement. Enter one, two, nine.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{[9]}\\;x\\in A^c\\cup B^c",
+              "fresh": true,
+              "at": "union"
+            },
+            {
+              "do": "answer",
+              "tex": "129",
+              "at": "nine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In words: the complement of a union is the intersection of the complements, outside both. The complement of an intersection is the union of the complements, outside at least one.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "(A\\cup B)^c=A^c\\cap B^c",
+              "fresh": true
+            },
+            {
+              "do": "text",
+              "text": "Outside both circles",
+              "at": "both"
+            },
+            {
+              "do": "write",
+              "tex": "(A\\cap B)^c=A^c\\cup B^c",
+              "fresh": true,
+              "at": "intersection",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Outside at least one circle",
+              "at": "least"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

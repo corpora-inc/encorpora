@@ -165,6 +165,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_funding_invoice_reminders: "financial",
   amp_funding_requests: "financial",
   amp_funnel_aggregates: "none",
+  amp_public_arcade_counts: "none",
   amp_funnel_checkouts: "financial",
   amp_funnel_events: "none",
   amp_funnel_visitors: "none",
@@ -247,6 +248,9 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_game_sessions: "learner",
   amp_reward_policy_assignments: "learner-or-place",
   amp_reward_class_settings: "place",
+  // Which games a class's adults chose (migration 0195), for the class or
+  // for one child in it: the class's, as its other controls are.
+  amp_reward_game_choices: "place",
   // The time bank (migration 0189): a learner's sessions; the terms rows
   // hold only a policy and its values, nothing about a person.
   amp_reward_sessions: "learner",
@@ -272,6 +276,8 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_trial_events: "account",
   amp_trials: "account",
   amp_visitor_journeys: "account",
+  // The stop for AMP Weekly: about no one.
+  amp_weekly_holds: "none",
   amp_workbooks: "learner",
 };
 

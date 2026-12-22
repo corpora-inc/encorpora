@@ -7,7 +7,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { strandNames } from "../../BirthYearPrompt";
+import { strandNames } from "../../lib/curriculum-names";
 import { skillCatalogOptions, useLearningView } from "../../lib/learning-view";
 import { useSession } from "../../lib/session";
 import { Button, buttonClass } from "../../ui/Button";

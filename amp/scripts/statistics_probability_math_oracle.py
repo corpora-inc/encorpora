@@ -324,12 +324,10 @@ def solve_strategy(public):
 
         def good(label):
             t = clean(label)
-            s = re.fullmatch(r'(Buy the warranty|Skip the warranty): the expected repair cost without it is (\d+(?:\.\d+)?) dollars, compared with its price of (\d+) dollars\.', t)
+            s = re.fullmatch(r'(Either choice|Buy the warranty|Skip the warranty): the expected repair cost without it is (\d+(?:\.\d+)?) dollars, compared with its price of (\d+) dollars\.', t)
             if not s:
                 return False
             return s[1] == verdict and Fraction(s[2]) == ev and int(s[3]) == price
-        if verdict == 'Either choice':
-            return pick(options, lambda l: clean(l).startswith('Either choice') and f'{ev}' in clean(l), 'warranty tie')
         return pick(options, good, 'warranty')
     m = re.match(r'Four games are offered\. (.*) Which game has the greatest expected net gain per play \(prize chance times prize, minus the cost\)\?$', prompt)
     require(m is not None, 'Strategy prompt not recognised')
@@ -660,6 +658,11 @@ def self_test():
         build('model-residual-conclusion', resid,
               ['The prediction at x = 48 is reliable, because the residuals for x = 1 to 7 are small.', 'No prediction from any model can ever be made.',
                'The prediction at x = 48 is an extrapolation far beyond x = 1 to 7, so these residuals do not show it is reliable.', 'The prediction is reliable, because the model is a straight line.'], 2),
+        build('strategy-expected-value', 'A warranty costs 10 dollars. Without it, there is a probability of $\\frac{1}{20}$ that you pay a 200-dollar repair bill and otherwise pay nothing. Which statement is justified by comparing expected costs?',
+              ['Skip the warranty: the expected repair cost without it is 10 dollars, compared with its price of 10 dollars.',
+               'Either choice: the expected repair cost without it is 110 dollars, compared with its price of 10 dollars.',
+               'Either choice: the expected repair cost without it is 10 dollars, compared with its price of 10 dollars.',
+               'Buy the warranty: the expected repair cost without it is 10 dollars, compared with its price of 10 dollars.'], 2),
     ]
     rejected = 0
 

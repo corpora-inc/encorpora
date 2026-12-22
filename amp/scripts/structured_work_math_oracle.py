@@ -1955,7 +1955,7 @@ def _row_values(public):
         fa, ra, unit, fb, rb, v = F(m[2]), F(m[3]), m[4], F(m[5]), F(m[6]), m[7]
         require(labels[0] == f"Cost of plan A for {v} {unit}s, in dollars" and labels[1] == f"Cost of plan B for {v} {unit}s, in dollars",
                 "Unread cost rows")
-        im = (re.fullmatch(r"Inequality comparing plan A's cost with plan B's cost, true when plan A costs (more|less)", labels[2])
+        im = (re.fullmatch(r"Inequality comparing plan A's cost with plan B's cost(?:, not simplified yet)?, true when plan A costs (more|less)", labels[2])
               or re.fullmatch(r"Inequality that is true when plan A costs (more|less) than plan B", labels[2]))
         require(im, f"Unread row {labels[2]!r}")
         require(labels[3] == f"Number of {unit}s at which the plans cost the same", f"Unread row {labels[3]!r}")

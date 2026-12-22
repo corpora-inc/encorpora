@@ -31,7 +31,8 @@ import {
   PRACTICE_FROM,
   practiceReturn,
 } from "./paths";
-import { clockText, shownWords, spokenTime } from "./units";
+import { shownWords } from "./units";
+import { Countdown } from "./Countdown";
 import styles from "./Visit.module.css";
 
 const MS_PER_SECOND = 1000;
@@ -282,11 +283,19 @@ export function useMarketSession(
     carriedPractice(historyState) ??
     practiceReturn(previousEntry(historyState), learnerId);
 
+  // The place the server would not let this page into: a game its adults
+  // turned off (docs/rewards.md, "Adults choose the games").
+  const [refusedAt, setRefusedAt] = useState<string | null>(null);
   const tick = useMutation({
     mutationFn: (word: CheckInWord) => checkIn(session, learnerId, word),
-    onSuccess: (reply) => putSession(client, session, learnerId, reply),
-    onError: (error) => {
+    onSuccess: (reply) => {
+      setRefusedAt(null);
+      putSession(client, session, learnerId, reply);
+    },
+    onError: (error, word) => {
       console.error("A market check-in failed", error);
+      if (error instanceof AppError && error.code === "game-not-found")
+        setRefusedAt(word.activity);
       // Rewards turned off, or the market closed under the page: read the
       // state again, and the screen says so.
       if (error instanceof AppError && error.status === 409)
@@ -381,6 +390,8 @@ export function useMarketSession(
     /** Whether the state was read at all (the loader read it). */
     read: state.data !== undefined,
     open,
+    /** This game is off for the learner, and the visit is not in it. */
+    refused: refusedAt === activity,
     left,
     practice,
   };
@@ -645,29 +656,6 @@ export function TimeLeft({ view }: { view: MarketView }) {
   );
 }
 
-/** A calm countdown: fixed-width figures in a box sized for its longest
- * value, so it never moves what is beside it. A screen reader hears it as
- * a timer, labelled in words, not read aloud every second. */
-export function Countdown({
-  seconds,
-  label,
-}: {
-  seconds: number;
-  label: string;
-}) {
-  return (
-    <span className={styles.countdown}>
-      <span className={styles.countdownLabel}>{label}</span>
-      <span
-        className={styles.countdownTime}
-        role="timer"
-        aria-label={`${label}: ${spokenTime(seconds)}`}
-      >
-        {clockText(seconds)}
-      </span>
-    </span>
-  );
-}
 
 /** No session: open one, or what opens one. Each with a step that works. */
 function GateLine({

@@ -1,37 +1,6 @@
 import type { ReactNode } from "react";
 import { birthYears } from "./lib/birth-years";
 import { useTileListbox } from "./ui/tile-listbox";
-export const strandNames: Record<string, string> = {
-  number: "Numbers",
-  operations: "Operations",
-  fractions: "Fractions",
-  decimals: "Decimals",
-  ratio: "Ratio & percent",
-  algebra: "Algebra",
-  reasoning: "Reasoning",
-  functions: "Functions",
-  geometry: "Geometry",
-  trigonometry: "Trigonometry",
-  measurement: "Measurement",
-  data: "Data",
-  probability: "Probability",
-  modeling: "Word problems",
-};
-export const gradeOrder = [
-  "K",
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "6",
-  "7",
-  "8",
-  "algebra-1",
-  "geometry",
-  "algebra-2",
-  "precalculus",
-];
 
 type Props = {
   name: string;

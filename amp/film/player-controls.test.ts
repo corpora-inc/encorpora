@@ -1,5 +1,5 @@
 /**
- * The player's speed and full screen controls say what the film does.
+ * The player's speed, captions and full screen controls say what the film does.
  *
  * The speed a film shows is the speed it plays, from its first frame. The
  * chosen speed is kept between visits; a film mounted later (a reload, a
@@ -12,6 +12,10 @@
  *
  * The full screen button is an icon whose name and corners follow the real
  * state, however full screen was left (Esc, the browser's own exit).
+ *
+ * Captions are a switch: off until asked for, kept between films, and the
+ * words under the picture are the narration's words for the film's moment
+ * (WCAG 1.2.2), the same cues as the caption file.
  */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -20,12 +24,14 @@ import type { Browser, Page } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
 import { afterAll, beforeAll, expect, test } from "vitest";
 import { secureChromium } from "../browser-security.mjs";
+import { captionCues } from "./captions";
+import type { Timing } from "./schema";
 
 const lesson = readFileSync(
   fileURLToPath(new URL("./fixtures/frame/bar-chart-total.json", import.meta.url)),
 );
-const duration = (JSON.parse(lesson.toString()) as { timing: { duration: number } }).timing
-  .duration;
+const timing = (JSON.parse(lesson.toString()) as { timing: Timing }).timing;
+const duration = timing.duration;
 
 /** Silent 8 kHz mono PCM, as long as the film: narration the browser plays. */
 function silence(seconds: number) {
@@ -261,6 +267,93 @@ test("full screen is an icon whose name follows the real state", async () => {
       document.dispatchEvent(new Event("webkitfullscreenchange"));
     });
     expect((await state()).name).toBe("Full screen");
+    expect(errors).toEqual([]);
+  } finally {
+    await close();
+  }
+}, 120_000);
+
+test("captions are a kept switch, and show the narration's words for the moment", async () => {
+  const { page: tab, errors, close } = await page("1");
+  const mount = async (id: string) => {
+    await tab.evaluate((id) => {
+      const { mountFilmPlayer } = (window as unknown as { player: typeof import("./player") })
+        .player;
+      const host = document.createElement("div");
+      document.body.append(host);
+      (window as unknown as { dispose: () => void }).dispose = mountFilmPlayer(host, {
+        dataUrl: `/speed-test/${id}.json`,
+        audioUrl: `/speed-test/${id}.wav`,
+      });
+    }, id);
+    await tab.waitForFunction(() => {
+      const button = document.querySelector<HTMLButtonElement>(".live-toggle");
+      return !!button && !button.disabled;
+    });
+  };
+  // Narration a browser can seek in: the scrubber moves the film by its clock.
+  await tab.route("**/speed-test/captions*.wav", (route) => {
+    const range = /bytes=(\d+)-(\d*)/.exec(route.request().headers().range ?? "");
+    const from = range ? Number(range[1]) : 0;
+    const to = range?.[2] ? Number(range[2]) : narration.length - 1;
+    return route.fulfill({
+      status: range ? 206 : 200,
+      body: narration.subarray(from, to + 1),
+      headers: {
+        "accept-ranges": "bytes",
+        "content-type": "audio/wav",
+        ...(range ? { "content-range": `bytes ${from}-${to}/${narration.length}` } : {}),
+      },
+    });
+  });
+  /** Moves the film as the scrubber does, and reads the words under it. */
+  const wordsAt = async (seconds: number) => {
+    await tab.evaluate((seconds) => {
+      const scrub = document.querySelector<HTMLInputElement>(".live-scrub")!;
+      scrub.value = String(seconds);
+      scrub.dispatchEvent(new Event("input"));
+    }, seconds);
+    await tab.waitForFunction(
+      (seconds) =>
+        Math.abs(Number(document.querySelector<HTMLInputElement>(".live-scrub")!.value) - seconds) < 0.11,
+      seconds,
+    );
+    return tab.locator(".live-captions").textContent();
+  };
+  // Cues long enough that the scrubber's tenth of a second lands inside them.
+  const cues = captionCues(timing).filter((cue) => cue.end - cue.start > 1);
+  const middle = (cue: (typeof cues)[number]) => Math.round(5 * (cue.start + cue.end)) / 10;
+  expect(cues.length).toBeGreaterThan(2);
+  try {
+    await mount("captions");
+    const cc = tab.getByRole("button", { name: "Captions", exact: true });
+    const band = tab.locator(".live-captions");
+    const box = await cc.boundingBox();
+    expect(box && box.width >= 44 && box.height >= 44).toBe(true);
+    expect(await cc.getAttribute("aria-pressed")).toBe("false");
+    expect(await band.isVisible()).toBe(false);
+    await cc.click();
+    expect(await cc.getAttribute("aria-pressed")).toBe("true");
+    expect(await band.isVisible()).toBe(true);
+    expect(await wordsAt(middle(cues[1]!))).toBe(cues[1]!.text);
+    const picture = await tab.locator(".live-frame").boundingBox();
+    // Forward, then back: the words follow the film, and the picture holds still.
+    expect(await wordsAt(middle(cues.at(-1)!))).toBe(cues.at(-1)!.text);
+    expect(await wordsAt(middle(cues[0]!))).toBe(cues[0]!.text);
+    expect(await tab.locator(".live-frame").boundingBox()).toEqual(picture);
+    // The band is under the picture, over none of it.
+    const under = await band.boundingBox();
+    expect(under!.y).toBeGreaterThanOrEqual(picture!.y + picture!.height - 0.5);
+    // The next film opens with captions on; off is kept too.
+    await tab.evaluate(() => (window as unknown as { dispose: () => void }).dispose());
+    await mount("captions-next");
+    expect(await cc.getAttribute("aria-pressed")).toBe("true");
+    expect(await wordsAt(middle(cues[1]!))).toBe(cues[1]!.text);
+    await cc.click();
+    expect(await band.isVisible()).toBe(false);
+    await tab.evaluate(() => (window as unknown as { dispose: () => void }).dispose());
+    await mount("captions-off");
+    expect(await cc.getAttribute("aria-pressed")).toBe("false");
     expect(errors).toEqual([]);
   } finally {
     await close();

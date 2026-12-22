@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type ReactNode } from "react";
 import { useCurriculumDetails } from "./features/curriculum/CurriculumDetails";
-import { strandNames } from "./BirthYearPrompt";
+import { strandNames } from "./lib/curriculum-names";
 
 import {
   strandEstimate,

@@ -1,0 +1,371 @@
+{
+  "id": "aq-logistic--micro",
+  "title": "Growth with limited space",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-0.6, -3.0, 10.6, 7.8],
+        "points": {
+          "T0": [0, 0], "T1": [2, 0], "T2": [4, 0], "T3": [6, 0], "T4": [8, 0], "T5": [10, 0],
+          "U0": [0, 3], "U1": [2, 3], "U2": [4, 3], "U3": [6, 3], "U4": [8, 3], "U5": [10, 3],
+          "M1": [1, 1.5], "M2": [3, 1.5], "M3": [5, 1.5], "M4": [7, 1.5], "M5": [9, 1.5],
+          "K1": [1, 3], "K2": [6, 3],
+          "Q1": [1, 6.75], "Q2": [3, 6.75], "Q3": [5, 6.75], "Q4": [7, 6.75], "Q5": [9, 6.75], "Q0": [5, 7.35]
+        },
+        "parts": [
+          { "id": "g1", "grid": [6, 9], "at": "U0", "size": 0.3333333 },
+          { "id": "g2", "grid": [6, 9], "at": "U1", "size": 0.3333333 },
+          { "id": "g3", "grid": [6, 9], "at": "U2", "size": 0.3333333 },
+          { "id": "g4", "grid": [6, 9], "at": "U3", "size": 0.3333333 },
+          { "id": "g5", "grid": [6, 9], "at": "U4", "size": 0.3333333 },
+          { "id": "tray", "poly": ["T0", "T5", "U5", "U0"], "fill": "paper", "ink": "ink", "w": 3, "start": true },
+          { "id": "col", "poly": ["T0", "T1", "U1", "U0"], "fill": "accent-fill", "ink": "accent", "w": 3 },
+          { "id": "d1", "seg": ["T1", "U1"], "ink": "muted", "w": 2, "group": "divs" },
+          { "id": "d2", "seg": ["T2", "U2"], "ink": "muted", "w": 2, "group": "divs" },
+          { "id": "d3", "seg": ["T3", "U3"], "ink": "muted", "w": 2, "group": "divs" },
+          { "id": "d4", "seg": ["T4", "U4"], "ink": "muted", "w": 2, "group": "divs" },
+          { "id": "n1", "label": "180", "at": "M1", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n2", "label": "180", "at": "M2", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n3", "label": "180", "at": "M3", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n4", "label": "180", "at": "M4", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n5", "label": "180", "at": "M5", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "free", "dim": ["T1", "T5"], "side": "s", "tex": "720 \\text{ free}", "ink": "blue", "far": 1 },
+          { "id": "cap", "dim": ["T0", "T5"], "side": "s", "tex": "\\text{carrying capacity: } 900", "far": 4 },
+          { "id": "p1a", "counters": "g1", "n": 1, "from": 2, "shape": "square", "ink": "warm" },
+          { "id": "p1b", "counters": "g1", "n": 1, "from": 11, "shape": "square", "ink": "warm" },
+          { "id": "p1c", "counters": "g1", "n": 1, "from": 15, "shape": "square", "ink": "warm" },
+          { "id": "p1d", "counters": "g1", "n": 1, "from": 24, "shape": "square", "ink": "warm" },
+          { "id": "p1e", "counters": "g1", "n": 1, "from": 25, "shape": "square", "ink": "warm" },
+          { "id": "p1f", "counters": "g1", "n": 1, "from": 34, "shape": "square", "ink": "warm" },
+          { "id": "p1g", "counters": "g1", "n": 1, "from": 38, "shape": "square", "ink": "warm" },
+          { "id": "p1h", "counters": "g1", "n": 1, "from": 47, "shape": "square", "ink": "warm" },
+          { "id": "p1i", "counters": "g1", "n": 1, "from": 49, "shape": "square", "ink": "warm" },
+          { "id": "p2a", "counters": "g2", "n": 1, "from": 4, "shape": "square", "ink": "warm" },
+          { "id": "p2b", "counters": "g2", "n": 1, "from": 7, "shape": "square", "ink": "warm" },
+          { "id": "p2c", "counters": "g2", "n": 1, "from": 18, "shape": "square", "ink": "warm" },
+          { "id": "p2d", "counters": "g2", "n": 1, "from": 21, "shape": "square", "ink": "warm" },
+          { "id": "p2e", "counters": "g2", "n": 1, "from": 29, "shape": "square", "ink": "warm" },
+          { "id": "p2f", "counters": "g2", "n": 1, "from": 32, "shape": "square", "ink": "warm" },
+          { "id": "p2g", "counters": "g2", "n": 1, "from": 40, "shape": "square", "ink": "warm" },
+          { "id": "p2h", "counters": "g2", "n": 1, "from": 43, "shape": "square", "ink": "warm" },
+          { "id": "p2i", "counters": "g2", "n": 1, "from": 54, "shape": "square", "ink": "warm" },
+          { "id": "p3a", "counters": "g3", "n": 1, "from": 6, "shape": "square", "ink": "warm" },
+          { "id": "p3b", "counters": "g3", "n": 1, "from": 9, "shape": "square", "ink": "warm" },
+          { "id": "p3c", "counters": "g3", "n": 1, "from": 13, "shape": "square", "ink": "warm" },
+          { "id": "p3d", "counters": "g3", "n": 1, "from": 23, "shape": "square", "ink": "warm" },
+          { "id": "p3e", "counters": "g3", "n": 1, "from": 27, "shape": "square", "ink": "warm" },
+          { "id": "p3f", "counters": "g3", "n": 1, "from": 36, "shape": "square", "ink": "warm" },
+          { "id": "p3g", "counters": "g3", "n": 1, "from": 37, "shape": "square", "ink": "warm" },
+          { "id": "p3h", "counters": "g3", "n": 1, "from": 46, "shape": "square", "ink": "warm" },
+          { "id": "p3i", "counters": "g3", "n": 1, "from": 50, "shape": "square", "ink": "warm" },
+          { "id": "p4a", "counters": "g4", "n": 1, "from": 5, "shape": "square", "ink": "warm" },
+          { "id": "p4b", "counters": "g4", "n": 1, "from": 8, "shape": "square", "ink": "warm" },
+          { "id": "p4c", "counters": "g4", "n": 1, "from": 16, "shape": "square", "ink": "warm" },
+          { "id": "p4d", "counters": "g4", "n": 1, "from": 19, "shape": "square", "ink": "warm" },
+          { "id": "p4e", "counters": "g4", "n": 1, "from": 30, "shape": "square", "ink": "warm" },
+          { "id": "p4f", "counters": "g4", "n": 1, "from": 33, "shape": "square", "ink": "warm" },
+          { "id": "p4g", "counters": "g4", "n": 1, "from": 41, "shape": "square", "ink": "warm" },
+          { "id": "p4h", "counters": "g4", "n": 1, "from": 44, "shape": "square", "ink": "warm" },
+          { "id": "p4i", "counters": "g4", "n": 1, "from": 52, "shape": "square", "ink": "warm" },
+          { "id": "p5a", "counters": "g5", "n": 1, "from": 3, "shape": "square", "ink": "warm" },
+          { "id": "p5b", "counters": "g5", "n": 1, "from": 12, "shape": "square", "ink": "warm" },
+          { "id": "p5c", "counters": "g5", "n": 1, "from": 14, "shape": "square", "ink": "warm" },
+          { "id": "p5d", "counters": "g5", "n": 1, "from": 22, "shape": "square", "ink": "warm" },
+          { "id": "p5e", "counters": "g5", "n": 1, "from": 26, "shape": "square", "ink": "warm" },
+          { "id": "p5f", "counters": "g5", "n": 1, "from": 35, "shape": "square", "ink": "warm" },
+          { "id": "p5g", "counters": "g5", "n": 1, "from": 39, "shape": "square", "ink": "warm" },
+          { "id": "p5h", "counters": "g5", "n": 1, "from": 48, "shape": "square", "ink": "warm" },
+          { "id": "p5i", "counters": "g5", "n": 1, "from": 51, "shape": "square", "ink": "warm" },
+          { "id": "lost", "label": "\\text{no room}", "at": "K1", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "same", "label": "180 \\text{ stays}", "at": "K1", "dir": "n", "size": "l", "ink": "accent" },
+          { "id": "plus", "label": "+25\\%", "at": "K1", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "kept", "label": "36 \\text{ stay}", "at": "K2", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "q1", "label": "9", "at": "Q1", "dir": "c", "size": "m", "ink": "warm", "group": "nines" },
+          { "id": "q2", "label": "9", "at": "Q2", "dir": "c", "size": "m", "ink": "warm", "group": "nines" },
+          { "id": "q3", "label": "9", "at": "Q3", "dir": "c", "size": "m", "ink": "warm", "group": "nines" },
+          { "id": "q4", "label": "9", "at": "Q4", "dir": "c", "size": "m", "ink": "warm", "group": "nines" },
+          { "id": "q5", "label": "9", "at": "Q5", "dir": "c", "size": "m", "ink": "warm", "group": "nines" },
+          { "id": "edge", "label": "\\text{spread evenly over the tray}", "at": "Q0", "dir": "c", "size": "m", "ink": "muted" },
+          { "id": "pat", "label": "45 \\text{ new patches}", "at": "Q0", "dir": "c", "size": "m", "ink": "warm" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Growth that runs out of room: a colony covers one hundred eighty square centimeters of a tray that holds nine hundred. How many square centimeters does it add today?",
+          "do": [
+            { "do": "problem", "text": "A colony covers 180 cm² of a 900 cm² tray. Uncrowded, it would add 25% of its area today. Multiply that gain by the fraction still free. How many cm² are added today?" },
+            { "do": "slide", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i","p2a","p2b","p2c","p2d","p2e","p2f","p2g","p2h","p2i","p3a","p3b","p3c","p3d","p3e","p3f","p3g","p3h","p3i","p4a","p4b","p4c","p4d","p4e","p4f","p4g","p4h","p4i","p5a","p5b","p5c","p5d","p5e","p5f","p5g","p5h","p5i"], "by": [0, 3.3], "dur": 0.05 },
+            { "do": "show", "target": "col", "at": "colony" },
+            { "do": "highlight", "target": "tray", "at": "tray", "ink": "own", "until": "How" },
+            { "do": "show", "target": "cap", "at": "holds" },
+            { "do": "highlight", "target": "col", "at": "add", "ink": "own" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Nine hundred is the tray's carrying capacity: the most it can hold. Uncrowded, the colony would add twenty-five percent of its own area.",
+          "do": [
+            { "do": "highlight", "target": "cap", "at": "most", "until": "Uncrowded" },
+            { "do": "show", "target": "plus", "at": "twenty-five" },
+            { "do": "highlight", "target": "col", "at": "own", "ink": "own" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Space is running out, so we multiply that gain by the free fraction: free area over capacity. Why multiply?",
+          "do": [
+            { "do": "highlight", "target": "tray", "at": "fraction", "ink": "own", "until": "Why" },
+            { "do": "write", "tex": "\\text{free fraction} = \\frac{\\text{free area}}{\\text{capacity}}", "fresh": true, "at": "area" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut the tray into five equal strips of one hundred eighty. The colony fills one; the other four are open. So four fifths is free: zero point eight.",
+          "do": [
+            { "do": "draw", "target": "divs", "at": "Cut" },
+            { "do": "show", "target": "nums", "at": "strips" },
+            { "do": "highlight", "target": "col", "at": "fills", "ink": "own", "until": "other" },
+            { "do": "show", "target": "free", "at": "open" },
+            { "do": "write", "tex": "\\tfrac{900-180}{900} = \\tfrac{720}{900} = 0.8", "fresh": true, "at": "free" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Uncrowded, the gain is twenty-five percent of one hundred eighty: forty-five. Picture forty-five new patches, one square centimeter each.",
+          "do": [
+            { "do": "highlight", "target": "n1", "at": "percent", "until": "forty-five" },
+            { "do": "write", "tex": "0.25 \\times 180 = 45", "fresh": true, "at": "gain" },
+            { "do": "hide", "target": "plus", "at": "Picture" },
+            { "do": "show", "target": "pat", "at": "Picture" },
+            { "do": "show", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i","p2a","p2b","p2c","p2d","p2e","p2f","p2g","p2h","p2i","p3a","p3b","p3c","p3d","p3e","p3f","p3g","p3h","p3i","p4a","p4b","p4c","p4d","p4e","p4f","p4g","p4h","p4i","p5a","p5b","p5c","p5d","p5e","p5f","p5g","p5h","p5i"], "at": "Picture" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The model spreads them evenly: nine over each strip.",
+          "do": [
+            { "do": "hide", "target": "pat", "at": "evenly" },
+            { "do": "show", "target": "nines", "at": "nine" },
+            { "do": "highlight", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i"], "at": "nine", "ink": "own" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let them land. Nine land on the colony itself, where there is no room, so they fade.",
+          "do": [
+            { "do": "hide", "target": ["nines", "n1", "n2", "n3", "n4", "n5"], "at": "Let" },
+            { "do": "slide", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i","p2a","p2b","p2c","p2d","p2e","p2f","p2g","p2h","p2i","p3a","p3b","p3c","p3d","p3e","p3f","p3g","p3h","p3i","p4a","p4b","p4c","p4d","p4e","p4f","p4g","p4h","p4i","p5a","p5b","p5c","p5d","p5e","p5f","p5g","p5h","p5i"], "by": [0, -3.3], "at": "Let", "dur": 1.8 },
+            { "do": "highlight", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i"], "at": "colony", "ink": "own", "until": "fade" },
+            { "do": "show", "target": "lost", "at": "room" },
+            { "do": "hide", "target": ["p1a","p1b","p1c","p1d","p1e","p1f","p1g","p1h","p1i"], "at": "fade" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The other thirty-six land on open tray and stay: four out of every five. That is what times zero point eight means. The colony adds thirty-six square centimeters.",
+          "do": [
+            { "do": "show", "target": "kept", "at": "thirty-six" },
+            { "do": "highlight", "target": "free", "at": "four", "until": "That" },
+            { "do": "answer", "tex": "45 \\times 0.8 = 36 \\text{ cm}^2", "at": "times" },
+            { "do": "highlight", "target": "kept", "at": "adds" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The one hundred eighty already there did not shrink; only the new growth was thinned.",
+          "do": [
+            { "do": "hide", "target": "lost", "at": "already" },
+            { "do": "show", "target": "same", "at": "already" },
+            { "do": "highlight", "target": "col", "at": "already", "ink": "own", "until": "Only" },
+            { "do": "highlight", "target": "kept", "at": "thinned" }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-0.6, -3.0, 10.6, 6.6],
+        "points": {
+          "T0": [0, 0], "T1": [2, 0], "T2": [4, 0], "T3": [6, 0], "T4": [8, 0], "T5": [10, 0],
+          "U0": [0, 3], "U1": [2, 3], "U2": [4, 3], "U3": [6, 3], "U4": [8, 3], "U5": [10, 3],
+          "M1": [1, 1.5], "M2": [3, 1.5], "M3": [5, 1.5], "M4": [7, 1.5], "M5": [9, 1.5],
+          "C8": [4, 1.5],
+          "a1": [0, 3.6], "b1": [2, 3.6], "c1": [2, 6.0], "e1": [0, 6.0], "h1": [1, 4.8],
+          "a2": [2, 3.6], "b2": [4, 3.6], "c2": [4, 6.0], "e2": [2, 6.0], "h2": [3, 4.8],
+          "a3": [4, 3.6], "b3": [6, 3.6], "c3": [6, 6.0], "e3": [4, 6.0], "h3": [5, 4.8],
+          "a4": [6, 3.6], "b4": [8, 3.6], "c4": [8, 6.0], "e4": [6, 6.0], "h4": [7, 4.8],
+          "a5": [8, 3.6], "b5": [10, 3.6], "c5": [10, 6.0], "e5": [8, 6.0], "h5": [9, 4.8]
+        },
+        "parts": [
+          { "id": "tray", "poly": ["T0", "T5", "U5", "U0"], "fill": "paper", "ink": "ink", "w": 3, "start": true },
+          { "id": "col", "poly": ["T0", "T4", "U4", "U0"], "fill": "accent-fill", "ink": "accent", "w": 3 },
+          { "id": "d1", "seg": ["T1", "U1"], "ink": "muted", "w": 2, "start": true },
+          { "id": "d2", "seg": ["T2", "U2"], "ink": "muted", "w": 2, "start": true },
+          { "id": "d3", "seg": ["T3", "U3"], "ink": "muted", "w": 2, "start": true },
+          { "id": "d4", "seg": ["T4", "U4"], "ink": "muted", "w": 2, "start": true },
+          { "id": "n1", "label": "200", "at": "M1", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n2", "label": "200", "at": "M2", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n3", "label": "200", "at": "M3", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n4", "label": "200", "at": "M4", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "n5", "label": "200", "at": "M5", "dir": "c", "size": "m", "halo": true, "group": "nums" },
+          { "id": "free", "dim": ["T4", "T5"], "side": "s", "tex": "200 \\text{ free}", "ink": "blue", "far": 1 },
+          { "id": "c800", "label": "800", "at": "C8", "dir": "c", "size": "l", "halo": true },
+          { "id": "left", "label": "40 \\text{ still free}", "at": "U5", "dir": "nw", "size": "m", "ink": "blue" },
+          { "id": "cap", "dim": ["T0", "T5"], "side": "s", "tex": "\\text{carrying capacity: } 1000", "far": 4 },
+          { "id": "sh1", "poly": ["a1", "b1", "c1", "e1"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "shares" },
+          { "id": "sh2", "poly": ["a2", "b2", "c2", "e2"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "shares" },
+          { "id": "sh3", "poly": ["a3", "b3", "c3", "e3"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "shares" },
+          { "id": "sh4", "poly": ["a4", "b4", "c4", "e4"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "shares" },
+          { "id": "sh5", "poly": ["a5", "b5", "c5", "e5"], "fill": "warm-fill", "ink": "warm", "w": 3, "group": "shares" },
+          { "id": "plus", "label": "+100\\%", "at": "U2", "dir": "n", "size": "l", "ink": "warm" },
+          { "id": "l1", "label": "160", "at": "h1", "dir": "c", "size": "l", "halo": true, "flies": true, "group": "shares" },
+          { "id": "l2", "label": "160", "at": "h2", "dir": "c", "size": "l", "halo": true, "flies": true, "group": "shares" },
+          { "id": "l3", "label": "160", "at": "h3", "dir": "c", "size": "l", "halo": true, "flies": true, "group": "shares" },
+          { "id": "l4", "label": "160", "at": "h4", "dir": "c", "size": "l", "halo": true, "flies": true, "group": "shares" },
+          { "id": "l5", "label": "160", "at": "h5", "dir": "c", "size": "l", "halo": true, "flies": true, "group": "shares" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now a nearly full tray: eight hundred of one thousand square centimeters covered. Uncrowded, it would add one hundred percent of its area. This time we want the total after today, not just the gain.",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "A colony covers 800 cm² of a 1000 cm² tray. Uncrowded, it would add 100% of its area. How many cm² will it cover after today?" },
+            { "do": "show", "target": "col", "at": "eight" },
+            { "do": "show", "target": "cap", "at": "thousand" },
+            { "do": "show", "target": "plus", "at": "hundred", "nth": 2 },
+            { "do": "highlight", "target": "col", "at": "area", "ink": "own" },
+            { "do": "highlight", "target": "tray", "at": "after", "ink": "own" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Five strips of two hundred. Only one is open, so the free fraction is one fifth: zero point two.",
+          "do": [
+            { "do": "show", "target": "nums", "at": "strips" },
+            { "do": "show", "target": "free", "at": "open" },
+            { "do": "write", "tex": "\\tfrac{1000-800}{1000} = 0.2", "at": "fraction" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The uncrowded gain is all eight hundred: five equal shares of one hundred sixty, one over each strip, each four fifths of a strip.",
+          "do": [
+            { "do": "write", "tex": "1 \\times 800 = 800","fresh": true, "at": "gain" },
+            { "do": "hide", "target": ["nums", "plus"], "at": "five" },
+            { "do": "show", "target": "shares", "at": "five" },
+            { "do": "highlight", "target": "sh1", "at": "four", "ink": "own" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Let them land. Four shares hit covered space and fade. Only one finds room: one hundred sixty.",
+          "do": [
+            { "do": "slide", "target": "shares", "by": [0, -3.6], "at": "land", "dur": 1.6 },
+            { "do": "hide", "target": ["sh1", "sh2", "sh3", "sh4", "l1", "l2", "l3", "l4"], "at": "fade" },
+            { "do": "highlight", "target": "sh5", "at": "Only", "ink": "own" },
+            { "do": "write", "tex": "800 \\times 0.2 = 160","fresh": true, "at": "Only" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the eight hundred and add: after today it covers nine hundred sixty square centimeters, under the capacity.",
+          "do": [
+            { "do": "hide", "target": ["d1", "d2", "d3", "free"], "at": "Keep" },
+            { "do": "show", "target": "c800", "at": "Keep" },
+            { "do": "answer", "tex": "800 + 160 = 960 \\text{ cm}^2", "at": "covers" },
+            { "do": "show", "target": "left", "at": "under" },
+            { "do": "highlight", "target": "cap", "at": "under" }
+          ],
+          "pause": 1.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": { "O": [0, 0] },
+        "parts": [
+          { "id": "t", "tape": "O", "w": 14, "upright": true, "totals": true, "start": true, "rows": [
+            { "id": "start", "name": "start", "pieces": [{ "id": "all", "n": 800 }] },
+            { "id": "right", "name": "right", "pieces": [{ "id": "old", "n": 800 }, { "id": "gain", "n": 160, "name": "gain", "ink": "warm" }] },
+            { "id": "trap", "name": "trap", "pieces": [] }],
+            "limits": [{ "id": "cap", "n": 1000, "name": "capacity", "ink": "violet", "start": true, "rows": ["trap"] }] }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One trap: adding the whole uncrowded gain first: sixteen hundred, past the capacity.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "A trap: thinning the new total instead of the gain." },
+            { "do": "copy", "target": "t.start", "to": "t.trap", "at": "adding" },
+            { "do": "grow", "target": "t.trap", "by": 800, "as": "gain", "name": "gain", "at": "gain" },
+            { "do": "highlight", "target": "t.cap", "at": "past" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keeping one fifth of that total leaves three hundred twenty, below where it started. A colony that shrank while it grew.",
+          "do": [
+            { "do": "write", "tex": "(800 + 800) \\times 0.2 = 320", "fresh": true, "id": "trap", "at": "Keeping" },
+            { "do": "grow", "target": "t.trap", "times": 0.2, "at": "Keeping" },
+            { "do": "highlight", "target": "t.start", "at": "started" },
+            { "do": "strike", "target": "trap", "at": "shrank" },
+            { "do": "highlight", "target": "t.right", "at": "grew" }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Every time: find the gain as if there were no crowding, keep only the share that lands on free space, then add it to what was there.",
+          "do": [
+            { "do": "clear" },
+            { "do": "text", "text": "1. Find the gain as if there were no crowding.", "at": "find" },
+            { "do": "text", "text": "2. Keep only the share that lands on free space: multiply by the free fraction.", "at": "keep" },
+            { "do": "text", "text": "3. Add it to what was already there.", "at": "add" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "In one line, this is the logistic model: the new area is *N* plus *r* *N* times one minus *N* over *K*.",
+          "do": [
+            { "do": "text", "text": "$N$: area now, $r$: uncrowded rate, $K$: capacity", "tone": "muted", "at": "plus" },
+            { "do": "write", "tex": "N_{\\text{new}} = N + rN\\left(1-\\tfrac{N}{K}\\right)", "fresh": true, "id": "rule", "at": "new" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "For the full tray it gives nine hundred sixty again.",
+          "do": [
+            { "do": "write", "tex": "800 + 1\\cdot 800\\left(1-\\tfrac{800}{1000}\\right) = 960", "fresh": true, "at": "gives" }
+          ],
+          "pause": 2.2
+        }
+      ]
+    }
+  ]
+}

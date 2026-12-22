@@ -123,5 +123,5 @@ tail -f /tmp/audio-trace.txt
   reader to pick them up (gentle: exit→relaunch once, don't loop).
 - **Native (Swift/Rust plugin) edits** need a device build
   (`npm run tauri ios dev` / `ios:redeploy`) — **single-owner, coordinate**
-  (see `corpan/DEV_LOOP.md` and memory `feedback_no_ios_builds.md`). After it
+  (see `corpan/DEV_LOOP.md`). After it
   relaunches, restart `cdpd`.

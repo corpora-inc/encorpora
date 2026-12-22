@@ -1,3 +1,10 @@
+import {
+  complexCircle,
+  complexMidpoint,
+  circleReading,
+  displacement,
+  conic,
+} from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
@@ -5,7 +12,7 @@ import { clauseFamily } from "./clause-family";
 import { assemble, random, type Random } from "./distribution-practice";
 import { graph, scene as composeScene } from "./scene/author";
 import type { Element, Scene } from "./scene/spec";
-import { generatingVersion } from "./variation/axes";
+import { generatingVersion, walkthroughSince } from "./variation/axes";
 
 /**
  * Complex plane, polar coordinates, parametric motion and conics. Each template
@@ -262,6 +269,7 @@ const rect = (r: number, deg: number) => {
 // ---------------------------------------------------------------- case model
 type Wrong = [label: string, feedback: string];
 type Spec = {
+  walkthrough?: Scene;
   variant: number;
   prompt: string;
   hint: string;
@@ -293,6 +301,7 @@ function finish(
     );
   const problem = assemble(template, seed, r, {
     prompt: spec.prompt,
+    walkthrough: spec.walkthrough,
     answer: "",
     hint: spec.hint,
     explanation: spec.explanation,
@@ -831,6 +840,7 @@ function wideMidpoint(r: Random): Spec {
     const my = avgTerm(sy);
     return {
       variant: 2,
+      walkthrough: complexMidpoint(a, b, c, d),
       prompt: `Find the midpoint of the segment joining $z=${cxInt(a, b)}$ and $w=${cxInt(c, d)}$ in the complex plane, written as a complex number.`,
       hint: `The midpoint of $z=${cxInt(a, b)}$ and $w=${cxInt(c, d)}$ is the average of the two numbers. Average the real parts, then average the imaginary parts.`,
       explanation: [
@@ -879,6 +889,7 @@ function distanceCase(r: Random, wide = false): Spec {
     const n = dx * dx + dy * dy;
     return {
       variant,
+      walkthrough: displacement(a, b, dx, dy),
       prompt: `Let $z=${lab(a, b)}$ and $w=${lab(c, d)}$. The distance between them in the complex plane is $|z-w|$. Find it in simplest exact form.`,
       hint: `Subtract first: find $z-w$ for $z=${lab(a, b)}$ and $w=${lab(c, d)}$ by subtracting real parts and subtracting imaginary parts. Then find the modulus of that difference.`,
       explanation: [
@@ -926,6 +937,7 @@ function distanceCase(r: Random, wide = false): Spec {
     const my = (b + d) / 2;
     return {
       variant,
+      walkthrough: complexMidpoint(a, b, c, d),
       prompt: `Find the midpoint of the segment joining $z=${lab(a, b)}$ and $w=${lab(c, d)}$ in the complex plane, written as a complex number.`,
       hint: `The midpoint of $z=${lab(a, b)}$ and $w=${lab(c, d)}$ is the average of the two numbers. Average the real parts, then average the imaginary parts.`,
       explanation: [
@@ -973,6 +985,7 @@ function distanceCase(r: Random, wide = false): Spec {
     const d = 2 * my - b;
     return {
       variant,
+      walkthrough: complexMidpoint(a, b, c, d),
       prompt: `The midpoint of the segment joining $z=${lab(a, b)}$ and $w$ is $m=${lab(mx, my)}$. Find $w$.`,
       hint: `The midpoint is the average, $m=\\frac{z+w}{2}$, and here $m=${lab(mx, my)}$. Multiply both sides by 2 to see what $z+w$ equals.`,
       explanation: [
@@ -1021,6 +1034,7 @@ function distanceCase(r: Random, wide = false): Spec {
     `Center ${M(lab(re, im))}, radius ${M(rad)}`;
   return {
     variant: 4,
+    walkthrough: complexCircle(cr, ci, radius),
     prompt: `The complex numbers $z$ with $${form}$ form a circle in the complex plane. Which gives its center and radius?`,
     hint: `$|z-w|$ is the distance from $z$ to $w$. Write the left side of $${form}$ as a distance $|z-w|$ for some $w$; that $w$ is the center.`,
     explanation: [
@@ -1485,6 +1499,7 @@ function polarCase(r: Random): Spec {
     const ptT = (x: Term, y: Term) => M(pt(x, y));
     return {
       variant,
+      walkthrough: circleReading((deg * Math.PI) / 180, { radius: s * R }),
       prompt: `Convert the polar point $${pol(s * R, deg)}$ to Cartesian coordinates $(x,y)$. Use exact values.`,
       hint: `Use $x=r\\cos\\theta$ and $y=r\\sin\\theta$ with $r=${s * R}$ and $\\theta=${piTex(deg)}$. ${neg ? "Keep the negative sign of $r$ with both coordinates." : "Find the cosine and sine values first."}`,
       explanation: [
@@ -1536,6 +1551,7 @@ function polarCase(r: Random): Spec {
     const rho = d <= 90 ? d : d <= 180 ? 180 - d : d <= 270 ? d - 180 : 360 - d;
     return {
       variant,
+      walkthrough: circleReading((deg * Math.PI) / 180, { radius: R }),
       prompt: `Write the Cartesian point $${pt(p.x, p.y)}$ in polar coordinates $(r,\\theta)$ with $r>0$ and $0\\le\\theta<2\\pi$.`,
       hint: `Find the distance $r=\\sqrt{x^2+y^2}$ for $x=${signed(p.x)}$ and $y=${signed(p.y)}$. Then pick the angle whose cosine is $x/r$ and whose sine is $y/r$; check the quadrant from the signs.`,
       explanation: [
@@ -1584,6 +1600,7 @@ function polarCase(r: Random): Spec {
     const same = turn ? M(pol(-R, mod360(deg + 180))) : M(pol(R, deg + 360));
     return {
       variant,
+      walkthrough: circleReading((deg * Math.PI) / 180, { radius: R }),
       prompt: `The polar point $${pol(R, deg)}$ can be named in more than one way. Which pair names the same point?`,
       hint: `For $${pol(R, deg)}$, adding $2\\pi$ to the angle turns a full circle and returns to the same direction. A negative $r$ means moving the opposite way along the angle, which is the same as turning by $\\pi$.`,
       explanation: [
@@ -1616,6 +1633,7 @@ function polarCase(r: Random): Spec {
   const q = mod360(deg + 180);
   return {
     variant: 3,
+    walkthrough: circleReading((deg * Math.PI) / 180, { radius: -R }),
     prompt: `The polar point $${pol(-R, deg)}$ has a negative $r$. Which pair with $r>0$ names the same point?`,
     hint: `A negative $r$ means moving $${R}$ units in the direction opposite to $\\theta$. Which angle points in that opposite direction?`,
     explanation: [
@@ -1663,6 +1681,7 @@ function parametricCase(r: Random): Spec {
     const Y = y0 + b * t0;
     return {
       variant,
+      walkthrough: displacement(x0, y0, a * t0, b * t0),
       prompt: `A drone's position, in meters, at time $t$ seconds is $x(t)=${constFirst(x0, a, "t")}$, $y(t)=${constFirst(y0, b, "t")}$. Where is the drone at $t=${t0}$ s?`,
       hint: `Substitute $t=${t0}$ into $x(t)$ and into $y(t)$ separately. Each gives one coordinate.`,
       explanation: [
@@ -1711,6 +1730,7 @@ function parametricCase(r: Random): Spec {
     };
     return {
       variant,
+      walkthrough: displacement(x0, y0, a, b),
       prompt: `A drone's position, in meters, is $x(t)=${constFirst(x0, a, "t")}$, $y(t)=${constFirst(y0, b, "t")}$. Eliminate $t$ to write the path as $y$ in terms of $x$.`,
       hint: `Solve $x(t)=${constFirst(x0, a, "t")}$ for $t$ in terms of $x$, then substitute that expression into $y(t)$.`,
       explanation: [
@@ -1759,6 +1779,7 @@ function parametricCase(r: Random): Spec {
     const unit = (t: string) => M(`${t}\\text{ m/s}`);
     return {
       variant,
+      walkthrough: displacement(x0, y0, sa, sb),
       prompt: `A drone's position, in meters, is $x(t)=${constFirst(x0, sa, "t")}$, $y(t)=${constFirst(y0, sb, "t")}$ with $t$ in seconds. What is its constant speed, in simplest exact form?`,
       hint: `Each second, $x$ changes by ${Math.abs(sa)} meters and $y$ changes by ${Math.abs(sb)} meters. The speed is the length of that one-second step.`,
       explanation: [
@@ -1793,6 +1814,7 @@ function parametricCase(r: Random): Spec {
     const target = c0 + c1 * t0;
     return {
       variant,
+      walkthrough: displacement(x0, y0, a * t0, b * t0),
       prompt: `A drone's position, in meters, is $x(t)=${constFirst(x0, a, "t")}$, $y(t)=${constFirst(y0, b, "t")}$ with $t$ in seconds. At what time is its $${name}$-coordinate ${target}?`,
       hint: `Set $${name}(t)=${target}$ and solve the equation for $t$. Only the $${name}$-equation matters here.`,
       explanation: [
@@ -1846,6 +1868,7 @@ function parametricCase(r: Random): Spec {
     ({ right: "left", left: "right", up: "down", down: "up" })[w]!;
   return {
     variant: 4,
+    walkthrough: displacement(x0, y0, a, b),
     prompt: `A drone's position, in meters, is $x(t)=${constFirst(x0, a, "t")}$, $y(t)=${constFirst(y0, b, "t")}$, with $x$ increasing to the right and $y$ increasing upward. Which statement describes its motion?`,
     hint: `In $x(t)=${constFirst(x0, a, "t")}$ and $y(t)=${constFirst(y0, b, "t")}$, the coefficient of $t$ in $x(t)$ is the change in $x$ each second, and the same for $y(t)$. Compare their signs for direction and their sizes for which is faster.`,
     explanation: [
@@ -1938,9 +1961,11 @@ function conicCase(r: Random): Spec {
     ] as const);
     const [h, k] = hk();
     let eq: string;
+    let diagram: Scene;
     let reason: string;
     if (kind === "circle") {
       const rr = pick(r, [4, 9, 16, 25] as const);
+      diagram = conic(h, k, Math.sqrt(rr), Math.sqrt(rr), "ellipse");
       eq =
         r(0, 1) === 0
           ? `${sq("x", h)}+${sq("y", k)}=${rr}`
@@ -1956,6 +1981,7 @@ function conicCase(r: Random): Spec {
         [9, 25],
         [16, 4],
       ] as const);
+      diagram = conic(h, k, Math.sqrt(A), Math.sqrt(B), "ellipse");
       eq = `${frac2(sq("x", h), A)}+${frac2(sq("y", k), B)}=1`;
       reason =
         "Both variables are squared and added, with different denominators, so the graph is an ellipse.";
@@ -1966,23 +1992,28 @@ function conicCase(r: Random): Spec {
         [4, 4],
         [9, 16],
       ] as const);
-      eq =
-        r(0, 1) === 0
-          ? `${frac2(sq("x", h), A)}-${frac2(sq("y", k), B)}=1`
-          : `${frac2(sq("y", k), B)}-${frac2(sq("x", h), A)}=1`;
+      const horizontal = r(0, 1) === 0;
+      diagram = horizontal
+        ? conic(h, k, Math.sqrt(A), Math.sqrt(B), "hyperbola")
+        : conic(h, k, Math.sqrt(B), Math.sqrt(A), "hyperbola", true);
+      eq = horizontal
+        ? `${frac2(sq("x", h), A)}-${frac2(sq("y", k), B)}=1`
+        : `${frac2(sq("y", k), B)}-${frac2(sq("x", h), A)}=1`;
       reason =
         "Both variables are squared and one term is subtracted, so the graph is a hyperbola.";
     } else {
       const c = pick(r, [4, 8, -4, -8, 12, -12] as const);
-      eq =
-        r(0, 1) === 0
-          ? `${sq("x", h)}=${c}(${shift("y", k)})`
-          : `${sq("y", k)}=${c}(${shift("x", h)})`;
+      const horizontal = r(0, 1) === 0;
+      diagram = conic(h, k, c, 0, "parabola", horizontal);
+      eq = horizontal
+        ? `${sq("x", h)}=${c}(${shift("y", k)})`
+        : `${sq("y", k)}=${c}(${shift("x", h)})`;
       reason =
         "Only one variable is squared and the other appears to the first power, so the graph is a parabola.";
     }
     return {
       variant,
+      walkthrough: diagram,
       prompt: `What kind of conic section is the graph of $${eq}$?`,
       hint: `Check which variables are squared in $${eq}$. If both are, look at the sign between the squared terms and whether their denominators or coefficients are equal.`,
       explanation: [
@@ -2009,6 +2040,7 @@ function conicCase(r: Random): Spec {
     if (variant === 1) {
       return {
         variant,
+        walkthrough: conic(h, k, a, b, "ellipse"),
         prompt: `Find the center of the ellipse $${eq}$.`,
         hint: `The center is the point that makes both squared expressions zero. Which $x$ makes $${shift("x", h)}$ equal 0, and which $y$ makes $${shift("y", k)}$ equal 0?`,
         explanation: [
@@ -2047,6 +2079,7 @@ function conicCase(r: Random): Spec {
     const S = wide ? b : a;
     return {
       variant,
+      walkthrough: conic(h, k, a, b, "ellipse"),
       prompt: `The ellipse $${eq}$ has a longer axis. Which points are the ends of its longer axis?`,
       hint: `In $${eq}$, compare the denominators under $(x...)^2$ and $(y...)^2$. The longer axis lies along the variable with the larger denominator, and its ends are the square root of that denominator away from the center.`,
       explanation: [
@@ -2089,6 +2122,7 @@ function conicCase(r: Random): Spec {
     const wrongR = h * h + k * k + F;
     return {
       variant,
+      walkthrough: conic(h, k, Math.sqrt(r2), Math.sqrt(r2), "ellipse"),
       prompt: `Complete the square to find the center and radius of the circle $${gen}$.`,
       hint: `Group the $x$ terms and the $y$ terms of $${gen}$, move ${F === 0 ? "nothing" : "the constant term"} to the right side, and add the square of half the $x$ coefficient and the square of half the $y$ coefficient to both sides.`,
       explanation: [
@@ -2145,6 +2179,7 @@ function conicCase(r: Random): Spec {
   const gen = `${coef(A, "x^2", true)}${coef(B, "y^2", false)}${coef(D, "x", false)}${coef(E, "y", false)}${F === 0 ? "" : `${F < 0 ? "-" : "+"}${Math.abs(F)}`}=0`;
   return {
     variant: 4,
+    walkthrough: conic(h, k, Math.sqrt(K / A), Math.sqrt(K / B), "ellipse"),
     prompt: `The graph of $${gen}$ is an ellipse. Complete the square in $x$ and in $y$ to find its center.`,
     hint: `Group the $x$ terms and factor out ${A === 1 ? "the coefficient 1" : `${A}`}, then do the same for the $y$ terms with ${B}. Complete each square inside its own parentheses.`,
     explanation: [
@@ -2406,7 +2441,10 @@ const legacyClause = (since: number) => {
   const version = generatingVersion();
   return version != null && version < since;
 };
-function stampClause(built: ComplexConicsCase, family: string): ComplexConicsCase {
+function stampClause(
+  built: ComplexConicsCase,
+  family: string,
+): ComplexConicsCase {
   return {
     ...built,
     problem: {
@@ -2653,31 +2691,65 @@ function axisPoint(axis: AxisKind, radius: number) {
 }
 function polarWrongs(axis: AxisKind, radius: number): Wrong[] {
   const at = (value: number, deg: number) => M(polarTex(value, deg));
-  const neg = (deg: number) => M(`-${radius}(\\cos ${piTex(deg)}+i\\sin ${piTex(deg)})`);
+  const neg = (deg: number) =>
+    M(`-${radius}(\\cos ${piTex(deg)}+i\\sin ${piTex(deg)})`);
   const withI = (deg: number) =>
     M(`${radius}i(\\cos ${piTex(deg)}+i\\sin ${piTex(deg)})`);
   if (axis === "pos-real")
     return [
-      [neg(180), "The length in polar form stays positive. A negative sign belongs in the angle, not in $r$."],
-      [at(radius, 180), "A positive real number sits on the positive real axis, so the angle is 0, not $\\pi$."],
-      [at(radius, 90), "That angle points up the imaginary axis. This number has no imaginary part."],
+      [
+        neg(180),
+        "The length in polar form stays positive. A negative sign belongs in the angle, not in $r$.",
+      ],
+      [
+        at(radius, 180),
+        "A positive real number sits on the positive real axis, so the angle is 0, not $\\pi$.",
+      ],
+      [
+        at(radius, 90),
+        "That angle points up the imaginary axis. This number has no imaginary part.",
+      ],
     ];
   if (axis === "neg-real")
     return [
-      [neg(0), "The length stays positive. The minus sign is the angle $\\pi$, not a negative $r$."],
-      [at(radius, 0), "Angle 0 is the positive real axis. A negative real number points the opposite way, at $\\pi$."],
-      [at(radius, 270), "A minus sign on a real number is not a move down the imaginary axis."],
+      [
+        neg(0),
+        "The length stays positive. The minus sign is the angle $\\pi$, not a negative $r$.",
+      ],
+      [
+        at(radius, 0),
+        "Angle 0 is the positive real axis. A negative real number points the opposite way, at $\\pi$.",
+      ],
+      [
+        at(radius, 270),
+        "A minus sign on a real number is not a move down the imaginary axis.",
+      ],
     ];
   if (axis === "pos-imag")
     return [
-      [at(radius, 0), "Angle 0 is the positive real axis. $i$ points straight up, at $\\pi/2$."],
-      [at(radius, 270), "That angle points down. A positive imaginary part points up, at $\\pi/2$."],
-      [withI(90), "The $i$ is the direction, not part of the length. The length is the plain positive number."],
+      [
+        at(radius, 0),
+        "Angle 0 is the positive real axis. $i$ points straight up, at $\\pi/2$.",
+      ],
+      [
+        at(radius, 270),
+        "That angle points down. A positive imaginary part points up, at $\\pi/2$.",
+      ],
+      [
+        withI(90),
+        "The $i$ is the direction, not part of the length. The length is the plain positive number.",
+      ],
     ];
   return [
-    [at(radius, 90), "That angle points up. A negative imaginary part points down, at $3\\pi/2$."],
+    [
+      at(radius, 90),
+      "That angle points up. A negative imaginary part points down, at $3\\pi/2$.",
+    ],
     [neg(90), "The length stays positive. Do not put the minus sign into $r$."],
-    [at(radius, 180), "Angle $\\pi$ is the negative real axis, not the negative imaginary axis."],
+    [
+      at(radius, 180),
+      "Angle $\\pi$ is the negative real axis, not the negative imaginary axis.",
+    ],
   ];
 }
 function reverseWrongs(axis: AxisKind, radius: number): Wrong[] {
@@ -2691,23 +2763,18 @@ function reverseWrongs(axis: AxisKind, radius: number): Wrong[] {
     M(cxInt(0, n)),
     "This puts the value on the imaginary axis. Read cosine for the real part and sine for the imaginary part.",
   ];
-  if (axis === "pos-real")
-    return [
-      real(-radius),
-      imag(radius),
-      imag(-radius),
-    ];
+  if (axis === "pos-real") return [real(-radius), imag(radius), imag(-radius)];
   if (axis === "neg-real") return [real(radius), imag(-radius), imag(radius)];
-  if (axis === "pos-imag")
-    return [
-      imag(-radius),
-      real(radius),
-      real(-radius),
-    ];
+  if (axis === "pos-imag") return [imag(-radius), real(radius), real(-radius)];
   return [imag(radius), real(-radius), real(radius)];
 }
 /** Axis explanations must not contain the letters tan, including inside longer words. */
-function axisWords(a: number, b: number, deg: number, radius: number): string[] {
+function axisWords(
+  a: number,
+  b: number,
+  deg: number,
+  radius: number,
+): string[] {
   const place =
     b === 0
       ? a > 0
@@ -2829,7 +2896,12 @@ function distanceRouted(
   seed: string,
   r: Random,
 ): ComplexConicsCase {
-  if (legacyClause(2)) return finish(template, seed, r, distanceCase(r));
+  if (legacyClause(2)) {
+    // Version 1 workbook reprints predate the solved diagram.
+    const spec = distanceCase(r);
+    if (!walkthroughSince(2)) delete spec.walkthrough;
+    return finish(template, seed, r, spec);
+  }
   const clause = clauseRandom(template.id, seed);
   if (clause(0, 1) === 0) return finish(template, seed, r, distanceCase(r));
   const spec = distanceCase(r, true);
@@ -2880,8 +2952,7 @@ export function quadraticFtaStatement(
 }
 
 function quadraticPoly(b: number, c: number): string {
-  const mid =
-    b === 0 ? "" : b > 0 ? ` + ${b}x` : ` − ${Math.abs(b)}x`;
+  const mid = b === 0 ? "" : b > 0 ? ` + ${b}x` : ` − ${Math.abs(b)}x`;
   const last = c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`;
   return `x^2${mid}${last}`;
 }

@@ -1,7 +1,7 @@
 # Corpán STT Masterplan — Pure Transcription, Everywhere
 
 **Status:** Decision-ready plan. Authored 2026-06-05; restructured 2026-06-06 around provider-per-runtime + a shared on-device model registry.
-**Scope:** "Speak instead of type" — a mic affordance that fills **any text input**, across **the core Corpán app and every pack**, for **~51 languages / 52 written scripts**. This is **pure transcription** (dictation), NOT pronunciation alignment/scoring.
+**Scope:** "Speak instead of type" — a mic affordance that fills **any text input**, across **the core Corpán app and every pack**, for **every language Corpán supports**. This is **pure transcription** (dictation), NOT pronunciation alignment/scoring.
 **Out of scope (but adjacent):** Parlometron / pronunciation-coach's alignment+scoring. Today that lives in `tauri-plugin-stt`. In this plan it is **refactored to sit ON TOP of a transcription runtime** (§5) rather than being its own whisper-only silo — without breaking shipping Parlometron.
 
 > **Predecessor docs (still valid as detail references):**

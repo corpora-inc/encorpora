@@ -1,3 +1,5 @@
+import { circleReading, wave } from "./trig-walkthroughs";
+import { piPlain } from "./unit-circle-extension-kit";
 import type { TemplateMetadata } from "./contracts";
 import { defineAxis } from "./variation/axes";
 import { chainFamily, choiceSurface, dispatch, pick } from "./chain-kit";
@@ -309,6 +311,7 @@ export const tangentQuadrantCosine = chainFamily({
     const tanText = `${tanNeg ? "-" : ""}${b === 1 ? a : `\\dfrac{${a}}{${b}}`}`;
     const sinNeg = quad === "IV" || quad === "III";
     return choiceSurface(r, {
+      walkthrough: circleReading(Math.atan2(sinNeg ? -a : a, cosNeg ? -b : b)),
       prompt: `Angle $\\theta$ is in Quadrant ${quad} and $\\tan\\theta=${tanText}$. What is $\\cos\\theta$?`,
       options: [
         { label: cos(cosNeg), correct: true },
@@ -468,6 +471,7 @@ export const specialAngleMatch = chainFamily({
       .slice(0, 3);
     const tv = exprValueTex(m.target);
     return choiceSurface(r, {
+      walkthrough: circleReading(angleRad[m.target.angle]),
       prompt: `Which expression has the same value as $${exprTex(m.target)}$?`,
       options: [
         { label: `$${exprTex(m.correct)}$`, correct: true },
@@ -518,6 +522,7 @@ export const oddSineParameters = chainFamily({
     const pair = (c: string, d: string) => `$C=${c}$ and $D=${d}$`;
     const quarter = `\\dfrac{\\pi}{${2 * m.other}}`;
     return choiceSurface(r, {
+      walkthrough: wave(-A, 0, "sin", piPlain(-1, m.B), piPlain(1, m.B)),
       prompt: `For which values of $C$ and $D$ is $${rule}$ an odd function?`,
       options: [
         { label: pair("0", "0"), correct: true },
@@ -815,7 +820,10 @@ function characteristicModel(
 }
 function eventModel(
   r: (lo: number, hi: number) => number,
-  ax: { ask: NamedEvent["ask"]; task: "named-sets" | "events-by-characteristic" },
+  ax: {
+    ask: NamedEvent["ask"];
+    task: "named-sets" | "events-by-characteristic";
+  },
 ): EventModel {
   if (ax.task === "events-by-characteristic") {
     const built = characteristicModel(r);

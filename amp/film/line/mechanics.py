@@ -95,6 +95,18 @@ names the columns. Send to p.slot.2, p.slots (next free) or p.tray. A struck car
 struck. No points or view are needed: the kit sizes the type and arranges the cards.
 About eight short cards fit with a tray, six of two lines in a list.
 
+Sets: two or three circles, each member in its region, or only how many, to scale.
+  part:    {"id":"v","sets":["A","B"],"members":{"from":7,"to":15},"counts":true,"start":true}
+  actions: {"do":"send","target":["v.8","v.9"],"to":"v.A","at":"eight"}
+           {"do":"tint","target":"v.union","fill":"gold-fill","at":"either"}
+           {"do":"move","target":"v.A","to":"inside","at":"subset"}
+Members wait under the box; "holds":{"A":["8"],"neither":["7"]} starts them in place. A
+member sent to v.A and then v.B is in both. Regions: v.A, v.both, v.neither, v.only.A,
+v.union, v.not.A. "counts" writes how many are in each. A circle moves to "overlap",
+"apart" or "inside". With "sizes":{"A":47,"B":48},"total":71 instead of members, circles
+are drawn to scale and {"do":"move","target":"v","both":24} slides them; the total stays.
+No points or view are needed.
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects
@@ -115,6 +127,32 @@ meaning, say so: "ink":"own" keeps the part's colour and only thickens or grows 
 Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and
 shapes with no outline keep their own colours. ink and hold are not for highlights
 inside scene.actions; there, fill changes a colour and it stays.
+
+## Paths, polar curves and growing circles
+
+plot takes "x^2-3" (y from x), a path {"x":"3cos(t)-1","y":"3sin(t)+2"} with from and to,
+or a polar curve {"r":"6-4sin(t)"} (one turn by default). t is in radians; "2pi" and
+"pi/6" may be written for any t. Write sin(2t) with parentheses. A point
+{"on":"c","t":0} sits on it, glide moves it by t, and "upto" traces the curve behind it.
+"axes":"polar" draws circles out to r and named rays about the origin ("angles":"deg"
+for degrees). Labels read @t, @r, @deg, @x, @y of a point ("of").
+A circle takes "through":"F" instead of r: its radius follows the point, and @r of the
+circle's id reads it. "arc":[30,120] keeps part of a circle, counterclockwise in degrees;
+an end may be a point's name. This shot passes the check:
+```json
+{ "figure": { "view": [-3.75, -3.75, 3.75, 3.75],
+    "points": { "O": [0, 0], "P": { "on": "rose", "t": 0 }, "R": [2.3, 3.4] },
+    "parts": [
+      { "id": "ax", "axes": "polar", "r": 3, "step": 1, "start": true },
+      { "id": "rose", "plot": { "r": "3sin(2t)" }, "upto": "P", "ink": "accent", "start": true },
+      { "id": "arm", "seg": ["O", "P"], "ink": "warm", "w": 8, "start": true },
+      { "id": "now", "label": "r=@r", "at": "R", "of": "P", "dir": "e", "far": 0, "start": true } ] },
+  "beats": [
+    { "speaker": "teacher", "say": "Turn to forty-five degrees, and r grows to three.", "do": [
+      { "do": "glide", "point": "P", "t": "pi/4", "at": "Turn", "dur": 2.4 } ] },
+    { "speaker": "teacher", "say": "Past ninety, r is negative, so the point is behind us.", "do": [
+      { "do": "glide", "point": "P", "t": "3pi/4", "at": "Past", "dur": 3 } ] } ] }
+```
 
 ## App figures
 

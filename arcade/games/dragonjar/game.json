@@ -28,6 +28,7 @@
   "saves": true,
   "multiplayer": "none",
   "stage": "internal",
+  "public": true,
   "orientation": "any",
   "problems": [
     "chest",

@@ -137,8 +137,9 @@ export function Select({
           id={props.id}
           className={`premium-select ${props.className ?? ""}`}
           disabled={disabled}
-          aria-label={label}
-          aria-describedby={`${id}-value`}
+          // Named by its label and the words it shows, so voice control finds
+          // it by either.
+          aria-labelledby={`${id}-name ${id}-value`}
           aria-haspopup="listbox"
           aria-expanded={open}
           aria-controls={open ? `${id}-list` : undefined}
@@ -161,6 +162,9 @@ export function Select({
           </svg>
         </button>
       </Popover.Trigger>
+      <span id={`${id}-name`} hidden>
+        {label}
+      </span>
       <Popover.Portal container={host ?? undefined}>
         <Popover.Content
           ref={placeList}

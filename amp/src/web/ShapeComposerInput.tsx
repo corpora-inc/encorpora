@@ -12,6 +12,7 @@ import {
   normalizeShapeAnswer,
   parseShapeAnswer,
   placedCells,
+  shapeMisfitText,
   shapePath,
   type ShapeAnswer,
   type ShapeCell,
@@ -99,6 +100,7 @@ export function ShapeComposerInput({
   setStage,
   answer,
   skipped = false,
+  misfit = false,
 }: {
   response: ShapeComposerResponse;
   value: string;
@@ -109,6 +111,8 @@ export function ShapeComposerInput({
   setStage: (n: number) => void;
   answer?: string;
   skipped?: boolean;
+  /** These pieces were just asked to join and do not fit. */
+  misfit?: boolean;
 }) {
   const uid = useId().replaceAll(":", ""),
     board = useRef<HTMLDivElement>(null);
@@ -149,6 +153,8 @@ export function ShapeComposerInput({
       ? (placements.find((p) => keyOf(p) === keyOf(selected)) ?? selected)
       : null;
   const status = inspectShapeStage(stage, placements);
+  const notice =
+    misfit && !resolved ? shapeMisfitText(stage, placements) : null;
   const previousCount = useRef(0);
   useEffect(() => {
     if (!resolved && placements.length === 0 && previousCount.current > 0) {
@@ -338,9 +344,7 @@ export function ShapeComposerInput({
             aria-pressed={stageIndex === i}
             aria-current={stageIndex === i ? "step" : undefined}
             aria-label={
-              i === 0
-                ? "Step 1: Make the first shape"
-                : "Step 2: Use it as one piece"
+              i === 0 ? "Step 1: Make a shape" : "Step 2: Use it as one piece"
             }
             disabled={!resolved && stageIndex !== i}
             onClick={() => {
@@ -355,7 +359,11 @@ export function ShapeComposerInput({
           </button>
         ))}
       </div>
-      <p className="shape-instruction">{stage.prompt}</p>
+      {/* A step that does not join says what to move here, in the
+          instruction's reserved lines, until a piece moves. */}
+      <p className="shape-instruction" data-notice={notice ? "" : undefined}>
+        {notice ?? stage.prompt}
+      </p>
       <div
         className="shape-board"
         ref={board}
@@ -580,7 +588,7 @@ export function ShapeComposerInput({
       >
         {resolved
           ? `Shape ${stageIndex + 1}. ${showAnswer || skipped ? "One way to fill the outline" : "Your arrangement"}. ${placements.map((p) => describe(p, "placed")).join(" ")}`
-          : announcement}{" "}
+          : (notice ?? announcement)}{" "}
         About {empty}% of the outline is empty.{" "}
         {status.overlap ? "Pieces overlap." : ""}{" "}
         {status.outside ? "A piece sticks out." : ""}
@@ -613,6 +621,7 @@ export function ShapeComposerAnswer({
   submit,
   stageIndex,
   setStage,
+  misfit,
 }: {
   response: ShapeComposerResponse;
   value: string;
@@ -622,6 +631,8 @@ export function ShapeComposerAnswer({
   submit: () => void;
   stageIndex: number;
   setStage: (n: number) => void;
+  /** The step's pieces do not fit: say so on the board, mark nothing. */
+  misfit: () => void;
 }) {
   const a = parseShapeAnswer(r, value) ?? emptyShapeAnswer(r),
     hasPieces = a[stageIndex]!.length > 0;
@@ -631,12 +642,11 @@ export function ShapeComposerAnswer({
       onSubmit={(e) => {
         e.preventDefault();
         if (locked || !hasPieces) return;
-        if (
-          stageIndex < r.stages.length - 1 &&
-          inspectShapeStage(r.stages[stageIndex]!, a[stageIndex]!).ok
-        )
+        // Joining is not answering: only the last step's Check hands it in.
+        if (stageIndex === r.stages.length - 1) submit();
+        else if (inspectShapeStage(r.stages[stageIndex]!, a[stageIndex]!).ok)
           setStage(stageIndex + 1);
-        else submit();
+        else misfit();
       }}
     >
       <button

@@ -6,8 +6,6 @@ import {
 } from "../../lib/program-choice";
 import { fundedPrograms, type FundedProgram } from "../../lib/funded-entry";
 
-export type PitchProgramId = FundedProgram["id"];
-
 /** The funded program with this id, if AMP sells through it. */
 export function pitchProgram(id: unknown): FundedProgram | undefined {
   return Object.values(fundedPrograms).find((program) => program.id === id);

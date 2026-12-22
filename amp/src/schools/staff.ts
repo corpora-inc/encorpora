@@ -4,7 +4,12 @@ import {
   familyDisplayNameSql,
   holderDisplayNameSql,
 } from "../family/identity.js";
-import { adultNameSql, accountProfile } from "../account/profile.js";
+import {
+  adultNameSql,
+  accountProfile,
+  nameAccountOnce,
+  nameParts,
+} from "../account/profile.js";
 import { visibleToSql } from "./demo/sql.js";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import type { PoolClient } from "pg";
@@ -632,16 +637,14 @@ export async function acceptInvite(
     } else {
       const named =
         input.name ?? (await accountProfile(client, accountId)).displayName;
-      const words = named?.trim().split(/\s+/);
+      const words = named ? nameParts(named) : null;
       await client.query(
         `UPDATE amp_people SET account_id=$2,given_name=COALESCE($3,given_name),family_name=CASE WHEN $3::text IS NULL THEN family_name ELSE $4 END WHERE id=$1`,
         [
           person.id,
           accountId,
-          words
-            ? (words.length > 1 ? words.slice(0, -1) : words).join(" ")
-            : null,
-          words && words.length > 1 ? words.at(-1) : null,
+          words?.givenName ?? null,
+          words?.familyName ?? null,
         ],
       );
     }
@@ -660,6 +663,10 @@ export async function acceptInvite(
          WHERE id=$1 AND lower(email)=lower($2) AND NOT "emailVerified"`,
         [accountId.slice(4), person.email],
       );
+    // The name a parent joins with is their own, everywhere: an account that
+    // has none yet takes it, so their Settings says what the family sees.
+    // (A school's staff type the name students call them; theirs stays there.)
+    if (family && input.name) await nameAccountOnce(client, accountId, input.name);
     // Her family points at the person who holds her account here.
     if (family)
       await client.query(

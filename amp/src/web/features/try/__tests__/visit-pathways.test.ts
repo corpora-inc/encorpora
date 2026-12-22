@@ -27,6 +27,7 @@ const result: VisitResultData = {
       algebra: estimate(3, 0, 1, 5),
     },
   },
+  next: null,
   upNext: "Two-step word problems",
   upNextArea: "number",
   answers: [
@@ -43,7 +44,7 @@ const result: VisitResultData = {
 };
 
 test("five pathways in order, each with the skills asked there once", () => {
-  const { rows, answers } = visitPathways(result);
+  const rows = visitPathways(result);
   expect(rows.map((row) => row.area)).toEqual([
     "number",
     "algebra",
@@ -58,9 +59,6 @@ test("five pathways in order, each with the skills asked there once", () => {
     { title: "Subtracting within 20", right: true },
   ]);
   expect(rows[2]!.skills).toEqual([{ title: "Flat shapes", right: false }]);
-  expect(answers.map((answer) => answer.correct)).toEqual(
-    result.answers.map((answer) => answer.correct),
-  );
   // What comes next is marked on its own pathway only.
   expect(rows.map((row) => row.next)).toEqual([
     true,
@@ -72,40 +70,30 @@ test("five pathways in order, each with the skills asked there once", () => {
 });
 
 test("an area no answer reached has no place; practice starts it", () => {
-  const { rows } = visitPathways(result);
-  expect(rows[1]!.place).toBeNull();
-  expect(rows[4]!.place).toBeNull();
+  const rows = visitPathways(result);
+  expect(rows[1]!.at).toBeNull();
+  expect(rows[4]!.at).toBeNull();
   expect(rows[4]!.skills).toEqual([]);
 });
 
-test("placed areas share one scale, with road ahead of every marker", () => {
-  const { rows } = visitPathways(result);
-  const placed = rows.flatMap((row) => (row.place ? [row.place] : []));
+test("placed areas share one scale, with room ahead of every marker", () => {
+  const rows = visitPathways(result);
+  const placed = rows.flatMap((row) => (row.at === null ? [] : [row.at]));
   expect(placed).toHaveLength(3);
-  for (const place of placed) {
-    for (const x of [place.at, place.from, place.to, ...place.ahead]) {
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x).toBeLessThanOrEqual(1);
-    }
-    expect(place.from).toBeLessThanOrEqual(place.at);
-    expect(place.to).toBeGreaterThanOrEqual(place.at);
-    // Steps ahead lie past the marker, and none is at the open end.
-    expect(place.ahead.length).toBeGreaterThan(0);
-    expect(place.ahead.every((x) => x > place.at && x < 1)).toBe(true);
-    expect(place.at).toBeLessThan(0.8);
+  for (const at of placed) {
+    expect(at).toBeGreaterThanOrEqual(0);
+    expect(at).toBeLessThan(0.8);
   }
-  // The same level sits at the same place on every pathway.
-  const [number, geometry] = [rows[0]!.place!, rows[2]!.place!];
-  expect(geometry.at).toBeGreaterThan(number.at);
+  // A higher level sits further on, whatever its area.
+  expect(rows[2]!.at!).toBeGreaterThan(rows[0]!.at!);
 });
 
 test("a result from a server that sends no answers still draws", () => {
-  const { rows, answers } = visitPathways({
+  const rows = visitPathways({
     ...result,
     answers: [],
     upNextArea: null,
   });
-  expect(answers).toEqual([]);
   expect(rows.every((row) => row.skills.length === 0 && !row.next)).toBe(true);
-  expect(rows[0]!.place).not.toBeNull();
+  expect(rows[0]!.at).not.toBeNull();
 });

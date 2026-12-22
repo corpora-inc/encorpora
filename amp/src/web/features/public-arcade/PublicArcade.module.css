@@ -1,0 +1,97 @@
+/* The public arcade's player (GamePlayer.tsx, AvatarMaker.tsx, Ask.tsx).
+   The bar, the frame and the turned screen are the child's arcade's own
+   (features/games/Game.module.css); the stage and the shelf the studio's
+   (features/avatar/Studio.module.css). */
+
+/* Fits a phone held sideways (a game's stage is about 300 px tall there). */
+.ask {
+  box-sizing: border-box;
+  width: min(var(--page-narrow), calc(100% - 2 * var(--space-4)));
+  max-height: calc(100% - 2 * var(--space-3));
+  overflow-y: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface-raised);
+  color: var(--color-on-surface-raised);
+}
+.ask h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-3);
+  line-height: 1.2;
+}
+.ask p {
+  margin: var(--space-2) 0 0;
+  line-height: 1.45;
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+.ways > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* A page's own link color (library.css `.library a`) is for its text: a
+   button that is a link keeps the button's. */
+.ways .join {
+  color: var(--color-on-primary);
+  text-decoration: none;
+}
+.ways .joinLater {
+  color: var(--button-on-secondary);
+  text-decoration: none;
+}
+
+.picture {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.name {
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+}
+/* The studio's layout, its own scroll under the bar: on a phone the stage
+   stays put and the shelf scrolls; wider, only the shelf does. */
+.maker {
+  --shell-bar: 0px;
+  position: absolute;
+  inset: 0;
+  /* Its pinned stage stays under an ask. */
+  z-index: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-surface);
+  padding-inline: calc(var(--page-gutter) + var(--game-inset-left))
+    calc(var(--page-gutter) + var(--game-inset-right));
+  padding-bottom: calc(var(--space-4) + var(--game-inset-bottom));
+}
+@media (min-width: 700px) {
+  .maker {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-5);
+  }
+  .makerLayout {
+    flex: 1 1 auto;
+    max-width: var(--page-wide);
+    min-height: 420px;
+  }
+}
+.slot {
+  cursor: pointer;
+  font-family: inherit;
+}
+.slot[aria-pressed="true"] {
+  border-color: var(--color-selected);
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+}

@@ -278,7 +278,7 @@ function estimate(): Timing {
 
 // ------------------------------------------------------------------ captions
 function captions(timing: Timing) {
-  const { srt, vtt, transcript } = captionText(timing);
+  const { srt, vtt, transcript } = captionText(timing, script);
   writeFileSync(join(OUT, `${id}.en.srt`), srt);
   writeFileSync(join(OUT, `${id}.en.vtt`), vtt);
   writeFileSync(join(OUT, "transcript.txt"), transcript);

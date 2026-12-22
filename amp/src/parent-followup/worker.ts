@@ -6,7 +6,9 @@ import type { ConsentPolicy } from "../parent-consent/contracts.js";
 import {
   ACQUISITION_INTENTS,
   DEFAULT_STAGES,
+  POSSIBLY_A_CHILD,
   VARIANT_TEMPLATES,
+  WEEKLY_PREFIX,
   isReminder,
   rowSwitch,
   type AutomaticStage,
@@ -47,11 +49,19 @@ import {
   mailWait,
   stagesBefore,
 } from "./ledger.js";
+/** The provider's answer to one send. `limited` is a 429, a certain refusal:
+ * its rate limit, or the account's daily or monthly quota. `dailyUsed` is the
+ * day's count so far, which Resend sends only to an account on its free plan
+ * (`x-resend-daily-quota`). Null is an outcome nobody knows. */
 export type Transport = (
   mail: FollowupMail,
   id: string,
 ) => Promise<
-  { accepted: string } | { stopped: string } | { setup: number } | null
+  | { accepted: string; dailyUsed?: number }
+  | { stopped: string }
+  | { setup: number }
+  | { limited: "rate" | "quota" }
+  | null
 >;
 /** The provider refused our credentials or sending setup (HTTP 401 or 403):
  * our fault, not the recipient's. The row is retried like any unclear
@@ -83,17 +93,6 @@ export type Delivery =
  * the next row, whatever the queue holds.
  */
 export const ACQUISITION_MAIL_LIVE = true;
-
-/** Possibly a child's own account: it first answered "I'm learning for
- * myself", then has no adult learner of its own, which is what the starter's
- * under-13 answer leads to ("Under 13, a parent sets up AMP for you"). No
- * automatic mail goes to it. A later notice to the child's parent would
- * start from this test. */
-export const POSSIBLY_A_CHILD = (account: string) =>
-  `(EXISTS(SELECT 1 FROM amp_activation_milestones m WHERE m.account_id=${account}
-      AND m.step='persona_chosen' AND m.persona='myself')
-    AND NOT EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id=${account}
-      AND l.adult AND NOT l.simulation AND l.deleted_at IS NULL))`;
 
 /** Everything a row's gates and words need, read with the row. */
 const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
@@ -136,6 +135,11 @@ const ROW = `SELECT o.*,p.email,p.unsubscribe_token,p.unsubscribed_at,
 
 type Row = Record<string, any>;
 
+/** A message sent by hand (SQL, a ledger row `m`), or the weekly: the job
+ * sends that too, but to a reader it is the same mail it was by hand, so a
+ * reminder keeps the same distance from it. */
+const HAND_OR_WEEKLY = `(m.channel<>'app' OR m.intent_key LIKE '${WEEKLY_PREFIX}%')`;
+
 /** What a reminder's stops read beyond `ROW` (contracts.ts
  * `REMINDER_STAGES`), in a query of their own, so the other stages' rows
  * are read as before:
@@ -158,9 +162,9 @@ async function withReminderFacts(db: Pool | PoolClient, row: Row) {
     await db.query(
       `SELECT
          COALESCE(${LAST_ACTIVITY("'amp|'||o.user_id")}>o.moment_at,false) AS answered_since,
-         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
+         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND ${HAND_OR_WEEKLY}
            AND m.status='sent' AND m.sent_at>now()-interval '3 days') AS recent_hand,
-         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND m.channel<>'app'
+         EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=o.user_id AND ${HAND_OR_WEEKLY}
            AND m.status IN ('sent','sending') AND COALESCE(m.sent_at,m.claimed_at)>o.moment_at) AS hand_since,
          ${INVOICE_STARTED("'amp|'||o.user_id", "p.email")} AS invoice_started,
          ${STUDY_ONLY("'amp|'||o.user_id")} AS study_only
@@ -294,7 +298,7 @@ export function stopReason(
 /** Whether the consent notice in force names the mail provider: only then
  * may a child's learning numbers go in a mail. Production's answer:
  * `SELECT policy->'notice'->'processors' FROM amp_consent_policy`. */
-async function providerDisclosed(db: PoolClient) {
+export async function providerDisclosed(db: PoolClient) {
   const row = (
     await db.query<{ policy: ConsentPolicy }>(
       "SELECT policy FROM amp_consent_policy WHERE singleton AND enabled AND reviewed_until>now()",
@@ -472,27 +476,70 @@ async function compose(
   });
 }
 
-/** The send, in the founder's record, as a claimed draft whose approval is
- * the template's (`amp_acquisition_messages`, channel `app`). */
-async function recordClaim(
+/** Stops a row for good, unsent, and gives back its open claim in the
+ * founder's record. */
+export async function stopRow(db: PoolClient, id: string, reason: string) {
+  await db.query(
+    "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason=$2,lease_until=NULL WHERE id=$1",
+    [id, reason],
+  );
+  await db.query(
+    "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+    [id],
+  );
+}
+
+/** Leaves a row queued, not to be claimed before `until`. */
+export async function deferRow(db: PoolClient, id: string, until: Date) {
+  await db.query(
+    "UPDATE amp_parent_followup_outbox SET available_at=$2,lease_until=NULL WHERE id=$1",
+    [id, until],
+  );
+}
+
+/** How a send reads in the founder's record: its intent, and the approval it
+ * goes out under. */
+export interface ClaimRecord {
+  purpose: "welcome" | "followup";
+  intentKey: string;
+  approvedAt: Date;
+  approval: string;
+}
+/** A row claimed for one send, under its lease. */
+export interface LeasedRow {
+  id: string;
+  lease: string;
+  mail: FollowupMail;
+}
+
+/** Claims a row for one send: its lease and its immutable payload, and the
+ * send in the founder's record as a claimed draft
+ * (`amp_acquisition_messages`, channel `app`). A send the provider refused
+ * outright, so its record was given back, takes the same record again. */
+export async function leaseRow(
   db: PoolClient,
-  row: Row,
+  row: { id: string; user_id: string },
   mail: FollowupMail,
-  lease: string,
-) {
-  const intent = ACQUISITION_INTENTS[row.stage as AutomaticStage];
+  record: ClaimRecord,
+): Promise<LeasedRow> {
+  const lease = randomUUID();
+  await db.query(
+    `UPDATE amp_parent_followup_outbox SET lease_id=$3,payload=$2,attempts=attempts+1,lease_until=now()+interval '2 minutes',first_dispatch_at=COALESCE(first_dispatch_at,clock_timestamp()) WHERE id=$1`,
+    [row.id, mail, lease],
+  );
   const sender = (mail.from.match(/<([^>]+)>/)?.[1] ?? mail.from).toLowerCase();
   const draftId = `outbox:${row.id}`;
   await db.query(
     `INSERT INTO amp_acquisition_messages(id,user_id,purpose,intent_key,sender,recipient,subject,body,content_hash,draft_id,
        status,approved_at,approval_reference,claimed_at,claim_id,channel,outbox_id)
      VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'sending',$11,$12,now(),$13,'app',$14)
-     ON CONFLICT(outbox_id) DO NOTHING`,
+     ON CONFLICT(outbox_id) DO UPDATE SET status='sending',claimed_at=now(),claim_id=excluded.claim_id
+       WHERE amp_acquisition_messages.status='cancelled'`,
     [
       randomUUID(),
       row.user_id,
-      intent.purpose,
-      intent.intentKey,
+      record.purpose,
+      record.intentKey,
       sender,
       mail.to.toLowerCase(),
       mail.subject,
@@ -505,12 +552,116 @@ async function recordClaim(
         draftId,
       }),
       draftId,
-      row.template_approved_at,
-      `template:${row.template_version}:${row.template_reference}`,
+      record.approvedAt,
+      record.approval,
       lease,
       row.id,
     ],
   );
+  return { id: row.id, lease, mail };
+}
+
+/** Stops a leased row whose gates changed between its claim and its send, and
+ * gives back its record, also when an unsubscribe stopped the row meanwhile.
+ * Only while the lease is still this run's: a run that stalled past it leaves
+ * both to the run that took the row over. On its first attempt the row was
+ * never offered to the provider, and no longer says it was. */
+export async function abandonRow(
+  pool: Pool,
+  { id, lease }: LeasedRow,
+): Promise<Delivery> {
+  const stopped = await pool.query(
+    `WITH mine AS (UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL,
+           first_dispatch_at=CASE WHEN attempts=1 THEN NULL ELSE first_dispatch_at END
+         WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL RETURNING id),
+       given AS (UPDATE amp_acquisition_messages SET status='cancelled'
+         WHERE outbox_id IN (SELECT id FROM mine) AND status='sending')
+     SELECT id FROM mine`,
+    [id, lease],
+  );
+  return stopped.rowCount
+    ? { stopped: "preferences-changed" }
+    : { unclear: "superseded" };
+}
+
+/** Hands a leased row to the provider, under the row's own idempotency key,
+ * so a repeat of the same send is refused there. A throw is an outcome
+ * nobody knows. */
+export async function dispatchRow(
+  send: Transport,
+  { id, mail }: LeasedRow,
+): Promise<Awaited<ReturnType<Transport>>> {
+  try {
+    return await send(mail, `amp-parent-followup-${id}`);
+  } catch {
+    /* Same key and payload on retry. */
+    return null;
+  }
+}
+
+/** Records the provider's answer on the row and in the founder's record, both
+ * or neither: a run that dies here leaves the row leased, and the next one
+ * repeats the same send under the same key. When an unsubscribe stopped the
+ * row while the request was out, it stays stopped, and the record still says
+ * what became of the send: left `sending`, it would hold every later message
+ * to the person. */
+export async function settleRow(
+  pool: Pool,
+  { id, lease }: LeasedRow,
+  result: Awaited<ReturnType<Transport>>,
+): Promise<Delivery> {
+  const accepted = result && "accepted" in result ? result.accepted : null;
+  const stopped = result && "stopped" in result ? result.stopped : null;
+  const db = await pool.connect();
+  let mine: boolean;
+  let overtaken = false;
+  try {
+    await db.query("BEGIN");
+    // A setup fault (401, 403) is an unclear outcome for the row: neither
+    // accepted nor stopped, same key next time, under the usual limits.
+    const updated = await db.query(
+      `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
+    receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
+    available_at=now()+interval '5 minutes',lease_until=NULL WHERE id=$1 AND lease_id=$4 AND accepted_at IS NULL AND stopped_at IS NULL`,
+      [id, accepted, stopped, lease],
+    );
+    mine = Boolean(updated.rowCount);
+    if (!mine)
+      overtaken = Boolean(
+        (
+          await db.query(
+            "SELECT 1 FROM amp_parent_followup_outbox WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL AND stopped_at IS NOT NULL FOR UPDATE",
+            [id, lease],
+          )
+        ).rowCount,
+      );
+    if ((mine || overtaken) && accepted)
+      await db.query(
+        `WITH sent AS (UPDATE amp_acquisition_messages SET status='sent',sent_at=now(),provider_message_id=$2,provider_thread_id=$2
+         WHERE outbox_id=$1 AND status='sending' RETURNING user_id,intent_key,sent_at)
+       INSERT INTO amp_acquisition_contact_events(id,user_id,event_key,kind,occurred_at,details)
+       SELECT $3,user_id,'app-sent-'||$1,'sent',sent_at,jsonb_build_object('channel','app','intentKey',intent_key,'outboxId',$1::text)
+       FROM sent ON CONFLICT(user_id,event_key) DO NOTHING`,
+        [id, accepted, randomUUID()],
+      );
+    else if ((mine && stopped) || overtaken)
+      // The provider refused it, or no retry will ask again.
+      await db.query(
+        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
+        [id],
+      );
+    await db.query("COMMIT");
+  } catch (error) {
+    await db.query("ROLLBACK");
+    throw error;
+  } finally {
+    db.release();
+  }
+  if (result && "setup" in result) throw new ProviderSetupError(result.setup);
+  if (!mine && !(overtaken && accepted)) return { unclear: "superseded" };
+  if (accepted) return { sent: accepted };
+  if (stopped) return { stopped };
+  return { unclear: "no-answer" };
 }
 
 /** What a delivery run is given beyond the transport. `live` exists for
@@ -600,13 +751,15 @@ async function deliverOne(
   // row is due (the live stages' runs read nothing), once per reader.
   const read = await offersIfDue(pool, stages, offers);
   const db = await pool.connect();
-  let job;
+  let job: LeasedRow;
   try {
     await db.query("BEGIN");
     const claim = (
       await db.query(`${ROW}
       WHERE o.accepted_at IS NULL AND o.stopped_at IS NULL AND o.available_at<=now()
         AND (o.lease_until IS NULL OR o.lease_until<=now())
+        -- The weekly has its own delivery and pace (weekly/delivery.ts).
+        AND o.stage NOT LIKE '${WEEKLY_PREFIX}%'
       ORDER BY o.available_at,o.id LIMIT 1 FOR UPDATE OF o SKIP LOCKED`)
     ).rows[0];
     if (!claim) {
@@ -617,14 +770,7 @@ async function deliverOne(
     const row = await withReminderFacts(db, claim);
     const reason = stopReason(row, live, stages);
     if (reason) {
-      await db.query(
-        "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason=$2,lease_until=NULL WHERE id=$1",
-        [row.id, reason],
-      );
-      await db.query(
-        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-        [row.id],
-      );
+      await stopRow(db, row.id, reason);
       await db.query("COMMIT");
       return { stopped: reason };
     }
@@ -652,14 +798,7 @@ async function deliverOne(
       )
     ).rows[0];
     if (reminder && ledger.recent >= MAIL_CAP) {
-      await db.query(
-        "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='mail-cap',lease_until=NULL WHERE id=$1",
-        [row.id],
-      );
-      await db.query(
-        "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-        [row.id],
-      );
+      await stopRow(db, row.id, "mail-cap");
       await db.query("COMMIT");
       return { stopped: "mail-cap" };
     }
@@ -670,10 +809,7 @@ async function deliverOne(
       now: ledger.now,
     });
     if (wait) {
-      await db.query(
-        "UPDATE amp_parent_followup_outbox SET available_at=$2,lease_until=NULL WHERE id=$1",
-        [row.id, wait.until],
-      );
+      await deferRow(db, row.id, wait.until);
       await db.query("COMMIT");
       return { deferred: wait.reason };
     }
@@ -715,13 +851,11 @@ async function deliverOne(
             : "offers-unavailable",
       };
     }
-    const lease = randomUUID();
-    await db.query(
-      `UPDATE amp_parent_followup_outbox SET lease_id=$3,payload=$2,attempts=attempts+1,lease_until=now()+interval '2 minutes',first_dispatch_at=COALESCE(first_dispatch_at,clock_timestamp()) WHERE id=$1`,
-      [row.id, mail, lease],
-    );
-    await recordClaim(db, row, mail, lease);
-    job = { id: row.id, mail, lease, userId: row.user_id as string };
+    job = await leaseRow(db, row as { id: string; user_id: string }, mail, {
+      ...ACQUISITION_INTENTS[row.stage as AutomaticStage],
+      approvedAt: row.template_approved_at,
+      approval: `template:${row.template_version}:${row.template_reference}`,
+    });
     await db.query("COMMIT");
   } catch (error) {
     await db.query("ROLLBACK");
@@ -739,53 +873,8 @@ async function deliverOne(
     )
   ).rows[0];
   const again = fresh && (await withReminderFacts(pool, fresh));
-  if (!again || stopReason(again, live, stages)) {
-    await pool.query(
-      "UPDATE amp_parent_followup_outbox SET stopped_at=now(),stopped_reason='preferences-changed',lease_until=NULL WHERE id=$1 AND lease_id=$2 AND accepted_at IS NULL",
-      [job.id, job.lease],
-    );
-    await pool.query(
-      "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-      [job.id],
-    );
-    return { stopped: "preferences-changed" };
-  }
-  let result: Awaited<ReturnType<Transport>> = null;
-  try {
-    result = await send(job.mail, `amp-parent-followup-${job.id}`);
-  } catch {
-    /* Same key and payload on retry. */
-  }
-  const accepted = result && "accepted" in result ? result.accepted : null;
-  const stopped = result && "stopped" in result ? result.stopped : null;
-  // A setup fault (401, 403) is an unclear outcome for the row: neither
-  // accepted nor stopped, same key next time, under the usual limits.
-  const updated = await pool.query(
-    `UPDATE amp_parent_followup_outbox SET accepted_at=CASE WHEN $2::text IS NOT NULL THEN now() ELSE NULL END,
-    receipt=$2,stopped_at=CASE WHEN $3::text IS NOT NULL THEN now() ELSE NULL END,stopped_reason=$3,
-    available_at=now()+interval '5 minutes',lease_until=NULL WHERE id=$1 AND lease_id=$4 AND accepted_at IS NULL AND stopped_at IS NULL`,
-    [job.id, accepted, stopped, job.lease],
-  );
-  if (updated.rowCount && accepted)
-    await pool.query(
-      `WITH sent AS (UPDATE amp_acquisition_messages SET status='sent',sent_at=now(),provider_message_id=$2,provider_thread_id=$2
-         WHERE outbox_id=$1 AND status='sending' RETURNING user_id,intent_key,sent_at)
-       INSERT INTO amp_acquisition_contact_events(id,user_id,event_key,kind,occurred_at,details)
-       SELECT $3,user_id,'app-sent-'||$1,'sent',sent_at,jsonb_build_object('channel','app','intentKey',intent_key,'outboxId',$1::text)
-       FROM sent ON CONFLICT(user_id,event_key) DO NOTHING`,
-      [job.id, accepted, randomUUID()],
-    );
-  else if (updated.rowCount && stopped)
-    // The provider refused it: never sent.
-    await pool.query(
-      "UPDATE amp_acquisition_messages SET status='cancelled' WHERE outbox_id=$1 AND status='sending'",
-      [job.id],
-    );
-  if (result && "setup" in result) throw new ProviderSetupError(result.setup);
-  if (!updated.rowCount) return { unclear: "superseded" };
-  if (accepted) return { sent: accepted };
-  if (stopped) return { stopped };
-  return { unclear: "no-answer" };
+  if (!again || stopReason(again, live, stages)) return abandonRow(pool, job);
+  return settleRow(pool, job, await dispatchRow(send, job));
 }
 
 /** One run of the job: up to `limit` due rows, and what became of each. A
@@ -893,8 +982,22 @@ export function resendTransport(config: MailConfig): Transport {
     });
     if (response.ok) {
       const result = (await response.json()) as { id?: string };
-      return typeof result.id === "string" ? { accepted: result.id } : null;
+      if (typeof result.id !== "string") return null;
+      const used = response.headers.get("x-resend-daily-quota");
+      return {
+        accepted: result.id,
+        ...(used && /^\d+$/.test(used) ? { dailyUsed: Number(used) } : {}),
+      };
     }
+    // Refused for how much was sent, never for the message: `rate_limit_exceeded`,
+    // or `daily_quota_exceeded` and `monthly_quota_exceeded`
+    // (https://resend.com/docs/api-reference/errors).
+    if (response.status === 429)
+      return {
+        limited: /quota_exceeded/.test(await response.text())
+          ? "quota"
+          : "rate",
+      };
     if (response.status === 401 || response.status === 403)
       return { setup: response.status };
     return [400, 409, 422].includes(response.status)

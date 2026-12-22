@@ -25,7 +25,7 @@
   stroke-linejoin: round;
   transition: transform var(--motion-fast);
 }
-.disclosure[open] summary svg {
+.disclosure[open] > summary svg {
   transform: rotate(180deg);
 }
 .disclosure summary:focus-visible {

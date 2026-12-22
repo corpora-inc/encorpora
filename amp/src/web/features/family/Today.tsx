@@ -1,3 +1,4 @@
+import { CHECKPOINTS } from "../../../learning/checkpoints";
 import { useQuery } from "@tanstack/react-query";
 import { practiceMinutes } from "../../lib/practice-minutes";
 import { fundingRecordsOptions } from "../funding/records";
@@ -376,10 +377,12 @@ function familyEntries(
 
 /**
  * A family's Today (`/family/<family>`), the parent's dashboard, one
- * column: the date, a practice session to start, what needs a parent today,
- * then each of the family's own children as one block, the key to the bars
- * once above them. A child's block is everything of theirs: their row (their
- * page, this week, how many right, Practice on this device), what AMP is
+ * column: the date, a practice session to start, what needs a parent today
+ * (after the children until the family has a plan), then each of the
+ * family's own children as one block. A child's block is everything of
+ * theirs: their row (their page, this week, how many right, Practice on this
+ * device), an offer or a request to the parent when one is due, the key to
+ * the bars (once, over the first of them), what AMP is
  * working on with them and why, their five areas with what was checked
  * below each, and one last line of their own links (workbooks, reports,
  * skills by grade, practice on another device). After the children: what
@@ -658,6 +661,51 @@ export function FamilyTodayScreen() {
         {selfRow}
       </li>
     );
+  // Under a child's row, never above it: the plan offer about them, and with
+  // the first child the one-time research request.
+  const firstChild = children[0]?.id;
+  const askedAbout = checkpoint
+    ? byId.has(checkpoint.learnerId)
+      ? checkpoint.learnerId
+      : firstChild
+    : undefined;
+  const asks = (child: FamilyChild) =>
+    (child.id === askedAbout || child.id === firstChild) && (
+      <div className={dash.asks}>
+        {checkpoint && child.id === askedAbout && (
+          <AskCard
+            moment={checkpoint.moment}
+            learnerId={checkpoint.learnerId}
+            // Practice, on the row above, is the one filled button.
+            quiet
+            progress
+          />
+        )}
+        {me && child.id === firstChild && (
+          <DataUseAsk
+            me={me}
+            privacy={familyHref(family, "settings/privacy")}
+          />
+        )}
+      </div>
+    );
+  // The key to the bars, once, right over the first of them.
+  const keyed = children.find((child) => boards.has(child.id))?.id;
+  // A new family (no plan, and no child at the first checkpoint yet) opens on
+  // its children; after that the day opens on what it asks of the parent.
+  const isNew = children.every(
+    (child) =>
+      !child.access.hasAccess &&
+      (child.access.freeAllowance?.problems.used ?? 0) < CHECKPOINTS[0],
+  );
+  const feed = entries.length > 0 && (
+    <section aria-labelledby="family-feed">
+      <h2 id="family-feed" className={styles.sectionTitle}>
+        For today
+      </h2>
+      <Feed entries={entries} done={done} onDone={setDone} />
+    </section>
+  );
   const sheets = (
     <>
       {own && manages && (
@@ -764,33 +812,12 @@ export function FamilyTodayScreen() {
           ) : (
             <div className={dash.layout}>
               {live}
-              {checkpoint && (
-                <AskCard
-                  moment={checkpoint.moment}
-                  learnerId={checkpoint.learnerId}
-                  progress
-                />
-              )}
-              {me && (
-                <DataUseAsk
-                  me={me}
-                  privacy={familyHref(family, "settings/privacy")}
-                />
-              )}
-              {entries.length > 0 && (
-                <section aria-labelledby="family-feed">
-                  <h2 id="family-feed" className={styles.sectionTitle}>
-                    For today
-                  </h2>
-                  <Feed entries={entries} done={done} onDone={setDone} />
-                </section>
-              )}
+              {!isNew && feed}
               <section aria-labelledby="family-kids" className={dash.kids}>
                 <div className={dash.kidsHead}>
                   <h2 id="family-kids" className={dash.kidsTitle}>
                     {children.length === 1 ? "Your child" : "Your kids"}
                   </h2>
-                  {checking && <SkillKey level="Likely level" />}
                 </div>
                 {sharedLine}
                 {dashboard.isError && (
@@ -833,6 +860,12 @@ export function FamilyTodayScreen() {
                           action={action(child)}
                         />
                         {accessLine(child)}
+                        {asks(child)}
+                        {checking && child.id === keyed && (
+                          <div className={dash.key}>
+                            <SkillKey level="Likely level" />
+                          </div>
+                        )}
                         {childBoard && (
                           <ChildDashboard child={child} board={childBoard} />
                         )}
@@ -853,6 +886,7 @@ export function FamilyTodayScreen() {
                 </ul>
                 {children.length > 1 && <ForAllKids place={place} />}
               </section>
+              {isNew && feed}
               {board && (
                 <FamilyWeekSummary
                   dashboard={board}

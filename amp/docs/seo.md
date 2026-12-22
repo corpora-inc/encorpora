@@ -272,6 +272,14 @@ skill page with a film, grade's worksheet page and the home page link to it.
 A search of it is `/films/find/<words>`, kept out of search engines
 ([deployment.md](deployment.md)).
 
+## The public arcade
+
+`/games`, a page for each game and `/games/avatar-maker`, only while the arcade
+is on ([public-arcade.md](public-arcade.md)). `scripts/build-library.tsx` writes
+them from `src/public-arcade/pages.tsx` and lists them in the sitemap; off, there
+is no page and no address. They are directed to children: they load nothing from
+another site, and nginx gives them a stricter policy.
+
 ## Search pages
 
 Pages for searches that lead people to try AMP: the converting search terms in

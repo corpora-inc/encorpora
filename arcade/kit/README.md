@@ -191,13 +191,15 @@ refused.
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 | `idleSeconds` | Optional. Seconds with no input before the host pauses the game and asks "Still playing?", when the game needs longer than the host's own: an idle builder, where watching is play. 1 to 900 (`IDLE_MAX_SECONDS`). The host's own number wins when it is longer. |
+| `public` | Optional. `true` puts the game on the web for anyone to play with no account ([below](#games-on-the-web)). Left out: it is not there, whatever its stage. |
 
 `skus`, `awards`, `events`, `stress` and `orientation` are required even when empty,
 false or `any`, and a missing one is refused with what to write (`write "skus": {} if
 the game sells nothing`). They are the money, the data and the checking a game
 asks of the host: an empty `{}` or a `false` is a statement a reviewer reads,
 where a missing field could be one nobody thought about. The optional
-fields, `budget` and `idleSeconds`, only ever ask for more room.
+fields, `budget` and `idleSeconds`, only ever ask for more room; `public` left
+out keeps a game off the web.
 
 ## Why not pack capabilities
 
@@ -296,6 +298,21 @@ it for good and a new build is a new path. Earlier builds stay; `shelf.json`
 names the newest. A game that does not build, or whose `game.json` is not
 valid, stops the command. AMP reads the shelf at start (`AMP_ARCADE_SHELF`,
 `amp/docs/rewards.md`).
+
+## Games on the web
+
+AMP can put games on the web for anyone to play with no account
+(`amp/docs/public-arcade.md`). A game is there when its `game.json` says
+`"public": true` and a shelf carries it (`onPublicShelf`): the sample never
+is. The frame, the files and the session are the same as in a child's
+arcade; there the session has no wallet, no problems and no rooms, and saves
+stay in the browser.
+
+    npm run public                  or: node arcade/kit/bin/public.ts <games dir>
+
+writes what AMP's pages say about each public game (title, pitch, bands,
+picture) to `amp/src/public-arcade/`. Run it after changing any of those;
+the kit's test fails while the two differ.
 
 ## AMP's copy
 

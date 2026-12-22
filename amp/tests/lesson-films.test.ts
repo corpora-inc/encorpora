@@ -941,10 +941,16 @@ test("a bill film requires v5, including a bill in the template's example figure
 /** Figure parts that arrived with v6, each in the least figure that holds one. */
 const v6Parts: Record<string, unknown> = {
   network: { id: "g", network: ["A", "B", "C"], links: ["ring"], start: true },
+  path: { id: "c", plot: { x: "t", y: "t^2" }, from: -1, to: 1, start: true },
+  polar: { id: "c", plot: { r: "3sin(2t)" }, start: true },
+  "polar grid": { id: "ax", axes: "polar", r: 3, start: true },
+  "circle through a point": { id: "k", circle: "O", through: "O", start: true },
+  arc: { id: "k", circle: "O", r: 2, arc: [0, 90], start: true },
   tape: { id: "m", tape: "O", w: 4, start: true, rows: [{ id: "a", pieces: [{ id: "x", n: 1 }] }] },
   solid: { id: "k", solid: "cone", at: "O", r: 3, h: 6, start: true },
   matrix: { id: "A", matrix: [["1", "0"], ["0", "1"]], start: true },
   cards: { id: "p", start: true, cards: { a: "First", b: "Second" } },
+  sets: { id: "v", start: true, sets: ["A", "B"], members: ["1", "2"] },
 };
 for (const [name, part] of Object.entries(v6Parts))
   test(`a film with a ${name} part requires v6, whatever else it holds`, () => {

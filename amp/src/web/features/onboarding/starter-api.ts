@@ -24,7 +24,6 @@ const result = z.object({
   /** Children or students added; 0 when the place already had them all. */
   added: z.number().int().min(0).optional(),
 });
-export type StarterResult = z.infer<typeof result>;
 
 /** The day boundary for a new place: this device's own zone. */
 export function deviceTimeZone() {

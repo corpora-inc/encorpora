@@ -43,9 +43,21 @@ export const templateApprovalSchema = z
     reference: text,
   })
   .strict();
+/** AMP Weekly's stop (docs/weekly-mail.md, "Stopping it"): it takes no issue
+ * and no address, so there is nothing to get wrong in a hurry. `hold-weekly`
+ * works at once, in the middle of an issue too; `release-weekly` goes on with
+ * what is still queued and inside its time. */
+export const weeklyHoldSchema = z
+  .object({ action: z.literal("hold-weekly"), reason: text })
+  .strict();
+export const weeklyReleaseSchema = z
+  .object({ action: z.literal("release-weekly"), reason: text })
+  .strict();
 export const pipelineCommandSchema = z.discriminatedUnion("action", [
   classificationCommandSchema,
   templateApprovalSchema,
+  weeklyHoldSchema,
+  weeklyReleaseSchema,
   z
     .object({
       action: z.literal("reconcile-sent"),
@@ -245,6 +257,28 @@ async function approveTemplate(
   };
 }
 
+/** Idempotent: holding what is held, or releasing what is not, changes
+ * nothing and says so. */
+async function holdWeekly(
+  pool: Pool,
+  c: z.infer<typeof weeklyHoldSchema> | z.infer<typeof weeklyReleaseSchema>,
+) {
+  const changed =
+    c.action === "hold-weekly"
+      ? await pool.query(
+          "INSERT INTO amp_weekly_holds(id,reason) VALUES($1,$2) ON CONFLICT DO NOTHING",
+          [randomUUID(), c.reason],
+        )
+      : await pool.query(
+          "UPDATE amp_weekly_holds SET released_at=now(),release_reason=$1 WHERE released_at IS NULL",
+          [c.reason],
+        );
+  return {
+    replay: !changed.rowCount,
+    result: { weekly: c.action === "hold-weekly" ? "held" : "released" },
+  };
+}
+
 /** One message at a time (parent-followup/ledger.ts), read under the
  * address's lock: refuses with "Held:" when the person had a message inside
  * the window or has one still unresolved. */
@@ -275,6 +309,8 @@ export async function runPipelineCommand(pool: Pool, input: unknown) {
   const c = pipelineCommandSchema.parse(input);
   if (c.action === "classify-account") return classifyAccount(pool, c);
   if (c.action === "approve-template") return approveTemplate(pool, c);
+  if (c.action === "hold-weekly" || c.action === "release-weekly")
+    return holdWeekly(pool, c);
   const db = await pool.connect();
   try {
     await db.query("BEGIN");

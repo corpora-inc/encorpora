@@ -1,0 +1,1499 @@
+{
+  "id": "fd-classify-relation--micro",
+  "title": "Function or bijection?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -5.9,
+          7.4,
+          4.9
+        ],
+        "points": {
+          "T": [
+            0,
+            -5.0
+          ],
+          "I20": [
+            -6.0,
+            3
+          ],
+          "I21": [
+            -6.0,
+            0
+          ],
+          "I22": [
+            -6.0,
+            -3
+          ],
+          "NA": [
+            0.2,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g7",
+            "network": [
+              [
+                "20",
+                "21",
+                "22"
+              ],
+              [
+                "27",
+                "28",
+                "29"
+              ]
+            ],
+            "heads": [
+              "Inputs",
+              "Outputs"
+            ],
+            "w": 8,
+            "h": 6,
+            "arrows": true,
+            "start": true,
+            "links": [
+              [
+                "20",
+                "28"
+              ],
+              [
+                "21",
+                "27"
+              ]
+            ],
+            "later": [
+              "20-28",
+              "21-27"
+            ]
+          },
+          {
+            "id": "lt7",
+            "label": "[7]\\;\\;(20,28),\\ (21,27)",
+            "at": "T",
+            "dir": "c",
+            "size": "l"
+          },
+          {
+            "id": "t20",
+            "label": "1",
+            "at": "I20",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "t21",
+            "label": "1",
+            "at": "I21",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "t22",
+            "label": "0",
+            "at": "I22",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "na",
+            "label": "\\text{no arrow}",
+            "at": "NA",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here are three lists of pairs, labeled four, six and seven. In each pair, the first number is the input; the second is its output.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "[4]\\;\\;(22,29),\\ (21,27),\\ (20,28)",
+              "fresh": true
+            },
+            {
+              "do": "write",
+              "tex": "[6]\\;\\;(22,27),\\ (20,27),\\ (21,28)",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "[7]\\;\\;(20,28),\\ (21,27)",
+              "fresh": true,
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g7.20",
+                "g7.21",
+                "g7.22"
+              ],
+              "at": "input",
+              "until": "second"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "at": "output"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Inputs run from twenty to twenty-two; outputs from twenty-seven to twenty-nine. Which list fails the function rule? Which is a function but not a bijection? Which is the bijection?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "Inputs $20, 21, 22$. Outputs $27, 28, 29$. Which list fails the function rule? Which is a function but not a bijection? Which is the bijection? Answer with the three labels, in that order.",
+              "at": "Inputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.20",
+                "g7.21",
+                "g7.22"
+              ],
+              "fill": "gold-fill",
+              "at": "Inputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.20",
+                "g7.21",
+                "g7.22"
+              ],
+              "fill": "none",
+              "at": "outputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "fill": "gold-fill",
+              "at": "outputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "fill": "none",
+              "at": "Which"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.20",
+                "g7.21",
+                "g7.22"
+              ],
+              "fill": "gold-fill",
+              "at": "fails"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.20",
+                "g7.21",
+                "g7.22"
+              ],
+              "fill": "none",
+              "at": "Which",
+              "nth": 2
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "fill": "gold-fill",
+              "at": "bijection",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Turn each pair into an arrow: twenty, twenty-eight is an arrow from input twenty to output twenty-eight.",
+          "do": [
+            {
+              "do": "tint",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "fill": "none"
+            },
+            {
+              "do": "highlight",
+              "target": "g7.20",
+              "at": "twenty",
+              "nth": 2,
+              "until": "output",
+              "untilNth": 1
+            },
+            {
+              "do": "draw",
+              "target": "g7.20-28",
+              "at": "arrow",
+              "nth": 2,
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "g7.28",
+              "at": "twenty-eight",
+              "nth": 2
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A function: stand at any input, and there is exactly one arrow to follow. Not none, not two.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Function",
+              "meaning": "exactly one arrow out of every input",
+              "at": "function"
+            },
+            {
+              "do": "highlight",
+              "target": "g7.20",
+              "at": "stand",
+              "until": "exactly"
+            },
+            {
+              "do": "highlight",
+              "target": "g7.20-28",
+              "ink": "accent",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A bijection is a function where every output catches exactly one arrow: never two, called one-to-one, and never none, called onto.",
+          "do": [
+            {
+              "do": "term",
+              "word": "Bijection",
+              "meaning": "a function where every output gets exactly one arrow in: one-to-one (never two) and onto (never none)",
+              "at": "bijection"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g7.27",
+                "g7.28",
+                "g7.29"
+              ],
+              "at": "output"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "List number seven adds an arrow, twenty-one to twenty-seven. Now let each input travel along its arrow.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lt7",
+              "at": "List"
+            },
+            {
+              "do": "draw",
+              "target": "g7.21-27",
+              "at": "twenty-one",
+              "dur": 1.2
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Twenty and twenty-one both get across.",
+          "do": [
+            {
+              "do": "walk",
+              "target": "g7",
+              "path": [
+                "20",
+                "28"
+              ],
+              "keep": true,
+              "at": "Twenty"
+            },
+            {
+              "do": "show",
+              "target": "t20",
+              "at": "twenty-one"
+            },
+            {
+              "do": "walk",
+              "target": "g7",
+              "path": [
+                "21",
+                "27"
+              ],
+              "keep": true,
+              "at": "twenty-one"
+            },
+            {
+              "do": "show",
+              "target": "t21",
+              "at": "across"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "But twenty-two has no arrow at all. That traveler is stuck, so list number seven is not a function.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "g7.22",
+              "fill": "warm-fill",
+              "at": "twenty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "na",
+                "t22"
+              ],
+              "at": "arrow"
+            },
+            {
+              "do": "text",
+              "text": "$[7]$: not a function",
+              "at": "not"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -5.9,
+          7.4,
+          4.9
+        ],
+        "points": {
+          "T": [
+            0,
+            -5.0
+          ],
+          "I20": [
+            -6.0,
+            3
+          ],
+          "I21": [
+            -6.0,
+            0
+          ],
+          "I22": [
+            -6.0,
+            -3
+          ],
+          "O27": [
+            6.0,
+            3
+          ],
+          "O28": [
+            6.0,
+            0
+          ],
+          "O29": [
+            6.0,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g6",
+            "network": [
+              [
+                "20",
+                "21",
+                "22"
+              ],
+              [
+                "27",
+                "28",
+                "29"
+              ]
+            ],
+            "heads": [
+              "Inputs",
+              "Outputs"
+            ],
+            "w": 8,
+            "h": 6,
+            "arrows": true,
+            "start": true,
+            "links": [
+              [
+                "22",
+                "27"
+              ],
+              [
+                "20",
+                "27"
+              ],
+              [
+                "21",
+                "28"
+              ],
+              [
+                "22",
+                "29"
+              ]
+            ],
+            "later": [
+              "22-27",
+              "20-27",
+              "21-28",
+              "22-29"
+            ]
+          },
+          {
+            "id": "lt6",
+            "label": "[6]\\;\\;(22,27),\\ (20,27),\\ (21,28)",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "i20",
+            "label": "1",
+            "at": "I20",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i21",
+            "label": "1",
+            "at": "I21",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i22",
+            "label": "1",
+            "at": "I22",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "o27",
+            "label": "2",
+            "at": "O27",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "o28",
+            "label": "1",
+            "at": "O28",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "o29",
+            "label": "0",
+            "at": "O29",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "o27b",
+            "label": "1",
+            "at": "O27",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "o29b",
+            "label": "1",
+            "at": "O29",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "List number six: twenty-two and twenty both go to twenty-seven, and twenty-one goes to twenty-eight.",
+          "do": [
+            {
+              "do": "draw",
+              "target": "g6.22-27",
+              "at": "twenty-two",
+              "dur": 1
+            },
+            {
+              "do": "draw",
+              "target": "g6.20-27",
+              "at": "both",
+              "dur": 1
+            },
+            {
+              "do": "draw",
+              "target": "g6.21-28",
+              "at": "twenty-one",
+              "dur": 1
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send them out. All three get across, and two land on twenty-seven.",
+          "do": [
+            {
+              "do": "walk",
+              "target": "g6",
+              "path": [
+                "20",
+                "27"
+              ],
+              "keep": true,
+              "at": "Send"
+            },
+            {
+              "do": "walk",
+              "target": "g6",
+              "path": [
+                "21",
+                "28"
+              ],
+              "keep": true,
+              "at": "All"
+            },
+            {
+              "do": "walk",
+              "target": "g6",
+              "path": [
+                "22",
+                "27"
+              ],
+              "keep": true,
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "ins",
+              "at": "across"
+            },
+            {
+              "do": "highlight",
+              "target": "g6.27",
+              "at": "twenty-seven"
+            }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "That is allowed: a function limits only the arrows out of an input. No traveler had to choose, so list six is a function.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "g6.from.20",
+                "g6.from.21",
+                "g6.from.22"
+              ],
+              "at": "out"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g6.20",
+                "g6.21",
+                "g6.22"
+              ],
+              "at": "choose"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now stand at the outputs. Twenty-seven caught two arrows, so it is not one-to-one. Twenty-nine caught none, so it is not onto.",
+          "do": [
+            {
+              "do": "show",
+              "target": "o28",
+              "at": "outputs"
+            },
+            {
+              "do": "tint",
+              "target": "g6.27",
+              "fill": "warm-fill",
+              "at": "Twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": "o27",
+              "at": "two"
+            },
+            {
+              "do": "tint",
+              "target": "g6.29",
+              "fill": "warm-fill",
+              "at": "Twenty-nine"
+            },
+            {
+              "do": "show",
+              "target": "o29",
+              "at": "none"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "With three and three, if two share an output, another must sit empty. Swing twenty-two's arrow to twenty-nine, and both troubles are cured at once.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g6.27",
+              "at": "share",
+              "until": "another"
+            },
+            {
+              "do": "highlight",
+              "target": "g6.29",
+              "at": "empty"
+            },
+            {
+              "do": "hide",
+              "target": "g6.walk",
+              "at": "Swing"
+            },
+            {
+              "do": "hide",
+              "target": "g6.22-27",
+              "at": "Swing",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "g6.22-29",
+              "at": "twenty-nine",
+              "dur": 1.2
+            },
+            {
+              "do": "hide",
+              "target": [
+                "o27",
+                "o29"
+              ],
+              "at": "troubles"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o27b",
+                "o29b"
+              ],
+              "at": "troubles"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g6.27",
+                "g6.29"
+              ],
+              "fill": "accent-fill",
+              "at": "cured"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swing it back: list six is a function, but not a bijection.",
+          "do": [
+            {
+              "do": "hide",
+              "target": "g6.22-29",
+              "at": "Swing",
+              "dur": 0.8
+            },
+            {
+              "do": "draw",
+              "target": "g6.22-27",
+              "at": "back",
+              "dur": 1
+            },
+            {
+              "do": "hide",
+              "target": [
+                "o27b",
+                "o29b"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "show",
+              "target": [
+                "o27",
+                "o29"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "g6.27",
+                "g6.29"
+              ],
+              "fill": "warm-fill",
+              "at": "back"
+            },
+            {
+              "do": "text",
+              "text": "$[6]$: a function, not a bijection",
+              "at": "function"
+            }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -5.9,
+          7.4,
+          4.9
+        ],
+        "points": {
+          "T": [
+            0,
+            -5.0
+          ],
+          "I20": [
+            -6.0,
+            3
+          ],
+          "I21": [
+            -6.0,
+            0
+          ],
+          "I22": [
+            -6.0,
+            -3
+          ],
+          "O27": [
+            6.0,
+            3
+          ],
+          "O28": [
+            6.0,
+            0
+          ],
+          "O29": [
+            6.0,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g4",
+            "network": [
+              [
+                "20",
+                "21",
+                "22"
+              ],
+              [
+                "27",
+                "28",
+                "29"
+              ]
+            ],
+            "heads": [
+              "Inputs",
+              "Outputs"
+            ],
+            "w": 8,
+            "h": 6,
+            "arrows": true,
+            "start": true,
+            "links": [
+              [
+                "22",
+                "29"
+              ],
+              [
+                "21",
+                "27"
+              ],
+              [
+                "20",
+                "28"
+              ]
+            ],
+            "later": [
+              "22-29",
+              "21-27",
+              "20-28"
+            ]
+          },
+          {
+            "id": "lt4",
+            "label": "[4]\\;\\;(22,29),\\ (21,27),\\ (20,28)",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "i20",
+            "label": "1",
+            "at": "I20",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i21",
+            "label": "1",
+            "at": "I21",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i22",
+            "label": "1",
+            "at": "I22",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "o27",
+            "label": "1",
+            "at": "O27",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o28",
+            "label": "1",
+            "at": "O28",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o29",
+            "label": "1",
+            "at": "O29",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "In list number four, each input sends out exactly one arrow,",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "g4.22-29",
+                "g4.21-27",
+                "g4.20-28"
+              ],
+              "at": "list",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "ins",
+              "at": "exactly"
+            }
+          ],
+          "pause": 0.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "and each output catches exactly one. That is the bijection.",
+          "do": [
+            {
+              "do": "show",
+              "target": "outs",
+              "at": "catches"
+            },
+            {
+              "do": "tint",
+              "target": "g4.dots",
+              "fill": "accent-fill",
+              "at": "bijection"
+            },
+            {
+              "do": "text",
+              "text": "$[4]$: the bijection",
+              "at": "bijection"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So, in the order asked, the labels are seven, six, four.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "764",
+              "at": "seven"
+            }
+          ],
+          "pause": 2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -5.9,
+          7.4,
+          4.9
+        ],
+        "points": {
+          "T": [
+            0,
+            -5.0
+          ],
+          "I18": [
+            -6.0,
+            3
+          ],
+          "I19": [
+            -6.0,
+            0
+          ],
+          "I20": [
+            -6.0,
+            -3
+          ],
+          "O26": [
+            6.0,
+            3
+          ],
+          "O27": [
+            6.0,
+            0
+          ],
+          "O28": [
+            6.0,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "h",
+            "network": [
+              [
+                "18",
+                "19",
+                "20"
+              ],
+              [
+                "26",
+                "27",
+                "28"
+              ]
+            ],
+            "heads": [
+              "Inputs",
+              "Outputs"
+            ],
+            "w": 8,
+            "h": 6,
+            "arrows": true,
+            "start": true,
+            "links": [
+              [
+                "20",
+                "28"
+              ],
+              [
+                "18",
+                "26"
+              ],
+              [
+                "20",
+                "27"
+              ]
+            ],
+            "later": [
+              "20-28",
+              "18-26",
+              "20-27"
+            ]
+          },
+          {
+            "id": "lt",
+            "label": "(20,28),\\ (18,26),\\ (20,27)",
+            "at": "T",
+            "dir": "c",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "i18",
+            "label": "1",
+            "at": "I18",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "i19",
+            "label": "0",
+            "at": "I19",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "i20",
+            "label": "2",
+            "at": "I20",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "o26",
+            "label": "1",
+            "at": "O26",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o27",
+            "label": "1",
+            "at": "O27",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o28",
+            "label": "1",
+            "at": "O28",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more. Inputs eighteen to twenty; outputs twenty-six to twenty-eight. Is it a function? A bijection? It hits every output exactly once. What could be wrong?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Inputs $18, 19, 20$; outputs $26, 27, 28$. Function? Bijection?"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "h.18",
+                "h.19",
+                "h.20"
+              ],
+              "fill": "gold-fill",
+              "at": "Inputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "h.18",
+                "h.19",
+                "h.20"
+              ],
+              "fill": "none",
+              "at": "outputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "h.26",
+                "h.27",
+                "h.28"
+              ],
+              "fill": "gold-fill",
+              "at": "outputs"
+            },
+            {
+              "do": "tint",
+              "target": [
+                "h.26",
+                "h.27",
+                "h.28"
+              ],
+              "fill": "none",
+              "at": "Is"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "h.20-28",
+                "h.18-26",
+                "h.20-27"
+              ],
+              "at": "Is",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "outs",
+              "at": "once"
+            }
+          ],
+          "pause": 1.2
+        },
+        {
+          "speaker": "teacher",
+          "say": "Send the travelers. At twenty, the road forks: which way? And nineteen has no road at all.",
+          "do": [
+            {
+              "do": "walk",
+              "target": "h",
+              "path": [
+                "18",
+                "26"
+              ],
+              "keep": true,
+              "at": "send"
+            },
+            {
+              "do": "show",
+              "target": "i18",
+              "at": "twenty"
+            },
+            {
+              "do": "tint",
+              "target": "h.20",
+              "fill": "warm-fill",
+              "at": "twenty"
+            },
+            {
+              "do": "highlight",
+              "target": "h.from.20",
+              "ink": "warm",
+              "at": "forks",
+              "until": "nineteen"
+            },
+            {
+              "do": "show",
+              "target": "i20",
+              "at": "forks"
+            },
+            {
+              "do": "tint",
+              "target": "h.19",
+              "fill": "warm-fill",
+              "at": "nineteen"
+            },
+            {
+              "do": "show",
+              "target": "i19",
+              "at": "road"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not a function, so not a bijection: a bijection must be a function first.",
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\text{not a function}",
+              "at": "function"
+            },
+            {
+              "do": "watch",
+              "text": "Check the inputs first: a bijection must be a function.",
+              "at": "first"
+            }
+          ],
+          "pause": 2.85
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.4,
+          -5.9,
+          7.4,
+          4.9
+        ],
+        "points": {
+          "I20": [
+            -6.0,
+            3
+          ],
+          "I21": [
+            -6.0,
+            0
+          ],
+          "I22": [
+            -6.0,
+            -3
+          ],
+          "O27": [
+            6.0,
+            3
+          ],
+          "O28": [
+            6.0,
+            0
+          ],
+          "O29": [
+            6.0,
+            -3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "network": [
+              [
+                "20",
+                "21",
+                "22"
+              ],
+              [
+                "27",
+                "28",
+                "29"
+              ]
+            ],
+            "heads": [
+              "Inputs",
+              "Outputs"
+            ],
+            "w": 8,
+            "h": 6,
+            "arrows": true,
+            "start": true,
+            "links": [
+              [
+                "22",
+                "29"
+              ],
+              [
+                "21",
+                "27"
+              ],
+              [
+                "20",
+                "28"
+              ]
+            ]
+          },
+          {
+            "id": "i20",
+            "label": "1",
+            "at": "I20",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i21",
+            "label": "1",
+            "at": "I21",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "i22",
+            "label": "1",
+            "at": "I22",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "ins"
+          },
+          {
+            "id": "o27",
+            "label": "1",
+            "at": "O27",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o28",
+            "label": "1",
+            "at": "O28",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          },
+          {
+            "id": "o29",
+            "label": "1",
+            "at": "O29",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "group": "outs"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: one arrow out of every input makes a function. One arrow into every output as well makes a bijection.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One arrow out of every input: a function."
+            },
+            {
+              "do": "show",
+              "target": "ins",
+              "at": "out"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.20",
+                "g.21",
+                "g.22"
+              ],
+              "at": "input",
+              "until": "One",
+              "untilNth": 2
+            },
+            {
+              "do": "text",
+              "text": "One arrow into every output as well: a bijection.",
+              "at": "into"
+            },
+            {
+              "do": "show",
+              "target": "outs",
+              "at": "into"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.27",
+                "g.28",
+                "g.29"
+              ],
+              "at": "output"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "In a list, the first numbers must use each input once; the second numbers, each output once.",
+          "do": [
+            {
+              "do": "text",
+              "text": "In a list: first numbers use each input once; second numbers, each output once.",
+              "at": "first"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}

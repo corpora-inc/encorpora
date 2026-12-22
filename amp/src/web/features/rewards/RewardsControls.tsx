@@ -22,6 +22,7 @@ import {
   useRewardLeaveOff,
   useRewardSettingsWrite,
 } from "./api";
+import { RewardsGames } from "./RewardsGames";
 import styles from "./Rewards.module.css";
 
 /** Who the class's practice belongs to, in its adult's words. */
@@ -84,7 +85,7 @@ const BASES: { value: "right-answers" | "active-time"; label: string }[] = [
  * The adult's controls (docs/rewards.md, "For adults"): one switch turns
  * rewards on; while on, what earns time and how much, what the bank must
  * hold before the market opens, the day's limit, when the market may open,
- * and who is left off. Each says in plain words what it does. Every choice
+ * which games are on, and who is left off. Each says in plain words what it does. Every choice
  * shows at once and saves itself; a refused one goes back and says why in a
  * toast that covers nothing. The rows under the switch fold away while it's
  * off, their values kept.
@@ -314,6 +315,12 @@ export function RewardsControls({
               </Reveal>
             </div>
           </section>
+          <RewardsGames
+            classId={classId}
+            rewards={rewards}
+            words={words}
+            onError={setError}
+          />
           <section
             className={`${experience.row} ${styles.leaveOff}`}
             aria-labelledby="rewards-left-off"

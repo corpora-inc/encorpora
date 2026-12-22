@@ -14,6 +14,7 @@ import {
   paintedWords,
   prerenderedWords,
   inertScreen,
+  appSheets,
   routeSheets,
   sheetsFor,
   withStaticWords,
@@ -135,6 +136,9 @@ test("a screen's stylesheets come in the order Vite's preload adds them, minus t
     "/assets/b.css",
     "/assets/screen.css",
   ]);
+  // A page's first paint is styled from these alone, never from a sheet in
+  // the same folder that belongs to a page with no app.
+  assert.deepEqual(appSheets(manifest).sort(), ["assets/a.css", "assets/b.css", "assets/c.css", "assets/entry.css", "assets/screen.css"]);
   assert.throws(() => routeSheets(manifest, "src/missing.ts", new Set()), /No chunk/);
 });
 

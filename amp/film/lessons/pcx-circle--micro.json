@@ -1,0 +1,354 @@
+{
+  "id": "pcx-circle--micro",
+  "title": "One circle, two heights",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-5.4, -4.6, 9.4, 8.8],
+        "points": {
+          "C": [2, 2],
+          "X5": [5, 0],
+          "G4u": [5, 3.1],
+          "G4d": [5, 0.9],
+          "R0": { "on": "circ", "deg": 135 },
+          "W": [-4.8, 2],
+          "E": [8.8, 2],
+          "Ltop": { "on": "ceil", "x": -3 },
+          "Lbot": { "on": "floor", "x": -3 },
+          "Lm": { "mid": ["Ltop", "Lbot"] },
+          "Bt": { "on": "up", "x": -3 },
+          "Bb": { "on": "dn", "x": -3 },
+          "UH": [-3.1, 6.7],
+          "LH": [-3.1, -2.7],
+          "T0": [-3, 2],
+          "F5d": [2, -1.8]
+        },
+        "parts": [
+          { "id": "ax", "axes": true, "step": 1, "every": 4, "ystep": 1, "yevery": 2, "size": "m", "yrange": [-4.4, 7.4], "start": true },
+          { "id": "ceil", "plot": "8.1", "from": -5, "to": 9 },
+          { "id": "floor", "plot": "-4.1", "from": -5, "to": 9 },
+          { "id": "circ", "circle": "C", "r": 5, "ink": "ink", "w": 3 },
+          { "id": "up", "plot": "2+sqrt(25-(x-2)^2)", "from": -3, "to": 7, "ink": "blue", "w": 6 },
+          { "id": "dn", "plot": "2-sqrt(25-(x-2)^2)", "from": -3, "to": 7, "ink": "warm", "w": 6 },
+          { "id": "levW", "vector": ["C", "W"], "ink": "muted", "w": 3, "dash": true, "group": "lev" },
+          { "id": "levE", "vector": ["C", "E"], "ink": "muted", "w": 3, "dash": true, "group": "lev" },
+          { "id": "x5", "dot": "X5", "ink": "accent", "r": 9 },
+          { "id": "x5l", "label": "x=5", "at": "X5", "dir": "n", "size": "m", "ink": "accent", "halo": true },
+          { "id": "cdot", "dot": "C", "r": 9 },
+          { "id": "clab", "label": "(2,\\,2)", "at": "C", "dir": "ne", "size": "m", "halo": true },
+          { "id": "rad0", "seg": ["C", "R0"], "ink": "accent", "w": 5 },
+          { "id": "l50", "label": "r=5", "at": "rad0", "dir": "ne", "size": "l", "ink": "accent", "halo": true },
+          { "id": "uh", "label": "\\text{upper half}", "at": "UH", "dir": "c", "size": "m", "ink": "blue", "halo": true },
+          { "id": "lh", "label": "\\text{lower half}", "at": "LH", "dir": "c", "size": "m", "ink": "warm", "halo": true },
+          { "id": "tri", "poly": ["C", "Lm", "Bt"], "fill": "accent-fill", "ink": "accent", "w": 2, "sheer": true },
+          { "id": "triD", "poly": ["C", "Lm", "Bt"], "fill": "accent-fill", "back": "warm-fill", "ink": "warm", "w": 2, "sheer": true },
+          { "id": "rt", "angle": ["C", "Lm", "Bt"], "right": true, "ink": "ink" },
+          { "id": "vU", "vector": ["Lm", "Ltop"], "ink": "ink", "w": 3, "group": "vline" },
+          { "id": "vD", "vector": ["Lm", "Lbot"], "ink": "ink", "w": 3, "group": "vline" },
+          { "id": "xread", "label": "x = @x", "at": "Ltop", "dir": "e", "size": "m", "halo": true, "flies": true },
+          { "id": "gapU", "seg": ["Lm", "Bt"], "ink": "blue", "w": 7, "ticks": 1 },
+          { "id": "gapD", "seg": ["Lm", "Bb"], "ink": "warm", "w": 7, "ticks": 1 },
+          { "id": "base", "seg": ["C", "Lm"], "ink": "ink", "w": 5 },
+          { "id": "rad", "seg": ["C", "Bt"], "ink": "accent", "w": 5 },
+          { "id": "l3", "label": "3", "at": "base", "dir": "s", "far": 0.5, "size": "l", "halo": true },
+          { "id": "l5", "label": "5", "at": "rad", "dir": "nw", "size": "l", "ink": "accent", "halo": true },
+          { "id": "l4u", "label": "4", "at": "G4u", "dir": "w", "size": "l", "ink": "blue", "halo": true },
+          { "id": "l4d", "label": "4", "at": "G4d", "dir": "e", "size": "l", "ink": "warm", "halo": true },
+          { "id": "tdot", "dot": "T0", "ink": "ink", "r": 11 },
+          { "id": "l5u", "label": "5", "at": "gapU", "dir": "e", "size": "l", "ink": "blue", "halo": true },
+          { "id": "l5d", "label": "5", "at": "F5d", "dir": "e", "size": "l", "ink": "warm", "halo": true },
+          { "id": "bt", "dot": "Bt", "ink": "blue", "r": 11 },
+          { "id": "bb", "dot": "Bb", "ink": "warm", "r": 11 },
+          { "id": "ybt", "label": "(5,\\,6)", "at": "Bt", "dir": "ne", "size": "m", "ink": "blue", "halo": true },
+          { "id": "ybb", "label": "(5,\\,-2)", "at": "Bb", "dir": "se", "size": "m", "ink": "warm", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A circle has the equation x minus two, squared, plus y minus two, squared, equals twenty-five. At x equals five, what is y on the lower half?",
+          "do": [
+            { "do": "header", "tex": "(x-2)^2+(y-2)^2=25", "label": "A circle has equation" },
+            { "do": "problem", "text": "At $x$ = 5, what is $y$ on the lower half?", "at": "At" },
+            { "do": "draw", "target": "circ", "at": "squared", "nth": 2, "dur": 2 },
+            { "do": "show", "target": ["x5", "x5l"], "at": "At" },
+            { "do": "draw", "target": "dn", "at": "lower", "dur": 1.4 }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The center is two, two: the numbers subtracted from x and from y.",
+          "do": [
+            { "do": "show", "target": ["cdot", "clab"], "at": "center" },
+            { "do": "highlight", "target": ["cdot", "clab"], "at": "center", "until": "numbers" },
+            { "do": "highlight", "target": "clab", "at": "numbers" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The radius, the distance from the center to every point of the circle, is five: five squared is twenty-five.",
+          "do": [
+            { "do": "draw", "target": "rad0", "at": "radius" },
+            { "do": "show", "target": "l50", "at": "five" },
+            { "do": "highlight", "target": "rad0", "at": "distance", "until": "squared" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "A dashed line through the center, at y equals two, splits the circle into upper and lower halves. Lower means below the center.",
+          "do": [
+            { "do": "hide", "target": ["rad0", "l50"] },
+            { "do": "draw", "target": "lev", "at": "dashed" },
+            { "do": "draw", "target": "up", "at": "upper", "dur": 1.2 },
+            { "do": "show", "target": "uh", "at": "upper" },
+            { "do": "highlight", "target": "dn", "at": "lower" },
+            { "do": "show", "target": "lh", "at": "lower" },
+            { "do": "highlight", "target": "lev", "at": "means" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Bring in a vertical line from the left. At x equals negative three, five left of the center, it touches the circle at one point.",
+          "do": [
+            { "do": "hide", "target": ["uh", "lh", "x5", "x5l"] },
+            { "do": "draw", "target": "vline", "at": "vertical" },
+            { "do": "show", "target": "xread", "at": "negative" },
+            { "do": "highlight", "target": "vline", "at": "touches", "until": "one" },
+            { "do": "show", "target": "tdot", "at": "touches" },
+            { "do": "highlight", "target": "tdot", "at": "point" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide it right. The point splits in two: one climbs, one sinks, always equally far from the dashed line.",
+          "do": [
+            { "do": "hide", "target": "tdot", "at": "Slide" },
+            { "do": "show", "target": ["bt", "bb"], "at": "Slide" },
+            { "do": "show", "target": ["gapU", "gapD"], "at": "Slide" },
+            { "do": "glide", "point": "Ltop", "x": 2, "at": "Slide", "dur": 4 },
+            { "do": "glide", "point": "Lbot", "x": 2, "at": "Slide", "dur": 4 },
+            { "do": "glide", "point": "Bt", "x": 2, "at": "Slide", "dur": 4 },
+            { "do": "glide", "point": "Bb", "x": 2, "at": "Slide", "dur": 4 },
+            { "do": "highlight", "target": "bt", "at": "climbs", "until": "sinks" },
+            { "do": "highlight", "target": "bb", "at": "sinks", "until": "always" },
+            { "do": "highlight", "target": ["gapU", "gapD"], "at": "equally" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Over the center, each is a radius away: y equals seven and y equals negative three.",
+          "do": [
+            { "do": "show", "target": ["l5u", "l5d"], "at": "radius" },
+            { "do": "highlight", "target": ["gapU", "bt"], "at": "seven", "until": "and" },
+            { "do": "highlight", "target": ["gapD", "bb"], "at": "negative" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep going, and stop at x equals five. How far is each point from the dashed line now?",
+          "do": [
+            { "do": "hide", "target": ["l5u", "l5d"], "at": "Keep" },
+            { "do": "glide", "point": "Ltop", "x": 5, "at": "Keep", "dur": 2.5 },
+            { "do": "glide", "point": "Lbot", "x": 5, "at": "Keep", "dur": 2.5 },
+            { "do": "glide", "point": "Bt", "x": 5, "at": "Keep", "dur": 2.5 },
+            { "do": "glide", "point": "Bb", "x": 5, "at": "Keep", "dur": 2.5 },
+            { "do": "highlight", "target": ["gapU", "gapD"], "at": "far" }
+          ],
+          "pause": 1.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Draw the radius to the top point: a right triangle. The horizontal leg is five minus two, three. The hypotenuse is the radius, five.",
+          "do": [
+            { "do": "hide", "target": ["xread", "clab"] },
+            { "do": "draw", "target": "rad", "at": "radius" },
+            { "do": "show", "target": ["tri", "rt"], "at": "triangle" },
+            { "do": "draw", "target": "base", "at": "horizontal" },
+            { "do": "show", "target": "l3", "at": "three" },
+            { "do": "show", "target": "l5", "at": "hypotenuse" },
+            { "do": "highlight", "target": "rad", "at": "hypotenuse" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "By the Pythagorean theorem, the vertical leg squared plus three squared is five squared. So the leg is the square root of twenty-five minus nine, which is four.",
+          "do": [
+            { "do": "highlight", "target": "gapU", "at": "vertical", "until": "So" },
+            { "do": "write", "tex": "\\cb{d}^2+3^2=5^2", "fresh": true, "at": "Pythagorean" },
+            { "do": "write", "tex": "\\cb{d}=\\sqrt{25-9}=4", "at": "root" },
+            { "do": "show", "target": "l4u", "at": "four" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip the triangle over the dashed line. It lands on the lower point: four below.",
+          "do": [
+            { "do": "show", "target": "triD", "at": "Flip" },
+            { "do": "flip", "target": "triD", "over": ["C", "Lm"], "at": "Flip", "dur": 1.6 },
+            { "do": "highlight", "target": "bb", "at": "lands" },
+            { "do": "show", "target": "l4d", "at": "four" }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top point is at two plus four, six; the lower, two minus four, negative two.",
+          "do": [
+            { "do": "highlight", "target": ["l4u", "l4d"], "at": "four", "until": "six" },
+            { "do": "show", "target": "ybt", "at": "six" },
+            { "do": "show", "target": "ybb", "at": "negative" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "So on the lower half, at x equals five, y equals negative two.",
+          "do": [
+            { "do": "answer", "tex": "y=2-4=-2", "at": "negative" },
+            { "do": "highlight", "target": ["bb", "ybb"], "at": "lower" }
+          ],
+          "pause": 2.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.8, -1.4, 12.6, 12.6],
+        "points": {
+          "C2": [5, 6],
+          "W2": [-1.5, 6],
+          "E2": [12, 6],
+          "M2": [9, 6],
+          "T2": [9, 11.9],
+          "D2": [9, 0.1],
+          "Bt2": [9, 9],
+          "Bb2": [9, 3],
+          "H3d": [9, 3.8]
+        },
+        "parts": [
+          { "id": "ax2", "axes": true, "step": 1, "every": 3, "size": "m", "start": true },
+          { "id": "circ2", "circle": "C2", "r": 5, "ink": "ink", "w": 3, "start": true },
+          { "id": "up2", "plot": "6+sqrt(25-(x-5)^2)", "from": 0, "to": 10, "ink": "blue", "w": 6, "start": true },
+          { "id": "dn2", "plot": "6-sqrt(25-(x-5)^2)", "from": 0, "to": 10, "ink": "warm", "w": 6, "start": true },
+          { "id": "lev2W", "vector": ["C2", "W2"], "ink": "muted", "w": 3, "dash": true, "group": "lev2", "start": true },
+          { "id": "lev2E", "vector": ["C2", "E2"], "ink": "muted", "w": 3, "dash": true, "group": "lev2", "start": true },
+          { "id": "cdot2", "dot": "C2", "r": 9, "start": true },
+          { "id": "clab2", "label": "(5,\\,6)", "at": "C2", "dir": "nw", "size": "m", "halo": true, "start": true },
+          { "id": "tri2", "poly": ["C2", "M2", "Bt2"], "fill": "accent-fill", "ink": "accent", "w": 2, "sheer": true },
+          { "id": "tri2D", "poly": ["C2", "M2", "Bt2"], "fill": "accent-fill", "back": "warm-fill", "ink": "warm", "w": 2, "sheer": true },
+          { "id": "rt2", "angle": ["C2", "M2", "Bt2"], "right": true, "ink": "ink" },
+          { "id": "v2U", "vector": ["M2", "T2"], "ink": "ink", "w": 3, "group": "vline2" },
+          { "id": "v2D", "vector": ["M2", "D2"], "ink": "ink", "w": 3, "group": "vline2" },
+          { "id": "base2", "seg": ["C2", "M2"], "ink": "ink", "w": 5 },
+          { "id": "rad2", "seg": ["C2", "Bt2"], "ink": "accent", "w": 5 },
+          { "id": "gap2U", "seg": ["M2", "Bt2"], "ink": "blue", "w": 7, "ticks": 1 },
+          { "id": "gap2D", "seg": ["M2", "Bb2"], "ink": "warm", "w": 7, "ticks": 1 },
+          { "id": "m4", "label": "4", "at": "base2", "dir": "s", "far": 0.4, "size": "l", "halo": true },
+          { "id": "m5", "label": "5", "at": "rad2", "dir": "nw", "size": "l", "ink": "accent", "halo": true },
+          { "id": "m3u", "label": "3", "at": "gap2U", "dir": "w", "size": "l", "ink": "blue", "halo": true },
+          { "id": "m3d", "label": "3", "at": "gap2D", "dir": "w", "size": "l", "ink": "warm", "halo": true },
+          { "id": "bt2", "dot": "Bt2", "ink": "blue", "r": 11 },
+          { "id": "bb2", "dot": "Bb2", "ink": "warm", "r": 11 },
+          { "id": "y2t", "label": "(9,\\,9)", "at": "Bt2", "dir": "ne", "size": "m", "ink": "blue", "halo": true },
+          { "id": "y2b", "label": "(9,\\,3)", "at": "Bb2", "dir": "se", "size": "m", "ink": "warm", "halo": true }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more circle, with center five, six and radius five. At x equals nine, find y on the lower half.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "(x-5)^2+(y-6)^2=25", "label": "A circle has equation" },
+            { "do": "problem", "text": "At $x$ = 9, what is $y$ on the lower half?" },
+            { "do": "highlight", "target": ["cdot2", "clab2"], "at": "center", "until": "radius" },
+            { "do": "highlight", "target": "circ2", "at": "radius", "until": "At" },
+            { "do": "draw", "target": "vline2", "at": "nine" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "The same triangle: the horizontal leg is nine minus five, four, and the hypotenuse is five. So the vertical leg is the square root of twenty-five minus sixteen: three.",
+          "do": [
+            { "do": "show", "target": ["bt2", "bb2"], "at": "same" },
+            { "do": "show", "target": ["tri2", "rt2", "rad2", "m5"], "at": "same" },
+            { "do": "draw", "target": "base2", "at": "horizontal" },
+            { "do": "show", "target": "m4", "at": "four" },
+            { "do": "write", "tex": "9-5=4", "fresh": true, "at": "four" },
+            { "do": "show", "target": "gap2U", "at": "vertical" },
+            { "do": "write", "tex": "\\sqrt{25-16}=\\sqrt{9}=3", "at": "square" },
+            { "do": "show", "target": "m3u", "at": "three" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Flip it down: three below as well. From the center's height, six: up three is nine, down three is three.",
+          "do": [
+            { "do": "show", "target": "tri2D", "at": "Flip" },
+            { "do": "flip", "target": "tri2D", "over": ["C2", "M2"], "at": "Flip", "dur": 1.4 },
+            { "do": "show", "target": ["gap2D", "m3d"], "at": "below" },
+            { "do": "highlight", "target": ["cdot2", "clab2"], "at": "center's", "until": "up" },
+            { "do": "highlight", "target": "gap2U", "at": "up", "until": "down", "untilNth": 2 },
+            { "do": "show", "target": "y2t", "at": "nine" },
+            { "do": "highlight", "target": "gap2D", "at": "down", "nth": 2 },
+            { "do": "show", "target": "y2b", "at": "three", "nth": 4 }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "On the lower half, y equals three. That is above the x-axis, and still the lower half: lower means below the center.",
+          "do": [
+            { "do": "answer", "tex": "y=6-3=3", "at": "three" },
+            { "do": "highlight", "target": ["bb2", "y2b"], "at": "three" },
+            { "do": "highlight", "target": "lev2", "at": "below" }
+          ],
+          "pause": 1.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every point makes this triangle: a circle's equation is the Pythagorean theorem. For center *h*, *k* and radius *r*, move the x part across and take the square root, plus or minus.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "tex": "(x-h)^2+(y-\\cg{k})^2=r^2", "label": "Any circle", "at": "Every" },
+            { "do": "highlight", "target": ["tri2", "rad2"], "at": "triangle", "until": "For" },
+            { "do": "text", "text": "Center $(h,\\,\\cg{k})$, radius $r$", "tone": "muted", "at": "center" },
+            { "do": "text", "text": "$(y-\\cg{k})^2=r^2-(x-h)^2$", "at": "move" },
+            { "do": "write", "tex": "y=\\cg{k}\\pm\\sqrt{r^2-(x-h)^2}", "fresh": true, "at": "square" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The root is the vertical leg, a distance. So one x gives two heights: plus for the upper half, minus for the lower.",
+          "do": [
+            { "do": "highlight", "target": ["gap2U", "gap2D"], "at": "root", "until": "So" },
+            { "do": "highlight", "target": ["bt2", "bb2"], "at": "two" },
+            { "do": "text", "text": "Upper half: $+$. Lower half: $-$.", "at": "plus" }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower means below the center, not below zero.",
+          "do": [
+            { "do": "watch", "text": "Lower means below the center, not below zero.", "at": "Lower" }
+          ],
+          "pause": 2
+        }
+      ]
+    }
+  ]
+}

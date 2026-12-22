@@ -10,6 +10,7 @@ import type { SiteConfig } from "./config.js";
 import { pageCopy, type CopyRoute } from "./page-copy.js";
 import { legalTitles, type LegalPage } from "./legal.js";
 import { fundingForPath, type FundingRoute } from "./funding.js";
+import { commandCopy, commandPath } from "./command.js";
 import { samples } from "./product.js";
 import { stateNames } from "./state-identity.js";
 import { arizonaOutline } from "./arizona-outline.js";
@@ -53,7 +54,8 @@ const resvgOptions = {
 type Art =
   | { kind: "problem"; sample: number }
   | { kind: "state"; state: string }
-  | { kind: "states"; states: string[] };
+  | { kind: "states"; states: string[] }
+  | { kind: "words"; lines: readonly string[] };
 export type CardSpec = {
   label: string;
   heading: string;
@@ -95,6 +97,8 @@ export function cardSpec(route: string, config: SiteConfig): CardSpec {
   if(resource) return {label:({hub:"Explore AMP",grade:"Math by grade",workbook:"Free math workbooks",lesson:"A lesson from AMP",comparison:"Compare math programs",video:"A video lesson from AMP"} as const)[resource.kind],heading:resource.title,path:route,art:{kind:"problem",sample:1}};
   const article = articleByPath.get(route);
   if (article) return { label: article.label.length>30?"Explore AMP":article.label, heading: article.title, path: route, art: { kind: "problem", sample: article.sample===2?1:(article.sample ?? 0) } };
+  if (route === commandPath)
+    return { label: commandCopy.label, heading: commandCopy.heading, path: route, art: { kind: "words", lines: commandCopy.cardLines } };
   const funding = fundingForPath(route, config);
   if (funding)
     return {
@@ -118,7 +122,11 @@ export function cardSpec(route: string, config: SiteConfig): CardSpec {
       emphasis: "emphasis" in copy ? copy.emphasis : undefined,
       path: route,
       art:
-        route === "/esa/" && states.length
+        route === "/" || route === "/apps/"
+          ? { kind: "words", lines: ["Mathematics", "Languages", "Manuals"] }
+          : route === "/corpan/"
+            ? { kind: "words", lines: ["Listen", "Read", "Speak", "Play"] }
+            : route === "/esa/" && states.length
           ? { kind: "states", states }
           : {
               kind: "problem",
@@ -328,6 +336,16 @@ function gridPattern(t: (name: string) => string) {
   return `<pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M28 0H0V28" fill="none" stroke="${t("--color-primary")}" stroke-opacity=".09" stroke-width="1.5"/></pattern>`;
 }
 
+/** A short ordered list of words, joined by a rule: a process, not a problem. */
+function wordsArt(lines: readonly string[], t: (name: string) => string, x: number, y: number, w: number, h: number) {
+  assertGlyphs(lines.join(""), sans);
+  const step = (h - 150) / Math.max(lines.length - 1, 1);
+  const top = y + 100;
+  return `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="28" fill="url(#grid)"/>
+    <path d="M${x + 64} ${top - 12}V${top - 12 + step * (lines.length - 1)}" stroke="${t("--color-primary")}" stroke-width="3" stroke-linecap="round"/>
+    ${lines.map((line, i) => `<circle cx="${x + 64}" cy="${top - 12 + step * i}" r="9" fill="${t("--color-surface-raised")}" stroke="${t("--color-primary")}" stroke-width="3"/><text x="${x + 100}" y="${top + step * i}" font-family="${sans}" font-weight="bold" font-size="40" letter-spacing="-1" fill="${t("--color-on-surface")}">${escape(line)}</text>`).join("")}`;
+}
 function stateArt(state: string, t: (name: string) => string, x: number, y: number, w: number, h: number) {
   const outline =
     state === "AR" ? arkansasOutline : state === "AZ" ? arizonaOutline : undefined;
@@ -415,7 +433,9 @@ export function cardSvg(spec: CardSpec, tokens: Map<string, string>, siteUrl?: s
       ? problemArt(spec.art.sample, t, panel.x, panel.y, panel.w, panel.h, tokens)
       : spec.art.kind === "state"
         ? stateArt(spec.art.state, t, panel.x, panel.y, panel.w, panel.h)
-        : statesArt(spec.art.states, t, panel.x, panel.y, panel.w, panel.h);
+        : spec.art.kind === "words"
+          ? wordsArt(spec.art.lines, t, panel.x, panel.y, panel.w, panel.h)
+          : statesArt(spec.art.states, t, panel.x, panel.y, panel.w, panel.h);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${cardWidth}" height="${cardHeight}" viewBox="0 0 ${cardWidth} ${cardHeight}">
   <defs>
     <filter id="lift" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="${t("--color-on-surface")}" flood-opacity=".10"/></filter>
@@ -439,7 +459,9 @@ export function cardAlt(spec: CardSpec) {
       ? `Sample AMP problem: ${samples[spec.art.sample]!.public.prompt}`
       : spec.art.kind === "state"
         ? `${stateNames[spec.art.state] ?? spec.art.state} state outline`
-        : `States with funding guidance: ${spec.art.states.join(", ")}`;
+        : spec.art.kind === "words"
+          ? spec.art.lines.join(", ")
+          : `States with funding guidance: ${spec.art.states.join(", ")}`;
   return `Corpora. ${spec.label}: ${heading} ${art}`;
 }
 

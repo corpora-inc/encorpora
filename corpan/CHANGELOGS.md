@@ -9,11 +9,10 @@ and read the recent history without spelunking through git.
 
 | Unit                     | Path                                       | Version source                       |
 |--------------------------|--------------------------------------------|--------------------------------------|
-| Core app (Corpán)        | `corpan/corpan-app/CHANGELOG.md`           | `package.json`, `Cargo.toml`, `tauri.conf.json` |
+| Core app (Corpán)        | `corpan/corpan-app/CHANGELOG.md`           | `package.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json` |
 | Packs (live + WIP)       | `corpan/packs/<pack>/CHANGELOG.md`         | `manifest.json` `version`            |
 | Tauri plugins            | `corpan/plugins/<plugin>/CHANGELOG.md`     | `Cargo.toml` `version`               |
 | Narration series         | `books/<category>/<series>/CHANGELOG.md`   | per-book `manifest.json` `version`   |
-| The web/site             | `web/io/CHANGELOG.md` (only if needed)     | n/a (continuous deploy)              |
 
 A "shippable unit" is anything that gets a version number, gets bundled,
 or gets deployed. If it has a manifest with a `version` field, it should

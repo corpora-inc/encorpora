@@ -1,66 +1,40 @@
-# Corpan packs (two-phase rollout)
+# Corpán packs
 
-> **Building or running a pack locally?** See **[PACK_DEV.md](./PACK_DEV.md)** —
-> the canonical boilerplate & dev standards (manifest contract, build config,
-> the shared on-device dev server, asset fetching, the new-pack checklist). It
-> exists so packs stop reinventing dev tooling. The shared dev harness lives in
-> [`shared/dev/`](./shared/dev/README.md).
+A pack is a self-contained bundle the Corpán app installs and mounts. To write or run one, read [PACK_DEV.md](PACK_DEV.md). Every pack must work with a one-language stack: [SINGLE_LANGUAGE_RULE.md](SINGLE_LANGUAGE_RULE.md).
 
-This repo uses a two-phase approach for pack delivery so the dev app matches the production app as closely as possible.
+## The packs
 
-## Phase 1 (now): Manifest install flow
-- Packs are installed from a manifest URL (works in dev and release builds).
-- In dev, the host polls for manifest changes and auto-reloads.
-- In release, the same manifest URL flow is available but hidden behind a developer unlock.
+| Directory | Name in the app | What it is |
+|---|---|---|
+| `tutomaton` | Tutomaton | a language tutor that runs a language model on the device |
+| `pronunciation-coach` | Parlometron | pronunciation practice scored with Whisper on the device |
+| `earthgate-reader` | Earthgate Reader | an audiobook reader that highlights each word as it is spoken |
+| `stargate-reader` | Stargate Reader | a 3D audiobook reader |
+| `hover-runner` | Hover Runner | a 3D game: steer into the right translation |
+| `juice-squeeze` | Juice Squeeze | rebuild a sentence from its words |
+| `lingo-hero` | Lingo Hero | catch a translation word by word, in rhythm |
+| `wordfall` | Wordfall | catch the falling word that matches the meaning |
+| `drift` | Drift | short stories, then catch the word you heard |
+| `hanzipan` | Hanzipan | Chinese characters: strokes, etymology, writing practice |
+| `beatlounge` | beatlounge | a beat sequencer that samples phrases |
+| `kronopan` | Kronopán | a metronome for odd meters |
+| `melopan` | Melopán | a small music sequencer; not in the catalog |
+| `quest-ear` | Quest for the All-Hearing Ear | a listening game; not in the catalog |
+| `world-radio` | World Radio | internet radio by language |
+| `teletron` | Teletron | text chat between learners, screened by a model on the device |
+| `corpan-city` | Corpan City | a city to walk in, with AI characters and other players |
+| `wordpan` | none | data only: word explanations that Phrase Flip shows |
 
-### Developer unlock (manifest URL input)
-- Open Settings.
-- Scroll to the bottom past the company info.
-- Tap the "Corpan" label 7 times.
-- The manifest URL input appears at the bottom of Packs.
+[`web/data/packs.json`](../../web/data/packs.json) says which packs the catalog lists. `channel: "preview"` hides a pack unless developer mode is on, and `minAppVersion` and `platforms` limit who sees it.
 
-Feature flags:
-- `VITE_ENABLE_PACKS=true` shows the Packs panel (prod override).
-- Dev unlock persists via `localStorage` key `corpan:dev-packs`.
+`tutomaton-0.3.2`, `pronunciation-coach-0.3.5` and `world-radio-legacy` are fixed builds for older app versions. Do not edit them.
 
-## Phase 2 (next release): In-app purchase flow
-- Store-based purchase flow (Apple/Google) + verify endpoint.
-- Hidden in the UI for now until billing setup is released.
+`sdk/` is the pack SDK. `shared/` is code that packs and the app import.
 
-## Publishing — how a pack reaches encorpora.io (READ THIS)
+## Developer mode
 
-**A merge to `main` IS the deploy. Nobody builds or uploads pack zips by hand —
-there is no SSH/rsync/manual-upload step, and an agent cannot push to the host.**
-Do not ask whether you should "build the zip and put it on encorpora.io"; that
-is not a thing.
+In the app, open Settings, scroll to the bottom and tap **Developer Packs** seven times. A field for a manifest or ZIP URL appears, and packs on the preview channel are listed.
 
-- **Code / game packs** (beatlounge, corpan-city, hover-runner, hanzipan,
-  juice-squeeze, world-radio, the readers, …) ship via GitHub Actions →
-  GitHub Pages. On every push to `main` that touches `corpan/packs/**`,
-  [`.github/workflows/deploy-pages.yml`](../../.github/workflows/deploy-pages.yml)
-  installs deps, `npm run build`s each pack, zips it, and publishes it to
-  `https://encorpora.io/corpan/packs/<id>.zip` (the `manifestUrl`/`zipUrl` the
-  catalog points at). **To ship a new version: bump the manifest `version`
-  (and the matching `catalog.ts` entry), merge to `main`. Done.** The next
-  Pages run rebuilds and publishes the zip automatically.
-- **Catalog metadata is OTA, no app release.** `catalog-v3.json` (including each
-  pack's localized name/description) is *regenerated from the manifests* on every
-  Pages build and served from the same Pages host, so metadata/translation
-  changes reach clients without an app store release.
-- **Hard localization gate.** The Pages build runs
-  `assertCompleteCatalogLocalization` (`web/pages/build.js`): any catalog pack
-  with `requireCompleteLocalization: true` (currently only **`corpan_city`**)
-  MUST carry `nameLocalized` + `descriptionLocalized` for **every** locale under
-  `corpan-app/public/locales/`. One missing locale throws and fails the WHOLE
-  deploy (so a stale gate can silently block unrelated pack releases). When you
-  add a new app language, backfill that pack's manifest in the same change.
+## Publishing
 
-> Narration packs (books) and phrase packs are the exception — those do NOT go
-> through GitHub Pages. They publish to S3 / CloudFront via
-> `corpan/infra/patch-catalog.py` and the phrase-pack `publish.py`. That S3/CDN
-> path is the only place "pushing content" is a real step, and it's for book
-> audio / phrase data, not code packs.
-
-## Reference pack
-- `hover-runner` is the reference implementation.
-- `hanzipan` is the Mandarin character pack (pack-owned DB + handwriting surface).
+A merge to `main` that touches `corpan/packs/**` builds every catalog pack and deploys it. People who have a pack get the change only when its manifest `version` goes up. Details: [../PUBLISHING.md](../PUBLISHING.md).
