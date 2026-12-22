@@ -63,8 +63,8 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   decor), what is different there, and what it brings that is new. One otter
   comes along. Three charms to pick one from, each with its picture; each
   stacks three times.
-- **Twenty places** (`places.ts`), each with its own colours, landmark, deck
-  and one difference that changes what is best to buy: otters cost half at
+- **Twenty places** (`places.ts`), each with its own colours, a landmark on
+  the ridge, small things about the deck, and one difference that changes what is best to buy: otters cost half at
   Moss Hollow, the Soak Pool pays triple on Dune Crown. After the twentieth
   they come round again at dawn, in snow, in bloom, and then numbered.
 - **The Great Sleeper** (from the sixteenth move): the ridge behind the
@@ -75,8 +75,9 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
 - **Postcards** (`cards.ts`): a visitor greeted often enough writes home. Four
   cards from each of eight, a small story in pictures, kept in the Dragon Book.
 - **Goals**: three at a time in the ribbon under the purse, sized to the
-  place as it is (splash, hire, open, reach a level, a crew size, greet a
-  visitor, burst a geyser, earn so much). Each pays pearls. The ribbon then
+  place as it is (nineteen kinds, each with its picture: splash, hire, open,
+  a new look, greet a visitor, catch fireworks, make a wish, say hello to Pip
+  and so on). Each pays pearls. The ribbon then
   shows the nearest decor to earn, and then the move.
 - **Decor** (`skus`): seven roofs, seven lantern strings and seven looks for Pip,
   the small dragon on the roof. Every piece is earned by play (dragons washed,

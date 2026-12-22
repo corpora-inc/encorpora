@@ -2099,3 +2099,79 @@ button:disabled {
   width: 32px;
   height: 32px;
 }
+
+/* A phone on its side: a postcard beside its words, and smaller pictures on the move. */
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) {
+  .post-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 14px;
+    row-gap: 4px;
+    width: min(100%, 520px);
+  }
+  .post-card > .post-big {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    width: min(42vw, 230px);
+  }
+  .post-card > :not(.post-big) {
+    grid-column: 2;
+  }
+  .move-cols .charm-pic {
+    width: 30px;
+    height: 30px;
+  }
+  .move-left .move-keep {
+    gap: 2px;
+  }
+  .move-left .keep {
+    font-size: 13px;
+    line-height: 1.2;
+  }
+}
+@media (max-height: 300px) {
+  .sheet-card.move-card {
+    gap: 4px;
+    padding: 6px 12px 8px;
+  }
+  .move-card h2 {
+    min-height: 32px;
+    font-size: 17px;
+  }
+  .move-card .mountain-pic {
+    width: 52px;
+    height: 52px;
+    border-radius: 10px;
+  }
+  .move-left {
+    gap: 5px;
+  }
+  .move-left .keep {
+    font-size: 12px;
+    line-height: 1.1;
+  }
+  .move-left .check {
+    transform: scale(0.75);
+    margin: -3px;
+  }
+  .move-left .keep-pic {
+    width: 16px;
+    height: 16px;
+  }
+  .twist {
+    font-size: 12px;
+  }
+  .twist-pic {
+    width: 18px;
+    height: 18px;
+  }
+  .move-left .move-buttons > button {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 2px 18px;
+  }
+  .move-cols .charm-text {
+    font-size: 11px;
+  }
+}
