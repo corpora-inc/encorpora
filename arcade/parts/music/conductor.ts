@@ -159,14 +159,18 @@ export class Conductor {
         }
       }
     }
-    if (p.land === "phrase") {
-      const bar = this.composedBars()
-      const left = (PHRASE - (bar % PHRASE)) % PHRASE
-      const long = this.score.meter.steps * this.step
-      return Math.max(this.nextBar + left * long, this.nextBar + Math.ceil(Math.max(0, from - this.nextBar) / long) * long)
-    }
+    // The next bar is not written yet, however near it is, so it can be the new state's: `compose` asks the same of each bar in turn.
     const long = this.score.meter.steps * this.step
-    return this.nextBar + Math.ceil(Math.max(0, from - this.nextBar - 1e-6) / long) * long
+    const place = { ...this.place(this.state) }
+    let at = this.nextBar
+    while (at < p.after - 1e-6 || (p.land === "phrase" && place.bar % PHRASE !== 0)) {
+      at += long
+      if (++place.bar >= this.chordsOf(this.sectionOf(this.state, place.form)).length) {
+        place.bar = 0
+        place.form++
+      }
+    }
+    return at
   }
   private composedBars(): number {
     return this.place(this.state).bar

@@ -76,6 +76,24 @@ test("a change of state lands on a bar, or on a beat for one that cannot wait, a
       }
 })
 
+test("asked at any moment, even just before a bar line, it says when the change really comes", () => {
+  const base = tidepool as unknown as ScoreSpec
+  const long = (60 / base.bpm / 4) * 12
+  for (const land of ["beat", "bar", "phrase"] as const) {
+    const s: ScoreSpec = { ...base, rush: 0, states: { ...base.states, cove: { ...(base.states["cove"] as ScoreSpec["states"][string]), land } } }
+    for (let asked = 3 * long - 0.4; asked < 3 * long + 0.1; asked += 0.013) {
+      const c = new Conductor(s, 1)
+      c.start(0, "play")
+      let lands = -1
+      const events = run(c, 0, asked + 12, (t) => {
+        if (lands < 0 && t >= asked) lands = c.to("cove")
+      })
+      const change = events.find((e) => e.kind === "state" && e.state === "cove") as { time: number }
+      assert.ok(Math.abs(change.time - lands) < 1e-6, `${land}, asked at ${asked.toFixed(3)}: said ${lands.toFixed(3)}, came ${change.time.toFixed(3)}`)
+    }
+  }
+})
+
 test("nothing of the old state sounds after the landing", () => {
   const c = new Conductor(chase as unknown as ScoreSpec, 1)
   c.start(0, "run")
