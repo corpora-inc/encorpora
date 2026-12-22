@@ -105,6 +105,13 @@ export const practicePolicySchema = z
         clampToAvailable: z.boolean(),
       })
       .strict(),
+    /** How far below a learner's level practice may still aim in a strand whose
+     * material ended there. Measurement ends in grade 5: aimed at its last
+     * material, a Precalculus learner's turn at it reads as work at their
+     * level. Past this many grades it counts as the easy work it is, and
+     * returns by review and repair. Absent, as in policies saved before it,
+     * the aim is always the strand's last material. */
+    endedStrandReach: grades.optional(),
     placement: z
       .object({ assessmentOnlyAttempts: count, scriptedOpeners: z.boolean() })
       .strict(),
@@ -452,10 +459,14 @@ export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
  * estimate and half its uncertainty further, so they open on work they very
  * likely know (founder, 2026-12-02: "an easier start"). Before, they opened at
  * their start and the first answers were right less than half the time in
- * production. Measured in `scripts/simulate-warm-start.ts`. */
+ * production. Measured in `scripts/simulate-warm-start.ts`.
+ * A strand that ended below the learner no longer takes a turn as work at
+ * their level (`endedStrandReach`, 2026-12-22): in simulation, problems four
+ * or more grades below the learner fell from 9% of practice to 4%. */
 export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   ...gradeCoverageParameters,
-  version: "pathways-budget-v7-visit-start",
+  version: "pathways-budget-v8-ended-strands",
+  endedStrandReach: 1,
   warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
   visitWarmup: {
     answers: 5,

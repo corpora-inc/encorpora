@@ -31,16 +31,17 @@ const trace = (run: ClimbRun) =>
 test("the warm start is the default: five answers, below the estimate", () => {
   assert.equal(
     DEFAULT_PRACTICE_POLICY.version,
-    "pathways-budget-v7-visit-start",
+    "pathways-budget-v8-ended-strands",
   );
   assert.equal(WARM, 5);
   assert.ok(DEFAULT_PRACTICE_POLICY.warmup.levelOffset < 0);
   assert.equal(GRADE_COVERAGE_PRACTICE_POLICY.warmup.answers, 0);
 });
 
-test("with the warm-up off, selection is exactly the policy before it", () => {
+test("with the warm-up and the ended-strand rule off, selection is exactly the policy before them", () => {
   const parameters = practiceParameters();
   parameters.warmup.answers = 0;
+  delete parameters.endedStrandReach;
   const off = createPracticePolicy(parameters);
   const frozen =
     "5ac07d00c9e6501de52f1a18e13fd45a5de222c735487e1fe8f581374cc7ba4f";

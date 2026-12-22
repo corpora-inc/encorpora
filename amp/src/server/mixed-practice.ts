@@ -327,7 +327,12 @@ export function planMixedPractice(options: {
     if (!policy.target.clampToAvailable) return level;
     const floor = strandFloor.get(strand)!;
     const ceiling = strandCeiling.get(strand)!;
-    if (level > ceiling) return ceiling;
+    // Well above a strand's last material the aim leaves it behind, so that
+    // material scores as easy work and not as work at the learner's level.
+    if (level > ceiling)
+      return policy.endedStrandReach === undefined
+        ? ceiling
+        : Math.max(ceiling, level - policy.endedStrandReach);
     return level < floor &&
       (frontier.adaptive ?? frontier.overall).level >= floor &&
       (!frontier.confirmation || floor <= level + policy.challenge.workingReach)

@@ -1,12 +1,24 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { planMixedPractice, reviewDueAt } from "../src/server/mixed-practice";
+import { createFrontierState, readFrontierState } from "../src/learning/frontier";
+import {
+  createPracticePolicy,
+  DEFAULT_PRACTICE_POLICY,
+  practiceParameters,
+  type PracticePolicy,
+} from "../src/learning/practice-policy";
+import {
+  planMixedPractice,
+  reviewDueAt,
+  templateGrade,
+} from "../src/server/mixed-practice";
 import { summarize } from "../src/server/progress";
 import { projectSkillEvidence } from "../src/server/evidence.js";
 import { templates } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
 import type { Outcome } from "../src/server/repository";
 const now = Date.parse("2026-10-17T12:00:00Z");
+const nodes = new Map(skills.map((skill) => [skill.id, skill]));
 function answer(
   templateId: string,
   index: number,
@@ -88,6 +100,33 @@ test("early success probes on alternate problems, foundation checks return once 
     placed.some((choice) => choice.selection?.purpose === "foundation"),
   );
   assert.equal(summarize(attempts, ["powers-of-ten"])[0].attempts, 0);
+});
+test("a strand that ended years below the learner takes no turn as work at their level", () => {
+  // Precalculus, twenty answers in: past the warm start and the openers.
+  const state = createFrontierState(12, undefined, undefined, true);
+  const frontier = readFrontierState(state, now);
+  frontier.overall.answered = 20;
+  const parameters = practiceParameters();
+  delete parameters.endedStrandReach;
+  const before = createPracticePolicy(parameters);
+  const farBelow = (policy: PracticePolicy) =>
+    Array.from({ length: 200 }, (_, seed) =>
+      planMixedPractice({
+        policy,
+        templates,
+        skills,
+        attempts: [],
+        evidence: [],
+        frontier,
+        count: 1,
+        seed: `ended-${seed}`,
+        now,
+      }),
+    )
+      .flat()
+      .filter(({ template }) => templateGrade(template, nodes) <= 8).length;
+  assert.ok(farBelow(before) > 40, `before: ${farBelow(before)}`);
+  assert.equal(farBelow(DEFAULT_PRACTICE_POLICY), 0);
 });
 test("spacing credits separated retrievals, not a burst of same-minute answers", () => {
   const burst = Array.from({ length: 5 }, (_, index) =>
