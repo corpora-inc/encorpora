@@ -127,6 +127,11 @@ after hours. Each should be silent somewhere.
 | win | once: 2 to 4 bars, home, wide | `next: "play"`; reached by the cue |
 | loss | once: slower, soft, never a joke at the child | `next: "title"` |
 
+Call the state for a problem `problem`; if the game has another word for it, say
+which it is with `problem: "asking"` beside `id`. It is held to being calmer than
+play. A file that holds several scores (an orchard each) exports them as `ALL`,
+and each is tested.
+
 In the game:
 
 ```ts
