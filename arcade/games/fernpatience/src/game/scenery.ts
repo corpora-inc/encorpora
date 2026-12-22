@@ -12,32 +12,32 @@ export const TABLES: Readonly<Record<string, Table>> = {
   moss: {
     extra: "none",
     day: { top: "#a9c98a", low: "#7fae74", dab: "#bcd89a", dab2: "#6d9d66", leaf: ["#d99a3e", "#c8662f", "#e3bd57"], fern: "#4c8a55", fern2: "#3a7348", ground: "#5b8c4d", ground2: "#46743f", mote: "255, 250, 210" },
-    dusk: { top: "#22473f", low: "#14302f", dab: "#2f5a4c", dab2: "#10292a", leaf: ["#8c5a30", "#7a3d2a", "#93773a"], fern: "#1c5a47", fern2: "#123f36", ground: "#1b4638", ground2: "#0f2e28", mote: "255, 226, 130" },
+    dusk: { top: "#355b53", low: "#264342", dab: "#426f60", dab2: "#10292a", leaf: ["#8c5a30", "#7a3d2a", "#93773a"], fern: "#2f6f5b", fern2: "#245349", ground: "#2e5a4c", ground2: "#21413b", mote: "255, 226, 130" },
   },
   autumn: {
     extra: "leaves",
     day: { top: "#ecc98a", low: "#d79f5e", dab: "#f5dba4", dab2: "#c98a4b", leaf: ["#c9402a", "#e58a2c", "#f0c03f", "#8f4a22"], fern: "#a8702e", fern2: "#8c5722", ground: "#b5763a", ground2: "#955b2a", mote: "255, 244, 214" },
-    dusk: { top: "#573430", low: "#35202a", dab: "#6c4239", dab2: "#2a1922", leaf: ["#8f2f28", "#a85a26", "#b0862f", "#5c2c22"], fern: "#6b3c2a", fern2: "#4c2923", ground: "#5a3429", ground2: "#3a211f", mote: "255, 200, 120" },
+    dusk: { top: "#6b4743", low: "#48333d", dab: "#81564d", dab2: "#2a1922", leaf: ["#8f2f28", "#a85a26", "#b0862f", "#5c2c22"], fern: "#80503d", fern2: "#603c36", ground: "#6f473c", ground2: "#4e3432", mote: "255, 200, 120" },
   },
   pond: {
     extra: "pond",
     day: { top: "#8fd0c9", low: "#5daeb6", dab: "#aee3da", dab2: "#4a9aa6", leaf: ["#7fb354", "#5f9a48"], fern: "#3f8f6c", fern2: "#2f775b", ground: "#6fa35a", ground2: "#548645", mote: "255, 255, 240" },
-    dusk: { top: "#17465a", low: "#0d2c42", dab: "#205a6c", dab2: "#0a2337", leaf: ["#2f6a4c", "#24583f"], fern: "#175a55", fern2: "#0f403f", ground: "#1f4f3f", ground2: "#12342c", mote: "190, 240, 255" },
+    dusk: { top: "#2a5a6f", low: "#1f3f56", dab: "#336f81", dab2: "#0a2337", leaf: ["#2f6a4c", "#24583f"], fern: "#2a6f69", fern2: "#215453", ground: "#326353", ground2: "#24473f", mote: "190, 240, 255" },
   },
   heather: {
     extra: "heather",
     day: { top: "#dcc4e6", low: "#b99ad0", dab: "#ead8f0", dab2: "#a583c0", leaf: ["#8d4f9e", "#c06fb4"], fern: "#8a5aa3", fern2: "#6f4588", ground: "#8f9a5c", ground2: "#727d45", mote: "255, 246, 255" },
-    dusk: { top: "#3f2f5c", low: "#261d40", dab: "#523d72", dab2: "#1f1735", leaf: ["#6b3b82", "#8f4a86"], fern: "#4f3574", fern2: "#382656", ground: "#3a3d4a", ground2: "#252836", mote: "236, 200, 255" },
+    dusk: { top: "#534271", low: "#393054", dab: "#665187", dab2: "#1f1735", leaf: ["#6b3b82", "#8f4a86"], fern: "#634889", fern2: "#4c396a", ground: "#4e515e", ground2: "#383b49", mote: "236, 200, 255" },
   },
   snow: {
     extra: "snow",
     day: { top: "#e4eff7", low: "#bcd3e4", dab: "#f7fbff", dab2: "#a7c3d8", leaf: ["#8fb2c9", "#d0463b"], fern: "#7fa9b8", fern2: "#6893a5", ground: "#f2f8fd", ground2: "#d3e3ee", mote: "255, 255, 255" },
-    dusk: { top: "#33507a", low: "#1d3156", dab: "#44648f", dab2: "#182947", leaf: ["#5d7ea8", "#a53a3a"], fern: "#34587c", fern2: "#274566", ground: "#90a9c8", ground2: "#5f7ba2", mote: "255, 255, 255" },
+    dusk: { top: "#466490", low: "#30446a", dab: "#5879a5", dab2: "#182947", leaf: ["#5d7ea8", "#a53a3a"], fern: "#476c92", fern2: "#3a597b", ground: "#a6c0e0", ground2: "#7491b9", mote: "255, 255, 255" },
   },
   meadow: {
     extra: "flowers",
     day: { top: "#cfe08a", low: "#9cc567", dab: "#e2eda6", dab2: "#87b356", leaf: ["#f4f0de", "#f0b7cf", "#f5d44e"], fern: "#6aa24a", fern2: "#548a3c", ground: "#7bb050", ground2: "#60943f", mote: "255, 255, 220" },
-    dusk: { top: "#33406e", low: "#1c284e", dab: "#435285", dab2: "#172142", leaf: ["#aab4e0", "#b98cc4", "#c9b86a"], fern: "#2f5a63", fern2: "#22444e", ground: "#2c5650", ground2: "#1b3a3b", mote: "220, 230, 255" },
+    dusk: { top: "#465483", low: "#2f3b62", dab: "#57669b", dab2: "#172142", leaf: ["#aab4e0", "#b98cc4", "#c9b86a"], fern: "#426f78", fern2: "#355862", ground: "#3f6a64", ground2: "#2e4e4f", mote: "220, 230, 255" },
   },
 }
 
@@ -99,6 +99,44 @@ export function fallen(g: G, x: number, y: number, size: number, turn: number, c
   g.lineTo(0, size * 1.35)
   g.stroke()
   g.restore()
+}
+
+/** A toadstool of the table's own colour; at dusk it gives a little light. */
+function toadstool(g: G, x: number, y: number, size: number, id: string, dark: boolean): void {
+  const caps: Readonly<Record<string, string>> = { moss: "#d0503a", autumn: "#e0913a", pond: "#4fa9b8", heather: "#a86cc0", snow: "#8fb4d8", meadow: "#ee8fb0" }
+  const cap = caps[id] ?? "#d0503a"
+  if (dark) {
+    const light = g.createRadialGradient(x, y - size * 0.7, 1, x, y - size * 0.7, size * 2.4)
+    light.addColorStop(0, "rgba(255, 226, 150, 0.3)")
+    light.addColorStop(1, "rgba(255, 226, 150, 0)")
+    g.fillStyle = light
+    g.fillRect(x - size * 2.4, y - size * 3.1, size * 4.8, size * 4.8)
+  }
+  g.fillStyle = dark ? "rgba(0,0,0,0.25)" : "rgba(40,50,20,0.2)"
+  g.beginPath()
+  g.ellipse(x, y, size * 0.5, size * 0.1, 0, 0, Math.PI * 2)
+  g.fill()
+  g.globalAlpha = dark ? 0.85 : 1
+  g.fillStyle = "#f3e6cc"
+  g.beginPath()
+  g.moveTo(x - size * 0.13, y - size * 0.7)
+  g.quadraticCurveTo(x - size * 0.1, y - size * 0.3, x - size * 0.2, y)
+  g.quadraticCurveTo(x, y + size * 0.07, x + size * 0.2, y)
+  g.quadraticCurveTo(x + size * 0.1, y - size * 0.3, x + size * 0.13, y - size * 0.7)
+  g.fill()
+  g.fillStyle = cap
+  g.beginPath()
+  g.moveTo(x - size * 0.56, y - size * 0.6)
+  g.bezierCurveTo(x - size * 0.5, y - size * 1.25, x + size * 0.5, y - size * 1.25, x + size * 0.56, y - size * 0.6)
+  g.quadraticCurveTo(x, y - size * 0.44, x - size * 0.56, y - size * 0.6)
+  g.fill()
+  g.fillStyle = "rgba(255, 250, 236, 0.9)"
+  for (const [a, b, r] of [[-0.26, -0.78, 0.09], [0.04, -0.95, 0.1], [0.3, -0.74, 0.08]] as const) {
+    g.beginPath()
+    g.arc(x + a * size, y + b * size, r * size, 0, Math.PI * 2)
+    g.fill()
+  }
+  g.globalAlpha = 1
 }
 
 export function paintTable(g: G, W: number, H: number, id: string, dark: boolean, ground: { x: number; y: number; w: number; h: number; wide: boolean }): void {
@@ -172,6 +210,15 @@ export function paintTable(g: G, W: number, H: number, id: string, dark: boolean
     for (let i = 0; i < 3; i++) frond(g, x, y, f * (0.62 + i * 0.2), a + (i - 1) * 0.5, (i - 1) * 0.35 + (a > 0 ? 0.2 : -0.2), i % 2 ? c.fern : c.fern2)
   }
   g.globalAlpha = 1
+
+  // A tall frame has a lot of floor under the cards: things grow there, low and at the sides.
+  if (H > W * 1.35) {
+    const u = Math.min(W * 0.2, H * 0.09)
+    g.globalAlpha = dark ? 0.8 : 0.7
+    for (const [x, y, a] of [[-0.02, 0.66, 0.9], [1.02, 0.6, -0.9], [1.02, 0.8, -0.7], [-0.02, 0.84, 0.6]] as const) for (let i = 0; i < 3; i++) frond(g, W * x, H * y, u * (1.3 + i * 0.35), a + (i - 1) * 0.45, (i - 1) * 0.3, i % 2 ? c.fern : c.fern2)
+    g.globalAlpha = 1
+    for (const [x, y, k] of [[0.09, 0.715, 1], [0.17, 0.728, 0.62], [0.9, 0.655, 0.8], [0.83, 0.862, 1.05], [0.93, 0.872, 0.6], [0.36, 0.8, 0.5]] as const) toadstool(g, W * x, H * y, u * 0.62 * k, id, dark)
+  }
 
   // Things that fell: near the edges, few over the middle.
   const many = t.extra === "leaves" ? 70 : t.extra === "flowers" ? 60 : t.extra === "heather" ? 80 : 26

@@ -246,6 +246,19 @@ button:disabled {
   color: var(--soft);
   opacity: 0.62;
 }
+.round.glow {
+  animation: glow 1.4s ease-in-out infinite;
+}
+@keyframes glow {
+  50% {
+    box-shadow:
+      0 0 0 4px var(--warm-lit),
+      0 0 18px 6px var(--warm);
+  }
+}
+:root[data-calm] .round.glow {
+  box-shadow: 0 0 0 4px var(--warm-lit);
+}
 .finish {
   width: 210px;
   height: 56px;
@@ -518,6 +531,15 @@ button:disabled {
   border-radius: 14px;
   font-weight: 800;
   font-size: 16px;
+}
+.mood .segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.mood-icon {
+  --s: 24px;
 }
 .segment.on {
   background: var(--paper);
@@ -801,13 +823,13 @@ button:disabled {
   box-shadow: inset 0 0 0 3px var(--warm);
 }
 .swatch-art {
-  --s: clamp(44px, 9.4vh, 128px);
+  --s: clamp(44px, 10.6vh, 128px);
 }
 .swatches.few {
   grid-template-rows: repeat(3, minmax(0, 1fr));
 }
 .few .swatch-art {
-  --s: clamp(52px, 13vh, 160px);
+  --s: clamp(52px, 15vh, 160px);
 }
 .worn {
   position: absolute;
@@ -960,6 +982,42 @@ button:disabled {
 .chip.new {
   background: var(--offer-deep);
   color: #fff;
+}
+.news {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+.prize {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 116px;
+  min-height: 78px;
+  padding: 5px 4px 6px;
+  border-radius: 16px;
+  background: var(--well);
+  box-shadow: inset 0 0 0 2px var(--offer);
+  font-weight: 800;
+  font-size: 13px;
+}
+.prize.on {
+  box-shadow: inset 0 0 0 2.5px var(--warm);
+}
+.prize canvas {
+  --s: clamp(38px, 7vh, 64px);
+}
+.prize .worn {
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
 }
 .moment-card {
   width: min(100%, 300px);
@@ -1158,6 +1216,7 @@ button:disabled {
   .won-card h1,
   .won-card .pressed,
   .won-card .chips,
+  .won-card .news,
   .stuck-card h1,
   .stuck-art {
     grid-column: 1;
@@ -1172,7 +1231,15 @@ button:disabled {
     padding: 44px 0 4px;
   }
   .won-card .pressed-art {
-    --s: clamp(56px, 25vh, 100px);
+    --s: clamp(44px, 17vh, 90px);
+  }
+  .prize {
+    min-height: 56px;
+    padding: 2px 3px 3px;
+    font-size: 12px;
+  }
+  .prize canvas {
+    --s: 32px;
   }
   .card h1 {
     font-size: 21px;

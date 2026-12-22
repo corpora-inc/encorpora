@@ -27,9 +27,10 @@ import { Burr } from "./burr.ts"
 import { h, icon } from "./dom.ts"
 import { drawFind } from "./finds-art.ts"
 import { drawThing, type FlourishKind } from "./flourish.ts"
+import { drawGuest } from "./guests-art.ts"
 import { ic, type IconName } from "./icons.ts"
 import { type Insets, layoutFor } from "./layout.ts"
-import { paintTable } from "./scenery.ts"
+import { fallen, paintTable } from "./scenery.ts"
 import { type Harvest, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { dealState as playState, type PlayState } from "./score.ts"
@@ -284,6 +285,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     guiding = false
     streak = 0
     turnedOver = false
+    lostSince = -1
+    sniffed = false
+    toldLost = false
+    buttons.hint.classList.remove("glow")
     hosted = false
     dropIn = Math.random() < 0.5 ? 6 + Math.floor(Math.random() * 24) : Number.POSITIVE_INFINITY
     toldRun = 0
@@ -613,6 +618,27 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     answerHint(0)
   }
 
+  /** The way home was lost: Burr sniffs once, and the hint button glows until it is asked or a way is found. */
+  let lostSince = -1
+  /** A deal with no known way from its first card on: said once, then hints are the best to be seen. */
+  let toldLost = false
+  let sniffed = false
+  function noticeLost(): void {
+    if (!game || mind.thinking) return
+    if (!mind.lost || mind.stuck) {
+      if (lostSince >= 0) buttons.hint.classList.remove("glow")
+      lostSince = -1
+      sniffed = false
+      return
+    }
+    if (lostSince < 0) lostSince = game.moves.length
+    // Not at once: a child may be about to take it back.
+    if (sniffed || (game.moves.length - lostSince < 8 && idle < 6)) return
+    sniffed = true
+    view.burr.do("sniff")
+    buttons.hint.classList.add("glow")
+  }
+
   /** Answer a hint as soon as there is something to say. */
   function answerHint(dt: number): void {
     if (wantHint === null || !game) return
@@ -629,8 +655,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       showStuck("stuck")
       return
     }
-    if (mind.lost && mind.clear !== null) {
+    buttons.hint.classList.remove("glow")
+    if (mind.lost && (mind.clear !== null || !toldLost)) {
       wantHint = null
+      toldLost = true
       showStuck("lost")
       return
     }
@@ -929,6 +957,18 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
+  /** How tricky, with no reading: one leaf, two, and leaves in the wind. */
+  const moodIcon = (m: Mood) =>
+    icon(
+      26,
+      (g, s) => {
+        const leaves = m === "gentle" ? [[0.5, 0.42, 0]] : m === "kind" ? [[0.3, 0.45, -0.5], [0.7, 0.45, 0.5]] : [[0.22, 0.6, -1.2], [0.52, 0.3, 0.4], [0.8, 0.62, 1.5]]
+        const color = m === "gentle" ? "#4f9a4c" : m === "kind" ? "#e08a2c" : "#c9472f"
+        for (const [x, y, a] of leaves as [number, number, number][]) fallen(g, x * s, y * s, s * 0.27, a, color)
+      },
+      "mood-icon",
+    )
+
   // ─── Games ─────────────────────────────────────────────────────────────────
 
   const EARN: Readonly<Record<string, string>> = { cards: "cards", wins: "wins", finds: "finds", days: "days", gold: "gold finds" }
@@ -996,7 +1036,6 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       ...MOODS.map((m) =>
         h("button", {
           class: `segment${m === mood ? " on" : ""}`,
-          text: MOOD_NAMES[m][0],
           attrs: { role: "radio", "aria-checked": String(m === mood) },
           on: () => {
             seam.choose("mood", m)
@@ -1005,7 +1044,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
             showGames()
             focus(screenEl.querySelector<HTMLButtonElement>(".segment.on"))
           },
-        }),
+        }, moodIcon(m), h("span", { text: MOOD_NAMES[m][0] })),
       ),
     )
     const rows = VARIANTS.map((v) => {
@@ -1106,8 +1145,9 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     )
 
   function showBook(page = bookPage): void {
-    bookPage = (page + PAGES.length) % PAGES.length
-    const p = PAGES[bookPage] as (typeof PAGES)[number]
+    bookPage = (page + BOOK_PAGES) % BOOK_PAGES
+    const p = PAGES[bookPage]
+    const visitors = GUESTS.slice((bookPage - PAGES.length) * 8).slice(0, 8)
     const turn = (by: number) => () => {
       sound.page()
       showBook(bookPage + by)
@@ -1120,11 +1160,15 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "page card" },
-        h("div", { class: "page-head" }, h("button", { class: "round turn prev", label: "Page before", on: turn(-1) }, ic("left")), h("h2", { text: p.name }), h("button", { class: "round turn next", label: "Next page", on: turn(1) }, ic("right"))),
+        h("div", { class: "page-head" }, h("button", { class: "round turn prev", label: "Page before", on: turn(-1) }, ic("left")), h("h2", { text: p ? p.name : "Burr's guests" }), h("button", { class: "round turn next", label: "Next page", on: turn(1) }, ic("right"))),
         h(
           "div",
           { class: "finds" },
-          ...p.finds.map((f) => {
+          ...(p ? [] : visitors.map((v) => {
+            const met = seam.save.guests[v.id] === 1
+            return h("button", { class: `find${met ? "" : " empty"}`, label: met ? v.name : "Not met yet", on: () => openGuest(v, met) }, guestArt(v, met, 84, "find-art"), h("span", { class: "find-name", text: met ? v.name : "?" }))
+          })),
+          ...(p?.finds ?? []).map((f) => {
             const state = seam.save.book[f.id] ?? 0
             return h(
               "button",
@@ -1142,6 +1186,27 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     focus(screenEl.querySelector<HTMLButtonElement>(".turn.next"))
+  }
+
+  const BOOK_PAGES = PAGES.length + Math.ceil(GUESTS.length / 8)
+
+  const guestArt = (v: Guest, met: boolean, size: number, cls: string) =>
+    icon(
+      size,
+      (g, s) => {
+        if (!met) {
+          g.globalAlpha = dark() ? 0.2 : 0.16
+          g.filter = dark() ? "brightness(0) invert(1)" : "brightness(0)"
+        }
+        drawGuest(g, v.shape, s / 2, s * 0.84, s * 0.8, 0.6)
+      },
+      cls,
+    )
+
+  function openGuest(v: Guest, met: boolean): void {
+    sound.page()
+    if (met) sound.guest(v.id, v.flies)
+    openSheet(h("div", { class: "card sheet-card find-card" }, closeX(() => closeSheet()), guestArt(v, met, 150, "find-big"), h("h2", { text: met ? v.name : "Not met yet" }), h("p", { text: met ? v.fact : "Bring cards home, and someone comes to see." })))
   }
 
   function openFind(f: Find): void {
@@ -1245,19 +1310,54 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
+  /** Something just opened: its picture, and a tap puts it on, or deals it. */
+  function prize(item: Item): HTMLElement {
+    const on = item.shelf !== "games" && seam.wearing(item.shelf) === item.id
+    return h(
+      "button",
+      {
+        class: `prize${on ? " on" : ""}`,
+        label: `New: ${item.name}${on ? ", in use" : ""}`,
+        on: () => {
+          if (item.shelf === "games") {
+            clearTable()
+            startNext(item.id as VariantId)
+            return
+          }
+          seam.wear(item.shelf, item.id)
+          sound.good()
+          view.refit()
+          showWon(true)
+        },
+      },
+      item.shelf === "games" ? pictogram(item.id as VariantId) : icon(64, (g, s) => paintItem(g, item, 2, 2, s - 4, s - 4), "prize-art"),
+      h("span", { class: "prize-name", text: item.name }),
+      on ? h("span", { class: "worn" }, ic("check", 14)) : null,
+    )
+  }
+
   // ─── The card after a win ──────────────────────────────────────────────────
 
   let wonWords = ""
+  /** After gentle wins in a row, the card speaks of a trickier deal. */
+  let trickier = false
 
   function showWon(again = false): void {
     const r = harvest
     if (!r) return
     const day = seam.save.days
-    if (!again) wonWords = voice.pick(r.day ? "daily" : "won")
+    if (!again) {
+      wonWords = voice.pick(r.day ? "daily" : "won")
+      trickier = seam.pending === null && !game?.deal.day && seam.offerTrickier()
+    }
+    const was = game?.deal.variant ?? seam.save.game
     const found = r.finds.map((p) => ({ ...p, find: FINDS[p.id] as Find }))
     const main = found[0]
     const extra = found.slice(1)
-    const opened = r.opened.slice(0, 3)
+    // The newest first, and a basket's gift before all: three have room for a picture.
+    const news = [...(lastAnswer?.gift ? [lastAnswer.gift] : []), ...r.opened].slice(0, 3)
+    // With the book full of gold there is nothing to press: Burr turns up an old find instead.
+    const old = main ? null : (FINDS[(totalWins(seam.save) * 7) % FINDS.length] as Find)
     setScreen(
       "won",
       h(
@@ -1271,21 +1371,25 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
               portrait(main.find, main.gold ? 2 : 1, 132, "pressed-art"),
               h("div", { class: "pressed-text" }, h("strong", { text: main.gold ? `${main.find.name}, in gold` : main.find.name }), h("p", { text: main.find.fact })),
             )
-          : null,
+          : old
+            ? h("div", { class: "pressed gold" }, portrait(old, 2, 132, "pressed-art"), h("div", { class: "pressed-text" }, h("strong", { text: old.name }), h("p", { text: old.fact })))
+            : null,
         h(
           "div",
           { class: "chips" },
           r.day ? h("span", { class: "chip" }, ic("today", 18), h("span", { text: day.streak > 1 ? `${day.streak} days in a row` : "Today's deal" })) : null,
           r.fewest ? h("span", { class: "chip" }, ic("star", 16), h("span", { text: "Fewest moves yet" })) : null,
           ...extra.map((x) => h("span", { class: "chip gold" }, ic("star", 16), h("span", { text: `${x.find.name}, in gold` }))),
-          ...opened.map((item) => h("span", { class: "chip new" }, ic(item.shelf === "games" ? "games" : "style", 18), h("span", { text: `New: ${item.name}` }))),
-          lastAnswer?.gift ? h("span", { class: "chip new" }, ic("basket", 18), h("span", { text: lastAnswer.gift.name })) : null,
-        ),
+          ),
+        news.length > 0 ? h("div", { class: "news" }, ...news.map((item) => prize(item))) : null,
         h(
           "div",
           { class: "actions" },
           h("button", { class: "primary next", on: () => nextDeal() }, ic("deal", 26), h("span", { text: "Next deal" })),
           seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer", label: "Open the basket: solve a problem", on: () => void takeBasket() }, ic("basket", 26), h("span", { text: "Open the basket" })) : null,
+          trickier && seam.pending === null
+            ? h("button", { class: "secondary trickier", on: () => { trickier = false; clearTable(); startNext(was, "kind") } }, moodIcon("kind"), h("span", { text: "A trickier one" }))
+            : null,
           h("button", { class: "secondary go-home", on: () => showHome() }, ic("home", 24), h("span", { text: "Home" })),
         ),
       ),
@@ -1376,6 +1480,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         }),
         h("h1", { text: "See you soon!" }),
         v.won > 0 || v.cards > 0 ? h("div", { class: "end-rows" }, v.won > 0 ? row("star", "Deals won", v.won) : null, v.cards > 0 ? row("card", "Cards home", v.cards) : null, v.finds > 0 ? row("book", "New finds", v.finds) : null) : null,
+        seam.fresh.length > 0 ? h("div", { class: "news" }, ...seam.fresh.slice(0, 3).map((item) => h("div", { class: "prize" }, item.shelf === "games" ? pictogram(item.id as VariantId) : icon(64, (g, s) => paintItem(g, item, 2, 2, s - 4, s - 4), "prize-art"), h("span", { class: "prize-name", text: item.name })))) : null,
         kept ? h("p", { text: "Your cards stay just as they are." }) : null,
       ),
     )
@@ -1589,6 +1694,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         while (mind.thinking && performance.now() < until)
       }
       answerHint(dt)
+      noticeLost()
       if (!sheetOpen && !view.holding) idle += dt
       if (mind.stuck && !stuckShown && !view.moving && !view.holding && idle > 0.7) showStuck("stuck")
       else if (guided && !guiding && idle > 2.4 && !view.moving && mind.line?.length) {

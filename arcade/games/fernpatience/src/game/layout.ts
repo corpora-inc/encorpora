@@ -80,7 +80,7 @@ function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
   const pad = Math.max(5, Math.min(14, W * 0.016))
   const left = inset.left + pad
   const right = W - inset.right - pad
-  const top = inset.top + Math.max(6, Math.min(14, H * 0.012))
+  let top = inset.top + Math.max(6, Math.min(14, H * 0.012))
   const bar = Math.max(BUTTON + 10, Math.min(112, H * 0.095))
   const floor = H - inset.bottom - bar
   const n = v.cols
@@ -92,6 +92,8 @@ function tallLayout(W: number, H: number, inset: Insets, v: Variant): Layout {
   // A tall phone gives its spare height to the cards: a larger picture, a larger place to press.
   const spare = floor - 6 - top - (w * RATIO + w * 0.16 + comfort(w))
   const h = w * RATIO + Math.max(0, Math.min(w * 0.2, spare / 3))
+  // And some to the thumb: everything lies lower, where a hand that holds the phone can reach it.
+  top += Math.max(0, Math.min(H * 0.085, (spare - w * 0.2) * 0.3))
   const total = n * w + (n - 1) * gap
   const x0 = (left + right - total) / 2
   const at = (i: number): Rect => ({ x: x0 + i * (w + gap), y: top, w, h })
