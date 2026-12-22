@@ -50,6 +50,9 @@
   border-top: 0;
   padding-top: 0;
 }
+.row:last-child {
+  padding-bottom: 0;
+}
 .title {
   grid-area: title;
   display: inline-flex;
