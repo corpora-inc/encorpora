@@ -915,6 +915,16 @@ button:disabled {
 .roost-art {
   flex: none;
 }
+.roost-pet {
+  flex: none;
+  padding: 0;
+  border-radius: 28px;
+  background: none;
+  line-height: 0;
+}
+.roost-pet:active {
+  transform: scale(0.96);
+}
 .age {
   display: flex;
   align-items: center;

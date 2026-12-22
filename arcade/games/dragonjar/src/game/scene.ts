@@ -12,6 +12,7 @@ import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, s
 import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
 import { breathKind, Hatch, type HatchWorld } from "./hatch.ts"
 import type { Layout } from "./layout.ts"
+import { ARRIVALS, HABITS, type Manner } from "./manners.ts"
 import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
 import { trailShape } from "./still.ts"
@@ -38,12 +39,14 @@ export type Mate = { readonly look: DragonLook; readonly age: 0 | 1 | 2 | 3 }
 
 /** Its height on the rim, in jar units, by age. */
 const MATE_SIZE = [1.7, 2, 2.25, 2.45] as const
+/** How long the fly-past of every dragon takes, in seconds. */
+const PARADE = 3.4
 /** How long its trick's flight takes. */
 const FLIGHT = 1.05
 
 export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {}, onMatch() {} }
 
-type Vis = { sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
+type Vis = { manner: Manner | null; since: number; sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
 
 const TAU = Math.PI * 2
 const RAINBOW = ["#ff5f6d", "#ffa94a", "#ffe45c", "#5fe08a", "#4cc3ff", "#9b6bff"]
@@ -86,6 +89,12 @@ export class Scene {
   /** Where the title's dragon is. */
   private readonly titleDragon = { x: 0, y: 0, face: 1 }
   private hopIn = 1.5
+  /** Arrivals not used yet: all of them before any again. */
+  private arrivals: Manner[] = []
+  private habitIn = 2
+  /** Every dragon the child has hatched, and how long until their fly-past is over. */
+  friends: readonly DragonLook[] = []
+  private parade = 0
   /** A short screen: the title's words leave the dragon less room. */
   titleSmall = false
 
@@ -125,6 +134,7 @@ export class Scene {
       if (!this.calm() && play && Math.sin(this.time * 0.37) > 0.995 && this.lightning <= 0) this.lightning = 1
     }
     this.moveMate(dt)
+    this.habits(dt)
     if (this.attract) this.moveTitle(dt)
     // Warning ticks while the jar is over the line.
     if (play && this.game.overflowing > 0 && !this.game.over && this.time >= this.warnAt) {
@@ -186,6 +196,52 @@ export class Scene {
     g.scale(pose.face / s, 1 / s)
     drawDragon(g, mate.look, (MATE_SIZE[mate.age] as number) * s, pose.flap, this.calm() ? 0 : this.time, { age: mate.age, blink, mouth: this.cheer > 0 || this.flight > 0 ? 0.8 : 0 })
     g.restore()
+  }
+
+  private arrival(): Manner {
+    if (this.arrivals.length === 0) {
+      this.arrivals = [...ARRIVALS]
+      for (let i = this.arrivals.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[this.arrivals[i], this.arrivals[j]] = [this.arrivals[j] as Manner, this.arrivals[i] as Manner]
+      }
+    }
+    return this.arrivals.pop() as Manner
+  }
+
+  /** Every little while a creature at rest does something of its own. */
+  private habits(dt: number): void {
+    this.parade = Math.max(0, this.parade - dt)
+    if (this.calm()) return
+    this.habitIn -= dt
+    if (this.habitIn > 0) return
+    this.habitIn = 0.7 + Math.random() * 1.3
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.tier >= 0 && b.age > 200 && Math.abs(b.vx) + Math.abs(b.vy) < 1)
+    const b = resting[Math.floor(Math.random() * resting.length)]
+    if (!b) return
+    const v = this.visOf(b)
+    if (v.manner && this.time - v.since < v.manner.seconds) return
+    v.manner = (HABITS[b.tier] as readonly [Manner, Manner])[Math.random() < 0.6 ? 0 : 1]
+    v.since = this.time
+  }
+
+  /** The dragons in a line across the sky, each at its own height, behind the jar. */
+  private drawParade(g: CanvasRenderingContext2D, layout: Layout, dpr: number): void {
+    if (this.parade <= 0) return
+    const k = 1 - this.parade / PARADE
+    const size = Math.max(40, Math.min(86, layout.scale * 2.6)) * dpr
+    const gap = size * 1.7
+    const w = layout.width * dpr
+    const x0 = -size + (w + gap * this.friends.length + size * 2) * k
+    const y = (layout.oy + layout.scale * 3.4) * dpr
+    this.friends.forEach((look, i) => {
+      const x = x0 - i * gap
+      if (x < -size * 1.5 || x > w + size * 1.5) return
+      g.save()
+      g.translate(x, y + Math.sin(this.time * 4 + i * 1.3) * size * 0.25)
+      drawDragon(g, look, size, this.time * 15 + i, this.time + i, { mouth: (i + Math.floor(this.time * 3)) % 3 === 0 ? 0.8 : 0 })
+      g.restore()
+    })
   }
 
   /** The title: a dragon at home in its jar, and the creatures under it, who now and then jump for it. */
@@ -263,7 +319,7 @@ export class Scene {
   private visOf(b: Body): Vis {
     let v = this.vis.get(b.id)
     if (!v) {
-      v = { sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, seed: (b.id * 2654435761) % 1000 }
+      v = { manner: null, since: 0, sq: 0, sqv: 0, sqx: 0, sqy: 1, born: -10, seed: (b.id * 2654435761) % 1000 }
       this.vis.set(b.id, v)
     }
     return v
@@ -309,7 +365,14 @@ export class Scene {
       }
       case "merge": {
         const b = this.bodyById(e.id)
-        if (b) this.visOf(b).born = this.time
+        if (b) {
+          const v = this.visOf(b)
+          v.born = this.time
+          v.manner = this.arrival()
+          v.since = this.time
+        }
+        // A chain worth stopping for: every dragon hatched so far flies past to see.
+        if (e.chain === 6 && this.friends.length > 0 && this.parade <= 0 && !calm) this.parade = PARADE
         const pal = PALETTES[e.tier] as (typeof PALETTES)[number]
         const r = radiusOf(e.tier)
         p.ring(e.x, e.y, r, pal.light, 0.42)
@@ -487,6 +550,7 @@ export class Scene {
       g.fillStyle = `rgba(200, 210, 255, ${(this.lightning * 0.25).toFixed(3)})`
       g.fillRect(0, 0, layout.width * dpr, layout.height * dpr)
     }
+    this.drawParade(g, layout, dpr)
     const s = layout.scale * dpr
     // The globe trembles before it is shaken.
     const tremble = game.shaking && !calm ? Math.sin(this.time * 44) * 0.05 * s : 0
@@ -661,7 +725,16 @@ export class Scene {
     let pop = 1
     if (age < 0.4 && !this.calm()) pop = 1 + Math.sin((age / 0.4) * Math.PI) * 0.22 * (1 - age / 0.4)
     const k = (b.r / full) * pop
-    g.rotate(b.angle)
+    // What it is up to: a manner bends it a little, about its foot.
+    const manner = v.manner && this.time - v.since < v.manner.seconds && !this.calm() ? v.manner : null
+    const through = manner ? (this.time - v.since) / manner.seconds : 0
+    const stretch = manner?.stretch?.(through) ?? 0
+    if (stretch !== 0) {
+      g.translate(0, b.r)
+      g.scale(1 - stretch * 0.6, 1 + stretch)
+      g.translate(0, -b.r)
+    }
+    g.rotate(b.angle + (manner?.lean?.(through) ?? 0))
     g.scale(k, k)
     const img = sprite(tier, this.look.hat, full * s)
     const span = SPRITE_SPAN * full
@@ -682,9 +755,11 @@ export class Scene {
       lookY: this.scenery ? 0.2 : ly,
       blink: blinkPhase < 0.12 ? 1 : 0,
       wide,
-      mood: age < 0.7 ? "grin" : speed > 9 ? "oh" : b.y - b.r < this.game.jar.danger + 1.4 && b.age > 120 ? "worried" : wide ? "grin" : "happy",
+      mood: age < 0.7 && !manner ? "grin" : speed > 9 ? "oh" : b.y - b.r < this.game.jar.danger + 1.4 && b.age > 120 ? "worried" : wide ? "grin" : "happy",
     }
-    drawFace(g, tier, full * s, face)
+    // A twin on its way, a fall or the danger line matter more than any habit.
+    const busy = wide || speed > 9 || face.mood === "worried"
+    drawFace(g, tier, full * s, manner && !busy ? { ...face, ...manner.face(through) } : face)
     g.restore()
   }
 

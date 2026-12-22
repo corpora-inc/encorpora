@@ -275,6 +275,16 @@ export class Sound {
     this.bell(hz(step + 2), 0.12, 0.5, 0.09)
   }
 
+  /** A dragon at home says hello: small and high for a hatchling, deeper each age, never the same twice running. */
+  hello(dragon: DragonKind, age: number): void {
+    this.score.act("press", 0.4, null)
+    const { pitch, length, bright } = this.lean("hello")
+    const base = (dragon === "storm" ? 176 : dragon === "ember" ? 210 : dragon === "honey" ? 196 : dragon === "jade" ? 262 : 300) * ([1.7, 1.35, 1.1, 0.9][age] ?? 1) * pitch
+    this.tone(base, 0, 0.22 * length, 0.13, "triangle", base * 1.6, true)
+    this.tone(base * 1.4, 0.16 * length, 0.34 * length, 0.11, "triangle", base * 0.85, true)
+    this.hiss(900 * bright, 2400 * bright, 0.35, 0.05, 0.8, 0.12)
+  }
+
   powerReady(): void {
     this.score.act("power-ready", 0.5, 7)
     ;[7, 9, 12].forEach((s, i) => {

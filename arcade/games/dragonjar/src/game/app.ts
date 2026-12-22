@@ -13,7 +13,7 @@ import { Game, isTrick, type PowerKind } from "../sim/game.ts"
 import { type Goal, goalCount, goalsOf, goalText, met, metBits, PER_SET, SETS, starsIn } from "../sim/goals.ts"
 import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
 import { DRAGON, KINDS, nameOf } from "../sim/kinds.ts"
-import { AGE_NAMES, ageOf, growth, TRICK_OF, TRICK_TEXT } from "../sim/mates.ts"
+import { type Age, AGE_NAMES, ageOf, growth, TRICK_OF, TRICK_TEXT } from "../sim/mates.ts"
 import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
 import { type Earn, type Item, nearness, type Shelf } from "../wardrobe.ts"
@@ -280,6 +280,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     scene.met = seam.save.met
     scene.dragonKnown = !seam.firstDragon(jar.id)
     scene.particles.budget = effects
+    scene.friends = hatched()
     if (mate !== "") scene.mate = { look: dragonOf(mate), age: ageOf(seam.save.grown[mate] ?? 0) }
     const before = kept ?? {
       stars: starsOf(seam.save, jar.id),
@@ -327,6 +328,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     for (const b of game.phys.bodies) onKind(b.tier, true)
     onKind(("tier" in game.current ? game.current.tier : 0) as number, true)
   }
+  const hatched = () => JARS.filter((j) => !seam.firstDragon(j.id)).map((j) => dragonOf(j.id))
   const openedAt = performance.now()
   /** Play was pressed before the save had come: what to do when it has. */
   let waiting: (() => void) | null = null
@@ -406,6 +408,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const first = seam.firstDragon(r.jar.id)
     seam.hatched(r.jar.id, r.game.nestHatched)
     r.scene.dragonKnown = true
+    r.scene.friends = hatched()
     r.dragonFirst = first
     checkGoals(r)
   }
@@ -855,8 +858,56 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     screenEl.querySelector<HTMLButtonElement>(".close-x")?.focus({ preventScroll: true })
   }
 
+  /** The visited dragon, alive: it flaps, blinks, and answers a tap with a roar and a breath of its own. */
+  let petAt = Number.NEGATIVE_INFINITY
+  let petTurn = 0
+  const petDragon = (jarId: JarId, age: Age) => {
+    petAt = performance.now()
+    petTurn += 1
+    sound.hello(dragonOf(jarId).kind, age)
+  }
+  const drawRoost = (now: number) => {
+    const canvasEl = screenEl.querySelector<HTMLCanvasElement>(".roost-art")
+    const g = canvasEl?.getContext("2d")
+    if (!g || !roost || calm()) return
+    const t = now / 1000
+    const since = (now - petAt) / 1000
+    const roar = since < 0.9
+    const dragon = dragonOf(roost)
+    const age = ageOf(seam.save.grown[roost] ?? 0)
+    g.clearRect(0, 0, 170, 150)
+    const glow = g.createRadialGradient(85, 78, 6, 85, 78, 84)
+    glow.addColorStop(0, `rgba(255, 228, 140, ${roar ? 0.8 : 0.5})`)
+    glow.addColorStop(1, "rgba(255, 228, 140, 0)")
+    g.fillStyle = glow
+    g.fillRect(0, 0, 170, 150)
+    // It answers in one of four ways, in turn: a roar, a hop, a spin, a bow.
+    const way = petTurn % 4
+    const k = Math.min(1, since / 0.9)
+    const swell = roar ? Math.sin(k * Math.PI) : 0
+    g.save()
+    g.translate(80, 90 + Math.sin(t * 2) * 3 - (way === 2 ? swell * 16 : 0))
+    if (roar && way === 3) g.scale(Math.cos(k * Math.PI * 2), 1)
+    if (roar && way === 0) g.rotate(swell * 0.3)
+    drawDragon(g, dragon, [80, 88, 96, 100][age] as number, t * (roar ? 18 : 4), t, { age, mouth: roar && way !== 0 ? 1 : 0, blink: roar ? way === 0 : t % 3.9 < 0.14 })
+    g.restore()
+    if (roar && way === 1) {
+      for (let i = 0; i < 12; i++) {
+        const q = (since * 1.8 + i / 12) % 1
+        g.globalAlpha = (1 - q) * swell
+        g.fillStyle = dragon.breath[i % dragon.breath.length] ?? "#ffffff"
+        g.beginPath()
+        g.arc(128 + q * 40, 52 + Math.sin(i * 2.3) * q * 20, 3 + q * 5, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.globalAlpha = 1
+    }
+  }
+  let roost: JarId | null = null
+
   /** A dragon at home: how grown it is, its trick, and whether it comes along. */
   function showRoost(jarId: JarId): void {
+    roost = jarId
     const jar = jarById(jarId)
     const runs = seam.save.grown[jarId] ?? 0
     const age = ageOf(runs)
@@ -868,7 +919,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "daily-card roost-card" },
-        picture("roost-art", 170, 150, (g) => {
+        h("button", { class: "roost-pet", label: `Say hello to the ${jar.dragon}`, on: () => petDragon(jarId, age) }, picture("roost-art", 170, 150, (g) => {
           const glow = g.createRadialGradient(85, 78, 6, 85, 78, 84)
           glow.addColorStop(0, "rgba(255, 228, 140, 0.55)")
           glow.addColorStop(1, "rgba(255, 228, 140, 0)")
@@ -876,7 +927,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
           g.fillRect(0, 0, 170, 150)
           g.translate(92, 88)
           drawDragon(g, dragonOf(jarId), [82, 92, 102, 108][age] as number, 1.1, 0.4, { age })
-        }),
+        })),
         h(
           "div",
           { class: "daily-info" },
@@ -905,7 +956,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
         ),
       ),
     )
-    screenEl.querySelector<HTMLButtonElement>(".roost-card button")?.focus({ preventScroll: true })
+    screenEl.querySelector<HTMLButtonElement>(".roost-card .daily-info button")?.focus({ preventScroll: true })
   }
 
   // ─── The wardrobe ──────────────────────────────────────────────────────────
@@ -1336,6 +1387,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       if (!g.over && g.stats.drops !== r.keptDrops && now - r.keptAt > KEEP_MS && !r.scene.busy) keepRun(r)
     }
     if (selfPlay) playSelf(dt)
+    if (screen === "roost") drawRoost(now)
     if (r && (screen === "play" || screen === "revive" || screen === "moment")) {
       const pilotStyle = r.pilot ? null : globalThis.dragonjarAutopilot
       const hatching = r.scene.busy
