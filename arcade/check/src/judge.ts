@@ -15,6 +15,8 @@ export const PLAY_LIMITS = {
   lufs: { least: -40, most: -12 },
   /** The most of play that may be silent. */
   silentShare: 0.9,
+  /** The same for a game that says it has a score (`"music": true`). */
+  silentWithMusic: 0.2,
   /** Growth from 20 s in to the end of the run. */
   soakFromSeconds: 20,
   heapGrowthMb: 8,
@@ -49,10 +51,11 @@ export function judgeMonkey(summary: Summary, after: string | null): Finding {
   }
 }
 
-export function judgeSound({ sound }: Pick<Played, "sound">): Finding {
+export function judgeSound({ sound }: Pick<Played, "sound">, manifest: Pick<GameManifest, "music">): Finding {
   if (!sound) return { ok: false, detail: "", problems: ["the run was not recorded"] }
   const { lufs } = sound
   const { least, most } = PLAY_LIMITS.lufs
+  const silence = manifest.music === true ? PLAY_LIMITS.silentWithMusic : PLAY_LIMITS.silentShare
   return {
     ok: true,
     detail:
@@ -62,8 +65,8 @@ export function judgeSound({ sound }: Pick<Played, "sound">): Finding {
       sound.playSeconds < 5
         ? [`only ${sound.playSeconds} s of play with sound on: not enough to judge`]
         : [
-            ...(lufs === null || sound.silentShare > PLAY_LIMITS.silentShare
-              ? [`silent for ${(sound.silentShare * 100).toFixed(0)}% of play; at most ${PLAY_LIMITS.silentShare * 100}%`]
+            ...(lufs === null || sound.silentShare > silence
+              ? [`silent for ${(sound.silentShare * 100).toFixed(0)}% of play; at most ${silence * 100}%${manifest.music === true ? " with a score" : ""}`]
               : []),
             ...(sound.clippedSamples > 0 ? [`${sound.clippedSamples} samples clipped: more is sent to the speaker than it can play`] : []),
             ...(lufs !== null && lufs < least ? [`${lufs} LUFS is too quiet; at least ${least}`] : []),

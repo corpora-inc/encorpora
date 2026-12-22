@@ -63,7 +63,7 @@ if (arcade) start(arcade)   // null: the card is drawn and the reason logged
 | `room.send(numbers)` | At most 64 finite numbers, at most 10 a second, to every other member. No text. |
 | `room.onMembers` / `onState` / `onClosed`, `room.leave()` | Who is in the room; their state; the room closing. |
 | `arcade.end(reason)` | `finished` or `quit`: the game is done, the host takes over. The clock stops and no round begins after it. Said once: a second call answers ok and changes nothing. |
-| `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. |
+| `arcade.loop(step)` | A frame loop that stops while paused and when time is up; `dt` in seconds, at most 0.1. A frame that throws is logged and the next one still runs. |
 | `arcade.audio()` | The game's `AudioContext`, made on first use: suspended while paused, while sound is off and after time-up, started by the first touch, click or key. `null` where there is no Web Audio. |
 
 Every call a manifest does not declare is refused locally with one logged
@@ -214,6 +214,7 @@ refused.
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `pilot` | Optional. `true` when the game can play itself for `settings.pilot` ([above](#the-interface)); the check's `pilot` rule then watches it. Left out: it cannot. |
 | `bar` | Optional. `true` when the check's newer rules (`idle-life`, `monkey`, `sound`, `targets`, `soak`, `reload`, `held`, `pilot`, `career`) should fail this game. Left out: what they find is reported and fails nothing. |
+| `music` | Optional. `true` when the game has a score that plays through its rounds. The check's `sound` rule then allows a fifth of play to be silent, and not nine tenths. |
 | `smallTargets` | Optional `[{ label, reason }]`, at most 8: controls smaller than 44 px on purpose, by their words or `aria-label` (or how those begin), each with why. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 | `idleSeconds` | Optional. Seconds with no input before the host pauses the game and asks "Still playing?", when the game needs longer than the host's own: an idle builder, where watching is play. 1 to 900 (`IDLE_MAX_SECONDS`). The host's own number wins when it is longer. |

@@ -101,6 +101,11 @@ export type GameManifest = {
    */
   readonly bar?: boolean
   /**
+   * The game has a score that plays through its rounds: the check then holds
+   * its silence in play to a fifth. Left out: only its effects are listened for.
+   */
+  readonly music?: boolean
+  /**
    * Controls smaller than 44 px on purpose, each with why: `label` is its
    * words or `aria-label` as the check prints them, or the start of them.
    */
@@ -191,7 +196,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
-    "media", "burn", "stress", "pilot", "bar", "smallTargets", "budget", "idleSeconds", "public",
+    "media", "burn", "stress", "pilot", "bar", "music", "smallTargets", "budget", "idleSeconds", "public",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -318,6 +323,8 @@ export function parseManifest(input: unknown): ManifestResult {
   if (input["pilot"] !== undefined && typeof input["pilot"] !== "boolean") fail("pilot must be true or false")
 
   if (input["bar"] !== undefined && typeof input["bar"] !== "boolean") fail("bar must be true or false")
+
+  if (input["music"] !== undefined && typeof input["music"] !== "boolean") fail("music must be true or false")
 
   const excused = input["smallTargets"]
   if (excused !== undefined) {

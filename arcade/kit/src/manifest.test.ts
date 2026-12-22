@@ -181,7 +181,9 @@ test("pilot may be left out, and is true or false when written", () => {
   assert.deepEqual(problemsOf({ ...valid(), pilot: 1 }), ["pilot must be true or false"])
 })
 
-test("bar may be left out, and is true or false when written", () => {
+test("bar and music may be left out, and are true or false when written", () => {
+  assert.deepEqual(problemsOf({ ...valid(), music: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), music: 1 }), ["music must be true or false"])
   assert.deepEqual(problemsOf({ ...valid(), bar: true }), [])
   assert.deepEqual(problemsOf({ ...valid(), bar: "yes" }), ["bar must be true or false"])
 })

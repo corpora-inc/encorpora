@@ -72,6 +72,41 @@ test("connect says ready with the arcade contract and returns a client holding t
   assert.equal(arcade.over, false)
 })
 
+test("a frame that throws is logged and the loop goes on; one that always throws does not flood the console", async (t) => {
+  const { arcade } = await framed(t)
+  const errors = t.mock.method(console, "error", () => {})
+  const queue: ((at: number) => void)[] = []
+  const real = globalThis.requestAnimationFrame
+  globalThis.requestAnimationFrame = (callback) => queue.push(callback)
+  t.after(() => {
+    globalThis.requestAnimationFrame = real
+  })
+  let at = 0
+  const run = (frames: number) => {
+    for (let i = 0; i < frames; i++) {
+      at += 16
+      queue.shift()?.(at)
+    }
+  }
+  let steps = 0
+  let bad = false
+  const stop = arcade.loop(() => {
+    steps++
+    if (steps === 3 || bad) throw new Error("a bad frame")
+  })
+  run(10)
+  assert.equal(steps, 10, "one bad frame stopped the game")
+  assert.equal(errors.mock.callCount(), 1)
+  assert.match(String(errors.mock.calls[0]?.arguments[0]), /threw \(the first time\); the loop goes on/)
+  bad = true
+  run(1_000)
+  assert.equal(steps, 1_010)
+  assert.ok(errors.mock.callCount() <= 11, `${errors.mock.callCount()} lines`)
+  stop()
+  run(5)
+  assert.equal(steps, 1_010, "a stopped loop ran on")
+})
+
 test("outside a host, connect resolves null and says why in the console", async (t) => {
   const self: Record<string, unknown> = { addEventListener() {}, removeEventListener() {} }
   self["parent"] = self

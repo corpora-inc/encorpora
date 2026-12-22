@@ -720,7 +720,7 @@ export async function runCheck(options: {
         })
         record("monkey", judgeMonkey(played.summary, after))
         if (!piloted) {
-          record("sound", judgeSound(played))
+          record("sound", judgeSound(played, manifest))
           record("soak", judgeSoak(played.summary))
         }
         if (wanted.has("targets")) {
@@ -734,7 +734,7 @@ export async function runCheck(options: {
     }
     const heard: Played | null = piloted
     if (heard) {
-      record("sound", judgeSound(heard))
+      record("sound", judgeSound(heard, manifest))
       record("soak", judgeSoak((heard as Played).summary))
     }
     // ─── The save, saved again ───────────────────────────────────────────────

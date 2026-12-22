@@ -146,7 +146,8 @@ export type Arcade = {
   /**
    * Run `step` once a frame while play runs: never while paused or after time
    * is up. `dt` is in seconds, at most 0.1, and 0 on the first frame after a
-   * pause. Returns a stop function.
+   * pause. Returns a stop function. A frame that throws is logged and the next
+   * one still runs: one bad moment is not the end of a child's game.
    */
   loop(step: (dt: number) => void): () => void
 
@@ -593,6 +594,8 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
     loop(step) {
       let stopped = false
       let last: number | null = null
+      /** How often each error has come: said the first time, then the 2nd, 4th, 8th... */
+      const thrown = new Map<string, number>()
       const frame = (at: number) => {
         if (stopped || over) return
         if (paused) last = null
@@ -602,9 +605,11 @@ function makeClient(connect: Connect, port: MessagePort): Arcade {
           try {
             step(dt)
           } catch (error) {
-            console.error("[arcade] the game's frame threw; the loop stopped", error)
-            stopped = true
-            return
+            const what = String(error)
+            const times = (thrown.get(what) ?? 0) + 1
+            thrown.set(what, times)
+            // A frame that throws every time would fill the console sixty times a second.
+            if (Number.isInteger(Math.log2(times))) console.error(`[arcade] the game's frame threw (${times === 1 ? "the first time" : `${times} times now`}); the loop goes on`, error)
           }
         }
         requestAnimationFrame(frame)
