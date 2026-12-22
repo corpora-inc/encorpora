@@ -19,7 +19,9 @@ export type Earn =
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: string; readonly earn: Earn; readonly sku: string | null; /** For a frog: one true thing about it. */ readonly fact?: string }
 
 const n = (by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats", count: number): Earn => ({ by, n: count })
-const item = (shelf: Shelf, id: string, name: string, earn: Earn, fact?: string): Item => ({ shelf, id, name, earn, sku: earn ? `${shelf.slice(0, -1)}-${id}` : null, ...(fact ? { fact } : {}) })
+/** Only ever earned: a game may sell at most 32 things, and the last few are better met than bought. */
+const NEVER_SOLD: ReadonlySet<string> = new Set(["frogs:paradox", "frogs:pinocchio", "frogs:purple", "crowns:teacup"])
+const item = (shelf: Shelf, id: string, name: string, earn: Earn, fact?: string): Item => ({ shelf, id, name, earn, sku: earn && !NEVER_SOLD.has(`${shelf}:${id}`) ? `${shelf.slice(0, -1)}-${id}` : null, ...(fact ? { fact } : {}) })
 
 export const ITEMS: readonly Item[] = [
   item("frogs", "leaf", "Green Tree Frog", null, "Sticky toe pads hold it to wet leaves, even upside down."),

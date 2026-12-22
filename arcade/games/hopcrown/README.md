@@ -135,7 +135,9 @@ a win with no hint and no take-back. 216 in all.
 - **Feats**: 24 things to do once.
 - **Looks**: eighteen frogs (seventeen real ones, each with one true thing about
   it and most with a shape of their own, and one that is ours), nine ponds,
-  twelve crowns. All earned by play, eleven of them by games played, won or not.
+  twelve crowns. All earned by play, eleven of them by games played, won or not. Points buy
+  most of them sooner; four (the Paradox, Purple and Pinocchio Frogs, the Teacup)
+  are never sold.
 
 ## What is new, and when
 

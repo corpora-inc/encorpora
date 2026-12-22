@@ -120,15 +120,6 @@
     "frog-rainy": {
       "price": 350
     },
-    "frog-paradox": {
-      "price": 400
-    },
-    "frog-purple": {
-      "price": 450
-    },
-    "frog-pinocchio": {
-      "price": 500
-    },
     "pond-dusk": {
       "price": 350
     },
@@ -140,9 +131,6 @@
     },
     "crown-bluebell": {
       "price": 200
-    },
-    "crown-teacup": {
-      "price": 300
     }
   },
   "awards": {},
