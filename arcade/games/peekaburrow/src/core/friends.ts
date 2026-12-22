@@ -28,13 +28,14 @@ export const FRIENDS: readonly Friend[] = [
 ]
 
 /**
- * A friend who has won twice running plays a little more like Dabble each
- * time, until the child wins: nobody says so. By the seventh, just like him.
+ * A friend who has just won plays a little more like Dabble each time, until
+ * the child wins: nobody says so. After four in a row, just like him.
  */
 export function eased(f: Friend, run: number): Traits {
-  const k = Math.max(0, Math.min(1, (run - 1) / 5))
+  const k = Math.max(0, Math.min(1, run / 4))
   if (k === 0) return f.traits
   const soft = (FRIENDS[0] as Friend).traits
+  if (k === 1) return soft
   const to = (a: number, b: number) => a + (b - a) * k
   const hard = f.traits
   return { notice: to(hard.notice, soft.notice), fade: to(hard.fade, soft.fade), muddle: to(hard.muddle, soft.muddle), hold: Math.max(soft.hold, Math.round(to(Math.min(18, hard.hold), soft.hold))), wise: hard.wise && k < 0.4 }

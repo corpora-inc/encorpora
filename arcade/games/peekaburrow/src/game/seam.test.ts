@@ -8,7 +8,8 @@ import { test } from "node:test"
 import type { Json, LoadResult } from "../../../../kit/src/index.ts"
 import { type Call, fakeArcade as fakeHost, type FakeOptions, quietly } from "../../../../parts/seam/fake.ts"
 import { gardenOf } from "../core/garden.ts"
-import { type Hill, HILLS, MOON_HILLS } from "../core/hills.ts"
+import { Game } from "../core/game.ts"
+import { type Hill, HILLS, MOON_HILLS, walkSetup } from "../core/hills.ts"
 import type { Pic } from "../core/pictures.ts"
 import { emptySave, goldAt, type Ref, type SaveData } from "../save.ts"
 import { ITEMS, SKUS } from "../wardrobe.ts"
@@ -413,4 +414,28 @@ test("a golden daisy: every petal, and Nod left asleep; once won it stays", asyn
   seam.finishHill(hill, 1, 9, 2)
   assert.equal(seam.save.gold[goldAt(3, true)], 1)
   assert.equal(seam.save.gold[goldAt(3, false)], 0)
+})
+
+test("time up as a hill of a walk fills: it counts, and the walk is still there at the next hill", async () => {
+  const { seam, of } = await ready()
+  const on: Ref = { mode: "walk", seed: 4, stage: 3, pairs: 40, lanterns: 4, was: 12 }
+  seam.beginRound()
+  seam.keep({ ref: on, game: new Game(walkSetup(4, 3, 4)).toData(), mind: null })
+  seam.walkWaits(40, false)
+  assert.equal(seam.save.walk.best, 40)
+  assert.deepEqual(seam.save.kept.map((k) => k.ref), [on])
+  assert.deepEqual(of("round.end").map((c) => c.input), [40])
+})
+
+test("what is won is kept as the screen shows it; its round ends after the hill's moment, once", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  seam.held = true
+  seam.finishHill(MOON_HILLS[0] as Hill, 3, 0)
+  assert.equal(seam.save.moon[0], 3)
+  assert.equal(of("round.end").length, 0)
+  seam.close()
+  seam.close()
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+  assert.equal(seam.finishHill(MOON_HILLS[1] as Hill, 3, 0, 0, true).gold, false, "shown every door again: not from memory alone")
 })

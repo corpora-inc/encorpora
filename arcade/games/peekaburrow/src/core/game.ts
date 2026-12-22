@@ -78,6 +78,8 @@ export type GameData = {
   rng: number
   /** Times Nod was woken. */
   woken?: number
+  /** Every door was shown again, on coming back. */
+  looked?: boolean
   /** Which card the child last saw at each cell, where a trade of places was not yet shown. */
   shown?: number[]
 }
@@ -121,6 +123,8 @@ export class Game {
   naps = 0
   /** Times Nod was woken on this hill. */
   woken = 0
+  /** Come back to on another day, when every door is shown again: fair, and not from memory alone. */
+  looked = false
   /** Turns since the last match. */
   dry = 0
   /** How much the wind helps: up with each kind gust, down with each match. More, and it comes sooner, then holds the doors open. */
@@ -297,6 +301,7 @@ export class Game {
       helped: this.helped,
       rng: this.rng.state,
       woken: this.woken,
+      looked: this.looked,
     }
   }
 
@@ -339,6 +344,7 @@ export class Game {
     this.helped = Math.min(3, int(d["helped"]))
     this.held = []
     this.woken = int(d["woken"])
+    this.looked = d["looked"] === true
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null

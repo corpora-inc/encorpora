@@ -142,7 +142,7 @@ test("errands: never two of a kind, never of what is shut, met once, and longer 
 test("a child who keeps losing to a friend wins before long; one who has just won meets the friend as ever", () => {
   for (const f of FRIENDS) {
     assert.equal(eased(f, 0), f.traits)
-    assert.equal(eased(f, 1), f.traits, "one loss changes nothing")
+    assert.equal(eased(f, 4), FRIENDS[0]?.traits, "like Dabble after four")
     let most = 0
     let total = 0
     for (let child = 0; child < 60; child++) {
@@ -154,7 +154,7 @@ test("a child who keeps losing to a friend wins before long; one who has just wo
       most = Math.max(most, run)
       total += run
     }
-    assert.ok(total / 60 < 6.5 && most < 25, `${f.name}: ${total / 60} lost on average, ${most} at most`)
+    assert.ok(total / 60 < 4.5 && most < 16, `${f.name}: ${total / 60} lost on average, ${most} at most`)
   }
 })
 

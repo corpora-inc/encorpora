@@ -55,8 +55,8 @@ buy or run out of.
   doors, nearer twins, one more thing going on, fewer petals to spare. Past the
   last moonlit hill are two more worlds. Shadow Fell: one of each pair stands
   with the light behind, and only its outline shows (no hill holds two outlines
-  alike). Kite Crest: a set of kites, and all the rest. A hill with every petal kept and
-  Nod left asleep wins its three daisies in gold: a middling child on a quarter of the
+  alike). Kite Crest: a set of kites, and all the rest. A hill with every petal kept,
+  Nod left asleep and no second look on another day wins its three daisies in gold: a middling child on a quarter of the
   day's hills, one who forgets little on seven in ten.
 - **Play** leads to the next hill, and one round in four to a friend not yet beaten,
   and one in four to today's hill or, every other time, a walk (`nextPlay` in `src/save.ts`).
@@ -66,8 +66,8 @@ buy or run out of.
   mind, Bumble is slow and steady, Clover holds a dozen, Russet the fox plays
   the odds, Moonwit the owl forgets nothing and plays the odds. The odds are
   solved exactly for two perfect memories (`best` in `src/core/mind.ts`):
-  sometimes the best second door is one already known. A friend who has won twice
-  running plays a little more like Dabble each time, until the child wins (`eased`).
+  sometimes the best second door is one already known. A friend who has just
+  won plays a little more like Dabble each time, until the child wins (`eased`).
 - **Lantern walk**: no end. Five lanterns; a slip puts one out; a hill with no
   slips lights one again. Hills grow from 6 doors to 36. Fourteen places stand
   beside it, from a crooked signpost to a rocket, each told as a walk first comes that far.
@@ -112,20 +112,20 @@ the first fifty.
 | Session | way | world | friend | beaten | look | place | thing | book | house | golden | hills | New since |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 2 | 10 | 0 | 2 | 0 | 0 | 0 | 10 | 18 |
-| 5 | 3 | 4 | 6 | 6 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 32 |
-| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 10 | 8 | 17 | 0 | 53 | 32 |
-| 20 | 4 | 12 | 6 | 20 | 17 | 6 | 16 | 10 | 35 | 0 | 93 | 41 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 36 | 11 | 71 | 1 | 128 | 66 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 92 | 5 | 128 | 38 |
+| 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 33 |
+| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 9 | 8 | 17 | 0 | 53 | 30 |
+| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 16 | 10 | 33 | 0 | 93 | 41 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 35 | 11 | 69 | 0 | 128 | 63 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 51 |
 
-The longest wait for something new, in the second fifty: 13 sessions.
+The longest wait for something new: 2 sessions.
 
 `npm run career` prints it as the acceptance check reads it, `-- --table` as above.
 The same test file also plays a child who does two hills, a match and a walk or today's
 hill each visit, for a hundred visits, with eleven such children.
 
 How often each simulated child wins against each friend, on the small hill of 12 doors
-(the first match; one lost twice running gets easier):
+(the first match; one just lost gets easier):
 
 | Child | Dabble | Velvet | Nibble | Bumble | Clover | Russet | Moonwit |
 |---|---|---|---|---|---|---|---|

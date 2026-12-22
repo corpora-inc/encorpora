@@ -82,7 +82,7 @@ const HOP_S = 0.46
 const WALK_S = 1.05
 const DIM_AFTER = 1.5
 /** The last pair is in: this long until the homes begin to cheer, and all of them cheering at the end. */
-const CHEER_WAIT = HOP_WAIT + HOP_S + 0.14
+export const CHEER_WAIT = HOP_WAIT + HOP_S + 0.14
 const CHEER_ALL_S = 1.05
 /** A second tap this soon belongs to the first: it opens nothing. */
 const TWICE_S = 0.45

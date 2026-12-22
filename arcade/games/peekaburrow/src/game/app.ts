@@ -33,7 +33,7 @@ import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
 import { type FriendMoment, Lines, type Moment } from "./lines.ts"
 import { moodOf } from "./mood.ts"
-import { MISS_S, PlayView } from "./play.ts"
+import { CHEER_WAIT, MISS_S, PlayView } from "./play.ts"
 import { drawDoor, flower, paintHill, paletteOf, type Scheme } from "./scene.ts"
 import { type OfferAnswer, RELIT, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
@@ -301,6 +301,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (kept && mindful) mind.restore(kept.mind, g.setup.cells)
     }
     card = null
+    won = null
+    if (back) g.looked = true
     if (kept || ref.mode !== "walk" || ref.stage === 0) {
       moved = []
       errandsMet = []
@@ -610,7 +612,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (on) {
         seam.reached(on.pairs)
         seam.keep({ ref: on, game: new Game(walkSetup(on.seed, on.stage, on.lanterns)).toData(), mind: null })
-      }
+      } else record()
       view.interactive = false
       if (!on) nodSays("full")
       finishIn = view.celebrate(on !== null) + (on ? 0 : 0.25)
@@ -681,7 +683,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   function finish(): void {
     if (!game || !current || arcade.over) return
     const g = game
-    const c = current
     view.paw = null
     const on = nextStage()
     if (on) {
@@ -694,29 +695,40 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       keep()
       return
     }
+    seam.close()
+    seam.offerParcel()
+    if (won?.kind === "match") {
+      if (won.result === "won") sound.win()
+      else sound.rest()
+    }
+    if (won) showCard(won)
+  }
+  /** What the hill came to, kept the moment it is full; its card waits for `finish`. */
+  function record(): void {
+    if (!game || !current) return
+    const g = game
+    const c = current
+    seam.held = true
     seam.forget(c.ref)
     if (c.friend && c.ref.mode === "friend") {
       const r = seam.finishMatch(c.friend.id, c.ref.yard, g.scores[0], g.scores[1])
       errandsMet.push(...r.errands)
-      seam.offerParcel()
-      if (r.result === "won") sound.win()
-      else sound.rest()
-      showCard({ kind: "match", result: r.result, first: r.first })
+      won = { kind: "match", result: r.result, first: r.first }
       return
     }
     const n = daisiesFor(g.setup, g.slips)
     let gold = false
     if (c.hill) {
-      const r = seam.finishHill(c.hill, n, g.slips, g.woken)
+      const r = seam.finishHill(c.hill, n, g.slips, g.woken, g.looked)
       gold = r.gold
       errandsMet.push(...r.errands)
     } else if (c.ref.mode === "daily") errandsMet.push(...seam.finishDaily(c.ref.date, n, g.slips).errands)
-    seam.offerParcel()
-    showCard({ kind: "hill", daisies: n, gold })
+    won = { kind: "hill", daisies: n, gold }
   }
 
   type Card = { kind: "hill"; daisies: 1 | 2 | 3; gold: boolean } | { kind: "match"; result: "won" | "lost" | "tied"; first: boolean } | { kind: "walk"; pairs: number; best: boolean }
   let card: Card | null = null
+  let won: Card | null = null
   let cardAnswer: OfferAnswer | null = null
 
   function showCard(next: Card): void {
@@ -1543,7 +1555,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   /** A touch while the hill is finishing, or a friend is thinking: get on with it. */
   function hurry(): void {
     // The full hill's moment may be cut short, once it has begun; never by the tap that filled it.
-    waits.hurry("finish", 0, finishIn - 0.7)
+    waits.hurry("finish", 0, finishIn - (game?.over === "done" ? CHEER_WAIT + 0.6 : 0.7))
     waits.hurry("friend", 0.18)
   }
   shell.keys({
@@ -1737,15 +1749,10 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         keep()
         seam.endRound(current.ref.mode === "walk" ? current.ref.pairs + game.found : 0)
       } else if (game?.over && current && shell.name === "play") {
-        // Finished as the time ran out: it still counts.
-        seam.forget(current.ref)
-        if (current.ref.mode === "walk") {
-          const slipped = game.slips > 0
-          if (game.over === "done") seam.walkOn(current.ref.pairs + game.found, slipped)
-          seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
-        } else if (current.friend && current.ref.mode === "friend") seam.finishMatch(current.friend.id, current.ref.yard, game.scores[0], game.scores[1])
-        else if (current.hill) seam.finishHill(current.hill, daisiesFor(game.setup, game.slips), game.slips, game.woken)
-        else if (current.ref.mode === "daily") seam.finishDaily(current.ref.date, daisiesFor(game.setup, game.slips), game.slips)
+        // Finished as the time ran out: it still counts, and was kept as it was shown.
+        if (current.ref.mode !== "walk") seam.close()
+        else if (game.over === "done") seam.walkWaits(current.ref.pairs + game.found, game.slips > 0)
+        else seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
       } else if (game?.over === "dark" && current?.ref.mode === "walk" && seam.inRound) seam.finishWalk(current.ref.pairs + game.found, current.ref.was)
       else seam.endRound(0)
       view.interactive = false

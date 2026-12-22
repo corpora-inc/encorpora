@@ -121,8 +121,25 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     void this.store()
   }
 
+  /**
+   * What is won is kept at the moment the screen shows it, not when the card
+   * comes: `held` leaves the round open while the hill has its moment, and
+   * `close` ends it with the same score.
+   */
+  held = false
+  private due: number | null = null
+  private ended(score: number): void {
+    this.due = score
+    if (!this.held) this.close()
+  }
+  close(): void {
+    this.held = false
+    if (this.due !== null) this.endRound(this.due)
+    this.due = null
+  }
+
   /** A hill done. New daisies, and errands met by it. */
-  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number, woken = 0): { more: number; gold: boolean; errands: Errand[] } {
+  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number, woken = 0, looked = false): { more: number; gold: boolean; errands: Errand[] } {
     const list = hill.moon ? this.save.moon : this.save.day
     const before = list[hill.index] ?? 0
     list[hill.index] = Math.max(before, daisies)
@@ -130,13 +147,13 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.visit.hills += 1
     this.visit.daisies += more
     // Every petal, and by the child's own memory: the golden one.
-    const gold = slips === 0 && woken === 0
+    const gold = slips === 0 && woken === 0 && !looked
     this.save.gold[goldAt(hill.index, hill.moon)] = Math.max(this.save.gold[goldAt(hill.index, hill.moon)] ?? 0, Number(gold))
     const errands = slips === 0 ? this.deed({ clean: true }) : []
     this.save.plays += 1
     this.turn()
     this.report("hill-finished", { hill: hill.number, moon: hill.moon ? "yes" : "no", daisies, slips: Math.min(999, slips) })
-    this.endRound(daisies)
+    this.ended(daisies)
     this.rested()
     return { more, gold, errands }
   }
@@ -149,7 +166,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.save.plays += 1
     this.turn()
     this.report("daily", { daisies, slips: Math.min(999, slips) })
-    this.endRound(daisies)
+    this.ended(daisies)
     this.rested()
     return { first, errands }
   }
@@ -159,6 +176,12 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const errands = this.deed(slipped ? { walk: pairs } : { walk: pairs, clean: true })
     this.save.walk.best = Math.max(this.save.walk.best, pairs)
     void this.store()
+    return errands
+  }
+  /** Time ran out as a hill of a walk filled: it counts, and the walk waits at the next one, already kept. */
+  walkWaits(pairs: number, slipped: boolean): Errand[] {
+    const errands = this.walkOn(pairs, slipped)
+    this.endRound(pairs)
     return errands
   }
   /** `was`: the best before this walk set out. */
@@ -194,7 +217,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.save.plays += 1
     this.turn()
     this.report("match", { friend: who, result })
-    this.endRound(mine)
+    this.ended(mine)
     this.rested()
     return { result, first, errands }
   }
