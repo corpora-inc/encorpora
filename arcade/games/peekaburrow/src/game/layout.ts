@@ -43,6 +43,9 @@ export function arrange(cells: number, area: Rect): Pick<Layout, "cols" | "rows"
   return { cols, rows, cw, ch, dw, dh, board }
 }
 
+/** An upright tablet: the bar, Nod and the title's buttons grow with it (style.css has the same bounds). */
+const tablet = (W: number, H: number) => W >= 700 && H >= 860
+
 export function layoutFor(w: number, h: number, inset: Insets, cells: number): Layout {
   const x0 = inset.left
   const y0 = inset.top
@@ -56,8 +59,8 @@ export function layoutFor(w: number, h: number, inset: Insets, cells: number): L
     const area = { x: x0 + side + pad, y: y0 + pad * 1.4, w: W - side - pad * 2, h: H - pad * 1.8 }
     return { w, h, wide, bar, strip: bar, ...arrange(cells, area) }
   }
-  const barH = H > 760 ? 64 : 54
-  const stripH = H > 760 ? 104 : 80
+  const barH = tablet(W, H) ? 78 : H > 760 ? 64 : 54
+  const stripH = tablet(W, H) ? 148 : H > 760 ? 104 : 80
   const bar = { x: x0 + pad, y: y0 + 4, w: W - pad * 2, h: barH }
   const strip = { x: x0 + pad, y: y0 + H - stripH - 2, w: W - pad * 2, h: stripH }
   const top = y0 + barH + 14
@@ -86,7 +89,7 @@ export function titleLayout(w: number, h: number, inset: Insets): Layout & { hea
     return { w, h, wide, bar: head, strip: foot, head, foot, ...arrange(H > 560 ? 9 : 6, area) }
   }
   const headH = Math.max(86, Math.min(170, H * 0.16))
-  const footH = Math.max(236, Math.min(330, H * 0.36))
+  const footH = Math.max(236, Math.min(tablet(W, H) ? 400 : 330, H * (tablet(W, H) ? 0.4 : 0.36)))
   const head = { x: inset.left + pad, y: inset.top + 4, w: W - pad * 2, h: headH }
   const foot = { x: inset.left + pad, y: inset.top + H - footH - pad * 0.6, w: W - pad * 2, h: footH }
   const area = { x: inset.left + pad, y: head.y + headH + 10, w: W - pad * 2, h: foot.y - head.y - headH - 22 }

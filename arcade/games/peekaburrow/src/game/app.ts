@@ -1248,6 +1248,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   // ─── Looks ─────────────────────────────────────────────────────────────────
 
   const swatch = (item: Item, size: number) => icon(size, (g, s) => {
+    if (item.shelf !== "welcome") {
+      // Out to the edges: on a small phone every pixel of a sample counts.
+      g.translate(s / 2, s / 2)
+      g.scale(1.16, 1.16)
+      g.translate(-s / 2, -s / 2)
+    }
     if (item.shelf === "doors") {
       for (const [x, tone, k] of [[0.28, 0, 0.84], [0.72, 1, 0.84], [0.5, 2, 1]] as const) {
         g.save()

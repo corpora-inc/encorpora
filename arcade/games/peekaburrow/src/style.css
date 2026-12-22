@@ -1265,6 +1265,17 @@ button:disabled {
     right: calc(var(--right) + var(--pad));
     top: calc(var(--top) + 10px);
   }
+  .hill-door {
+    column-gap: 6px;
+    padding: 4px 5px 4px 5px;
+  }
+  .hill-door canvas.door-card {
+    --s: 39cqw;
+  }
+  .hill-door .hill-name {
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+  }
 }
 @media (max-width: 700px) {
   .short .hill-door {
@@ -1918,5 +1929,106 @@ button:disabled {
   .yards,
   .friend-row {
     zoom: 1.2;
+  }
+}
+
+/* A small phone's card: its buttons give way before its words do. */
+@media (max-width: 350px) {
+  .card-actions {
+    width: 100%;
+  }
+  .card-actions .secondary.round {
+    flex: none;
+    width: 50px;
+    min-width: 50px;
+  }
+  .card-side .card-actions .primary:not(.offer) {
+    min-width: 0;
+    padding: 6px 12px;
+    font-size: 17px;
+  }
+}
+@media (max-width: 700px) {
+  .short .screen.result .card {
+    gap: 14px;
+    padding: 10px 16px;
+  }
+  .short .card-actions {
+    flex-wrap: wrap;
+    max-width: 200px;
+  }
+  .short .card-actions .primary {
+    order: -1;
+    flex: 1 0 100%;
+  }
+}
+
+.family-about,
+.card-said,
+.bubble,
+.wide .hud-title {
+  text-wrap: balance;
+}
+
+/* An upright tablet (layout.ts, `tablet`). */
+@media (min-width: 740px) and (min-height: 900px) {
+  #app:not(.wide) .menu-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 19px;
+  }
+  #app:not(.wide) .hud-title {
+    font-size: 29px;
+  }
+  #app:not(.wide) .hud-left {
+    font-size: 19px;
+  }
+  #app:not(.wide) .hud-score {
+    height: 58px;
+    padding: 0 12px;
+  }
+  #app:not(.wide) .hud-score canvas.icon {
+    --s: 38px;
+  }
+  #app:not(.wide) .with-friend .hud-score {
+    padding: 4px;
+  }
+  #app:not(.wide) .tally {
+    min-width: 88px;
+    font-size: 19px;
+  }
+  #app:not(.wide) .tally strong {
+    font-size: 26px;
+  }
+  #app:not(.wide) :is(.nod, .friend-seat) {
+    max-height: 142px;
+  }
+  #app:not(.wide) .bubble {
+    max-width: 420px;
+    padding: 12px 20px;
+    font-size: 21px;
+  }
+  #app:not(.wide) .play {
+    width: min(100%, 460px);
+    min-height: 84px;
+  }
+  #app:not(.wide) .play-label {
+    font-size: 31px;
+  }
+  #app:not(.wide) .play-sub {
+    font-size: 17px;
+  }
+  #app:not(.wide) .tiles {
+    width: min(100%, 600px);
+    flex-basis: 280px;
+  }
+  #app:not(.wide) .tile canvas.icon:first-child {
+    --s: 48px;
+  }
+  #app:not(.wide) .tile-name {
+    font-size: 19px;
+  }
+  #app:not(.wide) .tile-sub {
+    font-size: 14.5px;
   }
 }
