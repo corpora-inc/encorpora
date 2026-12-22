@@ -1,10 +1,10 @@
-// The jars: four places with their own rules. Each is a convex outline, open
+// The jars: six places with their own rules. Each is a convex outline, open
 // at the top, so "inside the jar" is simply "on the inner side of every
 // wall's line, by the creature's radius": no corner to snag on, nothing to
 // tunnel through. Coordinates are jar units, x to the right and y down, with
 // the jar's mouth at y = 0.
 
-export type JarId = "pantry" | "teacup" | "moon" | "storm"
+export type JarId = "pantry" | "teacup" | "moon" | "storm" | "honey" | "globe"
 
 /** A wall's line: inside is where nx·x + ny·y >= d. (nx, ny) points inward. */
 export type Plane = { readonly nx: number; readonly ny: number; readonly d: number }
@@ -21,6 +21,15 @@ export type Gust = {
   readonly force: number
   /** Seconds of warning before it blows. */
   readonly warn: number
+}
+
+export type Shake = {
+  /** Seconds between shakes. */
+  readonly every: number
+  /** Seconds of warning before one. */
+  readonly warn: number
+  /** How hard it throws a creature of radius 1 upward, jar units a second. */
+  readonly hop: number
 }
 
 export type Jar = {
@@ -43,6 +52,10 @@ export type Jar = {
   readonly tilt: { readonly amp: number; readonly period: number } | null
   readonly bumpers: readonly Bumper[]
   readonly gust: Gust | null
+  /** The jar is shaken now and then: everything in it hops. */
+  readonly shake?: Shake
+  /** How thick the air is; left out, ordinary air. */
+  readonly air?: number
   /** A creature whose top stays above this line too long overflows the jar. */
   readonly danger: number
   /** Stars needed to open it. */
@@ -114,6 +127,10 @@ const MOON_W = 9.8
 const MOON_SIDE = 8
 const PANTRY_W = 9.2
 const PANTRY_D = 14.1
+const HONEY_W = 9.6
+const HONEY_D = 14
+const GLOBE_W = 9.4
+const GLOBE_D = 13.8
 const STORM_W = 9.2
 const STORM_D = 14.8
 
@@ -184,6 +201,40 @@ export const JARS: readonly Jar[] = [
     gust: { every: 13, length: 1.4, force: 11, warn: 1.4 },
     danger: 1.2,
     opensAt: 8,
+  }),
+  make({
+    id: "honey",
+    name: "Honey Pot",
+    dragon: "Honey Dragon",
+    width: HONEY_W,
+    depth: HONEY_D,
+    outline: straight(HONEY_W, HONEY_D, 2.2),
+    gravity: GRAVITY,
+    bounce: 0,
+    friction: 0.7,
+    tilt: null,
+    bumpers: [],
+    gust: null,
+    air: 4.5,
+    danger: 1.2,
+    opensAt: 14,
+  }),
+  make({
+    id: "globe",
+    name: "Snow Globe",
+    dragon: "Frost Dragon",
+    width: GLOBE_W,
+    depth: GLOBE_D,
+    outline: straight(GLOBE_W, GLOBE_D, 3.6),
+    gravity: GRAVITY * 0.8,
+    bounce: 0.2,
+    friction: 0.2,
+    tilt: null,
+    bumpers: [],
+    gust: null,
+    shake: { every: 21, warn: 1.3, hop: 7 },
+    danger: 1.2,
+    opensAt: 22,
   }),
 ]
 

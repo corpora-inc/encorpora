@@ -4,12 +4,12 @@
 // gift (a problem solved) gives the next one. Prices live in game.json as
 // skus: the host owns them.
 
-import { bookCount, type SaveData, totalDragons, totalStars } from "./save.ts"
+import { bookCount, daysMet, type SaveData, totalDragons, totalStars } from "./save.ts"
 
 export type Shelf = "hat" | "glass" | "trail"
 
 /** What play earns an item by. `null`: every child starts with it. */
-export type Earn = { readonly stars: number } | { readonly book: number } | { readonly dragons: number } | { readonly merges: number } | null
+export type Earn = { readonly stars: number } | { readonly book: number } | { readonly dragons: number } | { readonly merges: number } | { readonly days: number } | null
 
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: string; readonly earn: Earn; readonly sku: string | null }
 
@@ -20,16 +20,37 @@ export const ITEMS: readonly Item[] = [
   { shelf: "hat", id: "beanie", name: "Beanies", earn: { stars: 6 }, sku: "hat-beanie" },
   { shelf: "hat", id: "wizard", name: "Wizard hats", earn: { book: 11 }, sku: "hat-wizard" },
   { shelf: "hat", id: "crown", name: "Crowns", earn: { dragons: 2 }, sku: "hat-crown" },
+  // From here on, play alone earns them: nothing below is ever sold.
+  { shelf: "hat", id: "bow", name: "Bows", earn: { days: 3 }, sku: null },
+  { shelf: "hat", id: "chef", name: "Cook's hats", earn: { stars: 15 }, sku: null },
+  { shelf: "hat", id: "pirate", name: "Pirate hats", earn: { merges: 6000 }, sku: null },
+  { shelf: "hat", id: "mushroom", name: "Mushroom caps", earn: { dragons: 9 }, sku: null },
+  { shelf: "hat", id: "space", name: "Space helmets", earn: { merges: 17000 }, sku: null },
+  { shelf: "hat", id: "horns", name: "Dragon horns", earn: { stars: 40 }, sku: null },
   { shelf: "glass", id: "clear", name: "Clear glass", earn: null, sku: null },
   { shelf: "glass", id: "honey", name: "Honey glass", earn: { stars: 4 }, sku: "glass-honey" },
   { shelf: "glass", id: "frost", name: "Frost glass", earn: { merges: 1200 }, sku: "glass-frost" },
   { shelf: "glass", id: "starry", name: "Starry glass", earn: { book: 10 }, sku: "glass-starry" },
   { shelf: "glass", id: "rainbow", name: "Rainbow glass", earn: { dragons: 1 }, sku: "glass-rainbow" },
+  { shelf: "glass", id: "mint", name: "Mint glass", earn: { merges: 3000 }, sku: null },
+  { shelf: "glass", id: "rose", name: "Rose glass", earn: { days: 8 }, sku: null },
+  { shelf: "glass", id: "sea", name: "Sea glass", earn: { stars: 19 }, sku: null },
+  { shelf: "glass", id: "amber", name: "Amber glass", earn: { merges: 10000 }, sku: null },
+  { shelf: "glass", id: "night", name: "Night glass", earn: { dragons: 14 }, sku: null },
+  { shelf: "glass", id: "gold", name: "Gold glass", earn: { merges: 26000 }, sku: null },
+  { shelf: "glass", id: "dragon", name: "Dragon glass", earn: { stars: 50 }, sku: null },
   { shelf: "trail", id: "sparkle", name: "Sparkles", earn: null, sku: null },
   { shelf: "trail", id: "hearts", name: "Hearts", earn: { merges: 150 }, sku: "trail-hearts" },
   { shelf: "trail", id: "bubbles", name: "Bubbles", earn: { stars: 3 }, sku: "trail-bubbles" },
   { shelf: "trail", id: "comet", name: "Comet", earn: { stars: 9 }, sku: "trail-comet" },
   { shelf: "trail", id: "rainbow", name: "Rainbow", earn: { dragons: 3 }, sku: "trail-rainbow" },
+  { shelf: "trail", id: "petals", name: "Petals", earn: { stars: 12 }, sku: null },
+  { shelf: "trail", id: "snow", name: "Snow", earn: { dragons: 6 }, sku: null },
+  { shelf: "trail", id: "stars", name: "Stars", earn: { merges: 8000 }, sku: null },
+  { shelf: "trail", id: "confetti", name: "Confetti", earn: { days: 15 }, sku: null },
+  { shelf: "trail", id: "leaves", name: "Leaves", earn: { merges: 13500 }, sku: null },
+  { shelf: "trail", id: "lightning", name: "Lightning", earn: { stars: 30 }, sku: null },
+  { shelf: "trail", id: "dragonfire", name: "Dragon fire", earn: { dragons: 22 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -48,6 +69,7 @@ function progress(save: SaveData, earn: Exclude<Earn, null>): [number, number] {
   if ("stars" in earn) return [totalStars(save), earn.stars]
   if ("book" in earn) return [bookCount(save), earn.book]
   if ("dragons" in earn) return [totalDragons(save), earn.dragons]
+  if ("days" in earn) return [daysMet(save), earn.days]
   return [save.merges, earn.merges]
 }
 
@@ -78,4 +100,9 @@ export function nextGift(save: SaveData, owned: ReadonlySet<string>): Item | nul
     if (item && !has(save, item, owned)) return item
   }
   return null
+}
+
+/** Everything the child has beyond what every child starts with, by key. */
+export function had(save: SaveData, owned: ReadonlySet<string>): Set<string> {
+  return new Set(ITEMS.filter((i) => i.earn !== null && has(save, i, owned)).map(itemKey))
 }

@@ -5,15 +5,16 @@
 // chain of kinds.
 
 import { cast, type Landing } from "../sim/cast.ts"
-import { type Game, type GameEvent, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
+import { type Game, type GameEvent, isTrick, POWER_RADIUS, type PowerKind } from "../sim/game.ts"
 import { DRAGON, KINDS, radiusOf } from "../sim/kinds.ts"
 import type { Body } from "../sim/physics.ts"
 import { backdrop, drawPower, type GlassId, jarLayers, POWER_COLORS, portrait, sprite, type TrailId } from "./art.ts"
-import { dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
-import { Hatch, type HatchWorld } from "./hatch.ts"
+import { type DragonLook, dragonOf, drawDragon, drawFace, type FaceState, type HatId, PALETTES, SPRITE_SPAN, shadowOf } from "./creatures.ts"
+import { breathKind, Hatch, type HatchWorld } from "./hatch.ts"
 import type { Layout } from "./layout.ts"
 import { Kind, Particles } from "./particles.ts"
 import type { Sound } from "./sound.ts"
+import { trailShape } from "./still.ts"
 
 export type Look = { hat: HatId; glass: GlassId; trail: TrailId }
 
@@ -28,9 +29,19 @@ export type SceneHooks = {
   onPowerReady(power: PowerKind): void
   onStreak(streak: number): void
   onGust(dir: number): void
+  /** Drops in a row that each landed on their own twin. */
+  onMatch(run: number): void
 }
 
-export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {} }
+/** The dragon that came along: who it is, and how old. */
+export type Mate = { readonly look: DragonLook; readonly age: 0 | 1 | 2 | 3 }
+
+/** Its height on the rim, in jar units, by age. */
+const MATE_SIZE = [1.9, 2.25, 2.6, 2.9] as const
+/** How long its trick's flight takes. */
+const FLIGHT = 1.05
+
+export const quietHooks: SceneHooks = { onKind() {}, onMerge() {}, onDragon() {}, onRoar() {}, onOverflow() {}, onPowerReady() {}, onStreak() {}, onGust() {}, onMatch() {} }
 
 type Vis = { sq: number; sqv: number; sqx: number; sqy: number; born: number; seed: number }
 
@@ -65,6 +76,16 @@ export class Scene {
   private readonly hooks: SceneHooks
   private readonly calm: () => boolean
   landing: Landing | null = null
+  /** The dragon on the rim, and where it is: -1 on the left post, 1 on the right. */
+  mate: Mate | null = null
+  private mateAt = 1
+  private mateSide = 1
+  /** Seconds left of its cheer, and of its trick's flight. */
+  private cheer = 0
+  private flight = 0
+  /** Where the title's dragon is. */
+  private readonly titleDragon = { x: 0, y: 0, face: 1 }
+  private hopIn = 1.5
 
   constructor(game: Game, look: Look, sound: Sound, hooks: SceneHooks, calm: () => boolean) {
     this.game = game
@@ -101,9 +122,11 @@ export class Scene {
       this.lightning = Math.max(0, this.lightning - dt * 3)
       if (!this.calm() && play && Math.sin(this.time * 0.37) > 0.995 && this.lightning <= 0) this.lightning = 1
     }
+    this.moveMate(dt)
+    if (this.attract) this.moveTitle(dt)
     // Warning ticks while the jar is over the line.
     if (play && this.game.overflowing > 0 && !this.game.over && this.time >= this.warnAt) {
-      this.sound.warn()
+      this.sound.warn(this.game.overflowing)
       this.warnAt = this.time + 0.5 - 0.32 * this.game.overflowing
     }
     if (this.vis.size > this.game.phys.bodies.length + 40) {
@@ -111,6 +134,96 @@ export class Scene {
       for (const id of this.vis.keys()) if (!alive.has(id)) this.vis.delete(id)
     }
     if (!this.scenery && !this.attract) this.aimLanding()
+  }
+
+  /** The dragon on the rim keeps clear of the cloud, cheers, and comes back from its trick. */
+  private moveMate(dt: number): void {
+    if (!this.mate) return
+    const along = this.game.aimX / this.game.jar.width
+    if (along > 0.62) this.mateSide = -1
+    else if (along < 0.38) this.mateSide = 1
+    this.mateAt += (this.mateSide - this.mateAt) * Math.min(1, dt * (this.calm() ? 30 : 5))
+    this.cheer = Math.max(0, this.cheer - dt)
+    this.flight = Math.max(0, this.flight - dt)
+    if (this.flight > 0 && !this.calm()) this.breath(this.matePose().x, this.matePose().y, this.mate.look, this.matePose().face)
+  }
+
+  private breath(x: number, y: number, look: DragonLook, face: number): void {
+    for (let i = 0; i < 2; i++) {
+      const a = (Math.random() - 0.3) * 0.9
+      const v = 5 + Math.random() * 4
+      this.particles.add(breathKind(look), x + face * 1.1, y - 0.6, Math.cos(a) * v * face, Math.sin(a) * v, 0.5, 0.2, look.breath[Math.floor(Math.random() * look.breath.length)] ?? "#ffffff", 0)
+    }
+  }
+
+  /** Where the dragon on the rim is now, which way it faces, and how it flaps. */
+  private matePose(): { x: number; y: number; face: number; flap: number } {
+    const jar = this.game.jar
+    const half = jar.width / 2
+    const px = half + this.mateAt * (half - 0.75)
+    // Crossing from post to post it flies a low arc over the mouth.
+    const between = 1 - Math.min(1, Math.abs(this.mateAt))
+    const calm = this.calm()
+    if (this.flight > 0 && !calm) {
+      const k = 1 - this.flight / FLIGHT
+      const phi = k * TAU
+      return { x: half + Math.cos(phi) * (half - 1.6) * Math.sign(this.mateAt || 1), y: -0.9 + Math.sin(k * Math.PI) * jar.depth * 0.5, face: Math.sin(phi) * Math.sign(this.mateAt || 1) > 0 ? -1 : 1, flap: this.time * 20 }
+    }
+    const hop = calm ? 0 : Math.abs(Math.sin(this.cheer * 9)) * Math.min(0.5, this.cheer)
+    const flap = calm ? 0.6 : between > 0.1 || this.cheer > 0 ? this.time * 16 : -1.1 + Math.sin(this.time * 1.7) * 0.25
+    return { x: px, y: -1.0 - between * 0.9 - hop, face: this.mateSide === 1 ? -1 : 1, flap }
+  }
+
+  private drawMate(g: CanvasRenderingContext2D, s: number): void {
+    const mate = this.mate
+    if (!mate) return
+    const pose = this.matePose()
+    const blink = (this.time + 1.3) % 3.7 < 0.14
+    g.save()
+    g.translate(pose.x, pose.y)
+    g.scale(pose.face / s, 1 / s)
+    drawDragon(g, mate.look, (MATE_SIZE[mate.age] as number) * s, pose.flap, this.calm() ? 0 : this.time, { age: mate.age, blink, mouth: this.cheer > 0 || this.flight > 0 ? 0.8 : 0 })
+    g.restore()
+  }
+
+  /** The title: a dragon at home in its jar, and the creatures under it, who now and then jump for it. */
+  private moveTitle(dt: number): void {
+    const jar = this.game.jar
+    const t = this.calm() ? 0 : this.time
+    const at = this.titleDragon
+    const x = jar.width * (0.5 + 0.13 * Math.sin(t * 0.55))
+    if (Math.abs(Math.cos(t * 0.55)) > 0.25) at.face = Math.cos(t * 0.55) >= 0 ? 1 : -1
+    at.x = x
+    at.y = jar.depth * 0.36 + Math.sin(t * 1.4) * 0.35
+    if (this.calm()) return
+    if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
+    this.hopIn -= dt
+    if (this.hopIn > 0) return
+    this.hopIn = 0.9 + Math.random() * 1.6
+    const resting = this.game.phys.bodies.filter((b) => !b.dead && b.touching > 0)
+    const one = resting[Math.floor(Math.random() * resting.length)]
+    if (!one) return
+    this.game.phys.wakeAll()
+    one.vy -= 7 / Math.sqrt(one.r)
+    this.visOf(one).sq = 0.16
+  }
+
+  private drawTitleDragon(g: CanvasRenderingContext2D, s: number): void {
+    const jar = this.game.jar
+    const at = this.titleDragon
+    const look = dragonOf(jar.id)
+    const size = jar.width * 0.44
+    const roar = this.time % 7 > 5.8 && this.time % 7 < 6.7 && !this.calm()
+    g.save()
+    const glow = g.createRadialGradient(at.x, at.y, size * 0.1, at.x, at.y, size * 1.1)
+    glow.addColorStop(0, "rgba(255, 236, 170, 0.5)")
+    glow.addColorStop(1, "rgba(255, 236, 170, 0)")
+    g.fillStyle = glow
+    g.fillRect(at.x - size * 1.1, at.y - size * 1.1, size * 2.2, size * 2.2)
+    g.translate(at.x, at.y)
+    g.scale(at.face / s, 1 / s)
+    drawDragon(g, look, size * s, this.calm() ? 1.2 : this.time * 5.5, this.calm() ? 0 : this.time, { mouth: roar ? 0.9 : 0, blink: this.time % 4.1 < 0.15 })
+    g.restore()
   }
 
   /** A dragon is hatching: play waits for it (a tap skips it). */
@@ -172,7 +285,7 @@ export class Scene {
     const p = this.particles
     switch (e.type) {
       case "drop": {
-        this.sound.drop()
+        this.sound.drop("tier" in e.piece ? e.piece.tier : 1)
         if ("tier" in e.piece) this.hooks.onKind(e.piece.tier)
         break
       }
@@ -208,6 +321,7 @@ export class Scene {
         }
         if (e.tier >= 6 && !calm) this.shake = Math.min(1, this.shake + 0.12 * (e.tier - 5))
         this.sound.merge(e.tier, e.chain)
+        if (e.chain >= 3 || e.tier >= 6) this.cheer = 0.9
         this.hooks.onKind(e.tier)
         this.hooks.onMerge(e.tier, e.chain, e.mult)
         break
@@ -232,7 +346,31 @@ export class Scene {
         this.hooks.onPowerReady(e.power)
         break
       }
+      case "match": {
+        // A ring of light where the twins met, and a chime that climbs with each in a row.
+        p.ring(e.x, e.y, 0.9, "#ffe45c", 0.5)
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * TAU
+          p.add(Kind.Star, e.x, e.y, Math.cos(a) * 3, Math.sin(a) * 3, 0.45, 0.12, "#fff3a8", 0)
+        }
+        if (e.run >= 2) p.text(e.x, e.y + 0.8, `+${e.points}`, "#8ff5c8", 0.5)
+        this.sound.match(e.run)
+        this.hooks.onMatch(e.run)
+        break
+      }
+      case "trick": {
+        const color = POWER_COLORS[e.trick]
+        this.flight = FLIGHT
+        this.cheer = FLIGHT + 0.4
+        for (const [x, y] of e.at) {
+          p.ring(x, y, 1, color, 0.6)
+          p.burst(x, y, color, 12, 5, 0.14)
+        }
+        if (this.mate) this.sound.trick(e.trick, this.mate.look.kind)
+        break
+      }
       case "power": {
+        if (isTrick(e.power)) break
         const color = POWER_COLORS[e.power]
         if (e.power === "pop") {
           p.ring(e.x, e.y, radiusOf(e.tier) + 0.4, color, 0.5)
@@ -268,7 +406,16 @@ export class Scene {
         this.sound.bumper()
         break
       }
+      case "shake-warn":
+        this.sound.shakeWarn()
+        break
+      case "shake":
+        this.sound.shake()
+        if (!calm) this.shake = 0.8
+        for (let i = 0; i < 40; i++) p.add(Kind.Spark, Math.random() * this.game.jar.width, Math.random() * this.game.jar.depth, (Math.random() - 0.5) * 5, -3 - Math.random() * 5, 1.6, 0.09, "#ffffff", 5)
+        break
       case "gust-warn":
+        this.sound.gustWarn()
         this.hooks.onGust(e.dir)
         break
       case "gust":
@@ -307,6 +454,8 @@ export class Scene {
       else if (trail === "bubbles") p.add(Kind.Bubble, x, y, (Math.random() - 0.5) * 0.5, -0.8, 0.7, 0.1 + Math.random() * 0.08, "rgba(200,240,255,0.85)", -2)
       else if (trail === "comet") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.4, 0.16, Math.random() < 0.5 ? "#ffb347" : "#ff6a3d", 0)
       else if (trail === "rainbow") p.add(Kind.Spark, x, y, 0, -0.3, 0.5, 0.11, RAINBOW[Math.floor(this.time * 12) % RAINBOW.length] as string, 0)
+      else if (trail === "dragonfire") p.add(Kind.Flame, x, y, (Math.random() - 0.5) * 0.4, -0.4, 0.45, 0.18, ["#ff5f3d", "#35c98a", "#9db4ff", "#b48bff"][Math.floor(this.time * 9) % 4] as string, 0)
+      else if (trail !== "sparkle") p.shape((g, rot) => trailShape(g, trail, 0, 0, 0.15, rot), x, y, (Math.random() - 0.5) * 0.9, trail === "lightning" ? 0 : -0.5, trail === "lightning" ? 0.3 : 0.75)
       else p.add(Kind.Glint, x, y, (Math.random() - 0.5) * 0.4, -0.3, 0.45, 0.07, Math.random() < 0.5 ? "#fff6c8" : "#ffffff", 0)
     }
   }
@@ -337,7 +486,9 @@ export class Scene {
       g.fillRect(0, 0, layout.width * dpr, layout.height * dpr)
     }
     const s = layout.scale * dpr
-    const shakeX = calm ? 0 : Math.sin(this.time * 61) * this.shake * 0.12 * s
+    // The globe trembles before it is shaken.
+    const tremble = game.shaking && !calm ? Math.sin(this.time * 44) * 0.05 * s : 0
+    const shakeX = calm ? 0 : tremble + Math.sin(this.time * 61) * this.shake * 0.12 * s
     const shakeY = calm ? 0 : Math.cos(this.time * 53) * this.shake * 0.1 * s
     const pivotX = jar.width / 2
     const pivotY = jar.depth + 0.3
@@ -369,8 +520,8 @@ export class Scene {
     const target = this.landing?.body ?? null
     const holding = game.current
     const matchTier = "tier" in holding ? holding.tier : -2
-    const lookAtX = game.aimX
-    const lookAtY = game.dropY()
+    const lookAtX = this.attract ? this.titleDragon.x : game.aimX
+    const lookAtY = this.attract ? this.titleDragon.y : game.dropY()
     if (!this.scenery && !this.attract && target && target.tier === matchTier && game.ready) {
       const pulse = 0.5 + 0.5 * Math.sin(this.time * 9)
       g.save()
@@ -385,9 +536,12 @@ export class Scene {
     const nestEgg = this.scenery ? null : game.nestEggBody()
     const seeking = nestEgg !== null && "power" in holding && holding.power === "rainbow"
     if (nestEgg) this.drawNestGlow(g, nestEgg, seeking)
+    if (this.attract) this.drawTitleDragon(g, s)
     for (const b of bodies) this.drawBody(g, b, s, b === target && target.tier === matchTier, lookAtX, lookAtY)
     if (nestEgg && seeking && game.ready) this.drawSeekPath(g, nestEgg)
+    if (!this.scenery && this.flight <= 0) this.drawMate(g, s)
     if (!this.scenery) this.drawDropper(g, s)
+    if (!this.scenery && this.flight > 0) this.drawMate(g, s)
     this.particles.draw(g, s, calm)
     g.setTransform(1, 0, 0, 1, 0, 0)
     setJar()
@@ -705,11 +859,11 @@ export class Scene {
       }
       if (i === DRAGON) {
         g.save()
-        g.translate(cx, cy)
-        if (this.dragonKnown) drawDragon(g, dragonOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
+        g.translate(cx + R * 0.12, cy + R * 0.12)
+        if (this.dragonKnown) drawDragon(g, dragonOf(this.game.jar.id), R * 1.5, 1.2, 0)
         else {
           g.globalAlpha = 0.55
-          drawDragon(g, shadowOf(this.game.jar.id), R * 2.2, 1.2, 0, 0)
+          drawDragon(g, shadowOf(this.game.jar.id), R * 1.5, 1.2, 0)
         }
         g.restore()
         continue

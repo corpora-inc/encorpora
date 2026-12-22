@@ -34,6 +34,9 @@ const back = (k: number) => {
   return 1 + (c + 1) * (k - 1) ** 3 + c * (k - 1) ** 2
 }
 
+/** Fire, petals, starlight, snow or sparks. */
+export const breathKind = (look: DragonLook) => (look.kind === "ember" || look.kind === "honey" ? Kind.Flame : look.kind === "jade" ? Kind.Confetti : look.kind === "storm" ? Kind.Spark : Kind.Star)
+
 export class Hatch {
   t = 0
   done = false
@@ -199,7 +202,7 @@ export class Hatch {
       const a = 0.25 + (Math.random() - 0.5) * 0.7
       const s = 6 + Math.random() * 5
       const color = colors[Math.floor(Math.random() * colors.length)] ?? "#ffffff"
-      const kind = this.look.kind === "ember" ? Kind.Flame : this.look.kind === "jade" ? Kind.Confetti : this.look.kind === "moon" ? Kind.Star : Kind.Spark
+      const kind = breathKind(this.look)
       p.add(kind, mx, my, Math.cos(a) * s, Math.sin(a) * s, 0.5 + Math.random() * 0.3, kind === Kind.Flame ? 0.4 : 0.18, color, kind === Kind.Confetti ? 3 : 0)
     }
   }
@@ -287,7 +290,7 @@ export class Hatch {
     g.globalAlpha = pose.alpha
     g.translate(pose.x, pose.y)
     g.scale(pose.face / s, 1 / s)
-    drawDragon(g, this.look, size * s, pose.flap, time, pose.mouth)
+    drawDragon(g, this.look, size * s, pose.flap, time, { mouth: pose.mouth })
     g.restore()
   }
 
@@ -443,7 +446,7 @@ export class Hatch {
     g.stroke()
     g.save()
     g.translate(4 * dpr, -12 * dpr)
-    drawDragon(g, this.look, 66 * dpr, 1.2 + this.t * 6, this.t, 0)
+    drawDragon(g, this.look, 66 * dpr, 1.2 + this.t * 6, this.t)
     g.restore()
     g.fillStyle = "#3a2050"
     g.font = `800 ${15 * dpr}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`

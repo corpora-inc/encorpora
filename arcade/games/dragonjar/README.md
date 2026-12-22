@@ -4,7 +4,8 @@ A merge-drop puzzle. Slide the cloud over a glass jar and let go: a small
 creature drops in. Two of a kind that touch become the next kind, bigger,
 with a pop and a note. Ten kinds grow from a Drip to a Dragon Egg. Two eggs
 that meet hatch a dragon. The jar is never cleared for you. When a creature rests above the dashed line for about
-two seconds, the jar is full and the run is over.
+two seconds, the jar is full and the run is over. A jar left before that waits,
+just as it was, until the child comes back.
 
 ## The chain
 
@@ -22,15 +23,20 @@ two seconds, the jar is full and the run is over.
 | 9 | Dragon Egg | 2.26 | 55 |
 | | A dragon (each jar has its own) | flies away | 500 |
 
-The cloud serves only the first four kinds. Points are multiplied by the
+The cloud serves only the first four kinds. A tap made while the next creature
+is still growing is kept, and lets go the moment it is ready. Points are multiplied by the
 **chain** (merges set off by one drop: a merge that makes a creature that
 meets its twin counts twice, then three times) plus one for every three
-drops in a row that each made a merge (the **streak**). Merges fill the
+drops in a row that each made a merge (the **streak**). A drop that lands first on its own twin is a **match**, and
+pays on top: twice the new creature's points, and twice more for each step of
+the child's eye, which a match raises (to six) and a miss lowers by one. That
+is what makes care pay (below). Merges fill the
 **magic** ring, faster in a chain. A full ring gives one power: **pop** (the
 creature it lands on is gone), **rainbow** (it becomes the creature it lands
 on, and the two merge), or **shrink** (one kind smaller). While a Dragon Egg is in the
 jar, the power is always a rainbow: one rainbow on an egg hatches its dragon. Tap the ring to put
-the power in the cloud; tap again to take it back. Every creature in the jar
+the power in the cloud; tap again to take it back (X on a keyboard, and the
+button says so). Every creature in the jar
 watches the cloud, and its eyes go wide when the cloud is over its twin.
 
 ## The hatching
@@ -49,8 +55,32 @@ Each jar's dragon is its own: the Pantry's **Ember Dragon** has a crest of
 flames and breathes fire; the Teacup's **Jade Dragon** has antlers and leafy
 wings and breathes petals; the Moon Bowl's **Moon Dragon** has crescent horns
 and starry wings and breathes starlight; the Storm Bottle's **Storm Dragon**
-has jagged wings and a lightning tail and breathes sparks. Each roars in its
-own pitch.
+has jagged wings and a lightning tail and breathes sparks; the Honey Pot's
+**Honey Dragon** has a bee's stripes and feelers; the Snow Globe's **Frost
+Dragon** has crystal horns and breathes snow. Each roars in its own pitch.
+
+## Dragons come along
+
+A hatched dragon is a friend from then on. It sits on the jar's rim, keeps out
+of the cloud's way, blinks, cheers a big merge, and once a run brings its own
+trick, which waits in the power's place:
+
+| Dragon | Trick |
+|---|---|
+| Ember | puffs away every Drip and Bloop |
+| Jade | carries the two biggest twins together |
+| Moon | makes everyone float, and come down somewhere new |
+| Storm | three little ones grow a kind |
+| Honey | sticks a pair of twins together for up to four kinds |
+| Frost | shrinks the three biggest by two kinds |
+
+A trick that would do nothing stays in its place and its button shakes its
+head. The first dragon hatched comes along by itself; a tap on a dragon's page
+in the Book visits it, and there the child chooses who comes. Every run of 20
+drops or more together makes it grow: a Hatchling, a Fledgling after 4, Grown
+after 12, Crowned after 28. Growing changes how it looks, never its trick. No
+dragon comes to today's jar, and a run with the nest's egg starts with no trick:
+the egg waits for a rainbow. The title shows a dragon at home in its jar.
 
 ## The nest
 
@@ -76,33 +106,41 @@ about as much as the others.
 | Rocking Teacup | A slanted cup on a saucer, rocking slowly; everything slides with it. | 2 stars |
 | Moon Bowl | A round bottom, low gravity, bouncier. | 5 stars |
 | Storm Bottle | Two bumpers that kick, and a gust every 13 s, warned a moment before, from alternate sides. | 8 stars |
+| Honey Pot | Thick air: everything sinks slowly and sticks where it lands. | 14 stars |
+| Snow Globe | Shaken every 21 s, with a warning: everyone hops, the small ones highest. | 22 stars |
 
-Each jar has three goals, a star each (make a Hoppit; a chain of 3; a streak
-of 6; score 3,000; hatch a dragon). A goal that asks for a creature shows its
-picture beside its name. A goal is met the moment it happens and
-is kept. **Today's jar** is the same for every child on a given day: a jar,
-a twist (big drops, tiny drops, half full, floaty, bouncy, no magic) and a
-goal. Meeting it adds to a streak of days. The **Book** has a page for each
+Each jar has twelve goals, a star each, in four sets of three; a set comes out
+when the one before is won. They ask for a creature, several of one creature,
+a chain, a streak, matches in a row, a score or a dragon, and each has a picture
+that says so without words. A goal is met the moment it happens and is kept
+that moment, whatever becomes of the run. **Today's jar** is the same for every
+child on a given day: a jar (never the one the day before drew), a twist (big
+drops, tiny drops, half full, floaty, bouncy, no magic) and a goal. Meeting it
+adds a day to the days won, and a missed day takes nothing away. The **Book** has a page for each
 kind and each jar's dragon, shown as a silhouette until met; the strip under
 the jar during a run is the same chain, with the run's biggest ringed.
 
 ## Wardrobe
 
-Five hats the creatures wear, four glasses and four trails behind a falling
+Eleven hats the creatures wear, eleven glasses and eleven trails behind a falling
 creature, besides the ones every child starts with. Every one is earned by
-play: stars, merges, pages of the Book, or dragons hatched. Points buy one
-sooner (`skus`, priced by the host). A gift on the run's card every second
-run gives the next one when its problem is solved; once all are given, it
-gives a power for the next run.
+play: stars, merges, pages of the Book, days won, or dragons hatched. Points
+buy the first thirteen sooner (`skus`, priced by the host); the other twenty are
+never sold. Nothing worn changes how the jar plays. A gift on the run's card
+every second run gives the next one when its problem is solved; once all are
+given, it gives a power for the next run. The run's card names what is new.
 
 ## The seam with AMP
 
-- **Rounds**: a run is one round, and its score is the run's points.
+- **Rounds**: a run is one round, and its score is the run's points. A jar put
+  away ends its round with the score so far; carrying on begins another.
 - **Problems**: `revive` is "Sweep the top" on the full jar's card, once a
   run: the top of the jar is swept away and play goes on. `chest` is the gift
   on the run's card. Neither is asked while creatures fall. Every outcome
-  gets about a second of the game's own card, which a tap skips: "Swept
-  clean!", "A gift!", "Magic for next time!", "Next time!". Declined or
+  gets about a second of the game's own card, which a tap skips.
+  A card that comes up in the middle of play sleeps until the taps have stopped
+  for a moment (`src/game/guard.ts`), so a finger still tapping never presses a
+  button on it, and never opens a problem. Declined or
   unavailable: nothing happened, and the same card comes back with the offer
   still on it. When the host adds time, a "More time!" chip shows. The game
   names no amount. With problems off the game is whole: a full jar ends the
@@ -113,13 +151,51 @@ gives a power for the next run.
   play earns it.
 - **Saves**: one small JSON document, read defensively and merged field by
   field with another device's save (the better of each; the nest's two
-  counts only grow). Nothing is stored before the load resolves.
+  counts only grow). Version 2; a version 1 save loads with all it had. Stars and
+  today's goal are stored when they are won, a new page or a dragon when it is
+  met, and the jar in play every three seconds, on a pause, on the menu and at
+  time up: each jar has its own place, and today's is kept for the day. A jar
+  finished on one device never comes back from another. Nothing is stored before
+  the load resolves.
 - **Reports**: `run-ended` (jar, score, highest kind, seconds) and `offer`
   (reason, outcome). No awards.
-- **Clock**: none of the game's own. At time up the run is banked and the
+- **Clock**: none of the game's own. At time up the jar is put away and the
   end card shows the visit: best score, stars, new pages, dragons.
 - **Stress**: a full Storm Bottle in a gust, a pilot dropping fast, chains,
   and a dragon hatching every 7 s.
+
+- **Pilot**: `settings.pilot` has a middling player play well-filled jars, read
+  each card and go again.
+
+## What it says
+
+Every moment that comes often has a dozen or more lines (`src/lines.ts`), and
+none comes again until the others have been. None judges, hurries or counts.
+
+## The curve
+
+Medians of seven runs, by the game's own pilots (`node tools/runs.ts 7`):
+CURVE
+`tools/curve.test.ts` holds careful play to half as much again as scattered taps
+in every jar, two stars for a clumsy child in the first two minutes, and the
+last set of goals as hard for a careful one. After two or more short runs in a
+row (under 110 drops) the cloud is quietly kinder: up to six times in ten it
+holds a twin of something that lies open. One longer run, and it is itself again.
+
+## Something new
+
+A middling child, ten minutes a day, no points and no problems, through the
+real save and rules (`npm run career`; `tools/career.test.ts` holds it):
+CAREER
+
+## Sound
+
+Every action sounds, and no sound comes out the same twice within seven: each
+leans a little sharp or flat, long or short, bright or dull (`src/game/sound.ts`).
+The instrument is struck glass. A drop is lower for a bigger creature; a chain
+and a row of matches climb. There is no music yet: `src/game/score.ts` is where
+play says what a score needs, the state it is in, how tense it is and each act
+with its weight and pitch.
 
 ## Physics
 
@@ -142,6 +218,8 @@ a convex jar is a few hundred lines, and its tests hold it to stillness.
 
 ## Tools
 
-    node tools/runs.ts [seeds]     run length and the biggest kind reached, for a careful and a clumsy pilot, in every jar
+    node tools/runs.ts [seeds]     run length, biggest kind and score, for four pilots, in every jar
+    npm run --silent career        what is new, session by session, as the check reads it
+    node tools/career.ts --table [style] [sessions] [minutes]   the same as a table, for any pilot
     node tools/runs.ts career [n]  runs until a child's first dragon, through the nest, for n children of each kind
     node tools/layout.ts           every screen at every frame size: controls, text, nothing clipped or covered

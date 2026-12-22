@@ -5,9 +5,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { CHAIN_TICKS, Game, type GameEvent, MAGIC_FULL, OVERFLOW_TICKS, ROAR_TICKS } from "./game.ts"
-import { DAILY_GOALS, dailyFor, dayBefore, TWISTS } from "./daily.ts"
-import { GOALS, goalText, met, metBits } from "./goals.ts"
+import { CHAIN_TICKS, DROP_COOLDOWN, Game, type GameEvent, MAGIC_FULL, MATCH_MOST, OVERFLOW_TICKS, ROAR_TICKS, type TrickKind, TRICKS } from "./game.ts"
+import { DAILY_GOALS, dailyFor, TWISTS } from "./daily.ts"
+import { GOALS, goalsOf, goalText, met, metBits, PER_SET, SETS, setOf, starsIn } from "./goals.ts"
 import { jarById, JARS } from "./jars.ts"
 import { DRAGON, DRAGON_POINTS, EGG, KINDS, kindOf, radiusOf } from "./kinds.ts"
 import { TICK_HZ } from "./physics.ts"
@@ -298,13 +298,21 @@ test("the dropper stays inside the jar's mouth whatever it holds", () => {
   }
 })
 
-test("goals: each jar has three, each met by its own stat", () => {
-  const stats = { score: 3500, drops: 0, merges: 0, bestChain: 4, bestStreak: 6, highest: DRAGON, dragons: 1, powersUsed: 0, made: [] }
+test("goals: four sets of three a jar, each met by its own stat", () => {
+  const stats = { score: 3500, drops: 0, merges: 0, bestChain: 4, bestStreak: 6, bestMatch: 0, highest: DRAGON, dragons: 1, powersUsed: 0, made: [] }
   for (const jar of JARS) {
-    assert.equal(GOALS[jar.id].length, 3)
-    assert.equal(metBits(GOALS[jar.id], stats), 0b111, jar.id)
-    for (const g of GOALS[jar.id]) assert.ok(goalText(g).length <= 18, goalText(g))
+    assert.equal(GOALS[jar.id].length, PER_SET * SETS)
+    assert.equal(new Set(GOALS[jar.id].map((g) => goalText(g))).size, PER_SET * SETS, `${jar.id}: no goal twice`)
+    for (const g of GOALS[jar.id]) assert.ok(goalText(g).length <= 20, goalText(g))
   }
+  // The first sets a child had before version 2: stars won then are stars still.
+  for (const id of ["pantry", "teacup", "moon", "storm"] as const) assert.equal(metBits(goalsOf(id, 0), stats), 0b111, id)
+  assert.equal(setOf(0b011), 0)
+  assert.equal(setOf(0b111), 1)
+  assert.equal(setOf(0b111_111_111_111), 3, "all won: the last set stays up")
+  assert.equal(starsIn(0b101_111, 1), 0b101)
+  assert.equal(met({ kind: "many", tier: 7, n: 3 }, { ...stats, made: [0, 0, 0, 0, 0, 0, 0, 3] }), true)
+  assert.equal(met({ kind: "match", n: 1 }, stats), false)
   assert.equal(met({ kind: "chain", n: 5 }, stats), false)
   assert.equal(goalText({ kind: "make", tier: DRAGON }), "Hatch a dragon")
   assert.equal(goalText({ kind: "score", n: 3000 }, (n) => n.toLocaleString("en-US")), "Score 3,000")
@@ -315,11 +323,11 @@ test("today's jar is the same all day, for everyone, and changes the next day", 
   const b = dailyFor(new Date(2027, 0, 5, 22))
   assert.deepEqual(a, b)
   assert.equal(a.day, "2027-01-05")
-  assert.equal(dayBefore("2027-01-01"), "2026-12-31")
   const days = Array.from({ length: 60 }, (_, i) => dailyFor(new Date(2027, 0, 1 + i)))
   assert.ok(new Set(days.map((d) => d.seed)).size === 60)
   assert.ok(new Set(days.map((d) => d.jar)).size >= 3, "jars vary")
   assert.ok(new Set(days.map((d) => d.twist.id)).size >= 4, "twists vary")
+  for (let i = 1; i < days.length; i++) assert.ok(days[i]?.jar !== days[i - 1]?.jar || days[i]?.twist.id !== days[i - 1]?.twist.id, `day ${i} repeats the day before`)
   assert.ok(TWISTS.length >= 5 && DAILY_GOALS.length >= 4)
 })
 
@@ -335,4 +343,146 @@ test("every daily twist plays: a pilot gets a while into each", () => {
     assert.ok(game.stats.drops > 15, `${t.id}: ${game.stats.drops} drops`)
     if (t.twist.noPowers) assert.equal(game.held, null)
   }
+})
+
+test("a press made a moment early is kept, where it was aimed, and lets go once", () => {
+  const game = new Game({ jar: pantry, seed: 4 })
+  game.aim(2)
+  assert.ok(game.drop())
+  game.aim(7)
+  assert.equal(game.drop(), false, "not ready yet")
+  game.aim(5)
+  const events = run(game, (DROP_COOLDOWN + 3) / TICK_HZ)
+  const drops = events.filter((e) => e.type === "drop")
+  assert.equal(drops.length, 2, "the first, and the one pressed early")
+  assert.ok(drops[1]?.type === "drop" && Math.abs(drops[1].x - 7) < 1e-9, "where the finger was when it pressed")
+  assert.equal(run(game, 1).filter((e) => e.type === "drop").length, 0, "one press, one drop")
+})
+
+test("a drop that lands first on its twin is a match; each in a row is worth more; a miss starts the row again", () => {
+  const game = new Game({ jar: pantry, seed: 4 })
+  const points: number[] = []
+  for (let i = 0; i < 3; i++) {
+    place(game, 1, 1 + i * 3)
+    game.current = { tier: 1 }
+    game.aim(1 + i * 3)
+    assert.ok(game.drop())
+    for (const e of run(game, 1.2)) if (e.type === "match") points.push(e.points)
+  }
+  assert.deepEqual(points, [12, 24, 36])
+  assert.equal(game.stats.bestMatch, 3)
+  game.current = { tier: 0 }
+  game.aim(1)
+  game.drop()
+  run(game, 2)
+  assert.equal(game.match, 0, "a Drip on a Fuzzle is no match")
+  assert.ok(MATCH_MOST >= 3)
+})
+
+test("each dragon's trick does what its card says, and none is wasted on a jar it cannot help", () => {
+  const jar = (trick: TrickKind) => {
+    const game = new Game({ jar: pantry, seed: 4, trick })
+    assert.equal(game.held, trick)
+    assert.equal(game.togglePower(), false, "nothing in the jar: it stays in its slot")
+    return game
+  }
+  const use = (game: Game) => {
+    assert.ok(game.togglePower())
+    assert.ok(game.drop())
+    assert.ok(game.events.some((e) => e.type === "trick"))
+    game.events.length = 0
+    return game.phys.bodies.filter((b) => !b.dead).map((b) => b.tier).sort((a, b) => a - b)
+  }
+  let game = jar("flame")
+  for (const [t, x] of [[0, 1], [1, 3], [4, 6]] as const) place(game, t, x)
+  assert.deepEqual(use(game), [4], "the smallest are puffed away")
+  game = jar("petals")
+  for (const [t, x] of [[0, 1], [3, 3], [0, 5], [3, 8]] as const) place(game, t, x)
+  assert.deepEqual(use(game), [0, 0, 4], "the biggest twins meet")
+  game = jar("honey")
+  for (const [t, x] of [[0, 1], [3, 3], [0, 5], [3, 8]] as const) place(game, t, x)
+  assert.deepEqual(use(game), [1, 4], "every pair of twins meets")
+  game = jar("spark")
+  for (const [t, x] of [[0, 1], [1, 3], [2, 5], [4, 8]] as const) place(game, t, x)
+  assert.deepEqual(use(game), [1, 2, 3, 4], "three little ones grow")
+  game = jar("snow")
+  for (const [t, x] of [[0, 1], [6, 3], [5, 7]] as const) place(game, t, x)
+  assert.deepEqual(use(game), [0, 3, 4], "the biggest shrink")
+  game = jar("moonlight")
+  const b = place(game, 2, 4)
+  use(game)
+  const from = b.y
+  run(game, 0.8)
+  assert.ok(b.y < from - 1, "it floats")
+  run(game, 3)
+  assert.ok(Math.abs(b.y + b.r - pantry.depth) < 0.1, "and comes down")
+  assert.equal(TRICKS.length, JARS.length, "every jar's dragon has its own")
+})
+
+test("a jar put away and carried on is the same jar: creatures, queue, powers, score, and what comes next", () => {
+  for (const jar of JARS) {
+    const game = new Game({ jar, seed: 77, trick: "flame" })
+    const pilot = new Pilot("middling", 5)
+    for (let i = 0; i < 60 * 40; i++) {
+      pilot.play(game, 1 / 60)
+      game.update(1 / 60)
+      game.events.length = 0
+    }
+    const kept = JSON.parse(JSON.stringify(game.keep()))
+    const again = new Game({ jar, seed: 1 })
+    again.resume(kept)
+    assert.deepEqual(JSON.parse(JSON.stringify(again.keep())), kept, jar.id)
+    assert.equal(again.stats.score, game.stats.score)
+    // It settles where it was: nothing jumps, nothing merges by itself in a still jar.
+    if (jar.id === "pantry") {
+      const at = again.phys.bodies.map((b) => [b.x, b.y])
+      run(again, 0.5)
+      again.phys.bodies.slice(0, 5).forEach((b, i) => {
+        const [x, y] = at[i] as [number, number]
+        assert.ok(Math.hypot(b.x - x, b.y - y) < 0.4)
+      })
+    }
+    // The cloud serves the same creatures as if the child had never left.
+    const a = new Game({ jar, seed: 1 })
+    a.resume(kept)
+    const serve = (g: Game) => Array.from({ length: 6 }, () => {
+      g.cooldown = 0
+      g.drop()
+      return g.next
+    })
+    const b = new Game({ jar, seed: 2 })
+    b.resume(kept)
+    assert.deepEqual(serve(a), serve(b))
+  }
+})
+
+test("after short runs the cloud is kinder: it holds a twin of what lies open more often", () => {
+  const twins = (ease: number) => {
+    let n = 0
+    for (let seed = 1; seed <= 40; seed++) {
+      const game = new Game({ jar: pantry, seed, ease })
+      place(game, 3, 4)
+      game.drop()
+      if (game.next === 3) n++
+    }
+    return n
+  }
+  assert.ok(twins(1) > twins(0) + 8, `${twins(1)} against ${twins(0)}`)
+})
+
+test("the Snow Globe warns, then shakes; the Honey Pot is slow", () => {
+  const globe = jarById("globe")
+  const game = new Game({ jar: globe, seed: 3 })
+  const b = place(game, 2, 5, globe.depth - radiusOf(2))
+  const events = run(game, 20.4)
+  const kinds = events.map((e) => e.type)
+  assert.ok(kinds.indexOf("shake-warn") >= 0 && kinds.indexOf("shake-warn") < kinds.indexOf("shake"))
+  assert.ok(b.y < globe.depth - radiusOf(2) - 0.3, "it hopped")
+  const fall = (id: "pantry" | "honey") => {
+    const g = new Game({ jar: jarById(id), seed: 3 })
+    g.drop()
+    run(g, 0.6)
+    return g.phys.bodies[0]?.y ?? 0
+  }
+  assert.ok(fall("honey") < fall("pantry") * 0.8)
 })

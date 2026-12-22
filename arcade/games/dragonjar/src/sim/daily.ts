@@ -42,18 +42,19 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${m}-${d}`
 }
 
-export function dailyFor(date: Date): Daily {
-  const day = dayKey(date)
+/** One day's jar and twist, by its seed alone. */
+function draw(day: string): { seed: number; rng: Rng; jar: number; twist: number } {
   const seed = hashSeed(`dragonjar:${day}`)
   const rng = new Rng(seed)
-  const jar = JAR_IDS[rng.int(0, JAR_IDS.length - 1)] as JarId
-  const twist = TWISTS[rng.int(0, TWISTS.length - 1)] as (typeof TWISTS)[number]
-  const goal = DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal
-  return { day, seed, jar, twist, goal }
+  return { seed, rng, jar: rng.int(0, JAR_IDS.length - 1), twist: rng.int(0, TWISTS.length - 1) }
 }
 
-/** The day before a day key (for a streak of days). */
-export function dayBefore(day: string): string {
-  const [y, m, d] = day.split("-").map(Number) as [number, number, number]
-  return dayKey(new Date(y, m - 1, d - 1))
+export function dailyFor(date: Date): Daily {
+  const day = dayKey(date)
+  const { seed, rng, jar, twist } = draw(day)
+  const before = draw(dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)))
+  // Another jar than the day before drew: the next one along.
+  const same = jar === before.jar
+  const goal = DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal
+  return { day, seed, jar: JAR_IDS[same ? (jar + 1) % JAR_IDS.length : jar] as JarId, twist: TWISTS[twist] as (typeof TWISTS)[number], goal }
 }

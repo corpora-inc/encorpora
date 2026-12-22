@@ -1,0 +1,58 @@
+// What the game says. Every moment that comes often has many ways of being
+// said, and none is said again until the others have been. Short, light, and
+// never a grade: the jar is full, the child has not failed.
+
+/** The moments, and their lines. */
+export const LINES = {
+  /** Merges set off by one drop; the count follows. */
+  chain: ["Chain", "Pop pop pop", "Boing", "Off they go", "Tumble", "One more", "What a wobble", "Splendid", "Bubbling", "Rumble", "Look at that", "All together", "Whoosh"],
+  /** A long chain. */
+  bigChain: ["Avalanche", "Marvelous", "The whole jar", "Dragon-sized", "Unstoppable", "Fireworks", "Thunderous", "Glorious", "Oh my scales", "Jar magic", "Wonderful", "Hooray"],
+  /** Drops in a row that each made a merge; the count follows. */
+  streak: ["Streak", "On a roll", "Rolling", "Smooth", "Like clockwork", "Steady paws", "Humming", "Keep it rolling", "Neat", "In the groove", "Tip-top", "Sparkling"],
+  /** Drops in a row that each landed on their own twin; the count follows. */
+  match: ["Match", "Twins", "Snug", "Right on", "Bullseye", "Spot on", "Hello again", "Just so", "Cozy", "Plop", "Perfect fit", "Nose to nose"],
+  /** The jar filled to its line. */
+  full: ["The jar is full!", "Full to the brim!", "No room for a crumb!", "What a crowd!", "Everyone's in!", "Snug in there!", "Packed to the top!", "A very full house!", "Squish!", "All aboard!", "That's a jarful!", "Cozy, isn't it?"],
+  /** A problem did not go the child's way: nothing lost. */
+  soft: ["Another time!", "Maybe next time!", "Onward!", "No matter!", "Back to the jars!", "The jar's still here!", "On we go!", "Plenty more jars!", "Never mind!", "There'll be more!", "Off we go!", "Not today!"],
+  swept: ["Swept clean!", "Room again!", "Whoosh, tidy!", "All clear up top!", "Fresh air!", "Space to play!", "Spick and span!", "Off they float!", "Lots of room!", "Shiny and clear!", "Up and away!", "Good as new!"],
+  gift: ["A gift!", "Surprise!", "For you!", "Ta-da!", "Look inside!", "Something new!", "Unwrapped!", "Ooh, a present!", "All yours!", "Tied with a bow!", "Treasure!", "A little something!"],
+  magic: ["Magic for next time!", "A power to go!", "Tucked in your sleeve!", "Magic in your pocket!", "Saved for your next jar!", "A spell for later!", "Sparkles for later!", "Next jar starts magic!", "Kept in the cloud!", "Ready when you are!", "A trick to start with!", "Bottled magic!"],
+  /** Play time is over; the jar is kept. */
+  bye: ["Lovely jar!", "Sleep tight, jar!", "See you soon!", "The jar will wait!", "Good night, critters!", "Everyone's napping!", "Lids on!", "Kept just as it is!", "The dragons say bye!", "Until next time!", "All tucked in!", "What a visit!"],
+  /** Grace: play time is nearly over. */
+  keep: ["Your jar will keep", "The jar stays yours", "It'll be here", "Safe on the shelf", "Kept for you", "The jar will wait"],
+  nest: ["The nest's egg!", "The egg is here!", "Someone's inside!", "It's warm enough!", "Shh, it's moving!", "An egg from the nest!"],
+  back: ["Welcome back!", "Just as you left it!", "Here we are again!", "They missed you!", "Where were we?", "Still snug!", "All here!", "Your jar!"],
+} as const
+
+export type Moment = keyof typeof LINES
+
+/** Says each moment's lines in a shuffled order, all of them before any comes again. */
+export class Speaker {
+  private readonly bags = new Map<Moment, string[]>()
+  private readonly last = new Map<Moment, string>()
+  private readonly random: () => number
+
+  constructor(random: () => number = Math.random) {
+    this.random = random
+  }
+
+  say(moment: Moment): string {
+    let bag = this.bags.get(moment)
+    if (!bag || bag.length === 0) {
+      bag = [...LINES[moment]]
+      for (let i = bag.length - 1; i > 0; i--) {
+        const j = Math.floor(this.random() * (i + 1))
+        ;[bag[i], bag[j]] = [bag[j] as string, bag[i] as string]
+      }
+      // The first of a new round is not the last of the old one (lines are taken from the end).
+      if (bag.at(-1) === this.last.get(moment)) bag.unshift(bag.pop() as string)
+      this.bags.set(moment, bag)
+    }
+    const line = bag.pop() as string
+    this.last.set(moment, line)
+    return line
+  }
+}

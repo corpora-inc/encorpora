@@ -3,14 +3,41 @@
 // version never breaks the game), and merged field by field when two devices
 // both saved.
 
-import { dayBefore } from "./sim/daily.ts"
+import { MATCH_MOST, POWERS, type KeptJar, type PowerKind, TRICKS } from "./sim/game.ts"
+import { PER_SET, SETS, setOf, starsIn } from "./sim/goals.ts"
 import { JAR_IDS, JARS, type JarId } from "./sim/jars.ts"
 import { KINDS } from "./sim/kinds.ts"
 import type { Nest } from "./sim/nest.ts"
 
+/** Where a jar is kept: its own name, or "daily" for today's jar. */
+export type JarKey = JarId | "daily"
+export const JAR_KEYS: readonly JarKey[] = [...JAR_IDS, "daily"]
+
+/** A jar put away in the middle of a run, and what the child had when that run began. */
+export type Kept = {
+  /** The run's number in this jar: a jar finished since is not brought back by an older save. */
+  readonly turn: number
+  /** The day, for today's jar; else empty. */
+  readonly day: string
+  /** Stars and best before the run, and the goal set it shows. */
+  readonly stars: number
+  readonly best: number
+  readonly set: number
+  /** The dragon that came along. */
+  readonly mate: string
+  readonly game: KeptJar
+}
+
+/**
+ * Version 2 (1 had no kept jars, no dragon friends and one set of goals a jar).
+ * A version 1 save reads as it is: what it lacks starts empty, and its three
+ * star bits are the first set's.
+ */
+export const SAVE_VERSION = 2
+
 export type SaveData = {
-  v: 1
-  /** Goals met, per jar, as bits. */
+  v: 2
+  /** Goals met, per jar, as bits, three to a set. */
   stars: Record<string, number>
   /** Best score, per jar. */
   best: Record<string, number>
@@ -24,7 +51,7 @@ export type SaveData = {
   runs: number
   /** Today's jar: the day it was last played, its best, and whether its goal was met. */
   daily: { day: string; best: number; done: boolean }
-  /** Days in a row with today's goal met, and the last such day. */
+  /** Days today's goal was met, ever, and the last such day. A missed day takes nothing away. */
   streak: { last: string; days: number }
   /** Skus bought, as the game last heard (the host's record wins where it has one). */
   own: string[]
@@ -41,10 +68,20 @@ export type SaveData = {
   seen: number
   /** The nest: warmth given, eggs hatched. */
   nest: Nest
+  /** Jars put away in the middle of a run. */
+  kept: Partial<Record<JarKey, Kept>>
+  /** Runs finished in each jar. */
+  turns: Record<string, number>
+  /** The jar whose dragon comes along, or empty. */
+  mate: string
+  /** Runs each dragon came along. */
+  grown: Record<string, number>
+  /** Short runs in a row: the cloud is kinder after a few. */
+  short: number
 }
 
 export const emptySave = (): SaveData => ({
-  v: 1,
+  v: SAVE_VERSION,
   stars: {},
   best: {},
   met: 0,
@@ -63,6 +100,11 @@ export const emptySave = (): SaveData => ({
   jar: "pantry",
   seen: 0,
   nest: { warmth: 0, hatched: 0 },
+  kept: {},
+  turns: {},
+  mate: "",
+  grown: {},
+  short: 0,
 })
 
 const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
@@ -82,11 +124,89 @@ function perJar(v: unknown, max: number): Record<string, number> {
   return out
 }
 
+const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === "number" && Number.isFinite(v) && v >= lo && v <= hi ? v : null)
+
+/** More creatures than any jar holds: a jar with more is not one of ours. */
+const MOST_BODIES = 160
+
+/** A kept jar, whole or not at all: half a jar is no jar. */
+function readKept(v: unknown): Kept | null {
+  const o = obj(v)
+  const g = obj(o["game"])
+  const st = obj(g["stats"])
+  const top = KINDS.length - 1
+  if (!Array.isArray(g["bodies"]) || g["bodies"].length > MOST_BODIES || !Array.isArray(g["powers"]) || !Array.isArray(st["made"])) return null
+  const bodies: [number, number, number, number][] = []
+  for (const b of g["bodies"] as unknown[]) {
+    if (!Array.isArray(b)) return null
+    const tier = num(b[0], 0, top)
+    const x = num(b[1], -1, 20)
+    const y = num(b[2], -40, 20)
+    const angle = num(b[3], -1e6, 1e6)
+    if (tier === null || !Number.isInteger(tier) || x === null || y === null || angle === null) return null
+    bodies.push([tier, x, y, angle])
+  }
+  const known: readonly string[] = [...POWERS, ...TRICKS]
+  const highest = num(st["highest"], -1, KINDS.length)
+  const made = st["made"] as unknown[]
+  return {
+    turn: int(o["turn"]),
+    day: day(o["day"]),
+    stars: int(o["stars"], STAR_BITS),
+    best: int(o["best"], 1e8),
+    set: int(o["set"], SETS - 1),
+    mate: str(o["mate"], ""),
+    game: {
+      bodies,
+      egg: Math.floor(num(g["egg"], -1, bodies.length - 1) ?? -1),
+      hatched: g["hatched"] === true,
+      rng: int(g["rng"], 2 ** 32 - 1),
+      gust: g["gust"] === -1 ? -1 : 1,
+      tick: int(g["tick"]),
+      now: int(g["now"], top),
+      next: int(g["next"], top),
+      powers: (g["powers"] as unknown[]).filter((p): p is PowerKind => typeof p === "string" && known.includes(p)).slice(0, 4),
+      magic: int(g["magic"], 21),
+      streak: int(g["streak"], 1e4),
+      match: int(g["match"], 1e4),
+      eye: int(g["eye"], MATCH_MOST),
+      merged: g["merged"] === true,
+      revives: int(g["revives"], 9),
+      over: g["over"] === true,
+      stats: {
+        score: int(st["score"], 1e8),
+        drops: int(st["drops"]),
+        merges: int(st["merges"]),
+        bestChain: int(st["bestChain"]),
+        bestStreak: int(st["bestStreak"]),
+        bestMatch: int(st["bestMatch"]),
+        highest: highest === null ? -1 : Math.floor(highest),
+        dragons: int(st["dragons"]),
+        powersUsed: int(st["powersUsed"]),
+        made: KINDS.map((_, i) => int(made[i])),
+      },
+    },
+  }
+}
+
+/** Only jars whose run has not been finished since. */
+function live(kept: Partial<Record<JarKey, Kept>>, turns: Record<string, number>): Partial<Record<JarKey, Kept>> {
+  const out: Partial<Record<JarKey, Kept>> = {}
+  for (const key of JAR_KEYS) {
+    const k = kept[key]
+    if (k && k.turn === (turns[key] ?? 0)) out[key] = k
+  }
+  return out
+}
+
+/** Every star of a jar. */
+const STAR_BITS = 2 ** (PER_SET * SETS) - 1
+
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
 export function readSave(data: unknown): SaveData {
   const save = emptySave()
   const d = obj(data)
-  save.stars = perJar(d["stars"], 7)
+  save.stars = perJar(d["stars"], STAR_BITS)
   save.best = perJar(d["best"], 1e8)
   save.met = int(d["met"], 2 ** KINDS.length - 1)
   const made = Array.isArray(d["made"]) ? (d["made"] as unknown[]) : []
@@ -108,6 +228,21 @@ export function readSave(data: unknown): SaveData {
   save.seen = int(d["seen"], 2 ** 30)
   const nest = obj(d["nest"])
   save.nest = { warmth: int(nest["warmth"]), hatched: int(nest["hatched"], 1e6) }
+  const turns = obj(d["turns"])
+  for (const key of JAR_KEYS) {
+    const n = int(turns[key])
+    if (n > 0) save.turns[key] = n
+  }
+  const kept = obj(d["kept"])
+  const found: Partial<Record<JarKey, Kept>> = {}
+  for (const key of JAR_KEYS) {
+    const k = readKept(kept[key])
+    if (k) found[key] = k
+  }
+  save.kept = live(found, save.turns)
+  save.mate = JAR_IDS.includes(d["mate"] as JarId) ? (d["mate"] as string) : ""
+  save.grown = perJar(d["grown"], 1e6)
+  save.short = int(d["short"], 9)
   return save
 }
 
@@ -131,13 +266,25 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.runs = Math.max(mine.runs, theirs.runs)
   if (mine.daily.day === theirs.daily.day) out.daily = { day: mine.daily.day, best: Math.max(mine.daily.best, theirs.daily.best), done: mine.daily.done || theirs.daily.done }
   else out.daily = { ...(mine.daily.day > theirs.daily.day ? mine.daily : theirs.daily) }
-  if (mine.streak.last === theirs.streak.last) out.streak = { last: mine.streak.last, days: Math.max(mine.streak.days, theirs.streak.days) }
-  else out.streak = { ...(mine.streak.last > theirs.streak.last ? mine.streak : theirs.streak) }
+  out.streak = { last: [mine.streak.last, theirs.streak.last].sort().at(-1) ?? "", days: Math.max(mine.streak.days, theirs.streak.days) }
   out.own = [...new Set([...mine.own, ...theirs.own])]
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.chests = Math.max(mine.chests, theirs.chests)
   out.seen = mine.seen | theirs.seen
   out.nest = { warmth: Math.max(mine.nest.warmth, theirs.nest.warmth), hatched: Math.max(mine.nest.hatched, theirs.nest.hatched) }
+  out.turns = maxPerJar(mine.turns, theirs.turns)
+  // The same run on both: the one further on.
+  const kept: Partial<Record<JarKey, Kept>> = {}
+  const a = live(mine.kept, out.turns)
+  const b = live(theirs.kept, out.turns)
+  for (const key of JAR_KEYS) {
+    const [x, y] = [a[key], b[key]]
+    const best = x && y ? (y.game.tick > x.game.tick ? y : x) : (x ?? y)
+    if (best) kept[key] = best
+  }
+  out.kept = kept
+  out.mate = mine.mate || theirs.mate
+  out.grown = maxPerJar(mine.grown, theirs.grown)
   return out
 }
 
@@ -159,19 +306,35 @@ export function jarOpen(save: SaveData, jar: JarId): boolean {
   return def !== undefined && totalStars(save) >= def.opensAt
 }
 
-/** Today's goal met: the streak of days grows (or starts again after a gap). */
+/** Today's goal met: one more day, whenever the last one was. */
 export function recordDaily(save: SaveData, today: string, score: number, goalMet: boolean): { firstToday: boolean } {
   if (save.daily.day !== today) save.daily = { day: today, best: 0, done: false }
   save.daily.best = Math.max(save.daily.best, score)
   const firstToday = goalMet && !save.daily.done
   if (firstToday) {
     save.daily.done = true
-    save.streak = { last: today, days: save.streak.last === dayBefore(today) ? save.streak.days + 1 : 1 }
+    save.streak = { last: today, days: save.streak.days + 1 }
   }
   return { firstToday }
 }
 
-/** The streak as it stands today: a missed day ends it. */
-export function streakDays(save: SaveData, today: string): number {
-  return save.streak.last === today || save.streak.last === dayBefore(today) ? save.streak.days : 0
+/** Days today's goal was met, ever. */
+export const daysMet = (save: SaveData): number => save.streak.days
+
+/** The set of goals a jar shows now, and its stars in it. */
+export const goalSet = (save: SaveData, jar: JarId): number => setOf(starsOf(save, jar))
+export const setStars = (save: SaveData, jar: JarId): number => starsIn(starsOf(save, jar), goalSet(save, jar))
+
+/** A run this short was a hard one; this many in a row and the cloud is kinder. */
+export const SHORT_RUN = 110
+export function easeOf(save: SaveData): number {
+  return Math.min(1, Math.max(0, save.short - 1) / 3)
+}
+
+/** The jar kept under a key, if its run can still be carried on (today's only today). */
+export function keptJar(save: SaveData, key: JarKey, today: string): Kept | null {
+  const kept = save.kept[key]
+  if (!kept || kept.turn !== (save.turns[key] ?? 0)) return null
+  if (key === "daily" && kept.day !== today) return null
+  return kept
 }

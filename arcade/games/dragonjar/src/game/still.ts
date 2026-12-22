@@ -4,11 +4,12 @@
 // would in play, and kept.
 
 import { type Jar, JARS } from "../sim/jars.ts"
-import { radiusOf } from "../sim/kinds.ts"
+import type { Goal } from "../sim/goals.ts"
+import { DRAGON, radiusOf } from "../sim/kinds.ts"
 import { Physics, TICK_HZ } from "../sim/physics.ts"
 import type { Item } from "../wardrobe.ts"
 import { drawPower, type GlassId, jarLayers, sprite, type TrailId } from "./art.ts"
-import { dragonOf, drawDragon, drawFace, type FaceState, type HatId, SPRITE_SPAN } from "./creatures.ts"
+import { type DragonMood, dragonOf, drawDragon, drawFace, type FaceState, type HatId, SPRITE_SPAN } from "./creatures.ts"
 
 type Resting = { readonly tier: number; readonly x: number; readonly y: number; readonly r: number }
 
@@ -58,7 +59,7 @@ export function drawCreature(g: CanvasRenderingContext2D, tier: number, R: numbe
   drawFace(g, tier, R, face)
 }
 
-export type JarScene = { readonly glass?: GlassId; readonly hat?: HatId; readonly pile?: boolean; readonly dragon?: boolean; readonly locked?: boolean }
+export type JarScene = { readonly glass?: GlassId; readonly hat?: HatId; readonly pile?: boolean; readonly dragon?: DragonMood | null; readonly locked?: boolean }
 
 /** A jar and its pile, fitted to w×h pixels and centred. */
 export function drawJarScene(g: CanvasRenderingContext2D, jar: Jar, w: number, h: number, scene: JarScene = {}): number {
@@ -78,12 +79,73 @@ export function drawJarScene(g: CanvasRenderingContext2D, jar: Jar, w: number, h
   if (scene.dragon) {
     g.save()
     g.translate(jar.width * 0.5 * s, jar.depth * 0.18 * s)
-    drawDragon(g, dragonOf(jar.id), jar.width * 0.46 * s, 1.1, 0)
+    drawDragon(g, dragonOf(jar.id), jar.width * 0.46 * s, 1.1, 0, scene.dragon)
     g.restore()
   }
   g.drawImage(layers.front, layers.x0, layers.y0)
   g.restore()
   return s
+}
+
+/** One flake, star, petal, leaf, paper or bolt of a trail, in play and on its swatch. */
+export function trailShape(g: CanvasRenderingContext2D, trail: TrailId, x: number, y: number, r: number, i: number): void {
+  const TAU = Math.PI * 2
+  g.save()
+  g.translate(x, y)
+  g.rotate(i * 1.3)
+  if (trail === "snow") {
+    g.strokeStyle = "#f2fbff"
+    g.lineWidth = r * 0.28
+    g.lineCap = "round"
+    g.beginPath()
+    for (let k = 0; k < 3; k++) {
+      const a = (k / 3) * Math.PI
+      g.moveTo(-Math.cos(a) * r, -Math.sin(a) * r)
+      g.lineTo(Math.cos(a) * r, Math.sin(a) * r)
+    }
+    g.stroke()
+  } else if (trail === "stars") {
+    g.fillStyle = i % 2 ? "#ffe45c" : "#ffc23a"
+    g.beginPath()
+    for (let k = 0; k < 10; k++) {
+      const a = (k / 10) * TAU - Math.PI / 2
+      const rr = k % 2 ? r * 0.48 : r * 1.1
+      g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr)
+    }
+    g.closePath()
+    g.fill()
+  } else if (trail === "petals" || trail === "leaves") {
+    g.fillStyle = trail === "petals" ? (["#ffb3d1", "#ff8fbb", "#ffd6e6"][i % 3] as string) : (["#e8923a", "#d8543a", "#e8b84a"][i % 3] as string)
+    g.beginPath()
+    g.moveTo(-r, 0)
+    g.quadraticCurveTo(0, -r * 0.95, r, 0)
+    g.quadraticCurveTo(0, r * 0.95, -r, 0)
+    g.fill()
+    if (trail === "leaves") {
+      g.strokeStyle = "rgba(90, 30, 20, 0.6)"
+      g.lineWidth = r * 0.14
+      g.beginPath()
+      g.moveTo(-r, 0)
+      g.lineTo(r * 0.7, 0)
+      g.stroke()
+    }
+  } else if (trail === "confetti") {
+    g.fillStyle = ["#ff5f6d", "#4cc3ff", "#ffe45c", "#5fe08a", "#c79bff"][i % 5] as string
+    g.fillRect(-r * 0.9, -r * 0.45, r * 1.8, r * 0.9)
+  } else {
+    g.rotate(-i * 1.3)
+    g.fillStyle = i % 2 ? "#fff6a8" : "#8fd8ff"
+    g.beginPath()
+    g.moveTo(r * 0.3, -r * 1.2)
+    g.lineTo(-r * 0.65, r * 0.15)
+    g.lineTo(-r * 0.05, r * 0.15)
+    g.lineTo(-r * 0.3, r * 1.2)
+    g.lineTo(r * 0.65, -r * 0.25)
+    g.lineTo(r * 0.05, -r * 0.25)
+    g.closePath()
+    g.fill()
+  }
+  g.restore()
 }
 
 /** A trail falling behind a little creature, in a box r pixels from its middle. */
@@ -115,10 +177,12 @@ export function paintTrail(g: CanvasRenderingContext2D, trail: TrailId, r: numbe
       g.beginPath()
       g.arc(x - size * 0.35, y - size * 0.35, size * 0.22, 0, Math.PI * 2)
       g.fill()
-    } else if (trail === "comet") {
+    } else if (trail === "snow" || trail === "stars" || trail === "petals" || trail === "leaves" || trail === "confetti" || trail === "lightning") {
+      trailShape(g, trail, x, y, size * 1.25, i)
+    } else if (trail === "comet" || trail === "dragonfire") {
       const flame = g.createRadialGradient(x, y, 0, x, y, size * 1.5)
       flame.addColorStop(0, "#fff3b0")
-      flame.addColorStop(0.45, i < 3 ? "#ffb347" : "#ff7a3d")
+      flame.addColorStop(0.45, trail === "dragonfire" ? (["#ff5f3d", "#35c98a", "#9db4ff", "#b48bff"][i % 4] as string) : i < 3 ? "#ffb347" : "#ff7a3d")
       flame.addColorStop(1, "rgba(255, 90, 60, 0)")
       g.fillStyle = flame
       g.beginPath()
@@ -236,12 +300,83 @@ export function paintNest(g: CanvasRenderingContext2D, cx: number, cy: number, r
   g.restore()
 }
 
-/** What a goal is about, as a picture: the creature it asks for, or the jar's dragon. Null for a goal with no creature. */
-export function paintGoal(g: CanvasRenderingContext2D, tier: number, jarId: string, size: number): void {
+/** What a goal asks for, as a picture a child can read without words; its number, if it has one, is written beside it. */
+export function paintGoal(g: CanvasRenderingContext2D, goal: Goal, jarId: string, size: number): void {
+  const TAU = Math.PI * 2
   const c = size / 2
   g.save()
   g.translate(c, c)
-  if (tier >= 10) drawDragon(g, dragonOf(jarId), size * 0.95, 1.1, 0)
-  else drawCreature(g, tier, size * 0.4)
+  g.lineJoin = "round"
+  g.lineCap = "round"
+  if (goal.kind === "dragons" || (goal.kind === "make" && goal.tier >= DRAGON)) drawDragon(g, dragonOf(jarId), size * 0.62, 1.1, 0)
+  else if (goal.kind === "make" || goal.kind === "many") drawCreature(g, goal.tier, size * 0.38)
+  else if (goal.kind === "chain") {
+    // Small, bigger, biggest: one pop setting off the next.
+    for (const [x, y, r, color] of [
+      [-0.32, 0.24, 0.13, "#4cc3ff"],
+      [-0.06, 0.02, 0.19, "#8ad94a"],
+      [0.26, -0.18, 0.25, "#ffb347"],
+    ] as const) {
+      g.fillStyle = color
+      g.beginPath()
+      g.arc(x * size, y * size, r * size, 0, TAU)
+      g.fill()
+      g.fillStyle = "rgba(255,255,255,0.75)"
+      g.beginPath()
+      g.arc((x - r * 0.35) * size, (y - r * 0.35) * size, r * 0.28 * size, 0, TAU)
+      g.fill()
+    }
+  } else if (goal.kind === "streak") {
+    // Drop after drop after drop, each with its pop.
+    for (let i = 0; i < 3; i++) {
+      const x = (i - 1) * 0.3 * size
+      g.fillStyle = ["#ffe45c", "#ffb347", "#ff7fb0"][i] as string
+      g.beginPath()
+      for (let k = 0; k < 10; k++) {
+        const a = (k / 10) * TAU - Math.PI / 2
+        const r = (k % 2 ? 0.08 : 0.17) * size
+        g.lineTo(x + Math.cos(a) * r, 0.18 * size + Math.sin(a) * r)
+      }
+      g.closePath()
+      g.fill()
+      g.strokeStyle = "rgba(255,255,255,0.85)"
+      g.lineWidth = size * 0.06
+      g.beginPath()
+      g.moveTo(x, -0.4 * size)
+      g.lineTo(x, -0.12 * size)
+      g.stroke()
+    }
+  } else if (goal.kind === "match") {
+    // One falling straight onto its twin.
+    drawCreature(g, 1, size * 0.2, "none", { lookX: 0, lookY: 1, blink: 0, wide: true, mood: "grin" })
+    g.translate(0, size * 0.32)
+    drawCreature(g, 1, size * 0.2, "none", { lookX: 0, lookY: -1, blink: 0, wide: true, mood: "grin" })
+    g.translate(0, -size * 0.74)
+    g.strokeStyle = "#ffe45c"
+    g.lineWidth = size * 0.07
+    g.beginPath()
+    g.moveTo(-size * 0.13, -size * 0.06)
+    g.lineTo(0, size * 0.05)
+    g.lineTo(size * 0.13, -size * 0.06)
+    g.stroke()
+  } else {
+    // A cup, for a score.
+    g.fillStyle = "#ffcf4a"
+    g.strokeStyle = "#ffcf4a"
+    g.lineWidth = size * 0.07
+    g.beginPath()
+    g.arc(-size * 0.24, -size * 0.16, size * 0.12, 0, TAU)
+    g.moveTo(size * 0.36, -size * 0.16)
+    g.arc(size * 0.24, -size * 0.16, size * 0.12, 0, TAU)
+    g.stroke()
+    g.beginPath()
+    g.moveTo(-size * 0.26, -size * 0.36)
+    g.lineTo(size * 0.26, -size * 0.36)
+    g.quadraticCurveTo(size * 0.24, size * 0.1, 0, size * 0.14)
+    g.quadraticCurveTo(-size * 0.24, size * 0.1, -size * 0.26, -size * 0.36)
+    g.fill()
+    g.fillRect(-size * 0.05, size * 0.08, size * 0.1, size * 0.18)
+    g.fillRect(-size * 0.2, size * 0.24, size * 0.4, size * 0.1)
+  }
   g.restore()
 }

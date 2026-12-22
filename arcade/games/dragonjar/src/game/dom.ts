@@ -2,6 +2,12 @@
 
 type Child = Node | string | null | undefined | false
 
+let pressed: () => void = () => {}
+/** What happens at every press of a button: its sound. */
+export function onPress(then: () => void): void {
+  pressed = then
+}
+
 export function h<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   props: { class?: string; text?: string; label?: string; on?: () => void; disabled?: boolean; attrs?: Record<string, string> } = {},
@@ -20,6 +26,7 @@ export function h<K extends keyof HTMLElementTagNameMap>(
     const on = props.on
     el.addEventListener("click", (event) => {
       event.stopPropagation()
+      pressed()
       on()
     })
   }

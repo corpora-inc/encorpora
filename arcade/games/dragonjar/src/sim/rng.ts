@@ -7,6 +7,15 @@ export class Rng {
     this.s = seed >>> 0 || 0x9e3779b9
   }
 
+  /** Where the source is now: a kept jar carries on from here. */
+  get state(): number {
+    return this.s
+  }
+
+  set state(state: number) {
+    this.s = state >>> 0
+  }
+
   /** 0 <= n < 1 */
   next(): number {
     this.s = (this.s + 0x6d2b79f5) >>> 0
