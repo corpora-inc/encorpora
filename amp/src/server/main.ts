@@ -55,6 +55,7 @@ import {
   registerStripeRoutes,
   registerUnavailableBilling,
 } from "../billing/stripe/routes.js";
+import { cardPaymentConfirming } from "../billing/stripe/purchase.js";
 import { buildApp } from "./app";
 import { registerSearch } from "./search";
 import { workbookRendererFromEnv } from "../workbook/pdf.js";
@@ -395,10 +396,15 @@ await registerSchoolAdoptionRoutes(app, {
 const fundingOffers = await loadFundingOffers(
   process.env.AMP_FUNDING_OFFERS_FILE,
 );
+/** Card billing, once registered below; education funds ask it whether a
+ * card payment for the same learner is being confirmed. */
+let cardBilling: Awaited<ReturnType<typeof registerStripeRoutes>> | undefined;
 await registerFundingPurchaseRoutes(app, {
   pool: repository.pool,
   authenticate,
   offers: fundingOffers,
+  cardPaymentConfirming: async (accountId, learnerId) =>
+    !!cardBilling && cardPaymentConfirming(cardBilling, accountId, learnerId),
 });
 await registerClassWalletPayByRoutes(app, {
   pool: repository.pool,
@@ -428,7 +434,7 @@ if (billingConfig) {
     throw new Error(
       "Live billing is forbidden with development authentication",
     );
-  await registerStripeRoutes(app, {
+  cardBilling = await registerStripeRoutes(app, {
     pool: repository.pool,
     authenticate,
     config: billingConfig,

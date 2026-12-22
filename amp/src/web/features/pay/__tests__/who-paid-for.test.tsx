@@ -230,3 +230,19 @@ test("while one child's payment is confirming, another's sheet says whose it is 
   // Ben's plan can still be paid with education funds.
   expect(screen.getByRole("radio", { name: "Education funds" })).toBeTruthy();
 });
+
+test("while a child's card payment is confirming, there is no second way to pay for the same child", async () => {
+  returnedFor("ada");
+  open(pay("ada"));
+  await screen.findByRole("link", { name: "See your payment" });
+  expect(screen.queryByRole("radio", { name: "Education funds" })).toBeNull();
+  expect(screen.queryByText(/^Step 1 of 3$/)).toBeNull();
+});
+
+test("a payment that may be this child's holds every way to pay, until the parent can say", async () => {
+  open(pay("ben"));
+  expect(
+    await screen.findByText(/When it is, you choose who the plan is for/),
+  ).toBeTruthy();
+  expect(screen.queryByRole("radio", { name: "Education funds" })).toBeNull();
+});

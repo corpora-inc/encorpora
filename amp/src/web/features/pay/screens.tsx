@@ -34,6 +34,7 @@ import { freeLeft, Pitch } from "./Pitch";
 import { MethodTabs, useMethod } from "./PlanPicker";
 import type { AccountProgramId } from "../../../account/contracts";
 import { accountProgramId } from "../plans/offers";
+import { PaymentPending, usePendingPayment } from "./PaymentPending";
 import { planHolder, paymentOf, usePlanHolder } from "./plan-holder";
 import { WHO_IS_IT_FOR, WhoIsItFor } from "./WhoIsItFor";
 import styles from "./Pay.module.css";
@@ -176,6 +177,14 @@ function Choose() {
   if (learner.hasAccess) return <HasAccess />;
   if (me.unassignedPurchase)
     return <PaidPlan purchase={me.unassignedPurchase} />;
+  return <WaysToPay />;
+}
+
+/** The ways to pay, or, while a card payment for this learner is confirmed,
+ * that payment alone. */
+function WaysToPay() {
+  const whose = usePendingPayment();
+  if (whose) return <PaymentPending whose={whose} />;
   return <Methods />;
 }
 
