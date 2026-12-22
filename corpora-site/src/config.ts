@@ -105,9 +105,14 @@ export const configSchema = z
         listYear: z.number().int().min(2026).max(2100),
         firstDeliveries: text.max(40),
         openPerPageMinor: minor,
-        openMinimumMinor: minor,
         privatePerPageMinor: minor,
-        privateMinimumMinor: minor,
+        // Source pages built into modules as part of the first year's licence,
+        // once: the buyer's own material, and public material.
+        includedPrivatePages: z.number().int().min(0).max(1_000_000),
+        includedOpenPages: z.number().int().min(0).max(1_000_000),
+        // A purchasing limit some buyers work under, named beside a first
+        // order that falls below it. Its source is named with it.
+        purchaseLimit: z.strictObject({ amountMinor: minor, name: text.max(80), source: text.max(40) }).optional(),
         // Per learner per year, in bands like a progressive tax: each rate
         // applies only to the learners inside its band. `learners` is the
         // band's width; the last band has none and runs without end.

@@ -43,30 +43,49 @@ export function licence(prices: CommandPrices, learners: number) {
 /** Where each band ends, counted from the first learner. */
 export function bandEnds(prices: CommandPrices) {
   const ends: number[] = [];
-  for (const band of prices.learnerBands) if (band.learners) ends.push((ends.at(-1) ?? 0) + band.learners);
+  for (const band of prices.learnerBands)
+    if (band.learners) ends.push((ends.at(-1) ?? 0) + band.learners);
   return ends;
 }
 /** The counts worked as examples: what the minimum covers, three and five
  * times that, the end of each band, and twice the last band's end. */
 export function exampleCounts(prices: CommandPrices) {
-  const atMinimum = Math.floor(prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor);
+  const atMinimum = Math.floor(
+    prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor,
+  );
   const ends = bandEnds(prices);
-  return [atMinimum, atMinimum * 3, atMinimum * 5, ...ends, ...(ends.length ? [ends.at(-1)! * 2] : [])]
+  return [
+    atMinimum,
+    atMinimum * 3,
+    atMinimum * 5,
+    ...ends,
+    ...(ends.length ? [ends.at(-1)! * 2] : []),
+  ]
     .filter((n, i, all) => all.indexOf(n) === i)
     .sort((x, y) => x - y);
 }
-/** A first order worked from the list: one module and a year at the minimum. */
-export function firstOrder(prices: CommandPrices, pages: number, kind: "open" | "private") {
-  const perPage = kind === "open" ? prices.openPerPageMinor : prices.privatePerPageMinor;
-  const minimum = kind === "open" ? prices.openMinimumMinor : prices.privateMinimumMinor;
-  return Math.max(pages * perPage, minimum) + prices.licenceMinimumMinor;
+/** A first order worked from the list: a year at the minimum, and one
+ * document built into modules. The first year includes pages of each kind, so
+ * only the pages beyond them are charged. */
+export function firstOrder(
+  prices: CommandPrices,
+  pages: number,
+  kind: "open" | "private",
+) {
+  const perPage =
+    kind === "open" ? prices.openPerPageMinor : prices.privatePerPageMinor;
+  const included =
+    kind === "open" ? prices.includedOpenPages : prices.includedPrivatePages;
+  return prices.licenceMinimumMinor + Math.max(0, pages - included) * perPage;
 }
 
 export function CommandPage({ config }: { config: SiteConfig }) {
   const prices = config.command;
   if (!prices) throw new Error("The Command page needs its price list");
   const $ = (minor: number) => money(minor, prices.currency);
-  const learnersAtMinimum = Math.floor(prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor);
+  const learnersAtMinimum = Math.floor(
+    prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor,
+  );
   const ends = bandEnds(prices);
   const bands = prices.learnerBands
     .map((band, i) =>
@@ -78,7 +97,35 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           ? `${$(band.perLearnerMinor)} for each of the next ${count(band.learners)}`
           : `${$(band.perLearnerMinor)} for each learner beyond ${count(ends.at(-1)!)}`,
     )
-    .reduce((all, part, i, parts) => all + (i === 0 ? "" : i === parts.length - 1 ? " and " : ", ") + part, "");
+    .reduce(
+      (all, part, i, parts) =>
+        all + (i === 0 ? "" : i === parts.length - 1 ? " and " : ", ") + part,
+      "",
+    );
+  const pages = (n: number, kind: string) =>
+    `${count(n)} ${n === 1 ? "page" : "pages"} of ${kind}`;
+  const firstPages = [
+    ...(prices.includedPrivatePages
+      ? [pages(prices.includedPrivatePages, "your own material")]
+      : []),
+    ...(prices.includedOpenPages
+      ? [pages(prices.includedOpenPages, "public material")]
+      : []),
+  ];
+  const included = firstPages.length
+    ? `The first year also includes standard setup and your first modules, built once from up to ${firstPages.join(" and ")}. Work quoted below is priced separately, even inside these pages.`
+    : "The first year also includes standard setup.";
+  const orders = [
+    {
+      what: "one 1,000-page public manual",
+      total: firstOrder(prices, 1000, "open"),
+    },
+    {
+      what: "300 pages of your own material",
+      total: firstOrder(prices, 300, "private"),
+    },
+  ];
+  const limit = prices.purchaseLimit;
   const subject = "Corpora Command order";
   const body = [
     "Organization:",
@@ -144,8 +191,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               <h3>Command.</h3>
               <p>
                 The app that runs modules. It keeps each idea open until the
-                learner has shown its points, with the manual’s own words
-                beside every statement.
+                learner has shown its points, with the manual’s own words beside
+                every statement.
               </p>
             </div>
           </li>
@@ -154,8 +201,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             <div>
               <h3>Library.</h3>
               <p>
-                Every module you have, in one place. Open modules in the
-                Corpora library come with Command.
+                Every module you have, in one place. Open modules in the Corpora
+                library come with Command.
               </p>
             </div>
           </li>
@@ -166,17 +213,18 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         <p>
           With a model, Command grades a typed answer against the manual’s
           points, and answers a question from cited passages. You choose the
-          model. Hosted models work today, and open weights on your own
-          servers are in early access. With no model, lessons and closed
-          questions work as before, the learner marks a typed answer against
-          the stored one, and a free question waits for a model.
+          model. Hosted models work today, and open weights on your own servers
+          are in early access. With no model, lessons and closed questions work
+          as before, the learner marks a typed answer against the stored one,
+          and a free question waits for a model.
         </p>
         <h2>The Sync Hub is optional.</h2>
         <p>
           It is a database and an API in containers on your own server, for
-          module delivery, the model key and records. Leaders see their
-          people’s progress and ask about it in plain words. It sits behind
-          your own sign-in and stores IDs, not names. Command runs without it.
+          module delivery, the model key and records. Leaders see their people’s
+          progress and, with a model, ask about it in plain words. It sits
+          behind your own sign-in and stores IDs, not names. Command runs
+          without it.
         </p>
         <h2>An example.</h2>
         <p>
@@ -192,8 +240,8 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             the example module.
           </li>
           <li>
-            <strong>In early access:</strong> open weights on your own
-            servers, and the Sync Hub with its view for leaders.
+            <strong>In early access:</strong> open weights on your own servers,
+            and the Sync Hub with its view for leaders.
           </li>
         </ul>
       </section>
@@ -216,34 +264,6 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">An open module, from public material</th>
-              <td>
-                {$(prices.openPerPageMinor)} per source page,{" "}
-                {$(prices.openMinimumMinor)} minimum
-              </td>
-              <td>
-                Unlimited rights to your module: use it, change it and share
-                it. It also joins the Corpora library, and we may offer it to
-                others.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">A private module, from your own material</th>
-              <td>
-                {$(prices.privatePerPageMinor)} per source page,{" "}
-                {$(prices.privateMinimumMinor)} minimum
-              </td>
-              <td>
-                The module, yours alone. We do not reuse it or offer it to
-                anyone else.
-              </td>
-            </tr>
-            <tr>
-              <th scope="row">A module update</th>
-              <td>The same rate, per changed or added source page</td>
-              <td>The module rebuilt from the new edition, when you ask.</td>
-            </tr>
-            <tr>
               <th scope="row">Corpora Command, per learner, per year</th>
               <td>
                 {bands}.
@@ -254,52 +274,82 @@ export function CommandPage({ config }: { config: SiteConfig }) {
                 to {count(learnersAtMinimum)} learners
               </td>
               <td>
-                The app, the Sync Hub, every open module in the
-                Corpora library, updates to the software, and support by email
-                in US business hours. You run it on your own machines and
-                bring your own model, or run with none. On your own machines,
-                Corpora charges no usage fees: nothing per answer or per model
-                call.
+                The app, the Sync Hub, every open module in the Corpora library,
+                updates to the software, and support by email in US business
+                hours. {included} You run it on your own machines and bring your
+                own model, or run with none. On your own machines, Corpora
+                charges no usage fees: nothing per answer or per model call.
               </td>
             </tr>
             <tr>
+              <th scope="row">More modules, from public material</th>
+              <td>{$(prices.openPerPageMinor)} per source page</td>
+              <td>
+                Unlimited rights to your module: use it, change it and share it.
+                It also joins the Corpora library, and we may offer it to
+                others.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">More modules, from your own material</th>
+              <td>{$(prices.privatePerPageMinor)} per source page</td>
+              <td>
+                The module, yours alone. We do not reuse it or offer it to
+                anyone else.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">A module update</th>
+              <td>
+                The same per-page rate, for each changed or added source page.
+                We agree the count before work starts
+              </td>
+              <td>The module rebuilt from the new edition, when you ask.</td>
+            </tr>
+            <tr>
               <th scope="row">
-                Controlled material, 3D models or video in a module
+                Controlled material, scanned or messy sources, 3D models or
+                video in a module
               </th>
               <td>Quoted at a fixed price, after a review of the material</td>
               <td>
-                Work on controlled material is quoted after we review its
-                handling rules, and is done inside your environment. We do
-                not take controlled or classified material into our own
+                We quote work on controlled material after confirming we can
+                meet its handling rules. It is done inside your environment. We
+                do not take controlled or classified material into our own
                 systems.
               </td>
             </tr>
             <tr>
               <th scope="row">
-                Implementation, accredited or air-gapped installs, hosting and
-                hosted AI
+                Setup beyond the standard, hosting and hosted AI
               </th>
-              <td>Quoted at a fixed price, after a review of your requirements</td>
               <td>
-                Set up inside your environment, or run for you. The quote
-                names the work, what is covered and for how long, and who
-                obtains any approval.
+                Quoted at a fixed price, after a review of your requirements
+              </td>
+              <td>
+                What raises a first setup: an accredited Government environment,
+                an air-gapped install, smart-card sign-in, connections to
+                records systems, authorization paperwork, installs at several
+                sites, and on-site training. The quote names the work, what is
+                covered and for how long, and who obtains any approval.
               </td>
             </tr>
           </tbody>
         </table>
         <div className="price-examples">
           <p>
-            <strong>A learner</strong> is a person who opens a module during
-            the licence year, counted once across modules and locations.{" "}
+            <strong>A learner</strong> is a person who opens a module during the
+            licence year, counted once across modules and locations.{" "}
             <strong>The licence year</strong> is twelve months from the start
             date on the order. <strong>The organization</strong> is the buyer
-            named on the order. Its learners are counted together on that
-            order, at every location. <strong>A source page</strong> is a
-            page of the document as you supply it. We agree the page count
-            before work starts, and a module’s price is charged once.{" "}
-            <strong>Public material</strong> is material anyone may reuse,
-            such as a US Government publication approved for public release.
+            named on the order. Its learners are counted together on that order,
+            at every location. <strong>A source page</strong> is a page of the
+            document as you supply it. We agree the page count before work
+            starts. Pages the first year includes are counted once, and a
+            module’s price is charged once. <strong>Public material</strong> is
+            material anyone may reuse and adapt, such as a US Government
+            publication released to the public without restriction. The modules
+            your first year includes carry the same rights as the rows above.
           </p>
           <p>
             <strong>Command for a year.</strong>{" "}
@@ -309,24 +359,24 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             .
           </p>
           <p>
-            <strong>Two first orders,</strong> each with Command for up to{" "}
-            {count(learnersAtMinimum)} learners for a year. With one
-            1,000-page public manual: {$(firstOrder(prices, 1000, "open"))}.
-            With 300 pages of private material:{" "}
-            {$(firstOrder(prices, 300, "private"))}. Quoted work, if any, is
-            extra.
+            <strong>Two first orders,</strong> each with standard setup and
+            Command for up to {count(learnersAtMinimum)} learners for a year.{" "}
+            {orders.map((o) => `With ${o.what}: ${$(o.total)}.`).join(" ")}{" "}
+            Quoted work, if any, is extra.
+            {limit && orders.every((o) => o.total < limit.amountMinor)
+              ? ` Each is under the ${limit.name} of ${$(limit.amountMinor)} (${limit.source}), before any quoted work. Lower limits apply to some purchases, and your contracting office decides which applies.`
+              : ""}
           </p>
           <p>
             Prices are in US dollars and exclude any taxes. A model you bring
-            may carry its provider’s own charges. Command and our building
-            tools remain Corpora’s. This page is a price list, not a contract:
-            a written agreement sets the scope, the delivery date and the terms
+            may carry its provider’s own charges. Command and our building tools
+            remain Corpora’s. This page is a price list, not a contract: a
+            written agreement sets the scope, the delivery date and the terms
             before any work starts.
           </p>
           {order ? (
             <p>
-              Orders start by email:{" "}
-              <a href={order}>{config.supportEmail}</a>.
+              Orders start by email: <a href={order}>{config.supportEmail}</a>.
             </p>
           ) : null}
         </div>

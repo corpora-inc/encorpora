@@ -5,9 +5,9 @@ export const commandFixture = {
   listYear: 2027,
   firstDeliveries: "February 2027",
   openPerPageMinor: 200,
-  openMinimumMinor: 40_000,
   privatePerPageMinor: 900,
-  privateMinimumMinor: 90_000,
+  includedPrivatePages: 100,
+  includedOpenPages: 800,
   learnerBands: [
     { learners: 2_000, perLearnerMinor: 5_000 },
     { learners: 3_000, perLearnerMinor: 4_000 },

@@ -3,38 +3,132 @@ import test from "node:test";
 import React, { renderToStaticMarkup } from "../src/react.js";
 const { createElement } = React;
 import { configSchema } from "../src/config.js";
-import { bandEnds, commandPath, exampleCounts, firstOrder, licence } from "../src/command.js";
+import {
+  bandEnds,
+  commandPath,
+  exampleCounts,
+  firstOrder,
+  licence,
+} from "../src/command.js";
 import { Page, routesFor, title } from "../src/pages.js";
 import { cardSpec } from "../src/social-card.js";
 import { commandFixture } from "./command-fixture.js";
 
-const withList = configSchema.parse({ supportEmail: "support@example.test", command: commandFixture });
+const withList = configSchema.parse({
+  supportEmail: "support@example.test",
+  command: commandFixture,
+});
 
 test("the Command page exists only when its price list is configured", () => {
   assert.ok(!routesFor(configSchema.parse({})).includes(commandPath));
   assert.ok(routesFor(withList).includes(commandPath));
-  const footer = renderToStaticMarkup(createElement(Page, { route: "/", config: configSchema.parse({}) }));
+  const footer = renderToStaticMarkup(
+    createElement(Page, { route: "/", config: configSchema.parse({}) }),
+  );
   assert.ok(!footer.includes(commandPath));
 });
 
 test("every figure on the Command page comes from the configured list", () => {
-  const html = renderToStaticMarkup(createElement(Page, { route: commandPath, config: withList }));
-  for (const shown of ["$2 per source page", "$400 minimum", "$9 per source page", "$900 minimum", "$50 for each of the first 2,000 learners", "$40 for each of the next 3,000", "$20 for each learner beyond 5,000", "only to the learners in its band", "$10,000 a year minimum", "up to 200 learners", "200 learners: $10,000", "600 learners: $30,000", "1,000 learners: $50,000", "2,000 learners: $100,000", "5,000 learners: $220,000", "10,000 learners: $320,000", "counted once", "named on the", "2027 list prices", "February 2027", "The Navy has not reviewed or endorsed it", "a price list, not a contract"])
+  const html = renderToStaticMarkup(
+    createElement(Page, { route: commandPath, config: withList }),
+  );
+  for (const shown of [
+    "$2 per source page",
+    "$9 per source page",
+    "standard setup and your first modules, built once from up to 100 pages of your own material and 800 pages of public material",
+    "$50 for each of the first 2,000 learners",
+    "$40 for each of the next 3,000",
+    "$20 for each learner beyond 5,000",
+    "only to the learners in its band",
+    "$10,000 a year minimum",
+    "up to 200 learners",
+    "200 learners: $10,000",
+    "600 learners: $30,000",
+    "1,000 learners: $50,000",
+    "2,000 learners: $100,000",
+    "5,000 learners: $220,000",
+    "10,000 learners: $320,000",
+    "counted once",
+    "named on the",
+    "2027 list prices",
+    "February 2027",
+    "The Navy has not reviewed or endorsed it",
+    "a price list, not a contract",
+  ])
     assert.ok(html.includes(shown), shown);
-  // One 1,000-page open module and a year at the minimum; 300 private pages and the same.
-  assert.equal(firstOrder(withList.command!, 1000, "open"), 1_200_000);
-  assert.equal(firstOrder(withList.command!, 300, "private"), 1_270_000);
-  assert.ok(html.includes("$12,000") && html.includes("$12,700"));
-  assert.ok(!html.includes("maximum") && !html.includes("per site"));
+  // A year at the minimum, and only the pages beyond those the first year includes:
+  // 200 of 1,000 public pages, and 200 of 300 pages of the buyer's own.
+  assert.equal(firstOrder(withList.command!, 1000, "open"), 1_040_000);
+  assert.equal(firstOrder(withList.command!, 300, "private"), 1_180_000);
+  assert.equal(firstOrder(withList.command!, 800, "open"), 1_000_000);
+  assert.equal(firstOrder(withList.command!, 40, "private"), 1_000_000);
+  assert.ok(
+    html.includes("With one 1,000-page public manual: $10,400.") &&
+      html.includes("With 300 pages of your own material: $11,800."),
+  );
+  assert.ok(
+    !html.includes("maximum") &&
+      !html.includes("per site") &&
+      !html.includes("minimum, which covers up to 200 learners."),
+  );
+  // A purchasing limit is named only when the list carries one and both orders fall under it.
+  assert.ok(!html.includes("contracting office"));
+  const limited = (amountMinor: number) =>
+    renderToStaticMarkup(
+      createElement(Page, {
+        route: commandPath,
+        config: configSchema.parse({
+          supportEmail: "support@example.test",
+          command: {
+            ...commandFixture,
+            purchaseLimit: {
+              amountMinor,
+              name: "example purchase limit",
+              source: "Rule 1",
+            },
+          },
+        }),
+      }),
+    );
+  assert.ok(
+    limited(1_500_000).includes(
+      "Each is under the example purchase limit of $15,000 (Rule 1), before any quoted work. Lower limits apply to some purchases, and your contracting office decides which applies.",
+    ),
+  );
+  assert.ok(!limited(1_100_000).includes("contracting office"));
+  // With no pages included, the first year still includes setup.
+  const none = renderToStaticMarkup(
+    createElement(Page, {
+      route: commandPath,
+      config: configSchema.parse({
+        supportEmail: "support@example.test",
+        command: {
+          ...commandFixture,
+          includedPrivatePages: 0,
+          includedOpenPages: 0,
+        },
+      }),
+    }),
+  );
+  assert.ok(
+    none.includes("The first year also includes standard setup.") &&
+      !none.includes("first modules"),
+  );
   assert.ok(html.includes("mailto:support@example.test"));
-  assert.equal(title(commandPath, withList), "Corpora Command · Your manuals, taught to mastery");
+  assert.equal(
+    title(commandPath, withList),
+    "Corpora Command · Your manuals, taught to mastery",
+  );
   assert.equal(cardSpec(commandPath, withList).art.kind, "words");
 });
 
 test("a licence is priced in bands, so one more learner never costs less", () => {
   const prices = withList.command!;
   assert.deepEqual(bandEnds(prices), [2_000, 5_000]);
-  assert.deepEqual(exampleCounts(prices), [200, 600, 1_000, 2_000, 5_000, 10_000]);
+  assert.deepEqual(
+    exampleCounts(prices),
+    [200, 600, 1_000, 2_000, 5_000, 10_000],
+  );
   assert.equal(licence(prices, 10), 1_000_000);
   assert.equal(licence(prices, 200), 1_000_000);
   assert.equal(licence(prices, 201), 1_005_000);
@@ -50,20 +144,49 @@ test("a licence is priced in bands, so one more learner never costs less", () =>
     last = total;
   }
   // One band alone is a flat rate with a minimum.
-  const flat = configSchema.parse({ supportEmail: "support@example.test", command: { ...commandFixture, learnerBands: [{ perLearnerMinor: 5_000 }] } }).command!;
+  const flat = configSchema.parse({
+    supportEmail: "support@example.test",
+    command: { ...commandFixture, learnerBands: [{ perLearnerMinor: 5_000 }] },
+  }).command!;
   assert.equal(licence(flat, 1_000_000), 5_000_000_000);
   assert.deepEqual(exampleCounts(flat), [200, 600, 1_000]);
 });
 
 test("a Command list needs a contact address and coherent bands", () => {
-  const list = (change: object) => ({ supportEmail: "support@example.test", command: { ...commandFixture, ...change } });
+  const list = (change: object) => ({
+    supportEmail: "support@example.test",
+    command: { ...commandFixture, ...change },
+  });
   assert.throws(() => configSchema.parse({ command: commandFixture }));
   // A later band may not cost more than the one before it.
-  assert.throws(() => configSchema.parse(list({ learnerBands: [{ learners: 2_000, perLearnerMinor: 5_000 }, { perLearnerMinor: 6_000 }] })));
+  assert.throws(() =>
+    configSchema.parse(
+      list({
+        learnerBands: [
+          { learners: 2_000, perLearnerMinor: 5_000 },
+          { perLearnerMinor: 6_000 },
+        ],
+      }),
+    ),
+  );
   // Only the last band is open-ended, and the last band must be.
-  assert.throws(() => configSchema.parse(list({ learnerBands: [{ perLearnerMinor: 5_000 }, { perLearnerMinor: 4_000 }] })));
-  assert.throws(() => configSchema.parse(list({ learnerBands: [{ learners: 2_000, perLearnerMinor: 5_000 }] })));
+  assert.throws(() =>
+    configSchema.parse(
+      list({
+        learnerBands: [{ perLearnerMinor: 5_000 }, { perLearnerMinor: 4_000 }],
+      }),
+    ),
+  );
+  assert.throws(() =>
+    configSchema.parse(
+      list({ learnerBands: [{ learners: 2_000, perLearnerMinor: 5_000 }] }),
+    ),
+  );
   // The minimum is a whole number of learners, inside the first band.
-  assert.throws(() => configSchema.parse(list({ licenceMinimumMinor: 1_002_000 })));
-  assert.throws(() => configSchema.parse(list({ licenceMinimumMinor: 15_000_000 })));
+  assert.throws(() =>
+    configSchema.parse(list({ licenceMinimumMinor: 1_002_000 })),
+  );
+  assert.throws(() =>
+    configSchema.parse(list({ licenceMinimumMinor: 15_000_000 })),
+  );
 });
