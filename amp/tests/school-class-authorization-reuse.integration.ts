@@ -167,7 +167,10 @@ test(
     for (const [account, changes] of [
       ["fixture-co", {}],
       ["fixture-teacher", { signerName: "Someone Else" }],
-      ["fixture-teacher", { orgId: undefined, newSchool: true }],
+      [
+        "fixture-teacher",
+        { orgId: undefined, newSchool: true, schoolName: "School C" },
+      ],
       ["fixture-teacher", { orgId: b.orgId }],
     ] as const)
       await assert.rejects(another(account, changes), /agreement_changed/);
