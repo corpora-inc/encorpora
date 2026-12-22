@@ -151,6 +151,8 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   let layout: Layout = computeLayout(390, 700, { top: 0, right: 0, bottom: 0, left: 0 }, 8)
   let backdrop: HTMLCanvasElement | null = null
   let backdropKey = ""
+  /** The same banks and water with nothing standing on them, for beyond the frame. */
+  let bare: HTMLCanvasElement | null = null
   let scale = 2
 
   const view = new BoardView(layout, theme(), looks(), fx, sound, AMERICAN, {
@@ -217,6 +219,10 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         : { top: Math.min(rival.y + rival.h, board.y - cell * 0.5), bottom: height - Math.max(mine.y, board.y + board.h + cell * 0.34), left: 0, right: 0 }
     paintBackdrop(b, width, height, t, banks, dark())
     if (pond) {
+      bare ??= document.createElement("canvas")
+      bare.width = c.width
+      bare.height = c.height
+      bare.getContext("2d", { alpha: false })?.drawImage(c, 0, 0)
       const { rivalTray, mineTray } = l
       paintLog(b, rivalTray.x, rivalTray.y + rivalTray.h * 0.16, rivalTray.w, rivalTray.h * 0.84, dark())
       paintLog(b, mineTray.x, mineTray.y + mineTray.h * 0.16, mineTray.w, mineTray.h * 0.84, dark())
@@ -376,7 +382,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         const fx2 = ix === 0 ? 1 : -1
         const fy2 = iy === 0 ? 1 : -1
         g.setTransform(fx2 * c.s, 0, 0, fy2 * c.s, fx2 === 1 ? x : x + w * c.s, fy2 === 1 ? y : y + hh * c.s)
-        g.drawImage(back, 0, 0)
+        g.drawImage(ix === 0 && iy === 0 ? back : (bare ?? back), 0, 0)
       }
     }
   }

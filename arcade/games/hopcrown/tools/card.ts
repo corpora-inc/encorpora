@@ -31,7 +31,7 @@ try {
   await page.waitForTimeout(1500)
   await game.evaluate(`hopcrownTest.pilot = "careful"`)
   for (let i = 0; i < 600 && !(await game.evaluate("hopcrownTest.state().busy")); i++) await page.waitForTimeout(30)
-  await game.evaluate("hopcrownTest.pilot = null")
+  await game.evaluate("hopcrownTest.pilot = null; document.querySelector('.clock').style.display = 'none'")
   await page.waitForTimeout(Number(process.argv[3] ?? 520))
   const png = (await page.screenshot()) as Buffer
   const webp = (await page.evaluate(async (b64: string) => {

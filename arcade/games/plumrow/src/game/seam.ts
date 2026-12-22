@@ -1,0 +1,495 @@
+// The game's side of the kit, apart from the screens: the save and its store,
+// rounds, offers of a problem, and the wardrobe's shop. No DOM here;
+// seam.test.ts drives it against a fake Arcade in every configuration an
+// adult can choose.
+//
+// Rules this keeps:
+//   * The game is whole with points or problems off. Every look is earned by
+//     play; points only buy one sooner; a basket only gives one sooner.
+//   * A purchase is never lost. Where the host has a record of what was
+//     bought, that record is what the child owns. Where it has none, the save
+//     is stored after a spend until kept, and no spend is offered meanwhile.
+//     No spend is offered where saves are not kept.
+//   * Nothing is stored before the load resolves; the revision never goes down.
+//   * Problems are asked only at a pause: a picnic basket on the card after a
+//     game, and a second chance after a lost one. Never in a game. An offer
+//     not taken stays on offer; nothing is reported after time-up. Playing
+//     again never asks for one.
+
+import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
+import { ANIMALS, type AnimalId } from "../core/animals.ts"
+import type { Facts } from "../core/jars.ts"
+import { jarsFrom } from "../core/jars.ts"
+import { PACK, type PuzzleKind } from "../core/puzzles.ts"
+import { TWISTS, type TwistId } from "../core/twists.ts"
+import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+
+export type Offer = "chest" | "revive"
+
+/** Games and puzzles finished between picnic baskets. */
+export const BASKET_EVERY = 3
+
+/** Puzzles past the pack between lanterns. */
+export const LANTERN_EVERY = 10
+
+const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+
+export type ShopItem = {
+  readonly item: Item
+  readonly have: boolean
+  /** The host's price, only where a spend could be offered now. */
+  readonly price: number | null
+  readonly action: "wear" | "buy" | null
+}
+
+export type OfferAnswer = {
+  readonly kind: Offer
+  readonly outcome: ProblemOutcome
+  /** Time the host added, shown as time ("+1:00"). */
+  readonly secondsAdded: number
+  readonly gift: Item | null
+  /** A lantern for the home tree, when every look has been given. */
+  readonly lantern: boolean
+}
+
+/** What a finished game or puzzle brought: for its card. */
+export type News = {
+  /** Blossom bits won for the first time. */
+  readonly blossoms: number
+  /** Jars filled for the first time, by index. */
+  readonly jars: readonly number[]
+  /** Jars that have just had their gold lid. */
+  readonly gold: readonly number[]
+  /** This animal beaten in this twist for the first time. */
+  readonly ribbon: TwistId | null
+  readonly looks: readonly Item[]
+  readonly met: AnimalId | null
+  readonly twist: TwistId | null
+  readonly runOpened: boolean
+  readonly best: boolean
+  /** A lantern, for every tenth puzzle past the pack. */
+  readonly lantern: boolean
+}
+
+export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
+
+export class Seam {
+  save: SaveData = emptySave()
+  /** This visit, for the end card. */
+  readonly visit = { games: 0, won: 0, blossoms: 0, jars: 0, puzzles: 0, run: 0 }
+
+  private readonly arcade: Arcade
+  private readonly wait: (ms: number) => Promise<void>
+  private revision = 0
+  private loaded = false
+  private readonly loading: Promise<void>
+  private markLoaded: () => void = () => {}
+  private dirty = false
+  private draining: Promise<void> | null = null
+  private readonly unkept = new Set<string>()
+  private roundOpen = false
+  private sinceBasket = 0
+  private asking = false
+  private buying = false
+  /** The basket on the card, not yet opened. */
+  pending: Offer | null = null
+
+  constructor(arcade: Arcade, options: SeamOptions = {}) {
+    this.arcade = arcade
+    this.wait = options.wait ?? sleep
+    this.loading = new Promise<void>((resolve) => {
+      this.markLoaded = resolve
+    })
+  }
+
+  // ─── The save ──────────────────────────────────────────────────────────────
+
+  async load(): Promise<boolean> {
+    let changed = false
+    try {
+      if (!this.arcade.saves.available) return false
+      const loaded = await this.arcade.saves.load()
+      if (!loaded.ok) console.error(`[plumrow] the save could not be loaded (${loaded.code})`)
+      else if (loaded.save) {
+        this.save = takeUp(this.save, readSave(loaded.save.data))
+        this.revision = Math.max(this.revision, loaded.save.revision)
+        changed = true
+      }
+    } catch (error) {
+      console.error("[plumrow] the save could not be loaded", error)
+    } finally {
+      this.loaded = true
+      this.markLoaded()
+    }
+    return changed
+  }
+
+  get isLoaded(): boolean {
+    return this.loaded
+  }
+
+  store(): Promise<void> {
+    if (!this.arcade.saves.available) return Promise.resolve()
+    this.dirty = true
+    if (!this.draining) {
+      this.draining = this.drain().finally(() => {
+        this.draining = null
+      })
+    }
+    return this.draining
+  }
+
+  async settled(): Promise<void> {
+    while (this.draining) await this.draining
+  }
+
+  private async drain(): Promise<void> {
+    await this.loading
+    let tries = 0
+    while (this.dirty) {
+      this.dirty = false
+      const kept = await this.storeOnce()
+      if (kept) {
+        for (const sku of [...this.unkept]) if (kept.own.includes(sku)) this.unkept.delete(sku)
+        tries = 0
+        continue
+      }
+      if (this.unkept.size === 0) return
+      this.dirty = true
+      await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
+      tries += 1
+    }
+  }
+
+  private async storeOnce(): Promise<SaveData | null> {
+    try {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const data = JSON.parse(JSON.stringify(this.save)) as SaveData
+        const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
+        if (result.ok) {
+          this.revision = Math.max(this.revision, result.revision)
+          return data
+        }
+        if (result.code !== "stale") {
+          console.error(`[plumrow] the save was not kept (${result.code})`)
+          return null
+        }
+        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.revision = Math.max(this.revision, result.save.revision)
+      }
+      console.error("[plumrow] the save was not kept (stale three times)")
+      return null
+    } catch (error) {
+      console.error("[plumrow] the save was not kept", error)
+      return null
+    }
+  }
+
+  // ─── A game in progress ──────────────────────────────────────────────────
+
+  keepResume(resume: Resume | null): void {
+    this.save.resume = resume
+    void this.store()
+  }
+
+  // ─── Rounds ────────────────────────────────────────────────────────────────
+
+  beginRound(): void {
+    if (this.arcade.over || this.roundOpen) return
+    this.arcade.round.begin()
+    this.roundOpen = true
+  }
+
+  endRound(score: number): void {
+    if (!this.roundOpen) return
+    this.arcade.round.end(score)
+    this.roundOpen = false
+  }
+
+  get inRound(): boolean {
+    return this.roundOpen
+  }
+
+  /** Do something to the save and say what it opened. */
+  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
+    const { save } = this
+    const owned = this.owned()
+    const looks = haveKeys(save, owned)
+    const wasBeaten = beaten(save)
+    const twists = new Set(TWISTS.filter((t) => twistOpen(save, t.id)).map((t) => t.id))
+    const did = change()
+    const now = beaten(save)
+    const news: News = {
+      blossoms: did.blossoms ?? 0,
+      jars: did.jars ?? [],
+      gold: did.gold ?? [],
+      ribbon: did.ribbon ?? null,
+      looks: ITEMS.filter((i) => !looks.has(itemKey(i)) && has(save, i, owned)),
+      met: now > wasBeaten ? (ANIMALS.find((a) => (save.animals[a.id].b & WON) === 0)?.id ?? null) : null,
+      twist: TWISTS.find((t) => !twists.has(t.id) && twistOpen(save, t.id))?.id ?? null,
+      runOpened: wasBeaten < RUN_OPENS && now >= RUN_OPENS,
+      best: did.best ?? false,
+      lantern: did.lantern ?? false,
+    }
+    this.visit.jars += news.jars.length
+    void this.store()
+    return news
+  }
+
+  /** A game has ended: keep it, report it, end its round (3 for a win, 1 shared, 0 lost). */
+  finishGame(facts: Facts, mode: "game" | "run"): News {
+    const { save, visit } = this
+    const news = this.news(() => {
+      const tally = save.animals[facts.who]
+      save.games += 1
+      visit.games += 1
+      save.resume = null
+      let fresh = 0
+      let ribbon: TwistId | null = null
+      const gold: number[] = []
+      if (facts.won) {
+        tally.w += 1
+        tally.r = 0
+        visit.won += 1
+        // Blossoms are for the plain game against each animal; the run and the twists have their own marks.
+        if (facts.twist === "classic" && mode === "game") {
+          const won = WON | (facts.second ? WON_SECOND : 0) | (facts.helped ? 0 : WON_ALONE)
+          fresh = won & ~tally.b
+          tally.b |= won
+        }
+        const bit = 1 << ANIMALS.findIndex((a) => a.id === facts.who)
+        if (facts.twist !== "classic" && (save.twists[facts.twist] & bit) === 0) ribbon = facts.twist
+        save.twists[facts.twist] |= bit
+      } else if (facts.shared) {
+        tally.s += 1
+        tally.r = 0
+      } else {
+        tally.l += 1
+        tally.r = Math.min(99, tally.r + 1)
+      }
+      for (let b = fresh; b > 0; b &= b - 1) visit.blossoms += 1
+      const jars = jarsFrom(facts).filter((i) => {
+        save.jars[i] = (save.jars[i] ?? 0) + 1
+        if (save.jars[i] === GOLD_LID) gold.push(i)
+        return save.jars[i] === 1
+      })
+      let best = false
+      if (mode === "run") {
+        if (facts.won || facts.shared) {
+          // Shared is not lost: the run goes on past it.
+          save.run.at += 1
+          visit.run = Math.max(visit.run, save.run.at)
+          if (save.run.at > save.run.best) {
+            save.run.best = save.run.at
+            best = true
+          }
+        }
+      }
+      return { blossoms: fresh, jars, gold, ribbon, best }
+    })
+    const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
+    if (!this.arcade.over) this.arcade.report("game", { who: facts.who, twist: facts.twist, result, moves: Math.min(200, facts.total) })
+    this.endRound(facts.won ? 3 : facts.shared ? 1 : 0)
+    this.sinceBasket += 1
+    return news
+  }
+
+  /** A lost game carried on after a second chance: the loss is taken back. */
+  takeBackLoss(who: AnimalId): void {
+    const tally = this.save.animals[who]
+    tally.l = Math.max(0, tally.l - 1)
+    tally.r = Math.max(0, tally.r - 1)
+    this.save.games = Math.max(0, this.save.games - 1)
+    this.visit.games = Math.max(0, this.visit.games - 1)
+    this.sinceBasket = Math.max(0, this.sinceBasket - 1)
+    void this.store()
+  }
+
+  /** Begin a new harvest run. */
+  startRun(seed: number): void {
+    this.save.run.at = 0
+    this.save.run.seed = seed
+    void this.store()
+  }
+
+  /** The run is over: how far it came. */
+  endRun(): number {
+    const at = this.save.run.at
+    if (this.save.run.seed === 0) return at
+    this.save.run.at = 0
+    this.save.run.seed = 0
+    this.save.run.runs += 1
+    if (!this.arcade.over) this.arcade.report("run", { length: Math.min(9999, at) })
+    void this.store()
+    return at
+  }
+
+  /** A puzzle solved. Its round scores 1. */
+  finishPuzzle(index: number, kind: PuzzleKind, tries: number): News {
+    const news = this.news(() => {
+      if (!markSolved(this.save, index)) return {}
+      this.visit.puzzles += 1
+      const lantern = index >= PACK.length && this.save.more % LANTERN_EVERY === 0
+      if (lantern) this.save.lanterns += 1
+      return { lantern }
+    })
+    if (!this.arcade.over) this.arcade.report("puzzle", { kind, number: Math.min(1_000_000, index + 1), tries: Math.min(99, tries) })
+    this.endRound(1)
+    this.sinceBasket += 1
+    return news
+  }
+
+  /** The day's puzzle solved. */
+  finishDaily(day: string, tries: number): News {
+    const news = this.news(() => {
+      if (recordDaily(this.save, day)) this.visit.puzzles += 1
+      return {}
+    })
+    if (!this.arcade.over) this.arcade.report("daily", { tries: Math.min(99, tries), streak: Math.max(1, Math.min(9999, this.save.daily.streak)) })
+    this.endRound(1)
+    this.sinceBasket += 1
+    return news
+  }
+
+  timeUp(): void {
+    this.pending = null
+  }
+
+  // ─── Offers ────────────────────────────────────────────────────────────────
+
+  get canAsk(): boolean {
+    return this.arcade.problems.available && !this.arcade.over && !this.arcade.clock.grace && !this.asking
+  }
+
+  /** After a game or a puzzle: a picnic basket every few, if problems can be asked. */
+  offerAfter(): Offer | null {
+    this.pending = null
+    if (!this.canAsk || this.sinceBasket < BASKET_EVERY) return null
+    this.sinceBasket = 0
+    this.pending = "chest"
+    return "chest"
+  }
+
+  /** After a lost game: whether a second chance can be offered (once a game). */
+  canRevive(revived: boolean): boolean {
+    return this.canAsk && !revived
+  }
+
+  dropOffer(): void {
+    this.pending = null
+  }
+
+  /** Ask the host for a problem. `null` if nothing could be asked. A declined basket stays on offer. */
+  async ask(kind: Offer): Promise<OfferAnswer | null> {
+    if (kind === "chest" && this.pending !== "chest") return null
+    if (!this.canAsk) return null
+    this.asking = true
+    let outcome: ProblemOutcome = "unavailable"
+    let secondsAdded = 0
+    try {
+      const result = await this.arcade.problems.ask(kind)
+      outcome = result.outcome
+      secondsAdded = Math.max(0, result.secondsAdded)
+    } catch (error) {
+      console.error("[plumrow] the problem could not be asked", error)
+    } finally {
+      this.asking = false
+    }
+    if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
+    // Answered either way, the basket is spent; declined or unavailable, it stays.
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    let gift: Item | null = null
+    let lantern = false
+    if (outcome === "correct" && kind === "chest") {
+      this.save.baskets += 1
+      gift = nextGift(this.save, this.owned())
+      if (gift) {
+        // Given, and put up at once: the next game shows it.
+        this.save.gifts.push(itemKey(gift))
+        this.save[gift.shelf] = gift.id
+      } else {
+        lantern = true
+        this.save.lanterns += 1
+      }
+      void this.store()
+    }
+    return { kind, outcome, secondsAdded, gift, lantern }
+  }
+
+  // ─── Ownership and the shop ────────────────────────────────────────────────
+
+  owned(): ReadonlySet<string> {
+    const wallet = this.arcade.wallet
+    return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
+  }
+
+  private canSpend(): boolean {
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.loaded && !this.arcade.over && !this.buying && this.unkept.size === 0
+  }
+
+  has(item: Item): boolean {
+    return has(this.save, item, this.owned())
+  }
+
+  shop(shelf: Shelf): ShopItem[] {
+    const balance = this.arcade.wallet.balance
+    return ITEMS.filter((i) => i.shelf === shelf).map((item) => {
+      const have = this.has(item)
+      const price = !have && item.sku !== null && this.canSpend() ? this.arcade.wallet.price(item.sku) : null
+      const action = have ? "wear" : price !== null && balance !== null && balance >= price ? "buy" : null
+      return { item, have, price, action }
+    })
+  }
+
+  wearing(shelf: Shelf): string {
+    const id = this.save[shelf]
+    const item = findItem(shelf, id)
+    if (item && this.has(item)) return id
+    return (ITEMS.find((i) => i.shelf === shelf && i.earn === null) as Item).id
+  }
+
+  wear(shelf: Shelf, id: string): boolean {
+    if (this.arcade.over) return false
+    const item = findItem(shelf, id)
+    if (!item || !this.has(item)) return false
+    this.save[shelf] = id
+    void this.store()
+    return true
+  }
+
+  async buy(shelf: Shelf, id: string): Promise<"bought" | "declined" | "insufficient" | "unavailable" | null> {
+    const item = findItem(shelf, id)
+    if (!item?.sku) return null
+    const entry = this.shop(shelf).find((s) => s.item === item)
+    if (entry?.action !== "buy") return null
+    const sku = item.sku
+    this.buying = true
+    try {
+      const result = await this.arcade.wallet.spend(sku)
+      if (!result.ok) return result.code
+      if (!this.save.own.includes(sku)) this.save.own.push(sku)
+      if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
+      this.wear(shelf, id)
+      void this.store()
+      return "bought"
+    } catch (error) {
+      console.error(`[plumrow] the spend on ${sku} failed`, error)
+      return "unavailable"
+    } finally {
+      this.buying = false
+    }
+  }
+
+  seen(bit: number): boolean {
+    return (this.save.seen & bit) !== 0
+  }
+
+  see(bit: number): void {
+    if (this.seen(bit)) return
+    this.save.seen |= bit
+    void this.store()
+  }
+}

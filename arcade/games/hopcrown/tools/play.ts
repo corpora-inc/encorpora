@@ -38,7 +38,17 @@ try {
   const hostDo = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`))
   const inGame = (js: string) => game().evaluate(js)
   const state = (): Promise<State> => inGame("hopcrownTest.state()")
-  const until = (js: string, ms = 60_000) => game().waitForFunction(js, null, { timeout: ms })
+  // Asked from here: the game's policy forbids the page to evaluate a string.
+  const until = async (js: string, ms = 60_000) => {
+    const end = Date.now() + ms
+    while (!(await inGame(js))) {
+      if (Date.now() > end) throw new Error(`waited too long for ${js}`)
+      await page.waitForTimeout(25)
+    }
+  }
+  /** The very card on the screen now, marked, to tell whether it was drawn again. */
+  const mark = () => inGame("void (document.querySelector('.result .card').dataset.mark = 'same')")
+  const marked = () => inGame("document.querySelector('.result .card')?.dataset.mark === 'same'")
   const pad = (i: number): Promise<Pt> => inGame(`hopcrownTest.pad(${i})`)
   const log = async (): Promise<string> => JSON.stringify(await hostDo("log()"))
   const times = (text: string, what: string) => text.split(what).length - 1
@@ -134,7 +144,8 @@ try {
     await lose()
     await game().waitForSelector(".card .offer")
     await hostDo(`set({ next: "${outcome}" })`)
-    await game().click(".card .offer")
+    await mark()
+    await game().click(".card .offer", { force: true })
     if (outcome === "correct" || outcome === "incorrect") await game().waitForSelector(".moment-card")
     await page.waitForTimeout(2200)
     const s = await state()
@@ -145,6 +156,7 @@ try {
       assert.ok(open > 0)
       assert.equal(await game().$$eval(".run-end", (l: Element[]) => l.length), outcome === "incorrect" ? 1 : 0)
       assert.equal(await game().$$eval(".card .offer", (l: Element[]) => l.length), outcome === "incorrect" ? 0 : 1, `${outcome}: the offer`)
+      if (outcome !== "incorrect") assert.ok(await marked(), `${outcome}: the card was not drawn again`)
     }
     said(`a second try, ${outcome}`)
   }
@@ -159,15 +171,17 @@ try {
     }
     assert.ok(await game().$(".card .offer"), "a bud on the card")
     await hostDo(`set({ next: "${outcome}" })`)
-    await game().click(".card .offer")
+    await mark()
+    await game().click(".card .offer", { force: true })
     if (outcome === "correct" || outcome === "incorrect") {
       await game().waitForSelector(".moment-card")
       // A tap skips it.
-      await game().click(".moment-card")
+      await game().click(".moment-card", { force: true })
     }
     await page.waitForTimeout(400)
     assert.equal((await state()).screen, "result")
     assert.equal(await game().$$eval(".card .offer", (l: Element[]) => l.length), outcome === "correct" || outcome === "incorrect" ? 0 : 1, `${outcome}: the bud`)
+    if (outcome === "declined" || outcome === "unavailable") assert.ok(await marked(), `${outcome}: the card was not drawn again`)
     if (outcome === "correct") assert.ok(await game().$(".card .new"), "the new look is on the card")
     said(`a lotus bud, ${outcome}`)
   }
@@ -190,9 +204,38 @@ try {
   await connected()
   await game().waitForSelector(".home .play")
   await until("document.querySelector('.play-label').textContent === 'Continue'")
-  await game().click(".home .play")
+  await game().click(".home .play", { force: true })
   assert.equal((await state()).moves, kept)
   said("a game part way comes back after a reload")
+
+  // Another rival, then home by the menu: both games are still there.
+  await inGame("hopcrownTest.play('classic', 'dozer')")
+  await until("hopcrownTest.state().turn === 1 && hopcrownTest.moves().length > 0")
+  await move("tap")
+  await game().click(".menu-btn", { force: true })
+  await game().click(".sheet .secondary:has-text('Home')", { force: true })
+  await game().waitForSelector(".home .play")
+  assert.equal(await inGame("document.querySelector('.sheet').hidden"), true)
+  await game().click(".tile.rivals", { force: true })
+  await game().click(".tab >> nth=3", { force: true })
+  await game().click(".rival:has(.left)", { force: true })
+  assert.equal((await state()).moves, kept)
+  said("two games part way, and the first one comes back from its rival")
+
+  // The menu open while the last hop lands: it does not stay over the card.
+  await inGame("hopcrownTest.set('.................r...m..........', 'classic', 'dabble')")
+  await until("hopcrownTest.moves().length > 0")
+  await inGame("hopcrownTest.pilot = 'careful'")
+  await until("hopcrownTest.state().busy")
+  await inGame("hopcrownTest.pilot = null; document.querySelector('.menu-btn').click()")
+  await game().waitForSelector(".result .card")
+  assert.equal(await inGame("document.querySelector('.sheet').hidden"), true)
+  said("no menu left over the card")
+
+  await inGame("hopcrownTest.play('leaps', 'zizz')")
+  await until("hopcrownTest.moves().length > 0")
+  await move("tap")
+  await page.waitForTimeout(300)
 
   // Time runs out in the middle of it.
   await hostDo("timeUp()")

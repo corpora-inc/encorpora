@@ -11,6 +11,9 @@ frogs step and hop both ways. A side with no move has lost. A position met
 three times, or forty moves each with nothing hopped and no uncrowned frog
 moved, is a draw; after ten such moves each the two may shake hands.
 
+When a game ends the frogs of the winner sing, then the pond moves over and the
+card stands beside it, so the last move stays in sight.
+
 A frog that is hopped is not gone: it goes for a swim, climbs out on the
 other side's log and dries off there, watching.
 
@@ -124,12 +127,15 @@ daily puzzle do not run out.
   new run is always free. Each answer gets about a second and a half of the
   game's own ("It opened!", "The bud stays shut.", "Hop back in!", "The river
   rests."), which a tap skips. Time the host added shows as time. Declined or
-  unavailable, the card comes back, with the offer only while it can be taken.
+  unavailable, the same card is still there, not drawn again, with the offer only
+  while it can be taken.
 - **Clock**: none when `settings.hostClock`; otherwise a small chip by the menu.
   On time-up a game in progress is already saved and comes back.
 - **Wallet**: prices come from the host, spends go through it, and what is
   owned comes from the host's record when it has one. A price shows only
   where it can be paid.
+- **Unfinished games**: each rival on each pond, and the river, keeps its own; the
+  latest is what Continue opens, up to six more wait on their rival's card.
 - **Saves**: one small JSON document (`src/save.ts`), read defensively, merged
   field by field. A game in progress is kept as its list of moves and played
   again by the rules, so a damaged one is refused.
@@ -161,6 +167,7 @@ the menu. On other screens the arrows walk between buttons.
 
     npm test                      rules, search, rivals, matches, puzzles, save, looks, seam, layout
     npm run accept                the arcade check's 12 rules, then tools/layout.ts
+    node tools/play.ts            a scripted child: taps, drags, keys, a pause, every offer, a reload, time-up
     node tools/ladder.ts 40       the ladder above
     node tools/puzzles.ts         finds the book again
     node tools/tour.ts out 390x844,320x568:dark      a picture of every screen, to look at

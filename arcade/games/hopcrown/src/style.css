@@ -360,9 +360,33 @@ button:disabled {
 .clock:empty {
   visibility: hidden;
 }
+/* Beside the pond: a row kept for the handshake, the clock, then the three tools together. */
 .wide .clock {
   order: -1;
-  width: 40%;
+  box-sizing: border-box;
+  width: 72px;
+  margin-inline: calc(50% - 36px);
+}
+.wide .shake-btn {
+  order: -2;
+  margin-inline: calc(50% - 24px);
+}
+.wide:not(.short) .tools {
+  gap: 12px;
+}
+.wide:not(.short) .tools > .tool {
+  width: 60px;
+  height: 60px;
+  border-radius: 21px;
+}
+.wide:not(.short) .shake-btn {
+  margin-inline: calc(50% - 30px);
+}
+.wide:not(.short) .bubble .who {
+  font-size: 20px;
+}
+.wide:not(.short) .bubble .line {
+  font-size: 19px;
 }
 .wide .clock:empty {
   display: none;
@@ -1305,20 +1329,19 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 .wide.short .card {
-  width: min(100%, 560px);
+  width: min(100%, 384px);
   margin-top: 0;
-  padding: 12px 18px 14px 128px;
+  padding: 12px 12px 14px 100px;
   gap: 7px;
   min-height: 150px;
   justify-content: center;
 }
 .wide.short .card-face {
-  top: calc(50% - 56px);
-  left: 14px;
-  --s: 104px;
+  top: calc(50% - 46px);
+  left: 9px;
 }
 .wide.short .card-face .portrait {
-  --s: 104px;
+  --s: 88px;
 }
 .wide.short .card-words {
   font-size: 23px;
@@ -1327,7 +1350,7 @@ button:disabled {
   --s: 40px;
 }
 .wide.short .flowers.big {
-  gap: 34px;
+  gap: 32px;
 }
 .moment-card {
   display: flex;
