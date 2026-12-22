@@ -1813,6 +1813,8 @@ button:disabled {
 /* ─── Sheets ────────────────────────────────────────────────────────────── */
 
 .sheet {
+  /* Over the village's own bar. */
+  z-index: 2;
   position: absolute;
   inset: 0;
   display: grid;
@@ -2219,4 +2221,20 @@ button:disabled {
 }
 .short .visit-foot {
   min-height: 44px;
+}
+@media (max-width: 640px) {
+  .short .scene-box {
+    flex-basis: 37%;
+  }
+  .short .basket {
+    gap: 4px;
+  }
+}
+@media (max-height: 330px) {
+  .short .family-about {
+    min-height: 0;
+  }
+  .short .sheet-card.visit {
+    padding: 8px 12px;
+  }
 }

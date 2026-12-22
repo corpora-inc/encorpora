@@ -5,7 +5,7 @@ import { FOLK, type Folk } from "./pictures.ts"
 
 /** Pairs matched to reach each, and what the house gets. */
 export const TIERS = [1, 8, 25, 60, 110, 170, 250, 400] as const
-export const TIER_NAMES = ["Moved in", "A warm chimney", "A garden", "An upstairs", "Bunting", "Garden lanterns", "A flag of their own", "A golden weathervane"] as const
+export const TIER_NAMES = ["Moved in", "A warm chimney", "A garden", "An upstairs", "Bunting", "Garden lanterns", "Their own flag", "A weathervane"] as const
 
 export function tierOf(pairs: number): number {
   let t = 0
