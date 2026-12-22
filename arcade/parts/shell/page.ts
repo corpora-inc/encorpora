@@ -7,7 +7,7 @@
 //     page.press("ArrowDown")
 
 type Listener = (event: FakeEvent) => void
-export type FakeEvent = { type: string; key: string; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void }
+export type FakeEvent = { type: string; key: string; target: FakeElement; metaKey: boolean; ctrlKey: boolean; altKey: boolean; repeat: boolean; prevented: boolean; stopped: boolean; preventDefault(): void; stopPropagation(): void }
 
 /** One simple selector: `tag`, `.class`, `[attr]`, `:not(:disabled)`, joined. */
 function matches(el: FakeElement, selector: string): boolean {
@@ -143,6 +143,7 @@ function send(target: FakeElement, type: string, more: Partial<FakeEvent> = {}, 
     metaKey: false,
     ctrlKey: false,
     altKey: false,
+    repeat: false,
     prevented: false,
     stopped: false,
     preventDefault() {

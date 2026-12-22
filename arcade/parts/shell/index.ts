@@ -37,6 +37,10 @@ export type ShellSpec<Name extends string> = {
 /** What the focus goes to on a new screen: the one button a child most likely wants. */
 const MAIN = "[data-main], button.primary, .chosen, .close-x"
 
+/** A key pressed this shortly before a new screen came up was meant for the last one; the new one takes no such key for so long. */
+const PRESSING_MS = 500
+const SETTLE_MS = 350
+
 export class Shell<Name extends string> {
   readonly canvas: HTMLCanvasElement
   readonly hud: HTMLElement
@@ -51,6 +55,9 @@ export class Shell<Name extends string> {
   private open = false
   private before: Element | null = null
   private closed: (() => void) | null = null
+  /** When Space or Enter was last pressed, and until when a new screen takes neither. */
+  private pressed = Number.NEGATIVE_INFINITY
+  private deaf = Number.NEGATIVE_INFINITY
 
   constructor(arcade: Arcade, root: HTMLElement, spec: ShellSpec<Name>) {
     this.arcade = arcade
@@ -76,11 +83,17 @@ export class Shell<Name extends string> {
   show(name: Name, ...children: Child[]): void {
     this.hud.hidden = true
     this.closeSheet()
+    if (name !== this.name) this.comeUp()
     this.name = name
     this.el.hidden = false
     this.el.className = `screen ${this.covered ? "page " : ""}${name}`
     this.el.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false))
     this.focus(MAIN)
+  }
+  /** Something new is in front. If a key brought it, or was being tapped as it came, that key is not meant for it yet. */
+  private comeUp(): void {
+    const now = performance.now()
+    if (now - this.pressed < PRESSING_MS) this.deaf = now + SETTLE_MS
   }
   /** The play has the frame: no screen, the HUD up, the canvas on the keys. */
   play(name: Name): void {
@@ -116,7 +129,10 @@ export class Shell<Name extends string> {
   }
   /** `closed`: what the screen under it does once it has gone. */
   openSheet(content: HTMLElement, closed: (() => void) | null = null): void {
-    if (!this.open) this.before = document.activeElement
+    if (!this.open) {
+      this.before = document.activeElement
+      this.comeUp()
+    }
     this.open = true
     this.closed = closed
     this.sheet.hidden = false
@@ -166,7 +182,9 @@ export class Shell<Name extends string> {
    * Keys, everywhere. On screens and sheets the arrows go to the nearest
    * button that way, Space and Enter press the main one when none has the
    * focus, and Escape closes a sheet. `playing`: the play is up and takes its
-   * own keys. The focus ring shows only once a key has been used.
+   * own keys. The focus ring shows only once a key has been used. A held key
+   * presses one button, and one tapped again and again does not go straight
+   * through a new screen: what it says is seen first.
    */
   keys(game: {
     readonly playing: () => boolean
@@ -184,6 +202,8 @@ export class Shell<Name extends string> {
       if (this.arcade.over || this.arcade.paused || event.metaKey || event.ctrlKey || event.altKey) return
       const onButton = event.target instanceof HTMLButtonElement
       const go = event.key === " " || event.key === "Enter"
+      const now = performance.now()
+      if (go && !event.repeat) this.pressed = now
       if (event.key === "Escape") {
         if (this.open) this.closeSheet()
         else game.back()
@@ -195,6 +215,10 @@ export class Shell<Name extends string> {
           event.preventDefault()
           if (onButton) this.canvas.focus({ preventScroll: true })
         }
+        return
+      }
+      if (go && (event.repeat || now < this.deaf)) {
+        event.preventDefault()
         return
       }
       const way = WAYS[event.key]

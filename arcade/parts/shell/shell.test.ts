@@ -296,3 +296,38 @@ test("every token it uses is one a game is told to set, and a theme that forgets
 })
 
 test("nothing reads env(), which is zero in a frame", () => assert.doesNotMatch(css, /env\(/))
+
+test("a key held, or pressed again as a new screen comes up, does not go through it", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
+  const { shell, page, log, button } = keyed()
+  let next = 0
+  const card = () => shell.show("result", button("Next", () => (next += 1), "primary"))
+  shell.play("play")
+  page.press("Enter")
+  now += 60
+  card()
+  assert.equal(page.press("Enter", { repeat: true }).prevented, true)
+  now += 100
+  assert.equal(page.press("Enter").prevented, true, "tapped again, 100 ms after the card came")
+  assert.equal(page.press(" ").prevented, true)
+  assert.equal(next, 0)
+  now += 400
+  page.press("Enter", { repeat: true })
+  assert.equal(next, 0, "a key still held presses nothing, however long")
+  page.press("Enter")
+  assert.equal(next, 1, "then it is meant")
+  // The same screen drawn again takes a key at once, and so does one no key brought.
+  card()
+  page.press("Enter")
+  assert.equal(next, 2)
+  now += 3000
+  shell.play("play")
+  card()
+  page.press("Enter")
+  assert.equal(next, 3)
+  // In play the game sees every key, and says itself what a held one means.
+  shell.play("play")
+  page.press("Enter", { repeat: true })
+  assert.equal(log.at(-1), "play Enter")
+})
