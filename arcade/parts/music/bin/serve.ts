@@ -23,9 +23,12 @@ export function scoreFiles(): string[] {
   const games = readdirSync(join(ROOT, "games")).flatMap((g) => [`games/${g}/src/music.ts`, `games/${g}/src/game/music.ts`]).filter((f) => existsSync(join(ROOT, f)) && /export const SCORE\b/.test(readFileSync(join(ROOT, f), "utf8")))
   return [...own, ...games].sort()
 }
-/** A module that has them all, for the room. */
+/** A module that has them all, for the room. Read afresh at each load; one with a mistake in it is named in the console and does not keep the others from being heard. */
 export const scoresModule = (from: string): string =>
-  `${scoreFiles().map((f, i) => `import { SCORE as s${i} } from "${from}${f}"`).join("\n")}\nexport const SCORES = [${scoreFiles().map((_, i) => `s${i}`).join(", ")}]\n`
+  `const read = (file, get) => get().then((m) => m.SCORE ?? null).catch((error) => { console.error(file, error); return null })
+export const SCORES = (await Promise.all([
+${scoreFiles().map((f) => `  read(${JSON.stringify(f)}, () => import(${JSON.stringify(from + f)})),`).join("\n")}
+])).filter((s) => s !== null)\n`
 
 export function serve(port: number, host = "127.0.0.1"): Promise<{ readonly server: Server; readonly port: number }> {
   const server = createServer((req, res) => {
