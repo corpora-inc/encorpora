@@ -1,3 +1,4 @@
+import { planPair } from "./money-scenes.js";
 import { createHash } from "node:crypto";
 import { algebraDefinitions } from "../content/algebra-definitions.js";
 import {
@@ -80,15 +81,12 @@ export function generateAlgebraProblem(
     hint = "",
     explanation: string[] = [],
     figure: SemanticFigure | undefined,
+    walkthrough: GeneratedProblem["walkthrough"],
     choices: Choice[] | undefined,
     variant: GeneratedProblem["variant"] | undefined = undefined;
   switch (templateId) {
     case "substitute-linear-expression": {
-      const task = chooseAxes(
-        templateId,
-        seed,
-        substituteTaskAxes,
-      ).task;
+      const task = chooseAxes(templateId, seed, substituteTaskAxes).task;
       if (task !== "legacy") {
         const built = buildPowerFormula(templateId, seed, task);
         prompt = built.prompt;
@@ -504,6 +502,15 @@ export function generateAlgebraProblem(
         ? `Plan A costs ${fee} + ${low}x dollars; Plan B costs ${high}x dollars. For whole inputs $x$ from 0 to 24, what is the first $x$ where A is strictly cheaper?`
         : `Plan A costs ${fee} + ${low}x dollars; Plan B costs ${high}x dollars. For real inputs $x$ from 0 to 24, at what $x$ do they cost the same?`;
       answer = whole ? String(Math.floor(fee / delta) + 1) : cross;
+      if (whole)
+        walkthrough = planPair(
+          fee,
+          low,
+          0,
+          high,
+          Math.floor(fee / delta) + 1,
+          true,
+        );
       label = whole ? "First whole input" : "Shared input";
       hint = whole
         ? `First find the tie: $${fee} + ${low}x = ${high}x$. A is strictly cheaper only for inputs after the tie.`
@@ -623,6 +630,7 @@ export function generateAlgebraProblem(
     answer,
     hint,
     explanation,
+    ...(walkthrough ? { walkthrough } : {}),
     ...(choiceFeedback ? { choiceFeedback } : {}),
     ...(variant ? { variant } : {}),
   };

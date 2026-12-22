@@ -1,3 +1,13 @@
+import {
+  account,
+  amount,
+  compareInterest,
+  loanTotals,
+  planPair,
+  repayments,
+  savingPlan,
+} from "./money-scenes";
+import { ledger } from "./discrete-visual";
 import { createHash } from "node:crypto";
 import { count, article } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
@@ -128,6 +138,7 @@ const mw = (list: [number, string][]): [string, string][] =>
 const names = ["Maya", "Jordan", "Sam", "Priya", "Luis", "Amara", "Theo"];
 
 type Draft = {
+  walkthrough?: GeneratedProblem["walkthrough"];
   prompt: string;
   hint: string;
   explanation: string[];
@@ -193,6 +204,7 @@ function finish(
   if (wrong.length < 3)
     throw new Error(`Insufficient distinct choices for ${m.id}`);
   return assemble(m, seed, r, {
+    ...(d.walkthrough ? { walkthrough: d.walkthrough } : {}),
     prompt: d.prompt,
     answer: "",
     hint: d.hint,
@@ -365,7 +377,20 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
       axes,
       wordingSince(3) ? "high-school" : "shared",
     );
-    const problem = finish(m, seed, r, draft);
+    const { P, t, pctTimes2, formula } = draft.given;
+    const problem = finish(m, seed, r, {
+      ...draft,
+      walkthrough: compareInterest(
+        P,
+        t,
+        pctTimes2 / 2,
+        pctTimes2 / 2,
+        !!formula,
+        "Simple",
+        "Compound",
+        false,
+      ),
+    });
     return {
       variant: draft.variant,
       given: draft.given,
@@ -420,6 +445,16 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
         given: { P, pct, t },
         value: diff,
         problem: finish(m, seed, r, {
+          walkthrough: compareInterest(
+            P,
+            t,
+            pct,
+            pct,
+            false,
+            "Simple",
+            "Compound",
+            false,
+          ),
           prompt: `Two accounts each start with ${usd(Pc)} and earn ${pct}% interest a year. Account S pays simple interest on the original deposit only. Account C pays compound interest: each year's interest is added to the balance at the end of the year, rounded to the nearest cent, and earns interest the next year. Nothing else is added or withdrawn. After ${t} years, how much more does Account C hold than Account S?`,
           hint: `Account S earns ${usd((Pc * pct) / 100)} every year, the same amount. Find Account C's balance one year at a time, using ${pct}% of the balance at the start of that year, then subtract Account S's balance.`,
           explanation: [
@@ -483,6 +518,16 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
         given: { P, rateS, rateC, t, simpleIsA: simpleName === "A" ? 1 : 0 },
         value: diff,
         problem: finish(m, seed, r, {
+          walkthrough: compareInterest(
+            P,
+            t,
+            rateS,
+            rateC,
+            false,
+            simpleName,
+            compName,
+            false,
+          ),
           prompt: `Account ${simpleName} starts with ${usd(Pc)} and pays ${rateS}% simple interest a year. Account ${compName} also starts with ${usd(Pc)} and pays ${rateC}% interest a year, compounded: each year's interest, rounded to the nearest cent, is added to the balance. With no deposits or withdrawals, which account holds more after ${t} years, and by how much?`,
           hint: `Account ${simpleName} adds ${usd((Pc / 100) * rateS)} every year. Build Account ${compName}'s balance year by year at ${rateC}% of the balance at the start of each year, then compare the two balances after ${t} years.`,
           explanation: [
@@ -526,6 +571,16 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
         given: { P, pct, t, compoundIsA: compIsA ? 1 : 0 },
         value: diff,
         problem: finish(m, seed, r, {
+          walkthrough: compareInterest(
+            P,
+            t,
+            pct,
+            pct,
+            false,
+            other,
+            compName,
+            false,
+          ),
           prompt: `Both accounts started with ${usd(Pc)} and earn the same yearly rate; nothing is added or withdrawn. One account pays simple interest and one pays compound interest. The table shows year-end balances in dollars. Which statement is true?\n${interestTable(rows, cents)}`,
           hint: `Look at how much each account grows from one year to the next. The account that earns simple interest grows by the same amount every year; find the other account's increases, then compare the year ${t} balances.`,
           explanation: [
@@ -582,6 +637,16 @@ export function interestCompareYearsCase(seed: string): FinanceCase {
       given: { P, pct },
       value: diff,
       problem: finish(m, seed, r, {
+        walkthrough: compareInterest(
+          P,
+          2,
+          pct,
+          pct,
+          false,
+          "Simple",
+          "Compound",
+          true,
+        ),
         prompt: `Account S pays ${pct}% simple interest and Account C pays ${pct}% interest compounded yearly with each year's interest rounded to the nearest cent. Each starts with ${usd(Pc)} and nothing else is added or withdrawn. During year 2, how much more interest does Account C earn than Account S?`,
         hint: `Account S earns the same interest every year, ${pct}% of ${usd(Pc)}. In year 2 Account C earns ${pct}% of its balance at the end of year 1, which includes year 1's interest.`,
         explanation: [
@@ -636,6 +701,7 @@ export function loanTotalCostCase(seed: string): FinanceCase {
       given: { P: L.P, n: L.n, p: L.p },
       value: c(total),
       problem: finish(m, seed, r, {
+        walkthrough: loanTotals(L.P, L.n, L.p, 0),
         prompt: `${who} borrows ${usd(c(L.P))} to ${thing}. The loan is repaid with ${L.n} equal monthly payments of ${usd(c(L.p))}. How much does ${who} pay back in all?`,
         hint: `Each of the ${count(L.n, "month")}, ${who} pays ${usd(c(L.p))}. Total paid is the payment times the number of payments.`,
         explanation: [
@@ -670,6 +736,7 @@ export function loanTotalCostCase(seed: string): FinanceCase {
       given: { P: L.P, n: L.n, p: L.p },
       value: c(F),
       problem: finish(m, seed, r, {
+        walkthrough: loanTotals(L.P, L.n, L.p, 0),
         prompt: `${who} borrows ${usd(c(L.P))} to ${thing} and repays it with ${L.n} monthly payments of ${usd(c(L.p))}. The finance charge is the total repaid minus the amount borrowed. What is the finance charge?`,
         hint: `First find everything ${who} pays: ${L.n} payments of ${usd(c(L.p))}. Then take away the ${usd(c(L.P))} that was borrowed.`,
         explanation: [
@@ -713,6 +780,7 @@ export function loanTotalCostCase(seed: string): FinanceCase {
       given: { P: L.P, n1, p1, n2, p2 },
       value: c(diff),
       problem: finish(m, seed, r, {
+        walkthrough: loanTotals(L.P, n1, p1, 0, [n2, p2]),
         prompt: `${who} can borrow ${usd(c(L.P))} to ${thing} at the same interest rate for two different terms. Over ${count(n1, "month")} the payment is ${usd(c(p1))}. Over ${count(n2, "month")} the payment is ${usd(c(p2))}. How much more is the total finance charge for the longer loan?`,
         hint: `For each loan, multiply the payment by its number of months. Both loans borrow ${usd(c(L.P))}, so the difference in finance charges equals the difference in totals repaid.`,
         explanation: [
@@ -756,6 +824,7 @@ export function loanTotalCostCase(seed: string): FinanceCase {
       given: { P: L.P, n: L.n, p1, p2 },
       value: c(diff),
       problem: finish(m, seed, r, {
+        walkthrough: loanTotals(L.P, L.n, p1, 0, [L.n, p2], true),
         prompt: `${who} borrows ${usd(c(L.P))} for ${count(L.n, "month")}. At ${a1}% interest the monthly payment is ${usd(c(p1))}. At ${a2}% interest it is ${usd(c(p2))}. How much more does ${who} repay in total with the ${a2}% loan?`,
         hint: `The loans last the same ${count(L.n, "month")}. The monthly payments differ by ${usd(c(p2 - p1))}; think about how many times that difference is paid.`,
         explanation: [
@@ -792,6 +861,16 @@ export function loanTotalCostCase(seed: string): FinanceCase {
       given: { P: L.P, n: L.n, F },
       value: c(L.p),
       problem: finish(m, seed, r, {
+        walkthrough: account("Recover a monthly payment", [
+          ["Borrowed", L.P, "Start with the amount borrowed."],
+          [
+            "Loan cost",
+            F,
+            "The loan cost is charged in addition to the amount borrowed.",
+          ],
+          ["Total", L.P + F, "Add both amounts."],
+          ["Payment", L.p, `Divide the total into ${L.n} equal payments.`],
+        ]),
         prompt: `${who} borrows ${usd(c(L.P))} to ${thing} and repays it in ${L.n} equal monthly payments. The finance charge is ${usd(c(F))}. How much is each monthly payment?`,
         hint: `Total repaid is the amount borrowed plus the ${usd(c(F))} finance charge. Equal payments split that total across ${count(L.n, "month")}.`,
         explanation: [
@@ -834,6 +913,7 @@ export function loanTotalCostCase(seed: string): FinanceCase {
     given: { P: L.P, years, p },
     value: c(total),
     problem: finish(m, seed, r, {
+      walkthrough: loanTotals(L.P, months, p, 0),
       prompt: `${who} borrows ${usd(c(L.P))} to ${thing} for ${years} years and pays ${usd(c(p))} each month. How much does ${who} repay in total?`,
       hint: `The payments are monthly but the loan length is given in years. Find the number of monthly payments in ${years} years first.`,
       explanation: [
@@ -895,6 +975,7 @@ export function loanCompareOptionsCase(seed: string): FinanceCase {
         given: { P, n1, p1, n2, p2 },
         value: c(diff),
         problem: finish(m, seed, r, {
+          walkthrough: loanTotals(P, n1, p1, 0, [n2, p2]),
           prompt: `${who} needs ${usd(c(P))}. Offer 1 is ${a1}% interest with ${n1} monthly payments of ${usd(c(p1))}. Offer 2 is ${a2}% interest with ${n2} monthly payments of ${usd(c(p2))}. Which offer costs less in total, and by how much?`,
           hint: `For each offer, multiply the monthly payment by the number of months to get the total paid. Both offers lend ${usd(c(P))}, so the lower total is the cheaper offer.`,
           explanation: [
@@ -944,6 +1025,7 @@ export function loanCompareOptionsCase(seed: string): FinanceCase {
         given: { P, n1, p1, n2, p2, fee },
         value: c(diff),
         problem: finish(m, seed, r, {
+          walkthrough: loanTotals(P, n1, p1, fee, [n2, p2]),
           prompt: `${who} needs ${usd(c(P))}. Offer 1 has no fee: ${n1} monthly payments of ${usd(c(p1))}. Offer 2 has ${article(usd(c(fee)))} ${usd(c(fee))} fee paid at the start, then ${n2} monthly payments of ${usd(c(p2))}. Counting the fee, which offer costs less overall, and by how much?`,
           hint: `Offer 2's cost is its fee plus ${n2} payments of ${usd(c(p2))}. Offer 1's cost is only its payments. Compare the two totals.`,
           explanation: [
@@ -1003,6 +1085,7 @@ export function loanCompareOptionsCase(seed: string): FinanceCase {
       given: { P, n1, p1, n2, p2 },
       value: lowPay * 10 + lowTot,
       problem: finish(m, seed, r, {
+        walkthrough: loanTotals(P, n1, p1, 0, [n2, p2]),
         prompt: `${who} compares two loans of ${usd(c(P))}. Offer 1 is ${n1} monthly payments of ${usd(c(p1))}. Offer 2 is ${n2} monthly payments of ${usd(c(p2))}. Which statement is true?`,
         hint: `Check the monthly payments first: ${usd(c(p1))} and ${usd(c(p2))}. Then multiply each payment by its number of months to get each total.`,
         explanation: [
@@ -1055,6 +1138,18 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
         given: { B, apr },
         value: i1,
         problem: finish(m, seed, r, {
+          walkthrough: account("One month of interest", [
+            [
+              "Balance",
+              amount(B),
+              "Use the amount owed at the start of the month.",
+            ],
+            [
+              "Interest",
+              amount(i1),
+              `Apply ${mr} to the balance. Round the charge to cents.`,
+            ],
+          ]),
           prompt: `${intro} The balance at the start of this month is ${usd(B)}. What is this month's interest, the finance charge?`,
           hint: `The monthly rate is ${mr}, which is ${apr / 12}/100 as a decimal. Multiply it by the starting balance of ${usd(B)}, then round to the nearest cent.`,
           explanation: [
@@ -1091,6 +1186,7 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
         given: { B, apr, p },
         value: B1,
         problem: finish(m, seed, r, {
+          walkthrough: repayments([[i1, p * 100 - i1, B1]]),
           prompt: `${intro} The balance at the start of the month is ${usd(B)}. There are no new purchases, and ${who} makes one payment of ${usd(p * 100)}. What is the balance at the end of the month?`,
           hint: `Interest is ${mr} of the starting balance ${usd(B)}. Add that interest to the balance, then subtract the ${usd(p * 100)} payment.`,
           explanation: [
@@ -1126,6 +1222,10 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
         given: { B, apr, p },
         value: B2,
         problem: finish(m, seed, r, {
+          walkthrough: repayments([
+            [i1, p * 100 - i1, B1],
+            [i2, p * 100 - i2, B2],
+          ]),
           prompt: `${intro} The balance at the start of month 1 is ${usd(B)}. ${who} makes no purchases and pays ${usd(p * 100)} at the end of each of two months. What is the balance after the second payment?`,
           hint: `Do month 1 first: interest on ${usd(B)}, add it, subtract the ${usd(p * 100)} payment. Month 2 starts with that new balance, so its interest is different.`,
           explanation: [
@@ -1153,6 +1253,7 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
         given: { B, apr, p },
         value: p * 100 - i1,
         problem: finish(m, seed, r, {
+          walkthrough: repayments([[i1, p * 100 - i1, B1]]),
           prompt: `${intro} The balance at the start of the month is ${usd(B)}, and ${who} pays ${usd(p * 100)}. The part of a payment that is not interest reduces the debt. How much of this payment reduces the debt?`,
           hint: `Find this month's interest on ${usd(B)} at ${mr}. The payment first covers the interest; what is left over lowers the debt.`,
           explanation: [
@@ -1191,6 +1292,11 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
         given: { B, apr, p },
         value: total,
         problem: finish(m, seed, r, {
+          walkthrough: repayments([
+            [i1, p * 100 - i1, B1],
+            [i2, p * 100 - i2, B2],
+            [i3, p * 100 - i3, B2 + i3 - p * 100],
+          ]),
           prompt: `${intro} The balance at the start of month 1 is ${usd(B)}. ${who} makes no purchases and pays ${usd(p * 100)} at the end of each month for three months. How much interest is charged in all three months?`,
           hint: `Each month's interest uses that month's starting balance. After month 1 the balance is ${usd(B)} plus interest minus ${usd(p * 100)}; use that for month 2, and so on.`,
           explanation: [
@@ -1225,6 +1331,19 @@ export function creditCardBalanceCase(seed: string): FinanceCase {
       given: { B, apr, minimum: mn, larger: q },
       value: (q - mn) * 100,
       problem: finish(m, seed, r, {
+        walkthrough: ledger(
+          "The effect of a larger payment in dollars",
+          "Payment",
+          ["Interest", "Owed"],
+          [
+            [String(mn), amount(i1), amount(B + i1 - mn * 100)],
+            [String(q), amount(i1), amount(B + i1 - q * 100)],
+          ],
+          [
+            "Both payments follow the same interest charge.",
+            "Subtract each payment. Every extra dollar paid reduces the amount owed by one dollar.",
+          ],
+        ),
         prompt: `${intro} The balance at the start of the month is ${usd(B)}. If ${who} pays the ${usd(mn * 100)} minimum, the balance at the end of the month is ${usd(B + i1 - mn * 100)}. How much lower is the end-of-month balance if ${who} pays ${usd(q * 100)} instead?`,
         hint: `Interest is charged on the starting balance ${usd(B)} before any payment, so it is the same under both payments. Compare what is subtracted in each case.`,
         explanation: [
@@ -1267,12 +1386,38 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
     const monthly = pick(r, [1, 1.25, 1.5, 1.75, 2, 2.25]);
     const apr = monthly * 12;
     const forward = r(0, 1) === 0;
+    const rates = account(
+      "The same rate over different units",
+      forward
+        ? [
+            [
+              "One month",
+              pctText(monthly),
+              "Start with the rate charged in a single month.",
+            ],
+            [
+              "APR",
+              pctText(apr),
+              "Multiply by the 12 months in a year to get the stated annual rate.",
+            ],
+          ]
+        : [
+            ["APR", pctText(apr), "Read the stated annual rate first."],
+            [
+              "One month",
+              pctText(monthly),
+              "Divide the annual rate by the 12 months in a year.",
+            ],
+          ],
+      "Rate",
+    );
     return {
       variant: forward ? "apr-from-monthly" : "monthly-from-apr",
       given: { monthlyQuarterPct: monthly * 4, apr },
       value: forward ? apr : monthly,
       problem: forward
         ? finish(m, seed, r, {
+            walkthrough: rates,
             prompt: `A credit card charges ${pctText(monthly)} of the balance each month. The APR, the annual percentage rate, is the monthly rate times 12 months. What is this card's APR?`,
             hint: `The rate ${pctText(monthly)} is for one month. A year has 12 months, so multiply the monthly rate by 12.`,
             explanation: [
@@ -1300,6 +1445,7 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
             ],
           })
         : finish(m, seed, r, {
+            walkthrough: rates,
             prompt: `A credit card has an APR, annual percentage rate, of ${pctText(apr)}. The monthly rate is the APR divided by 12 months. What monthly rate does the card charge on its balance?`,
             hint: `The APR ${pctText(apr)} covers a whole year of 12 months. Divide it by 12 to get one month's rate.`,
             explanation: [
@@ -1340,6 +1486,19 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
         given: { B, apr, minimum: min },
         value: i,
         problem: finish(m, seed, r, {
+          walkthrough: ledger(
+            "Unpaid balances in dollars",
+            "Payment",
+            ["Unpaid", "Interest"],
+            [
+              ["Full", 0, 0],
+              ["Minimum", amount(unpaid), amount(i)],
+            ],
+            [
+              "Subtract each payment from the statement balance.",
+              `Only the unpaid part incurs interest at ${mr}.`,
+            ],
+          ),
           prompt: `${who}'s statement balance is ${usd(B)} on a card with ${article(apr)} ${apr}% APR, so the monthly rate is ${mr}. Paying the full balance by the due date costs no interest. If ${who} instead pays only the ${usd(min * 100)} minimum, interest for the month is charged on the unpaid part of the balance, rounded to the nearest cent. How much more interest does ${who} pay by paying only the minimum than by paying in full?`,
           hint: `Paying in full costs 0 interest, so the extra interest is the whole interest charge. The unpaid part is ${usd(B)} minus the ${usd(min * 100)} payment; take ${mr} of that.`,
           explanation: [
@@ -1384,6 +1543,20 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
         given: { B, apr1: apr, apr2 },
         value: diff,
         problem: finish(m, seed, r, {
+          walkthrough: ledger(
+            "One month on the same balance",
+            "Card",
+            ["APR", "Monthly", "Interest"],
+            [
+              ["X", pctText(apr), mr, amount(i1)],
+              ["Y", pctText(apr2), pctText(apr2 / 12), amount(i2)],
+            ],
+            [
+              "Compare the yearly rates.",
+              "Divide each rate by 12.",
+              `Apply the monthly rates to ${usd(B)}. Compare the charges in dollars.`,
+            ],
+          ),
           prompt: `${who} carries a balance of ${usd(B)} for one month. Card X has ${article(apr)} ${apr}% APR and Card Y has ${article(apr2)} ${apr2}% APR. Each card's monthly rate is its APR ÷ 12, and each month's interest is rounded to the nearest cent. How much less interest does Card X charge for the month?`,
           hint: `Find each card's monthly rate by dividing its APR by 12. Take that percent of ${usd(B)} for each card, round each to the cent, then subtract.`,
           explanation: [
@@ -1420,6 +1593,20 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
         given: { item, apr },
         value: i,
         problem: finish(m, seed, r, {
+          walkthrough: ledger(
+            "A purchase in dollars",
+            "Card",
+            ["Price", "Interest", "Cost"],
+            [
+              ["Debit", item, 0, item],
+              ["Credit", item, amount(i), amount(itemC + i)],
+            ],
+            [
+              "Both purchases have the same price.",
+              "Only the unpaid credit purchase incurs interest here.",
+              "Add the charge to the price. Compare the two costs.",
+            ],
+          ),
           prompt: `${who} buys an item for ${usd(itemC)}. A debit card takes the price from checking right away and charges no interest. A credit card on which ${who} pays nothing until after the due date adds one month of interest on the price at an APR of ${apr}% (monthly rate ${mr}), rounded to the nearest cent. How much more does the item cost on credit after one month of interest than on debit?`,
           hint: `On debit the item costs ${usd(itemC)}. On credit it costs the same price plus interest. Find one month's interest: ${mr} of ${usd(itemC)}.`,
           explanation: [
@@ -1458,6 +1645,22 @@ export function creditCostConceptsCase(seed: string): FinanceCase {
       given: { B, apr, purchases, fee, pay },
       value: nb,
       problem: finish(m, seed, r, {
+        walkthrough: account("A monthly statement", [
+          ["Opening", amount(B), "Start with the previous balance."],
+          [
+            "Interest",
+            "+" + amount(i),
+            `The monthly rate is ${mr}. Apply it to the opening balance.`,
+          ],
+          ["Purchases", "+" + purchases, "Add new spending."],
+          ["Late fee", "+" + fee, "Add the fee once."],
+          ["Payment", "−" + pay, "A payment reduces the amount owed."],
+          [
+            "Closing",
+            amount(nb),
+            "Combine the opening balance and all four changes.",
+          ],
+        ]),
         prompt: `${who}'s card statement starts at ${usd(B)}. The APR is ${apr}% (monthly rate ${mr}). During the month, interest is charged on the starting balance, rounded to the nearest cent. ${who} also buys ${usd(purchases * 100)} of items, is charged ${article(usd(fee * 100))} ${usd(fee * 100)} late fee, and makes ${article(usd(pay * 100))} ${usd(pay * 100)} payment. What is the new balance?`,
         hint: `Start from ${usd(B)}. Add the month's interest (${mr} of ${usd(B)}), the purchases and the late fee, then subtract the payment.`,
         explanation: [
@@ -1501,6 +1704,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
       given: { S, d, n },
       value: c(total),
       problem: finish(m, seed, r, {
+        walkthrough: savingPlan(S, d, n),
         prompt: `${who} starts a savings plan with ${usd(c(S))} and deposits ${usd(c(d))} at the end of each month. No interest is counted. How much is in the account after ${n} monthly deposits?`,
         hint: `The ${usd(c(S))} start is added once. The ${usd(c(d))} deposit happens ${n} times; multiply to find the total deposited.`,
         explanation: [
@@ -1528,6 +1732,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
       given: { S, d, G },
       value: need,
       problem: finish(m, seed, r, {
+        walkthrough: savingPlan(S, d, need, G),
         prompt: `${who} has ${usd(c(S))} and wants ${usd(c(G))} for a trip. ${who} will deposit ${usd(c(d))} at the end of each month and counts no interest. In how many months will the balance first be at least ${usd(c(G))}? Count whole months.`,
         hint: `${who} still needs ${usd(c(G))} − ${usd(c(S))}. Find how many ${usd(c(d))} deposits are needed to reach at least that, and remember deposits happen in whole months.`,
         explanation: [
@@ -1566,6 +1771,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
       given: { S, G, n },
       value: c(d),
       problem: finish(m, seed, r, {
+        walkthrough: savingPlan(S, d, n, G),
         prompt: `${who} has ${usd(c(S))} and wants exactly ${usd(c(G))} in ${count(n, "month")}, with no interest counted. ${who} will make ${n} equal monthly deposits. How much should each deposit be?`,
         hint: `Subtract the ${usd(c(S))} already saved from the ${usd(c(G))} goal, then share what is left equally among ${n} deposits.`,
         explanation: [
@@ -1608,6 +1814,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
         given: { SA, dA, SB, dB },
         value: k,
         problem: finish(m, seed, r, {
+          walkthrough: planPair(SA, dA, SB, dB, k),
           prompt: `Plan A starts with ${usd(c(SA))} and adds ${usd(c(dA))} each month. Plan B starts with ${usd(c(SB))} and adds ${usd(c(dB))} each month. After how many monthly deposits do the two plans hold the same amount?`,
           hint: `Plan B starts ahead by ${usd(c(SB - SA))}, but Plan A gains ${usd(c(dA - dB))} more each month. Find how many months it takes Plan A to close the gap.`,
           explanation: [
@@ -1658,6 +1865,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
         given: { SA, dA, SB, dB, n },
         value: c(diff),
         problem: finish(m, seed, r, {
+          walkthrough: planPair(SA, dA, SB, dB, n),
           prompt: `Plan A starts with ${usd(c(SA))} and adds ${usd(c(dA))} each month. Plan B starts with ${usd(c(SB))} and adds ${usd(c(dB))} each month. After ${n} monthly deposits, which plan holds more, and by how much?`,
           hint: `Compute each plan's balance as the starting amount plus ${n} deposits, then compare. Plan A deposits ${usd(c(dA))} and Plan B deposits ${usd(c(dB))}.`,
           explanation: [
@@ -1700,6 +1908,7 @@ export function savingsPlanGrowthCase(seed: string): FinanceCase {
     given: { S, d, month },
     value: c(ans),
     problem: finish(m, seed, r, {
+      walkthrough: savingPlan(S, d, month, undefined, true),
       prompt: `${who} saves the same amount every month. The table shows the balance in dollars at the end of months 1, 2 and 3. If the pattern continues, what is the balance at the end of month ${month}?\n$\\begin{array}{c|ccc}\\text{Month}&1&2&3\\\\\\hline\\text{Balance}&${[1, 2, 3].map((k) => cell(c(S + d * k), false)).join("&")}\\end{array}$`,
       hint: `Subtract neighbouring balances to find how much is added each month. Then count how many more months are needed after month 3, or work back to the starting amount.`,
       explanation: [
@@ -1762,6 +1971,20 @@ export function interestTableTypeCase(seed: string): FinanceCase {
         given: { P, pct },
         value: S10,
         problem: finish(m, seed, r, {
+          walkthrough: ledger(
+            "Interest earned each year in dollars",
+            "Year",
+            [simpName, compName],
+            [1, 2, 3].map((y) => [
+              String(y),
+              amount(I),
+              amount(C[y]! - C[y - 1]!),
+            ]),
+            [
+              `Subtract consecutive balances. ${simpName} adds the same amount every year, so its interest is simple.`,
+              `${compName} earns interest on a growing balance. Use ten equal increases for the ten-year balance of ${simpName}.`,
+            ],
+          ),
           prompt: `Both accounts started with ${usd(Pc)} and earn the same yearly rate; nothing is added or withdrawn. One account pays simple interest and one pays compound interest. The table shows year-end balances in dollars. Which account pays simple interest, and what will it hold after 10 years?\n${table}`,
           hint: `Find each account's increase from one year to the next. The simple-interest account's increase never changes. Once you know that amount, count how many years of it to add to the starting ${usd(Pc)}.`,
           explanation: [
@@ -1797,6 +2020,20 @@ export function interestTableTypeCase(seed: string): FinanceCase {
       given: { P, pct },
       value: int3,
       problem: finish(m, seed, r, {
+        walkthrough: ledger(
+          "Interest earned each year in dollars",
+          "Year",
+          [simpName, compName],
+          [1, 2, 3].map((y) => [
+            String(y),
+            amount(I),
+            amount(C[y]! - C[y - 1]!),
+          ]),
+          [
+            `Subtract consecutive balances. ${simpName} adds the same amount every year, so its interest is simple.`,
+            `${compName} earns interest on a growing balance. Its third entry is the difference between the year 3 and year 2 balances.`,
+          ],
+        ),
         prompt: `Both accounts started with ${usd(Pc)} and earn the same yearly rate; nothing is added or withdrawn. One account pays simple interest and one pays compound interest. The table shows year-end balances in dollars. How much interest does the compound-interest account earn during year 3?\n${table}`,
         hint: `First decide which account is compound: its yearly increases are not all equal. Then subtract its year 2 balance from its year 3 balance. The starting ${usd(Pc)} is not interest.`,
         explanation: [

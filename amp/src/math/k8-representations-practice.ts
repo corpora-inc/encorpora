@@ -1,3 +1,5 @@
+import { bars, ledger } from "./discrete-visual";
+import { account, amount } from "./money-scenes";
 import { count, hasHave, plural } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, pick, seeded, shuffle } from "./algebra-one-kit";
@@ -101,7 +103,7 @@ export const k8RepresentationTemplates: readonly TemplateMetadata[] = [
 
 // ------------------------------------------------------------------ helpers
 type Wrong = [label: string, feedback: string];
-type Built = Case & { model: Record<string, unknown> };
+type Built = Case & { model: Record<string, unknown>; walkthrough?: Scene };
 const M = (t: string | number) => `$${t}$`;
 /** Four options: the correct one and the first three distinct wrong ones. */
 function options(correct: string, wrong: Wrong[]): Choice[] {
@@ -1323,6 +1325,34 @@ function pct(n: number, d: number): string {
   const rem = p - whole * q;
   return M(`${whole > 0 ? whole : ""}\\frac{${rem}}{${q}}\\%`);
 }
+/** One length scale, with the original amount as the 100% reference. */
+function percentChange(
+  original: number,
+  rate: number,
+  change: "Tax" | "Tip" | "Markup" | "Discount",
+  findRate = false,
+) {
+  const subtract = change === "Discount";
+  const delta = original * rate;
+  const end = original * 100 + (subtract ? -delta : delta);
+  return bars(
+    "Percent of the original amount",
+    [
+      ["Original", 100],
+      [change, rate],
+      ["Final", subtract ? 100 - rate : 100 + rate],
+    ],
+    [
+      `The original ${original} dollars represent 100%.`,
+      findRate
+        ? `The price fell by ${amount(delta)} dollars. Divide by the original price and multiply by 100 to find the ${rate}% discount.`
+        : `Use ${rate}% of the original ${original} dollars. The ${change.toLowerCase()} is ${amount(delta)} dollars.`,
+      `${subtract ? "Subtract" : "Add"} the ${change.toLowerCase()}. The final amount is ${amount(end)} dollars, or ${subtract ? 100 - rate : 100 + rate}% of the original.`,
+    ],
+    100,
+  );
+}
+
 function percentApplications(r: Random): Built {
   const variant = pick(r, [
     "tax-total",
@@ -1343,6 +1373,7 @@ function percentApplications(r: Random): Built {
         rate = r(4, 9);
       const total = price * 100 + price * rate;
       return {
+        walkthrough: percentChange(price, rate, "Tax"),
         prompt: `A jacket costs ${word(price)} before tax. The sales tax is ${rate}% of the price. What is the total cost, including tax?`,
         choices: options(usd(total), [
           [usd(price * rate), "That is only the tax. Add it to the price."],
@@ -1375,6 +1406,7 @@ function percentApplications(r: Random): Built {
         rate = pick(r, [15, 18, 20, 25]);
       const total = bill * 100 + bill * rate;
       return {
+        walkthrough: percentChange(bill, rate, "Tip"),
         prompt: `A dinner bill is ${word(bill)}. You leave a tip of ${rate}% of the bill. How much do you pay in all, with the tip?`,
         choices: options(usd(total), [
           [
@@ -1412,6 +1444,15 @@ function percentApplications(r: Random): Built {
       const comm = sales * rate;
       const total = base * 100 + comm;
       return {
+        walkthrough: account("Components of pay", [
+          ["Base", base, "This amount is paid regardless of sales."],
+          [
+            "Commission",
+            amount(comm),
+            `Use ${rate}% of sales of ${sales} dollars to find the extra pay.`,
+          ],
+          ["Total", amount(total), "Combine base pay and commission."],
+        ]),
         prompt: `A salesperson earns a base pay of ${word(base)} plus a commission of ${rate}% of the sales. This week the sales were ${word(sales)}. What is the total pay?`,
         choices: options(usd(total), [
           [usd(comm), "That is only the commission. Add the base pay."],
@@ -1441,6 +1482,7 @@ function percentApplications(r: Random): Built {
         rate = pick(r, [20, 25, 30, 40, 50, 60, 75]);
       const price = cost * 100 + cost * rate;
       return {
+        walkthrough: percentChange(cost, rate, "Markup"),
         prompt: `A store buys a lamp for ${word(cost)} and marks up the price by ${rate}% of the cost. What is the selling price?`,
         choices: options(usd(price), [
           [
@@ -1473,6 +1515,7 @@ function percentApplications(r: Random): Built {
         rate = pick(r, [10, 15, 20, 25, 30, 35, 40]);
       const sale = orig * 100 - orig * rate;
       return {
+        walkthrough: percentChange(orig, rate, "Discount"),
         prompt: `A bike costs ${word(orig)}. It is on sale for ${rate}% off. What is the sale price?`,
         choices: options(usd(sale), [
           [
@@ -1506,6 +1549,7 @@ function percentApplications(r: Random): Built {
       const off = (orig * rate) / 100,
         sale = orig - off;
       return {
+        walkthrough: percentChange(orig, rate, "Discount", true),
         prompt: `A coat was ${word(orig)}. It is now ${word(sale)}. What percent of the original price was taken off?`,
         choices: options(pct(rate, 1), [
           [
@@ -1545,6 +1589,20 @@ function percentApplications(r: Random): Built {
       const balance = variant === "interest-balance";
       const answer = balance ? p + i : i;
       return {
+        walkthrough: ledger(
+          "Simple interest in dollars",
+          "Year",
+          ["Interest", "Balance"],
+          [0, 1, t].map((y) => [
+            String(y),
+            (p * rate * y) / 100,
+            p + (p * rate * y) / 100,
+          ]),
+          [
+            `Each year adds ${(p * rate) / 100} dollars of interest. Divide this yearly gain by the original ${p} dollars to get ${rate}%.`,
+            "The balance includes the original deposit and all interest earned so far.",
+          ],
+        ),
         prompt: `You put ${word(p)} in an account that pays simple interest of ${rate}% per year on the amount you put in. You leave it for ${t} years. ${balance ? "How much is in the account then, with the interest?" : "How much interest do you earn in all?"}`,
         choices: options(word(answer), [
           [
@@ -1592,6 +1650,20 @@ function percentApplications(r: Random): Built {
         t = r(2, 5);
       const i = (p * rate * t) / 100;
       return {
+        walkthrough: ledger(
+          "Simple interest in dollars",
+          "Year",
+          ["Interest", "Balance"],
+          [0, 1, t].map((y) => [
+            String(y),
+            (p * rate * y) / 100,
+            p + (p * rate * y) / 100,
+          ]),
+          [
+            `Each year adds ${(p * rate) / 100} dollars of interest. Divide this yearly gain by the original ${p} dollars to get ${rate}%.`,
+            "The balance includes the original deposit and all interest earned so far.",
+          ],
+        ),
         prompt: `You put ${word(p)} in an account with simple interest. After ${t} years you have earned ${word(i)} in interest. What is the yearly interest rate?`,
         choices: options(pct(rate, 1), [
           [
@@ -1649,6 +1721,20 @@ function percentApplications(r: Random): Built {
           "Percent error uses the size of the difference, so it is not negative.",
         ]);
       return {
+        walkthrough: ledger(
+          "The size of the measurement error",
+          "Quantity",
+          ["Amount", "Percent"],
+          [
+            ["True", actual, "100%"],
+            ["Measured", measured, 100 + (high ? e : -e) + "%"],
+            ["Error", d, e + "%"],
+          ],
+          [
+            `The amounts are in ${g}s. Subtract the smaller reading from the larger to find the error size.`,
+            "Use the true amount as 100%. Divide the error size by the true amount and convert to a percent.",
+          ],
+        ),
         prompt: `A scale shows ${count(measured, g)} for an object whose true amount is ${count(actual, g)}. What is the percent error, the size of the error as a percent of the true amount?`,
         choices: options(pct(e, 1), wrong),
         explanation: [
@@ -1912,7 +1998,13 @@ function representSampleSpace(r: Random): Built {
     `A list, a table, and a tree can show the same ${total} pairs.`,
     `The other descriptions have ${wrongs.map((item) => item.count).join(", ")} outcomes.`,
   ];
-  tooLong([prompt, hint, correct, ...explanation, ...wrongs.map((w) => w.label)]);
+  tooLong([
+    prompt,
+    hint,
+    correct,
+    ...explanation,
+    ...wrongs.map((w) => w.label),
+  ]);
   return {
     prompt,
     choices: options(
@@ -2006,8 +2098,7 @@ function eventOutcomes(r: Random): Built {
   if (event.phrase === "tails or a 6")
     add(fav.filter(([x, y]) => !(x === "T" && y === "6")));
   if (event.phrase === "doubles") add([["6", "6"]]);
-  if (event.phrase.startsWith("a sum"))
-    add(fav.filter(([x, y]) => x! <= y!));
+  if (event.phrase.startsWith("a sum")) add(fav.filter(([x, y]) => x! <= y!));
   if (fav.length > 2) add(fav.slice(0, -1));
   if (wrongKeys.length < 3) throw new Error("Need three retries");
   const chosen = wrongKeys.slice(0, 3);
@@ -2053,7 +2144,8 @@ function designAndRun(r: Random): Built {
       for (let i = 0; i < 8; i++) {
         const digit = r(0, 9);
         digits.push(digit);
-        if (digit < width) return { text: digits.join(""), length: digits.length };
+        if (digit < width)
+          return { text: digits.join(""), length: digits.length };
       }
       return { text: `${digits.join("")}cap`, length: 8 };
     });
@@ -2083,7 +2175,10 @@ function designAndRun(r: Random): Built {
     return {
       prompt,
       choices: options(correct, [
-        [extra, `That rule uses ${width + 1} digits, which is not ${percent}%.`],
+        [
+          extra,
+          `That rule uses ${width + 1} digits, which is not ${percent}%.`,
+        ],
         [shifted, "That rule does not give each of 0 through 9 an equal role."],
         [single, `${percent}% is not the single digit ${width}.`],
       ]),
@@ -2096,7 +2191,10 @@ function designAndRun(r: Random): Built {
   if (bank === "girls") {
     const rows = Array.from({ length: trials }, () => {
       const digits = [r(0, 9), r(0, 9), r(0, 9)];
-      return { text: digits.join(""), girls: digits.filter((d) => d % 2 === 0).length };
+      return {
+        text: digits.join(""),
+        girls: digits.filter((d) => d % 2 === 0).length,
+      };
     });
     const hits = rows.filter((row) => row.girls === 3).length;
     if (hits === 0 || hits === trials) throw new Error("Need three retries");
@@ -2106,12 +2204,18 @@ function designAndRun(r: Random): Built {
     const lowHits = rows.filter((row) =>
       [...row.text].every((d) => Number(d) <= 4),
     ).length;
-    const zeroHits = rows.filter((row) => [...row.text].every((d) => d === "0")).length;
-    const rule = (text: string, k: number) => `${text} The estimate is ${k}/${trials}.`;
+    const zeroHits = rows.filter((row) =>
+      [...row.text].every((d) => d === "0"),
+    ).length;
+    const rule = (text: string, k: number) =>
+      `${text} The estimate is ${k}/${trials}.`;
     const correct = rule("Even digits stand for a girl.", hits);
     const wrongs: Wrong[] = [
       [
-        rule("Odd digits stand for a girl.", oddHits === hits ? alt(hits, 1) : oddHits),
+        rule(
+          "Odd digits stand for a girl.",
+          oddHits === hits ? alt(hits, 1) : oddHits,
+        ),
         "Odd digits are the other result, not girls.",
       ],
       [
@@ -2122,7 +2226,10 @@ function designAndRun(r: Random): Built {
         "Those five digits are not the even digits.",
       ],
       [
-        rule("Only digit 0 stands for a girl.", zeroHits === hits ? alt(hits, 3) : zeroHits),
+        rule(
+          "Only digit 0 stands for a girl.",
+          zeroHits === hits ? alt(hits, 3) : zeroHits,
+        ),
         "A fair girl-or-boy split uses five even digits, not only 0.",
       ],
     ];
@@ -2133,7 +2240,13 @@ function designAndRun(r: Random): Built {
       `${hits} of the ${trials} trials are three even digits.`,
       `The estimate is ${hits}/${trials}.`,
     ];
-    tooLong([prompt, hint, correct, ...wrongs.map((w) => w[0]), ...explanation]);
+    tooLong([
+      prompt,
+      hint,
+      correct,
+      ...wrongs.map((w) => w[0]),
+      ...explanation,
+    ]);
     return {
       prompt,
       choices: options(correct, wrongs),
@@ -2166,9 +2279,12 @@ function designAndRun(r: Random): Built {
         if (kept.length === 2) break;
         if (keep(digit)) kept.push(digit);
       }
-      return kept.length === 2 && (six ? kept.includes(6) : kept.some((d) => d >= 6));
+      return (
+        kept.length === 2 && (six ? kept.includes(6) : kept.some((d) => d >= 6))
+      );
     }).length;
-  const rule = (text: string, k: number) => `${text} The estimate is ${k}/${trials}.`;
+  const rule = (text: string, k: number) =>
+    `${text} The estimate is ${k}/${trials}.`;
   const correct = rule(
     "Digits 1, 2, 3, 4, 5, 6 are rolls, and 0, 7, 8, 9 are skipped.",
     hits,
@@ -2178,15 +2294,24 @@ function designAndRun(r: Random): Built {
   const skipSix = decoded((d) => d >= 1 && d <= 5, false);
   const wrongs: Wrong[] = [
     [
-      rule("Every digit is a roll, and a 6 counts.", every === hits ? alt(hits, 1) : every),
+      rule(
+        "Every digit is a roll, and a 6 counts.",
+        every === hits ? alt(hits, 1) : every,
+      ),
       "Digits 0, 7, 8, and 9 are not faces of a cube.",
     ],
     [
-      rule("Digits 0, 1, 2, 3, 4, 5 are rolls.", low === hits ? alt(hits, 2) : low),
+      rule(
+        "Digits 0, 1, 2, 3, 4, 5 are rolls.",
+        low === hits ? alt(hits, 2) : low,
+      ),
       "A cube has faces 1 through 6, not 0 through 5.",
     ],
     [
-      rule("A 6 is skipped and does not count.", skipSix === hits ? alt(hits, 3) : skipSix),
+      rule(
+        "A 6 is skipped and does not count.",
+        skipSix === hits ? alt(hits, 3) : skipSix,
+      ),
       "A 6 is a face, so it has to count.",
     ],
   ];
@@ -2458,8 +2583,9 @@ export function k8RepresentationCase(id: string, seed: string) {
     id === "compound-event-simulation"
       ? compoundEventSimulation(r, task!)
       : builders[id]!(r);
-  const { model, ...c } = built;
+  const { model, walkthrough, ...c } = built;
   const { problem, tags } = assemble(meta, seed, c, r, labels[id]!);
+  if (walkthrough) problem.walkthrough = walkthrough;
   if (id !== "compound-event-simulation" || task == null)
     return { problem, tags, model };
   const gated = versionGatedAxes().some((axis) => axis.id === "task");

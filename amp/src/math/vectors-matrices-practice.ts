@@ -1,3 +1,4 @@
+import { displacement } from "./trig-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { assemble, random, shuffle } from "./distribution-practice";
 import type { Draft, Random } from "./distribution-practice";
@@ -182,6 +183,7 @@ function finish(
     correct: string;
     alts: Alt[];
     figure?: Draft["figure"];
+    walkthrough?: Draft["walkthrough"];
   },
 ): GeneratedProblem {
   const seen = new Set([draft.correct]);
@@ -196,6 +198,7 @@ function finish(
     );
   return assemble(meta, seed, r, {
     prompt: draft.prompt,
+    walkthrough: draft.walkthrough,
     ...(draft.figure ? { figure: draft.figure } : {}),
     answer: "",
     hint: draft.hint,
@@ -259,6 +262,7 @@ function vectorComponentsOnce(seed: string, attempt: number) {
     if (dx === 0 && dy === 0) dx = nz(r, 5);
     const [x2, y2] = [x1 + dx, y1 + dy];
     return finishV({
+      walkthrough: displacement(x1, y1, dx, dy),
       prompt: `Vector $\\overrightarrow{AB}$ starts at the initial point $A(${x1}, ${y1})$ and ends at the terminal point $B(${x2}, ${y2})$. What are its components?`,
       hint: `The components are how far the vector moves right or left and up or down. Subtract the coordinates of $A(${x1}, ${y1})$ from those of $B(${x2}, ${y2})$ in the order terminal minus initial.`,
       explanation: [
@@ -313,6 +317,7 @@ function vectorComponentsOnce(seed: string, attempt: number) {
     b *= r(0, 1) ? 1 : -1;
     const sq = a * a + b * b;
     return finishV({
+      walkthrough: displacement(0, 0, a, b),
       prompt: `Find the magnitude of $\\mathbf{v}=${vec(a, b)}$. Give the exact value in simplest radical form if it is not a whole number.`,
       hint: `The magnitude is the length of the arrow, the hypotenuse of a right triangle with legs $|${a}|$ and $|${b}|$. Square each component and add before taking the root.`,
       explanation: [
@@ -355,6 +360,7 @@ function vectorComponentsOnce(seed: string, attempt: number) {
     const expr = `${kt}\\mathbf{u}${minus ? "-" : "+"}\\mathbf{v}`;
     const ans: [number, number] = [k * a + s * c, k * b + s * d];
     return finishV({
+      walkthrough: displacement(0, 0, ans[0], ans[1]),
       prompt: `Let $\\mathbf{u}=${vec(a, b)}$ and $\\mathbf{v}=${vec(c, d)}$. Find $${expr}$.`,
       hint: `Work one component at a time. Multiply $\\mathbf{u}=${vec(a, b)}$ by ${k} first if there is a scalar, then ${minus ? "subtract" : "add"} the matching components of $\\mathbf{v}=${vec(c, d)}$.`,
       explanation: [
@@ -526,6 +532,7 @@ function vectorComponentsOnce(seed: string, attempt: number) {
   const result = fmul(fr(Math.abs(k.n), k.d), fr(length));
   const kv = [fmul(k, fr(a)), fmul(k, fr(b))];
   return finishV({
+    walkthrough: displacement(0, 0, (k.n * a) / k.d, (k.n * b) / k.d),
     prompt: `Let $\\mathbf{v}=${vec(a, b)}$. What is the magnitude $|${tex(k)}\\mathbf{v}|$?`,
     hint: `Multiplying by ${tex(k)} stretches or flips the arrow but never makes a length negative. First find $|\\mathbf{v}|$ for $\\mathbf{v}=${vec(a, b)}$.`,
     explanation: [
