@@ -193,6 +193,14 @@ export function RecordObjectives({
           {earned === 1 ? "1 skill earned" : `${number(earned)} skills earned`}
         </p>
       )}
+      {/* A teacher's list is the latest; its count is all of them. */}
+      {record.gained !== undefined &&
+        record.gained > record.objectives.length && (
+          <p className={styles.quietLine}>
+            The latest {number(record.objectives.length)} of{" "}
+            {number(record.gained)} this year
+          </p>
+        )}
       <ObjectiveList record={record} openSkills={openSkills} />
     </>
   );

@@ -1170,6 +1170,15 @@ button:disabled {
 }
 
 @media (max-width: 359px) {
+  .who {
+    font-size: 15px;
+  }
+  .chip {
+    font-size: 12px;
+  }
+  .bubble-top {
+    gap: 6px;
+  }
   .looks .tabs {
     gap: 3px;
   }
