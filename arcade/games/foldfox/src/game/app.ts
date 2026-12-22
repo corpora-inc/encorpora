@@ -40,7 +40,7 @@ const CRUMPLE = 0.95
 const MOMENT = 1.25
 
 /** The longest Run waits for the save. */
-const PATIENCE_MS = 1800
+const PATIENCE_MS = 4000
 const PILOT: Care = CHILDREN.middling
 const FORM_NAMES: Record<Form, string> = { plane: "Paper plane", boat: "Paper boat", hopper: "Hopper" }
 
@@ -819,7 +819,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       chip?.style.setProperty("--t", String(Math.min(1, left / total).toFixed(2)))
       chip?.classList.toggle("ending", left < 2)
     }
-    if (!bestShown && seam.save.best > 0 && score > seam.save.best && seam.save.runs > 0) {
+    if (!bestShown && seam.beats(score)) {
       bestShown = true
       toast("New best!", "crown")
     }
@@ -1162,13 +1162,15 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   showTitle()
 
   void (async () => {
-    // A host that never answers does not keep a child waiting for ever.
-    const changed = await Promise.race([seam.load(), new Promise<boolean>((resolve) => setTimeout(() => resolve(seam.giveUp()), PATIENCE_MS))])
-    if (changed && screen === "title") {
-      // The title runs in the land the child's next run begins in.
+    // Whenever the save comes, a title still up is drawn from it, in the land the next run begins in.
+    const loading = seam.load().then((changed) => {
+      if (!changed || screen !== "title") return
       attract = false
       showTitle()
-    }
+    })
+    // A host that never answers does not keep a child waiting for ever.
+    await Promise.race([loading, new Promise<void>((resolve) => setTimeout(resolve, PATIENCE_MS))])
+    seam.giveUp()
     if (eager && screen === "title") startRun()
   })().catch((error: unknown) => console.error("[foldfox] could not load the save", error))
 

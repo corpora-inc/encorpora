@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { bankMission, checkLive, endRun, MAX_RANK, type Mission, multiplierOf, newMission, PER_RANK, type Reach, shownAfterRun, tire } from "../missions.ts"
-import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData } from "../save.ts"
+import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData, welcomeSave } from "../save.ts"
 import type { Move } from "../sim/physics.ts"
 import type { Form } from "../sim/track.ts"
 import type { World } from "../sim/world.ts"
@@ -28,7 +28,10 @@ export type Offer = "revive" | "chest"
 /** Runs between offers of a gift. */
 export const GIFT_EVERY = 3
 
-/** Waits between tries to keep a purchase, growing to the last. */
+/** Tries again for an ordinary change the host did not keep. */
+const KEEP_TRIES = 4
+
+/** Waits between tries to keep a change, growing to the last. */
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 export type ShopItem = {
@@ -109,6 +112,10 @@ export class Seam {
   // The store.
   private revision = 0
   private loaded = false
+  /** The child's own save has been read here once: from then on two saves are two devices. */
+  private met = false
+  /** What the child had is known: only then can anything be called new, or best. */
+  private known = false
   /** The host took too long: play began without the save. */
   private waited = false
   private readonly loading: Promise<void>
@@ -150,16 +157,19 @@ export class Seam {
   async load(): Promise<boolean> {
     let changed = false
     try {
-      if (!this.arcade.saves.available) return false
+      if (!this.arcade.saves.available) {
+        this.known = true
+        return false
+      }
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[foldfox] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(readSave(loaded.save.data), this.save)
+        this.meet(readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         // A run left without an ending may have finished a mission: it counts now.
         this.settleMissions()
         changed = true
-      }
+      } else this.known = true
     } catch (error) {
       console.error("[foldfox] the save could not be loaded", error)
     } finally {
@@ -167,6 +177,24 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /** A save from the host: the child's own, the first time; another device's, after. */
+  private meet(theirs: SaveData): void {
+    if (this.met) {
+      this.save = mergeSaves(this.save, theirs)
+      return
+    }
+    this.met = true
+    this.known = true
+    if (this.roundOpen) {
+      // The run under way began from nothing: it is judged against what the child really had.
+      const { rank, stars, total, folds, pals } = theirs
+      const p = { rank, stars, total, folds, pals }
+      this.atStart = { progress: p, best: theirs.best, got: new Set([...theirs.got, ...ALL_PIECES.filter((x) => earned(x.earn, p)).map(keyOf)]) }
+      this.runCompleted = []
+    }
+    this.save = welcomeSave(theirs, this.save)
   }
 
   /** Store what we hold, after the load. Changes made meanwhile are stored after. */
@@ -197,8 +225,8 @@ export class Seam {
         tries = 0
         continue
       }
-      // An ordinary change waits for the next; a purchase is tried until kept.
-      if (this.unkept.size === 0) return
+      // A purchase is tried until kept; anything else a few times, and then with the next change.
+      if (this.unkept.size === 0 && tries >= KEEP_TRIES) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -213,6 +241,9 @@ export class Seam {
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
+          // The host had nothing newer: what we hold is all there is.
+          this.met = true
+          this.known = true
           return data
         }
         if (result.code !== "stale") {
@@ -220,7 +251,7 @@ export class Seam {
           return null
         }
         // Another device saved first: keep the better of each and store over it.
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.meet(readSave(result.save.data))
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[foldfox] the save was not kept (stale three times)")
@@ -232,9 +263,14 @@ export class Seam {
   }
 
   /** Play on without waiting longer. The save still merges when it comes, and nothing is stored before it. */
-  giveUp(): boolean {
+  giveUp(): void {
     this.waited = true
-    return false
+  }
+
+  /** Whether a score in the run under way beats the best before it. */
+  beats(score: number): boolean {
+    const best = this.atStart?.best ?? this.save.best
+    return this.known && this.save.runs > 0 && best > 0 && score > best
   }
 
   /** The save has come back, or there is none to come. */
@@ -377,7 +413,8 @@ export class Seam {
     const score = world.score
     const distance = Math.floor(world.distance)
     const previous = this.atStart?.best ?? s.best
-    const best = score > previous && s.runs > 0
+    const { known } = this
+    const best = known && score > previous && s.runs > 0
     this.bank(world)
     s.runs += 1
     s.planes += world.counts.planes
@@ -394,9 +431,9 @@ export class Seam {
     this.settleMissions(s.missions.filter((m) => tire(m)))
     this.keepEarned()
     const after = this.progress()
-    const unlocked = ALL_PIECES.filter((p) => p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(this.atStart?.got.has(keyOf(p)) ?? false) && !(p.sku && this.owned().has(p.sku)))
-    const newForm = formsAt(after.folds).find((f) => !formsBefore.includes(f)) ?? null
-    const newLand = landsAt(after.total).find((l) => !landsBefore.includes(l)) ?? null
+    const unlocked = ALL_PIECES.filter((p) => known && p.earn !== null && !earned(p.earn, before) && earned(p.earn, after) && !(this.atStart?.got.has(keyOf(p)) ?? false) && !(p.sku && this.owned().has(p.sku)))
+    const newForm = formsAt(after.folds).find((f) => known && !formsBefore.includes(f)) ?? null
+    const newLand = landsAt(after.total).find((l) => known && !landsBefore.includes(l)) ?? null
     this.visit.runs += 1
     this.visit.stars += world.counts.stars
     this.visit.far = Math.max(this.visit.far, distance)
@@ -414,7 +451,7 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceGift += 1
-    return { score, distance, stars: world.counts.stars, best, previous, completed, missions, rankUp: s.rank > rankBefore ? s.rank : null, unlocked, newForm, newLand }
+    return { score, distance, stars: world.counts.stars, best, previous, completed, missions, rankUp: known && s.rank > rankBefore ? s.rank : null, unlocked, newForm, newLand }
   }
 
   endRound(score: number): void {

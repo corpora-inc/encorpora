@@ -172,6 +172,25 @@ export function fitSave(save: SaveData): SaveData {
 }
 
 /**
+ * The child's own save, met for the first time after play had begun without
+ * it: `since` was started from nothing, so what it gathered is added, and every
+ * choice, mission and measure is the child's own unless they changed it since.
+ */
+export function welcomeSave(kept: SaveData, since: SaveData): SaveData {
+  const fresh = emptySave()
+  const out = mergeSaves(kept, since)
+  for (const k of ["stars", "runs", "pals", "total", "folds", "planes"] as const) out[k] = kept[k] + since[k]
+  out.done = kept.done + since.done + since.missions.filter((m) => m.d).length
+  out.heads = Math.min(MAX_HEADS, kept.heads + since.heads)
+  out.missions = kept.missions.map((m) => ({ ...m }))
+  out.typ = kept.typ
+  out.ease = kept.ease
+  out.from = kept.from
+  out.look = { a: since.look.a === fresh.look.a ? kept.look.a : since.look.a, p: since.look.p === fresh.look.p ? kept.look.p : since.look.p, t: since.look.t === fresh.look.t ? kept.look.t : since.look.t, l: since.look.l === fresh.look.l ? kept.look.l : since.look.l }
+  return out
+}
+
+/**
  * Two saves of one child (another device saved first): the better of each
  * record, every purchase, every move learned. Missions and the look come from
  * whichever has finished more missions (ties: `a`).

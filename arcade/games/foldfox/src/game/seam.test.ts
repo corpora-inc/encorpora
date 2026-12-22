@@ -549,3 +549,85 @@ test("coming back changes nothing: every field of a save survives a load, a run 
   const stored = fake.of("save.store").at(-1)?.input as { data: Record<string, unknown> } | undefined
   assert.deepEqual(stored?.data, JSON.parse(JSON.stringify(save)))
 })
+
+/** A child of long standing, as the host keeps them. */
+function veteran() {
+  const save = emptySave()
+  Object.assign(save, { best: 5000, far: 900, stars: 3000, runs: 30, rank: 4, done: 13, total: 20_000, folds: 40, pals: 23, learned: 7, seen: 0b11111, ease: 0, typ: 600, got: ["animals:frog", "papers:sky"] })
+  save.look = { a: "frog", p: "sky", t: "confetti", l: "bird" }
+  save.missions = [
+    { k: "hops", t: 30, p: 0, d: false },
+    { k: "starsTotal", t: 900, p: 500, d: false },
+    { k: "folds", t: 20, p: 4, d: false },
+  ]
+  return save
+}
+
+test("a save that comes in the middle of the first run: nothing old is called new, and the run is added to it whole", async () => {
+  const fake = fakeArcade()
+  let release: (v: LoadResult) => void = () => {}
+  fake.answers.load.push(new Promise<LoadResult>((r) => (release = r)))
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  const loading = seam.load()
+  seam.giveUp()
+  seam.startRun()
+  const world = ranWorld(4)
+  seam.keep(world)
+  release({ ok: true, save: { data: veteran() as unknown as Json, revision: 6 } })
+  await loading
+  const { stars } = world.counts
+  const result = seam.finishRun(world, "crash")
+  assert.equal(result.best, false)
+  assert.deepEqual([result.unlocked, result.newForm, result.newLand, result.rankUp], [[], null, null, null])
+  assert.equal(seam.save.stars, 3000 + stars)
+  assert.equal(seam.save.total, 20_000 + Math.floor(world.distance))
+  assert.equal(seam.save.runs, 31)
+  assert.equal(seam.save.missions[1]?.p, 500 + stars)
+  assert.equal(seam.look().animal, "frog")
+})
+
+test("while the child's save is not known, nothing is called new or best", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  for (let i = 0; i < 40; i++) fake.answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  await seam.load()
+  for (let i = 0; i < 3; i++) {
+    seam.startRun()
+    const world = ranWorld(4)
+    world.counts.stars = 400
+    world.counts.folds = 6
+    const result = seam.finishRun(world, "crash")
+    assert.deepEqual([result.best, result.unlocked, result.newForm, result.newLand, result.rankUp], [false, [], null, null, null])
+  }
+})
+
+test("a load that failed, then a stale store: the child's look, missions and help are as they were", async () => {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  const seam = new Seam(fake.arcade, { wait: instantWaits().wait })
+  await seam.load()
+  const kept = veteran()
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: kept as unknown as Json, revision: 8 } } as StoreResult)
+  seam.learned("jump")
+  await seam.settled()
+  const stored = fake.of("save.store").at(-1)?.input as { data: ReturnType<typeof veteran>; base: number } | undefined
+  assert.equal(stored?.base, 8)
+  assert.deepEqual(stored?.data.look, kept.look)
+  assert.deepEqual(stored?.data.missions, kept.missions)
+  assert.deepEqual([stored?.data.ease, stored?.data.typ, stored?.data.stars, stored?.data.best], [0, 600, 3000, 5000])
+})
+
+test("a store that fails is tried again, a few times, and then waits for the next change", async () => {
+  const { seam, answers, of } = await ready()
+  const before = of("save.store").length
+  answers.store.push({ ok: false, code: "unavailable" } as StoreResult, { ok: false, code: "unavailable" } as StoreResult)
+  seam.learned("jump")
+  await seam.settled()
+  assert.equal(of("save.store").length - before, 3)
+  assert.equal((of("save.store").at(-1)?.input as { data: { learned: number } }).data.learned, 1)
+  for (let i = 0; i < 30; i++) answers.store.push({ ok: false, code: "unavailable" } as StoreResult)
+  seam.learned("slide")
+  await seam.settled()
+  assert.ok(of("save.store").length - before < 12, "not for ever")
+})
