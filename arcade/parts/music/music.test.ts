@@ -352,3 +352,20 @@ test("a great chord does not pass the most notes there may be", () => {
   const staying = [...(player as unknown as { live: Set<{ leaving: boolean }> }).live].filter((v) => !v.leaving)
   assert.equal(staying.length, 48)
 })
+
+test("a recording that has been played is held once, by the context, and plays again from there", () => {
+  const { ctx, started } = fakeContext()
+  const shop = new Workshop(tidepool.voices)
+  const player = new Player(ctx, tidepool as unknown as ScoreSpec, shop)
+  shop.want("tine", 440)
+  shop.work(Number.POSITIVE_INFINITY)
+  const bytes = shop.size
+  const note = { kind: "music", time: 0, seconds: 1, voice: "tine", layer: "x", freq: 440, gain: 0.2, touch: 0.5, pan: 0 } as const
+  player.play([note])
+  assert.deepEqual(shop.get("tine", 440, 0)?.channels, [])
+  assert.equal(shop.size, bytes)
+  // Its neighbor plays from it as well.
+  player.play([note, { ...note, freq: 560 }])
+  assert.equal(started.length, 3)
+  assert.equal(player.missed, 0)
+})

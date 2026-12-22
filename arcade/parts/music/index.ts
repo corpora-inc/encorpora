@@ -86,10 +86,19 @@ export class Workshop {
     this.order.length = 0
     this.done.clear()
     this.asked.clear()
+    this.handed = 0
   }
-  /** Bytes held. */
+  /** The context has its own copy now, so this one is let go: a recording is never held twice. It is still known, and still counted. */
+  handOver(key: string): void {
+    const had = this.done.get(key)
+    if (!had || had.length === 0) return
+    this.handed += had.reduce((n, c) => n + c.byteLength, 0)
+    this.done.set(key, [])
+  }
+  private handed = 0
+  /** Bytes held, here or by the context. */
   get size(): number {
-    let n = 0
+    let n = this.handed
     for (const r of this.done.values()) for (const c of r) n += c.byteLength
     return n
   }
@@ -191,6 +200,7 @@ export class Player {
       buffer = ctx.createBuffer(found.channels.length, (found.channels[0] as Float32Array).length, RATE)
       for (const [i, c] of found.channels.entries()) buffer.copyToChannel(c, i)
       this.buffers.set(found.key, buffer)
+      this.shop.handOver(found.key)
     }
     const source = ctx.createBufferSource()
     source.buffer = buffer
