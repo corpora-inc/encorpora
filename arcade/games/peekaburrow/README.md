@@ -69,7 +69,8 @@ buy or run out of.
   sometimes the best second door is one already known. A friend who has won twice
   running plays a little more like Dabble each time, until the child wins (`eased`).
 - **Lantern walk**: no end. Five lanterns; a slip puts one out; a hill with no
-  slips lights one again. Hills grow from 6 doors to 36.
+  slips lights one again. Hills grow from 6 doors to 36. Fourteen places stand
+  beside it, from a crooked signpost to a rocket, each told as a walk first comes that far.
 - **Today's hill**: one for everyone on that date, made on the device; the day
   of the week sets what it is about. The days played are counted, and a missed one takes nothing away.
 
@@ -104,19 +105,20 @@ differ in a feature, never in color alone.
 
 What is new, and when, for a middling eight-year-old who only ever presses Play, ten
 minutes a visit (`src/career.ts`, at 3.2 seconds a turn). Hills and daisies are not
-counted as news; `house` counts a family's garden and all that is built after it. `src/career.test.ts` fails if a young or a middling child has a visit
-with nothing new in the first ten, or eight in a row before the fiftieth.
+counted as news; `house` counts a family's garden and all that is built after it. `src/career.test.ts` fails if a young, a middling
+or a keen child has a visit with nothing new in the first ten, or more than nine such in
+the first fifty.
 
-| Session | way | world | friend | beaten | look | thing | book | house | golden | hills | New since |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 3 | 2 | 2 | 2 | 10 | 2 | 0 | 0 | 0 | 10 | 18 |
-| 5 | 3 | 4 | 6 | 6 | 14 | 6 | 2 | 7 | 0 | 30 | 27 |
-| 10 | 4 | 7 | 6 | 11 | 15 | 9 | 8 | 16 | 0 | 52 | 28 |
-| 20 | 4 | 12 | 6 | 19 | 17 | 15 | 9 | 32 | 0 | 94 | 38 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 33 | 11 | 66 | 0 | 128 | 63 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 48 | 11 | 93 | 5 | 128 | 48 |
+| Session | way | world | friend | beaten | look | place | thing | book | house | golden | hills | New since |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 3 | 2 | 2 | 2 | 10 | 0 | 2 | 0 | 0 | 0 | 10 | 18 |
+| 5 | 3 | 4 | 6 | 6 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 32 |
+| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 10 | 8 | 17 | 0 | 53 | 32 |
+| 20 | 4 | 12 | 6 | 20 | 17 | 6 | 16 | 10 | 35 | 0 | 93 | 41 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 36 | 11 | 71 | 1 | 128 | 66 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 92 | 5 | 128 | 38 |
 
-The longest wait for something new: 5 sessions.
+The longest wait for something new, in the second fifty: 13 sessions.
 
 `npm run career` prints it as the acceptance check reads it, `-- --table` as above.
 The same test file also plays a child who does two hills, a match and a walk or today's

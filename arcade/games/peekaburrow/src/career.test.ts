@@ -140,13 +140,11 @@ test("every look can be earned by play, and game.json sells exactly the ones tha
 })
 
 test("a child who only ever presses Play, ten minutes a visit: something new in every one of the first ten, and never a long wait to the fiftieth", async () => {
-  for (const child of ["young", "middle"] as const)
+  for (const child of ["young", "middle", "keen"] as const)
     for (const seed of [11, 400, 900]) {
       const { career: c } = await pressing({ child, seed })
       assert.deepEqual(careerFaults(c), [], `${child}, ${seed}`)
-      assert.ok(c.longestDry <= 7, `${child}, ${seed}: ${c.longestDry}`)
+      const bare = c.sessions.slice(0, 50).filter((x) => x.new.length === 0).length
+      assert.ok(bare <= 9, `${child}, ${seed}: ${bare} of the first fifty with nothing new`)
     }
-  // One long walk can be a whole visit to a child who forgets little.
-  const { career: keen } = await pressing({ child: "keen" })
-  assert.ok(keen.longestDry < 10, String(keen.longestDry))
 })

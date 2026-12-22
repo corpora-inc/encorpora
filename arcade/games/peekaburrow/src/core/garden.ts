@@ -38,6 +38,26 @@ export const LOVES: Record<Folk, Thing> = {
 }
 export const loves = (family: number, thing: number) => LOVES[FOLK[family] as Folk] === THINGS[thing]
 
+/** What stands beside the lantern walk, and how many pairs along it: each is reached once, by the longest walk so far. */
+export const LANDMARKS: readonly { readonly at: number; readonly thing: Thing; readonly name: string }[] = [
+  { at: 5, thing: "signpost", name: "The Crooked Signpost" },
+  { at: 12, thing: "well", name: "The Wishing Well" },
+  { at: 22, thing: "bridge", name: "The Low Bridge" },
+  { at: 34, thing: "windmill", name: "The Windmill" },
+  { at: 48, thing: "campfire", name: "The Owls’ Campfire" },
+  { at: 64, thing: "bandstand", name: "The Bandstand" },
+  { at: 82, thing: "greenhouse", name: "The Glass House" },
+  { at: 102, thing: "clocktower", name: "The Slow Clock" },
+  { at: 125, thing: "lighthouse", name: "The Lighthouse" },
+  { at: 150, thing: "moongate", name: "The Moon Gate" },
+  { at: 180, thing: "carousel", name: "The Night Carousel" },
+  { at: 215, thing: "balloon", name: "The Balloon Field" },
+  { at: 255, thing: "bigwheel", name: "The Big Wheel" },
+  { at: 300, thing: "rocket", name: "The End of the Road" },
+]
+/** Those passed for the first time by a walk that had come `was` pairs at best, and now `pairs`. */
+export const landmarksBetween = (was: number, pairs: number) => LANDMARKS.filter((l) => l.at > was && l.at <= pairs)
+
 /** Flowers planted between things, and before the first. */
 export const FIRST_THING = 2
 export const THING_EVERY = 8

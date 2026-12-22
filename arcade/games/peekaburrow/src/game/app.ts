@@ -20,7 +20,7 @@ import { drawDaisy, drawNod, type IconName, paintIcon } from "../art/icons.ts"
 import { drawPic } from "../art/pictures.ts"
 import { type Errand, errandText } from "../core/errands.ts"
 import { eased, FRIENDS, type Friend, folkIndex, friendById, matchSetup, YARDS, type YardId } from "../core/friends.ts"
-import { type Doing, flowersToThing, gardenOf, isLoved, loves, outToday, thingName, whereIs } from "../core/garden.ts"
+import { type Doing, flowersToThing, landmarksBetween, gardenOf, isLoved, loves, outToday, thingName, THINGS, whereIs } from "../core/garden.ts"
 import { Game, type Setup, type Stir, type Turned } from "../core/game.ts"
 import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, type Look, PER_WORLD, petalsLeft, walkSetup, WORLDS } from "../core/hills.ts"
 import { Mind } from "../core/mind.ts"
@@ -571,7 +571,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         if (!moved.some((m) => m.family === s.family)) moved.push({ family: s.family, rose: s.rose })
         else if (s.rose) for (const m of moved) if (m.family === s.family) m.rose = true
         errandsMet.push(...s.errands)
-        if (s.errands.length > 0) nodSays("errand")
+        // The first time a walk comes this far, there is something beside the road.
+        const place = current.ref.mode === "walk" ? landmarksBetween(Math.max(current.ref.was, current.ref.pairs + game.found - 1), current.ref.pairs + game.found)[0] : undefined
+        if (place) {
+          bubble(`${place.name}!`, 4)
+          waits.after(0.5, () => sound.good(), "place")
+        } else if (s.errands.length > 0) nodSays("errand")
         else if (s.rose && s.tier > 1) nodSays("rose")
         else if (game.left === 1 && game.groups > 4) nodSays("last", 0.6)
         else if (game.streak >= 2) nodSays("streak", 0.75)
@@ -808,6 +813,10 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     } else {
       main.push(cardTitle(k.best ? "Your longest walk!" : "Home by moonlight"), h("div", { class: "big-number" }, ic("lantern", 40), h("strong", { text: format(k.pairs) }), h("span", { text: k.pairs === 1 ? "pair" : "pairs" })), k.best ? null : cardSaid(`Longest: ${format(seam.save.walk.best)}`))
     }
+    if (k.kind === "walk") {
+      const places = landmarksBetween(c.ref.mode === "walk" ? c.ref.was : k.pairs, k.pairs).slice(-2)
+      if (places.length > 0) main.push(h("div", { class: "met" }, ...places.map((l) => chip("gift", thingIcon(THINGS.indexOf(l.thing), 30), h("span", { text: l.name })))))
+    }
     main.push(movedRow())
     const met = errandsMet.slice(0, 2)
     if (met.length > 0) main.push(h("div", { class: "met" }, ...met.map((e) => chip("", ic("flower", 20), h("span", { text: errandText(e) })))))
@@ -993,7 +1002,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const w = WORLDS[world] as (typeof WORLDS)[number]
     const worlds = WORLDS.map((x, id) => {
       const open = hillOpen(s, id * PER_WORLD, false)
-      return { id, label: open ? x.name : `${x.name}, locked`, content: [h("span", { text: String(id + 1) }), open ? null : ic("lock", 11)] }
+      return { id, label: open ? x.name : `${x.name}, locked`, content: [h("span", { text: String(id + 1) }), open ? (s.gold.slice(goldAt(id * PER_WORLD, hillsMoon), goldAt(id * PER_WORLD, hillsMoon) + PER_WORLD).every(Boolean) ? ic("daisy-gold", 16) : null) : ic("lock", 11)] }
     })
     const canMoon = moonOpen(s, world)
     const toggle = canMoon

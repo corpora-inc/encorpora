@@ -4,7 +4,7 @@
 
 import { type Career, simulate } from "../../../parts/career/index.ts"
 import { eased, FRIENDS, friendById, matchSetup } from "./core/friends.ts"
-import { THINGS, thingsFor } from "./core/garden.ts"
+import { landmarksBetween, THINGS, thingsFor } from "./core/garden.ts"
 import type { Game } from "./core/game.ts"
 import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
@@ -34,6 +34,7 @@ function had(s: SaveData) {
     friend: FRIENDS.flatMap((f, i) => (i > 0 && friendOpen(s, i) ? [f.name] : [])),
     beaten: FRIENDS.flatMap((f) => ["small", "middle", "large"].filter((_, bit) => ((s.friends[f.id]?.y ?? 0) & (1 << bit)) !== 0).map((yard) => `${f.name}, ${yard}`)),
     look: [...haveKeys(s, new Set())],
+    place: landmarksBetween(0, s.walk.best).map((l) => l.name),
     thing: THINGS.slice(0, thingsFor(s.flowers)) as readonly string[],
     book: SETS.filter((x) => bookCount(s, x.id) === sizeOf(x)).map((x) => x.name),
     // From the garden on: what grows there, and all after it, is each family's own. A child is told as it comes.
@@ -52,6 +53,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
   const s = () => seam.save
   let seed = first
   let turn = 0
+  let road: { seed: number; stage: number; pairs: number; lanterns: number; was: number } | null = null
   const settle = (g: Game, host: number) => {
     for (let c = 0; c < g.done.length; c += g.setup.group) if (g.done[c] === 1) seam.matched(g.pics[c] as Game["pics"][number], host, g.bestStreak)
   }
@@ -76,20 +78,20 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       return g.turns * TURN_S
     }
     if (n.mode === "walk") {
-      const was = s().walk.best
-      let lanterns = LANTERNS
-      let pairs = 0
-      let turns = 0
-      for (let stage = 0; stage < 60; stage++) {
-        const g = playAlone(walkSetup(seed, stage, lanterns), who, seed + stage)
-        settle(g, (seed + stage) % FOLK.length)
-        pairs += g.found
-        turns += g.turns
-        if (g.over === "dark") break
-        lanterns = Math.min(LANTERNS, (g.lanterns as number) + (g.slips === 0 ? 1 : 0))
+      // A hill of it at a time: a long walk goes on over several visits, as a kept one does.
+      road ??= { seed, stage: 0, pairs: 0, lanterns: LANTERNS, was: s().walk.best }
+      const w = road
+      const g = playAlone(walkSetup(w.seed, w.stage, w.lanterns), who, w.seed + w.stage)
+      settle(g, (w.seed + w.stage) % FOLK.length)
+      w.pairs += g.found
+      w.stage += 1
+      w.lanterns = Math.min(LANTERNS, (g.lanterns as number) + (g.slips === 0 ? 1 : 0))
+      seam.reached(w.pairs)
+      if (g.over === "dark") {
+        seam.finishWalk(w.pairs, w.was)
+        road = null
       }
-      seam.finishWalk(pairs, was)
-      return turns * TURN_S
+      return g.turns * TURN_S - CARD_S
     }
     const hill = hillAt(n.index, n.moon) as Hill
     const g = playAlone(dealt(findsItLong(s(), n.index, n.moon) ? gentler(hill.setup) : hill.setup, seed), who, seed)
@@ -98,6 +100,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
     return g.turns * TURN_S
   }
   const pick = (date: string): Next => {
+    if (road) return { mode: "walk" }
     if (habit === "play") return nextPlay(s(), date)
     turn += 1
     if (turn % 4 === 2 && opened(s(), "friends")) {
