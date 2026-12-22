@@ -14,6 +14,7 @@ const https = z.url().refine((v) => {
   const u = new URL(v);
   return u.protocol === "https:" && !u.username && !u.password;
 });
+const minor = z.number().int().positive().max(100_000_000);
 const route = z.strictObject({
   state: z.string().regex(/^[A-Z]{2}$/),
   program: text,
@@ -97,6 +98,31 @@ export const configSchema = z
       .max(2)
       .default([]),
     funding: z.array(route).max(100).default([]),
+    // The Corpora Command list. Its page exists only when this is set.
+    command: z
+      .strictObject({
+        currency: z.literal("USD"),
+        listYear: z.number().int().min(2026).max(2100),
+        firstDeliveries: text.max(40),
+        openPerPageMinor: minor,
+        privatePerPageMinor: minor,
+        // Source pages built into modules as part of the first year's licence,
+        // once: the buyer's own material, and public material.
+        includedPrivatePages: z.number().int().min(0).max(1_000_000),
+        includedOpenPages: z.number().int().min(0).max(1_000_000),
+        // A purchasing limit some buyers work under, named beside a first
+        // order that falls below it. Its source is named with it.
+        purchaseLimit: z.strictObject({ amountMinor: minor, name: text.max(80), source: text.max(40) }).optional(),
+        // Per learner per year, in bands like a progressive tax: each rate
+        // applies only to the learners inside its band. `learners` is the
+        // band's width; the last band has none and runs without end.
+        learnerBands: z
+          .array(z.strictObject({ learners: z.number().int().positive().max(10_000_000).optional(), perLearnerMinor: minor }))
+          .min(1)
+          .max(6),
+        licenceMinimumMinor: minor,
+      })
+      .optional(),
     discovery: z.strictObject({
       indexNowKey: z.string().regex(/^[A-Za-z0-9-]{8,128}$/).optional(),
       googleSiteVerification: z.string().regex(/^[A-Za-z0-9_-]{10,200}$/).optional(),
@@ -122,6 +148,18 @@ export const configSchema = z
     }
     if (new Set(value.plans.map((p) => p.interval)).size !== value.plans.length)
       ctx.addIssue({ code: "custom", message: "Duplicate plan interval" });
+    if (value.command) {
+      const { learnerBands: bands, licenceMinimumMinor: least } = value.command;
+      const first = bands[0]!;
+      if (
+        !value.supportEmail ||
+        bands.some((band, i) => (band.learners === undefined) !== (i === bands.length - 1)) ||
+        bands.some((band, i) => i > 0 && band.perLearnerMinor > bands[i - 1]!.perLearnerMinor) ||
+        least % first.perLearnerMinor !== 0 ||
+        least / first.perLearnerMinor > (first.learners ?? Infinity)
+      )
+        ctx.addIssue({ code: "custom", path: ["command"], message: "Command prices need a contact address, bands whose rates never rise with only the last one open-ended, and a minimum that is a whole number of learners inside the first band" });
+    }
     if (
       value.mode === "production" &&
       (!value.siteUrl ||
