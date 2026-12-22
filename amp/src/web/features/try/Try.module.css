@@ -101,7 +101,7 @@
 }
 .starts {
   min-height: 2.8em;
-  max-width: 44rem;
+  max-width: var(--width-content);
   margin: 0;
   font-size: var(--text-heading-3);
   line-height: 1.4;
