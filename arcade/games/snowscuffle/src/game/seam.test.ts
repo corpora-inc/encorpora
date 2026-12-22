@@ -15,7 +15,7 @@ import { front, playYard, SAVE, type SaveData, toBuild, yardOpen } from "../save
 import { visits } from "../visits.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { PARCEL_EVERY, Seam } from "./seam.ts"
-import { ALL_WORDS, BIG, CLASH, DODGE, ENDING, HEAP, HIT, LAUGH, PARCEL, STRUCK } from "./words.ts"
+import { ALL_WORDS, BIG, CLASH, DODGE, ENDING, HEAP, HIT, LAUGH, LEAN, PARCEL, STRUCK } from "./words.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -75,7 +75,7 @@ test("a parcel comes every few rounds, a right answer gives the next look at onc
   for (let i = 1; i <= PARCEL_EVERY; i++) play(i + 20)
   answers.ask.push({ outcome: "incorrect", secondsAdded: 0 })
   assert.equal((await seam.openParcel())?.given, null)
-  // "Another sled will bring one": it does.
+  // "There will be another": there is.
   for (let i = 1; i <= PARCEL_EVERY; i++) play(i + 40)
   assert.equal(seam.onOffer, true)
 })
@@ -104,8 +104,9 @@ test("leaving a round half played keeps its hits, and is no loss", async () => {
   seam.beginRound()
   const s = new Scuffle(seam.open(0, 1))
   s.score = 3
+  s.parcels = 1
   seam.leave(s)
-  assert.deepEqual([seam.save.hits, seam.save.snow, seam.save.lost[0], seam.save.rounds[0]], [3, 3, 0, 0])
+  assert.deepEqual([seam.save.hits, seam.save.snow, seam.save.lost[0], seam.save.rounds[0]], [3, 6, 0, 0])
   assert.equal(of("round.begin").length, of("round.end").length)
 })
 
@@ -119,13 +120,16 @@ test("Play goes to the newest yard, elsewhere for a child who is stuck, and roun
   s.lost[1] = 3
   s.yard = 1
   assert.equal(playYard(s), 0)
-  s.lost[1] = 2
+  // One visit elsewhere, and back to it, eased as far as it goes.
+  s.yard = 0
+  assert.equal(playYard(s), 1)
+  s.lost[1] = 5
   assert.equal(playYard(s), 1)
   s.wins = YARDS.map((y) => y.wins)
-  s.rounds = YARDS.map((y) => y.wins)
+  s.rounds = YARDS.map((y) => y.wins + 14)
   assert.ok(YARDS.every((_, i) => yardOpen(s, i)) && front(s) === YARD_COUNT - 1)
   const seen = new Set<number>()
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 200; i++) {
     const y = playYard(s)
     assert.notEqual(y, s.yard)
     s.yard = y
@@ -145,17 +149,21 @@ test("a bauble is for what was done: none in a round where nothing was", () => {
 
 test("with points and problems off the game is whole", async () => {
   const { seam, of, play } = await ready({ wallet: false, problems: false })
-  for (let i = 1; i <= 9; i++) play(i)
+  for (let i = 1; i <= 14; i++) play(i)
   assert.equal(of("problem.ask").length, 0)
   assert.ok(seam.rack.shop("hat").some((e) => e.item.earn && e.have), "a look earned by play")
 })
 
 test("something new in each of the first ten visits, and never ten without after, for every kind of child", async () => {
-  for (const who of ["tapper", "careless", "middling", "careful"] as const) for (const luck of [0, 1, 2]) assert.deepEqual(careerFaults(await visits(who, 50, luck)), [], `${who}, ${luck}`)
+  for (const who of ["tapper", "careless", "middling", "careful"] as const) for (const luck of [0, 1, 2]) {
+    const career = await visits(who, 100, luck)
+    assert.deepEqual(careerFaults(career), [], `${who}, ${luck}`)
+    assert.ok(career.longestDry < 10, `${who}, ${luck}: ${career.longestDry}`)
+  }
 })
 
 test("a dozen of whatever is said often; no amount of time or points, no hurry, no blame", () => {
-  for (const list of [HIT, BIG, DODGE, STRUCK, CLASH, HEAP, PARCEL, ENDING[1], ENDING[2], ENDING[3]]) assert.ok(new Set(list).size >= 12)
+  for (const list of [HIT, BIG, DODGE, STRUCK, CLASH, LEAN, HEAP, PARCEL, ENDING[1], ENDING[2], ENDING[3]]) assert.ok(new Set(list).size >= 12)
   for (const list of Object.values(LAUGH)) assert.ok(list.length >= 5)
   for (const line of ALL_WORDS) assert.doesNotMatch(line, /\d|second|minute|point|hurry|quick,|last chance|loser|bad|wrong|should have/i, line)
 })

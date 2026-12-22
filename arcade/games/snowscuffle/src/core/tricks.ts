@@ -31,7 +31,7 @@ export class Tally {
       else if (h.kind === "hit") {
         if (h.how === "bough") this.boughs += 1
         if (h.long) this.long += 1
-        if (h.hiding && h.how === "ball") this.hiding += 1
+        if (h.hiding && h.how !== "bough") this.hiding += 1
         if (h.size === 3 && h.how !== "bough") this.big += 1
         if (h.far > 85 && h.how === "ball") this.far += 1
         if (Math.abs(s.wind) > 9 && h.how === "ball") this.windy += 1

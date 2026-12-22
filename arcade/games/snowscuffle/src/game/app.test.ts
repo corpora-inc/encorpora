@@ -114,8 +114,8 @@ test("a pull and a let-go is one ball, along the dots; on the press the child al
 
 test("pushing the way it should go throws the same as pulling back", async () => {
   const { fromPull } = await import("./aim.ts")
-  const a = fromPull(-60, 50, 120)
-  const b = fromPull(60, -50, 120)
+  const a = fromPull(-60, 50, 120, false)
+  const b = fromPull(60, -50, 120, true)
   assert.deepEqual([a.x, a.y], [b.x, b.y])
 })
 
@@ -153,8 +153,14 @@ test("the keys reach all of it: aim, a bigger ball, a throw, down behind the wal
   page.lift(" ")
   assert.equal(s.thrown, 1)
   assert.equal(s.balls[0]?.size, 3)
-  page.press("c")
+  // Down for as long as the key is, and up when it is not.
+  page.press("c", { held: true })
+  frames(1.3)
   assert.equal(s.ducking, true)
+  page.lift("c")
+  for (let i = 0; i < 40 && s.threatened; i++) frames(0.1)
+  frames(1)
+  assert.equal(s.ducking, false)
   page.press("Escape")
   assert.ok(page.all("button").some((b) => b.textContent === "Keep going"))
 })
@@ -241,6 +247,17 @@ test("a parcel on the card, right, wrong, and with time up under the answer", as
   }
 })
 
+test("a stroke is a pull or a push from its start, and a thumb on the wall leaves the other hand free", async () => {
+  const { s, send, at, frames } = await begun()
+  frames(0.7)
+  const [x, y] = at(50, 0)
+  send("pointerdown", x, y)
+  // Down, and then a slip to the right: still a pull, so it still goes up.
+  for (const [dx, dy] of [[4, 40], [27, 80], [70, 80]] as const) send("pointermove", x + dx, y + dy)
+  send("pointerup", x + 70, y + 80)
+  assert.ok((s.balls[0]?.vy ?? -1) > 0)
+})
+
 test("every yard is drawn and played at every size, and what is touched is a finger wide and in the frame", async () => {
   for (const [w, h] of [[320, 568], [390, 844], [568, 276], [844, 390], [768, 1024], [1280, 800]] as const) {
     const { hook, frames, settle } = open({ w, h, save: { wins: YARDS.map(() => 6), rounds: YARDS.map(() => 9), seen: 0, fort: ["bank", "tower", "flag", "vane", "spire", "star"] } })
@@ -248,6 +265,9 @@ test("every yard is drawn and played at every size, and what is touched is a fin
     for (const i of YARDS.keys()) {
       hook().start(i)
       frames(2)
+      // What is really hit, not the box drawn round it: a small ball anywhere across a finger's width.
+      const { k } = hook().view()
+      for (const r of hook().round()?.rivals ?? []) assert.ok((r.kind.wide + 1.7) * 2 * k >= 44, `${r.kind.name} at ${w} by ${h}: ${((r.kind.wide + 1.7) * 2 * k).toFixed(0)}`)
       for (const t of hook().touch() ?? []) {
         assert.ok(t.w >= 44 && t.h >= 44, `${t.name} at ${w} by ${h}: ${t.w.toFixed(0)} by ${t.h.toFixed(0)}`)
         assert.ok(t.x > -8 && t.x + t.w < w + 8 && t.y > 0 && t.y + t.h < h, `${t.name} in ${YARDS[i]?.name} at ${w} by ${h}`)

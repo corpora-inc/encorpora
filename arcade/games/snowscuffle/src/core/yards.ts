@@ -18,22 +18,36 @@ export type Yard = {
   /** Lanterns, and the dark. */
   readonly dusk: boolean
   readonly snowing: boolean
+  /** How hard it is when it is new, 0 to 1. Set so that wins fall gently from yard to yard (`tools/even.ts`). */
+  readonly hard: number
+  readonly ally: boolean
+  readonly split: boolean
+  readonly dark: boolean
+  /** Dealt anew every time, from the seed: who, what weather, and which of the new ways. */
+  readonly any: boolean
+  /** Rounds played in all before it opens. */
+  readonly after: number
 }
-const yard = (id: string, name: string, wins: number, goal: number, rivals: readonly [RivalId, 0 | 1 | 2][], more: Partial<Yard> = {}): Yard => ({ id, name, wins, goal, rivals: rivals.map(([kind, spot]) => ({ kind, spot })), weather: "still", sled: false, bough: false, dusk: false, snowing: false, ...more })
+const yard = (id: string, name: string, wins: number, goal: number, rivals: readonly [RivalId, 0 | 1 | 2][], more: Partial<Yard> = {}): Yard => ({ id, name, wins, goal, rivals: rivals.map(([kind, spot]) => ({ kind, spot })), weather: "still", sled: false, bough: false, dusk: false, snowing: false, hard: 0, ally: false, split: false, dark: false, any: false, after: 0, ...more })
 
 export const YARDS: readonly Yard[] = [
-  yard("gate", "Garden Gate", 1, 5, [["hare", 1]]),
-  yard("lane", "Milk Lane", 2, 6, [["hare", 0], ["badger", 1]], { snowing: true }),
-  yard("orchard", "Pear Orchard", 3, 6, [["heron", 1], ["hare", 0]], { bough: true }),
-  yard("mill", "Mill Hill", 3, 7, [["badger", 0], ["heron", 2]], { weather: "steady" }),
-  yard("run", "Sled Run", 4, 7, [["mole", 1], ["badger", 0]], { sled: true, snowing: true }),
-  yard("square", "Lantern Square", 5, 7, [["owl", 1], ["hare", 0]], { dusk: true }),
-  yard("hedge", "Fox Hedge", 5, 7, [["fox", 0], ["mole", 2]], { bough: true }),
-  yard("lake", "Long Lake", 6, 8, [["heron", 1], ["fox", 0]], { weather: "gusts" }),
-  yard("pines", "Whisper Pines", 6, 8, [["owl", 2], ["fox", 1]], { bough: true, dusk: true, snowing: true }),
-  yard("meadow", "Moose Meadow", 7, 8, [["moose", 1], ["hare", 0], ["mole", 2]], { sled: true }),
-  yard("ridge", "Storm Ridge", 7, 9, [["owl", 0], ["heron", 1], ["badger", 2]], { weather: "gusts", snowing: true }),
-  yard("hollow", "Hob's Hollow", 8, 9, [["hob", 1], ["fox", 0], ["mole", 2]], { weather: "steady", dusk: true, sled: true }),
+  yard("gate", "Garden Gate", 1, 5, [["hare", 1]], { hard: 0 }),
+  yard("lane", "Milk Lane", 2, 6, [["hare", 0], ["badger", 1]], { hard: 0.2, snowing: true }),
+  yard("orchard", "Pear Orchard", 3, 6, [["heron", 1], ["hare", 0]], { hard: 0.24, bough: true }),
+  yard("mill", "Mill Hill", 3, 7, [["badger", 1], ["hare", 0]], { hard: 0.34, weather: "steady" }),
+  yard("run", "Sled Run", 4, 7, [["mole", 0], ["badger", 1], ["hare", 2]], { hard: 0.24, sled: true, snowing: true }),
+  yard("square", "Lantern Square", 5, 7, [["owl", 1], ["hare", 0]], { hard: 0.38, dusk: true }),
+  yard("hedge", "Fox Hedge", 5, 7, [["fox", 0], ["mole", 2]], { hard: 0.54, bough: true }),
+  yard("lake", "Long Lake", 6, 8, [["heron", 1], ["fox", 0]], { hard: 0.66, weather: "gusts" }),
+  yard("pines", "Whisper Pines", 6, 8, [["owl", 2], ["fox", 1]], { hard: 0.41, bough: true, dusk: true, snowing: true }),
+  yard("meadow", "Moose Meadow", 7, 8, [["moose", 1], ["hare", 0], ["mole", 2]], { hard: 0.74, sled: true }),
+  yard("ridge", "Storm Ridge", 7, 9, [["owl", 0], ["heron", 1], ["badger", 2]], { hard: 0.62, weather: "gusts", snowing: true }),
+  yard("hollow", "Hob's Hollow", 8, 9, [["hob", 1], ["fox", 0], ["mole", 2]], { hard: 0.7, weather: "steady", dusk: true, sled: true }),
+  // After those, a new way to play in each.
+  yard("pair", "Two by Two", 4, 11, [["hare", 0], ["owl", 1], ["badger", 2]], { hard: 0.98, ally: true, snowing: true, after: 75 }),
+  yard("burst", "Burst Hill", 4, 11, [["fox", 1], ["mole", 0], ["moose", 2]], { hard: 0.92, split: true, bough: true, after: 114 }),
+  yard("night", "Lantern Night", 4, 9, [["heron", 2], ["hare", 0], ["fox", 1]], { hard: 0.52, dark: true, dusk: true, after: 168 }),
+  yard("any", "Anybody's Yard", 4, 9, [["hob", 1], ["owl", 0], ["heron", 2]], { hard: 0.9, any: true, after: 213 }),
 ]
 export const YARD_COUNT = YARDS.length
 
@@ -43,13 +57,21 @@ export const YARD_COUNT = YARDS.length
  */
 export function setupFor(i: number, wins: number, losses: number, met: readonly RivalId[], seed: number): Setup & { readonly dusk: boolean; readonly snowing: boolean } {
   const y = YARDS[i] as Yard
-  const level = Math.min(0.98, 0.03 + i * 0.09 - (i === 1 ? 0.04 : 0) + Math.min(20, wins) * 0.02) - Math.min(5, losses) * 0.17
-  const base = { goal: y.goal, level, seed, rivals: y.rivals, weather: y.weather, sled: y.sled, bough: y.bough, dusk: y.dusk, snowing: y.snowing }
-  if (wins < y.wins) return base
+  const level = Math.min(0.98, y.hard + Math.min(20, wins) * 0.012) - Math.min(5, losses) * 0.17
+  const base = { goal: y.goal, level, seed, rivals: y.rivals, weather: y.weather, sled: y.sled, bough: y.bough, dusk: y.dusk, snowing: y.snowing, ally: y.ally ? (met.find((m) => !y.rivals.some((r) => r.kind === m)) ?? "heron") : null, split: y.split, dark: y.dark }
   const rng = new Rng(seed ^ 0x2f6b)
+  if (y.any) {
+    const all = rng.shuffle([...new Set([...met, ...y.rivals.map((r) => r.kind)])])
+    const spots = rng.shuffle<0 | 1 | 2>([0, 1, 2])
+    const way = rng.int(4)
+    return { ...base, rivals: all.slice(0, 3).map((kind, k) => ({ kind, spot: spots[k] as 0 | 1 | 2 })), ally: way === 0 ? (all[3] ?? null) : null, split: way === 1, dark: way === 2, dusk: way === 2 || rng.chance(0.3), weather: rng.pick(["still", "steady", "gusts"] as const), sled: rng.chance(0.4), bough: rng.chance(0.3), snowing: rng.chance(0.5) }
+  }
+  if (wins < y.wins) return base
   const guests = rng.shuffle([...new Set([...met, ...y.rivals.map((r) => r.kind)])])
   const host = (y.rivals[0] as Setup["rivals"][number]).kind
   const who = [host, ...guests.filter((g) => g !== host)].slice(0, Math.min(guests.length, wins > y.wins + 2 && i > 3 ? 3 : 2))
   const spots = rng.shuffle<0 | 1 | 2>([0, 1, 2])
-  return { ...base, rivals: who.map((kind, k) => ({ kind, spot: spots[k] as 0 | 1 | 2 })), weather: y.weather !== "still" ? y.weather : i > 2 && rng.chance(0.35) ? "steady" : "still", sled: y.sled || (i > 3 && rng.chance(0.3)), dusk: rng.chance(0.4) ? !y.dusk : y.dusk, snowing: rng.chance(0.5) }
+  // Somebody under the bough, or it is only a branch.
+  if (y.bough && who.length < 3 && spots[2] === 1) spots.unshift(1)
+  return { ...base, rivals: who.map((kind, k) => ({ kind, spot: spots[k] as 0 | 1 | 2 })), weather: y.weather !== "still" ? y.weather : i > 2 && rng.chance(0.35) ? "steady" : "still", sled: y.sled || (i > 3 && rng.chance(0.3)), dusk: y.dark || (rng.chance(0.4) ? !y.dusk : y.dusk), snowing: rng.chance(0.5) }
 }

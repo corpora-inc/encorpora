@@ -21,7 +21,7 @@ type Light = { readonly top: string; readonly low: string; readonly far: string;
 const DAY: Light = { top: "#7fb4e6", low: "#dff0fb", far: "#b7d3ec", mid: "#cfe2f3", snow: "#f4f9ff", side: "#c3d8ef" }
 const DUSK: Light = { top: "#2b2f66", low: "#c87fa0", far: "#5d5f9c", mid: "#7b7fb8", snow: "#c5cdee", side: "#8f9ad0" }
 /** Each yard's own sky by day. */
-const SKY: readonly (readonly [string, string])[] = [["#7fb4e6", "#e6f3fb"], ["#9cc3e0", "#f6ecd9"], ["#86bfd8", "#f9e3cf"], ["#6ea6e0", "#d9ecfb"], ["#8fb6e8", "#eef6ff"], ["#8aa4d8", "#ffe0c2"], ["#7cc0cf", "#e3f5ea"], ["#79aee0", "#d4f0f2"], ["#7ba7c4", "#dfeee6"], ["#93b7e8", "#fbe9d2"], ["#7c93b8", "#cfdbe8"], ["#8da0d0", "#f3d9d5"]]
+const SKY: readonly (readonly [string, string])[] = [["#7fb4e6", "#e6f3fb"], ["#9cc3e0", "#f6ecd9"], ["#86bfd8", "#f9e3cf"], ["#6ea6e0", "#d9ecfb"], ["#8fb6e8", "#eef6ff"], ["#8aa4d8", "#ffe0c2"], ["#7cc0cf", "#e3f5ea"], ["#79aee0", "#d4f0f2"], ["#7ba7c4", "#dfeee6"], ["#93b7e8", "#fbe9d2"], ["#7c93b8", "#cfdbe8"], ["#8da0d0", "#f3d9d5"], ["#84b8e2", "#fdeedd"], ["#7fa6dc", "#ffe2ea"], ["#7ba7c4", "#dfeee6"], ["#8cc0dc", "#fff0d6"]]
 export const lightOf = (yard: number, dusk: boolean): Light => (dusk ? DUSK : { ...DAY, top: SKY[yard]?.[0] ?? DAY.top, low: SKY[yard]?.[1] ?? DAY.low })
 
 const hill = (g: G, v: View, color: string, base: number, up: number, wide: number, from: number): void => {
@@ -254,6 +254,59 @@ function landmark(g: G, v: View, yard: number, t: number, dusk: boolean, wind: n
             g.lineTo(x - w * 0.12, -hh * 0.54)
             g.closePath()
           }, 0.4)
+        }
+      })
+      return
+    case 12:
+      // Two made by somebody, side by side.
+      for (const [x, s, c] of [[32, 1.1, "#d5324a"], [44, 0.85, "#4b6fae"]] as const) put(x, 11, () => {
+        blob(g, "#f7fbff", () => oval(g, 0, -5, 6, 5.4), 0.6)
+        blob(g, "#f7fbff", () => oval(g, 0, -13, 4.2, 4), 0.6)
+        blob(g, c, () => g.roundRect(-3.8, -10.6, 7.6, 2, 1), 0.5)
+        blob(g, "#f0862f", () => {
+          g.moveTo(0, -13)
+          g.lineTo(5, -12.2)
+          g.lineTo(0, -11.6)
+          g.closePath()
+        }, 0.4)
+        for (const ex of [-1.5, 1.5]) blob(g, INK, () => g.arc(ex, -14.4, 0.5, 0, 7), 0)
+      }, s)
+      return
+    case 13:
+      put(38, 11, () => {
+        // A frozen fountain, open like a flower.
+        blob(g, "#7e97bd", () => g.roundRect(-11, -4, 22, 4, 1), 0.6)
+        for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) blob(g, "#bfe6f6", () => {
+          const x = Math.sin(a) * 17
+          const y = -4 - Math.cos(a) * 19
+          g.moveTo(-1.4, -4)
+          g.quadraticCurveTo(x * 0.2, y, x, y)
+          g.quadraticCurveTo(x * 0.5, y * 0.7, 1.4, -4)
+          g.closePath()
+        }, 0.5)
+      })
+      return
+    case 14:
+      for (const [i, x] of [27, 38, 49].entries()) put(x, 11, () => {
+        post(g, "#4a3a4e", 0, 0, 1.1, 14 + i * 2)
+        lantern(g, 0, -13 - i * 2, t + i)
+      })
+      return
+    case 15:
+      put(38, 11, () => {
+        // A signpost that points every way.
+        post(g, "#8a5c48", 0, 0, 1.6, 22)
+        for (const [i, c] of ["#e8b23c", "#8fc4ea", "#d2553f"].entries()) {
+          const s = i % 2 ? -1 : 1
+          const y = -19 + i * 5.4
+          blob(g, c, () => {
+            g.moveTo(-3 * s, y - 2)
+            g.lineTo(9 * s, y - 2)
+            g.lineTo(12 * s, y)
+            g.lineTo(9 * s, y + 2)
+            g.lineTo(-3 * s, y + 2)
+            g.closePath()
+          }, 0.5)
         }
       })
       return

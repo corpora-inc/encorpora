@@ -12,6 +12,8 @@ export const BIG = ["KA-FLUMPH!", "FWOOOMP!", "AVALANCHE!", "BA-DOOF!", "SNOWSLI
 export const DODGE = ["Whoosh!", "Over you!", "Missed!", "Zwip!", "Swoosh!", "Right over!", "Fwip!", "Ducked it!", "Nothing but air!", "Whizz!", "Safe and snug!", "Not a flake!"] as const
 /** The child was hit. */
 export const STRUCK = ["Brrr!", "Snowed!", "Oof, cold!", "Ha! Snow!", "Down the neck!", "Shake it off!", "Achoo!", "Snow hat!", "Chilly!", "Eep!", "Frosty nose!", "All white!"] as const
+/** They leaned out of the way of a throw they have seen before. */
+export const LEAN = ["Same again!", "Seen that one!", "Knew it!", "That one again?", "I know that throw!", "Try another!", "Old trick!", "Again? Ha!", "Lean!", "Not twice!", "Saw it coming!", "A new one, please!"] as const
 /** Two balls in the air met. */
 export const CLASH = ["Crunch!", "Snow meets snow!", "Pop!", "Head-on!", "Piff-paff!", "In mid-air!", "Bopp!", "Star burst!", "Clean stopped!", "Spa-poff!", "Fizz!", "Crackle!"] as const
 export const HEAP = ["Whumph!", "From above!", "Look up!", "Slide!", "Timber-snow!", "Flomp!", "Down it comes!", "Off the bough!", "Shhhh-loomp!", "Snow shower!", "Heads!", "Plomp!"] as const
@@ -35,8 +37,8 @@ export const ENDING: Readonly<Record<Winner, readonly string[]>> = {
   2: ["They got more!", "Good and snowy!", "What a flurry!", "Snow everywhere!", "Brr, what a round!", "All white now!", "Snowed under!", "Hot cocoa time!", "They won that one!", "Shake off the snow!", "Mittens full!", "A snowy one!"],
   3: ["Just as many!", "All square!", "Even snow!", "Same and same!", "Nobody ahead!", "A tie!", "Snow for everyone!", "Side by side!", "Level at the bell!", "Matched!", "Equal mittens!", "You and they, the same!"],
 }
-export const TITLES = { yards: "Yards", tree: "The tree", end: "In by the fire", built: "Up it goes!", build: "Build one", shut: "The parcel stays tied", shutMore: "Another sled will bring one.", open: "Yours!" } as const
+export const TITLES = { yards: "Yards", tree: "The tree", end: "In by the fire", built: "Up it goes!", build: "Build one", shut: "The present stays tied", shutMore: "There will be another.", open: "Yours!" } as const
 export const HOW = { drag: "Pull back, let go", tap: "Or tap: a soft lob", duck: "Tap your wall: duck, and make snowballs", hold: "Hold longer: a bigger ball" } as const
 export const KEYS = "Arrows aim. Space throws; hold it for a bigger ball. C ducks." as const
 /** All of it, for the tests. */
-export const ALL_WORDS: readonly string[] = [...HIT, ...BIG, ...DODGE, ...STRUCK, ...CLASH, ...HEAP, ...PARCEL, ...Object.values(LAUGH).flat(), ...Object.values(ENDING).flat(), ...Object.values(TITLES), ...Object.values(HOW), KEYS]
+export const ALL_WORDS: readonly string[] = [...HIT, ...BIG, ...DODGE, ...STRUCK, ...CLASH, ...LEAN, ...HEAP, ...PARCEL, ...Object.values(LAUGH).flat(), ...Object.values(ENDING).flat(), ...Object.values(TITLES), ...Object.values(HOW), KEYS]

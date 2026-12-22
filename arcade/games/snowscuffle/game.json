@@ -5,7 +5,7 @@
   "title": "Snowscuffle",
   "pitch": {
     "child": "A snowball fight! Pull back, let go, and duck behind your wall.",
-    "adult": "Aim an arc, watch for the wind-up, duck in time. A friendly snowball fight in twelve winter yards, with a fort that grows between rounds."
+    "adult": "Aim an arc, watch for the wind-up, duck in time. A friendly snowball fight in sixteen winter yards, with a fort that grows between rounds."
   },
   "play": "rounds",
   "categories": [
@@ -86,7 +86,7 @@
       "yard": {
         "type": "integer",
         "min": 1,
-        "max": 12
+        "max": 16
       },
       "result": {
         "type": "enum",

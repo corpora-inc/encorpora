@@ -29,7 +29,7 @@ export type RivalKind = {
   readonly twice: boolean
   readonly roams: boolean
 }
-const kind = (id: RivalId, name: string, k: Partial<RivalKind>): RivalKind => ({ id, name, rest: [1, 2], look: [0.45, 0.9], wind: 0.85, air: 1.25, size: 1, wild: 1, wary: 0.35, tall: 12, wide: 5.4, peek: 0, feints: 0, twice: false, roams: false, ...k })
+const kind = (id: RivalId, name: string, k: Partial<RivalKind>): RivalKind => ({ id, name, rest: [1, 2], look: [0.45, 0.9], wind: 0.85, air: 1.25, size: 1, wild: 1, wary: 0.35, tall: 12, wide: 5.8, peek: 0, feints: 0, twice: false, roams: false, ...k })
 
 export const RIVALS: Readonly<Record<RivalId, RivalKind>> = {
   // Up and down, up and down. Its ears stick out over the wall.
@@ -37,9 +37,9 @@ export const RIVALS: Readonly<Record<RivalId, RivalKind>> = {
   // Slow and broad, with a big ball and all day to throw it.
   badger: kind("badger", "Barrow", { rest: [1.3, 2.2], look: [0.6, 1.1], wind: 1.35, air: 1.4, size: 2, wary: 0.1, tall: 10.5, wide: 6.6 }),
   // A long neck. It lobs over everything.
-  heron: kind("heron", "Stilt", { look: [0.6, 1.1], wind: 1, air: 1.85, tall: 15, wide: 4.8, wild: 0.9 }),
+  heron: kind("heron", "Stilt", { look: [0.6, 1.1], wind: 1, air: 1.85, tall: 15, wide: 5.8, wild: 0.9 }),
   // Small, and never where it was.
-  mole: kind("mole", "Nub", { rest: [0.8, 1.4], look: [0.5, 0.9], tall: 9.5, wide: 4.8, roams: true, wary: 0.2 }),
+  mole: kind("mole", "Nub", { rest: [0.8, 1.4], look: [0.5, 0.9], tall: 9.5, wide: 5.8, roams: true, wary: 0.2 }),
   // Two throws, one after the other.
   owl: kind("owl", "Hattie", { rest: [1.4, 2.2], twice: true, wind: 0.8, tall: 11.5, wild: 1.1 }),
   // Half of its throws are not throws.

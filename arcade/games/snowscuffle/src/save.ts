@@ -44,7 +44,7 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 export const totalWins = (s: SaveData): number => sum(s.wins)
 export const totalRounds = (s: SaveData): number => sum(s.rounds)
 export const trickCount = (s: SaveData): number => tricksIn(s.tricks).length
-export const yardOpen = (s: SaveData, i: number): boolean => i === 0 || (i < YARD_COUNT && YARDS.slice(0, i).every((y, k) => (s.wins[k] ?? 0) >= y.wins))
+export const yardOpen = (s: SaveData, i: number): boolean => i === 0 || (i < YARD_COUNT && totalRounds(s) >= (YARDS[i]?.after ?? 0) && YARDS.slice(0, i).every((y, k) => (s.wins[k] ?? 0) >= y.wins))
 /** The last yard that is open. */
 export const front = (s: SaveData): number => {
   let i = 0
@@ -54,13 +54,13 @@ export const front = (s: SaveData): number => {
 /** Wins still wanted before the next yard opens; 0 when all are. */
 export const winsToGo = (s: SaveData): number => {
   const i = front(s)
-  return i === YARD_COUNT - 1 ? 0 : (YARDS[i]?.wins ?? 0) - (s.wins[i] ?? 0)
+  return i === YARD_COUNT - 1 ? 0 : Math.max(0, (YARDS[i]?.wins ?? 0) - (s.wins[i] ?? 0))
 }
 /** Where Play goes, and the main button of every card: the newest yard, till its wins are in; a child who is stuck there goes visiting, and comes back when things look up. Then round all of them, the least played first. */
 export function playYard(s: SaveData): number {
   const f = front(s)
   if ((s.rounds[f] ?? 0) === 0) return f
-  if ((s.wins[f] ?? 0) < (YARDS[f]?.wins ?? 0) && (f === 0 || (s.lost[f] ?? 0) < 3)) return f
+  if ((s.wins[f] ?? 0) < (YARDS[f]?.wins ?? 0) && (f === 0 || (s.lost[f] ?? 0) < 3 || s.yard !== f)) return f
   const open = [...YARDS.keys()].filter((i) => yardOpen(s, i))
   const others = open.filter((i) => i !== s.yard)
   return [...(others.length > 0 ? others : open)].sort((a, b) => (s.rounds[a] ?? 0) - (s.rounds[b] ?? 0) || a - b)[0] ?? 0

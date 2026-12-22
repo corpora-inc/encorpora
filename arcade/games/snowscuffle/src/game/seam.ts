@@ -7,7 +7,7 @@ import type { PieceId } from "../core/fort.ts"
 import type { RivalId } from "../core/rivals.ts"
 import type { Scuffle, Winner } from "../core/sim.ts"
 import { earned, type Tally, trickBit } from "../core/tricks.ts"
-import { setupFor, YARD_COUNT, YARDS } from "../core/yards.ts"
+import { setupFor, YARDS } from "../core/yards.ts"
 import { SAVE, type SaveData, toBuild, yardOpen } from "../save.ts"
 import { type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
 
@@ -75,13 +75,13 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     s.snow += snow
     if (winner === 1) {
       s.wins[yard] = (s.wins[yard] ?? 0) + 1
-      // A win takes back one step here, and one wherever a child was stuck.
-      for (let i = 0; i < YARD_COUNT; i++) s.lost[i] = Math.max(0, (s.lost[i] ?? 0) - 1)
+      // A win takes back one step here. Where a child is stuck stays as easy as it has become.
+      s.lost[yard] = Math.max(0, (s.lost[yard] ?? 0) - 1)
     } else s.lost[yard] = Math.min(9, (s.lost[yard] ?? 0) + 1)
     for (const r of round.rivals) if (!s.met.includes(r.kind.id)) s.met.push(r.kind.id)
-    // One bauble a round, so that each is seen.
-    const bauble = earned(tally, round).find((id) => (s.tricks & trickBit(id)) === 0)
-    if (bauble) {
+    // All that were earned are kept; the cards tell of them a few at a time.
+    for (const bauble of earned(tally, round)) {
+      if ((s.tricks & trickBit(bauble)) !== 0) continue
       s.tricks |= trickBit(bauble)
       s.news.push(`trick:${bauble}`)
     }
@@ -104,9 +104,9 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   leave(round: Scuffle): void {
     if (round.over !== null) return
     this.save.hits += round.score
-    this.save.snow += round.score
+    this.save.snow += round.score + round.parcels * 3
     this.visit.hits += round.score
-    if (round.score > 0) void this.store()
+    if (round.score + round.parcels > 0) void this.store()
     this.endRound(round.score)
   }
 

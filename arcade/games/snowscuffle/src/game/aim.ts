@@ -22,14 +22,22 @@ export const isOwn = (p: V): boolean => p.x < OWN.right && p.y < OWN.up && p.y >
 /** How far a finger pulls for the hardest throw: as far on every screen as a small hand goes. */
 export const pullFor = (w: number, h: number): number => Math.max(104, Math.min(190, Math.min(w, h) * 0.3))
 /** Pull back like a sling; or push the way it should go. Either is right: the dots say. */
-export function fromPull(dx: number, dy: number, most: number): V {
+export function fromPull(dx: number, dy: number, most: number, push: boolean): V {
   const k = FASTEST / most
-  // Mostly up or down says nothing of which way it was meant: read it as a pull.
-  const push = dx > 0 && dx > Math.abs(dy) * 0.35
   return push ? { x: dx * k, y: -dy * k } : { x: -dx * k, y: dy * k }
 }
+/** Which it is, asked once, as the finger leaves the place it came down. Mostly up or down says nothing: that is a pull. */
+export const isPush = (dx: number, dy: number): boolean => dx > 0 && dx > Math.abs(dy) * 0.8
+/** How near an aim may pass and still go to somebody: more where the whole yard is a hand wide, and in the gentler yards. */
+export const giveFor = (k: number, level: number): number => Math.max(3, (k < 4 ? 9 : 5) - 3 * Math.max(0, level))
 /** How much of the way the dots show: all of it at first, never less than half. */
 export const dotsFor = (level: number): number => (level < 0.22 ? 1 : Math.max(0.5, 1.08 - level * 0.6))
+
+/** On a small screen everybody is drawn bigger, about their feet. What is hit is a finger wide by itself. */
+export const drawnAt = (k: number): number => Math.max(1, Math.min(1.3, 4.1 / k))
+/** Where a lantern lights the dots: round the child's, and round each wall over there. */
+export const LIT = 13
+export const isLit = (s: Scuffle, p: V): boolean => s.setup.dark !== true || Math.hypot(p.x - 21, p.y - 11) < LIT * 1.5 || s.rivals.some((r) => Math.hypot(p.x - SPOTS[r.spot].x + 7, p.y - SPOTS[r.spot].y - 11) < LIT)
 
 /** A first aim for the keys, at whoever is up. */
 export function keyAim(s: Scuffle): V {

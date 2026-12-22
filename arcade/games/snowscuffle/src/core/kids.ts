@@ -62,7 +62,7 @@ export class Player {
     if (this.aim) {
       this.hold -= DT
       if (this.hold <= 0) {
-        if (kid.aims) s.hurl(this.aim)
+        if (kid.aims) s.hurl(s.bend(this.aim))
         this.aim = null
         this.wait = 0.25
         return null
@@ -70,7 +70,7 @@ export class Player {
       return this.aim
     }
     this.wait -= DT
-    if (this.wait > 0 || s.ducking || s.over) return null
+    if (this.wait > 0 || s.ducking || s.over || s.pile < 1) return null
     // First it sees somebody; then, a moment later, the hand goes.
     if (!this.who) {
       const up = s.rivals.filter((r) => r.up > 0.5 && r.doing !== "snowy")
@@ -84,7 +84,7 @@ export class Player {
     // Gone again: a careful one waits for the next.
     if (who.up < 0.5 && kid.waits) return null
     const body = bodyOf(who)
-    const e = () => (rng.next() + rng.next() - 1) * kid.off
+    const e = () => (rng.next() + rng.next() - 1) * kid.off * (s.setup.dark ? 1.3 : 1)
     const to = { x: body.x + e(), y: body.y + e() }
     s.pack()
     if (!kid.aims) {
@@ -101,9 +101,10 @@ export class Player {
 /** Hands that do not think: a tap anywhere, or a pull anywhere, as fast as they go. */
 export class Mindless {
   private readonly rng: Rng
-  private readonly how: "taps" | "pulls" | "one key"
+  private readonly how: "taps" | "pulls" | "one key" | "two throws"
   private t = 0
-  constructor(how: "taps" | "pulls" | "one key", seed: number) {
+  private n = 0
+  constructor(how: "taps" | "pulls" | "one key" | "two throws", seed: number) {
     this.how = how
     this.rng = new Rng(seed)
   }
@@ -112,13 +113,18 @@ export class Mindless {
     if (this.t > 0) return null
     this.t = 0.36
     const { rng } = this
-    if (this.how !== "one key" && rng.chance(0.15)) {
+    if (this.how !== "one key" && this.how !== "two throws" && rng.chance(0.15)) {
       s.duck()
       return null
     }
     s.pack()
     if (this.how === "taps") s.toss({ x: rng.range(25, YARD_W), y: rng.range(0, 60) })
-    else if (this.how === "pulls") s.hurl({ x: rng.range(6, 90), y: rng.range(-20, 80) })
+    else if (this.how === "pulls") s.hurl(s.bend({ x: rng.range(6, 90), y: rng.range(-20, 80) }))
+    else if (this.how === "two throws") {
+      // Two lobs in turn, at the lawn and at the first bank, whoever is there.
+      this.n += 1
+      s.hurl(this.n % 2 ? lob(HAND, { x: 75, y: 21 }, 1.2, 0) : lob(HAND, { x: 58, y: 12 }, 1.2, 0))
+    }
     else s.hurl({ x: 45, y: 36 })
     return null
   }
