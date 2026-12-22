@@ -478,4 +478,6 @@ dilation-properties|similarity-theorems|application|A dilation keeps ratios of l
 fraction-addition|probability-addition|application|The probability of one event or another adds their probabilities, which are fractions.|addition-rule-probability
 slope|similarity-proofs|extension|Slope triangles on one line are similar by AA, which is why the slope is the same everywhere on the line.|slope-constant-similar-triangles
 congruence-criteria|similarity-proofs|application|After a dilation makes one pair of sides equal, ASA finishes the proof that two equal angles make triangles similar.|aa-criterion-proof-build
+graph-structure|graph-coloring|related|When every link joins a student to a project, two colors are enough: one for students and one for projects.|fd-bipartite
+graph-matrix|pcx-matrix-models|application|A table of links shows which places lead to which. Put a percent on each link and you can follow how many bikes move in each round.|pcx-transition
 `;
