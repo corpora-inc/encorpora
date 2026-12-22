@@ -5,10 +5,11 @@
 // so that the bar limps and lifts and no foot can march to it; a bowed string
 // that sounds its neighbours with it, as a keyed fiddle does; and the steps
 // between major and minor that old willow and spruce pipes of the same country
-// have. None of its tunes. The scale is Ptolemy's even diatonic, harmonics 9 to
-// 12 twice over: a second of 12/11 and a sixth of 18/11 that a piano has no key
-// for. Nothing is retuned and there are no triads, only open fifths and fourths
-// over a drone.
+// have. None of its tunes. The scale is ours: a row of pure fifths (1/1 9/8 4/3
+// 3/2 27/16), and a second pair of strings an eleventh harmonic away, a third of
+// 11/9 and a seventh of 11/6, neither major nor minor, a pure fifth from each
+// other. Nothing is retuned and there are no triads, only open fifths over a
+// drone.
 //
 // The game in it: the arm goes back on the short beat and the ball is in the
 // air for the long one. A hit rings ice, one step higher for each.
@@ -21,14 +22,17 @@
 
 import { defineScore, meter } from "../score.ts"
 import { air, shaken, skin, string, struck } from "../voices.ts"
-import { ptolemyEven, shift } from "../world.ts"
+import { ratios } from "../tuning.ts"
+import { shift } from "../world.ts"
+
+const spruce = ratios("Spruce pipe, fifths and elevens", [[1, 1], [9, 8], [11, 9], [4, 3], [3, 2], [27, 16], [11, 6]])
 
 export const SCORE = defineScore({
   id: "three-uneven-beats",
   title: "Three Uneven Beats",
   about: "A midwinter dance in boots: a polska's uneven three, a bowed string with its neighbours ringing, a willow pipe between major and minor, sleigh bells, and ice for every hit.",
   tonic: 196.8,
-  scale: ptolemyEven,
+  scale: spruce,
   pure: false,
   meter: meter(3, 5, 4),
   bpm: 136,
@@ -60,7 +64,7 @@ export const SCORE = defineScore({
   },
   sections: {
     home: { chords: "[0,4] | [0,4] | [3,7] | [0,4]" },
-    barn: { chords: "[-1,3] | [0,4] | [1,5] | [-1,3]" },
+    barn: { chords: "[-3,1] | [0,4] | [1,5] | [-3,1]" },
     hill: { chords: "[3,7] | [2,6] | [4,8] | [3,7]" },
     end: { chords: "[0,4,7] | [0,4,7]" },
   },

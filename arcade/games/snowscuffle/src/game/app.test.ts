@@ -159,6 +159,25 @@ test("the keys reach all of it: aim, a bigger ball, a throw, down behind the wal
   assert.ok(page.all("button").some((b) => b.textContent === "Keep going"))
 })
 
+test("a pause with Space held, or a finger down, throws nothing", async () => {
+  const { page, s, frames, send, at, state, emit } = await begun()
+  frames(0.7)
+  for (const down of ["key", "finger"] as const) {
+    if (down === "key") page.press(" ", { held: true })
+    else send("pointerdown", ...at(50, 0))
+    assert.equal(s.packing, true, down)
+    state.paused = true
+    emit("pause")
+    if (down === "key") page.lift(" ")
+    else send("pointerup", ...at(30, -10))
+    state.paused = false
+    emit("resume")
+    frames(0.5)
+    assert.equal(s.packing, false, down)
+    assert.equal(s.thrown, 0, down)
+  }
+})
+
 test("Enter held from the title starts one round, and presses nothing after it", async () => {
   const { page, of, settle, frames, hook } = open()
   await settle()

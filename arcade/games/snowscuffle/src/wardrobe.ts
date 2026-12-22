@@ -11,7 +11,7 @@ export const WARDROBE = defineWardrobe<SaveData, Measure, Shelf>({
   shelves: {
     shape: [
       { id: "bear", name: "Snow bear" },
-      { id: "cat", name: "Snow cat", earn: { wins: 6 } },
+      { id: "cat", name: "Snow cat", earn: { rounds: 20 } },
       { id: "puffin", name: "Snow puffin", earn: { rounds: 23 } },
       { id: "turtle", name: "Snow turtle", earn: { wins: 48 } },
       { id: "whale", name: "Snow whale", earn: { wins: 90 } },

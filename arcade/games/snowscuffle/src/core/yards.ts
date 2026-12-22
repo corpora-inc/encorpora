@@ -33,7 +33,7 @@ export const YARDS: readonly Yard[] = [
   yard("pines", "Whisper Pines", 6, 8, [["owl", 2], ["fox", 1]], { bough: true, dusk: true, snowing: true }),
   yard("meadow", "Moose Meadow", 7, 8, [["moose", 1], ["hare", 0], ["mole", 2]], { sled: true }),
   yard("ridge", "Storm Ridge", 7, 9, [["owl", 0], ["heron", 1], ["badger", 2]], { weather: "gusts", snowing: true }),
-  yard("hollow", "Hob's Hollow", 8, 9, [["hob", 1], ["fox", 0]], { weather: "steady", dusk: true, sled: true }),
+  yard("hollow", "Hob's Hollow", 8, 9, [["hob", 1], ["fox", 0], ["mole", 2]], { weather: "steady", dusk: true, sled: true }),
 ]
 export const YARD_COUNT = YARDS.length
 
@@ -43,7 +43,7 @@ export const YARD_COUNT = YARDS.length
  */
 export function setupFor(i: number, wins: number, losses: number, met: readonly RivalId[], seed: number): Setup & { readonly dusk: boolean; readonly snowing: boolean } {
   const y = YARDS[i] as Yard
-  const level = Math.min(0.98, 0.04 + i * 0.062 + Math.min(20, wins) * 0.02) - Math.min(5, losses) * 0.17
+  const level = Math.min(0.98, 0.03 + i * 0.09 - (i === 1 ? 0.04 : 0) + Math.min(20, wins) * 0.02) - Math.min(5, losses) * 0.17
   const base = { goal: y.goal, level, seed, rivals: y.rivals, weather: y.weather, sled: y.sled, bough: y.bough, dusk: y.dusk, snowing: y.snowing }
   if (wins < y.wins) return base
   const rng = new Rng(seed ^ 0x2f6b)

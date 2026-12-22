@@ -369,7 +369,8 @@ export class Scuffle {
       this.log.push({ kind: "pop", who: i })
     } else if (r.doing === "up") {
       // One at a time: another arm is back, or a ball is on its way. Wait for it, or go down again.
-      const most = level > 0.75 ? 2 : 1
+      // Two at a time now and then in the harder yards: more often the harder it is, never all at once from one yard to the next.
+      const most = this.mind.chance(Math.max(0, Math.min(0.8, (level - 0.62) * 0.9))) ? 2 : 1
       const busy = this.rivals.filter((o) => o !== r && o.doing === "winding").length + this.balls.filter((b) => !b.mine).length >= most
       if (this.time < this.calm || busy) {
         if (this.time < this.calm || this.mind.chance(0.5)) this.to(r, "hidden", this.rest(r))

@@ -9,7 +9,7 @@ export const HIT = ["Poof!", "Fwump!", "Piff!", "Splosh!", "Flumph!", "Whump!", 
 /** It was the biggest ball. */
 export const BIG = ["KA-FLUMPH!", "FWOOOMP!", "AVALANCHE!", "BA-DOOF!", "SNOWSLIDE!", "KER-FWUMP!", "WHOOOMF!", "FLOOMPH!", "THE BIG ONE!", "FLUMPADUMP!", "SKA-FOOF!", "GA-FLOOM!"] as const
 /** The child was down, and one went over that would have hit. */
-export const DODGE = ["Whoosh!", "Over you!", "Missed!", "Zwip!", "Swoosh!", "Right over!", "Fwip!", "Ducked it!", "Nothing but air!", "Whizz!", "Too high!", "Not a flake!"] as const
+export const DODGE = ["Whoosh!", "Over you!", "Missed!", "Zwip!", "Swoosh!", "Right over!", "Fwip!", "Ducked it!", "Nothing but air!", "Whizz!", "Safe and snug!", "Not a flake!"] as const
 /** The child was hit. */
 export const STRUCK = ["Brrr!", "Snowed!", "Oof, cold!", "Ha! Snow!", "Down the neck!", "Shake it off!", "Achoo!", "Snow hat!", "Chilly!", "Eep!", "Frosty nose!", "All white!"] as const
 /** Two balls in the air met. */

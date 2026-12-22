@@ -2,6 +2,7 @@
 // Everything is placed in the simulation's own measure (a hundred across, up
 // is up) through a `View`, so what is drawn is what is hit.
 
+import type { PieceId } from "../core/fort.ts"
 import { RIDGE_Y, type Scuffle, SPOTS, WALL, wallOf } from "../core/sim.ts"
 import { blob, type G, INK, oval } from "./creatures.ts"
 
@@ -496,7 +497,10 @@ export function drawFort(g: G, built: readonly string[], t: number, wind: number
       })
       if (has("star")) star(g, -18.4, top - 15.4, 2.6 + sway * 0.3, "#ffd34d")
     }
-    if (up > 0) blob(g, light.snow, () => g.roundRect(-23.4, top, 10, 14, 1))
+    if (up > 0) {
+      blob(g, light.snow, () => g.roundRect(-23.4, top, 10, 14, 1))
+      blob(g, INK, () => g.roundRect(-19.4, top + 4, 2, 4.4, 1), 0)
+    }
     blob(g, light.snow, () => g.roundRect(-25, -30, 13.2, 30, 1.2))
     g.strokeStyle = light.side
     g.lineWidth = 0.7
@@ -578,6 +582,16 @@ export function drawFort(g: G, built: readonly string[], t: number, wind: number
   }
   if (has("bank")) {
     blob(g, light.snow, () => g.roundRect(-14, -11, 10, 11, 1.2))
+    g.strokeStyle = light.side
+    g.lineWidth = 0.7
+    for (const [y, x] of [[-3.6, -10.4], [-7.2, -7.6]] as const) {
+      g.beginPath()
+      g.moveTo(-13.4, y)
+      g.lineTo(-4.6, y)
+      g.moveTo(x, y)
+      g.lineTo(x, y + 3.6)
+      g.stroke()
+    }
     if (has("teeth")) for (const x of [-12.4, -9, -5.6]) blob(g, light.snow, () => g.rect(x - 1.1, -13.4, 2.2, 2.8), 0.6)
     if (has("candles")) for (const x of [-11, -7.4]) {
       blob(g, "#d5324a", () => g.rect(x - 0.5, -15.6, 1, 3), 0.4)
@@ -628,6 +642,8 @@ export function drawFort(g: G, built: readonly string[], t: number, wind: number
     g.restore()
   }
 }
+/** Where to look to see a piece by itself: the middle, and how much round it. */
+export const CLOSE: Readonly<Record<PieceId, readonly [number, number, number]>> = { bank: [-9, -6, 19], flag: [-8, -13, 17], tower: [-18.4, -16, 40], teeth: [-9, -8, 18], lamp: [-7, -9.6, 19], window: [-18.4, -20.6, 17], berries: [0, -5.6, 14], ice: [-18.4, -27, 19], slide: [-27, -7, 24], bell: [-12, -26.6, 15], stocking: [-9.6, -6, 14], vane: [-3.4, -17, 22], arch: [0, -7, 17], owlbox: [-23, -15.6, 16], drum: [-18.4, -30, 38], ladder: [-13.6, -8, 22], candles: [-9, -12, 17], wreath: [-18.4, -11.6, 15], spire: [-18.4, -36, 28], star: [-18.4, -42.6, 19] }
 /** On the child's own front wall. */
 export function drawFront(g: G, built: readonly string[]): void {
   if (built.includes("arch")) for (const x of [-2.6, 2.6]) blob(g, "#f7fbff", () => g.arc(x, -10, 1.9, 0, 7), 0.6)

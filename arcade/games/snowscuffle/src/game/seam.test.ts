@@ -147,11 +147,11 @@ test("with points and problems off the game is whole", async () => {
   const { seam, of, play } = await ready({ wallet: false, problems: false })
   for (let i = 1; i <= 9; i++) play(i)
   assert.equal(of("problem.ask").length, 0)
-  assert.ok(seam.rack.shop("shape").some((e) => e.item.earn && e.have), "a look earned by play")
+  assert.ok(seam.rack.shop("hat").some((e) => e.item.earn && e.have), "a look earned by play")
 })
 
 test("something new in each of the first ten visits, and never ten without after, for every kind of child", async () => {
-  for (const who of ["careless", "middling", "careful"] as const) for (const luck of [0, 1, 2]) assert.deepEqual(careerFaults(await visits(who, 50, luck)), [], `${who}, ${luck}`)
+  for (const who of ["tapper", "careless", "middling", "careful"] as const) for (const luck of [0, 1, 2]) assert.deepEqual(careerFaults(await visits(who, 50, luck)), [], `${who}, ${luck}`)
 })
 
 test("a dozen of whatever is said often; no amount of time or points, no hurry, no blame", () => {

@@ -192,6 +192,13 @@ export function drawBauble(g: G, i: number, id: string, size: number): void {
   g.strokeStyle = g.fillStyle = "#fffaf0"
   g.lineWidth = 1.5
   g.lineCap = g.lineJoin = "round"
+  // The drop is narrow: its picture is smaller.
+  if (kind === 1) {
+    g.translate(12, 13.4)
+    g.scale(0.64, 0.64)
+    g.translate(-12, -13.4)
+    g.lineWidth = 2
+  }
   const dot = (x: number, y: number, r: number) => {
     g.beginPath()
     g.arc(x, y, r, 0, 7)
