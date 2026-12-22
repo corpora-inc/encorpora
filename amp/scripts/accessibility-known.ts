@@ -38,16 +38,6 @@ export const knownFailures: readonly KnownFailure[] = [
       "src/math/scene/layout.ts (describeScene) and each figure's generator",
   },
   {
-    id: "composer-step-name",
-    criteria: ["2.5.3"],
-    what: "The shape builder's step buttons have a name that leaves out the words they show.",
-    where: "src/web/ShapeComposerInput.tsx:347",
-    axe: {
-      rule: "label-content-name-mismatch",
-      html: /aria-label="Step \d: /,
-    },
-  },
-  {
     id: "level-row-name",
     criteria: ["2.5.3"],
     what: "A row of a level chart shows its scale's grades, which the row's name words differently.",
@@ -67,12 +57,6 @@ export const knownFailures: readonly KnownFailure[] = [
     where: "src/web/features/learners/AreaRows.module.css:72",
   },
   {
-    id: "calculator-press",
-    criteria: ["2.5.2"],
-    what: "The calculator closes when a press outside it starts, not when it ends.",
-    where: "src/web/Calculator.tsx:79",
-  },
-  {
     id: "live-board-pause",
     criteria: ["2.2.2"],
     what: "A teacher's live class board updates itself with no way to pause it, short of ending the session.",
@@ -81,39 +65,26 @@ export const knownFailures: readonly KnownFailure[] = [
   {
     id: "blank-name",
     criteria: ["2.5.3"],
-    what: "A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows.",
+    what: "A blank to choose from in a sentence or table has a name that leaves out the word it shows.",
     where:
-      "src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker)",
+      "src/web/MultiPartChoiceInput.tsx (BlankPicker)",
     axe: { rule: "label-content-name-mismatch", html: /id="radix-/ },
   },
   {
     id: "select-name",
     criteria: ["2.5.3"],
-    what: "A dropdown's button is named by its label alone; the value it shows is its description, not in its name.",
-    where: "src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx",
+    what: "The birth year's button is named by its label alone; the year it shows is not in its name.",
+    where: "src/web/ui/YearField.tsx",
     axe: {
       rule: "label-content-name-mismatch",
       html: /aria-haspopup="listbox"/,
     },
   },
   {
-    id: "try-header-name",
-    criteria: ["1.4.10"],
-    what: "The free try's header cuts the full product name at 320 px.",
-    where: "src/web/features/try/TryScreen.tsx:417",
-  },
-  {
-    id: "result-region",
-    criteria: ["4.1.3"],
-    what: "The result of an answer arrives together with its live region, which some screen readers do not announce.",
-    where: "src/web/PracticeWorkspace.tsx:1553 (feedback-head)",
-  },
-  {
     id: "practice-box-role",
     criteria: ["4.1.2"],
-    what: "Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation.",
-    where:
-      "src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254",
+    what: "A data set in practice carries a name but no role.",
+    where: "src/web/Figure.tsx:254",
   },
   {
     id: "colorful-gradient",

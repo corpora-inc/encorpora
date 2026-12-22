@@ -189,3 +189,12 @@ export async function navigateApp(
   await drawer.getByRole("link", { name, exact: true }).click();
   await drawer.waitFor({ state: "detached" });
 }
+
+/** A field that opens a list, by its label: its button's name is the label,
+ * then the value it shows (ui/Select). */
+export const fieldButton = (page: Page, label: string) =>
+  page.getByRole("button", {
+    name: new RegExp(
+      `^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:\\s|$)`,
+    ),
+  });

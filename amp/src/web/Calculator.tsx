@@ -27,8 +27,11 @@ type Props = {
   use: (value: string) => void;
 };
 
+/** How far, in pixels, a press may slip and still count as a press. */
+const SLIP = 24;
+
 /** A touch browser hit-tests a tap's click after the calculator has already
- * closed on pointerdown, so a tap outside would also press whatever lies
+ * closed on pointerup, so a tap outside would also press whatever lies
  * beneath. Swallow that one click: a tap outside only closes the calculator. */
 function swallowNextClick() {
   const swallow = (event: MouseEvent) => {
@@ -76,11 +79,31 @@ export function Calculator(props: Props) {
   close.current = props.close;
   useEffect(() => display.current?.focus({ preventScroll: true }), []);
   useEffect(() => {
+    // Where a press outside began. It closes on release, so moving away (or
+    // onto the calculator) before letting go takes it back.
+    let pressed: { x: number; y: number } | null = null;
     function pointerDown(event: PointerEvent) {
+      pressed = null;
       if (panel.current?.contains(event.target as Node)) return;
       // No focus change or text selection under the calculator either.
       event.preventDefault();
+      pressed = { x: event.clientX, y: event.clientY };
+    }
+    function pointerCancel() {
+      pressed = null;
+    }
+    function pointerUp(event: PointerEvent) {
+      const from = pressed;
+      pressed = null;
+      if (!from) return;
+      // Closing or taken back, the press never reaches what lies beneath.
       swallowNextClick();
+      const under = document.elementFromPoint?.(event.clientX, event.clientY);
+      if (
+        Math.hypot(event.clientX - from.x, event.clientY - from.y) > SLIP ||
+        panel.current?.contains(under ?? null)
+      )
+        return;
       // A pointer dismissal hands focus back without a keyboard focus ring.
       if (
         document.activeElement instanceof HTMLElement &&
@@ -95,9 +118,13 @@ export function Calculator(props: Props) {
       close.current("keyboard");
     }
     document.addEventListener("pointerdown", pointerDown, true);
+    document.addEventListener("pointerup", pointerUp, true);
+    document.addEventListener("pointercancel", pointerCancel, true);
     document.addEventListener("keydown", keyDown);
     return () => {
       document.removeEventListener("pointerdown", pointerDown, true);
+      document.removeEventListener("pointerup", pointerUp, true);
+      document.removeEventListener("pointercancel", pointerCancel, true);
       document.removeEventListener("keydown", keyDown);
     };
   }, []);

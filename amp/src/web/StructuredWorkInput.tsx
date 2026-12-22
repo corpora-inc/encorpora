@@ -200,7 +200,7 @@ function ChoicePicker({
           type="button"
           className="work-choice"
           data-filled={chosen ? "" : undefined}
-          aria-label={`${label}: ${chosen ? spokenMath(chosen.label) : "not chosen"}`}
+          aria-label={`${label}: ${chosen ? spokenMath(chosen.label) : placeholder}`}
         >
           {/* Every option is laid out in one cell; only the chosen one shows,
               so the control never changes size. */}

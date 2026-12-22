@@ -6,8 +6,8 @@ AMP measured against the [Web Content Accessibility Guidelines (WCAG) 2.2](https
 
 | Status | Level A | Level AA | Together |
 |---|---|---|---|
-| Supports | 16 | 14 | 30 |
-| Partially supports | 11 | 8 | 19 |
+| Supports | 17 | 16 | 33 |
+| Partially supports | 10 | 6 | 16 |
 | Does not support | 2 | 1 | 3 |
 | Not applicable | 2 | 1 | 3 |
 
@@ -48,9 +48,9 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 1.4.1 Use of Color | A | Partially supports | A right, wrong or skipped answer has a mark and words, a field's error an icon and words (by hand and code). No problem's wording asks for a color: 3 name one, as a thing's name (automated search, then read). Colors that tell parts of a figure or a chart apart were not checked. |
 | 1.4.2 Audio Control | A | Supports | No film or sound longer than three seconds starts by itself (code). |
 | 1.4.3 Contrast (Minimum) | AA | Partially supports | No text below 4.5:1, or 3:1 when large, on the screens and states of the contrast check, in both themes (automated). Text over a gradient is not measured, which takes in a problem's words in the Colorful look: `colorful-gradient`. |
-| 1.4.4 Resize Text | AA | Supports | At 400% zoom, twice what the criterion asks, the screens tested keep their text and controls, except the full product name beside "AMP" in the free try's header (by hand). |
+| 1.4.4 Resize Text | AA | Supports | At 400% zoom, twice what the criterion asks, the screens tested keep their text and controls (by hand). |
 | 1.4.5 Images of Text | AA | Supports | Formulas, figure labels and film titles are drawn as text. The landing page's slides are pictures of AMP's own screens, shown as pictures (code). |
-| 1.4.10 Reflow | AA | Partially supports | At 320 px wide every screen tested scrolls one way only; at 320 × 256 a practice answer is reached by scrolling, and entered in its own sheet (by hand). The free try's header cuts the full product name: `try-header-name`. |
+| 1.4.10 Reflow | AA | Supports | At 320 px wide every screen tested scrolls one way only; at 320 × 256 a practice answer is reached by scrolling, and entered in its own sheet (by hand). |
 | 1.4.11 Non-text Contrast | AA | Partially supports | A field's edge has 3.4:1 against the page in light and 4.4:1 in dark (computed from the colors). Icons, chart marks and figure lines were not measured. |
 | 1.4.12 Text Spacing | AA | Partially supports | With WCAG's spacing set, one text is cut on the family's home: `area-title-spacing`. No other was newly cut on the screens tested, practice and class screens among them (by hand). |
 | 1.4.13 Content on Hover or Focus | AA | Partially supports | Definitions, information notes and menus open on a press (code). A chart's tip opens under the mouse and closes when the mouse moves onto it: `chart-tips` (code). Escape closes it. |
@@ -74,8 +74,8 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 2.4.7 Focus Visible | AA | Supports | A picture of each control with and without focus, with motion stopped, differed at every stop on the screens tested (by hand). |
 | 2.4.11 Focus Not Obscured (Minimum) | AA | Supports | No stop was wholly covered on the screens tested at 1280 × 800, nor on the family's home and account at 320 × 568 (by hand). |
 | 2.5.1 Pointer Gestures | A | Supports | Slides change by buttons as well as by a swipe, and no answer needs a path or two fingers (code). |
-| 2.5.2 Pointer Cancellation | A | Partially supports | Controls act when the press ends, and a dragged piece let go outside its place goes back (code). The calculator closes as a press outside it starts: `calculator-press` (code). |
-| 2.5.3 Label in Name | A | Partially supports | Axe names four kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name`, `select-name` (automated). |
+| 2.5.2 Pointer Cancellation | A | Supports | Controls act when the press ends, and a dragged piece let go outside its place goes back (code). The calculator closes when a press outside it ends (unit test). |
+| 2.5.3 Label in Name | A | Partially supports | Three kinds of control have a name that leaves out or rewords words they show: `level-row-name`, `blank-name`, `select-name` (automated). |
 | 2.5.4 Motion Actuation | A | Not applicable | Nothing is worked by moving the device (code). |
 | 2.5.7 Dragging Movements | AA | Supports | Every answer that can be dragged can also be tapped: cards tap into boxes, rows have up and down buttons, points and pieces are placed with a tap, a line's handles have arrow buttons (code). |
 | 2.5.8 Target Size (Minimum) | AA | Supports | Every control reached on the screens tested is at least 24 px high and wide, and nearly all 44. The links that are smaller, such as "Terms", stand in a line of text, or clear of others (by hand and automated). |
@@ -103,7 +103,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | Criterion | Level | Status | What was seen |
 |---|---|---|---|
 | 4.1.2 Name, Role, Value | A | Partially supports | Every control on the screens tested has a name and a role; math reads as math, a grid says its range and its keys, and a blank says whether it is filled (by hand). Some boxes have a name and no role: `practice-box-role` (automated). |
-| 4.1.3 Status Messages | AA | Partially supports | Counts, a placed point or piece, and waits are written into live regions as they change. An answer's result arrives with its region: `result-region` (by hand, by recording what each region received). |
+| 4.1.3 Status Messages | AA | Supports | Counts, a placed point or piece, and waits are written into live regions as they change. An answer's result is written into a region already on the page (by hand, by recording what each region received). |
 
 ## Known failures
 
@@ -114,17 +114,13 @@ One list, held in [`scripts/accessibility-known.ts`](../scripts/accessibility-kn
 | `film-captions` | 1.2.2 | The lesson film player has no captions. | film/player.ts |
 | `film-description` | 1.2.3, 1.2.5 | Lesson films have no audio description, and the transcript holds the narration only. | film/player.ts, src/library/watch-page.tsx |
 | `figure-text` | 1.1.1 | Some problem figures say only their labels, not what is drawn. | src/math/scene/layout.ts (describeScene) and each figure's generator |
-| `composer-step-name` | 2.5.3 | The shape builder's step buttons have a name that leaves out the words they show. | src/web/ShapeComposerInput.tsx:347 |
 | `level-row-name` | 2.5.3 | A row of a level chart shows its scale's grades, which the row's name words differently. | src/web/ui/level-range/LevelRange.tsx:555 |
 | `chart-tips` | 1.4.13 | A chart's tip that a mouse opens goes away when the mouse moves onto it. | src/web/features/school/classes/teacher-shared.tsx:177 (TipZone) |
 | `area-title-spacing` | 1.4.12 | "Number & operations" is cut short on the family's home with WCAG's text spacing set. | src/web/features/learners/AreaRows.module.css:72 |
-| `calculator-press` | 2.5.2 | The calculator closes when a press outside it starts, not when it ends. | src/web/Calculator.tsx:79 |
 | `live-board-pause` | 2.2.2 | A teacher's live class board updates itself with no way to pause it, short of ending the session. | src/web/features/live/useLiveClass.ts:44 |
-| `blank-name` | 2.5.3 | A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows. | src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker) |
-| `select-name` | 2.5.3 | A dropdown's button is named by its label alone; the value it shows is its description, not in its name. | src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx |
-| `try-header-name` | 1.4.10 | The free try's header cuts the full product name at 320 px. | src/web/features/try/TryScreen.tsx:417 |
-| `result-region` | 4.1.3 | The result of an answer arrives together with its live region, which some screen readers do not announce. | src/web/PracticeWorkspace.tsx:1553 (feedback-head) |
-| `practice-box-role` | 4.1.2 | Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation. | src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254 |
+| `blank-name` | 2.5.3 | A blank to choose from in a sentence or table has a name that leaves out the word it shows. | src/web/MultiPartChoiceInput.tsx (BlankPicker) |
+| `select-name` | 2.5.3 | The birth year's button is named by its label alone; the year it shows is not in its name. | src/web/ui/YearField.tsx |
+| `practice-box-role` | 4.1.2 | A data set in practice carries a name but no role. | src/web/Figure.tsx:254 |
 | `colorful-gradient` | 1.4.3 | In the Colorful look a problem's words lie on a gradient, whose contrast no check measures. | scripts/verify-contrast.ts:152 |
 | `school-titles` | 2.4.2 | A school's own screens, outside its classes, share one page title. | src/analytics/page-titles.ts (appPageTitle) |
 

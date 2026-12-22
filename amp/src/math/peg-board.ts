@@ -1,3 +1,4 @@
+import { count } from "./agreement";
 import { withArticle } from "./agreement";
 import { z } from "zod";
 
@@ -222,5 +223,5 @@ export function pegBoardAnswerText(r: PegBoardResponse, raw: string): string {
   const a = parsePegBoard(r, raw);
   if (!a) return "No sticks placed";
   const { cycle, corners } = pegTopology(a.sticks);
-  return `${a.sticks.length} sticks, ${corners} corners. ${cycle.length ? "One closed loop." : "Not one closed loop."}`;
+  return `${count(a.sticks.length, "stick")}, ${count(corners, "corner")}. ${cycle.length ? "One closed loop." : "Not one closed loop."}`;
 }

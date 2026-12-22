@@ -6,22 +6,34 @@ import {
   substituteTaskAxes,
 } from "./power-formula-practice.js";
 import { graph } from "./scene/author.js";
-import { chooseAxes, versionGatedAxes } from "./variation/axes.js";
+import {
+  chooseAxes,
+  versionGatedAxes,
+  wordingSince,
+} from "./variation/axes.js";
 import type {
   GeneratedProblem,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts.js";
+/** Types that no longer add 0 or divide by 1, and the version since. */
+const tidySince: Readonly<Record<string, number>> = {
+  "substitute-linear-expression": 3,
+  "combine-like-coefficient": 2,
+  "grouped-linear-equation": 2,
+  "negative-coefficient-equation": 2,
+  "rational-coefficient-equation": 2,
+  "both-sides-linear-equation": 2,
+  "check-equation-candidate": 2,
+};
 export const algebraTemplates: readonly TemplateMetadata[] =
   algebraDefinitions.map((d) => ({
     id: d.id,
     title: d.title,
     skillId: d.skillId,
     description: d.description,
-    version: d.id === "substitute-linear-expression" ? 2 : 1,
-    ...(d.id === "substitute-linear-expression"
-      ? { reprintsFrom: 1 as const }
-      : {}),
+    version: tidySince[d.id] ?? 1,
+    ...(tidySince[d.id] ? { reprintsFrom: 1 as const } : {}),
     gradeBand: "6–8",
     ...(d.mode === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
@@ -75,6 +87,13 @@ export function generateAlgebraProblem(
     throw new Error("Seed must contain 1–128 characters");
   const r = random(templateId, seed),
     nz = (max: number) => r(1, max) * (r(0, 1) ? 1 : -1);
+  const tidy = !!tidySince[templateId] && wordingSince(tidySince[templateId]!);
+  /** A number to add: never 0, which would read "6x + 0". */
+  const added = (max: number) => {
+    let n = r(-max, max);
+    while (tidy && n === 0) n = r(-max, max);
+    return n;
+  };
   let prompt = "",
     answer = "",
     label = "Value",
@@ -98,7 +117,7 @@ export function generateAlgebraProblem(
         break;
       }
       const a = nz(6),
-        b = r(-9, 9),
+        b = added(9),
         n = r(-12, 12),
         x = fraction(n, 2);
       prompt = `Find the value of ${linear(a, b)} when x = ${x}.`;
@@ -144,7 +163,7 @@ export function generateAlgebraProblem(
     case "combine-like-coefficient": {
       const a = nz(8),
         b = nz(8),
-        c = r(-9, 9);
+        c = added(9);
       prompt = `Combine like terms in ${term(a)} ${b < 0 ? "−" : "+"} ${term(Math.abs(b))} ${signed(c)}. What is the coefficient of $x$?`;
       answer = String(a + b);
       label = "Coefficient of $x$";
@@ -164,8 +183,10 @@ export function generateAlgebraProblem(
       break;
     }
     case "grouped-linear-equation": {
-      const a = nz(6),
-        b = r(-8, 8),
+      let a = nz(6);
+      // A group is multiplied by more than 1.
+      while (tidy && Math.abs(a) === 1) a = nz(6);
+      const b = added(8),
         c = r(-20, 20);
       prompt = `Solve $${a}(x ${signed(b)}) = ${c}$.`;
       answer = fraction(c - a * b, a);
@@ -184,7 +205,7 @@ export function generateAlgebraProblem(
     }
     case "negative-coefficient-equation": {
       const a = -r(1, 6),
-        b = r(-12, 12),
+        b = added(12),
         c = r(-12, 12);
       prompt = `Solve ${linear(a, b)} = ${c}.`;
       answer = fraction(c - b, a);
@@ -205,7 +226,7 @@ export function generateAlgebraProblem(
     case "rational-coefficient-equation": {
       const p = [-5, -3, -1, 1, 3, 5][r(0, 5)]!,
         q = [2, 4, 6][r(0, 2)]!,
-        b = r(-9, 9),
+        b = added(9),
         c = r(-9, 9),
         coefficient = fraction(p, q);
       prompt = `Solve $(${coefficient})x ${signed(b)} = ${c}$.`;
@@ -227,10 +248,10 @@ export function generateAlgebraProblem(
     }
     case "both-sides-linear-equation": {
       const a = nz(6),
-        b = r(-12, 12);
+        b = added(12);
       let c = nz(6);
       while (c === a) c = nz(6);
-      const d = r(-12, 12);
+      const d = added(12);
       prompt = `Solve ${linear(a, b)} = ${linear(c, d)}.`;
       answer = fraction(d - b, a - c);
       label = "x";
@@ -241,14 +262,16 @@ export function generateAlgebraProblem(
         b === 0
           ? `The left side has no plain number, so $${term(a - c)} = ${d}$.`
           : `Then ${b > 0 ? `subtract ${b} from` : `add ${-b} to`} both sides to move the plain number: $${term(a - c)} = ${d - b}$.`,
-        `Divide both sides by ${a - c}: x = ${d - b} ÷ ${paren(String(a - c))} = ${answer}.`,
+        tidy && a - c === 1
+          ? `One $x$ is left on its own, so x = ${answer}.`
+          : `Divide both sides by ${a - c}: x = ${d - b} ÷ ${paren(String(a - c))} = ${answer}.`,
         `Check: both original sides equal ${fraction(a * (d - b) + b * (a - c), a - c)} when x = ${answer}. So x = ${answer}.`,
       ];
       break;
     }
     case "check-equation-candidate": {
       const a = nz(6),
-        b = r(-9, 9),
+        b = added(9),
         x = r(-6, 6),
         lhs = a * x + b,
         c = lhs + (r(0, 1) ? 0 : nz(4)),
@@ -612,7 +635,8 @@ export function generateAlgebraProblem(
         .update(
           JSON.stringify(
             variant?.axes?.task
-              ? [templateId, meta.version, seed, variant.axes.task]
+              ? // Its wording has not changed since version 2, nor its id.
+                [templateId, 2, seed, variant.axes.task]
               : [templateId, 1, seed],
           ),
         )
