@@ -96,7 +96,8 @@ gives the child's feet a little grip once the knock of
 a bonk has passed (more in Splash Out, where a slip ends a life), so a
 child who keeps losing on the ice is not swept off by momentum alone. In
 the first four rounds after the lesson, a child with at most one win meets
-two rivals instead of three or four. Assist never changes anyone's body, speed or
+two rivals instead of three or four. Later, a child who keeps losing meets
+one or two rivals fewer. Assist never changes anyone's body, speed or
 the rules, and nothing on screen shows it.
 
 ## Depth
