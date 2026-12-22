@@ -172,31 +172,13 @@ const total = (v: number[]) => v.reduce((s, t) => s + t, 0);
 /** The shortest decimal text of a value with at most two places. */
 const decimal = (v: number) => String(+v.toFixed(2) + 0);
 const short = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9;
-/** A quick stream for the long search below, started from the item's own
- * stream so that a seed always finds the same data (mulberry32). */
-function quick(start: number) {
-  let state = start;
-  return (low: number, high: number) => {
-    state = (state + 0x6d2b79f5) | 0;
-    let t = Math.imul(state ^ (state >>> 15), 1 | state);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    const unit = ((t ^ (t >>> 14)) >>> 0) / 2 ** 32;
-    return low + Math.floor(unit * (high - low + 1));
-  };
-}
 /** Whole-number distances from a mean: distinct, in order, adding to 0. */
 function spread(r: Random, n: number): number[] | null {
-  const out: number[] = [];
-  let sum = 0;
-  while (out.length < n - 1) {
-    const v = r(-5, 5);
-    if (out.includes(v)) continue;
-    out.push(v);
-    sum += v;
-  }
-  if (Math.abs(sum) > 6 || out.includes(-sum)) return null;
-  out.push(-sum);
-  return out.sort((a, b) => a - b);
+  const set = new Set<number>();
+  while (set.size < n - 1) set.add(r(-5, 5));
+  const last = -total([...set]);
+  if (Math.abs(last) > 6 || set.has(last)) return null;
+  return [...set, last].sort((a, b) => a - b);
 }
 
 const shows: { id: string; kind: Kind | null; label: string }[] = [
@@ -251,28 +233,23 @@ export const regressionFitCompute = chainFamily({
     const strong = axes.shape.startsWith("strong");
     // The draw is repeated here, not by the family's own retries: exact short
     // decimals and the wanted strength together are rare.
-    const q = quick(r(0, 1_000_000_000));
-    for (let tries = 0; tries < 4000; tries++) {
-      const dx = spread(q, n);
+    for (let tries = 0; tries < 20000; tries++) {
+      const dx = spread(r, n);
       if (!dx || mx + dx[0]! < 1) continue;
-      const m = q(...s.slope) / 10;
-      const dy = [0];
-      for (let i = 1; i < n; i++) {
-        dy.push(Math.round(m * dx[i]!) + q(-s.noise, s.noise));
-        dy[0]! -= dy[i]!;
-      }
-      let [sxy, sxx, syy] = [0, 0, 0];
-      for (let i = 0; i < n; i++) {
-        sxy += dx[i]! * dy[i]!;
-        sxx += dx[i]! * dx[i]!;
-        syy += dy[i]! * dy[i]!;
-      }
-      const root = Math.round(Math.sqrt(sxx * syy));
-      if (root * root !== sxx * syy || sxx === syy) continue;
+      const m = r(...s.slope) / 10;
+      const dy = dx
+        .slice(1)
+        .map((v) => Math.round(m * v) + r(-s.noise, s.noise));
+      dy.unshift(-total(dy));
       const x = dx.map((v) => mx + v);
       const y = dy.map((v) => my + v);
       if (y.some((v) => v < s.ys[0] || v > s.ys[1])) continue;
       if (new Set(y).size < n - 1) continue;
+      const sxy = total(dx.map((v, i) => v * dy[i]!));
+      const sxx = total(dx.map((v) => v * v));
+      const syy = total(dy.map((v) => v * v));
+      const root = Math.round(Math.sqrt(sxx * syy));
+      if (root * root !== sxx * syy || sxx === syy) continue;
       const a = sxy / sxx;
       const cor = sxy / root;
       const size = Math.abs(cor);

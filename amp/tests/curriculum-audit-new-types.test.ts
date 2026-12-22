@@ -203,7 +203,7 @@ const commonPartScore = (problems: GeneratedProblem[]) =>
     const r = p.public.response;
     assert.ok(r.kind === "figure-choice");
     const parts = r.options.map((o) =>
-      o.label.match(/(\d+ and a half|half a|\d+)( symbols?)? for/g)!,
+      o.label.split("with ")[1]!.match(/\d+|half/g)!,
     );
     const scores = parts.map((own) =>
       own.reduce(
