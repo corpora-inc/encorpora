@@ -550,11 +550,11 @@ export class World {
           this.counts.ducks += 1
           this.events.push({ type: "cleared", kind: "arch" })
         }
-      } else if (!inLane && (o.kind === "wall" || o.kind === "cart") && this.lastLane.from === o.lane && this.time - this.lastLane.at < 0.5) {
+      } else if (!inLane && this.flyY === null && (o.kind === "wall" || o.kind === "cart") && this.lastLane.from === o.lane && this.time - this.lastLane.at < 0.5) {
         this.counts.near += 1
         this.events.push({ type: "near", bonus: NEAR_BONUS * this.multiplier })
       }
-      if (o.kind === "cart" && !inLane) this.counts.carts += 1
+      if (o.kind === "cart" && !inLane && this.flyY === null) this.counts.carts += 1
     }
     this.passedTo = back
   }

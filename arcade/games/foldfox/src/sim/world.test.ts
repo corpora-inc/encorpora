@@ -376,3 +376,13 @@ test("after the host's pause time comes back over most of a second", () => {
   frames(world, 1.6)
   assert.equal(world.timeScale, 1)
 })
+
+test("flying over walls and rolling things is not slipping past them", () => {
+  const world = new World({ seed: 6, headStart: true, learned: [...ALL] })
+  for (let i = 0; i < 60 * 7 && world.flying; i++) {
+    if (i % 14 === 0) world.input(i % 28 === 0 ? "left" : "right")
+    world.update(FRAME)
+  }
+  assert.equal(world.counts.near, 0)
+  assert.equal(world.counts.carts, 0)
+})

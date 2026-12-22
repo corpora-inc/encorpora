@@ -1176,7 +1176,8 @@ export class Renderer implements View {
     const id = input.look.pal
     if (id === "none" || input.crashed >= 0) return
     const r = input.world.runner
-    const want = r.lane === 2 ? -1.25 : 1.25
+    const out = input.world.flying ? 1.9 : 1.25
+    const want = r.lane === 2 ? -out : out
     this.palX += (want - this.palX) * Math.min(1, input.dt * 3)
     // It keeps just behind the runner's shoulder, low, so it never covers what is ahead; the whale swims high and wide.
     const big = id === "whale"
