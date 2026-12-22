@@ -1112,6 +1112,13 @@ button.page.along {
   }
 }
 
+@media (max-height: 300px) {
+  .jar-name {
+    font-size: 12px;
+    letter-spacing: -0.02em;
+  }
+}
+
 /* The wardrobe. */
 .wardrobe-body {
   flex: 1;
@@ -1205,6 +1212,16 @@ button.page.along {
 }
 .shelf-side .shelf {
   flex: 0 1 auto;
+}
+@media (max-width: 380px) and (max-height: 640px) {
+  .wardrobe-hero canvas {
+    --pic-w: auto;
+    --pic-h: 118px;
+  }
+}
+.swatch .price,
+.swatch .earn {
+  flex: none;
 }
 .turns {
   display: flex;

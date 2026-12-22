@@ -57,7 +57,7 @@ type Run = {
   readonly scene: Scene
   readonly jar: Jar
   readonly daily: Daily | null
-  readonly pilot: Pilot | null
+  pilot: Pilot | null
   /** Where this jar is kept. */
   readonly key: JarKey
   /** What the child had when the run began: this jar's stars and best, and the set of goals it is on. */
@@ -1389,14 +1389,19 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
 
   /** The check watches the game play itself: it reads each card as long as a child would, and goes again. */
   let reading = 0
+  let playedSelf = 0
   const playSelf = (dt: number) => {
     if (screen === "play") {
       reading = 0
+      // A run that goes on and on is brought to its end, so that the checks see more than one.
+      playedSelf += dt
+      if (run && playedSelf > 8 && run.pilot?.style === "scatter") run.pilot = new Pilot("tower", 5)
       return
     }
     reading += dt
     if (reading < 1.8) return
     reading = 0
+    playedSelf = 0
     if (screen === "revive") endRun()
     else begin("pantry")
   }

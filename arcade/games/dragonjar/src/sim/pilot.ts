@@ -8,6 +8,7 @@
 //   middling  between the two.
 //   scatter   no thought at all: taps here and there, uses a power at once.
 //   hasty     scatter, quicker: whole runs in under a minute, for the checks.
+//   tower     builds straight up, to end a run: the checks' player, once it has played a while.
 //   attract   the title: careful, unhurried, a little loose.
 //   stress    careful and quick.
 
@@ -17,7 +18,7 @@ import { radiusOf } from "./kinds.ts"
 import type { Body } from "./physics.ts"
 import { Rng } from "./rng.ts"
 
-export type Style = "careful" | "middling" | "clumsy" | "scatter" | "hasty" | "attract" | "stress"
+export type Style = "careful" | "middling" | "clumsy" | "scatter" | "hasty" | "tower" | "attract" | "stress"
 
 type Profile = { think: readonly [number, number]; noise: number; miss: number; random: number; slide: number }
 
@@ -27,6 +28,7 @@ const PROFILES: Record<Style, Profile> = {
   middling: { think: [0.45, 1.1], noise: 14, miss: 0.45, random: 0.2, slide: 16 },
   scatter: { think: [0.3, 0.5], noise: 0, miss: 0, random: 1, slide: 60 },
   hasty: { think: [0.05, 0.3], noise: 0, miss: 0, random: 1, slide: 60 },
+  tower: { think: [0.1, 0.25], noise: 0, miss: 0, random: 0, slide: 60 },
   attract: { think: [0.7, 1.3], noise: 14, miss: 0.3, random: 0.08, slide: 6 },
   stress: { think: [0.16, 0.24], noise: 6, miss: 0.1, random: 0, slide: 60 },
 }
@@ -72,7 +74,7 @@ export class Pilot {
   }
 
   private maybePower(game: Game): void {
-    if (game.armed || game.held === null) return
+    if (game.armed || game.held === null || this.style === "tower") return
     if (this.p.random === 1) {
       game.togglePower()
       return
@@ -107,6 +109,7 @@ export class Pilot {
   private choose(game: Game): number {
     const [lo, hi] = game.aimSpan()
     if (this.rng.next() < this.p.random) return this.rng.range(lo, hi)
+    if (this.style === "tower") return Math.max(lo, Math.min(hi, topmost(game)?.x ?? (lo + hi) / 2))
     const piece = game.current
     const r = game.currentRadius()
     const y0 = game.dropY(r)
