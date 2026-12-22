@@ -1864,7 +1864,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
 
   // The checks' pilot (tools/layout.ts, tools/tour.ts): plays for a script, as a careful or a careless child, or loses on purpose.
   type Pilot = "careful" | "careless" | "lose" | null
-  type Test = { pilot?: Pilot; quick?: boolean; relayout?: () => void; state?: () => unknown; run?: (seed: number, bend: number) => void; play?: (kind: KindId, bot: BotId) => void; set?: (board: string, kind: KindId, bot: BotId) => void; feats?: number; pad?: (i: number) => { x: number; y: number }; moves?: () => readonly Move[] }
+  type Test = { pilot?: Pilot; quick?: boolean; relayout?: () => void; state?: () => unknown; run?: (seed: number, bend: number) => void; play?: (kind: KindId, bot: BotId) => void; set?: (board: string, kind: KindId, bot: BotId) => void; feats?: number; heard?: () => string[]; pad?: (i: number) => { x: number; y: number }; moves?: () => readonly Move[] }
   const holder = globalThis as { hopcrownTest?: Test }
   const test: Test = holder.hopcrownTest ?? {}
   holder.hopcrownTest = test
@@ -1876,6 +1876,13 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const k = kindOf(kind) as Kind
     beginMatch({ mode: "match", kind: k, bot: botOf(bot) as Bot }, new Match(k.rules, 1, readBoard(board, board.length) as Board), true)
   }
+  // What has sounded lately, for tools/layout.ts: the action and the pond it sounded on.
+  const heard: string[] = []
+  sound.onCue = (cue, scene) => {
+    heard.push(`${cue.act} ${scene.pond}`)
+    if (heard.length > 60) heard.shift()
+  }
+  test.heard = () => heard.splice(0)
   test.pad = (i) => view.padPoint(i)
   test.moves = () => view.moves
   if (arcade.settings.pilot) {

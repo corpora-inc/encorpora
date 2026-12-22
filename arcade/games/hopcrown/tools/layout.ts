@@ -250,6 +250,17 @@ async function main(): Promise<void> {
       await page.setViewportSize({ width: first.w, height: first.h })
       await page.waitForTimeout(200)
     }
+    /** Press it, and hear it. Returns the pond the sound belonged to. */
+    const sounds = async (selector: string) => {
+      const listen = () => game().evaluate(() => (globalThis as unknown as { hopcrownTest: { heard(): string[] } }).hopcrownTest.heard())
+      await page.waitForTimeout(80)
+      await listen()
+      await click(selector)
+      const heard = await listen()
+      if (heard.length === 0) failures.push(`${selector} makes no sound`)
+      await page.waitForTimeout(80)
+      return heard[0]?.split(" ")[1] ?? ""
+    }
     const card = (selector = ".result .card") => game().waitForSelector(selector, { timeout: 120_000 })
     /** Play to the end of the game now on the pond, fast. */
     const playOut = async (how: "careful" | "lose") => {
@@ -273,7 +284,20 @@ async function main(): Promise<void> {
     await insets(first.inset)
     await sweep("title, later")
 
-    await click(".tile.rivals")
+    for (const tile of ["puzzles", "looks", "feats"]) {
+      await sounds(`.tile.${tile}`)
+      await sounds(".close-x")
+    }
+    // A pond worn brings its own tune with it at once.
+    await sounds(".tile.looks")
+    await sounds(".screen.looks [role=tab] >> nth=1")
+    await click(".look >> nth=0")
+    if ((await sounds(".close-x")) !== "morning") failures.push("the pond worn is not the pond heard")
+    await sounds(".tile.looks")
+    await click(".look >> nth=1")
+    await sounds(".close-x")
+
+    await sounds(".tile.rivals")
     await sweep("rivals")
     await click(".tab >> nth=8")
     await sweep("rivals, last pond")

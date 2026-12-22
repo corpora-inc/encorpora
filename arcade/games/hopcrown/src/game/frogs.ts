@@ -1,4 +1,4 @@
-// Frogs, drawn in code. The child's are bright, with one of eighteen skins; the
+// Frogs, drawn in code. The child's are bright, with one of twenty skins; the
 // rival's are toads, deep in colour, bumpy and heavy-browed: two silhouettes
 // and two brightnesses, so nobody needs colour to tell them apart.
 //
@@ -8,7 +8,7 @@ import type { BotId } from "../core/bots.ts"
 import { fade, mix } from "./themes.ts"
 
 type G = CanvasRenderingContext2D
-type Mark = "none" | "stripe" | "spots" | "bands" | "speckle" | "moss" | "glass" | "stars" | "mask" | "warts" | "sides"
+type Mark = "none" | "stripe" | "spots" | "bands" | "speckle" | "moss" | "glass" | "stars" | "mask" | "warts" | "sides" | "stripes"
 
 export type Skin = {
   readonly body: string
@@ -20,7 +20,7 @@ export type Skin = {
   readonly ink: string
   readonly toad?: boolean
   /** What its body has that no other has: each kind of frog is its own shape, not only its own colour. */
-  readonly shape?: "slit" | "tufts" | "clear" | "round" | "horns" | "webs" | "snout" | "tail" | "nose"
+  readonly shape?: "slit" | "tufts" | "clear" | "round" | "horns" | "webs" | "snout" | "tail" | "nose" | "pouch"
 }
 
 export const FROG_SKINS: Record<string, Skin> = {
@@ -42,6 +42,8 @@ export const FROG_SKINS: Record<string, Skin> = {
   paradox: { body: "#9fdc6e", shade: "#4f9a5a", belly: "#fdf3c4", toes: "#86c46a", iris: "#ffd86b", mark: "stripe", ink: "#d8b34a", shape: "tail" },
   purple: { body: "#c99ae0", shade: "#8a5bb0", belly: "#f3e2fa", toes: "#b283cf", iris: "#2a1c2a", mark: "none", ink: "#ffffff", shape: "snout" },
   pinocchio: { body: "#e8c86a", shade: "#a98534", belly: "#fff7d8", toes: "#d3a94a", iris: "#ff9f6b", mark: "speckle", ink: "#7c5a1e", shape: "nose" },
+  striped: { body: "#ffe14d", shade: "#d9a31e", belly: "#fff9d6", toes: "#f2c52e", iris: "#fff0a0", mark: "stripes", ink: "#2b2a22" },
+  pouch: { body: "#d8b98f", shade: "#9a7448", belly: "#fff4e2", toes: "#c8a474", iris: "#ffd86b", mark: "spots", ink: "#8d6a3f", shape: "pouch" },
 }
 
 /** The rivals' toads: deep, each rival its own hue. */
@@ -135,6 +137,25 @@ function paintBehind(g: G, skin: Skin, rim: string): void {
       g.closePath()
       g.fill()
       g.stroke()
+      return
+    case "pouch":
+      // Someone small looks out from behind.
+      g.fillStyle = skin.body
+      g.beginPath()
+      g.ellipse(0, -0.68, 0.2, 0.24, 0, 0, Math.PI * 2)
+      g.fill()
+      g.stroke()
+      for (const s of [-1, 1]) {
+        g.fillStyle = "#ffffff"
+        g.beginPath()
+        g.arc(s * 0.09, -0.8, 0.075, 0, Math.PI * 2)
+        g.fill()
+        g.stroke()
+        g.fillStyle = "#15151f"
+        g.beginPath()
+        g.arc(s * 0.09, -0.79, 0.035, 0, Math.PI * 2)
+        g.fill()
+      }
       return
     case "round":
       g.fillStyle = skin.shade
@@ -304,6 +325,21 @@ function paintMark(g: G, skin: Skin): void {
       return
     case "spots":
       for (const [x, y, r] of [[0.02, -0.44, 0.09], [-0.7, -0.1, 0.12], [0.72, 0, 0.13], [-0.6, 0.3, 0.1], [0.58, 0.34, 0.09], [0.45, -0.72, 0.07], [-0.52, -0.74, 0.06]] as const) dot(x, y, r, 0.85)
+      return
+    case "stripes":
+      g.lineWidth = 0.085
+      for (const s of [-1, 1]) {
+        for (const [x0, x1] of [[0.62, 0.42], [0.82, 0.64], [0.98, 0.86]] as const) {
+          g.beginPath()
+          g.moveTo(s * x0, -0.5)
+          g.quadraticCurveTo(s * (x0 + 0.02), 0.05, s * x1, 0.62)
+          g.stroke()
+        }
+        g.beginPath()
+        g.moveTo(s * 0.1, -0.56)
+        g.lineTo(s * 0.13, -0.32)
+        g.stroke()
+      }
       return
     case "speckle":
       g.globalAlpha = 0.6

@@ -20,7 +20,7 @@ export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: 
 
 const n = (by: "flowers" | "wins" | "games" | "puzzles" | "days" | "bends" | "feats", count: number): Earn => ({ by, n: count })
 /** Only ever earned: a game may sell at most 32 things, and the last few are better met than bought. */
-const NEVER_SOLD: ReadonlySet<string> = new Set(["frogs:paradox", "frogs:pinocchio", "frogs:purple", "crowns:teacup"])
+const NEVER_SOLD: ReadonlySet<string> = new Set(["frogs:paradox", "frogs:striped", "frogs:pouch", "frogs:pinocchio", "frogs:purple", "crowns:teacup"])
 const item = (shelf: Shelf, id: string, name: string, earn: Earn, fact?: string): Item => ({ shelf, id, name, earn, sku: earn && !NEVER_SOLD.has(`${shelf}:${id}`) ? `${shelf.slice(0, -1)}-${id}` : null, ...(fact ? { fact } : {}) })
 
 export const ITEMS: readonly Item[] = [
@@ -42,6 +42,8 @@ export const ITEMS: readonly Item[] = [
   item("frogs", "paradox", "Paradox Frog", n("games", 184), "Its tadpole is far bigger than the frog it turns into."),
   item("frogs", "purple", "Purple Frog", n("games", 232), "It lives under the ground and comes up when the big rains start."),
   item("frogs", "pinocchio", "Pinocchio Frog", n("games", 256), "The spike on its nose points up when it calls."),
+  item("frogs", "striped", "Corroboree Frog", n("games", 276), "Striped like a bee. It would rather walk than hop."),
+  item("frogs", "pouch", "Marsupial Frog", n("games", 294), "A mother keeps her eggs in a pouch on her back."),
   item("ponds", "morning", "Morning Pond", null),
   item("ponds", "lotus", "Lotus Pond", n("flowers", 8)),
   item("ponds", "rain", "Rainy Pond", n("wins", 14)),
@@ -71,7 +73,7 @@ export const SKUS: readonly string[] = ITEMS.flatMap((i) => (i.sku ? [i.sku] : [
 /** The order a lotus bud gives things in. The two rivals' frogs and the last pond and crown are won, or bought, never given. */
 export const GIFT_ORDER: readonly string[] = [
   "crowns:daisy", "frogs:lemon", "ponds:lotus", "crowns:leafy", "frogs:berry", "crowns:toadstool", "ponds:rain", "frogs:tomato", "crowns:acorn", "frogs:sky", "ponds:maple",
-  "frogs:milk", "crowns:star", "frogs:wood", "ponds:spring", "frogs:redeye", "crowns:shell", "frogs:moor", "ponds:snow", "crowns:boat", "frogs:horned", "ponds:dusk", "frogs:flyer", "crowns:bluebell", "frogs:rainy", "ponds:bamboo", "frogs:paradox", "crowns:teacup", "frogs:purple", "frogs:pinocchio", "frogs:glass",
+  "frogs:milk", "crowns:star", "frogs:wood", "ponds:spring", "frogs:redeye", "crowns:shell", "frogs:moor", "ponds:snow", "crowns:boat", "frogs:horned", "ponds:dusk", "frogs:flyer", "crowns:bluebell", "frogs:rainy", "ponds:bamboo", "frogs:paradox", "crowns:teacup", "frogs:purple", "frogs:pinocchio", "frogs:striped", "frogs:pouch", "frogs:glass",
 ]
 
 export const itemKey = (i: Pick<Item, "shelf" | "id">) => `${i.shelf}:${i.id}`

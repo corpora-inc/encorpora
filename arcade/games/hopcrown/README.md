@@ -133,10 +133,10 @@ a win with no hint and no take-back. 216 in all.
 - **Today**: one puzzle a day, found on the device from the date and proven
   the same way, the same for everyone. Gentle on Monday, hardest on Sunday.
 - **Feats**: 24 things to do once.
-- **Looks**: eighteen frogs (seventeen real ones, each with one true thing about
+- **Looks**: twenty frogs (nineteen real ones, each with one true thing about
   it and most with a shape of their own, and one that is ours), nine ponds,
-  twelve crowns. All earned by play, eleven of them by games played, won or not. Points buy
-  most of them sooner; four (the Paradox, Purple and Pinocchio Frogs, the Teacup)
+  twelve crowns. All earned by play, thirteen of them by games played, won or not. Points buy
+  most of them sooner; six (the five last frogs and the Teacup)
   are never sold.
 
 ## What is new, and when
@@ -220,7 +220,8 @@ the menu. On other screens the arrows walk between buttons.
 ## Checks
 
     npm test                      rules, search, rivals, matches, puzzles, save, looks, seam, layout
-    npm run accept                the arcade check's rules, then tools/layout.ts
+    npm run accept                the arcade check's rules, then tools/layout.ts (every
+                                  screen fits, every button sounds, a pond brings its tune)
     node tools/play.ts            a scripted child: taps, drags, keys, a pause, every offer, a reload, time-up
     node tools/ladder.ts 40       the ladder above
     node tools/puzzles.ts         finds the book again

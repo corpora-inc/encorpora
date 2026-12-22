@@ -1663,7 +1663,7 @@ button:disabled {
 .rule .picture {
   --s: 36px;
 }
-/* Eighteen frogs: smaller tiles, more of them in a row. */
+/* Twenty frogs: smaller tiles, more of them in a row. */
 .looks-grid.frogs {
   grid-template-columns: repeat(6, 1fr);
 }
