@@ -26,6 +26,7 @@
     "keyboard": true
   },
   "saves": true,
+  "pilot": true,
   "multiplayer": "none",
   "stage": "internal",
   "orientation": "any",

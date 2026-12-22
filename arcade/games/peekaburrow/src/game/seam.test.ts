@@ -10,7 +10,7 @@ import { type Call, fakeArcade as fakeHost, type FakeOptions, quietly } from "..
 import { gardenOf } from "../core/garden.ts"
 import { type Hill, HILLS, MOON_HILLS } from "../core/hills.ts"
 import type { Pic } from "../core/pictures.ts"
-import { emptySave, type Ref, type SaveData } from "../save.ts"
+import { emptySave, goldAt, type Ref, type SaveData } from "../save.ts"
 import { ITEMS, SKUS } from "../wardrobe.ts"
 import { PARCEL_EVERY, PARCEL_FLOWERS, Seam } from "./seam.ts"
 
@@ -174,7 +174,7 @@ test("a match with a friend: won, lost and tied are kept, and the first win is t
   assert.equal(seam.finishMatch("dabble", "large", 9, 6).first, false)
   assert.equal(seam.finishMatch("dabble", "small", 3, 3).result, "tied")
   assert.equal(seam.finishMatch("dabble", "small", 1, 5).result, "lost")
-  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5, run: 0 })
+  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5, run: 1 })
   assert.deepEqual(of("round.end").map((c) => c.input), [4])
   assert.deepEqual(of("report").at(-1)?.input, { name: "match", friend: "dabble", result: "lost" })
 })
@@ -403,3 +403,14 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+test("a golden daisy: every petal, and Nod left asleep; once won it stays", async () => {
+  const { seam } = await ready()
+  const hill = MOON_HILLS[3] as Hill
+  assert.equal(seam.finishHill(hill, 3, 0, 1).gold, false, "Nod helped")
+  assert.equal(seam.finishHill(hill, 3, 1, 0).gold, false, "a petal fell")
+  assert.equal(seam.finishHill(hill, 3, 0, 0).gold, true)
+  seam.finishHill(hill, 1, 9, 2)
+  assert.equal(seam.save.gold[goldAt(3, true)], 1)
+  assert.equal(seam.save.gold[goldAt(3, false)], 0)
+})

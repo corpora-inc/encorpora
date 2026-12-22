@@ -13,6 +13,8 @@ import { THINGS } from "./core/garden.ts"
 import { FOLK } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { TIERS } from "./core/village.ts"
+import { careerFaults } from "../../../parts/career/index.ts"
+import { career as pressing } from "./career.ts"
 import { Seam } from "./game/seam.ts"
 import { bookFound, bookTotal, familiesIn, friendOpen, nextHill, opened, today, totalDaisies } from "./save.ts"
 import { earned, haveKeys, ITEMS, SKUS } from "./wardrobe.ts"
@@ -135,4 +137,16 @@ test("every look can be earned by play, and game.json sells exactly the ones tha
   s.daily.days = 40
   s.friends["dabble"] = { w: 25, l: 0, y: 1, run: 0 }
   assert.ok(ITEMS.every((i) => earned(s, i.earn)))
+})
+
+test("a child who only ever presses Play, ten minutes a visit: something new in every one of the first ten, and never a long wait to the fiftieth", async () => {
+  for (const child of ["young", "middle"] as const)
+    for (const seed of [11, 400, 900]) {
+      const { career: c } = await pressing({ child, seed })
+      assert.deepEqual(careerFaults(c), [], `${child}, ${seed}`)
+      assert.ok(c.longestDry <= 7, `${child}, ${seed}: ${c.longestDry}`)
+    }
+  // One long walk can be a whole visit to a child who forgets little.
+  const { career: keen } = await pressing({ child: "keen" })
+  assert.ok(keen.longestDry < 10, String(keen.longestDry))
 })

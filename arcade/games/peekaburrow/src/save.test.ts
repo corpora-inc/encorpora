@@ -4,7 +4,7 @@ import { test } from "node:test"
 import { Game } from "./core/game.ts"
 import { HILLS } from "./core/hills.ts"
 import { SETS, sizeOf } from "./core/pictures.ts"
-import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, nextHill, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
+import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOpen, KEPT, keepGame, keptGame, mergeSaves, nextHill, nextPlay, totalGold, readSave, recordDaily, type SaveData, totalDaisies } from "./save.ts"
 
 test("a save read back is the save; anything damaged is dropped, never thrown on", () => {
   const s = emptySave()
@@ -61,6 +61,11 @@ test("hills open one after another; a world by moonlight after its last hill by 
   s.day.fill(2)
   assert.deepEqual(nextHill(s), { index: 48, moon: true })
   s.moon.fill(3)
+  assert.deepEqual(nextHill(s), { index: 0, moon: false }, "then a hill by day short of a daisy")
+  s.day.fill(3)
+  s.gold.fill(1, 0, 70)
+  assert.deepEqual(nextHill(s), { index: 6, moon: true }, "then one without its golden daisy")
+  s.gold.fill(1)
   assert.equal(nextHill(s).index, HILLS.length - 1)
   assert.ok(friendOpen(s, 0) && !friendOpen(s, 1))
 })
@@ -117,4 +122,29 @@ test("a walk kept without its doors is dropped, and never breaks the title", () 
   const ref = { mode: "walk", seed: 1, stage: 0, pairs: 3, lanterns: 5, was: 0 }
   assert.deepEqual(readSave({ kept: [{ ref, game: {}, mind: null }] }).kept, [])
   assert.deepEqual(readSave({ kept: [{ ref, game: { at: [1, 1, 1] }, mind: null }] }).kept, [])
+})
+
+test("a save from before golden daisies loads whole, with none", () => {
+  const old = JSON.parse(JSON.stringify(emptySave()))
+  for (const k of ["gold", "plays"]) delete old[k]
+  old.day[4] = 2
+  old.friends = { dabble: { w: 3, l: 2, y: 1 } }
+  const s = readSave(old)
+  assert.equal(s.day[4], 2)
+  assert.deepEqual(s.friends["dabble"], { w: 3, l: 2, y: 1, run: 0 })
+  assert.equal(totalGold(s), 0)
+  assert.equal(s.plays, 0)
+})
+
+test("Play leads on: mostly hills, and friends, today's hill and the walk among them", () => {
+  const s = emptySave()
+  for (s.plays = 0; s.plays < 8; s.plays++) assert.equal(nextPlay(s).mode, "hill", "nothing else is open yet")
+  s.day.fill(1, 0, 8)
+  const modes = () => Array.from({ length: 8 }, (_, i) => ((s.plays = i), nextPlay(s, "2027-01-01").mode))
+  assert.deepEqual(modes(), ["hill", "friend", "hill", "daily", "hill", "friend", "hill", "daily"])
+  recordDaily(s, "2027-01-01", 3)
+  assert.deepEqual(modes(), ["hill", "friend", "hill", "hill", "hill", "friend", "hill", "walk"])
+  s.friends["dabble"] = { w: 1, l: 0, y: 1, run: 0 }
+  s.plays = 1
+  assert.deepEqual(nextPlay(s), { mode: "friend", who: "velvet", yard: "small" }, "the friend just met")
 })

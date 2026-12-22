@@ -16,6 +16,7 @@
     "layout": "node tools/layout.ts && node tools/play.ts",
     "lint": "biome lint . && node ../../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "career": "node tools/career.ts",
     "typecheck": "tsc --noEmit"
   },
   "nx": {

@@ -1552,7 +1552,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   // For the checks (tools/layout.ts, tools/shots.ts): a pilot that plays, and ways to far places.
   type Test = {
-    pilot?: "perfect" | "young" | null
+    pilot?: keyof typeof CHILDREN | null
     pace?: number
     relayout?: () => void
     hill?: (n: number, moon?: boolean) => void
@@ -1599,11 +1599,26 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       pilotMind = new Mind(CHILDREN[test.pilot], 9)
     }
     pilotClock += dt
-    if (pilotClock < (test.pace ?? 0.3)) return
+    if (pilotClock < (test.pace ?? 0.3) || view.guarded) return
     pilotClock = 0
     const pick = (pilotMind as Mind).pick(game)
     pilotMind?.saw(pick)
     view.open(pick)
+  }
+
+  /**
+   * The game playing itself, for the check (`settings.pilot`): a middling
+   * child who presses Play, knocks once a second, looks at the card and goes
+   * on, and begins as someone who has already met the first friends.
+   */
+  let restFor = 0
+  const pilot = (dt: number) => {
+    if (!arcade.settings.pilot || arcade.over || shell.name === "play") return
+    restFor += dt
+    if (restFor < (shell.name === "home" ? 1.5 : 2.6)) return
+    restFor = 0
+    if (shell.name === "home") playNext()
+    else (screenEl.querySelector<HTMLButtonElement>(".card-actions .primary") ?? screenEl.querySelector<HTMLButtonElement>(".card-actions .secondary, .moment-card, .close-x"))?.click()
   }
 
   let hudClock = 0
@@ -1615,6 +1630,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     covered: () => shell.covered,
     always: (dt) => {
       tellScore()
+      pilot(dt)
       if (bubbleLeft <= 0) return
       bubbleLeft -= dt
       if (bubbleLeft <= 0) hud?.say.classList.remove("on")
@@ -1744,6 +1760,12 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     placeVillage()
   })
 
+  if (arcade.settings.pilot) {
+    test.pilot = "middle"
+    test.pace = 1
+    seam.save.day.fill(2, 0, 7)
+    seam.save.plays = 1
+  }
   void (async () => {
     if ((await seam.load()) && shell.name === "home") {
       view.repaint()

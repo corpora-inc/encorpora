@@ -325,6 +325,10 @@ export class PlayView {
     const d = this.doors[card] as Door
     return d.state === "door" && d.o > 0 && (d.want === 1 || d.glimpse > 0 || this.holding.includes(card))
   }
+  /** Whether a child would wait a moment before the next door. */
+  get guarded(): boolean {
+    return this.still > 0 || this.hello > 0 || this.miss !== null
+  }
   /** Whether a tap on this door now is only the end of the tap before. */
   private echo(card: number): boolean {
     return this.still > 0 || (this.miss !== null && this.miss.t < TWICE_S && this.miss.cards.includes(card))
