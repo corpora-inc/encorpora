@@ -7,7 +7,7 @@ keyboard. Hedges are jumped, arches are slid under, walls and rolling carts
 are gone round, and long rooftops are climbed by their ramps. Stars line the
 risky ways.
 
-Five lands, 650 m each, through an arch that names the next:
+Eight lands, 400 m each, through a gate that opens on the next:
 
 | Land | Look | Walls | Rolling at you |
 |---|---|---|---|
@@ -16,54 +16,102 @@ Five lands, 650 m each, through an arch that names the next:
 | Folded Sea | a plank pier with rope rails, waves and spray, boats, a lighthouse | crates | barrels |
 | Snowfold Peaks | ice road, snow poles, tunnels of ice arches, falling snow | ice | snowballs |
 | Starfold Night | a glowing road, star arches, shards, aurora, shooting stars | towers | comets |
+| Cherry Canyon | blossom trees, red rock steps, a lacquered rail, bunting | crates | barrels |
+| Coral Deep | coral, tall weed, kelp at the edge, bubbles climbing | stalls | hay wagons |
+| Cloud Kingdom | castles, balloons, little clouds, rainbows over the road | towers | lantern carts |
 
-After the fifth the lands go round again, faster. Each land has its own road,
-edge, things overhead, air (petals, fireflies, spray, snow, twinkles) and
-landmarks in the sky. Small detail thins out when the quality governor steps
-down.
+The first five are on the road from the start; the last three join it as the
+metres ever run add up (`LANDS_AT` in `src/wardrobe.ts`). Each run begins in
+the next land the child has reached, in turn, so nobody runs the first one over
+and over. Each land has its own road, edge, things overhead, air and landmarks
+in the sky. Small detail thins out when the quality governor steps down.
 
 ## How it plays
 
+- **One swipe is one move**, however long. A thumb that stays down can swipe
+  again after a rest, or by turning back. A tap jumps.
 - **Teaching by play.** A new player's first hedge, arch and pair of walls come
   first. Time eases to a stop at the spot where the move works, a finger shows
-  the swipe, and the right move carries on. Each move is taught once, ever.
+  the swipe, and the right move carries on. Any other move is a wobble: a
+  lesson cannot be failed. Each move is taught once, ever.
+- **Folding.** Every 420 to 550 m a sheet of paper hangs across the road. The
+  runner turns round to face the child and holds it up; time stands still while
+  they fold it, two swipes along two creases, and it springs open:
+  - the *paper plane* flies over everything, through a weave of stars;
+  - the *paper boat* sails through hedges, arches and rolling things;
+  - the *hopper* leaps higher than a wall and springs off whatever it lands on.
+  The boat comes after two folds, the hopper after eight. Either takes one
+  knock for the runner.
 - **The curve.** Speed rises from 10.5 to 23.5 m/s, most of it in the first
   2.6 km. Gaps between pieces shrink. Pieces come in five tiers: single
   obstacles first, then combinations, carts, rooftops and storms of all of
-  them.
-- **Power-ups**, every 300 to 460 m: the paper plane (fly over everything,
-  weaving through sky stars, a safe landing), the fan (stars fly to you), the
-  paper crane (breaks the next thing you hit), the gold star (stars count
-  double).
-- **Near misses**: going round a wall at the last moment is a whoosh and
-  a small bonus (`+25` times the rank multiplier).
-- **Pal pieces**: one folded diamond per land, on its riskiest line (over a
-  jump or on a roof). Found over many runs, they fold paper pals that run
-  beside you: a butterfly (3), a songbird (8), a sky fish (15), an owl (24),
-  a whale (35).
-- **Missions**, three at a time ("Slide under 5 arches in one run"). Every
-  three finished raise the rank; the rank multiplies the score.
-- **The wardrobe**: six animals (by rank), nine papers (by stars ever
-  grabbed), five trails (by the furthest run), five pals (by pal pieces found, never
-  sold). Every piece is earned by play. Where the host has a wallet, points
-  open an animal, paper or trail sooner.
+  them. A new child, and one whose runs have been short, gets quiet help: a
+  slower start and climb, wider gaps, the easy pieces for longer. Long runs
+  take it away. Nothing says so.
+- **Fair.** A move pressed a moment early is kept 0.2 s; a jump a moment after
+  a roof's end still takes. Safety after a landing or a carry-on never runs out
+  inside something. After the host's pause, time comes back over a second.
+- **Power-ups**, every 300 to 460 m: the plane, the fan (stars fly to you), the
+  crane (breaks the next thing you hit), the gold star (stars count double).
+- **Near misses**: going round a wall at the last moment is a whoosh, a word
+  and a small bonus (`+25` times the rank multiplier).
+- **Pal pieces**: one folded diamond a land, on its riskiest line. They fold
+  eight paper pals that run beside you.
+- **Missions**, three at a time, each sized to the child's own typical run. One
+  held long comes down to the child; any can be swapped for another, free.
+  Every three finished raise the rank; the rank multiplies the score.
+- **The wardrobe**: eight animals (by rank), fourteen papers (by stars ever
+  grabbed), seven trails (by sheets folded), eight pals (by pal pieces, never
+  sold). Every piece is earned by play and kept for good. Where
+  the host has a wallet, points open an animal, paper or trail sooner.
+- **Nothing is lost.** What a run has gathered is stored at each gate and
+  whenever the host pauses, so a run left without an ending keeps it.
 
 ## Problems
 
 Two moments, both pauses, never mid-run:
 
-- `revive`: after a crash, once a run, "Solve one to keep running". A right
-  answer unfolds the fox, then 3, 2, 1, and two seconds when nothing is solid.
-  A wrong answer is "Next time!" and the run's card.
+- `revive`: after a crash, once a run, "Solve one to keep running" beside
+  "Finish". The card waits for as long as the child likes. Presses left over
+  from the run do nothing, and no key opens the problem until the child has
+  moved to it. A right answer unfolds the runner, then 3, 2, 1, and two seconds
+  when nothing is solid. A wrong one is a kind word and the run's card.
 - `chest`: a gift on the run's card, after the first run of a visit and then
   every third. A right answer is a paper-plane start for the next run (up to
-  three saved); a wrong one, "The gift stays wrapped".
+  three saved); a wrong one leaves the gift wrapped.
 
 A right or wrong answer gets a short in-world moment (a tap skips it), and
 time the host added shows as `+1:00`. Declined or not shown, nothing
 happened: the same choice comes back while the host can show a problem. The
 game draws no clock. With problems off, neither is offered and the game is
 whole.
+
+## Simulated children
+
+Three children (`src/sim/child.ts`) play five runs a session through the
+game's real save, missions and rules, with no points and no problems
+(`src/career.ts`). They are the game's autopilot, made late and now and then
+not answering at all.
+
+| Child | Typical run | First session | Sessions with nothing new, longest before the 50th |
+|---|---|---|---|
+| young | 301 to 399 m, 36 s | reaches the second land | 6 |
+| middling | 399 to 442 m, 40 s | reaches every one of the first five | 7 |
+| careful | 1.1 to 2.5 km, 91 s | reaches the sixth | 8 |
+
+New to the middling child (`npm run --silent career` prints it all):
+
+| By session | New so far | Since the mark before |
+|---|---|---|
+| 1 | 23 | five lands, the plane and the boat, the frog, two papers, confetti, the butterfly, goals |
+| 5 | 38 | the hopper, the bunny and the bear, dots, petals, two pals, goals |
+| 10 | 46 | Cherry Canyon, the penguin, two papers, leaves, a pal, goals |
+| 20 | 51 | Coral Deep, the tiger, newsprint, sparkle, the owl |
+| 50 | 64 | Cloud Kingdom, the raccoon and the dragon, four papers, three trails, three pals |
+| 100 | 66 | rainbow and gold papers |
+
+`src/career.test.ts` holds the curve, the gaps, the second land in a young
+child's first session, and missions finished in every ten sessions.
 
 ## Files
 
@@ -75,12 +123,16 @@ whole.
     stretch of track can be run with choices a tenth of a second apart.
   - `world.ts`: one run: teaching, power-ups, score, what missions count.
   - `autopilot.ts`: the runner behind the title, and under the stress load.
+  - `child.ts`: simulated children, for the tests, the career and the pilot.
 - `src/missions.ts`, `src/wardrobe.ts`, `src/save.ts`, `src/biomes.ts`.
 - `src/game/`: what you see and hear. `app.ts` holds the screens; `seam.ts`
   the save, rounds, offers and the shop, tested against a fake `Arcade`;
   `render.ts` and `art.ts` draw everything in Canvas 2D (no images);
   `sound.ts` makes every sound and the music with Web Audio.
-  `scenery.ts` holds each land's road, edge, set pieces and air.
+  `scenery.ts` holds each land's road, edge, set pieces and air; `words.ts`
+  every line the game says. A score needs only `Sound.cue` (the state of play,
+  the land, the tension, the speed) and `Sound.onAction` (each action, with its
+  weight).
 - `tools/layout.ts`: every screen at every frame size, with safe areas; no
   text cut by its box or covered by another element.
 
@@ -89,7 +141,10 @@ Commands: [`../README.md`](../README.md#commands).
 ## Proof
 
 `src/sim/track.test.ts` runs the solver over every piece, from each lane,
-mirrored and not, at the slowest and fastest speed it is laid at, with the
+mirrored and not, and with the most help a child can get, at the slowest and fastest speed it is laid at, with the
 choice moments shifted by half a step so no pattern needs a frame-perfect
 press. It also runs whole generated tracks from the start into the fastest
 stretch over eight seeds, and checks that the solver rejects impossible rows.
+`src/game/input.test.ts` replays swipes of 30 to 320 px, quick and slow, on four
+screens: each is one move. `src/sim/lesson.test.ts` tries every wrong move, and
+every two, before the right one in each lesson.
