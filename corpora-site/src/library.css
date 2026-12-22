@@ -61,7 +61,7 @@
 .site-menu summary { display:flex; align-items:center; min-height:44px; cursor:pointer; font-size:.875rem; font-weight:600; gap:8px; list-style:none; }
 .site-menu summary::-webkit-details-marker { display:none; }
 .site-menu summary::after { content:'⌄'; }
-.site-menu-links { position:absolute; z-index:20; right:0; width:260px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--surface); box-shadow:0 12px 30px var(--color-shadow); display:grid; }
+.site-menu-links { max-height:min(80vh,760px); overflow:auto; position:absolute; z-index:20; right:0; width:260px; border:1px solid var(--line); border-radius:12px; padding:12px; background:var(--surface); box-shadow:0 12px 30px var(--color-shadow); display:grid; }
 .site-menu-links a { min-height:44px; display:flex; align-items:center; padding:8px 12px; color:var(--ink); text-decoration:none; font-size:.9rem; border-radius:6px; }
 .site-menu-links a:hover { background:var(--surface-2); }
 @media(max-width:1000px) { .article-hero { gap:32px; } .article-layout { grid-template-columns:190px minmax(0,1fr); gap:40px; } }

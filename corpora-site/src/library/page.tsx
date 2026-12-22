@@ -31,7 +31,7 @@ export function LearningDiagram({ kind }: { kind: NonNullable<Section["diagram"]
       </div>
     </div>)}
     <div className="estimate-labels"><span>Earlier mathematics</span><span>Later mathematics</span></div>
-    <figcaption>The dot is the working estimate; the band is one reported uncertainty width on either side. AMP’s actual estimator computes this example from independent answers to Grade 3 tasks, with three correct in each group of four. As the evidence accumulates, the starting picture becomes more focused.</figcaption>
+    <figcaption>The dot is the working estimate; the band is one reported uncertainty width on either side. AMP’s actual estimator computes this example from independent answers to Grade 3 tasks, with three correct in each group of four.</figcaption>
   </figure>;
   if (kind === "discovery") return <figure className="learning-diagram fraction-discovery">
     <div className="fraction-pair">
@@ -60,7 +60,7 @@ export function LearningDiagram({ kind }: { kind: NonNullable<Section["diagram"]
     : [["Try", "Work on a meaningful problem"], ["Understand", "Use a hint or explanation"], ["Apply", "Solve a fresh problem"], ["Return", "Keep the idea available"]];
   return <figure className="learning-diagram"><ol className="learning-sequence">
     {steps.map(([title, text], i) => <li key={title}><span className="sequence-number">0{i + 1}</span><strong>{title}</strong><span>{text}</span></li>)}
-  </ol><figcaption>{kind === "review" ? "A return to earlier learning belongs inside the path forward." : "Practice, explanation and review form one connected routine."}</figcaption></figure>;
+  </ol></figure>;
 }
 
 export function ArticlePage({ article, config }: { article: Article; config: SiteConfig }) {
@@ -70,7 +70,7 @@ export function ArticlePage({ article, config }: { article: Article; config: Sit
     <nav className="breadcrumbs" aria-label="Breadcrumb">{breadcrumbs.map((item, i) => <React.Fragment key={item.path}>{i > 0 && <span aria-hidden="true">/</span>}{i === breadcrumbs.length - 1 ? <span aria-current="page">{item.label}</span> : <a href={item.path}>{item.label}</a>}</React.Fragment>)}</nav>
     <header className="article-hero">
       <div><p className="eyebrow">{article.label}</p><h1>{article.title}</h1><p className="article-deck">{article.introduction}</p>
-        <div className="actions"><a className="button" href={config.appUrl ?? "/try/"}>Try AMP free <span aria-hidden="true">↗</span></a><a className="text-link" href="#read">Explore the approach <span aria-hidden="true">↓</span></a></div>
+        <div className="actions"><a className="button" href={config.appUrl ?? "/try/"}>Try AMP free <span aria-hidden="true">↗</span></a><a className="text-link" href="#read">Read on <span aria-hidden="true">↓</span></a></div>
       </div>
       <div className="article-visual">{article.image ? <figure className="product-shot"><img src={article.image.src} alt={article.image.alt} width={article.image.width} height={article.image.height} fetchPriority="high" /><figcaption>{article.image.caption}</figcaption></figure> : <LearningDiagram kind={heroDiagram} />}</div>
     </header>
@@ -90,15 +90,15 @@ export function ArticlePage({ article, config }: { article: Article; config: Sit
         {section.links && <nav className="section-links" aria-label={`Explore: ${section.title}`}>{section.links.map(link => <a key={link.href} href={link.href}>{link.label}<span aria-hidden="true"> →</span></a>)}</nav>}
         {section.sources && <div className="source-notes"><span>Research</span><ul>{section.sources.map(source => <li key={source.url}><a href={source.url}>{source.title} ↗</a></li>)}</ul></div>}
       </section>)}
-      {article.sample !== undefined && <section className="article-section"><p className="eyebrow">Inside AMP</p><h2>Try the reasoning.</h2><p>A real AMP problem, with its mathematical explanation. Open the reasoning after thinking through the question.</p><Sample index={article.sample} heading="h3" /></section>}
+      {article.sample !== undefined && <section className="article-section"><h2>Try a real AMP problem.</h2><Sample index={article.sample} heading="h3" /></section>}
       {article.questions && <section className="article-section article-faq" id="questions"><h2>Questions, answered.</h2>{article.questions.map(q => <details key={q.question}><summary>{q.question}</summary><p>{q.answer}</p></details>)}</section>}
       </div>
     </div>
-    <section className="next-reading"><div><p className="eyebrow">Keep exploring</p><h2>See how the ideas connect.</h2></div><div className="reading-links">{article.related.map(path => {
+    <section className="next-reading"><div><h2>Read next.</h2></div><div className="reading-links">{article.related.map(path => {
       const related = articleByPath.get(path) ?? resourceByPath.get(path) ?? (path===plansMeta.path?plansMeta:undefined);
       return related ? <a href={path} key={path}><span>{related.label}</span><strong>{related.title}</strong><span aria-hidden="true">↗</span></a> : null;
     })}</div></section>
-    <section className="library-cta"><div><p className="eyebrow">Put the approach to work</p><h2>Meet your next math problem.</h2><p>Start free with adaptive practice and printable workbooks. No credit card.</p></div><a className="button" href={config.appUrl ?? "/try/"}>Start learning <span aria-hidden="true">↗</span></a></section>
+    <section className="library-cta"><div><h2>Try AMP free.</h2><p>Adaptive practice and printable workbooks. No credit card.</p></div><a className="button" href={config.appUrl ?? "/try/"}>Start <span aria-hidden="true">↗</span></a></section>
   </article>;
 }
 

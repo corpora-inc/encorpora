@@ -6,6 +6,10 @@ import { FractionPracticeFigure } from "../../amp/src/web/FractionPracticeFigure
 import { Page, routesFor } from "../src/pages.js";
 import { configSchema } from "../src/config.js";
 import { product } from "../src/product.js";
+import { gradePath, levels, skillsFor } from "../src/resources/catalog.js";
+import { apps, corpan } from "../src/apps.js";
+import { readdirSync } from "node:fs";
+import { commandFixture } from "./command-fixture.js";
 import { guidedFundingFixture } from "./funding-fixture.js";
 import { ico } from "../src/icons.js";
 import { title } from "../src/pages.js";
@@ -42,18 +46,50 @@ test("the AMP page claims the complete curriculum and proves it with catalog cou
   assert.ok(
     html.includes(product.summary.templatesPresent.toLocaleString("en-US")),
   );
-  for (const group of product.bands)
-    assert.ok(
-      html.includes(
-        `${group.templates.length.toLocaleString("en-US")} problem types`,
-      ),
-    );
+  // The levels list accounts for every skill that has problems.
+  assert.equal(
+    levels.reduce((sum, level) => sum + skillsFor(level).length, 0),
+    product.skillsWithProblems,
+  );
+  for (const level of levels) assert.ok(html.includes(`href="${gradePath(level)}"`));
   assert.ok(
     html.includes('id="coverage"'),
     "legal and funding pages link to this anchor",
   );
   assert.ok(html.includes("katex-mathml"));
   assert.ok(!html.includes("choiceFeedback"));
+});
+
+test("the home page and navigation show every product", () => {
+  const config = configSchema.parse({
+    supportEmail: "support@example.test",
+    command: commandFixture,
+  });
+  const html = renderToStaticMarkup(createElement(Page, { route: "/", config }));
+  const main = html.split("<main")[1]!.split("</main>")[0]!;
+  const header = html.split("<header")[1]!.split("</header>")[0]!;
+  for (const path of ["/amp/", "/corpan/", "/command/"])
+    for (const part of [main, header])
+      assert.ok(part.includes(`href="${path}"`), path);
+});
+
+test("the apps page links each app to the stores it ships in", () => {
+  const html = renderToStaticMarkup(
+    createElement(Page, { route: "/apps/", config: configSchema.parse({}) }),
+  );
+  for (const app of apps)
+    for (const { link } of app.platforms)
+      assert.ok(html.includes(link.replaceAll("&", "&amp;")), link);
+  assert.deepEqual(corpan.platforms.map((p) => p.name), ["iOS", "Android"]);
+});
+
+test("Corpán's language claim holds for the locales it ships", () => {
+  const locales = readdirSync(
+    new URL("../../corpan/corpan-app/public/locales", import.meta.url),
+    { withFileTypes: true },
+  ).filter((entry) => entry.isDirectory());
+  const languages = new Set(locales.map(({ name }) => name.split("-")[0]));
+  assert.ok(languages.size > 50, `${languages.size} languages`);
 });
 
 test("marketing pages never undersell AMP (#1996); legal pages are exempt", () => {

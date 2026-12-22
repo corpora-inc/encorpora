@@ -1,7 +1,6 @@
 import { FeaturedVideo } from "./video-page.js";
 import React from "../react.js";
 import type { SiteConfig } from "../config.js";
-import { ProductShot } from "../library/page.js";
 import { areas, areaOf } from "../../../amp/src/curriculum/areas.js";
 import {
   gradePath,
@@ -32,9 +31,9 @@ export function GradePage({
   const { level, schoolGrade } = page;
   const prealgebra = page.path === "/courses/pre-algebra/";
   const introduction = schoolGrade
-    ? `Grade ${schoolGrade} can include different mathematics courses depending on the learner's previous work. AMP gives each area its own starting level, so the course choice follows understanding. Explore the pathways below and try a real ${level.label.toLowerCase()} example.`
+    ? `Grade ${schoolGrade} can mean different courses, depending on earlier work. Choose one below, or try this ${level.label.toLowerCase()} example.`
     : prealgebra
-      ? "Pre-algebra brings arithmetic into a connected system: rational numbers, ratios, percentages, expressions and equations. AMP helps learners use those ideas flexibly while building the foundations for algebra."
+      ? "Pre-algebra brings arithmetic into a connected system: rational numbers, ratios, percentages, expressions and equations."
       : level.introduction;
   return (
     <article className="resource-page">
@@ -65,11 +64,6 @@ export function GradePage({
         <section className="resource-section">
           <p className="eyebrow">A course follows preparation</p>
           <h2>Choose the mathematics that comes next.</h2>
-          <p className="section-deck">
-            Algebra, geometry and functions build on one another. Use the course
-            descriptions and examples to find a useful entry point; AMP’s
-            continuing practice refines the path.
-          </p>
           <div className="level-cards">
             {levels.slice(9).map((course) => (
               <a href={gradePath(course)} key={course.slug}>
@@ -93,7 +87,6 @@ export function GradePage({
                 : "Understand how the ideas fit."}
           </h2>
           <p>{level.connection}</p>
-          <p>{level.teaching}</p>
         </div>
         <div className="theme-list">
           {level.themes.map((theme, i) => (
@@ -106,8 +99,7 @@ export function GradePage({
       </section>
       <FeaturedVideo level={level} />
       <section className="resource-section">
-        <p className="eyebrow">From the AMP curriculum</p>
-        <h2>Explore the skills.</h2>
+        <h2>The skills.</h2>
         <div className="curriculum-areas">
           {areas.map((area) => {
             const list = skillsFor(level).filter(
@@ -135,11 +127,6 @@ export function GradePage({
         </div>
         <details className="standards-list">
           <summary>Standards and curriculum connections</summary>
-          <p>
-            These standards are linked to skills in AMP’s curriculum catalog.
-            Open a skill above to explore its mathematical connections and
-            practice.
-          </p>
           <ul>
             {standardsFor(level).map((standard) => (
               <li key={standard.id}>
@@ -150,38 +137,9 @@ export function GradePage({
           </ul>
         </details>
       </section>
-      <section className="resource-section split-story">
-        <div>
-          <p className="eyebrow">A path for this learner</p>
-          <h2>Keep strengths moving. Build the foundations.</h2>
-          <p>
-            A grade is a starting point. AMP can move ahead in one area and
-            return to an earlier idea in another. Independent answers, hints and
-            review help the system choose the next useful work.
-          </p>
-          <p>
-            <a href="/philosophy/adaptive-learning/">
-              Explore adaptive learning
-            </a>{" "}
-            or see how <a href="/philosophy/mastery/">mastery</a> and{" "}
-            <a href="/philosophy/spiraling/">spiral review</a> work together.
-          </p>
-        </div>
-        <ProductShot name="progress" />
-      </section>
       <section className="resource-section">
-        <p className="eyebrow">Start with real mathematics</p>
         <h2>Read it. Print it. Try it.</h2>
         <ResourceLinks level={level} />
-      </section>
-      <section className="resource-section compact-callout">
-        <h2>Make the whole routine work.</h2>
-        <p>
-          Explore <a href="/personalized-workbooks/">personalized workbooks</a>,{" "}
-          <a href="/compare/">compare math programs</a>, or see{" "}
-          <a href="/esa/">education-fund purchase routes</a>. Families, tutors
-          and independent learners use the same connected curriculum.
-        </p>
       </section>
       <LibraryCTA config={config} />
     </article>

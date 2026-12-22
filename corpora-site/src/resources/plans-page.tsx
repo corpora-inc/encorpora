@@ -8,7 +8,7 @@ import { Breadcrumbs, ResourceHero, LibraryCTA, appEntry } from "./shared.js";
 export const plansMeta = {
   path: "/plans/",
   label: "AMP plans and access",
-  title: "One connected mathematics curriculum.",
+  title: "Start free. Continue per learner.",
   description:
     "Explore AMP’s free practice, individual and family access, unlimited personalized workbooks, tutor profiles and school plans.",
 };
@@ -18,28 +18,23 @@ export function PlansPage({ config }: { config: SiteConfig }) {
       <Breadcrumbs items={[{ label: "Plans and access" }]} />
       <ResourceHero meta={plansMeta}>
         <p>
-          Adaptive mixed practice, clear explanations and personalized paper
-          work belong together. Choose the access that fits your learner, family
-          or teaching.
+          Every plan is the whole of AMP: practice, lessons, explanations and
+          workbooks, from counting to precalculus.
         </p>
       </ResourceHero>
       <section className="feature-band">
-        <p className="eyebrow">Start with real mathematics</p>
         <h2>Try AMP free. No credit card.</h2>
         <p>
           Your free access includes {FREE_ONLINE_PROBLEMS} online answers or
           skips and {freeAllowance(0, 0).workbooks.total} personalized
-          workbooks. Hints, lessons and worked explanations are part of the
-          experience. Recording results from an issued workbook uses neither
-          allowance.
+          workbooks.
         </p>
         <a className="button" href={appEntry(config)}>
           Start free practice ↗
         </a>
       </section>
       <section className="resource-section">
-        <p className="eyebrow">Continue the whole learning path</p>
-        <h2>Unlimited practice. Unlimited fresh workbooks.</h2>
+        <h2>Unlimited practice. Infinite workbooks.</h2>
         <div className="plans">
           {config.plans.length ? (
             config.plans.map((plan) => (
@@ -59,12 +54,6 @@ export function PlansPage({ config }: { config: SiteConfig }) {
                     ? `Renews each ${plan.interval} until cancelled.`
                     : `One ${plan.interval} of access. Does not automatically renew.`}
                 </p>
-                <ul>
-                  <li>Adaptive mixed practice across the curriculum</li>
-                  <li>Hints, lessons and worked explanations</li>
-                  <li>Unlimited personalized workbooks</li>
-                  <li>Progress by mathematical area and skill</li>
-                </ul>
                 <a className="button" href={appEntry(config)}>
                   Choose in AMP ↗
                 </a>
@@ -85,53 +74,39 @@ export function PlansPage({ config }: { config: SiteConfig }) {
               Education-fund refunds follow the original purchase route.
             </p>
             <a href="/legal/refund/">Read the refund policy ↗</a>
-            <p>Use an approved education-fund route for your state.</p>
+            <p>Using education funds?</p>
             <a href="/esa/">Find your program ↗</a>
           </aside>
         </div>
       </section>
       <section className="resource-section">
-        <h2>Access that fits the people learning.</h2>
+        <h2>Who each license covers.</h2>
         <div className="level-cards">
           <section className="level-card">
             <p className="eyebrow">Families</p>
-            <h3>A child’s learning. Both parents’ practice.</h3>
             <p>
-              A paid child license covers that learner and adult practice for
-              the purchasing parent and one invited second parent. Additional
-              children use their own learner access.
+              One child, plus practice for the purchasing parent and one invited
+              second parent. Each additional child needs a license.
             </p>
-            <a href="/parents/">Explore family questions ↗</a>
+            <a href="/parents/">Parents’ questions →</a>
           </section>
           <section className="level-card">
-            <p className="eyebrow">Independent adults</p>
-            <h3>Your own path through mathematics.</h3>
-            <p>
-              An individual adult license covers your personal learner and your
-              practice profiles. Keep your own progress while exploring other
-              starting points.
-            </p>
-            <a href="/adult-learners/">Explore adult learning ↗</a>
+            <p className="eyebrow">Adults</p>
+            <p>Your own learning and your practice profiles.</p>
+            <a href="/adult-learners/">For adult learners →</a>
           </section>
           <section className="level-card">
-            <p className="eyebrow">Tutors and co-ops</p>
-            <h3>Simulate different learners.</h3>
+            <p className="eyebrow">Tutors</p>
             <p>
-              One adult license covers tutor-led practice profiles at different
-              levels and their workbooks. Students with independent logins and
-              progress use their own learner access.
+              Practice profiles at any level, and their workbooks. Students who
+              keep their own progress need their own access.
             </p>
-            <a href="/tutors/">Explore tutor profiles ↗</a>
+            <a href="/tutors/">For tutors →</a>
           </section>
           <section className="level-card">
             <p className="eyebrow">Schools</p>
-            <h3>One curriculum across the classroom.</h3>
-            <p>
-              School access covers licensed learners and teachers’ adult
-              practice. Explore classes, progress and the purchasing route for
-              your school.
-            </p>
-            <a href="/schools/">Explore school access ↗</a>
+            <p>Licensed students, and practice for their teachers.</p>
+            <a href="/schools/">For schools →</a>
           </section>
         </div>
       </section>
