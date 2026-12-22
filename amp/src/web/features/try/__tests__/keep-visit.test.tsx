@@ -22,6 +22,8 @@ import { heldVisit, holdVisit } from "../visit-store";
 const state = vi.hoisted(() => ({
   bodies: [] as { visit: { next?: string } }[],
   open: () => {},
+  /** A server from before `next`: its refusal of a request that has it. */
+  before: false,
 }));
 vi.mock("../../../lib/session", async (original) => ({
   ...(await original<object>()),
@@ -36,6 +38,13 @@ vi.mock("../../../lib/api", async (original) => ({
   ...(await original<object>()),
   request: async (_path: string, _schema: unknown, ask: { body: never }) => {
     state.bodies.push(ask.body);
+    const { visit } = ask.body as { visit: { next?: string } };
+    if (state.before && visit.next)
+      throw Object.assign(new Error(), {
+        status: 400,
+        code: "Invalid request",
+        validationPaths: [["visit"]],
+      });
     return { learnerId: "pip", home: null, answered: 1, next: "problem-9" };
   },
 }));
@@ -48,6 +57,7 @@ vi.mock("../../onboarding/setup/FamilySetup", () => ({
 
 beforeEach(() => {
   state.bodies = [];
+  state.before = false;
   localStorage.clear();
   sessionStorage.clear();
   holdVisit({
@@ -112,4 +122,14 @@ test("starting without them is an action of the step, beside keeping them", asyn
   ).toBe(
     screen.getByRole("button", { name: "Keep these answers" }).parentElement,
   );
+});
+
+test("a server from before the named problem keeps the answers without it", async () => {
+  state.before = true;
+  await keep();
+  expect(state.bodies.map(({ visit }) => visit.next)).toEqual([
+    "sealed-next",
+    undefined,
+  ]);
+  expect(heldVisit()).toBeNull();
 });
