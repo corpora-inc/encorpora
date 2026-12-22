@@ -72,7 +72,7 @@ export const SCORE = defineScore({
     kenong: { part: "figure", voice: "kenong", in: "title think tight shelf win", phrase: ".:32 c0:32", vary: 0, steady: true, level: -17, pan: -0.2 },
     kempul: { part: "figure", voice: "gong", in: "think tight shelf win", phrase: ".:24 0:32 .:8", vary: 0, steady: true, octave: -1, level: -17, pan: 0.2 },
     kethuk: { part: "figure", voice: "bonang", in: "think tight shelf", phrase: ".:4 -2:2 .:6 -2:2 .:2", vary: 0.1, steady: true, level: -25 },
-    slenthem: { part: "line", voice: "slenthem", in: "title think tight shelf win loss", plan: "walk climb walk+1 low | walk still climb-1|low walk'", octave: -1, level: -13 },
+    slenthem: { part: "line", voice: "slenthem", in: "title think tight shelf win loss", plan: "walk climb walk+1 low | walk still climb-1|low walk'", fit: "free", octave: -1, level: -13 },
     saron: { part: "double", of: "slenthem", voice: "saron", in: "think tight shelf win", octave: 1, level: -19, over: { intensity: 0.45 }, arc: "78.86" },
     peking: { part: "double", of: "slenthem", voice: "saron", in: "think tight win", octave: 2, twice: true, level: -26, over: { intensity: 0.7 }, pan: 0.2 },
     gender: { part: "figure", voice: "gender", in: "title think problem shelf loss", phrase: ["c0:2 c2:2 c1:2 c3:2 c2:2 c4?:2 c3:2 c1:2", "c3:2 c1:2 c2:2 c0:2 c1?:2 c2:2 c4:2 c2:2", "c1:4 c2:2 c0:2 c3:4 c2:2 c1:2"], vary: 0.5, level: -18, arc: "7685796", pan: -0.15 },
