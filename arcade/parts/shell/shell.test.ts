@@ -117,7 +117,9 @@ test("Escape closes a sheet, else goes back; with a sheet up the play has no key
   assert.deepEqual(log, ["back"])
 })
 
-test("the arrows walk the buttons that can be pressed; Enter with nothing in focus presses the main one", () => {
+test("the arrows walk the buttons that can be pressed; Enter with nothing in focus presses the main one", (t) => {
+  let now = 1000
+  t.mock.method(performance, "now", () => now)
   const { shell, page, said, button, log, text } = keyed()
   let next = 0
   const list = [button("a"), button("b"), button("c", () => (next += 1), "primary")]
@@ -138,6 +140,8 @@ test("the arrows walk the buttons that can be pressed; Enter with nothing in foc
   assert.equal(text(), "a", "from nowhere, to the first")
   shell.show("home")
   shell.canvas.focus()
+  // A child who has seen the new screen.
+  now += 1000
   page.press("Enter")
   assert.deepEqual(log, ["go"])
 })
