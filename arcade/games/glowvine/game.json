@@ -95,9 +95,6 @@
     "fur-comet": {
       "price": 800
     },
-    "hat-bell": {
-      "price": 160
-    },
     "hat-mushroom": {
       "price": 240
     },
@@ -107,14 +104,8 @@
     "hat-snap": {
       "price": 320
     },
-    "hat-halo": {
-      "price": 450
-    },
     "hat-comet": {
       "price": 900
-    },
-    "glow-moss": {
-      "price": 240
     },
     "glow-sunset": {
       "price": 300
@@ -122,16 +113,10 @@
     "glow-galaxy": {
       "price": 600
     },
-    "trail-petals": {
-      "price": 120
-    },
     "trail-stars": {
       "price": 180
     },
     "trail-bubbles": {
-      "price": 200
-    },
-    "trail-leaves": {
       "price": 200
     },
     "trail-notes": {
