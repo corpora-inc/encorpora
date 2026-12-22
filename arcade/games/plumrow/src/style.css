@@ -1084,7 +1084,7 @@ button:not(:disabled):active {
     font-size: 14px;
   }
 }
-@media (max-height: 480px) and (max-width: 640px) {
+@media (max-height: 480px) and (max-width: 720px) {
   .sheet-card.animal .seg-btn > canvas {
     display: none;
   }
@@ -1624,8 +1624,18 @@ button:not(:disabled):active {
   .meet-play {
     display: none;
   }
+  .offer {
+    padding: 4px 8px;
+    gap: 6px;
+    font-size: 16px;
+  }
   .tiles {
     gap: 3px;
+  }
+  .tile > .tile-lock {
+    gap: 1px;
+    padding: 0 4px 0 2px;
+    font-size: 11px;
   }
   .tile-text {
     font-size: 10.8px;

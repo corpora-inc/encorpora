@@ -1128,6 +1128,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   /** What a problem's answer meant, in the orchard's own way: a moment, then on. A tap skips it. */
   let moment: { left: number; go: () => void } | null = null
   function showMoment(answer: OfferAnswer, then: () => void): void {
+    hush()
     const good = answer.outcome === "correct"
     const { kind, gift } = answer
     if (good) sound.gift()
