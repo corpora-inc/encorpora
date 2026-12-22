@@ -441,6 +441,7 @@ import { familyRegistry } from "../families/registry";
 import { clauseVariantProblem } from "./clause-gap";
 import { createHash } from "node:crypto";
 import { makeTenHops } from "./scene/explanations";
+import { plainEntry } from "./answer-format";
 import { mathLabel, polish } from "./polish";
 import { normalizeTrailingMath } from "../content/prompt-structure";
 import type {
