@@ -22,8 +22,11 @@ const AHEAD = 0.24
 const EVERY_MS = 50
 /** While instruments are still to be made and nothing plays, as often as this. */
 const MAKING_MS = 16
+/** The seconds of music whose instruments are made before it begins, and the longest it waits for them. */
+const OPENING = 4
+const PATIENCE = 1.5
 /** Notes at once. Past this the quietest and oldest is let go. */
-const VOICES = 40
+const VOICES = 48
 
 type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; end: number; readonly kind: Note["kind"] }
 
@@ -50,6 +53,10 @@ export class Workshop {
       if (now) this.order.unshift(job)
       else this.order.push(job)
     }
+  }
+  /** Whether a note has its own recording, in one take at least. */
+  has(voice: string, freq: number | null): boolean {
+    return this.done.has(Workshop.key(voice, zoneOf(this.voices[voice] as Patch, freq).index, 0))
   }
   /** Works for about `ms`, or until all is made. True when nothing is left. */
   work(ms: number, clock: () => number = () => performance.now()): boolean {
@@ -309,6 +316,9 @@ export class Music<S extends string, C extends string, E extends string> {
   private building: Generator<undefined, Float32Array<ArrayBuffer>[]> | null = null
   private wish: string | null = null
   private begun = false
+  /** What the first bars need, and when the wait for it began. */
+  private opening: { readonly voice: string; readonly freq: number | null }[] = []
+  private waiting: number | null = null
   private timer: ReturnType<typeof setTimeout> | null = null
   private awake = false
 
@@ -331,6 +341,12 @@ export class Music<S extends string, C extends string, E extends string> {
   start(state: S): void {
     this.wish = state
     this.begun = false
+    this.waiting = null
+    const first = new Conductor(this.score, this.seed)
+    first.set(this.conductor.levels)
+    first.start(0, state)
+    this.opening = first.advance(OPENING).flatMap((e) => ("voice" in e ? [{ voice: e.voice, freq: e.freq }] : []))
+    for (const n of this.opening) this.shop.want(n.voice, n.freq)
     this.rehearsal ??= rehearse(this.score, this.seed, state, this.shop)
     if (this.timer === null) this.wait(MAKING_MS)
   }
@@ -380,7 +396,6 @@ export class Music<S extends string, C extends string, E extends string> {
   sound(name: E, how: { readonly degree?: number; readonly weight?: number; readonly pan?: number } = {}): void {
     const ctx = this.running()
     if (!ctx) return
-    if (!this.begun) this.begin(ctx)
     // With no music there is still a harmony to be in.
     if (this.conductor.going === "") this.conductor.start(ctx.currentTime, Object.keys(this.score.states)[0] as string)
     this.player?.play(this.conductor.sound(name, ctx.currentTime + 0.002, how))
@@ -461,7 +476,12 @@ export class Music<S extends string, C extends string, E extends string> {
       }
     }
     if (!ctx || this.wish === null) return
-    if (!this.begun) this.begin(ctx)
+    if (!this.begun) {
+      // Better a breath of silence than a first bar with holes in it.
+      this.waiting ??= performance.now()
+      if (performance.now() - this.waiting < PATIENCE * 1000 && !this.opening.every((n) => this.shop.has(n.voice, n.freq))) return
+      this.begin(ctx)
+    }
     this.conductor.resync(ctx.currentTime)
     this.player?.play(this.conductor.advance(ctx.currentTime + AHEAD))
   }

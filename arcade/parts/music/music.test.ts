@@ -127,6 +127,16 @@ test("after stop nothing more is written", () => {
   assert.equal(p.started.length, n)
 })
 
+test("it waits a moment for the instruments of its first bars, and then not one note is missing", () => {
+  const p = playing()
+  for (let i = 0; i < 400 && p.music.beat() === null; i++) tick(p.music)
+  assert.ok(p.music.beat())
+  p.run(0, 3)
+  assert.ok(p.started.length > 5)
+  assert.equal(p.music.report.missed, 0)
+  p.music.stop()
+})
+
 test("sounds work with no music, and after it stops, each in its place in time", () => {
   const fake = fakeContext()
   const music = new Music({ context: () => fake.ctx, enabled: () => true }, chase, { seed: 1 })
