@@ -69,12 +69,14 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
   }
   const eased = measured.eased as Record<"4" | "8", Record<ChildId, number[]>>
   /** The measured rate after as many losses in a row as this child has had, between the measured points. */
-  const chance = (i: number, mode: "game" | "run") => {
-    const now = rate[i] as number
+  const inTwist = measured.twists as Partial<Record<TwistId, Record<ChildId, number[]>>>
+  const chance = (i: number, twist: TwistId, mode: "game" | "run") => {
+    // The owl is not measured in the twists: it is taken to be as strong as in the plain game.
+    const now = inTwist[twist]?.[child][i] ?? (rate[i] as number)
     if (mode === "run") return now / 100
     const lost = Math.min(8, save.animals[(ANIMALS[i] as { id: AnimalId }).id].r)
-    const four = eased["4"][child][i] as number
-    const eight = eased["8"][child][i] as number
+    const four = Math.max(now, eased["4"][child][i] as number)
+    const eight = Math.max(four, eased["8"][child][i] as number)
     return (lost <= 4 ? now + ((four - now) * lost) / 4 : four + ((eight - four) * (lost - 4)) / 4) / 100
   }
   for (let s = 1; s <= sessions; s++) {
@@ -97,7 +99,7 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
     }
     const game = (i: number, twist: TwistId, mode: "game" | "run"): boolean => {
       const animal = ANIMALS[i] as (typeof ANIMALS)[number]
-      const won = rng.next() < chance(i, mode)
+      const won = rng.next() < chance(i, twist, mode)
       const like = rng.pick(POOL[twist])
       const facts: Facts = won ? { ...like, who: animal.id, winsOver: save.animals[animal.id].w + 1 } : { ...like, who: animal.id, won: false, shared: rng.next() < 0.04 }
       count(seam.finishGame(facts, mode), i)

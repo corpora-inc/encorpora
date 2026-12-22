@@ -50,7 +50,8 @@ color.
   fruit: as many of yours as there are drops, or three of theirs and one of yours
   in the way.
 - **Today's puzzle**: made on the device from the date, the same for everyone.
-  Short ones early in the week, the longest on Sunday.
+  Short ones early in the week, the longest on Sunday. Every tenth, whenever
+  it comes, hangs a lantern too.
 - **Harvest run**: one animal after another, stronger and stronger, every
   second game a twist, no undo and no hints, as far as it goes. A shared
   trellis carries the run on. A game of the run left for another waits as it was.
@@ -68,18 +69,17 @@ color.
 A simulated child who plays as a ten-year-old might, with no points and no
 problems, five or six games a session (`tools/sessions.ts`; the mean of five).
 It wins as often as the ladder below says and never gets better: only the
-animals ease, as they do in play. In a twist each animal is taken to be as
-strong as in the plain game. `npm run --silent career` prints one such child's
+animals ease, as they do in play. `npm run --silent career` prints one such child's
 hundred sessions by name.
 
 | Session | Animals beaten | Blossoms (27) | Jars (24) | Gold lids (24) | Ribbons (45) | Looks (17) | Puzzles | Best run |
 |---|---|---|---|---|---|---|---|---|
 | 1 | 1 | 2.2 | 5.8 | 0 | 0 | 4.4 | 1 | 0 |
 | 5 | 4.2 | 9.2 | 15.4 | 1 | 2.6 | 8.6 | 4 | 3.2 |
-| 10 | 5.8 | 14.4 | 18.6 | 3 | 5.2 | 11.2 | 8 | 3.6 |
-| 20 | 8.8 | 23 | 22.6 | 7 | 10.6 | 12.4 | 16.2 | 4.4 |
-| 50 | 9 | 27 | 23.8 | 12.4 | 22.6 | 14.4 | 40 | 6 |
-| 100 | 9 | 27 | 24 | 18.2 | 36.6 | 16.4 | 77.2 | 6 |
+| 10 | 5.8 | 14.4 | 18.6 | 3 | 5 | 11.2 | 7.8 | 3.6 |
+| 20 | 8.8 | 22.2 | 22.4 | 6.6 | 10.4 | 12.4 | 15.2 | 4.4 |
+| 50 | 9 | 26.8 | 23.4 | 12.8 | 23.4 | 14.6 | 38 | 5.4 |
+| 100 | 9 | 27 | 23.8 | 17.8 | 33.6 | 15.8 | 75.8 | 6.4 |
 
 The first session brings the first jars and blossoms and the second animal; by
 the fifth, three twists and the harvest run are open; about the tenth, every
@@ -127,6 +127,17 @@ measures only these), before that child's next win:
 | Hoolow | 4% | 40% | 30% | 89% | 31% | 95% |
 
 The harvest run does not ease.
+
+In the twists (`--twists`), the share of games in a hundred that a careless, a
+middle and a careful child win. The owl is not measured here.
+
+| Twist | Nodkin | Pipwick | Mumble | Bristlenub | Thumpkin | Hazelnip | Brockle | Russetail |
+|---|---|---|---|---|---|---|---|---|
+| Pine cones (60 games) | 70 / 98 / 100 | 38 / 95 / 100 | 18 / 85 / 98 | 5 / 55 / 78 | 2 / 22 / 62 | 0 / 13 / 35 | 2 / 13 / 20 | 0 / 3 / 18 |
+| Pull one out (60 games) | 77 / 100 / 100 | 37 / 90 / 98 | 18 / 75 / 100 | 15 / 55 / 88 | 3 / 33 / 92 | 0 / 8 / 75 | 2 / 0 / 40 | 0 / 2 / 2 |
+| Dewdrop (60 games) | 67 / 100 / 100 | 38 / 92 / 97 | 18 / 92 / 95 | 17 / 58 / 78 | 0 / 32 / 67 | 0 / 18 / 43 | 0 / 17 / 33 | 0 / 2 / 5 |
+| Mixed basket (40 games) | 83 / 100 / 100 | 45 / 98 / 100 | 25 / 83 / 93 | 5 / 80 / 83 | 5 / 25 / 63 | 0 / 8 / 60 | 0 / 18 / 25 | 0 / 8 / 13 |
+| Five in a row (16 games) | 69 / 100 / 100 | 38 / 100 / 100 | 19 / 100 / 100 | 0 / 81 / 100 | 0 / 19 / 50 | 0 / 0 / 38 | 0 / 0 / 31 | 0 / 6 / 0 |
 
 ## How it thinks
 

@@ -30,7 +30,7 @@ export type Offer = "chest" | "revive"
 /** Games and puzzles finished between picnic baskets. */
 export const BASKET_EVERY = 3
 
-/** Puzzles past the pack between lanterns. */
+/** Puzzles past the pack between lanterns, and days of today's puzzle, in a row or not. */
 export const LANTERN_EVERY = 10
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
@@ -352,8 +352,11 @@ export class Seam {
   /** The day's puzzle solved. */
   finishDaily(day: string, tries: number): News {
     const news = this.news(() => {
-      if (recordDaily(this.save, day)) this.visit.puzzles += 1
-      return {}
+      if (!recordDaily(this.save, day)) return {}
+      this.visit.puzzles += 1
+      const lantern = this.save.daily.days % LANTERN_EVERY === 0
+      if (lantern) this.save.lanterns += 1
+      return { lantern }
     })
     if (!this.arcade.over) this.arcade.report("daily", { tries: Math.min(99, tries), streak: Math.max(1, Math.min(9999, this.save.daily.streak)) })
     this.endRound(1)

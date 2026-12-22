@@ -530,3 +530,12 @@ test("a harvest game waits while another is played: it is not got out of", () =>
   assert.equal(seam.save.held?.who, "mumble", "still there when the other game is over")
   assert.equal(readSave({ v: 1 }).held, null, "an older save has none")
 })
+
+test("every tenth of today's puzzles hangs a lantern, days in a row or not, and once a day", () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade, { wait: () => Promise.resolve() })
+  const lit = Array.from({ length: 20 }, (_, i) => seam.finishDaily(`2030-0${1 + (i % 9)}-${10 + i}`, 1).lantern)
+  assert.deepEqual(lit.flatMap((l, i) => (l ? [i + 1] : [])), [10, 20])
+  assert.equal(seam.finishDaily("2030-02-29", 1).lantern, false, "the same day again gives nothing")
+  assert.equal(seam.save.lanterns, 2)
+})

@@ -295,7 +295,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     signEl.classList.remove("no")
     signEl.replaceChildren(
       h("div", { class: "sign-name", text: twistOf(m.start.twist)?.name ?? "" }),
-      h("div", { class: "sign-ask", text: n === 5 ? "Five of yours wins" : "Four of yours wins" }),
+      h("div", { class: "sign-ask", text: n === 5 ? "Make five" : "Make four" }),
       h("div", { class: "pips" }, ...Array.from({ length: n }, () => icon(20, (g, s) => drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96), "pip")), ...parts.map((name) => ic(name, 22))),
     )
     signEl.hidden = false

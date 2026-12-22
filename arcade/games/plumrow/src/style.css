@@ -403,6 +403,12 @@ button:not(:disabled):active {
   gap: 4px;
   margin-top: 4px;
 }
+:root[data-scheme="dark"] .number-ask:not(:empty),
+:root[data-scheme="dark"] .sign .pips {
+  background: rgba(255, 243, 225, 0.24);
+  border-radius: 9px;
+  padding: 0 3px;
+}
 .sign.no {
   animation: no 360ms ease-out;
 }
