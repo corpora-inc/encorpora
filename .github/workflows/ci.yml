@@ -2571,7 +2571,8 @@ jobs:
             arcade/package-lock.json
             arcade/*/package-lock.json
             arcade/games/${{ matrix.game }}/package-lock.json
-      - name: Install
+      - id: install
+        name: Install
         run: |
           set -euo pipefail
           # A game with no lockfile of its own finds the arcade's one install
@@ -2583,23 +2584,28 @@ jobs:
         run: |
           set -euo pipefail
           for script in lint typecheck test; do npm run --prefix "arcade/games/${{ matrix.game }}" "${script}"; done
+      # The game is played whatever its own tests found, so one run tells both.
       - id: playwright
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         name: Read the check's Playwright version
         run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' arcade/check/package-lock.json)" >> "$GITHUB_OUTPUT"
       - id: chromium-cache
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         name: Cache Chromium
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
           key: arcade-chromium-${{ runner.os }}-${{ steps.playwright.outputs.version }}
       - name: Install Chromium's system libraries
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         working-directory: arcade/check
         run: bash "$GITHUB_WORKSPACE/.github/scripts/browser-deps.sh" chromium
       - name: Install Chromium
-        if: steps.chromium-cache.outputs.cache-hit != 'true'
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' && steps.chromium-cache.outputs.cache-hit != 'true' }}
         working-directory: arcade/check
         run: npx playwright install --only-shell chromium
       - name: The game's acceptance check
+        if: ${{ !cancelled() && steps.playwright.outcome == 'success' }}
         run: npm run --prefix "arcade/games/${{ matrix.game }}" accept
       - name: Keep the check's screenshots and clips
         if: failure()
