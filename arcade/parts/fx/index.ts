@@ -149,8 +149,8 @@ export type BitKind = {
   readonly colors: readonly string[]
   /** Down, in pixels a second a second; below 0 it rises. */
   readonly gravity: number
-  /** The share of its speed lost in a second, about: 0 none. */
-  readonly drag: number
+  /** The share of its speed lost in a second, about, each way: 0 none. */
+  readonly drag: { readonly x: number; readonly y: number }
   /** Any other way it moves. */
   readonly move?: (b: Bit, dt: number) => void
   /** Draw it round 0, 0, moved there but not turned. `t`: its age, 0 to 1. */
@@ -210,12 +210,8 @@ export class Particles<K extends string> {
       b.y += b.vy * dt
       b.turn += b.spin * dt
       const k = this.kinds[b.kind]
-      if (k.drag > 0) {
-        const keep = Math.max(0, 1 - k.drag * dt)
-        b.vx *= keep
-        b.vy *= keep
-      }
-      b.vy += k.gravity * dt
+      b.vx *= Math.max(0, 1 - k.drag.x * dt)
+      b.vy = b.vy * Math.max(0, 1 - k.drag.y * dt) + k.gravity * dt
       k.move?.(b, dt)
     }
   }

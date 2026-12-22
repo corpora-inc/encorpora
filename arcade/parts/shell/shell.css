@@ -14,6 +14,7 @@
      --card-w       a result card's width
      --card-pad     what is inside a card's edge
      --card-gap     between a card's halves
+     --moment-pad   what is inside the edge of the moment after a problem
      --sheet-w      a sheet's width
      --tile-min     a title tile's least height, 48px or more
      --page-max     how wide a page's content may be
@@ -488,6 +489,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
+    padding: 6px 14px;
     font-size: 17px;
   }
   .end-row span {
@@ -504,6 +506,7 @@
     box-sizing: border-box;
     min-width: 250px;
     max-width: 100%;
+    padding: var(--moment-pad);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -676,8 +679,74 @@
     text-align: center;
     font-variant-numeric: tabular-nums;
   }
+  .page-foot {
+    font-size: 15px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
   .short .page-head {
     height: 46px;
+  }
+  .short .page-foot {
+    position: absolute;
+    right: calc(var(--right) + var(--pad) + 4px);
+    top: calc(var(--top) + 72px);
+  }
+  @media (max-width: 640px) {
+    .short .page-foot {
+      display: none;
+    }
+  }
+
+  /* A page of a collection: every thing there is, met or not. Twenty; `nmid` is to twenty-five, `nbig` to thirty-six. */
+  .pages {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    gap: 6px;
+    --c: 4;
+    --r: 5;
+    grid-template-columns: repeat(var(--c), 1fr);
+    grid-template-rows: repeat(var(--r), 1fr);
+    max-width: 620px;
+  }
+  .pages.nmid {
+    --c: 5;
+    --r: 5;
+  }
+  .pages.nbig {
+    --c: 6;
+    --r: 6;
+  }
+  @container (min-aspect-ratio: 1/1) {
+    .pages {
+      --c: 7;
+      --r: 3;
+      max-width: none;
+    }
+    .pages.nmid {
+      --c: 9;
+      --r: 3;
+    }
+    .pages.nbig {
+      --c: 9;
+      --r: 4;
+    }
+  }
+  .leaf {
+    min-width: 0;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    container-type: size;
+  }
+  .leaf-art {
+    --s: min(94cqw, 94cqh, 112px);
+  }
+  .leaf.blank i {
+    width: 26%;
+    aspect-ratio: 1;
+    border-radius: 50%;
   }
 
   /* Levels: eight to a page, two by four upright and four by two on its side. */

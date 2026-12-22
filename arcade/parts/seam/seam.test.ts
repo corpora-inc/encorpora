@@ -392,15 +392,22 @@ test("the document wears the settings and the pause", async () => {
   assert.equal(attributes.has("data-paused"), false)
 })
 
-test("the grace is told once each time; a purchase elsewhere is told as money", async () => {
+test("the grace is told once each time, when it can be; a purchase elsewhere is told as money", async () => {
   const { seam, arcade, state, emit } = await ready()
   const told: string[] = []
-  wireHost(arcade, seam, { settings: () => {}, timeUp: () => {}, grace: () => told.push("grace"), wallet: () => told.push("wallet"), warning: (s) => told.push(String(s)), problems: () => told.push("problems") }, page().el)
-  const tick = (grace: boolean) => {
-    state.grace = grace
+  let busy = true
+  const grace = () => {
+    if (!busy) told.push("grace")
+    return !busy
+  }
+  wireHost(arcade, seam, { settings: () => {}, timeUp: () => {}, grace, wallet: () => told.push("wallet"), warning: (s) => told.push(String(s)), problems: () => told.push("problems") }, page().el)
+  const tick = (on: boolean) => {
+    state.grace = on
     emit("clock", arcade.clock)
   }
-  for (const grace of [false, true, true, false, true]) tick(grace)
+  tick(true)
+  busy = false
+  for (const on of [true, true, false, true]) tick(on)
   emit("owned", { skus: [], known: true })
   emit("warning", 60)
   emit("problems", { available: false, remaining: null })

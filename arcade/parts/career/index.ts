@@ -13,8 +13,9 @@ import { CAREER_BEFORE, CAREER_GAP, CAREER_MARKS, type CareerReport, careerRepor
 
 /**
  * What the child has now, by kind. Things with names are a list ("coat:oak"):
- * each is new once. Things only counted are a number, and new when it passes
- * what it had been: a best, levels done.
+ * each is new once. Things only counted are a number, and new when it grows:
+ * levels done, wins over a new friend. A higher score is not something new:
+ * list a best in `notNews`.
  */
 export type Had = Readonly<Record<string, number | readonly string[]>>
 export type Session = {

@@ -17,8 +17,8 @@ export type HostHandlers = {
   readonly wallet?: () => void
   /** Whether a problem can be asked changed: an offer shows only while it can be taken. */
   readonly problems?: () => void
-  /** Time ran out and the round may finish: say so, once each time. */
-  readonly grace?: () => void
+  /** Time ran out and the round may finish: say so. False: it could not be said just now; asked again in a second. */
+  readonly grace?: () => boolean
   readonly warning?: (seconds: WarningSeconds) => void
   readonly pause?: () => void
   readonly resume?: () => void
@@ -40,11 +40,9 @@ export function wireHost(arcade: Arcade, seam: { timeUp(): void }, handlers: Hos
   arcade.on("owned", () => handlers.wallet?.())
   arcade.on("problems", () => handlers.problems?.())
   arcade.on("warning", (seconds) => handlers.warning?.(seconds))
-  let inGrace = false
+  let told = false
   arcade.on("clock", () => {
-    const { grace } = arcade.clock
-    if (grace && !inGrace) handlers.grace?.()
-    inGrace = grace
+    told = arcade.clock.grace && (told || (handlers.grace?.() ?? true))
   })
   arcade.on("pause", () => {
     el.setAttribute("data-paused", "")

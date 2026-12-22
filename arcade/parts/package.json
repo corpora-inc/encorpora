@@ -14,9 +14,9 @@
   "scripts": {
     "postinstall": "node bin/tools.ts",
     "lint": "biome lint . && node ../kit/bin/rules.ts .",
-    "test": "node --test \"*/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
-    "build": "node bin/new-game.ts --check"
+    "test": "node --test \"*/*.test.ts\" \"starter/src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p starter",
+    "build": "npm run --prefix starter build"
   },
   "nx": {
     "includedScripts": []

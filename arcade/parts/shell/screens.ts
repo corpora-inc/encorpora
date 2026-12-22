@@ -90,6 +90,10 @@ export const turnButton = (shell: AnyShell, by: 1 | -1, art: Child, turn: (by: 1
   return shell.button(`round-btn turn ${cls}`, { label: by < 0 ? "Page before" : "Next page", on: () => shell.again(() => turn(by), `.turn.${cls}`) }, art)
 }
 
+/** A page of a collection: `art` for each thing met, `null` for one that is not yet. */
+export const collection = (things: readonly (Child | null)[]): HTMLElement =>
+  h("div", { class: `pages n${things.length > 25 ? "big" : things.length > 20 ? "mid" : "small"}` }, ...things.map((art) => h("span", { class: `leaf${art ? "" : " blank"}` }, art ?? h("i"))))
+
 // ─── The wardrobe's shelf ────────────────────────────────────────────────────
 
 /** A look on its shelf: what it is, whether it is on, how near it is, what it costs. Prices show only where they can be paid. */

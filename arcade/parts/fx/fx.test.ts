@@ -71,8 +71,8 @@ test("a shake stays inside its most, fades, and is nothing with reduced motion",
   assert.equal(Math.abs(s.x), 0)
 })
 
-const falls: BitKind = { colors: ["red", "blue"], gravity: 100, drag: 0, draw: () => {} }
-const floats: BitKind = { colors: ["white"], gravity: 0, drag: 2, draw: () => {} }
+const falls: BitKind = { colors: ["red", "blue"], gravity: 100, drag: { x: 0, y: 0 }, draw: () => {} }
+const floats: BitKind = { colors: ["white"], gravity: 0, drag: { x: 2, y: 2 }, draw: () => {} }
 
 test("bits move as their kind does, and go when their time is up", () => {
   const p = new Particles({ falls, floats }, 10)

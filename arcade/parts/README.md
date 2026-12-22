@@ -1,0 +1,278 @@
+# Arcade parts
+
+What every arcade game needs, as small tested parts, so that a new game is
+mostly its own play, art and sound. A game imports a part by path, the way it
+imports the kit; its build keeps only what it uses.
+
+```ts
+import { Rng } from "../../../parts/rng/index.ts"
+```
+
+| Part | What it is |
+|---|---|
+| [`rng`](#rng) | Chance from a seed, streams, today's seed, no droughts, nothing said twice. |
+| [`save`](#save) | What is kept: read, merged, brought up to date. |
+| [`wardrobe`](#wardrobe) | Looks: earned, bought or given; the shop over them. |
+| [`seam`](#seam) | The game's side of the host: the store, rounds, offers, money, events. |
+| [`loop`](#loop) | One loop; what waits; equal steps; a slow device. |
+| [`input`](#input) | Finger, mouse and keys as one stream; a press a moment early. |
+| [`audio`](#audio) | Instruments, a room, a limiter, a sequencer. No tunes. |
+| [`fx`](#fx) | Springs, tweens, a shake, particles, numbers that pop. |
+| [`shell`](#shell) | The screens every game has: structure and behavior, no look. |
+| [`layout-tool`](#layout-tool) | Every screen measured at every size. |
+| [`career`](#career) | A hundred sessions simulated: what is new, and when. |
+
+## Start a game
+
+    node arcade/parts/bin/new-game.ts <id> "<Title>"
+    cd arcade/games/<id> && npm ci && npm run dev
+
+copies [`starter/`](starter/README.md): a small whole game on all of the parts,
+to be replaced piece by piece. `games/hello` stays the sample of the bare kit.
+
+### One install
+
+The tools (Vite, TypeScript, Biome) are installed once, by
+[`arcade/package.json`](../package.json). A game made by `new-game` names none
+of its own: Node, npm and TypeScript look upward and find these. Its
+`npm ci` runs [`bin/tools.ts`](bin/tools.ts), which installs them if they are
+missing or out of date, one install at a time; so CI, the shelf's build and a
+person type the same `npm ci` as for any game. A game that still lists its own
+tools uses its own. To move one over, take `devDependencies` out of its
+`package.json`, add the `postinstall` line, and make its lock file again
+(`npm install --package-lock-only --ignore-scripts`).
+
+## What the games copied, and what the part is
+
+Read from the twelve games written before the parts (Deepswarm is a wrapper
+round another game, and left out). "Lines" is the median of the copies;
+"shared" is how many of those lines stand in half of the games or more, word
+for word but for the game's name. What was the same with other names is not
+counted.
+
+| Thing | Games | Lines (least to most) | Shared | Started from | What varies by game | Part |
+|---|---|---|---|---|---|---|
+| `rng.ts` | 9 | 41 (35–51) | 27 | peekaburrow (state in the open), hopcrown (shuffle, normal), dragonjar (weights) | nothing | `rng` |
+| `seam.ts` | 12 | 438 (360–526) | 180 | peekaburrow, hopcrown | what a round does to the save; what an offer gives | `seam` |
+| `seam.test.ts` | 12 | 485 (372–609) | 181 | peekaburrow | the same | `seam` (tests, and `fake.ts` for the game's) |
+| `save.ts` | 12 | 204 (118–295) | 26 | peekaburrow, flip-canyon (fitting) | which fields | `save` |
+| `wardrobe.ts` | 10 | 84 (71–113) | 16 | peekaburrow | shelves, looks, measures | `wardrobe` |
+| `sound.ts` | 12 | 287 (129–377) | 45 | peekaburrow (room), hopcrown (echo, voices), plumrow (sequencer), wobblejam (thinning), flip-canyon (beds) | every instrument, scale, tune | `audio` |
+| `fx.ts` or `particles.ts` | 11 | 138–213 (95–295) | 27–32 | peekaburrow (pool), tidebloom (headlines), wobblejam (words kept on screen) | what flies, how it is drawn | `fx` |
+| `input.ts` | 5 | 96 (75–251) | 11 | wobblejam, foldfox | what a gesture does | `input` |
+| `dom.ts` | 11 | 49 (31–57) | 37 | any of seven that are identical | nothing | `shell` |
+| `app.ts` | 12 | 1,572 (946–1,932) | 211 | peekaburrow, hopcrown, wobblejam, dragonjar | the play; what is on each screen | `shell`, `loop`, `seam` |
+| `style.css` | 12 | 1,618 (1,322–2,240) | 663 | peekaburrow | the look; sizes | `shell` (`shell.css`) |
+| `tools/layout.ts` | 12 | 381 (242–541) | 184 | peekaburrow, hopcrown (text for listeners) | the walk through the screens | `layout-tool` |
+
+### The first port
+
+`games/peekaburrow`, moved onto the parts with nothing changed that a child
+sees or hears:
+
+@@PORT@@
+
+## The parts
+
+### rng
+
+`Rng` (one integer of state, `state`, that goes in a save), `stream(seed,
+name)` for a source of its own for each thing chance decides, `dayKey`,
+`dayBefore` and `dailySeed` for today's puzzle, `Bag` for no droughts, `Fresh`
+for lines that do not come back until the others have been. The numbers a seed
+gives are pinned by a test: they are in children's saves.
+
+### save
+
+Describe each thing once; the empty save, the reader and the merge of two
+devices come from that.
+
+```ts
+export const SAVE = defineSave({
+  version: 1,
+  fields: { stars: tallies(48, 3), own: keys(), gifts: keys(), seen: flags(), coat: choice("plain"), today: streak(3) },
+})
+export type SaveData = SaveOf<typeof SAVE>
+```
+
+Fields: `tally`, `tallies`, `flags`, `keys`, `choice`, `record`, `table`,
+`streak`, `book` (a collection, a bit each), `kept` (games in progress), and
+`field` for one of your own. `join` settles what hangs together across fields.
+A new field needs nothing more. A field that changes its meaning raises
+`version`, and `migrate[n]` says how version n becomes n + 1. `fitSave` sheds
+what can be spared from a save near the host's 32 KB.
+
+### wardrobe
+
+`defineWardrobe` takes the measures, the shelves and the order gifts come in,
+and refuses a list no child could start from or finish. `Rack` is the shop
+over it: `shop`, `wearing`, `wear`, `buy`, `gift`. Hold `game.json`'s skus to
+`WARDROBE.skus` with a test.
+
+### seam
+
+Extend `Seam` with what your play does to the save.
+
+```ts
+class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
+  constructor(arcade: Arcade) {
+    super(arcade, { game: "pond", save: SAVE, offers: { chest: { every: 3 }, revive: {} }, offerEvent: "offer" })
+  }
+}
+```
+
+- The store: nothing before the load answers, a stale save merged, a purchase
+  tried until kept.
+- Rounds: one open at a time, none left open.
+- Offers: one with `every` waits on a card (`rested`, `offer`, `onOffer`); one
+  without is asked at the moment itself. Ask through `take(seam, ask, { meant,
+  back })`: it needs both ends, so an answer cannot go unshown.
+- Money: `spend`, `owned`, `canSpend`, `award`.
+- `wireHost` carries the host's events, puts `data-paused`, `data-calm` and
+  `data-scheme` on the document, and ends the round a game forgot at time-up.
+- `NamesOf` reads the names from `game.json`: a misspelt sku or event does not
+  compile.
+
+`fake.ts` is the host for a game's own tests: `fakeArcade({ skus })`.
+
+### loop
+
+`runLoop` is the one loop: held under an open menu, not drawn under a page.
+`Waits` is every "a moment from now", in play time, by key, so a tap can hurry
+one and a new screen cancels them all. `FixedStep` runs rules in equal steps.
+`Governor` gives up pixels and effects on a slow device, in the order the game
+says.
+
+### input
+
+`listen(arcade, element, tell)` tells of `press` (at once: answer here),
+`move`, `release` (a `tap`, a swipe by its way, or a `drag`), `hold`, `hover`
+and `cancel`. `meaning(key)` reads arrows, WASD, Space, Enter and Escape the
+same way; `Held` steers by what is down. `Grace` remembers a press made a
+moment early, or the ground just left. `nearest` moves the focus on a menu.
+
+### audio
+
+`Desk` is the way out: a squeeze, a limiter that leaves ordinary sound exactly
+alone and lets nothing past full, a room (early taps, or an echo), buses, and
+`duck`. On it: `plucked`, `bell`, `pad`, `drum`, `talker`, `bed`, or `tone` and
+`hiss` themselves. There is no default patch: every maker must be told its
+partials, and refuses one with too few to have a character. `scale` makes
+pitch carry meaning, `Tune` writes music a little ahead that quickens with
+`tension`, `Vary` and `Sparse` keep what comes often from repeating or piling
+up.
+
+What makes two games sound unlike each other is yours to choose: root and
+scale, tempo and swing, partials, room, and one sound of its own. Compare with
+`node arcade/check/bin/sound-compare.ts`.
+
+### fx
+
+`ease`, `Tween`, `Spring`, `Squash`, `Shake`, `Particles` (a pool; each kind
+says its colors, gravity, drag and how it is drawn) and `Pops` (numbers and
+headlines that never run off a phone). Pass reduced motion as `calm`.
+
+### shell
+
+`Shell` keeps one screen up at a time, sheets over it, the focus where it
+should be, the arrows walking from button to button, Escape going back, and
+the moment after a problem. `screens.ts` has the pieces: `wordmark`,
+`playButton`, `tile`, `tabs`, `topbar`, `level`, `pager`, `collection`,
+`lookCard`, `resultCard`, `syncOffer`, `momentCard`, `endRows`, `menuSheet`,
+`howTo`. `rooms.ts` says where the bar, the strip and the play go in any frame.
+
+[`shell.css`](shell/shell.css) lays all of it out for a phone either way up, a
+tablet and a laptop, inside the safe area, and has no color, shadow, weight,
+picture or motion in it: a test holds that. It is in a CSS layer, so any rule
+of the game's own wins. Import it first, then set its tokens and draw
+everything:
+
+```ts
+import "../../../parts/shell/shell.css"
+import "./style.css"
+```
+
+`missingTokens(css)` in a test finds a token the game forgot. One thing to know:
+because the game's rules win whatever their specificity, a size the game sets
+outright also wins over the shell's rule for a phone on its side. Set the
+token, or set both.
+
+Two games on the shell must not look like sisters. Letters, corners, edges,
+buttons, cards, how a card arrives, every icon and the world behind are the
+game's. Move the pieces too: `rooms.ts` is a starting point, not a rule.
+
+### layout-tool
+
+`walkGame` builds the game, mounts it as AMP does and hands the script a
+`Walk`: `see`, `tap`, `key`, `test`, `host`, `seed`, `sweep`. A sweep measures
+the screen at ten sizes (`measure.ts`). The game puts `relayout()` and `touch()`
+(what it draws to be touched) on `globalThis.arcadeTest`.
+
+### career
+
+`simulate({ sessions, play, had })` returns plain JSON:
+
+    { "sessions": [{ "n": 1, "new": ["look coat:oak"], "totals": { "look": 2 } }], "longestDry": 3 }
+
+`careerFaults` holds it to the bar in the game's test. `printCareer` prints
+the kit's `careerReport` ([`../kit/src/career.ts`](../kit/src/career.ts)), which
+is what the check's `career` rule reads; `careerTable` is the table for the
+README.
+
+## Adding a part
+
+A part is a directory here: `index.ts` is its face, `<name>.test.ts` its tests,
+and a section above says in a few lines what it is and how it is used.
+
+1. **Cut it from a game, not from the air.** Find the copies, take the best,
+   and port that game back onto the part before anyone else uses it. If the
+   game has to change to fit, the part is wrong.
+2. **What it may import.** Other parts, and types from the kit. Never a game.
+   No package, no framework, no global, nothing that runs on import.
+3. **Rules know nothing of screens.** A kind of play (a board, a search, a
+   physics step) has no DOM, no canvas, no sound and no clock: state in, state
+   out, chance from an `Rng` it is given. It runs in `node --test` and in a
+   simulated career.
+4. **Stay out of the look and the sound.** Say what happened ("landed at 3,
+   from 5, hard"); the game draws it and sounds it. Where a part must draw or
+   sound, it takes a function. A default that a game could ship without
+   choosing is a mistake: ask for it.
+5. **Make the wrong use hard.** Required fields over defaults, names over
+   booleans, an error at once over a wrong game later.
+6. **Test what a child would meet**, and what a tired programmer would get
+   wrong. Fast: the whole of the parts runs in about a second.
+7. **Numbers are promises.** A part that deals or shuffles is in children's
+   saves: pin its output, and never change what a seed gives.
+8. A change here is a change to every game on it. CI accepts all of them.
+
+### Next: kinds of play
+
+Cut from what these games already have. "From" is the best place to start.
+
+| Part | Holds | From |
+|---|---|---|
+| `turns` | A match of two: whose turn, undo, resume from a save, the end; a rival that thinks in slices of a frame. | hopcrown `core/match.ts`, `core/bots.ts` |
+| `search` | Alpha-beta with iterative deepening, a table of positions, and mistakes made as people make them, by level. | hopcrown `core/search.ts`; plumrow `core/search.ts` for drops |
+| `ladder` | Opponents measured against each other and against simulated children. | plumrow `tools/ladder.ts`; hopcrown `core/players.ts` |
+| `deck` | Cards, piles, a legal move, undo, where a tap sends a card. | fernpatience `core/rules.ts`, `core/tap.ts` |
+| `solver` | Proof that a deal can be won, kept beside it. | fernpatience `core/solver.ts`; tidebloom `core/solver.ts` |
+| `card-table` | Cards picked up, dragged, fanned and dropped forgivingly. | fernpatience `game/table.ts`, `game/drop.ts`, `game/layout.ts` |
+| `grid` | Cells, lines, shapes that fit, what clears. | tidebloom `core/grid.ts`, `core/shapes.ts`, `core/dealer.ts` |
+| `logic-grid` | A puzzle with one answer, made, graded, hinted by the easiest next step. | latticelark `core/maker.ts`, `core/solve.ts`, `core/teach.ts` |
+| `memory` | A mind that notices, forgets and muddles: opponents and simulated children. | peekaburrow `core/mind.ts` |
+| `physics-round` | Circles that fall, stack and settle in a jar. | dragonjar `sim/physics.ts` |
+| `physics-car` | A chassis and wheels on a drawn track, the same on every device; replays as tapes. | flip-canyon `sim/sim.ts`, `sim/tape.ts`, `sim/dmath.ts` |
+| `runner` | A course made as it comes, always passable, and a pilot that proves it. | foldfox `sim/track.ts`, `sim/solver.ts`; glowvine `sim/endless.ts` |
+| `swing` | A rope, a hook, a let-go. | glowvine `sim/sim.ts` |
+| `arena` | Many movers in a ring, knocks, a crowd of rivals each with a plan. | wobblejam `sim/sim.ts`, `sim/bots.ts` |
+| `camera` | Follows, leads, settles; stays inside the world. | glowvine `game/camera.ts` |
+| `idle` | Earning while away, big numbers, a next thing always named. | sparkscale `model/economy.ts`, `model/numbers.ts`, `model/advisor.ts` |
+| `goals` | Three small goals at a time, met by any kind of play. | peekaburrow `core/errands.ts`; tidebloom `core/goals.ts` |
+| `voice` | Lines by moment and by character. | hopcrown `core/lines.ts`; peekaburrow `game/lines.ts` |
+
+## Commands
+
+    npm test            every part's tests, and the starter's
+    npm run typecheck
+    npm run lint
+    npm run build       the starter
