@@ -1,7 +1,7 @@
 /** Research use of practice records (docs/data-use.md): the standing study
- * beside the pilot. An account opened on or after the effective date has it
- * by the terms (migration 0197's trigger); an earlier one only by an adult's
- * yes here, because records collected under an earlier promise can't be put
+ * beside the pilot. An account opened on or after the effective date, from a
+ * screen that showed the terms, has it by the terms (`acceptShownTerms`); any
+ * other only by an adult's yes, because records collected under an earlier promise can't be put
  * to a materially different use without consent (FTC Act section 5(a),
  * 15 U.S.C. 45(a); In re Gateway Learning Corp., FTC File No. 042 3047,
  * complaint para. 13 (2004)). Turning it off is also a parent's right to
@@ -10,7 +10,7 @@
 import type { Pool, PoolClient } from "pg";
 import { z } from "zod";
 import type { FamilyRepository } from "../family/repository.js";
-import { DATA_USE_STUDY, dataUse } from "../policy/data-use.js";
+import { DATA_USE_STUDY, dataUse, effectiveAt } from "../policy/data-use.js";
 import { pastCoppaAgeSql } from "../privacy/coppa-age.js";
 import { schoolStaffOnlySql } from "../schools/staff-account.js";
 import { recordedConsentActiveSql } from "../server/account-access.js";
@@ -89,10 +89,77 @@ export const dataUseRequest = z.discriminatedUnion("on", [
   z.strictObject({ on: z.literal(false) }),
 ]);
 
+/** Records a basis and enrols the account's learners. The floor comes from
+ * the account's own row, whatever was recorded before: opened on or after the
+ * effective date, its opening; earlier, none. */
+async function enrolAccount(
+  client: PoolClient,
+  accountId: string,
+  basis: "terms" | "choice",
+) {
+  const consent = (
+    await client.query<{ id: string; covers_from: string }>(
+      `INSERT INTO amp_research_consents(account_id,study,version,basis,covers_from)
+       SELECT $1,$2,$3,$4,CASE WHEN o.at>=$5 THEN o.at ELSE '-infinity' END
+       FROM (SELECT COALESCE(
+         (SELECT u."createdAt" FROM amp_auth_users u WHERE 'amp|'||u.id=$1),
+         (SELECT i.created_at FROM amp_provider_principals i WHERE i.account_id=$1)) AS at) o
+       RETURNING id,covers_from::text`,
+      [accountId, DATA_USE_STUDY, dataUse.version, basis, effectiveAt],
+    )
+  ).rows[0]!;
+  // A learner added later is enrolled as they are added (0197's trigger).
+  for (const learnerId of await ownLearners(client, accountId))
+    await enrollParticipant(client, {
+      study: DATA_USE_STUDY,
+      learnerId,
+      consentRef: `research-consent:${consent.id}`,
+      coversFrom: consent.covers_from,
+    });
+}
+
+export const shownTermsRequest = z.strictObject({
+  version: z.string().min(1).max(80),
+  /** When the screen showed them, by the browser's clock. */
+  shownAt: z.number().int().positive(),
+});
+/** How far a browser's clock may run ahead of ours. */
+const CLOCK_SLACK_MS = 5 * 60_000;
+
+/** The terms a browser showed on the sign-up screen, sent once it is signed
+ * in. The account has the `terms` basis only if it opened on or after the
+ * effective date, from these words, shown before it opened, and has answered
+ * nothing yet. Otherwise nothing is recorded, and it is asked. */
+export async function acceptShownTerms(
+  families: FamilyRepository,
+  accountId: string,
+  raw: unknown,
+): Promise<{ granted: boolean }> {
+  const shown = shownTermsRequest.parse(raw);
+  if (!accountId.startsWith("amp|") || shown.version !== dataUse.version)
+    return { granted: false };
+  return families.transaction(accountId, async (client) => {
+    const eligible = await client.query(
+      `SELECT 1 FROM amp_auth_users u WHERE 'amp|'||u.id=$1
+         AND u."createdAt">=$2 AND u."createdAt">=$3
+         AND NOT EXISTS(SELECT 1 FROM amp_research_consents c WHERE c.account_id=$1 AND c.study=$4)`,
+      [
+        accountId,
+        effectiveAt,
+        new Date(shown.shownAt - CLOCK_SLACK_MS),
+        DATA_USE_STUDY,
+      ],
+    );
+    if (!eligible.rowCount) return { granted: false };
+    await enrolAccount(client, accountId, "terms");
+    return { granted: true };
+  });
+}
+
 /** An adult's answer, from the ask or the switch, in one transaction under
  * the account's lock. A yes enrols the account's learners, earlier records
- * included (`covers_from`); on an account opened under the terms, from the
- * day it opened, as the notice says. A no ends what is in force, or, with nothing
+ * included; on an account opened on or after the effective date, from the day
+ * it opened, as the notice says (`enrolAccount`). A no ends what is in force, or, with nothing
  * recorded, is kept so the ask isn't shown again. Repeating an answer changes
  * nothing. */
 export async function setDataUse(
@@ -107,22 +174,7 @@ export async function setDataUse(
     const before = await dataUseState(client, accountId);
     if (!before) throw new JoinError(403, "join_unavailable");
     if (input.on && !before.on) {
-      const consent = await client.query<{ id: string; covers_from: string }>(
-        `INSERT INTO amp_research_consents(account_id,study,version,basis,covers_from)
-         VALUES($1,$2,$3,'choice',COALESCE(
-           (SELECT max(t.covers_from) FROM amp_research_consents t
-             WHERE t.account_id=$1 AND t.study=$2 AND t.basis='terms'),'-infinity'))
-         RETURNING id,covers_from::text`,
-        [accountId, DATA_USE_STUDY, dataUse.version],
-      );
-      // A learner added later is enrolled as they are added (0197's trigger).
-      for (const learnerId of await ownLearners(client, accountId))
-        await enrollParticipant(client, {
-          study: DATA_USE_STUDY,
-          learnerId,
-          consentRef: `research-consent:${consent.rows[0]!.id}`,
-          coversFrom: consent.rows[0]!.covers_from,
-        });
+      await enrolAccount(client, accountId, "choice");
     } else if (!input.on && before.on)
       await endConsent(client, { study: DATA_USE_STUDY, accountId });
     else if (!input.on && before.ask)

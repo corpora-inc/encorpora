@@ -331,6 +331,7 @@ const notesOf = (study: string) =>
     ? [
         ...GENERAL,
         'In this study, "enrolment" in every description is the start of the records the participant\'s permission covers, which can be before the permission was given.',
+        "In this study, learner_level is also empty when the last stored level is from the day those records start or earlier.",
       ]
     : GENERAL;
 

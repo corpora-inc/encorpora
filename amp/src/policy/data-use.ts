@@ -4,17 +4,13 @@
  * these, so what is shown and what is recorded can't drift. No server
  * imports: the site and the app bundle this.
  *
- * A change to any word is a new `version`. A change of `version` or
- * `effective` also needs a migration that replaces
- * `amp_research_grant_terms_basis()` (0197), which records both when an
- * account opens; tests/data-use.test.ts fails until they agree. */
+ * A change to any word is a new `version`. An account has the terms basis
+ * only for the version its sign-up screen showed. */
 
 /** The standing study's code, as the export names it (`--study amp`). */
 export const DATA_USE_STUDY = "amp";
 
-/** The first day an account opens under these terms (Eastern time). Never
- * earlier than the day both the notice and the sign-up line are live: the
- * server can't tell which page an account was made from. */
+/** The first day an account can open under these terms (Eastern time). */
 const effective = "2026-12-24";
 
 /** "December 24, 2026". */
@@ -24,6 +20,9 @@ export const effectiveLabel = new Intl.DateTimeFormat("en-US", {
   year: "numeric",
   timeZone: "UTC",
 }).format(new Date(`${effective}T00:00:00Z`));
+
+/** The moment that day begins. */
+export const effectiveAt = new Date(`${effective}T00:00:00-05:00`);
 
 export const dataUse = {
   version: "data-use-2026-12-v1",

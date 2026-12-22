@@ -36,7 +36,7 @@ import { createServer } from "vite";
 import { secureChromium } from "../browser-security.mjs";
 import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
-import { dataUse } from "../src/policy/data-use";
+import { dataUse, effectiveAt } from "../src/policy/data-use";
 import { researchConsent } from "../src/research/join-terms";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
 import { registerSchoolRoutes } from "../src/schools/routes";
@@ -352,6 +352,25 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
     await page.setViewportSize(own);
     await settle(page, 400);
   };
+  // The sign-up screen's terms line was carried to the account: the terms
+  // basis from the effective date on, nothing before it.
+  check(
+    `${tag} the terms shown were sent`,
+    await page.evaluate(
+      () => localStorage.getItem("amp.terms-shown.v1") === null,
+    ),
+  );
+  const terms = await db.query(
+    `SELECT u."createdAt">=$2 AS due,EXISTS(SELECT 1 FROM amp_research_consents c
+       WHERE c.account_id=$1 AND c.study='amp' AND c.basis='terms') AS granted
+     FROM amp_auth_users u WHERE 'amp|'||u.id=$1`,
+    [account, effectiveAt],
+  );
+  check(
+    `${tag} the terms basis follows the date`,
+    terms.rows[0].due === terms.rows[0].granted,
+    terms.rows,
+  );
   // As if the account had opened a month before the terms.
   for (const table of ["participants", "consents"])
     await db.query(

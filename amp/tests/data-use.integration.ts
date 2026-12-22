@@ -11,6 +11,7 @@ import { DATA_USE_STUDY, dataUse } from "../src/policy/data-use.js";
 import { changeOwnStart, startAdultPractice } from "../src/account/adult.js";
 import { enrollParticipant } from "../src/research/participants.js";
 import {
+  acceptShownTerms,
   dataUseState,
   RESEARCH_NOTICES,
   setDataUse,
@@ -63,12 +64,20 @@ async function fixture(t: test.TestContext) {
     await admin.query(`DROP SCHEMA ${schema} CASCADE`);
     await admin.end();
   });
-  const account = async (opened: Date) => {
+  const families = new FamilyRepository(pool, false);
+  /** An account, its sign-up screen having shown the terms unless `shown` is
+   * false (an older page, another browser). */
+  const account = async (opened: Date, shown = true) => {
     const id = randomUUID();
     await pool.query(
       `INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt","updatedAt") VALUES($1,'Fixture',$2,true,$3,$3)`,
       [id, `${id}@fixture.example`, opened],
     );
+    if (shown)
+      await acceptShownTerms(families, `amp|${id}`, {
+        version: dataUse.version,
+        shownAt: opened.getTime() - 60_000,
+      });
     return `amp|${id}`;
   };
   const problem = (learner: string, at: Date) => {
@@ -102,7 +111,22 @@ async function fixture(t: test.TestContext) {
         added,
       ],
     );
-    await problem(id, new Date(added.getTime() + HOUR));
+    // Something in every file, so nobody is missing from one for want of
+    // records.
+    const at = new Date(added.getTime() + HOUR);
+    await problem(id, at);
+    await pool.query(
+      `INSERT INTO amp_workbooks(id,learner_id,workbook_date,number,minutes,paper,spec,code,created_at)
+       VALUES($2,$1,$3::timestamptz::date,9,30,'letter','{"version":2,"sections":[]}',$4,$3)`,
+      [id, randomUUID(), at, `${codePart()}-${codePart()}`],
+    );
+    for (const sql of [
+      `INSERT INTO amp_adult_checkins(learner_id,"at",role,kind) VALUES($1,$2,'teacher','view')`,
+      `INSERT INTO amp_active_days(learner_id,day,surface,active_ms) VALUES($1,$2::timestamptz::date,'practice',900000)`,
+      `INSERT INTO amp_help_days(learner_id,day,kind,opened) VALUES($1,$2::timestamptz::date,'lesson',9)`,
+      `INSERT INTO amp_level_days(learner_id,day,frontier,policy_version) VALUES($1,$2::timestamptz::date-1,'{"expected":9,"overall":{"level":9.5,"sd":0.4,"answered":40},"strands":{}}','fixture')`,
+    ])
+      await pool.query(sql, [id, at]);
     return id;
   };
   const consent = (owner: string, version = "fixture-older") =>
@@ -247,7 +271,6 @@ async function fixture(t: test.TestContext) {
       client.release();
     }
   };
-  const families = new FamilyRepository(pool, false);
   return {
     pool,
     families,
@@ -361,7 +384,6 @@ run(
       "SELECT study,version,basis FROM amp_research_consents WHERE account_id=$1",
       [owner],
     );
-    // The migration's words and date are the module's.
     assert.deepEqual(rows, [
       { study: DATA_USE_STUDY, version: dataUse.version, basis: "terms" },
     ]);
@@ -400,6 +422,71 @@ run(
       );
   },
 );
+
+run("the terms basis needs the words its own sign-up showed", async (f) => {
+  const owner = await f.account(AFTER, false);
+  const teen = await f.learner(owner, AFTER, TEEN);
+  const trial = await f.learner(`trial:${randomUUID()}`, BEFORE, TEEN);
+  await f.pool.query("UPDATE amp_learners SET account_id=$1 WHERE id=$2", [
+    owner,
+    trial,
+  ]);
+  const shownAt = AFTER.getTime() - 60_000;
+  // Other words, or this screen seen only after the account opened.
+  for (const shown of [
+    { version: "older", shownAt },
+    { version: dataUse.version, shownAt: AFTER.getTime() + HOUR },
+  ])
+    assert.deepEqual(await acceptShownTerms(f.families, owner, shown), {
+      granted: false,
+    });
+  assert.equal((await f.extract())(teen), null);
+  assert.equal((await dataUseState(f.pool, owner))?.ask, true, "asked instead");
+  // Its yes reaches back to its opening, no further.
+  await setDataUse(f.families, owner, YES);
+  const yes = await f.extract();
+  assert.equal(yes(teen), 1);
+  assert.equal(yes(trial), 0);
+  // An answer stands: the terms never replace a no.
+  await setDataUse(f.families, owner, NO);
+  assert.deepEqual(
+    await acceptShownTerms(f.families, owner, {
+      version: dataUse.version,
+      shownAt,
+    }),
+    { granted: false },
+  );
+  assert.equal((await f.extract())(teen), null);
+});
+
+run("every change of account starts a learner again", async (f) => {
+  const [a, b] = [await f.account(BEFORE), await f.account(BEFORE)];
+  await f.learner(a, BEFORE, TEEN);
+  await f.learner(b, BEFORE, TEEN);
+  await setDataUse(f.families, b, YES);
+  const move = (id: string, to: string) =>
+    f.pool.query("UPDATE amp_learners SET account_id=$1 WHERE id=$2", [to, id]);
+  const direct = await f.learner(a, BEFORE, TEEN);
+  await move(direct, b);
+  const twice = await f.learner(`school:${randomUUID()}`, BEFORE, TEEN);
+  await move(twice, a);
+  // The first move, made ten days ago, with practice since.
+  await f.pool.query(
+    "UPDATE amp_learners SET account_since=now()-interval '10 days' WHERE id=$1",
+    [twice],
+  );
+  await f.problem(twice, new Date(Date.now() - 5 * 24 * HOUR));
+  await move(twice, b);
+  for (const again of [false, true]) {
+    if (again) {
+      await setDataUse(f.families, b, NO);
+      await setDataUse(f.families, b, YES);
+    }
+    const extract = await f.extract();
+    assert.equal(extract(direct), 0);
+    assert.equal(extract(twice), 0);
+  }
+});
 
 run(
   "a child who may be under 13: verified consent, and told of the use",
@@ -626,6 +713,34 @@ for (const [name, opened, age] of [
     assert.equal(rows.length, 1);
     assert.ok(!rows[0].row.includes(String(birthYear)));
   });
+
+run(
+  "a pilot application by a learner under 18 stops it for good",
+  async (f) => {
+    for (const age of ["under-13", "13-17"]) {
+      const owner = await f.account(AFTER);
+      const own = await f.learner(owner, AFTER, null, { adult: true });
+      assert.equal((await f.extract())(own), 1);
+      await assert.rejects(
+        joinStudy(f.families, owner, {
+          application: {
+            role: "learner",
+            age,
+            learners: 1,
+            bands: [],
+            setting: "home",
+            place: "AZ",
+            tests: [],
+          },
+          consent: { version: researchConsent.version, agreed: true },
+        }),
+        (e: unknown) => e instanceof JoinError && e.code === "adult_required",
+      );
+      assert.equal((await f.extract())(own), null);
+      assert.equal(await dataUseState(f.pool, owner), null);
+    }
+  },
+);
 
 run(
   "an older account's holder who gives a minor's year is never asked",

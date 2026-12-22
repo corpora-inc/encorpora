@@ -12,6 +12,7 @@ import { qk } from "./keys";
 import { setAnalyticsSession } from "./analytics";
 import { noteSignedIn } from "./session-hint";
 import { settleTab } from "./student-device";
+import { postTermsShown } from "./terms-shown";
 import { setHomeAccount } from "./home-place";
 import { MOUNT_REFETCH_AFTER_MS, queryClient } from "./query-client";
 export { MOUNT_REFETCH_AFTER_MS, queryClient };
@@ -35,6 +36,8 @@ export const sessionOptions = queryOptions({
     setAnalyticsSession(session);
     noteSignedIn(!!session);
     setHomeAccount(session?.accountId ?? null);
+    // The terms this browser's sign-up screen showed; never waited on.
+    if (session) void sendTermsShown(session);
     return session;
   },
   staleTime: Infinity,
@@ -99,6 +102,12 @@ export function retireSession(
 }
 export function invalidateAccount(identity: string) {
   return queryClient.invalidateQueries({ queryKey: qk.account(identity) });
+}
+
+/** Sends the terms the sign-up screen showed (lib/terms-shown.ts); a new
+ * basis shows at once wherever `/me` does. */
+export async function sendTermsShown(session: AuthSession) {
+  if (await postTermsShown(session)) await invalidateAccount(session.accountId);
 }
 
 export async function refreshMe(session: AuthSession) {

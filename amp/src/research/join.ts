@@ -89,8 +89,11 @@ export async function joinStudy(
   const { application, consent } = joinRequestSchema.parse(raw);
   // A learner under 18, or who gave no age, never agrees for themselves:
   // a parent or guardian applies for them.
-  if (!mayAgree(application.role, application.age))
+  if (!mayAgree(application.role, application.age)) {
+    // The holder has said they are under 18: the standing use ends too.
+    await barDataUse(families, accountId);
     throw new JoinError(403, "adult_required");
+  }
   if (consent.version !== researchConsent.version)
     throw new JoinError(409, "consent_version_stale");
   const study = JOIN_STUDY;

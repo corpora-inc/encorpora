@@ -86,8 +86,8 @@ const participantsOf = (study: string) => {
  * by the terms it opened under or by an adult's yes. Records collected under
  * an earlier promise need that yes (FTC Act section 5(a), 15 U.S.C. 45(a);
  * In re Gateway Learning Corp., FTC File No. 042 3047, complaint para. 13
- * (2004)); `amp_research_grant_terms_basis` (0197) gives the terms basis only
- * to an account opened on or after the effective date. */
+ * (2004)); src/research/data-use.ts gives the terms basis only to an account
+ * whose sign-up screen showed those terms. */
 const STANDING_CONSENT = `
   JOIN amp_research_consents use ON use.account_id=l.account_id AND use.study=r.study AND use.withdrawn_at IS NULL`;
 /** A family's or an adult's own account only. A school's students
