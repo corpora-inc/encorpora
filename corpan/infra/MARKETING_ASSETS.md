@@ -84,10 +84,3 @@ marketing/
    files to App Store Connect / Play Console.
 5. On a new workstation, run `./infra/hydrate-marketing.sh` to pull everything
    back down.
-
-## Notes for the iPhone agent
-
-To add iPhone assets, mirror this exact layout under
-`marketing/ios/iphone-6.9/<app-version>/`. No changes to scripts or bucket
-needed — just create the directories and sync. If you also capture a 6.5"
-fallback set, use `marketing/ios/iphone-6.5/<app-version>/`.

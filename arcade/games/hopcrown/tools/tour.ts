@@ -5,7 +5,7 @@
 //     node tools/tour.ts [out] [WxH[:dark],...] [stop,stop,...]     (after npm run build)
 
 import { mkdirSync } from "node:fs"
-import { join } from "node:path"
+import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
@@ -14,7 +14,7 @@ import type { SaveData } from "../src/save.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
-const out = join(HERE, ".check", process.argv[2] ?? "tour")
+const out = resolve(HERE, ".check", process.argv[2] ?? "tour")
 const sizes = (process.argv[3] ?? "390x844").split(",").map((s) => {
   const [wh, scheme] = s.split(":")
   const [w, h] = (wh as string).split("x").map(Number) as [number, number]
@@ -53,7 +53,14 @@ try {
       await connected()
       await game().waitForSelector(".home .play")
     }
-    const until = (js: string, ms = 60_000) => game().waitForFunction(js, null, { timeout: ms })
+    // Asked from here: the game's policy forbids the page to evaluate a string.
+    const until = async (js: string, ms = 60_000) => {
+      const end = Date.now() + ms
+      while (!(await game().evaluate(js))) {
+        if (Date.now() > end) throw new Error(`waited too long for ${js}`)
+        await page.waitForTimeout(30)
+      }
+    }
 
     await game().waitForSelector(".home .play")
     if (want("home")) await shot("01-home", 900)

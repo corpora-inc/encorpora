@@ -1,3 +1,5 @@
+import { walkthroughSince } from "./variation/axes";
+import { rightLeg } from "./trig-walkthroughs";
 import { createHash } from "node:crypto";
 import type {
   GeneratedProblem,
@@ -82,6 +84,7 @@ export function generateRightTriangleProblem(
   let prompt: string, answer: string, hint: string, explanation: string[];
   let response: GeneratedProblem["public"]["response"];
   let choiceFeedback: Record<string, string> | undefined;
+  let walkthrough: GeneratedProblem["walkthrough"];
   let variant: ProblemVariant | undefined;
   if (templateId === "right-triangle-missing-leg") {
     const axes = sweepChoose("right-triangle-missing-leg", seed);
@@ -114,6 +117,7 @@ export function generateRightTriangleProblem(
       midSquare = exactDecimal((2 * lower + 1) ** 2, 400),
       leg2 = exactDecimal(square, 100);
     const up = square > lower * lower + lower;
+    walkthrough = rightLeg(known / 10, hypotenuse / 10, Math.sqrt(square) / 10);
     answer = exactDecimal(nearest, 10);
     prompt = `A right triangle has a hypotenuse of ${H} cm and one leg of ${K} cm. What is the length of the other leg, to the nearest tenth of a centimeter?`;
     response = { kind: "number", label: "Missing leg length in centimeters" };
@@ -131,6 +135,7 @@ export function generateRightTriangleProblem(
     const known = r(0, 1) === 0 ? a : b;
     const missing = known === a ? b : a;
     prompt = `A right triangle has a hypotenuse of ${c} cm and one leg of ${known} cm. What is the length of the other leg, in centimeters?`;
+    walkthrough = rightLeg(known, c, missing);
     answer = String(missing);
     response = { kind: "number", label: "Missing leg length in centimeters" };
     hint = `The ${c} cm side is the hypotenuse, opposite the right angle. Write x² + ${known}² = ${c}², then subtract ${known}² from ${c}².`;
@@ -196,6 +201,8 @@ export function generateRightTriangleProblem(
       skillId: metadata.skillId,
       response,
     },
+    // Keep the saved version 1 problem identical on reprint.
+    ...(walkthrough && walkthroughSince(2) ? { walkthrough } : {}),
     answer,
     hint,
     explanation,

@@ -128,7 +128,7 @@ path. A directory move changes those paths; the Kotlin `package` and the
    deliberate PR with a compatibility window — old installed packs call the old
    identifier.
 5. **Check `[patch.crates-io]` placement.** It is honoured only at the root
-   manifest of the package being built, and **no manifest in this repo has a
+   manifest of the package being built, and **no app or plugin manifest has a
    `[workspace]` section** — each `src-tauri/Cargo.toml` is its own root. Moving
    a crate must not move or orphan a `[patch]`. See the `native-gatekeeper`
    agent; this is the trap that silently reverted `ndk-context` and crashed 7+
@@ -139,7 +139,7 @@ path. A directory move changes those paths; the Kotlin `package` and the
 # links values still unique repo-wide (must print nothing)
 rg --no-heading -o '^links = "[^"]+"' --glob 'Cargo.toml' . | sed 's/.*links = //' | sort | uniq -d
 
-# no manifest gained a [workspace] (must print nothing)
+# no manifest gained a [workspace] (must print only tools/universe/Cargo.toml)
 rg -l '^\[workspace\]' --glob 'Cargo.toml' .
 
 # identifiers unchanged

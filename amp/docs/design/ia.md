@@ -70,26 +70,6 @@ The founder (Q-67, Q-69, Q-70): "Almost everything should be addressable and lin
 
 **Proof that grows with the app:** `scripts/verify-layer-crawl-ui.ts` reads the router's route table (`window.ampRouteTable`, development only) and the entity registry. As a demo school's leader, a real school's admin, a teacher, a parent, a tutor and an adult in their own practice, it opens every route each can fill in (their school and class, a catalog skill and problem type, and ids their own screens link to). A screen is reached when it stays at its address, an old address when it opens inside the same place. A route no one reaches fails the crawl unless the crawler's `UNREACHABLE` list names it with the reason (signed out only, first run, a student's device, a district…). On every reached page of each place they hold it opens every kind of entity link, nests one more, then pops with Escape, Back, Forward, refresh and Escape again. It asserts that the prefix, the page under the layers and its view and scroll never change, that no first-run screen shows, that a nested layer names where X returns, and that every registered kind is reachable, including a student at school level and a skill and a lesson in own practice. It then opens each old address as its layer, checks that a skill opened and closed over Pathways leaves the map exactly where it was, that a family's and a tutor's old Students and Standing addresses open their People and Map and that none of their screens links to them, and closes consent back to Privacy. `verify-close-context-ui.ts` (an answer's lesson and film) and `verify-place-mode-ui.ts` (practicing as a student) cover the founder's exact paths.
 
-### Phase 2: the rest of the places
-
-Done:
-
-- Sheets opened by a search key close with `closeSearch`: a gradebook's evidence, curve and export sheets, a Time day sheet, Students' student and add sheets, and Calendar's edit sheet. Settings → Export now comes back to Settings.
-- Pages of their own go Back to where they were opened, else to their logical parent (`useCloseClick`): Report cards, Sign-in cards, the Start-class board, a workbook day and a funded invoice claim. Their labels read "Back" where the opener varies.
-- The lesson reader goes Back to Progress or to the skill it was opened from.
-- Pathways' lessons and Today's lesson to-dos are `lesson` layers.
-- The school-level student page is a `student` layer over Students and the standing drill.
-- The legacy family and purchase centres close with `closeTo`: purchases, consent, the birth year and the family centre itself. A family section is the centre's view, so switching replaces its entry. Practicing as a profile with no `from` and no practice of its own goes Back ("Back"), else to the root.
-- The crawler covers every place type: classes, schools and own practice.
-
-### Phase 3
-
-Done:
-
-- Pathways' skill panel is the `skill` layer, the learner's view of the entity the school side uses, the map's sheet at `/pathways` (`/pathways/<skill>` is the skill's lesson page since 2026-12-06). `?skill=` opens it. Inventory opens the same layer over its list.
-- The crawler's page list comes from the route table and the entity registry; unreachable routes are named with a reason.
-- A family org (a family's or a tutor's) has no school-level Students or Standing. Their old addresses open the family's own equivalents in its class: Students → People (`roster`, any open student layer kept), Standing and a class's standing drill → Map. The crawler checks both, and that no family or tutor screen links to them.
-
 ## Where settings live
 
 Every setting lives in exactly one place, chosen by its scope: school (or district), then class, then learner, then account, then device. A screen at a lower scope links to the scope above for what it inherits, and never repeats that setting. A school can lock a setting for everyone below; the class shows it as locked and who set it.
@@ -152,7 +132,7 @@ Each of these is that person's own composition of shared components (rule 6). Th
   - Above the children, what needs a parent today: the live session's bar, a due checkpoint, then the feed, "For today" (a skill missed three times, no practice in a week, ready for more, the weekly target).
   - One block per child, parted by a hairline, no cards. Its row: the name (their page), this week's seven day dots, minutes, problems and percent right, and the one action that works now, "Practice" or "Continue with AMP".
   - Under it, what AMP is working on and why, as one line: the last problems counted as Catching up, Reviewing, Checking earlier and New ground (all four always, a 0 as 0, so every child's line is the same shape), and how many were chosen practice when any. The line is one control of a fixed height (44 px on one line from 700 px of block; 60 px, then 80 px on a phone, below that); it opens a sheet over Today with every skill behind each reason, each opening the skill.
-  - Then the five areas: where the child is working (the likely range and best guess, grade numbers only with that child's switch on) and what was checked in the two grades below, as one bar of Strong, Earned, Tried and Not asked yet. "N not asked" opens those skills, each one tap from practice held to it. A caption says how many answers the levels rest on and that AMP started from the birth year.
+  - Then the five areas: where the child is working (the likely range and best guess, grade numbers only with that child's switch on) and what was checked in the two grades below, as one bar of Strong, Earned, Tried and Not asked yet. "N not asked" opens those skills, each one tap from practice held to it. A caption says how many answers the levels rest on, not where AMP started: that is the birth year for some and the grades chosen in a visit for others.
   - The block ends with one line of the child's own links: Workbooks and Reports (sections of their page), Skills by grade, and Practice on another device. "Practice" on the row is practice on this device. Practice on another device opens a sheet over Today, titled the same: the QR and the link, and "then tap <name>" for that child. Cards and a new code wait under Other ways. A reader who doesn't manage sign-in gets the same sheet with the QR, the link and the code only.
   - The key to the bars sits once above the children, always on screen: Strong is 4 of the last 5 right without help; Earned is right once without help.
   - After the children and the "You" row, with several children, one last block for them all: Workbooks for all kids and Download report cards.

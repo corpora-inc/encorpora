@@ -51,7 +51,7 @@ export class VisitTransaction implements LearnerTransaction {
     /** The problem this request is about (sealed in the browser). */
     private open: SavedProblem | null = null,
     /** Planning what would come next past the visit's last answer (its
-     * result's "Up next"): nothing is served from it. */
+     * result's "Up next", which the kept learner's practice opens on). */
     private readonly mode: { preview?: boolean } = {},
   ) {}
 

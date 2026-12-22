@@ -16,12 +16,6 @@ import styles from "./LessonDialog.module.css";
  * knows its title before any request. */
 const lessonIndex = index as unknown as LessonIndex;
 
-/** A problem type's id, as `?lesson=` carries it. */
-const LESSON_ID = /^[a-z0-9][a-z0-9-]{0,119}$/;
-/** The short lesson an address names (`?lesson=`), or null. */
-export const lessonParam = (raw: unknown) =>
-  typeof raw === "string" && LESSON_ID.test(raw) ? raw : null;
-
 /**
  * A problem type's short lesson, over the screen that opened it. Its address
  * is that screen's with `?lesson=`, so a link, a refresh or Back opens it

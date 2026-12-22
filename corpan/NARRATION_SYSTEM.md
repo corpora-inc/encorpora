@@ -1,20 +1,15 @@
-# Corpan Narration System — Complete Architecture
+# How Corpán narrations are made
 
-## What We Do
+`ttsctl`, a tool outside this repository, turns a manuscript into narrated audio with word times. Each narration is a ZIP the readers (Earthgate and Stargate) download. Publishing: [infra/PUBLISHING.md](infra/PUBLISHING.md).
 
-We generate high-quality audiobook narrations from text manuscripts in multiple languages, package them as downloadable content packs, and serve them via CDN to mobile/desktop reader apps (Earthgate and Stargate). Users hear a cloned voice reading books with word-level synchronized highlighting.
+## Why the audio is made in advance
 
-## Why Pre-generated Audio, Not On-Device TTS
+- Every listener hears the same reading, checked and mastered.
+- The readers highlight each word as it is spoken. That needs word times, which come from aligning finished audio.
+- A downloaded book plays with no network, and is smaller than a speech model.
+- One narrator's voice can read in many languages.
 
-1. **Quality**: We run extensive validation (12 checks), retry loops (40+ attempts), whisper alignment, mastering, and human review. On-device TTS can't do any of this.
-2. **Consistency**: Every user hears the exact same narration. No device-dependent quality variation.
-3. **Word-level sync**: We generate word-level timestamps via Whisper forced alignment. The reader highlights each word as it's spoken. This requires offline alignment, not real-time TTS.
-4. **Offline playback**: Packs are downloaded once, then play without network. On-device TTS models are 300MB-4GB per language.
-5. **Voice cloning**: We clone a specific narrator voice from a 15-second WAV reference. On-device voice cloning isn't mature enough for production quality.
-6. **Multi-language from one voice**: The same cloned voice speaks across all the languages Chatterbox supports (23); Gemini-backed packs cover the rest of the app's ~50 langs. Each language narration is a separate downloadable pack.
-7. **Economics**: A 15-20MB pack (AAC audio + manifest) is smaller than shipping a TTS model per language. For audiobooks that will be listened to repeatedly by millions of users, pre-generated audio amortizes the generation cost.
-
-## The Pipeline: Manuscript → Published Narration Pack
+## From manuscript to ZIP
 
 ```
 Manuscript (.md files)
@@ -26,14 +21,14 @@ Translated Segments (segments_{lang}.json) — same structure, target language
 Raw Audio (WAV, 24kHz mono)
     ↓ stable-ts (Whisper forced alignment, medium model)
 Word Timestamps (alignment_{lang}.json) — word-level start_ms/end_ms
-    ↓ validation (12 checks)
+    ↓ validation
 Quality Gate — retries with jittered params until all checks pass
     ↓ mastering (ffmpeg: normalize + highpass + declicker + denoiser + compressor + limiter)
 Mastered Audio (M4A, AAC 64kbps)
     ↓ manifest builder
 Audio Manifest (audio_manifest_{lang}.json) — durations + word timestamps + display text
     ↓ ttsctl publish
-ZIP Package → S3 → CloudFront CDN → catalog.json
+ZIP → S3 → CloudFront, and an entry in the catalog
     ↓
 Reader Apps (Earthgate/Stargate) download pack, play with word-level highlighting
 ```
@@ -57,11 +52,11 @@ Books can have any primary language. `segments.json` contains the source languag
 
 Example: Genesis has `primary_language: "he"` (Hebrew). Its `segments.json` is Hebrew. The English narration uses `segments_en.json`.
 
-The `segments_file(pack_dir, lang)` function in `ttsctl/config.py` handles this by reading `primary_language` from `manifest.json`.
+`ttsctl` reads `primary_language` from the pack's `manifest.json`.
 
 ## TTS Engine
 
-- **Models**: Chatterbox Multilingual TTS (`ChatterboxMultilingualTTS`) — 23 languages, voice cloning, free on local GPU; **Gemini** TTS — covers the remaining ~27 of the app's ~50 langs, paid per call
+- **Models**: Chatterbox Multilingual TTS (`ChatterboxMultilingualTTS`) — 23 languages, voice cloning, free on local GPU; **Gemini** TTS for the other languages, paid per call
 - **Package**: `chatterbox-tts` 0.1.7 (MIT license, Resemble AI) + Vertex AI Gemini
 - **Voice cloning**: 15-second WAV reference per voice (zero-shot)
 - **Voice mapping**: per-language in `narration.yaml` (e.g., `en: ian-new-narration-try-more-chill-clear.wav`)
@@ -77,7 +72,7 @@ Note: Chatterbox also has a "Turbo" model (English-only, ultra-fast). We use the
 - **Output**: `alignment_{lang}.json` — used for word-level highlighting in the reader
 - **Display text mapping**: manifest words use the `text` (display) field, not `tts.text` (phonetic), so the reader shows correct spelling even when TTS uses pronunciation substitutions
 
-## Validation (12 Checks)
+## Validation
 
 Alignment-based:
 1. **Zero-duration words** — any word with start_ms == end_ms (model didn't speak it)
@@ -129,15 +124,6 @@ Target: -22 LUFS, -3 dBTP
 └── dist/                  # Reader app (app.js + app.css)
 ```
 
-## Publishing
-
-- **Storage**: S3 bucket `corpan-prod` (us-east-2)
-- **CDN**: CloudFront `d38iwc9748jekz.cloudfront.net`
-- **Catalog**: `catalog.json` — lists all available narration packs
-- **Cache**: `Cache-Control: max-age=60, stale-while-revalidate=300` on catalog.json
-- **Reader refresh**: No localStorage TTL cache — fetches fresh catalog with `?_t=` cache buster on every browse
-- **Version bumps**: Each narration has independent version. Bump patch on audio quality improvements.
-
 ## Reader Integration
 
 The Stargate/Earthgate readers:
@@ -147,21 +133,6 @@ The Stargate/Earthgate readers:
 4. Show chapter titles from segment `title` field
 5. Support language switching (download additional narration packs for the same book)
 6. Work fully offline after pack download
-
-## Hardware
-
-- **GPU**: NVIDIA DGX Spark GB10 (Blackwell, sm_121, 128GB unified memory)
-- **CUDA**: 13.0, PyTorch cu130
-- **TTS generation**: ~2s/segment on GPU
-- **Alignment**: ~314ms/segment with Whisper medium on GPU
-- **Mastering**: CPU-only (ffmpeg), ~100ms/segment
-
-## Current Scale
-
-- **7 books**: 4 U10 soccer + Genesis + Monte Albán + Unconquered People
-- **41 narration packs** published across 10 languages
-- **~35,000 audio segments** total
-- **Languages**: EN, ES, PT, IT, FR, DE, AR, ZH, HE, KO
 
 ## Quality Standards
 

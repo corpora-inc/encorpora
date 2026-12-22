@@ -2,7 +2,7 @@
 
 This independent Tauri 2 application uses the provisional identifier `inc.corpora.amp`. A configured native build lets a parent sign in through the system browser, select an existing owned learner, practice, review progress and read books in the app. Server-side consent, learner ownership and student-license checks govern access.
 
-Learner creation, consent enrollment, purchases, PDF downloads and family data exports require the configured web application. The native interface does not expose those actions. No public service, live identity registration or payment offer is included. Without identity configuration, the app displays a public service-connection preview.
+Learner creation, consent enrollment, purchases, PDF downloads and family data exports require the configured web application. The native interface does not expose those actions. It is not in any app store. Without identity configuration, the app displays a public service-connection preview.
 
 ## Service and identity configuration
 

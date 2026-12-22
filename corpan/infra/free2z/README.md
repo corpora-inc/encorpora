@@ -23,7 +23,7 @@ The `corpora` account's token is a secret — **never commit it**. Export it bef
 running the helper:
 
 ```bash
-export FREE2Z_TOKEN=<corpora knox api token>   # ask Skylar / pull from the vault
+export FREE2Z_TOKEN=<corpora knox api token>   # from the password manager
 ```
 
 (You can mint/rotate a token with `POST /api/token/login/` using the account's
@@ -125,7 +125,7 @@ When we ship a notable release (and/or post new videos):
 1. Draft the page Markdown here (one file per post; keep old ones for history).
 2. Embed 2–6 relevant videos with `::embed[...]` — lead with a hero/tour clip.
 3. Keep the voice on-brand: understated, elegant, honest. "Pure learning." No
-   hype, no AI slop. (See the brand-voice note in CLAUDE.md / memory.)
+   hype.
 4. `export FREE2Z_TOKEN=...` then run `post_zpage.py` (start as a draft if unsure).
 5. Verify it renders: open `https://free2z.com/corpora/zpage/<vanity>` and confirm
    every embed unfurls.

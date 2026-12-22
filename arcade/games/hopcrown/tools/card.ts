@@ -30,7 +30,7 @@ try {
   await game.evaluate(`hopcrownTest.set("${process.argv[2] ?? "rr..r..rr...R.r......r.mm..mmMmm"}", "classic", "tumble")`)
   await page.waitForTimeout(1500)
   await game.evaluate(`hopcrownTest.pilot = "careful"`)
-  await game.waitForFunction("hopcrownTest.state().busy", null, { timeout: 20_000 })
+  for (let i = 0; i < 600 && !(await game.evaluate("hopcrownTest.state().busy")); i++) await page.waitForTimeout(30)
   await game.evaluate("hopcrownTest.pilot = null")
   await page.waitForTimeout(Number(process.argv[3] ?? 520))
   const png = (await page.screenshot()) as Buffer

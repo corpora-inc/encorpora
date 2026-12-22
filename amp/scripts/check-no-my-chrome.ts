@@ -14,9 +14,6 @@ import ts from "typescript";
 
 /** Words a person says or posts as themselves: `file: the exact text`. */
 const USER_CONTENT = new Set([
-  // The share card a learner posts in their own voice.
-  "features/pathways/share-image.ts: My math",
-  "features/pathways/share-image.ts: An estimate from my practice so far.",
   // The statement a teacher signs, in the first person.
   "features/school/pilots/Authorization.tsx: My school authorizes me to use AMP with this class, and I accept the",
   // The request a teacher forwards to their district, in their own voice.

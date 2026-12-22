@@ -32,31 +32,6 @@
   line-height: 1.45;
   font-variant-numeric: var(--numeric);
 }
-.included {
-  display: grid;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.included li {
-  display: grid;
-  grid-template-columns: 20px minmax(0, 1fr);
-  gap: var(--space-3);
-  align-items: start;
-  font-size: var(--text-body);
-  line-height: 1.45;
-}
-.included svg {
-  width: 20px;
-  height: 20px;
-  margin-top: 2px;
-  fill: none;
-  stroke: var(--color-success-accent);
-  stroke-width: 2.25;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 .panel {
   display: grid;
   gap: var(--space-4);

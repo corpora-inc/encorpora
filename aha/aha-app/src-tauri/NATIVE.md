@@ -81,8 +81,8 @@ once it settles. Verify on a device with `adb shell screenrecord`, not only in a
 
 ## Free2Z native host
 
-The official plugin is pinned to the public source preview
-`d63959f9c766258d7ce827e68f4ddd93d2797f99`; its transitive core is the sole native
+The official plugin is pinned to a release tag in `Cargo.toml`
+([vendored packages](../vendor/README.md)); its transitive core is the sole native
 client. Configure the public registration through the build environment variable
 `AHA_FREE2Z_CLIENT_ID` or the gitignored file `release-config/free2z-client-id`;
 `build.rs` resolves either (they must agree) into the crate. The file exists because
@@ -93,7 +93,7 @@ reaches the iOS Rust compile; the release workflow writes the file on both platf
 sign-in unavailable.
 No credentials, endpoint overrides or callback injection commands are exposed to
 JavaScript. The local `main` window receives only the named Free2Z guest permissions.
-Purchase and checkout commands are not granted in this beta, matching its disabled
+Purchase and checkout commands are not granted, matching its disabled
 external-checkout UI; enabling a payment flow requires a reviewed capability change.
 
 The mobile redirect is `inc.corpora.aha:/oauth/callback`. The tracked iOS template
@@ -105,7 +105,7 @@ The purchase-return configuration is `https://encorpora.io/aha/purchase-return`.
 This version does not claim a verified HTTPS app link.
 
 `app_readiness` reports public registration configuration. The controller verifies
-a current enforced total-period grant through the SDK before admitting paid work;
+a current grant through the SDK before admitting paid work;
 there is no compile-time paid-readiness override. Purchase/checkout permissions
 remain disabled. A fixed native command opens the Free2Z account-management page
 from Settings; it accepts no URL from the webview. Compiling the SDK does not establish

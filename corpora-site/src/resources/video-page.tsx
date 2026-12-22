@@ -44,8 +44,7 @@ export function FeaturedVideo({ level }: { level: Level }) {
         <p className="eyebrow">A video lesson from AMP</p>
         <h2>{video.title}</h2>
         <p>
-          Watch the reasoning take shape, then try the mathematics. English
-          captions are available in the player.
+          With English captions.
         </p>
         <a href={videoPath(video)}>
           Open the lesson, transcript and practice ↗
@@ -91,12 +90,10 @@ export function VideoPage({
       <VideoPlayer video={video} />
       <section className="resource-section split-story">
         <div>
-          <p className="eyebrow">Understand the relationship</p>
           <h2>Watch. Pause. Work it through.</h2>
           <p>
-            Pause before an answer appears and explain what you expect to
-            happen. After the lesson, try the related problem and compare your
-            reasoning with its worked explanation.
+            Pause before an answer appears and say what you expect. Then try the
+            related problem below.
           </p>
         </div>
         <div>
@@ -140,13 +137,7 @@ export function VideoPage({
       {problem && (
         <section className="resource-section split-story">
           <div>
-            <p className="eyebrow">Use the idea</p>
             <h2>Try a fresh question.</h2>
-            <p>
-              Think through the problem before opening the reasoning. AMP
-              generates fresh practice and connects it to the learner’s
-              continuing path.
-            </p>
           </div>
           <ProblemExample problem={problem} />
         </section>
