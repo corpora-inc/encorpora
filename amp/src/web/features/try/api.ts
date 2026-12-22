@@ -159,6 +159,8 @@ export async function lessonFor(
 const area = z.enum(areaIds as [AreaId, ...AreaId[]]);
 const resultSchema = z.object({
   frontier: frontierSchema,
+  /** The problem it names, sealed, to send back (`HeldVisit.next`). */
+  next: z.string().nullable().default(null),
   upNext: z.string().nullable(),
   // A server from before these were sent has neither: the result then
   // shows the levels and what comes next without them.
@@ -176,9 +178,17 @@ const resultSchema = z.object({
 });
 export type VisitResultData = z.infer<typeof resultSchema>;
 
-/** The visit's level by area and what comes next. */
+/** The visit's level by area and what comes next: the problem this browser
+ * already holds for it, else one planned now that it can draw. */
 export function visitResult(visit: HeldVisit) {
-  return request("/visit/result", resultSchema, { body: sentVisit(visit) });
+  return request("/visit/result", resultSchema, {
+    body: {
+      ...sentVisit(visit),
+      ...(visit.next ? { next: visit.next } : {}),
+      responseCapabilities: [...clientResponseCapabilities],
+      figureCapabilities: [...figureCapabilities],
+    },
+  });
 }
 
 /** Why a visit can't go on here, if that is what failed: no visits on this
