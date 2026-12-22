@@ -1,0 +1,59 @@
+{
+  "schema": 1,
+  "id": "crumblecomet",
+  "version": "0.1.0",
+  "title": "Crumblecomet",
+  "pitch": {
+    "child": "Bounce a comet off a baker's cloud hat and crumble a sky full of biscuits.",
+    "adult": "Walls of biscuits to crumble with a bouncing comet. Watching, timing and aiming, in rounds of about a minute, with no loss in the first skies."
+  },
+  "play": "levels",
+  "categories": ["action"],
+  "bands": ["k-2", "3-5"],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 60,
+  "inputs": { "touch": true, "mouse": true, "keyboard": true },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": ["chest"],
+  "skus": {
+    "cloud-loaf": { "price": 60 },
+    "cloud-meringue": { "price": 90 },
+    "cloud-pillow": { "price": 120 },
+    "cloud-croissant": { "price": 150 },
+    "cloud-dumpling": { "price": 180 },
+    "cloud-rain": { "price": 220 },
+    "comet-cherry": { "price": 40 },
+    "comet-star": { "price": 60 },
+    "comet-moon": { "price": 120 },
+    "comet-lemon": { "price": 140 },
+    "comet-button": { "price": 160 },
+    "comet-flake": { "price": 220 },
+    "bird-owl": { "price": 60 },
+    "bird-puffin": { "price": 80 },
+    "bird-heron": { "price": 100 },
+    "bird-pelican": { "price": 120 },
+    "bird-swift": { "price": 160 },
+    "bird-hoopoe": { "price": 200 }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "sky": { "type": "integer", "min": 1, "max": 8 },
+      "buns": { "type": "integer", "min": 0, "max": 3 }
+    },
+    "offer": {
+      "reason": { "type": "enum", "values": ["chest"] },
+      "outcome": { "type": "enum", "values": ["correct", "incorrect", "declined"] }
+    }
+  },
+  "media": { "image": "media/card.webp" },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}
