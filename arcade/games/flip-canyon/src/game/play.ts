@@ -92,8 +92,10 @@ export class LevelRun {
   private readonly hooks: RunHooks
   private readonly sound: Sound
   private readonly settings: RunSettings
+  /** Going on from a flag: the world holds still until a pedal is pressed. */
+  private waiting = false
 
-  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings) {
+  constructor(level: LevelRef, vehicle: Vehicle, look: Look3, startBoost: number, ghost: Ghost | null, hooks: RunHooks, sound: Sound, settings: RunSettings, resume: { readonly tape: Tape; readonly attempts: number } | null = null) {
     this.level = level
     this.track = trackOf(level)
     this.vehicle = vehicle
@@ -105,6 +107,48 @@ export class LevelRun {
     this.settings = settings
     this.springAge = this.track.springs.map(() => 9)
     this.sim = this.fresh()
+    if (resume) this.resumeAt(resume.tape, resume.attempts)
+  }
+
+  /** Drive the kept inputs again, at once: the same run, at its flag. */
+  private resumeAt(tape: Tape, attempts: number): void {
+    const player = new TapePlayer(tape)
+    let ticks = 0
+    for (let i = 0; i < tape.length; i += 2) ticks += tape[i] as number
+    for (let t = 0; t < ticks; t++) {
+      const input = player.next()
+      this.recorder.push(input)
+      step(this.sim, input)
+      this.sim.events.length = 0
+      if (this.ghostSim && this.ghostPlayer && this.ghostSim.status !== "finished") step(this.ghostSim, this.ghostPlayer.next())
+    }
+    if (this.ghostSim) {
+      this.ghostSim.events.length = 0
+      snapshot(this.ghostSim, this.gCur)
+      copyPose(this.gCur, this.gPrev)
+    }
+    if (this.sim.status !== "running" || this.sim.checkpoint < 0) {
+      this.sim = this.fresh()
+      return
+    }
+    this.attempts = attempts
+    this.started = true
+    this.waiting = true
+    snapshot(this.sim, this.cur)
+    copyPose(this.cur, this.prev)
+  }
+
+  /** The inputs so far, for keeping the run at a flag. */
+  get tape(): Tape {
+    return this.recorder.tape
+  }
+
+  get vehicleId(): string {
+    return this.vehicle.id
+  }
+
+  get boostAtStart(): number {
+    return this.startBoost
   }
 
   private fresh(): Sim {
@@ -168,6 +212,7 @@ export class LevelRun {
   /** Start the level over: a crash, or the child asked. Free, instant, forever. */
   restart(): void {
     this.attempts += 1
+    this.waiting = false
     this.sim = this.fresh()
     this.sound.respawn()
   }
@@ -266,6 +311,10 @@ export class LevelRun {
 
   private tick(input: number, now: number): void {
     const sim = this.sim
+    if (this.waiting) {
+      if (input === 0) return
+      this.waiting = false
+    }
     copyPose(this.cur, this.prev)
     if (sim.status === "finished") {
       coast(sim)

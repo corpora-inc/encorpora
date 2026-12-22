@@ -4,13 +4,14 @@
 // same place for every child.
 
 import { forgetTrack, type LevelRef, trackOf, WORLDS } from "./levels.ts"
+import { WILD_BASE } from "./save.ts"
 import { drive, seeded } from "./sim/driver.ts"
 import { TICK_HZ } from "./sim/sim.ts"
 import type { Piece } from "./sim/track.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
 
 /** Wild canyons' indexes start here: far past the levels'. */
-export const WILD_INDEX = 1000
+export const WILD_INDEX = WILD_BASE
 /** The world number of a wild canyon: none of the three. */
 export const WILD_WORLD = 99
 /** Levels finished before the wild canyons open. */

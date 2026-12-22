@@ -113,3 +113,38 @@ test("a save from before the wild canyons still loads, whole", () => {
   assert.deepEqual([save.car, save.paint, save.wheels, save.decal, save.stunts], ["hopper", "lime", "star", "bolt", 31])
   assert.equal(mergeSaves({ ...save, wild: 4 }, save).wild, 4)
 })
+
+test("a run stopped past a flag goes on exactly where it was; a broken one is let go", async () => {
+  const { LevelRun } = await import("./game/play.ts")
+  const { Sound } = await import("./game/sound.ts")
+  const { LEVELS } = await import("./levels.ts")
+  const { VEHICLES } = await import("./sim/vehicles.ts")
+  const { PAINTS, WHEELS } = await import("./game/theme.ts")
+  const { decodeTape, encodeTape } = await import("./sim/tape.ts")
+  const quiet = new Sound(() => null, () => false)
+  const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
+  const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
+  const level = LEVELS[1] as (typeof LEVELS)[number]
+  let kept = ""
+  let where = 0
+  const hooks = { onFinish: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, others: () => [], onCheckpoint: () => {} }
+  const first: InstanceType<typeof LevelRun> = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { ...hooks, onCheckpoint: () => {
+    kept ||= encodeTape(first.tape)
+    where ||= first.state.x
+  } }, quiet, { reducedMotion: () => true })
+  for (let t = 0; t < 60 * 60 && !kept; t++) first.update(1 / 60, 1, t * 16, frame)
+  assert.ok(kept)
+  const save = readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION, gc: "scout", gb: 0, n: 2 } })
+  const tape = decodeTape(save.mid?.g ?? "")
+  assert.ok(tape)
+  const again = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, hooks, quiet, { reducedMotion: () => true }, { tape, attempts: 2 })
+  assert.ok(Math.abs(again.state.x - where) < 0.5, `at ${again.state.x}, was at ${where}`)
+  const still = again.state.x
+  again.update(1 / 60, 0, 0, frame)
+  assert.equal(again.state.x, still, "it waits for a pedal")
+  for (let t = 1; t < 30; t++) again.update(1 / 60, 1, t * 16, frame)
+  assert.ok(again.state.x > still + 1)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: "!!", gv: PHYSICS_VERSION } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 77, g: kept, gv: PHYSICS_VERSION } }).mid, undefined)
+  assert.equal(readSave({ ...emptySave(), mid: { i: 1, g: kept, gv: PHYSICS_VERSION - 1 } }).mid, undefined)
+})

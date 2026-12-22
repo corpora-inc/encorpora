@@ -19,7 +19,7 @@ import { LEVELS, type LevelRef } from "../levels.ts"
 import { starsFor, totalStars, vehicleOpen } from "../progress.ts"
 import { emptySave, fitSave, mergeSaves, readSave, recordFinish, recordsOf, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
-import { PHYSICS_VERSION } from "../sim/tape.ts"
+import { encodeTape, PHYSICS_VERSION, type Tape } from "../sim/tape.ts"
 import { VEHICLES, type Vehicle, vehicleById } from "../sim/vehicles.ts"
 import type { Finish, Stunt } from "./play.ts"
 import { isWild, WILD_OPEN } from "../wild.ts"
@@ -227,6 +227,19 @@ export class Seam {
     return boost
   }
 
+  /** A flag passed: keep the run there, so nothing takes it away. */
+  keepRun(level: LevelRef, tape: Tape, car: string, boost: number, attempts: number): void {
+    this.save.mid = { i: level.index, g: encodeTape(tape), gv: PHYSICS_VERSION, gc: car, gb: boost, n: attempts }
+    void this.store()
+  }
+
+  /** The kept run is over, or the child let it go. */
+  dropRun(): void {
+    if (!this.save.mid) return
+    delete this.save.mid
+    void this.store()
+  }
+
   // ─── Rounds and finishes ───────────────────────────────────────────────────
 
   beginRound(): void {
@@ -245,6 +258,7 @@ export class Seam {
   finish(level: LevelRef, finish: Finish, look: Look): FinishResult {
     const stars = starsFor(level, finish.ticks)
     const hadBefore = this.haves()
+    delete this.save.mid
     if (isWild(level)) {
       // A wild canyon is new each time: no best to beat, one more finished.
       this.save.wild = Math.max(this.save.wild, level.number)

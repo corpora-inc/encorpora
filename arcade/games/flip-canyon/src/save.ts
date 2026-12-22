@@ -41,7 +41,14 @@ export type SaveData = {
   stunts: number
   /** Wild canyons finished. The next one is this plus one. Older saves have none. */
   wild: number
+  /** A run stopped past a checkpoint: its level, its inputs up to the flag, and what drove it. */
+  mid?: MidRun
 }
+
+export type MidRun = { i: number; g: string; gv: number; gc: string; gb: number; n: number }
+
+/** Where the wild canyons' indexes start (src/wild.ts). */
+export const WILD_BASE = 1000
 
 export const SAVE_LIMIT = 32 * 1024
 /** Leave room under the limit; ghosts are dropped longest first to fit. */
@@ -97,6 +104,15 @@ export function readSave(raw: unknown): SaveData {
   save.boost = num(data["boost"], 0, 0, 5)
   save.stunts = Math.round(num(data["stunts"], 0, 0, 1e6))
   save.wild = Math.round(num(data["wild"], 0, 0, 1e6))
+  const mid = data["mid"]
+  if (typeof mid === "object" && mid !== null) {
+    const m = mid as Record<string, unknown>
+    const i = m["i"]
+    const known = Number.isSafeInteger(i) && (i as number) >= 0 && ((i as number) < LEVELS.length || (i as number) === WILD_BASE + save.wild + 1)
+    if (known && m["gv"] === PHYSICS_VERSION && typeof m["g"] === "string" && m["g"].length < 8000 && decodeTape(m["g"]) !== null) {
+      save.mid = { i: i as number, g: m["g"], gv: PHYSICS_VERSION, gc: str(m["gc"], "scout"), gb: num(m["gb"], 0, 0, 5), n: Math.round(num(m["n"], 1, 1, 999)) }
+    }
+  }
   return save
 }
 

@@ -17,7 +17,7 @@ import type { Frame } from "./camera.ts"
 import { gainText, h, starRow, timeText } from "./dom.ts"
 import { Hud } from "./hud.ts"
 import { Calls } from "./calls.ts"
-import { isWild, wildLevel } from "../wild.ts"
+import { isWild, WILD_INDEX, wildLevel } from "../wild.ts"
 import { createControls } from "./input.ts"
 import { type Finish, type Ghost, LevelRun, type Look3, type Stunt } from "./play.ts"
 import { emptyPose, type Rider } from "./scene.ts"
@@ -197,7 +197,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   // ─── Rounds and levels ─────────────────────────────────────────────────────
 
   /** What Play means: the next level; with every level finished, a canyon nobody has driven. */
-  const upNext = (): LevelRef => (LEVELS.every((l) => (records()[l.index]?.stars ?? 0) > 0) ? wildLevel(seam.save.wild + 1) : nextLevel(records()))
+  const upNext = (): LevelRef => {
+    const mid = seam.save.mid
+    if (mid) return mid.i > WILD_INDEX ? wildLevel(mid.i - WILD_INDEX) : (LEVELS[mid.i] ?? nextLevel(records()))
+    return LEVELS.every((l) => (records()[l.index]?.stars ?? 0) > 0) ? wildLevel(seam.save.wild + 1) : nextLevel(records())
+  }
   const after = (level: LevelRef): LevelRef | null => (isWild(level) || level.index === LEVELS.length - 1 ? wildLevel(seam.save.wild + 1) : levelAfter(records(), level))
   const titleOf = (level: LevelRef) => (isWild(level) ? `${level.data.name} · Wild canyon ${level.number}` : `Level ${level.number} · ${level.data.name}`)
 
@@ -215,8 +219,11 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     if (arcade.over) return
     seam.dropOffer()
     closeMenu()
-    const boost = seam.takeStartBoost()
-    run = new LevelRun(level, currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings)
+    const mid = seam.save.mid?.i === level.index ? seam.save.mid : null
+    const tape = mid ? decodeTape(mid.g) : null
+    if (!tape) seam.dropRun()
+    const boost = tape && mid ? mid.gb : seam.takeStartBoost()
+    run = new LevelRun(level, tape && mid ? vehicleById(mid.gc) : currentVehicle(), currentLook(), boost, ghostFor(level), runHooks, sound, settings, tape && mid ? { tape, attempts: mid.n } : null)
     run.snapCamera(frame)
     attract = null
     attractAge = 0
@@ -225,7 +232,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     screenEl.replaceChildren()
     screenEl.hidden = true
     hud.show(`${level.number}`)
-    if (boost > 0) hud.say("Start boost ready!", performance.now())
+    if (boost > 0 && !tape) hud.say("Start boost ready!", performance.now())
     controls.release()
     seam.beginRound()
     sendRoom(true)
@@ -235,6 +242,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     seam.dropOffer()
     closeMenu()
     if (run) {
+      seam.dropRun()
       seam.endRound(0)
       if (!isWild(run.level)) mapWorld = run.level.world
       showAttract(run.level)
@@ -256,7 +264,10 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       seam.stunt(stunt)
     },
     onCrash: () => {},
-    onCheckpoint: () => hud.say("Checkpoint", performance.now(), 1400),
+    onCheckpoint: () => {
+      hud.say("Checkpoint", performance.now(), 1400)
+      if (run) seam.keepRun(run.level, run.tape, run.vehicleId, run.boostAtStart, run.attempts)
+    },
     onStart: () => {},
     others: () => roomRiders(),
   }
@@ -728,6 +739,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
             class: "primary",
             on: () => {
               closeMenu()
+              seam.dropRun()
               run?.restart()
             },
           },
@@ -784,7 +796,10 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         startLevel(after(lastResult.level) ?? lastResult.level)
       } else if (screen === "play" && event.key === "Enter" && run?.status === "crashed") run.restart()
     }
-    if (screen === "play" && (event.key === "r" || event.key === "R") && !menuOpen) run?.restart()
+    if (screen === "play" && (event.key === "r" || event.key === "R") && !menuOpen) {
+      seam.dropRun()
+      run?.restart()
+    }
   })
 
   // ─── Rooms: classmates on the same level, as live ghosts ───────────────────

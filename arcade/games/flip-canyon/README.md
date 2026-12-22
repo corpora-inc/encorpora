@@ -16,12 +16,19 @@ flag; stars come from the time.
 Each world brings its things in one at a time, then mixes them. Six buggies
 unlock with stars (handling differs a little; none is bought).
 
+After three levels the **wild canyons** open: a new level every time, without
+end. Each is built from its number by a seed out of its world's own stretches
+(`src/wild.ts`), and kept only if holding gas finishes it without a crash, so
+wild canyon 12 is the same place for every child. When every level is finished,
+Play goes to the next one. Seventeen paints are won there, one after another.
+
 The game is whole with points or problems turned off. Every paint and wheel
-set is earned by stars, and every sticker by levels finished or stunts landed.
+set is earned by stars or wild canyons, and every sticker by levels finished or stunts landed.
 Where the host has a wallet, points buy a paint or wheel set sooner; a chest
 (a problem solved) gives the next sticker sooner. With no wallet there are no
 prices: each item shows what play earns it.
 
+- `src/wild.ts`: the wild canyons. `src/sim/driver.ts`: the simulated drivers.
 - `src/sim/`: the physics and the track. Pure, deterministic, no DOM.
   - `dmath.ts`: the only maths the simulation may use (see Determinism).
   - `track.ts`: level data → segments, planks, platforms, seesaws, springs.
@@ -101,7 +108,7 @@ over a jump sails straight, so level 1 is won by holding gas; pressing again
 in the air (or pressing back) flips.
 
 A change to anything in `src/sim/` that changes a run must bump
-`PHYSICS_VERSION` in `tape.ts` and re-run `npm run solve`: saved ghosts from
+`PHYSICS_VERSION` in `tape.ts` and re-run `npm run solve -- --write`: saved ghosts from
 the old physics are dropped, never replayed wrong, and a best time carries the
 physics it was driven under, so the first finish under new physics is the new
 best (its stars stay).
@@ -174,40 +181,29 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
 2. `node tools/inspect.ts 9` prints what holding gas does on level 9 (jumps,
    stunts, crashes) and writes `.check/levels/level-9.svg` with the paths
    drawn over the track.
-3. `npm run solve -- 9 --stars` searches for two runs through the real
-   physics: a calm one (holding gas if that finishes, otherwise a beam search
-   that leans toward plain gas) and a fast one (a beam search that judges each
-   choice by holding gas after it, or by finishing a flip begun in the air;
-   on a level with platforms a second beam also credits the ride time a
-   boosted arrival saves, and the faster goes on; then 500 small seeded changes for each of seeds 1, 2 and 3, kept when
-   faster). They are written to `src/levels/replays.json`; `--stars` also
-   sets the level's star times from them.
+3. `npm run solve -- 9` prints what the two drivers make of it; with `--write`
+   it also keeps their runs in `src/levels/replays.json` as the proofs and sets
+   the level's star times.
 4. `npm test` replays every level's two runs: one must finish, the other must
    earn three stars. It also holds gas through every level with every buggy:
    each must finish, with two respawns at most. A level without passing
    replays cannot ship.
 
-The solver works in stages (calm, beam, then one stage per polish seed) and
-keeps each in `tools/.solve-cache/`, under a hash of the level, its world's
-gravity, the first buggy and `PHYSICS_VERSION`. A run stops between stages
-once it has worked for `--budget` seconds (150 by default) and says so; run it
-again to go on. The budget changes how many runs it takes, never the result.
-`--quick` gives a rough skill gap for tuning a level and writes nothing.
-
 ### Star times
 
-Star times come from the solver's runs, and only from them:
+Two simulated drivers play each level through the real physics
+(`src/sim/driver.ts`). One only holds gas. The other holds gas on the ground
+and, in each jump, picks one lean (which way, how long) that should land, with
+its timing up to 90 ms off.
 
-- **Three stars**: the best of the seeded runs, plus a third of the way back
-  to the calm run, plus 0.3 s, rounded up to the half second; never slower
-  than half a second under the calm run.
-- **Two stars**: the calm run with a quarter to spare, and at least 3 s more
-  than three stars, rounded up to the second.
+- **Three stars**: the flipping driver's third best of eight runs and 0.3 s,
+  rounded up to the half second; always at least 0.6 s under the gas-only run.
+- **Two stars**: on the first three levels, the gas-only run with a quarter to
+  spare. From level 4, just under the gas-only run: a flip or two earns it.
 
-Every search is deterministic and every random change is seeded, so the same
-commit always gives the same runs and the same star times. Holding gas
-therefore earns two stars at most; three need flips, boost and clean
-landings. A level's calm and fastest runs should differ by at least 15 percent.
+So holding one button finishes every level and earns one star from level 4 on;
+flipping is what wins. Every run is seeded, so the same commit always gives the
+same proofs and star times.
 
 ## Feel and finish
 
@@ -217,7 +213,10 @@ wheels, pickups and props come from `src/game/art.ts` behind the `Art`
 interface, baked once into sprites; a sprite atlas can replace them without
 touching the game. Sound is synthesized (`src/game/sound.ts`): an engine whose
 pitch follows the buggy's speed on the ground and the wheels in the air, tyre
-hiss on slip, wind with speed, thumps, springs, stunts, the finish.
+hiss on slip, wind with speed, thumps, springs, stunts, the finish. Each clean
+landing in a row rings a step higher; a backflip's notes climb and a front
+flip's fall; the rest shift a little each time. There is no music yet:
+`Sound.score` is where one listens (states, actions with their weight, speed).
 `node tools/listen.ts` renders ten seconds of level 1 held on gas through the
 same sound graph in an `OfflineAudioContext` and prints its peak, DC offset,
 whether the engine's pitch follows the speed, and how far each one-shot rises
@@ -231,6 +230,36 @@ chevrons at their ends and a shadow under them.
 
 Reduced motion: no screen shake, no flashes, a calmer camera. Sound off is
 silence. Light and dark schemes for every world.
+
+A stop on the edge of a jump, or on ice too steep to climb, is not the end: a
+pedal held two seconds with nothing moving, or gas held eight seconds without
+new ground, sends the buggy back to its checkpoint (`src/deadends.test.ts` stops it near every edge
+and along the ice). The camera never lets the buggy leave the frame.
+
+Until the first flip the two pads light up in the air. Calls after a stunt come
+from decks of a dozen or more, none again until the others are used
+(`src/game/calls.ts`); small clean landings are heard, not called. Behind the
+title the child's own buggy drives the next level.
+
+## The simulated career
+
+`npm run career -- --table`: a session is two minutes, one a day, with no
+points and no problems. Each cell is levels finished, stars, wild canyons, and
+new things so far (a level, a world, a buggy, a paint, wheels, a sticker).
+
+| Session | Only holds gas | Flips one jump in three | Flips wherever one fits |
+|---|---|---|---|
+| 1 | 3, 6★, 0, 9 | 4, 8★, 0, 11 | 4, 11★, 0, 13 |
+| 5 | 15, 18★, 0, 29 | 15, 24★, 0, 32 | 15, 32★, 0, 33 |
+| 10 | 24, 27★, 8, 44 | 24, 43★, 8, 46 | 24, 48★, 9, 49 |
+| 20 | 24, 27★, 39, 49 | 24, 43★, 39, 51 | 24, 48★, 40, 53 |
+| 50 | 24, 27★, 129, 54 | 24, 43★, 129, 56 | 24, 48★, 130, 58 |
+| 100 | 24, 27★, 279, 59 | 24, 43★, 279, 61 | 24, 48★, 280, 63 |
+
+The first eight sessions each bring something new, and never ten in a row
+bring nothing (the longest is nine, after session 57), not counting that every
+wild canyon is a new level. Held by `src/career.test.ts`. The simulated child
+takes the first stars it gets and moves on; going back for more is not counted.
 
 ## Rooms
 
@@ -255,6 +284,8 @@ clamped, so a bad message draws nothing strange.
   once: the sticker or start boost, the time the host added (`+1:00 more
   time`), or, for a wrong answer, "The chest stays shut" (or "The clock runs on
   as it was") where the offer was.
+- A run that has passed a checkpoint is kept there (its inputs, replayed), so
+  when time runs out or the page closes, Play goes on from that flag.
 - At time-up a run already past its flag is kept at once (saved, reported, its
   round ended with its stars), then the end card shows.
 - The game names no amount of time or points of its own: added time is the

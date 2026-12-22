@@ -372,13 +372,6 @@ button:focus-visible {
   -webkit-text-stroke: 4px var(--ink);
   paint-order: stroke fill;
 }
-/* Two lines before a level's name is cut. */
-@media (min-width: 900px) {
-  .card-name {
-    font-size: 12.5px;
-    letter-spacing: -0.01em;
-  }
-}
 .wild-icon {
   width: 34px;
   height: 24px;
@@ -1482,5 +1475,22 @@ button:focus-visible {
     flex-direction: row;
     align-items: center;
     padding: 18px 64px 18px 18px;
+  }
+}
+
+/* A laptop or a big tablet: the garage and the levels fill the room they have. */
+@media (min-width: 900px) and (min-height: 600px) {
+  .garage-body {
+    zoom: 1.6;
+  }
+  .grid {
+    max-width: 1080px;
+    gap: 16px;
+  }
+  .card canvas {
+    height: 78px;
+  }
+  .card-name {
+    font-size: 17px;
   }
 }
