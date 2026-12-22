@@ -137,5 +137,6 @@
     "image": "media/card.webp"
   },
   "burn": "standard",
-  "pilot": true
+  "pilot": true,
+  "music": true
 }

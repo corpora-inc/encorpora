@@ -198,8 +198,8 @@ How many new things so far, and the last few of them:
   pool in play (drag, snap, ghost, the clear preview, the burst cascade, the
   title's pool that plays itself, the stress load), `layout.ts`, `hud.ts`,
   `sprites.ts` (fused tiles drawn in code), `creatures-art.ts`, `scenery.ts`,
-  `fx.ts` (pooled particles), `sound.ts` and `score.ts` (what play tells the music,
-  and the sounds the score has no name for; `../music.ts` fits it), and `seam.ts` (tested against a fake `Arcade` in `seam.test.ts`).
+  `fx.ts` (pooled particles), `sound.ts` and `score.ts` (what play tells the music;
+  `../music.ts` fits it to the score), and `seam.ts` (tested against a fake `Arcade` in `seam.test.ts`).
 
 ## Sound and the score
 
@@ -213,9 +213,8 @@ before it opens, and a win takes it home.
 
 The hand plays in the same key: a piece lands on a marimba by its column, a
 clear's run climbs with the swell and turns at the top, each friend answers on
-its own step. `sound.ts` plays what the score has no name for: the tide's conch,
-on the key's fifth and tonic, a crust's crack, a cut of kelp, the puffer's puff
-and the wash of a new hand. None of those is quite the same twice.
+its own step, and the tide comes in on a conch. `sound.ts` is the list of what
+sounds; the game makes none of its own.
 
 ## Feel
 

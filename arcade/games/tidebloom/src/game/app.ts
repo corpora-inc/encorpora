@@ -63,10 +63,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("tidebloom needs a 2D canvas")
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = new Sound()
   const seam = new Seam(arcade)
   const desk = new Desk(seam)
   const words = new Words()

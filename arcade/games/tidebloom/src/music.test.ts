@@ -45,9 +45,16 @@ test("one flourish a move, however much it did", () => {
   assert.deepEqual(said.filter((s) => s.startsWith("cue")), ["cue clear", "cue clear"])
 })
 
-test("what the score has no name for is left to the game", () => {
+test("every action of play sounds, or is part of a flourish that does", () => {
+  for (const kind of ["pickup", "aim", "back", "place", "splash", "tile", "swell", "freed", "bloom", "crack", "kelp", "puff", "pearl", "deal", "tide", "win", "shell", "stuck", "gift", "miss", "goal", "treasure", "hint", "undo", "tap"] as const) {
+    const { said, water } = band()
+    water.action(act(kind, 3))
+    assert.ok(said.length > 0, kind)
+  }
+})
+
+test("the names are the score's own", () => {
   const { said, water } = band()
-  for (const kind of ["tide", "crack", "kelp", "puff", "deal"] as const) assert.equal(water.action(act(kind)), false, kind)
-  assert.deepEqual(said, [])
-  for (const kind of ["pickup", "aim", "back", "place", "splash", "tile", "swell", "freed", "bloom", "pearl", "win", "shell", "stuck", "gift", "miss", "goal", "treasure", "hint", "undo", "tap"] as const) assert.equal(water.action(act(kind)), true, kind)
+  for (const kind of ["tide", "crack", "kelp", "puff", "deal"] as const) water.action(act(kind))
+  assert.deepEqual(said, ["cue tide", "crack", "kelp", "puff", "deal"])
 })

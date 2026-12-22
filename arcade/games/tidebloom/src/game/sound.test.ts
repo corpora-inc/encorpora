@@ -1,4 +1,4 @@
-// The action sounds' shape, and what the score is told, with no audio at all.
+// What the score is told of play.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
@@ -17,15 +17,12 @@ test("a clear's run climbs, turns at the top, and never strikes one note three t
 })
 
 test("the score hears every action with its weight, and a state only when it changes", () => {
-  const sound = new Sound(() => null, () => false)
+  const sound = new Sound()
   const actions: ScoreAction[] = []
   const states: ScoreNow[] = []
   sound.score = {
     state: (now) => states.push(now),
-    action: (what) => {
-      actions.push(what)
-      return undefined
-    },
+    action: (what) => actions.push(what),
   }
   const calm: ScoreNow = { state: "calm", look: "shallows", swell: 0, full: 0.2, progress: 0 }
   sound.now(calm)
@@ -33,7 +30,7 @@ test("the score hears every action with its weight, and a state only when it cha
   sound.now({ ...calm, state: "swell", swell: 2 })
   assert.deepEqual(states.map((s) => s.state), ["calm", "swell"])
   sound.place(4)
-  sound.wash(2, 3)
+  sound.wash(2)
   sound.freed(7)
   sound.win()
   sound.click()

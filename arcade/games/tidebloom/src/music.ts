@@ -1,7 +1,6 @@
 // Low Water, the game's score (`parts/music/scores/tidepool.ts`), fitted to
 // play. The game reports what it is like and what the hand does (`score.ts`);
-// this says it in the score's own names. What the score has no name for
-// answers `false`, and `sound.ts` plays it.
+// this says it in the score's own names.
 
 import type { Arcade } from "../../../kit/src/index.ts"
 import { Music } from "../../../parts/music/index.ts"
@@ -68,70 +67,71 @@ export class LowWater implements Score {
     }
   }
 
-  action({ kind, weight, n, high }: ScoreAction): boolean {
+  action({ kind, weight, n, high }: ScoreAction): void {
     const { band } = this
     switch (kind) {
       case "pickup":
         band.sound("lift", { degree: n % 5, weight: 0.4 })
-        return true
+        return
       case "place":
         this.flourished = false
         band.sound("place", { degree: high, weight: Math.min(1, 0.35 + n / 9) })
-        return true
+        return
       case "tile":
         band.sound("tile", { degree: high, weight: 0.6 })
-        return true
+        return
       case "splash":
         band.sound("wash", { weight: Math.min(1, n / 3) })
         if (n >= 2) this.flourish()
-        return true
+        return
       case "swell":
         if (n >= 3) this.flourish()
-        return true
+        return
       case "freed":
         band.sound("freed", { degree: n % 6, weight: 0.8 })
-        return true
+        return
       case "back":
       case "undo":
       case "miss":
         band.sound("back", { weight })
-        return true
+        return
       case "hint":
         band.sound("hint", { weight: 0.6 })
-        return true
+        return
       case "pearl":
         band.sound("hint", { degree: 2, weight: 0.7 })
-        return true
+        return
       case "bloom":
         band.sound("hint", { degree: 1, weight: 0.8 })
-        return true
+        return
       case "shell":
         band.sound("tile", { degree: 3 + n * 2, weight: 0.9 })
-        return true
+        return
       case "tap":
         band.sound("tap", { weight: 0.6 })
-        return true
+        return
       case "aim":
         band.sound("tap", { degree: 1, weight: 0.2 })
-        return true
+        return
       case "win":
         this.lead("win", "win")
-        return true
+        return
       case "stuck":
         this.lead("over", "ebb")
-        return true
+        return
       case "gift":
       case "goal":
       case "treasure":
         band.cue("gift")
-        return true
-      // The conch, the crack, the cut, the puff and the wash of a new hand are the game's own.
+        return
       case "tide":
+        band.cue("tide")
+        return
       case "crack":
       case "kelp":
       case "puff":
       case "deal":
-        return false
+        band.sound(kind, { weight })
     }
   }
 

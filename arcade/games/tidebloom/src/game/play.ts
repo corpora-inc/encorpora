@@ -924,7 +924,7 @@ export class PlayView {
       if (n < 14 || n % 2 === 0) this.pendingNotes.push({ at: this.time + delay, i: n })
     })
     if (lineCount > 0) {
-      this.sound.wash(lineCount, result.swell)
+      this.sound.wash(lineCount)
       const r = this.cellRect(centre.x + 0.5, centre.y)
       const pts = `+${result.clearPoints}`
       this.fx.float(pts, r.x, r.y, "#fff7c2", l.cell * 0.62, false, "points")

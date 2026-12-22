@@ -17,7 +17,7 @@ test("a held Enter or Space places at most the piece it was pressed for", () => 
     const canvas = { addEventListener: () => {} } as unknown as HTMLCanvasElement
     const hooks = { onMove: () => {}, onOver: () => {}, flyTarget: () => ({ x: 0, y: 0 }), onLanded: () => {}, visitor: () => null }
     const looks = () => ({ pieces: {} as never, pool: {} as never, splash: "bubbles" as const })
-    const view = new PlayView(canvas, {} as CanvasRenderingContext2D, new Sound(() => null, () => false), hooks, looks, new Words())
+    const view = new PlayView(canvas, {} as CanvasRenderingContext2D, new Sound(), hooks, looks, new Words())
     const game = new Game(levelSetup(LEVELS[7] as LevelRef))
     view.game = game
     const press = (repeat: boolean) => view.key({ key, repeat } as KeyboardEvent)
@@ -63,7 +63,7 @@ function paper() {
   const canvas = make(true)
   const hooks = { onMove: () => {}, onOver: () => {}, flyTarget: () => ({ x: 0, y: 0 }), onLanded: () => {}, visitor: () => null }
   const looks = () => ({ pieces: PIECE_SKINS[0] as (typeof PIECE_SKINS)[number], pool: POOL_SKINS[0] as (typeof POOL_SKINS)[number], splash: "bubbles" as const })
-  const view = new PlayView(canvas as unknown as HTMLCanvasElement, canvas.getContext() as CanvasRenderingContext2D, new Sound(() => null, () => false), hooks, looks, new Words())
+  const view = new PlayView(canvas as unknown as HTMLCanvasElement, canvas.getContext() as CanvasRenderingContext2D, new Sound(), hooks, looks, new Words())
   const game = new Game(levelSetup(LEVELS[7] as LevelRef))
   view.setGame(game, "shallows")
   view.resize(390, 844, 1, { top: 47, right: 0, bottom: 34, left: 0 })

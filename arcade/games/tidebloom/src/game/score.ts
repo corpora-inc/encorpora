@@ -1,12 +1,6 @@
 // What play tells the music. One seam: `Sound` reports here, and a score
-// listens. The game itself plays only its action sounds; with no score
-// attached every report is dropped. The score is `music.ts`.
-//
-//   sound.score = { state(now) { … }, action(what) { … } }
-//
-// `state` comes only when something in it changes. `action` comes as the
-// action happens, before its own sound; a score that plays an action itself
-// answers `true`, and the game's sound for it stays silent.
+// listens (`music.ts`): `state` only when something in it changes, `action` as
+// it happens.
 
 import type { Look } from "../core/levels.ts"
 
@@ -58,5 +52,5 @@ export type ScoreAction = {
 
 export type Score = {
   state(now: ScoreNow): void
-  action(what: ScoreAction): boolean | undefined
+  action(what: ScoreAction): void
 }
