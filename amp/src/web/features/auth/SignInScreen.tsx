@@ -1245,8 +1245,17 @@ export function SignInScreen() {
         </div>
         {signupEntry && showProviders && followupEnabled && (
           <p className={styles.fineprint} data-signup-email-notice>
-            We’ll email you about AMP. Unsubscribe anytime.{" "}
-            <a href="https://corpora.inc/legal/privacy/">Privacy</a>
+            We’ll email you about AMP. Unsubscribe anytime.
+          </p>
+        )}
+        {/* Either screen can open an account (a provider's button does on
+            both), and an account opens under these terms
+            (docs/data-use.md; migration 0197 records it). */}
+        {showProviders && (
+          <p className={styles.fineprint} data-signup-terms>
+            By creating an account, you agree to the{" "}
+            <a href="https://corpora.inc/legal/terms/">Terms</a> and{" "}
+            <a href="https://corpora.inc/legal/privacy/">Privacy notice</a>.
           </p>
         )}
       </section>

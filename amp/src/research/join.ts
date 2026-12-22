@@ -13,7 +13,9 @@ import {
 import type { FamilyRepository } from "../family/repository.js";
 import { bindAdClickToStudyJoin } from "../advertising/click-evidence.js";
 import { failureShape } from "../server/failure-shape.js";
-import { enrollParticipant, withdrawParticipant } from "./participants.js";
+import { JoinError } from "./join-error.js";
+import { endDataUse } from "./data-use.js";
+import { endConsent, enrollParticipant, ownLearners } from "./participants.js";
 import {
   JOIN_STUDY,
   joinRequestSchema,
@@ -23,14 +25,7 @@ import {
 
 type Database = Pick<Pool | PoolClient, "query">;
 
-export class JoinError extends Error {
-  constructor(
-    public statusCode: number,
-    public code: string,
-  ) {
-    super(code);
-  }
-}
+export { JoinError };
 
 /** The account's place in the study, for `/me` and the page: its newest
  * choice. Null when it never agreed. */
@@ -68,19 +63,6 @@ export async function studyState(
     stoppedAt: row.withdrawn_at?.toISOString() ?? null,
     access: row.access,
   };
-}
-
-/** The account's own learners a choice covers: its children and its adult's
- * own practice, live, never a practice profile. A tutor's or a school's
- * students belong to other accounts (`school:`), so their own families
- * decide for them. */
-async function ownLearners(db: PoolClient, accountId: string) {
-  return (
-    await db.query<{ id: string }>(
-      "SELECT id FROM amp_learners WHERE account_id=$1 AND deleted_at IS NULL AND NOT simulation ORDER BY created_at,id",
-      [accountId],
-    )
-  ).rows.map((row) => row.id);
 }
 
 /**
@@ -184,19 +166,7 @@ export async function stopSharing(
 ) {
   const study = JOIN_STUDY;
   return families.transaction(accountId, async (client) => {
-    await client.query(
-      "UPDATE amp_research_consents SET withdrawn_at=now() WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
-      [accountId, study],
-    );
-    // Every learner this account enrolled, including one deleted since.
-    const enrolled = (
-      await client.query<{ learner_id: string }>(
-        "SELECT learner_id FROM amp_research_participants WHERE study=$1 AND account_id=$2 AND withdrawn_at IS NULL",
-        [study, accountId],
-      )
-    ).rows;
-    for (const { learner_id } of enrolled)
-      await withdrawParticipant(client, { study, learnerId: learner_id });
+    await endConsent(client, { study, accountId });
     // Free study access is part of taking part: it ends too.
     await endStudyAccess(client, accountId, study);
     const state = await studyState(client, accountId, study);
@@ -218,6 +188,9 @@ export async function stopSharingUnder18(
 ) {
   // Born in `year - 19` or earlier: 18 on 1 January this year at the latest.
   if (birthYear <= year - 19) return false;
+  // The standing use rests on the account holder being an adult too, by the
+  // terms or by their yes (docs/data-use.md).
+  await endDataUse(families, accountId);
   const sharing = await families.pool.query(
     "SELECT 1 FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
     [accountId, JOIN_STUDY],

@@ -2,6 +2,7 @@ import { accountProfile, cleverDisplay } from "./profile.js";
 import { readSetup } from "./first-run.js";
 import { readAccountProgram } from "./program.js";
 import { accountAsks } from "./asks.js";
+import { dataUseState } from "../research/data-use.js";
 import { studyState } from "../research/join.js";
 import { followDemo } from "../schools/demo/shared.js";
 import { availableGift } from "../access-grants/repository.js";
@@ -226,6 +227,13 @@ export async function accountSummary(
         if (error.code === "42P01") return null;
         throw error;
       });
+  const dataUse = await dataUseState(pool, accountId).catch(
+    (error: { code?: string }) => {
+      // A fixture before migration 0197.
+      if (error.code === "42P01" || error.code === "42703") return null;
+      throw error;
+    },
+  );
   const value = {
     signedIn: true as const,
     account: {
@@ -257,6 +265,7 @@ export async function accountSummary(
     ...(profiles.length ? { practiceProfiles: profiles } : {}),
     ...(gift ? { availableAccessGrant: gift } : {}),
     ...(research ? { research } : {}),
+    ...(dataUse ? { dataUse } : {}),
     setup: await readSetup(pool, accountId),
     fundedProgram: await readAccountProgram(pool, accountId),
     ...(unassigned

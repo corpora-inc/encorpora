@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AuthSession } from "../../auth";
 import { AppError } from "../../lib/AppError";
 import { request } from "../../lib/api";
+import { dataUse } from "../../../policy/data-use";
 import { invalidateAccount, refreshMe } from "../../lib/query";
 import type { PilotInterest } from "../../../research/pilot";
 import type { JoinRequest } from "../../../research/join-terms";
@@ -37,6 +38,12 @@ const studyState = z.object({
   since: z.string(),
   stoppedAt: z.string().nullable(),
   access: z.boolean(),
+});
+
+const dataUseState = z.object({
+  on: z.boolean(),
+  ask: z.boolean(),
+  childrenWait: z.boolean(),
 });
 
 const joinMessages: Record<string, string> = {
@@ -85,5 +92,21 @@ export async function stopSharing(session: AuthSession) {
     return state;
   } catch (error) {
     throw joinFailure(error, "Sharing didn’t stop. Try again.");
+  }
+}
+
+/** Turns research use of the account's practice records on or off
+ * (docs/data-use.md). A yes names the words it was given to. The pilot is
+ * its own choice and doesn't change. */
+export async function saveDataUse(session: AuthSession, on: boolean) {
+  try {
+    const state = await request("/research/data-use", dataUseState, {
+      token: session.token,
+      body: on ? { on, version: dataUse.version } : { on },
+    });
+    await refreshMe(session);
+    return state;
+  } catch (error) {
+    throw joinFailure(error, "That didn’t save. Try again.");
   }
 }
