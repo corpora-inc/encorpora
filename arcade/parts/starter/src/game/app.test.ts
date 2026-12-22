@@ -83,3 +83,16 @@ test("Start again from the menu: the menu goes, and the new round runs", async (
   frames(60)
   assert.ok(page.one(".round-card"))
 })
+
+test("the keys play it too: the arrows go to the lit lamp and Space presses it, once", async () => {
+  const { page, settle, title } = open()
+  await settle()
+  page.one(".play")?.click()
+  assert.equal(title(), "Level 1")
+  const score = () => page.one(".hud-left")?.textContent
+  assert.match(score() ?? "", /^0 of/)
+  // Over every lamp, pressing each: one of them is lit.
+  page.press("ArrowUp")
+  for (const k of ["ArrowUp", "ArrowLeft", " ", "ArrowRight", " ", "ArrowRight", " ", "ArrowDown", " ", "ArrowLeft", " ", "ArrowLeft", " ", "ArrowDown", " ", "ArrowRight", " ", "ArrowRight", " "]) page.press(k)
+  assert.match(score() ?? "", /^[1-9]/)
+})

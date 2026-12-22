@@ -4,11 +4,12 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { ease, Particles, Squash } from "../../../../parts/fx/index.ts"
-import { listen, meaning, type Way } from "../../../../parts/input/index.ts"
+import { centerOf, fitGrid, type Grid, GridHands, gridMarks, gridTouch } from "../../../../parts/grid/index.ts"
+import { listen } from "../../../../parts/input/index.ts"
 import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
-import { badge, cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { badge, cardActions, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { CHILDREN, Hand, LAMPS, LEVELS, LIGHTS, Round } from "../core/rules.ts"
 import { levelOpen, nextLevel, totalStars } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
@@ -54,12 +55,23 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     120,
   )
   let round: Round | null = null
-  let grid: Rect = { x: 0, y: 0, w: 1, h: 1 }
-  let focus = 4
+  let grid: Grid = fitGrid({ cols: 3, rows: LAMPS / 3, area: { x: 0, y: 0, w: 300, h: 300 }, frame: 0, most: 186 })
   let time = 0
-
-  const at = (i: number) => ({ x: grid.x + ((i % 3) + 0.5) * (grid.w / 3), y: grid.y + (Math.floor(i / 3) + 0.5) * (grid.h / 3), r: grid.w / 3 })
-  const lampAt = (x: number, y: number) => lamps.findIndex((_, i) => Math.abs(x - at(i).x) <= at(i).r / 2 && Math.abs(y - at(i).y) <= at(i).r / 2)
+  const hands = new GridHands(
+    {
+      grid: () => grid,
+      live: () => round !== null && !round.over && !shell.sheetOpen,
+      allowed: () => true,
+      // A light to hit: at the press, not as it lifts.
+      on: "press",
+      tell: (act) => {
+        if (act.kind === "act") press(act.cell)
+        else if (act.kind === "look" && usingKeys()) sound.step()
+      },
+    },
+    4,
+  )
+  const usingKeys = () => document.documentElement.hasAttribute("data-keys")
 
   function draw(): void {
     const p = palette()
@@ -68,25 +80,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.fillStyle = p.ground
     g.fillRect(0, 0, shell.canvas.width, shell.canvas.height)
     lamps.forEach((lamp, i) => {
-      const { x, y, r } = at(i)
+      const { x, y } = centerOf(grid, i)
       g.save()
       g.translate(x, y)
       g.scale(lamp.squash.x, lamp.squash.y)
-      drawLamp(g, seam.rack.wearing("lamp") as LampId, r * 0.42, lamp.glow, p)
-      if (shell.name === "play" && i === focus && document.documentElement.hasAttribute("data-keys")) {
-        g.beginPath()
-        g.arc(0, 0, r * 0.47, 0, Math.PI * 2)
-        g.strokeStyle = p.ink
-        g.lineWidth = 3
-        g.stroke()
-      }
+      drawLamp(g, seam.rack.wearing("lamp") as LampId, grid.cw * 0.42, lamp.glow, p)
       g.restore()
     })
+    if (shell.name === "play" && hands.shown && usingKeys()) gridMarks({ ink: p.ink, edge: p.ground }).cursor(g, grid, hands.cursor)
     sparks.draw(g)
   }
 
   function press(i: number): void {
-    if (!round || round.over || i < 0 || shell.sheetOpen) return
+    if (!round) return
     const lamp = lamps[i] as (typeof lamps)[number]
     lamp.squash.hit(0.25)
     if (!round.press(i)) {
@@ -94,7 +100,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     sound.hit(round.score)
-    const { x, y, r } = at(i)
+    const { x, y } = centerOf(grid, i)
+    const r = grid.cw
     for (let k = sparks.many(10, 3); k > 0; k--) sparks.add("spark", x, y, (Math.random() - 0.5) * r * 4, -Math.random() * r * 3, 0.5, r * 0.04)
     refreshHud()
     if (round.over) finish()
@@ -105,8 +112,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const resize = () => {
     const { w, h: hh, inset } = shell.size(governor.scale(window.devicePixelRatio))
     const rooms = (shell.name === "home" ? titleRooms : playRooms)(w, hh, inset)
-    const side = Math.min(rooms.area.w, rooms.area.h, 560)
-    grid = { x: rooms.area.x + (rooms.area.w - side) / 2, y: rooms.area.y + (rooms.area.h - side) / 2, w: side, h: side }
+    grid = fitGrid({ cols: 3, rows: LAMPS / 3, area: rooms.area, frame: 0, most: 186 })
     shell.place(rooms)
     fitWordmark(shell.el)
     draw()
@@ -293,24 +299,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   // ─── Hands ─────────────────────────────────────────────────────────────────
 
   listen(arcade, shell.canvas, (act) => {
-    if (act.kind !== "press") return
-    if (shell.name === "home") playNext()
-    else if (shell.name === "play") press(lampAt(act.x, act.y))
+    if (shell.name === "play") hands.hand(act)
+    else if (shell.name === "home" && act.kind === "press") playNext()
   })
-  const MOVE: Readonly<Record<Way, readonly [number, number]>> = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }
   shell.keys({
     playing: () => shell.name === "play",
-    play: ({ key }) => {
-      const what = meaning(key)
-      if (what === null || what === "back") return false
-      if (what === "go") press(focus)
-      else {
-        const [dx, dy] = MOVE[what]
-        focus = ((Math.floor(focus / 3) + dy + 3) % 3) * 3 + (((focus % 3) + dx + 3) % 3)
-        sound.step()
-      }
-      return true
-    },
+    play: (event) => hands.key(event),
     back: () => {
       if (shell.name === "play") openMenu()
       else if (shell.covered) showHome()
@@ -348,7 +342,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** For tools/layout.ts: what is drawn to be touched, and ways to far places. */
   const test = {
     relayout: resize,
-    touch: (): readonly Touchable[] | null => (shell.name === "play" ? lamps.map((_, i) => ({ name: "a lamp", x: at(i).x - at(i).r / 2, y: at(i).y - at(i).r / 2, w: at(i).r, h: at(i).r })) : null),
+    touch: (): readonly Touchable[] | null => (shell.name === "play" ? gridTouch(grid, "a lamp") : null),
     win: () => {
       while (round && !round.over) round.press(round.lit)
       finish()
