@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "id": "puttpond",
+  "version": "0.1.0",
+  "title": "Puttpond",
+  "pitch": {
+    "child": "Pull back, let go, and roll your acorn into the cup. The snail is watching.",
+    "adult": "Gentle mini golf: aim, choose how hard, use the banks. Short rounds of three holes, and nothing to lose."
+  },
+  "play": "levels",
+  "categories": [
+    "action"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 100,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "acorn-hazel": {
+      "price": 60
+    },
+    "acorn-berry": {
+      "price": 60
+    },
+    "acorn-pebble": {
+      "price": 60
+    },
+    "acorn-bee": {
+      "price": 90
+    },
+    "acorn-pea": {
+      "price": 90
+    },
+    "acorn-beetle": {
+      "price": 120
+    },
+    "acorn-button": {
+      "price": 120
+    },
+    "acorn-moon": {
+      "price": 150
+    },
+    "acorn-chestnut": {
+      "price": 150
+    },
+    "acorn-planet": {
+      "price": 180
+    },
+    "acorn-sun": {
+      "price": 180
+    },
+    "shell-mint": {
+      "price": 60
+    },
+    "shell-stripe": {
+      "price": 90
+    },
+    "shell-teapot": {
+      "price": 120
+    },
+    "shell-cone": {
+      "price": 120
+    },
+    "shell-cake": {
+      "price": 150
+    },
+    "shell-house": {
+      "price": 180
+    },
+    "shell-star": {
+      "price": 180
+    }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "hole": {
+        "type": "integer",
+        "min": 0,
+        "max": 9999
+      },
+      "blooms": {
+        "type": "integer",
+        "min": 0,
+        "max": 9
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.svg"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}
