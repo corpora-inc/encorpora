@@ -33,10 +33,11 @@ const WILD_SECONDS = 32
 
 const runs = new Map<string, Drive | null>()
 function run(child: Child, level: LevelRef, attempt: number): Drive | null {
-  const key = `${child}:${level.index}:${attempt % 3}`
+  // A try that went back to the start makes the next one a little more careful.
+  const key = `${child}:${level.index}:${attempt % 6}`
   if (!runs.has(key)) {
     const how = CHILDREN[child]
-    runs.set(key, drive(trackOf(level), scout, { flips: how.flips, error: how.error, skip: how.skip, seed: level.index * 31 + (attempt % 3) + 1 }))
+    runs.set(key, drive(trackOf(level), scout, { flips: how.flips, error: how.error, skip: attempt % 2 === 0 ? how.skip : Math.max(how.skip, 0.5), seed: level.index * 31 + (attempt % 6) + 1 }))
   }
   return runs.get(key) ?? null
 }

@@ -9,9 +9,9 @@
       "stars": [18, 25],
       "track": [
         ["flat", 4], ["down", 24, 6], ["flat", 4], ["kicker", 8, 2.5, 30], ["gap", 22, -6, -24], ["down", 56, 8],
-        ["flat", 10], ["hill", 30, 5], ["flat", 8], ["down", 12, 3], ["kicker", 8, 3, 34], ["gap", 22, -10, -30],
-        ["down", 66, 12], ["flat", 10], ["bumps", 30, 0.7, 3], ["flat", 8], ["up", 16, 4], ["kicker", 8, 3, 36],
-        ["gap", 30, -16, -34], ["down", 56, 13], ["flat", 22], ["finish"]
+        ["flat", 10], ["hill", 30, 5], ["checkpoint"], ["flat", 8], ["down", 12, 3], ["kicker", 8, 3, 34],
+        ["gap", 22, -10, -30], ["down", 66, 12], ["flat", 10], ["bumps", 30, 0.7, 3], ["checkpoint"], ["flat", 8],
+        ["up", 16, 4], ["kicker", 8, 3, 36], ["gap", 30, -16, -34], ["down", 56, 13], ["flat", 22], ["finish"]
       ]
     },
     {
