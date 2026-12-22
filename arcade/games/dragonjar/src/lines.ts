@@ -24,7 +24,7 @@ export const LINES = {
   /** Grace: play time is nearly over. */
   keep: ["Your jar will keep", "The jar stays yours", "It'll be here", "Safe on the shelf", "Kept for you", "The jar will wait"],
   nest: ["The nest's egg!", "The egg is here!", "Someone's inside!", "It's warm enough!", "Shh, it's moving!", "An egg from the nest!"],
-  back: ["Welcome back!", "Just as you left it!", "Here we are again!", "They missed you!", "Where were we?", "Still snug!", "All here!", "Your jar!"],
+  back: ["Welcome back!", "Just as you left it!", "Here we are again!", "Everyone's here!", "Where were we?", "Still snug!", "All here!", "Your jar!"],
 } as const
 
 export type Moment = keyof typeof LINES

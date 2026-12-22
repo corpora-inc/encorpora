@@ -37,7 +37,7 @@ export type SceneHooks = {
 export type Mate = { readonly look: DragonLook; readonly age: 0 | 1 | 2 | 3 }
 
 /** Its height on the rim, in jar units, by age. */
-const MATE_SIZE = [1.9, 2.25, 2.6, 2.9] as const
+const MATE_SIZE = [1.7, 2, 2.25, 2.45] as const
 /** How long its trick's flight takes. */
 const FLIGHT = 1.05
 
@@ -86,6 +86,8 @@ export class Scene {
   /** Where the title's dragon is. */
   private readonly titleDragon = { x: 0, y: 0, face: 1 }
   private hopIn = 1.5
+  /** A short screen: the title's words leave the dragon less room. */
+  titleSmall = false
 
   constructor(game: Game, look: Look, sound: Sound, hooks: SceneHooks, calm: () => boolean) {
     this.game = game
@@ -160,7 +162,7 @@ export class Scene {
   private matePose(): { x: number; y: number; face: number; flap: number } {
     const jar = this.game.jar
     const half = jar.width / 2
-    const px = half + this.mateAt * (half - 0.75)
+    const px = half + this.mateAt * (half - 1.7)
     // Crossing from post to post it flies a low arc over the mouth.
     const between = 1 - Math.min(1, Math.abs(this.mateAt))
     const calm = this.calm()
@@ -194,7 +196,7 @@ export class Scene {
     const x = jar.width * (0.5 + 0.13 * Math.sin(t * 0.55))
     if (Math.abs(Math.cos(t * 0.55)) > 0.25) at.face = Math.cos(t * 0.55) >= 0 ? 1 : -1
     at.x = x
-    at.y = jar.depth * 0.36 + Math.sin(t * 1.4) * 0.35
+    at.y = jar.depth * (this.titleSmall ? 0.31 : 0.4) + Math.sin(t * 1.4) * 0.35
     if (this.calm()) return
     if (t % 7 > 5.9 && t % 7 < 6.6) this.breath(at.x + at.face * 1.4, at.y - 0.7, dragonOf(jar.id), at.face)
     this.hopIn -= dt
@@ -212,7 +214,7 @@ export class Scene {
     const jar = this.game.jar
     const at = this.titleDragon
     const look = dragonOf(jar.id)
-    const size = jar.width * 0.44
+    const size = jar.width * (this.titleSmall ? 0.34 : 0.4)
     const roar = this.time % 7 > 5.8 && this.time % 7 < 6.7 && !this.calm()
     g.save()
     const glow = g.createRadialGradient(at.x, at.y, size * 0.1, at.x, at.y, size * 1.1)

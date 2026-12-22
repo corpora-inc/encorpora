@@ -909,6 +909,9 @@ button:disabled {
 }
 
 /* A dragon at home. */
+.roost-card {
+  flex: 0 1 auto;
+}
 .roost-art {
   flex: none;
 }
@@ -1037,6 +1040,15 @@ button.page.along {
   font-weight: 800;
   font-size: 11px;
   color: var(--gold);
+}
+@media (max-width: 380px) {
+  .book-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .page {
+    padding: 5px 2px;
+  }
 }
 @media (max-height: 460px) {
   .book-grid {

@@ -192,6 +192,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const row = screen === "home" && hh > 460 ? (w <= 380 ? 96 : 60) : 0
     layout = layoutFor(w, hh, { ...safe, bottom: safe.bottom + row }, shownJar())
     hud.place(layout)
+    if (attract) attract.titleSmall = hh > 460 && hh < 640
     still = null
     draw()
   }
