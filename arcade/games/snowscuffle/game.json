@@ -1,0 +1,125 @@
+{
+  "schema": 1,
+  "id": "snowscuffle",
+  "version": "0.1.0",
+  "title": "Snowscuffle",
+  "pitch": {
+    "child": "A snowball fight! Pull back, let go, and duck behind your wall.",
+    "adult": "Aim an arc, watch for the wind-up, duck in time. A friendly snowball fight in twelve winter yards, with a fort that grows between rounds."
+  },
+  "play": "rounds",
+  "categories": [
+    "action"
+  ],
+  "bands": [
+    "k-2",
+    "3-5"
+  ],
+  "math": false,
+  "contentNotes": [],
+  "roundSeconds": 60,
+  "inputs": {
+    "touch": true,
+    "mouse": true,
+    "keyboard": true
+  },
+  "saves": true,
+  "multiplayer": "none",
+  "stage": "internal",
+  "orientation": "any",
+  "problems": [
+    "chest"
+  ],
+  "skus": {
+    "shape-cat": {
+      "price": 80
+    },
+    "shape-puffin": {
+      "price": 100
+    },
+    "shape-turtle": {
+      "price": 120
+    },
+    "shape-whale": {
+      "price": 140
+    },
+    "shape-dragon": {
+      "price": 160
+    },
+    "hat-bobble": {
+      "price": 180
+    },
+    "hat-holly": {
+      "price": 200
+    },
+    "hat-bucket": {
+      "price": 80
+    },
+    "hat-antlers": {
+      "price": 100
+    },
+    "hat-kettle": {
+      "price": 120
+    },
+    "hat-top": {
+      "price": 140
+    },
+    "hat-crown": {
+      "price": 160
+    },
+    "ball-glitter": {
+      "price": 180
+    },
+    "ball-berry": {
+      "price": 200
+    },
+    "ball-feather": {
+      "price": 80
+    },
+    "ball-comet": {
+      "price": 100
+    }
+  },
+  "awards": {},
+  "events": {
+    "round-over": {
+      "yard": {
+        "type": "integer",
+        "min": 1,
+        "max": 12
+      },
+      "result": {
+        "type": "enum",
+        "values": [
+          "won",
+          "lost",
+          "shared"
+        ]
+      }
+    },
+    "offer": {
+      "reason": {
+        "type": "enum",
+        "values": [
+          "chest"
+        ]
+      },
+      "outcome": {
+        "type": "enum",
+        "values": [
+          "correct",
+          "incorrect",
+          "declined"
+        ]
+      }
+    }
+  },
+  "media": {
+    "image": "media/card.svg"
+  },
+  "burn": "standard",
+  "stress": false,
+  "pilot": true,
+  "bar": true,
+  "music": true
+}
