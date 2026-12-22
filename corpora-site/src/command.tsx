@@ -250,6 +250,11 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           <p className="eyebrow">{prices.listYear} list prices</p>
           <h2>One list, for government and commercial buyers.</h2>
           <p>
+            The list covers learners, standard setup and module building. Work
+            particular to one contract, such as integration, authorization and
+            special installs, is quoted for that contract.
+          </p>
+          <p>
             Early access. First deliveries are planned for{" "}
             {prices.firstDeliveries}.
           </p>
