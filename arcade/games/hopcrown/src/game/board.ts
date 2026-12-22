@@ -917,7 +917,8 @@ export class BoardView {
       g.arc(x, y, cell * 0.36, 0, TAU)
       g.stroke()
     }
-    drawHand(g, x, y + press * -2, cell * 0.55 * (1 - press * 0.08))
+    // From below, so the frog's face and the pad stay in sight.
+    drawHand(g, x + cell * 0.1, y + cell * 0.2 - press * 2, cell * 0.42 * (1 - press * 0.08))
   }
 
   /** A flower for the kindest pads, on the title. */

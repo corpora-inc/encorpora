@@ -441,6 +441,11 @@ export function drawCrown(g: G, id: string, x: number, y: number, s: number): vo
         const a = -1.1 + i * 0.55
         const cx = Math.sin(a) * 0.86
         const cy = 0.32 - Math.cos(a) * 0.5
+        // A shade under the petals, so they show on a white card too.
+        for (let p = 0; p < 6; p++) {
+          const b = (p / 6) * Math.PI * 2
+          dot(cx + Math.cos(b) * 0.17, cy + Math.sin(b) * 0.17, 0.16, "#a9b8d6")
+        }
         for (let p = 0; p < 6; p++) {
           const b = (p / 6) * Math.PI * 2
           dot(cx + Math.cos(b) * 0.17, cy + Math.sin(b) * 0.17, 0.125, "#ffffff")

@@ -41,7 +41,35 @@ export type SaveData = {
   /** Games lost in a row to each rival, so it may ease a little. */
   ease: Record<string, number>
   resume: Resume | null
+  /** Other games left part way, the latest first. */
+  parked: Resume[]
 }
+
+/** How many games left part way are kept beside the latest. */
+export const PARKED = 6
+
+/** One place for each: a rival on a pond, and one river run. */
+export const resumeKey = (r: Resume): string => (r.mode === "up" ? "up" : `${r.kind}:${r.bot}`)
+
+/** Nothing is lost if this one is let go: no move was made. */
+const untouched = (r: Resume) => r.game.m.length === 0 && (r.mode === "match" || r.bend === 1)
+
+/** Keep this game as the latest; one of another rival, or the river, steps aside. */
+export function park(save: SaveData, r: Resume): void {
+  const key = resumeKey(r)
+  const old = save.resume && !untouched(save.resume) ? [save.resume] : []
+  save.parked = [...old, ...save.parked].filter((x) => resumeKey(x) !== key).slice(0, PARKED)
+  save.resume = r
+}
+
+/** This game is over: forget it, and the one left before it is the latest again. */
+export function unpark(save: SaveData, key: string): void {
+  save.parked = save.parked.filter((x) => resumeKey(x) !== key)
+  if (!save.resume || resumeKey(save.resume) === key) save.resume = save.parked.shift() ?? null
+}
+
+/** The game left part way there, if there is one. */
+export const leftAt = (save: SaveData, key: string): Resume | null => [save.resume, ...save.parked].find((r) => r !== null && resumeKey(r) === key && !untouched(r)) ?? null
 
 export const emptySave = (): SaveData => ({
   v: 1,
@@ -65,6 +93,7 @@ export const emptySave = (): SaveData => ({
   last: null,
   ease: {},
   resume: null,
+  parked: [],
 })
 
 /** How many puzzles the book holds. */
@@ -79,10 +108,22 @@ const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.tes
 const kindId = (v: unknown): KindId | null => KINDS.find((k) => k.id === v)?.id ?? null
 const botId = (v: unknown): BotId | null => BOTS.find((b) => b.id === v)?.id ?? null
 
+/** Games part way with one to a place, and none in the place of the latest. */
+function distinct(latest: Resume | null, list: readonly (Resume | null)[]): Resume[] {
+  const taken = new Set(latest ? [resumeKey(latest)] : [])
+  const out: Resume[] = []
+  for (const r of list) {
+    if (!r || taken.has(resumeKey(r))) continue
+    taken.add(resumeKey(r))
+    out.push(r)
+  }
+  return out.slice(0, PARKED)
+}
+
 function readResume(v: unknown): Resume | null {
   const r = record(v)
   const game = record(r?.["game"])
-  if (!r || !game) return null
+  if (!r || !game || !Array.isArray(game["m"])) return null
   if (r["mode"] === "match") {
     const kind = kindId(r["kind"])
     const bot = botId(r["bot"])
@@ -128,6 +169,7 @@ export function readSave(data: unknown): SaveData {
   if (kind && bot) save.last = { kind, bot }
   for (const [key, value] of Object.entries(record(d["ease"]) ?? {})) if (botId(key)) save.ease[key] = int(value, 9)
   save.resume = readResume(d["resume"])
+  if (Array.isArray(d["parked"])) save.parked = distinct(save.resume, d["parked"].map(readResume))
   return save
 }
 
@@ -151,6 +193,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.seen = mine.seen | theirs.seen
   out.last = mine.last ?? theirs.last
   out.resume = mine.resume ?? theirs.resume
+  out.parked = distinct(out.resume, [...mine.parked, theirs.resume, ...theirs.parked])
   return out
 }
 

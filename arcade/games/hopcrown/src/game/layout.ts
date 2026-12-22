@@ -55,8 +55,8 @@ export function computeLayout(width: number, height: number, inset: Insets, size
     const bw = cell * size
     const bh = cell * size
     const spare = H - cell * (size + OVER + UNDER)
-    const rivalH = Math.round(Math.max(least.rival, Math.min(spare * 0.56, 250)))
-    const mineH = Math.round(Math.max(least.mine, Math.min(spare - rivalH, 210)))
+    const rivalH = Math.round(Math.max(least.rival, Math.min(spare * 0.5, 230)))
+    const mineH = Math.round(Math.max(least.mine, Math.min(spare - rivalH, 44 + BUTTON + 58)))
     const slack = Math.max(0, spare - rivalH - mineH)
     const rival: Rect = { x: left, y: top, w: W, h: rivalH }
     const mine: Rect = { x: left, y: bottom - mineH, w: W, h: mineH }
@@ -65,7 +65,10 @@ export function computeLayout(width: number, height: number, inset: Insets, size
     const r = Math.min((rivalH - 6) / 2, W * 0.2, 104)
     const captain = { x: left + r + 4, y: rival.y + rivalH - r - 2, r }
     const bx = captain.x + r + 10
-    const bubble: Rect = { x: bx, y: top + 2, w: right - bx, h: rivalH - trayH - 8 }
+    // Beside its mouth, no taller than its two lines need.
+    const room = rivalH - trayH - 8
+    const said = Math.min(room, 112)
+    const bubble: Rect = { x: bx, y: top + 2 + (room - said) * 0.8, w: right - bx, h: said }
     const rivalTray: Rect = { x: bx, y: rival.y + rivalH - trayH, w: right - bx, h: trayH }
     const mineTray: Rect = { x: left, y: mine.y + 2, w: W, h: Math.max(26, Math.min(44, mineH - BUTTON - 10)) }
     const buttons: Rect = { x: left, y: bottom - Math.min(BUTTON + 4, mineH * 0.62), w: W, h: Math.min(BUTTON + 4, mineH * 0.62) }

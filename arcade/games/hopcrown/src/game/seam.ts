@@ -21,7 +21,7 @@ import { botRank } from "../core/bots.ts"
 import { type FeatId, featsOfMatch, featsOfSave } from "../core/feats.ts"
 import type { Kind } from "../core/kinds.ts"
 import type { Match } from "../core/match.ts"
-import { adopt, emptySave, flowerKey, flowersOf, mergeSaves, readSave, recordDaily, type Resume, type SaveData } from "../save.ts"
+import { adopt, emptySave, flowerKey, flowersOf, mergeSaves, park, readSave, recordDaily, type Resume, type SaveData, unpark } from "../save.ts"
 import { findItem, freeItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -179,8 +179,14 @@ export class Seam {
 
   // ─── A game in progress ────────────────────────────────────────────────────
 
-  keepResume(resume: Resume | null): void {
-    this.save.resume = resume
+  keepResume(resume: Resume): void {
+    park(this.save, resume)
+    void this.store()
+  }
+
+  /** A game that is over, or that no longer fits the rules. */
+  dropResume(key: string): void {
+    unpark(this.save, key)
     void this.store()
   }
 
@@ -233,7 +239,7 @@ export class Seam {
       const had = flowersOf(this.save, kind.id, bot.id)
       const newBits = bits & ~had
       this.save.games += 1
-      this.save.resume = null
+      unpark(this.save, flowerKey(kind.id, bot.id))
       if (bits) this.save.fl[flowerKey(kind.id, bot.id)] = had | bits
       if (won) {
         this.save.wins += 1
@@ -256,7 +262,7 @@ export class Seam {
     const passed = match.over?.winner !== -1
     const out = this.haul(() => {
       this.save.games += 1
-      this.save.resume = null
+      unpark(this.save, "up")
       if (match.over?.winner === 1) this.save.wins += 1
       if (passed) this.save.up.best = Math.max(this.save.up.best, n)
       return { bits: 0, newBits: 0, feats: featsOfMatch(match, null, bot) }
@@ -272,7 +278,7 @@ export class Seam {
   /** An upstream run is over, after `passed` bends. */
   finishRun(passed: number): void {
     this.save.up.runs += 1
-    this.save.resume = null
+    unpark(this.save, "up")
     void this.store()
     if (!this.arcade.over) this.arcade.report("upstream", { bends: Math.min(9999, passed) })
   }

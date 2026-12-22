@@ -274,7 +274,7 @@ button:disabled {
 }
 .who {
   font-weight: 900;
-  font-size: 15px;
+  font-size: 17px;
 }
 .chip {
   font-weight: 700;
@@ -297,7 +297,7 @@ button:disabled {
   display: flex;
   align-items: center;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 18px;
   line-height: 1.2;
   text-wrap: balance;
 }
@@ -337,6 +337,9 @@ button:disabled {
   background: var(--go);
   color: var(--go-ink);
   transition: opacity 200ms;
+}
+.offer.off {
+  visibility: hidden;
 }
 .shake-btn.off {
   visibility: hidden;
@@ -641,6 +644,7 @@ button:disabled {
   grid-template-rows: repeat(4, minmax(0, 1fr));
 }
 .rival {
+  position: relative;
   min-width: 0;
   min-height: 0;
   overflow: hidden;
@@ -742,6 +746,19 @@ button:disabled {
 .wide:not(.short) .rivals .tabs {
   width: min(100%, 620px);
   margin: 0 auto;
+}
+
+.left {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--go);
+  color: var(--go-ink);
 }
 
 /* Puzzles, feats */
@@ -1042,14 +1059,100 @@ button:disabled {
   --s: min(13vw, 17vh);
 }
 
+/* A tall phone: the picture over its words, and as large as the card allows. */
+@media (orientation: portrait) and (min-height: 700px) and (max-width: 599px) {
+  :is(.rival, .puzzle, .feat) {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 5px;
+  }
+  .rival-text {
+    flex: none;
+    align-items: center;
+  }
+  .rival .portrait {
+    --s: min(29vw, 12vh);
+  }
+  .rival .flowers .ic {
+    --s: 22px;
+  }
+  .puzzle .thumb {
+    --s: min(37vw, calc((100vh - var(--top) - var(--bottom) - 110px) / 4 - 48px));
+  }
+  .puzzle-foot {
+    flex-direction: row;
+    gap: 8px;
+  }
+  .feats-grid .medal {
+    width: 66px;
+    height: 66px;
+  }
+  .feats-grid .medal .ic {
+    --s: 38px;
+  }
+  .feat-text {
+    align-items: center;
+  }
+  .feat-name {
+    font-size: 16px;
+  }
+  .feat-how {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) and (min-height: 700px) {
+  .look-hero {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+  .look-words {
+    flex: none;
+    align-items: center;
+    max-width: 420px;
+    min-height: 92px;
+  }
+  .look-art {
+    --s: min(50vw, 25vh);
+  }
+  .look-name {
+    font-size: 25px;
+  }
+  .look-fact,
+  .earn-text {
+    font-size: 16px;
+  }
+  .meter {
+    margin-inline: auto;
+  }
+  .looks-grid {
+    flex: none;
+    grid-auto-rows: clamp(84px, 12.4vh, 170px);
+  }
+  .look-pic {
+    --s: min(19vw, 10.5vh);
+  }
+}
+
 /* ─── Cards ─────────────────────────────────────────────────────────────── */
 
 :is(.result, .moment, .end).screen {
   align-items: center;
   justify-content: center;
-  background: rgba(8, 40, 50, 0.42);
+  background: rgba(8, 40, 50, 0.16);
   animation: fade 160ms ease-out;
   pointer-events: auto;
+}
+/* The card stands under the pond, or beside it: the last move stays in sight. */
+:is(.result, .moment).screen {
+  justify-content: flex-end;
+}
+.wide :is(.result, .moment).screen {
+  justify-content: center;
+  align-items: flex-end;
+  padding-right: calc(var(--right) + max(var(--pad), 2.5vw));
 }
 .end.screen {
   background: rgba(8, 40, 50, 0.6);

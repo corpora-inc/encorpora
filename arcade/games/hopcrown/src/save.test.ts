@@ -1,7 +1,9 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { dayBefore, emptySave, flowers, mergeSaves, readSave, recordDaily } from "./save.ts"
+import { BOTS, type BotId } from "./core/bots.ts"
+import type { MatchData } from "./core/match.ts"
+import { dayBefore, emptySave, flowers, leftAt, mergeSaves, PARKED, park, readSave, recordDaily, type Resume, resumeKey, unpark } from "./save.ts"
 
 test("anything unreadable is dropped, never thrown on", () => {
   for (const bad of [null, 1, "x", [], { fl: 3, puz: "a", daily: [], up: null, resume: { mode: "match", kind: "nope", game: {} } }]) assert.deepEqual(readSave(bad), emptySave())
@@ -54,4 +56,44 @@ test("days in a row, over a month's end", () => {
   assert.equal(s.daily.streak, 2)
   recordDaily(s, "2027-03-04")
   assert.deepEqual(s.daily, { date: "2027-03-04", streak: 1, days: 3 })
+})
+
+const left = (bot: BotId, moves = 2): Resume => ({ mode: "match", kind: "classic", bot, game: { f: 1, m: Array.from({ length: moves }, () => [21, 17]), h: 0, t: 0 } as unknown as MatchData })
+const river = (bend: number): Resume => ({ mode: "up", seed: 5, bend, revived: false, game: { f: 1, m: [], h: 0, t: 0 } as unknown as MatchData })
+
+test("a game left part way is never lost by starting another", () => {
+  const s = emptySave()
+  park(s, left("dabble"))
+  park(s, river(4))
+  park(s, left("dozer"))
+  assert.equal(s.resume && resumeKey(s.resume), "classic:dozer")
+  assert.deepEqual(s.parked.map(resumeKey), ["up", "classic:dabble"])
+  // The next move of one already kept does not double it.
+  park(s, left("dozer", 4))
+  assert.equal(s.parked.length, 2)
+  // Back to the first, then it ends: the one before it is the latest again.
+  park(s, left("dabble", 4))
+  unpark(s, "classic:dabble")
+  assert.equal(s.resume && resumeKey(s.resume), "classic:dozer")
+  assert.equal(leftAt(s, "up")?.mode, "up")
+  assert.deepEqual(readSave(JSON.parse(JSON.stringify(s))), s)
+})
+
+test("a game with no move made does not stand in line, and the line is short", () => {
+  const s = emptySave()
+  park(s, left("dabble", 0))
+  park(s, left("dozer"))
+  assert.equal(s.parked.length, 0)
+  for (const b of BOTS) park(s, left(b.id))
+  assert.equal(s.parked.length, PARKED)
+})
+
+test("two devices keep both their unfinished games", () => {
+  const a = emptySave()
+  const b = emptySave()
+  park(a, left("dabble"))
+  park(b, left("dozer"))
+  park(b, river(3))
+  const m = mergeSaves(a, b)
+  assert.deepEqual([m.resume, ...m.parked].map((r) => r && resumeKey(r)), ["classic:dabble", "up", "classic:dozer"])
 })
