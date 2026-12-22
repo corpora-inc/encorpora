@@ -17,7 +17,7 @@ export const TRICK_TEXT: Readonly<Record<TrickKind, string>> = {
 }
 
 /** Runs together before each age. */
-export const AGES = [0, 4, 12, 28] as const
+export const AGES = [0, 4, 9, 20] as const
 export const AGE_NAMES = ["Hatchling", "Fledgling", "Grown", "Crowned"] as const
 export type Age = 0 | 1 | 2 | 3
 

@@ -78,7 +78,7 @@ A trick that would do nothing stays in its place and its button shakes its
 head. The first dragon hatched comes along by itself; a tap on a dragon's page
 in the Book visits it, and there the child chooses who comes. Every run of 20
 drops or more together makes it grow: a Hatchling, a Fledgling after 4, Grown
-after 12, Crowned after 28. Growing changes how it looks, never its trick. No
+after 9, Crowned after 20. Growing changes how it looks, never its trick. No
 dragon comes to today's jar, and a run with the nest's egg starts with no trick:
 the egg waits for a rainbow. The title shows a dragon at home in its jar.
 
