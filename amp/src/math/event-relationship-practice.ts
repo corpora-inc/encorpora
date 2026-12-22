@@ -94,10 +94,14 @@ const list = (v: number[]) =>
 export const eventRelationship = chainFamily({
   template: eventRelationshipTemplate,
   axes: {
-    task: defineAxis("task", ["name", "equation", "value", "possible"] as const, {
-      legacy: "name",
-      weights: [4, 3, 3, 1],
-    }),
+    task: defineAxis(
+      "task",
+      ["name", "equation", "value", "possible"] as const,
+      {
+        legacy: "name",
+        weights: [4, 3, 3, 1],
+      },
+    ),
     relation: defineAxis("relation", [
       "independent",
       "exclusive",
@@ -132,8 +136,20 @@ export const eventRelationship = chainFamily({
               ? "independent"
               : "none";
       // Two events with the same outcomes are not one inside the other.
-      if (found !== relation || x === y && z === x) continue;
-      return { task: axes.task, relation, n, A, B, a, b, ab, p, q, story: r(0, 2) };
+      if (found !== relation || (x === y && z === x)) continue;
+      return {
+        task: axes.task,
+        relation,
+        n,
+        A,
+        B,
+        a,
+        b,
+        ab,
+        p,
+        q,
+        story: r(0, 2),
+      };
     }
     throw new Error("Need three retries");
   },
