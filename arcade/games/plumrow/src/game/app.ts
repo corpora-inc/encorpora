@@ -1336,14 +1336,12 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (answer.outcome !== "correct") {
       m.revived = true
       ending = { ...ending, answer }
-    }
+    } else seam.carryOn(m)
     showMoment(answer, () => {
       if (answer.outcome !== "correct") {
         backToCard()
         return
       }
-      seam.takeBackLoss(m.start.who)
-      m.secondChance()
       goOn(m, "second")
     })
   }

@@ -11,6 +11,7 @@ import { type Facts, JARS } from "../core/jars.ts"
 import { PACK } from "../core/puzzles.ts"
 import { emptySave, readSave, type SaveData, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { GIFT_ORDER, SKUS } from "../wardrobe.ts"
+import { Match } from "./match.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
 
 type Call = { method: string; input: unknown }
@@ -602,4 +603,23 @@ test("a first harvest run left in its first game is still that run on the next v
   await back.seam.settled()
   const third = await nextVisit(lastStored(back.of))
   assert.deepEqual(third.seam.save.run, { at: 1, seed: 77, best: 1, runs: 0 })
+})
+
+test("a second chance won by a problem is kept at once: time running out on its card does not lose it", async () => {
+  for (const mode of ["game", "run"] as const) {
+    const { seam, of } = await ready()
+    if (mode === "run") seam.startRun(5)
+    const m = new Match({ mode, who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
+    assert.equal(m.over, true)
+    seam.finishGame(lost(), mode)
+    seam.carryOn(m)
+    assert.equal(m.over, false, "so the end of time keeps the game, and does not end the run")
+    seam.timeUp()
+    await seam.settled()
+    const back = await nextVisit(lastStored(of))
+    assert.deepEqual(back.seam.save.resume?.moves, [...m.pos.moves])
+    assert.equal(back.seam.save.resume?.revived, true)
+    assert.equal(back.seam.save.animals.nodkin.l, 0)
+    assert.equal(back.seam.save.run.seed, mode === "run" ? 5 : 0)
+  }
 })

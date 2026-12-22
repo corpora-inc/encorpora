@@ -22,6 +22,7 @@ import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
 import { PACK, type PuzzleKind } from "../core/puzzles.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
+import type { Match } from "./match.ts"
 import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -312,6 +313,13 @@ export class Seam {
     this.visit.games = Math.max(0, this.visit.games - 1)
     this.sinceBasket = Math.max(0, this.sinceBasket - 1)
     void this.store()
+  }
+
+  /** A second chance won: the loss is taken back, the last turns come out, and the game is kept, all before anything is shown. */
+  carryOn(match: Pick<Match, "start" | "secondChance" | "resume">): void {
+    this.takeBackLoss(match.start.who)
+    match.secondChance()
+    this.keepResume(match.resume())
   }
 
   /** Begin a new harvest run. */
