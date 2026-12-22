@@ -12,7 +12,10 @@ import type { VisitStart } from "../../../learning/visit-start";
 import { areaIds, type AreaId } from "../../../curriculum/areas";
 import { request } from "../../lib/api";
 import { AppError } from "../../lib/AppError";
-import { clientResponseCapabilities } from "../../lib/batch-capability-fallback";
+import {
+  clientResponseCapabilities,
+  withFieldFallback,
+} from "../../lib/batch-capability-fallback";
 import { withProblemHints, type HintedProblem } from "../../lib/problem-hints";
 import { withMoneyArt } from "../../scene/money-art";
 import { frontierSchema } from "../pathways/model";
@@ -181,14 +184,20 @@ export type VisitResultData = z.infer<typeof resultSchema>;
 /** The visit's level by area and what comes next: the problem this browser
  * already holds for it, else one planned now that it can draw. */
 export function visitResult(visit: HeldVisit) {
-  return request("/visit/result", resultSchema, {
-    body: {
-      ...sentVisit(visit),
-      ...(visit.next ? { next: visit.next } : {}),
-      responseCapabilities: [...clientResponseCapabilities],
-      figureCapabilities: [...figureCapabilities],
-    },
-  });
+  const send = (added: object) =>
+    request("/visit/result", resultSchema, {
+      body: { ...sentVisit(visit), ...added },
+    });
+  return withFieldFallback(
+    () =>
+      send({
+        ...(visit.next ? { next: visit.next } : {}),
+        responseCapabilities: [...clientResponseCapabilities],
+        figureCapabilities: [...figureCapabilities],
+      }),
+    [],
+    () => send({}),
+  );
 }
 
 /** Why a visit can't go on here, if that is what failed: no visits on this

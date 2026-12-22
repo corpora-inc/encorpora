@@ -8,6 +8,7 @@ import { selectLearner } from "../../learner-store";
 import { track } from "../../lib/analytics";
 import { request } from "../../lib/api";
 import { AppError } from "../../lib/AppError";
+import { withFieldFallback } from "../../lib/batch-capability-fallback";
 import {
   invalidateAccount,
   meOptions,
@@ -92,22 +93,31 @@ export function KeepVisit() {
               birthYear: Number(childYear),
               ...(name.trim() ? { name: name.trim() } : {}),
             };
-      const result = await request("/start/keep", kept, {
-        token: session.token,
-        body: {
-          who: answer,
-          visit: {
-            start: visit.start,
-            nonce: visit.nonce,
-            entries: visit.entries.map(({ problem, record, mac }) => ({
-              problem,
-              record,
-              mac,
-            })),
-            ...(visit.next ? { next: visit.next } : {}),
+      const send = (added: { next?: string }) =>
+        request("/start/keep", kept, {
+          token: session.token,
+          body: {
+            who: answer,
+            visit: {
+              start: visit.start,
+              nonce: visit.nonce,
+              entries: visit.entries.map(({ problem, record, mac }) => ({
+                problem,
+                record,
+                mac,
+              })),
+              ...added,
+            },
           },
-        },
-      });
+        });
+      const { next } = visit;
+      const result = next
+        ? await withFieldFallback(
+            () => send({ next }),
+            ["visit"],
+            () => send({}),
+          )
+        : await send({});
       selectLearner(result.learnerId);
       // Practice opens on the problem the result named.
       if (result.next) rememberOpenProblem(result.learnerId, result.next);
