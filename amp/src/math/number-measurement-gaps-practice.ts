@@ -55,7 +55,7 @@ export const numberMeasurementGapTemplates: readonly TemplateMetadata[] = [
     title: "Decide which expressions are equivalent",
     skillId: "expression-properties",
     gradeBand: "6–8",
-    difficultyOffset: 0.3,
+    difficultyOffset: 1,
     requiredResponseCapability: "single-choice-v1",
     description:
       "Find the expression that is not equivalent, test equivalence by substitution, combine like terms after distributing, and factor a common number out of a linear expression.",

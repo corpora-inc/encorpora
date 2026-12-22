@@ -435,12 +435,12 @@ const legacyMethods: Record<string, ProblemMethod> = {
     noLink: ["changes"],
     intuition:
       "A pattern is a list of numbers that changes the same way each time. In a skip-counting pattern, you add the same number each time, called the step. Counting by 5s gives 5, 10, 15, 20.",
-    goal: "Given a counting pattern, find the next number.",
+    goal: "Given a counting pattern, find the next number or the one missing.",
     method: [
       "Find the step: how much you add to get from one number to the next. From 5 to 10, the step is 5.",
-      "Add the same step to the last number.",
+      "Add the same step to the number before the box.",
     ],
-    watch: "Add the step to the last number shown, not to the first.",
+    watch: "Add the step to the number just before the box, not to the first.",
   },
   "add-several-two-digit": {
     goal: "Given several two-digit numbers, find their total.",
@@ -487,7 +487,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
   "pairing-leftover": {
     intuition:
       "Give each counter a partner. Each pair uses two counters. When you finish, either every counter has a partner or one counter is left on its own.",
-    goal: "Given a number of counters, find how many are left without a partner.",
+    goal: "Given a number of counters, find how many are left without a partner, or tell whether the number is odd or even.",
     method: [
       "Each pair uses 2 counters, so pair them off two at a time.",
       "An even number leaves 0 unpaired; an odd number leaves 1.",
@@ -870,13 +870,14 @@ const legacyMethods: Record<string, ProblemMethod> = {
     watch: "Read values from the scale; a grid line may stand for more than 1.",
   },
   "bar-chart-difference": {
-    goal: "Given a bar chart, find how many more one category has than another.",
+    goal: "Given a bar chart, find how many more, or how many fewer, one category has than another.",
     method: [
       "Read the two named bars against the scale.",
       "Subtract the smaller value from the larger.",
       "Ignore any bar the question does not name.",
     ],
-    watch: '"How many more" asks for a difference, not a total.',
+    watch:
+      '"How many more" and "how many fewer" ask for a difference, not a total.',
   },
   "mean-data": {
     goal: "Find the mean of a list of numbers: the size each would be if the total were shared out equally.",
@@ -1043,7 +1044,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
   "improper-whole-part": {
     intuition:
       "The bottom number of a fraction tells how many equal pieces make a whole. Gather the pieces into complete wholes and count those wholes. A few leftover pieces do not make another whole.",
-    goal: "Given an improper fraction, find how many complete wholes it contains.",
+    goal: "Given an improper fraction, or a picture of one, find how many complete wholes it contains and what is left over.",
     method: [
       "The denominator says how many pieces make one whole.",
       "Group the pieces into wholes: divide the numerator by the denominator.",
@@ -1103,13 +1104,13 @@ const legacyMethods: Record<string, ProblemMethod> = {
   "fraction-distance-gap": {
     intuition:
       "The distance between two points is the length of the gap between them. Express their positions in steps of the same size, then find how many steps lie between the smaller position and the larger one.",
-    goal: "Given two points on a fraction number line, find the distance between them.",
+    goal: "Given two points at fractions with different denominators, find the distance between them.",
     method: [
-      "Write both positions with the same denominator.",
+      "Write both positions with the same denominator, so both count steps of one size.",
       "Subtract the smaller from the larger.",
     ],
     watch:
-      "Count the steps between the points, not from 0 to each point added together.",
+      "Subtract the positions. Adding them gives a distance neither point shows, and subtracting the bottom numbers mixes two sizes of step.",
   },
   "whole-times-fraction": {
     intuition:
@@ -1372,15 +1373,15 @@ const legacyMethods: Record<string, ProblemMethod> = {
   "substitute-linear-expression": {
     goal: "Find the value of an expression when $x$ is a given number.",
     intuition:
-      "An expression, such as $-5x + 2$, is a math phrase that has a value. Here $-5x$ means $-5$ times $x$. To substitute means to replace $x$ with the given number. Put the number in parentheses, the curved brackets ( ), so its sign stays attached. Then do the arithmetic (the multiplying and adding), multiplying before adding.",
+      "An expression, such as $5x + 2$, is a math phrase that has a value. Here $5x$ means 5 times $x$. To substitute means to replace $x$ with the given number. Put the number in parentheses, the curved brackets ( ), so the 5 and the new number stay apart: $5(3)$ is 5 times 3, not 53. Then do the arithmetic (the multiplying and adding), multiplying before adding.",
     method: [
-      "Replace $x$ with the value, in parentheses and with its sign. $3x - 4$ at $x = -2$ becomes $3 \\times (-2) - 4$.",
+      "Replace $x$ with the value, in parentheses. $3x - 4$ at $x = 5$ becomes $3 \\times (5) - 4$.",
       "If the expression has a power, find that power before multiplying by a number in front of it or adding. $s^{3}$ means $s \\times s \\times s$.",
-      "Multiply first, because multiplication comes before addition and subtraction: $3 \\times (-2) = -6$.",
-      "Then add or subtract: $-6 - 4 = -10$.",
+      "Multiply first, because multiplication comes before addition and subtraction: $3 \\times 5 = 15$.",
+      "Then add or subtract: $15 - 4 = 11$.",
     ],
     watch:
-      "Keep the sign of the value. A positive number times a negative number is negative, so $3 \\times (-2)$ is $-6$, not 6.",
+      "Multiply before you subtract: $3 \\times 5 - 4$ is $15 - 4 = 11$, not 3 times $5 - 4$.",
   },
   "distributive-expression-choice": {
     goal: "Choose the expression that equals a number times a group in parentheses, for every value of $x$.",
@@ -1390,7 +1391,7 @@ const legacyMethods: Record<string, ProblemMethod> = {
       "An expression is a math phrase made of numbers, letters and operations, such as $x + 2$. A number written right before parentheses, the curved brackets ( ), multiplies everything inside them. So $3(x + 2)$ means 3 groups of $x + 2$, which is $3x + 6$. The parts joined by + or − are called terms. Multiplying the outside number by each term inside is called distributing. Two expressions are equivalent when they have the same value for every number put in for $x$.",
     method: [
       "Multiply the outside number by every term inside the parentheses.",
-      "Keep each sign. Treat subtraction as adding a negative: $-2(x - 4) = (-2) \\times x + (-2) \\times (-4) = -2x + 8$.",
+      "Keep the + or − between the terms. In $2(x - 4)$, each of the 2 groups takes away 4, so together they take away $2 \\times 4 = 8$: $2(x - 4) = 2x - 8$.",
       "Pick the choice that matches both new terms.",
     ],
     watch:
@@ -1766,17 +1767,18 @@ const legacyMethods: Record<string, ProblemMethod> = {
   },
   "quadratic-vertex": {
     noLink: ["part"],
-    goal: "Find the minimum value, the smallest output, of $f(x) = a(x - h)^2 + k$ when $a$ is positive.",
+    goal: "Find the smallest or largest output of a quadratic such as $f(x) = a(x - h)^2 + k$, or the input where it happens.",
     senses: { square: "square-number", vertex: "vertex-parabola" },
     intuition:
-      "In $f(x) = 2(x - 6)^2 + 9$, the input is the number put in for $x$. The output is the value $f(x)$, read “$f$ of $x$”, that comes out. Here $x$ can be any real number, which means any number on the number line. Squared means multiplied by itself, so $(x - 6)^2$ means $(x - 6)$ times $(x - 6)$. A squared number is never negative, and $(x - 6)^2$ is 0 when $x = 6$. So the smallest output comes when that part is 0: $f(6) = 9$. That smallest output is called the minimum value.",
+      "In $f(x) = 2(x - 6)^2 + 9$, the input is the number put in for $x$. The output is the value $f(x)$, read “$f$ of $x$”, that comes out. Here $x$ can be any real number, which means any number on the number line. Squared means multiplied by itself, so $(x - 6)^2$ means $(x - 6)$ times $(x - 6)$. A squared number is never negative, and $(x - 6)^2$ is 0 when $x = 6$. So the smallest output comes when that part is 0: $f(6) = 9$. That smallest output is called the minimum value. With a negative number in front, as in $-2(x - 6)^2 + 9$, the squared part takes away from 9 instead. Then 9 is the largest output, which is called the maximum value.",
     method: [
       "Compare $f(x)$ with the form $f(x) = a(x - h)^2 + k$. In $f(x) = 2(x - 6)^2 + 9$, $a = 2$, $h = 6$ and $k = 9$.",
-      "The squared part $(x - h)^2$ is 0 when $x = h$ and positive at every other input. Times a positive $a$, it only adds to $k$.",
-      "So the smallest value of $f(x)$ is $k$, reached at $x = h$. Here it is 9, at $x = 6$.",
+      "The squared part $(x - h)^2$ is 0 when $x = h$ and positive at every other input. Times a positive $a$, it only adds to $k$. Times a negative $a$, it only takes away from $k$.",
+      "So $k$ is the minimum value when $a$ is positive and the maximum value when $a$ is negative, reached at $x = h$. Here the minimum is 9, at $x = 6$.",
+      "If the rule is written $f(x) = ax^2 + bx + c$, first find the input $h = -\\frac{b}{2a}$. Then put it into the rule to find $k$.",
     ],
     watch:
-      "The minimum value is $k$, the smallest output. The number $h$ is the input where it happens, not the minimum.",
+      "The value $k$ is an output, and $h$ is the input where it happens. Check which one the question asks for, and watch the sign: in $(x + 6)^2$, $h$ is $-6$.",
   },
   "logarithm-integer": {
     goal: "Given log base $b$ of $N$, find its value.",

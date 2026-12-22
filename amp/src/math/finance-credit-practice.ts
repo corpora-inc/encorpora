@@ -71,7 +71,7 @@ export const creditCardBalanceTemplate = meta(
   "Credit card balance over a few months",
   "percent-change",
   "6–8",
-  0.25,
+  1,
   "Compute a credit card's monthly finance charge from its APR, the new balance after a payment, two- and three-month results and the share of a payment that reduces the debt, in exact cents.",
 );
 export const creditCostConceptsTemplate = meta(
@@ -79,7 +79,7 @@ export const creditCostConceptsTemplate = meta(
   "What credit costs",
   "percent-change",
   "6–8",
-  0.2,
+  1,
   "Give the numeric consequence of a credit choice: APR and monthly rate, paying in full versus the minimum, comparing two cards, credit versus debit, and a statement with a late fee.",
 );
 export const savingsPlanGrowthTemplate = meta(
@@ -95,7 +95,7 @@ export const interestTableTypeTemplate = meta(
   "Tell simple from compound interest in a table",
   "percent-change",
   "6–8",
-  0.15,
+  1,
   "Read two year-end balance tables to tell simple interest from compound interest, extend the simple account, and find one year's interest.",
 );
 export const financeCreditTemplates: readonly TemplateMetadata[] = [

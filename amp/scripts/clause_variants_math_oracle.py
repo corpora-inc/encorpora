@@ -604,20 +604,26 @@ def angle_equation(public):
         e1, e2 = measurements[0][1], measurements[1][1]
         b, d = value(e1, {"x": 0}), value(e2, {"x": 0})
         a, c = value(e1, {"x": 1}) - b, value(e2, {"x": 1}) - d
-        vertical = "cross at" in prompt
-        x = (d-b)/(a-c) if vertical else (90-b-d)/(a+c)
+        names = [name for name, _ in measurements]
+        # At a crossing, two named angles are either opposite (no shared ray) or neighbors on a line.
+        neighbors = "cross at" in prompt and len(set(names[0][::2]) & set(names[1][::2])) == 1
+        vertical = "cross at" in prompt and not neighbors
+        x = (d-b)/(a-c) if vertical else ((180 if neighbors else 90)-b-d)/(a+c)
         require(x.denominator == 1, "Generated angle equation has an integer x")
         measure = {name: value(expr, {"x": x}) for name, expr in measurements}
         require(all(0 < v < 180 for v in measure.values()), "Positive non-reflex angles")
         if vertical:
             require(len(set(measure.values())) == 1 and next(iter(measure.values())) != 90, "Distinct adjacent and vertical measures")
         else:
-            require(sum(measure.values()) == 90, "Complementary parts sum to90")
+            require(sum(measure.values()) == (180 if neighbors else 90), "Parts fill the line or the right angle")
         if "Find the value of $x$" in prompt:
             expected = x
         else:
             request = re.search(r"(?:Find angle|measure of angle) \$([A-Z]{3})\$", prompt)[1]
-            expected = 180 - next(iter(measure.values())) if vertical else (90 + measure["EBD"] if request == "ABD" else measure[request])
+            if neighbors:
+                opposite = [name for name in names if not set(name[::2]) & set(request[::2])]
+                require(len(opposite) == 1, "The asked angle is vertical to one named angle")
+            expected = measure[opposite[0]] if neighbors else 180 - next(iter(measure.values())) if vertical else (90 + measure["EBD"] if request == "ABD" else measure[request])
     else:
         known = re.search(r"Angle \$ABD\$ is (\d+)°", prompt)
         require(known is not None, "Numeric right-angle split")
@@ -654,6 +660,12 @@ def construct_triangle(public):
     equal = "each 45°" in prompt
     angles = {"A": 45, "B": 45} if equal else {name: int(n) for name, n in re.findall(r"[Aa]ngle \$([AB])\$ is (45|90)°", prompt)}
     require(len(lengths) + len(angles) == 2, "Exactly two further triangle conditions")
+    # Drawn circles must show exactly the stated side lengths about their own endpoints.
+    circles = response["given"].get("circles")
+    stated_radii = {name: int(n) for name, n in re.findall(r"circle about \$([AB])\$ with radius (\d+)", prompt)}
+    if circles is not None or stated_radii:
+        require(len(lengths) == 2 and stated_radii == {"A": lengths["AC"], "B": lengths["BC"]}, "Circles belong to the three-side construction")
+        require(sorted((c["x"], c["y"], c["r"]) for c in circles) == sorted([(ax, 0, lengths["AC"]), (bx, 0, lengths["BC"])]), "Drawn circles match the side lengths")
     g = response["grid"]
     candidates = []
     for x in range(g["xMin"], g["xMax"]+1, g["step"]):

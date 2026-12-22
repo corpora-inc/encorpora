@@ -453,6 +453,11 @@ def solve(public):
             marks = line.get('marks', [])
             require(len(marks) == 1, 'One marked result')
             marked.append(Fraction(str(marks[0]['at'])).limit_denominator(120))
+            # A screen reader reads the position: a fraction, never a decimal.
+            spoken = re.fullmatch(r'A point at (?:(\d+) )?(?:(\d+)/)?(\d+) \w+ on the measurement scale\.', option['label'])
+            require(spoken is not None, 'The choice is described with a fraction')
+            stated = int(spoken[1] or 0) + (Fraction(int(spoken[2]), int(spoken[3])) if spoken[2] else int(spoken[3]))
+            require(stated == marked[-1], 'The description names the marked point')
         require(len(set(marked)) == len(marked), 'Distinct mathematical plots')
         return one(list(zip_options(response['options'], marked)), lambda o: o['value'] == expected, 'Measurement plot')
     if ident == 'compare-decimals-symbol-blanks' and prompt.startswith('Maya'):

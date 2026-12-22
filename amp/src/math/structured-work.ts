@@ -1073,12 +1073,14 @@ export function fieldMatches(
   if (!got.ok || !want.ok) return false;
   if (got.line.parts.length !== want.line.parts.length) return false;
   return bounded(false, () =>
-    got.line.parts.every((p, i) => {
-      const w = want.line.parts[i]!;
-      if (rule.match === "identity" || !w.op)
-        return !p.op && !w.op && rfEq(evaluate(p.left), evaluate(w.left));
-      return sameRelation(p, w);
-    }),
+    arrangements(got.line.parts).some((parts) =>
+      parts.every((p, i) => {
+        const w = want.line.parts[i]!;
+        if (rule.match === "identity" || !w.op)
+          return !p.op && !w.op && rfEq(evaluate(p.left), evaluate(w.left));
+        return sameRelation(p, w);
+      }),
+    ),
   );
 }
 /** The same relation side by side, in either order. */
@@ -1194,57 +1196,74 @@ export function checkMove(
     return { ok: true };
   }
   if (prev.parts.length !== next.parts.length) return fail("move");
+  // "x = 1 or x = −6" says the same as "x = −6 or x = 1": the parts of a
+  // line are a set, so any pairing with the line above may show the move.
+  let why: "move" | "reason" = "move";
+  for (const parts of arrangements(next.parts)) {
+    const verdict = partsFollow(prev.parts, parts, move, positive);
+    if (verdict === "ok") return { ok: true };
+    if (verdict === "reason") why = "reason";
+  }
+  return fail(why);
+}
+/** Every order of a line's parts, the written one first. A line of many
+ * parts is read only as written. */
+function arrangements(parts: Relation[]): Relation[][] {
+  return parts.length < 2 || parts.length > 4 ? [parts] : permutations(parts);
+}
+/** The same relation read from its other side: 7 > x for x < 7. */
+const turned = (r: Relation): Relation => ({
+  ...r,
+  op: flipOp(r.op!),
+  left: r.right!,
+  right: r.left,
+});
+/** Whether each part of `next` follows from the part of `prev` in its place. */
+function partsFollow(
+  prev: Relation[],
+  next: Relation[],
+  move: Move,
+  positive: readonly string[],
+): "ok" | "reason" | "move" {
   // Each part changes by the same kind of move; unchanged parts may stay.
   let changed = 0;
   let reasonOnly = false;
-  for (let i = 0; i < prev.parts.length; i++) {
-    const a = prev.parts[i]!,
-      b = next.parts[i]!;
-    if (!a.op || !b.op || !a.right || !b.right) return fail("move");
-    const A = sideRF(a),
-      B = sideRF(b);
-    const same =
-      a.op === b.op &&
-      rfEq(A.L, B.L) &&
-      rfEq(A.R!, B.R!) &&
-      lineText({ parts: [a] }) === lineText({ parts: [b] });
-    if (same) continue;
+  for (let i = 0; i < prev.length; i++) {
+    const a = prev[i]!,
+      b = next[i]!;
+    if (!a.op || !b.op || !a.right || !b.right) return "move";
+    if (lineText({ parts: [a] }) === lineText({ parts: [b] })) continue;
     changed++;
     // Each part of "x − 2 = 0 or x + 3 = 0" may need its own sign: one
     // reason names adding or subtracting (or multiplying or dividing) for all.
     const family: Move[] =
-      prev.parts.length > 1 && (move === "add" || move === "subtract")
+      prev.length > 1 && (move === "add" || move === "subtract")
         ? ["add", "subtract"]
-        : prev.parts.length > 1 && (move === "multiply" || move === "divide")
+        : prev.length > 1 && (move === "multiply" || move === "divide")
           ? ["multiply", "divide"]
           : [move];
-    const verdicts = family.map((m) => partMove(a, b, A, B, m, positive));
-    const verdict = verdicts.includes("ok")
-      ? "ok"
-      : verdicts.includes("reason")
-        ? "reason"
-        : "move";
-    if (verdict === "ok") continue;
-    if (verdict === "reason") {
-      reasonOnly = true;
-      continue;
-    }
-    return fail("move");
+    // t = d/r is d/r = t: the move may be written with its sides swapped,
+    // and the symmetric property need not be a line of its own.
+    const verdicts = family.map((m) => partMove(a, b, m, positive));
+    if (verdicts.includes("ok")) continue;
+    if (move !== "symmetric")
+      verdicts.push(...family.map((m) => partMove(a, turned(b), m, positive)));
+    if (verdicts.includes("ok")) continue;
+    if (!verdicts.includes("reason")) return "move";
+    reasonOnly = true;
   }
-  if (!changed) return fail("move");
-  return reasonOnly ? fail("reason") : { ok: true };
+  if (!changed) return "move";
+  return reasonOnly ? "reason" : "ok";
 }
 /** One part of a line: "ok" for a valid move of this kind, "reason" for a
  * valid move of another kind, "move" for a change no move explains. */
 function partMove(
   a: Relation,
   b: Relation,
-  A: { L: RF; R: RF | null },
-  B: { L: RF; R: RF | null },
   move: Move,
   positive: readonly string[],
 ): "ok" | "reason" | "move" {
-  const kinds = validMoves(a, b, A, B, positive);
+  const kinds = validMoves(a, b, sideRF(a), sideRF(b), positive);
   if (!kinds.size) return "move";
   return kinds.has(move) ? "ok" : "reason";
 }

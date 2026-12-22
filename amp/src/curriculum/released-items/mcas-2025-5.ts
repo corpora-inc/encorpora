@@ -295,10 +295,10 @@ export const mcasGrade5 = defineLedger(
       standards: ["5.NF.B.7"],
       archetypeIds: ["fractions.divide-context", "fractions.divide"],
       demand: "Divide a whole number by a unit fraction in an expression",
-      status: "partial",
-      templateIds: ["whole-unit-groups", "divide-fractions"],
+      status: "covered",
+      templateIds: ["whole-unit-groups"],
       limitations:
-        "whole-unit-groups counts unit-fraction containers in a story and divide-fractions divides two fractions; a bare whole number divided by a unit fraction as an expression is not practiced.",
+        "whole-unit-groups bare-quotient divides a whole number from 2 to 9 by a unit fraction, written as an expression, with an entered answer.",
     },
   ],
 );

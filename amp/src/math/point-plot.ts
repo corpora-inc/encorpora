@@ -18,7 +18,8 @@ export interface PointPlotGrid {
   xMax: number;
   yMin: number;
   yMax: number;
-  /** Lattice spacing on both axes; every placeable point is a multiple. */
+  /** Lattice spacing on both axes, a whole number or 0.5; every placeable
+   * point is a multiple. */
   step: number;
   xLabel: string;
   yLabel: string;
@@ -46,8 +47,14 @@ export interface PointPlotResponse {
     vertices: { x: number; y: number; label: string }[];
     closed: boolean;
     edges?: boolean;
+    /** Circles drawn lightly under the points, such as every point at a given
+     * distance from a named vertex. */
+    circles?: { x: number; y: number; r: number }[];
   };
 }
+/** A half-unit lattice or drawn circles: a client declares `point-plot-v2`. */
+export const needsPointPlotV2 = (r: PointPlotResponse) =>
+  r.grid.step < 1 || !!r.given?.circles?.length;
 /** An exact rational n/d with d > 0 in lowest terms. */
 export type Rat = readonly [number, number];
 /** A graphed function with exact rational parameters, private to the server:
@@ -105,7 +112,7 @@ export const pointPlotResponseSchema = z
         xMax: gridInt,
         yMin: gridInt,
         yMax: gridInt,
-        step: z.number().int().min(1).max(5),
+        step: z.union([z.literal(0.5), z.number().int().min(1).max(5)]),
         xLabel: z.string().trim().min(1).max(24),
         yLabel: z.string().trim().min(1).max(24),
       })
@@ -124,6 +131,19 @@ export const pointPlotResponseSchema = z
           .max(6),
         closed: z.boolean(),
         edges: z.boolean().optional(),
+        circles: z
+          .array(
+            z
+              .object({
+                x: gridInt,
+                y: gridInt,
+                r: z.number().int().min(1).max(40),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(2)
+          .optional(),
       })
       .strict()
       .optional(),
@@ -175,8 +195,8 @@ export const pointPlotGradingSchema: z.ZodType<PointPlotGrading> =
   ]);
 
 export const onGrid = (g: PointPlotGrid, [x, y]: LatticePoint) =>
-  Number.isSafeInteger(x) &&
-  Number.isSafeInteger(y) &&
+  Number.isFinite(x) &&
+  Number.isFinite(y) &&
   x >= g.xMin &&
   x <= g.xMax &&
   y >= g.yMin &&
@@ -188,7 +208,8 @@ export const samePoint = (a: LatticePoint, b: LatticePoint) =>
 const isPair = (value: unknown): value is [number, number] =>
   Array.isArray(value) &&
   value.length === 2 &&
-  value.every((n) => Number.isSafeInteger(n) && Math.abs(n) <= 1000);
+  // Whole numbers and halves are exact in binary, so equality stays exact.
+  value.every((n) => Number.isSafeInteger(2 * n) && Math.abs(n) <= 1000);
 
 /** A draft: complete or not, with `null` for an empty ordered slot. Repeated
  * points and foreign shapes are invalid, never silently repaired. */
@@ -452,13 +473,18 @@ export function pointPlotScene(
     x: [g.xMin, g.xMax],
     y: [g.yMin, g.yMax],
     grid: g.step,
-    tick: span > 12 ? 2 * g.step : g.step,
+    tick: g.step < 1 ? 1 : span > 12 ? 2 * g.step : g.step,
     aspect: 1,
     axisNames: [g.xLabel, g.yLabel],
   }).id("plot");
   const given = response.given;
   if (given) {
     const v = given.vertices;
+    for (const [i, c] of (given.circles ?? []).entries())
+      plot = plot.circle([c.x, c.y], c.r, {
+        clip: true,
+        color: i ? "warm" : "accent",
+      });
     if (given.closed || given.edges)
       for (let i = 0; i + 1 < v.length; i++)
         plot = plot.segment([v[i]!.x, v[i]!.y], [v[i + 1]!.x, v[i + 1]!.y], {

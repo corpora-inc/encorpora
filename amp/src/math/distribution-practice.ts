@@ -5,6 +5,7 @@ import type {
   TemplateMetadata,
 } from "./contracts.js";
 import { MAX_STACK, stackHeights } from "./data-display-models.js";
+import { chooseAxes, defineAxis } from "./variation/axes.js";
 
 /** Grade 6 statistics: statistical questions, center, distributions and spread. */
 const charts = { requiredFigureCapability: "data-displays-v1" } as const;
@@ -22,13 +23,15 @@ export const distributionTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "dot-plot-mean",
-    version: 1,
+    // 2: also the median or the range of a listed set.
+    version: 2,
+    reprintsFrom: 1,
     ...charts,
-    title: "Mean from a dot plot",
+    title: "Mean, median or range of data",
     skillId: "mean-median",
     gradeBand: "6–8",
     description:
-      "Find the exact mean of whole-number data shown as a dot plot.",
+      "Find the exact mean of whole-number data shown as a dot plot, or the median or range of a list of whole numbers that is not in order.",
   },
   {
     id: "mean-missing-value",
@@ -305,6 +308,82 @@ function dotMean(r: Random): Draft {
       `There are ${n} dots, so share the total ${n} ways: ${sum} ÷ ${n} = ${shown(sum, n)}.`,
       `The mean is ${shown(sum, n)} ${unitFor(shown(sum, n), context.unit)} per ${context.unit === "goals" ? "game" : "student"}.`,
     ],
+  };
+}
+
+/** The mean of a dot plot, or the median or range of a list. */
+const centerAxes = {
+  task: defineAxis("task", ["mean", "median", "range"] as const, {
+    weights: [2, 1, 1],
+    since: 2,
+    silentLegacy: true,
+  }),
+} as const;
+const listContexts = [
+  {
+    intro: (n: number) => `A team scored these points in ${n} games`,
+    unit: "points",
+  },
+  {
+    intro: (n: number) => `${n} students read these numbers of books`,
+    unit: "books",
+  },
+  {
+    intro: (n: number) => `${n} plants have these heights, in centimeters`,
+    unit: "centimeters",
+  },
+  {
+    intro: (n: number) => `A shop sold these numbers of kites in ${n} weeks`,
+    unit: "kites",
+  },
+] as const;
+function listCenter(r: Random, ask: "median" | "range"): Draft {
+  let values: number[], sorted: number[], answer: string;
+  const n = r(5, 9);
+  const middle = Math.floor(n / 2);
+  do {
+    values = Array.from({ length: n }, () => r(3, 40));
+    sorted = [...values].sort((a, b) => a - b);
+    answer =
+      ask === "range"
+        ? `${sorted.at(-1)! - sorted[0]!}`
+        : n % 2
+          ? `${sorted[middle]}`
+          : rational(sorted[middle - 1]! + sorted[middle]!, 2);
+    // The list is out of order, and nothing the hint names is the answer.
+  } while (
+    values.every((v, i) => v === sorted[i]) ||
+    sorted[0] === sorted.at(-1) ||
+    [`${n}`, `${values[0]}`, `${values.at(-1)}`].includes(answer) ||
+    (ask === "median" && n % 2 === 1 && values[middle] === sorted[middle])
+  );
+  const context = listContexts[r(0, listContexts.length - 1)]!;
+  const ordered = `In order, the values are ${sorted.join(", ")}.`;
+  const [low, high] = [sorted[0]!, sorted.at(-1)!];
+  return {
+    prompt: `${context.intro(n)}: ${values.join(", ")}. What is the ${ask}?`,
+    answer,
+    fraction: true,
+    hint:
+      ask === "median"
+        ? `The median is the middle value once the values are in order. This list starts at ${values[0]} but is not in order, so write the ${n} values from least to greatest first.`
+        : `The range is the greatest value minus the least value. The list is not in order, so ${values[0]} and ${values.at(-1)} at its ends need not be the least and the greatest.`,
+    explanation:
+      ask === "median"
+        ? [
+            `The median is the middle value of data in order: as many values are below it as above it.`,
+            ordered,
+            n % 2
+              ? `There are ${n} values, so the middle one is number ${middle + 1}, with ${middle} on each side: ${sorted[middle]}.`
+              : `There are ${n} values, so two share the middle: ${sorted[middle - 1]} and ${sorted[middle]}. Halfway between them is (${sorted[middle - 1]} + ${sorted[middle]}) ÷ 2 = ${shown(sorted[middle - 1]! + sorted[middle]!, 2)}.`,
+            `The median is ${shown(...((n % 2 ? [sorted[middle]!, 1] : [sorted[middle - 1]! + sorted[middle]!, 2]) as [number, number]))} ${context.unit}.`,
+          ]
+        : [
+            `The range tells how spread out the data are: the greatest value minus the least.`,
+            ordered,
+            `The least is ${low} and the greatest is ${high}: ${high} − ${low} = ${high - low}.`,
+            `The range is ${high - low} ${context.unit}.`,
+          ],
   };
 }
 
@@ -696,6 +775,14 @@ export function generateDistributionProblem(
     "dot-plot-iqr": dotIqr,
     "typical-value-choice": typicalValue,
   };
+  if (templateId === "dot-plot-mean") {
+    const { task: ask } = chooseAxes(templateId, seed, centerAxes);
+    if (ask !== "mean")
+      return {
+        ...assemble(meta, seed, r, listCenter(r, ask)),
+        variant: { id: ask, axes: { task: ask } },
+      };
+  }
   return assemble(meta, seed, r, build[templateId]!(r));
 }
 

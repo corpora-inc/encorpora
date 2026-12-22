@@ -30,8 +30,14 @@ import {
   versionGatedAxes,
   withClientFigures,
   withTemplateVersion,
+  wordingSince,
 } from "./variation/axes";
-import { gradePointPlot, normalizePointPlot } from "./point-plot";
+import { quadraticExtreme } from "./quadratic-extreme";
+import {
+  gradePointPlot,
+  needsPointPlotV2,
+  normalizePointPlot,
+} from "./point-plot";
 import { gradeLinePlotBuild, normalizeLinePlotBuild } from "./line-plot-build";
 import {
   gradeUnitSquareMarking,
@@ -546,11 +552,13 @@ export const baseTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "quadratic-vertex",
-    version: 1,
-    title: "Quadratic minimum",
+    version: 2,
+    reprintsFrom: 1,
+    title: "Quadratic minimum or maximum",
     skillId: "quadratic-minimum",
     gradeBand: "9–12",
-    description: "Find the minimum value of a quadratic in vertex form.",
+    description:
+      "Find the minimum or maximum value of a quadratic in vertex form or standard form, or the input where it occurs.",
   },
   {
     id: "geometric-sequence",
@@ -1008,6 +1016,16 @@ export function generateProblemFor(
       work.kind === "structured-work" &&
       work.diagram?.kind === "columns" &&
       !responseCapabilities.includes("work-columns-v1")
+    )
+      return generateProblem(
+        templateId,
+        seed,
+        problem.public.templateVersion - 1,
+      );
+    if (
+      work.kind === "point-plot" &&
+      needsPointPlotV2(work) &&
+      !responseCapabilities.includes("point-plot-v2")
     )
       return generateProblem(
         templateId,
@@ -1641,6 +1659,13 @@ function generateRawProblem(
       break;
     }
     case "quadratic-vertex": {
+      if (wordingSince(2)) {
+        ({ prompt, answer, hint, explanation, variant } = quadraticExtreme(
+          seed,
+          r,
+        ));
+        break;
+      }
       const a = r(1, 5),
         h = r(1, 12),
         k = r(1, 20);

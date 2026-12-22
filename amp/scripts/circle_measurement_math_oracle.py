@@ -65,7 +65,30 @@ def solve_approximate_area(public):
     return Fraction(314, 100) * radius * radius
 
 
+FROM_MEASURE = re.compile(r'A circle has an? (area|circumference) of (?:\$([1-9][0-9]*)\\pi\$|([1-9][0-9]*(?:\.[0-9]+)?)) (square )?centimeters\. (Use 3\.14 for \$\\pi\$\. )?What is its (radius|diameter), in centimeters\?')
+
+
+def solve_length_from_measure(public):
+    """A radius or diameter, found by trying whole lengths in the measure's own formula."""
+    template = public.get('templateId')
+    found = FROM_MEASURE.fullmatch(public.get('prompt', ''))
+    require(found is not None, 'Malformed inverse circle statement')
+    measure, multiple, decimal, squared, approximate, wanted = found.groups()
+    require(template == {'area': 'circle-area-coefficient', 'circumference': 'circle-circumference-coefficient'}[measure], 'Measure belongs to the other family')
+    require((measure == 'area') == bool(squared), 'Wrong units for the measure')
+    require(bool(decimal) == bool(approximate), 'A decimal measure must state 3.14, and an exact one must not')
+    require(public.get('figure') is None, 'Unexpected runtime circle figure')
+    require(public.get('response') == {'kind': 'number', 'label': f'{wanted.capitalize()} in centimeters'}, 'Length response must be numeric')
+    pi, value = (Fraction(314, 100), Fraction(decimal)) if decimal else (Fraction(1), Fraction(multiple))
+    lengths = [d for d in range(1, 101) if (pi * Fraction(d, 2) ** 2 if measure == 'area' else pi * d) == value]
+    require(len(lengths) == 1, 'The measure must come from one whole diameter')
+    require(lengths[0] % 2 == 0, 'The radius must be whole')
+    return Fraction(lengths[0]) / (2 if wanted == 'radius' else 1)
+
+
 def solve_circle(public):
+    if FROM_MEASURE.fullmatch(public.get('prompt', '')):
+        return solve_length_from_measure(public)
     import congruence_arc_math_oracle
     if congruence_arc_math_oracle.handles(public):
         return congruence_arc_math_oracle.solve(public)

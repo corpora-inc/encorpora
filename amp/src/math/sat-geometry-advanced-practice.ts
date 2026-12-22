@@ -5,6 +5,7 @@ import {
   type Draft,
   type Random,
 } from "./distribution-practice";
+import { wordingSince } from "./variation/axes";
 
 /**
  * SAT geometry and advanced-math problem types that the neighbouring skills
@@ -16,9 +17,9 @@ import {
  * Each template's variants differ in representation and unknown, not only size.
  */
 type Meta = Omit<TemplateMetadata, "version" | "gradeBand">;
-const choiceMeta = (meta: Meta): TemplateMetadata => ({
+const choiceMeta = (meta: Meta, version = 1): TemplateMetadata => ({
   ...meta,
-  version: 1,
+  version,
   gradeBand: "9–12",
   requiredResponseCapability: "single-choice-v1",
 });
@@ -53,14 +54,19 @@ export const satGeometryAdvancedTemplates: readonly TemplateMetadata[] = [
       "Solve for a variable from vertical-angle expressions and then use same-side interior angles, or chain a triangle angle sum with the angles made by a segment parallel to a side.",
     difficultyOffset: 0.4,
   }),
-  choiceMeta({
-    id: "angle-claim-reasoning",
-    title: "Which angle statement must hold",
-    skillId: "angle-relationships",
-    description:
-      "Use the triangle angle sum as a bound, compare vertical and adjacent angles, or decide which expression cannot be a sum of two angles formed by intersecting lines.",
-    difficultyOffset: 0.35,
-  }),
+  choiceMeta(
+    {
+      id: "angle-claim-reasoning",
+      title: "Which angle statement must hold",
+      skillId: "angle-relationships",
+      description:
+        "Compare vertical and adjacent angles, or decide which expression cannot be a sum of two angles formed by intersecting lines.",
+      difficultyOffset: 0.35,
+      // 2: no triangle items. The skill comes before the triangle angle sum.
+      reprintsFrom: 1,
+    },
+    2,
+  ),
   numberMeta({
     id: "circle-radii-triangle",
     title: "Equal radii as sides of a triangle",
@@ -463,6 +469,7 @@ const claimVariants = [
 function claimCase(r: Random): SatGeometryAdvancedCase {
   for (;;) {
     const tag = claimVariants[r(0, 4)]!;
+    if (wordingSince(2) && tag.startsWith("triangle-")) continue;
     if (tag === "triangle-possible" || tag === "triangle-impossible") {
       const a = r(96, 140);
       const bound = 180 - a;

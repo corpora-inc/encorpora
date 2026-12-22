@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
+import { chooseAxes, defineAxis } from "./variation/axes";
 
 type Q = { n: number; d: number };
 type Expression = Map<number, Q>;
@@ -111,7 +112,7 @@ const descriptions = [
   [
     "rationalize-radical-denominator",
     "Rationalize a denominator",
-    "Remove a square root from a single-term denominator using an equivalent fraction.",
+    "Remove a square root from a denominator using an equivalent fraction: a single root, or a whole number plus or minus a root.",
   ],
 ] as const;
 export const radicalTemplates: readonly TemplateMetadata[] = descriptions.map(
@@ -122,7 +123,9 @@ export const radicalTemplates: readonly TemplateMetadata[] = descriptions.map(
     skillId: "rational-exponents",
     gradeBand: "9–12",
     requiredResponseCapability: "single-choice-v1",
-    version: 1,
+    ...(id === "rationalize-radical-denominator"
+      ? { version: 2, reprintsFrom: 1 }
+      : { version: 1 }),
   }),
 );
 const hints: Record<string, string> = {
@@ -323,7 +326,9 @@ function rationalizeCase(r: Random, given?: [number, number, number]): Case {
     `Check by multiplying by the original denominator: $(${text(value)})(${denominator}) = ${a}$.`,
   ];
   return {
-    prompt: `Rationalize the denominator and simplify $${source}$.`,
+    // No period after the closing math: the engine drops it from a current
+    // version's prompt only, and version 1 must keep replaying without it.
+    prompt: `Rationalize the denominator and simplify $${source}$`,
     value,
     explanation,
     tags: [
@@ -335,6 +340,100 @@ function rationalizeCase(r: Random, given?: [number, number, number]): Case {
         : []),
     ],
     key: JSON.stringify([a, b, n]),
+  };
+}
+/** From version 2 the denominator may be a whole number plus or minus a root. */
+const denominatorAxes = {
+  denominator: defineAxis("denominator", ["single-root", "binomial"] as const, {
+    since: 2,
+    weights: [2, 1],
+  }),
+};
+/** k/(p ± √n) with p² > n, cleared by the conjugate p ∓ √n. */
+function binomialCase(
+  id: string,
+  skillId: string,
+  seed: string,
+  r: Random,
+): { problem: GeneratedProblem; tags: string[]; caseKey: string } {
+  const expression = (whole: Q, onRoot: Q, n: number) =>
+    sum(term(whole, 1), term(onRoot, n));
+  let k: number, p: number, n: number, bottom: number;
+  let s: number;
+  let labels: { value: string; feedback?: string }[];
+  do {
+    k = r(1, 24);
+    p = r(2, 7);
+    n = r(2, 30);
+    s = r(0, 1) ? 1 : -1;
+    bottom = p * p - n;
+    labels = [];
+    if (bottom < 1 || root(n)[0] !== 1 || q(k, bottom).d > 3) continue;
+    const plusRoot = p * p + n;
+    labels = [
+      { value: text(expression(q(k * p, bottom), q(-s * k, bottom), n)) },
+      {
+        value: text(expression(q(k * p, plusRoot), q(-s * k, plusRoot), n)),
+        feedback: `The bottom becomes $${p} \\times ${p} - ${n} = ${bottom}$. The root is squared with a minus sign, so ${n} is subtracted, not added.`,
+      },
+      {
+        value: text(expression(q(k * p, bottom), q(s * k, bottom), n)),
+        feedback: `The top is multiplied by $${p} ${s > 0 ? "-" : "+"} \\sqrt{${n}}$, the binomial with the opposite sign, so the root in the answer has that sign too.`,
+      },
+      {
+        value: text(expression(q(k, p), q(s * k, n), n)),
+        feedback:
+          "A fraction cannot be split over the two terms of its bottom. Multiply the top and the bottom by the same binomial instead.",
+      },
+    ];
+  } while (new Set(labels.map((c) => c.value)).size !== 4);
+  const given = `${p} ${s > 0 ? "+" : "-"} \\sqrt{${n}}`,
+    conjugate = `${p} ${s > 0 ? "-" : "+"} \\sqrt{${n}}`,
+    source = `\\frac{${k}}{${given}}`,
+    correct = labels[0]!.value;
+  const options = shuffle([...labels], r).map((c, i) => ({
+    ...c,
+    id: `option-${"abcd"[i]}`,
+    label: `$${c.value}$`,
+  }));
+  const answer = options.find((c) => c.value === correct)!.id;
+  const problem: GeneratedProblem = {
+    public: {
+      id: createHash("sha256")
+        .update(JSON.stringify([id, 1, seed]))
+        .digest("hex"),
+      templateId: id,
+      templateVersion: 1,
+      seed,
+      skillId,
+      prompt: `Rationalize the denominator and simplify $${source}$`,
+      response: {
+        kind: "choice",
+        label: "Simplified expression",
+        options: options.map(({ id, label }) => ({ id, label })),
+      },
+    },
+    answer,
+    hint: `Multiplying the bottom by $\\sqrt{${n}}$ alone would leave a root in the first term. Multiply the top and the bottom by $${conjugate}$ instead, so that the root terms in the bottom cancel.`,
+    explanation: [
+      "Rationalizing the denominator means rewriting the fraction so no square root is left in its bottom, the denominator.",
+      `The conjugate of $${given}$ is $${conjugate}$: the same two terms with the opposite sign between them. Multiply the top and the bottom by it. That multiplies the fraction by 1, so its value does not change.`,
+      `In the bottom, the two products with one root have opposite signs, so they cancel: $(${given})(${conjugate}) = ${p} \\times ${p} - ${n} = ${bottom}$.`,
+      `$${source} = \\frac{${k}(${conjugate})}{${bottom}} = ${correct}$. The denominator is rational and the coefficients are reduced.`,
+      `Check by multiplying by the original denominator: $(${correct})(${given}) = ${k}$.`,
+    ],
+    choiceFeedback: Object.fromEntries(
+      options.filter((c) => c.feedback).map((c) => [c.id, c.feedback!]),
+    ),
+    variant: {
+      id: "binomial-denominator",
+      axes: { denominator: "binomial" },
+    },
+  };
+  return {
+    problem,
+    tags: ["binomial-denominator", "positive-numerator"],
+    caseKey: JSON.stringify([k, p, s, n]),
   };
 }
 function shuffle<T>(values: T[], r: Random): T[] {
@@ -353,6 +452,11 @@ export function radicalPrintCase(
   if (typeof seed !== "string" || !seed.length || seed.length > 128)
     throw new Error("Seed must contain 1–128 characters");
   const r = random(id, seed);
+  if (
+    id === "rationalize-radical-denominator" &&
+    chooseAxes(id, seed, denominatorAxes).denominator === "binomial"
+  )
+    return binomialCase(id, metadata.skillId, seed, r);
   const create = (zero = false): Case =>
     id === "simplify-square-root"
       ? simplifyCase(r, zero)

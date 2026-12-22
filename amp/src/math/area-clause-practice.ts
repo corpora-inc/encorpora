@@ -26,7 +26,7 @@ import {
   type WorkGrading,
 } from "./structured-work";
 import { multiPartProblem, type Built, type Slot } from "./multi-part-support";
-import { generatingVersion } from "./variation/axes";
+import { generatingVersion, wordingSince } from "./variation/axes";
 import type { MultiPartSentence } from "./multi-part-choice";
 import {
   pointPlotResponseSchema,
@@ -1537,12 +1537,14 @@ export function generateCoordinatePlot(templateId: string, seed: string) {
 export const solidSectionTemplates: readonly TemplateMetadata[] = [
   {
     id: "cone-section-area",
-    version: 1,
+    // 2: many more measurements, and the learner supplies the scale and formula.
+    version: 2,
+    reprintsFrom: 1,
     title: "Cone and pyramid cross-section and volume",
     skillId: "measurement-formula-proofs",
     gradeBand: "9–12",
     description:
-      "Find the cross-section of a pyramid halfway up, or the volume of a cone with the same base area and height.",
+      "Find the area of a cross-section of a pyramid or cone parallel to its base, or the volume from the base area and height.",
   },
   {
     id: "cavalieri-coin-stack",
@@ -1550,16 +1552,88 @@ export const solidSectionTemplates: readonly TemplateMetadata[] = [
     title: "Volume of a slanted stack of coins",
     skillId: "measurement-formula-proofs",
     gradeBand: "9–12",
+    // One product of two given numbers.
+    difficultyOffset: -1,
     description:
       "A stack of equal coins is pushed into a slant. The volume is the number of coins times the volume of one coin.",
   },
 ];
+
+/** A cross-section parallel to the base, at any fraction of the height and
+ * measured from the apex or from the base, or the volume of the solid. */
+function sectionOrVolume(r: Random): {
+  prompt: string;
+  answer: string;
+  hint: string;
+  explanation: string[];
+} {
+  const solid = r(0, 1) ? "pyramid" : "cone";
+  if (r(0, 1)) {
+    for (;;) {
+      const base = 6 * r(2, 25);
+      const height = r(4, 20);
+      const volume = (base * height) / 3;
+      if (volume === base || volume === height) continue;
+      return {
+        prompt: `A ${solid} has base area ${base} square centimeters and height ${height} centimeters. What is its volume, in cubic centimeters?`,
+        answer: String(volume),
+        hint: `Picture the ${solid === "cone" ? "cylinder" : "prism"} with the same base area, ${base}, and the same height, ${height}. What fraction of it does the ${solid} fill?`,
+        explanation: [
+          `A ${solid} fills one third of the ${solid === "cone" ? "cylinder" : "prism"} with the same base and height.`,
+          `The ${solid === "cone" ? "cylinder" : "prism"} holds $${base} \\times ${height} = ${base * height}$ cubic centimeters.`,
+          `One third of that is $${base * height} \\div 3 = ${volume}$ cubic centimeters.`,
+        ],
+      };
+    }
+  }
+  const [p, q] = (
+    [
+      [1, 2],
+      [1, 3],
+      [2, 3],
+      [1, 4],
+      [3, 4],
+      [2, 5],
+      [3, 5],
+    ] as const
+  )[r(0, 6)]!;
+  for (;;) {
+    const unit = r(2, 5);
+    const part = r(2, 12);
+    const height = q * unit;
+    const fromApex = p * unit;
+    const base = q * q * part;
+    const area = p * p * part;
+    const fromBase = r(0, 1) === 1;
+    const given = fromBase ? height - fromApex : fromApex;
+    if ([base, height, given].includes(area)) continue;
+    return {
+      prompt: `A ${solid} has base area ${base} square centimeters and height ${height} centimeters. A plane parallel to the base cuts the ${solid} ${given} centimeters ${fromBase ? "above the base" : "below the apex"}. What is the area of the cross-section, in square centimeters?`,
+      answer: String(area),
+      hint: fromBase
+        ? `The part above the plane is a smaller copy of the whole ${solid}. The plane is ${given} centimeters above the base, so how far is it from the apex, out of ${height}?`
+        : `The part above the plane is a smaller copy of the whole ${solid}: its height is ${given} centimeters, not ${height}. What does that do to each length in the base?`,
+      explanation: [
+        `The part of the ${solid} above the plane is similar to the whole ${solid}, meaning the same shape at a smaller size. The cross-section is its base.`,
+        ...(fromBase
+          ? [
+              `The plane is $${height} - ${given} = ${fromApex}$ centimeters below the apex.`,
+            ]
+          : []),
+        `The small ${solid}'s height is $\\frac{${fromApex}}{${height}} = \\frac{${p}}{${q}}$ of the whole height, so every length in the cross-section is $\\frac{${p}}{${q}}$ of the matching length in the base.`,
+        `Area multiplies two lengths, so it is $\\frac{${p}}{${q}} \\times \\frac{${p}}{${q}} = \\frac{${p * p}}{${q * q}}$ of the base area.`,
+        `$${base} \\times \\frac{${p * p}}{${q * q}} = ${area}$ square centimeters.`,
+      ],
+    };
+  }
+}
 
 export function generateSolidSection(templateId: string, seed: string) {
   seedOk(seed);
   const r = random(templateId, seed);
   if (templateId === "cone-section-area") {
     const meta = metaOf(solidSectionTemplates, templateId);
+    if (wordingSince(2)) return assemble(meta, seed, r, sectionOrVolume(r));
     const section = r(0, 1) === 0;
     const pair = section
       ? (

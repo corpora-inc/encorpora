@@ -45,6 +45,14 @@ export interface Axis<V extends string = string> {
    * Older versions still draw it as they did, and `since` gating still forces
    * it below `since`. For a stored surface that is out of scope today. */
   readonly legacyRetiredSince?: number;
+  /** Draw weights from one template version on. Older versions keep `weights`,
+   * so their stored problems draw as they did. A value added by the revision
+   * has weight 0 in `weights`; a value the revision drops has weight 0 here. */
+  readonly revised?: AxisRevision;
+}
+export interface AxisRevision {
+  readonly since: number;
+  readonly weights: readonly number[];
 }
 export type AxisSet = Readonly<Record<string, Axis>>;
 export type AxisValues<A extends AxisSet> = {
@@ -66,6 +74,7 @@ export function defineAxis<const V extends string>(
     silentLegacy?: boolean;
     since?: number;
     legacyRetiredSince?: number;
+    revised?: AxisRevision;
   } = {},
 ): Axis<V> {
   if (!axisIdPattern.test(id)) throw new Error(`Bad axis id ${id}`);
@@ -77,13 +86,28 @@ export function defineAxis<const V extends string>(
   const legacy = options.legacy ?? values[0]!;
   if (!values.includes(legacy))
     throw new Error(`Axis ${id} legacy value is not one of its values`);
-  const weights = options.weights;
+  const { weights, revised } = options;
   if (
     weights &&
     (weights.length !== values.length ||
-      !weights.every((w) => Number.isInteger(w) && w > 0))
+      !weights.every(
+        (w, i) =>
+          Number.isInteger(w) &&
+          (w > 0 || (w === 0 && (revised?.weights[i] ?? 0) > 0)),
+      ))
   )
     throw new Error(`Axis ${id} weights must be positive integers per value`);
+  if (
+    revised &&
+    (!Number.isInteger(revised.since) ||
+      revised.since < 2 ||
+      revised.weights.length !== values.length ||
+      !revised.weights.every((w) => Number.isInteger(w) && w >= 0) ||
+      !revised.weights.some((w) => w > 0))
+  )
+    throw new Error(
+      `Axis ${id} revised weights must be whole numbers per value from version 2 or later`,
+    );
   const needs = options.needs;
   if (needs && Object.hasOwn(needs, legacy))
     throw new Error(`Axis ${id}: the legacy value must draw for every client`);
@@ -112,6 +136,7 @@ export function defineAxis<const V extends string>(
     ...(options.silentLegacy ? { silentLegacy: true } : {}),
     ...(options.since != null ? { since: options.since } : {}),
     ...(retired != null ? { legacyRetiredSince: retired } : {}),
+    ...(revised ? { revised } : {}),
   };
 }
 
@@ -225,7 +250,11 @@ export const surfaceStream = (templateId: string, seed: string): Random =>
   stream([templateId, 1, seed, "surface"]);
 
 function draw<V extends string>(r: Random, axis: Axis<V>): V {
-  const base = axis.weights ?? axis.values.map(() => 1);
+  const base =
+    (axis.revised &&
+    (templateVersion == null || templateVersion >= axis.revised.since)
+      ? axis.revised.weights
+      : axis.weights) ?? axis.values.map(() => 1);
   const retired =
     axis.legacyRetiredSince != null &&
     (templateVersion == null || templateVersion >= axis.legacyRetiredSince);

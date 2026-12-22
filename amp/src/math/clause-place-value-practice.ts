@@ -3,7 +3,7 @@ import { withArticle } from "./agreement";
 import { count, count as agreeCount, isAre, nounFor } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import { asScene, groupedHundredths } from "./decimal-grid-scenes";
-import { chooseAxes, defineAxis } from "./variation/axes";
+import { chooseAxes, defineAxis, wordingSince } from "./variation/axes";
 import { numberWords } from "./staar-gap-practice";
 import { array, numberLine, scene } from "./scene/author";
 import type { Element } from "./scene/spec";
@@ -85,6 +85,17 @@ const digits = (n: number) => [
   n % 10,
 ];
 const tex = (s: string | number) => `$${s}$`;
+
+/** A position read as a whole or mixed number in steps of 1/d, or in half
+ * steps when it falls between two marks: 9/12, 1 3/4, 3/24. */
+function scaleReading(value: number, d: number): string {
+  const halves = Math.round(value * 2 * d);
+  const [n, parts] = halves % 2 ? [halves, 2 * d] : [halves / 2, d];
+  const whole = Math.floor(n / parts);
+  const rest = n % parts;
+  if (rest === 0) return String(whole);
+  return `${whole ? `${whole} ` : ""}${rest}/${parts}`;
+}
 
 function hundredGrids(a: number, b: number) {
   const elements: Element[] = [];
@@ -604,7 +615,9 @@ export function generatePlaceClause(c: Context): GeneratedProblem {
       noun: "Number line",
       options: values.map((v, i) => ({
         id: `option-${"abcd"[i]}`,
-        label: `A point at ${v} ${unit} on the measurement scale.`,
+        label: wordingSince(3)
+          ? `A point at ${scaleReading(v, d)} ${v <= 1 ? singular : unit} on the measurement scale.`
+          : `A point at ${v} ${unit} on the measurement scale.`,
         scene: numberLine({
           min: 0,
           max: 3,

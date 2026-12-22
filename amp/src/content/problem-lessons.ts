@@ -37,7 +37,9 @@ import {
   clauseRevisions,
   clauseVariants,
   generateClauseVariant,
+  revisedBases,
 } from "../math/clause-variants";
+import { withLegacySurfaces } from "../math/number-domain-axes";
 import { principles } from "./problem-principles";
 import { answerText } from "../math/selection-response";
 import type { MultiPartChoiceResponse } from "../math/multi-part-choice";
@@ -200,6 +202,13 @@ const referenceDraws: Readonly<Record<string, number>> = {
   "dm-remainder-seat": 6, // The named district wins the extra seat.
 };
 
+/** Types with a `task` axis of their own, outside the fraction families. */
+const taskedTypes: ReadonlySet<string> = new Set([
+  "dot-plot-mean",
+  "circle-area-coefficient",
+  "circle-circumference-coefficient",
+  "plot-points",
+]);
 /** The example is another instance of the same template, never the problem the
  * learner is working on, so the lesson teaches the method without the answer. */
 export function problemLesson(
@@ -274,23 +283,36 @@ export function problemLesson(
           ? (clauseProblem(template, exampleSeed, activeClause) ??
             generateClauseVariant(template, exampleSeed, activeClause))
           : null) ??
-        generateProblemFor(
-          id,
-          exampleSeed,
-          lessonFigures(template),
-          exampleVersion,
-          responseCapabilities,
-        ));
+        (revisedBases.has(id)
+          ? withLegacySurfaces(() =>
+              generateProblemFor(
+                id,
+                exampleSeed,
+                lessonFigures(template),
+                undefined,
+                responseCapabilities,
+              ),
+            )
+          : generateProblemFor(
+              id,
+              exampleSeed,
+              lessonFigures(template),
+              exampleVersion,
+              responseCapabilities,
+            )));
   // A fraction type holds several surfaces on its `task` axis (the stored
   // problem and its clause variants, some harder or in another form). The
   // example is on the learner's own: a fraction of whole liters is never
   // taught with a mixed-number recipe. Opened with no problem (the
   // library), the lesson teaches the stored surface, the type's own.
-  const exampleTask = fractionTasks[templateId]
-    ? learnerProblem
-      ? taskOf(learnerProblem)
-      : "legacy"
-    : undefined;
+  // A type that asks for the mean or the median, or for a circle's area or
+  // its radius, keeps its example on the learner's question the same way.
+  const exampleTask =
+    fractionTasks[templateId] || taskedTypes.has(templateId)
+      ? learnerProblem
+        ? taskOf(learnerProblem)
+        : "legacy"
+      : undefined;
   // A generator turns down a seed it cannot build from ("Need four sums",
   // "Fewer than three distinct wrong options"), as its own retries expect:
   // the next seed is tried.

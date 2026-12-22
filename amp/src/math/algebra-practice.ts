@@ -5,22 +5,36 @@ import {
   substituteTaskAxes,
 } from "./power-formula-practice.js";
 import { graph } from "./scene/author.js";
-import { chooseAxes, versionGatedAxes } from "./variation/axes.js";
+import {
+  chooseAxes,
+  versionGatedAxes,
+  wordingSince,
+} from "./variation/axes.js";
 import type {
   GeneratedProblem,
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts.js";
+/** Later versions. The first number is the version, the second the oldest one
+ * that still reprints. */
+const algebraVersions: Readonly<Record<string, number>> = {
+  // 2: power formulas. 3: the linear items stay at or above zero.
+  "substitute-linear-expression": 3,
+  // 2: the number in front of the parentheses is positive.
+  "distributive-expression-choice": 2,
+  // 2: the number in front of the parentheses is never 1 or -1.
+  "grouped-linear-equation": 2,
+  // 2: the segment can also rise.
+  "distance-graph-meaning": 2,
+};
 export const algebraTemplates: readonly TemplateMetadata[] =
   algebraDefinitions.map((d) => ({
     id: d.id,
     title: d.title,
     skillId: d.skillId,
     description: d.description,
-    version: d.id === "substitute-linear-expression" ? 2 : 1,
-    ...(d.id === "substitute-linear-expression"
-      ? { reprintsFrom: 1 as const }
-      : {}),
+    version: algebraVersions[d.id] ?? 1,
+    ...(d.id in algebraVersions ? { reprintsFrom: 1 as const } : {}),
     gradeBand: "6–8",
     ...(d.mode === "choice"
       ? { requiredResponseCapability: "single-choice-v1" as const }
@@ -84,11 +98,7 @@ export function generateAlgebraProblem(
     variant: GeneratedProblem["variant"] | undefined = undefined;
   switch (templateId) {
     case "substitute-linear-expression": {
-      const task = chooseAxes(
-        templateId,
-        seed,
-        substituteTaskAxes,
-      ).task;
+      const task = chooseAxes(templateId, seed, substituteTaskAxes).task;
       if (task !== "legacy") {
         const built = buildPowerFormula(templateId, seed, task);
         prompt = built.prompt;
@@ -99,15 +109,23 @@ export function generateAlgebraProblem(
         variant = { id: task, axes: { task } };
         break;
       }
-      const a = nz(6),
+      let a = nz(6),
         b = r(-9, 9),
-        n = r(-12, 12),
-        x = fraction(n, 2);
+        n = r(-12, 12);
+      // Grade 6 comes before signed arithmetic: from version 3 the
+      // coefficient, the input and the value are not negative.
+      const nonnegative = wordingSince(3);
+      while (nonnegative && (a < 2 || !b || n < 1 || a * n + 2 * b < 0)) {
+        a = r(2, 6);
+        b = r(-9, 9);
+        n = r(1, 12);
+      }
+      const x = fraction(n, 2);
       prompt = `Find the value of ${linear(a, b)} when x = ${x}.`;
       answer = fraction(a * n + 2 * b, 2);
       label = "Expression value";
       const times = a === 1 ? "" : a === -1 ? "−" : `${a} × `;
-      hint = `Replace $x$ with ${paren(x)}: ${times}${paren(x)} ${signed(b)}. Multiply first, keeping the signs.`;
+      hint = `Replace $x$ with ${paren(x)}: ${times}${paren(x)} ${signed(b)}. Multiply first, ${nonnegative ? `then ${b < 0 ? `subtract ${-b}` : `add ${b}`}` : "keeping the signs"}.`;
       explanation = [
         `To substitute means to put the number in place of the letter. Write ${paren(x)} wherever $x$ appears.`,
         `$${term(a)}$ means ${a} times $x$, so the expression becomes ${a} × ${paren(x)} ${signed(b)}.`,
@@ -119,7 +137,8 @@ export function generateAlgebraProblem(
     }
     case "distributive-expression-choice": {
       const a = nz(5),
-        aa = a < 0 ? a - 1 : a + 1,
+        // Version 1 also drew a negative multiplier, a grade 7 product.
+        aa = wordingSince(2) ? Math.abs(a) + 1 : a < 0 ? a - 1 : a + 1,
         b = nz(6);
       prompt = `Which expression equals $${aa}(x ${signed(b)})$ for every real $x$?`;
       answer = "";
@@ -141,6 +160,21 @@ export function generateAlgebraProblem(
         `${aa} × x = ${term(aa)}, and ${aa} × ${paren(String(b))} = ${aa * b}, because ${aa < 0 === b < 0 ? "same signs multiply to a positive" : "opposite signs multiply to a negative"}.`,
         `So $${aa}(x ${signed(b)})$ equals ${linear(aa, aa * b)} for every $x$.`,
       ];
+      if (wordingSince(2)) {
+        // No signed products: the sign between the terms is an operation.
+        const size = Math.abs(b),
+          product = aa * size,
+          sign = b < 0 ? "−" : "+";
+        hint = `Multiply ${aa} by both terms inside the parentheses, the $x$ and the ${size}. Keep the ${sign} between them.`;
+        choices[1]!.feedback = `You multiplied only the $x$ by ${aa}. The ${aa} multiplies everything inside the parentheses, so the ${size} must be multiplied by ${aa} too: ${aa} × ${size} = ${product}.`;
+        choices[2]!.feedback = `The sign between the terms changed. Each of the ${aa} groups ${b < 0 ? `takes away ${size}, so together they take away` : `adds ${size}, so together they add`} ${aa} × ${size} = ${product}.`;
+        explanation = [
+          `A number written right before parentheses multiplies everything inside them.`,
+          `$${aa}(x ${signed(b)})$ means ${aa} groups of $x ${signed(b)}$. The ${aa} groups have ${aa} of $x$, which is $${term(aa)}$.`,
+          `Each group also ${b < 0 ? "takes away" : "adds"} ${size}, so ${aa} groups ${b < 0 ? "take away" : "add"} ${aa} × ${size} = ${product}.`,
+          `So $${aa}(x ${signed(b)})$ equals ${linear(aa, aa * b)} for every $x$.`,
+        ];
+      }
       break;
     }
     case "combine-like-coefficient": {
@@ -166,9 +200,12 @@ export function generateAlgebraProblem(
       break;
     }
     case "grouped-linear-equation": {
-      const a = nz(6),
-        b = r(-8, 8),
-        c = r(-20, 20);
+      let a = nz(6),
+        b = r(-8, 8);
+      const c = r(-20, 20);
+      // Version 1 also drew 1, -1 and a group with nothing added.
+      while (wordingSince(2) && Math.abs(a) === 1) a = nz(6);
+      while (wordingSince(2) && !b) b = r(-8, 8);
       prompt = `Solve $${a}(x ${signed(b)}) = ${c}$.`;
       answer = fraction(c - a * b, a);
       label = "x";
@@ -526,8 +563,12 @@ export function generateAlgebraProblem(
       break;
     }
     case "distance-graph-meaning": {
-      const start = r(4, 8),
-        drop = r(0, 1) ? r(1, 3) : 0,
+      const high = r(4, 8),
+        // Version 1 drew a falling or a level segment. -1 is a rise.
+        direction = wordingSince(2) ? r(-1, 1) : r(0, 1),
+        drop = direction ? direction * r(1, 3) : 0,
+        rises = drop < 0,
+        start = rises ? high - 3 : high,
         end = start - drop;
       prompt =
         "$x$: minutes; $y$: meters from home. From $A$ to $B$, how does $y$ change?";
@@ -545,25 +586,31 @@ export function generateAlgebraProblem(
       };
       choices = [
         {
-          label: drop
-            ? "Distance from home decreases."
-            : "Distance from home stays constant.",
+          label: rises
+            ? "Distance from home increases."
+            : drop
+              ? "Distance from home decreases."
+              : "Distance from home stays constant.",
           correct: true,
         },
         {
-          label: drop
-            ? "Distance from home increases."
-            : "The traveler must be standing still.",
-          feedback: drop
-            ? `The height of the graph is the distance from home. It goes down from ${start} at $A$ to ${end} at $B$, so the distance gets smaller, not larger.`
-            : "A level graph means the distance from home does not change. Someone could still be moving, for example walking around home in a circle.",
+          label: rises
+            ? "Distance from home decreases."
+            : drop
+              ? "Distance from home increases."
+              : "The traveler must be standing still.",
+          feedback: rises
+            ? `The height of the graph is the distance from home. It goes up from ${start} at $A$ to ${end} at $B$, so the distance gets larger, not smaller.`
+            : drop
+              ? `The height of the graph is the distance from home. It goes down from ${start} at $A$ to ${end} at $B$, so the distance gets smaller, not larger.`
+              : "A level graph means the distance from home does not change. Someone could still be moving, for example walking around home in a circle.",
         },
         {
           label: drop
             ? "Distance from home stays constant."
             : "Distance from home decreases.",
           feedback: drop
-            ? `The graph is not level: it goes from ${start} meters at $A$ down to ${end} meters at $B$, so the distance changes.`
+            ? `The graph is not level: it goes from ${start} meters at $A$ ${rises ? "up" : "down"} to ${end} meters at $B$, so the distance changes.`
             : "The graph is level, so its height, the distance from home, stays the same. It does not go down.",
         },
       ];
@@ -571,9 +618,11 @@ export function generateAlgebraProblem(
       explanation = [
         `The height of a point on this graph ($y$) is the distance from home. Left to right is time passing.`,
         `At $A$, after 0 minutes, the distance is ${start} meters. At $B$, after 4 minutes, it is ${end} meters.`,
-        drop
-          ? `${end} is less than ${start}, so the graph goes down. The traveler got closer to home: the distance from home decreases.`
-          : `The height stays at ${start}, so the graph is level. The distance from home stays constant, though the traveler might still be moving.`,
+        rises
+          ? `${end} is more than ${start}, so the graph goes up. The traveler got farther from home: the distance from home increases.`
+          : drop
+            ? `${end} is less than ${start}, so the graph goes down. The traveler got closer to home: the distance from home decreases.`
+            : `The height stays at ${start}, so the graph is level. The distance from home stays constant, though the traveler might still be moving.`,
       ];
       break;
     }
@@ -605,7 +654,8 @@ export function generateAlgebraProblem(
         .update(
           JSON.stringify(
             variant?.axes?.task
-              ? [templateId, meta.version, seed, variant.axes.task]
+              ? // Power formulas arrived in version 2, and their saved ids keep it.
+                [templateId, 2, seed, variant.axes.task]
               : [templateId, 1, seed],
           ),
         )

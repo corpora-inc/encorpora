@@ -28,13 +28,15 @@ const plot = { requiredResponseCapability: "point-plot-v1" as const };
 export const pointPlotTemplates: readonly TemplateMetadata[] = [
   {
     id: "plot-points",
-    version: 1,
+    // 2: some items use halves on a half-unit grid.
+    version: 2,
+    reprintsFrom: 1,
     title: "Plot points in four quadrants",
     skillId: "coordinate-four-quadrants",
     gradeBand: "6–8",
     ...plot,
     description:
-      "Plot signed coordinate pairs on a four-quadrant grid, including points on an axis, points described by their distances from the axes, and reflections of a point across an axis.",
+      "Plot signed coordinate pairs, whole numbers or halves, on a four-quadrant grid, including points on an axis, points described by their distances from the axes, and reflections of a point across an axis.",
   },
   {
     id: "graph-linear-equation",
@@ -147,8 +149,88 @@ const letterSets = [
   ["J", "K", "L", "M"],
 ] as const;
 
+/** Which lattice the points sit on. */
+export const plotPointsAxes = {
+  task: defineAxis("task", ["whole", "half"] as const, {
+    weights: [2, 1],
+    since: 2,
+    silentLegacy: true,
+  }),
+} as const;
+const HALF_GRID: PointPlotGrid = {
+  ...GRID,
+  xMin: -3,
+  xMax: 3,
+  yMin: -3,
+  yMax: 3,
+  step: 0.5,
+};
+/** A whole number or a half as TeX: a decimal, or a (mixed) fraction. */
+function halfTex(n: number, style: "decimal" | "fraction"): string {
+  if (style === "decimal" || Number.isInteger(n)) return signed(n);
+  const whole = Math.floor(Math.abs(n));
+  return `${n < 0 ? "-" : ""}${whole || ""}\\frac{1}{2}`;
+}
+/** Three points with halves, one in each of three quadrants or on an axis. */
+function plotHalfPoints(meta: TemplateMetadata, seed: string) {
+  const r = random(`${meta.id}#half`, seed);
+  const letters = letterSets[r(0, letterSets.length - 1)]!.slice(0, 3);
+  const style = r(0, 1) ? "fraction" : "decimal";
+  const half = () => r(0, 2) + 0.5;
+  const signs = shuffle(r, [
+    [1, 1],
+    [-1, 1],
+    [-1, -1],
+    [1, -1],
+  ]);
+  const points = signs.slice(0, 3).map(([sx, sy], i): LatticePoint => {
+    if (i === 2 && r(0, 1))
+      return r(0, 1) ? [0, sy! * half()] : [sx! * half(), 0];
+    // At least one coordinate is a half; the other is a half or whole.
+    const other = r(0, 1) ? half() : r(1, 3);
+    return r(0, 1) ? [sx! * half(), sy! * other] : [sx! * other, sy! * half()];
+  });
+  const named = (p: LatticePoint, i: number) =>
+    `$${letters[i]}(${halfTex(p[0], style)}, ${halfTex(p[1], style)})$`;
+  const spaces = (n: number) =>
+    `${Math.abs(n) * 2} ${Math.abs(n) === 0.5 ? "space" : "spaces"}`;
+  const step = ([x, y]: LatticePoint) =>
+    [
+      x === 0
+        ? "do not move across"
+        : `move ${spaces(x)} ${x > 0 ? "right" : "left"}`,
+      y === 0
+        ? "do not move up or down"
+        : `move ${spaces(y)} ${y > 0 ? "up" : "down"}`,
+    ].join(", then ");
+  const first = points[0]!;
+  return {
+    ...problemOf(meta, seed, {
+      prompt: `The gridlines are $\\frac{1}{2}$ unit apart. Plot the points ${list(points.map(named))}.`,
+      response: {
+        kind: "point-plot",
+        label: "Plot 3 points",
+        grid: HALF_GRID,
+        pointCount: 3,
+        ordered: false,
+        connect: "none",
+      },
+      answer: points,
+      grading: { mode: "exact" },
+      hint: `Start with ${named(first, 0)}. Its first number says how far to move across from the origin, and its second says how far up or down. Each space between gridlines is $\\frac{1}{2}$ unit, so two spaces make 1 unit.`,
+      explanation: [
+        "Each space between gridlines is half a unit, so 1 unit is 2 spaces and a half is 1 space. The first number moves right (positive) or left (negative); the second moves up (positive) or down (negative).",
+        ...points.map((p, i) => `${named(p, i)}: from the origin, ${step(p)}.`),
+      ],
+    }),
+    variant: { id: "half", axes: axisRecord({ task: "half" }) },
+  };
+}
+
 function plotPoints(seed: string): GeneratedProblem {
   const meta = pointPlotTemplates[0]!;
+  if (chooseAxes(meta.id, seed, plotPointsAxes).task === "half")
+    return plotHalfPoints(meta, seed);
   const r = random(meta.id, seed);
   const variant = r(0, 5);
   if (variant <= 2) {

@@ -216,7 +216,7 @@ export const probabilityRulesMethods: Record<string, ProblemMethod> = {
     terms: terms.sets,
     method: [
       "Translate the symbols into words: $\\cup$ is or, $\\cap$ is and, and $'$ is not.",
-      "Find the regions the event covers: $A$ only, both, $B$ only or neither. For a list, sort each outcome into its region.",
+      "Find the regions the event covers: $A$ only, both, $B$ only or neither. Three circles make eight regions, so check each one against every circle. For a list, sort each outcome into its region.",
       "Add the counts of those regions. For a probability, divide by the total number of outcomes.",
     ],
     watch:

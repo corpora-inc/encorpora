@@ -194,6 +194,24 @@ def solve_clause(public):
             w, rem, b, n, d = map(int, equation.groups())
             return choose_label(public, f"{n}/{d} × {w} {rem}/{b}")
         return None
+    if template in ("whole-unit-groups", "unit-fraction-share") and prompt.startswith("What is "):
+        fraction = r"\\frac\{1\}\{(\d+)\}"
+        whole_first = re.fullmatch(r"What is \$(\d+)\\div" + fraction + r"\$\?", prompt)
+        if template == "whole-unit-groups":
+            require(whole_first is not None, "A whole number divided by a unit fraction")
+            whole, d = map(int, whole_first.groups())
+            return str(Fraction(whole) / Fraction(1, d))
+        unit_first = re.fullmatch(r"What is \$" + fraction + r"\\div(\d+)\$\?", prompt)
+        require(unit_first is not None, "A unit fraction divided by a whole number")
+        d, people = map(int, unit_first.groups())
+        return str(Fraction(1, d) / people)
+    if template == "improper-whole-part" and prompt.startswith("Each strip is one whole."):
+        figure = public["figure"]
+        require(figure["kind"] == "fraction-strips" and len(figure["rows"]) == 1, "Shaded strips")
+        parts, shaded = figure["parts"], figure["rows"][0]["selected"]
+        whole, extra = divmod(shaded, parts)
+        require(whole >= 1 and extra >= 1 and figure["wholes"] == whole + 1, "A mixed number across the strips")
+        return multipart(public, [("whole", str(whole)), ("fraction", f"{extra}/{parts}")])
     if template == "whole-unit-groups" and prompt.startswith("Which picture shows how many"):
         d, total = map(int, re.fullmatch(r"Which picture shows how many 1/(\d+)-cup scoops are in (\d+) cups\?", prompt).groups())
         return choose_label(public, f"{total} bars, each cut into {d} equal pieces, all {total * d} pieces counted.")

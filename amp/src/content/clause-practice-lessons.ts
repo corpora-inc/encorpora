@@ -23,7 +23,7 @@ export const clauseMethods: Record<string, ProblemMethod> = {
     terms: ["triangle", "right-angle", "perpendicular"],
     method: [
       "Identify the base's named endpoints and the conditions attached to each.",
-      "For three given sides, find the point at both required distances from the endpoints.",
+      "For three given sides, use the two circles. Every point of a circle is the same distance from its center, so the vertex is where the circles cross.",
       "For a right angle, follow the perpendicular through its named vertex. For 45°, rise one unit per horizontal unit.",
       "Choose the point above the base and check every stated condition.",
     ],
@@ -105,11 +105,11 @@ export const clauseLessons = [
     opening: [clauseMethods["triangle-construct-plot"]!.intuition!],
     example: {
       prompt:
-        "$A$ is $(0,0)$, $B$ is $(14,0)$, $AC$ is 13 units and $BC$ is 15 units. Place $C$ above $AB$.",
+        "$A$ is $(0,0)$, $B$ is $(14,0)$, $AC$ is 13 units and $BC$ is 15 units. A circle about $A$ has radius 13 and a circle about $B$ has radius 15. Place $C$ above $AB$.",
       steps: [
-        "The point $C(5,12)$ is 5 units across and 12 units up from $A$.",
-        "Its squared distance from $A$ is $5^2+12^2=169=13^2$.",
-        "Its squared distance from $B$ is $9^2+12^2=225=15^2$.",
+        "Every point 13 units from $A$ is on the circle about $A$. So $C$ is on that circle.",
+        "Every point 15 units from $B$ is on the circle about $B$. So $C$ is on that circle too.",
+        "The circles cross once above the base, at $C(5,12)$: 5 units across and 12 units up from $A$.",
         "Both lengths hold and $C$ is above the base.",
       ],
       answer: "$C(5,12)$",

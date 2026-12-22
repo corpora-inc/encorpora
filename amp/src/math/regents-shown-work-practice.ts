@@ -1,10 +1,16 @@
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
-import { chainFamily, decimalText, dispatch, pick } from "./chain-kit";
-import { cosD, sinD, tanD } from "./regents-geometry-kit";
+import { chainFamily, decimalText, dispatch, gcd, pick } from "./chain-kit";
+import {
+  anyPiAgrees,
+  cosD,
+  sinD,
+  tanD,
+  usePiKey,
+} from "./regents-geometry-kit";
 import { workModeAxisNoOrder } from "./structured-work-kit";
 import { rowsWork, workSurface, type RowSpec } from "./structured-work-rows";
-import { defineAxis } from "./variation/axes";
+import { defineAxis, wordingSince } from "./variation/axes";
 import { clauseTask, keepSeed, solutionCountSteps } from "./equation-clause";
 
 /**
@@ -112,7 +118,13 @@ export const regentsShownWorkTemplates: readonly TemplateMetadata[] = [
     "Divide the target by the starting amount, take the natural logarithm of the ratio and of the growth factor, and divide to find the time to the nearest hundredth.",
   ),
 ].map((t) =>
-  t.id === "grouped-both-sides-steps"
+  [
+    "grouped-both-sides-steps",
+    "two-radical-steps",
+    // 2: the value of pi a learner uses cannot change a rounded step.
+    "density-volume-steps",
+    "ring-area-steps",
+  ].includes(t.id)
     ? { ...t, version: 2, reprintsFrom: 1 }
     : t,
 );
@@ -234,7 +246,7 @@ const density = chainFamily({
           fields: [num(dec(w, 0), "lb")],
         },
       );
-      prompt = `A cylindrical bucket has an inside diameter of ${tex(m.d)} feet and a height of ${tex(m.h)} feet. It is filled to the top with soil that weighs ${tex(m.density)} pounds per cubic foot. Find the weight of the soil to the nearest pound. ${task(axes.mode)}`;
+      prompt = `A cylindrical bucket has an inside diameter of ${tex(m.d)} feet and a height of ${tex(m.h)} feet. It is filled to the top with soil that weighs ${tex(m.density)} pounds per cubic foot. Find the weight of the soil to the nearest pound.${wordingSince(2) ? usePiKey : ""} ${task(axes.mode)}`;
       hint = `The radius is half of the ${m.d}-foot diameter. Use $V=\\pi r^2h$ with the height ${m.h} feet, then multiply the volume in cubic feet by ${m.density} pounds per cubic foot.`;
       explanation = [
         `The radius is ${tex(`${m.d}\\div2=${rad}`)} feet.`,
@@ -524,7 +536,9 @@ const ring = chainFamily({
     const inner = r(4, 20);
     const border = r(2, 6);
     const outer = inner + border;
-    if (!tieFree(Math.PI * (outer * outer - inner * inner), 0)) retry();
+    const k = outer * outer - inner * inner;
+    if (!tieFree(Math.PI * k, 0)) retry();
+    if (wordingSince(2) && !anyPiAgrees((pi) => pi * k)) retry();
     return {
       inner,
       border,
@@ -738,9 +752,21 @@ const twoRadical = chainFamily({
     const R1 = poly(m.p, m.a);
     const R2 = poly(1, m.b);
     const K = m.a - m.b - m.c * m.c;
-    const A = (m.p - 1) ** 2;
-    const B = 2 * (m.p - 1) * K - 4 * m.c * m.c;
-    const C = K * K - 4 * m.c * m.c * m.b;
+    // From version 2 the quadratic is asked for in lowest terms, so a learner
+    // who divides by a common factor before squaring again and one who divides
+    // at the end enter the same three numbers.
+    const lowest = wordingSince(2);
+    const raw: [number, number, number] = [
+      (m.p - 1) ** 2,
+      2 * (m.p - 1) * K - 4 * m.c * m.c,
+      K * K - 4 * m.c * m.c * m.b,
+    ];
+    const factor = lowest ? gcd(gcd(raw[0], raw[1]), raw[2]) : 1;
+    const A = raw[0] / factor;
+    const B = raw[1] / factor;
+    const C = raw[2] / factor;
+    const quadratic = (a: number, b: number, c: number) =>
+      `${a === 1 ? "" : a}x^2${b < 0 ? "-" : "+"}${Math.abs(b) === 1 ? "" : Math.abs(b)}x${c === 0 ? "" : `${c < 0 ? "-" : "+"}${Math.abs(c)}`}=0`;
     const eq =
       axes.arrangement === "difference"
         ? `\\sqrt{${R1}}-\\sqrt{${R2}}=${m.c}`
@@ -763,12 +789,17 @@ const twoRadical = chainFamily({
     ];
     const lin = poly(m.p - 1, K);
     return workSurface(rowsWork(rows, axes.mode, r, "Your work"), {
-      prompt: `Solve $${eq}$ for $x$. Square to remove the radicals, collect every term on the left with $x^2$ first and no common factor divided out, and enter the quadratic's coefficients. Then enter the solution that satisfies the equation and the extraneous one. ${task(axes.mode)}`,
+      prompt: `Solve $${eq}$ for $x$. Square to remove the radicals, ${lowest ? "collect every term on the left with $x^2$ first, and divide by any common factor of the coefficients. Enter the coefficients of that quadratic, with the first one positive" : "collect every term on the left with $x^2$ first and no common factor divided out, and enter the quadratic's coefficients"}. Then enter the solution that satisfies the equation and the extraneous one. ${task(axes.mode)}`,
       hint: `Write $\\sqrt{${R1}}=\\sqrt{${R2}}+${m.c}$ and square both sides: the right side keeps one radical. Isolate that radical, square again, and collect the terms. Test each solution in the original equation.`,
       explanation: [
         "To remove a square root, square both sides. Squaring can add false answers, called extraneous solutions, so check each one in the original equation.",
         `Square both sides of $\\sqrt{${R1}}=${m.c}+\\sqrt{${R2}}$: $${R1}=${m.c * m.c}+${2 * m.c}\\sqrt{${R2}}+${R2}$, so $${lin}=${2 * m.c}\\sqrt{${R2}}$.`,
-        `Square again: $(${lin})^2=${4 * m.c * m.c}(${R2})$, which collects to $${A === 1 ? "" : A}x^2${B < 0 ? "-" : "+"}${Math.abs(B) === 1 ? "" : Math.abs(B)}x${C === 0 ? "" : `${C < 0 ? "-" : "+"}${Math.abs(C)}`}=0$.`,
+        `Square again: $(${lin})^2=${4 * m.c * m.c}(${R2})$, which collects to $${quadratic(...raw)}$.`,
+        ...(factor > 1
+          ? [
+              `Every coefficient is a multiple of ${factor}. Dividing both sides by ${factor} keeps the same solutions: $${quadratic(A, B, C)}$.`,
+            ]
+          : []),
         `The solutions are $x=${m.good}$ and $x=${m.bad}$. At $x=${m.good}$ both radicands are perfect squares and the difference is ${m.c}, so it works. At $x=${m.bad}$ the equation is false or a radicand is negative, so it is extraneous.`,
       ],
     });

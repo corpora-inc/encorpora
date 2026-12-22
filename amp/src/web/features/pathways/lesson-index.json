@@ -372,7 +372,7 @@
   "dot-plot-arithmetic": ["Total and range from a dot plot","fraction-plot-arithmetic"],
   "dot-plot-iqr": ["Interquartile range from a dot plot","variability"],
   "dot-plot-mad": ["Mean absolute deviation","variability"],
-  "dot-plot-mean": ["Mean from a dot plot","mean-median"],
+  "dot-plot-mean": ["Mean, median or range of data","mean-median"],
   "dot-plot-statement-select": ["Select the statements a dot plot supports","mean-median"],
   "double-box-compare": ["Compare two box plots","compare-distributions"],
   "double-number-line-missing": ["Read a double number line","ratio-tables"],

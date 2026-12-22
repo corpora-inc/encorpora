@@ -167,7 +167,7 @@ export const k8StateNumberTemplates: readonly TemplateMetadata[] = [
     "Mixed customary units",
     "measurement-conversions",
     "3–5",
-    0.6,
+    0.3,
     true,
     "Rename a mixed measure such as 3 ft 8 in as one unit and back, and add or subtract mixed customary measures with regrouping.",
   ),
