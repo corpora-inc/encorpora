@@ -1,4 +1,4 @@
-/* The look: a walled garden's plaster, tile and ink. Where things go is the
+/* The look: a desert town's clay, tile and ink. Where things go is the
    shell's (arcade/parts/shell/shell.css). Corners are cut, as a tile's are;
    an edge is a line of ink with a line of light inside it. */
 
@@ -254,6 +254,31 @@ body {
   width: 52px;
   height: 52px;
 }
+.hint {
+  position: relative;
+}
+.pips {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  display: flex;
+  justify-content: center;
+  gap: 3px;
+}
+.pips i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  border: 1px solid var(--ink);
+}
+.pips i.on {
+  background: var(--warm);
+}
+.eggs {
+  display: inline-flex;
+  gap: 1px;
+}
 .wide .score {
   flex: none;
   width: 100%;
@@ -489,7 +514,7 @@ body {
   display: flex;
   gap: 1px;
   padding: 3px;
-  background: #1c7a55;
+  background: #fff6df;
   border-radius: 8px 3px 8px 3px;
 }
 .stop-mark.half {

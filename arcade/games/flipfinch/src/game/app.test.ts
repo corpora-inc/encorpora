@@ -10,13 +10,15 @@ import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
 import type { Match } from "../../../../parts/turns/index.ts"
 import type { State } from "../core/board.ts"
+import { TOUR } from "../core/tour.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 
 type Hook = { start: (stop: number) => void; move: () => void; match: () => Match<State, number>; grid: () => Grid }
 
-function open(load?: Promise<LoadResult>) {
+function open(load?: Promise<LoadResult>, width = 390) {
   const page = fakePage()
+  Object.assign((globalThis as unknown as { window: object }).window, { innerWidth: width })
   // Drawing goes nowhere, but every number given to it is a number.
   const wrong: string[] = []
   const g: unknown = new Proxy(() => {}, {
@@ -105,22 +107,24 @@ test("Enter held from the title starts one match, and moves nothing after it", a
   frames(1)
   for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
   assert.equal(of("round.begin").length, 1)
-  assert.equal(hook().match().moves.length, 0)
+  frames(4)
+  for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  assert.equal(hook().match().moves.length, 1, "Pud's, who begins")
 })
 
 test("with keys alone: the arrows walk, Enter lands, h asks for a hint and u takes back", async () => {
   const { page, settle, frames, hook } = open()
   await settle()
   page.one(".play")?.click()
-  frames(0.5)
+  frames(4)
   const match = hook().match()
-  for (let tries = 0; tries < 60 && match.moves.length === 0; tries++) {
+  for (let tries = 0; tries < 60 && match.moves.length === 1; tries++) {
     page.press(tries % 4 === 3 ? "ArrowDown" : Math.floor(tries / 4) % 2 === 0 ? "ArrowRight" : "ArrowLeft")
     page.press("Enter")
   }
-  assert.equal(match.moves.length, 1)
+  assert.equal(match.moves.length, 2)
   page.press("u")
-  assert.deepEqual([match.moves.length, match.undone], [0, 1])
+  assert.deepEqual([match.moves.length, match.undone], [1, 1])
   frames(0.5)
   page.press("h")
   frames(3)
@@ -131,16 +135,36 @@ test("a tap lands a bird once; a double tap does not make two moves; a tap where
   const { page, settle, frames, hook } = open()
   await settle()
   page.one(".play")?.click()
-  frames(1)
+  frames(4)
   const { match, grid } = { match: hook().match(), grid: hook().grid() }
   const canvas = page.one(".stage") as FakeElement
   const no = match.state.board.perches.find((c) => !match.state.moves.includes(c)) as number
   page.tap(canvas, centerOf(grid, no))
-  assert.equal(match.moves.length, 0)
+  assert.equal(match.moves.length, 1)
   const yes = centerOf(grid, match.state.moves[0] as number)
   page.tap(canvas, yes)
   page.tap(canvas, yes)
-  assert.equal(match.moves.length, 1)
+  assert.equal(match.moves.length, 2)
+})
+
+test("in niches smaller than a finger the first touch shows, a hand asks for the second until it has come once, and that one lands", async () => {
+  const { page, settle, frames, hook, stored } = open(undefined, 320)
+  await settle()
+  hook().start(TOUR.findIndex((s) => s.garden === "great"))
+  frames(4)
+  const [match, grid] = [hook().match(), hook().grid()]
+  for (let i = 0; i < 40 && !match.mine; i++) frames(0.2)
+  assert.equal(grid.tight, true)
+  const n = match.moves.length
+  const canvas = page.one(".stage") as FakeElement
+  const at = centerOf(grid, match.state.moves[0] as number)
+  page.tap(canvas, at)
+  frames(0.6)
+  assert.deepEqual([match.moves.length, (stored<SaveData>()?.seen ?? 0) & 2], [n, 0])
+  page.tap(canvas, at)
+  await settle()
+  assert.equal(match.moves.length, n + 1)
+  assert.equal((stored<SaveData>()?.seen ?? 0) & 2, 2, "and it is not shown again")
 })
 
 test("every garden is drawn and played to its card, and the card leads on", async () => {
@@ -149,7 +173,7 @@ test("every garden is drawn and played to its card, and the card leads on", asyn
     s.won[3] = 0
   }), revision: 0 } }))
   await settle()
-  for (const stop of [1, 3, 11, 12, 16, 17, 22]) {
+  for (const stop of [1, 3, ...TOUR.flatMap((s, i) => (TOUR.findIndex((t) => t.garden === s.garden) === i && i > 3 ? [i] : [])), TOUR.length]) {
     hook().start(stop)
     play(stop === 1 || stop === 3 ? 99 : 4)
     frames(6)
@@ -158,7 +182,7 @@ test("every garden is drawn and played to its card, and the card leads on", asyn
       assert.equal(page.all(".primary").length, 1)
     }
   }
-  assert.equal(of("round.begin").length, 7)
+  assert.ok(of("round.begin").length > 12)
   assert.deepEqual(wrong, [])
 })
 

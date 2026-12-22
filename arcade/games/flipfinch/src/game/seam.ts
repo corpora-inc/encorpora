@@ -1,21 +1,20 @@
 // What a match does to the save. The host's rules are arcade/parts/seam's.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { stream } from "../../../../parts/rng/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
-import { afterMatch, easeOf, Match, type Side } from "../../../../parts/turns/index.ts"
+import { afterMatch, easeOf, Match } from "../../../../parts/turns/index.ts"
 import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
-import { deal, place, rulesOf, type State } from "../core/board.ts"
+import { rulesOf, seat, type State } from "../core/board.ts"
 import { FEATS, featsOf } from "../core/feats.ts"
-import { opponent, wonBy } from "../core/rivals.ts"
+import { care, opponent, replay, TRYING, wonBy } from "../core/rivals.ts"
 import { nextStop, type Stop, stopAt, TOUR } from "../core/tour.ts"
 import { going, openKeys, SAVE, type SaveData } from "../save.ts"
 import { type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
 
 /** Matches between offers. */
 export const BASKET_EVERY = 3
-export type Table = { readonly stop: number; readonly wilds: number; readonly of: Stop; readonly match: Match<State, number> }
-export type Ended = { readonly how: "won" | "lost" | "draw"; readonly mine: number; readonly theirs: number; readonly table: Table }
+export type Table = { readonly stop: number; readonly wilds: number; readonly round: number; readonly of: Stop; readonly match: Match<State, number> }
+export type Ended = { readonly how: "won" | "lost" | "draw"; readonly mine: number; readonly theirs: number; readonly marks: number; readonly table: Table }
 export type BasketAnswer = Granted<Item<Shelf, Measure> | null>
 
 export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>> {
@@ -39,25 +38,30 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const { save } = this
     const left = save.going.find((g) => g.stop === stop)
     if (left) {
-      const of = stopAt(stop, left.wilds)
+      const of = stopAt(stop, left.wilds, left.round)
       const match = Match.from(rulesOf(of.garden), opponent(of.rival, of.garden), left.match)
-      if (match && match.over === null) return { stop, wilds: left.wilds, of, match }
+      if (match && match.over === null) return { stop, wilds: left.wilds, round: left.round, of, match }
     }
-    const of = stopAt(stop, save.wilds)
-    // The very first is the child's to begin; after that it is even.
-    const side: Side = save.games === 0 ? 0 : stream(seed, "who begins").chance(0.5) ? 0 : 1
-    return { stop, wilds: save.wilds, of, match: new Match(rulesOf(of.garden), opponent(of.rival, of.garden), { seed, side, ease: easeOf(save.lost, of.rival) }) }
+    const of = stopAt(stop, save.wilds, save.games)
+    return { stop, wilds: save.wilds, round: save.games, of, match: new Match(rulesOf(of.garden), opponent(of.rival, of.garden), { seed, side: seat(of.garden, seed), ease: easeOf(save.lost, of.rival) }) }
   }
   /** After every move: a match put down is there tomorrow. One with nothing of the child's in it is not worth keeping. */
   keep(table: Table): void {
-    const { stop, wilds, match } = table
-    if (match.over !== null || !match.canUndo) return
-    this.save.going = going.put(this.save.going, { stop, wilds, match: match.data() })
+    const { stop, wilds, round, match } = table
+    if (match.over !== null || !(match.canUndo || match.hints > 0)) return
+    this.save.going = going.put(this.save.going, { stop, wilds, round, match: match.data() })
     void this.store()
   }
   leave(table: Table): void {
-    this.save.going = going.drop(this.save.going, { stop: table.stop, wilds: 0, match: table.match.data() })
+    this.save.going = going.drop(this.save.going, { stop: table.stop, wilds: 0, round: 0, match: table.match.data() })
     void this.store()
+  }
+  /** Started again while behind, some way in: to the bird it is a win, and it eases as for one. */
+  giveUp(table: Table): void {
+    const { match, of } = table
+    const [a, b] = match.state.counts
+    if (match.moves.length >= 6 && (match.side === 0 ? a < b : b < a) && care(replay(match, of.garden), match.side) >= TRYING) afterMatch(this.save.lost, of.rival, "lost")
+    this.leave(table)
   }
 
   /** The last bird is down: all that the match came to, at once (`win`). The card comes later and only shows it. */
@@ -68,20 +72,27 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const counts = match.state.counts
     const mine = counts[match.side]
     const had = new Set(this.had())
-    save.going = going.drop(save.going, { stop, wilds: 0, match: match.data() })
+    save.going = going.drop(save.going, { stop, wilds: 0, round: 0, match: match.data() })
     save.games += 1
-    afterMatch(save.lost, of.rival, how)
+    const states = replay(match, of.garden)
+    // Nobody is eased for who taps without looking.
+    if (how !== "lost" || care(states, match.side) >= TRYING) afterMatch(save.lost, of.rival, how)
+    const theirs = counts[match.side === 0 ? 1 : 0]
+    const marks = how !== "won" ? 0 : 1 + (match.undone + match.hints === 0 ? 1 : 0) + (mine - theirs >= match.state.board.perches.length / 4 ? 1 : 0)
     if (how === "won") {
       save.wins += 1
-      if (stop < TOUR.length) save.won[stop] = Math.max(save.won[stop] ?? 0, match.undone + match.hints === 0 ? 2 : 1)
+      if (stop < TOUR.length) save.won[stop] = Math.max(save.won[stop] ?? 0, marks)
       else save.wilds += 1
     } else if (how === "lost" && stop < TOUR.length) save.lostAt[stop] = Math.min(99, (save.lostAt[stop] ?? 0) + 1)
-    for (const f of featsOf(match, replay(table))) {
+    for (const f of featsOf(match, states)) {
       const i = FEATS.indexOf(f)
       save.feats[i] = Math.min(99, (save.feats[i] ?? 0) + 1)
     }
     const news = this.had().filter((k) => !had.has(k))
     save.news.push(...news.filter((k) => !save.news.includes(k)))
+    // Who there is to meet and where come before what was found.
+    const first = (k: string) => (k.startsWith("bird:") || k.startsWith("place:") ? 0 : 1)
+    save.news.sort((a, b) => first(a) - first(b))
     this.visit.games += 1
     this.visit.wins += how === "won" ? 1 : 0
     this.visit.feathers += news.filter((k) => k.startsWith("feat:")).length
@@ -90,7 +101,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.endRound(mine)
     this.rested()
     this.offer("chest")
-    return { how, mine, theirs: counts[match.side === 0 ? 1 : 0], table }
+    return { how, mine, theirs, marks, table }
   }
   private had(): string[] {
     return [...openKeys(this.save), ...WARDROBE.keys(this.save, this.owned())]
@@ -109,11 +120,4 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   openBasket(): Promise<BasketAnswer | null> {
     return this.askFor("chest", { right: () => this.rack.gift(), wrong: () => null })
   }
-}
-
-/** Every position of a match, from its start: `Match` keeps them to itself. */
-export function replay({ of, match }: Pick<Table, "of" | "match">): State[] {
-  const states = [deal(of.garden, match.seed)]
-  for (const m of match.moves) states.push(place(states.at(-1) as State, m))
-  return states
 }

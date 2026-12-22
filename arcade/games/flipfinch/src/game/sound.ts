@@ -14,7 +14,7 @@ export type Band = Pick<Music<keyof typeof SCORE.states & string, keyof typeof S
 export class Sound {
   private readonly band: Band
   private scene: Scene = "title"
-  /** Theirs are ahead: the garden has turned to its fifth. */
+  /** Theirs are ahead: the tune has turned to its fifth. */
   private behind = false
   private wins = 0
   constructor(band: Band) {

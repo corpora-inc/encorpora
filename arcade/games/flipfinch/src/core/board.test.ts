@@ -2,10 +2,9 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { advise } from "../../../../parts/search/index.ts"
 import type { Side } from "../../../../parts/turns/index.ts"
-import { begin, boardOf, deal, emptyLeft, GARDENS, movesFor, outcome, place, rulesOf, type State, turning } from "./board.ts"
-import { HINT } from "./rivals.ts"
+import { begin, boardOf, deal, emptyLeft, GARDENS, movesFor, outcome, place, seat, type State, turning } from "./board.ts"
+import { canHint, hintFor, hintsIn } from "./rivals.ts"
 
 /** A position from a picture: "x" side 0, "o" side 1, "." nobody; nests and gaps from `rows`. */
 const drawn = (rows: readonly string[], birds: readonly string[]): State =>
@@ -77,25 +76,60 @@ const PINNED: readonly string[] = [
   "...#..../....o.../.o....../......../......../......o./...o..../....#...",
 ]
 
-test("near the end a hint gives the move that wins, wherever there is one", () => {
-  const rules = rulesOf("sill")
-  const best = (s: State, me: Side): number => {
+/** What a position comes to for `me` with nobody erring: 1, 0 or -1. The slow way, sure. */
+function truth() {
+  const known = new Map<string, number>()
+  const of = (s: State, me: Side): number => {
     const over = outcome(s)
     if (over !== null) return over === "draw" ? 0 : over === me ? 1 : -1
-    const all = s.moves.map((m) => best(place(s, m), me))
-    return s.turn === me ? Math.max(...all) : Math.min(...all)
+    const key = `${me}${s.turn}${s.cells.join("")}`
+    const had = known.get(key)
+    if (had !== undefined) return had
+    let v = s.turn === me ? -1 : 1
+    for (const m of s.moves) {
+      v = s.turn === me ? Math.max(v, of(place(s, m), me)) : Math.min(v, of(place(s, m), me))
+      if (v === (s.turn === me ? 1 : -1)) break
+    }
+    known.set(key, v)
+    return v
   }
-  let wins = 0
-  for (let seed = 1; seed <= 40; seed++) {
-    let s = deal("sill", seed)
+  return of
+}
+
+test("every start of the smallest tower is lost for whoever begins, so there the other side always does", () => {
+  const starts = new Map<string, State>()
+  for (let seed = 1; seed <= 60; seed++) {
+    const s = deal("sill", seed)
+    starts.set(s.cells.join(""), s)
+    assert.equal(seat("sill", seed), 1, "the child goes second")
+  }
+  assert.equal(starts.size, 3)
+  const of = truth()
+  for (const s of starts.values()) assert.equal(of(s, 0), -1)
+  assert.equal(new Set(Array.from({ length: 20 }, (_, i) => seat("court", i))).size, 2, "elsewhere both begin")
+})
+
+test("a hint is sound and not the best there is; a few in a match, and none for the last birds", () => {
+  let other = 0
+  let asked = 0
+  for (let seed = 1; seed <= 30; seed++) {
+    let s = deal("court", seed)
     const rng = new Rng(seed)
-    while (outcome(s) === null && emptyLeft(s) > 6) s = place(s, rng.pick(s.moves))
-    if (outcome(s) !== null) continue
-    const advice = advise(rules, s, HINT)
-    advice.think(60_000)
-    const truth = best(s, s.turn)
-    assert.equal(best(place(s, advice.decide()), s.turn), truth, `seed ${seed}`)
-    if (truth === 1) wins += 1
+    for (let n = 0; n < 14 && outcome(s) === null; n++) s = place(s, rng.pick(s.moves))
+    if (!canHint(s, 0)) continue
+    const hint = hintFor("court", s)
+    hint.think(60_000)
+    const cell = hint.decide()
+    assert.ok(s.moves.includes(cell))
+    asked += 1
+    const most = Math.max(...s.moves.map((m) => turning(s, m).turned.length))
+    if (turning(s, cell).turned.length < most) other += 1
+    assert.equal(canHint(s, hintsIn(s)), false)
   }
-  assert.ok(wins > 5)
+  assert.ok(asked > 20 && other > asked / 3)
+  let s = deal("court", 2)
+  while (outcome(s) === null) {
+    if (emptyLeft(s) <= 12) assert.equal(canHint(s, 0), false)
+    s = place(s, s.moves[0] as number)
+  }
 })

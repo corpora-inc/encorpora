@@ -8,11 +8,11 @@ import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import type { Side } from "../../../../parts/turns/index.ts"
 import { GARDENS } from "../core/board.ts"
 import { FEATS } from "../core/feats.ts"
-import { childMove, RIVALS } from "../core/rivals.ts"
+import { type ChildId, childMove, replay, RIVALS } from "../core/rivals.ts"
 import { TOUR } from "../core/tour.ts"
 import { SAVE, type SaveData } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { BASKET_EVERY, replay, Seam, type Table } from "./seam.ts"
+import { BASKET_EVERY, Seam, type Table } from "./seam.ts"
 
 async function ready(options: FakeOptions = {}) {
   const fake = fakeArcade({ skus: WARDROBE.skus, ...options })
@@ -20,24 +20,24 @@ async function ready(options: FakeOptions = {}) {
   await seam.load()
   return { ...fake, seam }
 }
-function through(table: Table, moves = 99): Table {
+function through(table: Table, moves = 99, child: ChildId = "careful"): Table {
   const { match, of } = table
   while (match.over === null && match.moves.length < moves) {
-    if (match.mine) match.play(childMove("careful", of.garden, match.state, 1, match.moves.length))
+    if (match.mine) match.play(childMove(child, of.garden, match.state, 1, match.moves.length))
     else match.tick(10, 60_000)
   }
   return table
 }
 const full: SaveData = {
   ...SAVE.empty(),
-  won: TOUR.map((_, i) => (i % 2) + 1),
+  won: TOUR.map((_, i) => (i % 3) + 1),
   lostAt: TOUR.map((_, i) => i % 5),
   lost: { pud: 2, soot: 6 },
   feats: FEATS.map((_, i) => i),
   games: 61,
   wins: 40,
   wilds: 3,
-  going: [{ stop: 4, wilds: 1, match: { seed: 9, side: 1 as Side, ease: 2, moves: [3, 7, 9], undone: 1, hints: 2 } }],
+  going: [{ stop: 4, wilds: 1, round: 7, match: { seed: 9, side: 1 as Side, ease: 2, moves: [3, 7, 9], undone: 1, hints: 2 } }],
   news: ["feat:nest", "coat:snow"],
   rests: 2,
   seen: 1,
@@ -88,7 +88,7 @@ test("a match is kept, reported and ended with its birds; it is no more in progr
   assert.deepEqual(of("round.end").map((c) => c.input), [mine])
   const kept = stored<SaveData>() as SaveData
   assert.deepEqual([kept.games, kept.going], [1, []])
-  assert.equal(kept.won[0], how === "won" ? 2 : 0)
+  assert.equal(kept.won[0], how === "won" ? (mine >= 10 ? 3 : 2) : 0)
   const all = [...kept.news]
   assert.ok(all.length > 0)
   assert.deepEqual([...seam.takeNews(2), ...seam.takeNews(99)], all, "each once, none lost")
@@ -98,14 +98,22 @@ test("a match is kept, reported and ended with its birds; it is no more in progr
 test("every state from the start to the end is played again the same", async () => {
   const { seam } = await ready()
   const table = through(seam.sit(TOUR.length, 3))
-  assert.deepEqual(replay(table).at(-1)?.cells, table.match.state.cells)
+  assert.deepEqual(replay(table.match, table.of.garden).at(-1)?.cells, table.match.state.cells)
 })
 
-test("the first of all matches is the child's to begin; after that both begin", async () => {
+test("a hint given is kept, even before the first move, and a match left behind and started again eases the bird", async () => {
   const { seam } = await ready()
-  for (let i = 0; i < 20; i++) assert.equal(seam.sit(0, i).match.side, 0)
-  seam.save.games = 1
-  assert.equal(new Set(Array.from({ length: 20 }, (_, i) => seam.sit(0, i).match.side)).size, 2)
+  const table = seam.sit(0, 4)
+  table.match.hints = 1
+  seam.keep(table)
+  assert.equal(seam.sit(0).match.hints, 1)
+  let eased = 0
+  for (let seed = 1; seed <= 12; seed++) {
+    seam.save.lost = {}
+    seam.giveUp(through(seam.sit(7, seed), 28, "careless"))
+    eased += Object.keys(seam.save.lost).length
+  }
+  assert.ok(eased > 0, "to one who was choosing")
 })
 
 test("a basket comes every few matches, and a right answer gives the next look, put on", async () => {

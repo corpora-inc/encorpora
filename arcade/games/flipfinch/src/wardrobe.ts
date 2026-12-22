@@ -12,8 +12,8 @@ export const WARDROBE = defineWardrobe<SaveData, Measure, Shelf>({
   shelves: {
     coat: [
       { id: "marigold", name: "Marigold" },
-      { id: "petal", name: "Petal", earn: { games: 12 } },
-      { id: "mint", name: "Mint", earn: { games: 15 } },
+      { id: "petal", name: "Petal", earn: { games: 6 } },
+      { id: "mint", name: "Mint", earn: { games: 12 } },
       { id: "snow", name: "Snowcap", earn: { stops: 12 } },
       { id: "lemon", name: "Lemon", earn: { games: 30 } },
       { id: "dawn", name: "Dawn", earn: { feathers: 18 } },
@@ -23,7 +23,7 @@ export const WARDROBE = defineWardrobe<SaveData, Measure, Shelf>({
     ],
     lattice: [
       { id: "walnut", name: "Walnut" },
-      { id: "tile", name: "Blue Tile", earn: { stops: 4 } },
+      { id: "tile", name: "Blue Tile", earn: { games: 15 } },
       { id: "willow", name: "Willow", earn: { games: 18 } },
       { id: "brass", name: "Brass", earn: { golds: 4 } },
       { id: "ivory", name: "Shell", earn: { stops: 24 } },
@@ -33,7 +33,7 @@ export const WARDROBE = defineWardrobe<SaveData, Measure, Shelf>({
     ],
     garden: [
       { id: "noon", name: "Noon" },
-      { id: "roses", name: "Roses", earn: { wins: 5 } },
+      { id: "roses", name: "Roses", earn: { games: 21 } },
       { id: "rain", name: "Rain", earn: { games: 27 } },
       { id: "dusk", name: "Dusk", earn: { stops: 18 } },
       { id: "snowfall", name: "Snowfall", earn: { games: 60 } },

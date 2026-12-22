@@ -4,17 +4,17 @@ import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf
 import { losses, type MatchData, readMatch } from "../../../parts/turns/index.ts"
 import { FEATS } from "./core/feats.ts"
 import { RIVALS } from "./core/rivals.ts"
-import { birdsMet, gardensOpen, stopsWon, TOUR } from "./core/tour.ts"
+import { birdsMet, farOpen, gardensOpen, stopsWon, TOUR } from "./core/tour.ts"
 
 /** A match in progress: the stop it is, which wild garden it was, and its moves. */
-export type Going = { readonly stop: number; readonly wilds: number; readonly match: MatchData<number> }
+export type Going = { readonly stop: number; readonly wilds: number; readonly round: number; readonly match: MatchData<number> }
 export const going = kept<Going>({
   max: 4,
   same: (a, b) => a.stop === b.stop,
   read: (v) => {
     const o = readObject(v)
     const match = readMatch<number>(o?.["match"], 64)
-    return o && match ? { stop: readInt(o["stop"], TOUR.length), wilds: readInt(o["wilds"]), match } : null
+    return o && match ? { stop: readInt(o["stop"], TOUR.length), wilds: readInt(o["wilds"]), round: readInt(o["round"]), match } : null
   },
 })
 /** Times a feather is found until it is gold. */
@@ -23,8 +23,8 @@ export const GOLD = 5
 export const SAVE = defineSave({
   version: 1,
   fields: {
-    /** Each stop: 0 not yet, 1 won, 2 won with no help. */
-    won: tallies(TOUR.length, 2),
+    /** The best marks of each stop, 0 to 3. */
+    won: tallies(TOUR.length, 3),
     /** Losses at each stop, so that Play tries another. */
     lostAt: tallies(TOUR.length, 99),
     /** Losses to each bird not yet won back: it eases (arcade/parts/turns). */
@@ -53,7 +53,7 @@ export const goldFeats = (s: SaveData): number => s.feats.filter((n) => n >= GOL
 /** What opens and is found by play, by key: compare before and after. The looks are the wardrobe's. */
 export const openKeys = (s: SaveData): string[] => [
   ...birdsMet(s.won).map((id) => `bird:${id}`),
-  ...gardensOpen(s.won).map((id) => `place:${id}`),
+  ...[...gardensOpen(s.won), ...farOpen(s.won, s.wilds)].map((id) => `place:${id}`),
   ...FEATS.flatMap((f, i) => [...((s.feats[i] ?? 0) > 0 ? [`feat:${f.id}`] : []), ...((s.feats[i] ?? 0) >= GOLD ? [`gold:${f.id}`] : [])]),
 ]
 export const toursDone = (s: SaveData): boolean => stopsWon(s.won) >= TOUR.length

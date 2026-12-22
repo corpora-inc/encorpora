@@ -156,12 +156,29 @@ export const GARDENS = [
   { id: "kite", name: "Kite" },
   { id: "court", name: "Courtyard" },
   { id: "nests", name: "Four Nests" },
-  { id: "pools", name: "Two Pools" },
-  { id: "walk", name: "Long Walk" },
+  { id: "pools", name: "Two Doors" },
+  { id: "walk", name: "Long Stair" },
   { id: "star", name: "Star" },
-  { id: "great", name: "Great Lattice" },
+  { id: "great", name: "Great Tower" },
   { id: "rose", name: "Rose Window" },
-  { id: "wild", name: "Wild Garden" },
+  { id: "wild", name: "New Tower" },
+  { id: "glass", name: "Hourglass" },
+  { id: "bridge", name: "Two Towers" },
+  { id: "crown", name: "Crown" },
+  { id: "full", name: "Full House" },
+  // Past the end of the tour, one after another (`FAR` in ./tour.ts).
+  { id: "wheel", name: "Wheel" },
+  { id: "eggs", name: "Egg Basket" },
+  { id: "steps", name: "Steps" },
+  { id: "pair", name: "Four Doors" },
+  { id: "wings", name: "Wings" },
+  { id: "crowd", name: "Crowd" },
+  { id: "sun", name: "Sun" },
+  { id: "sieve", name: "Sieve" },
+  { id: "arrow", name: "Arrow" },
+  { id: "market", name: "Market Day" },
+  { id: "moon", name: "Moon Gate" },
+  { id: "palace", name: "Palace" },
 ] as const
 export type GardenId = (typeof GARDENS)[number]["id"]
 export const gardenName = (id: GardenId): string => (GARDENS.find((g) => g.id === id) as (typeof GARDENS)[number]).name
@@ -177,6 +194,28 @@ const ROWS: Readonly<Record<Exclude<GardenId, "wild">, readonly string[]>> = {
   star: ["#....#", "o.....", "......", "......", ".....o", "#....#"],
   great: ["........", "........", "........", "........", "........", "........", "........", "........"],
   rose: ["##....##", "#......#", "..o..o..", "........", "........", "..o..o..", "#......#", "##....##"],
+  glass: ["......", "#....#", "#....#", "#....#", "#....#", "......"],
+  bridge: ["......", "......", "##..##", "##..##", "......", "......"],
+  crown: ["#.#..#.#", "........", "o......o", "........", "........", "o......o", "........", "#.#..#.#"],
+  full: ["......", "......", "......", "......", "......", "......"],
+  wheel: ["###..###", "#......#", "#.o..o.#", "........", "........", "#.o..o.#", "#......#", "###..###"],
+  eggs: ["......", ".oooo.", "......", "......", ".oooo.", "......"],
+  steps: ["...#####", "....####", ".....###", "......##", "##......", "###.....", "####....", "#####..."],
+  pair: ["........", ".##..##.", "........", "........", "........", "........", ".##..##.", "........"],
+  wings: ["...##...", "........", "o......o", "#......#", "#......#", "o......o", "........", "...##..."],
+  crowd: ["........", "........", "........", "........", "........", "........"],
+  sun: ["#.#..#.#", ".......#", "#......#", "........", "........", "#......#", "#.......", "#.#..#.#"],
+  sieve: ["......", ".#..#.", "......", "......", ".#..#.", "......"],
+  arrow: ["###..###", "##....##", "#......#", "........", "##....##", "##....##", "##....##", "##....##"],
+  market: ["..o..o..", "........", "o......o", "........", "........", "o......o", "........", "..o..o.."],
+  moon: ["##....##", "#......#", "...##...", "........", "........", "...##...", "#......#", "##....##"],
+  palace: ["o......o", "........", "..#..#..", "........", "........", "..#..#..", "........", "o......o"],
+}
+/** More birds at the start than four: rows of side 0 ("x") and side 1 ("o") put down over the first four. */
+const GUESTS: Readonly<Partial<Record<GardenId, readonly string[]>>> = {
+  full: ["......", ".x..o.", "......", "......", ".o..x.", "......"],
+  crowd: [".xo..ox.", "........", "........", "........", "........", ".ox..xo."],
+  market: ["........", ".xx..oo.", "........", "........", "........", "........", ".oo..xx.", "........"],
 }
 
 /** One no child has seen: gaps and nests by chance, the same from both ends, so neither side has the better of it. */
@@ -200,16 +239,25 @@ function wild(rng: Rng): readonly string[] {
   return cells.map((r) => r.join(""))
 }
 
+/**
+ * Who begins. All three starts of the smallest are lost for whoever begins,
+ * if nobody errs (./board.test.ts solves them): there the other side does.
+ */
+export const seat = (garden: GardenId, seed: number): Side => (garden === "sill" || !new Rng(seed ^ 0x5ea7).chance(0.5) ? 1 : 0)
+
 /** The first position of a garden for this seed: which way round it lies, and how the first four birds stand. */
 export function deal(garden: GardenId, seed: number): State {
   const rng = new Rng(seed)
   const plain = garden === "wild" ? wild(rng) : ROWS[garden]
-  const board = boardOf(rng.chance(0.5) ? plain : plain.map((r) => [...r].reverse().join("")))
+  const turned = rng.chance(0.5)
+  const way = (rows: readonly string[]) => (turned ? rows : rows.map((r) => [...r].reverse().join("")))
+  const board = boardOf(way(plain))
   const at = (dx: number, dy: number) => (board.h / 2 - 1 + dy) * board.w + board.w / 2 - 1 + dx
   // Crossed, either way, or side by side.
   const stands = [[0, 1, 1, 0], [1, 0, 0, 1], [0, 0, 1, 1]] as const
   const [a, b, c, d] = stands[rng.weighted([4, 4, 2])] as readonly [Side, Side, Side, Side]
-  return begin(board, [[at(0, 0), a], [at(1, 0), b], [at(0, 1), c], [at(1, 1), d]])
+  const guests = way(GUESTS[garden] ?? []).flatMap((row, gy) => [...row].flatMap((v, gx): [number, Side][] => (v === "." ? [] : [[gy * board.w + gx, v === "x" ? 0 : 1]])))
+  return begin(board, [[at(0, 0), a], [at(1, 0), b], [at(0, 1), c], [at(1, 1), d], ...guests])
 }
 
 // ─── How a position looks ────────────────────────────────────────────────────

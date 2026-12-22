@@ -4,7 +4,7 @@
 //     node tools/ladder.ts [games] [ease]
 
 import { type ChildId, playOut, RIVALS, wonBy } from "../src/core/rivals.ts"
-import type { GardenId } from "../src/core/board.ts"
+import { type GardenId, seat } from "../src/core/board.ts"
 
 const games = Number(process.argv[2] ?? 60)
 const ease = Number(process.argv[3] ?? 0)
@@ -17,7 +17,7 @@ for (const r of RIVALS) {
       .map((child) => {
         let won = 0
         for (let g = 0; g < games; g++) {
-          const side = (g % 2) as 0 | 1
+          const side = seat(garden, g + 1)
           if (wonBy(playOut({ rival: r.id, garden, seed: g + 1, side, ease, child }).over, side) === "won") won += 1
         }
         return Math.round((100 * won) / games)

@@ -1,5 +1,7 @@
-// The world: a walled garden, and the lattice the birds sit on. What does not
-// move is painted once and kept; what does is weather.
+// The world: a town of mud-brick at the edge of the desert, and in it a pigeon
+// tower, as they build them near Isfahan: a wall of arched niches, each a home
+// for one bird. What does not move is painted once and kept; what does is
+// weather. (The names in code say garden and lattice; a child reads tower.)
 
 import type { BitKind } from "../../../../parts/fx/index.ts"
 import { centerOf, type Grid } from "../../../../parts/grid/index.ts"
@@ -9,101 +11,116 @@ export type GardenLook = "noon" | "roses" | "rain" | "dusk" | "snowfall" | "spri
 export type Weather = "leaf" | "petal" | "drop" | "flake" | "glow"
 type Sky = { readonly top: string; readonly low: string; readonly wall: string; readonly shade: string; readonly tile: string; readonly tile2: string; readonly tree: string; readonly tree2: string; readonly bloom: string; readonly weather: Weather; readonly each: number; readonly dark: boolean }
 export const SKIES: Readonly<Record<GardenLook, Sky>> = {
-  noon: { top: "#8fd3dd", low: "#e6f3df", wall: "#f3e3c6", shade: "#dcc49c", tile: "#1f8f96", tile2: "#f0b440", tree: "#2f7a55", tree2: "#22604a", bloom: "#e4572e", weather: "leaf", each: 1.5, dark: false },
-  roses: { top: "#f7c9c4", low: "#fdeede", wall: "#f6dccb", shade: "#e2b7a2", tile: "#a83a55", tile2: "#f7d58a", tree: "#4d8352", tree2: "#38683f", bloom: "#d5365a", weather: "petal", each: 0.6, dark: false },
-  rain: { top: "#7f9fae", low: "#cddad8", wall: "#d8d3c4", shade: "#b5ae9b", tile: "#2d6a8c", tile2: "#a9d0c5", tree: "#3d7467", tree2: "#2c5a51", bloom: "#e7c15a", weather: "drop", each: 0.09, dark: false },
-  dusk: { top: "#5b3f7a", low: "#f0986b", wall: "#a86a66", shade: "#7c4857", tile: "#3a2f63", tile2: "#f2b45c", tree: "#3c3654", tree2: "#2c2743", bloom: "#ffd27a", weather: "glow", each: 0.7, dark: true },
-  snowfall: { top: "#a9c4d8", low: "#eef4f7", wall: "#e2e6ec", shade: "#c0c9d6", tile: "#3f6ea3", tile2: "#e9f2f7", tree: "#5f8a86", tree2: "#48716f", bloom: "#c93a43", weather: "flake", each: 0.22, dark: false },
-  spring: { top: "#a8dcf0", low: "#f3f7d9", wall: "#f7ecd6", shade: "#e6d3ab", tile: "#5b8f3a", tile2: "#f7b7c8", tree: "#6aa84f", tree2: "#4d8a45", bloom: "#f28cab", weather: "petal", each: 0.8, dark: false },
-  autumn: { top: "#e9b872", low: "#fbe9c6", wall: "#e9cfa4", shade: "#cba56f", tile: "#8a3b1f", tile2: "#f3c14b", tree: "#c0692a", tree2: "#94481f", bloom: "#e8b52f", weather: "leaf", each: 0.45, dark: false },
-  stars: { top: "#101a3f", low: "#38508a", wall: "#3c4678", shade: "#2a3260", tile: "#c79a3b", tile2: "#1c8f9c", tree: "#1c2c4e", tree2: "#14213f", bloom: "#f6e6a4", weather: "glow", each: 0.5, dark: true },
+  noon: { top: "#3fa9c9", low: "#f7e2b4", wall: "#e2a868", shade: "#c5854a", tile: "#1f8f96", tile2: "#f7e2b4", tree: "#b9743f", tree2: "#9a5c30", bloom: "#e4572e", weather: "leaf", each: 2.2, dark: false },
+  roses: { top: "#e8788a", low: "#fde0b8", wall: "#dc9a7a", shade: "#bd7259", tile: "#8e2f55", tile2: "#fbd58a", tree: "#a8604f", tree2: "#8a4a42", bloom: "#fff0e0", weather: "petal", each: 0.6, dark: false },
+  rain: { top: "#5f7f93", low: "#c9cfc6", wall: "#ad9478", shade: "#8b745c", tile: "#2d6a8c", tile2: "#a9d0c5", tree: "#7f6a57", tree2: "#665446", bloom: "#e7c15a", weather: "drop", each: 0.09, dark: false },
+  dusk: { top: "#4b2f73", low: "#f58a52", wall: "#8a4a4c", shade: "#66343f", tile: "#2f2457", tile2: "#f2b45c", tree: "#5a3050", tree2: "#432541", bloom: "#ffd27a", weather: "glow", each: 0.7, dark: true },
+  snowfall: { top: "#86a7c4", low: "#f1f4f6", wall: "#c9b9a8", shade: "#a69584", tile: "#3f6ea3", tile2: "#ffffff", tree: "#a08d7e", tree2: "#877568", bloom: "#c93a43", weather: "flake", each: 0.22, dark: false },
+  spring: { top: "#7cc6dd", low: "#f6f2cf", wall: "#e8bd83", shade: "#cb9a5f", tile: "#4f9a62", tile2: "#fbd0dc", tree: "#c18d57", tree2: "#a47444", bloom: "#f28cab", weather: "petal", each: 0.8, dark: false },
+  autumn: { top: "#d98a4a", low: "#fbe0ac", wall: "#c98246", shade: "#a8632f", tile: "#7a2f1c", tile2: "#f3c14b", tree: "#9c5426", tree2: "#7d401b", bloom: "#e8b52f", weather: "leaf", each: 0.45, dark: false },
+  stars: { top: "#0c1233", low: "#3b3f7c", wall: "#4a3f63", shade: "#352c4c", tile: "#c79a3b", tile2: "#1c8f9c", tree: "#332a4f", tree2: "#271f40", bloom: "#f6e6a4", weather: "glow", each: 0.5, dark: true },
 }
 export type LatticeId = "walnut" | "tile" | "willow" | "brass" | "ivory" | "coral" | "jade" | "ebony"
-/** `seat` is what a bird sits on; `bed` what shows between the bars. */
+/** `bed` is the brick, `bar` its lit face, `dark` the joints; `seat` the inside of a niche, `star` its shadow, `lit` its rim. */
 export const WOODS: Readonly<Record<LatticeId, { readonly bar: string; readonly lit: string; readonly dark: string; readonly seat: string; readonly star: string; readonly bed: string }>> = {
-  walnut: { bar: "#8a5a36", lit: "#b98254", dark: "#4d2f1b", seat: "#c99a69", star: "#a9774a", bed: "#5c3b25" },
+  walnut: { bar: "#c0693a", lit: "#f0b27a", dark: "#6f321a", seat: "#d9a878", star: "#a9683f", bed: "#a9552c" },
   tile: { bar: "#1d6f7d", lit: "#4fb0b6", dark: "#0f3f4c", seat: "#8cd0cb", star: "#4aa3a8", bed: "#17505d" },
   willow: { bar: "#a7a05a", lit: "#d3cc8a", dark: "#5e5a2c", seat: "#cfc88d", star: "#aca464", bed: "#646034" },
-  brass: { bar: "#b8862d", lit: "#efc668", dark: "#6b4a12", seat: "#deb96a", star: "#ba8f3b", bed: "#74531c" },
+  brass: { bar: "#b8862d", lit: "#efc668", dark: "#6b4a12", seat: "#e6c67c", star: "#ba8f3b", bed: "#74531c" },
   ivory: { bar: "#b7a68f", lit: "#efe4d2", dark: "#77674f", seat: "#d9cab2", star: "#b39f83", bed: "#85745b" },
   coral: { bar: "#c25a4c", lit: "#f3a08d", dark: "#6e2a26", seat: "#efb3a2", star: "#cf7a6a", bed: "#7d3530" },
   jade: { bar: "#3c8a68", lit: "#8fd3b2", dark: "#1b4a38", seat: "#a3d9bd", star: "#62ab88", bed: "#225843" },
-  ebony: { bar: "#463a5c", lit: "#7c6c9c", dark: "#1d1729", seat: "#8d7fae", star: "#6a5b8c", bed: "#2b2240" },
+  ebony: { bar: "#463a5c", lit: "#7c6c9c", dark: "#1d1729", seat: "#b3a6d0", star: "#6a5b8c", bed: "#2b2240" },
 }
 
-/** The garden behind everything, `w` × `h`. Nothing in it is chance: a turn of the phone moves nothing. */
+/** The town behind everything, `w` × `h`. Nothing in it is chance: a turn of the phone moves nothing. */
 export function paintGarden(g: G, w: number, h: number, look: GardenLook): void {
   const p = SKIES[look]
-  const sky = g.createLinearGradient(0, 0, 0, h)
+  const u = Math.min(w, h) / 100
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.75)
   sky.addColorStop(0, p.top)
-  sky.addColorStop(0.7, p.low)
+  sky.addColorStop(1, p.low)
   g.fillStyle = sky
   g.fillRect(0, 0, w, h)
-  const u = Math.min(w, h) / 100
   if (p.dark) {
     g.fillStyle = "#fff4cf"
-    for (let i = 0; i < 40; i++) {
-      g.globalAlpha = 0.25 + ((i * 37) % 60) / 100
+    for (let i = 0; i < 44; i++) {
+      g.globalAlpha = 0.3 + ((i * 37) % 60) / 100
       g.beginPath()
-      g.arc(((i * 197) % 1000) * 0.001 * w, ((i * 131) % 460) * 0.001 * h, (0.25 + ((i * 7) % 5) * 0.1) * u, 0, 7)
+      g.arc(((i * 197) % 1000) * 0.001 * w, ((i * 131) % 520) * 0.001 * h, (0.25 + ((i * 7) % 5) * 0.1) * u, 0, 7)
       g.fill()
     }
     g.globalAlpha = 1
   }
-  // Cypresses over the wall.
-  const wall = h * 0.4
-  for (let i = 0, x = 0; x < w + 20 * u; i++, x += (13 + ((i * 5) % 7)) * u) {
-    const tall = (26 + ((i * 11) % 17)) * u
+  // A great low sun, or a moon.
+  g.fillStyle = p.dark ? "#fbeecb" : "#fff3cd"
+  g.globalAlpha = 0.95
+  g.beginPath()
+  g.arc(w * 0.82, h * 0.15, 9 * u, 0, 7)
+  g.fill()
+  g.globalAlpha = 1
+  // Far towers, round and banded, with turrets on their heads.
+  const ground = h * 0.74
+  for (let i = 0, x = 6 * u; x < w + 12 * u; i++, x += (25 + ((i * 7) % 9)) * u) {
+    const tall = (26 + ((i * 11) % 19)) * u
+    const half = (6 + ((i * 5) % 4)) * u
     g.fillStyle = i % 2 === 0 ? p.tree : p.tree2
+    const top = ground - tall
     g.beginPath()
-    g.moveTo(x, wall - tall)
-    g.bezierCurveTo(x + 8 * u, wall - tall * 0.5, x + 6 * u, wall, x + 4 * u, wall + 3 * u)
-    g.lineTo(x - 4 * u, wall + 3 * u)
-    g.bezierCurveTo(x - 6 * u, wall, x - 8 * u, wall - tall * 0.5, x, wall - tall)
+    g.moveTo(x - half * 1.2, ground)
+    g.lineTo(x - half, top)
+    for (let k = 0; k < 5; k++) g.lineTo(x - half + (half * 2 * (k + 0.5)) / 5, top - (k % 2 === 0 ? 2 : 0) * u)
+    g.lineTo(x + half, top)
+    g.lineTo(x + half * 1.2, ground)
     g.fill()
-  }
-  g.fillStyle = p.wall
-  g.fillRect(0, wall, w, h - wall)
-  // A row of tiles along the top of the wall: stars and diamonds.
-  const band = 6 * u
-  g.fillStyle = p.tile
-  g.fillRect(0, wall, w, band)
-  for (let i = 0, x = band * 0.6; x < w; i++, x += band * 1.2) {
+    g.fillRect(x - half * 0.4, top - 6 * u, half * 0.8, 7 * u)
+    g.beginPath()
+    g.arc(x, top - 6 * u, half * 0.4, Math.PI, 0)
+    g.fill()
     g.fillStyle = p.tile2
-    star(g, x, wall + band / 2, i % 2 === 0 ? band * 0.36 : band * 0.2, i % 2 === 0 ? 8 : 4)
-    g.fill()
-  }
-  // Arches in the wall, deep and cool.
-  const wide = Math.max(34 * u, w / 7)
-  const tall = h - wall - band
-  for (let x = ((w % wide) - wide) / 2; x < w; x += wide) {
+    g.globalAlpha = 0.5
+    g.fillRect(x - half * 1.02, top + 3 * u, half * 2.04, 1.3 * u)
+    g.globalAlpha = 1
     g.fillStyle = p.shade
-    g.beginPath()
-    g.moveTo(x + wide * 0.12, h)
-    g.lineTo(x + wide * 0.12, wall + band + tall * 0.36)
-    g.quadraticCurveTo(x + wide * 0.14, wall + band + tall * 0.16, x + wide / 2, wall + band + tall * 0.07)
-    g.quadraticCurveTo(x + wide * 0.86, wall + band + tall * 0.16, x + wide * 0.88, wall + band + tall * 0.36)
-    g.lineTo(x + wide * 0.88, h)
-    g.fill()
-  }
-  // A bed of leaves and flowers along the foot.
-  for (let i = 0, x = -4 * u; x < w + 6 * u; i++, x += 7 * u) {
-    const y = h - (3 + ((i * 7) % 5)) * u
-    g.fillStyle = i % 2 === 0 ? p.tree2 : p.tree
-    g.beginPath()
-    g.arc(x, h + 2 * u, (9 + ((i * 3) % 4)) * u, 0, 7)
-    g.fill()
-    if (i % 2 === 1) continue
-    g.fillStyle = p.bloom
-    for (let k = 0; k < 5; k++) {
+    for (let k = 0; k < 6; k++) {
       g.beginPath()
-      g.arc(x + Math.cos(k * 1.2566) * 1.5 * u, y + Math.sin(k * 1.2566) * 1.5 * u, 1.1 * u, 0, 7)
+      g.arc(x + ((k % 3) - 1) * half * 0.5, top + (9 + Math.floor(k / 3) * 5) * u, 0.9 * u, 0, 7)
       g.fill()
     }
-    g.fillStyle = p.tile2
-    g.beginPath()
-    g.arc(x, y, 0.9 * u, 0, 7)
-    g.fill()
+  }
+  // Roofs, one before another: flat, domed, and a wind-catcher.
+  for (const [row, color] of [p.shade, p.wall].entries()) {
+    const y = h * (0.72 + row * 0.12)
+    for (let i = 0, x = -10 * u - row * 9 * u; x < w; i++) {
+      const wide = (19 + ((i * 7 + row * 5) % 13)) * u
+      const up = ((i * 5 + row * 3) % 4) * 3 * u
+      g.fillStyle = color
+      g.fillRect(x, y - up, wide + 1, h)
+      if (i % 3 === 0) {
+        g.beginPath()
+        g.arc(x + wide / 2, y - up + 0.5, wide * 0.32, Math.PI, 0)
+        g.fill()
+      } else if (i % 3 === 1) {
+        g.fillRect(x + wide * 0.6, y - up - 9 * u, 6 * u, 10 * u)
+        g.fillStyle = p.tree2
+        for (const k of [1, 3]) g.fillRect(x + wide * 0.6 + k * u, y - up - 7.5 * u, u, 5 * u)
+      }
+      g.fillStyle = p.tree2
+      g.globalAlpha = 0.55
+      g.beginPath()
+      g.arc(x + wide * 0.36, y - up + 8 * u, 2 * u, Math.PI, 0)
+      g.fill()
+      g.fillRect(x + wide * 0.36 - 2 * u, y - up + 8 * u, 4 * u, 4 * u)
+      g.globalAlpha = 1
+      if (i % 4 === 2) {
+        // A strip of washing: small flags in the tiles' colors.
+        for (let k = 0; k < 4; k++) {
+          g.fillStyle = [p.tile, p.tile2, p.bloom, p.tile][k] as string
+          g.fillRect(x + (3 + k * 3.6) * u, y - up - 0.5 * u, 2.6 * u, 3.4 * u)
+        }
+      }
+      x += wide
+    }
   }
 }
 export function star(g: G, x: number, y: number, r: number, points: number, deep = 0.62): void {
@@ -116,81 +133,81 @@ export function star(g: G, x: number, y: number, r: number, points: number, deep
   g.closePath()
 }
 
-/** The lattice: a bar from each perch to the next, a seat at each crossing, a woven nest where there is one. */
+/** An arched way in, its foot at the bottom of a cell. */
+function arch(g: G, x: number, y: number, r: number): void {
+  g.beginPath()
+  g.moveTo(x - r, y + r)
+  g.lineTo(x - r, y - r * 0.15)
+  g.quadraticCurveTo(x - r * 0.92, y - r * 0.82, x, y - r * 1.12)
+  g.quadraticCurveTo(x + r * 0.92, y - r * 0.82, x + r, y - r * 0.15)
+  g.lineTo(x + r, y + r)
+  g.closePath()
+}
+/** The tower: brick, a niche for each perch, straw in a nest, and plain brick where nobody can land. */
 export function paintLattice(g: G, grid: Grid, has: (cell: number) => boolean, nest: (cell: number) => boolean, look: LatticeId): void {
   const p = WOODS[look]
-  const { cw } = grid
-  const cells = Array.from({ length: grid.cols * grid.rows }, (_, i) => i).filter(has)
-  const bars: [number, number][] = []
-  for (const c of cells) {
-    if ((c + 1) % grid.cols !== 0 && has(c + 1)) bars.push([c, c + 1])
-    if (c + grid.cols < grid.cols * grid.rows && has(c + grid.cols)) bars.push([c, c + grid.cols])
-  }
+  const { cw, box, cols, rows } = grid
+  const edge = Math.max(1, cw * 0.05)
   g.save()
-  g.lineCap = "round"
-  // Its shadow on the wall, and the bed behind the bars.
-  for (const [dy, color, grow] of [[cw * 0.1, "rgba(30,18,12,0.28)", 0.54], [0, p.dark, 0.5], [0, p.bed, 0.46]] as const) {
-    g.fillStyle = color
-    for (const c of cells) {
-      const { x, y } = centerOf(grid, c)
-      const d = cw * grow
-      g.beginPath()
-      g.roundRect(x - d, y - d + dy, d * 2, d * 2, cw * 0.16)
-      g.fill()
-    }
-  }
+  g.fillStyle = "rgba(30,18,12,0.3)"
+  g.fillRect(box.x + cw * 0.08, box.y + cw * 0.08, box.w, box.h)
+  // The top of the wall: a tooth over each niche.
+  g.fillStyle = p.dark
+  for (let c = 0; c < cols; c++) g.fillRect(box.x + (c + 0.2) * cw, box.y - Math.min(cw * 0.16, 9), cw * 0.6, cw * 0.2)
+  g.fillStyle = p.dark
+  g.fillRect(box.x - 1, box.y - 1, box.w + 2, box.h + 2)
   g.fillStyle = p.bed
-  for (const [a, b] of bars) {
-    const [p1, p2] = [centerOf(grid, a), centerOf(grid, b)]
-    g.fillRect(Math.min(p1.x, p2.x) - (p1.x === p2.x ? cw * 0.4 : 0), Math.min(p1.y, p2.y) - (p1.y === p2.y ? cw * 0.4 : 0), p1.x === p2.x ? cw * 0.8 : cw, p1.y === p2.y ? cw * 0.8 : cw)
-  }
-  for (const [color, width, dy] of [[p.dark, 0.19, 0.015], [p.bar, 0.14, 0], [p.lit, 0.035, -0.035]] as const) {
-    g.strokeStyle = color
-    g.lineWidth = cw * width
-    for (const [a, b] of bars) {
-      const [p1, p2] = [centerOf(grid, a), centerOf(grid, b)]
-      g.beginPath()
-      g.moveTo(p1.x, p1.y + dy * cw)
-      g.lineTo(p2.x, p2.y + dy * cw)
-      g.stroke()
-    }
-  }
-  for (const c of cells) {
-    const { x, y } = centerOf(grid, c)
-    if (nest(c)) {
-      paintNest(g, x, y, cw * 0.46)
+  g.fillRect(box.x + edge * 0.5, box.y + edge * 0.5, box.w - edge, box.h - edge)
+  for (let cell = 0; cell < cols * rows; cell++) {
+    const { x, y } = centerOf(grid, cell)
+    const l = x - cw / 2
+    const t = y - cw / 2
+    if (!has(cell)) {
+      // Laid brick, and no way in.
+      for (let row = 0; row < 4; row++) for (let k = 0; k < 3; k++) {
+        const from = Math.max(0, (k - (row % 2) * 0.5) * 0.4) * cw
+        const to = Math.min(1, (k + 1 - (row % 2) * 0.5) * 0.4) * cw
+        if (to - from < cw * 0.05) continue
+        g.fillStyle = (row + k) % 3 === 0 ? p.bar : p.bed
+        g.fillRect(l + from + 1, t + (row * cw) / 4 + 1, to - from - 2, cw / 4 - 2)
+        g.strokeStyle = p.dark
+        g.lineWidth = Math.max(1, cw * 0.02)
+        g.strokeRect(l + from + 1, t + (row * cw) / 4 + 1, to - from - 2, cw / 4 - 2)
+      }
       continue
     }
-    star(g, x, y, cw * 0.43, 8, 0.86)
-    g.fillStyle = p.seat
+    const r = cw * 0.41
+    arch(g, x, y + cw * 0.03, r * 1.12)
+    g.fillStyle = p.lit
     g.fill()
-    g.strokeStyle = p.dark
-    g.lineWidth = Math.max(1, cw * 0.03)
-    g.stroke()
-    star(g, x, y, cw * 0.25, 8, 0.6)
+    arch(g, x, y + cw * 0.03, r)
     g.fillStyle = p.star
     g.fill()
+    g.strokeStyle = p.dark
+    g.lineWidth = Math.max(1, cw * 0.025)
+    g.stroke()
+    arch(g, x, y + cw * 0.09, r * 0.86)
+    g.fillStyle = p.seat
+    g.fill()
+    if (nest(cell)) paintNest(g, x, y + cw * 0.02, cw * 0.43)
+    // The ledge.
+    g.fillStyle = p.lit
+    g.fillRect(x - r * 1.16, y + r * 1.02, r * 2.32, cw * 0.075)
+    g.fillStyle = p.dark
+    g.fillRect(x - r * 1.16, y + r * 1.02 + cw * 0.06, r * 2.32, Math.max(1, cw * 0.02))
   }
   g.restore()
 }
-/** A nest is a shape no perch has: a woven ring with loose straws. */
+/** A nest is a shape no other place has: a woven ring with loose straws, seen all round the bird in it. */
 function paintNest(g: G, x: number, y: number, r: number): void {
-  g.beginPath()
-  g.arc(x, y, r, 0, 7)
-  g.fillStyle = "#5a3d1e"
-  g.fill()
-  g.beginPath()
-  g.arc(x, y, r * 0.66, 0, 7)
-  g.fillStyle = "#e9d6a4"
-  g.fill()
-  for (const [color, width, off] of [["#caa155", 0.13, 0], ["#8f6a30", 0.07, 0.16]] as const) {
+  for (const [color, width, off] of [["#5a3d1e", 0.3, 0.1], ["#f0cf7c", 0.15, 0], ["#b98a3c", 0.08, 0.16]] as const) {
     g.strokeStyle = color
     g.lineWidth = r * width
     for (let i = 0; i < 12; i++) {
       const a = i * 0.5236 + off
       g.beginPath()
       g.moveTo(x + Math.cos(a) * r * 1.03, y + Math.sin(a) * r * 1.03)
-      g.lineTo(x + Math.cos(a + 0.75) * r * 0.72, y + Math.sin(a + 0.75) * r * 0.72)
+      g.lineTo(x + Math.cos(a + 0.75) * r * 0.74, y + Math.sin(a + 0.75) * r * 0.74)
       g.stroke()
     }
   }

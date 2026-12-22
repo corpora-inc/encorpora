@@ -1,6 +1,6 @@
 // Every bird in the game, drawn by one hand: a round body, a quick eye, a
 // dark line about it. Yours is pale, looks right and has a tuft and a spotted
-// breast; theirs is dark, looks left, wears a pale mask and has a long tail.
+// breast; theirs are dark and look left, and each rival's are a kind of their own.
 // So they are told apart with no color at all, and at any size.
 
 import type { RivalId } from "../core/rivals.ts"
@@ -19,18 +19,32 @@ export const COATS: Readonly<Record<CoatId, Coat>> = {
   berry: { body: "#e3b8ee", wing: "#c086d6", breast: "#fdf0f7", tuft: "#2f8f5b" },
   gilt: { body: "#f6d98a", wing: "#d9ae3e", breast: "#fffaea", tuft: "#b3261e" },
 }
-/** Their finches: night blue, with a bar on the wing in the color of the bird that brought them. */
-export const NIGHT = { body: "#2c3563", wing: "#1d2447", breast: "#48548f", mask: "#e9e4f2" } as const
+/**
+ * Their finches: each of the eight brings its own kind. All are dark, look
+ * left and wear a pale mark on the face, so that none is ever taken for yours;
+ * the tail, the head and the shape of the mark are its own.
+ */
+type Kind = { readonly body: string; readonly wing: string; readonly breast: string; readonly mark: string; readonly face: "mask" | "cap" | "ring" | "cheek" | "bar" | "hood"; readonly tail: "long" | "stub" | "fan" | "fork" | "stream" | "cock"; readonly head: "bare" | "curl" | "spike" | "comb" | "plume" | "horns"; readonly bill: number; readonly bar: string }
+export const KINDS: Readonly<Record<RivalId, Kind>> = {
+  pud: { body: "#5b4a12", wing: "#3d310a", breast: "#84701f", mark: "#fbe58a", face: "ring", tail: "stub", head: "curl", bill: 0, bar: "#f6d84c" },
+  crumb: { body: "#5c3a22", wing: "#3c2413", breast: "#83583a", mark: "#f0d9b8", face: "cheek", tail: "fork", head: "bare", bill: 0.7, bar: "#e8a566" },
+  wicket: { body: "#39424c", wing: "#20262d", breast: "#5b6875", mark: "#ffffff", face: "bar", tail: "stream", head: "bare", bill: 0.9, bar: "#dfe5ea" },
+  rosehip: { body: "#5a2320", wing: "#3c1513", breast: "#a13a26", mark: "#ffd9c4", face: "mask", tail: "stub", head: "spike", bill: 0.8, bar: "#ff9a78" },
+  bossun: { body: "#1e2a4a", wing: "#121a33", breast: "#35518c", mark: "#eef4ff", face: "hood", tail: "long", head: "bare", bill: 1.1, bar: "#6fb1ff" },
+  tansy: { body: "#6a2f1c", wing: "#471c0e", breast: "#8d4a2c", mark: "#ffe2b8", face: "ring", tail: "cock", head: "comb", bill: 0.6, bar: "#ffb27a" },
+  quill: { body: "#2f4a57", wing: "#1c303a", breast: "#4d6f7f", mark: "#e6f3f8", face: "cap", tail: "stub", head: "plume", bill: 1.8, bar: "#b7d3e6" },
+  soot: { body: "#2c1f3f", wing: "#19102a", breast: "#4a3666", mark: "#e3d2ff", face: "mask", tail: "fan", head: "horns", bill: 1.2, bar: "#c9a4ff" },
+}
 export const LINE = "#2a1d18"
 const PALE = "#f7efe2"
 
-type Flock = { readonly body: string; readonly breast: string; readonly wing: string; readonly beak: string; readonly beakLong: number; readonly neck: number; readonly tail: number; readonly comb: "none" | "tuft" | "comb" | "plume" | "spikes" | "cap"; readonly accent: string; readonly round: number }
+type Flock = { readonly body: string; readonly breast: string; readonly wing: string; readonly beak: string; readonly beakLong: number; readonly neck: number; readonly tail: number; readonly comb: "none" | "tuft" | "comb" | "plume" | "spikes" | "spike" | "cap"; readonly accent: string; readonly round: number }
 /** The eight you play against. */
 export const FLOCK: Readonly<Record<RivalId, Flock>> = {
   pud: { body: "#f6d84c", breast: "#fff0a8", wing: "#e0b52c", beak: "#ef7d28", beakLong: 0.42, neck: 0, tail: 0.25, comb: "tuft", accent: "#ffd84a", round: 1.05 },
   crumb: { body: "#a8784e", breast: "#ead2b0", wing: "#77502f", beak: "#4a3524", beakLong: 0.26, neck: 0, tail: 0.5, comb: "cap", accent: "#e8a566", round: 0.98 },
   wicket: { body: "#dfe5ea", breast: "#ffffff", wing: "#4a525c", beak: "#2b3036", beakLong: 0.34, neck: 0.05, tail: 1.05, comb: "cap", accent: "#dfe5ea", round: 0.86 },
-  rosehip: { body: "#8a6a50", breast: "#e4572e", wing: "#6a4d38", beak: "#3b2b20", beakLong: 0.28, neck: 0, tail: 0.45, comb: "none", accent: "#ff7a52", round: 1.04 },
+  rosehip: { body: "#8a6a50", breast: "#e4572e", wing: "#6a4d38", beak: "#3b2b20", beakLong: 0.28, neck: 0, tail: 0.35, comb: "spike", accent: "#ff7a52", round: 1.12 },
   bossun: { body: "#23262f", breast: "#f7f7f2", wing: "#2f5f9e", beak: "#15171c", beakLong: 0.46, neck: 0.05, tail: 1.1, comb: "none", accent: "#6fb1ff", round: 0.94 },
   tansy: { body: "#c4673a", breast: "#e9a068", wing: "#94431f", beak: "#e6b03a", beakLong: 0.3, neck: 0.12, tail: 0.6, comb: "comb", accent: "#ff9d5c", round: 1.12 },
   quill: { body: "#8ea3b5", breast: "#e6edf2", wing: "#5f7689", beak: "#d99a2e", beakLong: 0.95, neck: 0.75, tail: 0.35, comb: "plume", accent: "#b7d3e6", round: 0.8 },
@@ -59,78 +73,32 @@ export type Pose = {
 }
 export const STILL: Pose = { wing: 0, sing: 0, blink: 0 }
 
-/** A finch on its perch, about 0, 0, in a circle of `r`. */
-export function drawFinch(g: G, mine: boolean, coat: Coat, bar: string, r: number, pose: Pose = STILL): void {
+/** A finch in its niche, about 0, 0, in a circle of `r`: yours in its coat, or one that `who` brought. */
+export function drawFinch(g: G, mine: boolean, coat: Coat, who: RivalId, r: number, pose: Pose = STILL): void {
   g.save()
   g.lineJoin = g.lineCap = "round"
-  // Theirs is the same bird turned about.
-  if (!mine) g.scale(-1, 1)
   const u = r / 10
   const line = Math.max(1.2, r * 0.085)
-  const edge = mine ? LINE : PALE
-  const c = mine ? coat : NIGHT
-  // The tail: short and forked, or long.
+  if (mine) drawMine(g, coat, u, line, pose)
+  else {
+    // Turned about: the two sides face each other.
+    g.scale(-1, 1)
+    drawTheirs(g, KINDS[who], u, line, pose)
+  }
+  g.restore()
+}
+function shape(g: G, u: number, pts: readonly (readonly [number, number])[]): void {
   g.beginPath()
-  if (mine) {
-    g.moveTo(-5 * u, 2 * u)
-    g.lineTo(-10 * u, 3.2 * u)
-    g.lineTo(-8.2 * u, 5 * u)
-    g.lineTo(-9 * u, 7 * u)
-    g.lineTo(-3 * u, 6 * u)
-  } else {
-    g.moveTo(-5 * u, 0)
-    g.lineTo(-10.4 * u, -7.6 * u)
-    g.lineTo(-7.2 * u, -8.6 * u)
-    g.lineTo(-2 * u, -2 * u)
-  }
+  for (const [x, y] of pts) g.lineTo(x * u, y * u)
   g.closePath()
-  inked(g, c.wing, line, edge)
-  if (mine) {
-    // The tuft: three feathers.
-    for (const [turn, long] of [[-0.75, 4.4], [-0.2, 5.4], [0.35, 4.2]] as const) {
-      g.save()
-      g.translate(1.6 * u, -6 * u)
-      g.rotate(turn)
-      oval(g, 0, (-long / 2) * u, 1.25 * u, (long / 2) * u)
-      inked(g, coat.tuft, line * 0.8, edge)
-      g.restore()
-    }
-  }
-  oval(g, 0, 0.6 * u, 7.6 * u, 7.2 * u)
-  inked(g, c.body, line, edge)
-  oval(g, 2.4 * u, 3 * u, 4.4 * u, 4.2 * u, -0.3)
-  g.fillStyle = c.breast
-  g.fill()
-  if (mine) {
-    g.fillStyle = coat.wing
-    for (const [x, y] of [[2.2, 1.6], [4.4, 3], [2.6, 4.4]] as const) {
-      oval(g, x * u, y * u, 0.62 * u, 0.62 * u)
-      g.fill()
-    }
-  } else {
-    // The mask, right across the eye.
-    oval(g, 3.6 * u, -2.4 * u, 3.7 * u, 2.1 * u, 0.12)
-    g.fillStyle = NIGHT.mask
-    g.fill()
-  }
-  // The beak.
-  const open = pose.sing * 1.7 * u
-  g.beginPath()
-  g.moveTo(6.4 * u, -3 * u - open * 0.4)
-  g.lineTo(10 * u, -1.6 * u - open)
-  g.lineTo(6.6 * u, -0.9 * u)
-  g.lineTo(9.4 * u, -0.5 * u + open)
-  g.lineTo(6 * u, 0.4 * u)
-  g.closePath()
-  inked(g, mine ? "#ee7b30" : "#c9c2da", line * 0.7, edge)
-  eye(g, 4 * u, -2.5 * u, 1.35 * u, pose.blink, mine ? LINE : "#141936")
-  // The wing, over the body.
+}
+function wing(g: G, u: number, line: number, open: number, fill: string, edge: string, bar: string | null): void {
   g.save()
   g.translate(-3.4 * u, -0.4 * u)
-  g.rotate(pose.wing * -1.9)
-  oval(g, -0.4 * u, 2.2 * u, (2.9 + pose.wing * 0.6) * u, (4 + pose.wing * 1.6) * u, 0.55)
-  inked(g, c.wing, line * 0.85, edge)
-  if (!mine) {
+  g.rotate(open * -1.9)
+  oval(g, -0.4 * u, 2.2 * u, (2.9 + open * 0.6) * u, (4 + open * 1.6) * u, 0.55)
+  inked(g, fill, line * 0.85, edge)
+  if (bar) {
     g.strokeStyle = bar
     g.lineWidth = 1.5 * u
     g.beginPath()
@@ -139,7 +107,90 @@ export function drawFinch(g: G, mine: boolean, coat: Coat, bar: string, r: numbe
     g.stroke()
   }
   g.restore()
-  g.restore()
+}
+function drawMine(g: G, coat: Coat, u: number, line: number, pose: Pose): void {
+  shape(g, u, [[-5, 2], [-10, 3.2], [-8.2, 5], [-9, 7], [-3, 6]])
+  inked(g, coat.wing, line)
+  // The tuft: three feathers.
+  for (const [turn, long] of [[-0.75, 4.4], [-0.2, 5.4], [0.35, 4.2]] as const) {
+    g.save()
+    g.translate(1.6 * u, -6 * u)
+    g.rotate(turn)
+    oval(g, 0, (-long / 2) * u, 1.25 * u, (long / 2) * u)
+    inked(g, coat.tuft, line * 0.8)
+    g.restore()
+  }
+  oval(g, 0, 0.6 * u, 7.6 * u, 7.2 * u)
+  inked(g, coat.body, line)
+  oval(g, 2.4 * u, 3 * u, 4.4 * u, 4.2 * u, -0.3)
+  g.fillStyle = coat.breast
+  g.fill()
+  g.fillStyle = coat.wing
+  for (const [x, y] of [[2.2, 1.6], [4.4, 3], [2.6, 4.4]] as const) {
+    oval(g, x * u, y * u, 0.62 * u, 0.62 * u)
+    g.fill()
+  }
+  const open = pose.sing * 1.7
+  shape(g, u, [[6.4, -3 - open * 0.4], [10, -1.6 - open], [6.6, -0.9], [9.4, -0.5 + open], [6, 0.4]])
+  inked(g, "#ee7b30", line * 0.7)
+  eye(g, 4 * u, -2.5 * u, 1.35 * u, pose.blink, LINE)
+  wing(g, u, line, pose.wing, coat.wing, LINE, null)
+}
+const TAILS: Readonly<Record<Kind["tail"], readonly (readonly (readonly [number, number])[])[]>> = {
+  long: [[[-5, 0], [-10.6, -7.6], [-7.4, -8.8], [-2, -2]]],
+  stub: [[[-6, 1], [-9.8, 0.4], [-9.4, 4], [-5, 5]]],
+  fan: [[[-5, 5], [-10.4, 6.4], [-10.8, 2.6], [-9.6, -0.8], [-7.6, -3.6], [-3, -2]]],
+  fork: [[[-5, 0], [-10.6, -4.6], [-8.6, -0.6], [-10.8, 2.6], [-5, 4]]],
+  stream: [[[-5, 1], [-11.4, -4.4], [-10.8, -6], [-4, -2]], [[-5, 4], [-11.6, 1.6], [-11.4, -0.2], [-5, 1]]],
+  cock: [[[-4, 2], [-10.4, -1.6], [-9.8, -5.6], [-7, -8.4], [-5.2, -3.4], [-2, -3]]],
+}
+function drawTheirs(g: G, k: Kind, u: number, line: number, pose: Pose): void {
+  for (const t of TAILS[k.tail]) {
+    shape(g, u, t)
+    inked(g, k.wing, line, PALE)
+  }
+  if (k.head === "comb") for (const [x, y] of [[0.4, -6.8], [3, -6.6]] as const) {
+    oval(g, x * u, y * u, 1.9 * u, 2 * u)
+    inked(g, "#d5302c", line * 0.8, PALE)
+  }
+  else if (k.head !== "bare") {
+    const HEADS = {
+      spike: [[[0.6, -5.4], [-1.6, -10.2], [4, -6]]],
+      plume: [[[2, -5], [-7.6, -10], [-1.2, -5.4]]],
+      horns: [[[-2.6, -5], [-3.8, -9.8], [0.6, -6]], [[1.8, -6], [3, -10], [5.2, -4.8]]],
+      curl: [[[0.6, -6], [0.2, -9.4], [3.6, -9.6], [2.6, -6]]],
+    } as const
+    for (const t of HEADS[k.head]) {
+      shape(g, u, t)
+      inked(g, k.wing, line * 0.9, PALE)
+    }
+  }
+  oval(g, 0, 0.6 * u, 7.6 * u, 7.2 * u)
+  inked(g, k.body, line, PALE)
+  oval(g, 2.4 * u, 3.4 * u, 4.2 * u, 3.8 * u, -0.3)
+  g.fillStyle = k.breast
+  g.fill()
+  g.fillStyle = k.mark
+  if (k.face === "mask") oval(g, 3.6 * u, -2.4 * u, 3.7 * u, 2.1 * u, 0.12)
+  else if (k.face === "ring") oval(g, 3.9 * u, -2.5 * u, 2.6 * u, 2.7 * u)
+  else if (k.face === "cheek") oval(g, 3.4 * u, -0.6 * u, 3.2 * u, 2.2 * u)
+  else if (k.face === "bar") shape(g, u, [[-3.6, -4.6], [6.6, -4], [7, -1.4], [-4.4, -2.8]])
+  else if (k.face === "cap") shape(g, u, [[-3.6, -4.8], [0, -6.2], [4, -5.2], [6.6, -2.6], [4, -1.6]])
+  else shape(g, u, [[1.4, -5.6], [5.6, -4.2], [7, -1], [4.6, 2.4], [1.8, 0]])
+  g.fill()
+  const open = pose.sing * 1.7
+  // A duck's is flat and round; a heron's goes on and on.
+  if (k.bill === 0) for (const y of [-1.5 - open * 0.7, 0.1 + open * 0.7]) {
+    oval(g, 7.6 * u, y * u, 2.9 * u, 1.05 * u)
+    inked(g, "#ef9a3c", line * 0.7, PALE)
+  }
+  else {
+    const tip = 6.6 + 3.2 * k.bill
+    shape(g, u, [[6.4, -3 - open * 0.4], [tip, -1.4 - open], [6.6, -0.9], [tip - 0.5, -0.5 + open], [6, 0.4]])
+    inked(g, k.head === "comb" ? "#f0c04a" : "#d8d0c4", line * 0.7, PALE)
+  }
+  eye(g, 4 * u, -2.5 * u, 1.35 * u, pose.blink, "#171226")
+  wing(g, u, line, pose.wing, k.wing, PALE, k.bar)
 }
 function eye(g: G, x: number, y: number, r: number, blink: number, color: string): void {
   if (blink > 0.5) {
@@ -226,7 +277,11 @@ export function drawRival(g: G, id: RivalId, s: number, mood: Mood, t: number): 
   const gape = mood === "sing" || mood === "glad" ? 3.5 + Math.sin(t * 15) * 2.5 : 0
   const bx = headX + hr * 0.82
   const long = 34 * f.beakLong
-  for (const way of [-1, 1]) {
+  if (id === "pud") for (const way of [-1, 1]) {
+    oval(g, bx + 5, headY + 1 + way * (2.4 + gape * 0.6), 10, 3.6)
+    inked(g, f.beak, (line / u) * 0.7)
+  }
+  else for (const way of [-1, 1]) {
     g.beginPath()
     g.moveTo(bx, headY - 1 + way * 4.5)
     g.lineTo(bx + long, headY + 1 + way * gape)
@@ -268,5 +323,6 @@ function crest(g: G, f: Flock, x: number, y: number, line: number): void {
   if (f.comb === "tuft") for (const [t, l] of [[-0.5, 12], [0, 15], [0.5, 11]] as const) feather(-2, -13, t, l, 3, f.wing)
   else if (f.comb === "comb") for (const dx of [-7, 0, 7]) feather(dx, -11, dx * 0.03, 14, 5, "#d5302c")
   else if (f.comb === "plume") feather(-7, -7, -1.75, 30, 2.8, "#33424f")
+  else if (f.comb === "spike") feather(-4, -10, -0.5, 19, 4, f.body)
   else if (f.comb === "spikes") for (const [dx, t] of [[-11, -1], [-6, -0.6], [0, -0.3]] as const) feather(dx, -10, t, 15, 3.4, f.wing)
 }

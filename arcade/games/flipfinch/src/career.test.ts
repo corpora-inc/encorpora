@@ -11,3 +11,12 @@ test("something new in each of the first ten visits, and never ten in a row with
     assert.ok((career.sessions[0]?.totals["won"] ?? 0) > 0, `${child} wins on the first day`)
   }
 })
+
+test("choosing gets plainly further than tapping whatever is lit", async () => {
+  const stops = async (child: "mindless" | "careless") => {
+    const all = await Promise.all([1, 2].map((salt) => live(child, 40, salt)))
+    return all.reduce((n, c) => n + (c.sessions.at(-1)?.totals["stop"] ?? 0), 0) / all.length
+  }
+  const [none, some] = [await stops("mindless"), await stops("careless")]
+  assert.ok(none < some * 0.75, `${none} against ${some}`)
+})

@@ -26,7 +26,7 @@ const corners = (b: Board) => b.perches.filter((c) => b.safe[c] && !b.nest[c])
 const behind = (t: Told) => Math.max(...t.states.map((s) => s.counts[t.side === 0 ? 1 : 0] - s.counts[t.side]))
 
 export const FEATS: readonly Feat[] = [
-  { id: "song", name: "Morning song", say: "won a garden", did: (t) => t.won },
+  { id: "song", name: "Morning song", say: "won a tower", did: (t) => t.won },
   { id: "corner", name: "Corner post", say: "ended with a bird in a corner", did: (t) => corners(t.board).some((c) => held(t, [c])) },
   { id: "three", name: "Fan", say: "turned birds three ways at once", did: (t) => myDeeds(t).some((d) => d.ways >= 3) },
   { id: "five", name: "Handful", say: "turned five or more at once", did: (t) => myDeeds(t).some((d) => d.turned.length >= 5) },
@@ -43,7 +43,7 @@ export const FEATS: readonly Feat[] = [
   { id: "clutch", name: "Full clutch", say: "kept every nest there was", did: (t) => nests(t.board).length >= 2 && held(t, nests(t.board)) },
   { id: "eight", name: "Whirlwind", say: "turned eight or more at once", did: (t) => myDeeds(t).some((d) => d.turned.length >= 8) },
   { id: "four", name: "Four posts", say: "ended with every corner", did: (t) => corners(t.board).length >= 4 && held(t, corners(t.board)) },
-  { id: "wide", name: "Great wing", say: "won a garden of fifty perches or more", did: (t) => t.won && t.board.perches.length >= 50 },
+  { id: "wide", name: "Great wing", say: "won a tower of fifty perches or more", did: (t) => t.won && t.board.perches.length >= 50 },
   { id: "rare", name: "Few and far", say: "won with fewer birds at half way", did: (t) => t.won && halfway(t) < 0 },
   { id: "sweep", name: "One flock", say: "left none of theirs", did: (t) => t.theirs === 0 && t.end.cells.includes(birdOf(t.side)) },
 ]
