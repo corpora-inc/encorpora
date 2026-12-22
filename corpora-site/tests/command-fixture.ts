@@ -8,8 +8,10 @@ export const commandFixture = {
   openMinimumMinor: 40_000,
   privatePerPageMinor: 900,
   privateMinimumMinor: 90_000,
-  learnerPerYearMinor: 5_000,
-  learnerTierLimit: 500,
-  learnerAfterTierMinor: 2_000,
-  siteMinimumMinor: 1_000_000,
+  learnerBands: [
+    { learners: 2_000, perLearnerMinor: 5_000 },
+    { learners: 3_000, perLearnerMinor: 4_000 },
+    { perLearnerMinor: 2_000 },
+  ],
+  licenceMinimumMinor: 1_000_000,
 } as const;

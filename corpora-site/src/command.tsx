@@ -27,31 +27,64 @@ function money(minor: number, currency: string) {
 }
 const count = (value: number) => value.toLocaleString("en-US");
 
-/** One site's licence for a year: the first tier's rate up to its limit, the
- * lower rate after it, and never less than the site minimum. */
-export function siteLicence(prices: CommandPrices, learners: number) {
-  const first = Math.min(learners, prices.learnerTierLimit);
-  const rest = Math.max(learners - prices.learnerTierLimit, 0);
-  return Math.max(first * prices.learnerPerYearMinor + rest * prices.learnerAfterTierMinor, prices.siteMinimumMinor);
+/** A year's licence for an organization. Each band's rate applies only to the
+ * learners inside that band, so a larger count never costs less in total, and
+ * the total is never under the minimum. */
+export function licence(prices: CommandPrices, learners: number) {
+  let left = learners;
+  let total = 0;
+  for (const band of prices.learnerBands) {
+    const inBand = Math.min(left, band.learners ?? left);
+    total += inBand * band.perLearnerMinor;
+    left -= inBand;
+  }
+  return Math.max(total, prices.licenceMinimumMinor);
 }
-/** A first order worked from the list: one module and one site for a year. */
+/** Where each band ends, counted from the first learner. */
+export function bandEnds(prices: CommandPrices) {
+  const ends: number[] = [];
+  for (const band of prices.learnerBands) if (band.learners) ends.push((ends.at(-1) ?? 0) + band.learners);
+  return ends;
+}
+/** The counts worked as examples: what the minimum covers, three and five
+ * times that, the end of each band, and twice the last band's end. */
+export function exampleCounts(prices: CommandPrices) {
+  const atMinimum = Math.floor(prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor);
+  const ends = bandEnds(prices);
+  return [atMinimum, atMinimum * 3, atMinimum * 5, ...ends, ...(ends.length ? [ends.at(-1)! * 2] : [])]
+    .filter((n, i, all) => all.indexOf(n) === i)
+    .sort((x, y) => x - y);
+}
+/** A first order worked from the list: one module and a year at the minimum. */
 export function firstOrder(prices: CommandPrices, pages: number, kind: "open" | "private") {
   const perPage = kind === "open" ? prices.openPerPageMinor : prices.privatePerPageMinor;
   const minimum = kind === "open" ? prices.openMinimumMinor : prices.privateMinimumMinor;
-  return Math.max(pages * perPage, minimum) + prices.siteMinimumMinor;
+  return Math.max(pages * perPage, minimum) + prices.licenceMinimumMinor;
 }
 
 export function CommandPage({ config }: { config: SiteConfig }) {
   const prices = config.command;
   if (!prices) throw new Error("The Command page needs its price list");
   const $ = (minor: number) => money(minor, prices.currency);
-  const learnersAtMinimum = Math.floor(prices.siteMinimumMinor / prices.learnerPerYearMinor);
+  const learnersAtMinimum = Math.floor(prices.licenceMinimumMinor / prices.learnerBands[0]!.perLearnerMinor);
+  const ends = bandEnds(prices);
+  const bands = prices.learnerBands
+    .map((band, i) =>
+      i === 0
+        ? band.learners
+          ? `${$(band.perLearnerMinor)} for each of the first ${count(band.learners)} learners`
+          : `${$(band.perLearnerMinor)} for each learner`
+        : band.learners
+          ? `${$(band.perLearnerMinor)} for each of the next ${count(band.learners)}`
+          : `${$(band.perLearnerMinor)} for each learner beyond ${count(ends.at(-1)!)}`,
+    )
+    .reduce((all, part, i, parts) => all + (i === 0 ? "" : i === parts.length - 1 ? " and " : ", ") + part, "");
   const subject = "Corpora Command order";
   const body = [
     "Organization:",
     "Your role:",
     "The material (title, page count, public or private):",
-    "Approximate number of learners and sites:",
+    "Approximate number of learners:",
     "Desired start date:",
     "",
     "Please do not send controlled or classified material by email.",
@@ -159,8 +192,11 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </li>
           <li>
             <strong>In early access:</strong> open weights on your own
-            servers, and the Sync Hub with its view for leaders, which is
-            being built.
+            servers.
+          </li>
+          <li>
+            <strong>Being built:</strong> the Sync Hub and its view for
+            leaders.
           </li>
         </ul>
       </section>
@@ -208,61 +244,80 @@ export function CommandPage({ config }: { config: SiteConfig }) {
             <tr>
               <th scope="row">A module update</th>
               <td>The same rate, per changed or added source page</td>
-              <td>The module rebuilt when your document changes.</td>
+              <td>The module rebuilt from the new edition, when you ask.</td>
             </tr>
             <tr>
-              <th scope="row">Corpora Command, per site, per year</th>
+              <th scope="row">Corpora Command, per learner, per year</th>
               <td>
-                {$(prices.learnerPerYearMinor)} per learner for the first{" "}
-                {count(prices.learnerTierLimit)} learners, then{" "}
-                {$(prices.learnerAfterTierMinor)} for each learner after that.{" "}
-                {$(prices.siteMinimumMinor)} minimum, which covers up to{" "}
-                {count(learnersAtMinimum)} learners
+                {bands}.
+                {prices.learnerBands.length > 1
+                  ? " Each rate applies only to the learners in its band. "
+                  : " "}
+                {$(prices.licenceMinimumMinor)} a year minimum, which covers up
+                to {count(learnersAtMinimum)} learners
               </td>
               <td>
                 The app, the Sync Hub when it ships, every open module in the
                 Corpora library, updates to the software, and support by email
                 in US business hours. You run it on your own machines and
-                bring your own model, or run with none. Corpora charges no
-                usage fees.
+                bring your own model, or run with none. On your own machines,
+                Corpora charges no usage fees: nothing per answer or per model
+                call.
               </td>
             </tr>
             <tr>
               <th scope="row">
-                Controlled material, air-gapped or accredited installs
+                Controlled material, 3D models or video in a module
+              </th>
+              <td>Quoted at a fixed price, after a review of the material</td>
+              <td>
+                Work on controlled material is quoted after we review its
+                handling rules, and is done inside your environment. We do
+                not take controlled or classified material into our own
+                systems.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">
+                Implementation, accredited or air-gapped installs, hosting and
+                hosted AI
               </th>
               <td>Quoted at a fixed price, after a review of your requirements</td>
               <td>
-                Built and installed inside your environment. We do not take
-                controlled or classified material into our own systems.
+                Set up inside your environment, or run for you. The quote
+                names the work, what is covered and for how long, and who
+                obtains any approval.
               </td>
             </tr>
           </tbody>
         </table>
         <div className="price-examples">
           <p>
-            <strong>A site</strong> is one organization at one location,
-            running one Sync Hub. A schoolhouse, a unit, a depot, a ship or a
-            plant each counts as one. <strong>A learner</strong> is a person
-            who opens a module during the licence year, counted once.{" "}
+            <strong>A learner</strong> is a person who opens a module during
+            the licence year, counted once across modules and locations.{" "}
+            <strong>The licence year</strong> is twelve months from the start
+            date on the order. <strong>The organization</strong> is the buyer
+            named on the order. Its learners are counted together on that
+            order, at every location. <strong>A source page</strong> is a
+            page of the document as you supply it. We agree the page count
+            before work starts, and a module’s price is charged once.{" "}
             <strong>Public material</strong> is material anyone may reuse,
             such as a US Government publication approved for public release.
           </p>
           <p>
-            <strong>One site for a year.</strong>{" "}
-            {[learnersAtMinimum, prices.learnerTierLimit, 1000]
-              .filter((n, i, all) => all.indexOf(n) === i)
-              .sort((x, y) => x - y)
-              .map((n) => `${count(n)} learners: ${$(siteLicence(prices, n))}`)
+            <strong>Command for a year.</strong>{" "}
+            {exampleCounts(prices)
+              .map((n) => `${count(n)} learners: ${$(licence(prices, n))}`)
               .join(". ")}
             .
           </p>
           <p>
-            <strong>Two first orders,</strong> each with one site of up to{" "}
+            <strong>Two first orders,</strong> each with Command for up to{" "}
             {count(learnersAtMinimum)} learners for a year. With one
             1,000-page public manual: {$(firstOrder(prices, 1000, "open"))}.
             With 300 pages of private material:{" "}
-            {$(firstOrder(prices, 300, "private"))}.
+            {$(firstOrder(prices, 300, "private"))}. Quoted work, if any, is
+            extra.
           </p>
           <p>
             Prices are in US dollars and exclude any taxes. A model you bring

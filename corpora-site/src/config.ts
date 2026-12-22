@@ -108,11 +108,14 @@ export const configSchema = z
         openMinimumMinor: minor,
         privatePerPageMinor: minor,
         privateMinimumMinor: minor,
-        learnerPerYearMinor: minor,
-        // Past this many learners at a site, each further learner costs less.
-        learnerTierLimit: z.number().int().positive().max(1_000_000),
-        learnerAfterTierMinor: minor,
-        siteMinimumMinor: minor,
+        // Per learner per year, in bands like a progressive tax: each rate
+        // applies only to the learners inside its band. `learners` is the
+        // band's width; the last band has none and runs without end.
+        learnerBands: z
+          .array(z.strictObject({ learners: z.number().int().positive().max(10_000_000).optional(), perLearnerMinor: minor }))
+          .min(1)
+          .max(6),
+        licenceMinimumMinor: minor,
       })
       .optional(),
     discovery: z.strictObject({
@@ -140,11 +143,18 @@ export const configSchema = z
     }
     if (new Set(value.plans.map((p) => p.interval)).size !== value.plans.length)
       ctx.addIssue({ code: "custom", message: "Duplicate plan interval" });
-    if (value.command && (value.command.siteMinimumMinor % value.command.learnerPerYearMinor !== 0 ||
-        value.command.siteMinimumMinor / value.command.learnerPerYearMinor > value.command.learnerTierLimit ||
-        value.command.learnerAfterTierMinor > value.command.learnerPerYearMinor ||
-        !value.supportEmail))
-      ctx.addIssue({ code: "custom", path: ["command"], message: "Command prices need a contact address, a site minimum that is a whole number of learners inside the first tier, and a later rate no higher than the first" });
+    if (value.command) {
+      const { learnerBands: bands, licenceMinimumMinor: least } = value.command;
+      const first = bands[0]!;
+      if (
+        !value.supportEmail ||
+        bands.some((band, i) => (band.learners === undefined) !== (i === bands.length - 1)) ||
+        bands.some((band, i) => i > 0 && band.perLearnerMinor > bands[i - 1]!.perLearnerMinor) ||
+        least % first.perLearnerMinor !== 0 ||
+        least / first.perLearnerMinor > (first.learners ?? Infinity)
+      )
+        ctx.addIssue({ code: "custom", path: ["command"], message: "Command prices need a contact address, bands whose rates never rise with only the last one open-ended, and a minimum that is a whole number of learners inside the first band" });
+    }
     if (
       value.mode === "production" &&
       (!value.siteUrl ||
