@@ -198,6 +198,11 @@ export class Scene {
     g.restore()
   }
 
+  /** Every dragon hatched so far flies across the sky. */
+  flyPast(): void {
+    if (this.friends.length > 0 && this.parade <= 0 && !this.calm()) this.parade = PARADE
+  }
+
   private arrival(): Manner {
     if (this.arrivals.length === 0) {
       this.arrivals = [...ARRIVALS]
@@ -372,7 +377,7 @@ export class Scene {
           v.since = this.time
         }
         // A chain worth stopping for: every dragon hatched so far flies past to see.
-        if (e.chain === 6 && this.friends.length > 0 && this.parade <= 0 && !calm) this.parade = PARADE
+        if (e.chain === 6) this.flyPast()
         const pal = PALETTES[e.tier] as (typeof PALETTES)[number]
         const r = radiusOf(e.tier)
         p.ring(e.x, e.y, r, pal.light, 0.42)
