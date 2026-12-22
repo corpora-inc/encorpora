@@ -480,15 +480,16 @@ test("wearing something not had is refused", async () => {
 
 test("a round left part-way is kept in the save, stored, and let go when a round finishes", async () => {
   const { seam, of } = await ready()
+  const kept = () => (of("save.store").at(-1) as { input: { data: { held: unknown } } }).input.data.held
   seam.hold({ v: 1, any: 1 })
   await seam.settled()
-  assert.deepEqual((of("save.store").at(-1)?.input as { data: { held: unknown } }).data.held, { v: 1, any: 1 })
+  assert.deepEqual(kept(), { v: 1, any: 1 })
   const n = of("save.store").length
   seam.beginRound()
   seam.finishRound(summary(9))
   await seam.settled()
   assert.equal(of("save.store").length, n + 1)
-  assert.equal((of("save.store").at(-1)?.input as { data: { held: unknown } }).data.held, null)
+  assert.equal(kept(), null)
   seam.hold(null)
   await seam.settled()
   assert.equal(of("save.store").length, n + 1, "nothing to let go: nothing stored")

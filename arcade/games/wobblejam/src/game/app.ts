@@ -315,6 +315,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
         // Where it was: a count back in, as after a card.
         round.frozen = true
         backIn = BACK_IN_S
+        if (resume.state.rush) sound.quicken()
       }
     }
     seam.beginRound()

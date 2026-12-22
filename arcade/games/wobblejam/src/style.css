@@ -1312,6 +1312,49 @@ button:disabled {
     padding: 14px 12px;
   }
 }
+/* A small screen keeps the words and the buttons; the picture needs room to stand. */
+@media (max-height: 640px) {
+  .podium {
+    display: none;
+  }
+}
+@media (min-width: 560px) and (max-height: 500px) {
+  .result-main {
+    max-width: 250px;
+  }
+  .result-card .round {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .result-card .next {
+    padding: 4px 14px;
+    min-height: 44px;
+  }
+  .result-card .card-actions {
+    flex-wrap: nowrap;
+    gap: 7px;
+  }
+}
+@media (min-width: 560px) and (max-width: 760px) {
+  .rival-name {
+    font-size: 11px;
+  }
+}
+@media (max-height: 420px) {
+  .book-caption:has(.duel) {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 16px;
+  }
+  .book-caption .duel {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    margin: 0;
+    padding: 4px 16px;
+    min-height: 44px;
+  }
+}
 @media (max-width: 360px) {
   .result-card .round {
     width: 46px;
@@ -1349,8 +1392,8 @@ button:disabled {
 }
 @media (max-height: 300px) {
   .menu-card {
-    flex-direction: row;
-    padding: 20px;
+    gap: 9px;
+    padding: 12px 22px;
   }
 }
 
@@ -1850,5 +1893,11 @@ button:disabled {
   40%,
   70% {
     transform: translate(0, 0) scale(0.85);
+  }
+}
+
+@media (max-width: 480px) {
+  .hud-toast {
+    top: calc(var(--top) + 90px);
   }
 }
