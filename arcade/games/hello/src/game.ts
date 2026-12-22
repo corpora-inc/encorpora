@@ -453,6 +453,12 @@ export function startStarCatch(arcade: Arcade, root: HTMLElement, options: { rou
     if (phase === "playing") steer(event)
   })
   window.addEventListener("keydown", (event) => {
+    // One press is one act: a key held down repeats, and each repeat would
+    // press whatever button has the focus by then, on a card just come up too.
+    if (event.repeat && (event.key === " " || event.key === "Enter")) {
+      event.preventDefault()
+      return
+    }
     if (event.key === "Escape") {
       arcade.end("quit")
       return
