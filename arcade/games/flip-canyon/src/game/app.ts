@@ -605,7 +605,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "garage-hero" },
           preview(currentVehicle(), look, 150, 96),
-          h("div", { class: "hero-text" }, h("div", { class: "hero-name", text: currentVehicle().name }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
+          h("div", { class: "hero-text" }, h("div", { class: "hero-name", text: `${currentVehicle().driver} and the ${currentVehicle().name}` }), h("div", { class: "hero-blurb", text: currentVehicle().blurb })),
         ),
         shelves[garageShelf],
       ),

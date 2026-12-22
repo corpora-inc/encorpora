@@ -14,7 +14,8 @@ flag; stars come from the time.
 | Moon Base | craters, domes, a ringed planet | low gravity, moving platforms (ferries and lifts), seesaws |
 
 Each world brings its things in one at a time, then mixes them. Six buggies
-unlock with stars (handling differs a little; none is bought).
+unlock with stars (handling differs a little; none is bought), each with its own driver: Pip,
+Boing, Bruno, Kit, Moss and Nova.
 
 After three levels the **wild canyons** open: a new level every time, without
 end. Each is built from its number by a seed out of its world's own stretches

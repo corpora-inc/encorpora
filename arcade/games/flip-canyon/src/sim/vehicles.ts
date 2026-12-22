@@ -11,6 +11,8 @@ export type Vehicle = {
   readonly name: string
   /** Stars needed to drive it. */
   readonly unlock: number
+  /** Who drives it. */
+  readonly driver: string
   /** One line a child can read. */
   readonly blurb: string
   readonly chassisMass: number
@@ -57,6 +59,7 @@ const scoutHull: readonly HullCircle[] = [
 const SCOUT: Vehicle = {
   id: "scout",
   name: "Scout",
+  driver: "Pip",
   unlock: 0,
   blurb: "Steady and sure.",
   chassisMass: 1,
@@ -93,6 +96,7 @@ export const VEHICLES: readonly Vehicle[] = [
     ...SCOUT,
     id: "hopper",
     name: "Hopper",
+    driver: "Boing",
     unlock: 5,
     blurb: "Light and bouncy. Spins fast.",
     chassisMass: 0.85,
@@ -109,6 +113,7 @@ export const VEHICLES: readonly Vehicle[] = [
     ...SCOUT,
     id: "boulder",
     name: "Boulder",
+    driver: "Bruno",
     unlock: 12,
     blurb: "Heavy. Lands like a rock.",
     chassisMass: 1.25,
@@ -126,6 +131,7 @@ export const VEHICLES: readonly Vehicle[] = [
     ...SCOUT,
     id: "zip",
     name: "Zip",
+    driver: "Kit",
     unlock: 22,
     blurb: "Quick off the line. Slippery.",
     drive: 3.2,
@@ -137,6 +143,7 @@ export const VEHICLES: readonly Vehicle[] = [
     ...SCOUT,
     id: "mammoth",
     name: "Mammoth",
+    driver: "Moss",
     unlock: 34,
     blurb: "Giant wheels climb anything.",
     // Big wheels are heavy to spin up: more drive keeps it as quick as the Scout.
@@ -159,6 +166,7 @@ export const VEHICLES: readonly Vehicle[] = [
     ...SCOUT,
     id: "comet",
     name: "Comet",
+    driver: "Nova",
     unlock: 48,
     blurb: "Every stunt boosts more.",
     stuntBoost: 1.5,
