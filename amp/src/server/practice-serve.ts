@@ -452,7 +452,7 @@ export async function recordAttempt(
     throw new ApiError(402, "free-allowance-complete");
   const problem = await tx.problem(input.problemId);
   if (!problem) throw new ApiError(404, "Problem not found");
-  if (!isValidResponse(problem.public, input.response))
+  if (!isValidResponse(problem.public, input.response, problem.entryPolicy))
     throw new ApiError(
       400,
       problem.public.response.kind === "trend-line-fit"

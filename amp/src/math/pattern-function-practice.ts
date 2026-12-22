@@ -11,6 +11,7 @@ import {
   chooseAxes,
   defineAxis,
   isLegacy,
+  wordingSince,
   type AxisSet,
 } from "./variation/axes";
 
@@ -83,7 +84,7 @@ export const patternFunctionTemplates: readonly TemplateMetadata[] = [
   },
   {
     id: "compare-function-rates",
-    version: 2,
+    version: 3,
     reprintsFrom: 1,
     title: "Compare two functions",
     skillId: "compare-functions",
@@ -1090,8 +1091,10 @@ function proportionalCase(r: Random, pair: PairValue): Case {
           },
         ],
       };
+      const across = plural(latticeX, context.xWord.replace(/s$/, "")),
+        up = plural(yStep, context.yWord.replace(/s$/, ""));
       told[name] = {
-        text: `${who(name)} is shown on the graph. Each horizontal gridline is ${plural(2, context.xWord.replace(/s$/, ""))}. Each vertical gridline is ${plural(yStep, context.yWord.replace(/s$/, ""))}.`,
+        text: `${who(name)} is shown on the graph. ${wordingSince(3) ? `Each grid square is ${across} wide and ${up} tall.` : `Each horizontal gridline is ${across}. Each vertical gridline is ${up}.`}`,
         sample: latticeX,
       };
       return;
