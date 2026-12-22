@@ -72,6 +72,8 @@ registerComponent("fractionBar", {
           id: `bar.${i}.label`,
           at: [right, y + H / 2],
           text: b.label ?? `${b.shaded}/${b.parts}`,
+          // A word such as "thirds" is a name, not a product of variables.
+          ...(/[a-z]{4,}/.test(b.label ?? "") ? { font: "sans" as const } : {}),
           derived: b.derivedLabel,
           size: "lg",
           offset: [12, 0],

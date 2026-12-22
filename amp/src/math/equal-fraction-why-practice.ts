@@ -147,7 +147,9 @@ export const equalFractionWhy = chainFamily({
     const [a, b] = m.given as [number, number];
     const [n, d] = m.answer as [number, number];
     const split = ax.direction === "split";
-    const top = d * m.end;
+    // On one whole, halves leave only 2/2, so a halves item may offer more:
+    // the kept top number, as in 3/2 for 3/6, is a slip learners make.
+    const top = d === 2 && m.end === 1 ? 4 : d * m.end;
     // The slips: keep the top number, change top and bottom by the same
     // amount, or miss the match by one part.
     const candidates = [a, a + d - b, n + m.off, n - m.off, n + 2, n - 2];

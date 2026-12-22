@@ -123,10 +123,13 @@ test("polygon-perimeter reaches 3 to 8 sides, equal sides, a grid and a missing 
     new Set(["add", "missing", "equal", "equal-side", "grid"]),
   );
   const names = problems.flatMap(
-    (p) => /this ([a-z]+)/.exec(p.public.prompt)?.[1] ?? [],
+    (p) =>
+      /this ((?:7-sided )?[a-z]+) /.exec(
+        `${p.public.prompt} `.replaceAll(/[?,]/g, " "),
+      )?.[1] ?? [],
   );
-  assert.deepEqual([...new Set(names)].sort(), [
-    "heptagon",
+  assert.deepEqual([...new Set(names)].filter((n) => n !== "figure").sort(), [
+    "7-sided figure",
     "hexagon",
     "octagon",
     "pentagon",
@@ -143,14 +146,19 @@ test("polygon-perimeter reaches 3 to 8 sides, equal sides, a grid and a missing 
 });
 
 test("comparing stories put the unknown in all three places, with both words", () => {
-  for (const id of ["comparing-story-20", "comparing-story-100"]) {
-    const seen = new Set(
-      cases
-        .get(id)!
-        .map((p) => `${p.variant?.axes?.unknown}-${p.variant?.axes?.word}`),
-    );
-    assert.equal(seen.size, 6, [...seen].join(", "));
-  }
+  const forms = (id: string) =>
+    cases.get(id)!.map((p) => {
+      const axes = p.variant!.axes!;
+      return axes.form ?? `${axes.unknown}-${axes.word}`;
+    });
+  for (const id of ["comparing-story-20", "comparing-story-100"])
+    assert.equal(new Set(forms(id)).size, 6, id);
+  // Grade 1 meets the two forms left to grade 2, but seldom.
+  const hard = (id: string) =>
+    forms(id).filter((f) => f === "larger-fewer" || f === "smaller-more")
+      .length / SEEDS;
+  assert.ok(hard("comparing-story-20") < 0.22);
+  assert.ok(hard("comparing-story-100") > 0.22);
 });
 
 test("the trend line is drawn with no marked point", () => {
@@ -186,4 +194,58 @@ test("shape properties are read from the corners", () => {
     equal: true,
   });
   assert.equal(facts("right kite").right, 2);
+});
+
+/** How often a guesser is right who never reads the question: take the choice
+ * whose parts come up most often among the choices, splitting ties. */
+const commonPartScore = (problems: GeneratedProblem[]) =>
+  problems.reduce((sum, p) => {
+    const r = p.public.response;
+    assert.ok(r.kind === "figure-choice");
+    const parts = r.options.map((o) =>
+      o.label.split("with ")[1]!.match(/\d+|half/g)!,
+    );
+    const scores = parts.map((own) =>
+      own.reduce(
+        (n, v, i) => n + parts.filter((other) => other[i] === v).length,
+        0,
+      ),
+    );
+    const best = r.options.filter((_, i) => scores[i] === Math.max(...scores));
+    return sum + (best.some((o) => o.id === p.answer) ? 1 / best.length : 0);
+  }, 0) / problems.length;
+
+test("the right graph is not the one that agrees most with the others", () => {
+  for (const id of ["graph-from-table", "scaled-graph-from-table"]) {
+    const score = commonPartScore(cases.get(id)!);
+    assert.ok(score <= 0.35, `${id}: ${score.toFixed(2)}`);
+  }
+});
+
+test("grade 3 polygons keep to grade 3 numbers", () => {
+  let long = 0;
+  for (const p of cases.get("polygon-perimeter")!) {
+    assert.doesNotMatch(p.public.prompt, /heptagon/);
+    const id = p.variant!.id;
+    if (id === "equal-side") assert.ok(Number(p.answer) <= 10);
+    if ((id === "add" || id === "missing") && p.public.figure?.kind === "scene")
+      long += Number(
+        p.public.figure.scene.elements.some(
+          (e) => e.type === "polygon" && e.points.length >= 7,
+        ),
+      );
+  }
+  assert.ok(long <= 0.12 * SEEDS, `${long} long additions`);
+});
+
+test("equal fractions can have one half as the answer, with a real choice", () => {
+  const halves = cases.get("equal-fraction-why")!.filter((p) => {
+    const r = p.public.response;
+    assert.ok(r.kind === "multi-part-choice");
+    const options = r.blanks[0]!.options;
+    assert.ok(options.length >= 3);
+    const key = JSON.parse(p.answer).equal as string;
+    return options.find((o) => o.id === key)!.label === "$\\frac{1}{2}$";
+  });
+  assert.ok(halves.length >= 5, `${halves.length} halves`);
 });

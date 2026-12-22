@@ -2,6 +2,7 @@ import {
   chainFamily,
   choiceSurface,
   dispatch,
+  pick,
   type ChoiceOption,
 } from "./chain-kit";
 import type { TemplateMetadata } from "./contracts";
@@ -37,6 +38,38 @@ const tex = ({ re, im }: Z) =>
       ? imag(im)
       : `${re} ${im < 0 ? "-" : "+"} ${imag(Math.abs(im))}`;
 const wrap = (v: number) => (v < 0 ? `(${v})` : String(v));
+
+interface Slip {
+  v: number;
+  why: string;
+}
+/** The answer, one slip in each part, and both slips together. Each value of
+ * a part is then in two of the four choices, so counting which values come up
+ * most often says nothing about the answer. */
+function grid(
+  r: Random,
+  answer: Z,
+  real: Slip[],
+  imaginary: Slip[],
+): ChoiceOption[] {
+  const usable = (slips: Slip[], right: number) => {
+    const left = slips.filter((s) => s.v !== 0 && s.v !== right);
+    need(left.length);
+    return pick(r, left);
+  };
+  const a = usable(real, answer.re);
+  const b = usable(imaginary, answer.im);
+  const option = (value: Z, feedback: string) => ({
+    label: `$${tex(value)}$`,
+    feedback,
+  });
+  return [
+    { label: `$${tex(answer)}$`, correct: true },
+    option(z(a.v, answer.im), `The $i$ term is right. ${a.why}`),
+    option(z(answer.re, b.v), `The real part is right. ${b.why}`),
+    option(z(a.v, b.v), `Neither part is right. ${a.why} ${b.why}`),
+  ];
+}
 const nonzero = (r: Random, size: number) => (r(0, 1) ? 1 : -1) * r(1, size);
 
 export const complexSumDifference = chainFamily({
@@ -66,38 +99,33 @@ export const complexSumDifference = chainFamily({
       const s = plus ? 1 : -1;
       const answer = z(u.re + s * v.re, u.im + s * v.im);
       need(answer.re !== 0 && answer.im !== 0);
-      const options: ChoiceOption[] = [
-        { label: `$${tex(answer)}$`, correct: true },
-      ];
-      const add = (value: Z, feedback: string) => {
-        if (value.re !== answer.re || value.im !== answer.im)
-          options.push({ label: `$${tex(value)}$`, feedback });
-      };
-      const undone = `The minus sign applies to both parts of $${tex(v)}$. The $i$ terms give $${u.im} - ${wrap(v.im)} = ${answer.im}$.`;
-      if (plus)
-        add(
-          z(answer.re, u.im - v.im),
-          `The real parts are right. The $i$ terms also add: $${u.im} + ${wrap(v.im)} = ${answer.im}$.`,
-        );
-      else add(z(answer.re, u.im + v.im), undone);
-      add(
-        z(u.re - s * v.re, answer.im),
-        `The $i$ terms are right. The real parts give $${u.re} ${plus ? "+" : "-"} ${wrap(v.re)} = ${answer.re}$.`,
+      const [x, y] = [`$${u.re}$`, `$${wrap(v.re)}$`];
+      const options = grid(
+        r,
+        answer,
+        [
+          {
+            v: u.re - s * v.re,
+            why: `The real parts give $${u.re} ${plus ? "+" : "-"} ${wrap(v.re)} = ${answer.re}$.`,
+          },
+          {
+            v: -answer.re,
+            why: `Check the sign of the real part. Start from ${x} and ${plus ? `add ${y}` : `take away ${y}`} to get $${answer.re}$.`,
+          },
+        ],
+        [
+          {
+            v: u.im - s * v.im,
+            why: plus
+              ? `The $i$ terms also add: $${u.im} + ${wrap(v.im)} = ${answer.im}$.`
+              : `The minus sign applies to both parts of $${tex(v)}$. The $i$ terms give $${u.im} - ${wrap(v.im)} = ${answer.im}$.`,
+          },
+          {
+            v: -answer.im,
+            why: `Check the sign of the $i$ term: $${u.im} ${plus ? "+" : "-"} ${wrap(v.im)} = ${answer.im}$.`,
+          },
+        ],
       );
-      if (r(0, 1))
-        add(
-          z(0, answer.re + answer.im),
-          "A real number and a multiple of $i$ are not like terms, so they cannot be joined into one term.",
-        );
-      add(
-        z(answer.im, answer.re),
-        `The two parts are switched. The number without $i$ comes from $${u.re}$ and $${v.re}$.`,
-      );
-      add(
-        z(-answer.re, -answer.im),
-        `Both signs are reversed. Start from $${tex(u)}$ and ${plus ? "add" : "subtract"} each part of $${tex(v)}$.`,
-      );
-      need(new Set(options.map((o) => o.label)).size >= 4);
       return choiceSurface(r, {
         prompt: `Write $(${tex(u)}) ${plus ? "+" : "-"} (${tex(v)})$ in the form $a + bi$.`,
         label: "Choose the result",
@@ -125,44 +153,38 @@ export const complexSumDifference = chainFamily({
     const answer = z(product.re - t.re, product.im - t.im);
     need(product.re !== 0 && product.im !== 0);
     need(answer.re !== 0 && answer.im !== 0);
-    const options: ChoiceOption[] = [
-      { label: `$${tex(answer)}$`, correct: true },
-    ];
-    const add = (value: Z, feedback: string) => {
-      if (value.re !== answer.re || value.im !== answer.im)
-        options.push({ label: `$${tex(value)}$`, feedback });
-    };
-    const slips: [Z, string][] = [
+    const cross = `Add both cross products, each with its own sign: $${imag(ad)}$ and $${imag(bc)}$.`;
+    const options = grid(
+      r,
+      answer,
       [
-        z(ac + bd - t.re, answer.im),
-        `This uses $i^2 = 1$. Since $i^2 = -1$, the product of $${imag(u.im)}$ and $${imag(v.im)}$ is $${-bd}$, not $${bd}$.`,
-      ],
-      t.im
-        ? [
-            z(answer.re, product.im + t.im),
-            `The minus sign also applies to the $i$ term of $${tex(t)}$. The $i$ terms give $${product.im} - ${wrap(t.im)} = ${answer.im}$.`,
-          ]
-        : [
-            z(product.re, product.im - t.re),
-            `$${t.re}$ is a real number, so it is taken from the real part $${product.re}$, not from the $i$ term.`,
-          ],
-      [
-        z(answer.re, ad - bc - t.im),
-        `Add both cross products, each with its own sign: $${imag(ad)}$ and $${imag(bc)}$.`,
+        {
+          v: ac + bd - t.re,
+          why: `Since $i^2 = -1$, the product of $${imag(u.im)}$ and $${imag(v.im)}$ is $${-bd}$, not $${bd}$.`,
+        },
+        {
+          v: product.re + t.re,
+          why: `The real part of the product is $${product.re}$. Subtract $${t.re}$ from it: $${product.re} - ${wrap(t.re)} = ${answer.re}$.`,
+        },
+        {
+          v: ac - t.re,
+          why: `The product of $${imag(u.im)}$ and $${imag(v.im)}$ is the real number $${-bd}$, so it belongs in the real part.`,
+        },
       ],
       [
-        z(product.re + t.re, product.im + t.im),
-        `The product is right, but this adds $${tex(t)}$ instead of subtracting it.`,
+        t.im
+          ? {
+              v: product.im + t.im,
+              why: `The minus sign also applies to the $i$ term of $${tex(t)}$. The $i$ terms give $${product.im} - ${wrap(t.im)} = ${answer.im}$.`,
+            }
+          : {
+              v: product.im - t.re,
+              why: `$${t.re}$ is a real number, so it is not taken from the $i$ term. That term stays $${imag(product.im)}$.`,
+            },
+        { v: ad - bc - t.im, why: cross },
+        { v: ad - t.im, why: cross },
       ],
-      [
-        z(ac - bd - t.re, bd - t.im),
-        `Each term of $${tex(u)}$ multiplies each term of $${tex(v)}$. The $i$ terms are $${imag(ad)}$ and $${imag(bc)}$.`,
-      ],
-    ];
-    const start = r(0, 3);
-    for (let i = 0; i < 4; i++) add(...slips[(start + i) % 4]!);
-    add(...slips[4]!);
-    need(new Set(options.map((o) => o.label)).size >= 4);
+    );
     const away = t.im ? `(${tex(t)})` : wrap(t.re);
     return choiceSurface(r, {
       prompt: `Write $(${tex(u)})(${tex(v)}) - ${away}$ in the form $a + bi$.`,
