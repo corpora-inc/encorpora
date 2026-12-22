@@ -176,6 +176,7 @@
     }
   },
   "stress": true,
+  "pilot": true,
   "media": {
     "image": "media/card.webp"
   },

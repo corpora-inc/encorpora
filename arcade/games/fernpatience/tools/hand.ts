@@ -62,6 +62,11 @@ async function open(w: number, h: number, touch: boolean, query = "") {
   }
   const game = () => page.frames().find((f) => f !== page.mainFrame()) as Frame
   await game().waitForSelector(".play")
+  /** A new screen takes no press for a moment: a hand that means it waits that long. */
+  const press = async (selector: string) => {
+    for (let i = 0; i < 100 && !(await game().evaluate<boolean>("fernpatienceTest.settled()")); i++) await page.waitForTimeout(20)
+    await game().click(selector)
+  }
   const cdp = await page.context().newCDPSession(page)
   const finger = (type: string, p?: Point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] })
   const down = (p: Point) => (touch ? finger("touchStart", p) : page.mouse.move(p.x, p.y).then(() => page.mouse.down()))
@@ -77,7 +82,7 @@ async function open(w: number, h: number, touch: boolean, query = "") {
     }
     throw new Error("no move to aim at")
   }
-  return { page, game, down, to, up, seen, ready }
+  return { page, game, press, down, to, up, seen, ready }
 }
 
 type Hand = Awaited<ReturnType<typeof open>>
@@ -119,7 +124,7 @@ try {
     const end = await hand.seen()
     say(missed === 0 && made > 20, `${w}x${h} ${touch ? "finger" : "mouse"}, ${variant}: ${made} moves by hand, ${missed} missed, ${end?.home} cards home`)
     if (await hand.game().evaluate<boolean>("document.querySelector('.finish:not([hidden])') !== null")) {
-      await hand.game().click(".finish")
+      await hand.press(".finish")
       await hand.game().waitForSelector(".won-card", { timeout: 40_000 })
       say(true, `${w}x${h}: the finish brings the rest home and the card comes`)
     }
@@ -167,7 +172,7 @@ try {
     await hand.up()
   }
   say((await hand.seen())?.moves === 10, "ten taps on the stock as fast as they come make ten turns")
-  for (let i = 0; i < 10; i++) await hand.game().click("button[aria-label=Undo]")
+  for (let i = 0; i < 10; i++) await hand.press("button[aria-label=Undo]")
   say((await hand.seen())?.moves === 0, "ten undos take them back")
 
   let a = await hand.ready()
@@ -226,7 +231,7 @@ try {
   await hand.page.evaluate("window.devhost.connected()")
   await hand.game().waitForSelector(".play")
   await hand.page.waitForTimeout(400)
-  await hand.game().click(".play")
+  await hand.press(".play")
   s = await hand.seen()
   say(s?.moves === before?.moves && s?.seed === before?.seed && s?.home === before?.home, "a reload brings the same deal back, move for move")
 
@@ -237,7 +242,7 @@ try {
   await hand.page.evaluate("window.devhost.connected()")
   await hand.game().waitForSelector(".play")
   await hand.page.waitForTimeout(400)
-  await hand.game().click(".play")
+  await hand.press(".play")
   say((await hand.seen())?.moves === before?.moves, "time running out keeps the deal for the next visit")
 } finally {
   await browser.close()

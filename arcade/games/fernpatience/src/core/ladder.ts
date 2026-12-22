@@ -12,10 +12,8 @@ export type Climb = "gentle" | "kind"
 /** Where a child stands, and the rungs already dealt, in order, two characters each. */
 export type Rung = { at: number; dealt: string }
 
-/** How far a win goes up and a loss down. Where they balance is how often a child wins: two in three, or every second one. */
-export const STEPS: Readonly<Record<Climb, { readonly up: number; readonly down: number }>> = { gentle: { up: 2, down: 4 }, kind: { up: 4, down: 5 } }
-/** How far from where the child stands a new deal is looked for before an old one comes back. */
-const NEAR = 20
+/** How far a win goes up and a loss down. Where they balance is how often a child wins: most, or every second one. `near`: how far a new deal is looked for before an old one comes back. */
+export const STEPS: Readonly<Record<Climb, { readonly up: number; readonly down: number; readonly near: number }>> = { gentle: { up: 1, down: 5, near: 12 }, kind: { up: 4, down: 5, near: 20 } }
 
 export function ladder(v: VariantId, climb: Climb): readonly number[] {
   return climb === "gentle" ? gentleSeeds(v) : [...gentleSeeds(v), ...kindSeeds(v)]
@@ -40,16 +38,17 @@ export function nextSeed(v: VariantId, climb: Climb, rung: Rung): number {
   const seeds = ladder(v, climb)
   const dealt = read(rung.dealt, seeds.length)
   const been = new Set(dealt)
+  const { near } = STEPS[climb]
   let pick = -1
   // On the way up the next rung is tried first, on the way down the one below is as near.
-  for (let d = 0; d <= NEAR && pick < 0; d++) {
+  for (let d = 0; d <= near && pick < 0; d++) {
     for (const i of [rung.at + d, rung.at - d]) {
       if (i < 0 || i >= seeds.length || been.has(i)) continue
       pick = i
       break
     }
   }
-  if (pick < 0) pick = dealt.find((i) => Math.abs(i - rung.at) <= NEAR) ?? Math.min(seeds.length - 1, Math.max(0, rung.at))
+  if (pick < 0) pick = dealt.find((i) => Math.abs(i - rung.at) <= near) ?? Math.min(seeds.length - 1, Math.max(0, rung.at))
   rung.dealt = write([...dealt.filter((i) => i !== pick), pick])
   return seeds[pick] as number
 }

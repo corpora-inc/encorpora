@@ -58,8 +58,8 @@ test("the first tricky deal is the easiest of them, the first gentle one the eas
 test("no deal comes back while there are new ones near, and then the one dealt longest ago", () => {
   const rung = start("classic", "gentle")
   const seen: number[] = []
-  for (let i = 0; i < 21; i++) seen.push(nextSeed("classic", "gentle", rung))
-  assert.equal(new Set(seen).size, 21)
+  for (let i = 0; i < 13; i++) seen.push(nextSeed("classic", "gentle", rung))
+  assert.equal(new Set(seen).size, 13)
   assert.equal(nextSeed("classic", "gentle", rung), seen[0])
   assert.equal(nextSeed("classic", "gentle", rung), seen[1])
 })

@@ -69,6 +69,11 @@ try {
   await page.evaluate("window.devhost.connected()")
   const game = () => page.frames().find((f) => f !== page.mainFrame()) as Frame
   const ask = <T>(code: string) => game().evaluate<T>(code)
+  /** A new screen takes no press for a moment. */
+  const press = async (selector: string) => {
+    for (let i = 0; i < 100 && !(await ask<boolean>("fernpatienceTest.settled()")); i++) await page.waitForTimeout(20)
+    await game().click(selector)
+  }
   const seen = () => ask<Seen>("fernpatienceTest.game()")
   const wait = (ms: number) => page.waitForTimeout(ms)
   const next = (outcome: string) => page.evaluate(`window.devhost.set({ next: "${outcome}" })`)
@@ -85,7 +90,7 @@ try {
   for (const outcome of ["declined", "incorrect"]) {
     await next(outcome)
     await ask(RECORD)
-    await game().click(".stuck-card .offer")
+    await press(".stuck-card .offer")
     await wait(outcome === "declined" ? 700 : 2600)
     const shots = await ask<Shot[]>("globalThis.steady")
     await ask("(globalThis.steady = null)")
@@ -95,18 +100,18 @@ try {
   }
 
   // The find on the card, through a basket declined and one that cannot be asked.
-  await game().click(".stuck-card .new-deal")
+  await press(".stuck-card .new-deal")
   for (let i = 0; i < 2; i++) {
     await ask("(fernpatienceTest.pace = 0.02, fernpatienceTest.pilot = 'solver')")
     await game().waitForSelector(".won-card", { timeout: 120_000 })
     await ask("(fernpatienceTest.pilot = null)")
     await wait(900)
-    if (i === 0) await game().click(".won-card .next")
+    if (i === 0) await press(".won-card .next")
   }
   for (const outcome of ["declined", "unavailable"]) {
     await next(outcome)
     await ask(RECORD)
-    await game().click(".won-card .offer")
+    await press(".won-card .offer")
     await wait(900)
     const shots = await ask<Shot[]>("globalThis.steady")
     await ask("(globalThis.steady = null)")
@@ -200,25 +205,25 @@ try {
     await wait(200)
   }
   const kept = await seen()
-  await game().click("button[aria-label=Menu]")
+  await press("button[aria-label=Menu]")
   await wait(300)
-  await game().click(".menu-card .primary")
+  await press(".menu-card .primary")
   await wait(300)
   const on = await seen()
   say(on?.seed === kept?.seed && on?.moves === kept?.moves, "the menu's main button goes on with the deal")
-  for (const [what, press] of [["a new deal", ".menu-card .new-deal"], ["starting again", ".menu-card .start-again"]] as const) {
+  for (const [what, button] of [["a new deal", ".menu-card .new-deal"], ["starting again", ".menu-card .start-again"]] as const) {
     const was = await seen()
-    if (await ask<boolean>("document.querySelector('.sheet').hidden")) await game().click("button[aria-label=Menu]")
+    if (await ask<boolean>("document.querySelector('.sheet').hidden")) await press("button[aria-label=Menu]")
     await wait(300)
-    if (!(await ask<boolean>(`document.querySelector("${press}") !== null`))) {
+    if (!(await ask<boolean>(`document.querySelector("${button}") !== null`))) {
       say(false, `${what}: no such button`)
       continue
     }
-    await game().click(press)
+    await press(button)
     await wait(1500)
     const fresh = await seen()
     const open = await ask<boolean>("!document.querySelector('button[aria-label=Undo]').disabled")
-    if (open) await game().click("button[aria-label=Undo]")
+    if (open) await press("button[aria-label=Undo]")
     await wait(500)
     const back = await seen()
     say(fresh?.moves === 0 && open && back?.seed === was?.seed && back?.moves === was?.moves && back?.home === was?.home, `${what} can be taken back (${was?.moves} moves, then ${fresh?.moves}, then ${back?.moves})`)

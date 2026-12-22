@@ -1673,8 +1673,31 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     if (good.length > 0) play(good.reduce((a, b) => (looksOf(s, b) + pilotRng.next() * 2.4 > looksOf(s, a) ? b : a)))
   }
 
+  // The game playing itself, for the checks (`settings.pilot`): a middling child, at a child's pace, who wins the
+  // gentle deals and leaves a wild one where it stops.
+  let selfClock = 0
+  let selfDeals = 0
+  const runSelf = (dt: number) => {
+    if (!arcade.settings.pilot || arcade.over) return
+    selfClock += dt
+    test.pilot = "simple"
+    test.pace = 0.2
+    if (screen === "play" && canFinish) startFinish()
+    // Burr thinks no way on, or the same cards have gone by for long enough.
+    const lost = game !== null && screen === "play" && (game.moves.length > 170 || (game.deal.mood === "wild" && game.moves.length > 60))
+    if (selfClock < 1.2 && !lost) return
+    if (screen === "home" || screen === "won" || screen === "stuck" || lost) {
+      selfClock = 0
+      if (game && !game.won) seam.finish(game)
+      clearTable()
+      selfDeals++
+      startNext("classic", selfDeals % 2 === 0 ? "wild" : "gentle")
+    } else if (screen === "play") selfClock = 0
+  }
+
   let odd = false
   arcade.loop((dt) => {
+    runSelf(dt)
     const now = performance.now()
     for (const t of [...timers]) {
       t.left -= dt

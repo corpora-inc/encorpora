@@ -20,7 +20,7 @@ import { type Guest, guestDue, GUESTS } from "../core/guests.ts"
 import { moved, nextSeed, putBack } from "../core/ladder.ts"
 import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
 import type { VariantId } from "../core/variants.ts"
-import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData } from "../save.ts"
+import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData, totalPlayed } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -250,9 +250,9 @@ export class Seam {
     void this.store()
   }
 
-  /** Who comes to see Burr now: someone new when enough cards are home. */
+  /** Who comes to see Burr now, in a deal in hand: someone new when they are due. */
   guest(): Guest | null {
-    const who = guestDue(this.save.guests, this.save.cards)
+    const who = guestDue(this.save.guests, totalPlayed(this.save) + 1, this.save.cards)
     if (who) {
       this.save.guests[who.id] = 1
       void this.store()
