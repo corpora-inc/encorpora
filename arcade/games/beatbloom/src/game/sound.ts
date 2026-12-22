@@ -5,7 +5,7 @@
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
 import { ALL, type BedScore } from "../../../../parts/music/scores/beatbloom.ts"
-import type { Kind, Pot } from "../core/bed.ts"
+import { type Kind, type Pot, stepOf, type Tune } from "../core/bed.ts"
 import { BEATS, type Growing, SEEDS, Sequencer } from "./sequencer.ts"
 
 type Names<T> = keyof T & string
@@ -15,16 +15,39 @@ const WATERS = ["slow", "play", "quick"] as const
 /** What is under the tune, as the score names it. */
 const GROUNDS = ["first", "second", "none"] as const
 
-/** A band conducted by ours: the child's flowers go out with its bars. */
-export function bandOf(arcade: Arcade, score: BedScore, seed: number): { readonly band: Band; readonly seq: Sequencer } {
+type Made = { readonly band: Band; readonly seq: Sequencer; /** Whether it may be heard. Before that it only makes its instruments. */ open: boolean }
+/** While another band plays, the next one's instruments are made in the gaps: one slice in so many milliseconds. */
+const SLICE_MS = 60
+/** A flower whose instrument was not made in time is struck as soon as it is, for so long. After that it would answer nothing. */
+const LATE_MS = 700
+
+/** A band conducted by ours: the child's flowers go out with its bars. Shut (`open: false`), it makes its instruments and asks for no sound. */
+export function bandOf(arcade: Arcade, score: BedScore, seed: number, open = true): Made {
   const seq = new Sequencer(score, seed)
-  return { band: Music.of(arcade, score, { conductor: seq }), seq }
+  let last = 0
+  const host = {
+    get settings() {
+      const { settings } = arcade
+      if (made.open || !settings.sound) return settings
+      const now = performance.now()
+      if (now - last >= SLICE_MS) last = now
+      // The engine asks more than once in a tick: yes to all of one, and no to the ticks between.
+      return now - last < 3 ? settings : { ...settings, sound: false }
+    },
+    audio: () => (made.open ? arcade.audio() : null),
+    on: (...how: Parameters<Arcade["on"]>) => arcade.on(...how),
+  } as unknown as Arcade
+  const made: Made = { band: Music.of(host, score, { conductor: seq, seed }), seq, open }
+  return made
 }
 
 export class BedSound {
   private readonly arcade: Arcade
-  /** The last two beds: going there and back costs nothing. */
-  private readonly made = new Map<number, { readonly band: Band; readonly seq: Sequencer }>()
+  /** The bed, the one before it, and the one the button goes to next. */
+  private readonly made = new Map<number, Made>()
+  private next = -1
+  private late: { readonly strike: () => void; readonly until: number }[] = []
+  private struck = 0
   private bed = -1
   private state: string | null = null
   constructor(arcade: Arcade) {
@@ -39,24 +62,58 @@ export class BedSound {
     const want = state === "play" ? (WATERS[water] as string) : state
     if (bed !== this.bed) {
       this.here?.band.stop(0.5)
-      const kept = this.made.get(bed) ?? bandOf(this.arcade, ALL[bed] as BedScore, Math.floor(Math.random() * 2 ** 31))
+      const kept = this.made.get(bed) ?? this.make(bed, true)
+      kept.open = true
       this.made.delete(bed)
       this.made.set(bed, kept)
       this.bed = bed
-      for (const [old, m] of this.made) {
-        if (this.made.size <= 2) break
-        m.band.dispose()
-        this.made.delete(old)
-      }
+      this.late = []
+      this.trim(2)
       kept.band.start(want as Names<BedScore["states"]>)
     } else if (want !== this.state) this.here?.band.to(want as Names<BedScore["states"]>)
     this.state = want
   }
-  /** What is in the bed now. */
-  grow(pot: Pot | null, share: number): void {
+  private make(bed: number, open: boolean): Made {
+    return bandOf(this.arcade, ALL[bed] as BedScore, Math.floor(Math.random() * 2 ** 31), open)
+  }
+  /** Lets the oldest go, and never the one playing. */
+  private trim(most: number): void {
+    for (const [old, m] of this.made) {
+      if (this.made.size <= most) return
+      if (old === this.bed) continue
+      m.band.dispose()
+      this.made.delete(old)
+    }
+  }
+  /** The bed the child would go to next: its instruments are made while this one plays, so that the first tap there sounds. */
+  ahead(bed: number): void {
+    this.next = bed
+  }
+  /** Each frame. */
+  update(): void {
+    const now = performance.now()
     const { here } = this
     if (!here) return
-    const growing: Growing | null = pot
+    for (const l of this.late.splice(0)) if (now < l.until && this.missed(l.strike)) this.late.push(l)
+    if (this.next === this.bed || this.next < 0 || this.made.has(this.next) || !this.arcade.settings.sound || !here.band.beat()) return
+    this.trim(2)
+    const made = this.make(this.next, false)
+    this.made.set(this.next, made)
+    made.band.start("play")
+  }
+  /** Strikes, and says if there was no instrument yet to strike. */
+  private missed(strike: () => void): boolean {
+    const { here } = this
+    if (!here) return false
+    const before = here.band.report.missed
+    strike()
+    return here.band.report.missed > before
+  }
+  /** What is in the bed now, and the tune a guest has brought. */
+  grow(pot: Pot | null, share: number, guest: Tune | null = null): void {
+    const { here } = this
+    if (!here) return
+    const growing: Growing | null = pot && { bed: pot.bed, tune: pot.tune, drums: pot.drums, seed: pot.seed, wind: pot.wind, guest }
     here.seq.growing = growing
     here.band.choose("ground", GROUNDS[pot?.ground ?? 0] ?? "first")
     here.band.set({ intensity: 0.2 + 0.6 * share })
@@ -74,8 +131,14 @@ export class BedSound {
   plant(kind: Kind, col: number, row: number, seed: number): void {
     const { here } = this
     if (!here) return
+    // Many in one swipe are each a little softer than one alone.
+    const now = performance.now()
+    const weight = now - this.struck < 140 ? 0.3 : 0.75
+    this.struck = now
+    const long = (ALL[this.bed] as BedScore).scale.cents.length
+    const strike = () => here.band.sound(kind === "tune" ? (SEEDS[seed] ?? "one") : (BEATS[row] ?? "low"), { degree: kind === "tune" ? stepOf(this.bed, row, long) : row, weight })
     here.seq.touched = { what: "plant", kind, col, row }
-    here.band.sound(kind === "tune" ? (SEEDS[seed] ?? "one") : (BEATS[row] ?? "low"), { degree: row, weight: 0.75 })
+    if (this.missed(strike)) this.late = [...this.late.slice(-3), { strike, until: now + LATE_MS }]
     here.seq.touched = null
   }
   pull(kind: Kind, col: number, row: number): void {
@@ -94,6 +157,14 @@ export class BedSound {
   }
   wind(n: number): void {
     this.here?.band.sound("wind", { degree: n % 4, weight: 0.6 })
+  }
+  /** The bed is raked, and is still at once. */
+  rake(): void {
+    const { here } = this
+    if (!here) return
+    here.seq.touched = { what: "rake" }
+    here.band.sound("leaf", { weight: 0.6 })
+    here.seq.touched = null
   }
   leaf(): void {
     this.here?.band.sound("leaf", { weight: 0.6 })

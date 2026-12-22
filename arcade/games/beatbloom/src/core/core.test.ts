@@ -93,7 +93,7 @@ test("the picture in the dancer's thought brings the dance, in every bed", () =>
     for (const d of DANCES) {
       const as = example(d, cols)
       assert.equal(danceOf(as.tune, as.drums, cols), d, `${d} in ${id}`)
-      assert.ok(flowers(as.tune, cols) + flowers(as.drums, cols) >= (d === "sway" ? 2 : 3))
+      assert.ok(flowers(as.tune, cols) + flowers(as.drums, cols) >= 3)
     }
   assert.equal(danceOf(newPot(1).tune, newPot(1).drums, 8), null)
   assert.equal(wishOf(0), "sway")

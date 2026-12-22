@@ -503,6 +503,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     update: (dt) => {
       time += dt
       since += dt
+      sound.update()
       if (shell.name === "play" || shell.name === "home") moveLight(dt)
       if (arcade.settings.pilot && shell.name === "play") pilot(dt)
       // The host's bar shows the time; a host that does not, gets it here.
@@ -648,10 +649,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           put(pot[back.kind], back.col, back.row, true)
           sound.plant(back.kind, back.col, back.row, pot.seed)
           squash(back.kind, back.col, back.row).hit(-0.5)
-        } else if (rake(pot)) sound.leaf()
+        } else if (rake(pot)) sound.rake()
       }),
     ].filter((x): x is HTMLButtonElement => x !== false)
     strip.replaceChildren(...all)
+    sound.ahead(nextOf(shed.beds, bed, (b) => seam.isFreshBed(b)))
     toolCount = all.length
     if (focus.startsWith("tool ")) strip.querySelector<HTMLElement>(`.${focus.split(" ")[1]}`)?.focus({ preventScroll: true })
     syncRake()

@@ -13,11 +13,11 @@ import { Conductor, type Event, type Note } from "../../../../parts/music/conduc
 import { hertz, ladder, rung } from "../../../../parts/music/harmony.ts"
 import type { BedScore } from "../../../../parts/music/scores/beatbloom.ts"
 import type { ScoreSpec, Sound } from "../../../../parts/music/score.ts"
-import { bedOf, type Kind, ROWS, rowsIn, type Tune } from "../core/bed.ts"
-import { gust, windOf } from "../core/winds.ts"
+import { bedOf, COLS, DRUMS, type Kind, ROWS, rowsIn, stepOf, type Tune } from "../core/bed.ts"
+import { friendly, gust, type Petal, windOf } from "../core/winds.ts"
 
 /** What is in the bed, as the band needs it. Read again at every step: a change is heard at the next note. */
-export type Growing = { readonly bed: number; readonly tune: Tune; readonly drums: Tune; readonly seed: number; readonly wind: string }
+export type Growing = { readonly bed: number; readonly tune: Tune; readonly drums: Tune; readonly seed: number; readonly wind: string; /** The tune a guest has brought from its own bed. */ readonly guest?: Tune | null }
 
 export const SEEDS = ["one", "two", "three"] as const
 export const BEATS = ["low", "high", "dry"] as const
@@ -26,11 +26,22 @@ const PLAYS = new Set(["play", "slow", "quick"])
 /** Planted so near before the light, the flower's first note is the light's. In seconds: two strokes nearer than this are heard as one, stumbled over. */
 export const NEAR = 0.12
 
-/** Notes struck together are each a little softer, in dB: a bed planted full is richer, not louder. */
-const together = (n: number): number => -10 * Math.log10(Math.max(1, n))
+/** How loud one flower is, as power, and how much more than that any moment of the bed may be: a full bed is richer, and hardly louder. */
+const ROOM = 2
+/** Strikes at one moment. Past this nobody hears the wind's as notes, and the engine has only so many voices. */
+const MOST = 8
+
+/** Rounds of the light to a verse, when a guest sings: its own is the last. */
+export const VERSE = 4
+export const guestSings = (g: Growing, turn: number): boolean => Boolean(g.guest) && turn % VERSE === VERSE - 1
+/** What the wind blows in a round. It makes way for a guest, and does not begin what it could not finish. */
+export function windIn(g: Growing, cols: number, turn: number): readonly Petal[] {
+  const w = windOf(g.wind)
+  return g.guest && (turn % VERSE) + (turn % w.rounds === 0 ? w.rounds : 1) > VERSE - 1 ? [] : gust(w, g.tune, cols, turn)
+}
 
 type Round = { at: number; readonly step: number; end: number; readonly turn: number; readonly heard: boolean }
-export type Touched = { readonly what: "plant" | "pull"; readonly kind: Kind; readonly col: number; readonly row: number }
+export type Touched = { readonly what: "plant" | "pull"; readonly kind: Kind; readonly col: number; readonly row: number } | { readonly what: "rake" }
 
 export class Sequencer extends Conductor {
   /** What grows. The game sets it, and changes it in place. */
@@ -103,22 +114,41 @@ export class Sequencer extends Conductor {
       if (!r.heard || r.end <= from || r.at >= to) continue
       const inside = (time: number) => time >= from && time < to && time < r.end - 1e-9
       const w = windOf(g.wind)
-      const answer = w.manner === "answer" && r.turn % 2 === 1
+      const petals = windIn(g, cols, r.turn)
+      const guest = guestSings(g, r.turn)
+      const softer = guest ? -7 : w.manner === "answer" && petals.length > 0 ? -5 : 0
       for (let col = 0; col < cols; col++) {
         const time = r.at + col * r.step
         if (!inside(time)) continue
-        const rows = rowsIn(g.tune[col] ?? 0)
-        for (const row of rows) out.push(this.flower("tune", col, row, time, r.step, (answer ? -5 : 0) + together(rows.length)))
+        for (const row of rowsIn(g.tune[col] ?? 0)) out.push(this.flower("tune", col, row, time, r.step, softer))
         for (const row of rowsIn(g.drums[col] ?? 0)) out.push(this.flower("drums", col, row, time, r.step, 0))
       }
-      const other = SEEDS[(g.seed + 1) % SEEDS.length] as string
-      const petals = gust(w, g.tune, cols, r.turn)
-      for (const p of petals) {
+      const over = guest ? (g.guest as Tune).slice(0, cols).flatMap((bits, at) => rowsIn(bits).map((row) => ({ at, row }))) : petals
+      const name = SEEDS[(g.seed + (guest ? 2 : 1)) % SEEDS.length] as string
+      const long = this.score.scale.cents.length
+      for (const p of [...over].sort((x, y) => x.at - y.at || y.row - x.row)) {
         const time = r.at + p.at * r.step
-        if (inside(time)) out.push(this.note(other, "wind", p.row + w.octave * this.score.scale.cents.length, time, r.step * w.rounds, -3 + together(petals.filter((q) => q.at === p.at).length), 0.5, 0.25))
+        if (!inside(time)) continue
+        const struck = out.filter((n) => Math.abs(n.time - time) < 1e-6)
+        if (struck.length > 0 && struck.length >= MOST) continue
+        const n = this.note(name, guest ? "guest" : "wind", stepOf(g.bed, p.row, long) + (guest ? 0 : w.octave * long), time, r.step * (guest ? 1 : w.rounds), guest ? -1 : -3, guest ? 0.62 : 0.5, guest ? -0.25 : 0.25)
+        const { tonic } = this.score
+        const cents = (hz: number) => 1200 * Math.log2(hz / tonic)
+        const at = cents(n.freq as number)
+        const to = friendly(at, struck.flatMap((x) => (x.freq === null ? [] : [cents(x.freq)])))
+        out.push(to === at ? n : { ...n, freq: tonic * 2 ** (to / 1200) })
       }
     }
-    return out.filter((n) => !this.spent.some((s) => s.layer === n.layer && n.time <= s.until))
+    return this.balanced(out).filter((n) => !this.spent.some((s) => s.layer === n.layer && n.time <= s.until))
+  }
+  /** Each moment brought down, all of it alike, to what there is room for. */
+  private balanced(notes: readonly Note[]): Note[] {
+    const flower = this.score.sounds["one"] as Sound
+    const room = ROOM * (db(flower.level) * (0.45 + 0.5 * 0.7)) ** 2
+    const power = new Map<string, number>()
+    const when = (n: Note) => n.time.toFixed(6)
+    for (const n of notes) power.set(when(n), (power.get(when(n)) ?? 0) + n.gain ** 2)
+    return notes.map((n) => ({ ...n, gain: n.gain * Math.min(1, Math.sqrt(room / (power.get(when(n)) as number))) }))
   }
 
   private flower(kind: Kind, col: number, row: number, time: number, step: number, more: number): Note {
@@ -126,7 +156,7 @@ export class Sequencer extends Conductor {
     const voice = kind === "tune" ? SEEDS[g.seed] : BEATS[row]
     // The first of the round, then the beats, then what is between them.
     const touch = col === 0 ? 0.78 : bedOf(g.bed).beats.includes(col) ? 0.7 : 0.58
-    return this.note(voice as string, `${kind}:${col}:${row}`, row, time, step, more, touch, kind === "tune" ? (row / (ROWS - 1) - 0.5) * 0.3 : 0)
+    return this.note(voice as string, `${kind}:${col}:${row}`, kind === "tune" ? stepOf(g.bed, row, this.score.scale.cents.length) : row, time, step, more, touch, kind === "tune" ? (row / (ROWS - 1) - 0.5) * 0.3 : 0)
   }
   /** By the same ladder and level as the hand's own sound, so that a flower is the same note whoever plays it. */
   private note(name: string, layer: string, degree: number, time: number, step: number, more: number, touch: number, pan: number): Note {
@@ -144,8 +174,13 @@ export class Sequencer extends Conductor {
     const t = this.touched
     this.touched = null
     if (!t) return out
+    // Raked: the whole bed is still at once, and not when what was written ahead runs out.
+    if (t.what === "rake") {
+      const squares = Array.from({ length: COLS }, (_, c) => [...Array.from({ length: ROWS }, (_x, r) => `tune:${c}:${r}`), ...Array.from({ length: DRUMS }, (_x, r) => `drums:${c}:${r}`)]).flat()
+      return [...out, ...[...squares, "wind", "guest"].map((l) => ({ kind: "release" as const, time: now, layer: l, seconds: 0.15 }))]
+    }
     const layer = `${t.kind}:${t.col}:${t.row}`
-    // Pulled: what was to come of it does not come, and what rings of it is hushed.
+    // Pulled: what was to come of it does not come, and what the light last struck of it is hushed.
     if (t.what === "pull") return [...out, { kind: "release", time: now, layer, seconds: 0.1 }]
     this.spent.push({ layer, until: now + NEAR })
     return [...out, ...this.between(now, this.handed).filter((n) => n.layer === layer)]

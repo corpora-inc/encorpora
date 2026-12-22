@@ -18,16 +18,25 @@ export type BedInfo = {
   /** The columns a beat begins on. */
   readonly beats: readonly number[]
   readonly dancer: string
+  /** The step of the bed's scale each row sounds, from the lowest. No two are so near that they grate when struck together (`game/sequencer.test.ts` measures every pair). */
+  readonly steps: readonly [number, number, number, number, number]
 }
 /** In the order of the scores in parts/music/scores/beatbloom.ts: a test holds the two together. */
 export const BEDS: readonly BedInfo[] = [
-  { id: "meadow", name: "Meadow", cols: 8, beats: [0, 2, 4, 6], dancer: "Dot" },
-  { id: "bronze", name: "Bronze", cols: 8, beats: [0, 4], dancer: "Clonk" },
-  { id: "monsoon", name: "Monsoon", cols: 7, beats: [0, 3, 5], dancer: "Stilt" },
-  { id: "lanterns", name: "Lanterns", cols: 8, beats: [0, 2, 4, 6], dancer: "Zig" },
-  { id: "cave", name: "Echo Cave", cols: 6, beats: [0, 3], dancer: "Oom" },
+  { id: "meadow", name: "Meadow", cols: 8, beats: [0, 2, 4, 6], dancer: "Dot", steps: [0, 1, 2, 3, 4] },
+  { id: "bronze", name: "Bronze", cols: 8, beats: [0, 4], dancer: "Clonk", steps: [0, 1, 2, 3, 4] },
+  { id: "monsoon", name: "Monsoon", cols: 7, beats: [0, 3, 5], dancer: "Stilt", steps: [0, 1, 2, 3, 4] },
+  { id: "lanterns", name: "Lanterns", cols: 8, beats: [0, 2, 4, 6], dancer: "Zig", steps: [0, 3, 4, 6, 8] },
+  { id: "cave", name: "Echo Cave", cols: 6, beats: [0, 3], dancer: "Oom", steps: [0, 1, 2, 3, 4] },
 ]
 export const bedOf = (i: number): BedInfo => BEDS[i] ?? (BEDS[0] as BedInfo)
+
+/** The step of the scale for a row on the bed, over the top of it or under it. */
+export const stepOf = (bed: number, row: number, scale: number): number => {
+  const { steps } = bedOf(bed)
+  const n = steps.length
+  return (steps[((row % n) + n) % n] as number) + Math.floor(row / n) * scale
+}
 
 export type Kind = "tune" | "drums"
 export const rowsOf = (kind: Kind): number => (kind === "tune" ? ROWS : DRUMS)

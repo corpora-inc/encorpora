@@ -29,7 +29,7 @@ export function example(dance: Dance, cols: number): { readonly tune: Tune; read
   const none = row(() => 0)
   switch (dance) {
     case "sway":
-      return { tune: row((c) => (c === 0 ? 2 : c === 3 ? 8 : 0)), drums: none }
+      return { tune: row((c) => (c === 0 || c === 4 ? 2 : c === 2 ? 8 : 0)), drums: none }
     case "hop":
       return { tune: row((c) => (c < 5 ? 1 << ([1, 3, 2, 4, 0][c] as number) : 0)), drums: none }
     case "spin":

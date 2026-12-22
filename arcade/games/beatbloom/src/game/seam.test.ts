@@ -7,8 +7,9 @@ import { saveFaults } from "../../../../parts/save/index.ts"
 import { fakeArcade, type FakeOptions, twoVisits } from "../../../../parts/seam/fake.ts"
 import { missingTokens } from "../../../../parts/shell/tokens.ts"
 import { career } from "../career.ts"
-import { put } from "../core/bed.ts"
+import { BEDS, type Pot, put } from "../core/bed.ts"
 import { CHILDREN } from "../core/children.ts"
+import { DANCES, example } from "../core/dance.ts"
 import { ORDER } from "../core/grow.ts"
 import { fullSave } from "../full.ts"
 import { POTS, readPot, SAVE } from "../save.ts"
@@ -99,4 +100,16 @@ test("nothing is sold, the theme is whole, and no line names an amount", () => {
   assert.deepEqual((JSON.parse(read("game.json")) as { skus: object }).skus, {})
   assert.deepEqual(missingTokens(read("src/style.css")), [])
   for (const [, line] of read("src/game/app.ts").matchAll(/(?:text|label|sub|word): "([^"]+)"/g)) assert.doesNotMatch(line as string, /\d|minute|second|point|hurry|quick!/i)
+})
+
+test("every dream is true: its picture, copied in its bed, is given that dance", async () => {
+  for (const [bed, { cols }] of BEDS.entries())
+    for (const dance of DANCES) {
+      const { seam } = await ready()
+      const pot = seam.potNew(bed) as Pot
+      const as = example(dance, cols)
+      pot.tune = [...as.tune]
+      pot.drums = [...as.drums]
+      assert.equal(seam.round().dance, dance, `${dance} in ${bed}`)
+    }
 })

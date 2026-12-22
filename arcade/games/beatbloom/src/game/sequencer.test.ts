@@ -8,10 +8,10 @@ import type { Event, Note } from "../../../../parts/music/conductor.ts"
 import { ALL, type BedScore } from "../../../../parts/music/scores/beatbloom.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
-import { BEDS, bedOf, firstPot, newPot, type Pot, put, ROWS } from "../core/bed.ts"
-import { gust, WINDS, windOf } from "../core/winds.ts"
-import { NEAR, SEEDS, Sequencer } from "./sequencer.ts"
-import { bandOf } from "./sound.ts"
+import { BEDS, bedOf, firstPot, newPot, type Pot, put, ROWS, stepOf, type Tune } from "../core/bed.ts"
+import { CLOSE, gust, WINDS, windOf } from "../core/winds.ts"
+import { NEAR, SEEDS, Sequencer, VERSE } from "./sequencer.ts"
+import { bandOf, BedSound } from "./sound.ts"
 
 const AHEAD = 0.24
 const isNote = (e: Event): e is Note => "voice" in e
@@ -42,7 +42,7 @@ function band(bed: number, pot: Pot, state = "play") {
   const tap = (what: "plant" | "pull", kind: "tune" | "drums", col: number, row: number, at = now) => {
     put(pot[kind], col, row, what === "plant")
     seq.touched = { what, kind, col, row }
-    const out = seq.sound(what === "pull" ? "pull" : kind === "tune" ? (SEEDS[pot.seed] as string) : "low", at, { degree: row, weight: 0.75 })
+    const out = seq.sound(what === "pull" ? "pull" : kind === "tune" ? (SEEDS[pot.seed] as string) : "low", at, { degree: kind === "tune" ? stepOf(pot.bed, row, (ALL[bed] as BedScore).scale.cents.length) : row, weight: 0.75 })
     all.push(...out)
     return out
   }
@@ -79,7 +79,7 @@ test("every flower sounds once each time the light passes, exactly on its column
 
 test("every flower and every petal is in its bed's own tuning, by ratio", () => {
   // Written out here a second time, from the ratios and not from the score.
-  const ratios = [[1, 9 / 8, 5 / 4, 3 / 2, 7 / 4], [1, 8 / 7, 21 / 16, 3 / 2, 12 / 7], [1, 9 / 8, 5 / 4, 3 / 2, 15 / 8], [0, 150, 294, 498, 702, 792, 996].map((c) => 2 ** (c / 1200)), [1, 7 / 6, 8 / 6, 9 / 6, 10 / 6, 11 / 6]]
+  const ratios = [[1, 9 / 8, 5 / 4, 3 / 2, 7 / 4], [1, 8 / 7, 21 / 16, 3 / 2, 12 / 7], [1, 9 / 8, 5 / 4, 3 / 2, 15 / 8], [0, 498, 702, 996, 1350].map((c) => 2 ** (c / 1200)), [1, 7 / 6, 8 / 6, 9 / 6, 10 / 6, 11 / 6]]
   for (const [bed, scale] of ratios.entries())
     for (const w of WINDS)
       for (const seed of [0, 1, 2]) {
@@ -134,15 +134,72 @@ test("planted anywhere ahead of the light, however near, it is never missed and 
   }
 })
 
-test("a bed planted full is no louder at any moment than one flower", () => {
-  const power = (tune: number) => {
-    const pot = newPot(1)
-    pot.tune.fill(tune)
-    const b = band(0, pot)
-    b.run(3)
-    return mine(b.all).filter((n) => n.layer.startsWith("tune:1:")).reduce((sum, n) => sum + n.gain ** 2, 0)
+const cents = (n: Note, bed: number) => 1200 * Math.log2((n.freq as number) / (ALL[bed] as BedScore).tonic)
+/** Notes by the moment they are struck. */
+function moments(list: readonly Event[]) {
+  const at = new Map<string, Note[]>()
+  for (const n of list.filter(isNote)) if (/^(tune|drums):|^(wind|guest)$/.test(n.layer) && n.kind === "music") at.set(n.time.toFixed(6), [...(at.get(n.time.toFixed(6)) ?? []), n])
+  return [...at.values()]
+}
+
+test("whatever is planted together sounds good: every two rows of every bed, under every wind and with every guest", () => {
+  const all = Array.from({ length: ROWS }, (_, r) => r)
+  for (let bed = 0; bed < BEDS.length; bed++)
+    for (const w of WINDS) {
+      // Every two rows, column after column, and then a bed with everything in it.
+      const pairs = all.flatMap((x) => all.filter((y) => y > x).map((y) => (1 << x) | (1 << y)))
+      for (const tune of [pairs.slice(0, 8), [...pairs.slice(4), 9, 18], new Array(8).fill(31)] as Tune[]) {
+        const pot = { ...newPot(1, bed), tune: [...tune], wind: w.id, guest: [...tune].reverse() }
+        const b = band(bed, pot)
+        b.run(bed === 1 ? 30 : 26)
+        assert.ok(b.all.some((n) => isNote(n) && n.layer === "guest"), "the guest sang")
+        for (const m of moments(b.all)) {
+          const pitches = m.filter((n) => n.freq !== null).map((n) => cents(n, bed))
+          for (const [i, x] of pitches.entries()) for (const y of pitches.slice(i + 1)) assert.ok(Math.abs(x - y) < 0.01 || Math.abs(x - y) >= CLOSE, `${bedOf(bed).id}, ${w.id}: ${x.toFixed(0)} and ${y.toFixed(0)} cents`)
+        }
+      }
+    }
+})
+
+test("the fullest bed there is stays clear: at no moment more than twice the power of one flower, nor more strikes than can be told apart", () => {
+  const most = (pot: Pot & { guest?: Tune }, bed: number) => {
+    const b = band(bed, pot, "quick")
+    b.run(20)
+    const all = moments(b.all)
+    return { power: Math.max(...all.map((m) => m.reduce((sum, n) => sum + n.gain ** 2, 0))), strikes: Math.max(...all.map((m) => m.length)) }
   }
-  assert.ok(Math.abs(power(0b11111) / power(1) - 1) < 1e-9)
+  for (let bed = 0; bed < BEDS.length; bed++) {
+    const one = newPot(1, bed)
+    one.tune.fill(1)
+    const full = { ...newPot(1, bed), tune: new Array(8).fill(31), drums: new Array(8).fill(7), guest: new Array(8).fill(31) }
+    for (const w of WINDS) {
+      const { power, strikes } = most({ ...full, wind: w.id }, bed)
+      assert.ok(power <= most(one, bed).power * 2.05, `${w.id} in ${bed}: ${(power / most(one, bed).power).toFixed(2)}`)
+      assert.ok(strikes <= 8, `${strikes} at once`)
+    }
+  }
+})
+
+test("a guest sings its tune in the last round of a verse, in this bed's tuning, and the wind makes way", () => {
+  const guest = [16, 0, 8, 0, 4, 0, 2, 0]
+  for (const w of ["canon", "slow", "mirror"]) {
+    const b = band(3, { ...firstPot(1), bed: 3, wind: w, guest } as Pot)
+    b.run(44)
+    const bars = b.bars() as { time: number; step: number }[]
+    const roundOf = (n: Note) => bars.findLastIndex((x) => x.time <= n.time + 1e-6)
+    const sung = b.all.filter(isNote).filter((n) => n.layer === "guest")
+    assert.ok(sung.length >= 8)
+    assert.deepEqual([...new Set(sung.map((n) => roundOf(n) % VERSE))], [VERSE - 1])
+    assert.ok(b.all.filter(isNote).filter((n) => n.layer === "wind").every((n) => roundOf(n) % VERSE !== VERSE - 1), w)
+  }
+})
+
+test("raked, the bed is still at once", () => {
+  const b = band(0, filled(0))
+  b.run(5)
+  b.seq.touched = { what: "rake" }
+  const gone = b.seq.sound("leaf", 5).flatMap((e) => (e.kind === "release" ? [e.layer] : []))
+  for (const n of mine(b.all).filter((x) => x.time > 5)) assert.ok(gone.includes(n.layer), n.layer)
 })
 
 test("pulled, it is taken back out of the time already handed out", () => {
@@ -267,4 +324,36 @@ test("through the engine's own live player: a flower planted is written to the c
   assert.ok(light && light.col >= 0 && light.col < 8)
   run(6, 12)
   live.stop()
+})
+
+test("a tap in a bed just come to is never silent, whether or not its instruments were made ahead", async () => {
+  for (const made of [false, true]) {
+    const { audio, started, to } = context()
+    const { arcade, state } = fakeArcade({ settings: { sound: true } })
+    const sound = new BedSound({ ...arcade, settings: state.settings, on: arcade.on, audio: () => audio } as typeof arcade)
+    let t = 0
+    const pass = async (ms: number, done: () => boolean = () => false) => {
+      for (const end = performance.now() + ms; performance.now() < end && !done(); ) {
+        await new Promise((r) => setTimeout(r, 8))
+        to((t += 0.008))
+        sound.update()
+      }
+    }
+    sound.to(0, "play")
+    sound.grow(newPot(1), 0)
+    if (made) sound.ahead(2)
+    await pass(made ? 3000 : 1200)
+    if (made) assert.ok((Reflect.get(sound, "made") as Map<number, unknown>).has(2), "it was begun")
+    sound.to(2, "play")
+    sound.grow(newPot(1, 2), 0)
+    const before = started.length
+    // Before the new band has played a note, all that can be written is the hand's.
+    sound.plant("tune", 1, 3, 0)
+    if (made) assert.equal(started.length, before + 1, "made ahead, it sounds on the press")
+    else {
+      await pass(400, () => started.length > before)
+      assert.ok(started.length > before, "it sounds as soon as it is made")
+    }
+    for (const m of (Reflect.get(sound, "made") as Map<number, { band: { dispose: () => void } }>).values()) m.band.dispose()
+  }
 })

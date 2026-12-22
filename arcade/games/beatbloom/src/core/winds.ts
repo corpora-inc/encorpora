@@ -58,3 +58,11 @@ export function gust(w: Wind, tune: Tune, cols: number, round: number): readonly
   const from = (round % w.rounds) * cols
   return w.blow(tune, cols).filter((p) => p.at >= from && p.at < from + cols).map((p) => ({ at: p.at - from, row: p.row }))
 }
+
+/** Two notes struck together and nearer than this, in cents, grate. The closest rows of any bed are 182 apart. */
+export const CLOSE = 170
+/** Where a petal sounds beside what is struck with it: where it is, or, if it would grate on one of them, at one with that one. */
+export function friendly(cents: number, struck: readonly number[]): number {
+  const near = struck.filter((c) => Math.abs(c - cents) < CLOSE)
+  return near.length === 0 ? cents : near.reduce((a, b) => (Math.abs(b - cents) < Math.abs(a - cents) ? b : a))
+}
