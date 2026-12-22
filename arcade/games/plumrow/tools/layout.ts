@@ -86,22 +86,28 @@ type Line = (typeof LINES)[number]
 /** Games of a twist, all but their last move, that end with a row in each of the six places. */
 function endings(twist: TwistId, seed: number): Map<Line, { moves: number[]; last: number }> {
   const rules = rulesFor(twist, seed)
-  const out = new Map<Line, { moves: number[]; last: number }>()
+  const { w, h, n } = rules
   const rng = new Rng(seed + 1)
-  for (let g = 0; g < 2_000_000 && out.size < LINES.length; g++) {
-    const p = new Position(rules)
-    while (p.result === -1) {
-      const open = p.legal().filter((m) => m < 16)
-      p.play(moveOf((rng.pick(open)) & 15, DROP))
+  const out = new Map<Line, { moves: number[]; last: number }>()
+  for (const line of LINES) {
+    for (let tries = 0; tries < 20_000 && !out.has(line); tries++) {
+      const p = new Position(rules)
+      const c0 = line === "left" ? 0 : line === "right" ? w - 1 : rng.int(w - n + 1)
+      const r0 = line === "bottom" ? 0 : line === "top" ? h - 1 : rng.int(h - n + 1)
+      const row = Array.from({ length: n }, (_, i) => (line === "left" || line === "right" ? c0 * h + r0 + i : (c0 + i) * h + (line === "rising" ? r0 + i : line === "falling" ? r0 + n - 1 - i : r0)))
+      if (row.some((cell) => p.cells[cell] !== 0)) continue
+      const side = tries % 2
+      // Only one side takes the places of the row, and nobody finishes another on the way.
+      while (p.result === -1) {
+        const wins = p.winsNow(p.turn)
+        const open = Array.from({ length: w }, (_, c) => c).filter((c) => p.canDrop(c) && (row.includes(p.landing(c)) ? p.turn === side : !wins.includes(c)))
+        const wanted = open.filter((c) => row.includes(p.landing(c)))
+        const from = wanted.length > 0 ? wanted : open
+        if (from.length === 0) break
+        p.play(moveOf(rng.pick(from), DROP))
+      }
+      if (p.result === side && row.every((cell) => p.cells[cell] === side + 1)) out.set(line, { moves: p.moves.slice(0, -1), last: p.moves.at(-1) as number })
     }
-    if (p.result !== 0 && p.result !== 1) continue
-    const cells = [...(p.linesOf(p.result)[0]?.cells ?? [])]
-    const cols = cells.map((c) => Math.floor(c / p.h))
-    const rows = cells.map((c) => c % p.h)
-    const same = (list: number[], v: number) => list.every((x) => x === v)
-    const slope = ((cols[1] as number) - (cols[0] as number)) * ((rows[1] as number) - (rows[0] as number))
-    const line: Line | null = same(rows, 0) ? "bottom" : same(rows, p.h - 1) ? "top" : same(cols, 0) ? "left" : same(cols, p.w - 1) ? "right" : slope > 0 ? "rising" : slope < 0 ? "falling" : null
-    if (line && !out.has(line)) out.set(line, { moves: p.moves.slice(0, -1), last: p.moves.at(-1) as number })
   }
   return out
 }
@@ -411,6 +417,8 @@ async function main(): Promise<void> {
       for (const line of LINES) {
         const g = games.get(line)
         if (!g) {
+          // Pine cones can lie where a bottom row would.
+          if (line === "bottom" && rulesFor(twist, seed).cones.length > 0) continue
           failures.push(`${twist} ${seed}: no game found that ends with a row at the ${line}`)
           continue
         }

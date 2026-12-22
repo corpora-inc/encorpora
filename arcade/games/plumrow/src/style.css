@@ -1644,6 +1644,9 @@ button:not(:disabled):active {
     --s: 26px;
   }
   .tile > .tile-lock {
+    top: 2px;
+    right: auto;
+    left: 3px;
     gap: 1px;
     padding: 0 4px 0 2px;
     font-size: 11px;
@@ -1878,6 +1881,7 @@ button:not(:disabled):active {
 .screen.result > .result-card,
 .screen.moment > .moment-card,
 .screen.puzzles > .result-card {
+  box-sizing: border-box;
   --in: calc(100vw - var(--left) - var(--right) - 2 * var(--pad));
   position: absolute;
   left: var(--cx);
@@ -1890,6 +1894,7 @@ button:not(:disabled):active {
   animation: up 230ms cubic-bezier(0.2, 1.2, 0.4, 1);
 }
 #app.wide .screen.result > .result-card,
+#app.wide .screen.moment > .moment-card,
 #app.wide .screen.puzzles > .result-card {
   width: clamp(238px, 34vw, 460px);
   margin: 0;
@@ -1918,11 +1923,17 @@ button:not(:disabled):active {
 .moment-card > * {
   animation: pop 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
 }
+/* It is as large as the card it stands in for, whatever that was. */
+.screen.moment > .moment-card {
+  padding: 8px 14px;
+  gap: 4px;
+  container-type: size;
+}
 .screen.moment .moment-art {
-  --s: clamp(56px, 13vh, 120px);
+  --s: min(120px, 46cqh);
 }
 .screen.moment .moment-look {
-  width: clamp(88px, 20vh, 210px);
+  width: min(210px, 62cqh);
 }
 .screen.moment .moment-word {
   font-size: 20px;
@@ -1945,9 +1956,19 @@ button:not(:disabled):active {
   .screen.result .offer-gone {
     min-height: 46px;
   }
-  .screen.result .meet {
-    padding: 4px 8px;
+  .screen.result .round {
+    width: 48px;
+    min-width: 48px;
+  }
+  .screen.result .actions {
     gap: 6px;
+  }
+  .screen.result .meet {
+    padding: 4px 6px;
+    gap: 5px;
+  }
+  .screen.result .meet > .face {
+    --s: 32px;
   }
   .screen.result .meet-play {
     display: none;
@@ -1990,6 +2011,7 @@ button:not(:disabled):active {
     gap: 11px;
   }
   .screen.result > .result-card,
+  .screen.moment > .moment-card,
   .screen.puzzles > .result-card {
     width: 460px;
   }
@@ -2018,8 +2040,13 @@ button:not(:disabled):active {
   }
 }
 /* No room for a face beside its name. */
-@media (max-width: 660px) and (max-height: 480px) {
+@media (max-width: 810px) and (max-height: 480px) {
   .screen.result .meet > .face {
+    display: none;
+  }
+}
+@media (min-width: 700px) and (max-width: 1240px) and (min-height: 481px) and (orientation: landscape) {
+  .screen.result .meet-play {
     display: none;
   }
 }

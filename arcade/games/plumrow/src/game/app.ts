@@ -1296,7 +1296,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const art = good && gift ? picture(gift, "moment-look") : icon(120, (g, s) => paintIcon(g, kind === "revive" ? "shake" : good ? "lantern" : "basket-shut", s), "moment-art")
     // It takes the card's own place and size, so nothing around it moves or changes light.
     const card = screenEl.querySelector<HTMLElement>(".result-card")
-    const size = card ? `width:${card.offsetWidth}px;height:${card.offsetHeight}px` : ""
+    const size = `height:${Math.max(150, card?.offsetHeight ?? 0)}px`
     setScreen("moment", h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go, attrs: { style: size } }, art, h("span", { class: "moment-word", text: word }), good && gift ? h("span", { class: "moment-sub", text: "Yours to keep" }) : null, answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 18, ink()), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null))
     screenEl.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true })
     moment = { left: MOMENT + (gift ? 0.6 : 0), go }
