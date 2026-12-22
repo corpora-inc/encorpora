@@ -191,6 +191,48 @@ test("nothing is stored before the load answers, and a choice made meanwhile sta
   assert.equal(lastStored(fake.of)?.must, false)
 })
 
+test("a game begun before a slow load answers keeps every choice the save holds, but one made by hand since", async () => {
+  const fake = fakeArcade()
+  let release: (r: LoadResult) => void = () => {}
+  fake.arcade.saves.load = () => new Promise<LoadResult>((resolve) => (release = resolve))
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  const loading = seam.load()
+  // The title is tapped at once: a game begins, and a move is kept.
+  seam.choose({ last: { kind: "little", bot: "dabble" } })
+  seam.keepResume({ mode: "match", kind: "little", bot: "dabble", game: new Match(little.rules).toData() })
+  seam.choose({ look: false })
+  const old = emptySave()
+  Object.assign(old, { frogs: "berry", ponds: "rain", crowns: "daisy", gifts: ["frogs:berry", "ponds:rain", "crowns:daisy"], must: false, look: true, ease: { zizz: 4 }, wins: 9, last: { kind: "classic", bot: "zizz" } })
+  release({ ok: true, save: { data: old as unknown as Json, revision: 3 } })
+  await loading
+  await seam.settled()
+  for (const save of [seam.save, lastStored(fake.of) as SaveData]) {
+    assert.deepEqual([save.frogs, save.ponds, save.crowns], ["berry", "rain", "daisy"])
+    assert.equal(save.must, false)
+    assert.deepEqual(save.ease, { zizz: 4 })
+    assert.equal(save.wins, 9)
+    assert.equal(save.look, false, "this one was chosen since")
+  }
+})
+
+test("what waits for the save runs once it is there, or at once if it is", async () => {
+  const fake = fakeArcade()
+  let release: (r: LoadResult) => void = () => {}
+  fake.arcade.saves.load = () => new Promise<LoadResult>((resolve) => (release = resolve))
+  const seam = new Seam(fake.arcade, { wait: () => new Promise(() => {}) })
+  const loading = seam.load()
+  const ran: string[] = []
+  void seam.whenLoaded().then(() => ran.push(seam.save.frogs))
+  await Promise.resolve()
+  assert.deepEqual(ran, [])
+  const old = emptySave()
+  old.frogs = "berry"
+  release({ ok: true, save: { data: old as unknown as Json, revision: 1 } })
+  await loading
+  await seam.whenLoaded()
+  assert.deepEqual(ran, ["berry"])
+})
+
 test("a stale store merges the other device's save and tries again", async () => {
   const { seam, answers, of } = await ready()
   const theirs = emptySave()
@@ -322,8 +364,13 @@ test("after time is up no round begins and nothing is reported", async () => {
 
 test(`a lotus bud is offered after every ${BUD_EVERY} games, won or lost, and puzzles count toward it`, async () => {
   const { seam } = await ready()
-  const offers = [1, -1, 0, 1, 1, -1].map((w) => playOne(seam, w as 1).offer)
-  assert.deepEqual(offers, [null, null, "chest", null, null, "chest"])
+  const offers: (string | null)[] = []
+  for (const w of [1, -1, 0, 1, 1, -1, 1] as const) {
+    offers.push(playOne(seam, w).offer)
+    // Shown on the third and left there; opened on the fourth.
+    if (offers.length === 4 || offers.length === 7) await seam.ask("chest")
+  }
+  assert.deepEqual(offers, [null, null, "chest", "chest", null, null, "chest"])
   for (let i = 0; i < BUD_EVERY * PUZZLES_A_GAME; i++) {
     assert.equal(seam.offerBud(), null)
     seam.finishPuzzle({ book: i }, 0)
@@ -343,7 +390,7 @@ test("the count toward a bud is kept: one game a visit reaches it on the third",
     await seam.settled()
     data = lastStored(fake.of) as unknown as Json
   }
-  assert.deepEqual(offers, [null, null, "chest", null])
+  assert.deepEqual(offers, [null, null, "chest", "chest"], "and it waits until it is opened")
 })
 
 test("no offer with problems off, in grace, or after time is up", async () => {
@@ -500,7 +547,7 @@ for (const wallet of [true, false]) {
       const { seam, of, state } = await ready({ wallet, problems })
       state.owned = wallet ? [] : null
       const offers = Array.from({ length: 6 }, (_, i) => playOne(seam, i % 2 ? 1 : -1).offer)
-      assert.equal(offers.filter(Boolean).length, problems ? 2 : 0)
+          assert.equal(offers.filter(Boolean).length, problems ? 4 : 0)
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
       assert.equal(seam.canRevive(false), problems)

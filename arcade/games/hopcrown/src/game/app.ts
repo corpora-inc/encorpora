@@ -579,13 +579,32 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!left || !resume(left)) startRun()
   }
 
-  const playNext = () => {
+  /** Nothing begins on a save that has not come: the last thing asked for waits, and the button shows it was heard. */
+  let wanted: (() => void) | null = null
+  const whenLoaded = (run: () => void) => {
+    if (seam.isLoaded) {
+      run()
+      return
+    }
+    const first = wanted === null
+    wanted = run
+    screenEl.querySelector(".play")?.classList.add("waiting")
+    if (!first) return
+    void seam.whenLoaded().then(() => {
+      const go = wanted
+      wanted = null
+      screenEl.querySelector(".play")?.classList.remove("waiting")
+      if (screen === "home" && !arcade.over) go?.()
+    })
+  }
+
+  const playNext = () => whenLoaded(() => {
     const r = seam.save.resume
     if (r && resume(r)) return
     if (r) seam.dropResume(resumeKey(r))
     const n = nextUp(seam.save)
     openMatch(n.kind, n.bot)
-  }
+  })
 
   /** Off the pond. A game not over stays saved, and Continue brings it back. */
   const leave = (to: "home" | "rivals" | "puzzles") => {
@@ -1087,6 +1106,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
       syncOffer()
       return
     }
+    if (answer.outcome === "correct") {
+      // Kept at once: time running out on the card that says so does not take the try away.
+      const again = bendAt(c.seed, c.bend.n)
+      seam.keepResume({ mode: "up", seed: c.seed, bend: again.n, revived: true, game: new Match(again.rules, 1, again.start).toData() })
+    }
     showMoment(answer, () => {
       if (arcade.over) return
       if (answer.outcome === "correct") startBend(c.seed, c.bend.n, true)
@@ -1227,12 +1251,12 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "tiles" },
-          tile("rivals", "rivals", "Rivals", () => showRivals()),
-          tile("river", "river", save.up.best > 0 ? `Bend ${save.up.best}` : "Upstream", () => openRun(), save.up.best > 0 ? `Upstream. Furthest: bend ${save.up.best}` : "Upstream"),
-          tile("puzzles", "puzzle", "Puzzles", () => showPuzzles()),
-          tile(`today${done ? " done" : ""}`, done ? "check" : "today", "Today", () => startDaily(), done ? "Today's puzzle, solved" : "Today's puzzle"),
-          tile("looks", "crown", "Looks", () => showLooks()),
-          tile("feats", "medal", "Feats", () => showFeats()),
+          tile("rivals", "rivals", "Rivals", () => whenLoaded(() => showRivals())),
+          tile("river", "river", save.up.best > 0 ? `Bend ${save.up.best}` : "Upstream", () => whenLoaded(() => openRun()), save.up.best > 0 ? `Upstream. Furthest: bend ${save.up.best}` : "Upstream"),
+          tile("puzzles", "puzzle", "Puzzles", () => whenLoaded(() => showPuzzles())),
+          tile(`today${done ? " done" : ""}`, done ? "check" : "today", "Today", () => whenLoaded(() => startDaily()), done ? "Today's puzzle, solved" : "Today's puzzle"),
+          tile("looks", "crown", "Looks", () => whenLoaded(() => showLooks())),
+          tile("feats", "medal", "Feats", () => whenLoaded(() => showFeats())),
         ),
       ),
       h("div", { class: "home-badge" }, flowerCount()),

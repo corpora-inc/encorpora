@@ -1777,3 +1777,7 @@ button:disabled {
   --s: 28px;
   border-radius: 8px;
 }
+
+.play.waiting {
+  opacity: 0.75;
+}

@@ -30,6 +30,8 @@ export type Offer = "chest" | "revive"
 export const BUD_EVERY = 3
 export const PUZZLES_A_GAME = 3
 
+/** The longest a child waits for the save before play begins without it; it is merged when it comes. */
+const LOAD_WAITS_MS = 6000
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
 export type ShopItem = {
@@ -74,6 +76,8 @@ export class Seam {
   private loaded = false
   /** Something was chosen or won here before the load answered. */
   private touched = false
+  /** Looks and switches chosen by hand since: only these stand over what the save holds. */
+  private readonly chosen = new Set<"must" | "look" | Shelf>()
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -102,7 +106,14 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[hopcrown] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = this.touched ? mergeSaves(this.save, readSave(loaded.save.data)) : adopt(this.save, readSave(loaded.save.data))
+        const theirs = readSave(loaded.save.data)
+        const mine = this.save
+        this.save = this.touched ? mergeSaves(mine, theirs) : adopt(mine, theirs)
+        if (this.touched) {
+          // A game begun before this answered chose nothing: the looks, the switches and the easing are the save's.
+          for (const key of ["must", "look", "frogs", "ponds", "crowns"] as const) if (!this.chosen.has(key)) Object.assign(this.save, { [key]: theirs[key] })
+          this.save.ease = { ...theirs.ease, ...mine.ease }
+        }
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -113,6 +124,11 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /** When the save is here (or is not coming): nothing begins before. A host that takes very long is not waited for. */
+  whenLoaded(): Promise<void> {
+    return Promise.race([this.loading, this.wait(LOAD_WAITS_MS)])
   }
 
   get isLoaded(): boolean {
@@ -192,6 +208,7 @@ export class Seam {
   /** A switch flipped or a pond chosen. */
   choose(change: Partial<Pick<SaveData, "must" | "look" | "last">>): void {
     Object.assign(this.save, change)
+    for (const key of ["must", "look"] as const) if (change[key] !== undefined) this.chosen.add(key)
     this.touched = true
     void this.store()
   }
@@ -329,8 +346,6 @@ export class Seam {
   offerBud(): Offer | null {
     this.pending = null
     if (!this.canAsk || this.save.since < BUD_EVERY * PUZZLES_A_GAME || !nextGift(this.save, this.owned())) return null
-    this.save.since = 0
-    void this.store()
     this.pending = "chest"
     return "chest"
   }
@@ -362,7 +377,11 @@ export class Seam {
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     // Answered either way, the bud is spent; declined or unavailable, it stays.
-    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) {
+      this.pending = null
+      this.save.since = 0
+      void this.store()
+    }
     let gift: Item | null = null
     if (outcome === "correct" && kind === "chest") {
       this.save.buds += 1
@@ -371,6 +390,7 @@ export class Seam {
         // Given, and worn at once: the next game shows it.
         this.save.gifts.push(itemKey(gift))
         this.save[gift.shelf] = gift.id
+        this.chosen.add(gift.shelf)
       }
       this.touched = true
       void this.store()
@@ -415,6 +435,7 @@ export class Seam {
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
     this.save[shelf] = id
+    this.chosen.add(shelf)
     this.touched = true
     void this.store()
     return true
