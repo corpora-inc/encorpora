@@ -493,7 +493,11 @@ button:disabled {
 }
 @media (max-width: 360px) {
   .world-name {
-    font-size: 17px;
+    font-size: 16px;
+    line-height: 1.05;
+    white-space: normal;
+    text-align: center;
+    text-wrap: balance;
   }
 }
 .place-shells {
@@ -640,7 +644,7 @@ button:disabled {
   padding: 0 calc(var(--right) + 6px) 0 calc(var(--left) + 6px);
 }
 .cove-band:last-child {
-  margin-bottom: calc(var(--bottom) * 0.6);
+  margin-bottom: var(--bottom);
 }
 .friend {
   --p: clamp(44px, min(100cqw / 6.6, 72cqh), 116px);
@@ -663,25 +667,23 @@ button:disabled {
   }
 }
 .friend .portrait {
-  --s: calc(var(--p) * 0.98);
+  --s: calc(var(--p) * 0.94);
 }
-.friend.found .portrait {
+/* The whole button swims, so a finger finds the friend where it is seen. */
+.friend.found {
   animation: swim calc(5s + var(--k) * 0.45s) ease-in-out calc(var(--k) * -0.8s) infinite;
 }
 @keyframes swim {
   0%,
   100% {
-    transform: translate(-5%, 2%) rotate(-3deg);
+    transform: translate(-3%, 2%) rotate(-3deg);
   }
   30% {
-    transform: translate(4%, -5%) rotate(2deg);
+    transform: translate(3%, -4%) rotate(2deg);
   }
   65% {
-    transform: translate(6%, 3%) rotate(4deg);
+    transform: translate(3%, 2%) rotate(4deg);
   }
-}
-.friend.found:active .portrait {
-  animation-duration: 0.5s;
 }
 .sheet-card.friend-page {
   flex-direction: row;

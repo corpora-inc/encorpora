@@ -220,9 +220,25 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     refreshHud(0)
     if (g.over) onOver(g.over)
   }
+  /** A start asked for before the save has come: it waits for it, so it carries on what was kept and never writes over it. */
+  let early: (() => unknown) | null = null
+  let waited = false
+  const LOAD_WAIT_MS = 1500
   const starting = (start: () => unknown) => {
     if (arcade.over) return
+    if (!seam.isLoaded && !waited) {
+      if (!early) setTimeout(startEarly, LOAD_WAIT_MS)
+      early = start
+      return
+    }
     if (start() !== false) table()
+  }
+  /** The save is here, or has taken too long. */
+  function startEarly(): void {
+    waited = true
+    const start = early
+    early = null
+    if (start && screen !== "play") starting(start)
   }
   const startLevel = (level: LevelRef) => starting(() => desk.startLevel(level))
   const startEndless = () => starting(() => desk.startEndless())
@@ -1359,5 +1375,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       view.repaint()
       showHome()
     }
+    startEarly()
   })().catch((error: unknown) => console.error("[tidebloom] could not load the save", error))
 }
