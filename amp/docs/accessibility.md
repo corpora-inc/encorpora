@@ -34,7 +34,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 
 | Criterion | Level | Status | What was seen |
 |---|---|---|---|
-| 1.1.1 Non-text Content | A | Partially supports | All 5,165 formulas in one problem of each type carry MathML, a text form of the math (automated). Figures carry a sentence saying what they show, but in 15 problem types drawn with the scene kit it was empty: `figure-text`. |
+| 1.1.1 Non-text Content | A | Partially supports | All 5,165 formulas in one problem of each type carry MathML, a text form of the math (automated). Figures carry a sentence saying what they show, but 15 of the 363 problem types drawn with the scene kit say only the labels in the picture: `figure-text`. |
 | 1.2.1 Audio-only and Video-only (Prerecorded) | A | Not applicable | AMP's films have both picture and narration (code). |
 | 1.2.2 Captions (Prerecorded) | A | Does not support | The lesson film player has no captions: `film-captions`. The film on the landing page has them, on from the start (code). |
 | 1.2.3 Audio Description or Media Alternative (Prerecorded) | A | Does not support | No film has an audio description. A film's public page prints its narration, which does not say what the picture shows: `film-description` (code). |
@@ -75,7 +75,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 2.4.11 Focus Not Obscured (Minimum) | AA | Supports | No stop was wholly covered on the screens tested at 1280 × 800 (by hand). |
 | 2.5.1 Pointer Gestures | A | Supports | Slides change by buttons as well as by a swipe, and no answer needs a path or two fingers (code). |
 | 2.5.2 Pointer Cancellation | A | Supports | Controls act when the press ends; a dragged piece let go outside its place goes back (code). |
-| 2.5.3 Label in Name | A | Partially supports | Two controls have a name that leaves out words they show: `composer-step-name`, `week-line-name` (automated). |
+| 2.5.3 Label in Name | A | Partially supports | The shape builder's two step buttons have a name that leaves out words they show: `composer-step-name` (automated). |
 | 2.5.4 Motion Actuation | A | Not applicable | Nothing is worked by moving the device (code). |
 | 2.5.7 Dragging Movements | AA | Supports | Every answer that can be dragged can also be tapped: cards tap into boxes, rows have up and down buttons, points and pieces are placed with a tap, a line's handles have arrow buttons (code). |
 | 2.5.8 Target Size (Minimum) | AA | Supports | Controls are 44 px or more on the screens tested. The smaller ones, "Terms", "Privacy notice" and "Refund policy", are links in a line of text, or stand clear of others (by hand and automated). |
@@ -115,10 +115,9 @@ One list, held in [`scripts/accessibility-known.ts`](../scripts/accessibility-kn
 | `film-description` | 1.2.3, 1.2.5 | Lesson films have no audio description, and the transcript holds the narration only. | film/player.ts, src/library/watch-page.tsx |
 | `figure-text` | 1.1.1 | Some problem figures say only their labels, not what is drawn. | src/math/scene/layout.ts (describeScene) and each figure's generator |
 | `composer-step-name` | 2.5.3 | The shape builder's step buttons have a name that leaves out the words they show. | src/web/ShapeComposerInput.tsx:347 |
-| `week-line-name` | 2.5.3 | The lines under a child on the family's home have a name that leaves out words they show. | src/web/features/family (data-focus-line) |
 
 ## What keeps this true
 
-`tests/accessibility-report.test.ts` fails when a criterion is missing, when the counts are wrong, when this page and the list disagree, or when a criterion with a known failure is reported as "Supports". `npm run test:contrast` measures text contrast on every screen and state it visits.
+`tests/accessibility-report.test.ts` fails when a criterion is missing, when the counts are wrong, when this page and the list disagree, or when a criterion with a known failure is reported as "Supports". `npm run test:contrast`, which measures text contrast on every screen and state it visits, also runs axe's other WCAG A and AA rules there, and fails on a finding that is not in the list above.
 
 When you fix a failure, delete it from the list and from this page, and change the criterion's row to what you then saw.

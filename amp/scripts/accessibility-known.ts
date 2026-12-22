@@ -13,8 +13,8 @@ export type KnownFailure = {
   what: string;
   /** Where to fix it, from `amp/`. */
   where: string;
-  /** An axe rule that reports it, and the elements it may name. */
-  axe?: { rule: string; target: RegExp };
+  /** An axe rule that reports it, and the opening tag it names. */
+  axe?: { rule: string; html: RegExp };
 };
 
 export const knownFailures: readonly KnownFailure[] = [
@@ -41,13 +41,15 @@ export const knownFailures: readonly KnownFailure[] = [
     criteria: ["2.5.3"],
     what: "The shape builder's step buttons have a name that leaves out the words they show.",
     where: "src/web/ShapeComposerInput.tsx:347",
-    axe: { rule: "label-content-name-mismatch", target: /aria-label="Step |aria-current="step"|shape-stage-tabs/ },
-  },
-  {
-    id: "week-line-name",
-    criteria: ["2.5.3"],
-    what: "The lines under a child on the family's home have a name that leaves out words they show.",
-    where: "src/web/features/family (data-focus-line)",
-    axe: { rule: "label-content-name-mismatch", target: /data-focus-line/ },
+    axe: {
+      rule: "label-content-name-mismatch",
+      html: /aria-label="Step \d: /,
+    },
   },
 ];
+
+/** Whether an axe finding is one the report already records as open. */
+export const isKnownAxeFinding = (rule: string, html: string) =>
+  knownFailures.some(
+    ({ axe }) => axe?.rule === rule && axe.html.test(html),
+  );
