@@ -341,10 +341,7 @@ try {
     await receipts();
     await item().first().click();
     await page.getByText("Reimbursement program", { exact: true }).click();
-    const programField = page.getByRole("button", {
-      name: "Program",
-      exact: true,
-    });
+    const programField = page.getByRole("button", { name: /^Program / });
     // Any resize closes an open list (ui/popover-owner.ts); on a loaded
     // machine the viewport change above can land after the list opens. A
     // closed list is opened again, at most twice more.

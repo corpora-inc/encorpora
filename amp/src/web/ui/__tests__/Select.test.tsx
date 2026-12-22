@@ -68,7 +68,7 @@ function Fixture({
   );
 }
 
-const trigger = () => screen.getByRole("button", { name: "Learner" });
+const trigger = () => screen.getByRole("button", { name: /^Learner / });
 const list = () => screen.queryByRole("listbox", { name: "Learner" });
 const active = () => {
   const id = list()?.getAttribute("aria-activedescendant");
@@ -199,7 +199,7 @@ test("a long list: every choice, type-ahead by first letters, the empty choice h
   }
   render(<States />);
   // The visible label names the field.
-  const button = screen.getByRole("button", { name: "State" });
+  const button = screen.getByRole("button", { name: /^State / });
   expect(screen.getByLabelText("State")).toBe(button);
   await user.click(button);
   const listbox = screen.getByRole("listbox", { name: "State" });
@@ -234,7 +234,7 @@ test("a disabled select does not open", async () => {
       <option value="45">45 minutes</option>
     </Select>,
   );
-  const button = screen.getByRole("button", { name: "Minutes" });
+  const button = screen.getByRole("button", { name: /^Minutes / });
   expect((button as HTMLButtonElement).disabled).toBe(true);
   await user.click(button);
   expect(screen.queryByRole("listbox")).toBeNull();
@@ -247,7 +247,7 @@ test("a value set from outside shows in the button", () => {
       <option value="45">45 minutes</option>
     </Select>,
   );
-  expect(screen.getByRole("button", { name: "Minutes" }).textContent).toBe(
+  expect(screen.getByRole("button", { name: /^Minutes / }).textContent).toBe(
     "30 minutes",
   );
   rerender(
@@ -256,7 +256,7 @@ test("a value set from outside shows in the button", () => {
       <option value="45">45 minutes</option>
     </Select>,
   );
-  expect(screen.getByRole("button", { name: "Minutes" }).textContent).toBe(
+  expect(screen.getByRole("button", { name: /^Minutes / }).textContent).toBe(
     "45 minutes",
   );
 });

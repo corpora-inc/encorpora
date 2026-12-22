@@ -344,9 +344,7 @@ export function ShapeComposerInput({
             aria-pressed={stageIndex === i}
             aria-current={stageIndex === i ? "step" : undefined}
             aria-label={
-              i === 0
-                ? "Step 1: Make the first shape"
-                : "Step 2: Use it as one piece"
+              i === 0 ? "Step 1: Make a shape" : "Step 2: Use it as one piece"
             }
             disabled={!resolved && stageIndex !== i}
             onClick={() => {
