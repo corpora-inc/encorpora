@@ -1,8 +1,8 @@
 # Annual web subscriptions
 
-AMP's optional Stripe adapter sells monthly and annual subscriptions for one learner. Each payment grants access only for its paid period. Monthly access is not annual financing. It uses hosted Checkout for payment entry and the hosted customer portal for payment details and cancellation. Billing is disabled by default. Native in-app purchases and ESA funding use separate purchase channels; this adapter does not implement them.
+AMP's Stripe adapter sells monthly and annual subscriptions for one learner. Each payment grants access only for its paid period. Monthly access is not annual financing. It uses hosted Checkout for payment entry and the hosted customer portal for payment details and cancellation. Billing is off until an environment configures it; production sells live subscriptions. Native in-app purchases and ESA funding use separate purchase channels; this adapter does not implement them.
 
-The [parent annual purchase workspace](annual-purchase.md) calls `POST /api/v1/billing/checkout` with an authenticated parent token and `{learnerId, requestId, offerId}`. The offer fingerprint detects changes between price display and checkout. `requestId` is a UUID retained across retries of the same purchase. The returned URL opens hosted Checkout. Prices, customer IDs, redirects and subscription metadata are chosen by the server. The return page says payment is processing until the existing entitlement endpoint reports access. A successful browser redirect is not proof of payment.
+The parent's [pay screen](architecture/web-app.md#pay-an-overlay-over-the-screen-it-opens-from) calls `POST /api/v1/billing/checkout` with an authenticated parent token and `{learnerId, requestId, offerId}`. The offer fingerprint detects changes between price display and checkout. `requestId` is a UUID retained across retries of the same purchase. The returned URL opens hosted Checkout. Prices, customer IDs, redirects and subscription metadata are chosen by the server. The return page says payment is processing until the existing entitlement endpoint reports access. A successful browser redirect is not proof of payment.
 
 `POST /api/v1/billing/portal` accepts an empty body and returns a hosted portal URL for the authenticated parent's stored customer. It remains accessible after consent withdrawal so a parent can cancel renewal. Cancellation takes effect at the end of the paid term. Failed renewal payments create no new license and do not revoke an already paid term.
 
@@ -83,7 +83,7 @@ Official references: [webhook signatures and delivery](https://docs.stripe.com/w
 
 Commerce imports use indexed per-order storage. Stripe passes its transaction client into the importer, so invoice binding and order/event/grant effects commit together without nested account-lock connections. Measured reconciliation throughput, database capacity and bounded worker concurrency are required before a large rollout.
 
-The authenticated annual offer and owned learner status endpoints support the [parent web purchase workspace](annual-purchase.md). USD offer presentation is verified against the configured catalog. Browser return hints do not grant access; current and scheduled ledger licenses suppress duplicate purchases.
+USD offer presentation is verified against the configured catalog. Browser return hints do not grant access; current and scheduled ledger licenses suppress duplicate purchases.
 
 ## Cancellation and refunds
 

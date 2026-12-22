@@ -1,10 +1,10 @@
 # Families, classes and adult learners
 
-One model, from one child to a district. A family uses the same classes, sign-in and teacher screens as a school, at its own size. This is the plan; the [schools design](schools.md) covers the parts already built.
+One model, from one child to a district. A family uses the same classes, sign-in and teacher screens as a school, at its own size. The school side is in [AMP for Schools](schools.md).
 
 ## Two kinds of sign-in
 
-- **Adults** (parents, teachers, tutors, admins) have an account: email and password, a passkey, Google or Microsoft. One account can hold many places at once: a family, a school, a district, and the adult's own practice. The place switcher moves between them.
+- **Adults** (parents, teachers, tutors, admins) have an account: email and password, a passkey, Google, Apple, Microsoft or GitHub. One account can hold many places at once: a family, a school, a district, and the adult's own practice. The place switcher moves between them.
 - **Children** join a class: a class code, their name (or "Child 2") and three private sign-in pictures, or a printed card. They never use a parent's account or email. On a shared device, the session ends with the tab, and an idle device signs out.
 
 ## Every child learns in a class
@@ -134,7 +134,7 @@ A child who signed in with an account of their own stays as they are; moving the
 
 ## Build order
 
-1. An admin takes a class and teaches it. **Done** in this change.
+1. An admin takes a class and teaches it. **Done.**
 2. Adult practice for any adult, and the adult's place in their class map and standings: **done**.
 3. Families as classes: buying for a child creates or joins the family class, the child gets join sign-in, and a parent can hand their own device to a child: **done**.
 4. Converting existing families: **done**. The parent's own practice is free since step 2; each additional child has its own price ([Stripe](stripe.md#each-additional-child)), sold once an environment's settings name it.
