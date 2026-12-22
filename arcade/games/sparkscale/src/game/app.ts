@@ -1976,6 +1976,16 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     area: (i: number) => setArea(i),
     select: (i: number) => select(i),
     buy: (id: BuyId) => purchase(id),
+    price: (id: BuyId) => priceOf(st(), id),
+    cursor: () => (cursor ? cursor.kind + ("index" in cursor ? cursor.index : "") : "none"),
+    point: (kind: Hit["kind"]) => {
+      cursor = scene.targets().find((t) => t.hit.kind === kind)?.hit ?? null
+      canvas.focus({ preventScroll: true })
+    },
+    card: (id: string) => {
+      const c = CARDS.find((x) => x.id === id)
+      if (c) showCard(c, true)
+    },
     refresh: () => {
       rt = rates(st())
       advice = advise(st())

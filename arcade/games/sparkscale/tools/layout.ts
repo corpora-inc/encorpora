@@ -175,13 +175,13 @@ const WIDE_FONT = `(() => {
   document.head.append(s)
 })()`
 
-/** A busy place on the second mountain: four stations, two geysers, friends, a visitor, a crate. */
+/** A busy place on the eleventh mountain, every garden place found: four stations, two geysers, friends, a visitor, a crate. */
 const MID = `(() => {
   const s = window.sparkscale.state()
-  s.mountain = 5; s.scales = 14; s.charms = { soap: 1, paws: 1 }
-  s.run.wl = [12, 5, 0, 3, 0, 0, 0, 0, 0]
+  s.mountain = 10; s.scales = 3e12; s.run.toll = 1; s.charms = { soap: 1, paws: 1 }
+  s.run.wl = [12, 5, 0, 3, 8, 1, 0, 0, 0]
   s.run.lv = [80, 60, 44, 30, 0]; s.run.ot = [48, 40, 33, 26, 0]; s.run.bought = [48, 40, 33, 26, 0]
-  s.run.gl = [22, 6, 0]; s.run.pearls = 3.4e9; s.run.earned = 9e11
+  s.run.gl = [22, 6, 0]; s.run.pearls = 1e60; s.run.earned = 1e200
   for (const id of ["ember", "moss", "sand", "coral", "frost", "storm", "night", "bloom", "golden", "granny", "moon"]) s.book[id] = 140
   s.run.rush = 1e6
   s.nests = ["golden", ""]; s.visitor = { species: "snowball" }; s.crate = true
@@ -274,7 +274,11 @@ async function main(): Promise<void> {
     await game().click(".book-sheet .tab:nth-child(2)", { force: true })
     await sweep("book, visitors")
     await game().click(".book-sheet .tab:nth-child(3)", { force: true })
+    await sweep("book, cards")
+    await game().click(".book-sheet .tab:nth-child(4)", { force: true })
     await sweep("book, sizes")
+    await hook(`card("rainbow-4")`)
+    await sweep("a postcard")
     await hook("close()")
     for (const [i, shelf] of ["roof", "lantern", "pip"].entries()) {
       await hook(`sheet("decor")`)
