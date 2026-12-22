@@ -118,10 +118,10 @@ export const extendedTemplates: readonly TemplateMetadata[] = [
   ],
   [
     "decimal-multiplication",
-    "Multiply decimals",
+    "Multiply and divide decimals",
     "decimal-arithmetic",
     "3–5",
-    "Multiply two positive amounts expressed in tenths.",
+    "Multiply two decimals, or divide one by the other.",
   ],
   [
     "operation-order",
