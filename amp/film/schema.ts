@@ -498,6 +498,48 @@ const matrix = z.object({
   at: name.optional(),
   size: num.positive().optional(),
 });
+/** A dot's name inside a network: a letter, a word, or a number ("20"). */
+const dotName = z.string().regex(/^[A-Za-z0-9][\w']*$/);
+const linkPair = z.union([z.tuple([dotName, dotName]), z.tuple([dotName, dotName, z.union([num, z.string().min(1)])])]);
+const network = z.object({
+  ...common,
+  /**
+   * Dots joined by links. The dots, by name: at places you give
+   * ({"A": [-4, 0], ...}); around a ring, clockwise from the top (a list; with
+   * `layout: "tree"`, a tree from its first name down); in columns, left to
+   * right (a list of lists); or `"tree"`, a tree the kit names, from `branches`.
+   * Names: a dot `g.A`, a link `g.AB` (`g.20-27` when a name is not one letter),
+   * its weight `g.AB.w`, a region `g.left`, `g.dots`, `g.links`, `g.weights`,
+   * `g.from.A`, `g.to.A`, `g.level.2` (a tree's dots), `g.walk`.
+   */
+  network: z.union([z.literal("tree"), z.array(dotName).min(2), z.array(z.array(dotName).min(1)).min(2), z.record(dotName, point)]),
+  layout: z.enum(["ring", "tree"]).optional(),
+  /** One more dot in the middle of a ring. */
+  hub: dotName.optional(),
+  /** For "tree": how many each level splits into. The top dot is `root`, its branches `1`, `2`, theirs `11`, `12`, ... */
+  branches: z.array(z.number().int().min(1).max(12)).min(1).max(5).optional(),
+  /** For "tree": leaves that split again later, and into how many. Their places are kept; `draw g.from.<leaf>` grows them. */
+  more: z.record(dotName, z.number().int().min(1).max(6)).optional(),
+  /** For "tree": a label (TeX) on each branch of every split, in order. */
+  choices: z.array(z.string().min(1)).optional(),
+  /** [from, to], [from, to, weight], or {link, id, bend}; "ring" (each to the next, closed), "hub" (the middle to each), "all" (every pair; in columns, every pair of neighbours). */
+  links: z.array(z.union([z.enum(["ring", "hub", "all"]), linkPair, z.object({ link: linkPair, id: dotName.optional(), /** How far it bows to the left of its way, as a share of its length. */ bend: num.min(-1).max(1).optional() }).strict()])).optional(),
+  /** One-way links: an arrowhead at each `to`. */
+  arrows: z.boolean().optional(),
+  /** The middle of the network; [0, 0] when omitted. */
+  at: name.optional(),
+  /** The width and height of a layout the kit makes. Default 12 by 11. */
+  w: num.positive().optional(),
+  h: num.positive().optional(),
+  /** TeX in place of a dot's name; "" for a plain dot. */
+  names: z.record(dotName, z.string()).optional(),
+  /** A title over each column: words with $math$. */
+  heads: z.array(z.string().min(1)).optional(),
+  /** Areas enclosed by dots in order, to tint: {"left": ["A", "B", "C"]}. */
+  regions: z.record(name, z.array(dotName).min(3)).optional(),
+  /** Dots and links that wait for their own show, draw or take when the rest is shown. */
+  later: z.array(z.string().min(1)).optional(),
+});
 /**
  * Each kind of part is strict and has a field no other kind takes, so the order
  * changes no result, only the time: a part is tried against each kind in turn.
@@ -526,6 +568,7 @@ export const partSchema = z.union([
   tape.strict(),
   solid.strict(),
   matrix.strict(),
+  network.strict(),
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -553,7 +596,7 @@ export const geoSchema = z
         z.object({ foot: name }).strict(),
         /** The middle of a grid's cell n (from 1, row by row). */
         z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict(),
-        /** A named point of a table ("cell:1,2", "right:1", "bottom:2"), a matrix ("1,2", "left:1", "bottom:2"), a mosaic ("slab:1", "edge:1", "guide:end") or a solid ("top", "base", "tip", "center", "cut", "level"). */
+        /** A named point of a table ("cell:1,2", "right:1", "bottom:2"), a matrix ("1,2", "left:1", "bottom:2"), a mosaic ("slab:1", "edge:1", "guide:end"), a solid ("top", "base", "tip", "center", "cut", "level") or a network ("A", "by:A" beside it, "AB"). */
         z.object({ anchor: z.tuple([name, z.string().min(1)]) }).strict(),
       ]),
     ),
@@ -633,7 +676,8 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("zoom"), target: dotted, ...timing }).strict(),
   /**
    * Colour that stays: cells of a grid or a table (`s.6`, `s.8-14`, `t.row.1`),
-   * or a filled shape (poly, circle, angle, sweep, a whole grid, a solid or its `k.slice`). It lasts until
+   * or a filled shape (poly, circle, angle, sweep, a whole grid, a solid or its `k.slice`),
+   * or a network's dots and regions (`g.A`, `g.loop`). It lasts until
    * another tint replaces it; "none" gives the part its own colour back.
    */
   z.object({ do: z.literal("tint"), target: targets, fill, ...timing }).strict(),
@@ -674,6 +718,15 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("negate"), target: targets, ...timing }).strict(),
   /** Every entry is divided by a number, in lowest terms (`"A"`, by `"4"`). */
   z.object({ do: z.literal("divide"), target: targets, by: z.string().min(1), ...timing }).strict(),
+  // ---- a network's links and dots. These looks last.
+  /** Decide for a link: it is drawn thick, from its start, and stays. A link still hidden comes in with it. */
+  z.object({ do: z.literal("take"), target: targets, ink: ink.optional(), ...timing }).strict(),
+  /** Decide against a link: it goes faint and dashed, and stays on the figure. A later `take` brings it back. */
+  z.object({ do: z.literal("skip"), target: targets, ...timing }).strict(),
+  /** Turn a network's arrows around: a link, a list, or every one (`g.links`). The links keep their names. */
+  z.object({ do: z.literal("reverse"), target: targets, ...timing }).strict(),
+  /** A marker travels a network along its links, dot by dot, and leaves a trail. A walk that starts where the last one ended goes on with its trail; any other clears it, unless that one has `keep`. */
+  z.object({ do: z.literal("walk"), target: name, path: z.array(dotted.or(dotName)).min(2), ink: ink.optional(), keep: z.boolean().optional(), ...timing }).strict(),
   // ---- things to count (a `things` part, or things by name: a1, a2, …)
   /** Things come in one by one. Target a group for all of its things not yet on screen. */
   z.object({ do: z.literal("arrive"), target: targets, ...timing }).strict(),

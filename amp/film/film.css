@@ -306,3 +306,18 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-solid-surface { stroke-width: 3; }
 .film-solid-lit { fill: var(--color-figure-gold-fill); fill-opacity: 0.72; stroke: var(--color-figure-gold); stroke-width: 7; stroke-linejoin: round; fill-rule: evenodd; }
 .film-solid-label { font-size: 46px; color: var(--color-figure-ink); }
+
+/* A network: dots, links, weights. A decision (taken, skipped, tinted) lasts; a light keeps the part's own colour. */
+.film-net-link { fill: none; stroke: var(--color-figure-axis); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.film-net-head { fill: var(--color-figure-axis); stroke: none; }
+.film-net-take, .film-net-trail { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-net-glow { fill: none; stroke: var(--color-figure-gold-fill); stroke-linecap: round; stroke-linejoin: round; }
+.film-net-dot { stroke: var(--color-figure-ink); stroke-width: 4; }
+.film-net-dot-glow { fill: var(--color-figure-gold-fill); stroke: var(--color-figure-gold); stroke-width: 7; }
+.film-net-marker { stroke: var(--color-figure-paper); }
+.film-net-pill { stroke: var(--color-figure-grid); stroke-width: 2.5; }
+.film-net-area { stroke: none; }
+.film-net-area-glow { fill: none; stroke: var(--color-figure-gold); stroke-width: 9; stroke-linejoin: round; }
+.film-net-name { font-weight: 600; color: var(--color-figure-ink); font-size: 44px; }
+.film-net-weight { color: var(--color-figure-ink); font-size: 44px; }
+.film-net-title { font-weight: 600; color: var(--color-muted-text); }

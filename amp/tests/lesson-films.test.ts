@@ -940,6 +940,7 @@ test("a bill film requires v5, including a bill in the template's example figure
 
 /** Figure parts that arrived with v6, each in the least figure that holds one. */
 const v6Parts: Record<string, unknown> = {
+  network: { id: "g", network: ["A", "B", "C"], links: ["ring"], start: true },
   tape: { id: "m", tape: "O", w: 4, start: true, rows: [{ id: "a", pieces: [{ id: "x", n: 1 }] }] },
   solid: { id: "k", solid: "cone", at: "O", r: 3, h: 6, start: true },
   matrix: { id: "A", matrix: [["1", "0"], ["0", "1"]], start: true },
