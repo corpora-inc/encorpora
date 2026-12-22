@@ -1,5 +1,6 @@
 import { measureAuth } from "../../lib/auth-measurement";
 import { track as trackAuth, googleSignupContext } from "../../lib/analytics";
+import { cleanArrival } from "../../lib/clean-arrival";
 import { entryCapture } from "../../lib/openai-acquisition";
 import {
   isPitchEntry,
@@ -144,7 +145,7 @@ const pitchCreate: Partial<
       "Next, tell us who’s learning, then choose annual or monthly and pay securely with Stripe.",
   },
   "pitch-arcade": {
-    title: "Create your account to keep playing",
+    title: "Grown-ups: create your free AMP account",
     detail:
       "Next, choose the learner’s birth year. Right answers in math earn play time, and you can change or turn that off any time.",
   },
@@ -444,6 +445,7 @@ export function SignInScreen() {
     await recordSignupIntent(
       {
         ...record,
+        ...(cleanArrival() ? { fromGames: true as const } : {}),
         analytics: googleSignupContext(),
         entry,
         program,

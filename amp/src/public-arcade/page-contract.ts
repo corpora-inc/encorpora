@@ -14,6 +14,9 @@ export const ARCADE = {
   line: "data-arcade-line",
   /** A link that opens AMP's sign-up from a page. */
   join: "data-arcade-join",
+  /** A link in "For grown-ups" that an ask leads to as well: its value is
+   * the way (asks.ts `Way`), its address the one the player opens. */
+  way: "data-arcade-way",
   /** The player's module and stylesheet (meta names), loaded when a visitor
    * reaches for it. */
   playerMeta: "amp-arcade-player",

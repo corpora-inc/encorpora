@@ -1,3 +1,5 @@
+import { barAskIds, LIMIT_WAYS } from "./asks";
+
 /**
  * What the public arcade's pages and the server say to each other
  * (src/public-arcade/routes.ts). Plain types and names, no validator: the
@@ -35,8 +37,18 @@ export const AVATAR_MAKER = "avatar-maker";
  */
 export const COUNTED = ["opened", "started", "asked", "taken"] as const;
 export type Counted = (typeof COUNTED)[number];
-/** Which ask: halfway through the free play, at its end, on keeping an
- * avatar, or to a browser already signed in to AMP. */
-export const ASKS = ["halfway", "limit", "avatar", "member"] as const;
+/** Which ask: the one that pauses play, the one at its end, on keeping an
+ * avatar, or to a browser already signed in to AMP; then each line of the
+ * game's bar by its own name, and the last screen's other ways, which are
+ * only ever taken (asks.ts). A new name needs no migration: the table takes
+ * any short one, and the server only these. */
+export const ASKS = [
+  "halfway",
+  "limit",
+  "avatar",
+  "member",
+  ...barAskIds,
+  ...LIMIT_WAYS.map(({ ask }) => ask),
+] as const;
 export type Ask = (typeof ASKS)[number];
 export type ArcadeCount = { page: string; what: Counted; ask?: Ask };

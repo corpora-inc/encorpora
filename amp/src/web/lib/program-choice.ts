@@ -1,3 +1,4 @@
+import { cleanArrival } from "./clean-arrival";
 import { rememberPlanChoice } from "./pending-trial";
 
 /*
@@ -105,9 +106,10 @@ function pickLabels(search: Record<string, unknown>): ArrivalLabels {
  * campaign label is kept (lib/funded-entry.ts measurementOptOut). */
 function optedOut() {
   return (
-    typeof navigator !== "undefined" &&
-    (navigator as Navigator & { globalPrivacyControl?: boolean })
-      .globalPrivacyControl === true
+    cleanArrival() ||
+    (typeof navigator !== "undefined" &&
+      (navigator as Navigator & { globalPrivacyControl?: boolean })
+        .globalPrivacyControl === true)
   );
 }
 
