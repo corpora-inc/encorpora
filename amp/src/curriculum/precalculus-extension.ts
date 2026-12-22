@@ -109,7 +109,7 @@ export const newSkills: CourseSkill[] = [
   skill(
     "implicit-curves",
     "Two branches of a circle",
-    "Connect a circle equation, its two branches and a parametrization of its points.",
+    "Connect a circle equation and its two branches.",
     "geometry",
     "circle-equations",
     "function-domain-range",
