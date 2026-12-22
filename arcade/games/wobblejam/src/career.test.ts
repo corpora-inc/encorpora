@@ -313,16 +313,16 @@ test("the lesson's tall tower is not a record", () => {
   assert.equal(save.totals.best, 0)
 })
 
-test("every goal is within reach at the fifth tier: the middle child meets each kind sometimes, and never always all three", () => {
+test("every goal is worth trying for at the fifth tier: the middle child meets each kind in a quarter to nine tenths of its rounds", () => {
   const met: Record<string, [number, number]> = {}
   let all = 0
-  const rounds = 36
+  const rounds = 96
   for (let i = 0; i < rounds; i++) {
     const save = played(1)
     save.rounds = 40
     save.skill = 500
-    const mode = (["scramble", "buddies", "boss"] as const)[i % 3] as "scramble"
-    const lineup = buildLineup(save, { mode, arena: ARENA_ORDER[i % 5] as "green", perk: "sticky" }, i * 71 + 3)
+    const mode = (["scramble", "buddies", "boss", "splash"] as const)[i % 4] as "scramble"
+    const lineup = buildLineup(save, { mode, arena: (i % 4 === 3 ? (i % 8 === 3 ? "pond" : "clouds") : ARENA_ORDER[i % 5]) as "green", perk: "sticky" }, i * 71 + 3)
     const p = PROFILES.middle
     const pilot = new Bot({ mind: p.mind, skill: p.skill, seed: i + 5, child: -1, assist: 0, pace: p.pace })
     const match = new Match(createRound(lineup.cfg, lineup.seed), botsFor(lineup).map((b) => b ?? pilot))
@@ -340,7 +340,11 @@ test("every goal is within reach at the fifth tier: the middle child meets each 
     }
     if (n === 3) all += 1
   }
-  for (const [kind, [yes, of]] of Object.entries(met)) if (of >= 8) assert.ok(yes > 0, `${kind}: ${yes} of ${of}`)
+  for (const [kind, [yes, of]] of Object.entries(met)) {
+    // Splashing a rival takes trying to, and the simulated child never does; and a few askings say little.
+    if (kind === "splash" || of < 12) continue
+    assert.ok(yes >= of * 0.25 && yes <= of * 0.9, `${kind}: ${yes} of ${of}`)
+  }
   assert.ok(all < rounds * 0.7, `${all} of ${rounds} rounds met all three`)
 })
 
