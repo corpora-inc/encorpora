@@ -303,6 +303,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       m.d ? h("span", { class: "check on", label: "Done" }) : h("span", { class: "tally", label: `${format(value)} of ${format(m.t)}`, text: `${format(value)}/${format(m.t)}` }),
     )
 
+  /** Each mission done is one more crease: a square, a triangle, and at the third the star is folded and the rank goes up. */
   const rankBar = () => {
     // At the top there is no next: the mark stands alone.
     if (seam.save.rank >= MAX_RANK) return h("div", { class: "rank-bar" }, h("span", { class: "i-crown small" }), h("span", { class: "rank-mark", text: `×${seam.multiplier}` }))
@@ -311,7 +312,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       "div",
       { class: "rank-bar" },
       h("span", { class: "rank-mark", text: `×${seam.multiplier}` }),
-      h("span", { class: "rank-steps" }, ...[0, 1, 2].map((i) => h("span", { class: i < into ? "step on" : "step" }))),
+      h("span", { class: "rank-steps" }, ...[0, 1, 2].map((i) => h("span", { class: `step crease${i}${i < into ? " on" : ""}` }))),
       h("span", { class: "rank-next", text: `×${seam.multiplier + 1}` }),
     )
   }

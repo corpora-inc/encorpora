@@ -1873,3 +1873,29 @@ button:focus-visible {
     display: none;
   }
 }
+
+/* The rank is folded: a sheet, half of it over, a star. */
+.step,
+:root[data-scheme="dark"] .step {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 0;
+  background: rgba(42, 31, 61, 0.28);
+}
+:root[data-scheme="dark"] .step {
+  background: rgba(255, 255, 255, 0.34);
+}
+.step.crease0 {
+  clip-path: polygon(6% 6%, 94% 6%, 94% 94%, 6% 94%);
+}
+.step.crease1 {
+  clip-path: polygon(6% 94%, 94% 6%, 94% 94%);
+}
+.step.crease2 {
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.step.on,
+:root[data-scheme="dark"] .step.on {
+  background: linear-gradient(135deg, #ffe066 50%, #f2b01e 50%);
+}
