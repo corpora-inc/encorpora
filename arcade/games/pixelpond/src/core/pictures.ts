@@ -13,8 +13,8 @@ const p = (id: string, name: string, main: string, second: string, drawn: string
 
 /** Two small ones that teach: every line of them can be read at once. */
 export const FIRST: readonly Picture[] = [
-  p("spark", "Water star", "#ffd27a", "#fff3c4", ".#. #o# .#."),
-  p("shell", "Tiny shell", "#f3a6b8", "#ffd9de", "#.# o#o .#."),
+  p("spark", "Water star", "#ffd27a", "#fff3c4", ".#. #e# .#."),
+  p("shell", "Water sprite", "#f3a6b8", "#ffd9de", "#.# e#e .o."),
 ]
 
 export const SMALL: readonly Picture[] = [
@@ -23,15 +23,15 @@ export const SMALL: readonly Picture[] = [
   p("dragonfly", "Dragonfly", "#5b7be0", "#bfe6f5", "oo#oo .o#o. oo#oo ..#.. ..e.."),
   p("snail", "Snail", "#c98d5e", "#f0c98a", ".oo.e oo#o# o##o# .oo## #####"),
   p("crab", "Mitten crab", "#e8734f", "#ffc09a", "#...# #e.e# .###. ##### #.#.#"),
-  p("moth", "Marsh moth", "#c7b2ea", "#f5e8c8", "##.## #o#o# .e#e. #o#o# #...#"),
-  p("beetle", "Diving beetle", "#3f8f8a", "#e2b65a", ".e#e. o###o ##### o###o .###."),
+  p("moth", "Marsh moth", "#c7b2ea", "#f5e8c8", "##.## #o#o# .e#e. #o#o# ##.##"),
+  p("beetle", "Diving beetle", "#3f8f8a", "#e2b65a", ".e.e. ##o## .###. ##o## .###."),
   p("turtle", "Turtle", "#6fae5a", "#a98a4e", ".ooo. ooooo oooo# ####e #..#."),
   p("tadpole", "Tadpole", "#5a6b8c", "#93a7c9", "###.. #e##. ####. .###. ...##"),
-  p("perch", "Perch", "#f0a24b", "#ffe0a8", ".###. #e### ##### .###. #...#"),
-  p("swan", "Cygnet", "#cfd6e4", "#8a93ab", ".##.. .e#.. .#..# .#### .###."),
-  p("clam", "Clam", "#b7a4c9", "#efe3f6", ".ooo. ooooo #e#e# .###. ..#.."),
+  p("jelly", "Lake jellyfish", "#e9a7e0", "#fbdcf6", ".###. #e#e# ooooo #.#.# #.#.#"),
+  p("swan", "Swan", "#cfd6e4", "#8a93ab", "o#... e#... .#.## .#### .###."),
+  p("clam", "Clam", "#b7a4c9", "#efe3f6", ".#### ###.. ##e.. ooo.. .oooo"),
   p("duckling", "Duckling", "#ffd24d", "#ff9d3c", ".##.. oe#.. .##.# .#### ..##."),
-  p("shrimp", "Glass shrimp", "#ffb3a0", "#ffe3d6", "##... e###. ..### ..### .###."),
+  p("shrimp", "Glass shrimp", "#ffb3a0", "#ffe3d6", "#.#.. .e##. ..### ...## .ooo."),
 ]
 
 export const MIDDLE: readonly Picture[] = [
@@ -44,9 +44,9 @@ export const MIDDLE: readonly Picture[] = [
   p("luna", "Moon moth", "#b8e6c8", "#fff7c9", "#.#..#.# ##.##.## ###ee### #o#oo#o# .##oo##. ..#oo#.. .##..##. .#....#."),
   p("stickle", "Stickleback", "#5fb7b0", "#f58f7a", "..#.#.#. ..#####. #.#####. #######e ######## #.ooooo. ...ooo.. ....#..."),
   p("toad", "Toad", "#a08a4c", "#dcc98a", "..#..#.. .e####e. .######. ##oooo## ##oooo## .######. ###..### ##....##"),
-  p("vole", "Water vole", "#a77c55", "#ecd2ae", "###..... ####.... #e###... #######. o####### .oo##### ..##.##. ......##"),
+  p("vole", "Water vole", "#a77c55", "#ecd2ae", "..#..... .####... #e#####. ######## oo###### ..#####. ..#..#.# .....###"),
   p("catfish", "Catfish", "#6f86a8", "#d6e2ee", "..###... #..####. ##.##### ######e# ######## ##.ooooo #...ooo. ....#..."),
-  p("newt", "Newt", "#e39a3b", "#7a5a9b", ".###.... #e##.... .###.#.. ..#####. .#.###.. ...###.. ..#.#### ......##"),
+  p("newt", "Newt", "#e39a3b", "#7a5a9b", "..####.. ..e##e.. ######## ..#oo#.. ..#oo#.. ######## ...##... ....###."),
   p("duck", "Mallard", "#3f9d74", "#c9a27a", "..###... .#e##... oo###... ..###..# ..oooooo .ooooooo .oooooo. ..oooo.."),
   p("grebe", "Grebe", "#7d5f86", "#f2c46a", "##.##... .###.... oe##.... .###.... ..##..## ..###### ..#####. ...###.."),
 ]

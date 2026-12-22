@@ -98,9 +98,9 @@ export function stepsFrom(c: Clues, known: readonly Known[]): Step[] {
 }
 
 /** The easiest of them: one that plants something, with the fewest arrangements to think through and the most to show for it. `null`: nothing is left to prove. */
-export function nextStep(c: Clues, known: readonly Known[]): Step | null {
+export function easiest(steps: readonly Step[]): Step | null {
   const cost = (s: Step) => (s.found.some((f) => f.is === PAD) ? 0 : 10_000) + s.ways * 10 - s.found.length
-  return stepsFrom(c, known).reduce<Step | null>((best, s) => (best === null || cost(s) < cost(best) ? s : best), null)
+  return steps.reduce<Step | null>((best, s) => (best === null || cost(s) < cost(best) ? s : best), null)
 }
 
 /** Everything logic can say, a line at a time and never a guess. `rounds`: how many times over the board it took, which is how hard it is. */

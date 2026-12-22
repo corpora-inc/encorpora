@@ -35,8 +35,16 @@ test("every drawn creature: square, one answer by a second count, and logic alon
     assert.ok(solved, `${p.id} needs a guess`)
     assert.deepEqual(known.map((k) => k === PAD), filled, p.id)
     assert.equal(countAnswers(cluesOf(n, filled)), 1, p.id)
-    if (n > 3) assert.ok(p.rows.join("").includes("e"), `${p.id} has no eye`)
+    assert.ok(p.rows.join("").includes("e"), `${p.id} has no eye`)
   }
+  // Told apart by shape alone, whichever way they face.
+  for (const [i, a] of PICTURES.entries())
+    for (const b of PICTURES.slice(i + 1)) {
+      if (a.rows.length !== b.rows.length || a.rows.length === 3) continue
+      const [fa, fb] = [filledOf(a.rows), filledOf(b.rows)]
+      const apart = fa.filter((on, k) => on !== fb[k]).length
+      assert.ok(apart >= 5, `${a.id} and ${b.id}: ${apart} squares apart`)
+    }
 })
 
 test("strangers: 200 of each size are held to the same proof, are all different, and are the same again", () => {
@@ -52,9 +60,9 @@ test("strangers: 200 of each size are held to the same proof, are all different,
   }
   assert.deepEqual(wild(7, 8), wild(7, 8))
   // In children's saves: never to change.
-  assert.equal(wild(1, 5).rows.join("/"), PINNED)
+  assert.deepEqual([wild(1, 5), wild(2, 8), wild(3, 10)].map((p) => p.rows.join("/")), PINNED)
 })
-const PINNED = ".e#e./.###./#####/#ooo#/#.#.#"
+const PINNED = [".e#e./.###./#####/#ooo#/#.#.#",".e....e./##.##.##/.#.##.#./#.####.#/#.####.#/.#oooo#./..#oo#../..#..#..","..e....e../####..####/.########./##########/###.##.###/#...##...#/.##.##.##./#..#oo#..#/##.####.##/.#......#."]
 
 test("a wrong pad goes under and shows open water; nothing right is ever undone", () => {
   const r = round("minnow")
@@ -65,6 +73,62 @@ test("a wrong pad goes under and shows open water; nothing right is ever undone"
   assert.equal(r.plant(2).kind, "pad")
   assert.equal(r.pebble(2).kind, "none", "a pebble does not land on a pad")
   assert.equal(r.cells[2], LILY)
+})
+
+test("a hint is about the board as it is: done by hand, asking again does nothing to it and costs nothing", () => {
+  // A pebble that lies wrong is lifted by hand.
+  const a = round("minnow")
+  a.pebble(2)
+  const lift = a.hint()
+  assert.ok(lift?.kind === "lift")
+  a.pebble(2)
+  assert.equal(a.still(lift), null)
+  assert.equal(a.take(lift).kind, "none")
+  assert.equal(a.cells[2], EMPTY)
+  // A square that was shown is planted by hand: what is left of the line is still a hint.
+  const pad = a.hint()
+  assert.ok(pad?.kind === "pad" && pad.found.length > 1)
+  a.plant(pad.cell)
+  const before = a.cells.join("")
+  assert.equal(a.take(pad).kind, "none")
+  assert.equal(a.cells.join(""), before)
+  assert.deepEqual(a.still(pad)?.found, pad.found.slice(1))
+  // Water that was shown gets a pebble.
+  const b = round("dragonfly")
+  for (let h = b.hint(); h && h.kind !== "still"; h = b.hint()) b.take(h)
+  const h = b.hint()
+  if (h) {
+    b.pebble(h.cell)
+    assert.equal(b.take(h).kind, "none")
+    assert.equal(b.cells[h.cell], PEBBLE)
+  }
+  assert.deepEqual([a.leans, b.leans], [0, 0])
+})
+
+test("a lucky pebble is not built on", () => {
+  const r = round("shrimp")
+  const without = r.hint()
+  r.answer.forEach((on, i) => {
+    if (!on) r.pebble(i)
+  })
+  const h = r.hint()
+  assert.deepEqual([h?.kind, h?.line], ["pad", without?.line])
+})
+
+test("slips close on one another cost more; after three good strokes the next is a first one again", () => {
+  const r = round("grebe")
+  const water = r.answer.flatMap((on, i) => (on ? [] : [i]))
+  r.plant(water[0] as number)
+  assert.equal(r.cost, 1)
+  r.plant(water[1] as number)
+  assert.equal(r.cost, 3)
+  for (let k = 0; k < 3; k++) {
+    r.plant(r.answer.findIndex((on, i) => on && r.cells[i] !== LILY))
+    r.strokeWell()
+  }
+  const next = water.find((i) => r.cells[i] === EMPTY) as number
+  r.plant(next)
+  assert.equal(r.cost, 4)
 })
 
 test("the last pad of a line stills what is left of it", () => {
@@ -105,19 +169,22 @@ test("the hint is always there, always right and always enough, from any muddle 
   }
 })
 
+const NEW = { slips: 0, guessed: 0, strokes: 0, looks: 0, leans: 0, given: 0, aside: 0 }
 test("put down and picked up it is the same pond; a damaged one is mended or refused", () => {
   const r = round("koi")
+  r.looked()
+  r.shown()
   const h = r.hint()
   if (h) r.take(h)
   r.plant(0)
   r.pebble(1)
   const back = Round.from(r.data())
   assert.deepEqual(back?.cells, r.cells)
-  assert.deepEqual([back?.slips, back?.leans], [1, 1])
+  assert.deepEqual([back?.slips, back?.leans, back?.looks, back?.strokes], [1, 1, 1, 1])
   assert.equal(Round.from({ ...r.data(), id: "nobody" }), null)
   assert.equal(Round.from({ ...r.data(), cells: "111" }), null)
   // Pads where none grow, still water where one does: neither is believed.
-  const muddled = Round.from({ id: "koi", cells: "3".repeat(32) + "1".repeat(32), slips: 0, leans: 0 })
+  const muddled = Round.from({ id: "koi", cells: "3".repeat(32) + "1".repeat(32), ...NEW })
   assert.ok(muddled?.cells.every((c, i) => (muddled.answer[i] ? c !== STILL : c !== LILY)))
 })
 
@@ -127,6 +194,8 @@ test("a gentle start plants only what logic proves, costs nothing and leaves mos
     r.start(0.52)
     assert.ok(r.share > 0.3 && r.share < 0.75, `${id}: ${r.share}`)
     assert.deepEqual([r.slips, r.leans, r.glow], [0, 0, 3])
+    assert.equal(r.begun, false, "looked at, and not begun")
+    assert.equal(r.alone, false, "some of it was there already")
   }
 })
 
@@ -143,6 +212,9 @@ test("a thumb on the glass keeps fewer fireflies than a child who looks, at ever
     return sum / 60
   }
   for (const n of [5, 8, 10]) {
+    // Swiping every row with no look at a number is the best a thumb can do.
+    const swiper = mean(n, CHILDREN.swiper)
+    assert.ok(swiper + 0.45 < mean(n, CHILDREN.careless), `${n}: swiped ${swiper.toFixed(2)}`)
     const [mindless, careless, middling, careful] = [mean(n, CHILDREN.mindless), mean(n, CHILDREN.careless), mean(n, CHILDREN.middling), mean(n, CHILDREN.careful)]
     assert.ok(mindless + 0.5 < careless && careless < middling && middling <= careful, `${n}: ${[mindless, careless, middling, careful].map((x) => x.toFixed(2))}`)
   }

@@ -138,11 +138,19 @@ const spot = (g: G, x: number, y: number, r: number) => {
   g.arc(x, y, r, 0, TAU)
   g.fill()
 }
+/** The palest part of each pad's edge: what must stand out from the bed. */
+export const PAD_EDGE: Readonly<Record<PadId, string>> = { lily: "#a6ea86", heart: "#c9f7dc", clover: "#b9ec8e", lotus: "#ffd9e8", frost: "#e2f8ff", star: "#d6f07a", shell: "#ffdcc8", moon: "#fff2b5", ember: "#ffd9a0" }
 /** A pad round 0, 0, about `r` from the middle to its edge. `turn` is how it happens to lie. */
 export function drawPad(g: G, id: PadId, r: number, turn: number): void {
   g.save()
   g.rotate(turn)
-  g.lineCap = "round"
+  g.lineCap = g.lineJoin = "round"
+  /** A pale rim round what has just been drawn. */
+  const rim = () => {
+    g.strokeStyle = PAD_EDGE[id]
+    g.lineWidth = r * 0.09
+    g.stroke()
+  }
   switch (id) {
     case "lily": {
       g.fillStyle = "#8ad66e"
@@ -151,6 +159,7 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       g.arc(0, 0, r, 0.28, TAU - 0.28)
       g.closePath()
       g.fill()
+      rim()
       g.strokeStyle = "#c6f29a"
       g.lineWidth = r * 0.08
       for (let i = 1; i < 7; i++) {
@@ -169,20 +178,23 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       g.bezierCurveTo(r * 0.5, -r * 1.3, r * 1.5, -r * 0.3, 0, r)
       g.bezierCurveTo(-r * 1.5, -r * 0.3, -r * 0.5, -r * 1.3, 0, -r * 0.5)
       g.fill()
-      g.strokeStyle = "#c9f7dc"
-      g.lineWidth = r * 0.09
+      rim()
       g.beginPath()
       g.moveTo(0, -r * 0.35)
       g.lineTo(0, r * 0.62)
       g.stroke()
       break
     case "clover":
+      g.fillStyle = PAD_EDGE[id]
+      petals(g, 4, Math.PI / 4, r * 0.52, r * 0.55, r * 0.55)
       g.fillStyle = "#79c95c"
       petals(g, 4, Math.PI / 4, r * 0.52, r * 0.47, r * 0.47)
       g.fillStyle = "#b9ec8e"
       petals(g, 4, Math.PI / 4, r * 0.5, r * 0.15, r * 0.28)
       break
     case "lotus":
+      g.fillStyle = PAD_EDGE[id]
+      petals(g, 8, 0, r * 0.6, r * 0.32, r * 0.47)
       g.fillStyle = "#ee9fc2"
       petals(g, 8, 0, r * 0.6, r * 0.24, r * 0.4)
       g.fillStyle = "#ffd9e8"
@@ -193,6 +205,7 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
     case "frost":
       g.fillStyle = "#bfe9f7"
       spot(g, 0, 0, r * 0.92)
+      rim()
       g.strokeStyle = "#5d9fc4"
       g.lineWidth = r * 0.1
       for (let i = 0; i < 6; i++) {
@@ -212,6 +225,7 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       for (let i = 0; i < 10; i++) g.lineTo(Math.cos((i * TAU) / 10) * r * (i % 2 ? 0.56 : 1), Math.sin((i * TAU) / 10) * r * (i % 2 ? 0.56 : 1))
       g.closePath()
       g.fill()
+      rim()
       g.fillStyle = "#f3ffb8"
       petals(g, 5, 0, r * 0.45, r * 0.08, r * 0.2)
       break
@@ -225,6 +239,7 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       }
       g.closePath()
       g.fill()
+      rim()
       g.strokeStyle = "#fff0e2"
       g.lineWidth = r * 0.09
       for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) {
@@ -236,7 +251,8 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       break
     case "moon":
       g.fillStyle = "#8f9be8"
-      spot(g, 0, 0, r * 0.95)
+      spot(g, 0, 0, r * 0.93)
+      rim()
       g.fillStyle = "#fff2b5"
       g.beginPath()
       g.arc(0, 0, r * 0.66, 0.7, TAU - 0.7)
@@ -244,6 +260,8 @@ export function drawPad(g: G, id: PadId, r: number, turn: number): void {
       g.fill()
       break
     case "ember":
+      g.fillStyle = PAD_EDGE[id]
+      petals(g, 7, 0, r * 0.55, r * 0.34, r * 0.5)
       g.fillStyle = "#d9502f"
       petals(g, 7, 0, r * 0.55, r * 0.26, r * 0.44)
       g.fillStyle = "#ffae42"

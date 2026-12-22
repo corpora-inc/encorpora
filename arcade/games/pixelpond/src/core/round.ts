@@ -3,7 +3,7 @@
 // because the water gives a wrong one back; so nothing a child does can make a
 // puzzle that cannot be finished, and nothing has to be undone.
 
-import { cellsOf, type Clues, cluesOf, type Known, type Line, linesOf, nextStep, PAD, solve, UNKNOWN, WATER } from "./logic.ts"
+import { cellsOf, type Clues, cluesOf, type Known, type Line, linesOf, easiest, PAD, solve, stepsFrom, UNKNOWN, WATER } from "./logic.ts"
 import { filledOf, pictureOf, type Picture } from "./pictures.ts"
 import { readWild, wild } from "./wild.ts"
 
@@ -23,11 +23,23 @@ export type Outcome =
   /** Nothing to do there. */
   | { readonly kind: "none" }
 export type Done = { readonly line: Line; readonly stilled: readonly number[] }
-/** What logic can say next. `line` is where to look; `null` for a pebble that lies on a square a pad needs. */
-export type Hint = { readonly kind: "pad" | "still" | "lift"; readonly cell: number; readonly line: Line | null; readonly found: readonly number[] }
+/** What logic can say next: the line to look along, and what it proves there. "lift": a pebble lies on a square a pad needs. */
+export type Hint = { readonly kind: "pad" | "still" | "lift"; readonly cell: number; readonly line: Line; readonly found: readonly number[] }
 
 /** A game put down, to be picked up. */
-export type Kept = { readonly id: string; readonly cells: string; readonly slips: number; readonly leans: number }
+export type Kept = {
+  readonly id: string
+  readonly cells: string
+  readonly slips: number
+  readonly guessed: number
+  readonly strokes: number
+  readonly looks: number
+  readonly leans: number
+  /** Pads that were there at the start. */
+  readonly given: number
+  /** Put aside for someone else: Play does not go back to it by itself. 0 or 1. */
+  readonly aside: number
+}
 
 const made = new Map<string, Picture>()
 export function pictureFor(id: string): Picture | null {
@@ -38,8 +50,8 @@ export function pictureFor(id: string): Picture | null {
   return had
 }
 
-/** Slips and squares done by the hint that still leave three fireflies, and two. */
-export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [1, 3], 5: [1, 3], 8: [1, 5], 10: [2, 7] }
+/** What a pond may cost (`Round.cost`) and still leave three fireflies, and two. */
+export const CARE: Readonly<Record<number, readonly [number, number]>> = { 3: [1, 3], 5: [1, 2], 8: [1, 5], 10: [2, 7] }
 
 export class Round {
   readonly picture: Picture
@@ -48,7 +60,17 @@ export class Round {
   readonly answer: readonly boolean[]
   readonly cells: Cell[]
   slips = 0
+  /** What slipping again and again has cost beyond the slips: the second close on the first counts for two, the third and after for three. */
+  guessed = 0
+  strokes = 0
+  /** Lines the hint has lit, and squares it has shown. */
+  looks = 0
   leans = 0
+  given = 0
+  /** Slips with fewer than three good strokes between them. */
+  astray = 0
+  private well = 0
+  private asPutDown = ""
 
   constructor(picture: Picture) {
     this.picture = picture
@@ -57,6 +79,7 @@ export class Round {
     this.clues = cluesOf(this.n, this.answer)
     this.cells = new Array<Cell>(this.answer.length).fill(EMPTY)
     this.settle(linesOf(this.n))
+    this.asPutDown = this.cells.join("")
   }
 
   get done(): boolean {
@@ -68,13 +91,23 @@ export class Round {
   }
   /** The child has done something worth keeping. */
   get begun(): boolean {
-    return this.slips > 0 || this.cells.some((c, i) => c === PEBBLE || (c === LILY && this.answer[i]))
+    return this.cells.join("") !== this.asPutDown
+  }
+  /** Every pad was the child's own idea: none sank, none was there already, and nothing was asked. */
+  get alone(): boolean {
+    return this.slips + this.looks + this.leans + this.given === 0
+  }
+  get cost(): number {
+    return this.slips + this.guessed + this.leans
+  }
+  /** Strokes made with hardly a look: too many of them sank for the pond to have been hard. */
+  get blind(): boolean {
+    return this.strokes > 0 && this.slips / this.strokes > 0.34
   }
   /** How many fireflies are still lit: 3, 2 or 1. One never goes out. */
   get glow(): 1 | 2 | 3 {
     const [three, two] = CARE[this.n] as readonly [number, number]
-    const care = this.slips + this.leans
-    return care <= three ? 3 : care <= two ? 2 : 1
+    return this.cost <= three ? 3 : this.cost <= two ? 2 : 1
   }
   lineDone(line: Line): boolean {
     return cellsOf(this.n, line).every((i) => !this.answer[i] || this.cells[i] === LILY)
@@ -85,10 +118,20 @@ export class Round {
     if (!this.answer[i]) {
       this.cells[i] = STILL
       this.slips += 1
+      this.guessed += Math.min(2, this.astray)
+      this.astray += 1
+      this.well = 0
+      this.strokes += 1
       return { kind: "slip" }
     }
     this.cells[i] = LILY
     return { kind: "pad", lines: this.settle([{ axis: "row", at: Math.floor(i / this.n) }, { axis: "col", at: i % this.n }]) }
+  }
+  /** A stroke that planted something is over, and all of it was right. After three of those the next slip is a first one again. */
+  strokeWell(): void {
+    this.strokes += 1
+    this.well += 1
+    if (this.well >= 3) this.astray = 0
   }
   /** Put a pebble down, or pick one up. It is the child's own note: the game never says it is wrong unless asked. */
   pebble(i: number): Outcome {
@@ -109,23 +152,66 @@ export class Round {
     })
   }
 
-  /** What can be built on: pads and still water are true, and so is a pebble that lies right. */
-  get known(): Known[] {
-    return this.cells.map((c, i): Known => (c === LILY ? PAD : c === STILL || (c === PEBBLE && !this.answer[i]) ? WATER : UNKNOWN))
+  /** What the board itself says: pads, and water that is known. */
+  private get sure(): Known[] {
+    return this.cells.map((c): Known => (c === LILY ? PAD : c === STILL ? WATER : UNKNOWN))
   }
+  /** That, and every pebble that lies right: what a child who put them there is working from. */
+  get known(): Known[] {
+    return this.sure.map((k, i) => (this.cells[i] === PEBBLE && !this.answer[i] ? WATER : k))
+  }
+  /**
+   * The easiest thing left to do. It follows from the pads and the still water
+   * alone: a pebble is built on only where logic has come to it too, so a
+   * lucky one never makes a hint that cannot be seen.
+   */
   hint(): Hint | null {
     if (this.done) return null
     const wrong = this.cells.findIndex((c, i) => c === PEBBLE && this.answer[i])
-    if (wrong >= 0) return { kind: "lift", cell: wrong, line: null, found: [wrong] }
-    const step = nextStep(this.clues, this.known)
-    if (!step) return null
-    const pads = step.found.filter((f) => f.is === PAD)
-    const of = pads.length > 0 ? pads : step.found
-    return { kind: pads.length > 0 ? "pad" : "still", cell: (of[0] as { cell: number }).cell, line: step.line, found: of.map((f) => f.cell) }
+    if (wrong >= 0) return { kind: "lift", cell: wrong, line: { axis: "row", at: Math.floor(wrong / this.n) }, found: [wrong] }
+    const known = this.sure
+    for (;;) {
+      const steps = stepsFrom(this.clues, known)
+      const todo = steps.flatMap((s) => {
+        const found = s.found.filter((f) => this.cells[f.cell] === EMPTY)
+        return found.length > 0 ? [{ ...s, found }] : []
+      })
+      const step = easiest(todo)
+      if (step) {
+        const pads = step.found.filter((f) => f.is === PAD)
+        const of = pads.length > 0 ? pads : step.found
+        return { kind: pads.length > 0 ? "pad" : "still", cell: (of[0] as { cell: number }).cell, line: step.line, found: of.map((f) => f.cell) }
+      }
+      if (steps.length === 0) return null
+      for (const s of steps) for (const f of s.found) known[f.cell] = f.is
+    }
   }
-  /** Asked twice, the hint does it. */
-  take(hint: Hint): Outcome {
+  /** A square the board proves to be open water, and the line that proves it: where a pebble belongs. */
+  water(): Hint | null {
+    for (const { line, found } of stepsFrom(this.clues, this.sure)) {
+      const open = found.filter((f) => f.is === WATER && this.cells[f.cell] === EMPTY).map((f) => f.cell)
+      if (open.length > 0) return { kind: "still", cell: open[0] as number, line, found: open }
+    }
+    return null
+  }
+  /** The hint as the board is now: what is left of it to do, or `null` once it is done. */
+  still(hint: Hint): Hint | null {
+    const want = hint.kind === "lift" ? PEBBLE : EMPTY
+    const found = hint.found.filter((i) => this.cells[i] === want)
+    return this.done || found.length === 0 ? null : { ...hint, found, cell: found[0] as number }
+  }
+  /** Asked once, it lights a line. That costs nothing. */
+  looked(): void {
+    this.looks += 1
+  }
+  /** Asked again, it shows the square. That counts. */
+  shown(): void {
     this.leans += 1
+  }
+  /** Asked a third time, it does it: only what is still there to do, and at no further cost. */
+  take(hint: Hint): Outcome {
+    const now = this.still(hint)
+    if (!now || now.cell !== hint.cell) return { kind: "none" }
     if (hint.kind === "pad") return this.plant(hint.cell)
     if (hint.kind === "lift") return this.pebble(hint.cell)
     this.cells[hint.cell] = STILL
@@ -134,18 +220,21 @@ export class Round {
   /** A gentle start: some of what logic proves first is already there. Never the last of it. */
   start(share: number): void {
     const pads = Math.floor(this.answer.filter(Boolean).length * Math.min(0.6, share))
-    for (let k = 0; k < pads; k++) {
+    while (this.given < pads) {
       const h = this.hint()
-      if (!h) return
-      if (h.kind === "still") {
-        this.cells[h.cell] = STILL
-        k -= 1
-      } else this.plant(h.cell)
+      if (!h) break
+      if (h.kind === "still") this.cells[h.cell] = STILL
+      else {
+        this.plant(h.cell)
+        this.given += 1
+      }
     }
+    this.asPutDown = this.cells.join("")
   }
 
   data(): Kept {
-    return { id: this.picture.id, cells: this.cells.join(""), slips: this.slips, leans: this.leans }
+    const { slips, guessed, strokes, looks, leans, given } = this
+    return { id: this.picture.id, cells: this.cells.join(""), slips, guessed, strokes, looks, leans, given, aside: 0 }
   }
   /** `null` when it is not a game that can be gone on with. */
   static from(kept: Kept): Round | null {
@@ -159,8 +248,7 @@ export class Round {
       if (round.answer[i] ? c === LILY || c === PEBBLE : c === PEBBLE || c === STILL) round.cells[i] = c
     }
     round.settle(linesOf(round.n))
-    round.slips = kept.slips
-    round.leans = kept.leans
+    for (const k of ["slips", "guessed", "strokes", "looks", "leans", "given"] as const) round[k] = kept[k]
     return round.done ? null : round
   }
 }

@@ -6,7 +6,7 @@ import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { opened } from "../core/ponds.ts"
 import { pictureFor, Round } from "../core/round.ts"
 import { readWild } from "../core/wild.ts"
-import { FRIENDS, type SaveData, SAVE } from "../save.ts"
+import { FRIENDS, friendCount, type SaveData, SAVE } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 
 /** Ponds between baskets. */
@@ -45,6 +45,14 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     void this.store()
   }
 
+  /** For someone else's sake: it is kept, and Play does not go back to it by itself. */
+  putAside(round: Round): void {
+    this.keep(round)
+    this.save.open = this.save.open.map((k) => (k.id === round.picture.id ? { ...k, aside: 1 } : k))
+    if (!this.save.open.some((k) => k.id === round.picture.id)) this.save.open = [...this.save.open, { ...round.data(), aside: 1 }].slice(-4)
+    void this.store()
+  }
+
   /** The last pad is down: everything it earns, at once (`win`). The card comes later and only shows it. */
   finish(round: Round): Won {
     const { save } = this
@@ -59,7 +67,8 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     else save.met[picture.id] = Math.max(save.met[picture.id] ?? 0, glow)
     save.rounds += 1
     save.glow += glow
-    if (n > 3) save.ease = glow === 1 ? Math.min(4, save.ease + 1) : glow === 3 ? Math.max(0, save.ease - 1) : save.ease
+    // Swiping with no look at a number does not make the next pond easier.
+    if (n > 3) save.ease = glow === 1 && !round.blind ? Math.min(4, save.ease + 1) : glow === 3 ? Math.max(0, save.ease - 1) : save.ease
     save.open = save.open.filter((k) => k.id !== picture.id)
     for (const key of this.opened()) if (!had.has(key) && !save.news.includes(key)) save.news.push(key)
     this.visit.met += 1
@@ -73,7 +82,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** Everything that opens: ponds and pads, by key. */
   private opened(): Set<string> {
-    return new Set([...opened(this.save.rounds).map((p) => `pond:${p.id}`), ...WARDROBE.keys(this.save, this.owned())])
+    return new Set([...opened(friendCount(this.save)).map((p) => `pond:${p.id}`), ...WARDROBE.keys(this.save, this.owned())])
   }
   /** What opened and has not been shown, the first `most`: showing it strikes it off. */
   tellNews(most: number): string[] {

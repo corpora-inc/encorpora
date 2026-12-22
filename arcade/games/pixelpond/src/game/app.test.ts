@@ -9,11 +9,13 @@ import { Rng } from "../../../../parts/rng/index.ts"
 import type { Rect } from "../../../../parts/shell/index.ts"
 import { fakeArcade } from "../../../../parts/seam/fake.ts"
 import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import type { Line } from "../core/logic.ts"
 import type { Hint } from "../core/round.ts"
 import { SAVE, type SaveData, TAUGHT } from "../save.ts"
 import { startGame } from "./app.ts"
+import { CLEAN } from "./words.ts"
 
-type Hook = { win: () => void; start: (id: string) => void; state: () => { cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
+type Hook = { win: () => void; start: (id: string) => void; state: () => { told: number; shows: number | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
 function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Settings> = {}) {
   const page = fakePage()
@@ -40,7 +42,7 @@ function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Set
     for (const c of cells.slice(1)) send("pointermove", c)
     send("pointerup", cells[cells.length - 1] as number)
   }
-  return { ...fake, page, settle, hook, drag }
+  return { ...fake, page, settle, hook, drag, canvas }
 }
 const later = (more: Partial<SaveData> = {}): SaveData => ({ ...SAVE.empty(), met: { spark: 3, shell: 3 }, rounds: 2, seen: TAUGHT, ...more })
 
@@ -66,9 +68,10 @@ test("the first pond: a new child follows the hand, and a wrong square first spo
   drag([0])
   assert.equal(hook().state().cells[0], "3")
   for (let k = 0; k < 9 && hook().state().hint; k++) drag(hook().state().hint?.found ?? [])
-  frames(3)
+  frames(4)
   await settle()
   assert.ok(page.one(".met-card"))
+  assert.ok(!(CLEAN as readonly string[]).includes(page.one(".card-said")?.textContent ?? ""), "the hand showed it: not all by yourself")
   assert.equal(stored<SaveData>()?.met["spark"], 3)
 })
 
@@ -99,15 +102,100 @@ test("on a phone's ten by ten the first touch only looks; a mouse plants at once
   assert.ok(page.one(".tool.hint"))
 })
 
-test("the hint shows first, and does it when asked again", async () => {
+test("the hint lights a line, then shows a square, then does it; only the square counts", async () => {
   const { settle, hook, page } = open(undefined, later())
   await settle()
   page.one(".play")?.click()
   const before = hook().state().cells
-  page.one(".tool.hint")?.click()
-  assert.equal(hook().state().cells, before)
-  page.one(".tool.hint")?.click()
+  const press = () => page.one(".tool.hint")?.click()
+  press()
+  assert.deepEqual([hook().state().told, hook().state().leans, hook().state().cells], [1, 0, before])
+  assert.ok(hook().state().lit)
+  press()
+  assert.deepEqual([hook().state().told, hook().state().leans, hook().state().cells], [2, 1, before])
+  press()
+  assert.deepEqual([hook().state().told, hook().state().leans], [0, 1])
   assert.notEqual(hook().state().cells, before)
+})
+
+test("what the hint showed is done by hand: the next press is a new hint, and puts nothing back", async () => {
+  const { settle, hook, page, drag } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  const press = (name: string) => page.one(`.tool.${name}`)?.click()
+  // Minnow's third square belongs to it: a pebble there is wrong.
+  press("pebble")
+  drag([2])
+  press("hint")
+  press("hint")
+  drag([2])
+  assert.equal(hook().state().cells[2], "0")
+  assert.equal(hook().state().told, 0)
+  press("hint")
+  assert.equal(hook().state().cells[2], "0", "the pebble does not come back")
+  assert.equal(hook().state().leans, 1)
+  // The same with a pad: planted by hand after it was shown.
+  press("pad")
+  press("hint")
+  const shown = hook().state().hint?.cell as number
+  drag([shown])
+  const { cells, leans } = hook().state()
+  press("hint")
+  assert.deepEqual([hook().state().cells, hook().state().leans, hook().state().told], [cells, leans, 1])
+})
+
+test("following the light for every pad is not all by yourself; with no help it is said", async () => {
+  for (const helped of [true, false]) {
+    const { settle, hook, page, drag, frames } = open(undefined, later())
+    await settle()
+    page.one(".play")?.click()
+    for (let k = 0; k < 40 && hook().state().hint; k++) {
+      if (helped) page.one(".tool.hint")?.click()
+      const next = hook().state().hint
+      if (next?.kind === "pad") drag([next.cell])
+      else if (next) {
+        page.one(".tool.pebble")?.click()
+        drag([next.cell])
+        page.one(".tool.pad")?.click()
+      }
+    }
+    frames(4)
+    const said = page.one(".card-said")?.textContent ?? ""
+    assert.ok(said !== "")
+    assert.equal((CLEAN as readonly string[]).includes(said), !helped, said)
+  }
+})
+
+test("two slips close together light a line that can be worked out", async () => {
+  const { settle, hook, page, drag } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  drag([0])
+  assert.equal(hook().state().lit, null)
+  drag([1])
+  assert.ok(hook().state().lit)
+  assert.equal(hook().state().told, 0)
+})
+
+test("a finger on a number lights its line and plants nothing", async () => {
+  const { settle, hook, page, canvas } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  const { box, cells } = hook().state()
+  for (const l of canvas.listeners.get("pointerdown") ?? []) l({ clientX: (box?.x ?? 0) - 8, clientY: (box?.y ?? 0) + 5, pointerId: 1, pointerType: "touch", button: 0, buttons: 1, timeStamp: 0 } as never)
+  assert.equal(hook().state().cells, cells)
+  assert.deepEqual(hook().state().lit, { axis: "row", at: 0 })
+})
+
+test("on a small phone's ten a stroke is laid out, and planted where it lifts: one square too far is drawn back", async () => {
+  const { settle, hook, drag } = open(undefined, later())
+  await settle()
+  hook().start("otter")
+  // Its third row: water, a run of eight, water.
+  drag([21])
+  drag([21, 25, 29, 28])
+  assert.equal(hook().state().cells.slice(20, 30), "0111111110".replace(/0/g, "3"))
+  assert.equal(hook().state().looks, 0)
 })
 
 test("a pond left half planted is there again: by the menu, by time, and with nothing lost", async () => {
@@ -223,10 +311,12 @@ test("tired of this one: someone else comes, no larger, and this one waits", asy
   page.one(".menu-btn")?.click()
   press("Someone else")
   assert.equal(hook().state().id, "w1x5")
+  drag([12])
   page.one(".menu-btn")?.click()
   press("Home")
   page.one(".play")?.click()
-  assert.equal(hook().state().id, "minnow")
+  assert.equal(hook().state().id, "w1x5", "Play does not go back to it by itself")
+  hook().start("minnow")
   assert.equal(hook().state().cells.slice(10, 15), "11111")
 })
 
@@ -273,4 +363,51 @@ test("random hands: no error, no pond that cannot be gone on with, and a pond al
     frames(4)
     assert.ok(page.one(".met-card"), `seed ${seed}`)
   }
+})
+
+test("a child who waits is shown where to look, and is never told of a wrong pebble unasked", async () => {
+  const { settle, hook, page, drag, frames } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  page.one(".tool.pebble")?.click()
+  drag([2])
+  frames(12)
+  assert.equal(hook().state().hint?.kind, "lift")
+  assert.equal(hook().state().lit, null)
+  drag([2])
+  frames(12)
+  assert.ok(hook().state().lit)
+})
+
+test("what a pebble is for is shown once, on water the numbers prove, and not again after one is put down", async () => {
+  const { settle, page, hook, frames, drag, stored } = open(undefined, later({ rounds: 5 }))
+  await settle()
+  hook().start("dragonfly")
+  assert.ok(page.one(".tool.beckon"))
+  drag([0, 4])
+  frames(3)
+  const { shows } = hook().state()
+  assert.ok(shows !== null)
+  page.one(".tool.pebble")?.click()
+  drag([shows as number])
+  assert.equal(hook().state().cells[shows as number], "2")
+  assert.equal(page.one(".tool.beckon"), null)
+  frames(6)
+  assert.equal(hook().state().shows, null)
+  await settle()
+  assert.equal((stored<SaveData>()?.seen ?? 0) & 2, 2)
+})
+
+test("by keys the hint button keeps the focus, so pressing it again asks again and plants nothing", async () => {
+  const { settle, page, hook } = open(undefined, later())
+  await settle()
+  page.one(".play")?.click()
+  const button = page.one(".tool.hint")
+  button?.focus()
+  button?.click()
+  assert.equal(page.focused, button)
+  assert.ok(button?.isConnected)
+  button?.click()
+  assert.equal(hook().state().told, 2)
+  assert.ok(!hook().state().cells.includes("1"))
 })

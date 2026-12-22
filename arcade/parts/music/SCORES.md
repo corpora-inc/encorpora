@@ -24,10 +24,11 @@ games share a system *and* a meter, and no two share a signature.
 | [`under-the-hill`](scores/peekaburrow.ts) | for `peekaburrow` | Seven equal steps of 171 cents, never retuned: no major, no minor; a key for each kind of world by walking along the keys (up 2 steps, down 3, up 1) | 199.4 Hz | 96, four beats of four; 82 by night | highlife, its bell first; guitar in twelve against sixteen; a player joins as homes fill | rattling balafon, thumb piano, picked guitar, tongue-box bass, gourd flute, five kinds of drum for twenty animals, bell, doors | Three knocks from under the ground, long, long, short, every fourth bar |
 | [`lattice-garden`](scores/flipfinch.ts) | for `flipfinch` | Dastgah Mahur in its own cents over a drone, no triads; Delkash (Shur on the fifth) when the other birds are ahead | 163.4 Hz | 92, 12/8, a dance in six | none from the book; a tombak, and a setar in seven against twelve | santur, setar, ney, reed, plucked bass, drone, tombak, rings, water, glass, whistle | A whistled note that slips up into place for each bird that turns, climbing |
 | [`turn-about`](scores/tictoad.ts) | for `tictoad` | Five equal steps of 240 cents, never retuned: no fifth is pure and no third is major or minor; down two steps for a problem | 213.4 Hz | 92, four beats of three | none; two players at one xylophone, each in the other's gaps, and a third who picks out their lowest notes two octaves up | logs, small logs, a pit log, lyre, reed, water, gourd, hand drum, drops | A toad's croak under the pit log, whenever it sets a snail down |
+| [`counted-water`](scores/pixelpond.ts) | for `pixelpond` | The scale of Kalyan in its shruti (9/8 5/4 45/32 3/2 5/3 15/8), no raga and no drone; chords where the fifths are pure; never retuned, down 4/5 for a problem | 137.6 Hz | 62, eleven as 3+3+3+2 | none; a string in seven against eleven, and a second row of bowls as the picture fills | china bowls, a crock, wire string, reed, breath, stone, hand drum, drops, crickets | A bowl one step higher for each pad of a run |
 
 ## Free, and waiting for a game
 
-The maqams but Hijaz, any makam or dastgah; the shruti of nine thaats; the 72
+The maqams but Hijaz, any makam or dastgah; the shruti of eight thaats; the 72
 melakartas; Archytas; Ptolemy; `mbira`; `hirajoshi`, `miyakoBushi`,
 `inSen`, `yo`; Vallotti. Samba, maracatu, gnawa, kpanlogo, buleria, samai in
-ten, jhaptal in ten; aksak meters of five, eight and eleven.
+ten, jhaptal in ten; aksak meters of five and eight.

@@ -2,10 +2,10 @@
 // is earned by play.
 
 import { defineWardrobe } from "../../../parts/wardrobe/index.ts"
-import type { SaveData } from "./save.ts"
+import { friendCount, type SaveData } from "./save.ts"
 
 export const WARDROBE = defineWardrobe<SaveData, "glow" | "met", "pad">({
-  measures: { glow: (s) => s.glow, met: (s) => s.rounds },
+  measures: { glow: (s) => s.glow, met: friendCount },
   shelves: {
     pad: [
       { id: "lily", name: "Lily pad" },

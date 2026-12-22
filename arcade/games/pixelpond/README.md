@@ -23,25 +23,37 @@ The second pond is shown the same way; the tools come with the third.
 - **A mistake** goes under with a few bubbles, and open water shows there. That
   ends the stroke, so one long swipe is one mistake at most. It costs a little
   of the fireflies' trust and nothing else.
-- **Fireflies**: three watch. A few slips, or squares left to the hint, and one
-  goes to sleep; the last never does. What a pond allows is `CARE` in
-  `src/core/round.ts`.
-- **The pebble** means "not here". It is the child's own note. The game never
-  says one is wrong unless the hint is asked, and then it lifts it first.
+- **Mistakes close together** cost more: the second counts for two and the third
+  for three, until three good strokes have gone by. After two, a line that can be
+  worked out lights by itself. So a child who slips now and then loses little,
+  and swiping every row without a look at a number does clearly worse than
+  thinking (below).
+- **Fireflies**: three watch. When a pond has cost too much one drops off to
+  sleep; the last never does. What a pond allows is `CARE` in `src/core/round.ts`.
+- **The pebble** means "not here". It is shown once, on water the numbers prove.
+  It is the child's own note. The game never says one is wrong unless the hint is
+  asked.
+- **A number touched** lights its line, and plants nothing.
 - **A finished line** is struck through, and the water left in it goes still.
-- **The hint** lights the line to look at and the next square logic can prove.
-  Asked again, it does it.
+- **The hint** has three steps. First it lights the line to think about, and that
+  is free. Asked again it shows the square, and that counts. Asked a third time
+  it does it. It is always about the board as it is now, and it follows from the
+  pads and the still water alone. "All by yourself" is said only when nothing was
+  asked, nothing was lit and nothing was there at the start.
 - **A gentle start**: after a pond that went hard, the next begins with some of
   what logic proves already planted. A good one takes one step of that back.
 - **Put down and picked up**: every stroke is kept. The last four ponds left half
   done wait, and Play goes to the newest first. The menu has "Someone else" for a
-  child who is tired of this one: a stranger no larger, while this one waits.
+  child who is tired of this one: a stranger no larger comes, and this one waits
+  where it was, in the Book or among the strangers. Play does not go back to it.
 
 Keys: arrows move, Space or Enter plants, X puts a pebble, H is the hint.
 
 On a phone the squares of an eight or a ten are smaller than a finger. There the
-first touch only looks, and shows the square large, clear of the hand; the second
-plants, and can go on into a stroke (`arcade/parts/grid`). A mouse plants at once.
+first touch only looks, and shows the square large beside itself, never over a
+number. The second lays a stroke out, counting its squares where no hand is, and
+plants it where the finger lifts: a square too far can be drawn back first. A
+mouse plants at once.
 
 ## The proof
 
@@ -76,15 +88,17 @@ they are what is left to find.
 
 Thirty visits of simulated children (`src/core/players.ts`). They look along the
 lines, do not always see what is there, sometimes plant on a hunch, and ask the
-hint after looking in vain. "Mindless" plants anywhere. They are made up, and
+hint after looking in vain. "Mindless" plants anywhere; "swiper" swipes each row
+from the left, and again from where it sank, which is the best a thumb can do. They are made up, and
 say nothing of real children.
 
 | Child, 30 visits | 3 fireflies | 2 | 1 | Gentlest start | Creatures | Ponds | Pads |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| careless | 40% | 48% | 11% | 2 of 4 | 40 | 5 | 7 |
-| middling | 94% | 6% | 0% | 0 of 4 | 40 | 5 | 7 |
+| careless | 44% | 34% | 23% | 4 of 4 | 40 | 5 | 7 |
+| middling | 92% | 6% | 2% | 1 of 4 | 40 | 5 | 7 |
 | careful | 100% | 0% | 0% | 0 of 4 | 40 | 5 | 7 |
-| mindless | 8% | 23% | 69% | 4 of 4 | 40 | 5 | 6 |
+| mindless | 11% | 8% | 81% | 4 of 4 | 40 | 5 | 6 |
+| swiper | 19% | 8% | 73% | 4 of 4 | 40 | 5 | 6 |
 
 ## Files
 
@@ -97,10 +111,10 @@ say nothing of real children.
 | `src/game/seam.ts` | What a pond gives. |
 | `src/game/table.ts` | The board and the room for its numbers. |
 | `src/game/art.ts`, `src/style.css` | The look. |
-| `src/music.ts`, `src/game/sound.ts` | The score, Counted Water, and what the hand plays in it. |
+| `src/game/sound.ts` | What the hand plays in the score, [Counted Water](../../parts/music/scores/pixelpond.ts). |
 | `src/game/app.ts` | The screens, and the parts wired together. |
 | `tools/` | Every screen at every size; the visits. |
 
-The score: Ptolemy's even diatonic from 161.8 Hz, never retuned, in bars of ten
-(3+2+3+2) at 64, china bowls with water in them. Its signature is a bowl one step
-higher for each pad of a run.
+The score: the scale of Kalyan in its shruti from 137.6 Hz, never retuned, in bars
+of eleven (3+3+3+2) at 62, china bowls with water in them. Its signature is a bowl
+one step higher for each pad of a run.

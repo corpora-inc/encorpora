@@ -6,7 +6,7 @@ import { Rng } from "../../../parts/rng/index.ts"
 import { type Child, playOut } from "./core/players.ts"
 import { opened } from "./core/ponds.ts"
 import { Seam } from "./game/seam.ts"
-import { playId } from "./save.ts"
+import { friendCount, playId } from "./save.ts"
 import { WARDROBE } from "./wardrobe.ts"
 
 export type Visits = { readonly career: Career; /** How often each number of fireflies was left, 1 to 3. */ readonly glows: readonly [number, number, number]; /** The gentlest start it came to. */ readonly ease: number }
@@ -28,7 +28,7 @@ export async function visits(sessions: number, child: Child, seed = 1): Promise<
         glows[glow - 1] = (glows[glow - 1] as number) + 1
       }
     },
-    had: ({ save }) => ({ creature: Object.keys(save.met), stranger: save.wilds, pond: opened(save.rounds).map((p) => p.id), pad: [...WARDROBE.keys(save, new Set())] }),
+    had: ({ save }) => ({ creature: Object.keys(save.met), stranger: save.wilds, pond: opened(friendCount(save)).map((p) => p.id), pad: [...WARDROBE.keys(save, new Set())] }),
     // Strangers never run out, so they would hide a drought: they are counted, and not news.
     notNews: ["stranger"],
   })

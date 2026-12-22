@@ -4,7 +4,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { ease, Particles, Squash } from "../../../../parts/fx/index.ts"
-import { centerOf, cellRect, type GridAct, GridHands, gridMarks, gridTouch, sayCell } from "../../../../parts/grid/index.ts"
+import { cellAt, centerOf, cellRect, type GridAct, GridHands, gridMarks, gridTouch, sayCell } from "../../../../parts/grid/index.ts"
 import { listen } from "../../../../parts/input/index.ts"
 import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
@@ -16,12 +16,12 @@ import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL } from "../
 import { type PondId, pondAt, PONDS } from "../core/ponds.ts"
 import { EMPTY, type Hint, LILY, PEBBLE, pictureFor, type Round, STILL } from "../core/round.ts"
 import { WILD_SIZES, wildId } from "../core/wild.ts"
-import { metCount, PEBBLED, playId, TAUGHT } from "../save.ts"
+import { friendCount, metCount, PEBBLED, playId, strangerId, TAUGHT } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, type PadId, PALETTE } from "./art.ts"
 import { type Gift, Seam, type Won } from "./seam.ts"
 import { Sound } from "./sound.ts"
-import { clueAt, layTable, type Table } from "./table.ts"
+import { asideOf, clueAt, layTable, loupeAt, numberAt, type Table } from "./table.ts"
 import { said } from "./words.ts"
 
 type Screen = "home" | "book" | "strangers" | "looks" | "play" | "result" | "moment" | "end"
@@ -34,7 +34,7 @@ const newStroke = (): Stroke => ({ first: -1, axis: null, does: null, ended: fal
 
 const INK = "#eef3ea"
 /** From the last pad to the card. */
-const REVEAL = 2.6
+const REVEAL = 3.4
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
@@ -48,16 +48,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const calm = () => arcade.settings.reducedMotion
   const mark = (name: Mark, size = 24, color = INK) => icon(size, (c, s) => drawMark(c, name, s, color))
-  const flies = (n: number, size: number) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
+  const flies = (n: number, size: number, dozed = false) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
     drawFirefly(c, s * 0.42, i < n ? 1 : 0, 0.6)
-  }, `icon fly${i < n ? " lit" : ""}`)))
+  }, `icon fly${i < n ? " lit" : dozed && i === n ? " dozed" : ""}`)))
   const creatureArt = (p: Picture, size: number, cls = "icon creature") => icon(size, (c, s) => {
     c.translate(s / 2, s / 2)
     drawCreature(c, p, s * 0.92, 0, { bend: 0 })
   }, cls)
   const close = () => closeButton(shell, mark("close", 20), showHome)
-  const lines = new Fresh(6)
+  const lines = new Fresh()
   const marks = gridMarks({ ink: "#ffffff", edge: "#10202e" })
 
   // ─── The board ─────────────────────────────────────────────────────────────
@@ -70,6 +70,18 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** The keys are moving the cursor. */
   let keyed = false
   let hint: Hint | null = null
+  /** How much of it is told: its line, then its square. A third press does it. */
+  let told: 0 | 1 | 2 = 0
+  /** What a pebble is for, shown until the child has put one down. */
+  let pebbling: Hint | null = null
+  let searched = false
+  /** A number was touched: its line is lit for a moment. */
+  let pointed: { readonly line: Line; left: number } | null = null
+  /** On squares smaller than a finger a stroke is laid out first, and planted where it is lifted. */
+  let reach: { readonly from: number; to: number } | null = null
+  let finger = false
+  /** The square a first touch has already sounded for. */
+  let sounded = -1
   /** What the hand shows in the first two ponds, and a line lit for a child who has long done nothing in the next few. */
   let lesson: Hint | null = null
   let nudge: Hint | null = null
@@ -125,6 +137,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     160,
   )
 
+  const here = () => pondAt(friendCount(seam.save), seam.save.rounds)
   const live = () => round !== null && !round.done && shell.name === "play" && !shell.sheetOpen
   const hands = new GridHands({
     grid: () => (table as Table).grid,
@@ -133,10 +146,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     allowed: () => true,
     on: "stroke",
     tell: (act: GridAct) => {
-      if (act.kind === "act") touch(act.cell, tool)
+      if (act.kind === "act") {
+        if (finger && !keyed && table?.grid.tight) reach ??= { from: act.cell, to: act.cell }
+        else touch(act.cell, tool)
+      }
       else if (act.kind === "look") {
         // A mouse that only passes over is silent.
-        if (act.asks) sound.lift(panOf(act.cell))
+        if (act.asks) {
+          if (sounded !== act.cell) sound.lift(panOf(act.cell))
+          sounded = act.cell
+        }
         else if (keyed) sound.step(act.cell)
         describe(act.cell)
       }
@@ -183,7 +202,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (stroke.axis === null || (stroke.axis === "row" ? !row : !col)) return
     }
     still = 0
-    nudge = null
+    nudge = pebbling = null
+    searched = false
     const was = r.cells[cell]
     stroke.does ??= was === PEBBLE ? "lift" : how
     const bed = beds[cell] as Bed
@@ -195,6 +215,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         bed.sink = 1
         sound.slip(panOf(cell))
         splash(cell, "bubble", 7)
+        // Twice in a row, or nearly: here is a line that can be worked out.
+        if (r.astray > 1 && !hint) light(r)
         refreshHud()
       } else if (first) nothing(cell)
     } else if ((stroke.does === "lift") === (was === PEBBLE)) {
@@ -210,7 +232,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       else sound.lift(panOf(cell))
       refreshHud()
     }
-    if (hint?.found.every((i) => r.cells[i] !== EMPTY)) hint = null
+    follow(r)
     look()
     describe(cell)
   }
@@ -235,35 +257,62 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** The finger is up: what it did is kept. */
   function lifted(): void {
+    if (stroke.changed && !stroke.ended && stroke.does === "pad") round?.strokeWell()
     if (stroke.changed && round) seam.keep(round)
     stroke = newStroke()
   }
 
+  /** The hint is about the board as it is now. What the child has done of it is gone from it. */
+  function follow(r: Round): void {
+    if (!hint) return
+    const now = r.still(hint)
+    hint = told === 2 && now?.cell !== hint.cell ? null : now
+    if (!hint) told = 0
+    refreshHud()
+  }
+  /** A line lit for a child who did not ask. */
+  function light(r: Round): void {
+    const next = r.hint()
+    // That a pebble lies wrong is told only to one who asks.
+    if (!next || next.kind === "lift") return
+    nudge = next
+    r.looked()
+  }
   /** What the first ponds show, worked out again after everything that changes. */
   function look(): void {
     lesson = round && !round.done && round.n === 3 && !seam.seen(TAUGHT) ? round.hint() : null
+    if (lesson && round?.looks === 0) round.looked()
   }
   function askHint(): void {
     const r = round
     if (!r || !live()) return
     still = 0
-    nudge = null
+    nudge = pebbling = null
     stroke = newStroke()
-    if (hint) {
+    if (!hint) {
+      hint = r.hint()
+      if (!hint) return
+      told = 1
+      r.looked()
+      sound.hint()
+    } else if (told === 1) {
+      told = 2
+      r.shown()
+      sound.hint()
+    } else {
       const asked = hint
       hint = null
+      told = 0
       const out = r.take(asked)
-      if (out.kind === "pad") planted(asked.cell, out.lines)
-      else {
+      if (out.kind === "pad") {
+        planted(asked.cell, out.lines)
+        r.strokeWell()
+      } else if (out.kind !== "none") {
         beds[asked.cell]?.squash.hit(0.3)
         sound.lift(panOf(asked.cell))
       }
-      stroke.changed = true
-      lifted()
-    } else {
-      hint = r.hint()
-      sound.hint()
     }
+    seam.keep(r)
     refreshHud()
   }
 
@@ -282,12 +331,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { box, cw } = grid
     const p = colors()
     const fade = reveal < 0 ? 1 : Math.max(0, 1 - Math.max(0, reveal - 0.35) / 0.5)
-    const shown = lesson ?? hint ?? nudge
+    const shown = lesson ?? hint ?? nudge ?? pebbling
+    const line = pointed?.line ?? shown?.line
     g.globalAlpha = fade
     // The line to look at: a band under its squares and its number.
-    if (shown?.line && reveal < 0) {
-      const { axis, at } = shown.line
-      const out = font * 0.4 + table[axis === "row" ? "across" : "down"] * Math.max(1, clueOf(r.clues, shown.line).length)
+    if (line && reveal < 0) {
+      const { axis, at } = line
+      const out = font * 0.4 + table[axis === "row" ? "across" : "down"] * Math.max(1, clueOf(r.clues, line).length)
       g.fillStyle = p.light
       g.globalAlpha = 0.2 + (calm() ? 0.06 : 0.06 * Math.sin(time * 4))
       if (axis === "row") rounded(box.x - out, box.y + at * cw + 1, box.w + out + 3, cw - 2, cw * 0.24)
@@ -313,7 +363,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         drawPad(g, wearing, cw * 0.43, bed.turn + bob)
       } else if (was === PEBBLE) {
         g.scale(bed.squash.x, bed.squash.y)
-        if (shown?.kind === "lift" && shown.cell === i && !calm()) g.rotate(Math.sin(time * 9) * 0.16)
+        if (hint?.kind === "lift" && told === 2 && hint.cell === i && !calm()) g.rotate(Math.sin(time * 9) * 0.16)
         drawPebble(g, cw * 0.56)
       } else if (was === STILL) {
         g.globalAlpha = fade * 0.5 * (1 - bed.sink)
@@ -342,9 +392,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       }
       g.globalAlpha = fade
     }
-    drawClues(r, table, shown, fade)
+    drawClues(r, table, line ?? null, fade)
     if (shown && reveal < 0) drawShown(r, shown)
-    if (reveal < 0 && hands.shown) {
+    if (reach) drawReach(r, table)
+    else if (reveal < 0 && hands.shown) {
       if (hands.chosen !== null) {
         marks.chosen(g, grid, hands.chosen, calm() ? 0 : time)
         drawLoupe(hands.chosen)
@@ -353,14 +404,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.globalAlpha = 1
   }
 
-  function drawClues(r: Round, t: Table, shown: Hint | null, fade: number): void {
+  function drawClues(r: Round, t: Table, look: Line | null, fade: number): void {
     const p = colors()
     g.textAlign = "center"
     g.textBaseline = "middle"
     for (const line of linesOf(r.n)) {
       const clue = clueOf(r.clues, line)
       const done = r.lineDone(line)
-      const lit = shown?.line?.axis === line.axis && shown.line.at === line.at
+      const lit = look?.axis === line.axis && look.at === line.at
       const glow = glows.get(keyOf(line)) ?? 0
       const pop = calm() ? 1 : 1 + glow * 0.35 + (lit ? 0.12 + 0.05 * Math.sin(time * 4) : 0)
       g.font = `800 ${t.font * pop}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
@@ -397,7 +448,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!table || shown.kind === "lift") return
     const { grid, font } = table
     const cw = grid.cw
-    const cells = shown === lesson ? shown.found : hint ? [shown.cell] : []
+    const cells = shown === lesson ? shown.found : shown === hint && told < 2 ? [] : shown === nudge ? [] : [shown.cell]
     const per = 0.38
     const long = cells.length * per + 1.1
     const t = calm() ? long : time % long
@@ -408,6 +459,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.save()
       g.translate(x, y)
       g.scale(up, up)
+      if (shown === pebbling) {
+        g.globalAlpha = 0.7
+        drawPebble(g, cw * 0.56)
+        g.restore()
+        return
+      }
       if (shown.kind === "still") {
         drawStill(g, cw * 0.6, colors().light)
         g.restore()
@@ -418,12 +475,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.restore()
       if (cells.length < 2) return
       // The pads already in the run are counted too.
-      const before = shown.line ? r.cells.filter((c, i) => c === LILY && i < cell && (shown.line?.axis === "row" ? Math.floor(i / r.n) === shown.line.at : i % r.n === shown.line?.at)).length : 0
+      const before = r.cells.filter((c, i) => c === LILY && i < cell && (shown.line.axis === "row" ? Math.floor(i / r.n) : i % r.n) === shown.line.at).length
       g.fillStyle = "#12222e"
       g.font = `800 ${Math.max(font, cw * 0.4)}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
       g.fillText(String(before + k + 1), x, y)
     })
-    if (shown !== lesson || cells.length === 0) return
+    // For the pebble the hand waits until its button has been chosen: until then the button beckons.
+    if (!(shown === lesson || (shown === pebbling && tool === "pebble")) || cells.length === 0) return
     const at = Math.max(0, Math.min(cells.length - 1, calm() ? 0 : t / per - 0.4))
     const from = centerOf(grid, cells[Math.floor(at)] as number)
     const to = centerOf(grid, cells[Math.ceil(at)] as number)
@@ -434,16 +492,54 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.restore()
   }
 
+  /** The squares from where a stroke began to where the finger is, along one line. */
+  function reached(r: Round): number[] {
+    if (!reach) return []
+    const { from, to } = reach
+    const step = Math.floor(from / r.n) === Math.floor(to / r.n) ? 1 : r.n
+    return Array.from({ length: Math.abs(to - from) / step + 1 }, (_, i) => from + i * step * Math.sign(to - from))
+  }
+  /** What will be planted when the finger lifts, and how many that makes, where no hand and no number is. */
+  function drawReach(r: Round, t: Table): void {
+    const { grid } = t
+    const cw = grid.cw
+    const cells = reached(r)
+    const lifts = r.cells[cells[0] as number] === PEBBLE
+    for (const cell of cells) {
+      const c = cellRect(grid, cell, 1.5)
+      const { x, y } = centerOf(grid, cell)
+      if (r.cells[cell] === EMPTY && !lifts) {
+        g.save()
+        g.translate(x, y)
+        g.globalAlpha = 0.75
+        if (tool === "pebble") drawPebble(g, cw * 0.56)
+        else drawPad(g, seam.rack.wearing("pad") as PadId, cw * 0.4, 0.4)
+        g.restore()
+      }
+      g.strokeStyle = "#ffffff"
+      g.lineWidth = 2
+      rounded(c.x, c.y, c.w, c.h, cw * 0.2)
+      g.stroke()
+    }
+    const at = asideOf(t, r.clues, stage)
+    g.fillStyle = "#10202e"
+    g.strokeStyle = colors().light
+    g.lineWidth = 2.5
+    g.beginPath()
+    g.arc(at.x, at.y, at.r - 2, 0, Math.PI * 2)
+    g.fill()
+    g.stroke()
+    g.fillStyle = "#ffffff"
+    g.font = `800 ${at.r * 1.1}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
+    g.fillText(String(cells.length), at.x, at.y + 1)
+  }
   /** On a phone's larger boards a square is smaller than a finger: the chosen one is shown again, large, clear of the hand. */
   function drawLoupe(cell: number): void {
     if (!round || !table) return
-    const { grid } = table
     const r = round
     const s = 26
     const wide = s * 3 + 8
-    const c = centerOf(grid, cell)
-    const x = Math.max(4 + wide / 2, Math.min(frame.w - 4 - wide / 2, c.x))
-    const y = c.y - grid.cw * 0.7 - wide / 2 > stage.y - 40 ? c.y - grid.cw * 0.9 - wide / 2 : c.y + grid.cw * 1.4 + wide / 2
+    const { x, y } = loupeAt(table, r.n, cell, wide)
     g.save()
     g.fillStyle = "#10202e"
     rounded(x - wide / 2, y - wide / 2, wide, wide, 16)
@@ -480,7 +576,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!round || !table || reveal < 0) return
     const { box } = table.grid
     const t = reveal
-    const away = calm() ? 0 : ease.in(Math.max(0, Math.min(1, (t - 1.35) / 1.15)))
+    const away = calm() ? 0 : ease.in(Math.max(0, Math.min(1, (t - 2.1) / 1.2)))
     const come = Math.min(1, t / 0.7)
     g.save()
     g.globalAlpha = come * (calm() ? 1 : 1 - Math.max(0, away - 0.8) * 5)
@@ -638,7 +734,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     update: (dt) => {
       still += dt
-      if (still > 11 && !nudge && !hint && seam.save.rounds < 8 && live()) nudge = round?.hint() ?? null
+      if (pointed) {
+        pointed.left -= dt
+        if (pointed.left <= 0) pointed = null
+      }
+      if (round && live() && round.n > 3 && !hint && !nudge) {
+        if (still > 11 && seam.save.rounds < 8) light(round)
+        else if (still > 2.5 && !searched && seam.save.rounds > 2 && !seam.seen(PEBBLED)) {
+          // Once for each state of the board.
+          searched = true
+          pebbling = round.water()
+          if (pebbling) round.looked()
+        }
+      }
       busy = Math.max(0, busy - dt * 0.12)
       if (reveal >= 0) reveal += dt
       for (const bed of beds) {
@@ -672,14 +780,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function showHome(): void {
     waits.cancel()
     leave()
-    pond = pondAt(seam.save.rounds).id
+    pond = here().id
     gather()
     sound.to("title")
-    const kept = seam.save.open.length > 0
+    const kept = seam.save.open.some((k) => k.aside === 0)
     shell.show(
       "home",
       wordmark("Pixelpond"),
-      homeFoot(playButton(shell, { art: mark("play", 30, "#10202e"), text: "Play", sub: kept ? "Go on" : pondAt(seam.save.rounds).name, on: playNext }), [
+      homeFoot(playButton(shell, { art: mark("play", 30, "#10202e"), text: "Play", sub: kept ? "Go on" : here().name, on: playNext }), [
         tile(shell, { id: "book", art: mark("book", 34), name: "Book", sub: metCount(seam.save) > 0 ? `${metCount(seam.save)} of ${PICTURES.length}` : null, on: () => seam.whenLoaded(() => showBook("small")) }),
         tile(shell, { id: "strangers", art: mark("stranger", 34), name: "Strangers", on: () => seam.whenLoaded(showStrangers) }),
         tile(shell, { id: "looks", art: mark("pad", 34), name: "Pads", on: () => seam.whenLoaded(showLooks) }),
@@ -699,11 +807,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     leave()
     seam.dropOffer()
     round = seam.round(id)
-    pond = pondAt(seam.save.rounds).id
+    pond = here().id
     beds = round.cells.map((_, i) => ({ squash: new Squash(380, 0.32), grow: 1, sink: 0, turn: (i * 2.399) % 6.28 }))
     tool = "pad"
     stroke = newStroke()
-    hint = nudge = null
+    hint = nudge = pebbling = null
+    searched = false
+    told = 0
+    pointed = reach = null
+    sounded = -1
     glows.clear()
     bits.clear()
     hands.letGo()
@@ -711,11 +823,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     still = busy = act = 0
     reveal = -1
     look()
-    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: pondAt(seam.save.rounds).name }), hudLeft), hudFlies), strip)
+    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: here().name }), hudLeft), hudFlies), strip)
     sound.to("play")
     shell.canvas.setAttribute("aria-label", `A pond of ${round.n} by ${round.n}. Arrows move, Space plants, X puts a pebble, H is a hint.`)
     // A second tap meant for Play would plant something.
     shell.play("play", { settle: true })
+    layTools(round)
     refreshHud()
     resize()
   })
@@ -728,15 +841,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function refreshHud(): void {
     if (!round) return
     showTime()
-    if (lit !== round.glow || hudFlies.children.length === 0) hudFlies.replaceChildren(flies(round.glow, 34))
+    if (lit !== round.glow) hudFlies.replaceChildren(flies(round.glow, 34, lit > round.glow))
     lit = round.glow
-    // The first two ponds are planted and nothing else: no tools to choose from yet.
-    if (round.n === 3) {
+    // The buttons stay, so the focus does: only what they say changes.
+    for (const [t, button] of [["pad", tools?.pad], ["pebble", tools?.pebble]] as const) {
+      button?.classList.toggle("on", tool === t)
+      button?.setAttribute("aria-pressed", String(tool === t))
+    }
+    tools?.pebble.classList.toggle("beckon", tool !== "pebble" && !seam.seen(PEBBLED) && seam.save.rounds > 2)
+    tools?.hint.classList.toggle("on", told > 0)
+    tools?.hint.setAttribute("aria-label", ["Hint: where to look", "Show me the square", "Do it for me"][told] as string)
+  }
+  let tools: Readonly<Record<Tool | "hint", HTMLButtonElement>> | null = null
+  /** The first two ponds are planted and nothing else: no tools to choose from yet. */
+  function layTools(r: Round): void {
+    lit = 0
+    if (r.n === 3) {
+      tools = null
       strip.replaceChildren()
       return
     }
-    const pick = (t: Tool, label: string) => shell.button(`tool ${t}${tool === t ? " on" : ""}${t === "pebble" && !seam.seen(PEBBLED) && seam.save.rounds > 2 ? " beckon" : ""}`, { label, attrs: { "aria-pressed": String(tool === t) }, on: () => choose(t) }, mark(t, 36))
-    strip.replaceChildren(pick("pad", "Plant pads"), pick("pebble", "Pebble: not here"), shell.button(`tool hint${hint ? " on" : ""}`, { label: hint ? "Do it for me" : "Hint", quiet: true, on: askHint }, mark("hint", 36)))
+    const pick = (t: Tool, label: string) => shell.button(`tool ${t}`, { label, on: () => choose(t) }, mark(t, 36))
+    tools = { pad: pick("pad", "Plant pads"), pebble: pick("pebble", "Pebble: not here"), hint: shell.button("tool hint", { quiet: true, on: askHint }, mark("hint", 36)) }
+    strip.replaceChildren(tools.pad, tools.pebble, tools.hint)
   }
   function choose(t: Tool): void {
     tool = t
@@ -752,12 +879,15 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     round = null
     table = null
     beds = []
-    lesson = hint = nudge = null
+    lesson = hint = nudge = pebbling = null
+    told = 0
+    pointed = reach = null
     reveal = -1
   }
   function openMenu(): void {
     if (!round || round.done || arcade.over) return
     hands.letGo()
+    reach = null
     lifted()
     shell.openSheet(
       menuSheet(
@@ -769,12 +899,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
   }
 
-  /** A child who is tired of this one meets a stranger no larger; this one waits. */
+  /** A child who is tired of this one meets a stranger no larger; this one waits, and Play leaves it alone until it is chosen again. */
   function another(): void {
     if (!round) return
-    const { wilds } = seam.save
-    const stranger = wildId(wilds + 1, round.n > 8 ? 8 : 5)
-    start(stranger === round.picture.id ? wildId(wilds + 2, 5) : stranger)
+    const { n } = round
+    seam.putAside(round)
+    seam.endRound(0)
+    round = null
+    start(strangerId(seam.save, n > 8 ? 8 : 5))
   }
 
   let last: { readonly won: Won; readonly picture: Picture; readonly line: string; readonly news: readonly string[] } | null = null
@@ -783,7 +915,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const done = round
     if (!done || arcade.over || reveal >= 0) return
     reveal = 0
-    hint = lesson = nudge = null
+    hint = lesson = nudge = pebbling = null
+    told = 0
+    pointed = reach = null
     hands.letGo()
     if (done.picture.id === (FIRST[FIRST.length - 1] as Picture).id) seam.see(TAUGHT)
     seam.win(
@@ -958,9 +1092,35 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (a.kind === "press") waits.hurry("finish", 0.1, REVEAL - 1)
       return
     }
-    if (a.kind === "press" && hands.carrying === null) lifted()
+    if (a.kind === "press" && !reach) {
+      finger = a.by === "touch"
+      sounded = -1
+      lifted()
+      // A finger on a number counts with it: its line lights, and nothing is planted.
+      const line = numberAt(table.grid, a.x, a.y)
+      if (line) {
+        pointed = { line, left: 2.5 }
+        still = 0
+        sound.step(line.at)
+        return
+      }
+    }
+    if (reach && round && (a.kind === "move" || a.kind === "release")) {
+      const over = cellAt(table.grid, a.x, a.y, 1e4)
+      const [dc, dr] = [(over % round.n) - (reach.from % round.n), Math.floor(over / round.n) - Math.floor(reach.from / round.n)]
+      const to = reach.from + (Math.abs(dc) >= Math.abs(dr) ? dc : dr * round.n)
+      if (to !== reach.to) sound.step(to)
+      reach.to = to
+    }
     hands.hand(a)
-    if (a.kind === "release" || a.kind === "cancel") lifted()
+    if (a.kind !== "release" && a.kind !== "cancel") return
+    if (reach && round && a.kind === "release") {
+      const cells = reached(round)
+      reach = null
+      for (const cell of cells) touch(cell, tool)
+    }
+    reach = null
+    lifted()
   })
   shell.keys({
     playing: () => shell.name === "play",
@@ -1018,13 +1178,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     relayout: resize,
     touch: (): readonly Touchable[] | null => (shell.name === "play" && table ? gridTouch(table.grid, "a square") : null),
     start,
-    state: () => ({ cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    state: () => ({ told, shows: pebbling?.cell ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
     win: () => {
       while (round && !round.done) {
         const next = round.hint()
         if (!next) break
         stroke = newStroke()
         touch(next.cell, next.kind === "still" ? "pebble" : "pad")
+        lifted()
       }
     },
   }

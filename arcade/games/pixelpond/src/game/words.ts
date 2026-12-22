@@ -3,7 +3,7 @@
 
 import type { Round } from "../core/round.ts"
 
-/** Nothing sank, and nothing was asked. */
+/** Nothing sank, nothing was asked, and no pad was there at the start (`Round.alone`). */
 export const CLEAN = [
   "You read every number right.",
   "Not one pad sank.",
@@ -45,4 +45,4 @@ export const FOUND = [
   "Hello down there!",
 ] as const
 
-export const said = (r: Pick<Round, "slips" | "leans" | "glow">): readonly string[] => (r.slips + r.leans === 0 ? CLEAN : r.glow === 3 ? LIT : FOUND)
+export const said = (r: Pick<Round, "alone" | "glow">): readonly string[] => (r.alone ? CLEAN : r.glow === 3 ? LIT : FOUND)

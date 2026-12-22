@@ -3,7 +3,7 @@
 import { choice, defineSave, flags, kept, keys, readInt, readObject, type SaveOf, table, tally } from "../../../parts/save/index.ts"
 import { LARGE, MIDDLE, PICTURES, SMALL, FIRST } from "./core/pictures.ts"
 import type { Kept } from "./core/round.ts"
-import { type WildSize, wildId } from "./core/wild.ts"
+import { WILD_SIZES, type WildSize, wildId } from "./core/wild.ts"
 
 /** The lesson has been played through. */
 export const TAUGHT = 1
@@ -46,7 +46,8 @@ export const SAVE = defineSave({
         const id = o?.["id"]
         const cells = o?.["cells"]
         if (typeof id !== "string" || !/^[a-z0-9]{1,16}$/.test(id) || typeof cells !== "string" || !/^[0-3]{9,100}$/.test(cells)) return null
-        return { id, cells, slips: readInt(o?.["slips"], 999), leans: readInt(o?.["leans"], 999) }
+        const n = (key: string) => readInt(o?.[key], 9999)
+        return { id, cells, slips: n("slips"), guessed: n("guessed"), strokes: n("strokes"), looks: n("looks"), leans: n("leans"), given: n("given"), aside: Math.min(1, n("aside")) }
       },
     }),
   },
@@ -66,16 +67,25 @@ export const TOUR: readonly (string | WildSize)[] = (() => {
   return drawn.flatMap((id, i) => (i > 3 && i % 4 === 0 ? [id, i < 14 ? 5 : i < 26 ? 8 : 10] : [id]))
 })()
 
-/** The next on the tour: a creature not met, or a stranger; and strangers for ever after. */
+const isAside = (s: SaveData, id: string): boolean => s.open.some((k) => k.id === id && k.aside > 0)
+/** A stranger not met, and not one put aside. */
+export function strangerId(s: SaveData, n: WildSize): string {
+  let seed = s.wilds + 1
+  while (WILD_SIZES.some((size) => isAside(s, wildId(seed, size)))) seed += 1
+  return wildId(seed, n)
+}
+/** The next on the tour: a creature not met and not put aside, or a stranger; and strangers for ever after. */
 export function nextId(s: SaveData): string {
   let strangers = 0
   for (const stop of TOUR) {
     if (typeof stop === "string") {
-      if ((s.met[stop] ?? 0) === 0) return stop
-    } else if (s.wilds <= strangers++) return wildId(s.wilds + 1, stop)
+      if ((s.met[stop] ?? 0) === 0 && !isAside(s, stop)) return stop
+    } else if (s.wilds <= strangers++) return strangerId(s, stop)
   }
-  return wildId(s.wilds + 1, s.wilds % 3 === 0 ? 8 : 10)
+  return strangerId(s, s.wilds % 3 === 0 ? 8 : 10)
 }
-/** What Play does now: the pond last put down, or the next. */
-export const playId = (s: SaveData): string => s.open[0]?.id ?? nextId(s)
+/** What Play does now: the pond last put down, unless it was put aside, or the next. */
+export const playId = (s: SaveData): string => s.open.find((k) => k.aside === 0)?.id ?? nextId(s)
 export const metCount = (s: SaveData): number => Object.values(s.met).filter((n) => n > 0).length
+/** Creatures met, drawn or not, each once: what ponds and pads open by. Meeting one again is not a new friend. */
+export const friendCount = (s: SaveData): number => metCount(s) + s.wilds

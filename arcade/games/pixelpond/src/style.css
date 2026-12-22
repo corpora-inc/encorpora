@@ -196,6 +196,18 @@ button:active:not(:disabled) {
 .fly.lit:nth-child(3) {
   animation-delay: -1.7s;
 }
+/* One goes to sleep: it drops, turns over, and stays grey. */
+.fly.dozed {
+  animation: doze 900ms ease-in;
+}
+@keyframes doze {
+  0% {
+    transform: translateY(-16px) rotate(-30deg) scale(1.5);
+  }
+  45% {
+    transform: translateY(-12px) rotate(24deg) scale(1.5);
+  }
+}
 @keyframes hover {
   50% {
     transform: translateY(-3px);

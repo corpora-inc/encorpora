@@ -15,5 +15,7 @@ test("thirty visits: the careful keep more fireflies than the careless, and both
     return (glows[0] + glows[1] * 2 + glows[2] * 3) / (glows[0] + glows[1] + glows[2])
   }
   const [mindless, careless, middling, careful] = [await mean(CHILDREN.mindless), await mean(CHILDREN.careless), await mean(CHILDREN.middling), await mean(CHILDREN.careful)]
+  const swiper = await mean(CHILDREN.swiper)
+  assert.ok(swiper + 0.5 < careless, `swiping: ${swiper.toFixed(2)}`)
   assert.ok(mindless + 0.4 < careless && careless < middling && middling <= careful, [mindless, careless, middling, careful].join())
 })

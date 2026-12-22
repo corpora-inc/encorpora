@@ -1,9 +1,10 @@
-// What the game sounds like: one score, Counted Water (../music.ts). This file
-// says to it what the hand did.
+// What the game sounds like: one score, Counted Water
+// (arcade/parts/music/scores/pixelpond.ts). This file says to it what the
+// hand did.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
-import { SCORE } from "../music.ts"
+import { SCORE } from "../../../../parts/music/scores/pixelpond.ts"
 
 type State = "title" | "play" | "problem" | "shelf"
 
