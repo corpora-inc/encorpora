@@ -19,6 +19,7 @@ import { Hud } from "./hud.ts"
 import { Calls } from "./calls.ts"
 import { isWild, WILD_INDEX, wildLevel } from "../wild.ts"
 import { createControls } from "./input.ts"
+import { createPilot } from "./pilot.ts"
 import { type Finish, type Ghost, LevelRun, type Look3, type Stunt } from "./play.ts"
 import { emptyPose, type Rider } from "./scene.ts"
 import { type Earn, type FinishResult, type OfferAnswer, readPeer, RoomPacer, roomScope, Seam, type ShopItem } from "./seam.ts"
@@ -893,10 +894,25 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The loop ──────────────────────────────────────────────────────────────
 
+  // The game playing itself, when the check or an auditor asks: it presses what a child presses.
+  const pilot = arcade.settings.pilot ? createPilot() : null
+  let pilotWait = 0
+  const pilotPress = (dt: number) => {
+    if (screen === "play" || arcade.over) {
+      pilotWait = 0
+      return
+    }
+    pilotWait += dt
+    if (pilotWait < (screen === "results" ? 3.5 : 1.5)) return
+    pilotWait = 0
+    screenEl.querySelector<HTMLButtonElement>("button.primary, .close-x")?.click()
+  }
+
   arcade.loop((dt) => {
     const now = performance.now()
+    if (pilot) pilotPress(dt)
     if (screen === "play" && run) {
-      const input = menuOpen ? 0 : controls.bits()
+      const input = menuOpen ? 0 : pilot ? pilot.pedals(run.world) : controls.bits()
       if (!menuOpen) run.update(dt, input, now, frame)
       hud.update(now, run.seconds, run.level.data.stars, run.progress, run.ghostProgress)
       const save = seam.save

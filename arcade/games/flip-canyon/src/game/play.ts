@@ -177,6 +177,11 @@ export class LevelRun {
     return this.sim.status
   }
 
+  /** For the pilot, which looks and never changes it. */
+  get world(): Sim {
+    return this.sim
+  }
+
   /** Seconds on the run's clock. */
   get seconds(): number {
     return (this.sim.status === "finished" ? this.sim.finishTick : this.sim.tick) / TICK_HZ

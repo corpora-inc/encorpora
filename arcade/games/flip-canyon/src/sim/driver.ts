@@ -11,7 +11,7 @@ import type { Vehicle } from "./vehicles.ts"
 export type Drive = { readonly tape: Tape; readonly ticks: number; readonly crashes: number; readonly flips: number; readonly perfects: number }
 
 /** How long after the wheels leave the ground the driver leans (ticks): a child's reaction. */
-const REACTION = 16
+export const REACTION = 16
 const HOLDS = [36, 54, 72, 90, 108, 126, 150, 180, 220]
 
 export function seeded(seed: number): () => number {
@@ -40,6 +40,22 @@ function judge(from: Sim, lean: number, hold: number): number {
   return sim.chassis.x + sim.chassis.vx * 0.3 + (sim.boost / TICK_HZ) * 9 - (k / TICK_HZ) * 21
 }
 
+/** The lean that gets furthest from here, and how many ticks to hold it; `null` when none beats sailing straight. */
+export function pickLean(sim: Sim): { readonly lean: number; readonly hold: number } | null {
+  let best = judge(sim, 0, 0)
+  let pick: { lean: number; hold: number } | null = null
+  for (const lean of [BACK, GAS]) {
+    for (const hold of HOLDS) {
+      const score = judge(sim, lean, hold)
+      if (score > best) {
+        best = score
+        pick = { lean, hold }
+      }
+    }
+  }
+  return pick
+}
+
 /**
  * Drive a level. `error` is how far off the timing is, in seconds (0: exact);
  * `flips` false only holds gas; `skip` is how often a jump is let go by (0 to 1). `null` when a crash sends the run back to the start.
@@ -57,19 +73,9 @@ export function drive(track: Track, vehicle: Vehicle, options: { readonly flips:
       if (sim.wheelAir === 0) flying = false
       else if (!flying && sim.wheelAir === REACTION && sim.status === "running") {
         flying = true
-        hold = 0
-        const skipped = random() < (options.skip ?? 0)
-        let best = judge(sim, 0, 0)
-        for (const way of skipped ? [] : [BACK, GAS]) {
-          for (const h of HOLDS) {
-            const score = judge(sim, way, h)
-            if (score > best) {
-              best = score
-              lean = way
-              hold = h
-            }
-          }
-        }
+        const pick = random() < (options.skip ?? 0) ? null : pickLean(sim)
+        lean = pick?.lean ?? 0
+        hold = pick?.hold ?? 0
         if (hold > 0) hold = Math.max(1, Math.round(hold + (random() + random() - 1) * 1.5 * (options.error ?? 0) * TICK_HZ))
       }
       if (flying) {
