@@ -1094,6 +1094,20 @@ export class PlayView {
       q.strokeStyle = "#3b2420"
       q.stroke()
       drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS, by === 2)
+      if (by !== 2) return
+      // Over a home the friend found, the friend: no color or cloth to tell apart on a small door.
+      const r = Math.max(7, dw * 0.17)
+      q.translate(dw * 0.5 - r * 0.6, -dh * 0.5 + r * 0.8)
+      q.beginPath()
+      q.arc(0, 0, r, 0, Math.PI * 2)
+      q.fillStyle = THEIRS
+      q.fill()
+      q.lineWidth = Math.max(1.2, r * 0.16)
+      q.strokeStyle = "#fffaf0"
+      q.stroke()
+      q.translate(0, r * 0.06)
+      q.scale(r * 0.66, r * 0.66)
+      drawFolk(q, FOLK[this.stage.host] as Folk, "happy")
     })
     const b = d.bounce > 0 && !this.calm ? Math.sin((1 - d.bounce) * Math.PI) * 0.12 * d.bounce : 0
     const sway = this.calm ? 0 : Math.sin(this.time * 1.7 + card) * 0.006
