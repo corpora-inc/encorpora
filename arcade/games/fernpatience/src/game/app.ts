@@ -205,7 +205,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const l = view.layout
     const cx = l.burr.x + l.burr.w / 2
     bubble.style.left = `${cx}px`
-    bubble.style.top = `${l.burr.y - 4}px`
+    bubble.style.top = `${l.burr.y - 4 - view.headroom}px`
     // Kept whole on the screen, its tail still over Burr.
     const half = bubble.offsetWidth / 2
     const i = insets()
@@ -216,7 +216,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   /** Whether the words would lie over cards or homes. */
   function roomToSpeak(): boolean {
     const l = view.layout
-    const top = l.burr.y - 44
+    const top = l.burr.y - 44 - view.headroom
     const s = game?.state
     if (!s) return false
     // The widest words there are, kept on the screen as `placeBubble` keeps them.

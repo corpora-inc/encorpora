@@ -766,21 +766,31 @@ export class TableView {
     this.sound.guest(who.id, who.flies)
   }
 
+  private get guestSize(): number {
+    return Math.max(30, this.layout.burr.h * 0.56)
+  }
+
+  /** How far a guest stands over Burr's spot: words go above it. */
+  get headroom(): number {
+    return this.guest ? this.guestSize * 0.62 : 0
+  }
+
   get hosting(): boolean {
     return this.guest !== null
   }
 
   private drawGuest(g: G, behind: boolean): void {
     const v = this.guest
-    if (!v || v.who.flies === behind) return
+    // One on foot climbs up from behind, then sits on top.
+    if (!v || behind !== (!v.who.flies && (v.t < COMES || v.t > STAYS))) return
     const b = this.layout.burr
     const tall = b.h * 0.94
-    const size = Math.max(22, tall * 0.42)
+    const size = this.guestSize
     const inn = Math.min(1, v.t / COMES)
     const out = Math.max(0, Math.min(1, (v.t - STAYS) / COMES))
     const k = Math.min(inn, 1 - out)
     const e = k * k * (3 - 2 * k)
-    const seat = { x: b.x + b.w / 2 + tall * 0.12, y: b.y + b.h - tall * (0.76 + this.burr.lift) - Math.abs(Math.sin(v.hop * Math.PI)) * size * 0.5 }
+    const seat = { x: b.x + b.w / 2 + tall * 0.12, y: b.y + b.h - tall * ((v.who.flies ? 0.76 : 0.8) + this.burr.lift) - Math.abs(Math.sin(v.hop * Math.PI)) * size * 0.5 }
     g.save()
     if (this.calm) {
       g.globalAlpha = k
