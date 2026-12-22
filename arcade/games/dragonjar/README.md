@@ -78,7 +78,10 @@ A trick that would do nothing stays in its place and its button shakes its
 head. The first dragon hatched comes along by itself; a tap on a dragon's page
 in the Book visits it, and there the child chooses who comes. Every run of 20
 drops or more together makes it grow: a Hatchling, a Fledgling after 4, Grown
-after 9, Crowned after 20. Growing changes how it looks, never its trick. No
+after 9, Crowned after 20. Growing changes how it looks, never its trick. At home it
+flaps and blinks, and answers a tap in one of four ways, with a voice that
+deepens as it grows. A chain of six brings every dragon hatched so far flying
+past behind the jar. No
 dragon comes to today's jar, and a run with the nest's egg starts with no trick:
 the egg waits for a rainbow. The title shows a dragon at home in its jar.
 
@@ -166,6 +169,14 @@ given, it gives a power for the next run. The run's card names what is new.
 
 - **Pilot**: `settings.pilot` has a player who taps here and there play jars
   filled nearly to the line, about half a minute each, read each card and go again.
+
+## Manners
+
+A creature just made takes the news in one of thirteen ways (a laugh, a wink, a
+bow, dizzy eyes), all of them before any comes again. At rest, each kind has two
+habits of its own: a Drip giggles, a Bean naps, a Fuzzle sneezes, a Wyrmling
+puffs itself up (`src/game/manners.ts`). A twin overhead, a fall or the danger
+line matters more, and shows instead. With reduced motion they keep still.
 
 ## What it says
 
