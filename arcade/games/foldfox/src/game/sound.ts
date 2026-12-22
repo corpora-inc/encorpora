@@ -64,7 +64,7 @@ export class Sound {
     comp.threshold.value = -16
     comp.ratio.value = 4
     const master = ctx.createGain()
-    master.gain.value = 0.75
+    master.gain.value = 0.95
     master.connect(comp).connect(ctx.destination)
     this.master = master
     const music = ctx.createGain()

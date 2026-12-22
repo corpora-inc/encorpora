@@ -18,7 +18,8 @@ import { gainText, h } from "./dom.ts"
 import { createControls } from "./input.ts"
 import { type Look as SceneLook, Renderer } from "./render.ts"
 import { type OfferAnswer, type RunResult, Seam } from "./seam.ts"
-import { Sound, type ScoreState } from "./sound.ts"
+import { Settle } from "./settle.ts"
+import { type ScoreState, Sound } from "./sound.ts"
 import { createWords } from "./words.ts"
 
 type Screen = "title" | "play" | "revive" | "moment" | "countdown" | "results" | "wardrobe" | "missions" | "end"
@@ -32,12 +33,6 @@ const SHELF_NAMES: readonly (readonly [Shelf, string])[] = [
 
 /** Seconds the crumple plays before what comes next. */
 const CRUMPLE = 0.95
-/** A new card takes no press for this long, milliseconds: those are still the run's. Pressing on goes on being the run's, up to a limit. */
-const SETTLE = 550
-const SETTLE_MORE = 420
-/** The second half of a double tap never presses what comes up under it. */
-const SETTLE_TAP = 230
-const SETTLE_MOST = 2600
 /** A moment that says what a problem meant: this long, or a tap. */
 const MOMENT = 1.25
 
@@ -201,23 +196,13 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
-  // Presses left over from the run never press a card. For a moment after one
-  // comes up nothing on it can be pressed; pressing on keeps it so a little longer.
-  let settleFrom = 0
-  let settleUntil = 0
+  const settle = new Settle()
+  /** The press under way is meant for the screen it is on. */
   let ownPress = true
-  let fromRun = false
-  const settling = (now: number) => now < settleUntil
-  const stillRunning = (now: number) => {
-    if (!fromRun) return
-    settleUntil = Math.min(settleFrom + SETTLE_MOST, Math.max(settleUntil, now + SETTLE_MORE))
-  }
   window.addEventListener(
     "pointerdown",
     () => {
-      const now = performance.now()
-      ownPress = !settling(now)
-      if (!ownPress) stillRunning(now)
+      ownPress = settle.press(performance.now())
     },
     true,
   )
@@ -235,9 +220,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     "keydown",
     (event) => {
       if (event.key !== " " && event.key !== "Enter") return
-      const now = performance.now()
-      if (!settling(now) && !(event.repeat && screen !== "play")) return
-      if (settling(now)) stillRunning(now)
+      if (settle.press(performance.now()) && !(event.repeat && screen !== "play")) return
       event.preventDefault()
       event.stopImmediatePropagation()
     },
@@ -245,12 +228,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   )
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
-    if (next !== screen && next !== "play") {
-      const now = performance.now()
-      fromRun = screen === "play"
-      settleFrom = now
-      settleUntil = now + (fromRun ? SETTLE : SETTLE_TAP)
-    }
+    if (next !== screen && next !== "play") settle.begin(performance.now(), screen === "play")
     screen = next
     portraits = fresh
     fresh = []
@@ -563,7 +541,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
 
   // The title's scene is a Run button too.
   canvas.addEventListener("pointerdown", (event) => {
-    if (screen !== "title" || arcade.over) return
+    if (screen !== "title" || arcade.over || !ownPress) return
     if (event.pointerType === "mouse" && event.button !== 0) return
     startRun()
   })
