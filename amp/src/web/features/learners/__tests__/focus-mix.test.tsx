@@ -43,7 +43,7 @@ test("one line: what is counted, the four reasons each with its count, no skill 
   expect(line.textContent).not.toContain("Skill");
   // One control, named in full for a screen reader, opening the skills.
   expect(line.getAttribute("aria-label")).toBe(
-    "Pip’s last 20 problems: Catching up 7, Reviewing 11, Checking earlier skills 2, New ground 0. See the skills",
+    "Pip’s last 20 problems: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0. See the skills",
   );
   fireEvent.click(line);
   expect(open).toHaveBeenCalledTimes(1);
@@ -81,7 +81,7 @@ test("the line is the same shape for every mix; chosen practice joins what is co
     "Last 20 problems · 3 chosen",
   );
   expect(screen.getByRole("button").getAttribute("aria-label")).toContain(
-    "New ground 0, Chosen practice 3. See the skills",
+    "last 20 problems, 3 chosen: Catching up 7, Reviewing 11, Checking earlier 2, New ground 0",
   );
 });
 

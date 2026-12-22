@@ -21,7 +21,13 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
 - `src/core/deals.json` (the seeds) ships. `src/core/proofs.json` does not: it
   holds a winning line for each of the 910 deals, and `npm test` replays every
   one, card by card, under the game's own rules.
-- **Wild** deals are any shuffle at all, and the game says so.
+- In two suits next to no plain shuffle is one the simple child wins (one in
+  130,000 tried), so Tangle's gentle deals come from a loose shuffle: packets of
+  up to four that follow in one suit stay together (`loose` in `rules.ts`).
+- **Wild** deals are any shuffle at all, and the game says that some have no way
+  home.
+- A deal left for a new one, or started again, is kept: undo on the new one's
+  first cards brings it back, and its cards are counted once.
 
 | Patience | Traditional name | Gentle | Kind | The simple child wins (gentle, kind) |
 |---|---|---|---|---|
@@ -30,7 +36,7 @@ limit, hints are free, and a deal that stops keeps the cards it brought home.
 | Cobweb | Spiderette, one suit | 40 | 80 | 65%, 15% |
 | Windfall | Yukon | 40 | 80 | 47%, 8% |
 | Burrows | FreeCell | 40 | 80 | 43%, 2% |
-| Tangle | Spiderette, two suits | 20 | 80 | 14%, 0% |
+| Tangle | Spiderette, two suits | 20 | 80 | 65%, 0% |
 
 **Today's deal** is chosen by the date alone, always from the proven lists. The
 day of the week says which patience.
@@ -50,8 +56,14 @@ going and a fast player never waits.
   anywhere along a column is enough, and the place under the card always beats
   the speed of the hand; a flick over nothing reaches what it is thrown at.
   Anywhere else it glides back.
-- The second tap of a habit double tap on one spot is ignored, so it never
-  moves the card that was underneath.
+- Two taps on one spot within 420 ms are one move: nobody has seen the card
+  underneath yet. A press that becomes a drag always counts.
+- Undo, the draw key or a second finger's button lets go of a card in hand
+  before it changes the table.
+- The first card laid on one of the other family lights both, each in the warmth
+  of its suit, and Burr says it once: warm and cool take turns. The paw picks
+  such a move for a child who waits. The right rank on the wrong family gets a
+  word too.
 - **Keys**: arrows walk the piles (up and down also choose how many cards),
   Space sends to the best place, Enter lifts and then arrows choose among the
   legal places, D turns the stock, H hints, Z undoes, F finishes, Escape is the
@@ -132,6 +144,7 @@ thing sooner (`skus`, priced by the host).
 
     npm test                rules, 910 proofs, solver, layout, save, careers, seam
     node tools/hand.ts      whole deals dragged by finger and mouse, exact and careless
+    node tools/steady.ts    nothing flashes or replays; undo, double taps, the menu
     npm run accept          the arcade check's 12 rules, then tools/layout.ts
     node tools/layout.ts --wide
 
