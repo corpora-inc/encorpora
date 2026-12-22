@@ -306,6 +306,10 @@ test(
         "INSERT INTO amp_parent_followup_outbox(id,user_id,stage) VALUES($1,$2,'welcome')",
         [randomUUID(), rowan.slice(4)],
       );
+      // An account made with an email and a password has no name yet.
+      await db.query("UPDATE amp_auth_users SET name='' WHERE id=$1", [
+        rowan.slice(4),
+      ]);
       const { token, proof } = fragment(link);
       const joined = await ok(
         post("/api/v1/school/invites/accept", rowan, {
