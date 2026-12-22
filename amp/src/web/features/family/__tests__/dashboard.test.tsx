@@ -106,6 +106,32 @@ test("the family's week: every child's minutes each day, and the week's figures"
   expect(days[2]!.getAttribute("aria-label")).toBe("Today: no practice");
 });
 
+test("a level's caption says what it rests on, never where it started", () => {
+  // A child kept from a visit started from the grades chosen there, not from
+  // their birth year.
+  const level = { answered: 8, level: 6, low: 5, high: 7 };
+  render(
+    <RouterProvider
+      router={createRouter({
+        routeTree: createRootRoute({
+          component: () => (
+            <ChildDashboard
+              child={child(TODAY)}
+              board={
+                { ...board("pip", [], 0), level } as unknown as DashboardChild
+              }
+            />
+          ),
+        }),
+        history: createMemoryHistory(),
+      })}
+    />,
+  );
+  return screen.findByText("Levels from 8 answers.").then(() => {
+    expect(document.body.textContent).not.toMatch(/birth year/);
+  });
+});
+
 test("one day of practice is a fact, not a one-bar chart", () => {
   render(
     <FamilyWeekSummary
