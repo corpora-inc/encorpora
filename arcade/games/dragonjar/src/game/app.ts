@@ -45,7 +45,7 @@ const SEEN_POWER = 2
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_MS = 1300
 /** The jar in play is put away safe this often, so closing the game loses nothing. */
-const KEEP_MS = 3000
+const KEEP_MS = 5000
 /** Things on a shelf of the wardrobe at once. */
 const SHELF_PAGE = 6
 /** How long the jar sits full before its card comes up. */

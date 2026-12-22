@@ -488,7 +488,7 @@ test("wearing something not had is refused", async () => {
 
 // ─── What the screen says is won stays won ───────────────────────────────────
 
-const lastStore = (of: (m: string) => { input: unknown }[]) => (of("save.store").at(-1)?.input as { data: SaveData }).data
+const lastStore = (of: (m: string) => { input: unknown }[]) => (of("save.store").at(-1) as { input: { data: SaveData } }).input.data
 
 function inPlay(score = 0): Omit<Kept, "turn"> {
   const game = new Game({ jar: jarById("pantry"), seed: 5 })
