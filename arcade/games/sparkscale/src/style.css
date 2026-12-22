@@ -2237,3 +2237,21 @@ button:disabled {
     height: 30px;
   }
 }
+/* On a narrow purse the rush sits on the lower line, beside the rate, clear of a long number. */
+.purse {
+  position: relative;
+}
+@container (max-width: 290px) {
+  .rush {
+    position: absolute;
+    right: 14px;
+    bottom: 4px;
+    padding: 0 6px;
+    border-radius: 8px;
+    font-size: 11px;
+    line-height: 14px;
+  }
+  .rush-bar {
+    display: none;
+  }
+}
