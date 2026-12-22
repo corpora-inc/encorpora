@@ -305,7 +305,7 @@ export const texas38Templates: readonly TemplateMetadata[] = [
     "Surface area of cylinders and triangular prisms",
     "surface-area",
     "6–8",
-    0.95,
+    0.6,
     "number",
     false,
     "Find the lateral or total surface area of a cylinder in terms of $\\pi$, a missing height from a surface area, or the surface area of a right triangular prism.",

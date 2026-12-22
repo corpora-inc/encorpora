@@ -15,7 +15,7 @@ export const conversionChainTemplate: TemplateMetadata = {
   title: "Convert through several units, then answer the story",
   skillId: "unit-conversion",
   gradeBand: "6–8",
-  difficultyOffset: 0.95,
+  difficultyOffset: 0.5,
   description:
     "Convert a decimal or mixed-number amount through a chain of customary or metric units, using stated or remembered equivalents, and count whole pieces cut from the converted length.",
 };

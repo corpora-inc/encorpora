@@ -10,7 +10,7 @@ export const tableFitsTemplate: TemplateMetadata = {
   title: "Which table fits the survey?",
   skillId: "categorical-data",
   gradeBand: "3–5",
-  difficultyOffset: 1,
+  difficultyOffset: 0.2,
   description:
     "Choose the table of counts that fits a survey's total and number of choices, or the two-way table that fits two row totals and a column total.",
 };

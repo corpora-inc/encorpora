@@ -115,7 +115,7 @@ export const regentsShownWorkTemplates: readonly TemplateMetadata[] = [
     "exponential-time-steps",
     "Show the work: the time an exponential model takes to reach a target",
     "exponential-models",
-    1,
+    0.65,
     "Divide the target by the starting amount, take the natural logarithm of the ratio and of the growth factor, and divide to find the time to the nearest hundredth.",
   ),
 ].map((t) =>
