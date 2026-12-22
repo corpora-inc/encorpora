@@ -1,0 +1,1019 @@
+// Pixelpond: the screens, and the parts wired together.
+//
+// Title (Play, Book, Strangers, Pads) → a pond → who was in it → the next.
+
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { ease, Particles, Squash } from "../../../../parts/fx/index.ts"
+import { centerOf, cellRect, type GridAct, GridHands, gridMarks, gridTouch, sayCell } from "../../../../parts/grid/index.ts"
+import { listen } from "../../../../parts/input/index.ts"
+import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
+import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
+import { Fresh } from "../../../../parts/rng/index.ts"
+import { type Granted, take, wireHost } from "../../../../parts/seam/index.ts"
+import { cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { clueOf, type Line, linesOf } from "../core/logic.ts"
+import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL } from "../core/pictures.ts"
+import { type PondId, pondAt, PONDS } from "../core/ponds.ts"
+import { EMPTY, type Hint, LILY, PEBBLE, type Round, STILL } from "../core/round.ts"
+import { WILD_SIZES, wildId } from "../core/wild.ts"
+import { metCount, PEBBLED, playId, TAUGHT } from "../save.ts"
+import { WARDROBE } from "../wardrobe.ts"
+import { drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, type PadId, PALETTE } from "./art.ts"
+import { type Gift, Seam, type Won } from "./seam.ts"
+import { Sound } from "./sound.ts"
+import { clueAt, layTable, type Table } from "./table.ts"
+import { said } from "./words.ts"
+
+type Screen = "home" | "book" | "strangers" | "looks" | "play" | "result" | "moment" | "end"
+type Tool = "pad" | "pebble"
+/** What one square is doing. */
+type Bed = { readonly squash: Squash; /** 0 to 1 as a pad opens. */ grow: number; /** 1 to 0 as a pad goes under. */ sink: number; readonly turn: number }
+/** One touch, from press to lift: a run is planted along one line, and a slip ends it. */
+type Stroke = { first: number; axis: Line["axis"] | null; does: Tool | "lift" | null; ended: boolean; changed: boolean }
+const newStroke = (): Stroke => ({ first: -1, axis: null, does: null, ended: false, changed: false })
+
+const INK = "#eef3ea"
+/** From the last pad to the card. */
+const REVEAL = 2.6
+
+export function startGame(arcade: Arcade, root: HTMLElement): void {
+  const waits = new Waits()
+  const sound = new Sound(arcade)
+  const seam = new Seam(arcade)
+  const shell = new Shell<Screen>(arcade, root, { label: "A pond at night", first: "home", pages: ["book", "strangers", "looks"], waits, sounds: { press: () => sound.press(), step: () => sound.step() } })
+  const context = shell.canvas.getContext("2d", { alpha: false })
+  if (!context) throw new Error("pixelpond needs a 2D canvas")
+  const g = context
+
+  const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
+  const calm = () => arcade.settings.reducedMotion
+  const mark = (name: Mark, size = 24, color = INK) => icon(size, (c, s) => drawMark(c, name, s, color))
+  const flies = (n: number, size: number) => h("span", { class: "flies", label: `${n} of 3 fireflies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => icon(size, (c, s) => {
+    c.translate(s / 2, s / 2)
+    drawFirefly(c, s * 0.42, i < n ? 1 : 0, 0.6)
+  }, `icon fly${i < n ? " lit" : ""}`)))
+  const creatureArt = (p: Picture, size: number, cls = "icon creature") => icon(size, (c, s) => {
+    c.translate(s / 2, s / 2)
+    drawCreature(c, p, s * 0.92, 0, { bend: 0 })
+  }, cls)
+  const close = () => closeButton(shell, mark("close", 20), showHome)
+  const lines = new Fresh(6)
+  const marks = gridMarks({ ink: "#ffffff", edge: "#10202e" })
+
+  // ─── The board ─────────────────────────────────────────────────────────────
+
+  let round: Round | null = null
+  let table: Table | null = null
+  let beds: Bed[] = []
+  let tool: Tool = "pad"
+  let stroke = newStroke()
+  let hint: Hint | null = null
+  /** What the hand shows in the first two ponds, and a line lit for a child who has long done nothing in the next few. */
+  let lesson: Hint | null = null
+  let nudge: Hint | null = null
+  let still = 0
+  let busy = 0
+  let time = 0
+  /** Seconds since the last pad, or -1. */
+  let reveal = -1
+  let pond: PondId = "reed"
+  let frame = { w: 1, h: 1 }
+  let stage: Rect = { x: 0, y: 0, w: 1, h: 1 }
+  /** Lines just finished: their light fades. */
+  const glows = new Map<string, number>()
+  const keyOf = (l: Line) => `${l.axis}${l.at}`
+
+  const bits = new Particles(
+    {
+      bubble: {
+        colors: ["#dff6ff"],
+        gravity: -70,
+        drag: { x: 2, y: 0.8 },
+        draw: (c, b, t) => {
+          c.beginPath()
+          c.arc(0, 0, b.r * (0.6 + t * 0.6), 0, Math.PI * 2)
+          c.strokeStyle = b.color
+          c.lineWidth = 1.6
+          c.stroke()
+        },
+      },
+      drop: {
+        colors: ["#bfeaf0", "#e9fbf4"],
+        gravity: 420,
+        drag: { x: 0.6, y: 0 },
+        draw: (c, b) => {
+          c.beginPath()
+          c.arc(0, 0, b.r, 0, Math.PI * 2)
+          c.fillStyle = b.color
+          c.fill()
+        },
+      },
+      spark: {
+        colors: ["#ffe27c", "#fff3bd"],
+        gravity: -16,
+        drag: { x: 1.4, y: 1.4 },
+        draw: (c, b, t) => {
+          c.beginPath()
+          c.arc(0, 0, b.r * (1 - t * 0.5), 0, Math.PI * 2)
+          c.fillStyle = b.color
+          c.fill()
+        },
+      },
+    },
+    160,
+  )
+
+  const live = () => round !== null && !round.done && shell.name === "play" && !shell.sheetOpen
+  const hands = new GridHands({
+    grid: () => (table as Table).grid,
+    live,
+    // Every square may be tried. What the water does then is the game's to say.
+    allowed: () => true,
+    on: "stroke",
+    tell: (act: GridAct) => {
+      if (act.kind === "act") touch(act.cell, tool)
+      else if (act.kind === "look") {
+        sound.step(act.cell)
+        describe(act.cell)
+      }
+    },
+  })
+  function describe(cell: number): void {
+    if (!round || !table) return
+    const words = { [EMPTY]: "", [LILY]: "a pad", [PEBBLE]: "a pebble", [STILL]: "open water" }
+    const clue = (l: Line) => clueOf((round as Round).clues, l).join(" ") || "0"
+    const [row, col] = [Math.floor(cell / round.n), cell % round.n]
+    shell.canvas.setAttribute("aria-label", `${sayCell(table.grid, cell, words[round.cells[cell] ?? EMPTY])}. Row ${clue({ axis: "row", at: row })}. Column ${clue({ axis: "col", at: col })}.`)
+  }
+  const panOf = (cell: number) => (round ? ((cell % round.n) / (round.n - 1) - 0.5) * 0.7 : 0)
+  /** Pads side by side through this square: along the stroke, or the longer way. */
+  function runAt(cell: number, axis: Line["axis"] | null): number {
+    const r = round as Round
+    const along = (way: Line["axis"]) => {
+      const step = way === "row" ? 1 : r.n
+      const k = way === "row" ? cell % r.n : Math.floor(cell / r.n)
+      let n = 1
+      for (let i = 1; i <= k && r.cells[cell - i * step] === LILY; i++) n += 1
+      for (let i = 1; i < r.n - k && r.cells[cell + i * step] === LILY; i++) n += 1
+      return n
+    }
+    return axis ? along(axis) : Math.max(along("row"), along("col"))
+  }
+  const splash = (cell: number, kind: "bubble" | "drop" | "spark", n: number) => {
+    if (!table) return
+    const { x, y } = centerOf(table.grid, cell)
+    const s = table.grid.cw
+    for (let i = bits.many(n, Math.ceil(n / 4)); i > 0; i--) bits.add(kind, x + (Math.random() - 0.5) * s * 0.5, y + (Math.random() - 0.5) * s * 0.3, (Math.random() - 0.5) * s * 3, (kind === "drop" ? -1.6 - Math.random() * 1.6 : -Math.random()) * s, 0.45 + Math.random() * 0.4, s * (0.03 + Math.random() * 0.04))
+  }
+
+  function touch(cell: number, how: Tool): void {
+    const r = round
+    if (!r || !live() || stroke.ended) return
+    const first = stroke.first < 0
+    if (first) stroke.first = cell
+    else {
+      // A run lies along one line: a finger that strays from it plants nothing beside it.
+      const row = Math.floor(cell / r.n) === Math.floor(stroke.first / r.n)
+      const col = cell % r.n === stroke.first % r.n
+      stroke.axis ??= row ? "row" : col ? "col" : null
+      if (stroke.axis === null || (stroke.axis === "row" ? !row : !col)) return
+    }
+    still = 0
+    nudge = null
+    const was = r.cells[cell]
+    stroke.does ??= was === PEBBLE ? "lift" : how
+    const bed = beds[cell] as Bed
+    if (stroke.does === "pad") {
+      const out = r.plant(cell)
+      if (out.kind === "pad") planted(cell, out.lines)
+      else if (out.kind === "slip") {
+        stroke.ended = stroke.changed = true
+        bed.sink = 1
+        sound.slip(panOf(cell))
+        splash(cell, "bubble", 7)
+        refreshHud()
+      } else if (first) nothing(cell)
+    } else if ((stroke.does === "lift") === (was === PEBBLE)) {
+      const out = r.pebble(cell)
+      if (out.kind === "none") {
+        if (first) nothing(cell)
+        return
+      }
+      stroke.changed = true
+      seam.see(PEBBLED)
+      bed.squash.hit(0.3)
+      if (out.kind === "pebble") sound.pebble(panOf(cell))
+      else sound.lift(panOf(cell))
+      refreshHud()
+    }
+    if (hint?.found.every((i) => r.cells[i] !== EMPTY)) hint = null
+    look()
+    describe(cell)
+  }
+  function nothing(cell: number): void {
+    beds[cell]?.squash.hit(0.12)
+    sound.none()
+  }
+  function planted(cell: number, done: readonly { readonly line: Line; readonly stilled: readonly number[] }[]): void {
+    const bed = beds[cell] as Bed
+    stroke.changed = true
+    bed.grow = 0
+    bed.squash.hit(0.42)
+    busy = Math.min(1, busy + 0.16)
+    sound.pad(runAt(cell, stroke.axis), panOf(cell))
+    splash(cell, "drop", 6)
+    for (const d of done) {
+      glows.set(keyOf(d.line), 1)
+      sound.line(d.line.at)
+      splash(cell, "spark", 4)
+    }
+    if (round?.done) finish()
+  }
+  /** The finger is up: what it did is kept. */
+  function lifted(): void {
+    if (stroke.changed && round) seam.keep(round)
+    stroke = newStroke()
+  }
+
+  /** What the first ponds show, worked out again after everything that changes. */
+  function look(): void {
+    lesson = round && !round.done && round.n === 3 && !seam.seen(TAUGHT) ? round.hint() : null
+  }
+  function askHint(): void {
+    const r = round
+    if (!r || !live()) return
+    still = 0
+    nudge = null
+    stroke = newStroke()
+    if (hint) {
+      const asked = hint
+      hint = null
+      const out = r.take(asked)
+      if (out.kind === "pad") planted(asked.cell, out.lines)
+      else {
+        beds[asked.cell]?.squash.hit(0.3)
+        sound.lift(panOf(asked.cell))
+      }
+      stroke.changed = true
+      lifted()
+    } else {
+      hint = r.hint()
+      sound.hint()
+    }
+    refreshHud()
+  }
+
+  // ─── Drawing ───────────────────────────────────────────────────────────────
+
+  const colors = () => PALETTE[pond]
+  const rounded = (x: number, y: number, w: number, hh: number, r: number) => {
+    g.beginPath()
+    g.roundRect(x, y, w, hh, r)
+  }
+
+  function drawBoard(): void {
+    if (!round || !table) return
+    const r = round
+    const { grid, font } = table
+    const { box, cw } = grid
+    const p = colors()
+    const fade = reveal < 0 ? 1 : Math.max(0, 1 - Math.max(0, reveal - 0.35) / 0.5)
+    const shown = lesson ?? hint ?? nudge
+    g.globalAlpha = fade
+    // The line to look at: a band under its squares and its number.
+    if (shown?.line && reveal < 0) {
+      const { axis, at } = shown.line
+      const out = font * 0.4 + table[axis === "row" ? "across" : "down"] * Math.max(1, clueOf(r.clues, shown.line).length)
+      g.fillStyle = p.light
+      g.globalAlpha = 0.2 + (calm() ? 0.06 : 0.06 * Math.sin(time * 4))
+      if (axis === "row") rounded(box.x - out, box.y + at * cw + 1, box.w + out + 3, cw - 2, cw * 0.24)
+      else rounded(box.x + at * cw + 1, box.y - out, cw - 2, box.h + out + 3, cw * 0.24)
+      g.fill()
+      g.globalAlpha = fade
+    }
+    const wearing = seam.rack.wearing("pad") as PadId
+    beds.forEach((bed, i) => {
+      const c = cellRect(grid, i, Math.max(1, cw * 0.035))
+      const { x, y } = centerOf(grid, i)
+      g.fillStyle = p.bed
+      rounded(c.x, c.y, c.w, c.h, cw * 0.2)
+      g.fill()
+      const was = r.cells[i]
+      g.save()
+      g.translate(x, y)
+      if (was === LILY && reveal < 0.75) {
+        const size = calm() ? 1 : ease.over(bed.grow, 1.4)
+        g.scale(bed.squash.x * size, bed.squash.y * size)
+        if (reveal >= 0) g.globalAlpha = fade * Math.max(0, 1 - reveal / 0.75)
+        const bob = calm() ? 0 : Math.sin(time * 1.3 + i * 1.7) * 0.05
+        drawPad(g, wearing, cw * 0.43, bed.turn + bob)
+      } else if (was === PEBBLE) {
+        g.scale(bed.squash.x, bed.squash.y)
+        if (shown?.kind === "lift" && shown.cell === i && !calm()) g.rotate(Math.sin(time * 9) * 0.16)
+        drawPebble(g, cw * 0.56)
+      } else if (was === STILL) {
+        g.globalAlpha = fade * 0.5 * (1 - bed.sink)
+        drawStill(g, cw * 0.42, p.ink)
+        g.globalAlpha = fade
+        if (bed.sink > 0) {
+          g.globalAlpha = fade * Math.min(1, bed.sink * 1.6)
+          g.translate(0, (1 - bed.sink) * cw * 0.16)
+          g.rotate(Math.sin((1 - bed.sink) * 12) * 0.35)
+          g.scale(0.35 + bed.sink * 0.65, 0.35 + bed.sink * 0.65)
+          drawPad(g, wearing, cw * 0.43, bed.turn)
+        }
+      }
+      g.restore()
+    })
+    g.globalAlpha = fade
+    // Every five squares (four of eight) a wider gap to count from.
+    if (r.n > 5) {
+      const every = r.n === 8 ? 4 : 5
+      g.fillStyle = p.light
+      g.globalAlpha = fade * 0.6
+      const w = Math.max(2, cw * 0.06)
+      for (let k = every; k < r.n; k += every) {
+        g.fillRect(box.x + k * cw - w / 2, box.y, w, box.h)
+        g.fillRect(box.x, box.y + k * cw - w / 2, box.w, w)
+      }
+      g.globalAlpha = fade
+    }
+    drawClues(r, table, shown, fade)
+    if (shown && reveal < 0) drawShown(r, shown)
+    if (reveal < 0 && hands.shown) {
+      if (hands.chosen !== null) {
+        marks.chosen(g, grid, hands.chosen, calm() ? 0 : time)
+        drawLoupe(hands.chosen)
+      } else marks.cursor(g, grid, hands.cursor)
+    }
+    g.globalAlpha = 1
+  }
+
+  function drawClues(r: Round, t: Table, shown: Hint | null, fade: number): void {
+    const p = colors()
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    for (const line of linesOf(r.n)) {
+      const clue = clueOf(r.clues, line)
+      const done = r.lineDone(line)
+      const lit = shown?.line?.axis === line.axis && shown.line.at === line.at
+      const glow = glows.get(keyOf(line)) ?? 0
+      const pop = calm() ? 1 : 1 + glow * 0.35 + (lit ? 0.12 + 0.05 * Math.sin(time * 4) : 0)
+      g.font = `800 ${t.font * pop}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
+      const numbers = clue.length > 0 ? clue : [0]
+      numbers.forEach((n, k) => {
+        const { x, y } = clueAt(t, line, k, numbers.length)
+        g.globalAlpha = fade * (done ? 0.42 + glow * 0.58 : 1)
+        g.fillStyle = lit || glow > 0 ? p.light : p.ink
+        g.fillText(String(n), x, y + t.font * 0.04)
+      })
+      if (!done || clue.length === 0) continue
+      // Finished is a stroke through it as well as a paler number.
+      const a = clueAt(t, line, 0, numbers.length)
+      const b = clueAt(t, line, numbers.length - 1, numbers.length)
+      g.globalAlpha = fade * 0.75
+      g.strokeStyle = p.light
+      g.lineWidth = Math.max(1.6, t.font * 0.1)
+      g.lineCap = "round"
+      g.beginPath()
+      if (line.axis === "row") {
+        g.moveTo(a.x - t.font * 0.36, a.y)
+        g.lineTo(b.x + t.font * 0.36, b.y)
+      } else {
+        g.moveTo(a.x, a.y - t.font * 0.44)
+        g.lineTo(b.x, b.y + t.font * 0.44)
+      }
+      g.stroke()
+    }
+    g.globalAlpha = fade
+  }
+
+  /** What a hint proves, counted out: 1, 2, 3, as many as the number says. In a first pond a hand goes along them. */
+  function drawShown(r: Round, shown: Hint): void {
+    if (!table || shown.kind === "lift") return
+    const { grid, font } = table
+    const cw = grid.cw
+    const cells = shown === lesson ? shown.found : hint ? [shown.cell] : []
+    const per = 0.38
+    const long = cells.length * per + 1.1
+    const t = calm() ? long : time % long
+    cells.forEach((cell, k) => {
+      const up = Math.max(0, Math.min(1, (t - k * per) / 0.2))
+      if (up === 0) return
+      const { x, y } = centerOf(grid, cell)
+      g.save()
+      g.translate(x, y)
+      g.scale(up, up)
+      if (shown.kind === "still") {
+        drawStill(g, cw * 0.6, colors().light)
+        g.restore()
+        return
+      }
+      g.globalAlpha = 0.5
+      drawPad(g, seam.rack.wearing("pad") as PadId, cw * 0.4, 0.4)
+      g.restore()
+      if (cells.length < 2) return
+      // The pads already in the run are counted too.
+      const before = shown.line ? r.cells.filter((c, i) => c === LILY && i < cell && (shown.line?.axis === "row" ? Math.floor(i / r.n) === shown.line.at : i % r.n === shown.line?.at)).length : 0
+      g.fillStyle = "#12222e"
+      g.font = `800 ${Math.max(font, cw * 0.4)}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
+      g.fillText(String(before + k + 1), x, y)
+    })
+    if (shown !== lesson || cells.length === 0) return
+    const at = Math.max(0, Math.min(cells.length - 1, calm() ? 0 : t / per - 0.4))
+    const from = centerOf(grid, cells[Math.floor(at)] as number)
+    const to = centerOf(grid, cells[Math.ceil(at)] as number)
+    const k = at % 1
+    g.save()
+    g.translate(from.x + (to.x - from.x) * k + cw * 0.08, from.y + (to.y - from.y) * k + cw * 0.12)
+    drawHand(g, Math.max(54, cw * 0.72), t > long - 0.4 && !calm() ? 0 : 1)
+    g.restore()
+  }
+
+  /** On a phone's larger boards a square is smaller than a finger: the chosen one is shown again, large, clear of the hand. */
+  function drawLoupe(cell: number): void {
+    if (!round || !table) return
+    const { grid } = table
+    const r = round
+    const s = 26
+    const wide = s * 3 + 8
+    const c = centerOf(grid, cell)
+    const x = Math.max(4 + wide / 2, Math.min(frame.w - 4 - wide / 2, c.x))
+    const y = c.y - grid.cw * 0.7 - wide / 2 > stage.y - 40 ? c.y - grid.cw * 0.9 - wide / 2 : c.y + grid.cw * 1.4 + wide / 2
+    g.save()
+    g.fillStyle = "#10202e"
+    rounded(x - wide / 2, y - wide / 2, wide, wide, 16)
+    g.fill()
+    g.lineWidth = 2.5
+    g.strokeStyle = colors().light
+    g.stroke()
+    for (let dy = -1; dy <= 1; dy++)
+      for (let dx = -1; dx <= 1; dx++) {
+        const [col, row] = [(cell % r.n) + dx, Math.floor(cell / r.n) + dy]
+        if (col < 0 || row < 0 || col >= r.n || row >= r.n) continue
+        const was = r.cells[row * r.n + col]
+        g.save()
+        g.translate(x + dx * s, y + dy * s)
+        g.fillStyle = colors().bed
+        rounded(-s / 2 + 1, -s / 2 + 1, s - 2, s - 2, 6)
+        g.fill()
+        if (was === LILY) drawPad(g, seam.rack.wearing("pad") as PadId, s * 0.42, 0.4)
+        else if (was === PEBBLE) drawPebble(g, s * 0.56)
+        else if (was === STILL) drawStill(g, s * 0.4, colors().ink)
+        if (dx === 0 && dy === 0) {
+          g.strokeStyle = "#ffffff"
+          g.lineWidth = 2.5
+          rounded(-s / 2 + 1, -s / 2 + 1, s - 2, s - 2, 6)
+          g.stroke()
+        }
+        g.restore()
+      }
+    g.restore()
+  }
+
+  /** The pads go, and what they were hiding opens its eyes and swims away. */
+  function drawReveal(): void {
+    if (!round || !table || reveal < 0) return
+    const { box } = table.grid
+    const t = reveal
+    const away = calm() ? 0 : ease.in(Math.max(0, Math.min(1, (t - 1.35) / 1.15)))
+    const come = Math.min(1, t / 0.7)
+    g.save()
+    g.globalAlpha = come * (calm() ? 1 : 1 - Math.max(0, away - 0.8) * 5)
+    // Off it goes, the way it looks.
+    const way = facing(round.picture)
+    g.translate(box.x + box.w / 2 + away * way * (way > 0 ? frame.w - box.x : box.x + box.w), box.y + box.h / 2 - Math.sin(away * 3) * box.h * 0.16)
+    if (!calm()) g.scale(1 + Math.sin(come * Math.PI) * 0.07 - away * 0.3, 1 + Math.sin(come * Math.PI) * 0.07 - away * 0.3)
+    drawCreature(g, round.picture, box.w, time, { bend: calm() ? 0 : Math.max(0, Math.min(1, (t - 0.9) * 2)), shut: t < 0.8 || (t > 1.05 && t < 1.17) })
+    g.restore()
+  }
+
+  /** Behind the title and the cards: friends already met go by, and a stranger's eyes. */
+  type Swimmer = { readonly picture: Picture; readonly y: number; readonly speed: number; readonly size: number; readonly from: number }
+  let swimmers: Swimmer[] = []
+  function gather(): void {
+    const met = PICTURES.filter((p) => (seam.save.met[p.id] ?? 0) > 0)
+    const off = seam.save.rounds * 3
+    const some = met.length <= 4 ? met : Array.from({ length: 4 }, (_, i) => met[(off + i * 5) % met.length] as Picture).filter((p, i, all) => all.indexOf(p) === i)
+    swimmers = some.map((picture, i) => ({ picture, y: 0.24 + ((i * 0.377 + 0.1) % 0.62), speed: 13 + ((i * 7) % 11), size: 58 + picture.rows.length * 5, from: i * 0.31 }))
+  }
+  function drawFriends(): void {
+    const t = calm() ? 6 : time
+    const { w, h: hh } = frame
+    for (const s of swimmers) {
+      const span = w + s.size * 2
+      const x = ((s.from * span + t * s.speed) % span) - s.size
+      g.save()
+      g.translate(x, s.y * hh + Math.sin(t * 0.6 + s.from * 9) * 10)
+      g.scale(facing(s.picture), 1)
+      drawCreature(g, s.picture, s.size, t * 0.7, { bend: calm() ? 0 : 0.8, shut: (t + s.from * 7) % 4.3 < 0.13 })
+      g.restore()
+    }
+    for (let i = 0; i < Math.min(8, seam.save.koi); i++) {
+      const a = t * (0.16 + i * 0.013) + i * 2.4
+      g.save()
+      g.translate(w * (0.5 + 0.42 * Math.cos(a)), hh * (0.5 + 0.36 * Math.sin(a * 1.3)))
+      g.rotate(Math.atan2(Math.cos(a * 1.3) * hh * 0.47, -Math.sin(a) * w * 0.42))
+      g.scale(-1, 1)
+      g.translate(-15, -15)
+      drawMark(g, "koi", 30, INK)
+      g.restore()
+    }
+  }
+  /** The title's own picture: five pads that bob, and two eyes between them that watch. */
+  function drawTitle(): void {
+    const { x, y, w, h: hh } = stage
+    const s = Math.min(w / 4.6, hh / 3, 104)
+    const t = calm() ? 1 : time
+    const [cx, cy] = [x + w / 2, y + hh / 2]
+    const wearing = seam.rack.wearing("pad") as PadId
+    for (const [i, [dx, dy]] of ([[-1.5, 0.35], [-0.72, -0.85], [0.8, -0.75], [1.55, 0.3], [0.05, 0.98]] as const).entries()) {
+      const next = calm() ? 0 : Math.max(0, Math.sin(t * 1.4 - i * 1.25)) ** 8
+      g.save()
+      g.translate(cx + dx * s, cy + dy * s + Math.sin(t * 1.1 + i * 2) * 4)
+      g.scale(1 + next * 0.12, 1 - next * 0.1)
+      drawPad(g, wearing, s * 0.46, i * 1.3 + Math.sin(t * 0.5 + i) * 0.12)
+      g.restore()
+    }
+    // Someone, up to the eyes in it.
+    const open = t % 3.7 >= 0.14
+    const peep = Math.sin(t * 0.5) * s * 0.1
+    const sink = calm() ? 0 : Math.max(0, Math.sin(t * 0.37)) ** 6 * s * 0.12
+    g.save()
+    g.translate(cx + peep, cy + s * 0.2)
+    g.fillStyle = "#5bbf8a"
+    g.beginPath()
+    g.ellipse(0, 0, s * 0.56, s * 0.36 - sink, 0, Math.PI, Math.PI * 2)
+    g.closePath()
+    g.fill()
+    for (const side of [-1, 1]) {
+      const [ex, ey] = [side * s * 0.27, -s * 0.31 + sink]
+      g.fillStyle = "#5bbf8a"
+      g.beginPath()
+      g.arc(ex, ey, s * 0.21, 0, Math.PI * 2)
+      g.fill()
+      if (open) {
+        g.fillStyle = "#f7fbff"
+        g.beginPath()
+        g.arc(ex, ey, s * 0.155, 0, Math.PI * 2)
+        g.fill()
+        g.fillStyle = "#13202e"
+        g.beginPath()
+        g.arc(ex + Math.sin(t * 0.5 + 0.6) * s * 0.05, ey + s * 0.02, s * 0.08, 0, Math.PI * 2)
+        g.fill()
+      } else {
+        g.strokeStyle = "#13202e"
+        g.lineWidth = s * 0.045
+        g.lineCap = "round"
+        g.beginPath()
+        g.arc(ex, ey - s * 0.03, s * 0.12, 0.3, Math.PI - 0.3)
+        g.stroke()
+      }
+    }
+    g.strokeStyle = colors().moon
+    g.lineCap = "round"
+    for (const [wide, k] of [[0.74, 0.7], [0.98, 0.35]] as const) {
+      g.globalAlpha = k
+      g.lineWidth = s * 0.035
+      g.beginPath()
+      g.ellipse(0, s * 0.01, s * wide, s * wide * 0.17, 0, 0.12, Math.PI - 0.12)
+      g.stroke()
+    }
+    g.restore()
+  }
+
+  function draw(): void {
+    const scale = governor.scale(window.devicePixelRatio)
+    g.setTransform(scale, 0, 0, scale, 0, 0)
+    drawPond(g, frame.w, frame.h, colors(), calm() ? 2 : time)
+    // Fireflies keep to the edges, and behind the board.
+    for (let i = 0; i < 6; i++) {
+      const t = calm() ? i : time * 0.22 + i * 1.9
+      const x = i % 2 ? 0.965 + 0.025 * Math.sin(t * 2.1) : 0.035 + 0.025 * Math.sin(t * 2.3)
+      g.save()
+      g.translate(x * frame.w, (0.5 + 0.43 * Math.sin(t)) * frame.h)
+      drawFirefly(g, 5, 0.55 + 0.45 * Math.sin(t * 5 + i), Math.sin(time * 40))
+      g.restore()
+    }
+    if (shell.name === "play") {
+      drawBoard()
+      drawReveal()
+    } else {
+      drawFriends()
+      if (shell.name === "home") drawTitle()
+    }
+    bits.draw(g)
+  }
+
+  // ─── Size, quality, the loop ───────────────────────────────────────────────
+
+  const resize = () => {
+    const { w, h: hh, inset } = shell.size(governor.scale(window.devicePixelRatio))
+    frame = { w, h: hh }
+    const rooms = (shell.name === "home" ? titleRooms : playRooms)(w, hh, inset)
+    stage = rooms.area
+    if (round && stage.w > 60 && stage.h > 60) table = layTable(round.clues, stage)
+    shell.place(rooms)
+    fitWordmark(shell.el)
+    draw()
+  }
+  const governor = new Governor({ first: "effects", least: { pixels: 0.5, effects: 0.25 }, pixelsReturn: false, onPixels: resize, onEffects: (share) => {
+    bits.budget = share
+  } })
+  /** The game playing itself, for the checks (kit README, `settings.pilot`): it follows the hint, and now and then guesses. */
+  const { pilot } = arcade.settings
+  let act = 0
+
+  runLoop(arcade, {
+    waits,
+    governor,
+    held: () => shell.sheetOpen && shell.name === "play",
+    covered: () => shell.covered,
+    always: (dt) => {
+      time += dt
+    },
+    update: (dt) => {
+      still += dt
+      if (still > 11 && !nudge && !hint && seam.save.rounds < 8 && live()) nudge = round?.hint() ?? null
+      busy = Math.max(0, busy - dt * 0.12)
+      if (reveal >= 0) reveal += dt
+      for (const bed of beds) {
+        bed.squash.update(dt, calm())
+        bed.grow = Math.min(1, bed.grow + dt * 5)
+        bed.sink = calm() ? 0 : Math.max(0, bed.sink - dt * 1.5)
+      }
+      for (const [key, v] of glows) if (v - dt * 1.2 <= 0) glows.delete(key)
+      else glows.set(key, v - dt * 1.2)
+      bits.calm = calm()
+      bits.update(dt)
+      if (!round || shell.name !== "play") return
+      sound.feel(round.share, busy)
+      if (!pilot || !live()) return
+      act += dt
+      if (act < 0.55) return
+      act = 0
+      const next = round.hint()
+      if (!next) return
+      stroke = newStroke()
+      if (next.kind === "still") touch(next.cell, "pebble")
+      else touch(next.cell, "pad")
+      lifted()
+    },
+    draw,
+  })
+
+  // ─── Screens ───────────────────────────────────────────────────────────────
+
+  function showHome(): void {
+    waits.cancel()
+    leave()
+    pond = pondAt(seam.save.rounds).id
+    gather()
+    sound.to("title")
+    const kept = seam.save.open.length > 0
+    shell.show(
+      "home",
+      wordmark("Pixelpond"),
+      homeFoot(playButton(shell, { art: mark("play", 30, "#10202e"), text: "Play", sub: kept ? "Go on" : pondAt(seam.save.rounds).name, on: playNext }), [
+        tile(shell, { id: "book", art: mark("book", 34), name: "Book", sub: metCount(seam.save) > 0 ? `${metCount(seam.save)} of ${PICTURES.length}` : null, on: () => seam.whenLoaded(() => showBook("small")) }),
+        tile(shell, { id: "strangers", art: mark("stranger", 34), name: "Strangers", on: () => seam.whenLoaded(showStrangers) }),
+        tile(shell, { id: "looks", art: mark("pad", 34), name: "Pads", on: () => seam.whenLoaded(showLooks) }),
+      ]),
+    )
+    resize()
+    if (pilot) waits.after(1.5, playNext, "pilot")
+  }
+
+  const hudLeft = h("div", { class: "hud-left" })
+  const hudFlies = h("div", { class: "hud-flies" })
+  const strip = h("div", { class: "strip" })
+  /** From the title, before the save has come: the pond is chosen once it has. */
+  const playNext = () => seam.whenLoaded(() => start(playId(seam.save)))
+  const start = (id: string) => seam.startRound(() => {
+    waits.cancel()
+    leave()
+    seam.dropOffer()
+    round = seam.round(id)
+    pond = pondAt(seam.save.rounds).id
+    beds = round.cells.map((_, i) => ({ squash: new Squash(380, 0.32), grow: 1, sink: 0, turn: (i * 2.399) % 6.28 }))
+    tool = "pad"
+    stroke = newStroke()
+    hint = nudge = null
+    glows.clear()
+    bits.clear()
+    hands.letGo()
+    hands.cursor = 0
+    still = busy = act = 0
+    reveal = -1
+    look()
+    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: pondAt(seam.save.rounds).name }), hudLeft), hudFlies), strip)
+    sound.to("play")
+    shell.canvas.setAttribute("aria-label", `A pond of ${round.n} by ${round.n}. Arrows move, Space plants, X puts a pebble, H is a hint.`)
+    // A second tap meant for Play would plant something.
+    shell.play("play", { settle: true })
+    refreshHud()
+    resize()
+  })
+  let lit = 0
+  function refreshHud(): void {
+    if (!round) return
+    // The host's bar shows the time; a host that does not, gets it here.
+    hudLeft.textContent = arcade.settings.hostClock || arcade.clock.remaining === null ? "" : clockText(arcade.clock.remaining)
+    if (lit !== round.glow || hudFlies.children.length === 0) hudFlies.replaceChildren(flies(round.glow, 34))
+    lit = round.glow
+    // The first two ponds are planted and nothing else: no tools to choose from yet.
+    if (round.n === 3) {
+      strip.replaceChildren()
+      return
+    }
+    const pick = (t: Tool, label: string) => shell.button(`tool ${t}${tool === t ? " on" : ""}${t === "pebble" && !seam.seen(PEBBLED) && seam.save.rounds > 2 ? " beckon" : ""}`, { label, attrs: { "aria-pressed": String(tool === t) }, on: () => choose(t) }, mark(t, 36))
+    strip.replaceChildren(pick("pad", "Plant pads"), pick("pebble", "Pebble: not here"), shell.button(`tool hint${hint ? " on" : ""}`, { label: hint ? "Do it for me" : "Hint", quiet: true, on: askHint }, mark("hint", 36)))
+  }
+  function choose(t: Tool): void {
+    tool = t
+    refreshHud()
+    shell.canvas.focus({ preventScroll: true })
+  }
+  /** The pond is left: what was done in it is kept, and its round is over. */
+  function leave(): void {
+    if (round && !round.done) {
+      seam.keep(round)
+      seam.endRound(0)
+    }
+    round = null
+    table = null
+    beds = []
+    lesson = hint = nudge = null
+    reveal = -1
+  }
+  function openMenu(): void {
+    if (!round || round.done || arcade.over) return
+    hands.letGo()
+    lifted()
+    shell.openSheet(
+      menuSheet(
+        "Pixelpond",
+        shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
+        shell.button("secondary", { on: showHome }, mark("home", 22), h("span", { text: "Home" })),
+      ),
+    )
+  }
+
+  let last: { readonly won: Won; readonly picture: Picture; readonly line: string; readonly news: readonly string[] } | null = null
+  /** The picture is whole and the pond says so: it is kept now, and the card comes when the creature has gone by. */
+  function finish(): void {
+    const done = round
+    if (!done || arcade.over || reveal >= 0) return
+    reveal = 0
+    hint = lesson = nudge = null
+    hands.letGo()
+    if (done.picture.id === (FIRST[FIRST.length - 1] as Picture).id) seam.see(TAUGHT)
+    seam.win(
+      () => seam.finish(done),
+      (won) => {
+        const line = lines.from(said(done))
+        sound.win()
+        if (table) for (let i = 0; i < done.n; i++) splash(i * done.n + ((i * 3) % done.n), "spark", 3)
+        waits.after(REVEAL, () => {
+          last = { won, picture: done.picture, line, news: seam.tellNews(2) }
+          gather()
+          showCard(false)
+          if (pilot) waits.after(3, playNext, "pilot")
+        }, "finish")
+      },
+    )
+  }
+  const newsRow = (key: string): HTMLElement | null => {
+    const [kind, id] = key.split(":") as [string, string]
+    if (kind === "pond") {
+      const p = PONDS.find((x) => x.id === id)
+      return p ? h("div", { class: "news" }, icon(34, (c, s) => pondArt(c, s, p.id)), h("span", { text: p.name })) : null
+    }
+    const look = WARDROBE.find("pad", id)
+    return look ? h("div", { class: "news" }, padArt(id as PadId, 34, "icon"), h("span", { text: look.name })) : null
+  }
+  const pondArt = (c: CanvasRenderingContext2D, s: number, id: PondId) => {
+    const p = PALETTE[id]
+    c.fillStyle = p.near
+    c.beginPath()
+    c.arc(s / 2, s / 2, s * 0.46, 0, 7)
+    c.fill()
+    c.fillStyle = p.moon
+    c.beginPath()
+    c.arc(s * 0.38, s * 0.36, s * 0.13, 0, 7)
+    c.fill()
+    c.translate(s * 0.55, s * 0.66)
+    drawStill(c, s * 0.5, p.light)
+  }
+  function showCard(again: boolean): void {
+    if (!last) return
+    round = null
+    const { won, picture, line, news } = last
+    shell.show(
+      "result",
+      resultCard(
+        "met-card",
+        [creatureArt(picture, 132, "icon creature big"), cardTitle(picture.name), flies(won.glow, 40), cardSaid(line)],
+        [
+          news.length > 0 ? h("div", { class: "news-row" }, ...news.map(newsRow)) : null,
+          cardActions(
+            shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 26)),
+            shell.button("primary", { on: playNext }, mark("play", 22, "#10202e"), h("span", { text: "Next" })),
+          ),
+        ],
+        again,
+      ),
+    )
+    resize()
+    refreshOffer()
+    if (!again) for (let i = 0; i < won.glow; i++) waits.after(0.25 + i * 0.22, () => sound.tick(i), `fly${i}`)
+  }
+  const refreshOffer = () => syncOffer(shell.name === "result" ? shell.el.querySelector(".card-side") : null, seam.onOffer, () => shell.button("offer", { on: () => void openBasket() }, mark("basket", 28, "#10202e"), h("span", { text: "Open the basket" })))
+
+  function openBasket(): Promise<void> {
+    sound.to("problem")
+    return take(seam, () => seam.openBasket(), {
+      back: () => {
+        sound.to("play")
+        refreshOffer()
+      },
+      meant: showMoment,
+    })
+  }
+  function showMoment({ outcome, given, secondsAdded }: Granted<Gift | null>): void {
+    const good = outcome === "correct"
+    sound.to("play")
+    if (good) sound.gift()
+    else sound.soft()
+    const look = given?.look
+    const art = look ? padArt(look.id as PadId, 128, "icon") : mark(good ? "koi" : "basket", 112)
+    shell.moment("moment", (skip) => momentCard({ good, word: look ? look.name : good ? "A koi for your pond" : "The basket floats on", sub: good ? null : "It will come by again.", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.8, () => showCard(true))
+  }
+
+  // ─── Pages ─────────────────────────────────────────────────────────────────
+
+  const PAGES = { small: [...FIRST, ...SMALL], middle: MIDDLE, large: LARGE } as const
+  type Page = keyof typeof PAGES
+  let page: Page = "small"
+  function showBook(which: Page): void {
+    leave()
+    page = which
+    sound.to("shelf")
+    const { met } = seam.save
+    const cells = PAGES[which].map((p) => {
+      const best = met[p.id] ?? 0
+      return level(shell, { cls: "leafing", open: best > 0, chosen: false, label: best > 0 ? `${p.name}, ${best} of 3 fireflies. Play again` : "Not met yet", on: () => start(p.id) }, best > 0 ? creatureArt(p, 90) : icon(60, (c, s) => {
+        c.globalAlpha = 0.5
+        drawMark(c, "stranger", s, "#8fa2b8")
+      }, "icon ask"), best > 0 ? flies(best, 16) : null)
+    })
+    const n = { small: 5, middle: 8, large: 10 }
+    shell.show("book", topbar(tabs(shell, "sizes", (Object.keys(PAGES) as Page[]).map((id) => ({ id, label: `${n[id]} by ${n[id]}`, content: [sizeArt(n[id], 24), String(n[id])] })), which, showBook), close()), fill("", h("div", { class: `book n${cells.length}` }, ...cells)))
+  }
+  /** A size, drawn as a few of its squares. */
+  const sizeArt = (n: number, size: number) => icon(size, (c, s) => {
+    const k = n === 5 ? 2 : n === 8 ? 3 : 4
+    const w = s / k
+    for (let i = 0; i < k * k; i++) {
+      c.fillStyle = (i * 5) % 3 ? "#8ad66e" : "#3b6a78"
+      c.beginPath()
+      c.roundRect((i % k) * w + 1, Math.floor(i / k) * w + 1, w - 2, w - 2, w * 0.25)
+      c.fill()
+    }
+  })
+  /** Creatures nobody has drawn: a new one, whatever the size. */
+  function showStrangers(): void {
+    leave()
+    sound.to("shelf")
+    const { wilds } = seam.save
+    const next = WILD_SIZES.map((n) => {
+      const id = wildId(wilds + 1, n)
+      const begun = seam.save.open.some((k) => k.id === id)
+      return level(shell, { cls: "size", open: true, chosen: begun, label: `A stranger, ${n} by ${n}${begun ? ", begun" : ""}`, on: () => start(id) }, sizeArt(n, 64), h("strong", { text: `${n} × ${n}` }))
+    })
+    shell.show("strangers", topbar("Strangers", close()), fill("", h("div", { class: "sizes-grid" }, ...next)))
+  }
+
+  const padArt = (id: PadId, size: number, cls = "swatch-art") => icon(size, (c, s) => {
+    c.translate(s / 2, s / 2)
+    drawPad(c, id, s * 0.42, 0.35)
+  }, cls)
+  function showLooks(): void {
+    leave()
+    sound.to("shelf")
+    const wearing = seam.rack.wearing("pad")
+    const cells = seam.rack.shop("pad").map((e) => {
+      const { item } = e
+      const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
+      const byGlow = item.earn !== null && "glow" in item.earn
+      const goal = item.earn && !e.have ? { art: byGlow ? mark("hint", 20) : mark("creature", 20), have, need, what: byGlow ? "fireflies" : "ponds" } : null
+      return lookCard(shell, { name: item.name, art: padArt(item.id as PadId, 104), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "planted now", wear: "plant it" }, take: () => void takeLook(item.id, e.action) })
+    })
+    const purse = points(arcade.wallet.balance, format)
+    shell.show("looks", topbar("Pads", close()), purse ? h("div", { class: "wallet" }, purse) : null, fill("", h("div", { class: "look-grid" }, ...cells)))
+  }
+  async function takeLook(id: string, action: "wear" | "buy" | null): Promise<void> {
+    if (action === "wear") seam.rack.wear("pad", id)
+    else if (action === "buy") await seam.rack.buy("pad", id)
+    if (arcade.over || shell.name !== "looks") return
+    sound.pad(3, 0)
+    shell.again(showLooks, ".look.chosen")
+  }
+
+  function showEnd(): void {
+    const { visit } = seam
+    const rows = endRows([{ art: mark("creature", 28), text: "Friends found", n: visit.met }, { art: mark("hint", 28), text: "Fireflies", n: visit.glow }], format)
+    shell.show("end", resultCard("end-card", [cardTitle("Good night, pond"), ...rows], []))
+  }
+
+  // ─── Hands ─────────────────────────────────────────────────────────────────
+
+  listen(arcade, shell.canvas, (a) => {
+    if (shell.name === "home") {
+      if (a.kind === "press") playNext()
+      return
+    }
+    if (shell.name !== "play" || !table) return
+    if (reveal >= 0) {
+      if (a.kind === "press") waits.hurry("finish", 0.1, REVEAL - 1)
+      return
+    }
+    if (a.kind === "press" && hands.carrying === null) lifted()
+    hands.hand(a)
+    if (a.kind === "release" || a.kind === "cancel") lifted()
+  })
+  shell.keys({
+    playing: () => shell.name === "play",
+    play: (event) => {
+      if (reveal >= 0 || !table) return false
+      const key = event.key.toLowerCase()
+      if (key === "h") {
+        if (round && round.n > 3) askHint()
+        return true
+      }
+      lifted()
+      if (key === "x" || key === "p") {
+        if (hands.shown) touch(hands.cursor, "pebble")
+        else hands.key({ key: "Enter", repeat: false })
+        lifted()
+        return true
+      }
+      const used = hands.key(event)
+      lifted()
+      return used
+    },
+    back: () => {
+      if (shell.name === "play") openMenu()
+      else if (shell.covered) showHome()
+    },
+  })
+
+  // ─── The host ──────────────────────────────────────────────────────────────
+
+  wireHost(arcade, seam, {
+    settings: resize,
+    wallet: () => {
+      if (shell.name === "looks") showLooks()
+    },
+    save: () => {
+      if (shell.name === "home") showHome()
+      else if (shell.name === "looks") showLooks()
+      else if (shell.name === "book") showBook(page)
+      else if (shell.name === "strangers") showStrangers()
+    },
+    problems: refreshOffer,
+    timeUp: () => {
+      waits.cancel()
+      // A pond half planted is kept as it is, and waits.
+      leave()
+      showEnd()
+      draw()
+    },
+  })
+
+  /** For tools/layout.ts and the tests: what is drawn to be touched, and ways to far places. */
+  const test = {
+    relayout: resize,
+    touch: (): readonly Touchable[] | null => (shell.name === "play" && table ? gridTouch(table.grid, "a square") : null),
+    start,
+    state: () => ({ cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    win: () => {
+      while (round && !round.done) {
+        const next = round.hint()
+        if (!next) break
+        stroke = newStroke()
+        touch(next.cell, next.kind === "still" ? "pebble" : "pad")
+      }
+    },
+  }
+  Object.assign(globalThis, { arcadeTest: test })
+
+  showHome()
+  shell.onSize(resize)
+  void seam.load().then(
+    (changed) => {
+      if (changed && shell.name === "home") showHome()
+    },
+    (error: unknown) => console.error("[pixelpond] could not load the save", error),
+  )
+}
