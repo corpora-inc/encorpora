@@ -211,18 +211,17 @@ export function SignInScreen() {
   const errorProvider = arrival ? arrival.provider : params.get("provider");
   const [pending, setPending] = useState<Provider | null>(null);
   const [handoffReady, setHandoffReady] = useState(false);
-  const { email, setEmail } = useAuthDraft();
+  const { email, setEmail, leaving, leave } = useAuthDraft();
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [backup, setBackup] = useState(false);
   // A new email-and-password account's address, waiting for the code we
   // emailed to it: typed here, in this same browser, then signed in.
-  const [codeFor, setCodeFor] = useState<string | null>(null);
+  const [codeFor, setCodeFor] = useState(leaving?.codeFor ?? null);
   const [emailCode, setEmailCode] = useState("");
   const [working, setBusy] = useState(false);
   // Signed in and on the way: busy until the next screen takes its place.
-  const [leaving, setLeaving] = useState(false);
-  const busy = working || leaving;
+  const busy = working || !!leaving;
   // An account without a password, answered in place of the password form
   // (at the form's height, so nothing moves) with the methods that work.
   const [methodHint, setMethodHint] = useState<{
@@ -356,8 +355,7 @@ export function SignInScreen() {
         const session = await measureAuth("session", accessSession);
         if (!active) return;
         if (session) {
-          notifyAccountSessionChanged(session);
-          await continueAfterSignIn(session);
+          await enter(session);
           return;
         }
         trackAuth("auth_failure", {
@@ -441,12 +439,24 @@ export function SignInScreen() {
   const done = async () => {
     const session = await measureAuth("session", accessSession);
     if (!session) throw new Error("Sign-in didn’t finish. Please try again.");
-    notifyAccountSessionChanged(session);
-    await Promise.all([recordPendingIntent(), sendTermsShown(session)]);
-    // Signed in: why this tab signed up has been recorded.
-    keepSignUpIntent(null);
-    await continueAfterSignIn(session);
+    await enter(session, async () => {
+      await Promise.all([recordPendingIntent(), sendTermsShown(session)]);
+      // Signed in: why this tab signed up has been recorded.
+      keepSignUpIntent(null);
+    });
   };
+  /** Publishes the session, which starts the tree again, and goes on: this
+   * screen keeps its step and stays busy until the next takes its place. */
+  async function enter(session: AuthSession, first?: () => Promise<void>) {
+    leave({ codeFor });
+    try {
+      notifyAccountSessionChanged(session);
+      await first?.();
+      await continueAfterSignIn(session);
+    } finally {
+      leave(null);
+    }
+  }
   async function continueAfterSignIn(session: AuthSession) {
     // Nothing asked for: straight to the account's place (or its first
     // question), its final address, never through `/`.
@@ -464,13 +474,7 @@ export function SignInScreen() {
             return returnTo;
           })
       : returnTo;
-    setLeaving(true);
-    try {
-      await navigate({ href, replace: true });
-    } catch (failure) {
-      setLeaving(false);
-      throw failure;
-    }
+    await navigate({ href, replace: true });
   }
   async function run(
     work: () => Promise<void>,

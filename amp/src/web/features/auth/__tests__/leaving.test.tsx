@@ -12,12 +12,15 @@ import {
   createRoute,
   createRouter,
   RouterProvider,
+  type AnyRouter,
 } from "@tanstack/react-router";
+import { Fragment, useState } from "react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { keepSignUpIntent } from "../../../lib/program-choice";
 import { authConfigOptions, queryClient } from "../../../lib/query";
 import { VISIT_ANSWERS } from "../../../../learning/visit-start";
 import { holdVisit } from "../../try/visit-store";
+import { useAuthDraft } from "../draft";
 import { SignInScreen } from "../SignInScreen";
 
 /** No token: the email is confirmed with a code first. */
@@ -26,13 +29,27 @@ const session = { token: "t", accountId: "amp|new", name: "", email: "" };
 vi.mock("../../../auth", async (original) => ({
   ...(await original<object>()),
   accessSession: async () => session,
-  notifyAccountSessionChanged: () => {},
+  notifyAccountSessionChanged: () => tree.restart(),
 }));
+/** A session beginning starts the whole tree again (app/providers.tsx). */
+const tree = vi.hoisted(() => ({ restart: () => {} }));
+function Account({ router }: { router: AnyRouter }) {
+  const [identity, setIdentity] = useState(0);
+  tree.restart = () => setIdentity((version) => version + 1);
+  return (
+    <QueryClientProvider client={queryClient}>
+      <Fragment key={identity}>
+        <RouterProvider router={router} />
+      </Fragment>
+    </QueryClientProvider>
+  );
+}
 vi.mock("../../home/destination", () => ({
   homeDestination: async () => "/start/keep",
 }));
 vi.mock("../../../account-client", () => ({
   accountClient: {
+    $fetch: async () => ({ data: { token: "t" }, error: null }),
     signUp: {
       email: async () => ({
         data: { token: signUp.token, user: {} },
@@ -49,6 +66,7 @@ vi.mock("../sign-in-methods", async (original) => ({
 }));
 
 beforeEach(() => {
+  useAuthDraft.setState({ email: "", leaving: null });
   signUp.token = "t";
   localStorage.clear();
   vi.stubGlobal(
@@ -95,16 +113,7 @@ test("signed up, the screen keeps its face until the next screen is there", asyn
     history: createMemoryHistory({ initialEntries: ["/sign-up"] }),
     defaultPendingMs: 100_000,
   });
-  // In a browser the router's promise can end before the next screen is
-  // there, as here.
-  const go = router.navigate;
-  router.navigate = (async (to: Parameters<typeof go>[0]) =>
-    void go(to)) as typeof go;
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
+  render(<Account router={router} />);
   await screen.findByRole("heading", { name: "Try AMP free" });
   fireEvent.change(screen.getByLabelText("Email"), {
     target: { value: "new@example.test" },
@@ -153,14 +162,16 @@ test("after a visit, sign-up asks at once and the code step asks alone", async (
         path: "/sign-up",
         component: SignInScreen,
       }),
+      createRoute({
+        getParentRoute: () => root,
+        path: "/start/keep",
+        loader: () => new Promise<void>(() => {}),
+      }),
     ]),
     history: createMemoryHistory({ initialEntries: ["/sign-up"] }),
+    defaultPendingMs: 100_000,
   });
-  render(
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>,
-  );
+  render(<Account router={router} />);
   await screen.findByRole("heading", { name: "Keep your starting point" });
   const pitch = document.querySelector("[data-keep-signup]")!;
   // The result just said the list: what is left is the answers, that it is
@@ -179,6 +190,19 @@ test("after a visit, sign-up asks at once and the code step asks alone", async (
   await screen.findByRole("form", { name: "Confirm your email" });
   screen.getByRole("heading", { name: "Keep your starting point" });
   expect(document.querySelector("[data-keep-signup]")).toBeNull();
+  // Confirmed, the code step stays, busy, while the next screen loads.
+  fireEvent.change(screen.getByLabelText("Code"), {
+    target: { value: "123456" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+  await vi.waitFor(() =>
+    expect(router.state.location.pathname).toBe("/start/keep"),
+  );
+  await act(async () => {});
+  screen.getByRole("form", { name: "Confirm your email" });
+  expect(
+    screen.getByRole("button", { name: "Continue" }).getAttribute("aria-busy"),
+  ).toBe("true");
 });
 
 test("its own steps still follow the address", async () => {
