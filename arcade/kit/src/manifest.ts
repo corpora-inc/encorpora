@@ -95,7 +95,8 @@ export type GameManifest = {
   readonly pilot?: boolean
   /**
    * The game is held to the bar: the check's newer rules (`idle-life`,
-   * `monkey`, `sound`, `targets`, `soak`, `pilot`, `career`) fail it. Left
+   * `monkey`, `sound`, `targets`, `soak`, `reload`, `held`, `pilot`,
+   * `career`) fail it. Left
    * out: what they find is reported and fails nothing.
    */
   readonly bar?: boolean

@@ -5,7 +5,7 @@
 import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { basename, join, resolve } from "node:path"
 
-import type { Insets } from "../../kit/src/contract.ts"
+import type { Insets, Json } from "../../kit/src/contract.ts"
 import { budgetOf, type GameManifest } from "../../kit/src/manifest.ts"
 import { VIEWPORTS, type Viewport, viewportNamed } from "../../devhost/src/viewports.ts"
 import { type Finding, gzipBytes, isFile, kb, readManifest, safeArea, totalSize } from "./files.ts"
@@ -14,10 +14,11 @@ import { BASELINE_ROUNDS } from "./baseline.ts"
 import { clippingInFrame, drawLoadInFrame, frameTimesInFrame, workInFrame } from "./probe.ts"
 import { career } from "./career.ts"
 import { controlsInFrame } from "./controls.ts"
-import type { Hands } from "./hands.ts"
+import { type Hands, handsOn } from "./hands.ts"
 import { judgeMonkey, judgePilot, judgeSoak, judgeSound, judgeTargets, PLAY_LIMITS } from "./judge.ts"
 import { type Mode, type Played, type PlayOptions, play, rejoin } from "./play.ts"
 import { seeded } from "./random.ts"
+import { fieldsOf, lost } from "./reload.ts"
 import { buildAside, type Session, sleep, type Stand, startStand, until } from "./stand.ts"
 
 export const RULES = [
@@ -38,6 +39,8 @@ export const RULES = [
   "sound",
   "targets",
   "soak",
+  "reload",
+  "held",
   "pilot",
   "career",
 ] as const
@@ -47,7 +50,7 @@ export type Rule = (typeof RULES)[number]
  * The rules newer than most games. They fail a game that says `"bar": true` in
  * its game.json; for any other, what they find is reported and fails nothing.
  */
-export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "pilot", "career"])
+export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "reload", "held", "pilot", "career"])
 
 export const LIMITS = {
   /** From the page starting to load to the game's first drawn frame. */
@@ -701,7 +704,8 @@ export async function runCheck(options: {
 
     // ─── Random play: a monkey, its sound, its buttons and its memory ─────────
 
-    const byMonkey = (["monkey", "sound", "targets", "soak"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
+    const byMonkey = (["monkey", "sound", "targets", "soak", "reload"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
+    let kept: Json | null = null
     if (byMonkey.length > 0) {
       await part(byMonkey, async () => {
         say(`playing at random for ${playSeconds.monkey} s`)
@@ -710,6 +714,7 @@ export async function runCheck(options: {
           record: true,
           memoryAt: [PLAY_LIMITS.soakFromSeconds],
           atEnd: async (session, hands) => {
+            kept = (await session.page.evaluate(() => window.devhost.save()))?.data ?? null
             after = await roundAfter(session, hands, phone)
           },
         })
@@ -732,6 +737,106 @@ export async function runCheck(options: {
       record("sound", judgeSound(heard))
       record("soak", judgeSoak((heard as Played).summary))
     }
+    // ─── The save, saved again ───────────────────────────────────────────────
+
+    if (wanted.has("reload") && !results.has("reload")) {
+      await part(["reload"], async () => {
+        if (!manifest.saves) return record("reload", { ok: true, detail: "the game keeps no save", problems: [] })
+        if (kept === null) return record("reload", { ok: true, detail: "the random play brought about no save to try", problems: [] })
+        const first: Json = kept
+        say("saving, starting again and saving again")
+        /** Start with `save` (none for a new child), do the least that makes the game store, and read what it stored. */
+        const again = async (save: Json | null, slow: boolean): Promise<{ stored: Json | null; errors: string[] }> => {
+          const session = await open(slow ? { loadDelay: String(PLAY_LIMITS.slowLoadMs) } : {}, phone)
+          const stores = () => gameCalls(session, "save.store")
+          if (save !== null) {
+            // As text: the save's own shape is no business of the page's types.
+            await session.page.evaluate((text) => void window.devhost.seedSave(JSON.parse(text)), JSON.stringify(save))
+            await rejoin(session)
+          }
+          const before = await stores()
+          const stored = async () => (await stores()) > before
+          if (slow) {
+            // Play, before the host has answered.
+            await press(session, "mouse", phone)
+            await sleep(PLAY_LIMITS.slowLoadMs + 1_500)
+          } else {
+            await sleep(1_500)
+            if (!(await stored())) await startPlay(session, phone)
+            await sleep(1_000)
+          }
+          await session.page.evaluate(() => window.devhost.timeUp())
+          await until(3_000, stored)
+          await sleep(500)
+          const text = await session.page.evaluate(() => JSON.stringify(window.devhost.save()?.data ?? null))
+          const did = await stored()
+          const errors = [...session.errors]
+          await close(session)
+          return { stored: did ? (JSON.parse(text) as Json) : null, errors }
+        }
+        const fresh = await again(null, false)
+        const problems: string[] = []
+        const tried: string[] = []
+        for (const [name, slow] of [["started again", false], [`played before a load that took ${PLAY_LIMITS.slowLoadMs / 1000} s`, true]] as const) {
+          const { stored, errors } = await again(first, slow)
+          problems.push(...errors.map((error) => `${name}: ${error}`))
+          if (stored === null) tried.push(`${name}: it stored nothing`)
+          else {
+            tried.push(name)
+            const gone = lost(first, stored, fresh.stored)
+            problems.push(...gone.slice(0, 8).map((field) => `${name}: ${field}`), ...(gone.length > 8 ? [`${name}: and ${gone.length - 8} fields more`] : []))
+          }
+        }
+        record("reload", { ok: problems.length === 0, detail: `${fieldsOf(first).size} fields; ${tried.join("; ")}`, problems })
+      })
+    }
+
+    // ─── A key held down ─────────────────────────────────────────────────────
+
+    if (wanted.has("held") && !manifest.inputs.keyboard) record("held", { ok: true, detail: "keyboard not offered", problems: [] })
+    else if (wanted.has("held")) {
+      await part(["held"], async () => {
+        const problems: string[] = []
+        const seen: string[] = []
+        for (const key of ["Space", "Enter"] as const) {
+          say(`holding ${key} down`)
+          /** What one press brings about: rounds begun, things asked for, screens gone through with no round open. */
+          const steps = async (held: boolean) => {
+            const session = await open({ next: "correct", confirm: "yes" }, desktop)
+            await until(5_000, () => drawn(session))
+            const hands = await handsOn(session, false)
+            const read = async () => ({
+              asked: (await begun(session)) + (await gameCalls(session, "wallet.spend")) + (await gameCalls(session, "problem.ask")),
+              open: await session.page.evaluate(() => window.devhost.state()?.round.open === true),
+              screen: (await session.game.frame.evaluate(controlsInFrame)).map((control) => control.label.replace(/\d+/g, "#")).join("|"),
+            })
+            let last = await read()
+            let count = 0
+            let pressing = true
+            const pressed = (held ? hands.hold(key, PLAY_LIMITS.heldMs) : hands.key(key).then(() => sleep(PLAY_LIMITS.heldMs))).finally(() => {
+              pressing = false
+            })
+            while (pressing) {
+              await sleep(150)
+              const now = await read()
+              if (now.asked > last.asked) count += now.asked - last.asked
+              else if (!now.open && !last.open && now.screen !== last.screen) count++
+              last = now
+            }
+            await pressed
+            problems.push(...session.errors)
+            await close(session)
+            return count
+          }
+          const tapped = await steps(false)
+          const held = await steps(true)
+          seen.push(`${key} tapped ${tapped}, held ${held}`)
+          if (held > Math.max(1, tapped)) problems.push(`${key} held for ${PLAY_LIMITS.heldMs / 1000} s from the title did ${held} things; one press is one act (tapped, it did ${tapped})`)
+        }
+        record("held", { ok: problems.length === 0, detail: seen.join("; "), problems })
+      })
+    }
+
     // One place for every game, for `npm run sounds` to compare.
     for (const name of ["pilot", "monkey"]) {
       const from = join(out, name, "sound.json")

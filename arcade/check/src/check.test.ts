@@ -65,6 +65,8 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["sound", /^silent for 100% of play; at most \d+%$/],
   ["targets", /^390x844: "Hint" answers a finger over 60×30 px; at least 44 each way[\s\S]*^320x568: "Hint"/m],
   ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
+  ["reload", /^started again: hat was "red" and is "none" again$/m],
+  ["held", /^Space held for 5 s from the title did [2-9] things; one press is one act \(tapped, it did 1\)$/m],
   ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 2$/m],
   ["career", /^12 sessions in a row with nothing new, after session 20; fewer than 10 before session 50$/],
 ]
@@ -91,6 +93,19 @@ test("a game that sends the speaker more than it can play fails sound, and only 
   const report = await runCheck({ gameDir: fixture("sound-clip"), only: ["sound"], playSeconds: SHORT })
   assert.match(report.results[0]?.problems.join("\n") ?? "", /^\d+ samples clipped: more is sent to the speaker than it can play/)
   assert.doesNotMatch(report.results[0]?.problems.join("\n") ?? "", /silent/)
+})
+
+test("a game played before its save has loaded, and stored over it, fails reload for that alone", { timeout: 240_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("reload-slow"), only: ["reload"], playSeconds: SHORT })
+  const said = report.results[0]?.problems.join("\n") ?? ""
+  assert.match(said, /^played before a load that took 1\.5 s: hat was "red" and is "none" again$/m)
+  assert.doesNotMatch(said, /^started again/m)
+})
+
+test("a game that takes a held key as one press passes held, though its rounds last a second", { timeout: 120_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("frame-rate-idle"), only: ["held"] })
+  assert.deepEqual(report.results[0]?.problems, [])
+  assert.match(report.results[0]?.detail ?? "", /^Space tapped 1, held 1; Enter tapped 1, held 1$/)
 })
 
 // The mode switch, with the calibration stubbed: a machine that draws fast

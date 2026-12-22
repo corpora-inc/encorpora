@@ -75,12 +75,15 @@ The check tries each one.
   and 320×568. A game can excuse a control in `game.json` (`smallTargets`)
   with a reason.
 - **soak**: memory is steady over that minute.
+- **reload**: a save loaded and stored again loses nothing, and neither does one
+  that loads slowly under a child who taps Play at once.
+- **held**: a key held down on the title is one press, not many.
 - **pilot**: a game that says it plays itself does
   ([below](#a-game-that-plays-itself)).
 - **career**: a game that prints its simulated career has something new at
   least every ten sessions up to the fiftieth ([below](#the-simulated-career)).
 
-These last seven fail a game whose `game.json` says `"bar": true`, as a new
+These last nine fail a game whose `game.json` says `"bar": true`, as a new
 game's should; for any other they report what they found and fail nothing.
 The limits and how each is tried: [`../check`](../check/README.md). To play a
 game without a screen, and hear and see what it does:

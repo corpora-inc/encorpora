@@ -213,7 +213,7 @@ refused.
 | `burn` | `standard` (1), `half` (0.5) or `free` (0): how fast play time burns by default. The host may set any rate from 0 to 4. |
 | `stress` | `true` when the game has a heaviest-load mode for `settings.stress` (the check's frame-rate rule then times it too), `false` when not. |
 | `pilot` | Optional. `true` when the game can play itself for `settings.pilot` ([above](#the-interface)); the check's `pilot` rule then watches it. Left out: it cannot. |
-| `bar` | Optional. `true` when the check's newer rules (`idle-life`, `monkey`, `sound`, `targets`, `soak`, `pilot`, `career`) should fail this game. Left out: what they find is reported and fails nothing. |
+| `bar` | Optional. `true` when the check's newer rules (`idle-life`, `monkey`, `sound`, `targets`, `soak`, `reload`, `held`, `pilot`, `career`) should fail this game. Left out: what they find is reported and fails nothing. |
 | `smallTargets` | Optional `[{ label, reason }]`, at most 8: controls smaller than 44 px on purpose, by their words or `aria-label` (or how those begin), each with why. |
 | `budget` | Optional `{ initial?, total?, reason }` in compressed bytes, above 1.5 MB and 8 MB. |
 | `idleSeconds` | Optional. Seconds with no input before the host pauses the game and asks "Still playing?", when the game needs longer than the host's own: an idle builder, where watching is play. 1 to 900 (`IDLE_MAX_SECONDS`). The host's own number wins when it is longer. |

@@ -23,6 +23,9 @@ export const PLAY_LIMITS = {
   intervalGrowth: 10,
   /** How long the title may go with nothing moving. */
   idleMs: 3_000,
+  /** How long a key is held, and how long a slow host takes to answer a load. */
+  heldMs: 5_000,
+  slowLoadMs: 1_500,
   pilotSeconds: 90,
   pilotRounds: 2,
 } as const

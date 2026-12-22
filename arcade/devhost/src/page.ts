@@ -244,6 +244,7 @@ function services(): HostServices {
       return result
     },
     async loadSave() {
+      if (config.loadDelay > 0) await new Promise((done) => setTimeout(done, config.loadDelay))
       return pretendSaves?.load() ?? null
     },
     async storeSave(input) {
@@ -501,7 +502,7 @@ function row(label: string, control: HTMLElement): HTMLElement {
   return h("label", { class: "row" }, h("span", {}, label), control)
 }
 
-function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPerRight" | "bots"): HTMLInputElement {
+function numberInput(key: "remaining" | "balance" | "grace" | "cap" | "secondsPerRight" | "bots" | "loadDelay"): HTMLInputElement {
   const el = h("input", { type: "number", value: String(config[key]), min: "0" })
   el.addEventListener("change", () => set({ [key]: Number(el.value) }))
   return el
@@ -660,6 +661,7 @@ function renderPanel(): void {
 
     h("h2", {}, "Saves"),
     row("Saves", checkbox("saves")),
+    row("Loads after (ms)", numberInput("loadDelay")),
     saveBox,
     h(
       "div",

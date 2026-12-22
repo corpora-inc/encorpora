@@ -33,11 +33,13 @@ Once per machine: `npm install` here, then `npx playwright install --only-shell 
 | `sound` | The same run, heard: something sounds in at least a tenth of play, not one sample clips, and the loudness is between -40 and -12 LUFS. What was heard goes to `.check/sound.json`, for [comparing games](#do-two-games-sound-alike). |
 | `targets` | Every enabled control seen in that run, and in 15 s more at 320×568, answers a finger over 44 px or more each way. Measured by asking the page what is under each point, so padding counts and a covered part does not. A control is a button, link, input, anything with such a role, or an element that listens for a press. Part of one scrolled out of a list is not judged. `game.json` may excuse one in `smallTargets`, with a reason. Buttons drawn on a canvas cannot be measured, and the detail says so. About 17 s. |
 | `soak` | The same run's memory after a forced garbage collection, at 20 s and at the end: the heap grows by at most 8 MB, the page's nodes by 1,500, audio nodes by 300, running intervals by 10. |
+| `reload` | The save the random play left is put in place, the game started again, and made to store: by itself, or by a round begun and time running out. Then the same with a host that takes 1.5 s to answer the load, and a tap on the middle of the screen before it does. A field is lost when it held something other than what a new child's save holds and now holds the new child's value again, or is gone. What grew or moved on is not a loss. About 25 s; nothing for a game that keeps no save. It can only see what the random play earned or chose. |
+| `held` | On the title at 1280×800, Space and then Enter: pressed once, and in a fresh session held for 5 s, repeating as a keyboard does. Held, it may begin rounds, ask for things and go through screens no oftener than one press does (once is always fine). A key held during play is not judged: many games are played so. About 30 s. |
 | `pilot` | A game that declares `"pilot": true` plays itself for 90 s: two rounds or more end, each with a score, with none of the troubles `monkey` looks for. `sound` and `soak` are then judged on this run, which reaches deeper than random taps. About 95 s; nothing for a game that does not declare it. |
 | `career` | A game with a `career` script in its `package.json` is asked for its [simulated career](../games/README.md#the-simulated-career): ten sessions in a row with nothing new before session 50 fail. |
 
 **The newer rules report before they fail.** `idle-life`, `monkey`, `sound`,
-`targets`, `soak`, `pilot` and `career` came after most of the games. They fail a
+`targets`, `soak`, `reload`, `held`, `pilot` and `career` came after most of the games. They fail a
 game whose `game.json` says `"bar": true`. For any other, a rule that finds
 something is shown as `part` with every problem listed (in GitHub Actions, also
 as a notice), and the check still exits 0. A new game says `"bar": true` from its

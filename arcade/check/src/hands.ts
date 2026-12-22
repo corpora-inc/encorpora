@@ -12,6 +12,8 @@ export type Hands = {
   tap(at: Point, holdMs?: number): Promise<void>
   drag(from: Point, to: Point, ms: number): Promise<void>
   key(name: string, holdMs?: number): Promise<void>
+  /** Hold a key as a hand resting on it does: down once, then repeating, as a keyboard repeats. */
+  hold(name: string, ms: number): Promise<void>
 }
 
 export async function handsOn(session: Session, touch: boolean): Promise<Hands> {
@@ -54,6 +56,17 @@ export async function handsOn(session: Session, touch: boolean): Promise<Hands> 
     async key(name, holdMs = 60) {
       await page.keyboard.down(name)
       await sleep(holdMs)
+      await page.keyboard.up(name)
+    },
+    async hold(name, ms) {
+      const end = Date.now() + ms
+      await page.keyboard.down(name)
+      await sleep(400)
+      while (Date.now() < end) {
+        // Down again with no up between is a repeat.
+        await page.keyboard.down(name)
+        await sleep(33)
+      }
       await page.keyboard.up(name)
     },
   }

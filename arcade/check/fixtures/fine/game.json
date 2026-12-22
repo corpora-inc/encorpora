@@ -22,7 +22,7 @@
     "mouse": true,
     "keyboard": true
   },
-  "saves": false,
+  "saves": true,
   "multiplayer": "none",
   "stage": "internal",
   "orientation": "any",

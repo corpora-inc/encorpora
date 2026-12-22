@@ -57,7 +57,7 @@ its `settings.safeArea`, updated when the device turns.
 | Problems | Available or not, a session cap, how the next one resolves (show a sample problem, correct, incorrect, declined, or unavailable: the host had none to show after all), seconds added for a right answer (60). |
 | Settings | Sound, reduced motion, light or dark, locale, avatar or none; for a game that declares `"pilot": true`, whether it plays itself. |
 | Screen | Viewport (320×568, 390×844, 768×1024, 1280×800, 1366×768, each with its safe-area insets, or fill the stage); a slow device (2×, 4×, 6×). |
-| Saves | Saves on or off, the save kept for this game, "another device saved" (one revision newer), clear. |
+| Saves | Saves on or off, how long the host takes to answer a load (`loadDelay`, in milliseconds), the save kept for this game, "another device saved" (one revision newer), clear. |
 | Rooms | The scopes allowed; how many bots join. |
 
 Dials the session takes live change at once. The others (wallet, saves,

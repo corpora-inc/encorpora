@@ -79,6 +79,12 @@ test("?play=1 is the player's page: ten metered minutes, 3,000 points, sample pr
   assert.equal(configFrom({ params: new URLSearchParams("play=0") }).config.layout, "panel")
 })
 
+test("a save loads at once unless a delay is asked for", () => {
+  assert.equal(DEFAULTS.loadDelay, 0)
+  assert.equal(configFrom({ params: new URLSearchParams("loadDelay=1500") }).config.loadDelay, 1500)
+  assert.equal(configFrom({ params: new URLSearchParams("loadDelay=-1") }).config.loadDelay, 0)
+})
+
 test("pilot is off unless asked for", () => {
   assert.equal(DEFAULTS.pilot, false)
   assert.equal(configFrom({ params: new URLSearchParams("pilot=1") }).config.pilot, true)

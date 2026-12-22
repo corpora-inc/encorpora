@@ -32,12 +32,20 @@ export type Break =
   | "sound-clip"
   /** Keeps everything it ever drew. */
   | "soak"
+  /** Loads its save over with a new child's hat. */
+  | "reload"
+  /** Plays, and stores, before its save has loaded. */
+  | "reload-slow"
+  /** Takes every repeat of a held key for a press; its rounds last a second. */
+  | "held"
   /** A button 30 px high that no one excused. */
   | "targets"
   /** Says it plays itself, and waits for a tap. */
   | "pilot"
 
 const ROUND_SECONDS = 20
+/** The fixtures whose rounds are shorter. */
+const ROUND: Partial<Record<Break, number>> = { "frame-rate-idle": 1, held: 1, reload: 6, "reload-slow": 6 }
 
 export async function startFixture(broken: Break): Promise<void> {
   const root = document.getElementById("app")
@@ -75,6 +83,28 @@ export async function startFixture(broken: Break): Promise<void> {
   let stuck = false
   let nextNote = 0
   const kept: number[][] = []
+
+  // A small save: rounds played, and a hat to win.
+  let save = { rounds: 0, hat: "none" }
+  let revision = 0
+  let loaded = !arcade.saves.available
+  let wanted = false
+  const store = async () => {
+    if (!arcade.saves.available) return
+    let result = await arcade.saves.store(save, revision)
+    // Someone stored first: this one goes over it. Right only for a game that loaded.
+    if (!result.ok && result.code === "stale") result = await arcade.saves.store(save, result.save.revision)
+    if (result.ok) revision = result.revision
+  }
+  const load = async () => {
+    const result = await arcade.saves.load()
+    if (result.ok && result.save && !(broken === "reload-slow" && playing)) {
+      revision = result.save.revision
+      save = { ...save, ...(result.save.data as typeof save), ...(broken === "reload" ? { hat: "none" } : {}) }
+    }
+    loaded = true
+    if (wanted) begin()
+  }
   let shown = broken !== "first-frame"
   if (!shown) setTimeout(() => (shown = true), 7_000)
 
@@ -103,10 +133,18 @@ export async function startFixture(broken: Break): Promise<void> {
     const ran = Math.floor(t - started)
     started = t
     if (broken !== "time-up") arcade.round.end(ran)
+    // Five seconds of a round wins the hat; a round cut short wins nothing.
+    save = { rounds: save.rounds + 1, hat: ran >= 5 ? "red" : save.hat }
+    void store()
   }
 
   const begin = () => {
     if (playing || stuck || arcade.over) return
+    if (!loaded && broken !== "reload-slow") {
+      // A tap before the save is in counts, once it is.
+      wanted = true
+      return
+    }
     playing = true
     started = t
     arcade.round.begin()
@@ -137,6 +175,8 @@ export async function startFixture(broken: Break): Promise<void> {
 
   if (broken !== "inputs") canvas.addEventListener("pointerdown", begin)
   window.addEventListener("keydown", (event) => {
+    // One press is one act: a held key repeats, and only the first counts.
+    if (event.repeat && broken !== "held") return
     if (event.key === " " || event.key === "Enter") begin()
     else if (broken === "monkey") {
       endRound()
@@ -157,6 +197,8 @@ export async function startFixture(broken: Break): Promise<void> {
   const workPerFrame = heavy ? 12 * BASELINE_ROUNDS : 0
   const layers = broken === "frame-rate-draw" ? drawLayers(root) : null
 
+  if (!loaded) void load()
+
   const own = broken === "pause" || broken === "time-up"
   const step = (dt: number) => {
     t += dt
@@ -167,7 +209,7 @@ export async function startFixture(broken: Break): Promise<void> {
       note()
     }
     if (broken === "soak" && playing) kept.push(new Array<number>(Math.ceil(dt * 240_000)).fill(t))
-    if (playing && t - started >= (broken === "frame-rate-idle" ? 1 : ROUND_SECONDS)) endRound()
+    if (playing && t - started >= (ROUND[broken] ?? ROUND_SECONDS)) endRound()
     if (heavy && playing) sink = baselineWork(workPerFrame, sink)
     if (layers && playing) layers(t)
     draw()
