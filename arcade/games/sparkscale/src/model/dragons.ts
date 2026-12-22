@@ -114,17 +114,18 @@ export function sparkleAt(species: Species): number {
   if (species.pool !== undefined) return SPARKLE_POOL * 3 ** (POOL_GUESTS.indexOf(species) % 2)
   // The kinds of the high mountains come late and sparkle sooner after.
   const i = COMMONS.indexOf(species)
-  return SPARKLE_BATHS * 2.5 ** (species.from > 10 ? i - 9 : i)
+  return SPARKLE_BATHS * SPARKLE_STEP ** (species.from > 10 ? i - 9 : i)
 }
 
 /**
- * Baths for the first common kind to sparkle (each next one about twice as
- * many), dips for a pool guest, greetings for a visitor. Simulated, the
- * kinds come to sparkle one by one from about the tenth visit to the
- * thirtieth and on.
+ * Baths for the first common kind to sparkle (each next one half as many
+ * again), dips for a pool guest, greetings for a visitor. Simulated, the
+ * kinds come to sparkle one by one from about the sixth visit to the
+ * hundredth.
  */
-export const SPARKLE_BATHS = 2e7
-export const SPARKLE_POOL = 1e4
+export const SPARKLE_BATHS = 8e4
+export const SPARKLE_STEP = 1.55
+export const SPARKLE_POOL = 2500
 export const SPARKLE_GREETS = 15
 
 export const sparkling = (species: Species, visits: number): boolean => visits >= sparkleAt(species)

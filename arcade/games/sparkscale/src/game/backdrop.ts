@@ -3,6 +3,7 @@
 // into bitmaps, then copied each frame.
 
 import { ROOFS, type Palette } from "./theme.ts"
+import { paintLandmark, paintProp } from "./looks.ts"
 import { glow, mix, withAlpha } from "./sprites.ts"
 
 export type Rect = { x: number; y: number; w: number; h: number }
@@ -63,7 +64,7 @@ function ridge(g: CanvasRenderingContext2D, w: number, base: number, height: num
 }
 
 /** The sky and mountains behind every area, `w`×`h` device pixels. */
-export function drawSky(pal: Palette, w: number, h: number, flags: number): HTMLCanvasElement {
+export function drawSky(pal: Palette, w: number, h: number, flags: number, look = "ember"): HTMLCanvasElement {
   const [c, g] = canvas(w, h)
   const sky = g.createLinearGradient(0, 0, 0, h)
   sky.addColorStop(0, pal.skyTop)
@@ -113,6 +114,7 @@ export function drawSky(pal: Palette, w: number, h: number, flags: number): HTML
     g.closePath()
     g.fill()
   }
+  paintLandmark(g, look.split(":")[0] as string, w * 0.16, h * 0.45, Math.min(h * 0.3, w * 0.4), pal)
   ridge(g, w, h * 0.62, h * 0.22, pal.mid, 23, 4, null)
   // A soft haze where the hot springs steam.
   const haze = g.createLinearGradient(0, h * 0.45, 0, h * 0.75)
@@ -234,7 +236,7 @@ function sign(g: CanvasRenderingContext2D, colors: RoofColors, cx: number, y: nu
  * upper floor, a west wing, an east wing with a roof garden rail, a kitchen
  * chimney, a pagoda top, festival bunting, gilded roofs, a great gate, a star.
  */
-export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: number, top: number, bottom: number, deckTop: number, grand = 0, x0 = 0, x1 = fullW): House {
+export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: number, top: number, bottom: number, deckTop: number, grand = 0, x0 = 0, x1 = fullW, look = "ember", deckEnd = h): House {
   const [c, g] = canvas(fullW, h)
   // The building stands over the baths' own width (x0..x1); the deck runs the whole canvas.
   const w = x1 - x0
@@ -368,6 +370,15 @@ export function drawBathhouse(pal: Palette, roof: string, fullW: number, h: numb
   }
   g.fillStyle = withAlpha("#ffffff", 0.12)
   g.fillRect(0, deckTop, fullW, Math.max(1, h * 0.006))
+  // The place's own things about the deck: down its edges and in its open corners, clear of the stations.
+  const [place = "ember", light = ""] = look.split(":")
+  const deckH = deckEnd - deckTop
+  const tall = w < deckH * 1.6
+  const spots = tall
+    ? [[0.93, 0.2], [0.06, 0.42], [0.94, 0.5], [0.05, 0.68], [0.93, 0.78], [0.6, 0.94], [0.94, 0.95]]
+    : [[0.22, 0.3], [0.5, 0.95], [0.4, 0.3], [0.68, 0.3], [0.97, 0.6], [0.22, 0.97], [0.76, 0.97]]
+  const ps = Math.min(w * 0.11, deckH * 0.13)
+  spots.forEach(([px, py], k) => paintProp(g, place, light, x0 + w * (px as number), deckTop + deckH * (py as number), ps * (0.8 + (k % 3) * 0.15), k, pal))
   g.save()
   g.translate(x0, 0)
   if (grand >= 9) {

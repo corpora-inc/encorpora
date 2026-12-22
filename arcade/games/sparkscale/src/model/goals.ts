@@ -5,7 +5,7 @@
 
 import { GEYSERS, nextLevelMilestone, nextOtterMilestone, STATIONS } from "./economy.ts"
 import { short } from "./numbers.ts"
-import { rates, roomCount, type State } from "./state.ts"
+import { priceOf, rates, roomCount, type State } from "./state.ts"
 
 export type SessionCounts = { taps: number; otters: number; levels: number; opened: number; bursts: number; greeted: number; nested: number; earned: number; dragons: number; sets: number }
 
@@ -117,9 +117,9 @@ export function makeGoals(s: State): Goal[] {
   const options: Goal[] = []
   // The next thing to open, if a few minutes away.
   const nextStation = r.lv.indexOf(0)
-  if (nextStation > 0 && (STATIONS[nextStation] as { open: number }).open <= r.pearls + income * 360) options.push(mk("open", 1, nextStation, 60))
+  if (nextStation > 0 && (priceOf(s, { kind: "open", station: nextStation }) ?? Infinity) <= r.pearls + income * 360) options.push(mk("open", 1, nextStation, 60))
   const nextGeyser = r.gl.indexOf(0)
-  if (nextGeyser >= 0 && (nextGeyser === 0 || (r.gl[nextGeyser - 1] as number) > 0) && (GEYSERS[nextGeyser] as { open: number }).open <= r.pearls + income * 360) options.push(mk("geyser", 1, nextGeyser, 60))
+  if (nextGeyser >= 0 && (priceOf(s, { kind: "geyser", geyser: nextGeyser }) ?? Infinity) <= r.pearls + income * 360) options.push(mk("geyser", 1, nextGeyser, 60))
   // The nearest level milestone among the open stations.
   let best = -1
   let gap = Number.POSITIVE_INFINITY

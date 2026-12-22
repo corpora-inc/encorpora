@@ -7,7 +7,7 @@
 // dumplings for the queue, fireworks to catch, plush dragons of every kind
 // met, wishes.
 
-import { levelMilestones } from "./economy.ts"
+import { levelMilestones, steep } from "./economy.ts"
 
 export type WingKind = "tea" | "pool" | "roof" | "kitchen" | "festival" | "shop" | "well"
 
@@ -50,7 +50,7 @@ export const foundWings = (mountain: number): WingDef[] => WINGS.filter((w) => f
 export const nextWing = (mountain: number): WingDef | null => WINGS.find((w) => w.at > mountain) ?? null
 
 /** Pearls to go from `level` to `level + 1` (level 0 is not open: the open price). */
-export const wingCost = (w: WingDef, level: number): number => (level <= 0 ? w.open : w.levelCost * WING_GROWTH ** (level - 1))
+export const wingCost = (w: WingDef, level: number): number => (level <= 0 ? w.open : w.levelCost * WING_GROWTH ** (level - 1) * steep(level + 10))
 
 /**
  * A place's strength at a level: 0.2 at level 10, 0.45 at 25, 0.8 at 50, 1.5
