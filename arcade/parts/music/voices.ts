@@ -123,7 +123,7 @@ function finish(channels: Recorded, loop: boolean): Recorded {
     let sum = 0
     for (let i = 0; i < c.length; i++) {
       const x = c[i] as number
-      hp = 0.965 * (hp + x - before)
+      hp = 0.98 * (hp + x - before)
       before = x
       sum += hp * hp
       peak = Math.max(peak, Math.abs(x))

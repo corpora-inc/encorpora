@@ -193,8 +193,8 @@ export class Player {
       const f = ctx.createBiquadFilter()
       f.type = "lowpass"
       f.Q.value = 0.4
-      // Twice as open for every quarter harder.
-      f.frequency.value = Math.min(15_000, Math.max(300, n.freq * p.bright * 2 ** ((n.touch - 1) * 4)))
+      // Twice as open for every four tenths harder.
+      f.frequency.value = Math.min(15_000, Math.max(500, n.freq * p.bright * 2 ** ((n.touch - 1) * 2.5)))
       node = node.connect(f)
     }
     node.connect(gain)
