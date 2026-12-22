@@ -1,6 +1,6 @@
 import { reportError } from "../../../lib/report-error";
 import { useQuery } from "@tanstack/react-query";
-import { CopyButton } from "../parts";
+import { CopyButton } from "../../../ui/CopyButton";
 import {
   useEffect,
   useRef,
