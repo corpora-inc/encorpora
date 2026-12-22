@@ -309,8 +309,10 @@ export class Seam {
     return { first, pearls }
   }
 
+  /** The visit is over: whatever it did is stored, a store that failed before among it. */
   timeUp(): void {
     this.pending = null
+    void this.store()
   }
 
   // ─── Offers ────────────────────────────────────────────────────────────────

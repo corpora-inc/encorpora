@@ -13,9 +13,10 @@ import { carefulMove, carelessMove } from "../core/players.ts"
 import { Rng } from "../core/rng.ts"
 import { POOLS } from "../core/shapes.ts"
 import { dealsOf, replaySetup } from "../replay.ts"
-import { friendsFreed, readSave, recordWin } from "../save.ts"
+import { emptySave, friendsFreed, readSave, recordWin } from "../save.ts"
 import { Desk } from "./desk.ts"
-import { ready } from "./fake.ts"
+import { fullSave } from "../full.ts"
+import { fakeArcade, ready } from "./fake.ts"
 import { Seam } from "./seam.ts"
 
 const level = (n: number) => LEVELS[n - 1] as LevelRef
@@ -366,4 +367,32 @@ test("a best made by a run that was started over is told on the next card, with 
   move(desk)
   const next = desk.finish()
   assert.deepEqual([next?.best, next?.earlier], [false, score])
+})
+
+test("a full save, loaded, carried on and timed out, is stored exactly as it was; so too when the child begins before it has come", async () => {
+  const kept = fullSave()
+  const fresh = JSON.parse(JSON.stringify(emptySave())) as Record<string, unknown>
+  for (const [field, value] of Object.entries(kept)) if (field !== "v") assert.notDeepEqual(value, fresh[field], `${field} is away from a new child's`)
+  for (const early of [false, true]) {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)), revision: 3 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    const desk = new Desk(seam, () => 5)
+    if (early) desk.playNext()
+    await seam.load()
+    if (!early) desk.playNext()
+    fake.state.over = true
+    desk.timeUp()
+    await seam.settled()
+    assert.deepEqual((fake.of("save.store").at(-1)?.input as { data: unknown } | undefined)?.data, kept, early ? "begun early" : "carried on")
+  }
+})
+
+test("a new child's visit is stored when time is up, though no piece was placed", async () => {
+  const { desk, seam, of, state } = await table()
+  desk.playNext()
+  state.over = true
+  desk.timeUp()
+  await seam.settled()
+  assert.equal(of("save.store").length, 1)
 })

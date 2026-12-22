@@ -203,7 +203,12 @@ async function main(): Promise<void> {
       game().evaluate((v: string | null) => {
         ;((globalThis as { tidebloomTest?: Test }).tidebloomTest as Test).pilot = v
       }, who)
-    const click = (selector: string) => game().click(selector, { force: true })
+    // A card that has just come up takes no touch for a moment, on purpose
+    // (`arriving`, in app.ts): wait, as a finger would, until it does.
+    const click = async (selector: string) => {
+      await game().waitForSelector("#app:not(.arriving)")
+      await game().click(selector, { force: true })
+    }
     const insets = (inset: Insets) =>
       game().evaluate((v: Insets) => {
         ;(globalThis as { tidebloomInsets?: Insets }).tidebloomInsets = v

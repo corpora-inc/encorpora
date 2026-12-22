@@ -231,6 +231,7 @@ changes piece, Escape lets go (or opens the menu), H hints, Z undoes.
 ## Checks
 
     npm test          rules, dealer, levels (both lines, the curve), endless, daily, career, save, desk, wardrobe, seam, words, layout
+    npm run full-save a save with every field in use, for the check's `reload`
     npm run accept    the arcade check's rules, then tools/layout.ts
 
 `tools/layout.ts` walks every screen (and a friend's page) at seven frame sizes from 568x276 to
