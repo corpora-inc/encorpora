@@ -126,8 +126,8 @@ some and look away; the better two sometimes aim:
 
 The seconds are of play, for walls that were cleared, over all skies. The first
 three are slower: there a careless child's middle time is 55 to 75 s for most
-pictures (30 to 40 s for the boat, the snowflake and the igloo), and about one
-picture in ten takes that child over 80 s. In the first sky nineteen walls in twenty
+pictures (30 to 40 s for the boat, the snowflake and the igloo), and
+the house, the turtle and the mushroom can take 80 to 105 s. In the first sky nineteen walls in twenty
 are under 75 s.
 
 A hat nobody touches is given two throws a visit and finds almost nothing. One swept
