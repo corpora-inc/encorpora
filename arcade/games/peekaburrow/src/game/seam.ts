@@ -48,8 +48,6 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
       {
         game: "peekaburrow",
         save: SAVE,
-        // Looks chosen before are kept: a fresh page has chosen none.
-        arrive: (mine, theirs) => SAVE.merge({ ...mine, doors: theirs.doors, hill: theirs.hill, welcome: theirs.welcome }, theirs),
         offers: { chest: { every: PARCEL_EVERY }, revive: {} },
         offerEvent: "offer",
       },

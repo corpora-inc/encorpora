@@ -45,6 +45,16 @@ test("a save from the host is read and merged in, looks and all", async () => {
   assert.equal((fake.of("save.store")[0]?.input as { base: number } | undefined)?.base, 4)
 })
 
+test("a child who comes back before the first errand is met finds it as far along as it was", async () => {
+  const fake = fakeArcade()
+  const old = emptySave()
+  ;(old.errands[0] as SaveData["errands"][number]).have = 4
+  fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 1 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.equal(seam.save.errands[0]?.have, 4)
+})
+
 test("nothing is stored before the load answers", async () => {
   const fake = fakeArcade()
   let release: (r: LoadResult) => void = () => {}
