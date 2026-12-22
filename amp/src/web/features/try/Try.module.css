@@ -1,6 +1,8 @@
 /* Answering before an account (TryScreen, VisitResult, KeepVisit). The
    bar is the pitch's: the brand home, and Sign in. */
 .bar {
+  /* The brand's full name drops where it won't fit whole (ui/BrandMark). */
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -197,11 +199,8 @@
   font-size: var(--text-label);
   font-weight: 600;
 }
-.quiet {
-  justify-self: start;
-}
 
-/* Sign-up after a visit (KeepPitch): the answers, what is kept, the study. */
+/* Sign-up after a visit (KeepPitch): the answers, the price, the study. */
 .keepPitch {
   display: grid;
   gap: var(--space-3);
