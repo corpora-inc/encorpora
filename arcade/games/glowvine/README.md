@@ -35,7 +35,8 @@ holds it.
   left, or stopped by the clock, goes on from the last lily pad next time.
   A level flown without a fall lights its golden lantern.
 - **The lantern**: at the end Bobbin settles into the light in full view and
-  the last catches of the flight come back as a quick run of notes. The card,
+  the last catches of the flight come back as a quick run of notes; on an
+  upright screen the lantern rises into the sky with Bobbin in it. The card,
   below or beside, draws the flight as a row of lights, each as high as its
   note, brighter where a sweet release rang into it.
 - **Tonight's garden**: opens after level 5. A new course each day, the same

@@ -32,20 +32,32 @@ export class Camera {
     return Math.max(4, Math.min(frame.width / wide, frame.height / MIN_TALL))
   }
 
+  /**
+   * The lowest the camera looks. The mist's edge just above the bottom; a tall
+   * screen shows more of it, so Bobbin's world sits in the middle rather than
+   * at the foot of a sky.
+   */
+  private lowest(halfH: number): number {
+    return MIST_Y - Math.max(0.3, Math.min(3, (halfH * 2 - 22) * 0.15)) + halfH
+  }
+
+  /** How far something at `y` must rise to stand at the stage's height with the ground still at the foot of the screen. */
+  liftTo(frame: Frame, y: number): number {
+    if (!this.stage) return 0
+    const halfH = frame.height / this.base(frame) / 2
+    return Math.max(0, this.lowest(halfH) + (0.5 - this.stage[1]) * 2 * halfH - y)
+  }
+
   private targetOf(frame: Frame, hx: number, hy: number, vx: number): readonly [number, number] {
     const ppm = this.base(frame) / this.zoom
     const halfW = frame.width / ppm / 2
     const halfH = frame.height / ppm / 2
-    if (this.stage) return [hx + (0.5 - this.stage[0]) * 2 * halfW, hy - (0.5 - this.stage[1]) * 2 * halfH]
+    if (this.stage) return [hx + (0.5 - this.stage[0]) * 2 * halfW, Math.max(this.lowest(halfH), hy - (0.5 - this.stage[1]) * 2 * halfH)]
     // Room ahead, more with speed. The spring that follows this target lags it
     // by about 2/k seconds of travel, so the lead carries that much again: at
     // any speed, the next bloom is on screen before Bobbin lets go.
     const lead = Math.max(-2, Math.min(halfW * 0.55, halfW * (frame.height > frame.width ? 0.36 : 0.22) + Math.max(0, vx) * (0.22 + 2 / FOLLOW_K)))
-    // The mist's edge just above the bottom; a tall screen shows more of it, so
-    // Bobbin's world sits in the middle rather than at the foot of a sky.
-    const below = Math.max(0.3, Math.min(3, (halfH * 2 - 22) * 0.15))
-    const low = MIST_Y - below + halfH
-    const ty = Math.max(low, hy - halfH * 0.35)
+    const ty = Math.max(this.lowest(halfH), hy - halfH * 0.35)
     return [hx + lead, ty]
   }
 

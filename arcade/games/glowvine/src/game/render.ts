@@ -78,6 +78,8 @@ export type Marks = {
   readonly reached: number
   /** The vine's glow, for the best marker's ribbon. */
   readonly glow: string
+  /** How far the lantern has risen. */
+  readonly lift: number
 }
 
 export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particles, marks: Marks, target: Anchor | null): void {
@@ -131,7 +133,7 @@ export function render(view: View, sim: Sim, hero: HeroDraw, particles: Particle
   for (const c of world.caps) if (c.x + c.rx > left && c.x - c.rx < right) drawCap(g, c, view.at(c.x), X, Y, ppm)
   for (const perch of world.perches) if (perch.x > left && perch.x < right) drawPerch(g, perch, p, X, Y, ppm, time)
   if (marks.every !== null) drawMarks(g, marks, view, X, Y, left, right)
-  if (world.finish && world.finish.x > left - 6 && world.finish.x < right + 6) drawGate(g, world, p, X, Y, ppm, time, sim.mode === "done")
+  if (world.finish && world.finish.x > left - 6 && world.finish.x < right + 6) drawGate(g, world, p, X, (y) => Y(y + marks.lift), ppm, time, sim.mode === "done")
   for (const th of world.thorns) if (th.x > left - 6 && th.x < right + 6) drawThorn(g, th, view.at(th.bx), X, Y, ppm, time)
   for (const a of world.anchors) if (a.x > left && a.x < right) drawAnchor(g, a, view.at(a.bx), X, Y, ppm, time, a === target && sim.mode !== "swing", sim.anchor === a)
   drawPickups(g, world, view.at, X, Y, ppm, time, left, right)

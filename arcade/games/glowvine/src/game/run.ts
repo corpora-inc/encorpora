@@ -115,6 +115,8 @@ export class Run {
   private self: ((sim: Sim) => boolean) | null = null
   /** At the lantern: how far the arrival has played, 0..1. */
   arrival = 0
+  /** Metres the lantern has risen with Bobbin in it. */
+  private lift = 0
 
   constructor(kind: RunKind, hero: HeroLook, glow: Glow, hooks: RunHooks, sound: Sound, settings: Settings, trail: Trail = TRAILS[0] as Trail) {
     this.trail = trail
@@ -229,14 +231,17 @@ export class Run {
     this.milestones()
     const k = this.acc / DT
     const hx = this.px + (this.sim.x - this.px) * k
-    const hy = this.py + (this.sim.y - this.py) * k
+    const hy = this.py + (this.sim.y - this.py) * k + this.lift
     if (this.sim.mode === "done") {
       this.arrival = Math.min(1, this.arrival + step / 1.2)
       // The lantern where a card will leave it in sight: high on an upright screen, to the left on a wide one.
       this.camera.stage = frame.height > frame.width ? [0.5, 0.27] : [0.27, 0.46]
+      // On a tall screen the lantern carries Bobbin up into the sky, the ground still in sight below.
+      const rise = this.camera.liftTo(frame, this.sim.world.finish?.y ?? 0)
+      this.lift += (rise - this.lift) * Math.min(1, step * 2.4 * this.arrival)
       if (!calm && this.particles.rand() < dt * 9) {
         const f = this.sim.world.finish
-        if (f) this.particles.spawn(P.star, f.x + 1.6 + (this.particles.rand() - 0.5) * 7, f.y - 3 + this.particles.rand() * 3, 0, 1.6, 1.8, 0.2, "#ffe9a0", 0)
+        if (f) this.particles.spawn(P.star, f.x + 1.6 + (this.particles.rand() - 0.5) * 7, f.y + this.lift - 3 + this.particles.rand() * 3, 0, 1.6, 1.8, 0.2, "#ffe9a0", 0)
       }
     }
     if (!this.piloted) this.tellStage()
@@ -519,7 +524,7 @@ export class Run {
       s,
       hero,
       this.particles,
-      { every: this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string },
+      { every: this.kind.kind === "endless" ? MILESTONE : null, best: this.best, origin: this.origin, reached: this.metres, glow: this.glow.colors[0] as string, lift: this.lift },
       s.mode === "air" || s.mode === "perch" ? s.target() : null,
     )
   }
