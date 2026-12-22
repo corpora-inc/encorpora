@@ -95,10 +95,6 @@ export const stageVariants = [
 export type StageVariant = (typeof stageVariants)[number];
 /** Every name `AMP_PARENT_FOLLOWUP_STAGES` may hold. */
 export type FollowupSwitch = AutomaticStage | StageVariant;
-export const followupSwitches: readonly FollowupSwitch[] = [
-  ...automaticStages,
-  ...stageVariants,
-];
 
 /** The stages on when nothing names them: the three that went live with the
  * founder's go (docs/parent-signup.md, "Going live"). The progress note, the
@@ -124,8 +120,12 @@ export function followupStages(
     .map((name) => name.trim())
     .filter(Boolean);
   if (!named.length) return DEFAULT_STAGES;
+  const known: readonly FollowupSwitch[] = [
+    ...automaticStages,
+    ...stageVariants,
+  ];
   for (const name of named)
-    if (!(followupSwitches as readonly string[]).includes(name))
+    if (!(known as readonly string[]).includes(name))
       throw new Error(
         `AMP_PARENT_FOLLOWUP_STAGES names an unknown stage: ${name}`,
       );
@@ -134,7 +134,7 @@ export function followupStages(
     throw new Error(
       `AMP_PARENT_FOLLOWUP_STAGES must keep the live stages; it leaves out: ${missing.join(", ")}`,
     );
-  return followupSwitches.filter((stage) => named.includes(stage));
+  return known.filter((stage) => named.includes(stage));
 }
 
 /** The template each automatic stage renders. A row sends only when its
@@ -164,10 +164,12 @@ export const VARIANT_TEMPLATES = {
   Record<StageVariant, { stage: AutomaticStage; version: string }>
 >;
 export type TemplateVariant = keyof typeof VARIANT_TEMPLATES;
-export const templateVersions = [
+/** Every version that can be approved. Marked pure so the web app, which
+ * reads this module's sign-up schema, leaves it out of its bundle. */
+export const templateVersions = /* @__PURE__ */ (() => [
   ...Object.values(TEMPLATE_VERSIONS),
   ...Object.values(VARIANT_TEMPLATES).map(({ version }) => version),
-];
+])();
 /** The switch a queued row runs under: its stage's, or its variant's; null
  * when its template is no longer one of the stage's. */
 export function rowSwitch(
