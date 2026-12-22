@@ -1,78 +1,90 @@
-// The action sounds: nothing comes out the same three times running, a kind has
-// its own pitch, and a chain climbs.
+// What play says to the band: each state once, every act in the score's own
+// words with a step that means something, and nothing the same way twice
+// running where the pitch has no meaning.
 
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { type Listener, Score } from "./score.ts"
-import { DROP_HZ, hz, Sound } from "./sound.ts"
+import { SCORE } from "../../../../parts/music/scores/dragonjar.ts"
+import { answer, type Band } from "./music.ts"
+import type { PlayState } from "./score.ts"
+import { Sound } from "./sound.ts"
 
-/** An audio context that writes down every note asked of it. */
-function recorder() {
-  const notes: { hz: number; length: number }[] = []
-  const param = (note?: { hz: number; length: number }) => ({
-    value: 0,
-    setValueAtTime(v: number) {
-      if (note) note.hz = v
+function listening() {
+  const said: string[] = []
+  const levels: { danger?: number; intensity?: number; progress?: number }[] = []
+  const sounds: { name: string; degree: number; weight: number }[] = []
+  const band: Band = {
+    to: (state) => {
+      assert.ok(state in SCORE.states, `state ${state}`)
+      said.push(`to ${state}`)
+      return 0
     },
-    exponentialRampToValueAtTime() {},
-  })
-  const node = () => {
-    const n: Record<string, unknown> = { gain: param(), threshold: param(), ratio: param(), delayTime: param(), frequency: param(), Q: param() }
-    n["connect"] = (to: unknown) => to
-    return n
-  }
-  const ctx = {
-    currentTime: 0,
-    sampleRate: 100,
-    destination: {},
-    createGain: node,
-    createDynamicsCompressor: node,
-    createDelay: node,
-    createBiquadFilter: node,
-    createBuffer: () => ({ getChannelData: () => new Float32Array(100) }),
-    createBufferSource: () => ({ ...node(), start() {}, stop() {} }),
-    createOscillator: () => {
-      const note = { hz: 0, length: 0 }
-      notes.push(note)
-      return { ...node(), frequency: param(note), start() {}, stop(t: number) {
-        note.length = t
-      } }
+    set: (l) => void levels.push({ ...l }),
+    cue: (cue) => {
+      assert.ok(cue in SCORE.cues, `cue ${cue}`)
+      said.push(`cue ${cue}`)
     },
+    sound: (name, how = {}) => {
+      assert.ok(name in SCORE.sounds, `sound ${name}`)
+      sounds.push({ name, degree: how.degree ?? -1, weight: how.weight ?? -1 })
+    },
+    stop: () => void said.push("stop"),
   }
-  return { notes, sound: new Sound(() => ctx as unknown as AudioContext, () => true) }
+  const sound = new Sound(() => null)
+  sound.score.listen(answer(band))
+  return { sound, said, levels, sounds }
 }
 
-test("the same drop, landing, press or merge never sounds the same twice within seven", () => {
-  for (const play of [(s: Sound) => s.drop(1), (s: Sound) => s.click(), (s: Sound) => s.merge(3, 1), (s: Sound) => s.bumper(), (s: Sound) => s.warn(0.5)]) {
-    const { notes, sound } = recorder()
-    const heard: string[] = []
-    for (let i = 0; i < 7; i++) {
-      notes.length = 0
-      play(sound)
-      heard.push(JSON.stringify(notes))
-    }
-    assert.equal(new Set(heard).size, 7)
+test("every state of play has its music, said once a change; the end stops it and starts nothing", () => {
+  const { sound, said } = listening()
+  const states: PlayState[] = ["shelf", "calm", "rising", "danger", "hatching", "full", "problem", "results", "title"]
+  for (const s of states) for (let i = 0; i < 3; i++) sound.score.enter(s)
+  assert.deepEqual(said, states.map((s) => `to ${s}`))
+  sound.score.enter("bye")
+  assert.equal(said.at(-1), "stop")
+})
+
+test("every act is heard: a flourish or a sound the score has", () => {
+  const { sound, said, sounds } = listening()
+  sound.roar("ember")
+  sound.newKind()
+  sound.trick("jade")
+  sound.sweep()
+  sound.overflow()
+  assert.deepEqual(said, ["cue roar", "cue kind", "cue trick", "cue sweep", "cue overflow"])
+  const acts = [() => sound.drop(1), () => sound.land(3, 9), () => sound.merge(2, 1), () => sound.match(1), () => sound.streak(3), () => sound.powerReady(), () => sound.power(), () => sound.fizzle(), () => sound.bumper(), () => sound.gustWarn(), () => sound.gust(), () => sound.shakeWarn(), () => sound.shake(), () => sound.crack(2), () => sound.star(0), () => sound.warn(0.5), () => sound.good(), () => sound.soft(), () => sound.click()]
+  for (const act of acts) {
+    const n = sounds.length
+    act()
+    assert.equal(sounds.length, n + 1)
   }
+  assert.equal(new Set(sounds.map((s) => s.name)).size, acts.length, "each its own")
+  for (const s of sounds) assert.ok(s.weight >= 0 && s.weight <= 1 && s.degree >= 0, JSON.stringify(s))
 })
 
-test("a bigger creature is let go on a lower note, further apart than any lean", () => {
-  for (let i = 1; i < DROP_HZ.length; i++) assert.ok(1200 * Math.log2((DROP_HZ[i - 1] as number) / (DROP_HZ[i] as number)) > 200)
+test("pitch means something: a chain climbs and sparkles, matches climb, a bigger creature falls lower", () => {
+  const { sound, sounds } = listening()
+  for (let chain = 1; chain <= 5; chain++) sound.merge(1, chain)
+  assert.deepEqual(sounds.filter((s) => s.name === "merge").map((s) => s.degree), [0, 1, 2, 3, 4])
+  assert.equal(sounds.filter((s) => s.name === "spark").length, 3, "from the third on")
+  sounds.length = 0
+  for (let tier = 0; tier <= 4; tier++) sound.drop(tier)
+  assert.deepEqual(sounds.map((s) => s.degree), [4, 3, 2, 1, 0])
+  sounds.length = 0
+  for (let run = 1; run <= 4; run++) sound.match(run)
+  assert.deepEqual(sounds.map((s) => s.degree), [0, 1, 2, 3])
 })
 
-test("the scale climbs", () => {
-  for (let i = 1; i < 16; i++) assert.ok(hz(i) > hz(i - 1), `step ${i}`)
+test("a press or a landing is never the same step twice running", () => {
+  const { sound, sounds } = listening()
+  for (let i = 0; i < 12; i++) sound.click()
+  for (let i = 1; i < sounds.length; i++) assert.notEqual(sounds[i]?.degree, sounds[i - 1]?.degree)
 })
 
-test("a score hears the states and the acts, each state once", () => {
-  const score = new Score()
-  const heard: string[] = []
-  const listener: Listener = { state: (now, before) => heard.push(`${before}>${now}`), tension: (t) => heard.push(`t${t}`), act: (act, weight, step) => heard.push(`${act} ${weight} ${step}`) }
-  score.listen(listener)
-  score.enter("calm")
-  score.enter("calm")
-  score.feel(0.5)
-  score.feel(0.51)
-  score.act("merge", 3, 2)
-  assert.deepEqual(heard, ["title>calm", "t0.5", "merge 1 2"])
+test("the band hears how the run is going, when it has changed", () => {
+  const { sound, levels } = listening()
+  sound.score.feel({ tension: 0.5, intensity: 0.6, progress: 1 })
+  sound.score.feel({ tension: 0.51, intensity: 0.61, progress: 1 })
+  assert.deepEqual(levels, [{ danger: 0.5, intensity: 0.6, progress: 1 }])
 })

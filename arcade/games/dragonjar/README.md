@@ -220,12 +220,16 @@ The longest stretch with nothing new before session 50 is 3 sessions.
 
 ## Sound
 
-Every action sounds, and no sound comes out the same twice within seven: each
-leans a little sharp or flat, long or short, bright or dull (`src/game/sound.ts`).
-The instrument is struck glass. A drop is lower for a bigger creature; a chain
-and a row of matches climb. There is no music yet: `src/game/score.ts` is where
-play says what a score needs, the state it is in, how tense it is and each act
-with its weight and pitch.
+The score is "The Egg and the Gong" (`arcade/parts/music/scores/dragonjar.ts`): a
+night market in a glass jar, one tune shared by an oud, a reed and a qanun in
+maqam Hijaz over a saidi drum. `src/game/score.ts` is where play says the state it
+is in, how full the jar is, how much is going on, the biggest creature in it (an
+egg has a heartbeat) and each act with its weight and step; `src/game/music.ts`
+passes that to the engine. Every action sounds in the key of the moment: a merge
+climbs the maqam a step for each in a chain, a bigger creature is let go lower,
+matches climb, and each crack of the egg has a gong that blooms after it. The
+music thins before a problem opens. Only the dragons' own voices, the growl of
+the roar and the hello, are made in `src/game/sound.ts`.
 
 ## Physics
 

@@ -436,7 +436,7 @@ export class Scene {
           p.ring(x, y, 1, color, 0.6)
           p.burst(x, y, color, 12, 5, 0.14)
         }
-        if (this.mate) this.sound.trick(e.trick, this.mate.look.kind)
+        if (this.mate) this.sound.trick(this.mate.look.kind)
         break
       }
       case "power": {
@@ -460,7 +460,7 @@ export class Scene {
           }
           p.ring(e.x, e.y, radiusOf(e.tier), color, 0.4)
         }
-        this.sound.power(e.power)
+        this.sound.power()
         break
       }
       case "fizzle": {

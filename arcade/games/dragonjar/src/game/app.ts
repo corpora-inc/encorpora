@@ -12,7 +12,7 @@ import { type Daily, dailyFor } from "../sim/daily.ts"
 import { Game, isTrick, type PowerKind } from "../sim/game.ts"
 import { type Goal, goalCount, goalsOf, goalText, met, metBits, PER_SET, SETS, starsIn } from "../sim/goals.ts"
 import { type Jar, type JarId, JARS, jarById } from "../sim/jars.ts"
-import { DRAGON, KINDS, nameOf } from "../sim/kinds.ts"
+import { DRAGON, EGG, KINDS, nameOf } from "../sim/kinds.ts"
 import { type Age, AGE_NAMES, ageOf, growth, TRICK_OF, TRICK_TEXT } from "../sim/mates.ts"
 import { NEST_FULL } from "../sim/nest.ts"
 import { Pilot, type Style } from "../sim/pilot.ts"
@@ -26,6 +26,7 @@ import { createAim } from "./input.ts"
 import { type Layout, layoutFor } from "./layout.ts"
 import { type Look, quietHooks, Scene, type SceneHooks } from "./scene.ts"
 import { type News, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { answer, bandOf } from "./music.ts"
 import type { PlayState } from "./score.ts"
 import { Sound } from "./sound.ts"
 import { drawJarScene, paintGoal, paintItem, paintNest, paintTrail } from "./still.ts"
@@ -104,14 +105,14 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("dragonjar needs a 2D canvas")
   const ctx: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
-  const silent = new Sound(
-    () => null,
-    () => false,
-  )
+  const band = bandOf(arcade)
+  const sound = new Sound(() => {
+    const desk = band.desk()
+    return desk ? { ctx: desk.ctx, effects: desk.effects } : null
+  })
+  sound.score.listen(answer(band))
+  /** The title's own jar plays without a sound. */
+  const silent = new Sound(() => null)
   const score = sound.score
   onPress(() => sound.click())
   const seam = new Seam(arcade)
@@ -480,6 +481,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   // ─── Offers: a problem at a pause, never while creatures fall ──────────────
 
   async function takeRevive(): Promise<void> {
+    // Quiet before the problem opens: the music waits with the child.
+    score.enter("problem")
     const answer = await seam.ask("revive")
     if (arcade.over) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
@@ -503,6 +506,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   }
 
   async function takeChest(): Promise<void> {
+    score.enter("problem")
     const answer = await seam.ask("chest")
     if (!answer || arcade.over) return
     if (answer.outcome === "declined" || answer.outcome === "unavailable") {
@@ -1384,7 +1388,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (r && screen === "play") {
       const g = r.game
       score.enter(r.scene.busy ? "hatching" : g.overflowing > 0 ? "danger" : g.danger > 0.45 ? "rising" : "calm")
-      score.feel(g.danger)
+      let biggest = 0
+      for (const b of g.phys.bodies) if (!b.dead && b.tier > biggest) biggest = b.tier
+      score.feel({ tension: g.danger, intensity: Math.min(1, 0.2 + g.phys.bodies.length / 40 + g.streak / 20), progress: biggest / EGG })
       if (!g.over && g.stats.drops !== r.keptDrops && now - r.keptAt > KEEP_MS && !r.scene.busy) keepRun(r)
     }
     if (selfPlay) playSelf(dt)
@@ -1493,6 +1499,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   // ─── Start ─────────────────────────────────────────────────────────────────
 
   new ResizeObserver(resize).observe(canvas)
+  band.start(stress || selfPlay ? "calm" : "title")
   applySettings()
   resize()
   if (stress) {

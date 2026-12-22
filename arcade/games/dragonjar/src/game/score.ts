@@ -1,7 +1,7 @@
 // The seam for a score. Play says here, and only here, what a composer needs:
 // the state the game is in, how tense it is, and each thing the child does with
-// its weight and what its pitch means. Nothing listens yet but the action
-// sounds beside it; music takes its cues from this and nowhere else.
+// its weight and what its pitch means. The band (music.ts) takes its cues from
+// this and nowhere else.
 
 /**
  *   title     the title: a dragon in its jar
@@ -23,6 +23,7 @@ export type Act =
   | "drop"
   | "land"
   | "merge"
+  | "spark"
   | "match"
   | "streak"
   | "power-ready"
@@ -44,16 +45,25 @@ export type Act =
   | "good"
   | "soft"
 
+/** How the run is going, each 0..1. */
+export type Levels = {
+  /** How near the pile is to the top. */
+  readonly tension: number
+  /** How much is going on: creatures in the jar, drops in a row that merged. */
+  readonly intensity: number
+  /** The biggest creature in the jar: 1 is an egg. */
+  readonly progress: number
+}
+
 export type Listener = {
   state?(state: PlayState, before: PlayState): void
-  /** 0..1, how near the pile is to the top; told when it has moved a little. */
-  tension?(tension: number): void
+  feel?(levels: Levels): void
   act?(act: Act, weight: number, step: number | null): void
 }
 
 export class Score {
   state: PlayState = "title"
-  tension = 0
+  private levels: Levels = { tension: 0, intensity: 0.2, progress: 0 }
   private readonly listeners: Listener[] = []
 
   listen(listener: Listener): void {
@@ -67,10 +77,12 @@ export class Score {
     for (const l of this.listeners) l.state?.(state, before)
   }
 
-  feel(tension: number): void {
-    if (Math.abs(tension - this.tension) < 0.04) return
-    this.tension = tension
-    for (const l of this.listeners) l.tension?.(tension)
+  /** Told when any of it has moved a little. */
+  feel(levels: Levels): void {
+    const was = this.levels
+    if (Math.abs(levels.tension - was.tension) < 0.03 && Math.abs(levels.intensity - was.intensity) < 0.03 && Math.abs(levels.progress - was.progress) < 0.03) return
+    this.levels = levels
+    for (const l of this.listeners) l.feel?.(levels)
   }
 
   act(act: Act, weight: number, step: number | null = null): void {
