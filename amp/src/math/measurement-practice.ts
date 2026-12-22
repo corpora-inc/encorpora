@@ -31,6 +31,8 @@ const visual = new Set([
 ]);
 /** Renaming meters as centimeters is a step below the skill's grade. */
 const difficultyOffsets: Readonly<Record<string, number>> = {
+  // Halves, fourths and eighths of an inch are grade 3 work.
+  "fractional-ruler-length": 1,
   "mixed-length-total": -0.7,
   "mixed-unit-border": -0.4,
 };

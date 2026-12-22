@@ -51,7 +51,7 @@ export const approximateUnitFactorTemplate: TemplateMetadata = {
   title: "Estimate a measure with a decimal conversion factor",
   skillId: "measurement-conversions",
   gradeBand: "6–8",
-  difficultyOffset: 0.2,
+  difficultyOffset: 1,
   description:
     "Choose the measure closest to a quantity converted between two units, given a decimal approximate conversion factor, in either direction.",
   ...choice,
