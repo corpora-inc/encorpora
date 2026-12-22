@@ -72,7 +72,7 @@ export const SCORE = defineScore({
   trim: 9,
 
   voices: {
-    balafon: struck({ rings: [[1, 1, 0.5], [2.88, 0.3, 0.15], [5.84, 0.15, 0.06], [9.3, 0.05, 0.03]], around: 300, beater: [1150, 3.5, 0.14], rough: 28, rattle: 0.26, body: [[210, 2, 0.6], [560, 2, 0.4]], bright: 10, room: 0.18 }),
+    balafon: struck({ rings: [[1, 1, 0.5], [2.88, 0.3, 0.15], [5.84, 0.15, 0.06], [9.3, 0.05, 0.03]], around: 300, beater: [1150, 3.5, 0.14], rough: 28, rattle: 0.26, body: [[210, 2, 0.6], [560, 2, 0.4]], bright: 17, room: 0.18 }),
     thumb: struck({ rings: [[1, 1, 1.25], [2.03, 0.1, 0.5], [6.1, 0.14, 0.2], [10.4, 0.05, 0.08]], around: 380, beater: [2600, 2, 0.12], rough: 18, rattle: 0.1, body: [[310, 3, 0.7]], bright: 12, room: 0.3, echo: 0.3 }),
     guitar: string({ at: 0.27, edge: 0.48, sustain: 1.4, gut: 0.5, stiff: 0.00008, body: [[140, 3, 0.6], [290, 3, 0.6], [1250, 2, 0.25]], bright: 13, ring: false, release: 0.2, room: 0.24 }),
     // A box with three iron tongues: the bass of a village with no bass.
@@ -148,7 +148,7 @@ export const SCORE = defineScore({
       over: { progress: 0.3 },
       arc: "7876.87",
       pan: -0.1,
-      kit: { agogo: { voice: "bell", level: -11 }, "conga-lo": { voice: "big", from: 0.15, level: -4, step: -7 }, "conga-hi": { voice: "talking", from: 0.35, level: -6, step: 4 }, shaker: { voice: "seeds", from: 0.5, level: -8 } },
+      kit: { agogo: { voice: "bell", level: -7 }, "conga-lo": { voice: "big", from: 0.15, level: -4, step: -7 }, "conga-hi": { voice: "talking", from: 0.35, level: -6, step: 4 }, shaker: { voice: "seeds", from: 0.2, level: -2 } },
     },
     feast: { part: "groove", in: "party won", groove: highlife, fills: true, level: -9, pan: -0.1, kit: { agogo: { voice: "bell", level: -10 }, "conga-lo": { voice: "big", level: -4, step: -7 }, "conga-hi": { voice: "talking", level: -5, step: 4 }, shaker: { voice: "seeds", level: -8 } } },
     right: { part: "figure", voice: "balafon", in: `${PLAY} party won`, phrase: ["c3 . c4 . . c3 c2 . c3 . . c4 . . c2 .", "c4 . . c3 c2 . c3 . . . c4 c5 . . c3 ."], vary: 0.6, octave: 0, level: -14, over: { progress: 0.45 }, arc: "78697", pan: 0.3 },

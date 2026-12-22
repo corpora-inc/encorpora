@@ -64,7 +64,8 @@ export async function render(score: ScoreSpec, { state, seconds, seed, actions =
       const turns = "to" in a || ("cue" in a && score.cues[a.cue]?.next !== undefined)
       if (turns && (landings.at(-1)?.at ?? 0) > now) landings.pop()
       if ("to" in a) {
-        const there = conductor.going === a.to
+        // Asking for the state it is in calls off a change: nothing lands.
+        const there = conductor.going === a.to || conductor.where(now).state === a.to
         const at = conductor.to(a.to)
         if (!there) landings.push({ asked: now, state: a.to, at })
       }
