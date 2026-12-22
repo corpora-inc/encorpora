@@ -33,6 +33,7 @@ import {
   localDay,
 } from "../src/public-arcade/free-play.js";
 import { arcadeDocuments, WAYS, type ArcadeAssets } from "../src/public-arcade/pages.js";
+import { FROM_GAMES } from "../src/web/lib/clean-arrival.js";
 import { SCHEDULE, SCHEDULES } from "../src/public-arcade/schedule.js";
 import { PUBLIC_ARCADE, publicArcadeOn } from "../src/public-arcade/switch.js";
 import { GAME_FILES, arcadeShelf, directoryFiles, loadShelf, rememberedFiles } from "../src/rewards/shelf.js";
@@ -146,10 +147,20 @@ test("each ask has a name of its own the table takes, and an address on every pa
     if (way === "account" || way === "sign-in") continue;
     const { href } = WAYS.find((entry) => entry.way === way)!;
     for (const [page, html] of documents)
-      assert.ok(html.includes(`href="${href}" data-arcade-way="${way}"`), `${page}: ${way}`);
+      assert.ok(html.includes(`href="${href}${FROM_GAMES}" data-arcade-way="${way}"`), `${page}: ${way}`);
   }
   // The bar asks a grown-up to buy, so no page says it is free of ads.
   for (const [page, html] of documents) assert.doesNotMatch(html, /no ads/i, page);
+});
+
+test("every link out of the arcade says where it came from, and none within it does", () => {
+  for (const [page, html] of documents) {
+    const links = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map(([, href]) => href!);
+    const out = links.filter((href) => !/^(?:#main$|\/games(?:\/|$))/.test(href));
+    assert.ok(out.length >= 12, `${page}: ${out.length} links out`);
+    for (const href of out) assert.ok(href.endsWith(FROM_GAMES), `${page}: ${href}`);
+    assert.ok(links.some((href) => href === "/games") || page === hubPage.path);
+  }
 });
 
 test("each page is whole without JavaScript: its words, its title, its picture, its link home", () => {
@@ -215,7 +226,7 @@ test("each page links the notice of what is collected from children", () => {
   for (const [page, html] of documents)
     assert.match(
       html.slice(html.indexOf("<main"), html.indexOf("</main>")),
-      /<a [^>]*href="https:\/\/corpora\.inc\/legal\/privacy\/">Privacy (?:&amp;|&#x26;) children’s data<\/a>/,
+      /<a [^>]*href="https:\/\/corpora\.inc\/legal\/privacy\/#from-games">Privacy (?:&amp;|&#x26;) children’s data<\/a>/,
       page,
     );
 });

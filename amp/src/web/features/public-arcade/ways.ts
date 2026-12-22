@@ -1,14 +1,16 @@
 import type { Way } from "../../../public-arcade/asks";
 import { ARCADE } from "../../../public-arcade/page-contract";
+import { FROM_GAMES } from "../../lib/clean-arrival";
 import { keepSignUpIntent } from "../../lib/program-choice";
 import { takeAlong } from "./kept";
 
-/** Where a way leads. Sign-up and sign-in are AMP's own; the rest are links on
+/** Where a way leads, each with the word that says it came from the games
+ * (lib/clean-arrival.ts). Sign-up and sign-in are AMP's own; the rest are links on
  * the page the player is over (public-arcade/pages.tsx `WAYS`), read from it so
  * that no script here names another site. */
 export function wayHref(way: Way): string {
-  if (way === "account") return "/sign-up";
-  if (way === "sign-in") return "/sign-in";
+  if (way === "account") return `/sign-up${FROM_GAMES}`;
+  if (way === "sign-in") return `/sign-in${FROM_GAMES}`;
   const href = document
     .querySelector(`[${ARCADE.way}="${way}"]`)
     ?.getAttribute("href");

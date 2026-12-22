@@ -49,7 +49,7 @@ export const signUpTitles = {
   "pitch-try": "Try AMP Free | AMP",
   "pitch-workbook": "Get Your Free Workbook | AMP",
   "pitch-buy": "Create Your Account to Buy | AMP",
-  "pitch-arcade": "Create Your Account to Keep Playing | AMP",
+  "pitch-arcade": "Grown-Ups: Create Your Free AMP Account | AMP",
 } as const;
 const signUpEntries = [
   "pitch-try",

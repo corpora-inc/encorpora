@@ -12,6 +12,7 @@ import {
   SiteHeader,
 } from "../library/shell";
 import { ORGANIZATION_ID } from "../library/structured-data";
+import { FROM_GAMES } from "../web/lib/clean-arrival";
 import {
   avatarPage,
   avatarPieces,
@@ -156,8 +157,17 @@ function Document({
   );
 }
 
+const HERE = new RegExp(`^${GAMES_PATH}(?:/|$)`);
+/** Every link from here to a page of ours outside the arcade carries the word
+ * that says so, and that page measures no one who brings it
+ * (web/lib/clean-arrival.ts). All of them, the header's and the footer's
+ * too, so no way out is missed. */
 const render = (document: ReactNode) =>
-  `<!doctype html>${renderToStaticMarkup(document)}`;
+  `<!doctype html>${renderToStaticMarkup(document)}`.replace(
+    /(<a\b[^>]*\shref=")((?:https:\/\/corpora\.inc)?\/[^"#]*)"/g,
+    (whole, before: string, href: string) =>
+      HERE.test(href) ? whole : `${before}${href}${FROM_GAMES}"`,
+  );
 
 /** The picture with the way in over it. A student's device is not offered
  * it: there an adult has said, in AMP, whether and when games open. */

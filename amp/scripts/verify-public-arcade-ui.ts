@@ -16,6 +16,9 @@
  * - A page directed to children (16 CFR 312.2, 312.5): nothing in all this
  *   asks another site for anything, no cookie is set, and an ad tag put on a
  *   page is refused by the browser.
+ * - Clean arrival (src/web/lib/clean-arrival.ts): every page of AMP's that a
+ *   link here opens asks nothing of Google, sends no event and sets no cookie
+ *   or visitor id; the same page opened otherwise does.
  * - A student's device is offered no way in.
  *
  * `--shots <dir>` (default artifacts/public-arcade); `--shelf <dir>` names a
@@ -35,11 +38,14 @@ import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 import { arcadePages, avatarPage, publicGames } from "../src/public-arcade/catalog";
 import { LIMIT_WAYS, lineDue } from "../src/public-arcade/asks";
+import { FROM_GAMES } from "../src/web/lib/clean-arrival";
 import { localDay } from "../src/public-arcade/free-play";
 import { WAYS } from "../src/public-arcade/pages";
 import { SCHEDULE } from "../src/public-arcade/schedule";
 
 timeLimit("public arcade", 20);
+/** Sign-up speaks to the grown-up (features/auth/SignInScreen.tsx). */
+const SIGN_UP = "Grown-ups: create your free AMP account";
 const {
   line: LINE,
   pauseAtSeconds: ASK_PAUSE_AT_SECONDS,
@@ -318,7 +324,7 @@ try {
         const before = await counted();
         const [tab] = await Promise.all([context.waitForEvent("page"), line.getByRole("link").click()]);
         await tab.waitForURL(`${fixture.origin}/sign-up`);
-        await tab.getByRole("heading", { name: "Create your account to keep playing" }).waitFor();
+        await tab.getByRole("heading", { name: SIGN_UP }).waitFor();
         await tab.close();
         assert.ok(await page.locator("[data-game-page][data-phase=playing]").isVisible(), `${label}: the game is still there`);
         assert.equal((await counted())[`${id} taken ${due.id}`], (before[`${id} taken ${due.id}`] ?? 0) + 1);
@@ -390,7 +396,7 @@ try {
     await settle(page, 300);
     for (const { way, link } of LIMIT_WAYS) {
       const href = await ask(page, "limit").getByRole("link", { name: link, exact: true }).getAttribute("href");
-      assert.equal(href, way === "sign-in" ? "/sign-in" : WAYS.find((entry) => entry.way === way)!.href, link);
+      assert.equal(href, (way === "sign-in" ? "/sign-in" : WAYS.find((entry) => entry.way === way)!.href) + FROM_GAMES, link);
     }
     await sound(page, `limit ${width}`);
     await shot(page, `ask-limit-${width}`);
@@ -403,7 +409,7 @@ try {
     assert.equal(await page.locator("iframe").count(), 0, `${width}: no game loads`);
     await page.getByRole("link", { name: "Make a free account" }).click();
     await page.waitForURL(`${fixture.origin}/sign-up`);
-    await page.getByRole("heading", { name: "Create your account to keep playing" }).waitFor();
+    await page.getByRole("heading", { name: SIGN_UP }).waitFor();
     await settle(page, 500);
     await shot(page, `sign-up-${width}`);
 
@@ -455,6 +461,81 @@ try {
     assert.match(refused, /^https:\/\/www\.googletagmanager\.com/, "an ad tag on the page is refused");
     await context.close();
   }
+
+  // ─── Where the asks lead ───────────────────────────────────────────────────
+  // Every page of AMP's an ask or a link here opens, as a browser meets it in
+  // production: at AMP's own address, where the Google tag loads and the
+  // visitor's cookies are set. This fixture answers for that address, and
+  // nothing leaves the machine. (corpora.inc's pages are another
+  // repository's: here, that each link to one carries the word.)
+  {
+    const SITE = "https://amp.corpora.inc";
+    const arrive = async (href: string) => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, userAgent: PERSON });
+      // A driven browser is never measured: this one says it is a person's.
+      await context.addInitScript(() =>
+        Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }),
+      );
+      const measured: string[] = [];
+      await context.route("**/*", async (route) => {
+        const url = new URL(route.request().url());
+        if (url.origin !== SITE) {
+          measured.push(url.origin + url.pathname);
+          return route.abort();
+        }
+        if (/^\/api\/v1\/(?:events|site-events|advertising)\b/.test(url.pathname)) {
+          measured.push(url.pathname);
+          return route.fulfill({ status: 204 });
+        }
+        return route.fulfill({
+          response: await route.fetch({ url: fixture.origin + url.pathname + url.search }),
+        });
+      });
+      const page = await context.newPage();
+      page.setDefaultTimeout(60_000);
+      await page.goto(`${SITE}/games/foldfox`);
+      await page.evaluate((to) => location.assign(to), href);
+      await page.waitForURL((url) => !url.pathname.startsWith("/games"));
+      await page.waitForLoadState("load");
+      // Past the events' own wait (lib/analytics.ts, 2 s).
+      await page.waitForTimeout(5_000);
+      const kept = await page.evaluate(() =>
+        Object.keys(localStorage).filter((key) => /visitor|analytics/.test(key)),
+      );
+      const cookies = (await context.cookies()).map(({ name }) => name);
+      return { context, page, measured, kept, cookies };
+    };
+    const { context, page } = await open({ width: 1280, height: 800 });
+    await go(page, "/games/foldfox");
+    const links = await page.locator("a[href]").evaluateAll((all) => all.map((a) => a.getAttribute("href")!));
+    await context.close();
+    const out = new Set(links.filter((href) => !/^(?:#main$|\/games(?:\/|$))/.test(href)));
+    for (const way of ["sign-up", "sign-in"]) out.add(`/${way}${FROM_GAMES}`);
+    for (const href of out) assert.ok(href.endsWith(FROM_GAMES), `${href} says where it came from`);
+    const here = [...out].filter((href) => href.startsWith("/"));
+    for (const href of ["/sign-up", "/sign-in", "/research/pilot", "/try-it"])
+      assert.ok(here.includes(href + FROM_GAMES), `${href} is followed`);
+    // The library's and the search's own documents are not in this fixture.
+    const app = here.filter((href) => /^\/(?:sign-up|sign-in|research\/pilot|try-it|schools)?#/.test(href));
+    for (const href of app) {
+      const visit = await arrive(href);
+      assert.deepEqual(visit.measured, [], `${href}: measured`);
+      assert.deepEqual(visit.kept, [], `${href}: an id is kept`);
+      assert.deepEqual(visit.cookies, [], `${href}: cookies`);
+      // On to another page of the app in the same tab: still not.
+      await visit.page.goto(`${SITE}/sign-in`);
+      await visit.page.waitForTimeout(3_000);
+      assert.deepEqual([...visit.measured, ...(await visit.context.cookies())], [], `${href}, then on`);
+      await visit.context.close();
+    }
+    // The same visit without the word is measured: the check can see it.
+    const plain = await arrive("/sign-up");
+    assert.ok(plain.measured.some((at) => at.includes("googletagmanager.com")), "the tag loads for anyone else");
+    assert.ok(plain.measured.includes("/api/v1/events"), "and AMP's events are sent");
+    assert.ok(plain.cookies.includes("amp_analytics_visitor"), "with a visitor's cookie");
+    await plain.context.close();
+  }
+  console.log("ok where the asks lead");
 
   // ─── A student's device ────────────────────────────────────────────────────
   {

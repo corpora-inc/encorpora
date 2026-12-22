@@ -102,7 +102,7 @@ test("a line for the grown-up each minute, and play goes on under it", async () 
   expect(asked()).toHaveLength(1);
   expect(bar()).toBe(asked()[0]);
   const link = screen.getByRole("link", { name: "Make a free account" });
-  expect(link.getAttribute("href")).toBe("/sign-up");
+  expect(link.getAttribute("href")).toBe("/sign-up#from-games");
   expect(link.getAttribute("target")).toBe("_blank");
   expect(session.state().paused).toEqual([]);
   await play(ASK_EVERY_SECONDS);
@@ -160,11 +160,11 @@ test("ten minutes is the end: a round that goes on is stopped, and can still sav
   expect(keptSave("canyon")?.data).toEqual({ best: 4 });
   expect(bar(), "the last screen says it all").toBe("");
   for (const [name, href] of [
-    ["Make a free account", "/sign-up"],
+    ["Make a free account", "/sign-up#from-games"],
     ["Plans and prices", "/plans"],
     ["Pay with ESA funds", "/funds"],
     ["Join the study", "/study"],
-    ["Sign in", "/sign-in"],
+    ["Sign in", "/sign-in#from-games"],
   ] as const)
     expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
   screen.getByRole("button", { name: "Done" });

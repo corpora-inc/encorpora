@@ -2,6 +2,7 @@ import { useEffect, useId } from "react";
 import { LIMIT_WAYS } from "../../../public-arcade/asks";
 import { count } from "../../../public-arcade/count";
 import type { Ask as AskKind } from "../../../public-arcade/contracts";
+import { FROM_GAMES } from "../../lib/clean-arrival";
 import { Button, buttonClass } from "../../ui/Button";
 import { scrimRef } from "../../ui/scrim";
 import game from "../games/Game.module.css";
@@ -35,7 +36,7 @@ export function Ask({
   kind: Exclude<AskKind, "member">;
   title: string;
   earns: string | null;
-  /** A last line, for whoever goes on without an account. */
+  /** The player's own line, before the grown-up's. */
   after?: string;
   /** The way on without one. */
   on: string;
@@ -60,7 +61,7 @@ export function Ask({
           ? `${buttonClass("primary")} ${styles.join}`
           : `${buttonClass("secondary")} ${styles.joinLater}`
       }
-      href={member ? "/" : "/sign-up"}
+      href={member ? `/${FROM_GAMES}` : wayHref("account")}
       data-arcade-join=""
       onClick={() => {
         count({ page, what: "taken", ask: counted });
@@ -89,8 +90,8 @@ export function Ask({
         data-arcade-ask={counted}
       >
         <h2 id={titleId}>{title}</h2>
-        {line && <p>{line}</p>}
         {after && <p>{after}</p>}
+        {line && <p>{line}</p>}
         <div className={styles.ways}>
           {kind === "limit" ? join : goOn}
           {kind === "limit" ? goOn : join}

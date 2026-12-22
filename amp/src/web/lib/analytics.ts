@@ -22,6 +22,7 @@ import { screenForPath } from "../../analytics/engagement";
 import type { TrafficKind } from "../../analytics/engagement";
 import { nativeRuntime } from "../native-runtime";
 import { createGoogleAnalytics } from "../../analytics/google-analytics";
+import { cleanArrival, endCleanArrival } from "./clean-arrival";
 import { isStudentDevice } from "./student-device";
 import { arrivalTitleLabels } from "./program-choice";
 import { currentBrowserKind } from "../../analytics/browser-kind";
@@ -59,7 +60,7 @@ export function trackGooglePage(ownTitle?: string): void {
   if (nativeRuntime || (!analyticsAllowed() && !google)) return;
   (google ??= createGoogleAnalytics({
     home: () => (pitchShown ? "pitch" : "app"),
-    blocked: isStudentDevice,
+    blocked: () => isStudentDevice() || cleanArrival(),
     arrival: arrivalTitleLabels,
   })).navigate(ownTitle);
 }
@@ -117,6 +118,7 @@ export function analyticsSessionId() {
   return documentSession;
 }
 export function setAnalyticsSession(next: AuthSession | null) {
+  if (next) endCleanArrival();
   const previous = account?.accountId;
   if (previous !== next?.accountId) {
     beforeScopeChange();
@@ -243,6 +245,7 @@ export function analyticsAllowed(): boolean {
   return (
     !nativeRuntime &&
     !isStudentDevice() &&
+    !cleanArrival() &&
     !(navigator as Navigator & { globalPrivacyControl?: boolean })
       .globalPrivacyControl
   );

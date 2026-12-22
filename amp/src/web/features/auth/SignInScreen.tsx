@@ -144,7 +144,7 @@ const pitchCreate: Partial<
       "Next, tell us who’s learning, then choose annual or monthly and pay securely with Stripe.",
   },
   "pitch-arcade": {
-    title: "Create your account to keep playing",
+    title: "Grown-ups: create your free AMP account",
     detail:
       "Next, choose the learner’s birth year. Right answers in math earn play time, and you can change or turn that off any time.",
   },

@@ -1,6 +1,6 @@
 # The public arcade
 
-The arcade's games and the avatar maker on the web, for anyone, with no account. `PUBLIC_ARCADE` in `src/public-arcade/switch.ts` turns it on or off ([below](#on-and-off)). Off, no page is built, nothing links to one, the sitemap has none and the server answers none of its requests.
+The arcade's games and the avatar maker on the web, for anyone, with no account. `PUBLIC_ARCADE` in `src/public-arcade/switch.ts` turns it on or off ([below](#turning-it-on)). Off, no page is built, nothing links to one, the sitemap has none and the server answers none of its requests.
 
 Code: `src/public-arcade/` (pages, words, the free amount, the server's two routes), `src/web/arcade-entry.ts` (the pages' script), `src/web/arcade-player.tsx` and `src/web/features/public-arcade/` (the player). Migrations `0194-public-arcade.sql` and `0199-public-arcade-asks.sql`. Tests: `tests/public-arcade.test.ts`, `tests/public-arcade.integration.ts`, `src/web/features/public-arcade/__tests__/`, `npm run test:public-arcade-ui`.
 
@@ -43,7 +43,7 @@ An ask speaks to the grown-up, and always leaves a way on without an account. A 
 
 Only play counts: loading, a pause, an ask and 2 minutes with no touch do not. It is kept in the browser, so clearing the browser starts it again. That is accepted: a lock would need an identifier, which these pages may not keep ([below](#what-the-law-requires)).
 
-**Where the links go**: sign-up and sign-in (AMP's own), `corpora.inc/plans`, `corpora.inc/esa` (each state's program, and whether it pays for AMP) and `/research/pilot`. All but the first two are also links under "For grown-ups" on every arcade page (`WAYS`, `src/public-arcade/pages.tsx`), and the player reads their addresses from there, since no script here may name another site. The pages do not say "no ads": the bar's lines sell AMP. They say no other company's ads.
+**Where the links go**: sign-up and sign-in (AMP's own), `corpora.inc/plans`, `corpora.inc/esa` (each state's program, and whether it pays for AMP) and `/research/pilot`. All but the first two are also links under "For grown-ups" on every arcade page (`WAYS`, `src/public-arcade/pages.tsx`), and the player reads their addresses from there, since no script here may name another site. Each carries `#from-games` ([clean arrival](#what-the-law-requires)). The pages do not say "no ads": the bar's lines sell AMP. They say no other company's ads.
 
 **What moves into an account.** Best scores, levels and the avatar stay in the browser. For the rest of the day an ask here was taken, a game the learner has no save for starts from the browser's (`features/games/brought.ts`), and a studio where nothing is worn yet opens with the avatar tried on. Pieces are not given: what is not a starter is still earned.
 
@@ -51,16 +51,19 @@ Only play counts: loading, a pause, an ask and 2 minutes with no touch do not. I
 
 The pages are directed to children, so COPPA's rule applies to them whether or not anyone says their age (16 CFR 312.2, "Web site or online service directed to children"). A persistent identifier that can recognize a visitor over time is personal information (312.2), and collecting it needs a parent's verifiable consent first (312.5(a)), as does letting a third party collect it through the page (312.2, "Operator").
 
-So these pages load nothing from another site, set no identifier and no cookie, and have nothing to type into. A link to another site is only a link: nothing is asked of that site until someone follows it. They are not screens of the app and do not use the library's script, since the app loads Google Analytics and the library posts events with a visitor id.
+So these pages load nothing from another site, set no identifier and no cookie of ours, and have nothing to type into. One cookie comes with them in production: Google's load balancer in front of AMP adds `GCLB` to what the web tier answers. It holds a routing code, sends a browser's requests to the same server, lasts an hour and is used for nothing else. That use needs no consent, but the notice must name it and say what it is for (312.5(c)(7), 312.4(d)(3)). A link to another site is only a link: nothing is asked of that site until someone follows it. They are not screens of the app and do not use the library's script, since the app loads Google Analytics and the library posts events with a visitor id.
+
+**Clean arrival.** An ask leads to a page for adults, and AMP's adult pages load Google Analytics and send events with a visitor id. "Collects" includes prompting a child to submit personal information and "passive tracking of a child online" (312.2), and collection needs a parent's consent first (312.5(a)). Whoever was playing may be the one who follows the link. So every link out of the arcade, the asks and the page's own, ends in `#from-games`: one word, the same for everyone, which a browser never sends to a server. The page it opens keeps the word for that tab (`src/web/lib/clean-arrival.ts`), and while it does nothing measures: no Google tag, no event, no visitor id or cookie, and a sign-up records no ad label or analytics field, only what it was for (`pitch-arcade`). It uses the switches for a student's device and for Global Privacy Control. It ends when someone signs in or makes an account. The sign-up an ask opens speaks to the grown-up. Three links leave AMP's origin and rely on corpora.inc to do the same: plans, the funds page and the privacy notice; so does the footer's Help.
 
 One thing is collected: the visitor's network address, in the site's request log, as for any page. Running and protecting the site with it needs no consent, but does need the online notice (312.5(c)(7)), linked where children land (312.4(d)) and saying what the address is for and that it is used for nothing else (312.4(d)(3)). Every arcade page links [Privacy & children's data](https://corpora.inc/legal/privacy/) under "For grown-ups".
 
-Four things hold it there:
+Five things hold it there:
 
 - The build stops if a page, script or stylesheet names another site (`scripts/lib/child-directed.ts`).
 - `tests/public-arcade.test.ts` checks the pages, and that the check refuses an analytics tag, a pixel, a font, a frame and a field.
 - nginx sends `/games` a second policy that allows AMP's own origin only (`docker/nginx.conf`), so a browser would refuse a tag that got past both.
 - `npm run test:public-arcade-ui` plays every game and the whole ladder and fails if any request leaves the site or a cookie is set.
+- The same script opens AMP's pages behind the asks and the page's links, at AMP's production address, and fails on any request to another site, any event sent, any visitor id and any cookie. It opens one without the word too, and fails if that is not measured, so the check is known to see.
 
 An account, and anything about a child, comes after: the adult's sign-up and [consent](parent-consent.md), unchanged.
 
@@ -70,7 +73,11 @@ Totals by day and page in `amp_public_arcade_counts`: opened, started, an ask sh
 
     npm run report:public-arcade -- --days 30
 
-## On and off
+## Turning it on
+
+1. The notice at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) names the `GCLB` cookie and says what is counted, and corpora.inc honors `#from-games`.
+2. Look at the production headers (below).
+3. Merge the switch.
 
 The switch is `PUBLIC_ARCADE` in `src/public-arcade/switch.ts`. The web build and the server read the same line, so a change to it ships as any change to `amp/` does ([releases](deployment.md#releases)): merged, green on `main`, then deployed to stage and production by the next poll. Nothing is set by hand. `AMP_PUBLIC_ARCADE=on` (or `off`) says otherwise for one web build and one server: a preview, a test.
 
@@ -79,17 +86,21 @@ The switch is `PUBLIC_ARCADE` in `src/public-arcade/switch.ts`. The web build an
 **After a deploy**, check the web tier and the server; they are two images:
 
     curl -s https://amp.corpora.inc/version.json                              # the web's commit
-    curl -sI https://amp.corpora.inc/games                                    # 200, two Content-Security-Policy lines; see the cookie, below
+    curl -sI https://amp.corpora.inc/games                                    # 200, two Content-Security-Policy lines; its cookie, below
     curl -s https://amp.corpora.inc/api/arcade/shelf                          # the games, each with its entry; "earns"
     curl -s https://amp.corpora.inc/sitemap.xml | grep -c /games              # one for each page
 
 Then play one game in a browser past its first minute.
 
-**The load balancer's cookie.** The pages, nginx and the server set no cookie, and `test:public-arcade-ui` holds them to it. In production the load balancer in front of the web tier adds one of its own to what the web tier answers, `/games` included: `GCLB`, which names the server that answered and lasts an hour. No check here can see it. The notice says these pages set no cookies, so before the switch goes on either `/games` is served without it or the notice names it.
+**The headers in production.** The local checks cannot see the load balancer, so look at what it adds, before the switch and after any change to it:
+
+    curl -sI https://amp.corpora.inc/games | grep -i '^set-cookie'            # GCLB alone, expiring in an hour
+
+Any other cookie, or a longer one, is wrong. The notice must name exactly what is there.
 
 **Earned play** needs rewards offered to every family: `AMP_REWARDS=all` on the API ([rewards](rewards.md)). Until then `earns` is false, the asks promise no earned play, and an account made from one is a plain free start, counted with the pitch's.
 
-**The notice** at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) covers these pages, under "Free games without an account" ([above](#what-the-law-requires)). It says what is counted and what the pages load: change it when either changes.
+**The notice** at [corpora.inc/legal/privacy](https://corpora.inc/legal/privacy/) covers these pages, under "Free games without an account" ([above](#what-the-law-requires)). It says what is counted, what the pages load and which cookie comes with them: change it when any of these changes, and before the switch goes on.
 
 ## Load
 
