@@ -206,7 +206,7 @@ export function PitchPage() {
             </li>
             <li>A growing library of lesson videos</li>
             <li>Unlimited printable workbooks, made for each learner</li>
-            <li>Progress you can see on phone, tablet and computer</li>
+            <li>Progress you can see on any device</li>
           </ul>
         </section>
         <div
@@ -297,9 +297,7 @@ export function PitchPage() {
               <li>Who needs you today, and which students share a gap</li>
               <li>Suggested grades, with the evidence behind each one</li>
               <li>Active time and progress by student, day and skill</li>
-              <li>
-                School and district overviews, from one class to every school
-              </li>
+              <li>School and district overviews</li>
               {/* A non-breaking hyphen and space (billing/guarantee.ts):
                   "30‑day" never splits, and "pilot" never sits alone. */}
               <li>{"Get started today with a free 30‑day pilot"}</li>
