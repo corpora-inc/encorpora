@@ -12,6 +12,7 @@ import AxeBuilder from "@axe-core/playwright";
 import lighthouse from "lighthouse";
 import { launch } from "chrome-launcher";
 import { startServer } from "./server.js";
+import { verifyFromGames } from "./verify-from-games.js";
 import { routes as paths } from "../src/pages.js";
 await mkdir("artifacts", { recursive: true });
 const { server, url } = await startServer();
@@ -314,6 +315,7 @@ try {
     });
   }
   await fixtureContext.close();
+  await verifyFromGames(browser, production.url);
   const chrome = await launch({
     chromePath: chromium.executablePath(),
     chromeFlags: ["--headless"],

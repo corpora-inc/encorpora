@@ -27,6 +27,7 @@ import {
   fundingPath,
   fundingStructuredData,
 } from "./funding.js";
+import { fromGamesScript } from "./from-games.js";
 import { darkSurface, lightSurface, siteStructuredData } from "./icons.js";
 export function RedirectPage({ destination, config }: { destination: string; config: SiteConfig }) {
   return <html lang="en"><head>
@@ -951,6 +952,8 @@ export function Page({
             }}
           />
         )}
+        {/* Before every measurement script below: each asks it first. */}
+        {config.mode === "production" && config.appUrl && <script dangerouslySetInnerHTML={{ __html: fromGamesScript }} />}
         {config.mode === "production" && config.appUrl && <script src="/assets/engagement.js" data-engagement-endpoint={new URL("/api/v1/site-events", config.appUrl).href} defer />}
         <link rel="icon" href="/favicon.ico" sizes="48x48" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />

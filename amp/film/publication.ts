@@ -8,6 +8,7 @@ import { semanticFigureSchema, type SemanticFigure } from "../src/math/contracts
 import { scriptSchema, type Part, type Script } from "./schema";
 import { displayScript } from "./letters";
 import { needsParam } from "./param";
+import { UNLINKED } from "./unlinked";
 import { APPROVED, requireVoices, resolveCast, templateOf, voiceBindings } from "./cast";
 import {
   FILM_CAPABILITY,
@@ -528,7 +529,8 @@ export function planFilm(
  * each one it teaches, then fills gaps with the skill's uniquely claimed film.
  * Conflicting teaches or skill claims are reported and do not supply that route.
  */
-export function filmManifest(plans: readonly Publication[]) {
+export function filmManifest(plans: readonly Publication[], unlinked = UNLINKED) {
+  const serves = (film: LessonFilm, type: string) => !unlinked[film.id]?.includes(type);
   const conflicts: string[] = [];
   const claimed = new Map<string, Publication[]>();
   for (const plan of plans)
@@ -547,6 +549,7 @@ export function filmManifest(plans: readonly Publication[]) {
     (plan.skill === undefined ? undefined : skillFilms.get(plan.skill)) ?? plan.film;
   const manifest: Record<string, LessonFilm> = {};
   for (const plan of plans) {
+    if (!serves(plan.film, plan.templateId)) continue;
     if (manifest[plan.templateId])
       throw new Error(
         `Multiple approved editions for ${plan.templateId}; choose one on the review page`,
@@ -556,7 +559,7 @@ export function filmManifest(plans: readonly Publication[]) {
   const taught = new Map<string, LessonFilm[]>();
   for (const plan of plans)
     for (const type of plan.teaches)
-      if (!manifest[type]) taught.set(type, [...(taught.get(type) ?? []), routedFilm(plan)]);
+      if (!manifest[type] && serves(plan.film, type)) taught.set(type, [...(taught.get(type) ?? []), routedFilm(plan)]);
   for (const [type, films] of taught) {
     if (films.length === 1) manifest[type] = films[0]!;
     else
@@ -567,7 +570,7 @@ export function filmManifest(plans: readonly Publication[]) {
   let skillProblemTypes = 0;
   for (const [type, skill] of templateSkills) {
     const film = skillFilms.get(skill);
-    if (!manifest[type] && film) {
+    if (!manifest[type] && film && serves(film, type)) {
       manifest[type] = film;
       skillProblemTypes++;
     }

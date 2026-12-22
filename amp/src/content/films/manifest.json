@@ -4520,29 +4520,6 @@
     ],
     "skill": "congruence-criteria"
   },
-  "congruent-figure-pair": {
-    "id": "solid-bottom-face-shape--ss",
-    "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
-    "title": "Name a solid by its faces",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
-    "duration": 128.54004535147394,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/solid-bottom-face-shape--ss/d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5/audio.m4a",
-        "version": "d1fb91e208b0bf7db4da780fbc1bc1f556ac057c46ab21baa797a034d92278d5",
-        "duration": 128.54004535147394
-      }
-    ],
-    "skill": "polygon-properties"
-  },
   "congruent-fourths-pair": {
     "id": "unit-piece-size--su",
     "version": "03097d38f5bc0a3b59f6027ed21fc53d78cf0bd52be315af1041f8140813b01f",
@@ -7253,29 +7230,6 @@
     ],
     "skill": "build-and-draw-shapes"
   },
-  "early-money-decisions": {
-    "id": "compare-money-sets--sc",
-    "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-    "title": "Compare money by value",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-    "duration": 126.77997732426304,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v5",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-        "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-        "duration": 126.77997732426304
-      }
-    ],
-    "skill": "money-values"
-  },
   "eighths-and-parts-beyond-one": {
     "id": "find-equal-thirds--sf",
     "version": "486f4db978cb0f1e978fc62b7c6c97a5088cbd512a4452c97559b9b45d6c5a42",
@@ -9852,29 +9806,6 @@
     ],
     "skill": "coordinate-first-quadrant"
   },
-  "fixed-variable-expense-table": {
-    "id": "compare-money-sets--sc",
-    "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-    "title": "Compare money by value",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-    "duration": 126.77997732426304,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v5",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-        "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-        "duration": 126.77997732426304
-      }
-    ],
-    "skill": "money-values"
-  },
   "fl-decimal-by-tenth-hundredth": {
     "id": "multiply-power-of-ten--sm",
     "version": "785d6a446c3a521033f1f67974f82d08b29022782db988335365d308e526be85",
@@ -11022,29 +10953,6 @@
       }
     ],
     "skill": "rectangle-area"
-  },
-  "gauss-3x3-solve": {
-    "id": "system-intersection-reason--sg",
-    "version": "4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79",
-    "title": "On both lines",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-intersection-reason--sg/4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-intersection-reason--sg/4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79/audio.m4a",
-    "duration": 183.08,
-    "teacher": "Paul",
-    "capability": "lesson-film-v2",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-intersection-reason--sg/4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/system-intersection-reason--sg/4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79/audio.m4a",
-        "version": "4e94b9496526153c42f7b5ab8756d1d3f3f61db8c549335a8ba2946b0a2f2d79",
-        "duration": 183.08
-      }
-    ],
-    "skill": "linear-systems"
   },
   "gcf-factor-sum": {
     "id": "greatest-common-factor--sg",
@@ -13612,28 +13520,6 @@
     ],
     "skill": "gcf-lcm"
   },
-  "lifetime-income-salary": {
-    "id": "multidigit-decimal-quotient--sm",
-    "version": "bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c",
-    "title": "Decimals: what the digits count",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multidigit-decimal-quotient--sm/bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multidigit-decimal-quotient--sm/bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c/audio.m4a",
-    "duration": 509.97006802721086,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multidigit-decimal-quotient--sm/bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/multidigit-decimal-quotient--sm/bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c/audio.m4a",
-        "version": "bdcb2c4af3aa353276a7fa4adb360795b5b8bb87ced188c8b0965714dd0e2d4c",
-        "duration": 509.97006802721086
-      }
-    ],
-    "skill": "decimal-algorithms"
-  },
   "like-fraction-difference": {
     "id": "like-fraction-sum-story--sl",
     "version": "44f8f261d5a05ac7cc6748877cd92a8d8d50ccc8c4d4ffec0f5a236cd85b9712",
@@ -14391,29 +14277,6 @@
       }
     ],
     "skill": "percent-change"
-  },
-  "loan-total-cost": {
-    "id": "linear-initial-value-meaning--sk",
-    "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
-    "title": "Linear models: the start and the step",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-initial-value-meaning--sk/7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-initial-value-meaning--sk/7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f/audio.m4a",
-    "duration": 261.19,
-    "teacher": "Paul",
-    "capability": "lesson-film-v2",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-initial-value-meaning--sk/7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/linear-initial-value-meaning--sk/7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f/audio.m4a",
-        "version": "7633bef4ac090da1c9fac6dc3cde0b40bbf4a8e55933a93982c3d268a8e3f78f",
-        "duration": 261.19
-      }
-    ],
-    "skill": "linear-models"
   },
   "log-base-fraction-graph": {
     "id": "logarithm-value--sl",
@@ -23392,28 +23255,6 @@
     ],
     "skill": "round-whole-numbers"
   },
-  "round-to-ten": {
-    "id": "round-to-hundred",
-    "version": "bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b",
-    "title": "Round to the nearest hundred",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/round-to-hundred/bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/round-to-hundred/bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b/audio.m4a",
-    "duration": 89.91,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v2",
-    "editions": [
-      {
-        "voices": {
-          "narrator": "XescS24CsOySAkKrLAO3"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/round-to-hundred/bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/round-to-hundred/bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b/audio.m4a",
-        "version": "bda45c449524b87a663be6c8c631a73c6079b0081ecd5490b8f482f1e5a3ac7b",
-        "duration": 89.91
-      }
-    ],
-    "skill": "round-whole-numbers"
-  },
   "rounds-to-select": {
     "id": "decimal-digit-value--sd",
     "version": "133412347424433be793c5a2f6e87945c74c98f90b30a1f6806028e7b9fa1523",
@@ -26165,29 +26006,6 @@
       }
     ]
   },
-  "staar-money-vocabulary": {
-    "id": "compare-money-sets--sc",
-    "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-    "title": "Compare money by value",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-    "duration": 126.77997732426304,
-    "teacher": "Madeline Brousseaux",
-    "capability": "lesson-film-v5",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "XescS24CsOySAkKrLAO3",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/compare-money-sets--sc/32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3/audio.m4a",
-        "version": "32a1fe2b4a82200d52f858e243c552148f1d50ba40a2aa296e4fced701fc03f3",
-        "duration": 126.77997732426304
-      }
-    ],
-    "skill": "money-values"
-  },
   "staar-multistep-equations": {
     "id": "grouped-both-sides-solve--sg",
     "version": "1092015819b91c412ebb772db42bcc58a130124e6c38d76449d414ce8390312a",
@@ -26678,28 +26496,6 @@
       }
     ],
     "skill": "distribution-plots"
-  },
-  "stem-leaf-match-select": {
-    "id": "measure-meaning-choice--sm",
-    "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
-    "title": "What does a typical wait mean?",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
-    "duration": 455.78,
-    "teacher": "Paul",
-    "capability": "lesson-film-v4",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/measure-meaning-choice--sm/2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106/audio.m4a",
-        "version": "2ac11f066cf7f9b5419c50f4a4796dd22eb19ed465752778bbbfef7c528cb106",
-        "duration": 455.78
-      }
-    ],
-    "skill": "mean-median"
   },
   "stem-leaf-read": {
     "id": "measure-meaning-choice--sm",
@@ -29913,29 +29709,6 @@
     "skill": "unit-rates"
   },
   "unit-relative-size": {
-    "id": "unit-rename-larger--su",
-    "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
-    "title": "Converting to a smaller unit",
-    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
-    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
-    "duration": 325.73,
-    "teacher": "Paul",
-    "capability": "lesson-film-v2",
-    "editions": [
-      {
-        "voices": {
-          "teacher": "J3Ei0Lj6fAobhIqY5ySH",
-          "learner": "SYXbTJsLE7zmSjr1DchT"
-        },
-        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/data.json",
-        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/unit-rename-larger--su/ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30/audio.m4a",
-        "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
-        "duration": 325.73
-      }
-    ],
-    "skill": "unit-conversion"
-  },
-  "unit-rename-larger": {
     "id": "unit-rename-larger--su",
     "version": "ada1e8874603019091d5ece945c55119404f1372c9bc67e9541a2713f03c1f30",
     "title": "Converting to a smaller unit",

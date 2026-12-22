@@ -105,14 +105,6 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     templateIds: ["trig-symmetry-value"],
   },
   {
-    from: "special-angle-values",
-    to: "trigonometric-identities",
-    kind: "application",
-    explanation:
-      "Angle-sum formulas combine the exact values at 30°, 45° and 60° to give exact values at angles such as 15° and 75°.",
-    templateIds: ["trig-identity-value"],
-  },
-  {
     from: "trigonometric-symmetry",
     to: "trigonometric-graphs",
     kind: "related",
@@ -191,14 +183,6 @@ const authoredConnections: (Omit<SkillConnection, "skillId" | "direction"> & {
     explanation:
       "The identities for (a + b)² and (a + b)³ are the cases n = 2 and n = 3 of the binomial expansion. The binomial theorem gives the coefficients for every n.",
     templateIds: ["binomial-coefficient"],
-  },
-  {
-    from: "permutations-combinations",
-    to: "binomial-theorem",
-    kind: "application",
-    explanation:
-      "The coefficient of the term with k factors of a in (a + b)ⁿ counts the ways to choose which k of the n factors give a. That count is the combination C(n, k).",
-    templateIds: ["combination-count"],
   },
   {
     from: "binomial-theorem",
@@ -291,7 +275,6 @@ statistical-summary-comparison|randomization-tests|application|The difference in
 nonlinear-equation-modeling|model-validation|application|After solving a quadratic or exponential model, check its solution against the context and the data.|quadratic-context-model
 fraction-plot-computation|fraction-division|application|Sharing a measured total equally is a fraction division.|fraction-share-amount
 vector-modeling|oblique-triangles|application|Two forces or velocities that are not perpendicular form a triangle with their resultant, so the law of cosines gives the resultant's magnitude and the law of sines its direction.|oblique-triangle-solve
-matrix-data|matrices|extension|The stock at two stores adds as matrices, and a price list multiplies a quantity matrix to give totals. Operations on data tables are the matrix operations.|matrix-data-reading
 matrix-properties|matrix-inverses|extension|Since order matters in a product, an inverse must satisfy both AA^-1 = I and A^-1A = I, and the identity matrix is the matrix that leaves a product unchanged.|matrix-laws
 matrix-systems|matrix-transformations|application|Solving AX = B asks which point the matrix A sends to B, so the inverse undoes the transformation.|matrix-linear-system
 matrix-transformations|transformation-constructions|related|Multiplying matrices composes transformations: the product AB applies B first and then A. This is the matrix form of carrying one figure to another by a sequence of moves.|matrix-transformation
@@ -302,7 +285,6 @@ fair-random-decisions|simulation-model-checks|extension|A fair procedure gives e
 randomization-tests|statistical-report-critique|application|A significant randomization test from random assignment supports a causal claim, which is what a critique of a report asks whether the design justifies.|randomization-test-decision
 statistical-report-critique|model-validation|related|Asking whether a report's evidence supports its claim is the same question as checking whether a model's predictions agree with the data.|report-flaw-critique
 network-optimization|spanning-trees|related|The shortest route to one stop can use a link missing from the cheapest network that serves all stops.|dm-route-cost
-graph-structure|graph-traversal|application|Count degrees to test whether a trip can use every edge once. A tour of vertices has a different requirement.|fd-circuit
 graph-traversal|network-optimization|related|A route visiting every vertex may be longer than the shortest path between its endpoints.|fd-circuit
 graph-coloring|project-timing|application|Conflict edges keep tasks apart while directed dependencies say which must start later.|fd-color-ring
 tree-counting|spanning-trees|application|Each spanning tree is a candidate network. Compare total costs only after checking connectivity.|fd-tree-count
@@ -312,9 +294,7 @@ logic-induction|discrete-recursion|application|An induction proof can verify tha
 set-relations|inverse-functions|extension|When each output belongs to exactly one input, reversing the arrows recovers that input.|fd-inverse-image
 set-identities|logical-arguments|application|Decide a set equality by comparing the two membership conditions for every possible element.|fd-demorgan-proof
 discrete-optimization|model-validation|application|A calculated optimum is useful only if its constraints describe the real resources available.|fd-resource-mix
-discrete-recursion|finite-algorithms|related|Build a recursive sequence by recording earlier results so repeated subproblems need only be solved once.|dm-jump-recurrence
 tour-algorithms|spanning-trees|related|Compare the cost of a round trip with the cost of connecting all stops when no return trip is required.|fd-tour-gap
-graph-matrix|matrix-data|application|Use the same row and column labels to read a table of travel times instead of counts of links.|fd-arc-table
 discrete-sorting|finite-algorithms|application|Compare the work of sorting once with the savings from using binary search repeatedly.|fd-sort-pass
 discrete-packing|discrete-optimization|related|Compare a packing made in order with the best feasible arrangement and test whether a lower bound is attainable.|fd-first-fit
 fa-bank-services|fa-budget|application|Reconcile the statement before committing money to a new purchase.|fa-cash-flow
@@ -355,7 +335,6 @@ fa-pay|piecewise-functions|application|The extra tax on each dollar changes at a
 discrete-symmetry|graph-coloring|related|A rotation preserves which regions touch. A valid coloring therefore stays valid when the entire map turns.|fd-color-ring
 election-fairness|fair-random-decisions|application|When the tally ties, each candidate can receive the same chance in a fair random tie break.|fd-majority-cycle
 voting-power|election-fairness|related|A voter with positive weight may never change a decision. Count the coalitions where adding the voter changes the result.|fd-pivotal
-allocation-bounds|fair-division|application|Compare each person’s cash compensation with their own valuation of the goods.|fd-inheritance
 spanning-trees|finite-algorithms|related|Compare two cheapest-first rules. Taking the cheapest edge that joins separate groups gives a minimum tree, but choosing the largest coin that fits can waste coins.|dm-spanning-cost
 finite-algorithms|logical-arguments|application|One total where the greedy algorithm needs extra coins disproves the claim that it always uses the fewest.|dm-coin-greedy
 logical-arguments|geometric-proof|application|Check the direction of a geometric implication. A proof of a statement need not prove its converse.|dm-conditional-witness
