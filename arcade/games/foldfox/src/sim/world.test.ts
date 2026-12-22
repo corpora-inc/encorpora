@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { autopilot } from "./autopilot.ts"
 import { type Action, HALF_D, type Obstacle } from "./physics.ts"
 import { BIOME_LEN, type Form, FORMS } from "./track.ts"
-import { CHAIN, FLY_Y, FOLDS, NEAR_BONUS, World, type WorldEvent } from "./world.ts"
+import { CHAIN, FLY_Y, FOLDS, LONG_FROM, NEAR_BONUS, waysOf, World, type WorldEvent } from "./world.ts"
 
 const FRAME = 1 / 60
 const ALL = ["jump", "slide", "lane"] as const
@@ -262,7 +262,7 @@ test("a sheet across the road waits to be folded: wrong swipes do nothing, the r
     const at = world.distance
     frames(world, 20)
     assert.equal(world.distance, at, "no hurry")
-    for (const want of FOLDS[form]) {
+    for (const want of world.folding?.ways ?? []) {
       for (const wrong of ["left", "right", "jump", "slide"] as const) if (wrong !== want) world.input(wrong)
       assert.equal(world.folding?.want, want)
       world.input(want)
@@ -385,4 +385,22 @@ test("flying over walls and rolling things is not slipping past them", () => {
   }
   assert.equal(world.counts.near, 0)
   assert.equal(world.counts.carts, 0)
+})
+
+test("sheets fold in many ways, two swipes at first and three as well once a child has folded many", () => {
+  const met = (folded: number) => {
+    const ways = new Set<string>()
+    for (const form of FORMS) for (let i = 0; i < 300; i++) ways.add(`${form}: ${waysOf({ z: 150 + i * 1.7, form, taken: false }, folded).join(" ")}`)
+    return ways
+  }
+  const first = met(0)
+  assert.ok([...first].every((w) => w.split(" ").length === 3), "a shape and two swipes")
+  const count = (kind: "short" | "long") => FORMS.reduce((n, form) => n + FOLDS[form][kind].length, 0)
+  assert.equal(first.size, count("short"))
+  assert.equal(met(LONG_FROM).size, count("short") + count("long"))
+  // No crease follows itself: each swipe is a new one to look for.
+  for (const w of met(LONG_FROM)) {
+    const ways = w.split(" ").slice(1)
+    for (let i = 1; i < ways.length; i++) assert.notEqual(ways[i], ways[i - 1])
+  }
 })

@@ -28,11 +28,52 @@ export type Timed = PowerKind | Form
 export const TIMED: readonly Timed[] = ["plane", "boat", "hopper", "fan", "gold"]
 export const isForm = (kind: Timed): kind is Form => kind === "plane" || kind === "boat" || kind === "hopper"
 
-/** The swipes that fold each shape, in order. */
-export const FOLDS: Record<Form, readonly [Action, Action]> = {
-  plane: ["left", "right"],
-  boat: ["jump", "left"],
-  hopper: ["slide", "jump"],
+/** The ways to fold each shape: two swipes, and three once a child has folded many. */
+export const FOLDS: Record<Form, { readonly short: readonly (readonly Action[])[]; readonly long: readonly (readonly Action[])[] }> = {
+  plane: {
+    short: [
+      ["left", "right"],
+      ["right", "left"],
+    ],
+    long: [
+      ["left", "right", "jump"],
+      ["right", "left", "jump"],
+      ["jump", "left", "right"],
+    ],
+  },
+  boat: {
+    short: [
+      ["jump", "left"],
+      ["jump", "right"],
+    ],
+    long: [
+      ["jump", "left", "slide"],
+      ["jump", "right", "slide"],
+      ["slide", "right", "left"],
+    ],
+  },
+  hopper: {
+    short: [
+      ["slide", "jump"],
+      ["slide", "left"],
+      ["slide", "right"],
+    ],
+    long: [
+      ["slide", "jump", "slide"],
+      ["slide", "left", "jump"],
+      ["slide", "right", "jump"],
+    ],
+  },
+}
+/** Folds ever made before a sheet may ask for three, and what the longer fold adds to its shape, seconds. */
+export const LONG_FROM = 30
+export const LONG_ADDS = 2
+
+/** How this sheet folds: the same sheet always the same way. */
+export function waysOf(sheet: Sheet, folded: number): readonly Action[] {
+  const n = Math.floor(sheet.z * 7.3)
+  const set = FOLDS[sheet.form][folded >= LONG_FROM && n % 2 === 0 ? "long" : "short"]
+  return set[Math.floor(n / 2) % set.length] as readonly Action[]
 }
 
 export type WorldEvent =
@@ -124,6 +165,8 @@ export type WorldOptions = {
   readonly ease?: number
   /** What sheets may fold into; none, no sheets. */
   readonly forms?: readonly Form[]
+  /** Sheets this child has folded before. */
+  readonly folded?: number
   /** The lands the road passes through, in order, and which of them it starts in. */
   readonly lands?: readonly number[]
   readonly startLand?: number
@@ -151,7 +194,7 @@ export class World {
   /** What a teaching moment is asking for now, or null. */
   teaching: { readonly move: Move; readonly dir: -1 | 0 | 1; readonly obstacle: Obstacle } | null = null
   /** A sheet being folded: time stands still, and the next swipe it wants. */
-  folding: { readonly form: Form; readonly want: Action; readonly step: number } | null = null
+  folding: { readonly form: Form; readonly ways: readonly Action[]; readonly want: Action; readonly step: number } | null = null
   readonly events: WorldEvent[] = []
   readonly revives: number[] = []
 
@@ -165,6 +208,8 @@ export class World {
   private biome = 0
   private readonly lands: readonly number[]
   private readonly landFrom: number
+  /** Sheets folded before this run. */
+  readonly folded: number
   private lastStar = -10
   /** Time comes back slowly after the host's pause. */
   private waking = false
@@ -186,6 +231,7 @@ export class World {
     this.track = new Track(options.seed, { intro, from: this.start, noItems: this.stress, noPals: this.stress || (options.invincible ?? false), ease: options.ease ?? 0, forms: this.invincible ? [] : (options.forms ?? []) })
     this.runner = newRunner(this.start, 1)
     this.passedTo = this.start
+    this.folded = options.folded ?? 0
     this.lands = options.lands ?? [0, 1, 2, 3, 4]
     this.landFrom = Math.max(0, this.lands.indexOf(options.startLand ?? this.lands[0] ?? 0))
     this.biome = biomeAt(this.start)
@@ -249,15 +295,15 @@ export class World {
       return
     }
     this.events.push({ type: "fold", step: f.step })
-    const next = FOLDS[f.form][f.step + 1]
+    const next = f.ways[f.step + 1]
     if (next) {
-      this.folding = { form: f.form, want: next, step: f.step + 1 }
+      this.folding = { ...f, want: next, step: f.step + 1 }
       return
     }
     this.folding = null
     this.counts.folds += 1
     this.events.push({ type: "folded", form: f.form })
-    this.takePower(f.form, POWER_TIME[f.form])
+    this.takePower(f.form, POWER_TIME[f.form] + (f.ways.length > 2 ? LONG_ADDS : 0))
     this.ghost = Math.max(this.ghost, 0.8)
     this.timeScale = 0.25
     this.buffered = null
@@ -446,7 +492,8 @@ export class World {
       if (s.taken) continue
       s.taken = true
       if (this.form !== null || s.z < r.z - 3) continue
-      this.folding = { form: s.form, want: FOLDS[s.form][0], step: 0 }
+      const ways = waysOf(s, this.folded + this.counts.folds)
+      this.folding = { form: s.form, ways, want: ways[0] as Action, step: 0 }
       this.teaching = null
       this.held = null
       this.events.push({ type: "sheet", form: s.form })

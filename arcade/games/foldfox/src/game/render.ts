@@ -6,7 +6,7 @@
 import { type Biome, BIOMES, mix, type Palette, paletteOf } from "../biomes.ts"
 import { ARCH_LOW, BLOCK_H, CART_H, cartZ, HEDGE_H, laneX, type Obstacle, OBST_HALF_W, WALL_H } from "../sim/physics.ts"
 import { BIOME_LEN, biomeAt, type PowerKind, type Sheet } from "../sim/track.ts"
-import { FOLDS, type World } from "../sim/world.ts"
+import { waysOf, type World } from "../sim/world.ts"
 import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
 import { decorSprites, drawForm, type Mood, drawPal, drawPowerIcon, drawRunner, drawSheet, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
@@ -1138,7 +1138,7 @@ export class Renderer implements View {
     g.save()
     g.translate(this.px, this.py)
     g.rotate(sway * 0.6)
-    drawSheet(g, 1.2 * s, input.look.paper, [], 1, FOLDS[sheet.form][0], input.time)
+    drawSheet(g, 1.2 * s, input.look.paper, [], 1, waysOf(sheet, input.world.folded + input.world.counts.folds)[0] ?? null, input.time)
     g.scale(s / 40, s / 40)
     drawPowerIcon(g, sheet.form, 20)
     g.restore()
@@ -1167,7 +1167,7 @@ export class Renderer implements View {
     drawRunner(g, x, y, s, input.look.animal, input.look.paper, { ...pose, slide: 0, air: false, squash: 1, crumple: 0, plane: false, lean: 0, face: f.step === 0 ? "wow" : "happy", wave: 1 })
     g.save()
     g.translate(cx, cy)
-    drawSheet(g, size, input.look.paper, FOLDS[f.form].slice(0, f.step), this.turn, this.turn >= 1 ? f.want : null, input.time)
+    drawSheet(g, size, input.look.paper, f.ways.slice(0, f.step), this.turn, this.turn >= 1 ? f.want : null, input.time)
     g.restore()
   }
 

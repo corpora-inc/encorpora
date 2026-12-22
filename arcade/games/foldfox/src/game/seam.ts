@@ -78,6 +78,8 @@ export type RunStart = {
   readonly multiplier: number
   readonly ease: number
   readonly forms: Form[]
+  /** Sheets folded before. */
+  readonly folded: number
   readonly lands: number[]
   readonly startLand: number
 }
@@ -255,7 +257,7 @@ export class Seam {
       this.save.heads -= 1
       void this.store()
     }
-    return { seed: this.seed(), headStart, learned: learnedMoves(this.save), multiplier: this.multiplier, ease: this.save.ease, forms: formsAt(this.save.folds), lands, startLand: this.save.from }
+    return { seed: this.seed(), headStart, learned: learnedMoves(this.save), multiplier: this.multiplier, ease: this.save.ease, forms: formsAt(this.save.folds), folded: this.save.folds, lands, startLand: this.save.from }
   }
 
   /**

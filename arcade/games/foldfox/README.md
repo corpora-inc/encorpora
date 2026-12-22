@@ -36,7 +36,9 @@ in the sky. Small detail thins out when the quality governor steps down.
   lesson cannot be failed. Each move is taught once, ever.
 - **Folding.** Every 420 to 550 m a sheet of paper hangs across the road. The
   runner turns round to face the child and holds it up; time stands still while
-  they fold it, two swipes along two creases, and it springs open:
+  they fold it, a swipe along each crease, and it springs open. Each shape has
+  several ways to fold; after thirty sheets some take three swipes, and their
+  shape lasts longer:
   - the *paper plane* flies over everything, through a weave of stars;
   - the *paper boat* sails through hedges, arches and rolling things;
   - the *hopper* leaps higher than a wall and springs off whatever it lands on.
