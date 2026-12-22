@@ -199,9 +199,6 @@
   font-size: var(--text-label);
   font-weight: 600;
 }
-.quiet {
-  justify-self: start;
-}
 
 /* Sign-up after a visit (KeepPitch): the answers, what is kept, the study. */
 .keepPitch {

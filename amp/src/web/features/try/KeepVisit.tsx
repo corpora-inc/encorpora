@@ -188,16 +188,26 @@ export function KeepVisit() {
             : ""
         }
         next={
-          <Button
-            variant="primary"
-            aria-busy={busy || undefined}
-            data-waiting={(!ready && !busy) || undefined}
-            disabled={busy || !ready}
-            onClick={submit}
-            data-keep-visit=""
-          >
-            Keep these answers
-          </Button>
+          <>
+            <Button
+              variant="quiet"
+              onClick={startFresh}
+              disabled={busy}
+              data-keep-skip=""
+            >
+              Start without these answers
+            </Button>
+            <Button
+              variant="primary"
+              aria-busy={busy || undefined}
+              data-waiting={(!ready && !busy) || undefined}
+              disabled={busy || !ready}
+              onClick={submit}
+              data-keep-visit=""
+            >
+              Keep these answers
+            </Button>
+          </>
         }
       >
         <div className={styles.who}>
@@ -249,15 +259,6 @@ export function KeepVisit() {
               />
             </div>
           )}
-          <Button
-            variant="quiet"
-            className={styles.quiet}
-            onClick={startFresh}
-            disabled={busy}
-            data-keep-skip=""
-          >
-            Start without these answers
-          </Button>
         </div>
       </StepFrame>
       <Toast message={error} onDismiss={() => setError("")} />

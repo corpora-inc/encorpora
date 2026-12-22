@@ -103,3 +103,13 @@ test("kept, the screen stays busy until practice opens", async () => {
     screen.getByRole("button", { name: "Start without these answers" }),
   ).toHaveProperty("disabled", true);
 });
+
+test("starting without them is an action of the step, beside keeping them", async () => {
+  await keep();
+  expect(
+    screen.getByRole("button", { name: "Start without these answers" })
+      .parentElement,
+  ).toBe(
+    screen.getByRole("button", { name: "Keep these answers" }).parentElement,
+  );
+});
