@@ -134,6 +134,13 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       problems.push(`text off "${text}" at ${px(rect.left)},${px(rect.top)} to ${px(rect.right)},${px(rect.bottom)}`)
     }
     if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflowX !== "visible") problems.push(`cut      "${text}": ${el.scrollWidth} px of text in ${el.clientWidth}`)
+    // Centred words in a narrow box spill both ways, and only their own width tells.
+    if (el.classList.contains("meter-text")) {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      const words = range.getBoundingClientRect().width
+      if (words > rect.width - 4) problems.push(`cut      "${text}": ${px(words)} px of words in ${px(rect.width)}`)
+    }
     const owner = el.closest("button")
     if (owner && owner !== el) {
       const o = owner.getBoundingClientRect()

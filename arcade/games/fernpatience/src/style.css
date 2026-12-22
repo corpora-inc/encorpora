@@ -1331,7 +1331,17 @@ button:disabled {
   .game-row:has(.game-wins) .game-line {
     display: none;
   }
+  .mood-line {
+    font-size: 12px;
+  }
   .won-card .pressed-art {
     --s: 46px;
+  }
+}
+
+/* Three rows in a hand's breadth: the names and the little pictures are enough. */
+@media (max-height: 310px) and (min-aspect-ratio: 1/1) {
+  .game-line {
+    display: none;
   }
 }

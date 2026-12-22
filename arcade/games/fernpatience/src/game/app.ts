@@ -760,7 +760,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Games ─────────────────────────────────────────────────────────────────
 
-  const EARN: Readonly<Record<string, string>> = { cards: "cards home", wins: "wins", finds: "finds", days: "days", gold: "gold finds" }
+  const EARN: Readonly<Record<string, string>> = { cards: "cards", wins: "wins", finds: "finds", days: "days", gold: "gold finds" }
 
   function earnLine(earn: Earn): { text: string; part: number } | null {
     if (!earn) return null
