@@ -35,8 +35,11 @@ const seeds = Array.from({ length: 400 }, (_, i) => `hs:${i}`);
 // Version 2's period/rate clauses and version 2's advanced-algebra task on
 // exponential-model-value have separate independent sweeps.
 const version1 = new Set(["exponential-time-scale", "exponential-model-value"]);
-const generateProblem = (id: string, seed: string) =>
-  generateVersionedProblem(id, seed, version1.has(id) ? 1 : undefined);
+const generateProblem = (
+  id: string,
+  seed: string,
+  version = version1.has(id) ? 1 : undefined,
+) => generateVersionedProblem(id, seed, version);
 
 test("every varied family keeps its template, skill and exposure objective", () => {
   for (const id of ids) {

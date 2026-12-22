@@ -1048,7 +1048,7 @@ const equationSlotsLegacy = defineGenerate(equationSlotsTemplates, {
     const enlarge = axes.scale === "enlargement";
     const wide = wordingSince(2);
     const k: readonly [number, number] = wide
-      ? pick(r, enlarge ? ENLARGEMENTS : REDUCTIONS)
+      ? pick<readonly [number, number]>(r, enlarge ? ENLARGEMENTS : REDUCTIONS)
       : enlarge
         ? [r(2, 5), 1]
         : [1, r(2, 4)];

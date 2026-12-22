@@ -263,7 +263,8 @@ test("a distance graph rises, falls or stays level", () => {
   for (const p of draws("distance-graph-meaning")) {
     const f = p.public.figure;
     assert.ok(f?.kind === "coordinate-plane");
-    const [a, b] = f.points as [{ y: number }, { y: number }];
+    const [a, b] = f.points;
+    assert.ok(a && b);
     const want =
       b.y > a.y ? "increases" : b.y < a.y ? "decreases" : "stays constant";
     assert.equal(keyLabel(p), `Distance from home ${want}.`);
