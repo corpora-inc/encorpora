@@ -878,7 +878,7 @@ export class PlayView {
     this.hintMove = null
     this.idleFor = 0
     this.dip = this.calm ? 0 : 0.25
-    this.sound.place(shape.cells.length)
+    this.sound.place(shape.cells.length, result.x)
     // The new piece squashes as it lands, except tiles that clear at once.
     const removedSet = new Set(out.removed.map((c) => `${c.x},${c.y}`))
     const crackedSet = new Set(out.cracked.map((c) => `${c.x},${c.y}`))
@@ -1339,6 +1339,8 @@ export class PlayView {
   /** A key in play. Returns true if it was used. */
   key(e: KeyboardEvent): boolean {
     if (!this.canHandle()) return false
+    // Held down, Space or Enter is one press: a key left down must not play the game.
+    if (e.repeat && (e.key === " " || e.key === "Enter")) return true
     const game = this.game as Game
     const firstFree = () => [0, 1, 2].find((i) => game.tray[i] !== null && game.canPlace(i)) ?? [0, 1, 2].find((i) => game.tray[i] !== null) ?? -1
     if (e.key === "1" || e.key === "2" || e.key === "3") {

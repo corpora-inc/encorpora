@@ -269,9 +269,10 @@ export class Seam {
   }
 
   /** An endless run is over. Whether it is a new best, and the pearls it earned. */
-  finishRun(score: number): { best: boolean; pearls: number } {
+  finishRun(score: number, carried = false): { best: boolean; pearls: number } {
     const s = Math.max(0, Math.floor(score))
-    const best = s > this.save.best
+    // A run put away and come back to has stored its own best already.
+    const best = s > this.save.best || (carried && s > 0 && s === this.save.best)
     if (best) this.save.best = s
     this.save.runs += 1
     const pearls = Math.floor(s / POINTS_PER_PEARL)

@@ -1,8 +1,8 @@
 // What play tells the music. One seam: `Sound` reports here, and a score
 // listens. The game itself plays only its action sounds; with no score
-// attached every report is dropped.
+// attached every report is dropped. The score is `music.ts`.
 //
-//   sound.score = { state(now) { … }, action(what) { … }, tick(ctx) { … } }
+//   sound.score = { state(now) { … }, action(what) { … } }
 //
 // `state` comes only when something in it changes. `action` comes as the
 // action happens, before its own sound; a score that plays an action itself
@@ -38,6 +38,8 @@ export type ScoreNow = {
   readonly swell: number
   /** How full the pool is, 0 (empty sand) to 1, in tenths. */
   readonly full: number
+  /** How far through the goals, 0 to 1, in tenths. */
+  readonly progress: number
 }
 
 export type ScoreActionKind =
@@ -50,11 +52,11 @@ export type ScoreAction = {
   readonly weight: number
   /** Which one: cells in a piece, lines in a splash, the tile's place in its run, the friend's id, the shell. */
   readonly n: number
+  /** How high it should sound, in steps, where that means something: the column a piece lands in, the step of a run. */
+  readonly high: number
 }
 
 export type Score = {
   state(now: ScoreNow): void
   action(what: ScoreAction): boolean | undefined
-  /** Each frame while the audio runs. */
-  tick?(ctx: AudioContext): void
 }

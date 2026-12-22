@@ -206,7 +206,17 @@ export function mergeSaves(mine: SaveData, theirs: SaveData, base?: SaveData): S
   out.pools = { level: pool("level"), endless: pool("endless"), daily: pool("daily") }
   const last = base ? choose(mine.last, theirs.last, base.last) : (mine.last ?? theirs.last)
   out.last = last && out.pools[last] ? last : null
-  out.aside = choose(mine.aside, theirs.aside, base?.aside)
+  // Every level part way on either side waits, once each, the newest here first. One this visit finished or let go stays gone.
+  const gone = new Set((base ? [base.pools.level, ...base.aside] : []).flatMap((r) => (r?.mode === "level" ? [r.level] : [])))
+  for (const r of [mine.pools.level, ...mine.aside]) if (r?.mode === "level") gone.delete(r.level)
+  const seen = new Set<number>(out.pools.level?.mode === "level" ? [out.pools.level.level] : [])
+  out.aside = []
+  for (const r of [mine.pools.level, ...mine.aside, theirs.pools.level, ...theirs.aside]) {
+    if (r?.mode !== "level" || seen.has(r.level) || gone.has(r.level)) continue
+    seen.add(r.level)
+    out.aside.push(r)
+  }
+  out.aside = out.aside.slice(0, ASIDE_MOST)
   return out
 }
 

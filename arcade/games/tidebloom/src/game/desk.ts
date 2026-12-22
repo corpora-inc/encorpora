@@ -16,7 +16,7 @@ import { LEVELS, type LevelRef, levelSetup, shellsFor } from "../core/levels.ts"
 import { POOLS } from "../core/shapes.ts"
 import type { Treasure } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
-import { endlessOpen, levelWaiting, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
+import { endlessOpen, friendsFreed, levelWaiting, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
 import { type Item, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
@@ -40,6 +40,8 @@ export class Desk {
   private treasures: Treasure[] = []
   /** The looks had when this pool began: what is new since is told on its card. */
   private had: ReadonlySet<Item> = new Set()
+  /** This pool was put away before and carried on. */
+  private carried = false
   private readonly seed: () => number
 
   constructor(seam: Seam, seed: () => number = () => (Date.now() % 1_000_000) + 1) {
@@ -57,7 +59,8 @@ export class Desk {
     this.win = null
     this.summary = null
     this.treasures = []
-    this.had = new Set(this.looks())
+    this.recount()
+    this.carried = false
     this.seam.beginRound()
   }
 
@@ -105,6 +108,7 @@ export class Desk {
       return false
     }
     this.begin(made.current, made.game)
+    this.carried = true
     return true
   }
 
@@ -132,6 +136,11 @@ export class Desk {
   }
 
   // ─── A move ────────────────────────────────────────────────────────────────
+
+  /** Count again what the child has: a pool begins, or the save has come at last. */
+  recount(): void {
+    this.had = new Set(this.looks())
+  }
 
   private looks(): Item[] {
     return ITEMS.filter((item) => this.seam.has(item))
@@ -193,6 +202,9 @@ export class Desk {
     const pearls = game.pearls
     game.undo()
     this.seam.unbank(friends.slice(game.friends.length), pearls - game.pearls)
+    // A treasure those friends had brought goes back to the sea with them.
+    const freed = friendsFreed(this.seam.save)
+    this.treasures = this.treasures.filter((t) => freed >= t.at)
     // Back at the start there is nothing to come back to.
     if (game.moves === 0 && this.current?.kind === "level") this.seam.forget(this.current.level.number)
     else if (game.moves === 0 && this.current) this.seam.keep(this.current.kind, null)
@@ -221,7 +233,7 @@ export class Desk {
     if (!game || this.current?.kind !== "endless") return null
     if (this.summary) return this.summary
     const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
-    const run = seam.finishRun(game.score)
+    const run = seam.finishRun(game.score, this.carried)
     this.summary = { score: game.score, best: run.best, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures, looks: this.newLooks() }
     return this.summary
   }
@@ -256,8 +268,13 @@ export class Desk {
     const { current } = this
     if (!current) return
     if (current.kind === "endless") {
+      // What the run it ends had brought is told with the next one's.
+      const brought = this.treasures
+      const { had } = this
       if ((this.game?.score ?? 0) > 0) this.finish()
       this.startAfresh(() => this.startEndless(true))
+      this.treasures = brought
+      this.had = had
     } else if (current.kind === "level") this.startAfresh(() => this.startLevel(current.level, true))
     else this.startAfresh(() => this.startDaily(true))
   }

@@ -6,7 +6,8 @@
 // on a conch. The kit owns the AudioContext: suspended while paused, while
 // sound is off, and after time is up.
 //
-// Everything play does is also told to the score, if there is one (`score.ts`).
+// Everything play does is told to the score first (`score.ts`, `music.ts`), which
+// plays most of it in key; what it has no name for is played here.
 
 import type { Score, ScoreActionKind, ScoreNow } from "./score.ts"
 
@@ -153,20 +154,15 @@ export class Sound {
 
   /** What play is like now. The score hears of it only when it changes. */
   now(state: ScoreNow): void {
-    const key = `${state.state} ${state.look} ${state.swell} ${state.full}`
+    const key = `${state.state} ${state.look} ${state.swell} ${state.full} ${state.progress}`
     if (key === this.told) return
     this.told = key
     this.score?.state(state)
   }
 
-  /** Each frame. */
-  tick(): void {
-    if (this.score?.tick && this.enabled() && this.ctx?.state === "running") this.score.tick(this.ctx)
-  }
-
   /** Tell the score; whether it plays this one itself. */
-  private tell(kind: ScoreActionKind, weight: number, n = 0): boolean {
-    return this.score?.action({ kind, weight, n }) === true
+  private tell(kind: ScoreActionKind, weight: number, n = 0, high = 0): boolean {
+    return this.score?.action({ kind, weight, n, high }) === true
   }
 
   /** A little off pitch, and never as the time before: what comes often is not a stamp. */
@@ -187,8 +183,8 @@ export class Sound {
   }
 
   /** A piece lands: a wooden tock, deeper the bigger it is. */
-  place(cells: number): void {
-    if (this.tell("place", 0.25, cells)) return
+  place(cells: number, column = 0): void {
+    if (this.tell("place", 0.25, cells, column)) return
     const w = this.wander(0.045)
     const low = (190 - Math.min(9, cells) * 9) * w
     this.slide(low * 1.6, low, 0.12, 0.3 * (2 - w))
@@ -204,8 +200,9 @@ export class Sound {
 
   /** One tile of a clear, i steps out from the piece. The run climbs with the swell. */
   burst(i: number, swell: number): void {
-    if (this.tell("tile", 0.2, i)) return
-    this.mallet(hz(runStep(Math.max(0, swell - 1), Math.floor(i / 2))), 0, 0.5, 0.14)
+    const step = runStep(Math.max(0, swell - 1), Math.floor(i / 2))
+    if (this.tell("tile", 0.2, i, step)) return
+    this.mallet(hz(step), 0, 0.5, 0.14)
   }
 
   /** The wash of a clear: bigger for more lines at once. */
@@ -221,11 +218,11 @@ export class Sound {
     }
   }
 
-  /** The tide comes in: a conch, far off and then near, and the water behind it. */
+  /** The tide comes in, on the fifth and the tonic of the music's key: a conch, far off and then near, and the water behind it. */
   tide(): void {
     if (this.tell("tide", 0.7)) return
     const w = this.wander(0.02)
-    for (const [f, level] of [[110, 0.2], [165, 0.13], [220.8, 0.07]] as const) this.horn(f * w, 1.5, level)
+    for (const [f, level] of [[116.67, 0.2], [155.56, 0.13], [233.34, 0.07]] as const) this.horn(f * w, 1.5, level)
     this.hiss(260, 1700 * w, 1.1, 0.16, 0.6, 0.25)
     this.hiss(1700, 420, 0.9, 0.08, 0.7, 1.2)
   }

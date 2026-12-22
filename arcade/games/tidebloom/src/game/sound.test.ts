@@ -27,7 +27,7 @@ test("the score hears every action with its weight, and a state only when it cha
       return undefined
     },
   }
-  const calm: ScoreNow = { state: "calm", look: "shallows", swell: 0, full: 0.2 }
+  const calm: ScoreNow = { state: "calm", look: "shallows", swell: 0, full: 0.2, progress: 0 }
   sound.now(calm)
   sound.now({ ...calm })
   sound.now({ ...calm, state: "swell", swell: 2 })

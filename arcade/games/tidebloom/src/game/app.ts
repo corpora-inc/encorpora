@@ -32,6 +32,7 @@ import { drawBud, drawKelp, drawPearl } from "./scenery.ts"
 import { type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { PIECE_SKINS, POOL_SKINS, pieceSkin, poolSkin, SPLASH_SKINS } from "./skins.ts"
 import type { ScoreState } from "./score.ts"
+import { attachMusic } from "../music.ts"
 import { Sound } from "./sound.ts"
 import { drawTile, roundRect } from "./sprites.ts"
 import { drawTreasure } from "./treasures-art.ts"
@@ -312,6 +313,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   async function takeChest(): Promise<void> {
     asking = true
+    // The host pauses the loop while its problem is open: the music goes down first.
+    reportScore()
     const answer = await seam.ask("chest")
     asking = false
     if (!answer || arcade.over) return
@@ -326,6 +329,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   async function takeWave(): Promise<void> {
     asking = true
+    // The host pauses the loop while its problem is open: the music goes down first.
+    reportScore()
     const answer = await seam.ask("revive")
     asking = false
     if (arcade.over || !desk.game) return
@@ -1160,6 +1165,11 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
 
   window.addEventListener("keydown", (event) => {
     if (arcade.over || arcade.paused) return
+    // A key still down from the last screen presses nothing on this one.
+    if (event.repeat && (event.key === " " || event.key === "Enter")) {
+      event.preventDefault()
+      return
+    }
     if (screen === "play" && !menuOpen) {
       if (event.target instanceof HTMLButtonElement && (event.key === " " || event.key === "Enter")) return
       if (view.key(event)) {
@@ -1238,6 +1248,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
   }
   let pilotClock = 0
 
+  /** How far through: a pool's goals, or a long run's way to its thousands. */
+  const progressOf = (g: Game) => (g.goals.length > 0 ? g.goals.reduce((n, goal) => n + Math.min(1, g.progress(goal.kind) / goal.need), 0) / g.goals.length : Math.min(1, g.score / 3000))
   /** The one place play says what it is like, for the music (`score.ts`). */
   const reportScore = () => {
     const { game, current } = desk
@@ -1258,7 +1270,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       cells += 1
       if (b.grid.isOpen(x, y)) open += 1
     }
-    sound.now({ state, look: b && current ? lookOf(current) : view.look, swell: b ? (game?.swell ?? 0) : 0, full: cells > 0 ? Math.round((1 - open / cells) * 10) / 10 : 0 })
+    sound.now({ state, look: b && current ? lookOf(current) : view.look, swell: b ? (game?.swell ?? 0) : 0, full: cells > 0 ? Math.round((1 - open / cells) * 10) / 10 : 0, progress: b && game ? Math.round(progressOf(game) * 10) / 10 : 0 })
   }
 
   let hudClock = 0
@@ -1267,7 +1279,6 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const { game } = desk
     if (arcade.settings.pilot) pilotTurns(dt)
     reportScore()
-    sound.tick()
     if (test.pilot && screen === "play" && game && !game.over && !menuOpen && !arcade.paused) {
       pilotClock += dt
       if (pilotClock > (arcade.settings.pilot ? 0.85 : 0.3)) {
@@ -1368,6 +1379,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     seam.beginRound()
     return
   }
+  attachMusic(arcade, sound)
   showHome()
 
   // Today's pool is found between frames, while the title shows.
@@ -1391,6 +1403,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       view.repaint()
       showHome()
     }
+    desk.recount()
     startEarly()
   })().catch((error: unknown) => console.error("[tidebloom] could not load the save", error))
 }
