@@ -522,7 +522,7 @@ function ChildReports({
         {progress && (
           <PrintButton
             variant="secondary"
-            label={`Download ${child.name}’s progress report, PDF`}
+            label={`Download progress report, PDF, for ${child.name}`}
             download={() =>
               downloadPdf({
                 path: `${child.paths.progress.replace(/^\/api\/v1/, "")}.pdf?format=${paperFormat()}`,
@@ -537,7 +537,7 @@ function ChildReports({
         {card && (
           <PrintButton
             variant="secondary"
-            label={`Download ${child.name}’s report card, PDF`}
+            label={`Download report card, PDF, for ${child.name}`}
             download={() =>
               downloadPdf({
                 path: `/school/classes/${encodeURIComponent(own!.id)}/report-cards.pdf?${new URLSearchParams(

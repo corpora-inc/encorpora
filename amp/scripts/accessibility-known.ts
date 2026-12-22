@@ -34,7 +34,8 @@ export const knownFailures: readonly KnownFailure[] = [
     id: "figure-text",
     criteria: ["1.1.1"],
     what: "Some problem figures say only their labels, not what is drawn.",
-    where: "src/math/scene/layout.ts (describeScene) and each figure's generator",
+    where:
+      "src/math/scene/layout.ts (describeScene) and each figure's generator",
   },
   {
     id: "composer-step-name",
@@ -81,7 +82,8 @@ export const knownFailures: readonly KnownFailure[] = [
     id: "blank-name",
     criteria: ["2.5.3"],
     what: "A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows.",
-    where: "src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker)",
+    where:
+      "src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker)",
     axe: { rule: "label-content-name-mismatch", html: /id="radix-/ },
   },
   {
@@ -89,16 +91,9 @@ export const knownFailures: readonly KnownFailure[] = [
     criteria: ["2.5.3"],
     what: "A dropdown's button is named by its label alone; the value it shows is its description, not in its name.",
     where: "src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx",
-    axe: { rule: "label-content-name-mismatch", html: /aria-haspopup="listbox"/ },
-  },
-  {
-    id: "device-name",
-    criteria: ["2.5.3"],
-    what: "On a phone, the child page's \"On another device\" button shows shorter words than its name holds.",
-    where: "src/web/features/family/Child.tsx:373",
     axe: {
       rule: "label-content-name-mismatch",
-      html: /aria-label="Practice on another device/,
+      html: /aria-haspopup="listbox"/,
     },
   },
   {
@@ -117,7 +112,8 @@ export const knownFailures: readonly KnownFailure[] = [
     id: "practice-box-role",
     criteria: ["4.1.2"],
     what: "Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation.",
-    where: "src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254",
+    where:
+      "src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254",
   },
   {
     id: "colorful-gradient",
@@ -135,6 +131,4 @@ export const knownFailures: readonly KnownFailure[] = [
 
 /** Whether an axe finding is one the report already records as open. */
 export const isKnownAxeFinding = (rule: string, html: string) =>
-  knownFailures.some(
-    ({ axe }) => axe?.rule === rule && axe.html.test(html),
-  );
+  knownFailures.some(({ axe }) => axe?.rule === rule && axe.html.test(html));

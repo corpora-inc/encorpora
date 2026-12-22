@@ -300,7 +300,7 @@ async function record(
           push("axe", [
             {
               target: `${v.id}: ${String(node.target[0])}`,
-              text: v.help,
+              text: node.html.slice(0, 160),
               ratio: 0,
               required: 0,
               fg: "",

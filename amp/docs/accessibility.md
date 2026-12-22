@@ -75,7 +75,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 2.4.11 Focus Not Obscured (Minimum) | AA | Supports | No stop was wholly covered on the screens tested at 1280 × 800, nor on the family's home and account at 320 × 568 (by hand). |
 | 2.5.1 Pointer Gestures | A | Supports | Slides change by buttons as well as by a swipe, and no answer needs a path or two fingers (code). |
 | 2.5.2 Pointer Cancellation | A | Partially supports | Controls act when the press ends, and a dragged piece let go outside its place goes back (code). The calculator closes as a press outside it starts: `calculator-press` (code). |
-| 2.5.3 Label in Name | A | Partially supports | Axe names five kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name`, `select-name`, `device-name` (automated). |
+| 2.5.3 Label in Name | A | Partially supports | Axe names four kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name`, `select-name` (automated). |
 | 2.5.4 Motion Actuation | A | Not applicable | Nothing is worked by moving the device (code). |
 | 2.5.7 Dragging Movements | AA | Supports | Every answer that can be dragged can also be tapped: cards tap into boxes, rows have up and down buttons, points and pieces are placed with a tap, a line's handles have arrow buttons (code). |
 | 2.5.8 Target Size (Minimum) | AA | Supports | Every control reached on the screens tested is at least 44 px high and wide. The links that are smaller, such as "Terms", stand in a line of text, or clear of others (by hand and automated). |
@@ -122,7 +122,6 @@ One list, held in [`scripts/accessibility-known.ts`](../scripts/accessibility-kn
 | `live-board-pause` | 2.2.2 | A teacher's live class board updates itself with no way to pause it, short of ending the session. | src/web/features/live/useLiveClass.ts:44 |
 | `blank-name` | 2.5.3 | A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows. | src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker) |
 | `select-name` | 2.5.3 | A dropdown's button is named by its label alone; the value it shows is its description, not in its name. | src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx |
-| `device-name` | 2.5.3 | On a phone, the child page's "On another device" button shows shorter words than its name holds. | src/web/features/family/Child.tsx:373 |
 | `try-header-name` | 1.4.10 | The free try's header cuts the full product name at 320 px. | src/web/features/try/TryScreen.tsx:417 |
 | `result-region` | 4.1.3 | The result of an answer arrives together with its live region, which some screen readers do not announce. | src/web/PracticeWorkspace.tsx:1553 (feedback-head) |
 | `practice-box-role` | 4.1.2 | Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation. | src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254 |
