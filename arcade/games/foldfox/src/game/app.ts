@@ -1166,7 +1166,11 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
   void (async () => {
     // A host that never answers does not keep a child waiting for ever.
     const changed = await Promise.race([seam.load(), new Promise<boolean>((resolve) => setTimeout(() => resolve(seam.giveUp()), PATIENCE_MS))])
-    if (changed && screen === "title") showTitle()
+    if (changed && screen === "title") {
+      // The title runs in the land the child's next run begins in.
+      attract = false
+      showTitle()
+    }
     if (eager && screen === "title") startRun()
   })().catch((error: unknown) => console.error("[foldfox] could not load the save", error))
 
