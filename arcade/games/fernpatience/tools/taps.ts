@@ -6,6 +6,7 @@
 // is still there. Then time running out with a card in hand.
 //
 //     node tools/taps.ts          (after npm run build)
+//     node tools/taps.ts --quick  only the screens where a second tap could spend, on a phone
 //
 // Prints one line per thing tried; exits 1 if any fails.
 
@@ -59,8 +60,13 @@ async function open(w: number, h: number, query: string, before?: string) {
   const page = await context.newPage()
   page.on("pageerror", (e) => say(false, `the game threw: ${e.message}`))
   if (before) await page.addInitScript(before)
-  await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800&balance=3000${query}`)
-  await page.evaluate("window.devhost.connected()")
+  // A crowded machine can stall a page as it loads: say so and load it again, never wait for good.
+  for (let go = 1; ; go++) {
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800&balance=3000${query}`)
+    if (await page.evaluate<boolean>("Promise.race([window.devhost.connected().then(() => true), new Promise((r) => setTimeout(() => r(false), 15000))])")) break
+    if (go === 3) throw new Error(`the game did not connect at ${w}x${h}`)
+    console.log(`        ${w}x${h}: not connected after 15 s, loading again`)
+  }
   const game = () => page.frames().find((f) => f !== page.mainFrame()) as Frame
   await game().waitForSelector(".play")
   return {
@@ -127,9 +133,11 @@ try {
   for (const [w, h] of [[390, 844], [1280, 800]] as const) {
     for (const [name, way] of Object.entries(WAYS)) {
       // On a laptop, the screens whose buttons stand elsewhere than on a phone.
+      if (process.argv.includes("--quick") && (w > 1000 || !["title", "a locked game", "won"].includes(name))) continue
       if (w > 1000 && !["title", "a locked look", "menu", "won"].includes(name)) continue
       const wrong: string[] = []
       let tried = 0
+      const began = Date.now()
       const s0 = await open(w, h, "")
       await way(s0)
       const top = "(document.querySelector('.sheet:not([hidden])') ? '.sheet button' : '.screen:not([hidden]) button, .hud:not([hidden]) button')"
@@ -164,7 +172,7 @@ try {
         // A wild or new deal differs each time only by its seed, which is by the save alone: the same.
         if (seen[0] !== seen[1] || asks[0] !== asks[1]) wrong.push(`"${label}": ${seen[0]} then ${seen[1]}, asked ${asks.join(" then ")}`)
       }
-      say(wrong.length === 0 && tried > 0, `${w}x${h} ${name}: ${tried} buttons tapped twice, one thing each${wrong.length ? `\n        ${wrong.join("\n        ")}` : ""}`)
+      say(wrong.length === 0 && tried > 0, `${w}x${h} ${name}: ${tried} buttons tapped twice, one thing each (${Math.round((Date.now() - began) / 1000)} s)${wrong.length ? `\n        ${wrong.join("\n        ")}` : ""}`)
     }
   }
 
