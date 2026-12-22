@@ -133,7 +133,12 @@ export const newSkills: CourseSkill[] = [
     strand: "data",
     description:
       "Combine amounts at different rates using a common unit and denominator.",
-    prerequisites: ["statistics-mean", "percentages", "unit-rates"],
+    prerequisites: [
+      "statistics-mean",
+      "percentages",
+      "unit-rates",
+      "two-step-equations",
+    ],
   },
   {
     id: "fa-price-levels",
