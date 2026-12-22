@@ -9,9 +9,10 @@ export async function verifyFromGames(browser: Browser, productionUrl: string) {
   const site = "https://corpora.inc";
   const visit = async (first: string, then: readonly string[]) => {
     const context = await browser.newContext();
-    // Google Analytics is never loaded for a driven browser.
-    await context.addInitScript(() =>
-      Object.defineProperty(navigator, "webdriver", { get: () => false }),
+    // Google Analytics is never loaded for a driven browser. Text, not a
+    // function: tsx would add a helper the page doesn't have.
+    await context.addInitScript(
+      'Object.defineProperty(navigator, "webdriver", { get: () => false })',
     );
     const elsewhere: string[] = [];
     await context.route(/^https?:/, async (route) => {
