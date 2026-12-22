@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import pools from "./deals.json" with { type: "json" }
-import { dailyDeal, dayNumber, dealNumber, poolSize, WEEK, weekday } from "./deals.ts"
+import { dailyDeal, dayNumber, WEEK, weekday, wildSeed } from "./deals.ts"
 import { Game } from "./game.ts"
 import { simpleWins } from "./players.ts"
 import proofs from "./proofs.json" with { type: "json" }
@@ -49,12 +49,8 @@ test("gentle is gentle in every patience: a simple child wins more than one deal
   }
 })
 
-test("deals come in order, none twice before all have been", () => {
-  const n = poolSize("classic", "gentle")
-  const seen = new Set(Array.from({ length: n }, (_, i) => dealNumber("classic", "gentle", i, 0).seed))
-  assert.equal(seen.size, n)
-  assert.equal(dealNumber("classic", "gentle", n, 0).seed, dealNumber("classic", "gentle", 0, 0).seed)
-  assert.notEqual(dealNumber("classic", "wild", 0, 0.2).seed, dealNumber("classic", "wild", 0, 0.7).seed)
+test("a wild deal is any shuffle", () => {
+  assert.notEqual(wildSeed(0.2), wildSeed(0.7))
 })
 
 test("today's deal: the same for everyone, by the day of the week, winnable, and long in coming back", () => {

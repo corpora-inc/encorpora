@@ -217,7 +217,14 @@ async function main(): Promise<void> {
     }
     const host$ = (call: string) => page.evaluate(new Function(`return window.devhost.${call}`) as () => unknown)
     const inGame = (code: string) => game().evaluate(new Function(`return ${code}`) as () => unknown)
-    const click = (selector: string) => game().click(selector, { force: true })
+    /** A new screen takes no press for a moment. */
+    const settled = async () => {
+      for (let i = 0; i < 100 && !(await inGame("fernpatienceTest.settled()")); i++) await page.waitForTimeout(20)
+    }
+    const click = async (selector: string) => {
+      await settled()
+      await game().click(selector, { force: true })
+    }
     const insets = (inset: Insets) =>
       game().evaluate((v: Insets) => {
         ;(globalThis as { fernpatienceInsets?: Insets }).fernpatienceInsets = v
@@ -264,6 +271,22 @@ async function main(): Promise<void> {
       await click(`.segment >> nth=${i}`)
       await sweep(`looks, ${name}`)
     }
+    await click(".swatch.locked")
+    await game().waitForSelector(".locked-card")
+    await sweep("a locked look")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await home()
+    await click(".t-games")
+    await click(".game-row.locked")
+    await game().waitForSelector(".locked-card")
+    await sweep("a locked game")
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await home()
+    await click(".t-today")
+    await game().waitForSelector(".locked-card")
+    await sweep("today, locked")
     await page.keyboard.press("Escape")
 
     // The first deal, by the title's button.

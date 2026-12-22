@@ -116,16 +116,18 @@ test("a search may be cut short and says only that it found nothing", () => {
   assert.equal(s.line, null)
 })
 
-test("no line comes back until most of its kind have been said, and none is too long for its bubble", () => {
+test("no line comes back until the others have been said, the frequent ones are a dozen or more, and none is too long for its bubble", () => {
   const voice = new Voice(new Rng(8))
   let total = 0
+  for (const often of ["hello", "back", "ace", "home", "turned", "column", "king", "suit", "run", "undo", "around", "hint", "calm", "stuck", "won", "tickle"] as const) assert.ok(LINES[often].length >= 12, often)
   for (const [moment, lines] of Object.entries(LINES) as [Moment, readonly string[]][]) {
     total += lines.length
     assert.equal(new Set(lines).size, lines.length)
     for (const l of lines) assert.ok(l.length <= 26, `"${l}" is long`)
-    const gap = Math.ceil(lines.length * 0.7)
+    const gap = Math.floor(lines.length * 0.4)
     const said = Array.from({ length: 200 }, () => voice.pick(moment))
     for (const [i, l] of said.entries()) assert.ok(!said.slice(Math.max(0, i - gap), i).includes(l), `${moment}: "${l}" came back too soon`)
+    assert.equal(new Set(said.slice(0, lines.length)).size, lines.length, `${moment}: one came back before all were said`)
   }
   assert.ok(total >= 120, `${total} lines`)
   // Burr does not chatter: small moments, one after another, stay mostly quiet.

@@ -302,7 +302,12 @@ test("after time is up no round begins and nothing is reported", async () => {
 
 test(`a basket is offered after every ${CHEST_EVERY} wins, and only then`, async () => {
   const { seam } = await ready()
-  const offers = Array.from({ length: CHEST_EVERY * 3 }, () => win(seam).offer)
+  const offers: (string | null)[] = []
+  for (let i = 0; i < CHEST_EVERY * 3; i++) {
+    const { offer } = win(seam)
+    offers.push(offer)
+    if (offer) await seam.ask("chest")
+  }
   assert.deepEqual(offers, offers.map((_, i) => (i % CHEST_EVERY === CHEST_EVERY - 1 ? "chest" : null)))
 })
 
@@ -442,7 +447,7 @@ for (const wallet of [true, false]) {
       const { seam, of, state } = await ready({ wallet, problems })
       state.owned = wallet ? [] : null
       const offers = Array.from({ length: 4 }, () => win(seam).offer)
-      assert.equal(offers.filter(Boolean).length, problems ? 2 : 0)
+      assert.equal(offers.filter(Boolean).length, problems ? 3 : 0, "a basket not opened waits")
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
       const priced = SHELVES.flatMap((s) => seam.shop(s)).filter((e) => e.price !== null)
@@ -490,4 +495,116 @@ test("a deal is taken back only for one still untouched, and today's keeps its d
   assert.equal(seam.takeBack(fresh), null)
   fresh.undo()
   assert.equal(seam.takeBack(fresh)?.deal.day, "2027-04-01")
+})
+
+// ─── A save that comes late, or from another device ──────────────────────────
+
+/** A child of many visits, with a deal half played and looks of their own. */
+function oldHand(): SaveData {
+  const s = emptySave()
+  s.cards = 900
+  s.wins.classic = 12
+  s.back = "toadstool"
+  s.table = "autumn"
+  s.hat = "mushroom"
+  s.mood = "kind"
+  s.game = "cobweb"
+  s.resume = { ...played({ variant: "cobweb", mood: "gentle", seed: Number(Object.keys(lines["cobweb"] ?? {})[0]) }, 20).toData(), i: 77 }
+  return s
+}
+
+test("a deal begun before the save came replaces nothing in it: not the deal there, not the looks", async () => {
+  const fake = fakeArcade()
+  let release: (r: LoadResult) => void = () => {}
+  fake.arcade.saves.load = () => new Promise<LoadResult>((resolve) => (release = resolve))
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), chance: () => 0.3 })
+  const loading = seam.load()
+  const eager = new Game(seam.nextDeal("classic", "gentle"))
+  seam.keep(eager, false)
+  const old = oldHand()
+  release({ ok: true, save: { data: JSON.parse(JSON.stringify(old)) as Json, revision: 9 } })
+  await loading
+  await seam.settled()
+  const kept = lastStored(fake.of)
+  assert.deepEqual(kept?.resume, old.resume)
+  assert.deepEqual([kept?.back, kept?.table, kept?.hat, kept?.mood, kept?.game, kept?.cards], ["toadstool", "autumn", "mushroom", "kind", "cobweb", 900])
+})
+
+test("even with cards already moved, the deal in the save is set aside, never lost", async () => {
+  const fake = fakeArcade()
+  const old = oldHand()
+  fake.answers.load.push({ ok: false, code: "unavailable" })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), chance: () => 0.3 })
+  await quietly(() => seam.load())
+  const g = played(seam.nextDeal("classic", "gentle"), 5)
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(old)) as Json, revision: 9 } })
+  seam.keep(g, false)
+  await seam.settled()
+  const kept = lastStored(fake.of)
+  assert.equal(kept?.resume?.i, g.id)
+  assert.deepEqual(kept?.aside, old.resume)
+  assert.equal(kept?.back, "toadstool")
+})
+
+test("a deal that is over does not come back from an older save", async () => {
+  const { seam, answers, of } = await ready()
+  const g = played(seam.nextDeal("classic", "gentle"), 30)
+  seam.keep(g, false)
+  await seam.settled()
+  const older = JSON.parse(JSON.stringify(lastStored(of))) as Json
+  answers.store.push({ ok: false, code: "stale", save: { data: older, revision: 20 } })
+  seam.finish(g)
+  await seam.settled()
+  assert.equal(lastStored(of)?.resume, null)
+})
+
+test("the basket's count is kept: a child who wins once a visit is offered one", async () => {
+  let kept: SaveData | undefined
+  const offers: (string | null)[] = []
+  for (let visit = 0; visit < 4; visit++) {
+    const fake = fakeArcade()
+    if (kept) fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: visit } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), chance: () => 0.3 })
+    await seam.load()
+    const { offer } = win(seam)
+    offers.push(offer)
+    if (offer) await seam.ask("chest")
+    await seam.settled()
+    kept = lastStored(fake.of)
+  }
+  assert.deepEqual(offers, [null, "chest", null, "chest"])
+})
+
+test("cards count as they come home, in a deal never finished, and once each", async () => {
+  const { seam } = await ready()
+  const g = new Game(seam.nextDeal("classic", "gentle"))
+  const line = readMoves(lines["classic"]?.[String(g.deal.seed)] ?? "") as number[]
+  while (g.home < 14) {
+    g.play(line[g.moves.length] as number)
+    seam.keep(g, false)
+  }
+  assert.equal(seam.save.cards, 14)
+  while (g.home > 6) {
+    g.undo()
+    seam.keep(g, false)
+  }
+  while (!g.won) {
+    g.play(line[g.moves.length] as number)
+    seam.keep(g, false)
+  }
+  const h = seam.finish(g)
+  assert.equal(seam.save.cards, 52)
+  assert.deepEqual(h.opened.map((i) => i.id), ["acorn"])
+})
+
+test("yesterday's deal, unfinished, goes on as any other", async () => {
+  const { seam } = await ready()
+  seam.keep(played({ ...dailyDeal("2027-04-01") }, 20), true)
+  seam.settleDay("2027-04-01")
+  assert.ok(seam.save.today)
+  seam.settleDay("2027-04-02")
+  assert.equal(seam.save.today, null)
+  const on = Game.from(seam.save.resume)
+  assert.equal(on?.moves.length, 20)
+  assert.equal(on?.deal.day, undefined)
 })

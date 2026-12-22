@@ -4,21 +4,34 @@
 // field by field when two devices both saved.
 
 import { FINDS } from "./core/finds.ts"
+import { GUESTS } from "./core/guests.ts"
+import { type Climb, foot, ladder, read as readRungs, type Rung, write as writeRungs } from "./core/ladder.ts"
 import { Game, type GameData, type Mood, MOODS } from "./core/game.ts"
 import { isVariantId, VARIANTS, type VariantId } from "./core/variants.ts"
 
 export type Counts = Record<VariantId, number>
 
+export type Rungs = Record<VariantId, Rung>
+
 export type SaveData = {
-  v: 1
+  /** 2: a rung in place of how many were dealt; the basket's wins, who has come, and which games are over. */
+  v: 2
   /** Cards brought home, ever, won or not. */
   cards: number
   wins: Counts
   played: Counts
   /** Fewest moves to win, by patience (0: never won). */
   best: Counts
-  /** How many gentle and kind deals of each patience have been dealt. */
-  dealt: { gentle: Counts; kind: Counts }
+  /** Where the child stands among the gentle and the tricky deals of each patience. */
+  climb: Record<Climb, Rungs>
+  /** Wins in a row of each, and since one was last lost. */
+  run: Record<Climb, number>
+  /** Wins since a basket was last on offer. */
+  since: number
+  /** Who has come to see Burr: 0 not yet, 1 has. */
+  guests: number[]
+  /** The last games to be over, by id; a deal set aside and gone from there, by its id below zero. */
+  ended: number[]
   /** The leaf book: 0 not found, 1 pressed, 2 pressed in gold. */
   book: number[]
   /** Today's deals won: the last day, the streak, how many ever, and the recent days for the calendar. */
@@ -40,15 +53,20 @@ export type SaveData = {
   aside: GameData | null
 }
 
+const rungs = (climb: Climb): Rungs => Object.fromEntries(VARIANTS.map((v) => [v.id, { at: foot(v.id, climb), dealt: "" }])) as Rungs
 const counts = (): Counts => Object.fromEntries(VARIANTS.map((v) => [v.id, 0])) as Counts
 
 export const emptySave = (): SaveData => ({
-  v: 1,
+  v: 2,
   cards: 0,
   wins: counts(),
   played: counts(),
   best: counts(),
-  dealt: { gentle: counts(), kind: counts() },
+  climb: { gentle: rungs("gentle"), kind: rungs("kind") },
+  run: { gentle: 0, kind: 0 },
+  since: 0,
+  guests: GUESTS.map(() => 0),
+  ended: [],
   book: FINDS.map(() => 0),
   days: { date: "", streak: 0, total: 0, list: [] },
   own: [],
@@ -82,6 +100,34 @@ function readCounts(v: unknown): Counts {
   return out
 }
 
+/** Games over that are remembered: far more than two devices could disagree about. */
+const KEEP_ENDED = 24
+
+function readClimb(v: unknown, climb: Climb): Rungs {
+  const from = record(v)
+  const out = rungs(climb)
+  for (const x of VARIANTS) {
+    const r = record(from[x.id])
+    const size = ladder(x.id, climb).length
+    if (typeof r["at"] === "number") out[x.id] = { at: int(r["at"], size - 1), dealt: writeRungs(readRungs(r["dealt"], size)) }
+  }
+  return out
+}
+
+/** The first saves counted the deals of each list, which came in order. */
+function climbFromCount(v: unknown, climb: Climb): Rungs {
+  const n = readCounts(v)
+  const out = rungs(climb)
+  for (const x of VARIANTS) {
+    const from = foot(x.id, climb)
+    const size = ladder(x.id, climb).length - from
+    const been = Math.min(size, n[x.id])
+    // Not where the count stands, which only ever grew, but where a child who struggled there can win again.
+    out[x.id] = { at: from + Math.min(been, Math.floor(size / 4)), dealt: writeRungs(Array.from({ length: been }, (_, i) => from + i)) }
+  }
+  return out
+}
+
 /** A game in progress: replayed once here, so one that cannot be is dropped now. */
 function readGame(v: unknown): GameData | null {
   return v === null || v === undefined ? null : (Game.from(v)?.toData() ?? null)
@@ -95,8 +141,21 @@ export function readSave(data: unknown): SaveData {
   save.wins = readCounts(d["wins"])
   save.played = readCounts(d["played"])
   save.best = readCounts(d["best"])
-  const dealt = record(d["dealt"])
-  save.dealt = { gentle: readCounts(dealt["gentle"]), kind: readCounts(dealt["kind"]) }
+  if (d["climb"] === undefined) {
+    const dealt = record(d["dealt"])
+    save.climb = { gentle: climbFromCount(dealt["gentle"], "gentle"), kind: climbFromCount(dealt["kind"], "kind") }
+    // The basket forgot its count at the end of every visit: a child with wins is not made to start again.
+    save.since = Math.min(1, totalWins(save))
+  } else {
+    const climb = record(d["climb"])
+    save.climb = { gentle: readClimb(climb["gentle"], "gentle"), kind: readClimb(climb["kind"], "kind") }
+    save.since = int(d["since"], 99)
+  }
+  const run = record(d["run"])
+  save.run = { gentle: int(run["gentle"], 999), kind: int(run["kind"], 999) }
+  const guests = d["guests"]
+  if (Array.isArray(guests)) save.guests = GUESTS.map((_, i) => int(guests[i], 1))
+  if (Array.isArray(d["ended"])) save.ended = [...new Set(d["ended"].filter((n): n is number => typeof n === "number" && Number.isSafeInteger(n) && n !== 0))].slice(-KEEP_ENDED)
   const book = d["book"]
   if (Array.isArray(book)) save.book = FINDS.map((_, i) => int(book[i], 2))
   const days = record(d["days"])
@@ -126,16 +185,52 @@ export function readSave(data: unknown): SaveData {
 const most = (a: Counts, b: Counts): Counts => Object.fromEntries(VARIANTS.map((v) => [v.id, Math.max(a[v.id], b[v.id])])) as Counts
 const fewest = (a: Counts, b: Counts): Counts => Object.fromEntries(VARIANTS.map((v) => [v.id, a[v.id] === 0 ? b[v.id] : b[v.id] === 0 ? a[v.id] : Math.min(a[v.id], b[v.id])])) as Counts
 
-/** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
-export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
+/** What a child picks: kept as this device has it, unless nothing was picked here. */
+export const CHOICES = ["back", "table", "flourish", "hat", "game", "mood"] as const
+export type Choice = (typeof CHOICES)[number]
+
+/** A game is over: remembered, so no older save brings it back. */
+export function markOver(save: SaveData, id: number): void {
+  if (id !== 0) save.ended = [...save.ended.filter((n) => n !== id), id].slice(-KEEP_ENDED)
+}
+
+/** Both devices' rungs dealt; the child stands where the one that has dealt more says. */
+function mergeRungs(a: Rungs, b: Rungs): Rungs {
+  return Object.fromEntries(
+    VARIANTS.map((v) => {
+      const [far, near] = a[v.id].dealt.length >= b[v.id].dealt.length ? [a[v.id], b[v.id]] : [b[v.id], a[v.id]]
+      const been = readRungs(far.dealt, 36 * 36)
+      return [v.id, { at: far.at, dealt: writeRungs([...readRungs(near.dealt, 36 * 36).filter((i) => !been.includes(i)), ...been]) }]
+    }),
+  ) as Rungs
+}
+
+/**
+ * Two saves of one child (another device saved first, or this one was played
+ * before its save came): the better of each. `chose` names the choices made
+ * here; the rest are theirs. A game in progress there is never lost: where both
+ * have one, theirs is set aside, and undo on a fresh deal brings it back.
+ */
+export function mergeSaves(mine: SaveData, theirs: SaveData, chose: ReadonlySet<Choice> = new Set(CHOICES)): SaveData {
   const later = mine.days.date >= theirs.days.date ? mine.days : theirs.days
+  const ended = [...new Set([...theirs.ended, ...mine.ended])].slice(-KEEP_ENDED)
+  const alive = (g: GameData | null, way = 1) => (g && !(g.i && ended.includes(way * g.i)) ? g : null)
+  const pick = <K extends Choice>(k: K): SaveData[K] => (chose.has(k) ? mine[k] : theirs[k])
+  const there = alive(theirs.resume)
+  const here = alive(mine.resume)
+  const untouched = here !== null && here.p === ""
+  const both = here !== null && there !== null && !(here.i !== undefined && here.i === there.i)
   return {
-    ...mine,
+    v: 2,
     cards: Math.max(mine.cards, theirs.cards),
     wins: most(mine.wins, theirs.wins),
     played: most(mine.played, theirs.played),
     best: fewest(mine.best, theirs.best),
-    dealt: { gentle: most(mine.dealt.gentle, theirs.dealt.gentle), kind: most(mine.dealt.kind, theirs.dealt.kind) },
+    climb: { gentle: mergeRungs(mine.climb.gentle, theirs.climb.gentle), kind: mergeRungs(mine.climb.kind, theirs.climb.kind) },
+    run: { gentle: Math.max(mine.run.gentle, theirs.run.gentle), kind: Math.max(mine.run.kind, theirs.run.kind) },
+    since: Math.max(mine.since, theirs.since),
+    guests: mine.guests.map((n, i) => Math.max(n, theirs.guests[i] ?? 0)),
+    ended,
     book: mine.book.map((n, i) => Math.max(n, theirs.book[i] ?? 0)),
     days: {
       date: later.date,
@@ -147,9 +242,15 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
     gifts: [...new Set([...mine.gifts, ...theirs.gifts])],
     chests: Math.max(mine.chests, theirs.chests),
     seen: mine.seen | theirs.seen,
-    resume: mine.resume ?? theirs.resume,
-    today: mine.today ?? theirs.today,
-    aside: mine.aside ?? theirs.aside,
+    back: pick("back"),
+    table: pick("table"),
+    flourish: pick("flourish"),
+    hat: pick("hat"),
+    game: pick("game"),
+    mood: pick("mood"),
+    resume: both && untouched ? there : (here ?? there),
+    today: alive(mine.today) ?? alive(theirs.today),
+    aside: both && !untouched ? there : (alive(mine.aside, -1) ?? alive(theirs.aside, -1)),
   }
 }
 

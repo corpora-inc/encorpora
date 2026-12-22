@@ -15,13 +15,20 @@
 //     hand. An offer not taken stays on offer; nothing is reported after time-up.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
-import { dealNumber } from "../core/deals.ts"
+import { wildSeed } from "../core/deals.ts"
+import { type Guest, guestDue, GUESTS } from "../core/guests.ts"
+import { moved, nextSeed, putBack } from "../core/ladder.ts"
 import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
 import type { VariantId } from "../core/variants.ts"
-import { emptySave, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData } from "../save.ts"
+import { type Choice, emptySave, markOver, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
+
+/** Moves that make a deal left one that was played, not only looked at. */
+const TRIED = 10
+/** Gentle wins in a row before Burr speaks of a trickier deal. */
+const READY = 4
 
 /** Wins between offers of a basket. */
 export const CHEST_EVERY = 2
@@ -75,7 +82,11 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
-  private sinceChest = 0
+  /** The choices made by hand since this visit began: these, and no others, win over a save that comes late. */
+  private readonly chose = new Set<Choice>()
+  /** What play opened and no card has shown yet. */
+  fresh: Item[] = []
+  private known: Set<string> | null = null
   private asking = false
   private buying = false
   /** The basket on the win card, not yet opened. */
@@ -102,7 +113,8 @@ export class Seam {
         const theirs = readSave(loaded.save.data)
         // Before anything was played, every choice comes from the save.
         const fresh = !this.dirty && this.save.cards === 0 && this.save.resume === null
-        this.save = fresh ? theirs : mergeSaves(this.save, theirs)
+        this.save = fresh ? theirs : mergeSaves(this.save, theirs, this.chose)
+        this.known = null
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -165,7 +177,7 @@ export class Seam {
           console.error(`[fernpatience] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        this.save = mergeSaves(this.save, readSave(result.save.data), this.chose)
         this.revision = Math.max(this.revision, result.save.revision)
       }
       console.error("[fernpatience] the save was not kept (stale three times)")
@@ -178,21 +190,88 @@ export class Seam {
 
   // ─── Deals and games in progress ───────────────────────────────────────────
 
-  /** The next deal of a patience, never one dealt before while there are new ones. */
+  /** The next deal of a patience: near where the child stands, and new while there are new ones there. */
   nextDeal(v: VariantId, mood: Mood): Deal {
-    const n = mood === "wild" ? 0 : this.save.dealt[mood][v]
-    if (mood !== "wild") this.save.dealt[mood][v] = n + 1
-    this.save.game = v
-    this.save.mood = mood
-    return dealNumber(v, mood, n, this.chance())
+    this.choose("game", v)
+    this.choose("mood", mood)
+    return { variant: v, mood, seed: mood === "wild" ? wildSeed(this.chance()) : nextSeed(v, mood, this.save.climb[mood][v]) }
   }
 
-  /** Keep a game in progress: today's deal has a place of its own. */
+  /** A choice made by hand. One that only says again what the save says is none. */
+  choose<K extends Choice>(what: K, value: SaveData[K]): void {
+    if (this.save[what] === value) return
+    this.save[what] = value
+    this.chose.add(what)
+  }
+
+  /**
+   * Keep a game in progress: today's deal has a place of its own. Its cards
+   * count as they come home, each once, however often it is undone.
+   */
   keep(game: Game | null, daily: boolean): void {
+    if (game && !game.won) {
+      if (game.id === 0) game.id = 1 + Math.floor(Math.random() * 0x7ffffffe)
+      this.count(game)
+    }
     const data: GameData | null = game && !game.won ? game.toData() : null
     if (daily) this.save.today = data
     else this.save.resume = data
     void this.store()
+  }
+
+  private count(game: Game): void {
+    const before = this.known ?? haveKeys(this.save, this.owned())
+    const more = Math.max(0, game.home - game.counted)
+    this.save.cards += more
+    this.visit.cards += more
+    game.counted = Math.max(game.counted, game.home)
+    this.notice(before)
+  }
+
+  /** What was opened since `before`, kept until a card has shown it. */
+  private notice(before: ReadonlySet<string>): void {
+    const after = haveKeys(this.save, this.owned())
+    for (const i of ITEMS) if (after.has(itemKey(i)) && !before.has(itemKey(i)) && !this.fresh.includes(i)) this.fresh.push(i)
+    this.known = after
+  }
+
+  /** Today's deal of another day, still unfinished: it goes on as any deal does, where there is room for it. */
+  settleDay(day: string): void {
+    const kept = this.save.today
+    if (!kept || kept.d === day) return
+    this.save.today = null
+    const game = Game.from(kept)
+    if (game && game.moves.length > 0) {
+      this.count(game)
+      const { d: _day, ...plain } = game.toData()
+      if (this.save.resume === null) this.save.resume = plain
+      else if (this.save.aside === null) this.save.aside = { ...plain, c: game.counted }
+    }
+    void this.store()
+  }
+
+  /** Who comes to see Burr now: someone new when enough cards are home. */
+  guest(): Guest | null {
+    const who = guestDue(this.save.guests, this.save.cards)
+    if (who) {
+      this.save.guests[who.id] = 1
+      void this.store()
+    }
+    return who
+  }
+
+  /** One who has come before, or null. */
+  oldGuest(): Guest | null {
+    const met = GUESTS.filter((g) => this.save.guests[g.id])
+    return met[Math.min(met.length - 1, Math.floor(this.chance() * met.length))] ?? null
+  }
+
+  /** After gentle wins in a row Burr may speak of a trickier deal; then not for as many again. */
+  offerTrickier(): boolean {
+    if (this.save.mood !== "gentle" || this.save.run.gentle < READY) return false
+    this.save.run.gentle = 0
+    void this.store()
+    return true
   }
 
   // ─── Rounds ────────────────────────────────────────────────────────────────
@@ -216,7 +295,6 @@ export class Seam {
   /** A game is over, won or left: its cards count either way. The round ends with the cards that got home. */
   finish(game: Game): Harvest {
     const { variant, mood, day } = game.deal
-    const before = haveKeys(this.save, this.owned())
     const won = game.won
     const cards = game.home
     const best = this.save.best[variant]
@@ -224,46 +302,62 @@ export class Seam {
     let first = false
     if (day) this.save.today = null
     else this.save.resume = null
-    if (cards > 0 || game.moves.length > 0) {
-      // A deal left, taken back and played on counts only what it brought home since.
-      const more = Math.max(0, cards - Math.max(0, game.counted))
-      this.save.cards += more
-      if (game.counted < 0) this.save.played[variant] += 1
-      this.visit.cards += more
+    markOver(this.save, game.id)
+    this.count(game)
+    const touched = cards > 0 || game.moves.length > 0
+    if (touched && !game.left) this.save.played[variant] += 1
+    if (!day && mood !== "wild" && (won || (!game.left && game.moves.length >= TRIED))) {
+      moved(variant, mood, this.save.climb[mood][variant], won)
+      this.save.run[mood] = won ? this.save.run[mood] + 1 : 0
     }
-    if (won) this.save.aside = null
-    else if (game.moves.length > 0) this.save.aside = { ...game.toData(), c: Math.max(cards, game.counted) }
+    if (won) this.dropAside()
+    else if (game.moves.length > 0) {
+      game.left = true
+      this.save.aside = game.toData()
+    }
     if (won) {
+      const before = haveKeys(this.save, this.owned())
       this.save.wins[variant] += 1
       this.save.best[variant] = best === 0 ? game.moves.length : Math.min(best, game.moves.length)
       finds = pressFinds(this.save, mood, this.chance)
       if (day) first = recordDay(this.save, day)
       this.visit.won += 1
       this.visit.finds += finds.length
-      this.sinceChest += 1
+      this.save.since += 1
+      this.notice(before)
     }
     void this.store()
     if (!this.arcade.over && game.moves.length > 0) this.arcade.report("game-over", { patience: variant, deal: day ? "today" : mood, won: won ? 1 : 0, cards, moves: Math.min(9999, game.moves.length) })
     this.endRound(cards)
-    const after = haveKeys(this.save, this.owned())
-    return { cards, finds, opened: ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i))), day: first, fewest: won && best > 0 && game.moves.length < best }
+    // The card after a win shows all that was opened on the way to it; a deal left shows nothing, so it waits.
+    const opened = won ? this.fresh : []
+    if (won) this.fresh = []
+    return { cards, finds, opened, day: first, fewest: won && best > 0 && game.moves.length < best }
   }
 
   /** The deal starts from its first card again: how it stood can be taken back too. */
   setAside(game: Game): void {
-    if (game.moves.length > 0) this.save.aside = game.toData()
+    if (game.moves.length > 0) this.save.aside = { ...game.toData(), i: 1 + Math.floor(Math.random() * 0x7ffffffe) }
+  }
+
+  private dropAside(): void {
+    markOver(this.save, -(this.save.aside?.i ?? 0))
+    this.save.aside = null
   }
 
   /** The deal left for `fresh`, while `fresh` is still untouched; `fresh` goes back to be the next one dealt. */
   takeBack(fresh: Game): Game | null {
     const game = Game.from(this.save.aside)
     if (!game || fresh.moves.length > 0) return null
-    this.save.aside = null
+    this.dropAside()
+    // The deal goes on as a new game: the old one was marked over when it was left.
+    game.id = 0
+    markOver(this.save, fresh.id)
     const { variant, mood, seed, day } = fresh.deal
-    if (!day && mood !== "wild" && seed !== game.deal.seed && this.save.dealt[mood][variant] > 0) this.save.dealt[mood][variant] -= 1
+    if (!day && mood !== "wild" && seed !== game.deal.seed) putBack(variant, mood, this.save.climb[mood][variant], seed)
     if (!game.deal.day) {
-      this.save.game = game.deal.variant
-      this.save.mood = game.deal.mood
+      this.choose("game", game.deal.variant)
+      this.choose("mood", game.deal.mood)
     }
     return game
   }
@@ -281,8 +375,7 @@ export class Seam {
   /** After a win: a basket every few wins, if problems can be asked. */
   offerAfterWin(): Offer | null {
     this.pending = null
-    if (!this.canAsk || this.sinceChest < CHEST_EVERY || !nextGift(this.save, this.owned())) return null
-    this.sinceChest = 0
+    if (!this.canAsk || this.save.since < CHEST_EVERY || !nextGift(this.save, this.owned())) return null
     this.pending = "chest"
     return "chest"
   }
@@ -314,7 +407,11 @@ export class Seam {
     }
     if (outcome !== "unavailable" && !this.arcade.over) this.arcade.report("offer", { reason: kind, outcome })
     // Answered either way, the basket is spent; declined or unavailable, it stays.
-    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) this.pending = null
+    if (kind === "chest" && (outcome === "correct" || outcome === "incorrect")) {
+      this.pending = null
+      this.save.since = 0
+      void this.store()
+    }
     let gift: Item | null = null
     if (outcome === "correct" && kind === "chest") {
       this.save.chests += 1
@@ -322,7 +419,8 @@ export class Seam {
       if (gift) {
         // Given, and worn at once: the next deal shows it.
         this.save.gifts.push(itemKey(gift))
-        if (gift.shelf !== "games") this.save[gift.shelf] = gift.id
+        if (gift.shelf !== "games") this.choose(gift.shelf, gift.id)
+        this.known = haveKeys(this.save, this.owned())
       }
       void this.store()
     }
@@ -371,7 +469,7 @@ export class Seam {
     if (this.arcade.over) return false
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
-    this.save[shelf] = id
+    this.choose(shelf, id)
     void this.store()
     return true
   }
@@ -385,6 +483,7 @@ export class Seam {
       const result = await this.arcade.wallet.spend(sku)
       if (!result.ok) return result.code
       if (!this.save.own.includes(sku)) this.save.own.push(sku)
+      this.known = haveKeys(this.save, this.owned())
       if (!this.arcade.wallet.ownedKnown) this.unkept.add(sku)
       if (shelf !== "games") this.wear(shelf, id)
       void this.store()

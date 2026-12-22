@@ -479,7 +479,7 @@ button:disabled {
   font-size: 14px;
   transition: transform 80ms ease-out;
 }
-.tile:disabled {
+.tile.locked {
   color: var(--soft);
 }
 .tile-note {
@@ -809,10 +809,6 @@ button:disabled {
 .few .swatch-art {
   --s: clamp(52px, 13vh, 160px);
 }
-/* A price stands beside the picture, never on it. */
-.swatch.priced .swatch-art {
-  margin-right: 46%;
-}
 .worn {
   position: absolute;
   top: 7px;
@@ -833,14 +829,25 @@ button:disabled {
   gap: 4px;
   width: 100%;
 }
-.swatch .price {
+.swatch-lock {
   position: absolute;
-  top: 6px;
-  right: 6px;
-  height: 25px;
-  font-size: 13.5px;
-  padding: 0 8px 0 6px;
-  gap: 4px;
+  top: 8px;
+  right: 9px;
+  color: var(--soft);
+}
+.locked-card .meter {
+  height: 26px;
+  max-width: 230px;
+}
+.locked-card .meter-text {
+  font-size: 15px;
+  line-height: 26px;
+}
+.buy {
+  width: 100%;
+}
+.play.waiting {
+  opacity: 0.75;
 }
 .swatch .meter-text {
   font-size: 12px;
@@ -1101,9 +1108,6 @@ button:disabled {
   .few .swatch-art {
     --s: clamp(44px, 18vh, 200px);
   }
-  .swatch.priced .swatch-art {
-    margin-right: 0;
-  }
 }
 
 /* Short: a phone on its side. */
@@ -1262,9 +1266,6 @@ button:disabled {
   .few .swatch-art {
     --s: clamp(90px, 18vh, 230px);
   }
-  .swatch.priced .swatch-art {
-    margin-right: 0;
-  }
 }
 @media (min-aspect-ratio: 1/1) and (min-height: 600px) {
   .few .swatch-art {
@@ -1279,12 +1280,6 @@ button:disabled {
   .swatch .meter {
     height: 22px;
   }
-  .swatch .price {
-    height: 30px;
-    font-size: 16px;
-    top: 10px;
-    right: 10px;
-  }
 }
 
 /* Pale finds on pale paper, dark ones at dusk: a fine rim keeps each whole. */
@@ -1296,17 +1291,6 @@ button:disabled {
 }
 .find.empty .find-art {
   filter: none;
-}
-
-/* A tall phone: a price over the picture, and the picture back in the middle. */
-@media (max-width: 699px) and (min-height: 760px) {
-  .few .swatch.priced {
-    padding-top: 32px;
-  }
-  .few .swatch.priced .swatch-art {
-    margin-right: 0;
-    --s: 11.5vh;
-  }
 }
 
 /* The shortest phones, sideways: the tabs stand in the title's row, so the pictures keep their size. */
@@ -1342,11 +1326,6 @@ button:disabled {
   .swatch-art,
   .few .swatch-art {
     --s: 16.4vh;
-  }
-  .swatch .price {
-    top: 4px;
-    right: 4px;
-    height: 23px;
   }
   .pictogram {
     --s: 46px;

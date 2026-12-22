@@ -31,6 +31,7 @@ import { type Insets, layoutFor } from "./layout.ts"
 import { paintTable } from "./scenery.ts"
 import { type Harvest, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
+import { Settle } from "./settle.ts"
 import type { G } from "./suits.ts"
 import { TableView } from "./table.ts"
 
@@ -45,7 +46,7 @@ const LOOKS: readonly (readonly [Look, string])[] = [
 
 const MOOD_NAMES: Readonly<Record<Mood, readonly [name: string, line: string]>> = {
   gentle: ["Gentle", "Easy going. Always has a way home."],
-  kind: ["Kind", "Trickier. Always has a way home."],
+  kind: ["Tricky", "More to think about. Always has a way home."],
   wild: ["Wild", "Some have no way home. Wins press gold."],
 }
 
@@ -86,6 +87,17 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   /** Whether the last thing used was the keyboard: only then does a new screen take the focus, and show it. */
   let keyed = false
+  const settle = new Settle()
+  /** The screen under the finger is another one: for a moment it takes no press. */
+  const changed = () => settle.changed(performance.now())
+  const presses = (event: KeyboardEvent) => event.key === "Enter" || event.key === " "
+  const stop = (event: Event) => {
+    event.stopImmediatePropagation()
+    event.preventDefault()
+  }
+  window.addEventListener("pointerdown", (event) => settle.down(performance.now()) || stop(event), true)
+  window.addEventListener("keydown", (event) => presses(event) && (event.repeat || !settle.down(performance.now())) && stop(event), true)
+  window.addEventListener("click", (event) => settle.click() || stop(event), true)
   window.addEventListener("keydown", () => (keyed = true), true)
   window.addEventListener("pointerdown", () => (keyed = false), true)
   const focus = (el: HTMLElement | null | undefined) => {
@@ -253,6 +265,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   const begin = (g: Game, fresh: boolean) => {
     if (arcade.over) return
+    changed()
     closeSheet()
     quiet()
     timers = []
@@ -290,14 +303,28 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const startDeal = (d: Deal) => begin(new Game(d), true)
   const startNext = (v: VariantId = seam.save.game, mood: Mood = seam.save.mood) => startDeal(seam.nextDeal(seam.hasGame(v) ? v : "classic", mood))
 
-  const playNext = () => {
+  /** What a child asked for before the save had come: done as soon as it is here, so nothing kept is written over. */
+  let wanted: (() => void) | null = null
+  const whenLoaded = (run: () => void) => {
+    if (seam.isLoaded) {
+      run()
+      return
+    }
+    wanted = run
+    view.shuffleTitle()
+    screenEl.querySelector(".play")?.classList.add("waiting")
+  }
+
+  const playNext = () => whenLoaded(() => {
+    seam.settleDay(today())
     const kept = Game.from(seam.save.resume)
     if (kept) begin(kept, false)
     else startNext()
-  }
+  })
 
   const playToday = () => {
     const day = today()
+    seam.settleDay(day)
     const kept = seam.save.today?.d === day ? Game.from(seam.save.today) : null
     if (kept) begin(kept, false)
     else startDeal(dailyDeal(day))
@@ -342,10 +369,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     if (g.floor > 0 || !g.back(0)) {
       const again = new Game(g.deal)
       again.counted = g.counted
+      again.left = g.left
       begin(again, true)
       return
     }
     stuckShown = false
+    changed()
     screen = "play"
     screenEl.hidden = true
     hudEl.hidden = false
@@ -661,6 +690,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   }
 
   function backToTable(): void {
+    changed()
     screen = "play"
     screenEl.hidden = true
     screenEl.replaceChildren()
@@ -740,7 +770,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     quiet()
-    const same = screen === next
+    const same = screen === next && !screenEl.hidden
+    if (!same) changed()
     const dimmed = !screenEl.hidden && (screen === "stuck" || screen === "moment")
     screen = next
     screenEl.hidden = false
@@ -782,7 +813,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const mood = kept ? kept.m : seam.save.mood
     const done = seam.save.days.list.includes(today())
     const tile = (cls: string, label: string, name: IconName, text: string, note: string | null, on: () => void, open = true) =>
-      h("button", { class: `tile ${cls}`, label: open ? label : `${label}: bring ${TODAY_CARDS} cards home first`, disabled: !open, on }, ic(open ? name : "lock", 28), h("span", { class: "tile-text", text }), note ? h("span", { class: "tile-note", text: note }) : null)
+      h("button", { class: `tile ${cls}${open ? "" : " locked"}`, label: open ? label : `${label}: bring ${TODAY_CARDS} cards home first`, on }, ic(open ? name : "lock", 28), h("span", { class: "tile-text", text }), note ? h("span", { class: "tile-note", text: note }) : null)
     setScreen(
       "home",
       h("div", { class: "logo", attrs: { role: "img", "aria-label": "Fernpatience" } }, h("span", { text: "Fern" }), h("span", { text: "patience" })),
@@ -794,16 +825,66 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         h(
           "div",
           { class: "tiles" },
-          tile("t-games", "Games", "games", "Games", null, () => showGames()),
-          tile("t-today", "Today's deal", "today", "Today", done ? "✓" : null, () => showToday(), todayOpen()),
-          tile("t-book", "Leaf book", "book", "Book", findsFound(seam.save) > 0 ? `${findsFound(seam.save)}` : null, () => showBook()),
-          tile("t-style", "Looks", "style", "Looks", null, () => showStyle()),
+          tile("t-games", "Games", "games", "Games", null, () => whenLoaded(() => showGames())),
+          tile("t-today", "Today's deal", "today", "Today", done ? "✓" : null, () => whenLoaded(() => (todayOpen() ? showToday() : openLockedToday())), todayOpen()),
+          tile("t-book", "Leaf book", "book", "Book", findsFound(seam.save) > 0 ? `${findsFound(seam.save)}` : null, () => whenLoaded(() => showBook())),
+          tile("t-style", "Looks", "style", "Looks", null, () => whenLoaded(() => showStyle())),
         ),
       ),
     )
     // The picture fits the room the words leave it.
     placeTitle()
     view.draw()
+  }
+
+  /** Not open yet: what it is, and how near. */
+  function openLockedToday(): void {
+    sound.no()
+    const have = Math.min(TODAY_CARDS, seam.save.cards)
+    openSheet(
+      h(
+        "div",
+        { class: "card sheet-card locked-card" },
+        closeX(() => closeSheet()),
+        icon(150, (g, s) => {
+          // Thirteen cards, those home already face up.
+          for (let i = 0; i < TODAY_CARDS; i++) {
+            const row = i < 7 ? 0 : 1
+            const w = s * 0.125
+            const x = (row === 0 ? 0.03 : 0.1) * s + (i - row * 7) * s * 0.138
+            g.save()
+            g.translate(x, s * (0.24 + row * 0.27))
+            g.globalAlpha = i < have ? 1 : 0.28
+            drawBack(g, "fern", w, w * 1.42, dark())
+            g.restore()
+          }
+        }),
+        h("h2", { text: "Today's deal" }),
+        meter({ text: `${number(have)}/${number(TODAY_CARDS)} cards`, part: have / TODAY_CARDS }),
+        h("p", { text: "Bring a few cards home and it opens." }),
+      ),
+    )
+  }
+
+  /** Something not had yet, looked at: its picture, how near it is, and, where the host sells, a way to have it now. */
+  function openLocked(item: Item, then: () => void): void {
+    sound.no()
+    const entry = seam.entry(item)
+    const e = earnLine(item.earn)
+    openSheet(
+      h(
+        "div",
+        { class: "card sheet-card locked-card" },
+        closeX(() => closeSheet()),
+        item.shelf === "games" ? pictogram(item.id as VariantId, 130) : icon(150, (g, s) => paintItem(g, item, 4, 4, s - 8, s - 8), "find-big"),
+        h("h2", { text: item.name }),
+        e ? meter(e) : null,
+        h("p", { text: "Play opens it." }),
+        entry.action === "buy" && entry.price !== null
+          ? h("button", { class: "secondary buy", label: `Open ${item.name} now: ${entry.price} points`, on: () => void buy(item.shelf, item.id, () => { closeSheet(); then() }) }, h("span", { text: "Open it now" }), pricePill(entry.price))
+          : null,
+      ),
+    )
   }
 
   // ─── Games ─────────────────────────────────────────────────────────────────
@@ -824,10 +905,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const pricePill = (n: number) => h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: number(n) }))
 
   /** A small picture of how a patience is laid out. */
-  function pictogram(id: VariantId): HTMLCanvasElement {
+  function pictogram(id: VariantId, size = 64): HTMLCanvasElement {
     return icon(
-      64,
-      (g, s) => {
+      size,
+      (g, s0) => {
+        const s = 64
+        g.scale(s0 / s, s0 / s)
         const v = variant(id)
         const st = dealState(v, 7)
         const w = s / (v.cols * 1.16)
@@ -859,7 +942,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           for (const [j, id2] of col.entries()) card(x0 + i * w * 1.16, y0 + j * step, j >= (st.down[i] as number), suitOf(v, id2))
         })
       },
-      "pictogram",
+      size === 64 ? "pictogram" : "find-big",
     )
   }
 
@@ -874,7 +957,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           text: MOOD_NAMES[m][0],
           attrs: { role: "radio", "aria-checked": String(m === mood) },
           on: () => {
-            seam.save.mood = m
+            seam.choose("mood", m)
             void seam.store()
             sound.click()
             showGames()
@@ -893,8 +976,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
           label: entry.have ? `${v.name}: ${v.known}. ${v.line}` : `${v.name}: locked. ${e?.text ?? ""}`,
           on: () => {
             if (!entry.have) {
-              if (entry.action === "buy") void buy("games", v.id, () => showGames())
-              else sound.no()
+              openLocked(entry.item, () => showGames())
               return
             }
             // A game in progress is not thrown away unseen: its cards count, then the new one is dealt.
@@ -905,7 +987,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
         },
         pictogram(v.id),
         h("span", { class: "game-text" }, h("span", { class: "game-name", text: v.name }), h("span", { class: "game-known", text: v.known }), e ? meter(e) : h("span", { class: "game-line", text: v.line })),
-        entry.have ? (seam.save.wins[v.id] > 0 ? h("span", { class: "game-wins", label: `${seam.save.wins[v.id]} won` }, ic("star", 16), h("span", { text: number(seam.save.wins[v.id]) })) : null) : entry.action === "buy" && entry.price !== null ? pricePill(entry.price) : h("span", { class: "row-lock" }, ic("lock", 22)),
+        entry.have ? (seam.save.wins[v.id] > 0 ? h("span", { class: "game-wins", label: `${seam.save.wins[v.id]} won` }, ic("star", 16), h("span", { text: number(seam.save.wins[v.id]) })) : null) : h("span", { class: "row-lock" }, ic("lock", 22)),
       )
     })
     setScreen("games", bar("Games", points()), h("div", { class: "mood" }, moods, h("p", { class: "mood-line", text: MOOD_NAMES[mood][1] })), h("div", { class: "game-list" }, ...rows))
@@ -1075,7 +1157,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       return h(
         "button",
         {
-          class: `swatch${worn ? " on" : ""}${s.have ? "" : " locked"}${s.action === "buy" ? " priced" : ""}`,
+          class: `swatch${worn ? " on" : ""}${s.have ? "" : " locked"}`,
           label: `${s.item.name}${worn ? ", in use" : s.have ? "" : `, locked: ${e?.text ?? ""}`}`,
           attrs: { "aria-pressed": String(worn), "data-item": itemKey(s.item) },
           on: () => {
@@ -1084,17 +1166,18 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
               showStyle(tab)
               focus(screenEl.querySelector<HTMLButtonElement>(`[data-item="${itemKey(s.item)}"]`))
             }
-            if (s.action === "buy") void buy(s.item.shelf, s.item.id, again)
+            if (!s.have) openLocked(s.item, again)
             else if (seam.wear(tab, s.item.id)) {
               sound.click()
               again()
-            } else sound.no()
+            }
           },
         },
         icon(92, (g, size) => paintItem(g, s.item, 5, 5, size - 10, size - 10), "swatch-art"),
         h("span", { class: "swatch-name", text: s.item.name }),
         worn ? h("span", { class: "worn" }, ic("check", 18)) : null,
-        s.have ? null : h("span", { class: "swatch-foot" }, s.action === "buy" && s.price !== null ? pricePill(s.price) : null, e ? meter(e) : null),
+        s.have ? null : h("span", { class: "swatch-foot" }, e ? meter(e) : null),
+        s.have ? null : h("span", { class: "swatch-lock" }, ic("lock", 18)),
       )
     }
     setScreen(
@@ -1180,7 +1263,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     stuckShown = true
     stuckWhy = why
     if (!again) {
-      stuckWords = why === "stuck" ? voice.pick("stuck") : "I've lost the scent from here."
+      stuckWords = why === "stuck" ? voice.pick("stuck") : voice.pick("lost")
       sound.stuck()
       view.burr.do("curl")
     }
@@ -1261,6 +1344,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   let sheetFrom: Element | null = null
 
   function openSheet(content: HTMLElement): void {
+    changed()
     sheetFrom = document.activeElement
     sheetOpen = true
     sheetEl.hidden = false
@@ -1270,6 +1354,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
 
   function closeSheet(): void {
     if (!sheetOpen) return
+    changed()
     sheetOpen = false
     sheetEl.hidden = true
     sheetEl.replaceChildren()
@@ -1394,6 +1479,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     /** The pilot stops where the finish button shows, however slow the script watching it. */
     rest?: boolean
     relayout?: () => void
+    /** Whether a card lies anywhere but in its place. */
+    astray?: () => boolean
+    /** Whether the screen takes a press yet. */
+    settled?: () => boolean
     aim?: () => { from: { x: number; y: number }; to: { x: number; y: number }; move: number } | null
     deal?: (d: Deal) => void
     game?: () => { home: number; moves: number; last: number | null; seed: number; won: boolean; screen: string; line: number | null; stuck: boolean; thinking: boolean; holding: boolean } | null
@@ -1404,6 +1493,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const test: Test = holder.fernpatienceTest ?? {}
   holder.fernpatienceTest = test
   test.relayout = () => resize()
+  test.astray = () => view.moving
+  test.settled = () => settle.settled(performance.now())
   test.deal = (d) => startDeal(d)
   test.aim = () => {
     const m = mind.line?.[0]
@@ -1518,7 +1609,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     if (seconds === 60 && screen === "play") show("Nearly time to go.")
   })
   arcade.on("clock", () => {
-    if (arcade.clock.grace && screen === "play") show("One last move!")
+    if (arcade.clock.grace && screen === "play") show("I'll keep it just so.")
   })
   arcade.on("pause", () => {
     view.release()
@@ -1540,6 +1631,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.release()
     view.showHint(null)
     view.interactive = false
+    view.rest()
     hudEl.hidden = true
     showEnd(kept)
     view.draw()
@@ -1567,6 +1659,11 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   resize()
 
   void (async () => {
-    if ((await seam.load()) && screen === "home") showHome()
+    const came = await seam.load()
+    if (arcade.over) return
+    if (came && screen === "home") showHome()
+    const run = wanted as (() => void) | null
+    wanted = null
+    run?.()
   })().catch((error: unknown) => console.error("[fernpatience] could not load the save", error))
 }

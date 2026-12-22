@@ -308,6 +308,15 @@ export class TableView {
     this.shown = s
   }
 
+  /** Every card where it belongs, now: nothing will move again. */
+  rest(): void {
+    this.release()
+    this.place(true)
+    for (const c of this.cards) c.shake = 0
+    this.bits = []
+    this.stale = true
+  }
+
   /** Whether cards are still on their way. */
   get moving(): boolean {
     return this.cards.some((c) => c.wait > 0 || Math.abs(c.x - c.tx) + Math.abs(c.y - c.ty) > 1)
@@ -728,12 +737,20 @@ export class TableView {
     f.done()
   }
 
+  /** The hand on the title closes and opens, over and over, while something is waited for. */
+  shuffleTitle(): void {
+    this.shuffling = true
+    this.sound.around()
+  }
+  private shuffling = false
+
   /** The title's picture: a hand of cards and Burr, in this part of the screen. */
   setTitle(rect: Rect): void {
     this.game = null
     this.cards = []
     this.flourish = null
     this.interactive = false
+    this.shuffling = false
     this.title = { rect, art: [], t: this.title?.t ?? 0 }
     this.refit()
   }
@@ -777,7 +794,7 @@ export class TableView {
     const y = t.rect.y - (this.H > this.W ? Math.max(0, h - ch * 1.95) * 0.4 : 0)
     const px = x + w / 2
     const py = y + h * 0.86 + ch * 0.35
-    const open = 1 - Math.exp(-t.t * 5)
+    const open = this.shuffling ? 0.55 + 0.45 * Math.cos(this.clock * 7) : 1 - Math.exp(-t.t * 5)
     const sway = this.calm ? 0 : Math.sin(t.t * 0.9) * 0.012
     // From the outside in, so the kingfisher in the middle lies on top.
     for (const i of [0, 4, 1, 3, 2]) {
