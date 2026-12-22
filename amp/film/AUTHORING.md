@@ -498,6 +498,79 @@ Bar anchors work as points: `{ "anchor": ["b", "share:0.2"] }`. Use `left`, `rig
 
 Verify changes with `npx vitest run film/bar.test.ts`, then inspect both orientations. A scale label's correct position does not by itself establish that the learner understands what the two scales measure: explain their correspondence before using it.
 
+### A tape: amounts to scale, in named pieces
+
+Use a tape when a story moves amounts around: pay cut into savings and bills, a deduction that comes off, votes that change sides, a fee beside a payment, a cap or a quota. It is one or more bars on one shared scale. You give amounts; the kit works out every width, total and label place, for both layouts. (Use a `bar` for one whole with a percent or fraction scale.)
+
+```json
+{ "figure": {
+    "points": { "O": [0, 0] },
+    "parts": [{
+      "id": "m", "tape": "O", "w": 14, "unit": "$", "totals": true, "start": true,
+      "rows": [{ "id": "pay", "name": "Take-home pay", "pieces": [{ "id": "all", "n": 2500 }] }],
+      "limits": [{ "id": "cap", "n": 2000, "name": "spending cap", "ink": "violet" }]
+    }]
+} }
+```
+
+```json
+{ "do": "split", "target": "m.pay.all", "at": "Save", "into": {
+    "save": { "n": 450, "name": "savings" }, "bills": { "n": 1754, "name": "bills" },
+    "left": { "n": "rest", "name": "left over", "ink": "blue" } } }
+{ "do": "partition", "target": "m.pay.left", "size": 41, "name": "lessons", "rest": "unassigned", "at": "lessons" }
+{ "do": "leave", "target": "m.pay.save", "at": "away" }
+{ "do": "show", "target": "m.cap", "at": "cap" }
+```
+
+`tape` names the top-left corner. Leave out `view`, and `h` (a bar's thickness), when the tape has the card to itself: the bars then share the card. `max` is the amount the full width stands for; by default the longest bar or limit of the shot. `unit` is `"$"` ($1,754 and $20.30), `"%"`, or a word that follows the number. `totals` writes each bar's live total beside its name. Up to 8 rows; 1 to 4 read best.
+
+A piece has an `id` and its amount `n`, and optionally a `name` (words, math in `$...$`), an `ink`, and a `tex` shown in place of the amount (`"19m"`, `"?"`). A row may have no pieces: others are sent to it. `"start": false` on a row or a piece keeps it hidden, its place kept, until it is shown by its own name.
+
+| Action | What happens |
+|---|---|
+| `split` with `into` | The piece becomes these pieces, left to right. The amounts must add up to it; one may be `"rest"`. Short form: `"into": {"fee": 41, "left": "rest"}` |
+| `partition` with `size` or `into` | Equal parts of a size (as many as fit; what is left over becomes `.rest`), or a number of equal parts. They are labelled together: 7 × $41. `name` and `rest` name the parts and the leftover |
+| `send` with `"to": "m.b"` | Pieces go to the end of another bar; the bar they left closes up |
+| `leave` | Pieces drop out and the bar closes up. What stays starts at 0 again, ready to be read against a limit |
+| `show`, `hide`, `highlight` | The tape (`m`), a row and what it holds now (`m.pay`), a piece (`m.pay.save`), a limit (`m.cap`) |
+
+**Names last.** A piece is `row.piece` by the row it began in, also after it is sent to another. Pieces from a `split` take the row's name (`m.pay.save`); parts from a `partition` go under the piece (`m.pay.left.3`, `m.pay.left.rest`). The name of a piece that was cut still works for `highlight`, `send` and `leave`: it means all it became.
+
+**Limits** wait for `show`, unless they have `"start": true`. `"rows": ["pay"]` draws one across those bars only.
+
+**Labels** sit in their piece when they fit, and otherwise under the bar on a leader. If the check says that labels do not fit side by side, shorten the names or split in two steps.
+
+**A small piece, up close.** Pieces stay to scale, so $9 beside $1,754 is a sliver. To work on it, hang a second tape under the first, with its own scale: `"Q": { "anchor": ["m", "foot"] }` and `{ "id": "z", "tape": "Q", "w": 14, "unit": "$", "rows": [{ "id": "left", "name": "Left over, up close", "pieces": [{ "id": "all", "n": 296 }] }] }`. Say that it is the same money, closer.
+
+A tape's places work as points: `{ "anchor": ["m", "pay.left.top"] }`, on a piece, a row or a limit, with `center`, `top`, `bottom`, `left`, `right`, `topleft`, `topright`, `bottomleft` or `bottomright`. They follow the piece.
+
+#### Columns: a balance over time
+
+`"upright": true` stands the rows up as columns on one floor, left to right: months of a loan, days of a pond, an account after each bill. Each has its name under it and, with `totals`, its amount over it. Give the first column its piece and leave the others empty; then each starts as a copy of the last and changes.
+
+```json
+{ "id": "b", "tape": "O", "w": 14, "upright": true, "unit": "$", "totals": true, "start": true, "rows": [
+    { "id": "now", "name": "loan", "pieces": [{ "id": "all", "n": 7600 }] },
+    { "id": "one", "name": "month 1", "pieces": [] }, { "id": "two", "name": "month 2", "pieces": [] }] }
+```
+
+```json
+{ "do": "copy", "target": "b.now", "to": "b.one", "at": "starts" }
+{ "do": "grow", "target": "b.one", "times": 1.01, "as": "interest", "name": "interest", "at": "interest" }
+{ "do": "grow", "target": "b.one", "by": -476, "name": "loan", "at": "payment" }
+```
+
+| Action | What happens |
+|---|---|
+| `copy` | The row's whole amount slides into an empty row as one piece, `b.one.all` (or `as`). `"times": 3` stacks three copies, labelled 3 × 12 |
+| `grow` | `by` an amount, `times` a factor, or `to` an amount. A gain is a new piece at the end, named `as`. A loss is marked at the end, then leaves; here the payment takes the $76 of interest first and $400 of the loan after it, which is what a payment does |
+
+`split`, `partition`, `send`, `leave` and limits work on columns too, and `grow` and `copy` on bars. Limits are level lines, named at the right. With `totals`, a piece with no `name` is labelled only when the label fits inside it: name the pieces you talk about, in one short word, since a name beside a column takes width from all of them. Three to five columns fit with dollar amounts; from five on, name them `1`, `2`, `3`. A loss takes 2.6 s so its label can be read: give it that much speech or `pause`, or use a longer `dur`.
+
+Amounts are never below zero. For a running balance that would go negative, start from the opening amount and show the floor as a limit.
+
+`film/fixtures/tape.ts` has eight short films, four of bars and four of columns. A film with a tape needs a `lesson-film-v6` player.
+
 ### Counting
 
 ```json
@@ -692,7 +765,7 @@ A highlight turns the part gold. When its colour carries meaning, choose the ink
 | `"hold": "shot"` | Stays lit to the end of the shot |
 | `"hold": 2` | Stays lit through two more beats |
 
-`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
+`{"do":"highlight","target":"rise","ink":"warm","hold":"shot","at":"height"}` gives a side its colour as it is named, and it keeps it. Ink recolours lines, dots, outlines, table cells and blocks. Labels, things, bars, tapes and shapes with no outline keep their own colours, and an `ink` aimed only at those is an error. A held shape with an outline stays thick but does not grow, so a label that arrives beside it later moves nothing. `hold` and `until` do not go together. Neither field works inside `scene` actions: there, `fill` with an `ink` or a `fill` changes a colour for the rest of the shot. The film needs no newer player: an older one lights the part gold until its beat ends.
 
 ### Pairs, and things that travel to a label
 

@@ -371,7 +371,8 @@ test("committed manifest resolves real problem types, committed screenplays and 
     // The manifest records the oldest player that can draw the committed screenplay.
     assert.equal(film.capability, filmCapability(scriptSchema.parse(committed)), id);
     assert.equal(film.editions[0]?.voices && Object.keys(film.editions[0].voices).length > 0, true);
-    assert.equal(lessonFilmFor(id, "lesson-film-v4"), film.capability === "lesson-film-v5" ? undefined : film);
+    assert.equal(lessonFilmFor(id, "lesson-film-v5"), film.capability === "lesson-film-v6" ? undefined : film);
+    assert.equal(lessonFilmFor(id, "lesson-film-v4"), ["lesson-film-v5", "lesson-film-v6"].includes(film.capability) ? undefined : film);
     if (film.capability !== "lesson-film-v2") {
       assert.equal(lessonFilmFor(id, "lesson-film-v3"), film.capability === "lesson-film-v3" ? film : undefined);
       assert.equal(lessonFilmFor(id, "lesson-film-v2"), undefined);
@@ -441,7 +442,7 @@ test("a film with a shot's own app figure is published for v3 players only", () 
   assert.equal(filmForClient(v2, "lesson-film-v3"), v2);
   assert.equal(filmForClient(v2, "lesson-film-v2"), v2);
   assert.equal(filmForClient(v2, "lesson-film-v1")?.capability, "lesson-film-v1");
-  assert.equal(FILM_CAPABILITY, "lesson-film-v5");
+  assert.equal(FILM_CAPABILITY, "lesson-film-v6");
 });
 /** The same film with a header pinned on its board: a player that does not know headers would play it without one. */
 const headerScript = {
@@ -929,12 +930,29 @@ test("a bill film requires v5, including a bill in the template's example figure
     assert.equal(filmForClient(v5, capability), undefined, String(capability));
   assert.equal(filmForClient(v5, FILM_CAPABILITY), v5);
   // The new client draws every preceding film; preceding clients keep their films.
-  for (const capability of ["lesson-film-v2", "lesson-film-v3", "lesson-film-v4"] as const) {
+  for (const capability of ["lesson-film-v2", "lesson-film-v3", "lesson-film-v4", "lesson-film-v5"] as const) {
     const older = { ...plan().film, capability };
     assert.equal(filmForClient(older, capability), older);
     assert.equal(filmForClient(older, FILM_CAPABILITY), older);
   }
 });
+
+/** Figure parts that arrived with v6, each in the least figure that holds one. */
+const v6Parts: Record<string, unknown> = {
+  tape: { id: "m", tape: "O", w: 4, start: true, rows: [{ id: "a", pieces: [{ id: "x", n: 1 }] }] },
+};
+for (const [name, part] of Object.entries(v6Parts))
+  test(`a film with a ${name} part requires v6, whatever else it holds`, () => {
+    const figure = { points: { O: [0, 0] }, parts: [part] };
+    const raw = { ...script, shots: [{ ...script.shots[0], figure }] };
+    const v6 = planFilm(script.id, { ...exported(), script: structuredClone(raw) }, raw, audio, new Set([script.id])).film;
+    assert.equal(filmCapability(scriptSchema.parse({ ...raw, shots: [...billScript.shots, ...raw.shots] })), "lesson-film-v6");
+    assert.equal(v6.capability, "lesson-film-v6");
+    assert.doesNotThrow(() => filmManifestSchema.parse({ [script.id]: v6 }));
+    assert.equal(filmForClient(v6, "lesson-film-v6"), v6);
+    for (const older of [undefined, "lesson-film-v1", "lesson-film-v2", "lesson-film-v3", "lesson-film-v4", "lesson-film-v5"])
+      assert.equal(filmForClient(v6, older), undefined, String(older));
+  });
 
 test("the server sends a bill film only to v5 clients and separates the cached answers", async () => {
   const id = "count-objects";

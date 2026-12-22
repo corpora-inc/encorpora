@@ -191,6 +191,21 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-bar-title { color: var(--color-figure-ink); }
 .film-bar-caption { color: var(--color-muted-text); font-size: 30px; }
 
+/* A tape: amounts to scale in named pieces. The amount leads; its name is smaller above it. */
+.film-tape-fill { stroke: none; }
+.film-tape-edge, .film-tape-ring, .film-tape-leader { fill: none; }
+.film-tape-edge { stroke-linecap: square; }
+.film-tape-base { fill: none; stroke: var(--color-figure-ink); stroke-width: 5; stroke-linecap: round; }
+.film-tape-leader { stroke-width: 2.5; stroke-linejoin: round; }
+.film-tape-line { fill: none; stroke-dasharray: 16 11; }
+.film-tape-label { display: flex; flex-direction: column; align-items: center; gap: calc(4px * var(--film-tape-type, 1)); }
+.film-tape-label .katex, .film-tape-head .katex, .film-tape-limit .katex { line-height: 1; }
+.film-tape-name { font-size: calc(42px * var(--film-tape-type, 1)); line-height: 1.12; }
+.film-tape-amount { font-size: calc(54px * var(--film-tape-type, 1)); line-height: 1.05; }
+.film-tape-head, .film-tape-limit { display: flex; align-items: baseline; gap: 18px; }
+.film-tape-row { color: var(--color-figure-ink); font-size: calc(46px * var(--film-tape-type, 1)); font-weight: 600; line-height: 1.15; }
+.film-tape-total { color: var(--color-figure-ink); font-size: calc(54px * var(--film-tape-type, 1)); line-height: 1.1; }
+
 /* Recap: numbered steps beside the overview of the whole board. */
 .film-recap {
   position: absolute; z-index: 3; box-sizing: border-box;

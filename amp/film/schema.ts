@@ -309,6 +309,48 @@ const bar = z.object({
   /** Interior positions, as fractions of the whole. Show b.mark.id, or .top / .amount separately. */
   marks: z.array(z.object({ id: name, value: num.gt(0).lt(1), top: z.string().optional(), bottom: z.string().optional() }).strict()).optional(),
 });
+const tapePiece = z.object({
+  id: name,
+  /** The amount: its length is this many units of the scale. */
+  n: num.positive(),
+  /** Words over the amount; math in $...$. */
+  name: z.string().min(1).optional(),
+  /** TeX to show in place of the amount: "19m", "?". */
+  tex: z.string().min(1).optional(),
+  ink: ink.optional(),
+  /** false: it waits for its own `show`, its place kept, when the tape starts on screen or is shown. */
+  start: z.boolean().optional(),
+}).strict();
+const tape = z.object({
+  ...common,
+  /**
+   * Amounts to scale, in named pieces: bars on one shared scale, from the top
+   * down. This is the top-left corner. The kit works out every width, total
+   * and label place; a label too wide for its piece goes under the bar with a
+   * leader. Names: `m.pay` (a row), `m.pay.save` (a piece, for life: also
+   * after it is sent to another row or cut), `m.cap` (a limit).
+   */
+  tape: name,
+  /** The width, in the figure's units, of `max`. */
+  w: num.positive(),
+  /**
+   * Columns instead of bars: a balance over time. The rows run left to right on
+   * one floor, each named under it with its total over it; `h` is then the
+   * height that stands for `max`. Start the first and `copy` it to the next.
+   */
+  upright: z.boolean().optional(),
+  /** A bar's thickness, in the figure's units. Leave it out: the bars share the card's height. */
+  h: num.positive().optional(),
+  /** The amount the whole width stands for. Default: the longest bar or limit of the shot. */
+  max: num.positive().optional(),
+  /** "$" writes dollars ($1,754, $20.30); "%" and words ("votes") go after the number. */
+  unit: z.string().min(1).max(16).optional(),
+  /** Each bar's live total beside its name. */
+  totals: z.boolean().optional(),
+  rows: z.array(z.object({ id: name, name: z.string().min(1).optional(), start: z.boolean().optional(), /** Empty for a bar that pieces are sent to. */ pieces: z.array(tapePiece) }).strict()).min(1).max(8),
+  /** Lines across the bars at an amount: a cap, a quota, a floor. Hidden until shown (`m.cap`), unless `start`. `rows`: only across these. */
+  limits: z.array(tapePiece.extend({ rows: z.array(name).min(1).optional() }).strict()).optional(),
+});
 const table = z.object({
   ...common,
   /**
@@ -365,6 +407,7 @@ const mosaic = z.object({
   guide: z.boolean().optional(),
 });
 export const partSchema = z.union([
+  tape.strict(),
   bar.strict(),
   blocks.strict(),
   table.strict(),
@@ -479,7 +522,12 @@ export const actionSchema = z.discriminatedUnion("do", [
   /** Draw the unit lines of every block in the chart as a cut into the named place: the flat's vertical lines for the rod's place, the horizontal lines for the square's. */
   z.object({ do: z.literal("cut"), target: dotted, into: place, ...timing }).strict(),
   /** Trade down: the rightmost piece of a pile (`b.n.tenths`) becomes ten pieces of the next place, which slide into that pile. `n` pieces, one after another. The amount never changes. */
-  z.object({ do: z.literal("split"), target: dotted, n: z.number().int().min(1).max(10).optional(), ...timing }).strict(),
+  z.object({
+    do: z.literal("split"), target: dotted, n: z.number().int().min(1).max(10).optional(),
+    /** A tape's piece (`m.pay.all`) becomes these pieces, left to right: {"save": 450, "bills": 1754, "left": "rest"}. They must add up to it. `m.pay.save` names one from then on. */
+    into: z.record(name, z.union([num.positive(), z.literal("rest"), tapePiece.omit({ id: true, start: true }).extend({ n: z.union([num.positive(), z.literal("rest")]) }).strict()])).optional(),
+    ...timing,
+  }).strict(),
   /** Trade up, the reverse of `split`: the ten leftmost pieces of a pile (`b.n.tens`) slide together and fuse into one piece of the place to its left, which takes its place at the end of that pile. `n` joins, one after another. The amount never changes. */
   z.object({ do: z.literal("join"), target: dotted, n: z.number().int().min(1).max(9).optional(), ...timing }).strict(),
   /** Push the camera in on one piece of a chart (`b.n.ones.1`), or pull back to the whole chart (`b`). */
@@ -487,7 +535,14 @@ export const actionSchema = z.discriminatedUnion("do", [
   /** "Given": restrict a table to one row or column (`t.row.1`, `t.col.2`) or a mosaic to one slab (`m.slab.1`); the rest dims. The part's own id (`t`) releases it. */
   z.object({ do: z.literal("given"), target: dotted, ...timing }).strict(),
   /** Split a bar into equal parts (or refine an existing partition). */
-  z.object({ do: z.literal("partition"), target: name, into: z.number().int().min(1).max(100), ...timing }).strict(),
+  z.object({
+    do: z.literal("partition"), target: dotted, into: z.number().int().min(1).max(100).optional(),
+    /** A tape's piece only: parts of this size, as many as fit; what is left over becomes the piece `.rest`. */
+    size: num.positive().optional(),
+    /** A tape's piece only: a name for the equal parts together, and one for the rest. */
+    name: z.string().min(1).optional(), rest: z.string().min(1).optional(),
+    ...timing,
+  }).strict().refine((a) => (a.into === undefined) !== (a.size === undefined), { message: 'partition takes "into" (how many equal parts) or, on a tape, "size" (how big each part is)' }),
   /** Shade an interval as fractions of the whole; default from is zero. */
   z.object({ do: z.literal("shade"), target: name, from: num.min(0).max(1).optional(), to: num.min(0).max(1), ...timing }).strict(),
   // ---- things to count (a `things` part, or things by name: a1, a2, …)
@@ -506,10 +561,16 @@ export const actionSchema = z.discriminatedUnion("do", [
     from: z.number().int().min(1).max(100).optional(), to: z.number().int().min(1).max(100).optional(),
     into: name.optional(), ...timing,
   }).strict(),
-  /** Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. */
-  z.object({ do: z.literal("send"), target: targets, to: z.union([name, z.array(name).min(2)]), ...timing }).strict(),
-  /** Things go away one by one. With `toward`, each drifts that way as it fades (ducks fly off upward) instead of fading where it sits. */
+  /** Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`). */
+  z.object({ do: z.literal("send"), target: targets, to: z.union([dotted, z.array(name).min(2)]), ...timing }).strict(),
+  /** Things go away one by one. With `toward`, each drifts that way as it fades (ducks fly off upward) instead of fading where it sits. A tape's piece drops out of its bar, and the bar closes up. */
   z.object({ do: z.literal("leave"), target: targets, toward: z.enum(["n", "s", "e", "w", "ne", "nw", "se", "sw"]).optional(), ...timing }).strict(),
+  // ---- a tape
+  /** A tape's row starts another, empty row with its whole amount, `times` over: the next month's balance, a crowd that triples. The new piece is `m.<row>.all`, or `as`. */
+  z.object({ do: z.literal("copy"), target: dotted, to: dotted, times: z.number().int().min(1).max(20).optional(), as: name.optional(), name: z.string().min(1).optional(), ink: ink.optional(), ...timing }).strict(),
+  /** A tape's row (or piece) gains or loses: `by` an amount (-476), `times` a factor (1.01, 0.9), or `to` an amount. A gain is a new piece named `as`, grown out of its end; a loss is cut from its end and leaves. */
+  z.object({ do: z.literal("grow"), target: dotted, by: num.optional(), times: num.positive().optional(), to: num.positive().optional(), as: name.optional(), name: z.string().min(1).optional(), ink: ink.optional(), ...timing }).strict()
+    .refine((a) => [a.by, a.times, a.to].filter((v) => v !== undefined).length === 1, { message: 'grow takes one of "by" (an amount), "times" (a factor) or "to" (where it ends)' }),
   /** An app figure (figure {example: true} or {scene: ...}): scene timeline actions on its part names. */
   z.object({ do: z.literal("scene"), actions: z.array(filmSceneActionSchema).min(1), ...timing }).strict(),
   // ---- the work column

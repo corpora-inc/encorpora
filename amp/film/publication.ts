@@ -13,21 +13,29 @@ import {
   FILM_CAPABILITY_V2,
   FILM_CAPABILITY_V3,
   FILM_CAPABILITY_V4,
+  FILM_CAPABILITY_V5,
   FILM_CDN,
   type LessonFilm,
 } from "../src/content/lesson-films";
 
+/** Figure parts that players before v6 do not draw, by the field that names each. */
+const NEEDS_V6 = ["tape"];
+
 /**
- * The oldest player that can draw the film: a bill needs v5, a board header
+ * The oldest player that can draw the film: a figure part in
+ * `NEEDS_V6` needs v6, a bill v5, a board header
  * v4, a shot's own scene v3. Check example figures too when a shot uses one.
  */
 export function filmCapability(script: Script, example?: SemanticFigure | null): LessonFilm["capability"] {
+  if (script.shots.some(({ figure }) =>
+    !!figure && "parts" in figure && figure.parts.some((p) => NEEDS_V6.some((part) => part in p))))
+    return FILM_CAPABILITY;
   if (script.shots.some((shot) => {
     const figure = shot.figure;
     const scene = figure && "scene" in figure ? figure.scene
       : figure && "example" in figure && example?.kind === "scene" ? example.scene : undefined;
     return scene?.elements.some((e) => e.type === "bill");
-  })) return FILM_CAPABILITY;
+  })) return FILM_CAPABILITY_V5;
   if (script.shots.some((shot) => shot.beats.some((b) => (b.do ?? []).some((a) => a.do === "header"))))
     return FILM_CAPABILITY_V4;
   return script.shots.some((shot) => shot.figure && "scene" in shot.figure)
