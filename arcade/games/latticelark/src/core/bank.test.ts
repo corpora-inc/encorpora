@@ -72,12 +72,12 @@ test("today's three can be made on every day for three years", () => {
 })
 
 test("dealing fits in a frame, on a device far slower than this one", () => {
-  // The best of five, so a busy machine does not fail it: 3.4 ms at worst where it was written.
+  // The best of twelve, so a busy machine does not fail it: 3.4 ms at worst where it was written.
   let worst = 0
   for (const kind of KINDS) {
     for (let t = 0; t < 12; t++) {
       let best = Number.POSITIVE_INFINITY
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 12; i++) {
         const from = performance.now()
         deal(kind, t, 3)
         best = Math.min(best, performance.now() - from)

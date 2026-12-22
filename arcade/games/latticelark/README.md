@@ -122,7 +122,16 @@ puzzle, and in brackets the same with the gentlest start.
 
 | Plain puzzle | Five, just beginning | Eight, getting the hang of it | Twelve, an old hand |
 |---|---|---|---|
-PLAYERS
+| 4×4 Seed | 88% alone, 0.1 helps (0.1), 2.0 min | 100% alone, 0.0 helps (0.0), 0.8 min | 100% alone, 0.0 helps (0.0), 0.3 min |
+| 6×6 Seed | 83% alone, 0.2 helps (0.1), 6.5 min | 100% alone, 0.0 helps (0.0), 2.5 min | 100% alone, 0.0 helps (0.0), 1.0 min |
+| 6×6 Sprout | 52% alone, 0.7 helps (0.2), 9.6 min | 95% alone, 0.1 helps (0.0), 3.7 min | 100% alone, 0.0 helps (0.0), 1.4 min |
+| 6×6 Bud | 23% alone, 1.7 helps (0.2), 11.8 min | 69% alone, 0.3 helps (0.0), 4.7 min | 100% alone, 0.0 helps (0.0), 1.7 min |
+| 9×9 Seed | 73% alone, 0.3 helps (0.3), 26.3 min | 100% alone, 0.0 helps (0.0), 10.2 min | 100% alone, 0.0 helps (0.0), 4.0 min |
+| 9×9 Sprout | 40% alone, 1.0 helps (0.3), 35.3 min | 98% alone, 0.0 helps (0.0), 13.5 min | 100% alone, 0.0 helps (0.0), 5.0 min |
+| 9×9 Bud | 12% alone, 4.2 helps (0.3), 44.0 min | 62% alone, 0.5 helps (0.0), 17.4 min | 99% alone, 0.0 helps (0.0), 6.3 min |
+| 9×9 Bloom | 8% alone, 4.8 helps (0.3), 46.5 min | 30% alone, 1.2 helps (0.0), 19.0 min | 85% alone, 0.1 helps (0.0), 6.6 min |
+| 9×9 Briar | 13% alone, 5.2 helps (0.3), 46.9 min | 49% alone, 1.1 helps (0.0), 19.0 min | 61% alone, 0.5 helps (0.0), 7.2 min |
+
 ## What is new, and when
 
 Seeds come with every win: more for a larger and a deeper puzzle, one more for
@@ -142,7 +151,17 @@ acceptance check; `node tools/career.ts --all` all three children's.
 the first ten sessions, never more than five without to the fiftieth, never
 more than eight to the hundredth.
 
-CAREER
+For the nine-year-old (longest with nothing new: 4 sessions):
+
+| By session | New things so far | Some of what came since |
+|---|---|---|
+| 1 | 3 | fruit pictures, the snail, Button daisy sprouts |
+| 5 | 19 | the wren (a bird), the cross pattern, the orchard garden, the glasshouse garden, the hedgehog, the frog, the ladybird |
+| 10 | 34 | the finch (a bird), the patch pattern, the kingfisher (a bird), night pictures, the mouse, the tortoise, the bee |
+| 20 | 47 | bugs pictures, the owl (a bird), the panes pattern, the squirrel, the mole, the cat, Patch rose sprouts |
+| 50 | 71 | the frost garden, the hummingbird (a bird), the caterpillar, the piglet, the fox, the lamb, the badger |
+| 100 | 98 | the lantern garden, the nightingale (a bird), the rose garden, the sunbird (a bird), the hen, the otter, the kid |
+
 Thirty beds of four stages, thirty visitors, eight birds (each with a voice and
 a scale of its own), six gardens (each a day and an evening), four picture
 sets, four patterns. Points buy a bird, a garden, a picture set or a pattern
@@ -163,7 +182,7 @@ hears all three. The game has no music of its own yet.
 
 - **Rounds**: a puzzle is one round, ended with the squares filled in it.
   Leaving a puzzle ends the round and keeps the puzzle.
-- **Problems**: `chest` is an egg on the card after a puzzle, after about three
+- **Problems**: `chest` is an egg on the card after a puzzle, after about four
   small ones (four, won alone) or one large one. Solved, it hatches the next thing on the shelf,
   worn at once, or seeds when all are given. Missed: "Still asleep. Next
   time!" Either answer shows for under two seconds, a tap skips it, and the
