@@ -8,7 +8,7 @@ import { drawCreature } from "./creatures-art.ts"
 
 type Ctx = CanvasRenderingContext2D
 
-export type SplashKind = "bubbles" | "sparkle" | "fish" | "petals" | "rainbow"
+export type SplashKind = "bubbles" | "sparkle" | "fish" | "petals" | "snow" | "rainbow"
 
 const CAP = 700
 const SHARD = 0
@@ -49,6 +49,11 @@ export class Fx {
 
   get busy(): boolean {
     return this.n > 0 || this.floats.length > 0 || this.ripples.length > 0 || this.flyers.length > 0
+  }
+
+  /** Friends swimming off. */
+  get flying(): number {
+    return this.flyers.length
   }
 
   clear(): void {
@@ -100,6 +105,9 @@ export class Fx {
           break
         case "petals":
           this.add(PETAL, x, y, Math.cos(a) * s, Math.sin(a) * s - c, 1 + Math.random() * 0.5, c * (0.1 + Math.random() * 0.07), Math.random() < 0.5 ? "#ffb8d8" : "#ffe0ee")
+          break
+        case "snow":
+          this.add(PETAL, x, y, Math.cos(a) * s * 0.7, Math.sin(a) * s * 0.5 - c * 0.6, 1.2 + Math.random() * 0.6, c * (0.05 + Math.random() * 0.06), Math.random() < 0.5 ? "#ffffff" : "#cfeeff")
           break
         case "rainbow":
           this.add(SHARD, x, y, Math.cos(a) * s * 1.3, Math.sin(a) * s * 1.3 - c, 0.7 + Math.random() * 0.4, c * (0.08 + Math.random() * 0.08), RAINBOW[i % RAINBOW.length] as string)

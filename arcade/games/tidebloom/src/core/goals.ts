@@ -75,9 +75,9 @@ export function goalText(goal: RunGoal): string {
   }
 }
 
-/** The goal for a slot after `done` goals have been done: a key not on the board, a step for how far along. */
-export function nextGoal(done: number, others: readonly RunGoal[]): RunGoal {
-  const rng = new Rng(hashSeed(`tidebloom:goal:${done}`))
+/** The goal for a slot after `done` goals have been done and `swaps` passed over: a key not among `others`, a step for how far along. */
+export function nextGoal(done: number, others: readonly RunGoal[], swaps = 0): RunGoal {
+  const rng = new Rng(hashSeed(swaps > 0 ? `tidebloom:goal:${done}:${swaps}` : `tidebloom:goal:${done}`))
   const open = GOAL_KEYS.filter((k) => FROM[k] <= done && !others.some((g) => g.key === k))
   const key = rng.pick(open.length > 0 ? open : GOAL_KEYS)
   const ladder = LADDER[key]
