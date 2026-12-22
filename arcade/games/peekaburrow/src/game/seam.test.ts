@@ -174,7 +174,7 @@ test("a match with a friend: won, lost and tied are kept, and the first win is t
   assert.equal(seam.finishMatch("dabble", "large", 9, 6).first, false)
   assert.equal(seam.finishMatch("dabble", "small", 3, 3).result, "tied")
   assert.equal(seam.finishMatch("dabble", "small", 1, 5).result, "lost")
-  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5 })
+  assert.deepEqual(seam.save.friends["dabble"], { w: 2, l: 1, y: 5, run: 0 })
   assert.deepEqual(of("round.end").map((c) => c.input), [4])
   assert.deepEqual(of("report").at(-1)?.input, { name: "match", friend: "dabble", result: "lost" })
 })

@@ -6,20 +6,10 @@ import type { Look } from "../core/hills.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
 import { blob, box, type G, heart, leaf, light, dark, mix, oval, poly, seg, shape, shine, star, stroke, within } from "../art/pen.ts"
 import { cellCenter, type Layout } from "./layout.ts"
+import { doorway, laidOver, ledge, type Palette, worldPalette } from "./worlds.ts"
 
 export type Scheme = "light" | "dark"
-export type Palette = {
-  readonly sky: readonly [string, string]
-  readonly orb: string
-  readonly far: readonly [string, string]
-  /** Grass, from the top terrace to the bottom. */
-  readonly grass: readonly [string, string]
-  readonly lip: string
-  readonly earth: string
-  readonly tree: string
-  readonly blooms: readonly string[]
-  readonly extra?: "snow" | "aurora" | "petals"
-}
+export type { Palette } from "./worlds.ts"
 
 const DAY: Record<string, Palette> = {
   green: { sky: ["#8fd3ea", "#fdf0cf"], orb: "#fff3b8", far: ["#b9dcae", "#9ccb95"], grass: ["#a4cf6a", "#5f9e4b"], lip: "#c8e58a", earth: "#8b5e42", tree: "#5a9a4c", blooms: ["#ffffff", "#ffd84a", "#f28aa5"] },
@@ -39,7 +29,14 @@ const NIGHT: Record<string, Palette> = {
   aurora: { sky: ["#0e1c3f", "#1f5a68"], orb: "#e9fff6", far: ["#1f4460", "#1d4a5a"], grass: ["#2f7a74", "#173f4c"], lip: "#58b79c", earth: "#24243c", tree: "#1f5a58", blooms: ["#baffea", "#a8d8ff", "#ffb3f0"], extra: "aurora" },
   dawn: { sky: ["#33244f", "#c06a5e"], orb: "#ffe2b0", far: ["#6a4560", "#5a4058"], grass: ["#7a7048", "#3c4240"], lip: "#b3a062", earth: "#38242f", tree: "#565a38", blooms: ["#ffe9d0", "#ff9a80", "#ffd060"] },
 }
-export const paletteOf = (hill: string, scheme: Scheme): Palette => ((scheme === "dark" ? NIGHT : DAY)[hill] ?? (scheme === "dark" ? NIGHT : DAY)["green"]) as Palette
+/** The colors of a look for the hills. With a place (`look`): green is each world's own ground, and any other look is laid over it. */
+export function paletteOf(hill: string, scheme: Scheme, look: Look = "meadow"): Palette {
+  const all = scheme === "dark" ? NIGHT : DAY
+  const skin = (all[hill] ?? all["green"]) as Palette
+  const world = worldPalette(look, scheme === "dark")
+  if (!world) return skin
+  return hill === "green" || !all[hill] ? world : laidOver(skin, world)
+}
 
 // ─── The hill ────────────────────────────────────────────────────────────────
 
@@ -255,7 +252,11 @@ export function paintHill(g: G, l: Layout, b: Backdrop): void {
     else g.lineTo(x, top(x))
     g.stroke()
     const s = Math.max(5, Math.min(13, l.ch * 0.09))
-    for (let x = rng.next() * 40; x < w; x += 26 + rng.next() * 44) tuft(g, x, top(x) + 1, s * (0.7 + rng.next() * 0.5), mix(p.lip, c, rng.next() * 0.5))
+    for (let x = rng.next() * 40; x < w; x += 26 + rng.next() * 44) {
+      const tall = s * (0.7 + rng.next() * 0.5)
+      const r = rng.next()
+      if (!ledge(g, b.look, x, top(x) + 1, tall, p, r)) tuft(g, x, top(x) + 1, tall, mix(p.lip, c, r * 0.5))
+    }
     // Beside the doors: what the world grows. Between them: a flower or two.
     const roomL = l.board.x - (l.wide ? l.bar.x + l.bar.w : 0)
     if (i < rows + 2) {
@@ -284,6 +285,7 @@ export function paintHill(g: G, l: Layout, b: Backdrop): void {
   for (let c = 0; c < l.cols * rows; c++) {
     const at = cellCenter(l, c)
     hollow(g, at.x, at.y, l.dw, l.dh, p)
+    doorway(g, b.look, at.x, at.y, l.dw, l.dh, p, night)
     const s = Math.max(4, l.dw * 0.11)
     const foot = at.y + l.dh / 2
     // Pebbles for a step.
@@ -452,8 +454,8 @@ export function drawBed(g: G, w: number, h: number, kind: number, p: Palette): v
   })
 }
 
-/** Little flags over a home, in its owner's color. */
-export function drawBunting(g: G, w: number, h: number, c: string): void {
+/** Bunting over a home, in its owner's color and cut: pointed flags are yours, round ones a friend's. */
+export function drawBunting(g: G, w: number, h: number, c: string, round = false): void {
   const line = Math.max(1, w * 0.022)
   const y0 = -h * 0.34
   stroke(g, (q) => {
@@ -464,6 +466,13 @@ export function drawBunting(g: G, w: number, h: number, c: string): void {
     const t = (i + 0.5) / 5
     const x = -w * 0.56 + t * w * 1.12
     const y = y0 + h * 0.17 * 2 * t * (1 - t)
-    poly(g, [[x - w * 0.085, y], [x + w * 0.085, y], [x, y + h * 0.13]], i % 2 === 0 ? c : "#fff6e0", line * 0.8)
+    if (round)
+      shape(g, c, (q) => {
+        q.arc(x, y + h * 0.03, w * 0.08, 0, Math.PI)
+        q.lineTo(x - w * 0.08, y)
+        q.lineTo(x + w * 0.08, y)
+        q.closePath()
+      }, line * 0.8)
+    else poly(g, [[x - w * 0.085, y], [x + w * 0.085, y], [x, y + h * 0.13]], i % 2 === 0 ? c : "#fff6e0", line * 0.8)
   }
 }

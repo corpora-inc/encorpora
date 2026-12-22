@@ -9,7 +9,7 @@ import { addToBook, bookCount, bookHas, bookTotal, emptySave, friendOpen, hillOp
 test("a save read back is the save; anything damaged is dropped, never thrown on", () => {
   const s = emptySave()
   s.day[0] = 3
-  s.friends["nibble"] = { w: 2, l: 1, y: 3 }
+  s.friends["nibble"] = { w: 2, l: 1, y: 3, run: 0 }
   addToBook(s, "hats", 35)
   s.garden[26] = 1
   s.kept = [
@@ -34,14 +34,14 @@ test("two devices: the better of each, both books, the later errands", () => {
   a.day[1] = 2
   addToBook(a, "folk", 1)
   addToBook(b, "folk", 19)
-  a.friends["dabble"] = { w: 1, l: 4, y: 1 }
-  b.friends["dabble"] = { w: 2, l: 0, y: 4 }
+  a.friends["dabble"] = { w: 1, l: 4, y: 1, run: 0 }
+  b.friends["dabble"] = { w: 2, l: 0, y: 4, run: 0 }
   b.errandsDone = 5
   b.doors = "oak"
   const m = mergeSaves(a, b)
   assert.deepEqual(m.day.slice(0, 2), [3, 2])
   assert.equal(bookCount(m, "folk"), 2)
-  assert.deepEqual(m.friends["dabble"], { w: 2, l: 4, y: 5 })
+  assert.deepEqual(m.friends["dabble"], { w: 2, l: 4, y: 5, run: 0 })
   assert.equal(m.errandsDone, 5)
   assert.equal(m.doors, "painted", "the choices of mine")
 })

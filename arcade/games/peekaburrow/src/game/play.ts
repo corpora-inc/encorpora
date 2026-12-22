@@ -19,6 +19,7 @@ import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, type Layout, layoutFor, titleLayout } from "./layout.ts"
 import { arch, drawBed, drawBunting, drawDoor, drawRoom, type Palette, paintHill, paletteOf, type Scheme } from "./scene.ts"
 import type { Sound } from "./sound.ts"
+import { DRIFTS } from "./worlds.ts"
 
 export const YOURS = "#e2485f"
 export const THEIRS = "#2f9c98"
@@ -58,6 +59,8 @@ export type Hooks = {
   readonly onStir: (s: Stir) => void
   /** On a night hill, the first room of the turn has gone dark. */
   readonly onDim: () => void
+  /** Everyone is home: one home after another is glad (`i` of `n`), then all of them at once (`i` = `n`). */
+  readonly onCheer: (i: number, n: number, pic: Pic | null) => void
 }
 export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome }
 export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean
@@ -78,6 +81,9 @@ const HOP_WAIT = 0.36
 const HOP_S = 0.46
 const WALK_S = 1.05
 const DIM_AFTER = 1.5
+/** The last pair is in: this long until the homes begin to cheer, and all of them cheering at the end. */
+const CHEER_WAIT = HOP_WAIT + HOP_S + 0.14
+const CHEER_ALL_S = 1.05
 /** A second tap this soon belongs to the first: it opens nothing. */
 const TWICE_S = 0.45
 /** Before a trade left unshown is shown, on coming back. */
@@ -122,6 +128,8 @@ export class PlayView {
   private holding: readonly number[] = []
   private loss: { x: number; y: number; t: number; paint: (g: G, t: number) => void } | null = null
   private firstOpen = 0
+  /** Everyone is home. `t`: seconds since the first home cheered. */
+  private party: { readonly homes: readonly number[]; readonly gap: number; t: number; told: number } | null = null
   private light = { x: 0, y: 0, tx: 0, ty: 0 }
   private time = 0
   private dpr = 1
@@ -132,6 +140,7 @@ export class PlayView {
   private readonly sprites = new Map<string, HTMLCanvasElement>()
   private demoClock = 0
   private flakeClock = 0
+  private driftClock = 0
 
   constructor(canvas: HTMLCanvasElement, g: G, sound: Sound, hooks: Hooks, looks: () => Looks) {
     this.canvas = canvas
@@ -154,6 +163,7 @@ export class PlayView {
     this.paw = null
     this.hand = null
     this.loss = null
+    this.party = null
     this.holding = []
     this.drawn = [...(stage.shown?.length === game.at.length ? stage.shown : game.cardAt)]
     const moved = game.at.flatMap((cell, c) => (this.drawn[cell] === c ? [] : [c]))
@@ -277,9 +287,9 @@ export class PlayView {
     d.dark = 0
     this.light.tx = d.x
     this.light.ty = d.y
-    this.sound.knock()
+    this.sound.knock(this.along(card), t.by === 1)
     this.fx.dust(d.x, d.y + this.layout.dh / 2, this.layout.dw)
-    if (t.pic.set === "folk" || t.pic.set === "hats") this.sound.voice(t.pic.set === "folk" ? t.pic.i : FOLK.indexOf((["mole", "rabbit", "fox", "bear"] as const)[Math.floor(t.pic.i / 9)] as Folk))
+    this.sound.peek(t.pic)
     if (t.cards.length === 1) this.firstOpen = 0
     if (t.kind === "match") {
       this.matches.push({ cards: t.cards, t: 0, by: t.by })
@@ -295,6 +305,10 @@ export class PlayView {
     return true
   }
 
+  /** Where a door stands on the hill, 0 at the first to 1 at the last. */
+  along(card: number): number {
+    return this.cellOf(card) / Math.max(1, this.drawn.length - 1)
+  }
   /** The cell a door is seen at. */
   cellOf(card: number): number {
     return this.drawn.indexOf(card)
@@ -376,8 +390,9 @@ export class PlayView {
     if (card === null) return false
     this.focus = this.drawn.indexOf(card)
     if (!this.echo(card) && this.open(card)) return true
-    // Already open: it gives a little wriggle back.
+    // Already open, or not to be opened this moment: it gives a little wriggle back.
     ;(this.doors[card] as Door).bounce = 1
+    this.sound.nudge()
     return false
   }
   hover(x: number, y: number): void {
@@ -451,6 +466,41 @@ export class PlayView {
     const { dw, dh, w } = this.layout
     const r = Math.max(15, dw * 0.24)
     this.loss = { x: Math.max(r + 4, Math.min(w - r - 4, d.x)), y: Math.max(this.inset.top + r, d.y - dh * 0.5 - r * 0.35), t: 0, paint }
+  }
+  /**
+   * The hill is full: its lights come on one home at a time, a string of
+   * lamps along every row, and then all of them cheer at once. How long it
+   * takes. `short`: all at once, for a walk that goes straight on.
+   */
+  celebrate(short = false): number {
+    const g = this.game as Game
+    const homes = this.doors.flatMap((_, card) => (card % g.setup.group === g.setup.group - 1 ? [card] : [])).sort((a, b) => (g.at[a] as number) - (g.at[b] as number))
+    const gap = short ? 0 : Math.max(0.075, Math.min(0.2, 1.5 / homes.length))
+    this.party = { homes, gap, t: -CHEER_WAIT, told: 0 }
+    return CHEER_WAIT + homes.length * gap + CHEER_ALL_S * (short ? 0.7 : 1)
+  }
+  private cheer(dt: number): void {
+    const p = this.party
+    if (!p) return
+    p.t += dt
+    const n = p.homes.length
+    const { dw, w, h } = this.layout
+    while (p.told < n && p.t >= p.told * p.gap) {
+      const card = p.homes[p.told] as number
+      const d = this.doors[card] as Door
+      d.bounce = 1
+      if (p.gap > 0) {
+        this.fx.welcome(this.looks().welcome, d.x, d.y, dw, 0.4)
+        this.hooks.onCheer(p.told, n, (this.game as Game).pics[card] as Pic)
+      }
+      p.told += 1
+    }
+    if (p.told === n && p.t >= n * p.gap) {
+      p.told = n + 1
+      for (const card of p.homes) (this.doors[card] as Door).bounce = 1
+      this.fx.shower(this.looks().welcome, w, h, dw)
+      this.hooks.onCheer(n, n, null)
+    }
   }
   doorAt(card: number): { x: number; y: number } {
     const d = this.doors[card] as Door
@@ -569,6 +619,16 @@ export class PlayView {
         this.fx.flake(Math.random() * this.layout.w, -8, extra === "petals")
       }
     }
+    // This world's own, going by; under the heaviest load the welcomes are enough.
+    if (!this.calm && !this.stage.stress) {
+      const drift = DRIFTS[this.stage.look]
+      this.driftClock += dt * this.fx.budget
+      if (this.driftClock > drift.every) {
+        this.driftClock = 0
+        this.fx.goBy(drift.kind, this.layout.w, this.layout.h)
+      }
+    }
+    this.cheer(dt)
     this.fx.update(dt)
   }
 
@@ -614,6 +674,7 @@ export class PlayView {
     const d = this.doors[card] as Door
     d.glimpse = 2.2 + Math.random() * 1.6
     d.mood = Math.random() < 0.35 ? "happy" : "open"
+    this.sound.lookOut((this.game as Game).pics[card] as Pic, this.along(card))
   }
   /** The heaviest hill there is: thirty-six doors opening, walking, and a welcome every moment, at night. */
   private stress(dt: number): void {
@@ -638,7 +699,7 @@ export class PlayView {
     return this.game?.setup.twists.night === true
   }
   private palette(): Palette {
-    return paletteOf(this.looks().hill, this.night ? "dark" : this.scheme)
+    return paletteOf(this.looks().hill, this.night ? "dark" : this.scheme, this.stage.look)
   }
 
   /** A picture kept, painted once: w by h, its middle at the canvas's middle. */
@@ -699,6 +760,7 @@ export class PlayView {
     this.doors.forEach((d, card) => {
       if (d.state === "bed" || d.state === "hop") this.drawBed(d, card)
     })
+    this.drawGlow()
     this.doors.forEach((d, card) => {
       if (d.state === "door" && d.walk <= 0) this.drawDoor(d, card)
       else if (d.state === "home") this.drawHome(d, card)
@@ -721,6 +783,7 @@ export class PlayView {
     this.doors.forEach((d, card) => {
       if (d.state === "hop") this.drawHop(d, card)
     })
+    this.drawLamps()
     if (this.focusShown && this.interactive) this.drawFocus()
     this.fx.draw(g)
     if (this.paw) this.drawPaw(this.paw)
@@ -743,6 +806,78 @@ export class PlayView {
       g.drawImage(this.ghost.canvas, 0, 0, this.canvas.width, this.canvas.height)
       g.restore()
     }
+  }
+
+  /** Light from every home that has cheered. */
+  private drawGlow(): void {
+    const p = this.party
+    if (!p) return
+    const g = this.g
+    const { dw } = this.layout
+    const r = dw * 1.15
+    const glow = this.sprite("glow", r * 2, r * 2, (q) => {
+      const fill = q.createRadialGradient(0, 0, dw * 0.3, 0, 0, r)
+      fill.addColorStop(0, "rgba(255,226,140,0.95)")
+      fill.addColorStop(0.5, "rgba(255,206,110,0.42)")
+      fill.addColorStop(1, "rgba(255,196,90,0)")
+      q.fillStyle = fill
+      q.fillRect(-r, -r, r * 2, r * 2)
+    })
+    p.homes.forEach((card, i) => {
+      const since = p.t - i * p.gap
+      if (since <= 0) return
+      const d = this.doors[card] as Door
+      g.globalAlpha = Math.min(1, since / 0.3)
+      g.drawImage(glow, d.x - r, d.y - r, r * 2, r * 2)
+    })
+    g.globalAlpha = 1
+  }
+  /** Lamps on a string along the top of each row, lit from the first to the last as the homes cheer. */
+  private drawLamps(): void {
+    const p = this.party
+    if (!p || p.t <= -0.3) return
+    const g = this.g
+    const { board, cols, rows, cw, ch, dw, dh } = this.layout
+    const in_ = Math.min(1, (p.t + 0.3) / 0.3)
+    const lit = p.gap === 0 ? 1 : p.t / (p.homes.length * p.gap)
+    const line = Math.max(1.2, dw * 0.018)
+    const colors = ["#ffd84a", "#ff8f7a", "#8fe0d0", "#d9a8ff"]
+    g.save()
+    g.globalAlpha = in_
+    for (let row = 0; row < rows; row++) {
+      const y = cellCenter(this.layout, row * cols).y - dh * 0.5 - Math.min(dh * 0.05, ch * 0.03)
+      const sag = dh * 0.1
+      g.strokeStyle = "#3b2420"
+      g.lineWidth = line
+      g.beginPath()
+      for (let c = 0; c < cols; c++) {
+        const x = board.x + c * cw
+        if (c === 0) g.moveTo(x, y)
+        g.quadraticCurveTo(x + cw / 2, y + sag * 2, x + cw, y)
+      }
+      g.stroke()
+      for (let c = 0; c < cols; c++)
+        for (const u of [0.02, 0.26, 0.5, 0.74]) {
+          const x = board.x + (c + u) * cw
+          const by = y + sag * 4 * u * (1 - u) + dw * 0.045
+          const on = lit * (rows * cols) > row * cols + c + u
+          const twinkle = this.calm || !on ? 1 : 0.86 + 0.14 * Math.sin(this.time * 7 + c * 2 + u * 9 + row)
+          const r = dw * 0.042 * twinkle
+          if (on) {
+            g.fillStyle = "rgba(255,226,140,0.35)"
+            g.beginPath()
+            g.arc(x, by, r * 2.6, 0, Math.PI * 2)
+            g.fill()
+          }
+          g.fillStyle = on ? (colors[(c * 4 + Math.round(u * 4) + row) % 4] as string) : "#6b5a66"
+          g.beginPath()
+          g.arc(x, by, r, 0, Math.PI * 2)
+          g.fill()
+          g.lineWidth = line * 0.8
+          g.stroke()
+        }
+    }
+    g.restore()
   }
 
   private drawBed(d: Door, card: number): void {
@@ -946,7 +1081,7 @@ export class PlayView {
       q.lineWidth = Math.max(1.4, dw * 0.035)
       q.strokeStyle = "#3b2420"
       q.stroke()
-      drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS)
+      drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS, by === 2)
     })
     const b = d.bounce > 0 && !this.calm ? Math.sin((1 - d.bounce) * Math.PI) * 0.12 * d.bounce : 0
     const sway = this.calm ? 0 : Math.sin(this.time * 1.7 + card) * 0.006

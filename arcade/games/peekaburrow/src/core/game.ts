@@ -36,6 +36,8 @@ export type Setup = {
   readonly versus: boolean
   /** By moonlight daisies ask for more: fewer slips are let by. */
   readonly strict?: boolean
+  /** The picture this hill is named for, by its place in the set: always one of those dealt. */
+  readonly star?: number
 }
 
 /** What the hill does after a turn. */
@@ -134,6 +136,7 @@ export class Game {
     this.rng = new Rng(setup.seed)
     const kinds = setup.cells / setup.group
     const pics = choose(setup.set, kinds, setup.near, this.rng, setup.twists.shadow === true)
+    if (setup.star !== undefined && !pics.some((p) => p.i === setup.star)) pics[0] = { ...(pics[0] as Pic), i: setup.star }
     this.pics = Array.from({ length: setup.cells }, (_, c) => pics[Math.floor(c / setup.group)] as Pic)
     this.mateOf = Array.from({ length: setup.cells }, (_, c) => Math.floor(c / setup.group))
     this.cardAt = this.rng.shuffle(Array.from({ length: setup.cells }, (_, c) => c))

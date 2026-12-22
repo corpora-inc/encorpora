@@ -18,7 +18,7 @@ await walkGame({ dir: new URL("..", import.meta.url), name: "play", query: "rema
   const seed = () => {
     const s = emptySave()
     s.day.fill(2, 0, 20)
-    s.friends = { dabble: { w: 2, l: 0, y: 1 } }
+    s.friends = { dabble: { w: 2, l: 0, y: 1, run: 0 } }
     s.seen = 3
     return w.seed(s)
   }

@@ -133,6 +133,6 @@ test("every look can be earned by play, and game.json sells exactly the ones tha
   s.flowers = 400
   s.walk.best = 70
   s.daily.days = 40
-  s.friends["dabble"] = { w: 25, l: 0, y: 1 }
+  s.friends["dabble"] = { w: 25, l: 0, y: 1, run: 0 }
   assert.ok(ITEMS.every((i) => earned(s, i.earn)))
 })

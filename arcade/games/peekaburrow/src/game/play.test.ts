@@ -13,7 +13,7 @@ const setupOf = (more: Partial<Setup> = {}): Setup => ({ cells: 12, group: 2, se
 
 function hill(more: Partial<Setup> = {}, stage: Partial<Stage> = {}, settle = 1) {
   const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
-  const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
+  const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
   const game = new Game(setupOf(more))
   view.interactive = true
   view.setGame(game, { look: "meadow", host: 0, ...stage })
@@ -178,4 +178,20 @@ test("a hill left before doors were seen to trade comes back with them where the
   assert.ok(back.closed().every((c) => again.view.opened(c)), "then every door opens, to look again")
   again.run(3)
   assert.ok(back.closed().every((c) => !again.view.opened(c)))
+})
+
+test("a full hill has its moment: every home cheers in turn, then all at once, before it is over", () => {
+  for (const cells of [6, 36]) {
+    const told: number[] = []
+    const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
+    const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {}, onCheer: (i) => told.push(i) }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
+    const game = new Game(setupOf({ cells, set: "folk" }))
+    view.setGame(game, { look: "meadow", host: 0 })
+    for (let c = 0; c < cells; c++) view.open(c)
+    assert.equal(game.over, "done")
+    const seconds = view.celebrate()
+    assert.ok(seconds > 2 && seconds < 3.7, `${cells} doors: ${seconds}`)
+    for (let t = 0; t < seconds; t += 1 / 60) view.update(1 / 60)
+    assert.deepEqual(told, Array.from({ length: cells / 2 + 1 }, (_, i) => i))
+  }
 })

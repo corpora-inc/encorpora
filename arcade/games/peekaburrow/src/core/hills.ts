@@ -4,7 +4,7 @@
 // the lantern walk, which has no end; and today's hill, made from the date.
 
 import type { Setup, Twists } from "./game.ts"
-import { FOLK, type Near, type SetId, shadowKinds } from "./pictures.ts"
+import { FOLK, type Near, type SetId, setOf, shadowKinds } from "./pictures.ts"
 import { hashSeed, Rng } from "../../../../parts/rng/index.ts"
 
 export type Look = "meadow" | "bramble" | "ridge" | "hollow" | "terrace" | "moor" | "fell" | "crest"
@@ -122,14 +122,40 @@ export type Hill = {
   readonly setup: Setup
 }
 
+/** What a hill is named for: it is on the hill's own door, and among those who live there. */
+const NAMED: Readonly<Record<string, readonly [SetId, string, string?]>> = {
+  Breakfast: ["pantry", "egg"],
+  "The Attic": ["attic", "key"],
+  Picnic: ["pantry", "pie"],
+  Blackberries: ["pantry", "cherries"],
+  "Hat Day": ["hats", "rabbit", "top"],
+  "Same Mole, New Hat": ["hats", "mole", "straw"],
+  "Bramble Fair": ["attic", "balloon"],
+  "First Gust": ["attic", "umbrella"],
+  "Kite Weather": ["attic", "kite"],
+  "Midnight Feast": ["pantry", "cheese"],
+  "Long Dark Hill": ["attic", "candle"],
+  "Three Cherries": ["pantry", "cherries"],
+  "Three Drums": ["attic", "drum"],
+  "Three Bears": ["folk", "bear"],
+  "Whose Hat?": ["hats", "fox", "party"],
+}
+const starOf = (name: string): number | undefined => {
+  const named = NAMED[name]
+  if (!named) return undefined
+  const set = setOf(named[0])
+  return set.a.indexOf(named[1]) * set.b.length + (named[2] ? set.b.indexOf(named[2]) : 0)
+}
+
 const BIGGER: Record<number, number> = { 6: 12, 8: 12, 9: 12, 12: 16, 15: 18, 16: 20, 18: 24, 20: 24, 24: 30, 30: 36, 36: 36 }
 
 function make(index: number, moon: boolean): Hill {
   const world = Math.floor(index / PER_WORLD)
   const [name, cells, set, near, twists = {}, hello = 0] = (ROWS[world] as readonly Row[])[index % PER_WORLD] as Row
   const group = world === 4 ? 3 : 2
+  const star = starOf(name)
   const seed = hashSeed(`${moon ? "moon" : "hill"} ${index}`)
-  let setup: Setup = { cells, group, set, near, twists, hello, seed, lanterns: null, versus: false }
+  let setup: Setup = { cells, group, set, near, twists, hello, seed, lanterns: null, versus: false, ...(star === undefined ? {} : { star }) }
   if (moon) {
     // By moonlight: more doors, nearer twins, and one more thing going on.
     let big = BIGGER[cells] ?? cells

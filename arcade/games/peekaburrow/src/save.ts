@@ -77,11 +77,15 @@ const SAVE = defineSave({
     /** Daisies by hill (0 to 3), by day and by moonlight. */
     day: tallies(HILLS.length, 3),
     moon: tallies(HILLS.length, 3),
+    /** A golden daisy: a hill with every petal, and Nod left asleep. By day, then by moonlight. */
+    gold: tallies(HILLS.length * 2, 1),
+    /** Rounds played to their end: what Play leads to turns on it. */
+    plays: tally(1e6),
     /** Pairs matched, by family. */
     village: tallies(FOLK.length, 1e6),
     /** Pictures met, by set. */
     book: book(SETS.map((x) => x.id)),
-    friends: table(FRIENDS.map((f) => f.id), record({ w: tally(1e6), l: tally(1e6), y: flags(7) })),
+    friends: table(FRIENDS.map((f) => f.id), record({ w: tally(1e6), l: tally(1e6), y: flags(7), /** Lost in a row, since the last win. */ run: field<number>({ empty: () => 0, read: (v) => readInt(v, 99), merge: (mine) => mine }) })),
     walk: record({ best: tally(1e6), walks: tally(1e6) }),
     daily: streak(3, "daisies"),
     errands: field<Errand[]>({
@@ -139,7 +143,7 @@ export function hillOpen(s: SaveData, index: number, moon: boolean): boolean {
 }
 export const moonOpen = (s: SaveData, world: number) => hillOpen(s, world * PER_WORLD, true)
 
-/** The hill to play next: the first not done, by day; then by moonlight; then the same in the far worlds; then any short of a daisy. */
+/** The hill to play next: the first not done, by day; then by moonlight; then the same in the far worlds; then any short of a daisy, golden ones last. */
 export function nextHill(s: SaveData): { index: number; moon: boolean } {
   for (const [from, to] of [[0, NEAR], [NEAR, HILLS.length]] as const) {
     const day = s.day.slice(from, to).indexOf(0)
@@ -147,8 +151,39 @@ export function nextHill(s: SaveData): { index: number; moon: boolean } {
     const moon = s.moon.slice(from, to).indexOf(0)
     if (moon >= 0) return { index: from + moon, moon: true }
   }
-  const short = s.moon.findIndex((n) => n < 3)
-  return { index: short >= 0 ? short : HILLS.length - 1, moon: true }
+  // Then those short of a daisy, then of the golden one; and then the last again.
+  for (const [list, want] of [[s.day, 3], [s.moon, 3]] as const) {
+    const short = list.findIndex((n) => n < want)
+    if (short >= 0) return { index: short, moon: list === s.moon }
+  }
+  const plain = s.gold.indexOf(0)
+  return plain >= 0 ? { index: plain % HILLS.length, moon: plain >= HILLS.length } : { index: HILLS.length - 1, moon: true }
+}
+
+export const goldAt = (index: number, moon: boolean) => index + (moon ? HILLS.length : 0)
+export const totalGold = (s: SaveData) => sum(s.gold)
+
+export type Next = { mode: "hill"; index: number; moon: boolean } | { mode: "friend"; who: string; yard: YardId } | { mode: "daily" } | { mode: "walk" }
+/**
+ * What Play leads to. Mostly the next hill; and, one round in four, a friend
+ * who has not been beaten in every yard yet, and one in four today's hill or
+ * a walk: so a child who only ever presses Play meets all there is.
+ */
+export function nextPlay(s: SaveData, day = today()): Next {
+  const slot = s.plays % 4
+  if (slot === 1 && opened(s, "friends")) {
+    // The one just met; or the first with a yard still to win.
+    const newest = FRIENDS.findIndex((f, i) => friendOpen(s, i) && (s.friends[f.id]?.w ?? 0) === 0)
+    if (newest >= 0) return { mode: "friend", who: (FRIENDS[newest] as (typeof FRIENDS)[number]).id, yard: "small" }
+    for (const [bit, yard] of YARDS.entries()) for (const f of FRIENDS) if (((s.friends[f.id]?.y ?? 0) & (1 << bit)) === 0) return { mode: "friend", who: f.id, yard: yard.id }
+    const f = FRIENDS[Math.floor(s.plays / 4) % FRIENDS.length] as (typeof FRIENDS)[number]
+    return { mode: "friend", who: f.id, yard: (YARDS[Math.floor(s.plays / 28) % YARDS.length] as (typeof YARDS)[number]).id }
+  }
+  if (slot === 3) {
+    if (opened(s, "daily") && s.daily.date !== day) return { mode: "daily" }
+    if (opened(s, "walk") && s.plays % 8 === 7) return { mode: "walk" }
+  }
+  return { mode: "hill", ...nextHill(s) }
 }
 
 /** Hills done to open friends, today's hill, and the lantern walk. */

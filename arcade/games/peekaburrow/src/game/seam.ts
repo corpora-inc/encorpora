@@ -19,7 +19,7 @@ import { loves, setOut, thingsFor, whereIs } from "../core/garden.ts"
 import type { Hill } from "../core/hills.ts"
 import { familyOf, type Pic } from "../core/pictures.ts"
 import { tierOf } from "../core/village.ts"
-import { addToBook, forgetGame, keepGame, recordDaily, type Ref, type Resume, SAVE, type SaveData, turnErrands } from "../save.ts"
+import { addToBook, forgetGame, goldAt, keepGame, recordDaily, type Ref, type Resume, SAVE, type SaveData, turnErrands } from "../save.ts"
 import { type Item, type Measure, type Shelf, WARDROBE } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -122,19 +122,23 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
 
   /** A hill done. New daisies, and errands met by it. */
-  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number): { more: number; errands: Errand[] } {
+  finishHill(hill: Hill, daisies: 1 | 2 | 3, slips: number, woken = 0): { more: number; gold: boolean; errands: Errand[] } {
     const list = hill.moon ? this.save.moon : this.save.day
     const before = list[hill.index] ?? 0
     list[hill.index] = Math.max(before, daisies)
     const more = Math.max(0, daisies - before)
     this.visit.hills += 1
     this.visit.daisies += more
+    // Every petal, and by the child's own memory: the golden one.
+    const gold = slips === 0 && woken === 0
+    this.save.gold[goldAt(hill.index, hill.moon)] = Math.max(this.save.gold[goldAt(hill.index, hill.moon)] ?? 0, Number(gold))
     const errands = slips === 0 ? this.deed({ clean: true }) : []
+    this.save.plays += 1
     this.turn()
     this.report("hill-finished", { hill: hill.number, moon: hill.moon ? "yes" : "no", daisies, slips: Math.min(999, slips) })
     this.endRound(daisies)
     this.rested()
-    return { more, errands }
+    return { more, gold, errands }
   }
 
   finishDaily(day: string, daisies: 1 | 2 | 3, slips: number): { first: boolean; errands: Errand[] } {
@@ -142,6 +146,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     if (first) this.save.flowers += 1
     this.visit.hills += 1
     const errands = slips === 0 ? this.deed({ clean: true }) : []
+    this.save.plays += 1
     this.turn()
     this.report("daily", { daisies, slips: Math.min(999, slips) })
     this.endRound(daisies)
@@ -164,6 +169,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.save.walk.walks += 1
     this.visit.walk = Math.max(this.visit.walk, pairs)
     const errands = this.deed({ walk: pairs })
+    this.save.plays += 1
     this.turn()
     this.report("walk", { pairs: Math.min(100_000, pairs) })
     this.endRound(pairs)
@@ -172,15 +178,20 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
 
   finishMatch(who: string, yard: YardId, mine: number, theirs: number): { result: "won" | "lost" | "tied"; first: boolean; errands: Errand[] } {
     const result = mine === theirs ? "tied" : mine > theirs ? "won" : "lost"
-    const r = this.save.friends[who] ?? { w: 0, l: 0, y: 0 }
+    const r = this.save.friends[who] ?? { w: 0, l: 0, y: 0, run: 0 }
     const first = result === "won" && r.w === 0
     if (result === "won") {
       r.w += 1
       r.y |= 1 << YARDS.findIndex((y) => y.id === yard)
       this.visit.wins += 1
-    } else if (result === "lost") r.l += 1
+      r.run = 0
+    } else if (result === "lost") {
+      r.l += 1
+      r.run += 1
+    }
     this.save.friends[who] = r
     const errands = result === "won" ? this.deed({ friendWon: true }) : []
+    this.save.plays += 1
     this.turn()
     this.report("match", { friend: who, result })
     this.endRound(mine)
