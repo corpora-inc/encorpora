@@ -404,8 +404,7 @@ def check_manifest(record):
             'Missing circle template registration')
     for template in record['templates']:
         circle = template['id'].startswith('circle-')
-        expected_version = 2 if not circle else 1
-        require(template['version'] == expected_version and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
+        require(template['version'] == 2 and template['skillId'] == ('circle-measurement' if circle else 'arc-sector-measure') and
                 template['gradeBand'] == ('6–8' if circle else '9–12'), 'Wrong circle template placement')
     # Each template may assess several facets; every circle template needs at least one partial mapping.
     require(record['coverageValid'] and len(record['mappings']) >= 4 and

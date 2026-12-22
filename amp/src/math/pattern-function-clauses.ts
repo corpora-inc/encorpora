@@ -44,12 +44,7 @@ const describedFeedback = (surface: ClauseSurface): ClauseSurface => ({
   choiceFeedback: Object.fromEntries(
     Object.entries(surface.choiceFeedback!).map(([id, text]) => [
       id,
-      text
-        .replace(" does not match the given rule.", ".")
-        .replace(
-          /(\d*)π(?:\/(\d+))?/g,
-          (_, n: string, d?: string) => `$${n}\\pi${d ? `/${d}` : ""}$`,
-        ),
+      text.replace(" does not match the given rule.", "."),
     ]),
   ),
 });
@@ -1417,8 +1412,8 @@ function trigGraph(r: Random): ClauseSurface {
     const cycle = Number.isInteger(round(T))
       ? round(T)
       : inPi >= 1
-        ? `${inPi === 1 ? "" : round(inPi)}π`
-        : `π/${round(1 / inPi)}`;
+        ? `$${inPi === 1 ? "" : round(inPi)}\\pi$`
+        : `$\\pi/${round(1 / inPi)}$`;
     return `${cosine ? "Cosine" : "Sine"} graph from ${low} to ${high}, one cycle every ${cycle} ${cycle === 1 ? "unit" : "units"}, starting at ${cosine ? (amp > 0 ? high : low) : mid} and ${cosine === amp > 0 ? "falling" : "rising"}`;
   };
   const surface = figures(
