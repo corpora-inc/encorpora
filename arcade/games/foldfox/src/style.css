@@ -1899,3 +1899,13 @@ button:focus-visible {
 :root[data-scheme="dark"] .step.on {
   background: linear-gradient(135deg, #ffe066 50%, #f2b01e 50%);
 }
+.mission-list.compact .step {
+  width: 17px;
+  height: 17px;
+}
+@media (max-height: 460px) {
+  .step {
+    width: 14px;
+    height: 14px;
+  }
+}
