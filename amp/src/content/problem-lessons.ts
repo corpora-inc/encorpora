@@ -1,11 +1,5 @@
 import { generateProblemFor, gradeAnswer, templates } from "../math/engine";
 import { clauseExtensions, clauseProblem } from "../math/clause-extensions";
-import {
-  beforeTestGapMetadata,
-  testGapEntries,
-  testGapProblem,
-} from "../math/test-gaps";
-import { testGapMethods } from "./test-gap-methods";
 import { clauseMethods } from "./clause-methods";
 import { advancedAlgebraGapEntries } from "../math/advanced-algebra-gap-variants";
 import {
@@ -226,11 +220,8 @@ export function problemLesson(
    * answer it (one line written in another form) is never shown. */
   learnerProblem?: GeneratedProblem,
 ): ProblemLessonView {
-  const catalog = byId.get(templateId);
-  if (!catalog) throw new Error(`Unknown problem type ${templateId}`);
-  // The earlier layers count their versions below the tasks added from the
-  // released tests.
-  const template = beforeTestGapMetadata(catalog);
+  const template = byId.get(templateId);
+  if (!template) throw new Error(`Unknown problem type ${templateId}`);
   // `task` is also a type's own axis (a fraction's area model): only the
   // tasks the parts-gap entry adds are clauses it can build.
   const task = learnerProblem?.variant?.axes?.task;
@@ -278,22 +269,14 @@ export function problemLesson(
     templateId === "number-bond-missing" ||
     templateId === "three-addend-story" ||
     templateId === "unknown-addend-story";
-  const testGap = testGapEntries[templateId];
-  const testTask =
-    activeClause && testGap?.tasks.includes(activeClause)
-      ? activeClause
-      : undefined;
   const exampleVersion =
-    (!activeClause && classicFigure
+    !activeClause && classicFigure
       ? (legacyVersion ?? 1)
       : learnerProblem && (!activeClause || activeClause === "legacy")
         ? legacyVersion
-        : undefined) ??
-    // Opened with no problem, the lesson teaches the type's own exercise.
-    (testGap && testGap.since - 1);
+        : undefined;
   const drawProblem = (id: string, exampleSeed: string) =>
-    (testTask ? testGapProblem(catalog, exampleSeed, testTask) : null) ??
-    (learnerProblem?.variant &&
+    learnerProblem?.variant &&
     clauseFamilies[id]?.includes(learnerProblem.variant.id)
       ? buildClause(template, exampleSeed, learnerProblem.variant.id)
       : ((activeClause && activeClause !== "legacy"
@@ -316,7 +299,7 @@ export function problemLesson(
               lessonFigures(template),
               exampleVersion,
               responseCapabilities,
-            ))));
+            )));
   // A fraction type holds several surfaces on its `task` axis (the stored
   // problem and its clause variants, some harder or in another form). The
   // example is on the learner's own: a fraction of whole liters is never
@@ -523,9 +506,7 @@ export function problemLesson(
   const extensionMethod = example.variant?.axes?.clause
     ? clauseMethods[example.variant.axes.clause]
     : undefined;
-  const testMethod = testGapMethods[example.variant?.axes?.clause ?? ""];
   const authored =
-    testMethod ??
     clauseMethod(example.variant?.id) ??
     extensionMethod ??
     clauseVariantMethods[example.variant?.axes?.clause ?? ""] ??
@@ -554,7 +535,6 @@ export function problemLesson(
     authored?.goal ??
     template.description;
   const principle =
-    testMethod?.principle ??
     clausePrinciple(example.variant?.id) ??
     extensionMethod?.intuition ??
     principles[lessonTemplateId] ??
