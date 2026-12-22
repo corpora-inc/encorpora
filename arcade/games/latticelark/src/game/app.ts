@@ -427,6 +427,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     sinceLine = 99
     sound.start()
     lesson = null
+    lastCell = -1
     if (!seam.seen(SEEN.taught)) shownKinds.clear()
     const special = c.play.shape.units.flatMap((u) => (u.kind === "diag" || u.kind === "pane" ? [u.cells] : []))
     if (special.length > 0) stage.point(special)
@@ -633,13 +634,6 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
 
   let twinsFor = 0
   let lastCell = -1
-  /** 0 to 1: how full the fullest group round a square is. */
-  const fullness = (cell: number): number => {
-    const play = current?.play
-    if (!play || cell < 0) return 0
-    return Math.max(...(play.shape.unitsOf[cell] as readonly number[]).map((u) => (play.shape.units[u] as { cells: readonly number[] }).cells.filter((c) => play.val[c]).length / play.shape.n))
-  }
-
   /** Every move ends here: the sound, the picture, the bird, the save. */
   function after(out: Outcome): void {
     if (!current) return
@@ -657,7 +651,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         twinsFor = 1.9
         stage.perch.do("tilt")
         line("clash", 0.6)
-      } else sound.put(out.digit, fullness(out.cell))
+      } else sound.put(out.digit, play.fullness(out.cell))
     } else if (out.kind === "erase") sound.erase(out.digit)
     else if (out.kind === "undo" || out.kind === "redo") sound.undo(out.digit, out.kind === "redo")
     grow()
@@ -753,8 +747,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     if (play.left === 0) return "tangled"
     if (play.left === 1) return "last"
     if (lesson) return "lesson"
-    const near = (c: number) => c >= 0 && (play.shape.unitsOf[c] as readonly number[]).some((u) => (play.shape.units[u] as { cells: readonly number[] }).cells.filter((x) => !play.val[x]).length === 1)
-    return near(stage.chosen) || near(lastCell) ? "nearly" : "thinking"
+    return play.nearly(stage.chosen) || play.nearly(lastCell) ? "nearly" : "thinking"
   }
 
   // ─── Won ───────────────────────────────────────────────────────────────────

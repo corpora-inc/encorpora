@@ -66,6 +66,21 @@ test("a board kept by the first version, with a flower on a wrong row, comes bac
   assert.deepEqual([...p.bloomed], [])
 })
 
+test("a group one square short is known round a square; a square of a larger board, played before, is no square here", () => {
+  const d = deal({ size: 4, pattern: "plain", tier: 1 }, 0, 8)
+  const p = new Play(d.shape, d.givens.map(() => 0), d.solution)
+  for (const c of [0, 1]) p.put(c, p.solution[c] as number)
+  assert.equal(p.nearly(3), false)
+  p.put(2, p.solution[2] as number)
+  assert.equal(p.nearly(3), true)
+  assert.equal(p.fullness(3), 0.75)
+  // Cell 70 is on a 9x9: asked for after one, it once stopped the game.
+  for (const none of [-1, 16, 70]) {
+    assert.equal(p.nearly(none), false)
+    assert.equal(p.fullness(none), 0)
+  }
+})
+
 test("rubbing out and filling the same square again adds nothing to the squares filled", () => {
   const d = deal({ size: 6, pattern: "plain", tier: 1 }, 0, 8)
   const p = new Play(d.shape, d.givens, d.solution)

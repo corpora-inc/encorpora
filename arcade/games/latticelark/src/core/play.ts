@@ -81,6 +81,17 @@ export class Play {
   need(digit: number): number {
     return Math.max(0, this.shape.n - this.val.reduce((n, v) => n + (v === digit ? 1 : 0), 0))
   }
+  private round(cell: number): readonly (readonly number[])[] {
+    return (this.shape.unitsOf[cell] ?? []).map((u) => (this.shape.units[u] as Shape["units"][number]).cells)
+  }
+  /** A group round this square is one square short. */
+  nearly(cell: number): boolean {
+    return this.round(cell).some((cells) => cells.filter((c) => !this.val[c]).length === 1)
+  }
+  /** 0 to 1: how full the fullest group round a square is. */
+  fullness(cell: number): number {
+    return Math.max(0, ...this.round(cell).map((cells) => cells.filter((c) => this.val[c]).length / this.shape.n))
+  }
   /** Whether anything stands on the board that the bird did not plant before the start: worth keeping. */
   get begun(): boolean {
     return this.open - this.left > this.planted
