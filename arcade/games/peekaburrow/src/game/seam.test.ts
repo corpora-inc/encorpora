@@ -233,11 +233,13 @@ const win = (seam: Seam, n = 1) => {
   return seam.offerParcel()
 }
 
-test(`a parcel comes after every ${PARCEL_EVERY} hills, and only then`, async () => {
+test(`a parcel comes after ${PARCEL_EVERY} hills, waits on every card until it is opened, and then not for as many again`, async () => {
   const { seam } = await ready()
   const offers: (string | null)[] = []
-  for (let i = 0; i < PARCEL_EVERY * 2; i++) offers.push(win(seam, i + 1))
-  assert.deepEqual(offers, [null, null, "chest", null, null, "chest"])
+  for (let i = 0; i < PARCEL_EVERY + 1; i++) offers.push(win(seam, i + 1))
+  await seam.ask("chest")
+  for (let i = 0; i < PARCEL_EVERY; i++) offers.push(win(seam, i + 1))
+  assert.deepEqual(offers, [null, null, "chest", "chest", null, null, "chest"])
 })
 
 test("no offer with problems off, in grace, or after time is up", async () => {
@@ -388,7 +390,7 @@ for (const wallet of [true, false]) {
       state.owned = wallet ? [] : null
       const offers: (string | null)[] = []
       for (let i = 0; i < 6; i++) offers.push(win(seam, i + 1))
-      assert.deepEqual(offers.filter(Boolean).length, problems ? 2 : 0)
+      assert.deepEqual(offers.filter(Boolean).length, problems ? 4 : 0, "it waits until it is opened")
       if (problems) assert.equal((await seam.ask("chest"))?.outcome, "correct")
       else assert.equal(await seam.ask("chest"), null)
       assert.equal(seam.canRelight(false), problems)
@@ -462,4 +464,14 @@ test("a child who does one hill a visit comes to a parcel too, and one not opene
   await v.seam.ask("chest")
   v.keep()
   assert.equal((await visit()).offered, null, "opened, the count begins again")
+})
+
+test("the lanterns are lit on the answer, whatever happens to the card that shows it", async () => {
+  const { seam, state } = await ready()
+  const walk = new Game(walkSetup(4, 0, 1))
+  walk.over = "dark"
+  const answer = await seam.ask("revive", { right: () => walk.relight(3), wrong: () => {} })
+  state.over = true
+  assert.equal(answer?.outcome, "correct")
+  assert.deepEqual([walk.over, walk.lanterns, walk.relit], [null, 3, true])
 })

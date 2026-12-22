@@ -104,7 +104,7 @@ differ in a feature, never in color alone.
   earned by play; points buy one sooner; a parcel gives the next one.
 
 What is new, and when, for a middling eight-year-old who only ever presses Play, ten
-minutes a visit (`src/career.ts`, at 3.2 seconds a turn). Hills and daisies are not
+minutes a visit (`src/career.ts`, at 3.2 seconds a turn, every visit opening the save the last one stored). Hills and daisies are not
 counted as news; `house` counts a family's garden and all that is built after it. `src/career.test.ts` fails if a young, a middling
 or a keen child has a visit with nothing new in the first ten, or more than nine such in
 the first fifty.
@@ -113,10 +113,10 @@ the first fifty.
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 3 | 2 | 2 | 2 | 10 | 0 | 2 | 0 | 0 | 0 | 10 | 18 |
 | 5 | 3 | 4 | 6 | 7 | 14 | 6 | 6 | 2 | 6 | 0 | 30 | 33 |
-| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 9 | 8 | 17 | 0 | 53 | 30 |
-| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 16 | 10 | 33 | 0 | 93 | 41 |
-| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 35 | 11 | 69 | 0 | 128 | 63 |
-| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 51 |
+| 10 | 4 | 7 | 6 | 12 | 15 | 6 | 10 | 8 | 17 | 0 | 53 | 31 |
+| 20 | 4 | 12 | 6 | 21 | 17 | 6 | 17 | 10 | 33 | 0 | 93 | 41 |
+| 50 | 4 | 16 | 6 | 21 | 20 | 6 | 37 | 11 | 69 | 0 | 128 | 64 |
+| 100 | 4 | 16 | 6 | 21 | 21 | 6 | 48 | 11 | 101 | 5 | 128 | 49 |
 
 The longest wait for something new: 2 sessions.
 
@@ -138,7 +138,8 @@ How often each simulated child wins against each friend, on the small hill of 12
 
 - **Rounds**: a hill, today's hill, a match and a whole walk are each one
   round, scored by daisies, daisies, pairs found and pairs found.
-- **Problems**: `chest` is the parcel on the card after every third hill.
+- **Problems**: `chest` is the parcel on the card after three hills,
+  counted over visits; it waits there until it is opened.
   `revive` lights three lanterns again when a walk's are out, once a walk.
   Neither is asked with a door open. Every answer gets about a second of the
   game's own card, which a tap skips, then play goes on: "A present!", "Two

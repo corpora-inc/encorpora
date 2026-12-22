@@ -35,7 +35,7 @@ import { type FriendMoment, Lines, type Moment } from "./lines.ts"
 import { moodOf } from "./mood.ts"
 import { CHEER_WAIT, MISS_S, PlayView } from "./play.ts"
 import { drawDoor, flower, paintHill, paletteOf, type Scheme } from "./scene.ts"
-import { type OfferAnswer, RELIT, Seam, type ShopItem } from "./seam.ts"
+import { type Offer, type OfferAnswer, RELIT, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 
 type Screen = "home" | "hills" | "friends" | "village" | "looks" | "play" | "result" | "moment" | "end"
@@ -49,8 +49,6 @@ const SHELVES: readonly (readonly [Shelf, string])[] = [["doors", "Doors"], ["hi
 const MOMENT_S = 1.4
 /** Come back to a hill on another day, and its doors open for so long, to look again. */
 const LOOK_AGAIN_S = 2.4
-/** A new screen takes no tap for so long. */
-const SETTLE_S = 0.25
 const SEEN_KNOCK = 1
 const SEEN_NOD = 2
 const WALK = { mode: "walk", seed: 0, stage: 0, pairs: 0, lanterns: LANTERNS, was: 0 } as const
@@ -66,25 +64,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     sounds: { press: () => sound.click(), step: () => sound.step() },
   })
   const { canvas, hud: hudEl, el: screenEl, sheet: sheetEl } = shell
-  /**
-   * A new screen comes up under a finger that may still be tapping the last
-   * one: for a moment its buttons take no tap, so a double tap presses one
-   * thing, not two. Keys are not held.
-   */
-  let settling = false
-  let pressedAt = Number.NEGATIVE_INFINITY
-  window.addEventListener("pointerdown", () => {
-    pressedAt = performance.now()
-  }, true)
+  /** A new screen: one press does one thing, which the shell sees to. */
   const show: typeof shell.show = (name, ...children) => {
-    settling = name !== shell.name && performance.now() - pressedAt < 400
     shell.show(name, ...children)
     tellScore()
     if (shell.covered) perk()
-    if (settling)
-      waits.after(SETTLE_S, () => {
-        settling = false
-      }, "settle")
   }
   /** A page is never quite still: now and then someone on it gives a hop. */
   const perk = () => {
@@ -97,11 +81,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       perk()
     }, "perk")
   }
-  screenEl.addEventListener("click", (event) => {
-    if (!settling || event.detail === 0) return
-    event.stopPropagation()
-    event.preventDefault()
-  }, true)
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("peekaburrow needs a 2D canvas")
 
@@ -342,15 +321,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     return start(ref)
   }
 
-  /** Asked for before the save has come: done once it has, on the child's own hills. */
-  const asked: { run: (() => void) | null } = { run: null }
-  const whenLoaded = (run: () => void): boolean => {
-    if (seam.isLoaded) return true
-    asked.run = run
-    return false
-  }
-  function playNext(): void {
-    if (!whenLoaded(playNext)) return
+  /** On the child's own hills: what is asked for before the save has come waits for it. */
+  const playNext = () => seam.whenLoaded(goOnNext)
+  function goOnNext(): void {
     sound.click()
     const r = newestGame(seam.save)
     if (r && start(r.ref, r)) return
@@ -364,7 +337,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (n.mode === "daily") startDaily()
     else startWalk()
   }
-  const startHill = (index: number, moon: boolean): boolean => whenLoaded(() => startHill(index, moon)) && goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) })
+  const startHill = (index: number, moon: boolean) => seam.whenLoaded(() => void goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) }))
   const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
   const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {
@@ -926,8 +899,17 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   // ─── After a problem ───────────────────────────────────────────────────────
 
   /** Ask, and let the score know a problem is up. */
-  const ask = (kind: "chest" | "revive") => {
-    const answer = seam.ask(kind)
+  const ask = (kind: Offer) => {
+    // The lanterns are lit on the answer, under the moment that shows it: time running out then takes nothing back.
+    const answer = seam.ask(kind, {
+      right: () => {
+        game?.relight(RELIT)
+        keep()
+      },
+      wrong: () => {
+        if (game) game.relit = true
+      },
+    })
     tellScore()
     return answer
   }
@@ -948,11 +930,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       },
       meant: (answer) => {
         if (!game) return
-        if (answer.outcome === "correct") {
-          // Lit already, under the moment: the save is safe if the page goes away now.
-          game.relight(RELIT)
-          keep()
-        } else game.relit = true
         showMoment(answer, () => {
           if (!game) return
           if (answer.outcome !== "correct") {
@@ -1551,9 +1528,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   listen(arcade, canvas, (act) => {
     if (act.kind === "press") {
       // On the title, the whole hill is a Play button.
-      if (shell.name === "home") {
-        if (!settling) playNext()
-      } else if (shell.name === "play" && !shell.sheetOpen) {
+      if (shell.name === "home") playNext()
+      else if (shell.name === "play" && !shell.sheetOpen) {
         hurry()
         if (view.interactive) view.touch(act.x, act.y)
       }
@@ -1806,7 +1782,5 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       view.repaint()
       redraw()
     }
-  })()
-    .catch((error: unknown) => console.error("[peekaburrow] could not load the save", error))
-    .then(() => asked.run?.())
+  })().catch((error: unknown) => console.error("[peekaburrow] could not load the save", error))
 }

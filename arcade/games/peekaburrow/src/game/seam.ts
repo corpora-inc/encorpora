@@ -11,7 +11,7 @@
 //     and new lights when a walk's lanterns are out. Never with a door open.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { type Answer, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
+import { type Answer, type Grant, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Bought, Rack, type ShopItem as AnyShopItem } from "../../../../parts/wardrobe/index.ts"
 import { type Deed, type Errand, progress } from "../core/errands.ts"
 import { YARDS, type YardId } from "../core/friends.ts"
@@ -50,21 +50,12 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
         save: SAVE,
         offers: { chest: { every: PARCEL_EVERY }, revive: {} },
         offerEvent: "offer",
+        // A child who does one hill a day comes to a parcel too, and one not opened waits.
+        keepRests: true,
       },
       options,
     )
     this.rack = new Rack(this, WARDROBE)
-  }
-
-  /** Parcels are counted over visits: a child who does one hill a day comes to them too. */
-  override async load(): Promise<boolean> {
-    const found = await super.load()
-    for (let i = 0; i < Math.min(PARCEL_EVERY, this.save.rests); i++) super.rested()
-    return found
-  }
-  override rested(): void {
-    super.rested()
-    this.save.rests = Math.min(PARCEL_EVERY, this.save.rests + 1)
   }
 
   /** A game in progress, kept as it stands. A walk's reach counts at once, however it ends. */
@@ -249,14 +240,15 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   canRelight(relit: boolean): boolean {
     return this.canAsk && !relit
   }
-  /** Ask the host for a problem, and give what a parcel gives. `null` if nothing could be asked. */
-  async ask(kind: Offer): Promise<OfferAnswer | null> {
-    const answer = await this.askHost(kind)
-    if (!answer) return null
-    if (kind === "chest" && (answer.outcome === "correct" || answer.outcome === "incorrect")) this.save.rests = 0
+  /**
+   * Ask the host for a problem, and do at once what its answer does: a parcel
+   * gives what is in it; a walk's lanterns are `lit`, or not. `null` if
+   * nothing could be asked.
+   */
+  async ask(kind: Offer, lit: Grant<void> = { right: () => {}, wrong: () => {} }): Promise<OfferAnswer | null> {
     let gift: Item | null = null
     let flowers = 0
-    if (answer.outcome === "correct" && kind === "chest") {
+    const parcel = () => {
       this.save.parcels += 1
       // Put up at once: the next hill shows it.
       gift = this.rack.gift()
@@ -264,9 +256,9 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
         flowers = PARCEL_FLOWERS
         this.save.flowers += flowers
       }
-      void this.store()
     }
-    return { ...answer, kind, gift, flowers }
+    const answer = await this.askFor(kind, kind === "chest" ? { right: parcel, wrong: () => {} } : lit)
+    return answer && { outcome: answer.outcome, secondsAdded: answer.secondsAdded, kind, gift, flowers }
   }
 
   // ─── The looks ─────────────────────────────────────────────────────────────

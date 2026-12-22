@@ -2,16 +2,16 @@
 // the real rules, rounds and save, with no points and no problems.
 // `career.test.ts` holds it to the bar; `tools/career.ts` prints it.
 
-import { type Career, simulate } from "../../../parts/career/index.ts"
+import { type Career, simulateVisits } from "../../../parts/career/index.ts"
 import { eased, FRIENDS, friendById, matchSetup } from "./core/friends.ts"
 import { landmarksBetween, THINGS, thingsFor } from "./core/garden.ts"
-import type { Game } from "./core/game.ts"
+import { Game } from "./core/game.ts"
 import { dailyHill, daisiesFor, dealt, gentler, type Hill, hillAt, LANTERNS, PER_WORLD, walkSetup, WORLDS } from "./core/hills.ts"
 import { FOLK, SETS, sizeOf } from "./core/pictures.ts"
 import { CHILDREN, playAlone, playMatch } from "./core/players.ts"
 import { TIER_NAMES, tierOf } from "./core/village.ts"
 import { Seam } from "./game/seam.ts"
-import { bookCount, findsItLong, friendOpen, goldAt, type Next, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
+import { bookCount, findsItLong, friendOpen, goldAt, type Next, newestGame, nextHill, nextPlay, opened, type SaveData, today } from "./save.ts"
 import { haveKeys } from "./wardrobe.ts"
 
 /** Seconds a turn takes a child: two doors, and a look at what is behind them. */
@@ -47,15 +47,16 @@ function had(s: SaveData) {
 export async function career(options: { visits?: number; child?: keyof typeof CHILDREN; habit?: Habit; seed?: number } = {}): Promise<{ career: Career; save: SaveData }> {
   const { visits = 100, child = "middle", habit = "play", seed: first = 11 } = options
   const who = CHILDREN[child]
-  const quiet = { over: false, clock: { grace: false }, saves: { available: false }, wallet: { ownedKnown: false, owned: [], balance: null }, problems: { available: false }, round: { begin() {}, end() {} }, report() {} }
-  const seam = new Seam(quiet as never)
-  await seam.load()
+  let seam = null as unknown as Seam
   const s = () => seam.save
   let seed = first
   let turn = 0
-  let road: { seed: number; stage: number; pairs: number; lanterns: number; was: number } | null = null
   const settle = (g: Game, host: number) => {
     for (let c = 0; c < g.done.length; c += g.setup.group) if (g.done[c] === 1) seam.matched(g.pics[c] as Game["pics"][number], host, g.bestStreak)
+  }
+  const walking = () => {
+    const ref = newestGame(s())?.ref
+    return ref?.mode === "walk" ? ref : null
   }
   /** One round, and the seconds it took. */
   const play = (n: Next, date: string): number => {
@@ -78,18 +79,18 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
       return g.turns * TURN_S
     }
     if (n.mode === "walk") {
-      // A hill of it at a time: a long walk goes on over several visits, as a kept one does.
-      road ??= { seed, stage: 0, pairs: 0, lanterns: LANTERNS, was: s().walk.best }
-      const w = road
+      // A hill of it at a time: a long walk goes on over several visits, out of the save.
+      const w = walking() ?? { mode: "walk", seed, stage: 0, pairs: 0, lanterns: LANTERNS, was: s().walk.best }
       const g = playAlone(walkSetup(w.seed, w.stage, w.lanterns), who, w.seed + w.stage)
       settle(g, (w.seed + w.stage) % FOLK.length)
-      w.pairs += g.found
-      w.stage += 1
-      w.lanterns = Math.min(LANTERNS, (g.lanterns as number) + (g.slips === 0 ? 1 : 0))
-      seam.reached(w.pairs)
+      const pairs = w.pairs + g.found
       if (g.over === "dark") {
-        seam.finishWalk(w.pairs, w.was)
-        road = null
+        seam.forget(w)
+        seam.finishWalk(pairs, w.was)
+      } else {
+        const on = { ...w, stage: w.stage + 1, pairs, lanterns: Math.min(LANTERNS, (g.lanterns as number) + (g.slips === 0 ? 1 : 0)) }
+        seam.walkOn(pairs, g.slips > 0)
+        seam.keep({ ref: on, game: new Game(walkSetup(on.seed, on.stage, on.lanterns)).toData(), mind: null })
       }
       return g.turns * TURN_S - CARD_S
     }
@@ -100,7 +101,7 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
     return g.turns * TURN_S
   }
   const pick = (date: string): Next => {
-    if (road) return { mode: "walk" }
+    if (walking()) return { mode: "walk" }
     if (habit === "play") return nextPlay(s(), date)
     turn += 1
     if (turn % 4 === 2 && opened(s(), "friends")) {
@@ -113,16 +114,16 @@ export async function career(options: { visits?: number; child?: keyof typeof CH
   }
   // A round goes on into the next visit, as a kept one does.
   let owed = 0
-  return {
-    career: await simulate({
-      sessions: visits,
-      had: () => had(s()),
-      notNews: ["hills"],
-      play: (n) => {
-        const date = today(new Date(2027, 0, n))
-        for (owed += VISIT_S; owed > 0; ) owed -= play(pick(date), date) + CARD_S
-      },
-    }),
-    save: s(),
-  }
+  const lived = await simulateVisits({
+    sessions: visits,
+    open: (arcade) => new Seam(arcade),
+    had: (now) => had(now.save),
+    notNews: ["hills"],
+    play: (now, n) => {
+      seam = now
+      const date = today(new Date(2027, 0, n))
+      for (owed += VISIT_S; owed > 0; ) owed -= play(pick(date), date) + CARD_S
+    },
+  })
+  return { career: lived, save: s() }
 }
