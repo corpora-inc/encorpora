@@ -5,7 +5,7 @@ import { workContent } from "./structured-work-lesson-kit";
 export const complexSumDifferenceContent = workContent([
   {
     id: "complex-sum-difference",
-    title: "Add, subtract and multiply with i",
+    title: "Add, subtract and multiply complex numbers",
     goal: "Write a sum, a difference, or a product minus a number, of complex numbers as one number $a + bi$.",
     summary:
       "The number $i$ is defined by $i^2 = -1$: multiplied by itself, it gives $-1$. A number such as $3 + 2i$ is called a complex number. It has a real part, 3, and an imaginary part, 2, which is the number that multiplies $i$. To add or subtract complex numbers, combine the real parts and combine the $i$ terms.",

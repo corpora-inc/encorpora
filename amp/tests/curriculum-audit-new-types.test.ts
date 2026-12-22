@@ -168,6 +168,8 @@ test("the trend line is drawn with no marked point", () => {
     const [plot] = figure.scene.elements;
     assert.ok(plot?.type === "graph" && plot.scatter?.fit);
     assert.equal(plot.points, undefined);
+    // Labels a unit apart are hidden where the line crosses the axis.
+    assert.ok(Array.isArray(plot.tick) && plot.tick[0] === 2);
     assert.doesNotMatch(p.public.prompt, /\(/);
   }
 });

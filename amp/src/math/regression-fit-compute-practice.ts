@@ -21,7 +21,7 @@ import { defineAxis, type Random } from "./variation/axes";
 export const regressionFitComputeTemplate: TemplateMetadata = {
   id: "regression-fit-compute",
   version: 1,
-  title: "Find a line of best fit and r from data",
+  title: "Find a line of best fit and its correlation",
   skillId: "residuals-correlation",
   gradeBand: "9–12",
   requiredResponseCapability: "structured-work-v1",
@@ -360,7 +360,7 @@ export const regressionFitCompute = chainFamily({
     const products = `\\sum (x - ${mx})(y - ${my})`;
     const squares = `\\sum (x - ${mx})^2`;
     return {
-      prompt: `The table shows $x$, ${s.x}, and $y$, ${s.y}, for ${count[x.length]} ${s.things}. The means are $${mx}$ for $x$ and $${my}$ for $y$. The last two rows show the distances from the means. Find the line of best fit, $y = ax + b$, and the correlation coefficient, $r$, as exact decimals. Then choose what $r$ shows. The sign $\\sum$ means add over all the pairs: $\\begin{aligned}a &= \\frac{${products}}{${squares}} \\\\ r &= \\frac{${products}}{\\sqrt{${squares} \\times \\sum (y - ${my})^2}}\\end{aligned}$`,
+      prompt: `The table shows $x$, ${s.x}, and $y$, ${s.y}, for ${count[x.length]} ${s.things}, with the distance of each value from its mean. The means are $${mx}$ for $x$ and $${my}$ for $y$. Find the line of best fit, $y = ax + b$, and the correlation coefficient, $r$, as exact decimals. Then choose what $r$ shows. The sign $\\sum$ means add over all the pairs: $\\begin{aligned}a &= \\frac{${products}}{${squares}} \\\\[6pt] r &= \\frac{${products}}{\\sqrt{${squares} \\times \\sum (y - ${my})^2}}\\end{aligned}$`,
       figure: {
         kind: "scene",
         scene: lineTable([
@@ -373,10 +373,10 @@ export const regressionFitCompute = chainFamily({
       response,
       workGrading,
       answer,
-      hint: `Start with the slope. In each column, multiply the two distances, such as $${dx[0]}$ and $${dy[0]}$ in the first, and add the ${x.length} products. What do the squares of the $x$ distances add to?`,
+      hint: `Start with the slope. For each pair, multiply the distance from $${mx}$ by the distance from $${my}$, such as $${dx[0]}$ and $${dy[0]}$ for the first. Then add the ${x.length} products. What do the squares of the $x$ distances add to?`,
       explanation: [
         "The line of best fit makes the squares of the vertical gaps to the points add to as little as possible. The distances from the means give it. Linear regression on a graphing calculator gives the same numbers.",
-        `In each column, multiply the two distances, with their signs. The products add to $${sxy}$.`,
+        `For each pair, multiply the two distances, with their signs. The products add to $${sxy}$.`,
         `The squares of the $x$ distances add to $${sxx}$. The squares of the $y$ distances add to $${syy}$.`,
         `The slope is $a = \\frac{${sxy}}{${sxx}} = ${a}$.`,
         `The line of best fit always passes through the means, $(${mx}, ${my})$. So $b = ${my} - ${m.a < 0 ? `(${a})` : a} \\times ${mx} = ${b}$, and the line is $y = ${a}x ${tail}$.`,
