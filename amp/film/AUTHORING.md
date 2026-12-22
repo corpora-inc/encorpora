@@ -463,6 +463,7 @@ Parts:
 | `plot` | An expression in `x`, `from`, `to`, `ink`, `w` |
 | `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
+| `solid` | A prism, pyramid, cylinder, cone, double cone, sphere or hemisphere from its true dimensions, that is cut, leaned, layered or filled. See "A solid" |
 | `things` | A kind of real thing (`apple`, `duck`, ...), `n`, `at` or `in` (a grid), `arrange`, `slots`, `size`, `count`. See "Things to count" |
 
 Fills: `accent-fill`, `warm-fill`, `gold-fill`, `blue-fill`, `violet-fill`, `paper`, `none`. Inks: `ink`, `muted`, `accent`, `warm`, `gold`, `blue`, `violet`.
@@ -595,6 +596,49 @@ A tape's places work as points: `{ "anchor": ["m", "pay.left.top"] }`, on a piec
 Amounts are never below zero. For a running balance that would go negative, start from the opening amount and show the floor as a limit.
 
 `film/fixtures/tape.ts` has eight short films, four of bars and four of columns. A film with a tape needs a `lesson-film-v6` player.
+
+### A solid: cut, leaned, layered, filled
+
+Give a solid its real dimensions and the kit draws it as the app does, with hidden edges dashed. Two solids in one figure share one scale. Never build an ellipse from points.
+
+```json
+{ "id": "p", "solid": "pyramid", "at": "P", "area": 54, "h": 6, "start": true,
+  "dims": { "h": "6", "tip": "@t" }, "later": ["tip"],
+  "slice": { "beside": "Q", "tex": "@A\\text{ cm}^2" } }
+{ "do": "slice", "target": ["p", "c"], "h": 2, "at": "Cut" }
+```
+
+| `solid` | Dimensions |
+|---|---|
+| `prism`, `pyramid` | `w`, `d` (as `w` when omitted), `h`; or `sides` and `w` for a regular base |
+| `cylinder`, `cone` | `r`, `h`; a cone may give `alpha`, the angle between its side and its axis, in place of `r` |
+| `double-cone` | `r` or `alpha`, and `h` of one half |
+| `sphere`, `hemisphere` | `r` |
+
+`area`, the area of the base, can stand in for `w` or `r`. `at` is the middle of the base, a sphere's centre, a double cone's shared tip. `"tip": "down"` stands a cone or a pyramid on its tip, a cup. `"bore": "cone"` takes a cone out of a cylinder. Stack solids by placing one at another's anchor: `"T": { "anchor": ["b", "top"] }` (also `base`, `tip`, `center`, `cut`, `level`).
+
+**Labels.** `dims` holds a TeX label for each measure to draw: `r`, `dia`, `w`, `d`, `h`, `slant`; `cut` (base to plane), `tip` (plane to tip), `level` (filled height). List in `later` the ones that wait for `show p.tip`. A label can hold live numbers: `@h` the cut's height, `@t` its distance from the tip, `@r` and `@w` the slice's radius and width, `@A` its area, `@p` its area over pi (`"@p\\pi"`), `@b` the plane's angle, `@l` the filled height, `@v` the filled volume.
+
+**Cut.** `slice` brings the plane in at height `h`; the next `slice` moves it. `deg` tilts it: its angle with the axis, as the problems give it, so 90 is level. With `slice.beside`, the cut face lifts out and lies flat at that point, to the same scale, with `tex` under it and `len` on its radius or edge. `hide p.above` takes away what stands on the plane. For conic sections cut near the tip: an ellipse needs room to close, and `--dry` says when it does not.
+
+**True angles.** The ordinary view slants them. Put a second solid with `"side": true` beside it and send both the same `slice`: seen level, its angles are true, and `dims` can hold `alpha` (side and axis) and `beta` (plane and axis).
+
+```json
+{ "id": "k", "solid": "double-cone", "at": "O", "alpha": 39, "h": 6, "start": true }
+{ "id": "s", "solid": "double-cone", "at": "S", "alpha": 39, "h": 6, "side": true, "dims": { "alpha": "39^\\circ", "beta": "@b^\\circ" }, "later": ["beta"], "start": true }
+{ "do": "slice", "target": ["k", "s"], "h": 1, "at": "Cut" }
+{ "do": "slice", "target": ["k", "s"], "deg": 45, "at": "tilt" }
+```
+
+| Action | Does |
+|---|---|
+| `{"do":"partition","target":"c","into":20}` | Parts it into equal layers (up to 40). `[3,3,3]` parts a box into equal boxes along `w`, `d` and `h` |
+| `{"do":"lean","target":"c","by":4}` | Pushes the top 4 units to the right; a layered solid moves in whole layers. Nothing changes height. 0 stands it up again |
+| `{"do":"fill","target":"k","to":41}` | Pours to a height, or to a `share` of the volume (0 to 1): a third of a cylinder is one coneful |
+
+Names to show, hide or highlight: `k`, `k.base`, `k.top`, `k.side`, `k.layer.3` (from the bottom), `k.slice`, `k.flat`, `k.above`, `k.level`, `k.axis`, and each measure in `dims`. A light turns lines gold; `"ink": "own"` keeps their colour. `tint` works on `k` and `k.slice`. Move a solid by moving its `at` point. A filled solid is not also cut, and a leaned or layered one is cut level: use a second solid. Leave about half a solid's width between two that are cut, for the plane around each.
+
+The examples are in `fixtures/solid/`: a cone's four sections with the angles beside it, and a pyramid and a cone with equal slices.
 
 ### Counting
 

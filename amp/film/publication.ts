@@ -23,7 +23,9 @@ const NEEDS_V6 = ["tape"];
 /** Figure actions that arrived with v6. */
 const V6_ACTIONS = new Set(["tint", "dim"]);
 const v6Part = (p: Part): boolean =>
-  NEEDS_V6.some((part) => part in p) || ("grid" in p && (p.cells !== undefined || p.fills !== undefined));
+  NEEDS_V6.some((part) => part in p) ||
+  // a solid names its kind; a polygon tile's `"solid": true` is older
+  ("solid" in p && typeof p.solid === "string") || ("grid" in p && (p.cells !== undefined || p.fills !== undefined));
 /** Whether a shot uses anything of v6: a part, an action, or a grid named by its cells or restricted. */
 function needsV6(shot: Script["shots"][number]): boolean {
   const parts = shot.figure && "parts" in shot.figure ? shot.figure.parts : [];

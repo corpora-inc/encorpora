@@ -5,6 +5,7 @@
  */
 import { z } from "zod";
 import { PLACES } from "./blocks";
+import { MAX_CELLS, MAX_LAYERS, SOLID_DIMS, SOLID_KINDS } from "./solid";
 import { thingKinds } from "../src/math/scene/components/things-art";
 import { sceneSchema } from "../src/math/scene/spec";
 import { actionSchema as sceneActionSchema } from "../src/math/scene/timeline";
@@ -419,8 +420,58 @@ const mosaic = z.object({
   /** Draw the dashed guide at everyone's share (hidden until shown, unless the part starts shown). */
   guide: z.boolean().optional(),
 });
+const solid = z.object({
+  ...common,
+  /**
+   * A solid from its true dimensions, seen as the app draws it (or level, with
+   * `side`). prism and pyramid: `w`, `d` (default w), `h`, or `sides` and `w`;
+   * cylinder, cone, double-cone (h is one half): `r`, `h`; sphere, hemisphere:
+   * `r`. `area` (of the base) can replace w or r; a cone may give `alpha`, its
+   * side against its axis. Names: `k.base`, `k.top`, `k.side`, `k.layer.3`,
+   * `k.slice` (the plane and its cut), `k.above` (what stands on the plane),
+   * `k.flat` (the slice beside it), `k.level`, `k.axis`, and each of `dims`.
+   */
+  solid: z.enum(SOLID_KINDS),
+  /** The middle of its base; a sphere's centre; a double cone's shared tip. */
+  at: name,
+  r: num.positive().optional(),
+  w: num.positive().optional(),
+  d: num.positive().optional(),
+  h: num.positive().optional(),
+  area: num.positive().optional(),
+  alpha: num.positive().optional(),
+  sides: z.number().int().min(3).max(12).optional(),
+  /** down: a cone or pyramid standing on its tip, a cup. */
+  tip: z.enum(["up", "down"]).optional(),
+  /** A cylinder with a cone taken out, its tip at the middle of the base. */
+  bore: z.literal("cone").optional(),
+  /** Seen level, from the side: every height and angle is true. */
+  side: z.boolean().optional(),
+  /** A dashed line through its middle. */
+  axis: z.boolean().optional(),
+  /** Labels (TeX) on its measures: r, dia, w, d, h, slant; cut (base to plane), tip (plane to tip), level (filled height); on a side view, alpha and beta. They may hold live numbers: @h, @t, @l, @b. */
+  dims: z.partialRecord(z.enum(SOLID_DIMS), z.string().min(1)).optional(),
+  /**
+   * The cut. With `h` the plane is there from the start; without, it comes with
+   * the first `slice` action. `deg` is its angle with the axis (90 is level).
+   * `beside` is the point where the slice is shown flat, to the same scale,
+   * with `tex` under it and `len` on its radius or edge. Live numbers: @A its
+   * area, @p its area over pi, @r, @w, @h, @t (to the tip), @b (the angle).
+   */
+  slice: z.object({ h: num.optional(), deg: num.optional(), off: num.optional(), beside: name.optional(), tex: z.string().min(1).optional(), len: z.string().min(1).optional(), fill: fill.optional() }).strict().optional(),
+  /** Filled to this height from the start. */
+  level: num.min(0).optional(),
+  liquid: fill.optional(),
+  /** Parted into this many equal layers from the start. */
+  layers: z.number().int().min(1).max(MAX_LAYERS).optional(),
+  /** Names inside it that wait for their own show: ["h", "flat"]. */
+  later: z.array(z.string().min(1)).optional(),
+  fill: fill.optional(),
+  ink: ink.optional(),
+});
 export const partSchema = z.union([
   tape.strict(),
+  solid.strict(),
   bar.strict(),
   blocks.strict(),
   table.strict(),
@@ -467,7 +518,7 @@ export const geoSchema = z
         z.object({ foot: name }).strict(),
         /** The middle of a grid's cell n (from 1, row by row). */
         z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict(),
-        /** A named point of a table ("cell:1,2", "right:1", "bottom:2") or a mosaic ("slab:1", "edge:1", "guide:end"). */
+        /** A named point of a table ("cell:1,2", "right:1", "bottom:2") a mosaic ("slab:1", "edge:1", "guide:end") or a solid ("top", "base", "tip", "center", "cut", "level"). */
         z.object({ anchor: z.tuple([name, z.string().min(1)]) }).strict(),
       ]),
     ),
@@ -547,7 +598,7 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("zoom"), target: dotted, ...timing }).strict(),
   /**
    * Colour that stays: cells of a grid or a table (`s.6`, `s.8-14`, `t.row.1`),
-   * or a filled shape (poly, circle, angle, sweep, a whole grid). It lasts until
+   * or a filled shape (poly, circle, angle, sweep, a whole grid, a solid or its `k.slice`). It lasts until
    * another tint replaces it; "none" gives the part its own colour back.
    */
   z.object({ do: z.literal("tint"), target: targets, fill, ...timing }).strict(),
@@ -555,9 +606,9 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("dim"), target: targets, ...timing }).strict(),
   /** "Given": restrict a table to one row or column (`t.row.1`, `t.col.2`), a mosaic to one slab (`m.slab.1`) or a grid to a run of cells (`s.8-14`, `s.row.2`), whose frame slides from one run to the next; the rest dims. The part's own id (`t`) releases it. */
   z.object({ do: z.literal("given"), target: dotted, ...timing }).strict(),
-  /** Split a bar into equal parts (or refine an existing partition). */
+  /** Split a bar into equal parts (or refine an existing partition), a solid into equal layers, or a box into [along w, along d, along h] equal boxes. */
   z.object({
-    do: z.literal("partition"), target: dotted, into: z.number().int().min(1).max(100).optional(),
+    do: z.literal("partition"), target: dotted, into: z.union([z.number().int().min(1).max(100), z.array(z.number().int().min(1).max(MAX_CELLS)).length(3)]).optional(),
     /** A tape's piece only: parts of this size, as many as fit; what is left over becomes the piece `.rest`. */
     size: num.positive().optional(),
     /** A tape's piece only: a name for the equal parts together, and one for the rest. */
@@ -566,6 +617,13 @@ export const actionSchema = z.discriminatedUnion("do", [
   }).strict().refine((a) => (a.into === undefined) !== (a.size === undefined), { message: 'partition takes "into" (how many equal parts) or, on a tape, "size" (how big each part is)' }),
   /** Shade an interval as fractions of the whole; default from is zero. */
   z.object({ do: z.literal("shade"), target: name, from: num.min(0).max(1).optional(), to: num.min(0).max(1), ...timing }).strict(),
+  // ---- solids. Name several to act on them together.
+  /** Cut a solid with a plane, or move the plane that is there: its height `h`, its angle with the axis `deg` (90 is level, as problems give it), `off` to one side. */
+  z.object({ do: z.literal("slice"), target: targets, h: num.optional(), deg: num.optional(), off: num.optional(), ...timing }).strict(),
+  /** Push a solid's top `by` units to the right (negative: left; 0: upright again). Every layer keeps its shape and height. */
+  z.object({ do: z.literal("lean"), target: targets, by: num, ...timing }).strict(),
+  /** Fill a solid to a height `to`, or to a `share` of its volume. It pours by volume, so a cone's level climbs as a real one does. */
+  z.object({ do: z.literal("fill"), target: targets, to: num.min(0).optional(), share: num.min(0).max(1).optional(), ...timing }).strict(),
   // ---- things to count (a `things` part, or things by name: a1, a2, …)
   /** Things come in one by one. Target a group for all of its things not yet on screen. */
   z.object({ do: z.literal("arrive"), target: targets, ...timing }).strict(),
