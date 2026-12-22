@@ -342,6 +342,8 @@ export function PracticeWorkspace(props: Props) {
   const shapeStage = shapeStep.id === problem.id ? shapeStep.index : 0;
   const setShapeStage = (index: number) =>
     setShapeStep({ id: problem.id, index });
+  // The pieces last asked to join that did not fit; moving one clears it.
+  const [shapeMisfit, setShapeMisfit] = useState({ id: "", value: "" });
   // Multi-part choices answer in the problem too: blanks, slots or a table.
   const parts =
     problem.response.kind === "multi-part-choice" ? problem.response : null;
@@ -1101,6 +1103,7 @@ export function PracticeWorkspace(props: Props) {
           submit={submitAnswer}
           stageIndex={Math.min(shapeStage, shapes.stages.length - 1)}
           setStage={setShapeStage}
+          misfit={() => setShapeMisfit({ id: problem.id, value: response })}
         />
       );
     if (problem.response.kind === "point-plot")
@@ -2180,6 +2183,10 @@ export function PracticeWorkspace(props: Props) {
                 setStage={setShapeStage}
                 answer={outcome?.answer}
                 skipped={outcome?.skipped}
+                misfit={
+                  shapeMisfit.id === problem.id &&
+                  shapeMisfit.value === response
+                }
               />
             )}
             {pegs && (
