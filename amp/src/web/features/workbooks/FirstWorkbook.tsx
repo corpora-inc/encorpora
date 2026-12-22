@@ -68,7 +68,9 @@ export function useFirstWorkbook(
   const preview = useQuery({
     ...workbookPreviewOptions(session, learnerId, input),
     enabled: enabled && (none || history.isSuccess) && !made,
-    staleTime: Infinity,
+    // Its id stays the same all day, so ask again each time the card shows:
+    // answers given since the last look are in the one it would make.
+    staleTime: 0,
     refetchOnWindowFocus: false,
   });
   const download = useMutation({
