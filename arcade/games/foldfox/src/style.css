@@ -1720,12 +1720,15 @@ button:focus-visible {
   .shelf {
     flex: none;
     max-width: 860px;
-    grid-template-columns: repeat(auto-fit, minmax(112px, 112px));
-    grid-auto-rows: 132px;
+    display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
   }
   .swatch {
+    flex: none;
+    width: 112px;
+    height: 132px;
     font-size: 15px;
   }
   .swatch canvas {
