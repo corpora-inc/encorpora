@@ -1090,7 +1090,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       "won",
       h(
         "div",
-        { class: "card won-card" },
+        { class: `card won-card${again ? " again" : ""}` },
         h("h1", { text: wonWords }),
         main
           ? h(

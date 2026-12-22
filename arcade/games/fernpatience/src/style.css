@@ -356,8 +356,10 @@ button:disabled {
     background: var(--shade);
   }
 }
+/* The find is pressed once; a card drawn again shows it where it lies. */
 .screen.same,
-.screen.same .card {
+.screen.same .card,
+.won-card.again .pressed-art {
   animation: none;
 }
 @keyframes rise {
