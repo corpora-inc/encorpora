@@ -9,18 +9,23 @@
 // What is taken is the principle; no piece is quoted.
 //
 // The one idea: a pipe for each player. Two at the table and two pipes trade;
-// a third and a fourth come in as owls sit down. It is the game: my turn,
-// yours, hers, and the tune is what goes round.
+// a third and a fourth come in as owls sit down, and nothing else brings one
+// in. It is the game: my turn, yours, hers, and the tune is what goes round.
+//
+// For Eightowl (`Sound`, src/game/sound.ts): `intensity` is how many play
+// (0.3 for two, 0.5 for three, 0.75 for four), and only that. As hands empty,
+// `progress` brings the roof beam, and one card left is `danger`: the wings,
+// and the state `close`. The child's own card is a harp that nobody else has.
 
-import { defineScore, meter } from "../../../parts/music/score.ts"
-import { air, shaken, skin, string, struck } from "../../../parts/music/voices.ts"
-import { ptolemyEven, shift } from "../../../parts/music/world.ts"
+import { defineScore, meter } from "../score.ts"
+import { air, shaken, skin, string, struck } from "../voices.ts"
+import { ptolemyEven, shift } from "../world.ts"
 
 export const SCORE = defineScore({
   id: "round-the-rafters",
   title: "Round the Rafters",
   about: "Owls passing one tune about in the dark, a note each: hollow pipes in hocket over a plucked bass and a ten of three, two, three, two, in Ptolemy's even diatonic.",
-  tonic: 161.3,
+  tonic: 244.3,
   scale: ptolemyEven,
   pure: false,
   meter: meter(3, 2, 3, 2),
@@ -36,10 +41,12 @@ export const SCORE = defineScore({
     pipe: air({ partials: [1, 0.14, 0.3, 0.05, 0.1, 0.03], wide: 8, breath: 0.24, breathAt: [1600, 1.5], body: [[700, 2, 0.5]], spread: 0.18, attack: 0.045, release: 0.18, glide: 0.08, vibrato: { rate: 4.4, cents: 9, after: 0.5 }, room: 0.5 }),
     gut: string({ at: 0.24, edge: 0.3, sustain: 1.1, gut: 1, stiff: 0.00004, body: [[150, 3, 0.8], [330, 2, 0.6]], buzz: 0.05, bright: 10, ring: true, room: 0.16 }),
     psaltery: string({ at: 0.13, edge: 0.7, sustain: 1.7, gut: 0.35, stiff: 0.0001, body: [[310, 2, 0.6], [980, 2, 0.5]], ring: true, bright: 14, room: 0.36 }),
+    // The child's, and only the child's: a small harp of gut, plucked near the middle.
+    harp: string({ at: 0.38, edge: 0.55, sustain: 1.3, gut: 0.7, stiff: 0.00003, body: [[260, 2, 0.6], [620, 3, 0.7], [1500, 2, 0.4]], ring: true, bright: 15, room: 0.3 }),
     rafters: air({ partials: [1, 0.55, 0.3, 0.2, 0.1, 0.06], wide: 18, breath: 0.2, breathAt: [640, 1.4], body: [[350, 3, 0.6]], spread: 0.5, attack: 1.2, release: 1.8, bright: 7, room: 0.4 }),
     beam: struck({ rings: [[1, 1, 0.3], [2.6, 0.2, 0.1], [4.9, 0.1, 0.04]], around: 420, beater: [1500, 3, 0.16], rough: 20, body: [[300, 2, 0.5]], bright: 12, room: 0.26 }),
     bell: struck({ rings: [[1, 1, 1.7], [2.02, 0.3, 0.9], [2.74, 0.22, 0.5], [5.2, 0.08, 0.15]], around: 640, beater: [2400, 3, 0.07], rough: 10, bright: 12, room: 0.55 }),
-    drum: skin({ tune: 107.5, head: "plain", t60: 0.34, drop: 1.7, edge: 0.3, slap: [720, 6, 0.25], room: 0.2 }),
+    drum: skin({ tune: 122.2, head: "plain", t60: 0.34, drop: 1.7, edge: 0.3, slap: [720, 6, 0.25], room: 0.2 }),
     wing: shaken({ at: 2100, q: 0.9, long: 0.13, seeds: 16, room: 0.25 }),
     card: shaken({ at: 3300, q: 1.2, long: 0.024, seeds: 8, room: 0.18 }),
     riffle: shaken({ at: 2900, q: 1.3, long: 0.32, seeds: 26, room: 0.22 }),
@@ -76,15 +83,15 @@ export const SCORE = defineScore({
     // The hocket: where one rests, another speaks. Nobody has the tune.
     first: { part: "figure", voice: "hoot", in: "title play close win", phrase: ["c2:2 .:3 c1:2 .:3", "c2:2 .:3 c3:1 .:4", ".:5 c1:2 .:3"], vary: 0.35, octave: 0, level: -17, arc: "787.678", pan: -0.24 },
     second: { part: "figure", voice: "pipe", in: "play close win", phrase: [".:2 c3:1 .:4 c2:2 .:1", ".:3 c4:2 .:2 c3:1 .:2", ".:2 c3:1 .:7"], vary: 0.35, octave: 0, level: -18, arc: "8767.", pan: 0.24 },
-    third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.38 }, arc: "78.67", pan: -0.1 },
-    fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.6 }, arc: "7.8", pan: 0.12 },
+    third: { part: "figure", voice: "pipe", in: "play close", phrase: [".:3 c1:1 .:5 c4:1", ".:4 c2:1 .:2 c5:1 .:2"], vary: 0.4, octave: 1, level: -24, over: { intensity: 0.4 }, arc: "78.67", pan: -0.1 },
+    fourth: { part: "figure", voice: "hoot", in: "play close", phrase: ".:4 c3:1 .:4 c1:1 .:3", vary: 0.4, octave: 1, level: -24, over: { intensity: 0.65 }, arc: "7.8", pan: 0.12 },
     strings: { part: "figure", voice: "psaltery", in: "play close shelf", phrase: ["c1:3 c3:2 c2:3 c4?:2", "c2:2 c4:3 c3:3 c1?:2", "c0:3 c2:2 c4:5"], vary: 0.5, octave: 0, level: -20, arc: "6.7857", pan: 0.16 },
     tune: { part: "line", voice: "psaltery", in: "title play shelf", plan: "who .. round .. | ~who+1 ... reply .. | round|glint . who' ... reply ...", octave: 1, level: -17, arc: "787.8.7", pan: -0.08 },
-    beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, arc: "7.86", pan: 0.3 },
+    beam: { part: "figure", voice: "beam", in: "play close win", phrase: "2:3 .:4 1?:2 .:4", vary: 0.3, level: -25, over: { progress: 0.3 }, arc: "7.86", pan: 0.3 },
     drum: { part: "figure", voice: "drum", in: "play close win", phrase: ["0:3 0?:2 0:3 0?:2", "0:5 0:3 0?:2", "0:3 .:2 0?:1 0:4"], vary: 0.4, level: -21, over: { intensity: 0.22 }, arc: "7876." },
     wings: { part: "figure", voice: "wing", in: "close win", phrase: "0?:2 0:1 0?:2", vary: 0.35, level: -27, over: { danger: 0.2 }, push: -4 },
     far: { part: "drops", voice: "hoot", in: "title shelf problem loss", every: 21, grid: 5, notes: "2:4 0:5 4:4", octave: 0, level: -22, pan: 0.3 },
-    glints: { part: "drops", voice: "bell", in: "title play problem", every: 27, grid: 1, notes: "7 9 11", octave: 1, level: -27, pan: -0.28 },
+    glints: { part: "drops", voice: "bell", in: "title play problem", every: 27, grid: 1, notes: "7 9 11", octave: 0, level: -27, pan: -0.28 },
   },
 
   cues: {
@@ -98,7 +105,9 @@ export const SCORE = defineScore({
   sounds: {
     lift: { phrase: "0", voice: "card", on: "drum", level: -17 },
     // A card laid: a slap of paper and a string, higher for a higher number.
-    lay: { phrase: "0:3", voice: "psaltery", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -11 } },
+    lay: { phrase: "0:3", voice: "harp", on: "scale", octave: 0, level: -11, body: { voice: "card", level: -11 } },
+    // Two of a number, or three: the string answered an octave up, once more.
+    mates: { phrase: "0:1 7:3", voice: "harp", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -13 } },
     owls: { phrase: "0:2", voice: "beam", on: "scale", octave: 0, level: -12, body: { voice: "card", level: -12 } },
     take: { phrase: "0:2", voice: "gut", on: "chord", octave: 0, level: -15, body: { voice: "card", level: -14 } },
     named: { phrase: "0:1 2:4", voice: "bell", on: "scale", octave: 1, level: -16 },

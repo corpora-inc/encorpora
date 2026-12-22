@@ -179,7 +179,8 @@ export class Table {
       const owl = this.seats[seat - 1]
       const [x, y] = this.above(seat)
       if (e.what === "lay") {
-        this.sound.lay(DECK.rankOf(e.card), seat === 0, pan(seat))
+        if (e.mates.length > 0) this.sound.mates(DECK.rankOf(e.card), seat === 0)
+        else this.sound.lay(DECK.rankOf(e.card), seat === 0, pan(seat))
         if (seat === 0) this.quiet = AFTER_MOVE
         const together = [...e.mates, ...e.flock, e.card]
         if (seat > 0) for (const [i, card] of together.entries()) this.cards.put(card, { ...this.at.pile, w: this.at.pile.w * 0.999 }, { from: this.seatSpot(seat), wait: i * 0.13, z: 150 })
