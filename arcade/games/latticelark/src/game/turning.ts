@@ -19,6 +19,10 @@ export class Turning {
     this.page++
     this.turnedAt = now
   }
+  /** The screen was not changed by a tap at all: nothing to be wary of. */
+  forget(): void {
+    this.last = { x: Number.NEGATIVE_INFINITY, y: 0, page: this.page }
+  }
   /** A finger or a mouse goes down: whether this screen may have it. */
   down(x: number, y: number, now: number): boolean {
     const again = now - this.turnedAt < AGAIN_MS && Math.hypot(x - this.last.x, y - this.last.y) < AGAIN_PX

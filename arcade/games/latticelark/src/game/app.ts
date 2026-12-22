@@ -1987,8 +1987,14 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         if (grid) fitBeds(grid)
       }
     },
-    start: (size: Size, pattern: Pattern, tier: Tier) => fresh({ size, pattern, tier }, true),
-    today: (size: Size) => playToday(size),
+    start: (size: Size, pattern: Pattern, tier: Tier) => {
+      fresh({ size, pattern, tier }, true)
+      turning.forget()
+    },
+    today: (size: Size) => {
+      playToday(size)
+      turning.forget()
+    },
     board: (): Probe => ({ x: stage.board.x, y: stage.board.y, cell: stage.board.cell, n: stage.board.n }),
     state: () => ({ screen, chosen: stage.chosen, hand: stage.hand, pencil, left: current?.play.left ?? -1, val: [...(current?.play.val ?? [])], note: [...(current?.play.note ?? [])], solution: [...(current?.play.solution ?? [])], givens: [...(current?.play.givens ?? [])], hint: hintStep, locked, egg: seam.egg, seeds: seam.save.seeds }),
     /** Fill squares rightly, as a child who knows, leaving `leave` empty. */
