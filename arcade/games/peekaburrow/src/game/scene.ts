@@ -417,6 +417,16 @@ export function drawBed(g: G, w: number, h: number, kind: number, p: Palette): v
     g.fillStyle = fill
     g.fillRect(-w, -h, w * 2, h * 2)
   })
+  // The old doorway makes a garden arch, with a vine over it.
+  const vine = dark(p.tree, 0.12)
+  stroke(g, (q) => arch(q, 0, -h * 0.01, w * 1.09, h * 1.06), Math.max(2, w * 0.05), vine)
+  for (let i = 0; i <= 12; i++) {
+    const a = Math.PI + (i / 12) * Math.PI
+    const x = Math.cos(a) * w * 0.545
+    const y = -h * 0.06 + Math.sin(a) * h * 0.47
+    leaf(g, x, y, w * 0.15, w * 0.055, a + (i % 2 ? 0.9 : -0.9), i % 2 ? p.tree : mix(p.tree, p.lip, 0.35), 0)
+    if (i % 4 === 2) oval(g, x, y, w * 0.045, w * 0.045, p.blooms[(i / 2 + kind) % p.blooms.length | 0] as string, 0)
+  }
   blob(g, [[-w * 0.52, h * 0.5], [-w * 0.4, h * 0.24], [0, h * 0.16], [w * 0.4, h * 0.24], [w * 0.52, h * 0.5]], dark(p.earth, 0.05), 0)
   const s = w * 0.2
   const spots: readonly (readonly [number, number, number])[] = kind % 3 === 0 ? [[-0.3, 0.34, 1], [0.02, 0.28, 1.45], [0.32, 0.36, 1.05]] : kind % 3 === 1 ? [[-0.24, 0.3, 1.4], [0.12, 0.36, 0.95], [0.34, 0.3, 1.25]] : [[-0.34, 0.36, 0.95], [-0.08, 0.32, 1.2], [0.22, 0.28, 1.45]]

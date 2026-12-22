@@ -253,7 +253,7 @@ button:disabled {
 .logo {
   display: flex;
   font-weight: 900;
-  font-size: min(16.4cqw, 78cqh, 104px);
+  font-size: min(15.2cqw, 78cqh, 104px);
   line-height: 1;
   letter-spacing: -0.015em;
   color: #fffaf0;
@@ -446,8 +446,7 @@ button:disabled {
   max-width: 100%;
   font-weight: 900;
   font-size: clamp(15px, 4.6vw, 21px);
-  line-height: 1.15;
-  white-space: nowrap;
+  line-height: 1.02;
 }
 .hud-left {
   font-weight: 800;
@@ -504,17 +503,6 @@ button:disabled {
 }
 .tally.them.on {
   background: var(--teal);
-}
-.hud-clock {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-weight: 800;
-  font-size: 15px;
-  font-variant-numeric: tabular-nums;
-  background: var(--paper);
-  border-radius: 10px;
-  padding: 4px 7px;
 }
 .strip {
   position: absolute;
@@ -815,7 +803,7 @@ button:disabled {
 }
 .mover {
   position: relative;
-  width: 58px;
+  width: 68px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -981,7 +969,7 @@ button:disabled {
 }
 .short .screen.result .card,
 .short .screen.end .card {
-  width: auto;
+  width: max-content;
   max-width: 100%;
   flex-direction: row;
   align-items: center;
@@ -1022,7 +1010,7 @@ button:disabled {
 }
 @media (max-height: 330px) {
   .short .mover canvas {
-    --s: 46px;
+    --s: 52px;
   }
   .short .big-daisies canvas {
     --s: 40px;

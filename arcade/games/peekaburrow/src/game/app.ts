@@ -314,6 +314,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       errandsMet = []
     }
     walkSlipsAtStart = g.slips
+    nodYawns = false
     screen = "play"
     screenEl.replaceChildren()
     screenEl.hidden = true
@@ -373,7 +374,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The bar and the strip ─────────────────────────────────────────────────
 
-  type Hud = { score: HTMLElement; left: HTMLElement; say: HTMLElement; nod: HTMLButtonElement | null; art: HTMLCanvasElement | null; clock: HTMLElement | null; turn: HTMLElement | null }
+  type Hud = { score: HTMLElement; left: HTMLElement; say: HTMLElement; nod: HTMLButtonElement | null; art: HTMLCanvasElement | null }
   let hud: Hud | null = null
 
   function buildHud(): void {
@@ -382,7 +383,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const score = h("div", { class: "hud-score" })
     const left = h("div", { class: "hud-left" })
     const say = h("div", { class: "bubble", attrs: { "aria-live": "polite" } })
-    const clock = arcade.settings.hostClock || arcade.clock.remaining === null ? null : h("div", { class: "hud-clock" }, ic("clock", 16), h("span", { text: "" }))
     let nod: HTMLButtonElement | null = null
     let art: HTMLCanvasElement | null = null
     let strip: HTMLElement
@@ -397,11 +397,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const title = c.ref.mode === "walk" ? `Hill ${c.ref.stage + 1}` : c.name
     hudEl.className = `hud${c.friend ? " with-friend" : ""}`
     hudEl.replaceChildren(
-      h("div", { class: "bar" }, h("button", { class: "round-btn menu-btn", label: "Menu", on: () => openMenu() }, ic("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: title }), left), score, clock),
+      h("div", { class: "bar" }, h("button", { class: "round-btn menu-btn", label: "Menu", on: () => openMenu() }, ic("menu", 22)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: title }), left), score),
       strip,
     )
     hudEl.hidden = false
-    hud = { score, left, say, nod, art, clock, turn: null }
+    hud = { score, left, say, nod, art }
     nodMood = ""
     friendMood = ""
     if (g.setup.versus) paintFriend("open")
@@ -425,15 +425,16 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         )
       } else if (what === "lanterns") {
         hud.score.setAttribute("aria-label", `${g.lanterns} lanterns lit`)
-        hud.score.replaceChildren(...Array.from({ length: LANTERNS }, (_, i) => ic(i < (g.lanterns as number) ? "lantern" : "lantern-off", 24)))
+        hud.score.replaceChildren(...Array.from({ length: LANTERNS }, (_, i) => (i < (g.lanterns as number) ? ic("lantern", 24) : paleLantern(24))))
       } else {
         hud.score.setAttribute("aria-label", `${daisiesFor(g.setup, g.slips)} daisies`)
         hud.score.replaceChildren(...petals(g))
       }
     }
     const pairs = c.ref.mode === "walk" ? `${c.ref.pairs + g.found} found` : g.left === 0 ? "All home" : `${g.left} to find`
-    if (hud.left.textContent !== pairs) hud.left.textContent = pairs
-    if (hud.clock) (hud.clock.lastElementChild as HTMLElement).textContent = clockText(arcade.clock.remaining ?? 0)
+    // The host shows the time in its bar; a host that does not, gets it here.
+    const line = arcade.settings.hostClock || arcade.clock.remaining === null ? pairs : `${pairs} · ${clockText(arcade.clock.remaining)}`
+    if (hud.left.textContent !== line) hud.left.textContent = line
     paintNod()
   }
 
@@ -703,7 +704,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   const movedRow = () => {
     if (moved.length === 0) return null
-    const most = moved.sort((a, b) => Number(b.rose) - Number(a.rose)).slice(0, 5)
+    const most = moved.sort((a, b) => Number(b.rose) - Number(a.rose)).slice(0, 4)
     return h(
       "div",
       { class: "moved" },
@@ -713,13 +714,15 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         const name = `${familyName(m.family)}: ${TIER_NAMES[tierOf(pairs) - 1] ?? ""}`
         const bar = h("span", { class: "grow" }, h("i"))
         ;(bar.firstElementChild as HTMLElement).style.width = `${next ? Math.round(((pairs - next.from) / (next.need - next.from)) * 100) : 100}%`
-        return h("div", { class: `mover${m.rose ? " rose" : ""}`, label: name, attrs: { role: "img" } }, house(m.family, tierOf(pairs), 58), bar)
+        return h("div", { class: `mover${m.rose ? " rose" : ""}`, label: name, attrs: { role: "img" } }, house(m.family, tierOf(pairs), 72), bar)
       }),
     )
   }
   const house = (family: number, tier: number, size: number, cls = "house") => icon(size, (g, s) => {
-    g.translate(s / 2, s * 0.585)
-    g.scale(s * 0.36, s * 0.36)
+    // A small house is drawn larger; all of them stand on one line.
+    const k = s * (tier < 4 ? 0.5 : tier >= 7 ? 0.375 : 0.43)
+    g.translate(s / 2, s * 0.965 - k * 0.92)
+    g.scale(k, k)
     drawHouse(g, family, tier)
   }, cls)
 
@@ -819,13 +822,13 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "card dark-card" },
-        h("div", { class: "card-main" }, h("div", { class: "card-title", text: "The lanterns are out" }), h("div", { class: "lantern-row", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: 5 }, () => paleLantern())), h("div", { class: "big-number small" }, h("strong", { text: format(pairs) }), h("span", { text: pairs === 1 ? "pair so far" : "pairs so far" }))),
+        h("div", { class: "card-main" }, h("div", { class: "card-title", text: "The lanterns are out" }), h("div", { class: "lantern-row", attrs: { "aria-hidden": "true" } }, ...Array.from({ length: LANTERNS }, () => paleLantern())), h("div", { class: "big-number small" }, h("strong", { text: format(pairs) }), h("span", { text: pairs === 1 ? "pair so far" : "pairs so far" }))),
         h("div", { class: "card-side" }, h("button", { class: "offer primary", on: () => void relight() }, ic("lantern", 32), h("span", { text: `Light ${RELIT} again` })), h("div", { class: "card-actions" }, h("button", { class: "secondary", on: () => (sound.click(), endWalk()) }, h("span", { text: "Head home" })))),
       ),
     )
   }
-  const paleLantern = () => {
-    const c = ic("lantern-off", 40)
+  const paleLantern = (size = 40) => {
+    const c = ic("lantern-off", size)
     c.classList.add("off")
     return c
   }

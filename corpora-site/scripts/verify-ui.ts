@@ -1,6 +1,7 @@
 import { secureChromium } from "../../amp/browser-security.mjs";
 import assert from "node:assert/strict";
 import { guidedFundingFixture as fundingFixture } from "../tests/funding-fixture.js";
+import { commandFixture } from "../tests/command-fixture.js";
 import { resolve } from "node:path";
 import { buildSite } from "../src/build.js";
 import { configSchema } from "../src/config.js";
@@ -161,6 +162,7 @@ try {
         { interval: "year", amountMinor: 1234, currency: "USD", renews: false },
         { interval: "month", amountMinor: 234, currency: "USD", renews: true },
       ],
+      command: commandFixture,
       funding: [fundingFixture, { ...fundingFixture, state: "AR", kind: "classwallet-direct-pay",
         page: { ...fundingFixture.page, slug: "arkansas-efa",
           presentation: { ...fundingFixture.page.presentation, invoiceForm: "arkansas-efa" } } }, { ...fundingFixture, state: "AZ", kind: "classwallet-direct-pay", page: { ...fundingFixture.page, slug: "arizona-esa", presentation: { ...fundingFixture.page.presentation, invoiceForm: "arizona-esa" } } }, { ...fundingFixture, state: "NH", program: "New Hampshire EFA", kind: "classwallet-direct-pay", page: { ...fundingFixture.page, slug: "new-hampshire-efa", presentation: { ...fundingFixture.page.presentation, invoiceForm: "new-hampshire-efa" } } }],
@@ -177,6 +179,7 @@ try {
     "/esa/",
     "/esa/synthetic-program/",
     "/schools/",
+    "/command/",
     "/legal/privacy/",
   ]) {
     await fixturePage.goto(production.url + path);

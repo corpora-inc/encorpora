@@ -11,7 +11,8 @@ import type { G } from "../art/pen.ts"
 import { drawPic, stands } from "../art/pictures.ts"
 import type { Game, Stir, Turned } from "../core/game.ts"
 import type { Look } from "../core/hills.ts"
-import { type Folk, FOLK, type Pic, picKey } from "../core/pictures.ts"
+import { type Folk, FOLK, type Pic, picKey, shuffle } from "../core/pictures.ts"
+import { Rng } from "../core/rng.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, type Insets, type Layout, layoutFor, titleLayout } from "./layout.ts"
 import { arch, drawBed, drawBunting, drawDoor, drawRoom, type Palette, paintHill, paletteOf, type Scheme } from "./scene.ts"
@@ -130,9 +131,11 @@ export class PlayView {
     this.fx.clear()
     this.back = null
     this.fit()
+    // The four paints in equal shares, dealt apart from the pictures.
+    const paints = shuffle(game.at.map((_, i) => i), new Rng(game.setup.seed ^ 0x2545f491))
     this.doors = game.at.map((cell, card) => {
       const p = cellCenter(this.layout, cell)
-      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, bounce: 0, shake: 0, tone: ((Math.imul(card + 1, 0x9e3779b1) ^ Math.imul(game.setup.seed, 0x85ebca6b)) >>> 13) & 3, blink: Math.random() * 4 }
+      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
       return d
     })
     // Pairs already home: the last of each group is the home, the others are gardens.
@@ -248,7 +251,9 @@ export class PlayView {
   glimpse(cards: readonly number[], seconds: number): void {
     for (const c of cards) {
       const d = this.doors[c] as Door
-      if (d.state === "door") d.glimpse = Math.max(d.glimpse, seconds)
+      if (d.state !== "door") continue
+      d.glimpse = Math.max(d.glimpse, seconds)
+      if (d.o === 0) d.mood = "open"
     }
   }
   /** Whether everything shown has settled. */
@@ -573,7 +578,7 @@ export class PlayView {
     if (this.focusShown && this.interactive) this.drawFocus()
     this.fx.draw(g)
     if (this.paw) this.drawPaw(this.paw)
-    if (this.hand !== null && this.interactive) this.drawHand(this.hand)
+    if (this.hand !== null && this.interactive && this.hello <= 0) this.drawHand(this.hand)
     if (this.ghost) {
       g.save()
       g.setTransform(1, 0, 0, 1, 0, 0)
@@ -645,7 +650,7 @@ export class PlayView {
     g.drawImage(s, -r * 1.25, y - r * 1.25, r * 2.5, r * 2.5)
     g.rotate(-sway * 0.018)
     if (d.dark > 0) {
-      g.fillStyle = `rgba(24,14,46,${0.965 * d.dark})`
+      g.fillStyle = `rgba(30,18,54,${d.dark})`
       g.fillRect(-dw, -dh, dw * 2, dh * 2)
       if (d.dark >= 1) {
         // Someone is there. Who was it?
@@ -685,9 +690,7 @@ export class PlayView {
     const sin = Math.sin(a)
     const n = 9
     const sw = s.width / n
-    const order = cos >= 0 ? 1 : -1
-    for (let k = 0; k < n; k++) {
-      const i = order > 0 ? k : n - 1 - k
+    for (let i = 0; i < n; i++) {
       const u0 = i / n
       const u1 = (i + 1) / n
       const grow = 1 + 0.2 * ((u0 + u1) / 2) * sin
@@ -696,11 +699,25 @@ export class PlayView {
       const left = Math.min(x0, x1)
       const width = Math.abs(x1 - x0) + 0.6
       if (cos >= 0) g.drawImage(s, i * sw, 0, sw, s.height, left, (-h / 2) * grow, width, h * grow)
-      else {
-        // The back of the door, plain wood.
-        g.fillStyle = "#7a4e36"
-        g.fillRect(left, (-h * 0.5 + h * 0.34 * (1 - Math.sqrt(1 - (2 * ((u0 + u1) / 2) - 1) ** 2))) * grow, width, h * (1 - 0.34 * (1 - Math.sqrt(1 - (2 * ((u0 + u1) / 2) - 1) ** 2))) * grow)
+    }
+    if (cos < 0) {
+      // Past square on: the back of the door, plain wood, one smooth shape.
+      g.beginPath()
+      g.moveTo(-w / 2, h * 0.48)
+      for (let i = 0; i <= 14; i++) {
+        const u = i / 14
+        const round = 0.44 * (1 - Math.sqrt(Math.max(0, 1 - (2 * u - 1) ** 2)))
+        g.lineTo(-w / 2 + w * u * cos, h * (-0.5 + round) * (1 + 0.2 * u * sin))
       }
+      g.lineTo(-w / 2 + w * cos, h * 0.48 * (1 + 0.2 * sin))
+      g.closePath()
+      g.fillStyle = "#94603f"
+      g.fill()
+      g.strokeStyle = "#3b2420"
+      g.lineWidth = Math.max(1.4, dw * 0.032)
+      g.lineJoin = "round"
+      g.stroke()
+      return
     }
     // Its edge, seen as it turns.
     const edge = -w / 2 + w * cos
@@ -817,7 +834,7 @@ export class PlayView {
     if (!s) return
     s.globalCompositeOperation = "source-over"
     s.clearRect(0, 0, w, h)
-    s.fillStyle = "rgba(14,9,40,0.6)"
+    s.fillStyle = "rgba(14,9,40,0.5)"
     s.fillRect(0, 0, w, h)
     s.globalCompositeOperation = "destination-out"
     const lamp = (x: number, y: number, r: number, a: number) => {
@@ -831,7 +848,7 @@ export class PlayView {
     const flick = this.calm ? 1 : 1 + Math.sin(this.time * 7) * 0.015 + Math.sin(this.time * 11.3) * 0.012
     lamp(this.light.x, this.light.y, l.dw * 2.5 * flick, 0.95)
     for (const d of this.doors) {
-      if (d.state === "home") lamp(d.x, d.y, l.dw * 0.95, 0.8)
+      if (d.state === "home") lamp(d.x, d.y, l.dw * 1.05, 0.95)
       else if (d.state === "door" && d.o > 0.3 && d.dark < 1) lamp(d.x, d.y, l.dw * 1.05, 1 - d.dark)
     }
     this.g.drawImage(c, 0, 0, l.w, l.h)

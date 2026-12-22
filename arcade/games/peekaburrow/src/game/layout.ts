@@ -82,7 +82,7 @@ export function titleLayout(w: number, h: number, inset: Insets): Layout & { hea
     const headH = Math.max(76, H * 0.3)
     const head = { x: inset.left + pad, y: inset.top + pad * 0.5, w: col - pad, h: headH }
     const foot = { x: inset.left + pad, y: inset.top + pad * 0.5 + headH, w: col - pad, h: H - headH - pad * 1.3 }
-    const area = { x: inset.left + col + pad, y: inset.top + Math.max(24, H * 0.1), w: W - col - pad * 2, h: H * 0.86 - pad }
+    const area = { x: inset.left + col + pad * 2.5, y: inset.top + Math.max(24, H * 0.1), w: W - col - pad * 3.5, h: H * 0.86 - pad }
     return { w, h, wide, bar: head, strip: foot, head, foot, ...arrange(H > 560 ? 9 : 6, area) }
   }
   const headH = Math.max(86, Math.min(170, H * 0.16))

@@ -22,14 +22,5 @@ export const family = {
   principles: fractionChoicePrinciples,
   facetMappings: fractionChoiceFacetMappings,
   archetypeLinks: { "fraction-choice-compare": ["fractions.compare"] },
-  connections: [
-    {
-      from: "fraction-comparison",
-      to: "fraction-addition",
-      kind: "application",
-      explanation:
-        "Deciding which of two fractions is greater with a common denominator is the same rewriting that adds and subtracts unlike fractions, and it lets a sum or difference be estimated from the nearest of 0, one half and 1.",
-      templateIds: ["benchmark-fraction-estimate"],
-    },
-  ],
+  connections: [],
 } satisfies ContentFamily;

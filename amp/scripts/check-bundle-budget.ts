@@ -203,11 +203,13 @@ const budget = {
    * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB);
    * 387.0 KB, networks (film/network.ts and film/network-view.ts, 11.0 KB);
    * 392.9 KB, sentence cards (film/cards.ts and film/cards-view.ts, 5.9 KB);
-   * 397.0 KB, paths, polar curves and circles through a point (film/param.ts, 4.1 KB). */
-  libraryFilmJs: 397.5 * KB,
+   * 397.0 KB, paths, polar curves and circles through a point (film/param.ts, 4.1 KB);
+   * 404.7 KB, sets and their members (film/sets.ts and film/sets-view.ts, 7.7 KB). */
+  libraryFilmJs: 405.5 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
-   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB, cards 0.2 KB). */
-  libraryFilmCss: 6.4 * KB,
+   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB, cards 0.2 KB,
+   * sets 0.16 KB). */
+  libraryFilmCss: 6.6 * KB,
   /** The library's search script (web/library-search.ts: the search over
    * a page and the search screen, with its engine), loaded when a visitor
    * reaches for search, never before: 2026-12-08, 5.8 KB. */

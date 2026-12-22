@@ -384,6 +384,34 @@ List the matrices. The kit lays them side by side, sizes the columns and reserve
 
 `film/fixtures/cards/` has a list put in order and a two-column proof with a wrong reason.
 
+### Sets: circles with members in them
+
+`sets` draws two or three circles in a box that holds everyone. The kit places the circles, the names and every member, and counts the regions; alone in its figure it needs no point and no view.
+
+**Named members** (numbers or short words) wait under the box and are sent in:
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "v", "sets": ["A", "B"], "members": { "from": 7, "to": 15 }, "counts": true, "start": true } ] },
+  "beats": [
+    { "say": "*A* holds eight, nine, eleven and twelve.", "do": [ { "do": "send", "target": ["v.8", "v.9", "v.11", "v.12"], "to": "v.A", "at": "eight" } ] },
+    { "say": "*B* holds eight and nine too, so they are in both.", "do": [ { "do": "send", "target": ["v.8", "v.9"], "to": "v.B", "at": "nine" } ] },
+    { "say": "Everything inside is in at least one set.", "do": [ { "do": "tint", "target": "v.union", "fill": "gold-fill", "at": "inside" } ] } ] }
+```
+
+**Only how many**: `{ "id": "v", "sets": ["Art", "Band"], "sizes": { "Art": 47, "Band": 48 }, "total": 71, "both": 47, "counts": true }`. The circles and their overlap are drawn to one scale. `{ "do": "move", "target": "v", "both": 24 }` slides them until 24 are in both; every number follows, and each set and the total stay what they are. A number that cannot be is refused, with the least and the most that can.
+
+- Regions: `v.A` (the whole set), `v.both` (`v.all` of three), `v.neither` (`v.none`), `v.only.A`, `v.only.A.B` (three sets: in A and B, not C), `v.union`, `v.not.A`. `highlight` and `tint` take any of them. A tint stays, in the circles and in the counts.
+- `send` to a set (`v.A`) keeps the sets a member is already in: sent to A and then to B, it is in both. `v.only.A`, `v.both`, `v.neither` and `v.pool` are exact.
+- `holds` starts members in place, listed as the problem lists them: `{ "A": ["8", "9"], "B": ["9", "10"], "neither": ["7"] }`.
+- With two sets of named members, `{ "do": "move", "target": "v.A", "to": "inside" }` slides A into B (a subset), `"apart"` parts them, `"overlap"` brings them back. No member may be in a region that the move takes away: send it out first. `shape` is how they stand at the start.
+- `counts` writes how many are in each region, and in all, under the box. `names` writes a longer name (`{"A": "Art"}`), `universe` names the box, `later` lists sets, members or `"counts"` that wait for `show`.
+- `highlight`, `dim`, `show` and `hide` also take one member (`v.8`).
+- Room: about 12 numbers in two sets with `counts`, up to 5 of them in the overlap; about 8 short names in three sets without `counts`. `--dry` names the region that is too full.
+- The box is not to scale. Do not say that its empty part shows how many are in neither.
+
+`film/fixtures/sets/` has a sort by membership and the smallest possible overlap.
+
 ### Directed arrows in the complex plane
 
 `vector` draws a directed segment from its first point to its second. Its arrowhead sits at the endpoint and follows the tip during `draw`. This is separate from `seg.arrows`, which draws parallel-line marks at a segment's middle.
@@ -528,6 +556,7 @@ Parts:
 | `plot` | An expression in `x`, a path `{x, y}` or a polar curve `{r}` in `t`; `from`, `to`, `upto`, `ink`, `w`. See "Paths and polar curves" |
 | `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
 | `cards` | Sentences by name, `slots`, `reasons`, `heads`, `placed`, `later`. See "Cards: sentences put in order or matched" |
+| `sets` | Two or three names, `members` and `holds`, or `sizes` and `total`; `counts`. See "Sets: circles with members in them" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
 | `solid` | A prism, pyramid, cylinder, cone, double cone, sphere or hemisphere from its true dimensions, that is cut, leaned, layered or filled. See "A solid" |
 | `network` | Dots joined by links: placed, in a ring, in columns, or a tree; weights, arrows, regions. See "A network" |
