@@ -147,8 +147,10 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       if (x < 0 || y < 0 || x >= W || y >= H) continue
       const hit = document.elementFromPoint(x, y)
       if (!hit || hit === stage || hit === el || el.contains(hit) || hit.contains(el)) continue
-      // A sheet laid over the pool dims what is under it on purpose.
+      // A sheet laid over the table dims what is under it on purpose.
       if (hit.closest("[data-modal]") && !el.closest("[data-modal]")) continue
+      // So does a card over the table, for the table's own small clock.
+      if (hit.closest(".screen") && el.closest(".hud")) continue
       problems.push(`covered  "${text}" by ${hit.tagName.toLowerCase()}.${hit.className.toString().split(" ")[0]} at ${px(x)},${px(y)}`)
       break
     }
@@ -277,6 +279,8 @@ async function main(): Promise<void> {
     await sweep("stuck, dig on offer")
     await host$(`set({ next: "declined" })`)
     await click(".stuck-card .offer")
+    // The card drawn again after "declined", not the one just pressed.
+    await page.waitForTimeout(700)
     await game().waitForSelector(".stuck-card .offer")
     await host$(`set({ next: "incorrect" })`)
     await click(".stuck-card .offer")

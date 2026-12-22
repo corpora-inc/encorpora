@@ -1230,6 +1230,11 @@ button:disabled {
     margin-right: 0;
   }
 }
+@media (min-aspect-ratio: 1/1) and (min-height: 600px) {
+  .few .swatch-art {
+    --s: clamp(120px, 21.5vh, 260px);
+  }
+}
 @media (min-width: 700px) and (min-height: 600px) {
   .swatch .meter-text {
     font-size: 14px;
@@ -1265,5 +1270,45 @@ button:disabled {
   .few .swatch.priced .swatch-art {
     margin-right: 0;
     --s: 11.5vh;
+  }
+}
+
+/* The shortest phones, sideways: the tabs stand in the title's row, so the pictures keep their size. */
+@media (max-height: 325px) and (min-aspect-ratio: 1/1) {
+  .screen.style {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .style .bar {
+    grid-area: 1 / 1;
+  }
+  .style .segments {
+    grid-area: 1 / 1;
+    place-self: center;
+    width: 264px;
+    margin-right: 28px;
+  }
+  .style .segment {
+    font-size: 14px;
+    padding: 0 2px;
+  }
+  .style .swatches {
+    grid-area: 2 / 1;
+  }
+  .swatch {
+    gap: 1px;
+    padding: 2px 6px 4px;
+  }
+  .swatch-art,
+  .few .swatch-art {
+    --s: 46px;
+  }
+  .swatch .price {
+    top: 4px;
+    right: 4px;
+    height: 23px;
+  }
+  .pictogram {
+    --s: 46px;
   }
 }

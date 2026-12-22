@@ -53,8 +53,13 @@ async function open(w: number, h: number, touch: boolean, query = "") {
   page.on("console", (m) => {
     if (m.type() === "error") say(false, `logged: ${m.text().slice(0, 160)}`)
   })
-  await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800${query}`)
-  await page.evaluate("window.devhost.connected()")
+  // A crowded machine can stall a page as it loads: say so and load it again, never wait for good.
+  for (let go = 1; ; go++) {
+    await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=1800${query}`)
+    if (await page.evaluate<boolean>("Promise.race([window.devhost.connected().then(() => true), new Promise((r) => setTimeout(() => r(false), 30000))])")) break
+    if (go === 3) throw new Error(`the game did not connect at ${w}x${h}`)
+    console.log(`        ${w}x${h}: not connected after 30 s, loading again`)
+  }
   const game = () => page.frames().find((f) => f !== page.mainFrame()) as Frame
   await game().waitForSelector(".play")
   const cdp = await page.context().newCDPSession(page)

@@ -155,14 +155,15 @@ function fronds(g: G, shape: string, c: Ink): void {
         g.translate(0, -len * t)
         g.rotate(d * (1.25 - t * 0.35))
         if (round) dot(g, 0, -size * 0.55, size * 0.34, size * 0.55)
-        else blade(g, size, size * 0.42)
+        // Air between the leaflets: that is what makes it a fern.
+        else blade(g, size, Math.min(size * 0.42, (len / n) * 0.92))
         g.restore()
       }
     }
   }
   if (shape === "male") {
     g.translate(0, 46)
-    spray(92, 40, 13)
+    spray(94, 42, 11)
   } else if (shape === "hart") {
     g.save()
     g.translate(-3, 46)
@@ -206,7 +207,7 @@ function fronds(g: G, shape: string, c: Ink): void {
       g.save()
       g.translate(0, 14)
       g.rotate(a)
-      spray(len, 23, 9)
+      spray(len, 25, 8)
       g.restore()
     }
   } else if (shape === "horsetail") {
