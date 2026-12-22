@@ -12,7 +12,7 @@ you the whole time.
 ```bash
 npm install
 npm run dev      # http://127.0.0.1:5183
-npm test         # 73 tests, no framework
+npm test         # no framework
 npm run tsc      # strict, noUncheckedIndexedAccess
 npm run build
 ```

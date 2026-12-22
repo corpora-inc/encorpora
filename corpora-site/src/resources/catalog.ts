@@ -125,7 +125,7 @@ const hubs: Resource[] = [
     label: "Math by grade",
     title: "A connected path through mathematics.",
     description:
-      "Explore AMP mathematics for kindergarten through Grade 12 and named high-school courses, with real problems, free workbooks and lessons.",
+      "AMP mathematics from kindergarten through Grade 12 and high-school courses, with real problems, free workbooks and lessons.",
   },
   {
     kind: "hub",

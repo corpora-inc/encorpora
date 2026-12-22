@@ -139,20 +139,3 @@ Manual, with a Clever development app that has AnySchool enabled. These need a r
 5. Run `anyschool-connect`. Move the pilot in. Run `anyschool-import`. Confirm the counts match the CSVs and the pilot learner keeps their history.
 6. Sign in to AMP as a teacher and a student through the school's chosen sign-in, if it set one up.
 7. Re-upload the CSV with one student removed and one added. Confirm the archive and the addition after the next sync.
-
-## Questions for Clever's integrations walkthrough
-
-1. When AMP's app is invited, is AnySchool enabled for production by default, or does it need a request? Is it enabled on our development app?
-2. Does the person at the setup email appear in the API as a `district_admin` user? Can they sign in with Clever? If so, AMP's self-serve `/school/connect` also works for them.
-3. Is the Clever district ID shown on the district overview page after **Create new district**? Does a district token exist before the school finishes setup?
-4. Does `GET /v3.0/districts/{id}` return `connection_type`, or only v3.1?
-5. For a CSV district, what are `sis_type`, `launch_date`, `state`, `login_methods` and `portal_url`? Is there a launch step, or is the district live after the first sync?
-6. Do `User_id`, `Section_id` and `School_number` become `sis_id`, section `sis_id` and `school_number`? Does `Username` become `district_username`?
-7. Which `roles.staff.roles` does a CSV `staff` user get?
-8. Must `User_id` be unique across user types? How does a school list a co-teacher, or a person at two schools?
-9. Does each re-upload need a new invitation link? Can a link be re-sent from the same district?
-10. What invitation statuses does the dashboard show for AnySchool districts? Is there an API for invitations or their status?
-11. When an AnySchool school stops, how is the district disconnected? Does AMP see `district_not_authorized`?
-12. How do AnySchool schools count toward our partner license: from invitation, from setup, or from the first sync?
-13. Can the dashboard email's subject and body be saved as a template for every invitation?
-14. Is AnySchool available outside the United States and Canada?

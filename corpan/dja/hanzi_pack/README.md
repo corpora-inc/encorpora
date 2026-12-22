@@ -11,7 +11,7 @@ This folder builds the SQLite database shipped with the Mandarin character pack.
 ## Build
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/build_hanzi_pack.py
+python3 corpan/dja/hanzi_pack/build_hanzi_pack.py
 ```
 
 Options:
@@ -28,28 +28,28 @@ The pack expects stroke JSON in the Make Me a Hanzi / Hanzi Writer format
 (either a `graphics.txt`/`graphics.jsonl` file or a directory of per-character JSON).
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/import_hanzi_strokes.py \
+python3 corpan/dja/hanzi_pack/import_hanzi_strokes.py \
   --source /path/to/hanzi-strokes \
-  --out encorpora/corpan/dja/hanzi_pack/seed/strokes_full.json
+  --out corpan/dja/hanzi_pack/seed/strokes_full.json
 ```
 
 ### Make Me a Hanzi dataset (recommended)
 
 If you have already downloaded Make Me a Hanzi locally, point the importer at its
-`graphics.txt` file. We keep a copy under:
+`graphics.txt` file. A copy is in:
 
 ```
-encorpora/corpan/dja/hanzi_pack/vendor/makemeahanzi/graphics.txt
+corpan/dja/hanzi_pack/vendor/makemeahanzi/graphics.txt
 ```
 
-The license lives alongside it in `encorpora/corpan/dja/hanzi_pack/vendor/makemeahanzi/COPYING`.
+The license lives alongside it in `corpan/dja/hanzi_pack/vendor/makemeahanzi/COPYING`.
 
 Then build:
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/build_hanzi_pack.py \
-  --strokes encorpora/corpan/dja/hanzi_pack/seed/strokes_full.json \
-  --etymology encorpora/corpan/dja/hanzi_pack/seed/etymology_full.json
+python3 corpan/dja/hanzi_pack/build_hanzi_pack.py \
+  --strokes corpan/dja/hanzi_pack/seed/strokes_full.json \
+  --etymology corpan/dja/hanzi_pack/seed/etymology_full.json
 ```
 
 ## Data format
@@ -93,7 +93,7 @@ The pack DB stores stroke data in a single `hanzi_writer` table with JSON payloa
 Use the generator to create 2-5 sentence etymologies in English, then translate to more languages:
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/generate_hanzi_etymologies.py \
+python3 corpan/dja/hanzi_pack/generate_hanzi_etymologies.py \
   --limit 200 \
   --langs en es fr de
 ```
@@ -101,7 +101,7 @@ python3 encorpora/corpan/dja/hanzi_pack/generate_hanzi_etymologies.py \
 For all supported languages in the core DB:
 
 ```bash
-python3 encorpora/corpan/dja/hanzi_pack/generate_hanzi_etymologies.py \
+python3 corpan/dja/hanzi_pack/generate_hanzi_etymologies.py \
   --limit 200 \
   --all-langs
 ```
@@ -111,5 +111,6 @@ The output writes to `seed/etymology_full.json` by default. Pass that file into
 
 ## Notes
 
-- The seed data is a minimal demo set. Replace it with your full stroke/etymology sources.
+- `strokes_seed.json` and `etymology_seed.json` are a small sample, and the builder's defaults. The full
+  sets are `strokes_full.json` and `etymology_full.json`. `corpan/scripts/rebuild-hanzi-pack.sh` builds with them.
 - The pack DB stays independent from the core corpus; it only uses the core DB to discover characters.

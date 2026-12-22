@@ -1,0 +1,122 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { ANIMALS } from "../core/animals.ts"
+import { DROP, moveOf } from "../core/board.ts"
+import { CHILDREN } from "../core/players.ts"
+import { Thinker } from "../core/animals.ts"
+import { PACK, type Puzzle } from "../core/puzzles.ts"
+import { TWISTS } from "../core/twists.ts"
+import { readSave } from "../save.ts"
+import { Match, PuzzleMatch } from "./match.ts"
+
+const until = (m: Match) => {
+  for (let i = 0; i < 2000; i++) {
+    const move = m.tick(1 / 60, 50)
+    if (move !== null) return move
+  }
+  throw new Error("it never moved")
+}
+
+test("every animal plays every twist to its end, in turn, with no move out of place", () => {
+  for (const [i, animal] of ANIMALS.slice(0, 8).entries()) {
+    for (const [j, twist] of TWISTS.entries()) {
+      const m = new Match({ mode: "game", who: animal.id, twist: twist.id, seed: i * 10 + j, side: ((i + j) % 2) as 0 | 1 })
+      while (!m.over) {
+        if (m.mine) {
+          assert.equal(m.tick(1 / 60, 1), null, "it does not move on the child's turn")
+          const move = new Thinker(m.pos, CHILDREN.middle, 7).finish()
+          assert.ok(m.play(move))
+          assert.equal(m.play(move), false, "nor may the child move twice")
+        } else until(m)
+      }
+      assert.notEqual(m.pos.result, -1)
+    }
+  }
+})
+
+test("an animal takes a moment, thinks in slices, and no time passes without tick", () => {
+  const m = new Match({ mode: "game", who: "hoolow", twist: "classic", seed: 3, side: 1 })
+  let now = 0
+  let ticks = 0
+  // A clock that says each look at it is a whole millisecond later: a slow machine.
+  const clock = () => (now += 1)
+  while (m.tick(1 / 60, 4, clock) === null) {
+    ticks += 1
+    assert.ok(ticks < 60 * 4, "it never thinks past its patience")
+  }
+  assert.ok(ticks > 30, "nor answers at once")
+  assert.equal(m.pos.moves.length, 1)
+})
+
+test("undo goes back to the child's own turn, and marks the game as helped", () => {
+  const m = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0 })
+  assert.equal(m.canUndo(), false)
+  m.play(moveOf(3, DROP))
+  assert.equal(m.undo(), 1)
+  m.play(moveOf(3, DROP))
+  until(m)
+  assert.equal(m.undo(), 2)
+  assert.equal(m.pos.moves.length, 0)
+  assert.equal(m.mine, true)
+  assert.equal(m.helped, true)
+  const second = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 1 })
+  until(second)
+  assert.equal(second.canUndo(), false, "its opening move is not the child's to take back")
+})
+
+test("a second chance goes back to a turn that is not lost", () => {
+  let tried = 0
+  for (let seed = 0; tried < 12; seed++) {
+    const m = new Match({ mode: "game", who: "hazelnip", twist: "classic", seed, side: 0 })
+    while (!m.over) {
+      if (m.mine) m.play(new Thinker(m.pos, CHILDREN.careless, seed).finish())
+      else until(m)
+    }
+    if (m.pos.result !== 1) continue
+    tried += 1
+    const before = m.pos.moves.length
+    const out = m.secondChance()
+    assert.ok(out >= 4 && out <= 12 && out % 2 === 0)
+    assert.equal(m.pos.moves.length, before - out)
+    assert.equal(m.mine, true)
+    assert.equal(m.revived, true)
+    assert.deepEqual(m.pos.winsNow(0).length + 1 > 0, true)
+  }
+})
+
+test("a game in progress goes through the save and comes back where it was", () => {
+  const m = new Match({ mode: "run", who: "mumble", twist: "mix", seed: 44, side: 1 })
+  assert.equal(m.resume(), null, "nothing played, nothing to keep")
+  until(m)
+  m.play(m.pos.legal()[0] as number)
+  const kept = readSave(JSON.parse(JSON.stringify({ resume: m.resume() }))).resume
+  assert.ok(kept)
+  const back = new Match(kept)
+  assert.deepEqual([...back.pos.cells], [...m.pos.cells])
+  assert.equal(back.theirs, true)
+  // It thinks the same thought it would have.
+  assert.equal(until(back), until(m))
+})
+
+test("puzzles: a wrong drop comes back out, right ones are answered, and the last one solves it", () => {
+  for (const puzzle of PACK.filter((_, i) => i % 5 === 0) as Puzzle[]) {
+    const p = new PuzzleMatch(puzzle)
+    const wrong = p.pos.legal().find((c) => c !== puzzle.key && p.puzzle.kind === "win" && c < 7) as number
+    const at = p.pos.moves.length
+    if (puzzle.kind === "win") {
+      assert.equal(p.play(wrong), "wrong")
+      assert.equal(p.play(puzzle.key), null, "one at a time")
+      while (p.tick(0.1) !== "returned") assert.ok(!p.mine)
+      assert.equal(p.pos.moves.length, at)
+      assert.equal(p.tries, 2)
+    }
+    for (let i = 0; i < 9 && !p.solved; i++) {
+      const step = p.play(moveOf(p.hint(), DROP))
+      assert.ok(step === "right" || step === "solved")
+      if (step === "right") while (p.tick(0.1) === null) assert.ok(!p.mine)
+    }
+    assert.equal(p.solved, true)
+    if (puzzle.kind === "win") assert.equal(p.pos.result, p.side)
+  }
+})

@@ -9,6 +9,7 @@ import { Page, RedirectPage, routesFor, title } from "./pages.js";
 import { externalLinks, redirects } from "./navigation.js";
 import { build as bundle } from "esbuild";
 import { product } from "./product.js";
+import { apps } from "./apps.js";
 import { writeIcons } from "./icons.js";
 import { parseTokens, renderCard } from "./social-card.js";
 export async function buildSite(config: SiteConfig, output: string = "dist") {
@@ -34,6 +35,7 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
   await cp("src/library.css", `${output}/assets/library.css`);
   await writeFile(`${output}/assets/resources.css`, printFigureCss()+"\n"+publicationCss.split("}").filter(rule=>rule.trim().startsWith(".print-")).map(rule=>rule+"}").join("\n")+"\n"+await readFile("src/resources.css","utf8"));
   await cp("public", output, { recursive: true });
+  for (const { logo } of apps) await cp(`../web/io/public${logo}`, `${output}${logo}`);
   await cp(
     "../amp/node_modules/katex/dist/katex.min.css",
     `${output}/assets/katex.min.css`,
@@ -89,7 +91,6 @@ export async function buildSite(config: SiteConfig, output: string = "dist") {
         counts: {
           problemTypes: product.summary.templatesPresent,
           skills: product.skillsWithProblems,
-          lessons: product.summary.lessonsPresent,
         },
         gradeBands: product.bands.map(({ band, templates }) => ({
           band,

@@ -229,8 +229,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         <h2>An example.</h2>
         <p>
           The Navy’s Hospital Corpsman manual, the public 2000 edition, as a
-          module: 16 chapters, 565 ideas and 4,930 items. Corpora built it from
-          the public manual. The Navy has not reviewed or endorsed it.
+          module: 16 chapters, 565 ideas and more than 4,900 items. Corpora
+          built it from the public manual. The Navy has not reviewed or endorsed
+          it.
         </p>
         <h2>Where it stands.</h2>
         <ul>
@@ -281,7 +282,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               <td>
                 The app, the Sync Hub, every open module in the Corpora library,
                 updates to the software, and support by email in US business
-                hours. One licence covers every feature, model option and way of
+                hours. One license covers every feature, model option and way of
                 running it. {included} You run it on your own machines and bring
                 your own model, or run with none. On your own machines, Corpora
                 charges no usage fees: nothing per answer or per model call.
@@ -345,9 +346,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         <div className="price-examples">
           <p>
             <strong>A learner</strong> is a named person given access to learn
-            during the licence year, counted once across modules and locations.
+            during the license year, counted once across modules and locations.
             Instructors and leaders are included at no added charge.{" "}
-            <strong>The licence year</strong> is twelve months from the start
+            <strong>The license year</strong> is twelve months from the start
             date on the order. <strong>The organization</strong> is the buyer
             named on the order. Its learners are counted together on that order,
             at every location. <strong>A source page</strong> is a page of the

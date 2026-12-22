@@ -345,6 +345,8 @@ export type AdoptedVisit = {
   digest: string;
   problems: readonly SavedProblem[];
   outcomes: readonly Outcome[];
+  /** The problem planned after them, unanswered: practice opens on it. */
+  next: SavedProblem | null;
 };
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
@@ -1697,7 +1699,9 @@ export class PgTransaction implements LearnerTransaction {
    * A visit's answers become this learner's first, as if answered here: each
    * problem and answer stored in order (evidence, the free problems used and
    * the activation milestones follow as for any answer), the visit's start
-   * kept so the level is the one it showed, and today's level saved. Only a
+   * kept so the level is the one it showed, and today's level saved. The
+   * problem its result named is stored unanswered, as if served here, so
+   * practice resumes on it (`resumeProblemId`). Only a
    * learner with no answers takes a visit, and one visit makes one learner:
    * a retry finds it already taken.
    */
@@ -1717,6 +1721,15 @@ export class PgTransaction implements LearnerTransaction {
     this.learnerRow = undefined;
     await this.saveProblems(visit.problems);
     for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    if (visit.next) {
+      const practice = await this.practiceSettings();
+      await this.saveProblem({
+        ...visit.next,
+        practiceEpoch: practice.epoch,
+        practiceRevision: practice.revision,
+        workingTogether: practice.workingTogether,
+      });
+    }
     await this.saveLevelDay(await this.frontier());
     return "adopted" as const;
   }

@@ -1,12 +1,14 @@
 # `dynawalla/packs/shared/`
 
-Libraries that **packs** import. Packs are the product; the host app ships no
-curriculum and no exercises. Anything a pack needs that is not that pack's own
-idea lives here, in source form, imported through the `@shared` alias.
+Libraries that games share, in source form.
 
-| Library | Import | What |
-|---|---|---|
-| `@dynawalla/curriculum` | `@shared/curriculum` | Exact-rational, seeded, deterministic mathematics: the skill graph, the generator families, the executable mal-rules, the solution walkthrough, the counting-board contrast pair, and the `CG-*` gates that validate all of them. |
+| Library | What it is |
+|---|---|
+| [`curriculum/`](curriculum/README.md) | Skills, exact and seeded question generators, misconception rules, and the `CG-*` gates. The host draws and judges questions with it (`dynawalla-app/src/packs/curriculum.ts`) |
+| `game-host/` | The adapter an arcade game mounts against: questions without waiting, answers reported once |
+| `game-chrome/` | Safe areas, instructions and the audio hold |
+| `game-audio/`, `game-soundscape/` | Synthesized sound with a loudness ceiling; the evolving musical bed |
+| [`game-pacing/`](game-pacing/README.md) | One intensity number that drives difficulty, speed and density |
 
 The layout follows Corpán's `corpan/packs/shared/`, which is the same idea one
 product over: per-library `package.json` for identity and version, a `CHANGELOG`
@@ -15,40 +17,19 @@ published artifact.
 
 ## How a pack consumes it
 
-Build-time vendoring through a source alias. Two entries, no build step, no
-registry:
-
-```jsonc
-// <pack>/tsconfig.json
-{
-  "compilerOptions": {
-    "paths": { "@shared/*": ["../../shared/*"] }
-  }
-}
-```
+By relative import, with no build step:
 
 ```ts
-// <pack>/vite.config.ts
-import { fileURLToPath } from "node:url"
-
-export default defineConfig({
-  resolve: {
-    alias: { "@shared": fileURLToPath(new URL("../shared", import.meta.url)) },
-  },
-})
-```
-
-```ts
-import { columnOpFamily, countingBoard, rational } from "@shared/curriculum/src/index.ts"
+import { createGameHost } from "../../../packs/shared/game-host/index.ts"
 ```
 
 Because it is vendored at build time, **changing a shared library does not change
 an installed pack.** The consumer has to be rebuilt and republished, which is why
-each library's CHANGELOG lists who that is.
+`curriculum/CHANGELOG.md` names the consumers.
 
 ## What a library here may and may not do
 
-Asserted by `curriculum/src/boundary.test.ts`, which fails the build rather than
+For `curriculum/`, asserted by `curriculum/src/boundary.test.ts`, which fails the build rather than
 documenting an intention:
 
 - **No import escapes the library.** Not into the app, not into `engine/`, not

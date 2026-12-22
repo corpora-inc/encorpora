@@ -326,11 +326,35 @@ button:disabled {
   align-items: center;
   justify-content: center;
   background: var(--shade);
+}
+.sheet {
   animation: fade 180ms ease-out;
+}
+/* The table dims once, under the first card. While one card gives way to another the dimming holds. */
+.screen.stuck,
+.screen.moment {
+  animation: dim 180ms ease-out;
+}
+.screen.stuck.dimmed,
+.screen.moment.dimmed {
+  animation: none;
 }
 .screen.won,
 .screen.end {
   background: transparent;
+}
+.screen.won.dimmed {
+  animation: undim 180ms ease-out;
+}
+@keyframes dim {
+  from {
+    background: transparent;
+  }
+}
+@keyframes undim {
+  from {
+    background: var(--shade);
+  }
 }
 .screen.same,
 .screen.same .card {

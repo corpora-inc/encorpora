@@ -694,9 +694,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     quiet()
     const same = screen === next
+    const dimmed = !screenEl.hidden && (screen === "stuck" || screen === "moment")
     screen = next
     screenEl.hidden = false
-    screenEl.className = `screen ${next}${same ? " same" : ""}`
+    screenEl.className = `screen ${next}${same ? " same" : ""}${dimmed ? " dimmed" : ""}`
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     focus(screenEl.querySelector<HTMLButtonElement>("button.primary"))
   }

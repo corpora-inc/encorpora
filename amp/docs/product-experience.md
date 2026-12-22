@@ -1,10 +1,10 @@
 # AMP product and experience specification
 
-AMP is a parent-managed mathematics program spanning early counting through precalculus and the full SAT Math domain. Its product is a connected learning environment: adaptive practice, visual instruction, substantial printable books, parent insight, and conventional annual student access. The provisional name is configurable. This document defines the intended product and its acceptance standard; it is not a claim that every described capability is released.
+This document sets the standard AMP's practice, teaching and books are held to. Where a rule describes behavior the code does not have, the code says what ships.
 
 ## The promise to the learner
 
-Open AMP and find something worth thinking about. A session should feel like a mathematical conversation: a familiar idea, a surprising connection, a challenge within reach, and an earlier idea returning when remembering it is useful. The learner should not spend a session trapped in a dropdown-selected exercise family. There is no public ranking, punitive streak, countdown by default, or equation between fast clicking and understanding.
+Open AMP and find something worth thinking about. A session should feel like a mathematical conversation: a familiar idea, a surprising connection, a challenge within reach, and an earlier idea returning when remembering it is useful. The learner should not spend a session trapped in a dropdown-selected exercise family. There is no punitive streak, no countdown by default, and no equation between fast clicking and understanding. Standings appear only where a class turns them on.
 
 One learner may be confident with patterns, uncertain with fraction units, and still developing multiplication fluency. Preserve those separate paths. A correct algebra response must not invent evidence for every prerequisite below it; a missed calculation must not demote the learner's entire profile. Explain progress in terms of observed work and useful next steps.
 
@@ -55,7 +55,7 @@ Progress is a map of ideas encountered, ideas becoming secure, and ideas to revi
 
 Every problem family has an explicit learning purpose, bounded parameter space, deterministic generation, exact grading, semantic diagram data, accessible representation, explanatory reasoning, and a review record tied to the source revision. Changing a seed changes values without breaking the mathematical meaning. Different numbers alone do not constitute pedagogical variety.
 
-The complete program includes comparison and classification, expressions and equations, graphs and tables, geometric construction, multi-step modeling, data interpretation, probability, explanation, counterexamples, and proof appropriate to the grade. The response system must eventually support these forms rather than squeezing every requirement into a numeric blank. Calculator and non-calculator skills and SAT-style representations need their own assessment blueprints.
+The complete program includes comparison and classification, expressions and equations, graphs and tables, geometric construction, multi-step modeling, data interpretation, probability, explanation, counterexamples, and proof appropriate to the grade. Calculator and non-calculator skills and SAT-style representations need their own assessment blueprints.
 
 Calculator access follows the task's learning goal. Selected applied problems allow a calculator even when their skill belongs to an arithmetic strand or a grade below 5: group purchases, budgets and pay, multi-step unit conversions, chained area/perimeter problems, interpreting remainders, and multi-step shares and changes. Data summaries such as means, medians and spread also allow arithmetic support. Learners must still choose the operations, interpret the quantities and give the requested answer. Arithmetic facts, written algorithms, estimation, mental powers, and exact fraction or decimal computation practice stay calculator-free. The shared policy in `src/math/calculator.ts` applies to signed-in and trial practice.
 
@@ -73,20 +73,10 @@ Workbook tasks include drawing, annotation, explanation, building an example, fi
 
 The same semantic content supports a responsive reading view and carefully composed Letter/A4 PDFs. Screen layouts can reveal or manipulate a diagram; print versions must retain the explanatory argument without relying on interaction. Personal printing should be practical, with color and grayscale readability and adequate writing space.
 
-## A family product with a straightforward purchase
-
-Parents manage learners, annual access, progress, data export, deletion, and consent from a comprehensible family area. A student license covers the app and its associated learning materials. Child accounts do not encounter payment prompts, token balances, or provider setup. A parent can understand what is included, the term, renewal behavior, cancellation, refunds, and who to contact before purchase.
-
-Ordinary annual subscriptions, native store purchases, and ESA-funded fixed terms converge on the same student access model. Provider approval, product approval, marketplace listing, family order approval, fulfillment, and settlement remain separate states. Show the parent the actual next action and status; a successful browser redirect alone never grants access. Duplicate or delayed payment messages do not create duplicate licenses or charges. Refunds and cancellations have explicit, tested effects.
-
-Public-funding coverage includes all states and DC, with authoritative evidence for each relevant route and clear distinctions between direct curriculum purchasing, tuition-first accounts, reimbursements, tax benefits, and institutional procurement. An unknown or closed program is not presented as available. Tax benefits are not labeled ESA checkout. Marketplace approvals and real transaction acceptance must be evidenced before being advertised.
-
 ## Review and release standard
 
 Review the actual learner journey and rendered artifacts. An automated count of templates, standards, or PDFs cannot establish instructional quality. A compiler cannot establish that a diagram communicates. A screenshot of the first page cannot establish that a book is well composed.
 
 For a working slice, reviewers must follow a new family through enrollment, a varied session, an error, a hint, a lesson, a return to practice, progress interpretation, and a printable activity. Repeat under slow/failing requests and on small phones, landscape, keyboard navigation, reduced motion, and enlarged text. Inspect every page of representative publications and all unique diagram/page archetypes. Look for clipping, hidden controls, unstable layout, ambiguous mathematics, excessive text, weak progression, repetitive tasks, and misleading claims.
 
-Instructional authors, mathematical reviewers, and visual reviewers have separate responsibilities. Findings require revision and fresh evidence. Publication evidence binds the reviewed content to its source revision and generated artifacts. Production readiness also requires real identity and payment sandbox acceptance, backups and restore, monitoring, privacy operations, accessibility, platform acceptance, and provider approvals for the channels advertised.
-
-The completion target is a cohesive, usable, attractive and trustworthy program across the advertised scope. Demonstration content, green infrastructure checks, and an approved marketplace listing each prove only their own part of that target.
+Instructional authors, mathematical reviewers, and visual reviewers have separate responsibilities. Findings require revision and fresh evidence. Publication evidence binds the reviewed content to its source revision and generated artifacts.

@@ -102,4 +102,4 @@ Three mechanical gates, all in `npm test`:
 - The acceptance criteria written against the bundled loop (the practice
   surface, the ladder, the contrast card, `M-17`'s artifact hash) are graded
   against packs now, and several are void. They are not quietly re-pointed —
-  see [STATUS.md](../STATUS.md).
+  see `STATUS.md` (since removed).

@@ -22,14 +22,14 @@ from the root manifest of the workspace being built and nowhere else. It does
 not error. It does not warn about the misplaced section. The build succeeds and
 quietly links the upstream crate.
 
-**No manifest in this repo has a `[workspace]` section.** Verify it yourself,
+**No app or plugin manifest has a `[workspace]` section** (`tools/universe`, a tool of its own, does). Verify it yourself,
 every time:
 
 ```bash
-rg -l '^\[workspace\]' --glob 'Cargo.toml' .    # must print NOTHING
+rg -l '^\[workspace\]' --glob 'Cargo.toml' .    # must print only tools/universe/Cargo.toml
 ```
 
-Because there is no workspace anywhere, **each app's `src-tauri/Cargo.toml` is
+Because there is no shared workspace, **each app's `src-tauri/Cargo.toml` is
 its own root**, and its `[patch.crates-io]` must stay in that file. Consequences
 you must hold in your head:
 
@@ -134,25 +134,17 @@ below.
 
 ## What CI actually runs (read before you assume the checklist below is the gate)
 
-The two **required** checks on `main` are `ci-gate` and `hygiene`. **None of them compiles Rust.** `ci-gate` has no native job at all —
-`.github/workflows/ci.yml` sets a `native` filter output, but nothing consumes it
-yet, so `native/`, `*/src-tauri/` and `corpan/plugins/` changes pass `ci-gate`
-without being built.
+The two **required** checks on `main` are `ci-gate` and `hygiene`. CI's `native` job (a `ci-gate` input) runs the rustfmt ratchet, the `[patch]`
+integrity check (`.github/scripts/patch_integrity.py`) and `cargo clippy` for Corpán's
+and Dynawalla's `src-tauri`, all on the Linux host; `aha-native` and `amp-native` cover
+those apps. A compile error fails it.
 
-The only workflow in the repo that compiles the native layer is
-**`.github/workflows/ios-native.yml`**:
+**`.github/workflows/ios-native.yml`** cross-builds, on macOS, every `corpan/plugins/*/`
+that has both an `ios/` directory and a `Cargo.toml` (`tauri-plugin-stt` is skipped: its
+Swift links a prebuilt xcframework that is not in the repo). That is what compiles the
+plugins' Swift. It is path-gated on the plugins and the workflow file.
 
-- Path-gated on `corpan/plugins/**/ios/**`, `corpan/plugins/**/src/**`,
-  `corpan/plugins/**/Cargo.toml`, `corpan/plugins/**/build.rs`, and the workflow
-  file itself. A change to `corpan/corpan-app/src-tauri/` or `native/` does not
-  trigger it.
-- Runs on `macos-14`. For every `corpan/plugins/*/` that has both an `ios/`
-  directory and a `Cargo.toml`, it runs `cargo build --target aarch64-apple-ios`
-  from that plugin directory — which is what makes swift-rs compile the plugin's
-  Swift package from its build script. `tauri-plugin-stt` is skipped (its Swift
-  links a prebuilt xcframework that is not in the repo).
-- Android is **not** built anywhere in CI. Neither is clippy, `cargo fmt`, or any
-  `cargo test`.
+Android code is not built on a pull request.
 
 **`ios-native` is advisory, not required.** It is not in the branch-protection
 required set, so a red run does not block the merge and the merge queue will not
@@ -163,7 +155,7 @@ gh pr checks <PR> --repo corpora-inc/encorpora        # ios-native appears here
 gh run view <run-id> --repo corpora-inc/encorpora --log-failed
 ```
 
-Everything else below is local-only. If you do not run it, nobody does.
+The cross-compile checks below are local-only. If you do not run them, nobody does.
 
 ---
 
@@ -213,7 +205,7 @@ rg --no-heading -o '^links = "[^"]+"' --glob 'Cargo.toml' . \
   | sed 's/.*links = //' | sort | uniq -d     # must print NOTHING
 ```
 
-12 crates declare `links` today, all distinct. Every Tauri plugin uses
+Every Tauri plugin uses
 `links = "<crate-name>"`.
 
 **5. Identifiers are not crate names.** A crate rename is cheap; a Tauri plugin
