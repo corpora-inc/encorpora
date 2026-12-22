@@ -179,7 +179,7 @@ Points open one thing sooner (`skus`, priced by the host).
   `faces.ts`, `suits.ts`, `birds.ts`,
   `backs.ts` the cards, `burr.ts`, `scenery.ts` the six tables, `flourish.ts`
   the five finales, `roll.ts` Burr's own, `finds-art.ts`, `guests-art.ts`,
-  `settle.ts`, `score.ts`, `sound.ts` (all synthesised; each home has
+  `settle.ts`, `homing.ts` the last cards going home, `score.ts`, `sound.ts` (all synthesised; each home has
   its own voice and each rank its note), `seam.ts` (tested against a fake
   `Arcade`).
 
