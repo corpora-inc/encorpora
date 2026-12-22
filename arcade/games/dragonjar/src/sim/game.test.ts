@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { CHAIN_TICKS, DROP_COOLDOWN, Game, type GameEvent, MAGIC_FULL, MATCH_MOST, OVERFLOW_TICKS, ROAR_TICKS, type TrickKind, TRICKS } from "./game.ts"
-import { DAILY_GOALS, dailyFor, TWISTS } from "./daily.ts"
+import { DAILY_GOALS, dailyFor, fair, TWISTS } from "./daily.ts"
 import { GOALS, goalsOf, goalText, met, metBits, PER_SET, SETS, setOf, starsIn } from "./goals.ts"
 import { jarById, JARS } from "./jars.ts"
 import { DRAGON, DRAGON_POINTS, EGG, KINDS, kindOf, radiusOf } from "./kinds.ts"
@@ -506,4 +506,13 @@ test("the Snow Globe warns, then shakes; the Honey Pot is slow", () => {
     return g.phys.bodies[0]?.y ?? 0
   }
   assert.ok(fall("honey") < fall("pantry") * 0.8)
+})
+
+test("a day never asks for a Wyrmling under a twist that puts it out of reach", () => {
+  assert.deepEqual(fair("plain", { kind: "make", tier: 8 }), { kind: "make", tier: 7 })
+  assert.deepEqual(fair("slippery", { kind: "make", tier: 8 }), { kind: "make", tier: 8 })
+  for (let i = 0; i < 400; i++) {
+    const { twist, goal } = dailyFor(new Date(2027, 0, 1 + i))
+    assert.deepEqual(fair(twist.id, goal), goal)
+  }
 })

@@ -33,6 +33,12 @@ export const DAILY_GOALS: readonly Goal[] = [
   { kind: "make", tier: 8 },
 ]
 
+/** Twists under which a clumsy child makes a Wyrmling less than half the time: they ask for a Batling instead. */
+const HARD: readonly TwistId[] = ["plain", "full", "floaty", "pairs", "rainbow"]
+
+/** The day's goal, never one the day's twist puts out of a young child's reach. */
+export const fair = (twist: TwistId, goal: Goal): Goal => (goal.kind === "make" && goal.tier === 8 && HARD.includes(twist) ? { kind: "make", tier: 7 } : goal)
+
 export type Daily = {
   /** The local date, yyyy-mm-dd. */
   readonly day: string
@@ -84,5 +90,6 @@ export function dailyFor(date: Date): Daily {
   const before = drawJar(dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)))
   // Another jar than the day before drew: the next one along.
   const id = JAR_IDS[jar === before.jar ? (jar + 1) % JAR_IDS.length : jar] as JarId
-  return { day, seed, jar: id, twist: twistOf(date), goal: DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal }
+  const twist = twistOf(date)
+  return { day, seed, jar: id, twist, goal: fair(twist.id, DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal) }
 }
