@@ -103,8 +103,9 @@ is 25%.
 | The Bandstand | 4 | 25% | 26% | 32% | 38% | 39% | 56% | 4.6 | 62% |
 | The Bell Tower | 4 | 22% | 23% | 29% | 35% | 36% | 49% | 4.8 | 63% |
 
-Thinking is worth 10 to 30 points in a hundred over pressing Enter at every place
-after the first, and 14 at the last. At the first place anyone wins.
+Thinking is worth 14 to 30 points in a hundred over pressing Enter at every place
+after the first, and 13 to 27 over laying anything. At the first place anyone
+wins.
 
 ## What is new, and when
 

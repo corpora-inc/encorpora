@@ -26,8 +26,8 @@ function open(load?: Promise<LoadResult>, options: FakeOptions = {}) {
   let now = 10_000
   Object.defineProperty(globalThis, "performance", { configurable: true, value: { now: () => now } })
   const fake = fakeArcade(options)
-  const frames = (seconds: number) => {
-    fake.frames(seconds)
+  const frames = (seconds: number, dt = 1 / 60) => {
+    fake.frames(seconds, dt)
     now += seconds * 1000
   }
   if (load) fake.arcade.saves.load = () => load
@@ -378,4 +378,24 @@ test("every page opens and closes, in both schemes, with a full save, and turnin
   frames(3)
   assert.ok(hook().table.touch().every((b) => b.w >= 44 && b.h >= 44))
   assert.ok(DECK.all.length === 36)
+})
+
+test("left to play itself for twenty minutes, at every kind of table: no error, no standstill", async () => {
+  const errors: unknown[] = []
+  const { error } = console
+  console.error = (...x: unknown[]) => errors.push(x)
+  try {
+    const data = { ...SAVE.empty(), played: Array(12).fill(3), won: Array(12).fill(3) }
+    const { settle, frames, of } = open(undefined, { settings: { pilot: true } })
+    await settle()
+    frames(600, 1 / 20)
+    const later = open(Promise.resolve({ ok: true, save: { data: data as unknown as Json, revision: 0 } }), { settings: { pilot: true } })
+    await later.settle()
+    later.frames(600, 1 / 20)
+    assert.ok(of("round.end").length >= 5, String(of("round.end").length))
+    assert.ok(later.of("round.end").length >= 5, String(later.of("round.end").length))
+    assert.deepEqual(errors, [])
+  } finally {
+    console.error = error
+  }
 })
