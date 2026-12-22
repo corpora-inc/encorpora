@@ -1,7 +1,7 @@
 // The decor: how the springs look. Roofs, lanterns, and Pip, the little
 // dragon who sits on the roof. Every piece is earned by play (dragons washed,
 // goals met, visitors greeted, dragons in the book, mountains reached); points
-// can buy one sooner through the host (`skus`, priced in game.json). Decor
+// can buy some of them sooner through the host (`skus`, priced in game.json). Decor
 // only changes the look: nothing bought makes the place earn more.
 
 import { cardsOf } from "./cards.ts"
@@ -20,16 +20,25 @@ export const ITEMS: readonly Item[] = [
   { shelf: "roof", id: "jade", name: "Jade", earn: { mountain: 1 }, sku: "roof-jade" },
   { shelf: "roof", id: "midnight", name: "Midnight", earn: { book: 12 }, sku: "roof-midnight" },
   { shelf: "roof", id: "gold", name: "Gold", earn: { mountain: 6 }, sku: "roof-gold" },
+  { shelf: "roof", id: "coral", name: "Coral", earn: { visitors: 30 }, sku: null },
+  { shelf: "roof", id: "frost", name: "Frost", earn: { mountain: 13 }, sku: null },
+  { shelf: "roof", id: "scale", name: "Sleeper", earn: { sleeper: 6 }, sku: null },
   { shelf: "lantern", id: "paper", name: "Paper", earn: null, sku: null },
   { shelf: "lantern", id: "firefly", name: "Fireflies", earn: { goals: 12 }, sku: "lantern-firefly" },
   { shelf: "lantern", id: "crystal", name: "Crystal", earn: { visitors: 10 }, sku: "lantern-crystal" },
   { shelf: "lantern", id: "star", name: "Stars", earn: { dragons: 1e6 }, sku: "lantern-star" },
   { shelf: "lantern", id: "rainbow", name: "Rainbow", earn: { book: 18 }, sku: "lantern-rainbow" },
+  { shelf: "lantern", id: "shell", name: "Shells", earn: { goals: 70 }, sku: null },
+  { shelf: "lantern", id: "petal", name: "Petals", earn: { cards: 16 }, sku: null },
+  { shelf: "lantern", id: "moon", name: "Moons", earn: { moon: 1 }, sku: null },
   { shelf: "pip", id: "teal", name: "Teal", earn: null, sku: null },
   { shelf: "pip", id: "rose", name: "Rose", earn: { goals: 3 }, sku: "pip-rose" },
   { shelf: "pip", id: "sun", name: "Sunny", earn: { dragons: 50e3 }, sku: "pip-sun" },
   { shelf: "pip", id: "galaxy", name: "Galaxy", earn: { mountain: 3 }, sku: "pip-galaxy" },
   { shelf: "pip", id: "gold", name: "Gold", earn: { dragons: 20e6 }, sku: "pip-gold" },
+  { shelf: "pip", id: "mint", name: "Mint", earn: { goals: 45 }, sku: null },
+  { shelf: "pip", id: "snow", name: "Snow", earn: { visitors: 100 }, sku: null },
+  { shelf: "pip", id: "sunset", name: "Sunset", earn: { cards: 28 }, sku: null },
 ]
 
 export const SHELVES: readonly Shelf[] = ["roof", "lantern", "pip"]

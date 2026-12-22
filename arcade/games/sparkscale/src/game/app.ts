@@ -1471,12 +1471,18 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     })
 
   let decorShelf: Shelf = "roof"
-  function showDecor(shelf: Shelf = decorShelf): void {
+  let decorAt = 0
+  function showDecor(shelf: Shelf = decorShelf, at = shelf === decorShelf ? decorAt : 0): void {
     decorShelf = shelf
+    // As many as fit the screen without scrolling; the pager is the grid's last cell.
+    const per = window.innerHeight < 420 ? 4 : window.innerHeight < 640 ? 5 : 7
+    const pages = Math.max(1, Math.ceil(ITEMS.filter((i) => i.shelf === shelf).length / per))
+    const on0 = Math.max(0, Math.min(pages - 1, at))
+    decorAt = on0
     const balance = arcade.wallet.balance
     const shelfTabs = (["roof", "lantern", "pip"] as const).map((sh) => h("button", { class: `tab${sh === shelf ? " on" : ""}`, on: () => showDecor(sh) }, h("span", { class: "tab-word", text: SHELF_NAMES[sh] })))
     const wearing = seam.wearing(shelf)
-    const items = seam.shop(shelf).map((entry) => {
+    const items = seam.shop(shelf).slice(on0 * per, (on0 + 1) * per).map((entry) => {
       const { item, have, price, action } = entry
       const on = item.id === wearing
       const status = on
@@ -1526,7 +1532,20 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           balance !== null ? h("div", { class: "wallet", label: "Points" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(balance) })) : null,
           h("div", { class: "tabs shelf-tabs" }, ...shelfTabs),
         ),
-        h("div", { class: "item-grid" }, ...items),
+        h(
+          "div",
+          { class: "item-grid" },
+          ...items,
+          pages > 1
+            ? h(
+                "div",
+                { class: "pager book-pager" },
+                h("button", { class: "page-btn prev", label: "Back a page", disabled: on0 === 0, on: () => showDecor(shelf, on0 - 1) }),
+                h("span", { class: "page-num", text: `${on0 + 1}/${pages}` }),
+                h("button", { class: "page-btn next", label: "Next page", disabled: on0 === pages - 1, on: () => showDecor(shelf, on0 + 1) }),
+              )
+            : null,
+        ),
       ),
     )
   }

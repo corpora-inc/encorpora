@@ -78,9 +78,9 @@ wings, a chimney, a pagoda top, bunting, gold roofs, a great gate.
   place as it is (splash, hire, open, reach a level, a crew size, greet a
   visitor, burst a geyser, earn so much). Each pays pearls. The ribbon then
   shows the nearest decor to earn, and then the move.
-- **Decor** (`skus`): four roofs, four lantern strings and four looks for Pip,
+- **Decor** (`skus`): seven roofs, seven lantern strings and seven looks for Pip,
   the small dragon on the roof. Every piece is earned by play (dragons washed,
-  kinds met, goals, moves, visitors). Points buy them sooner. Decor changes
+  kinds met, goals, moves, visitors). Points buy twelve of them sooner. Decor changes
   how the place looks and nothing else.
 
 There is no text tutorial. A glowing ring and hand point at the Soak Pool,

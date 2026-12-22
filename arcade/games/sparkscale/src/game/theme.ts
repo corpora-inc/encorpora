@@ -121,6 +121,9 @@ export const ROOFS: Readonly<Record<string, { tile: string; edge: string; trim: 
   jade: { tile: "#3fa88a", edge: "#22705c", trim: "#f4e6a8" },
   midnight: { tile: "#2c3570", edge: "#181e48", trim: "#ffe08a" },
   gold: { tile: "#f2c03a", edge: "#b48416", trim: "#fff6d0" },
+  coral: { tile: "#ff8f7a", edge: "#c85a50", trim: "#fff0d8" },
+  frost: { tile: "#a8dcf4", edge: "#5a94bc", trim: "#ffffff" },
+  scale: { tile: "#4fb890", edge: "#2a7a68", trim: "#f0ffd0" },
 }
 
 export const LANTERNS: Readonly<Record<string, { body: string; glow: string; kind: "paper" | "jar" | "crystal" | "star" | "rainbow" }>> = {
@@ -129,6 +132,9 @@ export const LANTERNS: Readonly<Record<string, { body: string; glow: string; kin
   crystal: { body: "#9ff0ff", glow: "#bff6ff", kind: "crystal" },
   star: { body: "#ffe36a", glow: "#fff0a0", kind: "star" },
   rainbow: { body: "#ff8ab0", glow: "#ffd0f0", kind: "rainbow" },
+  shell: { body: "#ffc8b0", glow: "#ffe0d0", kind: "crystal" },
+  petal: { body: "#ffa0c8", glow: "#ffd0e8", kind: "paper" },
+  moon: { body: "#dfe8ff", glow: "#c8d8ff", kind: "star" },
 }
 
 export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: string }>> = {
@@ -137,6 +143,9 @@ export const PIPS: Readonly<Record<string, { body: string; belly: string; wing: 
   sun: { body: "#ffc23a", belly: "#fff4c8", wing: "#e0901a" },
   galaxy: { body: "#4a3a9a", belly: "#b8a8ff", wing: "#2a1f6a" },
   gold: { body: "#f6d04a", belly: "#fffbe0", wing: "#d4a020" },
+  mint: { body: "#9ae8b8", belly: "#f4fff0", wing: "#5ab888" },
+  snow: { body: "#f0f8ff", belly: "#ffffff", wing: "#b8d4ec" },
+  sunset: { body: "#ff7a5a", belly: "#ffd890", wing: "#a84a9a" },
 }
 
 export const RAINBOW = ["#ff6b6b", "#ffb36b", "#ffe36b", "#7ee08a", "#6bc8ff", "#9a8cff"] as const

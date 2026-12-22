@@ -123,8 +123,8 @@ export function sparkleAt(species: Species): number {
  * kinds come to sparkle one by one from about the sixth visit to the
  * hundredth.
  */
-export const SPARKLE_BATHS = 8e4
-export const SPARKLE_STEP = 1.55
+export const SPARKLE_BATHS = 2.5e4
+export const SPARKLE_STEP = 1.75
 export const SPARKLE_POOL = 2500
 export const SPARKLE_GREETS = 15
 
