@@ -118,7 +118,7 @@ export const SCORE = defineScore({
     boat: { form: "tide meadow", shift: shift(8, 9), land: "beat", fade: 0.5 },
     hopper: { form: "spring spring ridge", shift: shift(9, 8), land: "beat", fade: 0.4 },
     loss: { form: "unfold", tempo: 2 / 3, next: "problem", land: "beat", fade: 0.5 },
-    wait: { form: "held meadow", tempo: 2 / 3, fade: 1.5 },
+    problem: { form: "held meadow", tempo: 2 / 3, fade: 1.5 },
     win: { form: "arrive", next: "results", land: "beat", fade: 0.5 },
     results: { form: "meadow lane", tempo: 4 / 5, fade: 1.2 },
     shelf: { form: "lane tide", tempo: 3 / 4, shift: shift(9, 8), fade: 1.2 },
