@@ -22,20 +22,26 @@ color.
   | Hoolow, owl | all of it | as deep as 420,000 positions go |
 
   The first four are made to be beaten: they miss things, as a person does. To
-  a child who keeps losing to one of the first three, it grows a little sleepier
-  (`ease`). Each speaks in its own words (over 200 lines in all, a line said
-  is not said again until the others have been) and its own voice.
+  a child who keeps losing to it, any animal grows sleepier (`eased`): the first
+  four a little after each of three losses, the deeper ones from the third loss
+  to the eighth, looking less far and beginning to miss things. One win, and it
+  is itself again. Each speaks in its own words (a dozen lines or more for every
+  moment that comes often, a line said not said again until the others have
+  been, and none that counts to four where it takes five) and its own voice.
 - **Blossoms**: three from each animal: win; win when it starts; win with no help
   (no hint, no undo, ladybirds off).
-- **Help**: undo and hints are free. Ladybirds, an option that is on at first,
-  sit on each place where a row would be finished next: green for yours, red
-  for theirs.
+- **Help**: undo and hints are free. A hint looks as deep as the owl does.
+  Ladybirds, an option that is on at first, sit on each place where a row would
+  be finished next: a green one on a blossom for yours, a red one in a ring for
+  theirs, the marks the fruit carry.
 - **Twists** (`src/core/twists.ts`), each opened by beating animals: *Pine
   cones* (some places are taken, new ones each game), *Pull one out* (your own
   fruit from the foot of a column), *Dewdrop* (one wild fruit each, which
   counts for both), *Five in a row* (nine columns by seven), and *Mixed basket*
   (the size and two or more of these, a surprise each time). A **ribbon** for
-  each animal beaten in each twist.
+  each animal beaten in each twist. A game of a twist says before the first drop
+  what it is and shows as many fruit as make a row, and one not yet won in has a
+  dot on it.
 - **Puzzles**: 120 in five baskets: win in one to four drops, or find the one
   drop that saves you. Each has exactly one right first move, proven by a full
   search of every reply. After those the game makes its own without end, and every
@@ -45,7 +51,7 @@ color.
   Short ones early in the week, the longest on Sunday.
 - **Harvest run**: one animal after another, stronger and stronger, every
   second game a twist, no undo and no hints, as far as it goes. A shared
-  trellis carries the run on.
+  trellis carries the run on. A game of the run left for another waits as it was.
 - **The cellar**: 24 jars of jam, each filled by a different way of winning (a
   slanting row, a row that touches the top, two rows with one fruit, a shared
   trellis). Filled ten times, a jar gets a gold lid.
@@ -58,23 +64,28 @@ color.
 ## What is new, and when
 
 A simulated child who plays as a ten-year-old might, with no points and no
-problems, five or six games a session (`src/career.test.ts`, the mean of five):
+problems, five or six games a session (`tools/sessions.ts`; the mean of five).
+It wins as often as the ladder below says and never gets better: only the
+animals ease, as they do in play. In a twist each animal is taken to be as
+strong as in the plain game. `npm run --silent career` prints one such child's
+hundred sessions by name.
 
 | Session | Animals beaten | Blossoms (27) | Jars (24) | Gold lids (24) | Ribbons (45) | Looks (17) | Puzzles | Best run |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 1 | 2 | 4.6 | 0 | 0 | 4 | 1 | 0 |
-| 5 | 4 | 8.6 | 15.4 | 0.8 | 2.8 | 8.8 | 4 | 3.6 |
-| 10 | 5.4 | 13.6 | 18.6 | 3.8 | 6.2 | 10.8 | 7.8 | 3.8 |
-| 20 | 7.6 | 20 | 21.4 | 7 | 11.8 | 12.4 | 15.2 | 4.4 |
-| 50 | 9 | 26.4 | 23.6 | 13 | 23.2 | 14.8 | 37 | 6 |
-| 100 | 9 | 27 | 24 | 20.6 | 42 | 17 | 76.2 | 7.4 |
+| 1 | 1 | 2.2 | 5.8 | 0 | 0 | 4.4 | 1 | 0 |
+| 5 | 4.2 | 9.2 | 15.4 | 1 | 2.6 | 8.6 | 4 | 3.2 |
+| 10 | 5.8 | 14.4 | 18.6 | 3 | 5.2 | 11.2 | 8 | 3.6 |
+| 20 | 8.8 | 23 | 22.6 | 7 | 10.6 | 12.4 | 16.2 | 4.4 |
+| 50 | 9 | 27 | 23.8 | 12.4 | 22.6 | 14.4 | 40 | 6 |
+| 100 | 9 | 27 | 24 | 18.2 | 36.6 | 16.4 | 77.2 | 6 |
 
 The first session brings the first jars and blossoms and the second animal; by
 the fifth, three twists and the harvest run are open; about the tenth, every
-twist but the mixed basket; about the twentieth, that too, and the fox. The
-owl, half the ribbons, half the gold lids and the last looks come after that,
-the last of them near the hundredth. Puzzles past 120, the day's puzzle, the
-mixed basket and the run do not end.
+twist but the mixed basket; about the twentieth, that too, and the owl. Half
+the ribbons, half the gold lids and the last looks come after that. A test holds
+that no child, careless, middle or careful, goes ten sessions with nothing new
+before the fiftieth. Puzzles past 120, the day's puzzle, the mixed basket and
+the run do not end.
 
 ## The strengths, measured
 
@@ -97,6 +108,23 @@ tests hold the ladder to its order.
 
 (200 games each; 40 where the owl plays. The rest are lost or shared. Every game
 is played from a seed, so the tool gives these same numbers each time.)
+
+After losing to the same animal many times in a row (80 games each; `--eased`
+measures only these), before that child's next win:
+
+| Animal | careless, 4 losses | 8 losses | middle, 4 | 8 | careful, 4 | 8 |
+|---|---|---|---|---|---|---|
+| Nodkin | 83% | 83% | 98% | 98% | 100% | 100% |
+| Pipwick | 63% | 63% | 96% | 96% | 99% | 99% |
+| Mumble | 45% | 45% | 96% | 96% | 96% | 96% |
+| Bristlenub | 28% | 28% | 85% | 85% | 98% | 98% |
+| Thumpkin | 13% | 38% | 73% | 91% | 86% | 94% |
+| Hazelnip | 4% | 45% | 34% | 94% | 64% | 94% |
+| Brockle | 0% | 30% | 33% | 90% | 45% | 93% |
+| Russetail | 4% | 31% | 26% | 88% | 33% | 96% |
+| Hoolow | 4% | 40% | 30% | 89% | 31% | 95% |
+
+The harvest run does not ease.
 
 ## How it thinks
 
@@ -143,6 +171,19 @@ moment after an answer happens in the card's own place.
 - **Reports**: `game`, `run`, `puzzle`, `daily`, `offer`.
 - **Stress**: fruit pouring in, rows flowering, and the owl thinking all the while.
 
+## What a score is told
+
+`Sound.setState` is called where play changes, and `Sound.onCue` hears each
+action by name with a weight or height from 0 to 1.
+
+- States: `title`, `shelf` (every menu), `calm`, `rising` (the child has a place
+  to win), `danger` (the animal has one), `won`, `lost`, `shared`, `asking` (a
+  problem is open), `end`.
+- Actions: `land` and `their-land` (how high it rests), `place` and
+  `their-place` (each fruit of a finished row, how high), `drop`, `aim`, `pull`,
+  `dew`, `undo`, `hint`, `no`, `tumble`, `win`, `lose`, `shared`, `gift`, `soft`,
+  `jar`, `click`.
+
 ## Keys
 
 Arrows aim, Enter, Space or Down drops, 1 to 9 drops in that column. Down again
@@ -157,12 +198,12 @@ Z undo, Escape the menu.
   `seam.ts` (the kit), `play.ts` (the trellis in play), `app.ts` (the screens),
   `critters.ts`, `fruit.ts`, `trellis.ts`, `scenery.ts`, `icons.ts` (all drawn
   in code), `sound.ts` (all synthesised), `words.ts`, `layout.ts`, `fx.ts`.
-- `tools/`: `ladder.ts`, `puzzles.ts` (makes the pack), `layout.ts`.
+- `tools/`: `ladder.ts`, `sessions.ts` and `career.ts` (the simulated career), `puzzles.ts` (makes the pack), `layout.ts`.
 
 ## Checks
 
-    npm test          rules, search, puzzles, jars, save, seam, match, words, layout, a career of 100 sessions
-    npm run accept    the arcade check's 12 rules, then tools/layout.ts
+    npm test          rules, search, puzzles, jars, save, seam, match, words, layout, a career of 100 sessions, easing, sound
+    npm run accept    the arcade check's rules, then tools/layout.ts
 
 `tools/layout.ts` walks every screen at eight frame sizes from 568x276 to
 1440x900, each with that device's safe-area insets, and checks that each control

@@ -1499,7 +1499,32 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   const stormRng = new Rng(3)
   let stormMind: Thinker | null = null
 
+  // The game playing itself, for the checks (`settings.pilot`): a middling child, at a child's pace.
+  let pilotWait = 2
+  const tickPilot = (dt: number) => {
+    pilotWait -= dt
+    if (pilotWait > 0) return
+    if (screen === "home") {
+      pilotWait = 1.2
+      playNext()
+    } else if (screen === "play" && match?.mine && toCard < 0) {
+      pilotWait = 0.7 + chatter.next() * 0.6
+      onDrop(new Thinker(match.pos, CHILDREN.middle, match.start.seed).finish())
+    } else if (screen === "result" && !arriving) {
+      pilotWait = 1.2
+      if (!cardSeen) {
+        cardSeen = true
+        pilotWait = 2.6
+        return
+      }
+      cardSeen = false
+      screenEl.querySelector<HTMLButtonElement>("button.primary")?.click()
+    }
+  }
+  let cardSeen = false
+
   arcade.loop((dt) => {
+    if (arcade.settings.pilot && !stress) tickPilot(dt)
     const now = performance.now()
     if (toastLeft > 0) {
       toastLeft -= dt
