@@ -209,7 +209,7 @@ export async function registerVisitRoutes(
           responseCapabilities: input.responseCapabilities,
           figureCapabilities: input.figureCapabilities,
         },
-        { practicePolicy: visitPolicy(options.practicePolicy) },
+        { practicePolicy: visitPolicy(visit.start, options.practicePolicy) },
       ).catch(visitEnded);
       const served = tx.served[0];
       if (!served) throw new ApiError(500, "No problem was served");
@@ -537,7 +537,7 @@ async function visitResult(
         responseCapabilities: ask.responseCapabilities,
         figureCapabilities: ask.figureCapabilities,
       },
-      { practicePolicy: visitPolicy(options.practicePolicy) },
+      { practicePolicy: visitPolicy(start, options.practicePolicy) },
     ).catch((error: unknown) => {
       console.warn("A visit's next problem wasn't planned", error);
     });

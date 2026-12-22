@@ -4,7 +4,7 @@
    level is below, in and above it. Runs the real planner and estimator from
    the visit's own start (tests/placement-pace.fixture.ts).
 
-     npx tsx scripts/simulate-visit-start.ts [seeds=200] [levelOffset,uncertaintyWeight ...]
+     npx tsx scripts/simulate-visit-start.ts [seeds=200] [levelOffset,uncertaintyWeight ...] [--starts 3-5,6-8]
 
    Synthetic regression scenarios, not evidence about real visitors. */
 import {
@@ -44,10 +44,14 @@ const candidate = (values: string) => {
     warmup: { ...parameters.warmup, levelOffset, uncertaintyWeight },
   });
 };
-const policies = [
+/** `--starts 3-5,6-8`: only these. */
+const at = process.argv.indexOf("--starts");
+const only = at < 0 ? null : process.argv[at + 1]!.split(",");
+const candidates = process.argv.slice(3, at < 0 ? undefined : at);
+const policiesOf = (start: VisitStart) => [
   ["before", DEFAULT_PRACTICE_POLICY] as const,
-  ["after", visitPolicy()] as const,
-  ...process.argv.slice(3).map((v) => [v, candidate(v)] as const),
+  ["after", visitPolicy(start)] as const,
+  ...candidates.map((v) => [v, candidate(v)] as const),
 ];
 const mean = (values: number[]) =>
   values.reduce((a, b) => a + b, 0) / Math.max(1, values.length);
@@ -62,6 +66,7 @@ for (const [start, [lo, hi]] of Object.entries(bands) as [
   VisitStart,
   [number, number],
 ][]) {
+  if (only && !only.includes(start)) continue;
   const within = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
   const groups: [string, number[]][] = [
     ["below", [lo - 2, lo - 1].filter((level) => level >= -1)],
@@ -70,7 +75,9 @@ for (const [start, [lo, hi]] of Object.entries(bands) as [
   ];
   const prior = visitPrior(start);
   for (const [group, levels] of groups)
-    for (const [label, practicePolicy] of levels.length ? policies : []) {
+    for (const [label, practicePolicy] of levels.length
+      ? policiesOf(start)
+      : []) {
       const runs: PaceRun[] = levels.flatMap((level) =>
         Array.from({ length: Math.ceil(seeds / levels.length) }, (_, i) =>
           simulatePace(
