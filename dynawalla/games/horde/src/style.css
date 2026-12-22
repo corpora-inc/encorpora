@@ -768,24 +768,7 @@
 
 /* The title: the whole screen dives. */
 .hz-tapstart { cursor: pointer; }
-.hz-best {
-  margin-top: 14px;
-  font-size: clamp(12px, 3vw, 15px);
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  color: #ffe08a;
-  text-shadow: 0 0 16px rgba(255, 200, 80, 0.5);
-  text-align: center;
-}
-.hz-loadout { margin-top: 16px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.hz-loadout[hidden], .hz-best[hidden], .hz-news[hidden], .hz-cache[hidden] { display: none; }
-.hz-loadout-label {
-  font-size: clamp(9px, 2.2vw, 11px);
-  letter-spacing: 0.24em;
-  font-weight: 800;
-  color: #86b6d6;
-}
-.hz-loadout-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(520px, 92vw); }
+.hz-news[hidden], .hz-wish[hidden], .hz-cache[hidden] { display: none; }
 .hz-chipbtn {
   min-height: 44px;
   min-width: 72px;
@@ -1088,11 +1071,9 @@
 }
 .hz-root[data-hz-scheme="light"] .hz-big { color: #0b3550; text-shadow: 0 0 30px rgba(255, 255, 255, 0.9); }
 .hz-root[data-hz-scheme="light"] .hz-tagline,
-.hz-root[data-hz-scheme="light"] .hz-hint,
-.hz-root[data-hz-scheme="light"] .hz-loadout-label { color: #2c5470; }
+.hz-root[data-hz-scheme="light"] .hz-hint { color: #2c5470; }
 .hz-root[data-hz-scheme="light"] .hz-hint b { color: #0b3550; }
 .hz-root[data-hz-scheme="light"] .hz-title { color: #075d78; text-shadow: none; }
-.hz-root[data-hz-scheme="light"] .hz-best,
 .hz-root[data-hz-scheme="light"] .hz-newsline { color: #8a5a00; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat b { color: #0b3550; text-shadow: none; }
 .hz-root[data-hz-scheme="light"] .hz-stat span { color: #3d6684; }
@@ -1116,16 +1097,221 @@
 .hz-root[data-hz-scheme="light"] .hz-moment-kicker { color: #7a4f00; }
 .hz-root[data-hz-scheme="light"] .hz-moment-time { color: #00513a; background: rgba(220, 255, 242, 0.85); border-color: #12a878; text-shadow: none; }
 
-/* The arcade's smallest phone is 320 wide, and its frame is inset: the title
-   word sizes to the frame's width, with the trailing letter-space paid for on
-   the left so it sits centred. Longer titles wrap between words. */
+/* The arcade's words size to the frame's width and its height, so a phone on
+   its side holds the whole end card. */
 .hz-root[data-hz-host="arcade"] .hz-big {
-  font-size: clamp(30px, 11.6vw, 118px);
+  font-size: clamp(24px, min(11.6vw, 17vh), 118px);
   padding-left: 0.14em;
   max-width: 100%;
   box-sizing: border-box;
   overflow-wrap: break-word;
 }
+.hz-root[data-hz-host="arcade"] .hz-modal:not(.hz-tapstart) > .hz-big { font-size: clamp(22px, min(8.6vw, 12vh), 76px); letter-spacing: 0.08em; }
+.hz-root[data-hz-host="arcade"] .hz-stats { margin-top: clamp(6px, 2.6vh, 24px); }
+.hz-root[data-hz-host="arcade"] .hz-stat b { font-size: clamp(20px, min(7vw, 9vh), 46px); }
+.hz-root[data-hz-host="arcade"] .hz-stat span { font-size: clamp(9px, 2vw, 12px); }
+.hz-root[data-hz-host="arcade"] .hz-btn {
+  margin-top: clamp(8px, 2.6vh, 24px);
+  min-height: 48px;
+  padding: clamp(8px, 2vh, 18px) clamp(26px, 6vw, 56px);
+  border-radius: 999px;
+}
+.hz-root[data-hz-host="arcade"] .hz-overbtns { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 0 14px; }
+
+/* ---- the title: the sea itself, alive, with the name over it ---- */
+.hz-root.hz-attitle .hz-hud { display: none; }
+.hz-modal.hz-tapstart {
+  background: linear-gradient(rgba(2, 8, 20, 0.5), rgba(2, 8, 20, 0) 34%, rgba(2, 8, 20, 0) 56%, rgba(2, 8, 20, 0.62));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  justify-content: space-between;
+}
+.hz-tapstart > .hz-big { margin-top: clamp(4px, 7vh, 76px); color: #fff; text-shadow: 0 3px 0 rgba(2, 20, 40, 0.65), 0 0 34px rgba(90, 220, 255, 0.7); }
+.hz-titlesea { flex: 1 1 auto; min-height: 60px; }
+.hz-goto {
+  margin-top: 8px;
+  font-size: clamp(12px, 3.2vw, 16px);
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  color: #ffe9a8;
+  text-shadow: 0 1px 6px rgba(0, 10, 24, 0.9);
+}
+.hz-tapstart .hz-hint { margin-top: 4px; font-size: clamp(11px, 2.6vw, 13px); color: #cfe6f4; text-shadow: 0 1px 6px rgba(0, 10, 24, 0.9); }
+.hz-shelf { display: flex; gap: clamp(8px, 3vw, 18px); margin: clamp(6px, 2vh, 20px) 0 clamp(2px, 1vh, 10px); }
+.hz-tab {
+  position: relative;
+  min-width: 84px;
+  min-height: 60px;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 2px solid rgba(200, 240, 255, 0.4);
+  border-radius: 16px;
+  background: rgba(4, 20, 42, 0.72);
+  color: #dff4ff;
+  font: 900 11px/1.2 inherit;
+  font-family: inherit;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.hz-tabart { display: grid; place-items: center; width: 32px; height: 32px; }
+.hz-tabart .hz-art, .hz-tabart .hz-portrait { width: 32px; height: 32px; }
+.hz-tab.hz-fresh::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffd166;
+  border: 2px solid #04142a;
+}
+.hz-art { display: block; width: 100%; height: 100%; }
+.hz-portrait { display: block; width: 100%; height: auto; }
+
+/* ---- the pages behind the title ---- */
+.hz-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: none;
+  flex-direction: column;
+  padding: max(10px, var(--dw-safe-top, 0px)) max(12px, var(--dw-safe-right, 0px)) 0 max(12px, var(--dw-safe-left, 0px));
+  background: linear-gradient(#06264a, #031024);
+  color: #eaf7ff;
+  cursor: default;
+}
+.hz-sheet.hz-open { display: flex; }
+.hz-sheethead { display: flex; align-items: center; justify-content: space-between; min-height: 52px; }
+.hz-sheettitle { font-size: clamp(18px, 5vw, 26px); font-weight: 900; letter-spacing: 0.14em; }
+.hz-close { width: 48px; height: 48px; padding: 13px; border: 0; border-radius: 50%; background: rgba(160, 220, 255, 0.16); color: #fff; cursor: pointer; }
+.hz-sheetbody { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; padding: 6px 2px max(16px, var(--dw-safe-bottom, 0px)); }
+.hz-sheetline { margin: 18px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: 0.16em; color: #9fd0ea; }
+.hz-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 10px; max-width: 1000px; margin: 0 auto; }
+.hz-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  padding: 10px 8px 12px;
+  border: 3px solid rgba(160, 220, 255, 0.18);
+  border-radius: 18px;
+  background: rgba(20, 70, 120, 0.42);
+  color: inherit;
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+}
+.hz-tile .hz-portrait { width: clamp(62px, 15vw, 92px); }
+.hz-tile b { font-size: 13px; font-weight: 900; letter-spacing: 0.06em; }
+.hz-tile span { font-size: 12px; line-height: 1.3; color: #bfe0f2; }
+.hz-page { cursor: default; }
+.hz-tile.hz-chosen, .hz-chipbtn.hz-chosen, .hz-dot.hz-chosen { border-color: #ffd166; }
+.hz-locked { opacity: 0.8; cursor: default; }
+.hz-unmet { filter: brightness(0) opacity(0.45); }
+.hz-lamps { display: flex; gap: 5px; margin-top: auto; padding-top: 5px; }
+.hz-lamps i { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255, 220, 130, 0.5); }
+.hz-lamps i.hz-lit { background: #ffd166; border-color: #ffe9a8; box-shadow: 0 0 8px #ffb03a; }
+.hz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.hz-sheet .hz-chipbtn { display: inline-flex; align-items: center; gap: 8px; min-width: 48px; justify-content: center; border-width: 3px; border-radius: 14px; }
+.hz-sheet .hz-chipbtn .hz-art { width: 24px; height: 24px; }
+.hz-dot { width: 48px; height: 48px; border-radius: 50%; border: 4px solid rgba(160, 220, 255, 0.24); background: rgba(20, 70, 120, 0.42); color: #bfe0f2; font: 900 16px/1 inherit; font-family: inherit; cursor: pointer; }
+.hz-chipbtn:disabled, .hz-dot:disabled { opacity: 0.6; cursor: default; }
+.hz-tab:focus, .hz-tile:focus, .hz-dot:focus, .hz-close:focus { outline: none; }
+.hz-tab:focus-visible, .hz-tile:focus-visible, .hz-dot:focus-visible, .hz-close:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ---- in the water ---- */
+.hz-where {
+  position: absolute;
+  left: 12px;
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 3px);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #cfe8f6;
+  max-width: 28vw;
+}
+.hz-wish {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 34px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 14px 7px;
+  border-radius: 14px;
+  background: rgba(3, 18, 38, 0.6);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #ffe9a8;
+  white-space: nowrap;
+}
+.hz-wish i { display: block; width: 100%; min-width: 96px; height: 6px; border-radius: 3px; background: rgba(255, 220, 130, 0.22); overflow: hidden; }
+.hz-wish i b { display: block; height: 100%; width: 0; border-radius: 3px; background: #ffd166; transition: width 160ms linear; }
+.hz-wish.hz-done { background: #ffd166; color: #2a1c04; }
+.hz-wish.hz-done i { display: none; }
+.hz-root[data-hz-host="arcade"] .hz-cache { top: calc(var(--dw-safe-top, 0px) + var(--hz-chrome-top) + 84px); }
+.hz-root[data-hz-host="arcade"] .hz-banner { font-size: clamp(24px, min(8vw, 12vh), 62px); padding: 0 12px; text-shadow: 0 2px 0 rgba(2, 16, 32, 0.8), 0 0 26px currentColor; }
+.hz-root[data-hz-host="arcade"] .hz-sub { top: calc(26% + clamp(58px, 17vh, 132px)); padding: 0 12px; color: #fff; text-shadow: 0 1px 5px rgba(2, 16, 32, 0.95); letter-spacing: 0.1em; }
+.hz-root[data-hz-host="arcade"] .hz-life { border-radius: 999px; border: 2px solid rgba(255, 255, 255, 0.75); background: rgba(40, 6, 20, 0.7); }
+.hz-root[data-hz-host="arcade"] .hz-xpbar { height: 9px; background: rgba(3, 18, 38, 0.55); }
+.hz-root[data-hz-host="arcade"] .hz-weps { color: #dff4ff; text-shadow: 0 1px 4px rgba(2, 16, 32, 0.9); }
+
+/* ---- the picture cards ---- */
+.hz-pic {
+  flex-direction: row;
+  align-items: center;
+  gap: clamp(10px, 3vw, 18px);
+  padding: clamp(7px, 1.4vh, 14px) clamp(8px, 1.6vw, 16px);
+  border: 3px solid color-mix(in srgb, var(--hue) 45%, transparent);
+  border-radius: 20px;
+}
+.hz-pic::before { display: none; }
+.hz-pic-art {
+  position: relative;
+  flex: none;
+  width: clamp(46px, 10vh, 88px);
+  height: clamp(46px, 10vh, 88px);
+  padding: clamp(7px, 1.5vh, 13px);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #12406e, #04142c);
+  border: 3px solid var(--hue);
+  color: var(--hue);
+}
+.hz-badge { position: absolute; right: -7px; bottom: -5px; display: block; width: 44%; height: 44%; padding: 4px; border-radius: 50%; background: var(--hue); color: #04142c; }
+.hz-badge svg { display: block; width: 100%; height: 100%; }
+.hz-pic-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: clamp(2px, 0.6vh, 6px); align-items: flex-start; }
+.hz-pic .hz-card-title { padding: 0; font-size: clamp(14px, 4.4vw, 21px); letter-spacing: 0.06em; white-space: normal; }
+.hz-pic .hz-card-tag { padding: 0; font-size: clamp(12px, 3.4vw, 16px); letter-spacing: 0.03em; }
+.hz-pic-line { font-size: clamp(11px, 3vw, 14px); font-weight: 700; color: #a9cbe2; }
+.hz-pips { display: flex; gap: 5px; }
+.hz-pips i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--hue); opacity: 0.55; }
+.hz-pips i.hz-lit { background: var(--hue); opacity: 1; }
+.hz-pips i.hz-next { background: #fff; border-color: #fff; opacity: 1; }
+.hz-pic .hz-seal-note { font-size: clamp(11px, 3vw, 14px); letter-spacing: 0.04em; text-align: left; }
+.hz-pic .hz-seal-action { padding: 3px 14px; border-radius: 999px; background: #ffd166; color: #2a1c04; font-size: 13px; font-weight: 900; letter-spacing: 0.1em; }
+@media (min-aspect-ratio: 4/5) {
+  .hz-pic { flex-direction: column; text-align: center; }
+  .hz-pic-text { align-items: center; }
+  .hz-pic-art { width: clamp(50px, 19vh, 124px); height: clamp(50px, 19vh, 124px); }
+  .hz-pic .hz-card-title { font-size: clamp(12px, 1.9vw, 22px); }
+  .hz-pic .hz-card-tag { font-size: clamp(11px, 1.5vw, 16px); }
+  .hz-pic .hz-pic-line, .hz-pic .hz-seal-note { font-size: clamp(11px, 1.3vw, 14px); text-align: center; }
+}
+
+/* ---- what the dive brought ---- */
+.hz-newsline { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hz-newsline .hz-portrait { width: clamp(30px, 6.5vh, 54px); }
+.hz-newsmore { font-size: 11px; font-weight: 800; letter-spacing: 0.1em; color: #bfe0f2; }
+.hz-root[data-hz-host="arcade"] .hz-news { margin-top: clamp(4px, 1.8vh, 18px); gap: clamp(1px, 0.6vh, 6px); }
 
 /* In the arcade nothing may scroll the game: `hidden` still lets focus or a
    script scroll the root; `clip` cannot be scrolled at all. */

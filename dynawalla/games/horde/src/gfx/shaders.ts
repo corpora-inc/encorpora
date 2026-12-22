@@ -46,11 +46,255 @@ float hexDist(vec2 p) {
   return max(p.x * 0.8660254 + p.y * 0.5, p.y);
 }
 
+
+/* ---- the arcade's creatures: ids 10 and up ----------------------------------
+ * Each is laid down back to front with ink(): a dark edge, then the colour. Art
+ * faces +x. t moves it: a breath, a tail, an arm. */
+float ell(vec2 p, vec2 c, vec2 r) { vec2 q = (p - c) / r; return (length(q) - 1.0) * min(r.x, r.y); }
+float cap(vec2 p, vec2 a, vec2 b, float r) {
+  vec2 pa = p - a, ba = b - a;
+  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0)) - r;
+}
+float tri(vec2 p, vec2 a, vec2 b, vec2 c) {
+  vec2 e0 = b - a, e1 = c - b, e2 = a - c;
+  float s = sign(e0.x * e2.y - e0.y * e2.x);
+  vec2 v0 = p - a, v1 = p - b, v2 = p - c;
+  float d0 = s * (v0.x * e0.y - v0.y * e0.x) / length(e0);
+  float d1 = s * (v1.x * e1.y - v1.y * e1.x) / length(e1);
+  float d2 = s * (v2.x * e2.y - v2.y * e2.x) / length(e2);
+  return max(d0, max(d1, d2));
+}
+float g_aa;
+void lay(inout vec4 o, vec3 c, float d) {
+  float m = smoothstep(g_aa, -g_aa, d);
+  o = mix(o, vec4(c, 1.0), m);
+}
+void ink(inout vec4 o, vec3 c, float d) { lay(o, c * 0.22 + vec3(0.0, 0.01, 0.04), d - 0.055); lay(o, c, d); }
+void eye(inout vec4 o, vec2 p, vec2 c, float r) {
+  lay(o, vec3(0.98, 1.0, 1.0), length(p - c) - r);
+  lay(o, vec3(0.03, 0.04, 0.10), length(p - c - vec2(r * 0.22, -r * 0.05)) - r * 0.62);
+  lay(o, vec3(1.0), length(p - c - vec2(r * 0.02, r * 0.30)) - r * 0.22);
+}
+void smile(inout vec4 o, vec2 p, vec2 c, float w) {
+  vec2 q = p - c;
+  float d = max(abs(length(q - vec2(0.0, w * 0.5)) - w) - 0.028, q.y + w * 0.18);
+  lay(o, vec3(0.05, 0.04, 0.10), d);
+}
+
+vec4 beast(int id, vec2 p, float t, vec3 c) {
+  vec4 o = vec4(0.0);
+  vec3 pale = mix(c, vec3(1.0), 0.45);
+  vec3 deep = c * 0.62;
+  if (id == 10) {                                  // jelly
+    for (int i = 0; i < 4; i++) {
+      float x = -0.42 + 0.28 * float(i) + sin(p.y * 6.0 + t + float(i)) * 0.07;
+      ink(o, deep, max(abs(p.x - x) - 0.055, max(p.y - 0.1, -p.y - 0.62 - 0.14 * sin(t * 0.7 + float(i)))));
+    }
+    float b = 0.04 * sin(t);
+    float bell = max(ell(p, vec2(0.0, 0.12), vec2(0.72 + b, 0.70 - b)), -(p.y + 0.10 + 0.05 * sin(p.x * 17.0)));
+    ink(o, c, bell);
+    lay(o, pale, ell(p, vec2(-0.22, 0.56), vec2(0.20, 0.09)));
+    eye(o, p, vec2(-0.22, 0.24), 0.135); eye(o, p, vec2(0.24, 0.24), 0.135);
+    smile(o, p, vec2(0.01, 0.10), 0.12);
+  } else if (id == 11) {                           // dart fish
+    float w = 0.16 * sin(t * 2.2);
+    ink(o, deep, tri(p, vec2(-0.40, 0.0), vec2(-0.90, 0.36 + w), vec2(-0.90, -0.36 + w)));
+    ink(o, deep, tri(p, vec2(-0.18, 0.18), vec2(-0.30, 0.56), vec2(0.24, 0.22)));
+    ink(o, c, ell(p, vec2(0.10, 0.0), vec2(0.66, 0.32)));
+    lay(o, pale, max(ell(p, vec2(0.10, 0.0), vec2(0.62, 0.28)), abs(p.x + 0.12 + p.y * 0.2) - 0.06));
+    lay(o, deep, tri(p, vec2(0.02, -0.04), vec2(-0.26, -0.22 + w), vec2(-0.20, 0.06)));
+    eye(o, p, vec2(0.44, 0.07), 0.14);
+  } else if (id == 12) {                           // puffer
+    float a = atan(p.y, p.x);
+    float s = abs(fract(a * 2.228) - 0.5) * 2.0;
+    float b = 0.03 * sin(t * 0.8);
+    float w = 0.10 * sin(t * 1.7);
+    ink(o, deep, tri(p, vec2(-0.55, 0.0), vec2(-0.95, 0.26 + w), vec2(-0.95, -0.26 + w)));
+    ink(o, deep, length(p) - (0.66 + b + 0.16 * s * s));
+    ink(o, c, length(p) - (0.63 + b));
+    lay(o, vec3(1.0, 0.97, 0.88), max(length(p) - (0.60 + b), p.y + 0.16));
+    eye(o, p, vec2(0.10, 0.18), 0.17); eye(o, p, vec2(0.46, 0.16), 0.14);
+    lay(o, vec3(0.25, 0.05, 0.10), length(p - vec2(0.36, -0.12)) - 0.07);
+    ink(o, pale, ell(p, vec2(-0.28, -0.10 + w * 0.4), vec2(0.17, 0.10)));
+  } else if (id == 13) {                           // squid
+    for (int i = 0; i < 4; i++) {
+      float x = -0.27 + 0.18 * float(i) + sin(p.y * 7.0 + t * 1.3 + float(i)) * 0.06;
+      ink(o, deep, max(abs(p.x - x) - 0.05, max(p.y + 0.1, -p.y - 0.86)));
+    }
+    ink(o, deep, tri(p, vec2(0.0, 0.98), vec2(-0.52, 0.52), vec2(0.52, 0.52)));
+    ink(o, c, ell(p, vec2(0.0, 0.20), vec2(0.38, 0.66)));
+    lay(o, pale, ell(p, vec2(-0.12, 0.56), vec2(0.07, 0.17)));
+    eye(o, p, vec2(-0.17, 0.0), 0.15); eye(o, p, vec2(0.19, 0.0), 0.15);
+    smile(o, p, vec2(0.01, -0.16), 0.09);
+  } else if (id == 14) {                           // star
+    float a = atan(p.x, p.y) + 0.12 * sin(t * 0.9);
+    float k = cos(a * 5.0);
+    ink(o, c, (length(p) - (0.56 + 0.26 * k)) * 0.75);
+    lay(o, pale, (length(p) - (0.40 + 0.22 * k)) * 0.75);
+    lay(o, c, length(p - vec2(0.0, 0.02)) - 0.36);
+    eye(o, p, vec2(-0.15, 0.08), 0.13); eye(o, p, vec2(0.17, 0.08), 0.13);
+    smile(o, p, vec2(0.01, -0.08), 0.10);
+  } else if (id == 15) {                           // swordfish
+    float w = 0.13 * sin(t * 1.8);
+    ink(o, pale, cap(p, vec2(0.40, 0.02), vec2(0.96, 0.05), 0.02));
+    ink(o, deep, tri(p, vec2(-0.48, 0.0), vec2(-0.96, 0.48 + w), vec2(-0.80, 0.0 + w)));
+    ink(o, deep, tri(p, vec2(-0.48, 0.0), vec2(-0.96, -0.48 + w), vec2(-0.80, 0.0 + w)));
+    ink(o, deep, tri(p, vec2(-0.20, 0.10), vec2(-0.22, 0.62), vec2(0.22, 0.14)));
+    ink(o, c, ell(p, vec2(-0.02, 0.0), vec2(0.60, 0.25)));
+    lay(o, vec3(1.0, 0.95, 0.86), max(ell(p, vec2(-0.02, 0.0), vec2(0.57, 0.22)), p.y + 0.05));
+    eye(o, p, vec2(0.32, 0.07), 0.11);
+    lay(o, deep * 0.5, cap(p, vec2(0.22, 0.22), vec2(0.42, 0.17), 0.025));
+  } else if (id == 16) {                           // nautilus
+    for (int i = 0; i < 4; i++) ink(o, pale, cap(p, vec2(0.36, -0.22 - 0.07 * float(i)), vec2(0.82, -0.12 - 0.17 * float(i) + 0.07 * sin(t * 1.5 + float(i))), 0.045));
+    ink(o, vec3(1.0, 0.95, 0.86), length(p - vec2(-0.08, 0.06)) - 0.66);
+    float r = length(p - vec2(-0.16, 0.08));
+    float a = atan(p.y - 0.08, p.x + 0.16);
+    lay(o, c, max(length(p - vec2(-0.08, 0.06)) - 0.63, sin(a * 1.0 + r * 13.0) * 0.12 - 0.02));
+    ink(o, pale, ell(p, vec2(0.42, -0.16), vec2(0.26, 0.28)));
+    eye(o, p, vec2(0.46, -0.06), 0.15);
+  } else if (id == 17) {                           // crab
+    float n = 0.07 * sin(t * 1.6);
+    for (int i = 0; i < 3; i++) {
+      float y = -0.12 - 0.17 * float(i), l = 0.05 * sin(t * 2.4 + float(i) * 2.0);
+      vec2 q = vec2(abs(p.x), p.y);
+      ink(o, deep, cap(q, vec2(0.40, y), vec2(0.80 - 0.10 * float(i), y - 0.20 + l), 0.05));
+    }
+    vec2 q = vec2(abs(p.x), p.y);
+    ink(o, deep, cap(q, vec2(0.44, 0.04), vec2(0.72, 0.34 + n), 0.07));
+    float claw = max(length(q - vec2(0.72, 0.52 + n)) - 0.23, -tri(q, vec2(0.70, 0.52 + n), vec2(0.58, 0.88 + n), vec2(0.84, 0.88 + n)));
+    ink(o, c, claw);
+    ink(o, deep, cap(q, vec2(0.18, 0.20), vec2(0.20, 0.50), 0.045));
+    ink(o, c, ell(p, vec2(0.0, -0.10), vec2(0.56, 0.38)));
+    lay(o, pale, ell(p, vec2(-0.2, 0.10), vec2(0.15, 0.06)));
+    eye(o, p, vec2(-0.20, 0.54), 0.14); eye(o, p, vec2(0.20, 0.54), 0.14);
+    smile(o, p, vec2(0.0, -0.12), 0.15);
+  } else if (id == 18) {                           // eel
+    float y = 0.20 * sin(p.x * 5.0 - t * 1.6) * smoothstep(0.75, 0.1, p.x);
+    float w = 0.17 * smoothstep(-1.0, -0.2, p.x);
+    ink(o, deep, max(abs(p.y - y - 0.07) - w - 0.05, abs(p.x + 0.12) - 0.76) * 0.8);
+    ink(o, c, max(abs(p.y - y) - w, abs(p.x + 0.12) - 0.82) * 0.8);
+    lay(o, pale, max(abs(p.y - y + w * 0.5) - 0.035, abs(p.x + 0.15) - 0.62));
+    ink(o, c, ell(p, vec2(0.62, 0.0), vec2(0.30, 0.24)));
+    eye(o, p, vec2(0.66, 0.08), 0.12);
+    lay(o, vec3(0.05, 0.05, 0.1), cap(p, vec2(0.70, -0.10), vec2(0.88, -0.07), 0.018));
+  } else if (id == 19) {                           // ray, from above
+    float f = 0.10 * sin(t * 1.3);
+    ink(o, deep, cap(p, vec2(-0.40, 0.0), vec2(-0.98, 0.10 * sin(t)), 0.035));
+    vec2 q = vec2(p.x, abs(p.y));
+    ink(o, c, min(tri(q, vec2(0.62, 0.0), vec2(-0.16 + f, 0.94), vec2(-0.46, 0.0)), tri(vec2(p.x, abs(p.y) - 0.0001), vec2(0.62, 0.0), vec2(-0.46, 0.0), vec2(-0.16 + f, 0.94))));
+    ink(o, c, ell(p, vec2(0.12, 0.0), vec2(0.56, 0.27)));
+    lay(o, pale, min(length(q - vec2(-0.05, 0.46)) - 0.08, length(q - vec2(-0.18, 0.28)) - 0.055));
+    eye(o, p, vec2(0.46, 0.15), 0.12); eye(o, p, vec2(0.46, -0.15), 0.12);
+  } else if (id == 20) {                           // urchin
+    float a = atan(p.y, p.x) + 0.05 * sin(t * 0.6);
+    float s = abs(fract(a * 2.5465) - 0.5) * 2.0;
+    ink(o, deep, (length(p) - (0.36 + 0.60 * s * s * s)) * 0.45);
+    ink(o, c, length(p) - 0.50);
+    lay(o, pale, ell(p, vec2(-0.16, 0.34), vec2(0.14, 0.06)));
+    eye(o, p, vec2(-0.17, 0.06), 0.15); eye(o, p, vec2(0.19, 0.06), 0.15);
+    lay(o, vec3(0.05, 0.04, 0.1), cap(p, vec2(-0.08, -0.20), vec2(0.10, -0.20), 0.026));
+  } else if (id == 21) {                           // octopus
+    for (int i = 0; i < 5; i++) {
+      float k = float(i) - 2.0;
+      vec2 e = vec2(k * 0.36 + 0.06 * sin(t + k), -0.72 + 0.10 * abs(k) + 0.06 * sin(t * 1.4 + k * 1.7));
+      ink(o, deep, cap(p, vec2(k * 0.17, -0.10), e, 0.105));
+      lay(o, pale, length(p - e) - 0.045);
+    }
+    ink(o, c, ell(p, vec2(0.0, 0.26), vec2(0.58, 0.62 + 0.02 * sin(t))));
+    lay(o, pale, ell(p, vec2(-0.24, 0.62), vec2(0.14, 0.10)));
+    eye(o, p, vec2(-0.21, 0.14), 0.165); eye(o, p, vec2(0.23, 0.14), 0.165);
+    smile(o, p, vec2(0.01, -0.06), 0.11);
+  } else if (id == 22) {                           // angler
+    float w = 0.12 * sin(t * 1.3);
+    ink(o, deep, tri(p, vec2(-0.50, 0.0), vec2(-0.96, 0.34 + w), vec2(-0.96, -0.34 + w)));
+    lay(o, deep * 0.6, cap(p, vec2(0.06, 0.52), vec2(0.42, 0.84), 0.035));
+    lay(o, deep * 0.6, cap(p, vec2(0.42, 0.84), vec2(0.72, 0.66), 0.03));
+    ink(o, c, ell(p, vec2(-0.02, -0.05), vec2(0.66, 0.58)));
+    lay(o, vec3(0.16, 0.03, 0.10), max(ell(p, vec2(0.40, -0.22), vec2(0.36, 0.20)), ell(p, vec2(-0.02, -0.05), vec2(0.62, 0.54))));
+    float tooth = abs(fract(p.x * 6.0) - 0.5) * 0.2;
+    lay(o, vec3(1.0, 1.0, 0.92), max(ell(p, vec2(0.40, -0.22), vec2(0.33, 0.18)), min(abs(p.y + 0.06) - 0.09 + tooth, abs(p.y + 0.40) - 0.09 + tooth)));
+    eye(o, p, vec2(0.24, 0.20), 0.17);
+    lay(o, vec3(1.0, 0.95, 0.55), length(p - vec2(0.74, 0.62)) - 0.12);
+    lay(o, vec3(1.0), length(p - vec2(0.72, 0.65)) - 0.05);
+  } else if (id == 23) {                           // shrimp
+    for (int i = 0; i < 4; i++) ink(o, deep, cap(p, vec2(-0.26 + 0.17 * float(i), -0.14), vec2(-0.34 + 0.18 * float(i) + 0.05 * sin(t * 3.0 + float(i)), -0.48), 0.035));
+    lay(o, deep, cap(p, vec2(0.56, 0.30), vec2(0.30, 0.86 + 0.05 * sin(t)), 0.028));
+    lay(o, deep, cap(p, vec2(0.60, 0.28), vec2(0.60, 0.88 + 0.05 * sin(t + 1.0)), 0.028));
+    ink(o, deep, tri(p, vec2(-0.52, -0.30), vec2(-0.92, -0.66), vec2(-0.94, -0.24)));
+    ink(o, c, cap(p, vec2(-0.56, -0.26), vec2(-0.34, 0.06), 0.17));
+    ink(o, c, cap(p, vec2(-0.34, 0.08), vec2(0.06, 0.20), 0.25));
+    ink(o, c, ell(p, vec2(0.34, 0.10), vec2(0.44, 0.31)));
+    lay(o, pale, min(cap(p, vec2(-0.16, 0.42), vec2(-0.10, -0.06), 0.03), cap(p, vec2(-0.44, 0.22), vec2(-0.30, -0.12), 0.03)));
+    eye(o, p, vec2(0.50, 0.17), 0.14);
+  } else if (id == 24) {                           // turtle
+    float f = 0.16 * sin(t * 1.1);
+    ink(o, pale, cap(p, vec2(0.28, -0.20), vec2(0.06, -0.72 + f), 0.12));
+    ink(o, pale, cap(p, vec2(-0.44, -0.20), vec2(-0.72, -0.48 - f * 0.5), 0.09));
+    ink(o, pale, cap(p, vec2(0.44, 0.02), vec2(0.70, 0.10), 0.21));
+    float shell = max(ell(p, vec2(-0.08, -0.14), vec2(0.64, 0.66)), -p.y - 0.24);
+    ink(o, c, shell);
+    lay(o, deep, max(shell + 0.05, -min(min(length(p - vec2(-0.08, 0.14)) - 0.18, length(p - vec2(-0.44, 0.02)) - 0.13), length(p - vec2(0.28, 0.02)) - 0.13)) + 0.0);
+    lay(o, c * 1.15, min(min(length(p - vec2(-0.08, 0.14)) - 0.17, length(p - vec2(-0.44, 0.02)) - 0.12), length(p - vec2(0.28, 0.02)) - 0.12));
+    eye(o, p, vec2(0.76, 0.17), 0.12);
+    smile(o, p, vec2(0.80, 0.03), 0.07);
+  } else if (id == 25) {                           // seahorse
+    float w = 0.05 * sin(t);
+    ink(o, c, abs(length(p - vec2(-0.02 + w, -0.60)) - 0.17) - 0.07);
+    ink(o, deep, tri(p, vec2(-0.20, 0.14), vec2(-0.56, 0.22 + w), vec2(-0.34, -0.22)));
+    ink(o, c, cap(p, vec2(-0.02, 0.18), vec2(-0.16 + w * 0.5, -0.46), 0.17));
+    ink(o, c, ell(p, vec2(0.04, 0.00), vec2(0.27, 0.34)));
+    lay(o, vec3(1.0, 0.95, 0.86), ell(p, vec2(0.12, -0.02), vec2(0.13, 0.26)));
+    ink(o, c, cap(p, vec2(0.20, 0.46), vec2(0.70, 0.36), 0.075));
+    ink(o, deep, tri(p, vec2(-0.18, 0.60), vec2(-0.22, 0.98), vec2(0.18, 0.72)));
+    ink(o, c, length(p - vec2(0.06, 0.50)) - 0.29);
+    eye(o, p, vec2(0.14, 0.54), 0.14);
+  } else if (id == 26) {                           // narwhal
+    float w = 0.12 * sin(t * 1.1);
+    ink(o, vec3(1.0, 0.92, 0.66), tri(p, vec2(0.40, 0.18), vec2(0.98, 0.62), vec2(0.50, 0.04)));
+    ink(o, deep, tri(p, vec2(-0.52, 0.0), vec2(-0.96, 0.40 + w), vec2(-0.70, -0.06 + w)));
+    ink(o, deep, tri(p, vec2(-0.52, 0.0), vec2(-0.98, -0.18 + w), vec2(-0.62, -0.10)));
+    ink(o, c, ell(p, vec2(0.02, -0.06), vec2(0.66, 0.46)));
+    lay(o, vec3(0.98, 1.0, 1.0), max(ell(p, vec2(0.02, -0.06), vec2(0.62, 0.42)), p.y + 0.18));
+    ink(o, deep, tri(p, vec2(-0.02, -0.20), vec2(-0.32, -0.62 + w), vec2(0.18, -0.26)));
+    eye(o, p, vec2(0.36, 0.06), 0.13);
+    smile(o, p, vec2(0.46, -0.10), 0.09);
+  } else if (id == 27) {                           // lantern fish
+    float w = 0.15 * sin(t * 1.6);
+    ink(o, deep, tri(p, vec2(-0.42, 0.0), vec2(-0.92, 0.38 + w), vec2(-0.84, -0.36 + w)));
+    lay(o, deep * 0.7, cap(p, vec2(0.04, 0.40), vec2(0.20, 0.76), 0.035));
+    ink(o, vec3(1.0, 0.97, 0.70), length(p - vec2(0.26, 0.80)) - 0.13);
+    ink(o, deep, tri(p, vec2(-0.30, 0.26), vec2(-0.36, 0.66), vec2(0.06, 0.38)));
+    ink(o, c, ell(p, vec2(0.06, -0.04), vec2(0.60, 0.50)));
+    lay(o, vec3(1.0, 0.98, 0.86), max(ell(p, vec2(0.06, -0.04), vec2(0.56, 0.46)), p.y + 0.18));
+    ink(o, deep, tri(p, vec2(0.04, -0.10), vec2(-0.30, -0.30 + w), vec2(-0.22, 0.04)));
+    eye(o, p, vec2(0.36, 0.08), 0.17);
+    smile(o, p, vec2(0.46, -0.16), 0.10);
+  } else if (id == 28) {                           // crown
+    float d = max(max(abs(p.x) - 0.86, -p.y - 0.8), p.y - 0.05 - 0.8 * abs(fract(p.x * 1.16 + 0.5) - 0.5) * 2.0 + 0.1);
+    ink(o, c, d * 0.6);
+    lay(o, vec3(1.0, 0.98, 0.85), length(p - vec2(0.0, -0.42)) - 0.16);
+  } else {                                         // chest
+    ink(o, c, max(abs(p.x) - 0.78, abs(p.y + 0.24) - 0.40));
+    ink(o, c * 1.2, max(ell(p, vec2(0.0, 0.14), vec2(0.82, 0.56)), -p.y + 0.12));
+    lay(o, vec3(1.0, 0.82, 0.30), min(abs(p.y - 0.14) - 0.05, abs(abs(p.x) - 0.46) - 0.06) + 4.0 * max(0.0, max(abs(p.x) - 0.78, abs(p.y) - 0.62)));
+    ink(o, vec3(1.0, 0.88, 0.42), length(p - vec2(0.0, 0.10)) - 0.15);
+  }
+  return o;
+}
+
 void main() {
   int   id = int(v_shape.x + 0.5);
   float p0 = v_shape.y;
   float p1 = v_shape.z;
   vec2  uv = v_uv;
+  g_aa = 0.75 * fwidth(uv.x) + 0.75 * fwidth(uv.y);
+  if (id >= 10) {
+    vec4 b = beast(id, uv, p0, v_col.rgb);
+    float k = b.a * v_col.a;
+    if (k <= 0.004) discard;
+    o_col = vec4(mix(b.rgb, vec3(1.0), clamp(p1, 0.0, 0.85)) * k, k);
+    return;
+  }
   float a  = 0.0;
 
   if (id == 0) {                                   // DISC — soft radial glow
@@ -96,7 +340,8 @@ void main() {
   // Additive, premultiplied. p1 lifts the whole thing toward white so a
   // "hot" instance blooms without changing hue.
   vec3 rgb = mix(v_col.rgb, vec3(1.0), clamp(p1, 0.0, 1.0));
-  o_col = vec4(rgb * a, a);
+  // Alpha 0: light only adds, under either blend the renderer sets.
+  o_col = vec4(rgb * a, 0.0);
 }`
 
 export const GLYPH_VS = /* glsl */ `#version 300 es
@@ -151,6 +396,9 @@ uniform float u_time;
 uniform float u_intensity;   // 0..1 how deep the run has gone
 uniform float u_scale;       // world units per pixel
 uniform float u_light;       // 0 the abyss; 1 the sunlit shallows (a light scheme)
+uniform float u_water;       // the arcade's water, 0 to 5; under 0, the lattice
+uniform vec3  u_deep;
+uniform vec3  u_glow;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 
@@ -161,9 +409,72 @@ float noise(vec2 p) {
              mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
 }
 
+/* The arcade's sea floor. One thing grows in each patch of it: which, and how
+ * big, comes from the patch; what kind of thing comes from the water. */
+vec3 floorOf(vec2 world, vec2 uv) {
+  vec3 col = mix(u_deep * 0.62, u_deep * 1.35, smoothstep(0.0, 1.0, uv.y));
+  col = mix(col, col * vec3(0.9, 0.72, 0.95), u_intensity * 0.5);
+  float big = noise(world * 0.0042);
+  float ripple = noise(vec2(world.x * 0.010 + big * 3.0, world.y * 0.034));
+  col *= 0.80 + 0.40 * big;
+  col += u_glow * 0.085 * smoothstep(0.52, 0.72, ripple);
+
+  vec2 at = world * 0.0082;
+  vec2 cell = floor(at);
+  vec2 q = fract(at) - 0.5;
+  float h = hash(cell);
+  float h2 = hash(cell + 17.3);
+  if (h > 0.42) {
+    float size = 0.17 + 0.24 * h2;
+    q += (vec2(h2, fract(h * 7.0)) - 0.5) * (0.92 - 2.0 * size);
+    float r = length(q);
+    float a = atan(q.y, q.x) + h * 6.28;
+    float d;
+    float inner = 0.0;
+    if (u_water < 0.5) {                           // coral: petals
+      d = r - size * (0.72 + 0.28 * cos(a * floor(4.0 + h2 * 4.0)));
+      inner = smoothstep(0.03, 0.0, abs(r - size * 0.42) - 0.012);
+    } else if (u_water < 1.5) {                    // kelp: long leaves, leaning together
+      float lean = sin(u_time * 0.7 + cell.x) * 0.10;
+      vec2 k = vec2(q.x + lean * (q.y + 0.4), q.y);
+      d = abs(k.x) - 0.05 - 0.05 * sin(k.y * 14.0 + h * 9.0) - (0.45 - abs(k.y)) * 0.05;
+      d = max(d, abs(k.y) - 0.44);
+      inner = smoothstep(0.018, 0.0, abs(k.x));
+    } else if (u_water < 2.5) {                    // the ship: planks and rings
+      vec2 k = mat2(cos(h * 6.0), -sin(h * 6.0), sin(h * 6.0), cos(h * 6.0)) * q;
+      d = h2 > 0.62 ? abs(r - size * 0.8) - 0.035 : max(abs(k.x) - size * 1.15, abs(k.y) - 0.065);
+      inner = h2 > 0.62 ? 0.0 : smoothstep(0.012, 0.0, abs(k.y));
+    } else if (u_water < 3.5) {                    // vents: stones with fire in the cracks
+      d = r - size * (0.86 + 0.14 * sin(a * 5.0) * sin(a * 3.0 + 1.0));
+      inner = smoothstep(0.03, 0.0, abs(sin(a * 2.0) * r)) * (0.8 + 0.6 * sin(u_time * 1.3 + h * 9.0));
+    } else if (u_water < 4.5) {                    // ice: splinters of light
+      float k = cos(floor(0.5 + a / 1.0472) * 1.0472 - a) * r;
+      d = k - size * 0.85;
+      inner = smoothstep(0.014, 0.0, abs(k - size * 0.45));
+    } else {                                       // the deep: small lamps, far apart
+      d = r - size * 0.30;
+      inner = pow(max(0.0, 1.0 - r / (size * 1.2)), 2.0) * (0.7 + 0.5 * sin(u_time * 0.9 + h * 20.0));
+    }
+    float body = smoothstep(0.012, -0.012, d);
+    col = mix(col, u_deep * (0.42 + 0.35 * h2) + u_glow * 0.10, body * 0.72);
+    col += u_glow * (0.13 * smoothstep(0.03, 0.0, abs(d)) + 0.30 * inner * max(body, u_water > 4.5 ? 1.0 : 0.0));
+  }
+  // Light coming down through the water.
+  float ray = noise(vec2(world.x * 0.006 + world.y * 0.0022 + u_time * 0.05, u_time * 0.07));
+  col += u_glow * 0.26 * pow(ray, 3.0) * smoothstep(-0.1, 1.0, uv.y);
+  // Snow, drifting.
+  vec2 sp = world * 0.02 + vec2(sin(u_time * 0.2) * 0.5, u_time * 0.35);
+  if (hash(floor(sp)) > 0.982) col += (u_glow + 0.25) * pow(max(0.0, 1.0 - length(fract(sp) - 0.5) * 3.4), 5.0) * 0.6;
+  return col * (1.0 + u_light * 0.8);
+}
+
 void main() {
   vec2 frag = v_uv * u_res;
   vec2 world = (frag - u_res * 0.5) * u_scale + u_cam;
+  if (u_water > -0.5) {
+    o_col = vec4(floorOf(world, v_uv), 1.0);
+    return;
+  }
 
   // Deep water: indigo that warms very slightly as the run escalates.
   vec3 col = mix(vec3(0.016, 0.021, 0.055), vec3(0.045, 0.017, 0.062), u_intensity);
@@ -244,6 +555,7 @@ uniform float u_vignette;
 uniform vec4  u_flash;      // rgb + strength
 uniform float u_time;
 uniform float u_desat;      // 1 while the Rift is open
+uniform vec2  u_dark;       // the arcade's dark water: how dark, and the view's shape
 
 vec3 tonemap(vec3 x) {
   // Filmic-ish. Keeps hue as things blow out instead of going magenta.
@@ -275,6 +587,12 @@ void main() {
 
   float r = length((uv - 0.5) * vec2(1.0, 0.92));
   col *= mix(1.0, smoothstep(0.95, 0.28, r), u_vignette);
+
+  if (u_dark.x > 0.001) {
+    // In units of the square root of the view's area, so a phone and a laptop see as far.
+    float far = length((uv - 0.5) * 2.0 * vec2(sqrt(u_dark.y), 1.0 / sqrt(u_dark.y)));
+    col *= mix(1.0, 0.16 + 0.84 * smoothstep(1.02, 0.42, far), u_dark.x);
+  }
 
   if (u_desat > 0.001) {
     float l = dot(col, vec3(0.2126, 0.7152, 0.0722));

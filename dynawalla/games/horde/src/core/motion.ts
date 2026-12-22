@@ -84,9 +84,11 @@ export function integrate(
   stickY: number,
   speed: number,
   dt: number,
+  /** How well the water holds: under 1 it slides. The arcade's ice. */
+  grip = 1,
 ): void {
   const a = drive(stickX, stickY)
-  const k = 1 - Math.pow(ACCEL_BASE, dt)
+  const k = 1 - Math.pow(ACCEL_BASE, dt * grip)
   d.vx += (a.x * speed - d.vx) * k
   d.vy += (a.y * speed - d.vy) * k
   d.x += d.vx * dt

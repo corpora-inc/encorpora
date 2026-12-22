@@ -44,6 +44,7 @@ export function playSettings(settings: Settings): PlaySettings {
     scheme: settings.scheme,
     insets: settings.safeArea,
     stress: settings.stress,
+    pilot: settings.pilot === true,
     hostClock: settings.hostClock,
   }
 }

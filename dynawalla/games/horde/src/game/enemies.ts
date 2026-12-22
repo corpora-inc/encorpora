@@ -12,6 +12,14 @@ export const BEHAVIOUR = {
   ORBIT: 4,
   SPLIT: 5,
   WARDEN: 6,
+  // The arcade's own, from here: see `waters.ts` for who lives where.
+  SIDLE: 7,
+  WEAVE: 8,
+  PASS: 9,
+  MINE: 10,
+  BLINK: 11,
+  THIEF: 12,
+  GUARD: 13,
 } as const
 
 export type EnemyDef = {
@@ -34,6 +42,8 @@ export type EnemyDef = {
   massInv: number
   spin: number
   elite?: boolean
+  /** A guardian's way of fighting: an index into `waters.ts`'s waters. */
+  guard?: number
 }
 
 import { SHAPE } from "../gfx/renderer.ts"
@@ -93,7 +103,36 @@ export const ENEMIES: EnemyDef[] = [
     shape: SHAPE.CHITIN, col: [1.0, 0.80, 0.30], behaviour: BEHAVIOUR.WARDEN,
     from: 99, weight: 0, massInv: 0.08, spin: 0.5, elite: true,
   },
+
+  /* ---- the arcade's: `from` never comes, so Dynawalla's director never draws one ---- */
+  arcadeOnly("sidle", 24, 74, 16, 12, 2, [1.0, 0.46, 0.34], BEHAVIOUR.SIDLE, 0.9),
+  arcadeOnly("ribbon", 34, 78, 17, 12, 3, [0.42, 0.86, 0.46], BEHAVIOUR.WEAVE, 0.8),
+  arcadeOnly("glide", 30, 170, 22, 16, 3, [0.46, 0.62, 1.0], BEHAVIOUR.PASS, 0.4),
+  arcadeOnly("prick", 40, 14, 17, 18, 3, [0.70, 0.42, 0.95], BEHAVIOUR.MINE, 0.3),
+  arcadeOnly("mimsy", 32, 50, 17, 12, 3, [1.0, 0.56, 0.72], BEHAVIOUR.BLINK, 0.9),
+  arcadeOnly("glimmer", 46, 40, 19, 18, 4, [0.36, 0.58, 0.72], BEHAVIOUR.CHARGE, 0.5),
+  arcadeOnly("snap", 18, 118, 13, 5, 2, [1.0, 0.70, 0.40], BEHAVIOUR.THIEF, 1.3),
+  guardian("queen", 0, [0.30, 0.86, 1.0]),
+  guardian("captain", 1, [1.0, 0.48, 0.32]),
+  guardian("inkwell", 2, [0.78, 0.50, 1.0]),
+  guardian("bellows", 3, [1.0, 0.72, 0.30]),
+  guardian("sail", 4, [0.62, 0.84, 1.0]),
+  guardian("oldlamp", 5, [0.34, 0.66, 0.62]),
 ]
+
+function arcadeOnly(
+  key: string, hp: number, speed: number, radius: number, dps: number, xp: number,
+  col: [number, number, number], behaviour: number, massInv: number,
+): EnemyDef {
+  return {
+    key, name: key.toUpperCase(), hp, speed, radius, dps, xp, shape: SHAPE.CHITIN, col, behaviour,
+    from: Number.POSITIVE_INFINITY, weight: 0, massInv, spin: 0,
+  }
+}
+
+function guardian(key: string, guard: number, col: [number, number, number]): EnemyDef {
+  return { ...arcadeOnly(key, 230, 42, 48, 24, 40, col, BEHAVIOUR.GUARD, 0.06), elite: true, guard }
+}
 
 export const E_INDEX: Record<string, number> = Object.fromEntries(ENEMIES.map((e, i) => [e.key, i]))
 

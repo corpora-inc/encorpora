@@ -35,6 +35,8 @@ export type PlaySettings = {
    * check. Never true for a child's run. Absent is false.
    */
   readonly stress?: boolean
+  /** The acceptance check asks the game to play itself, as a middling child would. */
+  readonly pilot?: boolean
   /**
    * The host shows the time left in its own bar, so the game draws no play
    * clock of its own. Absent is false.
