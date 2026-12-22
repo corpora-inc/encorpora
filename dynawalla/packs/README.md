@@ -7,8 +7,7 @@ tablet.
 ```
 packs/
   sdk/                  the host↔pack contract, imported by both sides
-  shared/curriculum/    exact-rational, seeded mathematics — the HOST imports this
-  shared/game-host/     the guest-side adapter arcade packs mount against
+  shared/               the libraries games share (shared/README.md)
   build.mjs             build + validate + stage every pack
 ```
 
@@ -31,8 +30,7 @@ and every game is installed and playable when the window opens. No network, no
 catalogue, no install step, no download.
 
 What "discovers" means: a pack is **any directory under `games/` with a
-`pack.json`**. There is no register to add to. That is the property that has to
-hold at a thousand packs, so it holds at two.
+`pack.json`**. There is no register to add to.
 
 ### What a pack author writes
 
@@ -94,15 +92,10 @@ A debug build re-copies every bundled pack on every launch, so editing a pack
 and restarting is the whole dev loop. A release build only copies when the
 version changed.
 
-### What is not here yet: publishing
+### Publishing
 
-`dist-packs/` is not uploaded anywhere. `PACK_ORIGIN` in
-`src-tauri/src/packs/mod.rs` is pinned at
-`https://encorpora.io/dynawalla/packs/` and has nothing on it, so the generated
-catalogue carries no `download.url` — which is exactly what the manifest schema
-means by "a pack that ships with the app". Turning `dist-packs/` into archives,
-uploading them and publishing a catalogue is a release step, and it is the next
-one.
+`dist-packs/` is not uploaded anywhere: every pack ships inside the app. See
+[PACK_SYSTEM.md](../docs/PACK_SYSTEM.md).
 
 ---
 
@@ -210,17 +203,3 @@ Three things it does that a game should not do itself:
   signal. Games call `host.transition("level")` synchronously from inside their
   loop; the adapter makes the round trip and swallows any failure. See the SDK
   README, and note the one rule: **never after a failure**.
-
-### The gap worth knowing about
-
-FUSE asks for a chip worth *exactly* a given value so it can print an
-expression on its face (`focus({ key, wanted })`). The host cannot generate to a
-target answer — the curriculum ships one generator family
-(`gen.arith.column-op`, 2–4 digit column add/sub), and `items.next` takes a
-skill, not a value. The adapter therefore satisfies `focus` opportunistically,
-out of the pool, and FUSE draws a numeral when nothing matches. The game is
-fully playable either way; expression faces are more common at higher KEYs,
-where the wanted range overlaps what the curriculum produces.
-
-Closing it properly means more generator families — small-number
-add/sub/multiply — not a change to the boundary.

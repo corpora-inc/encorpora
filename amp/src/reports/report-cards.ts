@@ -116,9 +116,9 @@ function card(
 <div class="head"><div><p class="school">${esc(place)}</p><h1>${esc(student.name)}</h1></div><div class="term"><p>${esc(data.term.name)}</p><p class="quiet">${dayWords(data.term.startsOn, "short")} to ${dayWords(data.term.endsOn, "short")}</p></div></div>
 <dl class="people">${people}</dl>
 <div class="result"><div class="grade"><span class="label">Final grade</span>${student.final ? `<span class="gradeValue">${esc(student.final)}</span>` : `<span class="gradeBlank">Not entered yet</span>`}</div>
-<dl class="measures"><div class="measure"><dt class="label">Active minutes</dt><dd>${count(student.minutes)}</dd></div><div class="measure"><dt class="label">Skills shown on their own</dt><dd>${count(student.objectivesGained)}</dd></div><div class="measure"><dt class="label">Working level at term end</dt>${level}</div></dl></div>
+<dl class="measures"><div class="measure"><dt class="label">Active minutes</dt><dd>${count(student.minutes)}</dd></div><div class="measure"><dt class="label">Skills shown this term</dt><dd>${count(student.objectivesGained)}</dd></div><div class="measure"><dt class="label">Working level at term end</dt>${level}</div></dl></div>
 <div class="comments"><span class="label">${role}’s comments</span>${'<div class="line"></div>'.repeat(4)}</div>
-<div class="foot"><p class="note">Final grades are decided by ${esc(decider)}. AMP measures growth and time on task, and its evidence is available from ${esc(decider)} on request.</p><div class="signatures"><span>${role}</span><span>Parent or guardian</span></div></div></article>`;
+<div class="foot"><p class="note">Skills shown this term are new ones near the working level, counted as the grade counts them, not every skill ever earned. Final grades are decided by ${esc(decider)}. AMP measures growth and time on task, and its evidence is available from ${esc(decider)} on request.</p><div class="signatures"><span>${role}</span><span>Parent or guardian</span></div></div></article>`;
 }
 
 export function reportCardsHtml(input: ReportCardsInput) {

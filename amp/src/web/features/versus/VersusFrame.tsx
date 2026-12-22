@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { brand } from "../../../brand";
 import { applyRouteHead, type RouteHead } from "../../app/route-head";
 import { trackGooglePage } from "../../lib/analytics";
+import { SignedOutLanding } from "../../lib/SignedOutLanding";
 import { RootLink } from "../../nav/root";
 import { BrandMark } from "../../ui/BrandMark";
 import { buttonClass } from "../../ui/Button";
@@ -29,6 +30,7 @@ export function VersusFrame({
   const quiet = buttonClass("quiet", frame.signIn);
   return (
     <div className={frame.page} data-versus="">
+      <SignedOutLanding />
       <header className={frame.header}>
         <RootLink
           className={frame.brand}

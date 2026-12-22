@@ -1,13 +1,12 @@
 # `@dynawalla/curriculum`
 
-The mathematics, as a library packs import. The skill graph, its generator
+The mathematics, as a library. The skill graph, its generator
 families, its mal-rules, the counting-board contrast pair, and the gates that
 validate all of them. No React, no DOM, no Tauri, no Node on the runtime surface:
 this package is importable and testable without building anything, which is what
 makes the mathematics verifiable in CI in seconds and consumable by a pack in a
 WebView.
 
-Consumed through the `@shared` alias — see [`../README.md`](../README.md).
 Specification: [`../../../docs/CURRICULUM.md`](../../../docs/CURRICULUM.md),
 [`../../../docs/GATES.md`](../../../docs/GATES.md),
 [ADR-0006](../../../docs/DECISIONS/ADR-0006-typed-ts-curriculum-exact-arithmetic.md).
@@ -35,11 +34,8 @@ npm run snapshots:update    # rewrite the CG-16 output hashes
 | `src/math/rational.ts` | Exact rational arithmetic over BigInt. Nothing that reaches an answer is a float. |
 | `src/rng/` | Seeded integer-only PRNG (FNV-1a + mulberry32) and the FNV-1a-64 used for output hashes. |
 | `src/types/` | `SkillNode`, `Exercise`, `AnswerSchema`, `PromptSpec`, the generator contract, the mal-rule contract. |
-| `src/generators/numberFacts/` | `gen.arith.number-facts` — the recalled facts, `0 + 1` through `15 − 8`, drawn uniformly from an enumerated closed set. |
-| `src/generators/timesTable/` | `gen.arith.times-table` — the tables and their inverses, `0 × 1` through `144 ÷ 12`, drawn uniformly from an enumerated closed set. |
-| `src/generators/signedInt/` | `gen.arith.signed-int` — arithmetic below zero. The first answers in this package that carry a minus. |
-| `src/generators/columnOp/` | `gen.arith.column-op` — the column algorithm, add and subtract, with exact regrouping control including across zeros. |
-| `src/malrules/` | Sixteen executable buggy procedures, and the classifier. |
+| `src/generators/` | One directory per generator family; `registry.ts` lists them. |
+| `src/malrules/` | Executable buggy procedures, and the classifier. |
 | `src/board/` | Reading a column item back out of the public prompt contract, and the **counting-board contrast pair**. |
 | `src/graph/` | The graph, `ladder.test.ts` — one root, everything climbing from it, `activeNodes()` in prerequisite order — and `closedSpaces.test.ts`, which exhausts every `closedFactSet` declaration so the CG-10 exemption cannot be bought with a large number. |
 | `src/render/registry.ts` | Renderer *declarations*. The data behind CG-8. |
@@ -62,8 +58,7 @@ ordering — the one form of drift that regenerating in-process cannot see.
 
 **Structured prompts.** `Exercise.prompt` is a `PromptSpec` — a locale key and
 typed slots — never a rendered string. One template translated once serves every
-seeded instance for ever, which is what makes five locales affordable across ~160
-skills.
+seeded instance for ever, which is what makes five locales affordable.
 
 ## The counting-board contrast pair
 
@@ -86,8 +81,8 @@ Two things a consumer must not get wrong, both tested:
 
 ## The gates
 
-`dw-curriculum check` reports every gate in GATES.md. Seventeen are implemented;
-five print as `pending` with the PR that owns them, because a gate table where an
+`dw-curriculum check` reports every gate in GATES.md. Those not implemented print as
+`pending`, because a gate table where an
 unimplemented gate reads as green is worse than no table.
 
 Each implemented gate has a failing-case test in `src/validate/gates.test.ts` that
@@ -144,8 +139,8 @@ Implementation notes where the document and the code differ, all deliberate:
   CG-16, CG-19 and M-05 now fail on an empty root, and `gates.test.ts` asserts both
   that they do and that the roots the CLI ships with are real directories with
   source in them.
-- **Incremental mode** is seed-scoped, not diff-scoped. The graph is four nodes; a
-  diff scoper today would be untested machinery guarding nothing. PR-4.6 owns it.
+- **Incremental mode** is seed-scoped, not diff-scoped: it checks the whole graph with
+  fewer seeds.
 - **The full sweep** (`npm run check:full`, 1,000 seeds per level) is a command, not
   a job. CI runs the incremental check.
 

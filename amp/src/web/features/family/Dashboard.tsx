@@ -156,7 +156,7 @@ export function ChildDashboard({
         numbers={numbers}
         label={`${child.name}’s math areas`}
         action={action}
-        caption={`Levels from ${plural(board.level.answered, "answer")}. AMP started from ${child.name}’s birth year.`}
+        caption={`Levels from ${plural(board.level.answered, "answer")}.`}
       />
     </div>
   );

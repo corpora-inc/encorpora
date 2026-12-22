@@ -28,6 +28,7 @@
 import assert from "node:assert/strict";
 import { randomBytes, randomUUID } from "node:crypto";
 import { mkdir } from "node:fs/promises";
+import { FREE_LINE } from "../src/web/features/try/free-line";
 import pg from "pg";
 import {
   chromium as rawChromium,
@@ -325,18 +326,17 @@ async function visit(
     .getByRole("heading", { name: "Your starting point is set." })
     .waitFor();
   await page.locator("[data-visit-pathways]").waitFor();
-  await page
-    .getByRole("heading", { name: "Keep this starting point" })
-    .waitFor();
-  await page.getByRole("heading", { name: "Or join the AMP study" }).waitFor();
-  // Five pathways; the warm-up's eight answers head them, the right ones
-  // checked (every answer but the 2nd, 5th and 8th was right).
+  // Both ways to keep it are whole in the first view, the account's first.
+  for (const way of ["[data-visit-keep]", "[data-visit-study]"]) {
+    const box = (await page.locator(way).boundingBox())!;
+    assert.ok(
+      box.y + box.height <= page.viewportSize()!.height,
+      `${way} is in the first view`,
+    );
+  }
+  await page.getByRole("heading", { name: "Join the AMP study" }).waitFor();
+  // Five areas; a right answer's skill is checked on its own.
   assert.equal(await page.locator("[data-pathway]").count(), 5);
-  assert.equal(await page.locator("[data-answer-trail] i").count(), 8);
-  assert.equal(
-    await page.locator("[data-answer-trail]").getAttribute("data-answer-trail"),
-    "5",
-  );
   assert.ok(
     (await page.locator("[data-pathway] li[data-right]").count()) > 0,
     "a right answer's skill is checked on its pathway",
@@ -457,16 +457,14 @@ try {
     await visit(page, "3rd to 5th grade", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
-    // Sign-up says what the account keeps, not "Try AMP free" again: the
-    // answers as the result showed them, the list, and the study.
+    // Sign-up shows what the account keeps, not "Try AMP free" again: the
+    // answers as the result showed them, that it is free, and the study.
     await page
       .getByRole("heading", { name: "Keep your starting point" })
       .waitFor();
     const pitch = page.locator("[data-keep-signup]");
-    await pitch.getByText("Starting point set").waitFor();
+    await pitch.getByText(FREE_LINE).waitFor();
     await pitch.getByRole("img", { name: "8 answers, 5 right" }).waitFor();
-    await pitch.getByText("These 8 answers, kept").waitFor();
-    await pitch.getByText("Practice picks up right here").waitFor();
     await pitch
       .getByRole("link", { name: "Or join the AMP study: full AMP, free" })
       .waitFor();
@@ -623,7 +621,7 @@ try {
     const page = await ctx.newPage();
     await visit(page, "6th to 8th grade");
     await shot(page, "result-study");
-    await page.getByRole("button", { name: "Join the study" }).click();
+    await page.locator("[data-visit-study]").click();
     await page.waitForURL(`${origin}/research/pilot`);
     await page.getByRole("heading", { name: "Apply to join" }).waitFor();
     await shot(page, "study");
@@ -650,7 +648,7 @@ try {
       },
     });
     await visit(page, "3rd to 5th grade");
-    await page.getByRole("button", { name: "Join the study" }).click();
+    await page.locator("[data-visit-study]").click();
     await page.waitForURL(`${origin}/research/pilot`);
     await page.getByRole("heading", { name: "Apply to join" }).waitFor();
     await shot(page, "study");

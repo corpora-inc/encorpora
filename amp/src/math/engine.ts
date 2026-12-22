@@ -447,6 +447,7 @@ import { familyRegistry } from "../families/registry";
 import { clauseVariantProblem } from "./clause-gap";
 import { createHash } from "node:crypto";
 import { makeTenHops } from "./scene/explanations";
+import { plainEntry } from "./answer-format";
 import { mathLabel, polish } from "./polish";
 import { normalizeTrailingMath } from "../content/prompt-structure";
 import type {
@@ -738,6 +739,7 @@ export function normalizeAnswer(input: string): string | null {
 export function isValidResponse(
   problem: PublicProblem,
   response: string,
+  entryPolicy?: GeneratedProblem["entryPolicy"],
 ): boolean {
   if (problem.response.kind === "peg-board")
     return normalizePegBoard(problem.response, response) !== null;
@@ -766,7 +768,9 @@ export function isValidResponse(
     return normalizeStructuredWork(problem.response, response) !== null;
   return problem.response.kind === "choice"
     ? problem.response.options.some((option) => option.id === response)
-    : normalizeAnswer(ungroupThousands(response)) !== null;
+    : normalizeAnswer(
+        ungroupThousands(plainEntry(response, problem, entryPolicy)),
+      ) !== null;
 }
 export function gradeAnswer(
   problem: GeneratedProblem,
@@ -828,12 +832,13 @@ export function gradeAnswer(
     return (
       isValidResponse(problem.public, response) && response === problem.answer
     );
-  const answer = normalizeAnswer(ungroupThousands(response));
+  const entry = plainEntry(response, problem.public, problem.entryPolicy);
+  const answer = normalizeAnswer(ungroupThousands(entry));
   if (answer !== null && answer === normalizeAnswer(problem.answer))
     return true;
   return (
     problem.entryPolicy === "sat-spr" &&
-    satSprDecimalAccepted(normalizeAnswer(problem.answer) ?? "", response)
+    satSprDecimalAccepted(normalizeAnswer(problem.answer) ?? "", entry)
   );
 }
 

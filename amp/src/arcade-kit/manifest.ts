@@ -93,6 +93,12 @@ export type GameManifest = {
    * play). At most `IDLE_MAX_SECONDS`. Left out: the host's.
    */
   readonly idleSeconds?: number
+  /**
+   * The game may be on the web, open to anyone, with no account
+   * (`onPublicShelf`). Said game by game, never implied by a stage. Left
+   * out: it is not.
+   */
+  readonly public?: boolean
   /** Raised size limits, in compressed bytes, with the reason. */
   readonly budget?: { readonly initial?: number; readonly total?: number; readonly reason: string }
 }
@@ -167,7 +173,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
-    "media", "burn", "stress", "budget", "idleSeconds",
+    "media", "burn", "stress", "budget", "idleSeconds", "public",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -296,6 +302,8 @@ export function parseManifest(input: unknown): ManifestResult {
     fail(`idleSeconds must be a whole number of seconds, 1 to ${IDLE_MAX_SECONDS}`)
   }
 
+  if (input["public"] !== undefined && typeof input["public"] !== "boolean") fail("public must be true or false")
+
   const budget = input["budget"]
   if (budget !== undefined) {
     if (!isRecord(budget)) {
@@ -320,6 +328,14 @@ export function parseManifest(input: unknown): ManifestResult {
 /** Whether a host's shelf may carry this game: not the sample, not retired. */
 export function onShelf(manifest: GameManifest): boolean {
   return (SHELF_STAGES as readonly string[]).includes(manifest.stage)
+}
+
+/**
+ * Whether anyone on the web may play this game with no account: it says so
+ * (`"public": true`) and a shelf carries it, so never the sample.
+ */
+export function onPublicShelf(manifest: GameManifest): boolean {
+  return manifest.public === true && onShelf(manifest)
 }
 
 /** What a game may use, from what it declares. */

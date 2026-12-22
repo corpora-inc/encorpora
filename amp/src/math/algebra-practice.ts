@@ -1,3 +1,4 @@
+import { planPair } from "./money-scenes.js";
 import { createHash } from "node:crypto";
 import { algebraDefinitions } from "../content/algebra-definitions.js";
 import {
@@ -15,15 +16,23 @@ import type {
   SemanticFigure,
   TemplateMetadata,
 } from "./contracts.js";
-/** Later versions. The first number is the version, the second the oldest one
- * that still reprints. */
-const algebraVersions: Readonly<Record<string, number>> = {
-  // 2: power formulas. 3: the linear items stay at or above zero.
+/** Types that no longer add 0 or divide by 1, and the version since. */
+const tidySince: Readonly<Record<string, number>> = {
   "substitute-linear-expression": 3,
+  "combine-like-coefficient": 2,
+  "grouped-linear-equation": 2,
+  "negative-coefficient-equation": 2,
+  "rational-coefficient-equation": 2,
+  "both-sides-linear-equation": 2,
+  "check-equation-candidate": 2,
+};
+/** The current version of every type past 1. */
+const algebraVersions: Readonly<Record<string, number>> = {
+  ...tidySince,
+  // 4: the linear items stay at or above zero.
+  "substitute-linear-expression": 4,
   // 2: the number in front of the parentheses is positive.
   "distributive-expression-choice": 2,
-  // 2: the number in front of the parentheses is never 1 or -1.
-  "grouped-linear-equation": 2,
   // 2: the segment can also rise.
   "distance-graph-meaning": 2,
 };
@@ -88,12 +97,20 @@ export function generateAlgebraProblem(
     throw new Error("Seed must contain 1–128 characters");
   const r = random(templateId, seed),
     nz = (max: number) => r(1, max) * (r(0, 1) ? 1 : -1);
+  const tidy = !!tidySince[templateId] && wordingSince(tidySince[templateId]!);
+  /** A number to add: never 0, which would read "6x + 0". */
+  const added = (max: number) => {
+    let n = r(-max, max);
+    while (tidy && n === 0) n = r(-max, max);
+    return n;
+  };
   let prompt = "",
     answer = "",
     label = "Value",
     hint = "",
     explanation: string[] = [],
     figure: SemanticFigure | undefined,
+    walkthrough: GeneratedProblem["walkthrough"],
     choices: Choice[] | undefined,
     variant: GeneratedProblem["variant"] | undefined = undefined;
   switch (templateId) {
@@ -110,11 +127,11 @@ export function generateAlgebraProblem(
         break;
       }
       let a = nz(6),
-        b = r(-9, 9),
+        b = added(9),
         n = r(-12, 12);
-      // Grade 6 comes before signed arithmetic: from version 3 the
+      // Grade 6 comes before signed arithmetic: from version 4 the
       // coefficient, the input and the value are not negative.
-      const nonnegative = wordingSince(3);
+      const nonnegative = wordingSince(4);
       while (nonnegative && (a < 2 || !b || n < 1 || a * n + 2 * b < 0)) {
         a = r(2, 6);
         b = r(-9, 9);
@@ -180,7 +197,7 @@ export function generateAlgebraProblem(
     case "combine-like-coefficient": {
       const a = nz(8),
         b = nz(8),
-        c = r(-9, 9);
+        c = added(9);
       prompt = `Combine like terms in ${term(a)} ${b < 0 ? "−" : "+"} ${term(Math.abs(b))} ${signed(c)}. What is the coefficient of $x$?`;
       answer = String(a + b);
       label = "Coefficient of $x$";
@@ -200,15 +217,12 @@ export function generateAlgebraProblem(
       break;
     }
     case "grouped-linear-equation": {
-      let a = nz(6),
-        b = r(-8, 8);
-      const c = r(-20, 20);
-      // Version 1 also drew 1, -1 and a group with nothing added.
-      while (wordingSince(2) && Math.abs(a) === 1) a = nz(6);
-      while (wordingSince(2) && !b) b = r(-8, 8);
-      // No full stop: the engine drops one from the current version only, and
-      // version 1 was printed without it.
-      prompt = `Solve $${a}(x ${signed(b)}) = ${c}$`;
+      let a = nz(6);
+      // A group is multiplied by more than 1.
+      while (tidy && Math.abs(a) === 1) a = nz(6);
+      const b = added(8),
+        c = r(-20, 20);
+      prompt = `Solve $${a}(x ${signed(b)}) = ${c}$.`;
       answer = fraction(c - a * b, a);
       label = "x";
       hint = `Undo the multiplication by ${a} first: divide both sides of $${a}(x ${signed(b)}) = ${c}$ by ${a}.`;
@@ -225,7 +239,7 @@ export function generateAlgebraProblem(
     }
     case "negative-coefficient-equation": {
       const a = -r(1, 6),
-        b = r(-12, 12),
+        b = added(12),
         c = r(-12, 12);
       prompt = `Solve ${linear(a, b)} = ${c}.`;
       answer = fraction(c - b, a);
@@ -246,7 +260,7 @@ export function generateAlgebraProblem(
     case "rational-coefficient-equation": {
       const p = [-5, -3, -1, 1, 3, 5][r(0, 5)]!,
         q = [2, 4, 6][r(0, 2)]!,
-        b = r(-9, 9),
+        b = added(9),
         c = r(-9, 9),
         coefficient = fraction(p, q);
       prompt = `Solve $(${coefficient})x ${signed(b)} = ${c}$.`;
@@ -268,10 +282,10 @@ export function generateAlgebraProblem(
     }
     case "both-sides-linear-equation": {
       const a = nz(6),
-        b = r(-12, 12);
+        b = added(12);
       let c = nz(6);
       while (c === a) c = nz(6);
-      const d = r(-12, 12);
+      const d = added(12);
       prompt = `Solve ${linear(a, b)} = ${linear(c, d)}.`;
       answer = fraction(d - b, a - c);
       label = "x";
@@ -282,14 +296,16 @@ export function generateAlgebraProblem(
         b === 0
           ? `The left side has no plain number, so $${term(a - c)} = ${d}$.`
           : `Then ${b > 0 ? `subtract ${b} from` : `add ${-b} to`} both sides to move the plain number: $${term(a - c)} = ${d - b}$.`,
-        `Divide both sides by ${a - c}: x = ${d - b} ÷ ${paren(String(a - c))} = ${answer}.`,
+        tidy && a - c === 1
+          ? `One $x$ is left on its own, so x = ${answer}.`
+          : `Divide both sides by ${a - c}: x = ${d - b} ÷ ${paren(String(a - c))} = ${answer}.`,
         `Check: both original sides equal ${fraction(a * (d - b) + b * (a - c), a - c)} when x = ${answer}. So x = ${answer}.`,
       ];
       break;
     }
     case "check-equation-candidate": {
       const a = nz(6),
-        b = r(-9, 9),
+        b = added(9),
         x = r(-6, 6),
         lhs = a * x + b,
         c = lhs + (r(0, 1) ? 0 : nz(4)),
@@ -543,6 +559,15 @@ export function generateAlgebraProblem(
         ? `Plan A costs ${fee} + ${low}x dollars; Plan B costs ${high}x dollars. For whole inputs $x$ from 0 to 24, what is the first $x$ where A is strictly cheaper?`
         : `Plan A costs ${fee} + ${low}x dollars; Plan B costs ${high}x dollars. For real inputs $x$ from 0 to 24, at what $x$ do they cost the same?`;
       answer = whole ? String(Math.floor(fee / delta) + 1) : cross;
+      if (whole)
+        walkthrough = planPair(
+          fee,
+          low,
+          0,
+          high,
+          Math.floor(fee / delta) + 1,
+          true,
+        );
       label = whole ? "First whole input" : "Shared input";
       hint = whole
         ? `First find the tie: $${fee} + ${low}x = ${high}x$. A is strictly cheaper only for inputs after the tie.`
@@ -656,7 +681,7 @@ export function generateAlgebraProblem(
         .update(
           JSON.stringify(
             variant?.axes?.task
-              ? // Power formulas arrived in version 2, and their saved ids keep it.
+              ? // Its wording has not changed since version 2, nor its id.
                 [templateId, 2, seed, variant.axes.task]
               : [templateId, 1, seed],
           ),
@@ -675,6 +700,7 @@ export function generateAlgebraProblem(
     answer,
     hint,
     explanation,
+    ...(walkthrough ? { walkthrough } : {}),
     ...(choiceFeedback ? { choiceFeedback } : {}),
     ...(variant ? { variant } : {}),
   };

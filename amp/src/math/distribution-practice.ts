@@ -176,6 +176,8 @@ const dotContexts = [
 ] as const;
 
 export type Draft = {
+  /** Private solved figure for the lesson's own example. */
+  walkthrough?: GeneratedProblem["walkthrough"];
   prompt: string;
   figure?: SemanticFigure;
   answer: string;
@@ -816,6 +818,7 @@ export function assemble(
             }
           : { kind: "number", label: "Answer" },
       },
+      ...(draft.walkthrough ? { walkthrough: draft.walkthrough } : {}),
       answer: draft.answer,
       explanation: draft.explanation,
       hint: draft.hint,
@@ -834,6 +837,7 @@ export function assemble(
       ...base,
       response: { kind: "choice", label: "Choose one answer", options },
     },
+    ...(draft.walkthrough ? { walkthrough: draft.walkthrough } : {}),
     answer,
     explanation: draft.explanation,
     hint: draft.hint,

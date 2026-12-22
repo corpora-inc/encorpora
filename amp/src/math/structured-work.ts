@@ -1030,26 +1030,30 @@ function markRectangle(
 const lowerFirst = (s: string) =>
   /^[A-Z][a-z]/.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s;
 
-const SUPERSCRIPT_DIGITS = "⁰¹²³⁴⁵⁶⁷⁸⁹";
+/** The power of the letter in a single term (0 for a plain number): 7, x,
+ * x^2, 4x^2 or 4·x^2. Null for anything still to multiply out. The sign
+ * between a coefficient and its letter is only a way to write the term. */
+function singleTerm(node: Node): string | null {
+  if (node.t === "num") return "0";
+  if (node.t === "var") return `${node.name}1`;
+  if (node.t === "pow")
+    return node.base.t === "var" && node.exp >= 0
+      ? node.exp
+        ? `${node.base.name}${node.exp}`
+        : "0"
+      : null;
+  if (node.t === "mul" && node.factors.length === 2) {
+    const [k, letter] = node.factors as [Node, Node];
+    return k.t === "num" && letter.t !== "num" ? singleTerm(letter) : null;
+  }
+  return null;
+}
 /** A sum of single terms, each a number, a letter with a power or both, with
  * every power used once: standard form with nothing left to multiply out. */
-export function isExpandedSum(value: string): boolean {
-  const s = value
-    .replace(/\s+/g, "")
-    .replace(
-      /[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,
-      (m) => `^${[...m].map((c) => SUPERSCRIPT_DIGITS.indexOf(c)).join("")}`,
-    );
-  const terms = s.split(/(?=[+\-−])/);
-  const powers = new Set<string>();
-  for (const t of terms) {
-    const m = /^[+\-−]?(\d+(?:\.\d+)?)?(?:([a-z])(?:\^(\d+))?)?$/.exec(t);
-    if (!m || (m[1] === undefined && m[2] === undefined)) return false;
-    const key = m[2] ? `${m[2]}${m[3] ?? "1"}` : "1";
-    if (powers.has(key)) return false;
-    powers.add(key);
-  }
-  return true;
+export function isExpandedSum(node: Node): boolean {
+  const terms = node.t === "add" ? node.terms.map((t) => t.node) : [node];
+  const powers = terms.map(singleTerm);
+  return !powers.includes(null) && new Set(powers).size === powers.length;
 }
 /** One field against its rule. */
 export function fieldMatches(
@@ -1066,12 +1070,13 @@ export function fieldMatches(
     return f.kind === "number" && !!a && !!b && qEq(a, b);
   }
   if (f.kind !== "expression") return false;
-  if (rule.expanded && !isExpandedSum(value)) return false;
   const options = fieldParseOptions(f);
   const got = parseLine(value, options),
     want = parseLine(rule.value, options);
   if (!got.ok || !want.ok) return false;
   if (got.line.parts.length !== want.line.parts.length) return false;
+  if (rule.expanded && !got.line.parts.every((p) => isExpandedSum(p.left)))
+    return false;
   return bounded(false, () =>
     arrangements(got.line.parts).some((parts) =>
       parts.every((p, i) => {
@@ -1352,13 +1357,16 @@ export function validMoves(
 const compact = (r: Relation) =>
   lineText({ parts: [r] }).replace(/\s+/g, "").length;
 const bare = (n: Node): Node => (n.t === "group" ? bare(n.node) : n);
+/** A piece's text, with 3 × x spelled 3x: the same piece either way. */
+const pieceText = (n: Node) =>
+  nodeText(bare(n)).replace(/(\d) × (?=[A-Za-z])/g, "$1");
 /** The terms of a sum (or factors of a product) as sorted texts. */
 function pieces(n: Node): string[] {
   const u = bare(n);
   if (u.t === "add")
-    return u.terms.map((t) => `${t.sign}${nodeText(bare(t.node))}`).sort();
-  if (u.t === "mul") return u.factors.map((f) => nodeText(bare(f))).sort();
-  return [nodeText(u)];
+    return u.terms.map((t) => `${t.sign}${pieceText(t.node)}`).sort();
+  if (u.t === "mul") return u.factors.map(pieceText).sort();
+  return [pieceText(u)];
 }
 const samePieces = (a: Node, b: Node) =>
   JSON.stringify(pieces(a)) === JSON.stringify(pieces(b));

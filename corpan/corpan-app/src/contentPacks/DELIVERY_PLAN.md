@@ -1,81 +1,10 @@
-# Corpan packs delivery plan (production)
+# How packs are delivered
 
-## Goal
-Build a world-class, end-to-end delivery system for Corpan packs:
-- Clean user flow: browse -> purchase -> download -> install -> launch.
-- Stable, persistent on-device storage with offline play.
-- Signed, verifiable packs with automatic updates.
-- Minimal infra, CLI-controlled, GitOps-friendly.
-- No regressions in dev (manifest URL install continues to work).
+1. **Catalog.** `web/pages/build.js` writes `catalog-v3.json` from `web/data/packs.json` and each pack's `manifest.json`. The app fetches it from `https://encorpora.io/corpan/packs/catalog-v3.json` and keeps the last good copy for offline use.
+2. **Filter.** `filterCatalogForApp` in `catalog.ts` hides entries the app cannot run (`minAppVersion`, `maxAppVersion`, `platforms`, `minOSVersion`) and entries with `channel: "preview"` unless developer mode is on.
+3. **Install.** `src-tauri/src/content_packs.rs` streams the ZIP to disk, computes its SHA-256 and unpacks it. When the catalog entry carries a hash, a mismatch stops the install. `catalog-v3.json` carries none, so those packs install with a logged warning. Packs are not signed.
+4. **Update.** A higher `version` in the pack's manifest makes the app offer the new ZIP.
 
-## Target user flow
-1. User sees a catalog of available packs.
-2. User purchases a pack (IAP) or redeems a code.
-3. App verifies purchase with minimal backend.
-4. App downloads a signed pack and installs it locally.
-5. Pack launches immediately from local storage.
-6. Updates are detected and delivered cleanly (foreground or background).
+Narrations, phrase packs, word packs, course packs, image packs and models have their own catalogs on CloudFront. Which publisher writes what: [corpan/PUBLISHING.md](../../../PUBLISHING.md).
 
-## Architecture overview (MVP-first)
-- Catalog (MVP): baked into the app bundle for launch day (no network required).
-  - Optional remote override via a single JSON URL for fast iteration.
-  - Keeps the door open to a full catalog service when multiple packs ship.
-- Purchase verification (minimal): a single receipt-verify endpoint that returns a signed pack URL.
-- Pack storage: object storage (S3-compatible) with immutable, versioned pack URLs.
-- Pack signing: CI creates hash + signature and publishes metadata alongside packs.
-- Client: download, verify signature, unpack to app data dir, launch via local scheme.
-
-## Client responsibilities
-- Keep a local index of installed packs (id, version, hash, installPath).
-- Verify signature before install (fail closed).
-- Install into versioned directories and atomically switch to active version.
-- Cache downloads and allow retries.
-- Provide a reliable launch path from local storage even when offline.
-
-## Platform permissions (MVP)
-- Android: `INTERNET` for downloads, app storage for pack files.
-- iOS: HTTPS downloads (ATS-compliant); app support directory storage.
-- Desktop: network access and app data directory storage (default).
-
-## Update strategy
-- Catalog returns latest version + required minimum app version.
-- Client compares installed version to catalog version.
-- If update available:
-  - Download new pack to staging.
-  - Verify signature and hash.
-  - Swap active version atomically.
-  - Keep previous version for rollback until next successful launch.
-
-## Pack format
-- Pack is a bundle with manifest + assets:
-  - manifest.json
-  - app.js
-  - app.css
-  - assets/*
-- Signed metadata:
-  - manifest.json
-  - manifest.sig (Ed25519 or ECDSA signature)
-  - manifest.hash (SHA-256)
-
-## Minimal backend (phase 1)
-- /verify-purchase: verifies receipt and returns signed download URL.
-- /catalog (optional): only if we want remote updates to the catalog in prod.
-  - If omitted, the app uses the baked-in catalog.
-
-## CLI/CI workflow (GitOps)
-- Build pack: bundle assets + manifest.
-- Compute hash + signature.
-- Upload to storage with immutable versioned path.
-- Update catalog.json via CI (PR or direct publish).
-
-## Compatibility and dev safety
-- Existing manifest URL install remains available for local dev.
-- If no catalog URL is configured, the app uses the baked-in catalog.
-
-## Next engineering steps (MVP today)
-1. Keep baked-in catalog + update signaling in app UI.
-2. Implement local install index + versioned storage layout.
-3. Add receipt verification endpoint (Lambda + S3).
-4. Implement pack download + signature verification (fail closed).
-5. Integrate CI pipeline for pack publish (hash/sign/upload).
-   - Remote catalog update remains optional until we have multiple packs.
+Paid narrations: the app sends the store's proof of purchase to the verify Lambda (`corpan/infra/terraform/lambda/verify_purchase.js`), which returns a signed CloudFront URL for the full ZIP. The free preview is a separate, shorter ZIP.

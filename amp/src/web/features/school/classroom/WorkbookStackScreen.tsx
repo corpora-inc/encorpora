@@ -33,7 +33,11 @@ import {
   type Tile,
 } from "./stack-run";
 import styles from "./Stack.module.css";
-import { freeWorkbooksUsed, printableStudents } from "./stack-selection";
+import {
+  freeWorkbooksUsed,
+  printableStudents,
+  reprintWords,
+} from "./stack-selection";
 
 const dayOf = (iso: string) =>
   new Date(`${iso}T12:00:00Z`).toLocaleDateString(undefined, {
@@ -297,10 +301,10 @@ function Stack({
       : undefined;
   const newest = Math.max(0, ...onDate.map((entry) => entry.number));
   const number = search.set ?? existing?.number ?? newest + 1;
-  const issued = onDate.find(
+  const issued = onDate.filter(
     (entry) => entry.number === number && entry.minutes === minutes,
   );
-  const reprint = !!issued;
+  const reprint = issued.length > 0;
   const eligible = useMemo(
     () => printableStudents(data.students, data.recent, date, number, minutes),
     [data.students, data.recent, date, number, minutes],
@@ -402,7 +406,7 @@ function Stack({
       return `No ${who === "child" ? "child" : "student"} here can get a new workbook.`;
     if (!selected)
       return `Choose at least one ${who === "child" ? "child" : "student"}.`;
-    return `About ${minutes} minutes each.${reprint ? " The same ones as last time." : ""}`;
+    return `About ${minutes} minutes each.${reprintWords(chosen, issued)}`;
   })();
   const firstFile = here?.files[0];
 

@@ -15,6 +15,12 @@ Each course draws from several levels. A student comparing investment returns ma
 
 The guides link objectives to related problem types. A match identifies a practice opportunity. Use the separate transfer tasks and scoring criteria to evaluate independent reasoning. The size of a collection gives no information about how often a topic appears on an exam.
 
+## Try an investigation
+
+Open a lesson in Pathways and expand a question under **Investigate on your own**. Work on paper or in a spreadsheet. Open **Check your reasoning** to review your assumptions and calculations. For example, the trail problem asks for two maps. On one, a traveler needs a short trip between two stops. On the other, a construction crew needs to connect every stop. Explain how you know each choice is best.
+
+The same questions appear at the end of each unit in the student book. Some Precalculus lessons also link to independent investigations for drawing, fitting and justifying models. A teacher can use the worked solutions and scoring criteria in the teacher guide. Opening a question or reviewing a check does not record mastery.
+
 ## Focus a class
 
 In the class curriculum settings, choose **AMP · Upper-level mathematics**, then choose a course. Select a whole-course review, a unit or a single lesson. A student can work on any of these without completing the preceding units. Pausing a focus keeps the selection for later. The ordinary mixed practice queue also works without a course.

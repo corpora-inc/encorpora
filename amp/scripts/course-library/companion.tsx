@@ -1,3 +1,4 @@
+import { studentChecks } from "../../src/curriculum/investigation-checks";
 /** Native lesson and practice editions. Run with node --import tsx and an output directory. */
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -390,7 +391,7 @@ try {
               </>
             )}
             <ul>
-              {u.rubric.map((r, k) => (
+              {(teacher ? u.rubric : studentChecks(u)).map((r, k) => (
                 <li key={k}>{r}</li>
               ))}
             </ul>

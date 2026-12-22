@@ -1095,6 +1095,7 @@ test(
         "rewards' files are in the export only where rewards are open to the school or its students have rewards rows",
         async () => {
           const REWARD_FILES = [
+            "game_choices.csv",
             "game_purchases.csv",
             "game_saves.csv",
             "game_sessions.csv",
@@ -1140,6 +1141,11 @@ test(
              VALUES($1,$2,1,'correct','export-check','rewards-default-v1',$3)`,
             [randomUUID(), amara.learnerId, repeat0],
           );
+          await db.query(
+            `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed)
+             VALUES($1,NULL,'canyon-run',true),($1,$2,'canyon-run',false)`,
+            [grade5.id, amara.personId],
+          );
           const response = await get(`/orgs/${alder.id}/privacy/export.zip`, HEAD);
           const exported = Object.fromEntries(
             Object.entries(unzipSync(new Uint8Array(response.rawPayload))).map(
@@ -1147,6 +1153,15 @@ test(
             ),
           );
           assert.deepEqual(rewardFiles(exported), REWARD_FILES);
+          const choices = exported["game_choices.csv"]!.trim().split("\r\n");
+          assert.equal(choices[0], "class_id,class,person_id,game_id,choice,updated_at");
+          assert.deepEqual(
+            choices.slice(1).map((line) => line.split(",").slice(2, 5)).sort(),
+            [
+              ["", "canyon-run", "on"],
+              [amara.personId, "canyon-run", "off"],
+            ],
+          );
           const ledger = exported["reward_ledger.csv"]!.trim().split("\r\n");
           assert.equal(ledger[0], "person_id,day,at,amount,reason,policy_version");
           assert.equal(ledger.length, 2);

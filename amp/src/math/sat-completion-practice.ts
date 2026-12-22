@@ -1,3 +1,5 @@
+import { spreadComparison, surveyMargins } from "./scene/sample-walkthroughs";
+import { circleReading } from "./trig-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
 import {
   assemble,
@@ -449,7 +451,7 @@ function closureAt(
 
 /** Two data sets whose spreads are equal, or differ by scale, by the outer
  * values or by clustering alone. Either set may be the first. */
-function spreadComparison(r: ReturnType<typeof random>): Draft {
+function spreadDraft(r: ReturnType<typeof random>): Draft {
   const kind = (
     ["shifted", "shifted", "scaled", "outer", "clustered", "clustered"] as const
   )[r(0, 5)]!;
@@ -493,6 +495,7 @@ function spreadComparison(r: ReturnType<typeof random>): Draft {
       `The values of data set B are ${kind === "shifted" ? "exactly as far" : "not as far"} from their mean as the values of data set A are from theirs.`,
   };
   return {
+    walkthrough: spreadComparison(a, b),
     prompt: `Data set A is ${a.join(", ")}. Data set B is ${b.join(", ")}. Which statement compares their standard deviations? Standard deviation measures how far values typically lie from their mean.`,
     answer: "",
     hint: `The mean of data set A is ${mean(a)}, and the mean of data set B is ${mean(b)}. How far is each value from the mean of its own set?`,
@@ -524,7 +527,7 @@ function spreadComparison(r: ReturnType<typeof random>): Draft {
 
 /** Sample size against margin of error: which survey is surer, and by how
  * much. The margin of a simple random sample varies as 1/√n. */
-function surveyMargins(r: ReturnType<typeof random>): Draft {
+function marginDraft(r: ReturnType<typeof random>): Draft {
   const form = (
     [
       "larger",
@@ -550,6 +553,7 @@ function surveyMargins(r: ReturnType<typeof random>): Draft {
     const equal = "The two surveys have about the same margin of error.";
     const result = same ? equal : smaller(better);
     return {
+      ...(same ? {} : { walkthrough: surveyMargins(n, factor, firstLarger) }),
       prompt: `${conditions} Survey A samples ${a} people; survey B samples ${b} people. Which statement is justified?`,
       answer: "",
       hint: `The surveys differ only in how many people they ask: ${a} and ${b}. What does the number of people do to the chance variation of an estimate?`,
@@ -628,6 +632,7 @@ function surveyMargins(r: ReturnType<typeof random>): Draft {
   const given = grows ? margin / root : margin,
     asked = grows ? margin : margin / root;
   return {
+    walkthrough: surveyMargins(n, times, grows),
     prompt: `${conditions} Survey A samples ${first} people and has a margin of error of about ${points(given)}. Survey B samples ${second} people. About what is the margin of error of survey B?`,
     answer: "",
     hint: `Compare the sample sizes ${first} and ${second}: one is ${times} times the other. The margin changes with the square root of that number.`,
@@ -698,8 +703,8 @@ function draft(
     };
   }
   if (id === "standard-deviation-compare" && wordingSince(2))
-    return spreadComparison(r);
-  if (id === "sample-size-margin" && wordingSince(2)) return surveyMargins(r);
+    return spreadDraft(r);
+  if (id === "sample-size-margin" && wordingSince(2)) return marginDraft(r);
   if (id === "standard-deviation-compare") {
     const mode = r(0, 2),
       shift = r(2, 12),
@@ -730,6 +735,7 @@ function draft(
         ? "The standard deviations are equal."
         : "Data set B has the larger standard deviation.";
     return {
+      walkthrough: spreadComparison(values, other),
       prompt: `Data set A is ${values.join(", ")}. Data set B is ${other.join(", ")}. Which statement compares their standard deviations? Standard deviation measures how far values typically lie from their mean.`,
       answer: "",
       hint: `Start with the middle value ${center} in data set A. Compare each set's distances from its own mean, rather than the size of the values.`,
@@ -766,6 +772,7 @@ function draft(
     const n = 100 * r(2, 8),
       factor = r(2, 4);
     return {
+      walkthrough: surveyMargins(n, factor),
       prompt: `Two surveys use independent simple random samples from the same large population, the same question and confidence level, and comparable sample proportions. Survey A samples ${n} people; survey B samples ${n * factor} people. Which statement is justified?`,
       answer: "",
       hint: `Survey A uses ${n} people. Compare that sample size with survey B while keeping the sampling method and confidence level fixed.`,
@@ -920,6 +927,7 @@ function draft(
     const answer = (negative ? "-" : "") + base;
     const other = base === half ? root3! : half!;
     return {
+      walkthrough: circleReading((degree * Math.PI) / 180),
       prompt: `On the unit circle centered at the origin, an angle of ${degree} degrees is measured counterclockwise from the positive $x$-axis. What is the ${sin ? "$y$" : "$x$"}-coordinate of its endpoint?`,
       answer: "",
       hint: `The angle ${degree} degrees has reference angle ${a} degrees. Use that acute triangle, then check the sign of the ${sin ? "$y$" : "$x$"}-coordinate in this quadrant.`,

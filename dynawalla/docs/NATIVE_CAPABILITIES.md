@@ -178,8 +178,8 @@ A pack is granted **no sensor**, and cannot be: the frame is
 `sandbox="allow-scripts"` with no `allow-same-origin` (opaque origin) and
 `allow=""` (every policy-controlled feature off), so `DeviceOrientationEvent` is
 unreachable from a pack twice over. `allow="gyroscope; accelerometer"` on the
-pack frame was rejected: it hands motion sensors to all twenty-eight installed
-packs to serve one, and `frame.ts` says out loud what that line protects.
+pack frame was rejected: it hands motion sensors to every installed
+pack to serve one, and `frame.ts` says out loud what that line protects.
 
 What crosses the port is two numbers in −1..1 and their angles. A sample says
 **which way a marble sitting on the screen would roll**. No compass heading, no
@@ -282,15 +282,7 @@ Three constraints that are the product rather than the plumbing:
 
 ---
 
-## Worked example: networking, a leaderboard, and ARENA
-
-**Design only. Nothing here is built, and one part of it is a product decision
-rather than an engineering one.**
-
-### Can a pack open a socket today? No — verified
-
-The answer is no, and the reason is worth knowing exactly, because it is one line
-of Rust rather than an emergent property.
+## The network: a pack cannot open a socket
 
 A pack document is served by the app's own scheme handler, which sets the pack's
 CSP explicitly — `dynawalla-app/src-tauri/src/packs/mod.rs`, `pack_csp()`:
@@ -321,111 +313,13 @@ Three corrections to the obvious reading of this:
 
 **This is not a security finding; it is a finding about fragility.** The whole
 boundary is that one directive, and the temptation when a leaderboard is wanted
-will be to add its origin to it — which grants arbitrary network reach to all
-twenty-eight installed packs in order to serve one. Two tests were hardened in
-this PR because neither would have caught it:
-`src-tauri/src/packs/tests.rs::a_pack_cannot_open_a_socket_either` now pins
-`connect-src` to equality, and `src/app/capabilities.test.ts`'s origin scan now
-matches `ws:`/`wss:` — it previously matched only `https?://`, so `wss://arena…`
-would have gone straight past it in both places.
+will be to add its origin to it — which grants arbitrary network reach to every
+installed pack in order to serve one. Two tests guard it:
+`src-tauri/src/packs/tests.rs::a_pack_cannot_open_a_socket_either` pins
+`connect-src` to equality, and `src/app/capabilities.test.ts`'s origin scan
+matches `ws:`/`wss:` as well as `https?:`.
 
-### So where does the socket live?
-
-**In Rust, and the host owns exactly one connection.** Not merely "should" —
-*can only*. The app's own document is under
-`connect-src 'self' ipc: http://ipc.localhost`, and `capabilities.test.ts` fails
-the build on a remote origin appearing there. Both WebViews are closed by
-policy; the only place a socket can exist is the native side, which is also the
-only place a credential can be kept out of reach of every pack.
-
-Shape, following everything above:
-
-```ts
-{
-  id: "contest",
-  methods: ["contest.join", "contest.submit"],
-  label: "Play against other people and appear on a leaderboard",
-  budgetMs: 15_000,
-  native: true,
-}
-```
-
-`contest.join` opens a stream. Everything the server pushes — a rival's score, a
-round starting, the board changing — arrives as `StreamUpdate`. `contest.submit`
-is an ordinary request/response.
-
-### Does the capability shape actually hold up here?
-
-Point by point, because if it does not, it is the wrong shape and better to know
-now.
-
-- **Long-lived connection state.** Held by the host, in Rust, for the app rather
-  than for a pack. A stream is a *view* of it: two packs joining get two streams
-  over one socket, and a pack's stream ending never closes the socket. The
-  envelope needs nothing new.
-- **Server-pushed events.** `StreamUpdate` with no request in flight is exactly
-  this. This is the case the old seam could not express at all.
-- **Reconnection and offline.** The gap the envelope does *not* currently cover.
-  A stream has exactly one end, so "the socket dropped and is retrying" cannot be
-  `StreamEnd` — that would tell a pack the contest is over when it is not. It
-  needs a **liveness value inside the stream**, not a new envelope: every update
-  carries `{ state: "live" | "reconnecting" | "offline", … }`, and the pack draws
-  the leaderboard greyed rather than gone. **A leaderboard must never lie**: a
-  stale board shown as current is worse than one shown as stale, and a child on a
-  phone in a car loses signal every few minutes. Corpán's rule applies directly —
-  *never block an offline subscriber* — so a child who is offline keeps playing
-  and keeps earning, and their score reconciles when the socket returns.
-- **Authenticated identity.** No existing capability needs one, and this is where
-  the design has to be deliberate rather than incremental. The credential lives in
-  Rust and **never crosses the port**. A pack is never given a token; it gets a
-  stream. This falls out of the shape rather than being bolted on, and it is the
-  strongest argument for the host owning the connection.
-- **A shared clock.** The server's, carried in the stream, never the device's. A
-  device clock is a thing a child can change, and any time-ranked score computed
-  from one is a score computed from a setting.
-- **Backpressure.** `MAX_REQUESTS_PER_SECOND` (120) already bounds what a pack
-  can send *to the host*, and it is far too generous for something that leaves
-  the device. A network capability needs its own, much smaller budget —
-  submissions are per-answer, not per-frame — and the host must coalesce rather
-  than forward. Worth a `submitsPerMinute` on the capability row, in the same
-  spirit as `budgetMs`.
-
-**Verdict: the shape holds, with one addition** — a liveness field inside a
-stream's payload, so that "degraded" is expressible without ending the stream.
-That is a payload convention rather than a protocol change, and naming it here is
-the point of writing the example down before building it.
-
-### Two things for the founder to decide, not for us
-
-**1. A leaderboard in a children's product is a compliance decision before it is
-an engineering one.** Real players means visible handles. Scores are innocuous;
-names, chat and free text are not, and collecting anything identifying from
-under-13s carries real regulatory weight (COPPA in the US, and ADR-0001's Kids
-Category posture is still open at `G-01`). A **scores-and-a-chosen-handle-only**
-surface with no free text, no chat, no avatars and no way for one child to send
-another child anything is a very different product from anything social — and it
-is achievable. Handles drawn from a generated word list rather than typed removes
-the last free-text field. This should be chosen deliberately now rather than
-discovered at submission.
-
-**2. Infinite thinking time and a live leaderboard are in tension, and the
-tension is the good part.** The founder wants both: *"infinite time for the
-problems even to the point of stepping away and working on it for a few
-minutes"* and real-time competition. Ranking by throughput destroys exactly the
-behaviour he is trying to reward — a child who spends eleven minutes doing long
-division on paper would be beaten by one tapping single-digit sums.
-
-The observation that resolves it: **rank by difficulty conquered, not by rate.**
-`Item.difficulty` is already a 0..1 ordinate across the host's whole ladder and
-already relative, so it already moves as the curriculum grows. A board ranked on
-the hardest thing a child has *correctly* answered, with volume as the
-tiebreaker, pays for the eleven minutes and pays nothing for speed. Time can
-still matter without being the ranking — a per-item stopwatch shown to nobody but
-the child, as a personal best.
-
-That is a design opinion, offered rather than decided. What the doc is asserting
-is narrower: **whatever the ranking is, it must not be throughput**, or the
-feature undoes the behaviour it exists to reward.
+If a network capability is ever added, the connection belongs in Rust and the host owns it: the app's own document is closed by policy too (`capabilities.test.ts`), and the native side is the only place a credential stays out of reach of every pack.
 
 ---
 
@@ -469,9 +363,8 @@ them bite the first one that does.
   device. Every plugin here uses `links = "<crate-name>"`.
 - **Never add a `[workspace]` and never move a `[patch]`.** ADR-0011.
   `dynawalla-app/src-tauri/Cargo.toml` is its own implicit workspace root, and
-  hoisting either app's patches into a shared one silently reverts Corpán to an
-  `ndk-context` that aborts on Android Activity recreation — compiling, testing
-  and clippying clean the whole way. `capabilities.test.ts` asserts the absence
+  hoisting either app's patches into a shared one makes them silently inert —
+  compiling, testing and clippying clean the whole way. `capabilities.test.ts` asserts the absence
   of a `[workspace]` section here.
 - **`cargo check` both shipping targets.** `#[cfg(target_os = "android")]` and
   `ios` arms are where the JNI and Swift bridges live and they are not compiled

@@ -282,7 +282,9 @@ def read_line(prompt):
         require(parts is not None, f"Unrecognized model equation: {model[1]}")
         intercept, op, rate = int(parts[1]), parts[2], int(parts[3])
         slope = rate if op == "+" else -rate
-        require("Each horizontal gridline is" in prompt and "Each vertical gridline is" in prompt, "Scale")
+        # Version 3 says a square's size; earlier versions named the gridlines.
+        require(re.search(r"Each grid square is [1-9]\d* [a-z ]+ wide and [1-9]\d* [a-z ]+ tall\.", prompt) is not None
+                or ("Each horizontal gridline is" in prompt and "Each vertical gridline is" in prompt), "Scale")
         return "model", line_of_equation(f"y = {intercept} {'+' if slope >= 0 else '-'} {abs(slope)}x"), 2
     match = re.fullmatch(r"y is proportional to x, and y = (-?\d+) when x = (-?\d+)\. Graph the relationship "
                          r"by placing (\d+) points on its line\.", prompt)

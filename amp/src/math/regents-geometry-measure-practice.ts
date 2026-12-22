@@ -1,3 +1,4 @@
+import { areaHeight } from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
 import { defineAxis, wordingSince } from "./variation/axes";
@@ -212,7 +213,7 @@ export const sasTriangleArea = chainFamily({
     const area = 0.5 * m.s1 * m.s2 * sinD(m.angle);
     if (!clearOfTie(area, 1)) return null;
     const answer = roundText(area, 1);
-    return numeric(
+    const surface = numeric(
       `Two sides of a triangle measure ${tex(m.s1.toFixed(1))} cm and ${tex(m.s2.toFixed(1))} cm, and the angle between them measures ${tex(`${m.angle}^\\circ`)}. Find the area of the triangle to the nearest tenth of a square centimeter. Use a calculator in degree mode.`,
       answer,
       `The ${m.angle}° angle sits between the sides ${tex(m.s1.toFixed(1))} cm and ${tex(m.s2.toFixed(1))} cm. Start by multiplying those two sides by the sine of that angle.`,
@@ -225,6 +226,9 @@ export const sasTriangleArea = chainFamily({
         `The triangle's area is about ${answer} ${tex("\\text{cm}^2")}, to the nearest tenth of a square centimeter.`,
       ],
       "Area (square centimeters)",
+    );
+    return (
+      surface && { ...surface, walkthrough: areaHeight(m.s1, m.s2, m.angle) }
     );
   },
 });

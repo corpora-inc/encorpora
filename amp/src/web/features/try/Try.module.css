@@ -1,6 +1,8 @@
 /* Answering before an account (TryScreen, VisitResult, KeepVisit). The
    bar is the pitch's: the brand home, and Sign in. */
 .bar {
+  /* The brand's full name drops where it won't fit whole (ui/BrandMark). */
+  container-type: inline-size;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -79,7 +81,7 @@
 /* The result: the pathways hold their box while they arrive (the panel's
    head and five rows); the offers come with them. */
 .levelsPending {
-  height: 420px;
+  height: 400px;
   border-radius: var(--radius-panel);
 }
 @media (max-width: 599px) {
@@ -91,29 +93,70 @@
   color: var(--color-muted-text);
   font-size: var(--text-label);
 }
-/* The two ways to keep it: a free account (the primary), and the study. */
-.offers {
+/* The result's head: the title, then the one sentence, which holds its lines
+   while the result loads. */
+.set {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--space-4);
+  gap: var(--space-2);
 }
-/* Side by side once the column holds both (tablet and up): two ways, seen
-   at once, their buttons on one line. */
-@media (min-width: 760px) {
-  .offers {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+.starts {
+  min-height: 2.8em;
+  max-width: var(--width-content);
+  margin: 0;
+  font-size: var(--text-heading-3);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.starts strong {
+  font-weight: 700;
+}
+.startsPending {
+  display: block;
+  width: min(100%, 24rem);
+  height: 1.4em;
+  border-radius: var(--radius-small);
+}
+@media (max-width: 639px) {
+  .starts {
+    min-height: 4.2em;
   }
 }
-.offer {
+/* The two ways to keep it: a free account (the one filled button), and the
+   study. */
+.ways {
   display: grid;
-  grid-template-rows: auto 1fr auto;
+  gap: var(--space-3);
+}
+.way {
+  display: grid;
   align-content: start;
+  gap: var(--space-1);
+}
+.way p {
+  margin: 0;
+  color: var(--color-muted-text);
+  font-size: var(--text-label);
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: pretty;
+}
+@media (min-width: 640px) {
+  .ways {
+    grid-template-columns: repeat(2, minmax(0, 20rem));
+    gap: var(--space-4);
+  }
+}
+.study {
+  display: grid;
   gap: var(--space-3);
   min-width: 0;
   padding: var(--space-5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-panel);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
 }
-.offer h2 {
+.study h2 {
   margin: 0;
   font-family: var(--font-display);
   font-size: var(--text-heading-2);
@@ -121,19 +164,22 @@
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
-.offer p {
+.study p {
   margin: 0;
   line-height: 1.45;
 }
-.keep {
-  border: 2px solid var(--color-primary);
-  background: var(--color-surface-raised);
+.studyWords {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
 }
-.study {
-  grid-template-rows: auto auto auto 1fr auto auto;
-  border: 1px solid var(--color-border);
-  background: var(--color-secondary);
-  color: var(--color-on-secondary);
+/* Wider: the study's name beside what it holds, its button at the foot. */
+@media (min-width: 760px) {
+  .study {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-5);
+    align-items: center;
+  }
 }
 .eyebrow.eyebrow {
   margin-bottom: calc(-1 * var(--space-2));
@@ -175,11 +221,6 @@
 .study .checklist svg {
   stroke: currentColor;
 }
-.offerActions {
-  display: grid;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
 
 /* "Who answered these?": the choice, then what it needs. */
 .who {
@@ -197,11 +238,8 @@
   font-size: var(--text-label);
   font-weight: 600;
 }
-.quiet {
-  justify-self: start;
-}
 
-/* Sign-up after a visit (KeepPitch): the answers, what is kept, the study. */
+/* Sign-up after a visit (KeepPitch): the answers, the price, the study. */
 .keepPitch {
   display: grid;
   gap: var(--space-3);

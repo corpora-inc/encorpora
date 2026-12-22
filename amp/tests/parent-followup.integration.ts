@@ -244,6 +244,7 @@ test(
         "pitch-try",
         "pitch-workbook",
         "pitch-buy",
+        "pitch-arcade",
       ] as const) {
         await pool.query(
           'INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt") VALUES ($1,\'Parent\',$2,true,now())',
@@ -263,6 +264,7 @@ test(
           )
         ).rows,
         [
+          { user_id: "pitch-arcade", entry_label: "pitch-arcade" },
           { user_id: "pitch-buy", entry_label: "pitch-buy" },
           { user_id: "pitch-try", entry_label: "pitch-try" },
           { user_id: "pitch-workbook", entry_label: "pitch-workbook" },

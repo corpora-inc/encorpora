@@ -29,6 +29,7 @@ import {
   studyApplicationNotice,
 } from "../src/research/school-application-routes.js";
 import { followupPreviews } from "./followup-previews.js";
+import { weeklyPreviews } from "./weekly-previews.js";
 import { consentMail } from "../src/parent-consent/mail.js";
 import type { ConsentPolicy } from "../src/parent-consent/contracts.js";
 import { fundedActivationMail } from "../src/funding-purchase/activation-mail.js";
@@ -384,6 +385,7 @@ export function emailPreviews(): EmailPreview[] {
       email: linked(studyApplicantMail(origin)),
     },
     ...followupPreviews(),
+    ...weeklyPreviews(),
     {
       id: "consent-request",
       title: "Parental consent: direct notice",

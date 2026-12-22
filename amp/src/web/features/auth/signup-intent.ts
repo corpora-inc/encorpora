@@ -1,12 +1,24 @@
 import { measureAuth } from "../../lib/auth-measurement";
 import { requestFetch } from "../../lib/request-transport";
-import type { SignupIntent } from "../../../parent-followup/contracts";
+import {
+  arrivalCampaignSchema,
+  quietSignupNotice,
+  signupNotice,
+  type SignupIntent,
+} from "../../../parent-followup/contracts";
+import {
+  fundedAttribution,
+  measurementOptOut,
+  type FundedSearch,
+} from "../../lib/funded-entry";
+import type { ArrivalLabels } from "../../lib/program-choice";
 
 /*
- * The parent sign-up intent (`POST /api/v1/parent-followup/intent`): what a
- * new parent signed up for (the pitch's Try it free or Buy, a program, the
- * ad's campaign), recorded with the account it creates. It never stands in
- * the way of signing up:
+ * The sign-up intent (`POST /api/v1/parent-followup/intent`): what a new
+ * account was made for (the pitch's Try it free or Buy, a program, the ad's
+ * campaign) and the browser's ad journey, recorded with the account. Every
+ * sign-up records one, whatever page sent the person (`signupRecord`). It
+ * never stands in the way of signing up:
  *
  * - Before a sign-up, it is asked for briefly (its cookie must exist before
  *   a provider's redirect). A failure or a slow answer is logged and the
@@ -20,6 +32,45 @@ const PENDING = "amp.signup-intent-pending";
 const WAIT_MS = 2500;
 
 type Body = Omit<SignupIntent, "late">;
+
+/** Ways to the sign-up screen that record nothing: approving a child's
+ * class, a school's invitation, and a fresh sign-in for Security. */
+const UNRECORDED: ReadonlySet<FundedSearch["return"]> = new Set([
+  "family-approval",
+  "school-invite",
+  "security",
+] as const);
+
+/** The notice and the newsletter choice this screen's sign-up records, or
+ * null when it records none (docs/signup-conversions.md, "Which sign-ups are
+ * recorded"). The opt-in goes only with the email line the screen showed. */
+export function signupRecord(screen: {
+  /** The sign-up shows "We’ll email you about AMP. Unsubscribe anytime." */
+  emailLine: boolean;
+  creating: boolean;
+  back: FundedSearch["return"];
+}): Pick<Body, "notice" | "newsletter"> | null {
+  // Opted in by default; every email carries a one-click unsubscribe.
+  if (screen.emailLine) return { notice: signupNotice, newsletter: true };
+  return screen.creating && !UNRECORDED.has(screen.back)
+    ? { notice: quietSignupNotice, newsletter: false }
+    : null;
+}
+
+/** The arrival's campaign: a funded one with its labels, else one tied to no
+ * program with the labels it has. None under Global Privacy Control. */
+export function signupCampaign(
+  labels: ArrivalLabels,
+): SignupIntent["campaign"] {
+  const funded = fundedAttribution(labels);
+  if (funded || measurementOptOut()) return funded;
+  const known = arrivalCampaignSchema.shape;
+  return arrivalCampaignSchema.safeParse({
+    campaign: labels.utm_campaign,
+    source: known.source.safeParse(labels.utm_source).data,
+    medium: known.medium.safeParse(labels.utm_medium).data,
+  }).data;
+}
 
 function post(path: string, body: unknown, timeout: number) {
   return requestFetch(path, {

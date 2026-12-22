@@ -58,6 +58,13 @@ abandonment. An invoice-form click is not an invoice, and an invoice is not a
 paid purchase. Page counters are stored separately from milestone events in
 `amp_engagement_pages`, avoiding heartbeat inflation in event funnels.
 
+`landing_view` marks a signed-out visitor's first public landing page in a tab:
+the pitch, the study's page (`/research/pilot`), a comparison (`/versus` and
+`/versus/<slug>`) or `/schools`. It is sent once per tab, so moving between
+these pages does not count again. The study's page, the comparisons and
+`/schools` began sending it in late December 2026, so landing counts before and
+after are not alike. Their engagement screen is still `other`.
+
 ## The acquisition flow
 
 `npm run report:flow -- --days 7` follows browsers that loaded the parent pitch at `/`: landed, stayed, how far they watched, what they chose and where they stopped, overall and by first-touch source and medium, device, mix and creative. `--since 2026-11-06T16:16:00Z` limits it to browsers that landed after a time, so a report can start at a change. `--json` prints the same data.

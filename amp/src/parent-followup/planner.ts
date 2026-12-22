@@ -4,9 +4,16 @@ import { FREE_ONLINE_PROBLEMS } from "../learning/free-allowance.js";
 import {
   DEFAULT_STAGES,
   TEMPLATE_VERSIONS,
-  type AutomaticStage,
+  VARIANT_TEMPLATES,
+  type FollowupSwitch,
+  type TemplateVariant,
 } from "./contracts.js";
-import { LAST_ACTIVITY, LEARNER_LAST_STEP, PURCHASED } from "./audience.js";
+import {
+  LAST_ACTIVITY,
+  LEARNER_LAST_STEP,
+  PURCHASED,
+  STUDY_ONLY,
+} from "./audience.js";
 import { MAIL_GAP, lastMail } from "./ledger.js";
 
 /*
@@ -65,16 +72,82 @@ const METER_STEPS = `(
 
 const none = { rowCount: 0 };
 
+/** The variants that may take their stage's place: switched on, and their
+ * words approved. Both are asked here, not only when a row sends, so an
+ * unapproved variant leaves its stage exactly as it was instead of queuing
+ * a row that could only stop. Nothing is read with every variant off. */
+async function liveVariants(pool: Pool, stages: readonly FollowupSwitch[]) {
+  const on = (Object.keys(VARIANT_TEMPLATES) as TemplateVariant[]).filter(
+    (variant) => stages.includes(variant),
+  );
+  if (!on.length) return new Set<TemplateVariant>();
+  const approved = (
+    await pool.query<{ template_version: string }>(
+      "SELECT template_version FROM amp_mail_template_approvals WHERE template_version=ANY($1::text[])",
+      [on.map((variant) => VARIANT_TEMPLATES[variant].version)],
+    )
+  ).rows.map((row) => row.template_version);
+  return new Set(
+    on.filter((variant) =>
+      approved.includes(VARIANT_TEMPLATES[variant].version),
+    ),
+  );
+}
+
+/** The next-day note's moment: this long after a learner's last answer (or
+ * skip) of their first day, the 24 hours from their first answer. */
+export const NEXT_DAY_HOURS = 23;
+/** Who the next-day note is for: everyone but tutors, teachers and schools,
+ * who keep the nudge (SQL, an account id expression). */
+const NEXT_DAY_READER = (account: string) =>
+  `COALESCE((SELECT f.persona FROM amp_first_runs f WHERE f.account_id=${account}),
+     (SELECT m.persona FROM amp_activation_milestones m WHERE m.account_id=${account} AND m.step='persona_chosen'),
+     'none') NOT IN ('tutor','teacher','school')`;
+
+/** The next-day note, once per account and in the nudge's row: due
+ * `NEXT_DAY_HOURS` after the account's newest step, when the learner who
+ * took it is still inside their first day. The moment (`moment_at`) is that
+ * step: one after it stops the row. A held-out account is queued the same
+ * way and stopped where the note would leave (holdout.ts). */
+const planNextDay = (pool: Pool) =>
+  pool.query(
+    `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,learner_id,available_at,send_by,moment_at)
+     SELECT gen_random_uuid(),x.user_id,'nudge',$1,x.learner_id,${AVAILABLE("x.due")},x.due+interval '3 hours',x.last_at
+     FROM (
+       SELECT p.user_id,p.email,n.learner_id,n.last_at,n.last_at+interval '${NEXT_DAY_HOURS} hours' AS due
+       FROM amp_parent_followups p
+       JOIN amp_acquisition_contacts c USING(user_id)
+       CROSS JOIN LATERAL (
+         SELECT l.id AS learner_id,${LEARNER_LAST_STEP("l.id")} AS last_at,
+           (SELECT a.created_at FROM amp_attempts a WHERE a.learner_id=l.id ORDER BY a.created_at LIMIT 1) AS first_at
+         FROM amp_learners l WHERE l.account_id='amp|'||p.user_id AND ${REAL_LEARNER}
+         ORDER BY 2 DESC NULLS LAST LIMIT 1
+       ) n
+       WHERE p.verified_at IS NOT NULL AND p.unsubscribed_at IS NULL
+         AND n.first_at IS NOT NULL AND n.last_at<n.first_at+interval '24 hours'
+         AND NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage='nudge')
+         AND ${NEXT_DAY_READER("'amp|'||p.user_id")}
+         AND ${DELIVERABLE("p.user_id")}
+     ) x
+     CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
+     WHERE x.due<=now() AND x.due>now()-interval '3 hours'
+     ON CONFLICT (user_id,stage) DO NOTHING`,
+    [VARIANT_TEMPLATES.next_day.version],
+  );
+
 export async function planFollowups(
   pool: Pool,
   {
     stages = DEFAULT_STAGES,
   }: {
     /** The stages switched on: the job passes `followupStages(env)`. */
-    stages?: readonly AutomaticStage[];
+    stages?: readonly FollowupSwitch[];
   } = {},
 ) {
-  const on = (stage: AutomaticStage) => stages.includes(stage);
+  const on = (stage: FollowupSwitch) => stages.includes(stage);
+  const variants = await liveVariants(pool, stages);
+  const studyWelcome = variants.has("welcome_study");
+  const nextDayNote = variants.has("next_day");
   // Welcome: when the first run is done, or 10 minutes after "What brings you
   // to AMP?" was answered, or 30 minutes after verification for an account
   // that never answered. Never after a welcome of any kind, hand-sent or not.
@@ -82,7 +155,7 @@ export async function planFollowups(
     ? none
     : await pool.query(
         `INSERT INTO amp_parent_followup_outbox(id,user_id,stage,template_version,available_at,send_by)
-     SELECT gen_random_uuid(),p.user_id,'welcome',$1,${AVAILABLE("r.ready_at")},r.ready_at+interval '6 hours'
+     SELECT gen_random_uuid(),p.user_id,'welcome',${studyWelcome ? `CASE WHEN ${STUDY_ONLY("'amp|'||p.user_id")} THEN $2::text ELSE $1::text END` : "$1"},${AVAILABLE("r.ready_at")},r.ready_at+interval '6 hours'
      FROM amp_parent_followups p
      JOIN amp_acquisition_contacts c USING(user_id)
      JOIN amp_auth_users u ON u.id=p.user_id AND u."emailVerified"
@@ -96,7 +169,10 @@ export async function planFollowups(
        AND NOT EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.user_id=p.user_id AND m.intent_key='welcome')
        AND ${DELIVERABLE("p.user_id")}
      ON CONFLICT (user_id,stage) DO NOTHING`,
-        [TEMPLATE_VERSIONS.welcome],
+        [
+          TEMPLATE_VERSIONS.welcome,
+          ...(studyWelcome ? [VARIANT_TEMPLATES.welcome_study.version] : []),
+        ],
       );
   // Nudge: once, 23 hours after the last answer, or after the automatic
   // welcome when nothing was answered, while the account's learners have
@@ -122,10 +198,11 @@ export async function planFollowups(
          AND ${DELIVERABLE("w.user_id")}
      ) x
      CROSS JOIN LATERAL ${lastMail("x.user_id", "x.email")} mail
-     WHERE x.answers<$2 AND x.due<=now() AND x.due>now()-interval '3 hours'
+     WHERE x.answers<$2 AND x.due<=now() AND x.due>now()-interval '3 hours'${nextDayNote ? ` AND (x.answers=0 OR NOT ${NEXT_DAY_READER("'amp|'||x.user_id")})` : ""}
      ON CONFLICT (user_id,stage) DO NOTHING`,
         [TEMPLATE_VERSIONS.nudge, FIRST_RESULT_MIN_ANSWERS],
       );
+  const nextDay = nextDayNote ? await planNextDay(pool) : null;
   // First result: the moment a real learner of the account reaches the 8th
   // answer, or 30 quiet minutes after a first session of 5 to 7. Once per
   // account, about the first learner to get there.
@@ -220,6 +297,7 @@ export async function planFollowups(
   return {
     welcome: welcome.rowCount ?? 0,
     nudge: nudge.rowCount ?? 0,
+    ...(nextDay ? { nextDay: nextDay.rowCount ?? 0 } : {}),
     firstResult: firstResult.rowCount ?? 0,
     progress: progress.rowCount ?? 0,
     trialEnd: trialEnd.rowCount ?? 0,
@@ -246,19 +324,26 @@ export const AFTER_TRIAL_HOURS = 72;
  * that could still get one of the stages: subscribed, reachable, never
  * paid, with a learner who has free problems left and a row still to come.
  * Each read is a few index probes per learner (audience.ts
- * `LAST_ACTIVITY`), so the statement never scans answers. */
-export const QUIET_PLAN = `WITH acct AS MATERIALIZED (
-       SELECT p.user_id,p.email,${LAST_ACTIVITY("'amp|'||p.user_id")} AS last_at
+ * `LAST_ACTIVITY`), so the statement never scans answers.
+ *
+ * With `study` (the `study_reminders` switch) an account whose only access
+ * is the AMP study is read too: its practice never pauses, so neither what
+ * it used of the free problems nor its access holds it back. */
+const quietPlan = (study: boolean) => {
+  const prospect = `EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$4)
+         AND NOT ${PURCHASED("'amp|'||p.user_id")}`;
+  const member = STUDY_ONLY("'amp|'||p.user_id");
+  return `WITH acct AS MATERIALIZED (
+       SELECT p.user_id,p.email,${LAST_ACTIVITY("'amp|'||p.user_id")} AS last_at${study ? `,${member} AS study` : ""}
        FROM amp_parent_followups p
        JOIN amp_acquisition_contacts c USING(user_id)
        WHERE p.unsubscribed_at IS NULL
          AND EXISTS(SELECT 1 FROM unnest($1::text[]) s(stage)
            WHERE NOT EXISTS(SELECT 1 FROM amp_parent_followup_outbox o WHERE o.user_id=p.user_id AND o.stage=s.stage))
-         AND EXISTS(SELECT 1 FROM amp_learners l WHERE l.account_id='amp|'||p.user_id AND ${REAL_LEARNER} AND l.free_online_used<$4)
-         AND NOT ${PURCHASED("'amp|'||p.user_id")}
+         AND ${study ? `(${member} OR (${prospect}))` : prospect}
          AND ${DELIVERABLE("p.user_id")}
      ), due AS (
-       SELECT acct.user_id,acct.email,acct.last_at,s.stage,s.version,
+       SELECT acct.user_id,acct.email,acct.last_at,${study ? "acct.study," : ""}s.stage,s.version,
          acct.last_at+make_interval(hours=>s.hours) AS due
        FROM acct CROSS JOIN unnest($1::text[],$2::text[],$3::int[]) AS s(stage,version,hours)
        WHERE acct.last_at+make_interval(hours=>s.hours)<=now()
@@ -270,7 +355,7 @@ export const QUIET_PLAN = `WITH acct AS MATERIALIZED (
      FROM due d
      CROSS JOIN LATERAL (
        SELECT l.id AS learner_id FROM amp_learners l
-       WHERE l.account_id='amp|'||d.user_id AND ${REAL_LEARNER} AND l.free_online_used<$4
+       WHERE l.account_id='amp|'||d.user_id AND ${REAL_LEARNER} AND ${study ? "(d.study OR l.free_online_used<$4)" : "l.free_online_used<$4"}
          AND EXISTS(SELECT 1 FROM amp_attempts a WHERE a.learner_id=l.id
            ORDER BY a.created_at DESC OFFSET ($5::int-1) LIMIT 1)
        ORDER BY ${LEARNER_LAST_STEP("l.id")} DESC NULLS LAST LIMIT 1
@@ -278,6 +363,9 @@ export const QUIET_PLAN = `WITH acct AS MATERIALIZED (
      CROSS JOIN LATERAL ${lastMail("d.user_id", "d.email")} mail
      ON CONFLICT (user_id,stage) DO NOTHING
      RETURNING stage`;
+};
+export const QUIET_PLAN = quietPlan(false);
+export const QUIET_PLAN_WITH_STUDY = quietPlan(true);
 
 const QUIET_STAGES = [
   ["come_back", COME_BACK_HOURS],
@@ -310,15 +398,15 @@ export async function planReminders(
   {
     stages = DEFAULT_STAGES,
   }: {
-    stages?: readonly AutomaticStage[];
+    stages?: readonly FollowupSwitch[];
   } = {},
 ) {
-  const on = (stage: AutomaticStage) => stages.includes(stage);
+  const on = (stage: FollowupSwitch) => stages.includes(stage);
   const quiet = QUIET_STAGES.filter(([stage]) => on(stage));
   const queued = quiet.length
     ? (
         await pool.query<{ stage: string }>(
-          QUIET_PLAN,
+          on("study_reminders") ? QUIET_PLAN_WITH_STUDY : QUIET_PLAN,
           quietPlanValues(quiet.map(([stage]) => stage)),
         )
       ).rows
@@ -372,7 +460,7 @@ export async function planDue(
     log = (line: string) => console.error(line),
     reminders = planReminders,
   }: {
-    stages?: readonly AutomaticStage[];
+    stages?: readonly FollowupSwitch[];
     log?: (line: string) => void;
     /** The reminders' planning; a test may replace it. */
     reminders?: typeof planReminders;

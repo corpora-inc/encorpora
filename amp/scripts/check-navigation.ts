@@ -55,6 +55,10 @@ const ALLOWED: Record<string, [count: number, reason: string]> = {
     1,
     "the light pitch's way on when the app can't load: a full load of it",
   ],
+  "arcade-player.tsx": [
+    1,
+    "a public arcade page runs no app and no router: closing its player goes back over the entry it opened with",
+  ],
   "library-entry.ts": [
     1,
     "an open library page runs no app: Try it free is a full load of `/try-it` or sign-up",

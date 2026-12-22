@@ -59,7 +59,11 @@ const board = (
       independent: correct,
       lastPracticed,
     },
-    daily: daily.map(([day, minutes, problems]) => ({ day, minutes, problems })),
+    daily: daily.map(([day, minutes, problems]) => ({
+      day,
+      minutes,
+      problems,
+    })),
     level: null,
     areas: [],
     focus: { answered: 0, mix: [] },
@@ -83,7 +87,14 @@ test("the family's week: every child's minutes each day, and the week's figures"
     <FamilyWeekSummary
       objectives={3}
       dashboard={dashboard([
-        board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 2]], 4),
+        board(
+          "pip",
+          [
+            ["2026-11-16", 10, 4],
+            ["2026-11-17", 5, 2],
+          ],
+          4,
+        ),
         board("wren", [["2026-11-16", 20, 6]], 5),
       ])}
     />,
@@ -106,6 +117,32 @@ test("the family's week: every child's minutes each day, and the week's figures"
   expect(days[2]!.getAttribute("aria-label")).toBe("Today: no practice");
 });
 
+test("a level's caption says what it rests on, never where it started", () => {
+  // A child kept from a visit started from the grades chosen there, not from
+  // their birth year.
+  const level = { answered: 8, level: 6, low: 5, high: 7 };
+  render(
+    <RouterProvider
+      router={createRouter({
+        routeTree: createRootRoute({
+          component: () => (
+            <ChildDashboard
+              child={child(TODAY)}
+              board={
+                { ...board("pip", [], 0), level } as unknown as DashboardChild
+              }
+            />
+          ),
+        }),
+        history: createMemoryHistory(),
+      })}
+    />,
+  );
+  return screen.findByText("Levels from 8 answers.").then(() => {
+    expect(document.body.textContent).not.toMatch(/birth year/);
+  });
+});
+
 test("one day of practice is a fact, not a one-bar chart", () => {
   render(
     <FamilyWeekSummary
@@ -120,7 +157,10 @@ test("one day of practice is a fact, not a one-bar chart", () => {
 
 test("nothing before the week's first practice", () => {
   const { container } = render(
-    <FamilyWeekSummary objectives={0} dashboard={dashboard([board("pip", [], 0)])} />,
+    <FamilyWeekSummary
+      objectives={0}
+      dashboard={dashboard([board("pip", [], 0)])}
+    />,
   );
   expect(container.innerHTML).toBe("");
 });
@@ -129,7 +169,14 @@ test("a child's row figures: the week's dots, minutes, problems, percent right",
   render(
     <ChildWeekFacts
       child={child("2026-11-17")}
-      board={board("pip", [["2026-11-16", 10, 4], ["2026-11-17", 5, 4]], 6)}
+      board={board(
+        "pip",
+        [
+          ["2026-11-16", 10, 4],
+          ["2026-11-17", 5, 4],
+        ],
+        6,
+      )}
       today={TODAY}
       from={FROM}
     />,
@@ -219,8 +266,8 @@ test("a child's last problems are one line; the skills behind them open in a she
   );
   // On the page: the counts, and no skill's name.
   const line = screen.getByRole("button", { name: /^Pip’s last 20 problems/ });
-  expect(line.textContent).toBe(
-    "Last 20 problemsCatching up 7Reviewing 11Checking earlier 0New ground 2",
+  expect(line.textContent?.trim()).toBe(
+    "Last 20 problems Catching up 7 Reviewing 11 Checking earlier 0 New ground 2",
   );
   expect(document.querySelector("main")!.textContent).not.toContain("Skill ");
   expect(screen.queryByRole("dialog")).toBeNull();

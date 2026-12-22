@@ -153,7 +153,7 @@ import type { ProblemFlag } from "../feedback/problem-flags";
 import type { FilmFlag } from "../feedback/film-flags";
 import { saveFilmFlag } from "../feedback/film-flag-store.js";
 import type { RewardsAvailability } from "../rewards/availability.js";
-import { RewardStore } from "../rewards/store.js";
+import { RewardStore, rewardsPossibleSql } from "../rewards/store.js";
 import type { WorkbookRecord } from "../workbook/contracts";
 import {
   UNCHOSEN_ADULT_START,
@@ -345,6 +345,8 @@ export type AdoptedVisit = {
   digest: string;
   problems: readonly SavedProblem[];
   outcomes: readonly Outcome[];
+  /** The problem planned after them, unanswered: practice opens on it. */
+  next: SavedProblem | null;
 };
 export interface Repository {
   /** The anonymous free-trial allowance and its placement length. */
@@ -607,8 +609,11 @@ export class PostgresRepository implements Repository {
           403,
           "Parent consent is required before collecting learning data",
         );
+      // Where rewards are offered, the same read says whether they could be on
+      // for this learner, so practice with them off asks nothing more.
+      const { rewards } = this.options;
       const found = await client.query(
-        "SELECT * FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE",
+        `SELECT *${rewards ? `,${rewardsPossibleSql("$1")} AS rewards_possible` : ""} FROM amp_learners WHERE id=$1 AND account_id=$2 AND deleted_at IS NULL FOR UPDATE`,
         [learnerId, accountId],
       );
       if (!found.rowCount) throw new ApiError(404, "Learner not found");
@@ -626,7 +631,7 @@ export class PostgresRepository implements Repository {
           learnerId,
           this.limits,
           found.rows[0],
-          this.options.rewards,
+          found.rows[0].rewards_possible ? rewards : undefined,
         ),
       );
       await client.query("COMMIT");
@@ -1697,7 +1702,9 @@ export class PgTransaction implements LearnerTransaction {
    * A visit's answers become this learner's first, as if answered here: each
    * problem and answer stored in order (evidence, the free problems used and
    * the activation milestones follow as for any answer), the visit's start
-   * kept so the level is the one it showed, and today's level saved. Only a
+   * kept so the level is the one it showed, and today's level saved. The
+   * problem its result named is stored unanswered, as if served here, so
+   * practice resumes on it (`resumeProblemId`). Only a
    * learner with no answers takes a visit, and one visit makes one learner:
    * a retry finds it already taken.
    */
@@ -1717,6 +1724,15 @@ export class PgTransaction implements LearnerTransaction {
     this.learnerRow = undefined;
     await this.saveProblems(visit.problems);
     for (const outcome of visit.outcomes) await this.saveAttempt(outcome);
+    if (visit.next) {
+      const practice = await this.practiceSettings();
+      await this.saveProblem({
+        ...visit.next,
+        practiceEpoch: practice.epoch,
+        practiceRevision: practice.revision,
+        workingTogether: practice.workingTogether,
+      });
+    }
     await this.saveLevelDay(await this.frontier());
     return "adopted" as const;
   }

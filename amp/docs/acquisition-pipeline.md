@@ -131,7 +131,7 @@ audit history. Never fabricate mail evidence or an approval reference.
 
 ### A mailing: reserve, send, confirm
 
-A hand mailing (a welcome batch, the weekly) is not a reviewed outreach draft,
+A hand mailing (a welcome batch, a weekly sent by hand) is not a reviewed outreach draft,
 so it does not `claim`. Each message is recorded before it leaves, so the
 automatic follow-up job sees it at once (docs/parent-signup.md, "One message at
 a time"):
@@ -154,6 +154,14 @@ a time"):
    `reconcile-unsent`). Until then it holds the person.
 
 `claim` holds the same rule, after its other checks.
+
+### AMP Weekly
+
+The follow-up job sends it ([weekly-mail.md](weekly-mail.md)). `hold-weekly`
+with a reason stops it at once, in the middle of an issue too, and
+`release-weekly` with a reason lets it go on; neither names an issue or an
+account. `weekly-count <date>` says how many people an issue would reach now
+and why the others are held, in numbers only.
 
 `record-event` with `hold` or `release` requires a reason and can set
 nextContactAt. A release removes only a manual hold; it cannot reverse opt-outs

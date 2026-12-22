@@ -150,11 +150,29 @@ function grades(list: NonNullable<ProgressReportInput["grades"]>) {
 }
 
 const OBJECTIVES_SHOWN = 36;
+/** Every skill the section counts, not only the latest ones a record lists:
+ * all a learner has earned, ever (a family's or an adult's own record,
+ * learning/earned.ts), or this year's as a grade counts them (a teacher's). */
+const skillTotal = (record: ProgressRecord) =>
+  record.earned ?? record.gained ?? record.objectives.length;
+/** What that count means, beside it: the two are counted differently, and a
+ * report card's is a third (one term's). */
+function skillWords(record: ProgressRecord) {
+  const total = skillTotal(record);
+  if (record.earned !== undefined)
+    return total
+      ? `${plural(total, "skill")} in all, each right once without help`
+      : "";
+  return total
+    ? `${plural(total, "skill")} this year, each right twice without help`
+    : "This year";
+}
+
 function objectives(record: ProgressRecord) {
   if (!record.objectives.length)
-    return `<p class="quiet">None yet this year.</p>`;
+    return `<p class="quiet">${record.earned === undefined ? "None yet this year." : "None yet."}</p>`;
   const shown = record.objectives.slice(0, OBJECTIVES_SHOWN);
-  const more = record.objectives.length - shown.length;
+  const more = skillTotal(record) - shown.length;
   return `<ul class="objectives">${shown
     .map(
       (o) =>
@@ -162,7 +180,7 @@ function objectives(record: ProgressRecord) {
     )
     .join(
       "",
-    )}</ul>${more > 0 ? `<p class="note more">And ${plural(more, "earlier objective")}.</p>` : ""}`;
+    )}</ul>${more > 0 ? `<p class="note more">And ${plural(more, "earlier skill")}.</p>` : ""}`;
 }
 
 const CSS = `
@@ -235,7 +253,7 @@ export function progressReportHtml(input: ProgressReportInput) {
 <section class="section"><div class="sectionHead"><h2>${input.own ? "Where you are" : `Where ${esc(input.first)} is`}</h2><p>Grade levels, kindergarten to college</p></div>${levels(input)}</section>
 <section class="section"><div class="sectionHead"><h2>Time</h2><p>Active minutes, last ${plural(input.record.weeks.length, "week")}</p></div>${weeks(input.record)}${input.time ? skills(input.time) : ""}</section>
 ${input.grades ? grades(input.grades) : ""}
-<section class="section objectivesSection"><div class="sectionHead"><h2>Skills shown on their own</h2><p>${input.record.objectives.length ? `${plural(input.record.objectives.length, "skill")} this year, each right twice without help` : "This year"}</p></div>${objectives(input.record)}</section>`;
+<section class="section objectivesSection"><div class="sectionHead"><h2>${input.record.earned === undefined ? "Skills shown on their own" : "Skills earned"}</h2><p>${skillWords(input.record)}</p></div>${objectives(input.record)}</section>`;
   return {
     html: printDocument({
       title: input.name ? `${input.name}: progress report` : "Progress report",

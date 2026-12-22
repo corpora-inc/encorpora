@@ -43,8 +43,7 @@ Streaming events on the plugin's event channel, keyed by `sessionId`:
 
 - **Keyboard is the permanent floor.** `host.asr.pick` returning `null`
   means "type instead"; callers must handle it. Never block a field.
-- **Stream downloads to disk** (never buffer a model in RAM) —
-  `memory/content-pack-download-streaming.md`.
+- **Stream downloads to disk** (never buffer a model in RAM).
 - **Process-global init lock per in-process runtime** (whisper/qwen/onnx) —
   the `ggml_backend_sched_split_graph` SIGSEGV lesson. Native is
   out-of-process and exempt.

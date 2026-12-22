@@ -291,6 +291,17 @@ async function createFamily(
      ON CONFLICT(scope_kind,scope_id) DO UPDATE SET "values"=amp_scope_settings."values"||excluded."values",updated_at=now()`,
     [created.id, JSON.stringify({ deviceMode: "personal" })],
   );
+  // An account made at a game's ask, whose sign-up said right answers earn
+  // play (docs/public-arcade.md), starts with rewards on. The parent changes
+  // or turns them off in the class's settings, as anyone does.
+  await client.query(
+    `INSERT INTO amp_reward_class_settings(class_id,enabled)
+     SELECT $1,true FROM amp_parent_followups
+     WHERE $2::text LIKE 'amp|%' AND user_id=substring($2::text from 5)
+       AND entry_label='pitch-arcade'
+     ON CONFLICT(class_id) DO NOTHING`,
+    [created.id, accountId],
+  );
   await client.query(
     "INSERT INTO amp_families(account_id,org_id,class_id,converted_at) VALUES($1,$2,$3,$4)",
     [accountId, orgId, created.id, converting ? new Date() : null],

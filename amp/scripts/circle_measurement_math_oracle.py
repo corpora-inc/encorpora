@@ -438,8 +438,19 @@ def check_manifest(record):
     require(skills['circle-measurement']['gradeBand'] == '7' and
             {'decimal-arithmetic', 'integer-powers', 'fraction-multiplication'} <= set(skills['circle-measurement']['prerequisites']),
             'Missing foundational circle prerequisites')
-    require({'circle-measurement', 'percentages', 'angle-measure', 'fraction-multiplication'} <= set(skills['arc-sector-measure']['prerequisites']),
-            'Missing arc/sector prerequisites')
+    # Follow the same prerequisite paths available to a learner. Geometry
+    # supplies the connection to earlier angle, percentage and fraction work.
+    direct = set(skills['arc-sector-measure']['prerequisites'])
+    require({'circle-measurement', 'circle-similarity', 'circle-theorems'} <= direct,
+            'Missing immediate arc/sector prerequisites')
+    pending, reachable = list(direct), set()
+    while pending:
+        skill = pending.pop()
+        if skill not in reachable:
+            reachable.add(skill)
+            pending.extend(record['prerequisites'][skill])
+    require({'percentages', 'angle-measure', 'fraction-multiplication'} <= reachable,
+            'Missing arc/sector prerequisite path')
     check_figures(record['illustrations'])
 
 

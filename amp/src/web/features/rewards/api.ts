@@ -7,8 +7,11 @@ import {
 import { z } from "zod";
 import {
   rewardClassResource,
+  rewardGameResource,
+  rewardGamesResource,
   rewardReportResource,
   type RewardClass,
+  type RewardGames,
 } from "../../../rewards/class-contracts";
 import {
   rewardSettingsSchema,
@@ -40,6 +43,34 @@ export const rewardClassOptions = (session: Session, classId: string) =>
     enabled: !!session && !!classId,
     queryFn: ({ signal }) =>
       request(path(classId), rewardClassResource, {
+        token: session?.token,
+        signal,
+      }),
+  });
+
+/** The arcade's games and what this class chose about each: a read of its
+ * own, beside the controls. */
+export const rewardGamesOptions = (session: Session, classId: string) =>
+  queryOptions({
+    queryKey: classKey(session, classId, "games"),
+    enabled: !!session && !!classId,
+    queryFn: ({ signal }) =>
+      request(`${path(classId)}/games`, rewardGamesResource, {
+        token: session?.token,
+        signal,
+      }),
+  });
+
+/** One game's files, to try it (GameTry.tsx). */
+export const rewardGameOptions = (
+  session: Session,
+  classId: string,
+  gameId: string,
+) =>
+  queryOptions({
+    queryKey: classKey(session, classId, "games", gameId),
+    queryFn: ({ signal }) =>
+      request(`${path(classId)}/games/${gameId}`, rewardGameResource, {
         token: session?.token,
         signal,
       }),
@@ -162,14 +193,90 @@ export function useRewardLeaveOff(session: Session, classId: string) {
   });
 }
 
+/** A game turned on or off for the class, or one student (`student`) left
+ * off it or brought back: on screen at once, back to what the server has if
+ * refused. */
+export type RewardGameChange =
+  | { game: string; on: boolean }
+  | { game: string; student: string; leftOff: boolean };
+export function useRewardGameWrite(
+  session: Session,
+  classId: string,
+  /** Told of every change refused: a callback given to `mutate` is dropped
+   * when another change follows it. */
+  onFailure: (error: unknown) => void,
+) {
+  const client = useQueryClient();
+  const { queryKey } = rewardGamesOptions(session, classId);
+  const mutationKey = classKey(session, classId, "game");
+  return useMutation({
+    mutationKey,
+    // One at a time, in the order tapped: a quick off and on again ends on.
+    scope: { id: mutationKey.join("/") },
+    mutationFn: (change: RewardGameChange) =>
+      request(
+        `${path(classId)}/games/${change.game}${"student" in change ? `/students/${change.student}` : ""}`,
+        z.object({ id: z.string() }),
+        {
+          token: session?.token,
+          body:
+            "student" in change
+              ? { leftOff: change.leftOff }
+              : { on: change.on },
+        },
+      ),
+    onMutate: async (change) => {
+      await client.cancelQueries({ queryKey });
+      const before = client.getQueryData(queryKey);
+      if (before) {
+        const next: RewardGames = {
+          games: before.games.map((game) =>
+            game.id !== change.game
+              ? game
+              : "student" in change
+                ? {
+                    ...game,
+                    leftOff: [
+                      ...game.leftOff.filter((id) => id !== change.student),
+                      ...(change.leftOff ? [change.student] : []),
+                    ],
+                  }
+                : { ...game, on: change.on },
+          ),
+        };
+        client.setQueryData(queryKey, next);
+      }
+      return { before };
+    },
+    onError: (error, _change, context) => {
+      console.error("A choice of games didn't save", error);
+      onFailure(error);
+      if (context?.before && client.isMutating({ mutationKey }) <= 1)
+        client.setQueryData(queryKey, context.before);
+    },
+    onSettled: () => {
+      if (client.isMutating({ mutationKey }) <= 1)
+        void client.invalidateQueries({ queryKey, exact: true });
+    },
+  });
+}
+
 /** A Settings screen's rewards, before it paints: the class's controls and,
- * only where rewards are open to it, Settings → Rewards' code
- * (sections-slot.ts). A failure is logged; the page paints without them. */
+ * only where rewards are open to it, its choice of games and Settings →
+ * Rewards' code (sections-slot.ts). A failure is logged; the page paints without them. */
 export async function loadRewardClass(session: AuthSession, classId: string) {
   const rewards = (await queryClient
     .ensureQueryData(rewardClassOptions(session, classId))
     .catch((error: unknown) =>
       logAhead("This class’s rewards didn’t load ahead", error),
     )) as RewardClass | undefined;
-  if (rewards?.available) await loadRewardsSections();
+  if (!rewards?.available) return;
+  await Promise.all([
+    loadRewardsSections(),
+    queryClient
+      .ensureQueryData(rewardGamesOptions(session, classId))
+      .catch((error: unknown) =>
+        logAhead("The arcade’s games didn’t load ahead", error),
+      ),
+  ]);
 }

@@ -8,10 +8,19 @@ import type { defineSchoolRoute, SchoolServices } from "../schools/routes.js";
 import { STUDENT_LABEL, STUDENT_NAME } from "../schools/sign-in.js";
 import { rewardsAvailableFor } from "./availability.js";
 import {
+  rewardGameWriteSchema,
   rewardLeaveOffSchema,
   type RewardClass,
+  type RewardGames,
   type RewardStudent,
 } from "./class-contracts.js";
+import {
+  gameOnInClass,
+  meteredGame,
+  meteredGames,
+  type GameChoice,
+} from "./games.js";
+import { GAME_FILES } from "./shelf.js";
 import { learnerPolicy } from "./store.js";
 import {
   dialIds,
@@ -88,6 +97,37 @@ async function classSettings(
     )
   ).rows[0] as SettingsRow | undefined;
   return row ? settingsFromRow(row) : { ...DEFAULT_REWARD_SETTINGS };
+}
+
+/** What the class's adults chose about games. */
+async function gameChoices(db: Db, classId: string): Promise<GameChoice[]> {
+  const rows = (
+    await db.query(
+      `SELECT person_id,game_id,allowed,updated_at FROM amp_reward_game_choices
+       WHERE class_id=$1 ORDER BY person_id`,
+      [classId],
+    )
+  ).rows as {
+    person_id: string | null;
+    game_id: string;
+    allowed: boolean;
+    updated_at: Date;
+  }[];
+  return rows.map((row) => ({
+    classId,
+    personId: row.person_id,
+    gameId: row.game_id,
+    allowed: row.allowed,
+    since: row.updated_at.getTime(),
+  }));
+}
+
+/** A game on the arcade's shelf, or a 404. */
+function shelfGame(params: unknown) {
+  const { game } = z.object({ game: z.string() }).parse(params);
+  const shelved = meteredGame(game)?.shelved;
+  if (!shelved) throw new SchoolError(404, "not_found");
+  return { id: game, ...shelved };
 }
 
 /** What each dial is while the class's adults haven't chosen: the class's
@@ -220,6 +260,106 @@ export function defineRewardClassRoutes(define: typeof defineSchoolRoute) {
         }
         return { id: student, leftOff };
       });
+    },
+  });
+  /** Every game on the shelf, as an adult sees it, with what this class
+   * chose. No shelf: none. */
+  define({
+    method: "GET",
+    url: `${CLASS}/games`,
+    action: "settings.read",
+    target: classParam,
+    handler: async ({ target, pool, services }): Promise<RewardGames> => {
+      const { classId } = requireAvailable(services, target);
+      const choices = await gameChoices(pool, classId);
+      return {
+        games: meteredGames().flatMap(({ id, shelved }) =>
+          shelved
+            ? [
+                {
+                  id,
+                  title: shelved.manifest.title,
+                  line: shelved.manifest.pitch.adult,
+                  image: `${GAME_FILES}/${id}/${shelved.hash}/${shelved.manifest.media.image}`,
+                  on: gameOnInClass(choices, classId, id),
+                  leftOff: choices.flatMap((choice) =>
+                    choice.gameId === id && choice.personId
+                      ? [choice.personId]
+                      : [],
+                  ),
+                },
+              ]
+            : [],
+        ),
+      };
+    },
+  });
+  /** One game's files, for an adult to try it: the page plays it with no
+   * learner, so nothing is earned, spent or saved. */
+  define({
+    method: "GET",
+    url: `${CLASS}/games/:game`,
+    action: "settings.read",
+    target: classParam,
+    handler: async ({ request, target, services }) => {
+      requireAvailable(services, target);
+      const game = shelfGame(request.params);
+      return { manifest: game.manifest, entry: `${GAME_FILES}/${game.entry}` };
+    },
+  });
+  /** Turns one game on or off for the class. A child playing it goes on to
+   * the end of that visit (store.ts, `enter`); nothing they bought or saved
+   * is deleted. */
+  define({
+    method: "POST",
+    url: `${CLASS}/games/:game`,
+    action: "settings.write",
+    target: classParam,
+    bodyLimit: 256,
+    handler: async ({ request, actor, target, pool, services }) => {
+      const { classId } = requireAvailable(services, target);
+      const { id } = shelfGame(request.params);
+      const { on } = rewardGameWriteSchema.parse(request.body);
+      await pool.query(
+        `INSERT INTO amp_reward_game_choices(class_id,game_id,allowed,updated_by) VALUES($1,$2,$3,$4)
+         ON CONFLICT(class_id,game_id) WHERE person_id IS NULL
+         DO UPDATE SET allowed=EXCLUDED.allowed,updated_by=EXCLUDED.updated_by,updated_at=clock_timestamp()
+         WHERE amp_reward_game_choices.allowed<>EXCLUDED.allowed`,
+        [classId, id, on, actorPerson(actor, target)],
+      );
+      return { id, on };
+    },
+  });
+  /** Leaves one student off one game, or brings them back to what the class
+   * has. */
+  define({
+    method: "POST",
+    url: `${CLASS}/games/:game/students/:student`,
+    action: "settings.write",
+    target: classParam,
+    bodyLimit: 256,
+    handler: async ({ request, actor, target, pool, services }) => {
+      const { classId } = requireAvailable(services, target);
+      const { id } = shelfGame(request.params);
+      const { student } = z.object({ student: z.uuid() }).parse(request.params);
+      const { leftOff } = rewardLeaveOffSchema.parse(request.body);
+      if (
+        !(await rewardRoster(pool, classId)).some((row) => row.id === student)
+      )
+        throw new SchoolError(404, "not_found");
+      await pool.query(
+        leftOff
+          ? `INSERT INTO amp_reward_game_choices(class_id,person_id,game_id,allowed,updated_by) VALUES($1,$2,$3,false,$4)
+             ON CONFLICT(person_id,class_id,game_id) WHERE person_id IS NOT NULL DO NOTHING`
+          : `DELETE FROM amp_reward_game_choices WHERE class_id=$1 AND person_id=$2 AND game_id=$3`,
+        [
+          classId,
+          student,
+          id,
+          ...(leftOff ? [actorPerson(actor, target)] : []),
+        ],
+      );
+      return { id, student, leftOff };
     },
   });
   /** Per student over `from`–`to` (their own days): seconds earned and

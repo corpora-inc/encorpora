@@ -1,5 +1,7 @@
 # Dynawalla — Acceptance Criteria
 
+> **Record of the July 2026 plan.** Written before the app shipped and not updated since. It is kept because code and decision records cite its item ids. For the current state see [README.md](README.md).
+
 The definition of done for V1. This is the document the program is graded against.
 
 **Every item below is currently UNMET.** Nothing has been built.

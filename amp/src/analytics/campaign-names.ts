@@ -13,16 +13,13 @@ export const FUNDED_CAMPAIGN_NAMES = [
   "az-esa-launch",
   "nh-efa-launch",
 ] as const;
-/** Every campaign AMP runs: the funded ones, and campaigns tied to no
- * program (lessons, comparisons, the home page's and the skill map's search,
- * video and social ads, the nationwide Performance Max to home and the
- * study's page, and a partner network's link to the study's page). A
- * campaign with no program is recorded with a
- * visitor's arrival for the funnel (scripts/monetization-scorecard.sql
- * `ad:<campaign>`), never as funded attribution. Append only: retained
- * attribution must keep parsing. */
-export const CAMPAIGN_NAMES = [
-  ...FUNDED_CAMPAIGN_NAMES,
+/** Campaigns tied to no program (lessons, comparisons, the home page's and
+ * the skill map's search, video and social ads, the nationwide Performance
+ * Max to home and the study's page, and a partner network's link to the
+ * study's page). Each is recorded with a visitor's arrival for the funnel
+ * (scripts/monetization-scorecard.sql `ad:<campaign>`) and with a new
+ * account's sign-up, never as funded attribution. */
+export const PROGRAMLESS_CAMPAIGN_NAMES = [
   "lessons-search",
   "compare-search",
   "programs-search",
@@ -33,6 +30,12 @@ export const CAMPAIGN_NAMES = [
   "world-search",
   "growth-pmax",
   "aln-pilot",
+] as const;
+/** Every campaign AMP runs. Append only: retained attribution must keep
+ * parsing. */
+export const CAMPAIGN_NAMES = [
+  ...FUNDED_CAMPAIGN_NAMES,
+  ...PROGRAMLESS_CAMPAIGN_NAMES,
 ] as const;
 
 /** Fixed campaign vocabulary. Never accept arbitrary URL/query values. */

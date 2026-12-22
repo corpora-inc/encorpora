@@ -25,7 +25,7 @@ import {
   type Page,
 } from "playwright";
 const chromium = secureChromium(rawChromium);
-import { createServer, preview } from "vite";
+import { createServer, preview, type Connect } from "vite";
 import { generateProblem, templates } from "../src/math/engine";
 import { skills } from "../src/curriculum/catalog";
 import { lessons } from "../src/content/lessons";
@@ -98,7 +98,14 @@ const chooseLearner = (accountId: string, learnerId: string) =>
 export async function startShellFixture({
   production = false,
   webPort = 4920,
-}: { production?: boolean; webPort?: number } = {}) {
+  middleware,
+}: {
+  production?: boolean;
+  webPort?: number;
+  /** Answers some addresses ahead of the app, on its origin
+   * (lib/public-arcade-site.ts). Not with `production`. */
+  middleware?: Connect.NextHandleFunction;
+} = {}) {
   const url = process.env.AMP_TEST_DATABASE_URL;
   if (!url) throw new Error("AMP_TEST_DATABASE_URL is required");
   assertTestDatabaseTarget(url);
@@ -116,7 +123,18 @@ export async function startShellFixture({
   const apiEnvironment = process.env.NODE_ENV;
   const vite = production
     ? await preview({ preview: serverOptions })
-    : await createServer({ server: serverOptions });
+    : await createServer({
+        server: serverOptions,
+        plugins: middleware
+          ? [
+              {
+                name: "fixture-middleware",
+                configureServer: (server) =>
+                  void server.middlewares.use(middleware),
+              },
+            ]
+          : [],
+      });
   // Preview mutates NODE_ENV; keep this process's environment unchanged.
   if (apiEnvironment === undefined) delete process.env.NODE_ENV;
   else process.env.NODE_ENV = apiEnvironment;

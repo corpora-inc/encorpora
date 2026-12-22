@@ -1,0 +1,1503 @@
+{
+  "id": "fd-conditional-forms--micro",
+  "title": "Turn an if-then around",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.1,
+          4.4,
+          4.1
+        ],
+        "points": {
+          "L1": [
+            -3.7,
+            -0.9
+          ],
+          "L2": [
+            -1.9,
+            -0.9
+          ],
+          "L3": [
+            -1.9,
+            0.9
+          ],
+          "L4": [
+            -3.7,
+            0.9
+          ],
+          "R1": [
+            1.9,
+            -0.9
+          ],
+          "R2": [
+            3.7,
+            -0.9
+          ],
+          "R3": [
+            3.7,
+            0.9
+          ],
+          "R4": [
+            1.9,
+            0.9
+          ],
+          "cL": [
+            -2.8,
+            0
+          ],
+          "cR": [
+            2.8,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "a0": [
+            -1.55,
+            0
+          ],
+          "a1": [
+            1.55,
+            0
+          ],
+          "axL1": [
+            -2.8,
+            -2
+          ],
+          "axL2": [
+            -2.8,
+            2
+          ],
+          "axR1": [
+            2.8,
+            -2
+          ],
+          "axR2": [
+            2.8,
+            2
+          ],
+          "capIf": [
+            -2.8,
+            -1.25
+          ],
+          "capThen": [
+            2.8,
+            -1.25
+          ],
+          "key": [
+            0,
+            2.6
+          ],
+          "nm": [
+            0,
+            -3.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "notKey",
+            "label": "\\neg \\text{ means “not”}",
+            "at": "key",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nameConv",
+            "label": "\\text{converse: swap}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "nameInv",
+            "label": "\\text{inverse: negate}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nameContra",
+            "label": "\\text{contrapositive: swap and negate}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "arrow",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "tileP",
+            "group": "gP",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labP",
+            "group": "gP",
+            "label": "P",
+            "at": "cL",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labNP",
+            "group": "gP",
+            "label": "\\neg P",
+            "at": "cL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "tileQ",
+            "group": "gQ",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labQ",
+            "group": "gQ",
+            "label": "Q",
+            "at": "cR",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labNQ",
+            "group": "gQ",
+            "label": "\\neg Q",
+            "at": "cR",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "capIf",
+            "label": "\\text{if}",
+            "at": "capIf",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "capThen",
+            "label": "\\text{then}",
+            "at": "capThen",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "*P* and *Q* are statements, each true or false. *P*, arrow, *Q* reads: if *P*, then *Q*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Which cards show the converse, inverse and contrapositive of $P \\to Q$?",
+              "choices": [
+                "[1] $Q \\to P$",
+                "[7] $\\neg Q \\to \\neg P$",
+                "[8] $\\neg P \\to \\neg Q$",
+                "[9] $P \\to Q$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "arrow",
+              "until": "reads"
+            },
+            {
+              "do": "show",
+              "target": "capIf",
+              "at": "if"
+            },
+            {
+              "do": "show",
+              "target": "capThen",
+              "at": "then"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which card is its converse, its inverse, its contrapositive? And which of them stay true?",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "converse",
+              "until": "And"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "stay"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "This sign, negation, means not. Think of each letter as a tile. The front says *P*. The back says not *P*.",
+          "pause": 0.9,
+          "do": [
+            {
+              "do": "show",
+              "target": "notKey",
+              "at": "sign"
+            },
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "front",
+              "until": "back"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "back"
+            },
+            {
+              "do": "hide",
+              "target": "labP",
+              "at": "back",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "labNP",
+              "at": "back",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two moves build all three forms. Swap the tiles, or negate them: turn each one over. The arrow never moves.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "Two"
+            },
+            {
+              "do": "hide",
+              "target": "labNP",
+              "at": "Two",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": "labP",
+              "at": "Two",
+              "dur": 2.2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "Swap",
+              "until": "arrow"
+            },
+            {
+              "do": "highlight",
+              "target": "arrow",
+              "at": "arrow"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap. Now it reads: if *Q*, then *P*. That is the converse: card one.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "Swap"
+            },
+            {
+              "do": "write",
+              "tex": "[1] \\;\\; Q \\to P",
+              "at": "converse",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameConv",
+              "at": "converse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put them back. Build every form from the original, never from your last answer.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nameConv",
+              "at": "Put"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": -180,
+              "at": "Put"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "original",
+              "until": "never"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now negate: each tile turns over where it stands. Not *P*, arrow, not *Q*. That is the inverse: card eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "turns"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labP",
+                "labQ"
+              ],
+              "at": "turns",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labNP",
+                "labNQ"
+              ],
+              "at": "turns",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "[8] \\;\\; \\neg P \\to \\neg Q",
+              "at": "inverse",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameInv",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back again. Now do both moves. First, swap.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nameInv",
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "Back"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labNP",
+                "labNQ"
+              ],
+              "at": "Back",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labP",
+                "labQ"
+              ],
+              "at": "Back",
+              "dur": 2.2
+            },
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "swap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then negate: turn each tile over. Not *Q*, arrow, not *P*. That is the contrapositive: card seven. One, eight, seven.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "turn"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labP",
+                "labQ"
+              ],
+              "at": "turn",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labNP",
+                "labNQ"
+              ],
+              "at": "turn",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "[7] \\;\\; \\neg Q \\to \\neg P",
+              "at": "contrapositive",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameContra",
+              "at": "contrapositive"
+            },
+            {
+              "do": "answer",
+              "tex": "187",
+              "at": "One"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.4,
+          -4.1,
+          4.4,
+          4.1
+        ],
+        "points": {
+          "L1": [
+            -3.7,
+            -0.9
+          ],
+          "L2": [
+            -1.9,
+            -0.9
+          ],
+          "L3": [
+            -1.9,
+            0.9
+          ],
+          "L4": [
+            -3.7,
+            0.9
+          ],
+          "R1": [
+            1.9,
+            -0.9
+          ],
+          "R2": [
+            3.7,
+            -0.9
+          ],
+          "R3": [
+            3.7,
+            0.9
+          ],
+          "R4": [
+            1.9,
+            0.9
+          ],
+          "cL": [
+            -2.8,
+            0
+          ],
+          "cR": [
+            2.8,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "a0": [
+            -1.55,
+            0
+          ],
+          "a1": [
+            1.55,
+            0
+          ],
+          "axL1": [
+            -2.8,
+            -2
+          ],
+          "axL2": [
+            -2.8,
+            2
+          ],
+          "axR1": [
+            2.8,
+            -2
+          ],
+          "axR2": [
+            2.8,
+            2
+          ],
+          "capIf": [
+            -2.8,
+            -1.25
+          ],
+          "capThen": [
+            2.8,
+            -1.25
+          ],
+          "nm": [
+            0,
+            -3.35
+          ]
+        },
+        "parts": [
+          {
+            "id": "arrow",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "capIf",
+            "label": "\\text{if}",
+            "at": "capIf",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "capThen",
+            "label": "\\text{then}",
+            "at": "capThen",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "nameConv",
+            "label": "\\text{converse: swap}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "accent"
+          },
+          {
+            "id": "nameInv",
+            "label": "\\text{inverse: negate}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm"
+          },
+          {
+            "id": "nameContra",
+            "label": "\\text{contrapositive: swap and negate}",
+            "at": "nm",
+            "dir": "c",
+            "size": "m",
+            "ink": "ink"
+          },
+          {
+            "id": "tileQ",
+            "group": "gQ",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labQ",
+            "group": "gQ",
+            "label": "Q",
+            "at": "cL",
+            "dir": "c",
+            "size": "l",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labNQ",
+            "group": "gQ",
+            "label": "\\neg Q",
+            "at": "cL",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "tileP",
+            "group": "gP",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "warm-fill",
+            "back": "accent-fill",
+            "ink": "warm",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labNP",
+            "group": "gP",
+            "label": "\\neg P",
+            "at": "cR",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labP",
+            "group": "gP",
+            "label": "P",
+            "at": "cR",
+            "dir": "c",
+            "size": "l",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "This one has a not: if *Q*, then not *P*. That tile starts with its back showing.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "Which cards show the converse, inverse and contrapositive of $Q \\to \\neg P$?",
+              "choices": [
+                "[4] $Q \\to \\neg P$",
+                "[7] $P \\to \\neg Q$",
+                "[8] $\\neg Q \\to P$",
+                "[9] $\\neg P \\to Q$"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "tile"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap. That tile keeps its back showing: not *P*, arrow, *Q*. The converse is card nine.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "Swap"
+            },
+            {
+              "do": "highlight",
+              "target": "labNP",
+              "at": "keeps",
+              "until": "converse"
+            },
+            {
+              "do": "write",
+              "tex": "[9] \\;\\; \\neg P \\to Q",
+              "at": "converse",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameConv",
+              "at": "converse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back, and negate: turn each over. *Q* becomes not *Q*. Not *P* turns back to plain *P*.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nameConv",
+              "at": "Back"
+            },
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": -180,
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "becomes"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "becomes"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labQ",
+                "labNP"
+              ],
+              "at": "becomes",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labNQ",
+                "labP"
+              ],
+              "at": "becomes",
+              "dur": 2.2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not *Q*, arrow, *P*. The inverse is card eight.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "write",
+              "tex": "[8] \\;\\; \\neg Q \\to P",
+              "at": "inverse",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameInv",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back again. Then both moves: swap,",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "nameInv",
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "Back"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labNQ",
+                "labP"
+              ],
+              "at": "Back",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labQ",
+                "labNP"
+              ],
+              "at": "Back",
+              "dur": 2.2
+            },
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "swap"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "and negate: *P*, arrow, not *Q*. The contrapositive is card seven. Nine, eight, seven.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "negate"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "negate"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labQ",
+                "labNP"
+              ],
+              "at": "negate",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labNQ",
+                "labP"
+              ],
+              "at": "negate",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "[7] \\;\\; P \\to \\neg Q",
+              "at": "contrapositive",
+              "fresh": true
+            },
+            {
+              "do": "show",
+              "target": "nameContra",
+              "at": "contrapositive"
+            },
+            {
+              "do": "answer",
+              "tex": "987",
+              "at": "Nine"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -5.1,
+          -4.6,
+          5.1,
+          4.6
+        ],
+        "points": {
+          "L1": [
+            -4.7,
+            -0.9
+          ],
+          "L2": [
+            -1.25,
+            -0.9
+          ],
+          "L3": [
+            -1.25,
+            0.9
+          ],
+          "L4": [
+            -4.7,
+            0.9
+          ],
+          "R1": [
+            1.25,
+            -0.9
+          ],
+          "R2": [
+            4.7,
+            -0.9
+          ],
+          "R3": [
+            4.7,
+            0.9
+          ],
+          "R4": [
+            1.25,
+            0.9
+          ],
+          "cL": [
+            -2.975,
+            0
+          ],
+          "cR": [
+            2.975,
+            0
+          ],
+          "M": [
+            0,
+            0
+          ],
+          "a0": [
+            -0.75,
+            0
+          ],
+          "a1": [
+            0.75,
+            0
+          ],
+          "axL1": [
+            -2.975,
+            -2
+          ],
+          "axL2": [
+            -2.975,
+            2
+          ],
+          "axR1": [
+            2.975,
+            -2
+          ],
+          "axR2": [
+            2.975,
+            2
+          ],
+          "capIf": [
+            -2.975,
+            -1.75
+          ],
+          "capThen": [
+            2.975,
+            -1.75
+          ]
+        },
+        "parts": [
+          {
+            "id": "arrow",
+            "vector": [
+              "a0",
+              "a1"
+            ],
+            "ink": "ink",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "capIf",
+            "label": "\\text{if}",
+            "at": "capIf",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "capThen",
+            "label": "\\text{then}",
+            "at": "capThen",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "tileP",
+            "group": "gP",
+            "poly": [
+              "L1",
+              "L2",
+              "L3",
+              "L4"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labP",
+            "group": "gP",
+            "label": "\\text{by }4",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labNP",
+            "group": "gP",
+            "label": "\\text{not by }4",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          },
+          {
+            "id": "tileQ",
+            "group": "gQ",
+            "poly": [
+              "R1",
+              "R2",
+              "R3",
+              "R4"
+            ],
+            "fill": "accent-fill",
+            "back": "warm-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labQ",
+            "group": "gQ",
+            "label": "\\text{by }2",
+            "at": "cR",
+            "dir": "c",
+            "size": "m",
+            "flies": true,
+            "start": true
+          },
+          {
+            "id": "labNQ",
+            "group": "gQ",
+            "label": "\\text{not by }2",
+            "at": "cR",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Test the moves on a true statement. If a number is divisible by four, it is divisible by two: a multiple of four is a pile of fours, and each four splits into two twos.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "If divisible by 4, then divisible by 2.",
+              "label": "True",
+              "at": "Test"
+            },
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "four",
+              "until": "it"
+            },
+            {
+              "do": "highlight",
+              "target": "gQ",
+              "at": "two",
+              "until": "multiple"
+            },
+            {
+              "do": "text",
+              "text": "Each 4 is two 2s, so a pile of 4s is a pile of 2s.",
+              "at": "multiple"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap for the converse: if divisible by two, then by four. Try six. Six is two times three: divisible by two. Six divided by four leaves two: not divisible by four. False.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "Swap"
+            },
+            {
+              "do": "text",
+              "text": "Converse: if by 2, then by 4.",
+              "at": "converse",
+              "id": "conv"
+            },
+            {
+              "do": "write",
+              "tex": "6 = 2 \\times 3",
+              "at": "Six",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "gQ",
+              "at": "three",
+              "until": "divided"
+            },
+            {
+              "do": "write",
+              "tex": "6 = 4 \\times 1 + 2",
+              "at": "leaves",
+              "fresh": true
+            },
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "not",
+              "until": "False"
+            },
+            {
+              "do": "strike",
+              "target": "conv",
+              "at": "False"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Back, then negate both for the inverse: if not by four, then not by two. Six breaks it too: not by four, yet by two.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": -180,
+              "at": "Back"
+            },
+            {
+              "do": "flip",
+              "target": "gP",
+              "over": [
+                "axL1",
+                "axL2"
+              ],
+              "at": "negate"
+            },
+            {
+              "do": "flip",
+              "target": "gQ",
+              "over": [
+                "axR1",
+                "axR2"
+              ],
+              "at": "negate"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "labP",
+                "labQ"
+              ],
+              "at": "negate",
+              "dur": 1.1
+            },
+            {
+              "do": "show",
+              "target": [
+                "labNP",
+                "labNQ"
+              ],
+              "at": "negate",
+              "dur": 2.2
+            },
+            {
+              "do": "clear",
+              "at": "inverse"
+            },
+            {
+              "do": "text",
+              "text": "Inverse: if not by 4, then not by 2.",
+              "at": "inverse",
+              "id": "inv"
+            },
+            {
+              "do": "strike",
+              "target": "inv",
+              "at": "breaks"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap them for the contrapositive: if not by two, then not by four. True: a number divisible by four would be divisible by two.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "turn",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "about": "M",
+              "deg": 180,
+              "at": "Swap"
+            },
+            {
+              "do": "text",
+              "text": "Contrapositive: if not by 2, then not by 4.",
+              "at": "contrapositive"
+            },
+            {
+              "do": "highlight",
+              "target": "gQ",
+              "at": "two",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "gP",
+              "at": "four",
+              "until": "True"
+            },
+            {
+              "do": "text",
+              "text": "True: by 4 would mean by 2.",
+              "at": "True"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "number"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That reason works for every true if-then. Swap gives the converse, which can be false. Negate gives the inverse, which can be false too.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear",
+              "at": "converse"
+            },
+            {
+              "do": "text",
+              "text": "Converse (swap): can be false.",
+              "at": "converse"
+            },
+            {
+              "do": "text",
+              "text": "Inverse (negate): can be false.",
+              "at": "inverse"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Swap and negate gives the contrapositive: always true when the original is.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "text",
+              "text": "Contrapositive (swap and negate): always true.",
+              "at": "contrapositive"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gP",
+                "gQ"
+              ],
+              "at": "always"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,3034 @@
+{
+  "id": "fd-disk-moves--micro",
+  "title": "Move the tower",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -2.4,
+          20.2,
+          7.4
+        ],
+        "points": {
+          "b1": [
+            -3.9,
+            -0.5
+          ],
+          "b2": [
+            19.9,
+            -0.5
+          ],
+          "b3": [
+            19.9,
+            0
+          ],
+          "b4": [
+            -3.9,
+            0
+          ],
+          "rA1": [
+            -0.2,
+            0
+          ],
+          "rA2": [
+            0.2,
+            0
+          ],
+          "rA3": [
+            0.2,
+            5.6
+          ],
+          "rA4": [
+            -0.2,
+            5.6
+          ],
+          "rB1": [
+            7.8,
+            0
+          ],
+          "rB2": [
+            8.2,
+            0
+          ],
+          "rB3": [
+            8.2,
+            5.6
+          ],
+          "rB4": [
+            7.8,
+            5.6
+          ],
+          "rC1": [
+            15.8,
+            0
+          ],
+          "rC2": [
+            16.2,
+            0
+          ],
+          "rC3": [
+            16.2,
+            5.6
+          ],
+          "rC4": [
+            15.8,
+            5.6
+          ],
+          "PA": [
+            0,
+            -0.5
+          ],
+          "PB": [
+            8,
+            -0.5
+          ],
+          "PC": [
+            16,
+            -0.5
+          ],
+          "k1a": [
+            -0.9,
+            4.4
+          ],
+          "k1b": [
+            0.9,
+            4.4
+          ],
+          "k1c": [
+            0.9,
+            4.95
+          ],
+          "k1d": [
+            -0.9,
+            4.95
+          ],
+          "k2a": [
+            -1.2,
+            3.85
+          ],
+          "k2b": [
+            1.2,
+            3.85
+          ],
+          "k2c": [
+            1.2,
+            4.4
+          ],
+          "k2d": [
+            -1.2,
+            4.4
+          ],
+          "k3a": [
+            -1.5,
+            3.3
+          ],
+          "k3b": [
+            1.5,
+            3.3
+          ],
+          "k3c": [
+            1.5,
+            3.85
+          ],
+          "k3d": [
+            -1.5,
+            3.85
+          ],
+          "k4a": [
+            -1.8,
+            2.75
+          ],
+          "k4b": [
+            1.8,
+            2.75
+          ],
+          "k4c": [
+            1.8,
+            3.3
+          ],
+          "k4d": [
+            -1.8,
+            3.3
+          ],
+          "k5a": [
+            -2.1,
+            2.2
+          ],
+          "k5b": [
+            2.1,
+            2.2
+          ],
+          "k5c": [
+            2.1,
+            2.75
+          ],
+          "k5d": [
+            -2.1,
+            2.75
+          ],
+          "k6a": [
+            -2.4,
+            1.65
+          ],
+          "k6b": [
+            2.4,
+            1.65
+          ],
+          "k6c": [
+            2.4,
+            2.2
+          ],
+          "k6d": [
+            -2.4,
+            2.2
+          ],
+          "k7a": [
+            -2.7,
+            1.1
+          ],
+          "k7b": [
+            2.7,
+            1.1
+          ],
+          "k7c": [
+            2.7,
+            1.65
+          ],
+          "k7d": [
+            -2.7,
+            1.65
+          ],
+          "k8a": [
+            -3.0,
+            0.55
+          ],
+          "k8b": [
+            3.0,
+            0.55
+          ],
+          "k8c": [
+            3.0,
+            1.1
+          ],
+          "k8d": [
+            -3.0,
+            1.1
+          ],
+          "k9a": [
+            -3.3,
+            0
+          ],
+          "k9b": [
+            3.3,
+            0
+          ],
+          "k9c": [
+            3.3,
+            0.55
+          ],
+          "k9d": [
+            -3.3,
+            0.55
+          ],
+          "x1": [
+            15.0,
+            1.3
+          ],
+          "x2": [
+            17.0,
+            3.3
+          ],
+          "x3": [
+            15.0,
+            3.3
+          ],
+          "x4": [
+            17.0,
+            1.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rodA",
+            "poly": [
+              "rA1",
+              "rA2",
+              "rA3",
+              "rA4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodB",
+            "poly": [
+              "rB1",
+              "rB2",
+              "rB3",
+              "rB4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodC",
+            "poly": [
+              "rC1",
+              "rC2",
+              "rC3",
+              "rC4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "k9",
+            "poly": [
+              "k9a",
+              "k9b",
+              "k9c",
+              "k9d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "poly": [
+              "k8a",
+              "k8b",
+              "k8c",
+              "k8d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "poly": [
+              "k7a",
+              "k7b",
+              "k7c",
+              "k7d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "poly": [
+              "k6a",
+              "k6b",
+              "k6c",
+              "k6d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "k5a",
+              "k5b",
+              "k5c",
+              "k5d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "k4d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "k3c",
+              "k3d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "k2a",
+              "k2b",
+              "k2c",
+              "k2d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "k1a",
+              "k1b",
+              "k1c",
+              "k1d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "labA",
+            "label": "\\text{start}",
+            "at": "PA",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "labB",
+            "label": "\\text{spare}",
+            "at": "PB",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "labC",
+            "label": "\\text{goal}",
+            "at": "PC",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted"
+          },
+          {
+            "id": "no1",
+            "seg": [
+              "x1",
+              "x2"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "no"
+          },
+          {
+            "id": "no2",
+            "seg": [
+              "x3",
+              "x4"
+            ],
+            "ink": "warm",
+            "w": 5,
+            "group": "no"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Three pegs, and a tower of nine disks, smallest on top. The job: move the whole tower from the start peg to the goal peg in the fewest moves. The middle peg is the spare.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Fewest moves to carry 9 disks to the goal peg?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7",
+                "k8",
+                "k9"
+              ],
+              "at": "tower",
+              "until": "smallest"
+            },
+            {
+              "do": "highlight",
+              "target": "k1",
+              "at": "smallest",
+              "until": "job"
+            },
+            {
+              "do": "show",
+              "target": "labA",
+              "at": "start"
+            },
+            {
+              "do": "show",
+              "target": "labC",
+              "at": "goal"
+            },
+            {
+              "do": "show",
+              "target": "labB",
+              "at": "spare"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A move: lifting the top disk off one peg and setting it on another.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "term",
+              "word": "Move",
+              "meaning": "Lift a top disk; set it on another peg.",
+              "at": "move"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                0,
+                1.5
+              ],
+              "dur": 0.45,
+              "at": "lifting"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "lifting"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "lifting"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The one rule: a larger disk may never sit on a smaller one. So this next disk cannot land on the goal peg now.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "text",
+              "text": "Never put a larger disk on a smaller one.",
+              "at": "rule"
+            },
+            {
+              "do": "highlight",
+              "target": "k2",
+              "at": "this",
+              "until": "now"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                0,
+                2.1
+              ],
+              "dur": 0.45,
+              "at": "this"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "this"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                0,
+                -2.35
+              ],
+              "dur": 0.8,
+              "at": "this"
+            },
+            {
+              "do": "show",
+              "target": "no",
+              "at": "cannot"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put both back. Nine disks are too many to act out, so start with two.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "hide",
+              "target": "no",
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                0,
+                2.35
+              ],
+              "dur": 0.45,
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                -16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "k2",
+              "by": [
+                0,
+                -2.1
+              ],
+              "dur": 0.8,
+              "at": "Put"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "act"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                -16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "act"
+            },
+            {
+              "do": "slide",
+              "target": "k1",
+              "by": [
+                0,
+                -1.5
+              ],
+              "dur": 1.2,
+              "at": "act"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -8.2,
+          20.2,
+          9.2
+        ],
+        "points": {
+          "b1": [
+            -3.9,
+            -0.5
+          ],
+          "b2": [
+            19.9,
+            -0.5
+          ],
+          "b3": [
+            19.9,
+            0
+          ],
+          "b4": [
+            -3.9,
+            0
+          ],
+          "rA1": [
+            -0.2,
+            0
+          ],
+          "rA2": [
+            0.2,
+            0
+          ],
+          "rA3": [
+            0.2,
+            5.6
+          ],
+          "rA4": [
+            -0.2,
+            5.6
+          ],
+          "rB1": [
+            7.8,
+            0
+          ],
+          "rB2": [
+            8.2,
+            0
+          ],
+          "rB3": [
+            8.2,
+            5.6
+          ],
+          "rB4": [
+            7.8,
+            5.6
+          ],
+          "rC1": [
+            15.8,
+            0
+          ],
+          "rC2": [
+            16.2,
+            0
+          ],
+          "rC3": [
+            16.2,
+            5.6
+          ],
+          "rC4": [
+            15.8,
+            5.6
+          ],
+          "PA": [
+            0,
+            -0.5
+          ],
+          "PB": [
+            8,
+            -0.5
+          ],
+          "PC": [
+            16,
+            -0.5
+          ],
+          "d1a": [
+            -1.2,
+            1
+          ],
+          "d1b": [
+            1.2,
+            1
+          ],
+          "d1c": [
+            1.2,
+            2
+          ],
+          "d1d": [
+            -1.2,
+            2
+          ],
+          "d2a": [
+            -1.9,
+            0
+          ],
+          "d2b": [
+            1.9,
+            0
+          ],
+          "d2c": [
+            1.9,
+            1
+          ],
+          "d2d": [
+            -1.9,
+            1
+          ],
+          "T": [
+            5.6,
+            -3.9
+          ],
+          "R": [
+            8,
+            -6.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rodA",
+            "poly": [
+              "rA1",
+              "rA2",
+              "rA3",
+              "rA4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodB",
+            "poly": [
+              "rB1",
+              "rB2",
+              "rB3",
+              "rB4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodC",
+            "poly": [
+              "rC1",
+              "rC2",
+              "rC3",
+              "rC4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "labA",
+            "label": "\\text{start}",
+            "at": "PA",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labB",
+            "label": "\\text{spare}",
+            "at": "PB",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labC",
+            "label": "\\text{goal}",
+            "at": "PC",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2a",
+              "d2b",
+              "d2c",
+              "d2d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1a",
+              "d1b",
+              "d1c",
+              "d1d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "tally",
+            "grid": [
+              3,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.6,
+              2.2
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pre",
+            "counters": "tally",
+            "n": 1,
+            "from": 1,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "mid",
+            "counters": "tally",
+            "n": 1,
+            "from": 2,
+            "shape": "square",
+            "ink": "accent"
+          },
+          {
+            "id": "post",
+            "counters": "tally",
+            "n": 1,
+            "from": 3,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "count",
+            "label": "\\text{moves: }@n",
+            "at": "R",
+            "of": "tally",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Small disk to the spare peg: one. Big disk to the goal peg: two. Small disk back on top: three. Two disks take three moves.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Fewest moves for 9 disks?",
+              "keep": true
+            },
+            {
+              "do": "text",
+              "text": "Small aside, big across, small back."
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                0,
+                4.9
+              ],
+              "dur": 0.45,
+              "at": "small"
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "small"
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "small"
+            },
+            {
+              "do": "show",
+              "target": "pre1",
+              "at": "one"
+            },
+            {
+              "do": "slide",
+              "target": "d2",
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "big"
+            },
+            {
+              "do": "slide",
+              "target": "d2",
+              "by": [
+                16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "big"
+            },
+            {
+              "do": "slide",
+              "target": "d2",
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "big"
+            },
+            {
+              "do": "show",
+              "target": "mid1",
+              "at": "two"
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "small",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "small",
+              "nth": 2
+            },
+            {
+              "do": "slide",
+              "target": "d1",
+              "by": [
+                0,
+                -4.9
+              ],
+              "dur": 1.4,
+              "at": "small",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "post1",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "2\\text{ disks: }1+1+1=3\\text{ moves}",
+              "at": "take"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -8.2,
+          20.2,
+          9.2
+        ],
+        "points": {
+          "b1": [
+            -3.9,
+            -0.5
+          ],
+          "b2": [
+            19.9,
+            -0.5
+          ],
+          "b3": [
+            19.9,
+            0
+          ],
+          "b4": [
+            -3.9,
+            0
+          ],
+          "rA1": [
+            -0.2,
+            0
+          ],
+          "rA2": [
+            0.2,
+            0
+          ],
+          "rA3": [
+            0.2,
+            5.6
+          ],
+          "rA4": [
+            -0.2,
+            5.6
+          ],
+          "rB1": [
+            7.8,
+            0
+          ],
+          "rB2": [
+            8.2,
+            0
+          ],
+          "rB3": [
+            8.2,
+            5.6
+          ],
+          "rB4": [
+            7.8,
+            5.6
+          ],
+          "rC1": [
+            15.8,
+            0
+          ],
+          "rC2": [
+            16.2,
+            0
+          ],
+          "rC3": [
+            16.2,
+            5.6
+          ],
+          "rC4": [
+            15.8,
+            5.6
+          ],
+          "PA": [
+            0,
+            -0.5
+          ],
+          "PB": [
+            8,
+            -0.5
+          ],
+          "PC": [
+            16,
+            -0.5
+          ],
+          "d1a": [
+            -1.2,
+            1
+          ],
+          "d1b": [
+            1.2,
+            1
+          ],
+          "d1c": [
+            1.2,
+            2
+          ],
+          "d1d": [
+            -1.2,
+            2
+          ],
+          "d2a": [
+            -1.9,
+            0
+          ],
+          "d2b": [
+            1.9,
+            0
+          ],
+          "d2c": [
+            1.9,
+            1
+          ],
+          "d2d": [
+            -1.9,
+            1
+          ],
+          "d3a": [
+            -2.6,
+            0
+          ],
+          "d3b": [
+            2.6,
+            0
+          ],
+          "d3c": [
+            2.6,
+            1
+          ],
+          "d3d": [
+            -2.6,
+            1
+          ],
+          "T": [
+            2.4,
+            -3.9
+          ],
+          "R": [
+            8,
+            -6.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rodA",
+            "poly": [
+              "rA1",
+              "rA2",
+              "rA3",
+              "rA4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodB",
+            "poly": [
+              "rB1",
+              "rB2",
+              "rB3",
+              "rB4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodC",
+            "poly": [
+              "rC1",
+              "rC2",
+              "rC3",
+              "rC4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "labA",
+            "label": "\\text{start}",
+            "at": "PA",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labB",
+            "label": "\\text{spare}",
+            "at": "PB",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labC",
+            "label": "\\text{goal}",
+            "at": "PC",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "d3a",
+              "d3b",
+              "d3c",
+              "d3d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2a",
+              "d2b",
+              "d2c",
+              "d2d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1a",
+              "d1b",
+              "d1c",
+              "d1d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "tally",
+            "grid": [
+              7,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.6,
+              2.2
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pre",
+            "counters": "tally",
+            "n": 3,
+            "from": 1,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "mid",
+            "counters": "tally",
+            "n": 1,
+            "from": 4,
+            "shape": "square",
+            "ink": "accent"
+          },
+          {
+            "id": "post",
+            "counters": "tally",
+            "n": 3,
+            "from": 5,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "count",
+            "label": "\\text{moves: }@n",
+            "at": "R",
+            "of": "tally",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now slide a wider disk under the pair.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Three disks"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                0,
+                1.0
+              ],
+              "dur": 0.8,
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "d3",
+              "at": "under"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Before the wide disk can move, nothing may sit on top of it, and the peg it lands on must be empty.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "wide",
+              "until": "nothing"
+            },
+            {
+              "do": "text",
+              "text": "To move it: nothing on top, and an empty peg to land on.",
+              "at": "nothing"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "nothing",
+              "until": "peg"
+            },
+            {
+              "do": "highlight",
+              "target": "rodC",
+              "at": "empty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The wide disk is going to the goal peg, so the pair has only one place to be: the spare peg.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "wide",
+              "until": "goal"
+            },
+            {
+              "do": "highlight",
+              "target": "rodC",
+              "at": "goal",
+              "until": "pair"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "pair",
+              "until": "spare"
+            },
+            {
+              "do": "highlight",
+              "target": "rodB",
+              "at": "spare"
+            },
+            {
+              "do": "text",
+              "text": "Wide disk to the goal, so the pair to the spare.",
+              "at": "spare"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "We already know how to move a pair. It travels as a single block: one, two, three moves.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "travels"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                0,
+                4.9
+              ],
+              "dur": 0.45,
+              "at": "travels"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "travels"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "travels"
+            },
+            {
+              "do": "show",
+              "target": "pre1",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "pre2",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "pre3",
+              "at": "three"
+            },
+            {
+              "do": "clear",
+              "at": "three"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{pair: }3\\text{ moves}",
+              "at": "three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now the way is clear. The wide disk crosses, once: move four.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "crosses"
+            },
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "crosses"
+            },
+            {
+              "do": "slide",
+              "target": "d3",
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": "mid1",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{wide disk: }1\\text{ move}",
+              "fresh": true,
+              "at": "four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then the pair climbs back on top: five, six, seven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "by": [
+                0,
+                -4.9
+              ],
+              "dur": 1.4,
+              "at": "climbs"
+            },
+            {
+              "do": "show",
+              "target": "post1",
+              "at": "five"
+            },
+            {
+              "do": "show",
+              "target": "post2",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "post3",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "3+1+3=7\\text{ moves}",
+              "fresh": true,
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And there is no shorter way: the wide disk cannot move until the pair is out of the way, and then the pair must come back.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mid",
+              "at": "wide",
+              "until": "until"
+            },
+            {
+              "do": "highlight",
+              "target": "pre",
+              "at": "pair",
+              "until": "then"
+            },
+            {
+              "do": "highlight",
+              "target": "post",
+              "at": "back"
+            },
+            {
+              "do": "text",
+              "text": "No shorter way.",
+              "at": "shorter"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -8.2,
+          20.2,
+          9.2
+        ],
+        "points": {
+          "b1": [
+            -3.9,
+            -0.5
+          ],
+          "b2": [
+            19.9,
+            -0.5
+          ],
+          "b3": [
+            19.9,
+            0
+          ],
+          "b4": [
+            -3.9,
+            0
+          ],
+          "rA1": [
+            -0.2,
+            0
+          ],
+          "rA2": [
+            0.2,
+            0
+          ],
+          "rA3": [
+            0.2,
+            5.6
+          ],
+          "rA4": [
+            -0.2,
+            5.6
+          ],
+          "rB1": [
+            7.8,
+            0
+          ],
+          "rB2": [
+            8.2,
+            0
+          ],
+          "rB3": [
+            8.2,
+            5.6
+          ],
+          "rB4": [
+            7.8,
+            5.6
+          ],
+          "rC1": [
+            15.8,
+            0
+          ],
+          "rC2": [
+            16.2,
+            0
+          ],
+          "rC3": [
+            16.2,
+            5.6
+          ],
+          "rC4": [
+            15.8,
+            5.6
+          ],
+          "PA": [
+            0,
+            -0.5
+          ],
+          "PB": [
+            8,
+            -0.5
+          ],
+          "PC": [
+            16,
+            -0.5
+          ],
+          "d1a": [
+            -1.2,
+            2
+          ],
+          "d1b": [
+            1.2,
+            2
+          ],
+          "d1c": [
+            1.2,
+            3
+          ],
+          "d1d": [
+            -1.2,
+            3
+          ],
+          "d2a": [
+            -1.9,
+            1
+          ],
+          "d2b": [
+            1.9,
+            1
+          ],
+          "d2c": [
+            1.9,
+            2
+          ],
+          "d2d": [
+            -1.9,
+            2
+          ],
+          "d3a": [
+            -2.6,
+            0
+          ],
+          "d3b": [
+            2.6,
+            0
+          ],
+          "d3c": [
+            2.6,
+            1
+          ],
+          "d3d": [
+            -2.6,
+            1
+          ],
+          "d4a": [
+            -3.3,
+            0
+          ],
+          "d4b": [
+            3.3,
+            0
+          ],
+          "d4c": [
+            3.3,
+            1
+          ],
+          "d4d": [
+            -3.3,
+            1
+          ],
+          "T": [
+            -4,
+            -3.9
+          ],
+          "R": [
+            8,
+            -6.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rodA",
+            "poly": [
+              "rA1",
+              "rA2",
+              "rA3",
+              "rA4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodB",
+            "poly": [
+              "rB1",
+              "rB2",
+              "rB3",
+              "rB4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodC",
+            "poly": [
+              "rC1",
+              "rC2",
+              "rC3",
+              "rC4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "labA",
+            "label": "\\text{start}",
+            "at": "PA",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labB",
+            "label": "\\text{spare}",
+            "at": "PB",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labC",
+            "label": "\\text{goal}",
+            "at": "PC",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d4",
+            "poly": [
+              "d4a",
+              "d4b",
+              "d4c",
+              "d4d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true
+          },
+          {
+            "id": "d3",
+            "poly": [
+              "d3a",
+              "d3b",
+              "d3c",
+              "d3d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "poly": [
+              "d2a",
+              "d2b",
+              "d2c",
+              "d2d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "d1",
+            "poly": [
+              "d1a",
+              "d1b",
+              "d1c",
+              "d1d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "tally",
+            "grid": [
+              15,
+              1
+            ],
+            "at": "T",
+            "size": [
+              1.6,
+              2.2
+            ],
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "pre",
+            "counters": "tally",
+            "n": 7,
+            "from": 1,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "mid",
+            "counters": "tally",
+            "n": 1,
+            "from": 8,
+            "shape": "square",
+            "ink": "accent"
+          },
+          {
+            "id": "post",
+            "counters": "tally",
+            "n": 7,
+            "from": 9,
+            "shape": "square",
+            "ink": "wood"
+          },
+          {
+            "id": "count",
+            "label": "\\text{moves: }@n",
+            "at": "R",
+            "of": "tally",
+            "dir": "s",
+            "size": "l",
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Slide a fourth disk under those three. Nothing new to work out.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Four disks"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                0,
+                1.0
+              ],
+              "dur": 0.8,
+              "at": "slide"
+            },
+            {
+              "do": "show",
+              "target": "d4",
+              "at": "under"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The three ride to the spare peg as one block: seven moves.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "ride"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                0,
+                4.9
+              ],
+              "dur": 0.45,
+              "at": "ride"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "ride"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "ride"
+            },
+            {
+              "do": "show",
+              "target": "pre",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{three disks: }7\\text{ moves}",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The big disk crosses, once: move eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "slide",
+              "target": "d4",
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "crosses"
+            },
+            {
+              "do": "slide",
+              "target": "d4",
+              "by": [
+                16,
+                0
+              ],
+              "dur": 1.0,
+              "at": "crosses"
+            },
+            {
+              "do": "slide",
+              "target": "d4",
+              "by": [
+                0,
+                -5.9
+              ],
+              "dur": 1.4,
+              "at": "crosses"
+            },
+            {
+              "do": "show",
+              "target": "mid1",
+              "at": "eight"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{big disk: }1\\text{ move}",
+              "fresh": true,
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The block climbs back on: seven more. Fifteen.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                0,
+                5.9
+              ],
+              "dur": 0.45,
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                8,
+                0
+              ],
+              "dur": 1.0,
+              "at": "climbs"
+            },
+            {
+              "do": "slide",
+              "target": [
+                "d1",
+                "d2",
+                "d3"
+              ],
+              "by": [
+                0,
+                -4.9
+              ],
+              "dur": 1.4,
+              "at": "climbs"
+            },
+            {
+              "do": "show",
+              "target": "post",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "7+1+7=15\\text{ moves}",
+              "fresh": true,
+              "at": "fifteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The big disk moved in the middle: seven before, seven after.",
+          "pause": 1.0,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "mid",
+              "at": "middle"
+            },
+            {
+              "do": "highlight",
+              "target": "pre",
+              "at": "before",
+              "until": "after"
+            },
+            {
+              "do": "highlight",
+              "target": "post",
+              "at": "after"
+            },
+            {
+              "do": "text",
+              "text": "The big disk moves in the middle: move 8.",
+              "at": "middle"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.5,
+          -0.5,
+          10.5,
+          10.5
+        ],
+        "points": {
+          "O": [
+            0,
+            10
+          ]
+        },
+        "parts": [
+          {
+            "id": "t",
+            "table": true,
+            "at": "O",
+            "corner": "Disks",
+            "head": [
+              "Fewest moves"
+            ],
+            "rows": [
+              {
+                "label": "$1$",
+                "cells": [
+                  "$1$"
+                ]
+              },
+              {
+                "label": "$2$",
+                "cells": [
+                  "$2\\times1+1=3$"
+                ]
+              },
+              {
+                "label": "$3$",
+                "cells": [
+                  "$2\\times3+1=7$"
+                ]
+              },
+              {
+                "label": "$4$",
+                "cells": [
+                  "$2\\times7+1=15$"
+                ]
+              },
+              {
+                "label": "$5$",
+                "cells": [
+                  "$2\\times15+1=31$"
+                ]
+              },
+              {
+                "label": "$6$",
+                "cells": [
+                  "$2\\times31+1=63$"
+                ]
+              },
+              {
+                "label": "$7$",
+                "cells": [
+                  "$2\\times63+1=127$"
+                ]
+              },
+              {
+                "label": "$8$",
+                "cells": [
+                  "$2\\times127+1=255$"
+                ]
+              },
+              {
+                "label": "$9$",
+                "cells": [
+                  "$2\\times255+1=511$"
+                ]
+              }
+            ],
+            "cell": [
+              7,
+              1
+            ],
+            "labelW": 3,
+            "size": "l"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One disk takes one move. A tower with one more disk moves the smaller tower twice, with one move of its biggest disk in between. So each count is double the last count, plus one.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "One more disk: smaller tower, biggest disk, smaller tower.",
+              "at": "One"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{next}=2\\times\\text{last}+1",
+              "at": "double"
+            },
+            {
+              "do": "show",
+              "target": [
+                "t.row.0",
+                "t.row.1",
+                "t.row.2",
+                "t.row.3",
+                "t.row.4"
+              ]
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.1.1",
+              "at": "One",
+              "until": "tower"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.3.1",
+              "at": "smaller",
+              "until": "double"
+            },
+            {
+              "do": "highlight",
+              "target": "t.cell.4.1",
+              "at": "double"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-one, sixty-three, one hundred twenty-seven, two hundred fifty-five.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.5",
+              "at": "thirty-one"
+            },
+            {
+              "do": "show",
+              "target": "t.row.6",
+              "at": "sixty-three"
+            },
+            {
+              "do": "show",
+              "target": "t.row.7",
+              "at": "twenty-seven"
+            },
+            {
+              "do": "show",
+              "target": "t.row.8",
+              "at": "fifty-five"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And nine disks: two times two hundred fifty-five, plus one. Five hundred eleven moves.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "t.row.9",
+              "at": "nine"
+            },
+            {
+              "do": "highlight",
+              "target": "t.row.9",
+              "at": "times"
+            },
+            {
+              "do": "write",
+              "tex": "2\\times255+1=511",
+              "at": "times"
+            },
+            {
+              "do": "answer",
+              "tex": "511\\text{ moves}",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Handy check: every count is one less than a power of two. Two to the ninth, minus one. Each extra disk doubles the work: sixty-four disks, one move a second, would take about five hundred eighty-five billion years.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "2^9-1=512-1=511",
+              "fresh": true,
+              "at": "ninth"
+            },
+            {
+              "do": "text",
+              "text": "64 disks: about 585 billion years.",
+              "at": "sixty-four"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.2,
+          -2.4,
+          20.2,
+          10.6
+        ],
+        "points": {
+          "b1": [
+            -3.9,
+            -0.5
+          ],
+          "b2": [
+            19.9,
+            -0.5
+          ],
+          "b3": [
+            19.9,
+            0
+          ],
+          "b4": [
+            -3.9,
+            0
+          ],
+          "rA1": [
+            -0.2,
+            0
+          ],
+          "rA2": [
+            0.2,
+            0
+          ],
+          "rA3": [
+            0.2,
+            5.6
+          ],
+          "rA4": [
+            -0.2,
+            5.6
+          ],
+          "rB1": [
+            7.8,
+            0
+          ],
+          "rB2": [
+            8.2,
+            0
+          ],
+          "rB3": [
+            8.2,
+            5.6
+          ],
+          "rB4": [
+            7.8,
+            5.6
+          ],
+          "rC1": [
+            15.8,
+            0
+          ],
+          "rC2": [
+            16.2,
+            0
+          ],
+          "rC3": [
+            16.2,
+            5.6
+          ],
+          "rC4": [
+            15.8,
+            5.6
+          ],
+          "PA": [
+            0,
+            -0.5
+          ],
+          "PB": [
+            8,
+            -0.5
+          ],
+          "PC": [
+            16,
+            -0.5
+          ],
+          "k1a": [
+            -0.9,
+            4.4
+          ],
+          "k1b": [
+            0.9,
+            4.4
+          ],
+          "k1c": [
+            0.9,
+            4.95
+          ],
+          "k1d": [
+            -0.9,
+            4.95
+          ],
+          "k2a": [
+            -1.2,
+            3.85
+          ],
+          "k2b": [
+            1.2,
+            3.85
+          ],
+          "k2c": [
+            1.2,
+            4.4
+          ],
+          "k2d": [
+            -1.2,
+            4.4
+          ],
+          "k3a": [
+            -1.5,
+            3.3
+          ],
+          "k3b": [
+            1.5,
+            3.3
+          ],
+          "k3c": [
+            1.5,
+            3.85
+          ],
+          "k3d": [
+            -1.5,
+            3.85
+          ],
+          "k4a": [
+            -1.8,
+            2.75
+          ],
+          "k4b": [
+            1.8,
+            2.75
+          ],
+          "k4c": [
+            1.8,
+            3.3
+          ],
+          "k4d": [
+            -1.8,
+            3.3
+          ],
+          "k5a": [
+            -2.1,
+            2.2
+          ],
+          "k5b": [
+            2.1,
+            2.2
+          ],
+          "k5c": [
+            2.1,
+            2.75
+          ],
+          "k5d": [
+            -2.1,
+            2.75
+          ],
+          "k6a": [
+            -2.4,
+            1.65
+          ],
+          "k6b": [
+            2.4,
+            1.65
+          ],
+          "k6c": [
+            2.4,
+            2.2
+          ],
+          "k6d": [
+            -2.4,
+            2.2
+          ],
+          "k7a": [
+            -2.7,
+            1.1
+          ],
+          "k7b": [
+            2.7,
+            1.1
+          ],
+          "k7c": [
+            2.7,
+            1.65
+          ],
+          "k7d": [
+            -2.7,
+            1.65
+          ],
+          "k8a": [
+            -3.0,
+            0.55
+          ],
+          "k8b": [
+            3.0,
+            0.55
+          ],
+          "k8c": [
+            3.0,
+            1.1
+          ],
+          "k8d": [
+            -3.0,
+            1.1
+          ],
+          "k9a": [
+            -3.3,
+            0
+          ],
+          "k9b": [
+            3.3,
+            0
+          ],
+          "k9c": [
+            3.3,
+            0.55
+          ],
+          "k9d": [
+            -3.3,
+            0.55
+          ]
+        },
+        "parts": [
+          {
+            "id": "base",
+            "poly": [
+              "b1",
+              "b2",
+              "b3",
+              "b4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "rodA",
+            "poly": [
+              "rA1",
+              "rA2",
+              "rA3",
+              "rA4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodB",
+            "poly": [
+              "rB1",
+              "rB2",
+              "rB3",
+              "rB4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "rodC",
+            "poly": [
+              "rC1",
+              "rC2",
+              "rC3",
+              "rC4"
+            ],
+            "fill": "walnut",
+            "ink": "ink",
+            "start": true
+          },
+          {
+            "id": "labA",
+            "label": "\\text{start}",
+            "at": "PA",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labB",
+            "label": "\\text{spare}",
+            "at": "PB",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "labC",
+            "label": "\\text{goal}",
+            "at": "PC",
+            "dir": "s",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "k9",
+            "poly": [
+              "k9a",
+              "k9b",
+              "k9c",
+              "k9d"
+            ],
+            "fill": "accent-fill",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k8",
+            "poly": [
+              "k8a",
+              "k8b",
+              "k8c",
+              "k8d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k7",
+            "poly": [
+              "k7a",
+              "k7b",
+              "k7c",
+              "k7d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k6",
+            "poly": [
+              "k6a",
+              "k6b",
+              "k6c",
+              "k6d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k5",
+            "poly": [
+              "k5a",
+              "k5b",
+              "k5c",
+              "k5d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k4",
+            "poly": [
+              "k4a",
+              "k4b",
+              "k4c",
+              "k4d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k3",
+            "poly": [
+              "k3a",
+              "k3b",
+              "k3c",
+              "k3d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k2",
+            "poly": [
+              "k2a",
+              "k2b",
+              "k2c",
+              "k2d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "k1",
+            "poly": [
+              "k1a",
+              "k1b",
+              "k1c",
+              "k1d"
+            ],
+            "fill": "wood",
+            "ink": "ink",
+            "solid": true,
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "To move any tower: clear the way, move the big one, build again. Double the count for one fewer disk, and add one for the big disk's move.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "off": true
+            },
+            {
+              "do": "text",
+              "text": "Clear the way."
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7",
+                "k8"
+              ],
+              "at": "clear",
+              "until": "big"
+            },
+            {
+              "do": "text",
+              "text": "Move the big one.",
+              "at": "big"
+            },
+            {
+              "do": "highlight",
+              "target": "k9",
+              "at": "big",
+              "until": "build"
+            },
+            {
+              "do": "text",
+              "text": "Build again.",
+              "at": "build"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "k1",
+                "k2",
+                "k3",
+                "k4",
+                "k5",
+                "k6",
+                "k7",
+                "k8"
+              ],
+              "at": "build",
+              "until": "double"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{next}=2\\times\\text{last}+1",
+              "fresh": true,
+              "at": "double"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

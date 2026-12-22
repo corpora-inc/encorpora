@@ -49,8 +49,7 @@ monetization. The `.p8` and the JWT are **never printed**.
    }
    ```
 
-   This key **does not exist in the secret yet** — until you add it, every command
-   exits with a message telling you to populate it. (Put the `.p8`'s full PEM text in
+   Without this key every command exits and says how to add it. (Put the `.p8`'s full PEM text in
    `p8`, newlines escaped as `\n` if storing inline JSON.)
 
 > The repo is **open source**: keyId/issuerId/p8 are NEVER hardcoded in the script —
@@ -172,10 +171,10 @@ ONE_YEAR`) — there is no arbitrary "N days". One-time-use code batches expire 
 - **Custom code** `POST /v1/subscriptionOfferCodeCustomCodes` —
   `{ customCode, numberOfCodes, expirationDate? }` + `offerCode` relationship.
 
-## Things to verify live (this tool was built correct-by-construction, never run)
+## Check in the dry run
 
-The integrator has no Issuer ID yet, so nothing below has been exercised against the
-real API. Verify and adjust:
+The tool was written from Apple's documentation. Before `--yes`, check these against the
+live API:
 
 1. **Intro-offer territory handling.** Apple intro offers are created **one POST per
    territory**: although the create request accepts an `included` price-point array,

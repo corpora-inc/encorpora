@@ -34,7 +34,6 @@ const fill: Record<FillRole, string> = {
   "accent-strong": "var(--color-figure-accent-fill-strong)",
   "gold-strong": "var(--color-figure-gold-fill-strong)",
 };
-export const paint = { ink, fill };
 
 export type Medium = "screen" | "print";
 /** Print pages set --scene-sans to their body face (Arial); the metrics
@@ -320,6 +319,19 @@ export function legibleHeight(layout: Layout): number | null {
     : null;
 }
 
+/** The name of a figure drawn from plain shapes, which have no description
+ * of their own: the labels it shows (an unknown reads "?"), or only that it is
+ * a figure. An image is never without a name (WCAG 1.1.1). */
+export function bareFigureName(
+  layout: Layout,
+  states?: Record<string, ItemState>,
+): string {
+  const labels = layout.items.flatMap((d) =>
+    d.k === "text" && states?.[d.id]?.opacity !== 0 ? [d.plain] : [],
+  );
+  return labels.length ? `Figure labeled ${labels.join(", ")}.` : "Figure.";
+}
+
 /** Draw a laid-out scene. The box is fixed by the layout: no layout shift. */
 export function SceneSvg({
   layout,
@@ -377,7 +389,7 @@ export function SceneSvg({
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       width="100%"
       role="img"
-      aria-label={label}
+      aria-label={label || bareFigureName(layout, states)}
       style={
         {
           maxWidth: height === undefined ? layout.width : "100%",

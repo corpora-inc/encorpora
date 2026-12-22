@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { DEFAULT_BUDGET, ORIENTATIONS, STAGES, budgetOf, burnRateOf, featuresOf, onShelf, parseManifest } from "./manifest.ts"
+import { DEFAULT_BUDGET, ORIENTATIONS, STAGES, budgetOf, burnRateOf, featuresOf, onPublicShelf, onShelf, parseManifest } from "./manifest.ts"
 
 /** The smallest manifest that is valid. Each test breaks one thing. */
 const valid = () => ({
@@ -181,4 +181,16 @@ test("stress is written out, true or false, and a missing one says what to write
   assert.match(problemsOf({ ...valid(), stress: "yes" }).join(), /stress must be true or false/)
   const { stress: _gone, ...rest } = valid()
   assert.deepEqual(problemsOf(rest), ['stress is missing: write "stress": false if the game has no heaviest-load mode'])
+})
+
+test("the web gets a game only when it says public and a shelf carries it: never the sample", () => {
+  const open = (stage: (typeof STAGES)[number], given?: boolean) => {
+    const parsed = parseManifest({ ...valid(), stage, ...(given === undefined ? {} : { public: given }) })
+    assert.equal(parsed.ok, true, stage)
+    return parsed.ok && onPublicShelf(parsed.manifest)
+  }
+  assert.deepEqual(STAGES.filter((stage) => open(stage, true)), ["internal", "panel", "released"])
+  assert.deepEqual(STAGES.filter((stage) => open(stage)), [], "left out is not public, whatever the stage")
+  assert.deepEqual(STAGES.filter((stage) => open(stage, false)), [])
+  assert.match(problemsOf({ ...valid(), public: "yes" }).join(), /public must be true or false/)
 })

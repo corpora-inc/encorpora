@@ -1,0 +1,355 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createSession,
+  mountGame,
+  type ArcadeSession,
+  type HostServices,
+} from "../../../arcade-kit/host";
+import { DEFAULT_GRACE_SECONDS } from "../../../arcade-kit/contract";
+import type { GameManifest } from "../../../arcade-kit/manifest";
+import { count } from "../../../public-arcade/count";
+import { FREE_PLAY_SECONDS } from "../../../public-arcade/free-play";
+import { Button } from "../../ui/Button";
+import { Loading } from "../../ui/Loading";
+import { scrimRef } from "../../ui/scrim";
+import {
+  CloseGlyph,
+  MutedGlyph,
+  PauseGlyph,
+  PlayGlyph,
+  safeArea,
+  SoundGlyph,
+} from "../games/chrome";
+import game from "../games/Game.module.css";
+import { useGameSound } from "../games/sound";
+import { Countdown } from "../market/Countdown";
+import { Ask, signedInHere } from "./Ask";
+import styles from "./PublicArcade.module.css";
+import { freeLeftNow, keepSave, keptSave, playedFree } from "./kept";
+
+/** Seconds with no touch before the game waits for one, as in a child's
+ * arcade (rewards/variables.ts `games.idleSeconds`): a tab left open spends
+ * no free play. */
+const IDLE_SECONDS = 120;
+/** After a round, long enough to see how it went before anything is asked. */
+const AFTER_ROUND_MS = 2500;
+/** Halfway through the free play: the one ask before the last. */
+const HALFWAY_LEFT = FREE_PLAY_SECONDS / 2;
+
+/**
+ * Signed out, a game has no bank, no problems and no rooms: those are a
+ * learner's, on the server. Its save stays in this browser. Nothing here
+ * sends a request.
+ */
+const services = (id: string, onEnded: () => void): HostServices => ({
+  askProblem: async () => ({ outcome: "unavailable", secondsAdded: 0 }),
+  confirmSpend: async () => false,
+  spend: async () => ({ ok: false, code: "unavailable" }),
+  award: async () => ({ ok: false, code: "unavailable" }),
+  loadSave: async () => keptSave(id),
+  storeSave: async (input) => keepSave(id, input),
+  report: () => {},
+  joinRoom: async () => null,
+  ended: onEnded,
+});
+
+/**
+ * A round open when the free play runs out always finishes: the kit's grace
+ * has no end here. An idle game is one round for as long as it is open, with
+ * nothing to cut short, so it gets the kit's own grace.
+ */
+export const graceFor = (play: GameManifest["play"]) =>
+  play === "idle" ? DEFAULT_GRACE_SECONDS : Number.POSITIVE_INFINITY;
+
+type Phase = "loading" | "playing" | "failed";
+type AskNow = { kind: "halfway"; left: number } | { kind: "limit" } | null;
+
+/**
+ * A game, signed out (docs/public-arcade.md): the frame, the bar and the
+ * session are the ones a child's arcade uses (features/games/GameScreen.tsx,
+ * the kit's `mountGame` and `createSession`), on the same file. Only the
+ * host differs: the time is this browser's free play for the day, and the
+ * ask comes between rounds.
+ */
+export function GamePlayer({
+  manifest,
+  entry,
+  picture,
+  earns,
+  onClose,
+}: {
+  manifest: GameManifest;
+  entry: string;
+  /** The page's own picture of the game, under the ask when no game loads. */
+  picture: string;
+  earns: boolean;
+  onClose: () => void;
+}) {
+  const { id } = manifest;
+  // Read once: a day already played out asks at once, and loads no game.
+  const [spent] = useState(() => freeLeftNow() <= 0);
+  const [phase, setPhase] = useState<Phase>("loading");
+  const [held, setHeld] = useState(false);
+  const [idle, setIdle] = useState(false);
+  const [left, setLeft] = useState(() => freeLeftNow());
+  const [lastRound, setLastRound] = useState(false);
+  const [ask, setAsk] = useState<AskNow>(spent ? { kind: "limit" } : null);
+  const sound = useGameSound("web");
+  const frame = useRef<HTMLDivElement>(null);
+  const kit = useRef<ArcadeSession | null>(null);
+  const latest = useRef({ sound: sound.on, onClose });
+  latest.current = { sound: sound.on, onClose };
+
+  useEffect(() => {
+    const container = frame.current;
+    if (!container || spent) return;
+    let remaining: number = freeLeftNow();
+    let rounds = 0;
+    let asked = remaining <= HALFWAY_LEFT || signedInHere();
+    let started = false;
+    let waiting: ReturnType<typeof setTimeout> | null = null;
+    const later = (put: () => void) => {
+      if (waiting !== null) clearTimeout(waiting);
+      waiting = setTimeout(put, AFTER_ROUND_MS);
+    };
+    const changed = () => {
+      if (!mounted.connected()) return;
+      if (!started) {
+        started = true;
+        count({ page: id, what: "started" });
+        setPhase("playing");
+      }
+      const now = session.state();
+      setIdle(now.paused.includes("idle"));
+      setLastRound(now.clock.grace);
+      // What was played since the last look goes to the day's total, with
+      // whatever another tab played.
+      const shown = now.clock.remaining ?? 0;
+      if (shown < remaining) {
+        const total = playedFree(remaining - shown);
+        remaining = shown;
+        if (total < shown - 1) {
+          remaining = total;
+          session.setRemaining(total);
+        }
+      }
+      setLeft(remaining);
+      if (now.over) {
+        // Time ran out: at once with no round to finish, else once the
+        // round that finished has been seen.
+        const put = () => setAsk({ kind: "limit" });
+        if (now.round.ended > rounds) later(put);
+        else if (waiting === null) put();
+        rounds = now.round.ended;
+        return;
+      }
+      if (now.round.ended > rounds) {
+        rounds = now.round.ended;
+        if (!asked && remaining <= HALFWAY_LEFT)
+          later(() => {
+            waiting = null;
+            const then = session.state();
+            // The next round has begun: after that one.
+            if (then.round.open || then.over || asked) return;
+            asked = true;
+            session.pause("closed");
+            setAsk({ kind: "halfway", left: remaining });
+          });
+      }
+    };
+    const session = createSession({
+      manifest,
+      services: services(id, () => latest.current.onClose()),
+      settings: {
+        sound: latest.current.sound,
+        reducedMotion: matchMedia("(prefers-reduced-motion: reduce)").matches,
+        scheme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+        locale: document.documentElement.lang || "en-US",
+        safeArea: safeArea(container),
+        hostClock: true,
+      },
+      avatar: null,
+      remaining,
+      // Every game's minute is a minute here, whatever a bank would charge.
+      rate: 1,
+      balance: null,
+      owned: null,
+      saves: manifest.saves,
+      problems: { enabled: false, cap: null },
+      rooms: [],
+      graceSeconds: graceFor(manifest.play),
+      idleSeconds: IDLE_SECONDS,
+      onChange: changed,
+    });
+    const mounted = mountGame({
+      container,
+      src: entry,
+      title: manifest.title,
+      session,
+      onError: (reason) => {
+        console.error(`[arcade] ${id} did not start: ${reason}`);
+        setPhase("failed");
+      },
+    });
+    kit.current = session;
+    const measure = () => session.setSettings({ safeArea: safeArea(container) });
+    window.addEventListener("resize", measure);
+    const seen = () =>
+      document.visibilityState === "visible"
+        ? session.resume("hidden")
+        : session.pause("hidden");
+    document.addEventListener("visibilitychange", seen);
+    seen();
+    return () => {
+      if (waiting !== null) clearTimeout(waiting);
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("visibilitychange", seen);
+      kit.current = null;
+      mounted.dispose();
+    };
+    // One session for the player's life; `latest` holds what changes.
+  }, [id]);
+
+  useEffect(() => {
+    if (held) kit.current?.pause("host");
+    else kit.current?.resume("host");
+  }, [held]);
+  useEffect(() => {
+    kit.current?.setSettings({ sound: sound.on });
+  }, [sound.on]);
+
+  // Whatever was over the game is gone: keys go to it again, as when it
+  // opened (the kit's `mountGame`).
+  const clear = phase === "playing" && !held && !idle && !ask;
+  useEffect(() => {
+    if (clear)
+      frame.current?.querySelector("iframe")?.focus({ preventScroll: true });
+  }, [clear]);
+
+  const playOn = useCallback(() => {
+    setAsk(null);
+    kit.current?.resume("closed");
+  }, []);
+
+  return (
+    <div
+      className={game.game}
+      data-game-page={id}
+      data-phase={spent ? "spent" : phase}
+      data-orientation={manifest.orientation}
+    >
+      <div className={game.screen} data-game-screen>
+        <div className={game.bar} role="group" aria-label="Game" data-game-bar>
+          <div className={game.time}>
+            <Countdown
+              seconds={left}
+              label={lastRound ? "Last round" : "Free today"}
+            />
+          </div>
+          <div className={game.controls}>
+            <button
+              type="button"
+              className={game.control}
+              aria-label={held ? "Play" : "Pause"}
+              data-game-pause
+              disabled={phase !== "playing" || ask !== null}
+              onClick={() => setHeld((was) => !was)}
+            >
+              {held ? <PlayGlyph /> : <PauseGlyph />}
+            </button>
+            <button
+              type="button"
+              className={game.control}
+              aria-label="Sound"
+              aria-pressed={sound.on}
+              data-game-sound
+              onClick={() => sound.set(!sound.on)}
+            >
+              {sound.on ? <SoundGlyph /> : <MutedGlyph />}
+            </button>
+            <button
+              type="button"
+              className={game.control}
+              aria-label="Close"
+              data-game-close
+              onClick={onClose}
+            >
+              <CloseGlyph />
+            </button>
+          </div>
+        </div>
+        <div className={game.stage}>
+          <div ref={frame} className={game.frame} />
+          {spent ? <img className={styles.picture} src={picture} alt="" /> : null}
+          {phase === "loading" && !spent ? (
+            <div className={game.cover}>
+              <Loading />
+            </div>
+          ) : null}
+          {phase === "failed" ? (
+            <div className={game.cover} data-game-failed>
+              <p className={game.coverLine}>This game didn’t start.</p>
+              <Button variant="primary" onClick={onClose}>
+                Close
+              </Button>
+            </div>
+          ) : null}
+          {held && phase === "playing" && !ask ? (
+            <div className={game.held} data-game-held data-scrim="" ref={scrimRef}>
+              <Button variant="primary" onClick={() => setHeld(false)}>
+                Play
+              </Button>
+            </div>
+          ) : null}
+          {idle && phase === "playing" && !held && !ask ? (
+            <div
+              className={game.held}
+              data-game-idle
+              data-scrim=""
+              ref={scrimRef}
+              onPointerDown={(event) => {
+                if (event.target === event.currentTarget)
+                  kit.current?.resume("idle");
+              }}
+            >
+              <Button
+                variant="primary"
+                autoFocus
+                onClick={() => kit.current?.resume("idle")}
+              >
+                Still playing?
+              </Button>
+            </div>
+          ) : null}
+          {ask?.kind === "halfway" ? (
+            <Ask
+              page={id}
+              kind="halfway"
+              title={minutesLeft(ask.left)}
+              earns={earns ? "right answers in math earn more" : null}
+              on="Keep playing"
+              onOn={playOn}
+            />
+          ) : null}
+          {ask?.kind === "limit" ? (
+            <Ask
+              page={id}
+              kind="limit"
+              title="That’s today’s free play"
+              earns={earns ? "right answers in math earn more play" : null}
+              after="Free play comes back tomorrow."
+              on="Done"
+              onOn={onClose}
+            />
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** "5 minutes of free play left today". */
+export function minutesLeft(seconds: number): string {
+  const minutes = Math.max(1, Math.round(seconds / 60));
+  return `${minutes} minute${minutes === 1 ? "" : "s"} of free play left today`;
+}

@@ -95,6 +95,10 @@ export const PROGRAM_PATH: Readonly<Record<string, string>> = {
  *   step by step, for the account's way to pay (its funds program when on
  *   sale, else the card plans), the price as the asks write it, that the
  *   work stays, the one button. Prospects only.
+ * - `welcome_study`: the welcome of an account already in the AMP study: what
+ *   taking part gives, where to stop. No invitation to join, no sales line.
+ * - `next_day`: the day after a learner's first day. The answers are kept and
+ *   the next problem is ready. One wording for every reader; no sales line.
  */
 export type MailContent =
   | {
@@ -154,7 +158,11 @@ export type MailContent =
       workbooksLeft: number | null;
       /** The learner's workbooks, where one is made and printed. */
       workbookUrl: string;
+      /** Access through the AMP study: no limit, so nothing "free" to count. */
+      study?: boolean;
     }
+  | { stage: "welcome_study"; firstName?: string | null }
+  | { stage: "next_day"; firstName?: string | null }
   | ({
       stage: "after_trial";
       offers: PlanOffers;
@@ -202,7 +210,7 @@ export function clearFirstName(name: string | null | undefined) {
     : null;
 }
 
-const greeting = (firstName: string | null | undefined) =>
+export const greeting = (firstName: string | null | undefined) =>
   firstName ? `Hi ${firstName},` : "Hi,";
 
 const home = (origin: string) => new URL("/", origin).href;
@@ -338,7 +346,7 @@ const REPLY: Record<Persona, string> = {
 
 const SCHOLARSHIP =
   "If cost is ever in the way, say so. I’m happy to give out scholarships.";
-const SIGNATURE: EmailBlock = { lines: ["Skylar", "Corpora Inc"] };
+export const SIGNATURE: EmailBlock = { lines: ["Skylar", "Corpora Inc"] };
 
 /** The funded programs AMP is an approved vendor for. */
 const VENDOR =
@@ -1026,6 +1034,59 @@ function comeBack(
   };
 }
 
+/** The study member's welcome. What the study gives is the study page's own
+ * offer (web features/try/offer-words.ts `studyOffer`); where to stop is the
+ * row's own title (web features/account/AccountSections.tsx). */
+function welcomeStudy(
+  origin: string,
+  content: { firstName?: string | null },
+): Composed {
+  const opening = "Thanks for joining. AMP is free while you take part.";
+  return {
+    subject: "You’re in the AMP study",
+    preheader: opening,
+    hero: {
+      kicker: "Welcome to AMP",
+      title: "You’re in the AMP study",
+      body: [greeting(content.firstName), opening],
+      button: { label: "Open AMP", url: home(origin) },
+    },
+    body: [
+      "You get every lesson and infinite, personalized workbooks, each one made fresh for one learner.",
+      "Every answer helps AMP choose the next problem. A few minutes at a time is enough.",
+      "You can stop sharing at any time under Privacy & data.",
+      "Reply to this email with any question. I read every reply.",
+      SIGNATURE,
+    ],
+  };
+}
+
+/** The next-day note. It never says the same problem is waiting: a new tab
+ * plans a fresh one (docs/parent-signup.md, "Where the learner left off"). */
+function nextDay(
+  origin: string,
+  content: { firstName?: string | null },
+): Composed {
+  const opening =
+    "Every answer so far is saved, and the next problem is ready.";
+  return {
+    subject: "The next problem is ready",
+    preheader: opening,
+    hero: {
+      kicker: "Next step",
+      title: "The next problem is ready",
+      body: [greeting(content.firstName), opening],
+      button: { label: "Continue learning", url: home(origin) },
+    },
+    body: [
+      "A few minutes is enough for a session. Every answer helps AMP choose the next problem.",
+      "Prefer paper? AMP makes infinite, personalized workbooks, each one made fresh for one learner.",
+      "Reply to this email if anything gets in the way. I read every reply.",
+      SIGNATURE,
+    ],
+  };
+}
+
 /** What a workbook holds, in the order it prints (docs/daily-workbooks.md,
  * "Structure"; `composeWorkbook`). A lesson is a parent's choice, on by
  * default; review prints the skills that are due. */
@@ -1051,8 +1112,9 @@ function quietWorkbook(
       ? `A workbook for ${name}, made at today’s level`
       : "A workbook made at today’s level";
   const left = content.workbooksLeft;
-  const opening =
-    left !== null
+  const opening = content.study
+    ? `A workbook is ready to print. AMP makes each one on the spot, for ${name}, at today’s level.`
+    : left !== null
       ? `${content.own ? "You have" : `${name} has`} ${count(left, "free workbook")} to print. AMP makes each one on the spot, for ${name}, at today’s level.`
       : `A free workbook is ready to print. AMP makes each one on the spot, for ${name}, at today’s level.`;
   return {
@@ -1072,7 +1134,7 @@ function quietWorkbook(
       },
       "Each one is made fresh for one learner. No two alike. Choose 30, 45 or 60 minutes of work. Each one has:",
       { list: WORKBOOK_PARTS },
-      `When ${content.own ? "you’re" : `${name} is`} done, enter the results in AMP from the workbook’s results page. They count toward ${content.own ? "your" : `${name}’s`} level, and use no free problems.`,
+      `When ${content.own ? "you’re" : `${name} is`} done, enter the results in AMP from the workbook’s results page. They count toward ${content.own ? "your" : `${name}’s`} level${content.study ? "" : ", and use no free problems"}.`,
       {
         button: { label: "Print a workbook", url: content.workbookUrl },
         lead: "Print a workbook:",
@@ -1225,6 +1287,8 @@ function capitalised(note: Composed): Composed {
 function body(origin: string, content: MailContent): Composed {
   if (content.stage === "welcome") return welcome(origin, content);
   if (content.stage === "nudge") return nudge(origin, content);
+  if (content.stage === "welcome_study") return welcomeStudy(origin, content);
+  if (content.stage === "next_day") return nextDay(origin, content);
   if (content.stage === "progress") return progressNote(origin, content);
   if (content.stage === "trial_end") return trialEnd(origin, content);
   if (content.stage === "come_back")
@@ -1236,16 +1300,36 @@ function body(origin: string, content: MailContent): Composed {
   return firstResult(origin, content);
 }
 
+const optout = (config: MailConfig, token: string) =>
+  new URL(`/api/v1/parent-followup/unsubscribe/${token}`, config.origin).href;
+
+/** How every optional mail ends: the postal address and the way out, one
+ * opt-out for all of them. */
+export const unsubscribeFooter = (
+  config: MailConfig,
+  token: string,
+): EmailBlock[] => [
+  // Commercial email: a valid postal address and a working opt-out
+  // (CAN-SPAM, 15 U.S.C. 7704(a)(3), (a)(5)(A)(ii)-(iii)).
+  { lines: ["Corpora Inc", config.postalAddress] },
+  {
+    link: { label: "Stop these emails", url: optout(config, token) },
+    lead: "You get these emails because you made an AMP account. Stop these emails:",
+  },
+];
+/** One-click unsubscribe (RFC 8058), required of bulk senders by Gmail's
+ * and Yahoo's sender requirements (February 2024). */
+export const unsubscribeHeaders = (config: MailConfig, token: string) => ({
+  "List-Unsubscribe": `<${optout(config, token)}>`,
+  "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+});
+
 /** One automatic mail, both parts, with the support contact, the postal
  * address and a working one-click opt-out that stops all of them. */
 export function followupMail(
   config: MailConfig,
   input: { email: string; token: string; content: MailContent },
 ): FollowupMail {
-  const optout = new URL(
-    `/api/v1/parent-followup/unsubscribe/${input.token}`,
-    config.origin,
-  ).href;
   const {
     subject,
     preheader,
@@ -1260,13 +1344,7 @@ export function followupMail(
     body: blocks,
     footer: [
       `Questions? Reply, or write to ${SUPPORT_ADDRESS}.`,
-      // Commercial email: a valid postal address and a working opt-out
-      // (CAN-SPAM, 15 U.S.C. 7704(a)(3), (a)(5)(A)(ii)-(iii)).
-      { lines: ["Corpora Inc", config.postalAddress] },
-      {
-        link: { label: "Stop these emails", url: optout },
-        lead: "You get these emails because you made an AMP account. Stop these emails:",
-      },
+      ...unsubscribeFooter(config, input.token),
     ],
   });
   return {
@@ -1274,12 +1352,7 @@ export function followupMail(
     to: input.email,
     reply_to: SUPPORT_ADDRESS,
     ...email,
-    // One-click unsubscribe (RFC 8058), required of bulk senders by Gmail's
-    // and Yahoo's sender requirements (February 2024).
-    headers: {
-      "List-Unsubscribe": `<${optout}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    headers: unsubscribeHeaders(config, input.token),
   };
 }
 

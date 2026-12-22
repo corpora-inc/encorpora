@@ -418,11 +418,17 @@ export function WorkList({
         const answered =
           item.answer === null
             ? null
-            : `Answered ${promptLine(
-                item.result === "missed" && item.response !== null
-                  ? `${item.response}, correct answer ${item.answer}`
-                  : item.answer,
-              )}${item.review ? ", spaced review" : ""}`;
+            : `${
+                // Marked from paper with nothing typed: what they wrote isn't
+                // known here, so the key is only ever called the key.
+                item.response === null
+                  ? `Correct answer ${promptLine(item.answer)}`
+                  : `Answered ${promptLine(
+                      item.result === "missed"
+                        ? `${item.response}, correct answer ${item.answer}`
+                        : item.answer,
+                    )}`
+              }${item.review ? ", spaced review" : ""}`;
         const body = (
           <>
             <span className={styles.when}>

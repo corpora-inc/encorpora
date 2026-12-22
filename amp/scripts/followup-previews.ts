@@ -202,6 +202,19 @@ export function followupPreviews(): {
       }),
     })),
   );
+  // The two variants: one wording each, with a first name and without.
+  const variants = (
+    [
+      ["welcome_study", "study-member", "Welcome · already in the AMP study"],
+      ["next_day", "next-day", "Next-day note (23 hours after the first day)"],
+    ] as const
+  ).flatMap(([stage, key, title]) =>
+    (["Jordan", null] as const).map((firstName) => ({
+      id: `followup-${key}-${firstName ? "named" : "unnamed"}`,
+      title: `${title} · ${firstName ? "first name" : "no clear first name"}`,
+      email: mail({ stage, firstName }),
+    })),
+  );
   // No sales line: the same words for every audience.
   const nudge = personas
     .filter(([persona]) => persona !== "school")
@@ -454,6 +467,17 @@ export function followupPreviews(): {
       content: { ...note, progress: quiet, next: null, freeLeft: 77 },
     },
     {
+      id: "followup-come-back-parent-study",
+      title:
+        "Come-back note · parent, child learner · in the AMP study (no free problems to count)",
+      content: {
+        ...note,
+        progress: quiet,
+        next: "Comparing fractions",
+        freeLeft: null,
+      },
+    },
+    {
       id: "followup-come-back-parent-name-pending",
       title:
         "Come-back note · parent, child learner · numbers, name not yet shown (name pending)",
@@ -495,6 +519,12 @@ export function followupPreviews(): {
       title:
         "Workbook note · parent, child learner · numbers, name not yet shown (name pending)",
       content: { ...workbook, learnerName: null },
+    },
+    {
+      id: "followup-quiet-workbook-parent-study",
+      title:
+        "Workbook note · parent, child learner · in the AMP study (no free workbooks to count)",
+      content: { ...workbook, workbooksLeft: null, study: true },
     },
     {
       id: "followup-quiet-workbook-myself",
@@ -560,6 +590,7 @@ export function followupPreviews(): {
   }));
   return [
     ...welcome,
+    ...variants,
     ...nudge,
     ...firstResult,
     ...progress,

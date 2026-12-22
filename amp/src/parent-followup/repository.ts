@@ -8,6 +8,7 @@ import type { Pool, PoolClient } from "pg";
 import {
   accountNotice,
   explicitNewsletterNotice,
+  quietSignupNotice,
   signupIntentSchema,
   type SignupIntent,
 } from "./contracts.js";
@@ -105,7 +106,10 @@ export async function completeSignup(
       -- who later signs in through a campaign): the first intent fills in its
       -- attribution, once. An intent that finds the account already made
       -- (fresh false) is a sign-in, never a signup conversion.
+      -- One from a screen that said nothing about email fills in only a
+      -- just-made account's row: a returning account keeps its own.
       WHERE amp_parent_followups.notice_version=$11
+        AND (excluded.new_account OR excluded.notice_version<>$12)
       RETURNING user_id,(SELECT "createdAt">=$8::timestamptz-$10::interval FROM amp_auth_users WHERE id=$1) AS fresh`,
       [
         userId,
@@ -121,6 +125,7 @@ export async function completeSignup(
         // an account made in the last half hour as new.
         intent.late ? "30 minutes" : "0",
         accountNotice,
+        quietSignupNotice,
       ],
     );
     if (inserted.rowCount) {

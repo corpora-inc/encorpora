@@ -31,6 +31,16 @@ import { refuseStudentTokens } from "../src/server/auth.js";
 import { ApiError, PostgresRepository } from "../src/server/repository.js";
 import { workbookWorker } from "../src/workbook/off-thread.js";
 
+/** The class sheet's own words for how many practiced (class-sheet.ts
+ * `clause`): by the end of a week the demo class has all practiced, and the
+ * sentence then starts "All 24 students". */
+const practicedWords = (n: number, all: number) =>
+  n === 0
+    ? "No student practiced this week"
+    : n === all && all > 1
+      ? `All ${all} students practiced this week`
+      : `${n} of ${all} students practiced this week`;
+
 /* A teacher asks about their class (docs/ai-help.md): the demo school's is
    answered; a real one's records never reach a model. Every name is made
    up. The stand-in says what the test tells it to. */
@@ -529,7 +539,7 @@ test(
       const practiced = today.json().week.working as number;
       assert.equal(
         answer.records.replace(/ in \d.*$/, ""),
-        `${practiced} of ${students.length} students practiced this week. ${first.name} did ${first.weekProblems ? `${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}` : "not practice this week."}`,
+        `${practicedWords(practiced, students.length)}. ${first.name} did ${first.weekProblems ? `${first.weekProblems} ${first.weekProblems === 1 ? "problem" : "problems"}` : "not practice this week."}`,
         "the figures are Today's own",
       );
       assert.equal(answer.suggestion, `Check in with ${first.name}.`);
@@ -584,7 +594,10 @@ test(
       );
       const events = response.body.match(/^event: \w+/gm);
       assert.deepEqual(events, ["event: part", "event: part", "event: answer"]);
-      assert.match(response.body, /"\d+ of \d+ students practiced this week\./);
+      assert.match(
+        response.body,
+        /"(?:\d+ of \d+ students|All \d+ students|No student) practiced this week\./,
+      );
       const shown = response.body.slice(
         0,
         response.body.indexOf("event: answer"),

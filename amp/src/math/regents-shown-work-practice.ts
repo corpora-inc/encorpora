@@ -1,3 +1,4 @@
+import { areaHeight } from "./trig-walkthroughs";
 import { withArticle } from "./agreement";
 import type { TemplateMetadata } from "./contracts";
 import { chainFamily, decimalText, dispatch, gcd, pick } from "./chain-kit";
@@ -363,7 +364,7 @@ const sasArea = chainFamily({
         fields: [num(dec(area, 1), "cm²")],
       },
     ];
-    return workSurface(rowsWork(rows, axes.mode, r, "Your work"), {
+    const surface = workSurface(rowsWork(rows, axes.mode, r, "Your work"), {
       prompt: `Two sides of a triangle measure ${tex(fix(m.a / 10, 1))} cm and ${tex(fix(m.b / 10, 1))} cm, and the angle between them measures ${tex(`${m.angle}^\\circ`)}. Find the area of the triangle to the nearest tenth of a square centimeter. Use a calculator in degree mode. ${task(axes.mode)}`,
       hint: `The ${m.angle}° angle is between the sides ${fix(m.a / 10, 1)} and ${fix(m.b / 10, 1)}, so use $\\frac12ab\\sin C$ with that angle. ${m.angle > 90 ? "The sine of an obtuse angle is positive; read it from the calculator in degree mode." : "Find the sine in degree mode."}`,
       explanation: [
@@ -373,6 +374,12 @@ const sasArea = chainFamily({
         `${tex(`${decimalText(m.a * m.b, 200)}\\times${dec(sin, 4)}\\approx${dec(half * Number(dec(sin, 4)), 2)}`)}, so the area is ${dec(area, 1)} square centimeters.`,
       ],
     });
+    return (
+      surface && {
+        ...surface,
+        walkthrough: areaHeight(m.a / 10, m.b / 10, m.angle),
+      }
+    );
   },
   variant: (m) => (m.angle > 90 ? "obtuse" : "acute"),
 });

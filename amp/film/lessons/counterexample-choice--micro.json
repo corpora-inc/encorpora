@@ -1,0 +1,427 @@
+{
+  "id": "counterexample-choice--micro",
+  "title": "Which one breaks the rule?",
+  "cast": { "teacher": {} },
+  "shots": [
+    {
+      "figure": {
+        "view": [-3, -3.7, 9, 9],
+        "points": {
+          "kS": [-2.22, 4.5], "kW1": [-1.35, 6.3], "kL": [2.22, 4.5], "kW2": [-1.35, 2.7],
+          "sA": [5, 3.5], "sB": [7, 3.5], "sC": [7, 5.5], "sD": [5, 5.5],
+          "tA": [-2, -1], "tB": [2, -1], "tC": [2, 1], "tD": [-2, 1],
+          "rA": [4.5, -0.866], "rB": [6.5, -0.866], "rC": [7.5, 0.866], "rD": [5.5, 0.866],
+          "nK": [0, 7.1], "nS": [6, 7.1], "nT": [0, 1.8], "nR": [6, 1.8],
+          "cP": [3, 8.4], "xP1": [3, -2.3], "xP2": [3, -3.1], "tL": [0, 0]
+        },
+        "parts": [
+          { "id": "conj", "label": "\\textbf{conjecture}\\text{: a claim not yet proved}", "at": "cP", "dir": "c", "size": "m" },
+          { "id": "cx1", "label": "\\textbf{counterexample}\\text{:}", "at": "xP1", "dir": "c", "size": "m", "ink": "warm", "group": "cx" },
+          { "id": "cx2", "label": "\\text{one case that shows a claim is false}", "at": "xP2", "dir": "c", "size": "m", "group": "cx" },
+
+          { "id": "kite", "poly": ["kS", "kW1", "kL", "kW2"], "fill": "violet-fill", "ink": "violet", "w": 3, "group": "gK" },
+          { "id": "k1", "seg": ["kS", "kW1"], "ink": "violet", "w": 3, "ticks": 1, "group": "gK" },
+          { "id": "k2", "seg": ["kW1", "kL"], "ink": "violet", "w": 3, "ticks": 2, "group": "gK" },
+          { "id": "k3", "seg": ["kL", "kW2"], "ink": "violet", "w": 3, "ticks": 2, "group": "gK" },
+          { "id": "k4", "seg": ["kW2", "kS"], "ink": "violet", "w": 3, "ticks": 1, "group": "gK" },
+          { "id": "k1l", "label": "2", "at": "k1", "dir": "nw", "group": "gK" },
+          { "id": "k2l", "label": "4", "at": "k2", "dir": "ne", "group": "gK" },
+          { "id": "kn", "label": "\\text{kite}", "at": "nK", "dir": "c", "size": "m", "group": "gK" },
+
+          { "id": "sq", "poly": ["sA", "sB", "sC", "sD"], "fill": "gold-fill", "ink": "gold", "w": 3, "group": "gS" },
+          { "id": "s1", "seg": ["sA", "sB"], "ink": "gold", "w": 3, "ticks": 1, "group": "gS" },
+          { "id": "s2", "seg": ["sB", "sC"], "ink": "gold", "w": 3, "ticks": 1, "group": "gS" },
+          { "id": "s3", "seg": ["sC", "sD"], "ink": "gold", "w": 3, "ticks": 1, "group": "gS" },
+          { "id": "s4", "seg": ["sD", "sA"], "ink": "gold", "w": 3, "ticks": 1, "group": "gS" },
+          { "id": "sRt", "angle": ["sB", "sA", "sD"], "right": true, "ink": "gold", "group": "gS" },
+          { "id": "s2l", "label": "2", "at": "s2", "dir": "e", "group": "gS" },
+          { "id": "sn", "label": "\\text{square}", "at": "nS", "dir": "c", "size": "m", "group": "gS" },
+
+          { "id": "rect", "poly": ["tA", "tB", "tC", "tD"], "fill": "blue-fill", "ink": "blue", "w": 3, "group": "gT" },
+          { "id": "t1", "seg": ["tA", "tB"], "ink": "blue", "w": 3, "ticks": 2, "group": "gT" },
+          { "id": "t2", "seg": ["tB", "tC"], "ink": "blue", "w": 3, "ticks": 1, "group": "gT" },
+          { "id": "t3", "seg": ["tC", "tD"], "ink": "blue", "w": 3, "ticks": 2, "group": "gT" },
+          { "id": "t4", "seg": ["tD", "tA"], "ink": "blue", "w": 3, "ticks": 1, "group": "gT" },
+          { "id": "t1l", "label": "4", "at": "tL", "dir": "c", "group": "gT" },
+          { "id": "t2l", "label": "2", "at": "t2", "dir": "e", "group": "gT" },
+          { "id": "tn", "label": "\\text{rectangle}", "at": "nT", "dir": "c", "size": "m", "group": "gT" },
+
+          { "id": "rh", "poly": ["rA", "rB", "rC", "rD"], "fill": "accent-fill", "ink": "accent", "w": 3, "group": "gR" },
+          { "id": "r1", "seg": ["rA", "rB"], "ink": "accent", "w": 3, "ticks": 1, "group": "gR" },
+          { "id": "r2", "seg": ["rB", "rC"], "ink": "accent", "w": 3, "ticks": 1, "group": "gR" },
+          { "id": "r3", "seg": ["rC", "rD"], "ink": "accent", "w": 3, "ticks": 1, "group": "gR" },
+          { "id": "r4", "seg": ["rD", "rA"], "ink": "accent", "w": 3, "ticks": 1, "group": "gR" },
+          { "id": "r1l", "label": "2", "at": "r2", "dir": "e", "group": "gR" },
+          { "id": "rn", "label": "\\text{rhombus}", "at": "nR", "dir": "c", "size": "m", "group": "gR" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A conjecture is a claim that no one has proved yet. Here is one: if a quadrilateral has four congruent sides, then it is a square.",
+          "do": [
+            { "do": "problem", "text": "Conjecture: If a quadrilateral has four congruent sides, then it is a square. Which figure is a counterexample?", "choices": ["A kite with sides 2, 2, 4, 4", "A square", "A rectangle with sides 2 and 4", "A rhombus with angles of $60^\\circ$ and $120^\\circ$"] },
+            { "do": "show", "target": "conj", "at": "claim" },
+            { "do": "draw", "target": "gS", "at": "four" },
+            { "do": "highlight", "target": ["s1", "s2", "s3", "s4"], "at": "congruent", "until": "then" },
+            { "do": "highlight", "target": "gS", "at": "square" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "A counterexample is one case that shows a claim is false. Which figure is a counterexample: a kite, a square, a rectangle, or a rhombus? Congruent sides have equal length; tick marks show which sides match.",
+          "do": [
+            { "do": "show", "target": "cx1", "at": "counterexample" },
+            { "do": "show", "target": "cx2", "at": "one" },
+            { "do": "highlight", "target": "conj", "at": "claim", "until": "Which" },
+            { "do": "draw", "target": "gK", "at": "kite" },
+            { "do": "highlight", "target": "gS", "at": "square", "until": "rectangle" },
+            { "do": "draw", "target": "gT", "at": "rectangle" },
+            { "do": "draw", "target": "gR", "at": "rhombus" },
+            { "do": "highlight", "target": ["k1", "k2", "k3", "k4", "s1", "s2", "s3", "s4", "t1", "t2", "t3", "t4", "r1", "r2", "r3", "r4"], "at": "tick" }
+          ],
+          "pause": 0.8
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -2.7, 4.6, 2.9],
+        "points": {
+          "A": [0, 0], "B": [2, 0],
+          "D": { "on": "cA", "deg": 90 }, "C": { "on": "cB", "deg": 90 },
+          "G1": [0, 2], "G2": [2, 2],
+          "pA": [0.62, 0.34], "pB": [1.68, 0.6],
+          "mIf": [-0.75, -1.15], "mThen": [-0.75, -2.0],
+          "tIf": [-0.35, -1.15], "tThen": [-0.35, -2.0]
+        },
+        "parts": [
+          { "id": "cA", "circle": "A", "r": 2 },
+          { "id": "cB", "circle": "B", "r": 2 },
+          { "id": "body", "poly": ["A", "B", "C", "D"], "fill": "accent-fill", "ink": "accent", "w": 1 },
+          { "id": "gh1", "seg": ["A", "G1"], "ink": "muted", "w": 2, "dash": true, "group": "ghost" },
+          { "id": "gh2", "seg": ["G1", "G2"], "ink": "muted", "w": 2, "dash": true, "group": "ghost" },
+          { "id": "gh3", "seg": ["G2", "B"], "ink": "muted", "w": 2, "dash": true, "group": "ghost" },
+          { "id": "sAB", "seg": ["A", "B"], "ink": "wood", "w": 9, "ticks": 1, "group": "sticks" },
+          { "id": "sBC", "seg": ["B", "C"], "ink": "wood", "w": 9, "ticks": 1, "group": "sticks" },
+          { "id": "sCD", "seg": ["C", "D"], "ink": "wood", "w": 9, "ticks": 1, "group": "sticks" },
+          { "id": "sDA", "seg": ["D", "A"], "ink": "wood", "w": 9, "ticks": 1, "group": "sticks" },
+          { "id": "jA", "dot": "A", "r": 7, "group": "joints" },
+          { "id": "jB", "dot": "B", "r": 7, "group": "joints" },
+          { "id": "jC", "dot": "C", "r": 7, "group": "joints" },
+          { "id": "jD", "dot": "D", "r": 7, "group": "joints" },
+          { "id": "lAB", "label": "2", "at": "sAB", "dir": "s", "flies": true, "group": "twos" },
+          { "id": "lBC", "label": "2", "at": "sBC", "dir": "e", "flies": true, "group": "twos" },
+          { "id": "lCD", "label": "2", "at": "sCD", "dir": "n", "flies": true, "group": "twos" },
+          { "id": "lDA", "label": "2", "at": "sDA", "dir": "w", "flies": true, "group": "twos" },
+          { "id": "rtA", "angle": ["B", "A", "D"], "right": true, "group": "rights" },
+          { "id": "rtB", "angle": ["C", "B", "A"], "right": true, "group": "rights" },
+          { "id": "rtC", "angle": ["D", "C", "B"], "right": true, "group": "rights" },
+          { "id": "rtD", "angle": ["A", "D", "C"], "right": true, "group": "rights" },
+          { "id": "aA", "angle": ["B", "A", "D"], "ink": "warm" },
+          { "id": "aB", "angle": ["C", "B", "A"], "ink": "warm" },
+          { "id": "l60", "label": "60^\\circ", "at": "pA", "dir": "c", "ink": "warm", "size": "s", "halo": true },
+          { "id": "l120", "label": "120^\\circ", "at": "pB", "dir": "c", "ink": "warm", "size": "s", "halo": true },
+          { "id": "ifT", "label": "\\text{if: four equal sides}", "at": "tIf", "dir": "e", "size": "m" },
+          { "id": "thenT", "label": "\\text{then: a square}", "at": "tThen", "dir": "e", "size": "m" },
+          { "id": "ifYes", "label": "\\checkmark", "at": "mIf", "dir": "c", "ink": "accent", "size": "l" },
+          { "id": "thenYes", "label": "\\checkmark", "at": "mThen", "dir": "c", "ink": "accent", "size": "l" },
+          { "id": "thenNo", "label": "\\boldsymbol{\\times}", "at": "mThen", "dir": "c", "ink": "warm", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Split the claim into two parts. The if part: four equal sides. Build it from four sticks, each two long, hinged at the corners.",
+          "do": [
+            { "do": "show", "target": "ifT", "at": "if" },
+            { "do": "draw", "target": "sticks", "at": "sticks" },
+            { "do": "show", "target": "twos", "at": "two" },
+            { "do": "show", "target": "joints", "at": "hinged" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "The then part: it is a square. The sticks stand as a square.",
+          "do": [
+            { "do": "show", "target": "thenT", "at": "then" },
+            { "do": "show", "target": "body", "at": "stand" },
+            { "do": "show", "target": "rights", "at": "square", "nth": 2 }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four equal sides, so the if part is true. It is a square, so the then part is true too. So far, the claim looks right.",
+          "do": [
+            { "do": "show", "target": "ifYes", "at": "true" },
+            { "do": "highlight", "target": "ifT", "at": "true", "until": "It" },
+            { "do": "show", "target": "thenYes", "at": "true", "nth": 2 },
+            { "do": "highlight", "target": "thenT", "at": "true", "nth": 2, "until": "far" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can it change shape without changing any side?",
+          "do": [
+            { "do": "highlight", "target": "sticks", "at": "side", "ink": "own" }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Push the top sideways.",
+          "do": [
+            { "do": "show", "target": "ghost", "at": "Push" },
+            { "do": "hide", "target": ["rights", "ifYes", "thenYes"], "at": "Push" },
+            { "do": "glide", "point": "D", "deg": 60, "at": "Push", "dur": 2.6 },
+            { "do": "glide", "point": "C", "deg": 60, "at": "Push", "dur": 2.6 }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The sticks cannot stretch, so every side is still two. The if part is still true.",
+          "do": [
+            { "do": "highlight", "target": ["sticks", "twos"], "at": "stretch", "until": "The", "untilNth": 2 },
+            { "do": "show", "target": "ifYes", "at": "true" },
+            { "do": "highlight", "target": "ifT", "at": "true" }
+          ],
+          "pause": 0.3
+        },
+        {
+          "speaker": "teacher",
+          "say": "But the corners gave way: the right angles became sixty and one hundred twenty degrees. This is a rhombus: four equal sides, not a square. The then part is false.",
+          "do": [
+            { "do": "hide", "target": "ghost", "at": "But" },
+            { "do": "show", "target": "aA", "at": "sixty" },
+            { "do": "show", "target": "l60", "at": "sixty" },
+            { "do": "show", "target": "aB", "at": "hundred" },
+            { "do": "show", "target": "l120", "at": "hundred" },
+            { "do": "highlight", "target": "body", "at": "rhombus", "until": "then" },
+            { "do": "show", "target": "thenNo", "at": "false" },
+            { "do": "highlight", "target": "thenT", "at": "false" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The if part is true and the then part is false. The claim says every quadrilateral with four equal sides is a square, so this one case breaks it. The counterexample is the rhombus.",
+          "do": [
+            { "do": "highlight", "target": ["ifYes", "ifT"], "at": "if", "until": "then" },
+            { "do": "highlight", "target": ["thenNo", "thenT"], "at": "then", "until": "claim" },
+            { "do": "highlight", "target": ["sticks", "twos"], "at": "four", "until": "so" },
+            { "do": "highlight", "target": ["body", "sticks", "joints"], "at": "case", "until": "counterexample" },
+            { "do": "answer", "tex": "\\text{the rhombus, } 60^\\circ \\text{ and } 120^\\circ", "at": "rhombus" }
+          ],
+          "pause": 1.6
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-3, -4.2, 9, 9.6],
+        "points": {
+          "kS": [-2.22, 6.5], "kW1": [-1.35, 8.3], "kL": [2.22, 6.5], "kW2": [-1.35, 4.7],
+          "sA": [5, 5.5], "sB": [7, 5.5], "sC": [7, 7.5], "sD": [5, 7.5],
+          "tA": [-2, -1.6], "tB": [2, -1.6], "tC": [2, 0.4], "tD": [-2, 0.4],
+          "rA": [4.5, -1.466], "rB": [6.5, -1.466], "rC": [7.5, 0.266], "rD": [5.5, 0.266],
+          "nK": [0, 9.1], "nS": [6, 9.1], "nT": [0, 1.2], "nR": [6, 1.2],
+          "kIfP": [0, 3.8], "kThenP": [0, 3.1],
+          "sIfP": [6, 3.8], "sThenP": [6, 3.1],
+          "tIfP": [0, -2.85], "tThenP": [0, -3.55],
+          "rIfP": [6, -2.85], "rThenP": [6, -3.55], "tL": [0, -0.6]
+        },
+        "parts": [
+          { "id": "kite", "poly": ["kS", "kW1", "kL", "kW2"], "fill": "violet-fill", "ink": "violet", "w": 3, "start": true, "group": "gK" },
+          { "id": "k1", "seg": ["kS", "kW1"], "ink": "violet", "w": 3, "ticks": 1, "start": true, "group": "gK" },
+          { "id": "k2", "seg": ["kW1", "kL"], "ink": "violet", "w": 3, "ticks": 2, "start": true, "group": "gK" },
+          { "id": "k3", "seg": ["kL", "kW2"], "ink": "violet", "w": 3, "ticks": 2, "start": true, "group": "gK" },
+          { "id": "k4", "seg": ["kW2", "kS"], "ink": "violet", "w": 3, "ticks": 1, "start": true, "group": "gK" },
+          { "id": "k1l", "label": "2", "at": "k1", "dir": "nw", "start": true, "group": "gK" },
+          { "id": "k2l", "label": "4", "at": "k2", "dir": "ne", "start": true, "group": "gK" },
+          { "id": "kn", "label": "\\text{kite}", "at": "nK", "dir": "c", "size": "m", "start": true, "group": "gK" },
+
+          { "id": "sq", "poly": ["sA", "sB", "sC", "sD"], "fill": "gold-fill", "ink": "gold", "w": 3, "start": true, "group": "gS" },
+          { "id": "s1", "seg": ["sA", "sB"], "ink": "gold", "w": 3, "ticks": 1, "start": true, "group": "gS" },
+          { "id": "s2", "seg": ["sB", "sC"], "ink": "gold", "w": 3, "ticks": 1, "start": true, "group": "gS" },
+          { "id": "s3", "seg": ["sC", "sD"], "ink": "gold", "w": 3, "ticks": 1, "start": true, "group": "gS" },
+          { "id": "s4", "seg": ["sD", "sA"], "ink": "gold", "w": 3, "ticks": 1, "start": true, "group": "gS" },
+          { "id": "sRt", "angle": ["sB", "sA", "sD"], "right": true, "ink": "gold", "start": true, "group": "gS" },
+          { "id": "s2l", "label": "2", "at": "s2", "dir": "e", "start": true, "group": "gS" },
+          { "id": "sn", "label": "\\text{square}", "at": "nS", "dir": "c", "size": "m", "start": true, "group": "gS" },
+
+          { "id": "rect", "poly": ["tA", "tB", "tC", "tD"], "fill": "blue-fill", "ink": "blue", "w": 3, "start": true, "group": "gT" },
+          { "id": "t1", "seg": ["tA", "tB"], "ink": "blue", "w": 3, "ticks": 2, "start": true, "group": "gT" },
+          { "id": "t2", "seg": ["tB", "tC"], "ink": "blue", "w": 3, "ticks": 1, "start": true, "group": "gT" },
+          { "id": "t3", "seg": ["tC", "tD"], "ink": "blue", "w": 3, "ticks": 2, "start": true, "group": "gT" },
+          { "id": "t4", "seg": ["tD", "tA"], "ink": "blue", "w": 3, "ticks": 1, "start": true, "group": "gT" },
+          { "id": "t1l", "label": "4", "at": "tL", "dir": "c", "start": true, "group": "gT" },
+          { "id": "t2l", "label": "2", "at": "t2", "dir": "e", "start": true, "group": "gT" },
+          { "id": "tn", "label": "\\text{rectangle}", "at": "nT", "dir": "c", "size": "m", "start": true, "group": "gT" },
+
+          { "id": "rh", "poly": ["rA", "rB", "rC", "rD"], "fill": "accent-fill", "ink": "accent", "w": 3, "start": true, "group": "gR" },
+          { "id": "r1", "seg": ["rA", "rB"], "ink": "accent", "w": 3, "ticks": 1, "start": true, "group": "gR" },
+          { "id": "r2", "seg": ["rB", "rC"], "ink": "accent", "w": 3, "ticks": 1, "start": true, "group": "gR" },
+          { "id": "r3", "seg": ["rC", "rD"], "ink": "accent", "w": 3, "ticks": 1, "start": true, "group": "gR" },
+          { "id": "r4", "seg": ["rD", "rA"], "ink": "accent", "w": 3, "ticks": 1, "start": true, "group": "gR" },
+          { "id": "r1l", "label": "2", "at": "r2", "dir": "e", "start": true, "group": "gR" },
+          { "id": "rn", "label": "\\text{rhombus}", "at": "nR", "dir": "c", "size": "m", "start": true, "group": "gR" },
+
+          { "id": "rIf", "label": "\\text{if }\\ca{\\checkmark}", "at": "rIfP", "dir": "c", "size": "m", "start": true },
+          { "id": "rThen", "label": "\\text{then }\\cw{\\boldsymbol{\\times}}", "at": "rThenP", "dir": "c", "size": "m", "start": true },
+          { "id": "kIf", "label": "\\text{if }\\cw{\\boldsymbol{\\times}}", "at": "kIfP", "dir": "c", "size": "m" },
+          { "id": "kThen", "label": "\\cm{\\text{then: not tested}}", "at": "kThenP", "dir": "c", "size": "m" },
+          { "id": "tIf", "label": "\\text{if }\\cw{\\boldsymbol{\\times}}", "at": "tIfP", "dir": "c", "size": "m" },
+          { "id": "tThen", "label": "\\cm{\\text{then: not tested}}", "at": "tThenP", "dir": "c", "size": "m" },
+          { "id": "sIf", "label": "\\text{if }\\ca{\\checkmark}", "at": "sIfP", "dir": "c", "size": "m" },
+          { "id": "sThen", "label": "\\text{then }\\ca{\\checkmark}", "at": "sThenP", "dir": "c", "size": "m" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now the other three. The kite and the rectangle have sides of two and four, not all equal, so their if part is false. The claim only covers figures with four equal sides, so these cannot break it.",
+          "do": [
+            { "do": "highlight", "target": ["gK", "gS", "gT"], "at": "other", "until": "kite" },
+            { "do": "highlight", "target": ["k1", "k2", "k3", "k4", "t1", "t2", "t3", "t4", "k1l", "k2l", "t1l", "t2l"], "at": "two", "until": "false" },
+            { "do": "show", "target": ["kIf", "tIf"], "at": "false" },
+            { "do": "show", "target": ["kThen", "tThen"], "at": "cannot" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "The square passes both tests. It agrees with the claim, and agreeing does not prove anything.",
+          "do": [
+            { "do": "show", "target": "sIf", "at": "passes" },
+            { "do": "show", "target": "sThen", "at": "both" },
+            { "do": "highlight", "target": "gS", "at": "agrees" }
+          ],
+          "pause": 1.2
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [-1.5, -2.8, 10.2, 4.0],
+        "points": {
+          "L1": [0, 0], "L2": [3, 0], "L3": [3, 2], "L4": [0, 2],
+          "S1": [0, 0], "S3": [3, 2], "S4": [0, 2],
+          "F2": [4, 0], "F3": [4, 1],
+          "T6": [0, 2], "T4": [0, 1],
+          "Q1": [6.2, 0], "Q2": [9.2, 0], "Q3": [9.2, 3], "Q4": [6.2, 3],
+          "mIf": [-0.75, -1.6], "mThen": [-0.75, -2.35],
+          "tIfP": [-0.35, -1.6], "tThenP": [-0.35, -2.35],
+          "qP": [7.7, -0.55]
+        },
+        "parts": [
+          { "id": "g6", "grid": [3, 2], "at": "T6", "fill": "gold-fill", "ink": "gold" },
+          { "id": "g4", "grid": [4, 1], "at": "T4", "fill": "gold-fill", "ink": "gold" },
+          { "id": "loop", "poly": ["L1", "L2", "L3", "L4"], "fill": "none", "ink": "warm", "w": 6 },
+          { "id": "d3", "dim": ["S4", "S3"], "side": "n", "tex": "3", "group": "dimsA" },
+          { "id": "d2", "dim": ["S1", "S4"], "side": "w", "tex": "2", "group": "dimsA" },
+          { "id": "d4", "dim": ["T4", "F3"], "side": "n", "tex": "4", "group": "dimsB" },
+          { "id": "d1", "dim": ["S1", "T4"], "side": "w", "tex": "1", "group": "dimsB" },
+          { "id": "q1", "seg": ["Q1", "Q2"], "ink": "muted", "w": 3, "dash": true, "group": "big" },
+          { "id": "q2", "seg": ["Q2", "Q3"], "ink": "muted", "w": 3, "dash": true, "group": "big" },
+          { "id": "q3", "seg": ["Q3", "Q4"], "ink": "muted", "w": 3, "dash": true, "group": "big" },
+          { "id": "q4", "seg": ["Q4", "Q1"], "ink": "muted", "w": 3, "dash": true, "group": "big" },
+          { "id": "qd1", "dim": ["Q4", "Q3"], "side": "n", "tex": "3", "group": "big" },
+          { "id": "qd2", "dim": ["Q2", "Q3"], "side": "e", "tex": "3", "group": "big" },
+          { "id": "qNeed", "label": "P = 4\\times3 = 12 \\ne 10", "at": "qP", "dir": "c", "size": "s", "ink": "warm" },
+          { "id": "ifT", "label": "\\text{if: same perimeter}", "at": "tIfP", "dir": "e", "size": "m" },
+          { "id": "thenT", "label": "\\text{then: same area}", "at": "tThenP", "dir": "e", "size": "m" },
+          { "id": "ifYes", "label": "\\checkmark", "at": "mIf", "dir": "c", "ink": "accent", "size": "l" },
+          { "id": "thenNo", "label": "\\boldsymbol{\\times}", "at": "mThen", "dir": "c", "ink": "warm", "size": "l" },
+          { "id": "ifNo", "label": "\\boldsymbol{\\times}", "at": "mIf", "dir": "c", "ink": "warm", "size": "l" }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A second conjecture: if two rectangles have the same perimeter, then they have the same area. Which pair of rectangles is a counterexample?",
+          "do": [
+            { "do": "clear" },
+            { "do": "problem", "text": "Conjecture: If two rectangles have the same perimeter, then they have the same area. Which pair of rectangles is a counterexample?", "choices": ["A 2 by 3 rectangle and a 3 by 2 rectangle", "A 1 by 4 rectangle and a 1 by 6 rectangle", "A 2 by 3 rectangle and a 3 by 3 rectangle", "A 2 by 3 rectangle and a 1 by 4 rectangle"] },
+            { "do": "show", "target": "ifT", "at": "perimeter" },
+            { "do": "draw", "target": "loop", "at": "perimeter", "dur": 1.6 },
+            { "do": "show", "target": "thenT", "at": "area" },
+            { "do": "show", "target": "g6", "at": "area" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep the if. A loop of string, ten long, wraps a two by three rectangle. Six square tiles fill it.",
+          "do": [
+            { "do": "highlight", "target": "loop", "at": "loop", "until": "two" },
+            { "do": "show", "target": "dimsA", "at": "two" },
+            { "do": "highlight", "target": "g6", "at": "Six" },
+            { "do": "write", "tex": "P=2(2+3)=10,\\quad A=2\\times3=6", "at": "Six" }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now reshape the same loop, without stretching it, into a one by four rectangle. The perimeter is still ten, but only four tiles fit.",
+          "do": [
+            { "do": "hide", "target": ["g6", "dimsA"], "at": "reshape" },
+            { "do": "move", "points": { "L2": "F2", "L3": "F3", "L4": "T4" }, "at": "reshape", "dur": 2.6 },
+            { "do": "show", "target": "dimsB", "at": "one" },
+            { "do": "show", "target": "ifYes", "at": "ten" },
+            { "do": "show", "target": "g4", "at": "tiles" },
+            { "do": "write", "tex": "P=2(1+4)=10,\\quad A=1\\times4=4", "fresh": true, "at": "tiles" }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Same perimeter, different area. So two by three and one by four are a counterexample.",
+          "do": [
+            { "do": "show", "target": "thenNo", "at": "different" },
+            { "do": "highlight", "target": "thenT", "at": "different", "until": "So" },
+            { "do": "answer", "tex": "2\\times3 \\text{ and } 1\\times4", "at": "counterexample" }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "What about two by three and three by three? Their areas differ too. But a three by three square needs a loop of four sides of three, which is twelve, and ours is ten. The if part is false, so that pair says nothing.",
+          "do": [
+            { "do": "hide", "target": ["g4", "dimsB", "ifYes", "thenNo"], "at": "What" },
+            { "do": "move", "points": { "L2": [3, 0], "L3": [3, 2], "L4": [0, 2] }, "at": "two", "dur": 1.2 },
+            { "do": "show", "target": ["g6", "dimsA"], "at": "three" },
+            { "do": "draw", "target": "big", "at": "three", "nth": 2 },
+            { "do": "highlight", "target": "big", "at": "differ", "until": "But" },
+            { "do": "highlight", "target": ["qd1", "qd2"], "at": "square", "until": "twelve" },
+            { "do": "show", "target": "qNeed", "at": "twelve" },
+            { "do": "highlight", "target": "loop", "at": "ours", "until": "if" },
+            { "do": "show", "target": "ifNo", "at": "false" },
+            { "do": "highlight", "target": "ifT", "at": "false" }
+          ],
+          "pause": 0.6
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So to break a claim, keep the if and break the then. One case that does both, and the claim is disproved.",
+          "do": [
+            { "do": "clear" },
+            { "do": "header", "text": "How to find a counterexample" },
+            { "do": "text", "text": "Keep the \"if\": the case must fit it.", "at": "keep" },
+            { "do": "text", "text": "Break the \"then\": the result fails.", "at": "break", "nth": 2 },
+            { "do": "text", "text": "One such case disproves the claim.", "at": "One" }
+          ],
+          "pause": 2.2
+        }
+      ]
+    }
+  ]
+}
