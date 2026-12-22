@@ -28,8 +28,8 @@ in the sky. Small detail thins out when the quality governor steps down.
 
 ## How it plays
 
-- **One swipe is one move**, however long. A thumb that stays down can swipe
-  again after a rest, or by turning back. A tap jumps.
+- **One swipe is one move**, however slow and however long. A thumb that stays
+  down can swipe again, quickly, after a rest, or by turning back. A tap jumps.
 - **Teaching by play.** A new player's first hedge, arch and pair of walls come
   first. Time eases to a stop at the spot where the move works, a finger shows
   the swipe, and the right move carries on. Any other move is a wobble: a
@@ -97,7 +97,7 @@ not answering at all.
 
 | Child | Typical run | First session | Sessions with nothing new, longest before the 50th |
 |---|---|---|---|
-| young | 312 to 401 m, 38 s | reaches the second land | 7 |
+| young | 312 to 401 m, 38 s | reaches the second land | 8 |
 | middling | 402 to 443 m, 41 s | reaches every one of the first five | 6 |
 | careful | 1.0 to 2.2 km, 89 s | reaches the sixth | 9 |
 
