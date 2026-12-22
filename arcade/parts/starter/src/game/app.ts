@@ -115,7 +115,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     sparks.budget = share
   } })
   /** The game playing itself, for the checks (kit README, `settings.pilot`). */
-  const pilot = arcade.settings.pilot ? new Hand(CHILDREN.middling, 5) : null
+  const pilot = arcade.settings.pilot ? new Hand(CHILDREN.careless, 5) : null
 
   runLoop(arcade, {
     waits,

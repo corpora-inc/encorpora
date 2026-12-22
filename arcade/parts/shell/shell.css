@@ -848,7 +848,8 @@
     top: calc(var(--top) + 15px);
     width: auto;
   }
-  .short .looks .tabs {
+  .short .looks .tabs,
+  .short .looks .bar-title {
     max-width: 56%;
   }
   .short .looks .close-x {
