@@ -145,6 +145,7 @@ test("a teacher with one class: sign-in opens the class, and `/` offers it first
       setup: { persona: "teacher", done },
       staffOf: [{ orgId: org, orgName: "Birchwood Elementary", role: "admin" }],
       adultPractice: { eligible: true, learner: null },
+      consent: { status: "none", method: null },
     });
     const all = launches(teacher, placeGroups(teacher, places), null);
     // What a sign-in opens (`homeDestination` takes the first): the class.
