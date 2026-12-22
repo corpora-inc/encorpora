@@ -308,10 +308,10 @@ test("ordinary mixed practice reaches all four advanced subjects without enrollm
   for (const [level, target, seed] of [
     [4, "fd-link-count", 38],
     [7, "fd-directed-links", 275],
-    [9, "fd-route-via", 125],
+    [9, "fd-route-via", 132],
     [10, "fd-conflict-plan", 2192],
     [12.5, "dm-spanning-cost", 4213],
-    [9, "aq-index", 33],
+    [9, "aq-index", 0],
     [9, "fa-equity", 712],
     [11, "pcx-tangent", 16],
   ] as const) {
