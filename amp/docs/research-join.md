@@ -14,6 +14,8 @@ The application asks one thing at a time, in one card on one page (founder, 2026
 - **Educator:** the same, counting students.
 - **Learner:** their age. Under 18, the line sending them to a parent and nothing else; 18 or older, where you learn math, state, math tests you already take (optional), how you heard (optional), Continue.
 
+**Do you teach math, too?** (optional, Yes or No) can follow "where you learn math" for a parent and for a learner 18 or older; an educator and anyone under 18 are never asked. It is off by default: the web build asks it only with `VITE_AMP_STUDY_TEACHES=1`. Without the flag the page, its first paint and what it sends are as they were, and an answer held from an earlier build is dropped. It is only recorded: the role, the consent words, where the person goes next and their access do not change. No answer never holds Continue back and is stored as unknown (null), not No; applying again without an answer keeps the earlier one, and applying again as an educator clears it. It is stored in `amp_research_applications.teaches`, from migration 0199; until that column exists the server accepts the answer, keeps nothing and joining goes on. Turn it on only once this release and its migration are live, with a web build that has the flag. A server from before this release refuses an application that carries the field. `features/research/__tests__/teaches-question.test.tsx` and `tests/research-teaches.integration.ts` check it.
+
 A question not asked yet, or no longer asked, is folded away with its answer kept (`ui/Reveal`), so changing "I am" keeps every answer that still applies, and nothing above the question just answered moves. Continue waits faintly until every required answer is in; pressed early, each missing answer says so in its own line and the first takes the focus. The first paint (prerendered) and the app's first render are the same: "I am" alone. `features/research/__tests__/pilot-form-steps.test.tsx` checks what each role is asked, answers kept across a change of role and the funnel steps; `npm run test:research-join-ui` walks it in a browser.
 
 ## The steps
@@ -72,4 +74,4 @@ A Google ad click that lands on `/research/pilot` is kept like one on the home p
 
 ## Export and deletion
 
-The family export includes the application (`research-application`) and every choice (`research-sharing`), and a join's Google conversion with the other milestones (`milestone-ad-measurement`). Deleting the account deletes all of them and the join's click binding; enrolment goes with the learners.
+The family export includes the application (`research-application`, with `teaches` once it is stored) and every choice (`research-sharing`), and a join's Google conversion with the other milestones (`milestone-ad-measurement`). Deleting the account deletes all of them and the join's click binding; enrolment goes with the learners.

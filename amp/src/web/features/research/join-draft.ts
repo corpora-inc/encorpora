@@ -1,5 +1,6 @@
 import type { JoinApplication } from "../../../research/join-terms";
 import { RESEARCH_JOIN_SLOT } from "../../lib/page-state-keys";
+import { asksTeaches } from "./asks-teaches";
 
 /** The application, held in this browser between sending it and agreeing
  * (docs/research-join.md): through account creation and the email
@@ -25,6 +26,8 @@ export function heldApplication(): JoinApplication | null {
       localStorage.removeItem(KEY);
       return null;
     }
+    // The question is off: an answer kept from when it was on isn't sent.
+    if (!asksTeaches()) delete held.application.teaches;
     return held.application;
   } catch (error) {
     console.warn("The held study application couldn’t be read", error);

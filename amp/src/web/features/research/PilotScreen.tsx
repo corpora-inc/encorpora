@@ -38,6 +38,7 @@ import { Reveal } from "../../ui/Reveal";
 import { Segmented } from "../../ui/Segmented";
 import { TextField } from "../../ui/TextField";
 import { joinStudy } from "./api";
+import { asksTeaches } from "./asks-teaches";
 import { joinedDestination } from "./destination";
 import { Choice, Group, options } from "./FormParts";
 import {
@@ -284,6 +285,9 @@ function Agree({
   );
 }
 
+/** "Do you teach math, too?" */
+const yesNo = { yes: "Yes", no: "No" } as const;
+
 type Field = "role" | "age" | "learners" | "bands" | "setting" | "place";
 type Band = keyof typeof pilotBands;
 type Test = keyof typeof pilotTests;
@@ -328,6 +332,9 @@ function ApplicationForm({
     (initial?.tests as Test[] | undefined) ?? [],
   );
   const [source, setSource] = useState(initial?.source ?? "");
+  const [teaches, setTeaches] = useState<keyof typeof yesNo | null>(
+    initial?.teaches === undefined ? null : initial.teaches ? "yes" : "no",
+  );
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const started = useRef(false);
   const touched = () => {
@@ -345,6 +352,9 @@ function ApplicationForm({
   useEffect(() => {
     if (minor) trackJoin("ask-parent");
   }, [minor]);
+
+  /** A parent or an adult learner may teach too; an educator has said so. */
+  const askTeaches = asksTeaches() && role !== "educator";
 
   const count = learner ? 1 : Number(learners.replace(/[,\s]/g, ""));
   const missing: Partial<Record<Field, string>> = {};
@@ -387,6 +397,8 @@ function ApplicationForm({
       place,
       tests,
       ...(source.trim() ? { source: source.trim() } : {}),
+      // Unanswered, it is left out: unknown, never No.
+      ...(askTeaches && teaches ? { teaches: teaches === "yes" } : {}),
     });
     if (!parsed.success) {
       console.error("The study application didn’t validate", parsed.error);
@@ -403,6 +415,20 @@ function ApplicationForm({
   const counted =
     role === "educator" ? "How many students" : "How many children";
   const whose = learner ? "you" : "they";
+  const where = (
+    <Choice
+      label={`Where ${whose} learn math`}
+      value={setting}
+      onValueChange={setSetting}
+      error={errors.setting}
+    >
+      {options(pilotSettings).map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </Choice>
+  );
   return (
     <Form
       ref={form}
@@ -473,18 +499,22 @@ function ApplicationForm({
       </Reveal>
       <Reveal open={rest}>
         <div className={styles.fields}>
-          <Choice
-            label={`Where ${whose} learn math`}
-            value={setting}
-            onValueChange={setSetting}
-            error={errors.setting}
-          >
-            {options(pilotSettings).map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </Choice>
+          {askTeaches ? (
+            <>
+              {where}
+              <Group label="Do you teach math, too? (optional)">
+                <Segmented
+                  label="Do you teach math, too?"
+                  options={options(yesNo)}
+                  compact
+                  value={teaches}
+                  onChange={setTeaches}
+                />
+              </Group>
+            </>
+          ) : (
+            where
+          )}
           <Choice
             label="State"
             value={place}

@@ -61,6 +61,13 @@ export const joinApplicationSchema = z
     place: z.enum(keys(pilotPlaces)),
     tests: choices(pilotTests, 0),
     source: line(300).optional(),
+    /** "Do you teach math, too?" (docs/research-join.md). Left out, it is
+     * unknown, never No: not asked, not answered, or an older page. */
+    teaches: z.boolean().optional(),
+  })
+  .refine((a) => a.role !== "educator" || a.teaches === undefined, {
+    path: ["teaches"],
+    message: "An educator is not asked",
   })
   .refine((a) => (a.role === "learner") === (a.age !== undefined), {
     path: ["age"],

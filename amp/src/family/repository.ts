@@ -1039,7 +1039,9 @@ export class FamilyRepository {
         datasets.push(
           [
             "research-application",
-            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications WHERE account_id=$1 ORDER BY study",
+            // `teaches` by way of the row, so it reads as null until its
+            // column exists (docs/research-join.md).
+            "SELECT jsonb_build_object('study',study,'role',role,'learners',learners,'bands',bands,'setting',setting,'place',place,'tests',tests,'source',source,'teaches',to_jsonb(a)->'teaches','createdAt',created_at,'updatedAt',updated_at) AS value FROM amp_research_applications a WHERE account_id=$1 ORDER BY study",
           ],
           [
             "research-sharing",

@@ -65,6 +65,32 @@ export async function studyState(
   };
 }
 
+/** "Do you teach math, too?", kept with the application just written. Only
+ * recorded: nothing else reads it here. No answer keeps an earlier one; an
+ * educator has none. Until the column exists (its migration may land after
+ * this code) nothing is written and joining goes on. */
+async function recordTeaches(
+  client: PoolClient,
+  accountId: string,
+  study: string,
+  application: { role: string; teaches?: boolean | undefined },
+) {
+  const educator = application.role === "educator";
+  if (!educator && application.teaches === undefined) return;
+  const column = await client.query(
+    "SELECT 1 FROM information_schema.columns WHERE table_schema=current_schema() AND table_name='amp_research_applications' AND column_name='teaches'",
+  );
+  if (!column.rowCount) {
+    if (!educator)
+      console.warn("Study application: an answer has no column yet; not kept");
+    return;
+  }
+  await client.query(
+    "UPDATE amp_research_applications SET teaches=$3 WHERE account_id=$1 AND study=$2",
+    [accountId, study, educator ? null : application.teaches],
+  );
+}
+
 /**
  * Records the application and the choice, enrols the account's learners and
  * grants study access, in one transaction under the account's lock. Joining
@@ -116,6 +142,7 @@ export async function joinStudy(
         application.source ?? null,
       ],
     );
+    await recordTeaches(client, accountId, study, application);
     const existing = (
       await client.query<{ id: string }>(
         "SELECT id FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND withdrawn_at IS NULL",
