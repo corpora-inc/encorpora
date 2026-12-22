@@ -27,11 +27,6 @@
 .resource-section p {
   line-height: 1.85;
 }
-.section-deck {
-  max-width: 760px;
-  color: var(--ink-2);
-  font-size: 1.1rem;
-}
 .level-picker {
   display: flex;
   flex-wrap: wrap;
@@ -216,7 +211,6 @@
   max-width: 900px;
   line-height: 1.8;
 }
-.feature-note,
 .edition-date {
   font-size: 0.85rem;
   color: var(--ink-2);
@@ -236,10 +230,6 @@
   line-height: 1.6;
   color: var(--ink-2);
   margin-top: 18px;
-}
-.workbook-cover {
-  max-width: 390px;
-  margin: auto;
 }
 .download-options {
   display: flex;
@@ -265,13 +255,6 @@
 .topic-list li {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
-}
-.reading-steps {
-  padding-left: 24px;
-  line-height: 1.85;
-}
-.reading-steps li {
-  padding: 0 0 20px 10px;
 }
 .comparison-position {
   padding: 34px;

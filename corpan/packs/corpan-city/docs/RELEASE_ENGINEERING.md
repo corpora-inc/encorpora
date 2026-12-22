@@ -1,13 +1,10 @@
 # Corpan City — Release Engineering (0.1.0 → catalog)
 
-**Status:** design / runbook. This is the P3 deliverable from
-`docs/PRODUCTION_ROADMAP.md`. It describes how to ship Corpan City **0.1.0** to
+**Status:** design / runbook. Written before the pack's first release. For the
+current steps read `corpan/PUBLISHING.md`. It describes how to ship Corpan City **0.1.0** to
 the Corpán catalog using the *existing* pack-build, GitHub-Pages publish,
 catalog-v3, and streaming-install machinery — no new infra. Where a gap exists
 it is called out honestly with the smallest correct fix.
-
-Nothing here is built yet beyond what's already in the tree. Treat the
-checklists as the work.
 
 ---
 

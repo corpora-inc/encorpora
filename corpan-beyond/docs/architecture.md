@@ -30,26 +30,26 @@ language, with language-specific content in each slot:
 
 ## Universal engines
 
-Fourteen engines recur across every family brief. An engine is a pure
+Fourteen engines recur across every family brief; `packages/` has those built so far. An engine is a pure
 library: no I/O, no network, no language opinions. Each consumes parameter
 packs and emits decision traces.
 
-| Engine | Role (phase it lands) |
+| Engine | Role |
 |---|---|
-| E1 scheduler | FSRS memory model + review policy; two-regime grammar scheduling (Phase 1) |
-| E2 perception | high-variability phonetic identification training with adaptive variability dials (Phase 2) |
-| E3 contrast | cognate front-loading, false-friend paired contrasts, L1-keyed notes (Phase 1, data; Phase 2, drills) |
-| E4 script | script instruction, scaffold fading (romanization, furigana, vowel marks) (Phase 2) |
-| E5 input | comprehensible-input selection under coverage gates (Phase 3) |
-| E6 fluency | timed retrieval on known material, delayed-feedback recaps (Phase 3) |
-| E7 feedback | corrective-feedback policy; precision-gated automated judgments (Phase 3) |
-| E8 assessment | placement, savings-based credit for prior knowledge (Phase 2) |
-| E9 intercomprehension | receptive-first fast-tracks between sibling languages (Phase 3) |
-| E10 grammar | explicit-first capsules, developmental-sequence gating, morphology routing (Phase 2) |
-| E11 register | variety/register/script modules over one lexeme core (Phase 2, schema; Phase 3, surfaces) |
-| E12 vocabulary | frequency- and cognate-aware selection, never-batch rules (Phase 1, rules in schema) |
-| E13 motivation | streak integrity, anxiety-aware defaults, honest difficulty messaging (Phase 3) |
-| E14 generation | AI content generation behind generate-and-select QA gates; never ships raw (Phase 2, pipeline) |
+| E1 scheduler | FSRS memory model + review policy; two-regime grammar scheduling |
+| E2 perception | high-variability phonetic identification training with adaptive variability dials |
+| E3 contrast | cognate front-loading, false-friend paired contrasts, L1-keyed notes |
+| E4 script | script instruction, scaffold fading (romanization, furigana, vowel marks) |
+| E5 input | comprehensible-input selection under coverage gates |
+| E6 fluency | timed retrieval on known material, delayed-feedback recaps |
+| E7 feedback | corrective-feedback policy; precision-gated automated judgments |
+| E8 assessment | placement, savings-based credit for prior knowledge |
+| E9 intercomprehension | receptive-first fast-tracks between sibling languages |
+| E10 grammar | explicit-first capsules, developmental-sequence gating, morphology routing |
+| E11 register | variety/register/script modules over one lexeme core |
+| E12 vocabulary | frequency- and cognate-aware selection, never-batch rules |
+| E13 motivation | streak integrity, anxiety-aware defaults, honest difficulty messaging |
+| E14 generation | AI content generation behind generate-and-select QA gates; never ships raw |
 
 ## Parameter packs
 

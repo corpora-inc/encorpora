@@ -1,22 +1,16 @@
 # Hover Runner
 
-Hover Runner is a 3D fun pack for Corpan. Lock in correct translations with the All-Hearing Ear while you race the ribbon road with smooth 4-quadrant movement via keyboard, tap, or device tilt.
-
-## Commands
+A 3D game for Corpán, built with Babylon.js. Steer a hoverboard into the right translation. Input is keyboard, tap or device tilt.
 
 ```bash
 npm install
-npm run dev
+npm run dev          # in a browser, with a mock host
+npm run typecheck
+npm run test:run
+npm run build
+npm run build:models # needs Blender; writes src/assets/models/corpan_logo.glb
 ```
 
-## Logo models
+The logo model has a `corpan_ear_pivot` transform that the game animates.
 
-The Corpán logo is generated as a single GLB with a baked hierarchy and
-an `corpan_ear_pivot` transform for animation.
-
-```bash
-npm run build:models
-```
-
-Outputs:
-- `corpan/packs/hover-runner/src/assets/models/corpan_logo.glb`
+Rendering traps already paid for: [GOTCHAS.md](GOTCHAS.md).

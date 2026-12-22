@@ -19,7 +19,7 @@ campaign ads). Built on the existing on-device tooling — no new plumbing.
 # prerequisites: sudo pymobiledevice3 remote tunneld running, Web Inspector ON,
 #   app foregrounded. STRONGLY recommended — start the persistent daemon first so
 #   each step is a ~30ms round-trip instead of a multi-second WebInspector
-#   reconnect (cdp.sh auto-uses it; see memory/ipad-debug-pipeline):
+#   reconnect (cdp.sh auto-uses it):
 PMD=$(pipx environment --value PIPX_LOCAL_VENVS)/pymobiledevice3/bin/python
 nohup "$PMD" scripts/dev/ipad/cdpd.py > /tmp/cdpd.log 2>&1 &   # wait for "cdpd ready"
 
@@ -144,4 +144,4 @@ do. The scenario report header notes the detected UI language.
    language persona ("Javanese speaker, Bahasa Indonesia UI, English from
    scratch") + the route graph.
 
-See `memory/ipad-debug-pipeline.md` for the underlying device tooling.
+The device tooling underneath: [README.md](README.md).

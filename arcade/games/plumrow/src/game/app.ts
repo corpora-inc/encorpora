@@ -1112,7 +1112,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const m = match
     offerShown = offerNow(e)
     answerShown = e.answer
-    const offer = offerShown === "chest" ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the picnic basket" })) : offerShown === "revive" ? h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 34), h("span", { text: "Shake a few back out" })) : null
+    const offer = offerShown === "chest" ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the basket" })) : offerShown === "revive" ? h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 34), h("span", { text: "Shake a few back out" })) : null
     const missed = !offer && e.answer?.outcome === "incorrect" ? h("div", { class: "offer-gone", text: e.answer.kind === "revive" ? "The branch holds tight this time." : "The basket stays shut this time." }) : null
     const button = (cls: string, name: IconName, label: string, on: () => void, text = true) => h("button", { class: `${cls}${text ? "" : " round"}`, label, on }, ic(name, 22, cls === "primary" ? "#43264f" : ink()), text ? h("span", { text: label }) : null)
     const actions: HTMLElement[] = []
@@ -1175,6 +1175,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (endlessUp()) for (const el of screenEl.querySelectorAll(".tabs, .head")) head = Math.max(head, el.getBoundingClientRect().bottom - insets().top)
     view.makeRoom({ w: card.offsetWidth, h: card.offsetHeight, head }, glide)
     arrange()
+    // What the animal said would hang over the trellis where it is small, or gone round to the card.
+    if (view.layout.wide || view.layout.animal.r < 42) hush()
   }
 
   function showCard(): void {
@@ -1190,8 +1192,6 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     setScreen("result", card)
     fitNews()
     placeCard(true)
-    // Beside the trellis the animal goes round to the card: what it said stays behind.
-    if (view.layout.wide || view.layout.animal.r === 0) hush()
   }
 
   /** The trellis has moved over: here is the card. */

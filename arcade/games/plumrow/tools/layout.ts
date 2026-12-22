@@ -510,6 +510,13 @@ async function main(): Promise<void> {
     await click(".puzzle-tile")
     await game().waitForSelector(".pick .primary:not(:disabled)", { timeout: 20_000 })
     await sweep("puzzles, endless")
+    // The orchard is to be seen through it, by day and by night.
+    for (const scheme of ["light", "dark"]) {
+      await host$(`set({ scheme: "${scheme}" })`)
+      await page.waitForTimeout(500)
+      const back = await game().evaluate(() => getComputedStyle(document.querySelector(".screen.puzzles") as Element).backgroundImage)
+      if (back !== "none") failures.push(`the endless puzzles hide the orchard when it is ${scheme}`)
+    }
     await press("Escape")
     await game().waitForSelector(".screen.home .play")
     await click(".run-tile")

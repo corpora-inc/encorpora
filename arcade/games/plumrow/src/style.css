@@ -1142,7 +1142,8 @@ button:not(:disabled):active {
     0 3px 0 var(--gold-3);
 }
 /* The endless ones: picked in the orchard, the next one on the trellis. */
-.screen.puzzles.open {
+:root .screen.puzzles.open,
+:root[data-scheme="dark"] .screen.puzzles.open {
   background: none;
 }
 .lantern-row {

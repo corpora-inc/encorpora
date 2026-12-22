@@ -1,5 +1,7 @@
 # ASR subteam — worker specs (disjoint-by-dir, frozen-contract parallel)
 
+> A record of the work for app 0.17.0 (June 2026). `tauri-plugin-asr-native` has landed since; the other providers have not. The code decides.
+
 The Corpan City rule: **frozen contract + disjoint file/dir ownership +
 orthogonal axes = clean parallel.** The contract is FROZEN (below). Each
 worker owns a disjoint dir tree; none edits another's; all conform to the

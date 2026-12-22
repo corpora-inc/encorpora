@@ -122,7 +122,11 @@ export function cardSpec(route: string, config: SiteConfig): CardSpec {
       emphasis: "emphasis" in copy ? copy.emphasis : undefined,
       path: route,
       art:
-        route === "/esa/" && states.length
+        route === "/" || route === "/apps/"
+          ? { kind: "words", lines: ["Mathematics", "Languages", "Manuals"] }
+          : route === "/corpan/"
+            ? { kind: "words", lines: ["Listen", "Read", "Speak", "Play"] }
+            : route === "/esa/" && states.length
           ? { kind: "states", states }
           : {
               kind: "problem",

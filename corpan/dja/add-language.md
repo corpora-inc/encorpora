@@ -1,89 +1,51 @@
-# Add a Language to Corpán
+# Add a language
 
-Using Polish as an example.
+The example is Polish, `pl`. Use a code that says the script or variant when the language has more than one (`zh-Hant`, `pa-Arab`, `pt-BR`).
 
-## Ensure the Language Exists in the Database
+## 1. Translate the phrases
 
-```
+From `corpan/dja`:
+
+```sh
 ./manage.py ensure_language pl Polish
 ```
 
-## Add System Message to the LLM Utility
+Add a system prompt for the language to `prompt_native` in `cor/utils/llm.py`. Write it in the language itself: it should ask for natural, polite, clear translations that keep the sense and are neither too literal nor too free, and for nothing but the JSON list.
 
-in `prompt_native` in `corpan/dja/cor/utils/llm.py`, add a system message for Polish:
-
-```python
-        "pl": (
-            "Jesteś profesjonalnym tłumaczem z angielskiego na polski, "
-            "specjalizującym się w tłumaczeniach dla uczących się języka. "
-            "Przetłumacz każde zdanie w sposób naturalny, grzeczny i zrozumiały, "
-            "zachowując sens oryginału, ale dbając, aby tłumaczenie brzmiało całkowicie naturalnie. "
-            "Unikaj tłumaczeń zbyt dosłownych lub zbyt kreatywnych. "
-            "Zwróć wyłącznie listę JSON przetłumaczonych zdań."
-        ),
-```
-
-## Quality check translation in dry-run and choose models
+Compare a few models on a small sample, then run the best one:
 
 ```sh
 ./manage.py translate_missing --provider local --lang pl --random --dry-run --limit 20
-```
-
-Trying differen models, different providers. In this case, we found the XAI was the best. Actually, Gemma3 might have been the king; but, we don't have the hardware to run it fast enough.
-
-So, we are going to kick off the translation process with the XAI provider.
-
-## Kick off the Translation Process
-
-```sh
 ./manage.py translate_missing --provider xai --lang pl --random
 ```
 
-You can run this in parallel up to the point of getting rate limited or running out of money `:)`.
+If the script is not Latin, add a romanization: the `romanize_*` commands show how.
 
-## Now, the frontend
+Then write the database the app embeds:
 
-These are better done on the host machine, not in the container.
-
-~Add the translation of the language itself and the translations for the language~:
-
-```
-corpan/corpan-app/src/store/translations.ts
+```sh
+python3 make_release_sqlite.py
 ```
 
-> Now we have normal translations.
+## 2. Add it to the app
 
-Add one for the new language:
+In `corpan/corpan-app`:
 
+- `public/locales/pl/common.json`: every key of `en`, translated. Add the new language's name to the other locales too.
+- `public/locales/locale.schema.json`: the code.
+- `src/store/settings.ts`: `ALL_LANGUAGES`.
+- `src/store/constants.ts`: `LANGUAGE_NAMES`.
+- `src/store/translations.ts`: the welcome word, the "make primary" label and the language's own name.
+- `src/components/TTSVoicePicker.tsx`: `SAMPLES`, the sentence that previews a voice.
+
+Search for an existing code such as `"ko-polite"` to find other lists, in the app and in `corpan/packs`.
+
+A catalog entry with `requireCompleteLocalization` in `web/data/packs.json` needs its name and description in the new language, or the pack deploy fails.
+
+## 3. Check
+
+```sh
+npm run check:i18n
+npm run tsc
+npm run tauri dev
 ```
-cd encorpora/corpan/corpan-app
-mkdir public/locales/pl
-touch public/locales/pl/common.json
-```
-
-You can fill `public/locales/pl/common.json` with AI.
-
-You also need to add the new language to the locale schema:
-
-```
-corpan/corpan-app/public/locales/locale.schema.json
-```
-
-add, the new language to each of the common.json files, see `add_bn.py` for a script that can help you do this.
-
-
-Add the code to the settings (TODO: could query the DB and not need this list?):
-
-```
-corpan/corpan-app/src/store/settings.ts
-```
-
-And then similarly `LANGUAGE_NAMES` (TODO: ?):
-
-```
-corpan/corpan-app/src/store/constants.ts
-```
-
-Add to SAMPLES in `encorpora/corpan/corpan-app/src/components/OnboardingTTSInstructions.tsx`
-
-BOOM! You're done. Go check it out on the frontend and see if it is amazing!

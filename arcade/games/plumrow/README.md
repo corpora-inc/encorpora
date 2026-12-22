@@ -38,7 +38,8 @@ color.
   each animal beaten in each twist.
 - **Puzzles**: 120 in five baskets: win in one to four drops, or find the one
   drop that saves you. Each has exactly one right first move, proven by a full
-  search of every reply. After those the game makes its own without end. A
+  search of every reply. After those the game makes its own without end, and every
+  tenth of them hangs a lantern on the title's trellis. A
   wrong drop comes back out; try as often as you like.
 - **Today's puzzle**: made on the device from the date, the same for everyone.
   Short ones early in the week, the longest on Sunday.
@@ -114,6 +115,16 @@ positions of every twist; `search.test.ts` checks the search against plain
 minimax, and thinking in slices against thinking at once; `puzzles.test.ts`
 proves all 120 again and plays them out.
 
+## When a game ends
+
+The animal and the card wait until the last fruit has landed and the row has
+flowered; a tap brings the card sooner, but not before that. Then the trellis
+moves over and the card stands beside it (under it, on an upright phone), so the
+finished row stays in full sight, undimmed, for as long as the card is up. What
+was won is a row of small pictures; each says its name in turn, or when touched.
+A problem declined or not to be had leaves the very same card standing, and the
+moment after an answer happens in the card's own place.
+
 ## The seam with AMP
 
 - **Rounds**: a game is one round (3 for a win, 1 shared, 0 lost); a puzzle is
@@ -156,6 +167,10 @@ Z undo, Escape the menu.
 `tools/layout.ts` walks every screen at eight frame sizes from 568x276 to
 1440x900, each with that device's safe-area insets, and checks that each control
 fits outside the insets, is at least 44 px and overlaps nothing, and that no
-text is cut, spills out of its control, or has something drawn over it.
+text is cut, spills out of its control, or has something drawn over it. It also
+finishes games with a row at the bottom, the top, the left, the right and both
+slants, on every size of trellis, won and lost, and checks that no place of the
+row is covered or dimmed while the card is up; and it watches the card, frame by
+frame, through a declined problem.
 
 Commands: [`../README.md`](../README.md#commands).
