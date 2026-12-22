@@ -209,8 +209,8 @@ export class Match {
 
   resume(): Resume | null {
     if (this.over || this.pos.moves.length === 0) return null
-    const { mode, who, twist, seed } = this.start
-    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}) }
+    const { mode, who, twist, seed, ease = 0 } = this.start
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived, ...(this.taken ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}) }
   }
 
   /** What there is to remark on, after a move by `mover`. */

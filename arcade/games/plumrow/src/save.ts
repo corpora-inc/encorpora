@@ -29,6 +29,8 @@ export type Resume = {
   revived: boolean
   /** The losing drop was taken back, once. Absent from older saves. */
   taken?: boolean
+  /** Losses in a row the animal had eased for when the game began. Absent from older saves. */
+  ease?: number
 }
 
 export type StartChoice = "you" | "turns" | "them"
@@ -107,10 +109,11 @@ function readResume(v: unknown): Resume | null {
   const moves = r["moves"]
   if ((mode !== "game" && mode !== "run") || !who || !twist || !Array.isArray(moves) || moves.length > 200) return null
   const seed = int(r["seed"], 0x7fffffff)
+  const ease = int(r["ease"], 99)
   if (!moves.every((m): m is number => Number.isInteger(m))) return null
   const p = Position.replay(rulesFor(twist.id, seed), moves)
   if (!p || p.result !== -1) return null
-  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}) }
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true, ...(r["taken"] === true ? { taken: true } : {}), ...(ease > 0 ? { ease } : {}) }
 }
 
 /** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */

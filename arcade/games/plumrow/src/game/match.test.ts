@@ -163,3 +163,13 @@ test("the drop that lost comes back once, the child to move, and never in a run"
   const won = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 1, moves: [0, 3, 0, 3, 1, 3, 6, 3] })
   assert.equal(won.canTakeBack(), false, "nor is a win")
 })
+
+test("a game picked up again is played by the animal that began it, as sleepy as it was", () => {
+  const begun = new Match({ mode: "game", who: "russetail", twist: "classic", seed: 9, side: 0, ease: 8 })
+  begun.play(moveOf(3, DROP))
+  const kept = readSave(JSON.parse(JSON.stringify({ resume: begun.resume() }))).resume
+  assert.equal(kept?.ease, 8)
+  const back = new Match(kept as NonNullable<typeof kept>)
+  assert.equal(back.start.ease, 8)
+  assert.equal(until(back), until(begun), "and thinks the same thought")
+})
