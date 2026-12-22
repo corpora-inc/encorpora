@@ -95,6 +95,8 @@ export function useCardOutcome(
   const purchase = enrollment.data?.purchase;
   const holder = usePlanHolder(me, purchase);
   const mine = holder?.id === learner.id;
+  // `/me` alone says a plan waits for its learner: asked from the first frame.
+  const unclaimed = usePlanHolder(me, waiting) ? undefined : waiting;
   const learnerPhase = status.data?.phase;
   // A verified result changes what `/me` says: refresh it once it lands.
   const settled =
@@ -143,6 +145,8 @@ export function useCardOutcome(
     void (kind === "learner" ? status : enrollment).refetch();
   };
   if (active) return { kind, outcome: { state: "active" }, retry };
+  if (kind === "enrollment" && unclaimed && !holder)
+    return { kind, outcome: { state: "ask", purchaseId: unclaimed.id }, retry };
   const confirmed =
     purchase?.phase === "processing" ||
     purchase?.phase === "paid" ||
@@ -153,8 +157,6 @@ export function useCardOutcome(
       outcome: { state: "other", holder, href: paymentOf(me, holder.id) },
       retry,
     };
-  if (kind === "enrollment" && purchase?.phase === "paid" && !holder && waiting)
-    return { kind, outcome: { state: "ask", purchaseId: purchase.id }, retry };
   const error =
     claim.error ?? (kind === "learner" ? status.error : enrollment.error);
   if (error) return { kind, outcome: { state: "failed", error }, retry };

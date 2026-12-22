@@ -14,6 +14,7 @@ const SESSION = { accountId: "amp|parent", token: "t" };
 const PURCHASE = "11111111-1111-4111-8111-111111111111";
 const LEARNER = { id: "kid", name: "Ada", hasAccess: false } as never;
 const ME = {
+  account: { id: SESSION.accountId },
   consent: { status: "pending" },
   family: { metaPurchaseMeasurement: undefined, learners: [LEARNER] },
 } as never;
