@@ -5,6 +5,7 @@
 
 import type { Card, Prop } from "../model/cards.ts"
 import { SPECIES, type Species } from "../model/dragons.ts"
+import type { GoalKind } from "../model/goals.ts"
 import type { TwistIcon } from "../model/places.ts"
 import { drawDragon, type DragonLook, type Mood } from "./dragon.ts"
 import { drawOtter } from "./otter.ts"
@@ -836,4 +837,73 @@ function paintFind(g: CanvasRenderingContext2D, prop: Prop, x: number, y: number
       break
   }
   g.restore()
+}
+
+/** What a goal is about, as a picture, so it can be followed without reading. */
+export function paintGoal(g: CanvasRenderingContext2D, s: number, goal: { readonly kind: GoalKind; readonly at: number }, pip: DragonLook): void {
+  const at = Math.max(0, goal.at)
+  switch (goal.kind) {
+    case "splash":
+    case "scrub":
+      paintDrops(g, s)
+      return
+    case "otters":
+    case "crew":
+      paintOtter(g, s)
+      return
+    case "open":
+    case "milestone":
+    case "look":
+      paintStation(g, s, at)
+      return
+    case "geyser":
+      paintGeyser(g, s, at)
+      return
+    case "bursts":
+      paintGeyser(g, s, 0)
+      return
+    case "greet":
+      paintTwist(g, s, "visitor")
+      return
+    case "wash":
+      paintTwist(g, s, "rush")
+      return
+    case "nest":
+      paintNest(g, s, null)
+      return
+    case "fireworks":
+      paintWing(g, s, 5)
+      return
+    case "wish":
+      paintWing(g, s, 8)
+      return
+    case "garden":
+    case "grow":
+      paintWing(g, s, at)
+      return
+    case "pip":
+      paintDragon(g, s, pip)
+      return
+    case "levels": {
+      // An arrow up: anything, one better.
+      g.fillStyle = "#ff7a5a"
+      g.beginPath()
+      for (const [x, y] of [
+        [0.5, 0.08],
+        [0.9, 0.5],
+        [0.66, 0.5],
+        [0.66, 0.92],
+        [0.34, 0.92],
+        [0.34, 0.5],
+        [0.1, 0.5],
+      ] as const)
+        g.lineTo(x * s, y * s)
+      g.closePath()
+      g.fill()
+      return
+    }
+    case "earn":
+      paintTwist(g, s, "pearl")
+      return
+  }
 }

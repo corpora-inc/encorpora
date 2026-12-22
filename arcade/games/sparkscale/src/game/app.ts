@@ -66,6 +66,7 @@ import {
   paintAway,
   paintCard,
   paintCharm,
+  paintGoal,
   paintTwist,
   paintCrate,
   paintDragon,
@@ -330,10 +331,20 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   const goalText1 = h("span", { class: "goal-text" })
   const goalCount = h("span", { class: "goal-count" })
   const goalFill = h("span", { class: "goal-fill" })
+  /** The ribbon's picture: the goal's own, or a flag when there is none. */
+  const goalIcon = h("span", { class: "goal-icon", attrs: { "aria-hidden": "true" } }, h("span", { class: "icon flag-icon" }))
+  let goalIconKey = ""
+  const updateGoalIcon = () => {
+    const g = st().goals.find((x) => !x.done)
+    const key = g ? `${g.kind}:${g.at}:${seam.wearing("pip")}` : ""
+    if (key === goalIconKey) return
+    goalIconKey = key
+    goalIcon.replaceChildren(g ? picture(26, "goal-pic", (c, sz) => paintGoal(c, sz, g, pipLook())) : h("span", { class: "icon flag-icon" }))
+  }
   const goalBtn = h(
     "button",
     { class: "goal-ribbon", label: "Goals", on: () => openSheet("goals") },
-    h("span", { class: "icon flag-icon" }),
+    goalIcon,
     h("span", { class: "goal-body" }, h("span", { class: "goal-line" }, goalText1, goalCount), h("span", { class: "goal-bar" }, goalFill)),
   )
   const moveScales = h("span", { class: "move-num" })
@@ -394,6 +405,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (rush) rushFill.style.width = `${Math.min(100, (s.run.rush / 15) * 100)}%`
     const g = ribbonGoal()
     setText(goalText1, g.text)
+    updateGoalIcon()
     setText(goalCount, g.count)
     goalFill.style.width = `${Math.round(Math.min(1, g.have / Math.max(1e-9, g.need)) * 100)}%`
     // The move: scales it would bring, or how near the first three are.
@@ -1233,6 +1245,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: `goal-row${g.done ? " done" : ""}` },
         h("span", { class: g.done ? "check on" : "check" }),
+        picture(32, "goal-pic big", (c, sz) => paintGoal(c, sz, g, pipLook())),
         h("span", { class: "goal-row-body" }, h("span", { class: "goal-row-text", text: goalText(g) }), h("span", { class: "goal-bar" }, h("span", { class: "goal-fill", attrs: { style: `width:${Math.round((p.have / p.need) * 100)}%` } }))),
         h("span", { class: "goal-reward" }, pearlIcon(), h("span", { text: short(g.reward) })),
       )

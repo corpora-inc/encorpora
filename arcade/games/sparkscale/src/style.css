@@ -2082,3 +2082,20 @@ button:disabled {
     flex-wrap: nowrap;
   }
 }
+
+.goal-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+}
+.goal-pic {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.goal-pic.big {
+  width: 32px;
+  height: 32px;
+}
