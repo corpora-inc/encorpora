@@ -540,6 +540,32 @@ const network = z.object({
   /** Dots and links that wait for their own show, draw or take when the rest is shown. */
   later: z.array(z.string().min(1)).optional(),
 });
+const cards = z.object({
+  ...common,
+  /**
+   * Sentences on cards, by name: words with $math$, wrapped by the kit. `tag`
+   * is the card's own number in the problem ("5"), shown on it. The cards wait
+   * in a tray and are sent to numbered slots; with no `slots`, they are a
+   * numbered list that is put in order. The kit sizes the type and arranges
+   * both. Names: `p.a` (a card), `p.slot.2`, `p.reason.2`, `p.slots` (every
+   * place), `p.tray`.
+   */
+  cards: z.record(name, z.union([z.string().min(1), z.object({ text: z.string().min(1), tag: z.string().min(1).max(3).optional() }).strict()])),
+  /** How many rows, or what each row says beside its slot: a phrase to match, a statement that needs its reason. */
+  slots: z.union([z.number().int().min(1).max(10), z.array(z.string().min(1)).min(1).max(10)]).optional(),
+  /** A second slot in each row, for a reason: a two-column proof. */
+  reasons: z.boolean().optional(),
+  /** A heading over each column: ["Statement", "Reason"]. */
+  heads: z.array(z.string().min(1)).min(1).max(2).optional(),
+  /** Cards already in place when the shot starts: {"g": "slot.1"}. */
+  placed: z.record(name, dotted).optional(),
+  /** Cards that wait for their own `show`, their room kept. */
+  later: z.array(name).optional(),
+  /** Leave these out and the cards fill the figure. To share it with other parts: the top-left corner, and the width and height they may use. */
+  at: name.optional(),
+  w: num.positive().optional(),
+  h: num.positive().optional(),
+}).strict().refine((p) => (p.at === undefined) === (p.w === undefined) && (p.at === undefined) === (p.h === undefined), { message: 'Cards that share a figure take "at", "w" and "h" together; cards alone take none of them' });
 /**
  * Each kind of part is strict and has a field no other kind takes, so the order
  * changes no result, only the time: a part is tried against each kind in turn.
@@ -569,6 +595,7 @@ export const partSchema = z.union([
   solid.strict(),
   matrix.strict(),
   network.strict(),
+  cards,
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -712,7 +739,7 @@ export const actionSchema = z.discriminatedUnion("do", [
    * the total.
    */
   z.object({ do: z.literal("multiply"), target: z.tuple([dotted, dotted]), into: dotted.optional(), products: z.union([z.string(), z.array(z.string()).min(1)]).optional(), sum: z.string().optional(), ...timing }).strict(),
-  /** Two entries, rows or columns of a matrix change places (`["A.1.1", "A.2.2"]`, `"A.main"`). */
+  /** Two entries, rows or columns of a matrix change places (`["A.1.1", "A.2.2"]`, `"A.main"`), or two cards (`["p.a", "p.b"]`). */
   z.object({ do: z.literal("swap"), target: targets, ...timing }).strict(),
   /** Entries change sign (`"A.off"`). */
   z.object({ do: z.literal("negate"), target: targets, ...timing }).strict(),
@@ -745,6 +772,7 @@ export const actionSchema = z.discriminatedUnion("do", [
   }).strict(),
   /**
    * Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`).
+   * Cards go to a slot (`p.slot.2`, `p.reason.2`; a list of cards takes the slots from there), to the next free ones (`p.slots`) or back to `p.tray`.
    * Or an equation on the board, by its line's id, fills a matrix: its coefficients fly to a row (`"to": "A.row.1"`), its constant to one entry
    * (`"to": "B.1.1"`), or both (`["A.row.1", "B.1.1"]`). `vars` orders the unknowns; without it they are read from a column of letters in the figure.
    */
@@ -792,8 +820,8 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("places"), of: name, place: z.union([z.string(), z.array(z.string()).min(1)]).optional(), ...timing }).strict(),
   /** The final answer, boxed. */
   z.object({ do: z.literal("answer"), tex: z.string().min(1), ...lineId, ...timing }).strict(),
-  /** Strike out a line already on the board (a "write", "text" or "answer", by its id): an X over it, and its text dims. The line stays where it is, struck. */
-  z.object({ do: z.literal("strike"), target: name, ...timing }).strict(),
+  /** Strike out a line already on the board (a "write", "text" or "answer", by its id): an X over it, and its text dims. The line stays where it is, struck. A card (`p.a`) is struck the same way, and stays struck wherever it goes. */
+  z.object({ do: z.literal("strike"), target: dotted, ...timing }).strict(),
   /**
    * A header: one formula (`tex`) or short line of words (`text`), under an
    * optional fine-print name (`label`), pinned at the top of the board. It stays

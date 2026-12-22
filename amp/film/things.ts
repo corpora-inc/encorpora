@@ -470,13 +470,13 @@ export function thingsProblems(script: unknown): string[] {
       const g = groupOf(p, grids);
       if (typeof g === "string") { out.push(`${where}: ${g}`); bad = true; } else specs.push(g);
     }
-    // "send" and "leave" also move a tape's pieces, which the tape checks itself
-    const tapes = new Set(parts.filter((p) => p && typeof p === "object" && "tape" in p).map((p) => String(p.id)));
-    const onTape = (a: any) => list(a?.target ?? []).every((n: unknown) => typeof n === "string" && tapes.has(n.split(".")[0]!));
+    // "send" and "leave" also move a tape's pieces, and "send" cards, which check it themselves
+    const selfChecked = new Set(parts.filter((p) => p && typeof p === "object" && ("tape" in p || "cards" in p)).map((p) => String(p.id)));
+    const onSelfChecked = (a: any) => list(a?.target ?? []).every((n: unknown) => typeof n === "string" && selfChecked.has(n.split(".")[0]!));
     // an equation sent into a matrix is not a thing (matrix.ts)
     const matrices = new Set(parts.filter((p) => p && typeof p === "object" && "matrix" in p).map((p) => String(p.id)));
     const forThings = (a: any) => THING_ACTIONS.has(a?.do) && !(a.do === "send" && list(a.to ?? []).some((x) => matrices.has(String(x).split(".")[0]!)));
-    const uses = beats.some((b) => (b?.do ?? []).some((a: any) => forThings(a) && !(tapes.size && onTape(a))));
+    const uses = beats.some((b) => (b?.do ?? []).some((a: any) => forThings(a) && !(selfChecked.size && onSelfChecked(a))));
     if (!specs.length && !bad) {
       if (uses) out.push(`${where}: "arrive", "count", "send" and "leave" act on things, but this shot's figure has no things part.`);
       return;
@@ -497,7 +497,7 @@ export function thingsProblems(script: unknown): string[] {
       for (const a of Array.isArray(b?.do) ? b.do : []) {
         if (!a || typeof a !== "object") continue;
         const targets = list(a.target ?? []).filter((n: unknown): n is string => typeof n === "string");
-        if (tapes.size && targets.length && onTape(a)) continue;
+        if (selfChecked.size && targets.length && onSelfChecked(a)) continue;
         const onThings = forThings(a) || (["show", "hide", "highlight", "draw"].includes(a.do) && targets.some((n) => model.has(n)));
         if (!onThings) {
           if (["move", "turn", "flip", "slide"].includes(a.do)) {

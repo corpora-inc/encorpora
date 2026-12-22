@@ -201,11 +201,12 @@ const budget = {
    * frame (film/cells.ts); 363.1 KB, solids that are cut, leaned, layered and
    * filled (film/solid.ts and film/solid-view.ts, 13.8 KB); 376.0 KB, matrices and
    * their arithmetic (film/matrix.ts and film/matrix-view.ts, 13.2 KB);
-   * 387.0 KB, networks (film/network.ts and film/network-view.ts, 11.0 KB). */
-  libraryFilmJs: 387.5 * KB,
+   * 387.0 KB, networks (film/network.ts and film/network-view.ts, 11.0 KB);
+   * 392.9 KB, sentence cards (film/cards.ts and film/cards-view.ts, 5.9 KB). */
+  libraryFilmJs: 393.5 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
-   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB). */
-  libraryFilmCss: 6.2 * KB,
+   * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB, cards 0.2 KB). */
+  libraryFilmCss: 6.4 * KB,
   /** The library's search script (web/library-search.ts: the search over
    * a page and the search screen, with its engine), loaded when a visitor
    * reaches for search, never before: 2026-12-08, 5.8 KB. */

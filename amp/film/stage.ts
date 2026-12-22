@@ -29,6 +29,8 @@ import type { NetAction } from "./network";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
 import { TapeModel } from "./tape";
 import { FOOT, TapeView, type TapePart } from "./tape-view";
+import { CardsModel } from "./cards";
+import { CardsView, type CardsPart } from "./cards-view";
 import { thingArt, thingStroke } from "../src/math/scene/components/things-art";
 
 export type Frame = { w: number; h: number };
@@ -911,7 +913,7 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; net?: NetworkView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; net?: NetworkView; cards?: CardsView; a0: number }[] = [];
   /** Each tape's plan, then its elements, by the part's id. */
   tapes = new Map<string, TapeModel>();
   tapeViews = new Map<string, TapeView>();
@@ -920,6 +922,9 @@ class GeoStage {
   matrixView?: MatricesView;
   /** Matrix entries that fly in from the board; the film draws them over both cards. */
   arrivals: Arrival[] = [];
+  /** Each cards part: its plan, then its elements, by the part's id. */
+  cards = new Map<string, CardsModel>();
+  cardViews = new Map<string, CardsView>();
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
   /** Each solid's plan and elements, by the part's id. */
@@ -1056,6 +1061,7 @@ class GeoStage {
       for (const n of [...this.thingsModel.groups.keys(), ...this.thingsModel.things.keys()])
         if (geo.points[n] || geo.parts.some((q) => q.id === n && !("things" in q))) throw new Error(`"${n}" names both a thing and a point or another part. Rename one.`);
     }
+    for (const p of geo.parts) if ("cards" in p) this.cards.set(p.id, new CardsModel(p));
     this.view0 = geo.view ?? [0, 0, 1, 1];
     this.planMatrices(entriesList);
     for (const e of entriesList) this.addEntry(e);
@@ -1083,6 +1089,7 @@ class GeoStage {
       const fp = geo.parts.find((p): p is Blocks => "blocks" in p && !!p.focus);
       this.view0 = fp ? this.blockView(fp, `${fp.id}.${fp.focus}`, 0) : this.fit();
     }
+    this.arrangeCards();
     // a zoom's window depends on the final layout, so it is worked out last
     let prevTo = this.view0;
     for (const v of this.views) {
@@ -1127,6 +1134,29 @@ class GeoStage {
     }
     // names that do not fit side by side are the author's to fix
     for (const v of views) for (const m of v.layout.issues) this.tableIssues.add(m);
+  }
+  /** Lay out each cards part in the room it has, once every move is known. */
+  arrangeCards() {
+    for (const p of this.geo.parts) {
+      if (!("cards" in p)) continue;
+      if (this.geo.stretch) throw new Error(`cards ${p.id}: a stretched graph squeezes its card. Give the cards a figure of their own.`);
+      const v = new CardsView(p, this.cards.get(p.id)!, { prose, layer: this.layer, labels: this.labels, struck: STRUCK });
+      this.cardViews.set(p.id, v);
+      const { s } = this.px(0, this.view0), room = this.cardsRoom(p);
+      this.issues.push(...v.arrange(s, room.w, room.h), ...v.unseen((t) => (ids, start) => this.chainState(ids, start, t)));
+    }
+  }
+  /** The room a cards part has, in pixels of the opening view: what the author gave, or the whole figure inside its margin. */
+  cardsRoom(p: CardsPart) {
+    const { s } = this.px(0, this.view0), edge = Math.min(this.box.w, this.box.h) * 0.065;
+    return p.at ? { w: p.w! * s, h: p.h! * s } : { w: this.box.w - 2 * edge, h: this.box.h - 2 * edge };
+  }
+  /** A cards part's corner on the card at t. Cards that fill the figure are centred in it. */
+  cardsAt(p: CardsPart, t: number): P {
+    if (p.at) return this.px(t).map(this.at(p.at, t));
+    const l = this.cardViews.get(p.id)!.layout, a = this.px(0, this.view0), v = this.view0;
+    const corner: P = [(this.box.w - l.w) / 2, (this.box.h - l.h) / 2], o = a.map([v[0]!, v[3]!]);
+    return this.px(t).map([v[0]! + (corner[0] - o[0]) / a.s, v[3]! - (corner[1] - o[1]) / a.s]);
   }
   fit() {
     // matrices alone fill their card
@@ -1179,6 +1209,9 @@ class GeoStage {
       const whole = "table" in p ? b : { x: this.base(p.mosaic)[0], y: this.base(p.mosaic)[1] - p.h, w: p.w, h: p.h };
       pts.push([whole.x, whole.y], [whole.x + whole.w, whole.y + whole.h]);
     }
+    for (const p of this.geo.parts) if ("cards" in p && p.at) { const a = this.base(p.at); pts.push(a, [a[0] + p.w!, a[1] - p.h!]); }
+    // cards alone fill the figure: any window will do
+    if (!pts.length && this.cards.size) return [0, 0, this.box.w / 100, this.box.h / 100];
     if (!pts.length) throw new Error("The figure has nothing to fit a view to.");
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
     // a tape's labels already have their room in it, and a phone needs the width
@@ -1216,11 +1249,13 @@ class GeoStage {
    * whole plan is known before anything is laid out, so every width and the
    * bench's room are there from the first frame.
    */
-  planMatrices(list: Entry[]) {
+  planMatrices(entries: Entry[]) {
+    // two cards that change places are the cards' own (cardsEntry)
+    const list = entries.filter((e) => e.a.do !== "swap" || ![e.a.target].flat().some((n) => this.geo.parts.some((p) => "cards" in p && p.id === n.split(".")[0])));
     const parts = this.geo.parts.filter((p): p is MatrixPart => "matrix" in p);
     if (!parts.length) {
       const lost = list.find((e) => MATRIX_ACTS.includes(e.a.do));
-      if (lost) throw new Error(`"${lost.a.do}" works on a matrix, but this figure has no matrix part.`);
+      if (lost) throw new Error(`"${lost.a.do}" works on a matrix${lost.a.do === "swap" ? " or on cards" : ""}, and this figure has no part of that name.`);
       return;
     }
     if (this.geo.stretch) throw new Error(`matrix ${parts[0]!.id}: a matrix cannot share a stretched graph.`);
@@ -1488,6 +1523,7 @@ class GeoStage {
     const a = this.netEntry(e) as any;
     if (!a) return;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    if (this.cardsEntry(e, a.target === undefined ? [] : list(a.target))) return;
     // a matrix's own actions were planned before the figure was laid out (planMatrices)
     if (MATRIX_ACTS.includes(a.do) || (a.do === "send" && list(a.to).some((x) => this.matrices?.mats.has(x.split(".")[0]!)))) return;
     if (this.tapes.size && this.tapeEntry(e, list(a.target ?? []))) return;
@@ -1746,6 +1782,26 @@ class GeoStage {
   tintsOf(ids: (string | undefined)[]): Tint[] {
     return ids.flatMap((id) => (id && this.tints.get(id)) || []);
   }
+  /** An action on cards. True when it was, and nothing is left to do. */
+  cardsEntry(e: Entry, targets: string[]): boolean {
+    const a = e.a as any, m = targets.map((n) => this.cards.get(n.split(".")[0]!)).find((x) => x);
+    if (!m) {
+      if (a.do === "strike" && a.target.includes(".")) throw new Error(`strike "${a.target}": no cards part is named ${a.target.split(".")[0]}.`);
+      return false;
+    }
+    if (["show", "hide", "draw", "highlight"].includes(a.do)) {
+      for (const n of targets) if (this.cards.get(n.split(".")[0]!) === m) m.check(n, a.do);
+      return false;
+    }
+    if (!["send", "swap", "strike"].includes(a.do)) throw new Error(`${a.do} "${targets.join(", ")}": cards are shown, hidden, highlighted, sent, swapped and struck.`);
+    if (a.do === "send") {
+      if (Array.isArray(a.to)) throw new Error(`send "${targets.join(", ")}": cards go to one place, and a list of them to the places after it: "to": "${m.id}.slot.1".`);
+      // `dur` is one card's flight; the action lasts until the last has landed
+      e.dur = m.send(targets, a.to, e.t0, a.dur ?? 1);
+    } else if (a.do === "swap") m.swap(targets, e.t0, e.dur);
+    else m.strike(a.target, e.t0, e.dur);
+    return true;
+  }
   viewAt(t: number) {
     let v = this.view0;
     for (const m of this.views) {
@@ -1805,7 +1861,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || "network" in part || isSolid(part), t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || "network" in part || "cards" in part || isSolid(part), t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1896,6 +1952,11 @@ class GeoStage {
       const net = this.nets.get(p.id)!;
       this.layer.appendChild(net.g);
       entry.el = net.g; entry.net = net; entry.extraHtml = net.labels;
+      this.parts.push(entry); return;
+    }
+    if ("cards" in p) {
+      const v = this.cardViews.get(p.id)!;
+      entry.el = v.g; entry.cards = v; entry.extraHtml = v.html;
       this.parts.push(entry); return;
     }
     if ("bar" in p) {
@@ -2471,6 +2532,7 @@ class GeoStage {
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
     for (const v of this.solids.values()) if (v.model.spans().some((s) => hit(s.t0, s.dur))) return true;
     for (const n of this.nets.values()) if (n.model.movingAt(t)) return true;
+    for (const m of this.cards.values()) if (m.movingAt(t)) return true;
     // arriving, leaving and flying are motion. A light is a highlight, not motion.
     if (this.thingsModel?.movingAt(t)) return true;
     return false;
@@ -2528,6 +2590,11 @@ class GeoStage {
         const net = e.net;
         net.draw(t, (d) => map(this.netPlace(net, d, t)));
         for (const m of net.problems) this.tableIssues.add(m);
+        continue;
+      }
+      if (e.cards) {
+        const own = p.group ? this.chainState([p.group], true, t).o : 1;
+        e.cards.draw(t, this.cardsAt(e.cards.p, t), s / e.cards.scale, own, (ids, start) => this.chainState(ids, start, t));
         continue;
       }
       if ("things" in p || e.matrix) continue;
@@ -3898,6 +3965,8 @@ class Board {
           events.push({ t: e.t0, kind: "recap", shot: si, idx: this.recapItems.length - 1 });
           continue;
         }
+        // a card's name has a dot: the figure strikes it
+        if (a.do === "strike" && sh.hasFig && a.target.includes(".")) continue;
         if (a.do === "strike") {
           const line = [...this.items].reverse().find((i) => i.id === a.target);
           const what = `Shot ${si + 1}: strike of "${a.target}"`;
@@ -4720,6 +4789,7 @@ function reshaped(g: GeoStage, list: Entry[], t: number) {
     const a = e.a as { do: string; target?: string | string[] };
     const targets = a.target === undefined ? [] : Array.isArray(a.target) ? a.target : [a.target];
     if (targets.some((n) => g.tapes.has(n.split(".")[0]!)) && (THING_ACTS.has(a.do) || RESHAPES.has(a.do))) targets.forEach(add);
+    else if (targets.some((n) => g.cards.has(n.split(".")[0]!)) && ["send", "swap", "strike"].includes(a.do)) targets.forEach(add);
     else if (THING_ACTS.has(a.do)) { for (const p of g.geo.parts) if ("things" in p) out.add(p.id); }
     else if (RESHAPES.has(a.do)) targets.forEach(add);
     // a table's cell or a mosaic's slab shown or hidden: the part as a whole stays, its inside changes
@@ -5170,7 +5240,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix || e.net ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix || e.net || e.cards ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;

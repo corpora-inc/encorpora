@@ -121,7 +121,7 @@ of them too, except a type with an approved film of its own, which always wins.
 A type taught by two such films is reported and gets neither until one
 screenplay drops it. `teaches` is not part of the reviewed film, so changing it
 needs no new review. Review records, notes, voiced data and audio stay outside
-Git. A film is published as `lesson-film-v6` when it uses a `tape`, `solid`, `matrix` or `network` part, a grid with
+Git. A film is published as `lesson-film-v6` when it uses a `tape`, `solid`, `matrix`, `network` or `cards` part, a grid with
 its own cells (`cells`, `fills`, or a cell named by an action), `tint` or `dim`; a
 newer part adds its name to `NEEDS_V6` in `publication.ts`. A film using a
 `bill` scene element and none of these is published as `lesson-film-v5` and

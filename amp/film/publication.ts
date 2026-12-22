@@ -19,7 +19,7 @@ import {
 } from "../src/content/lesson-films";
 
 /** Figure parts that players before v6 do not draw, by the field that names each. */
-const NEEDS_V6 = ["tape", "matrix", "network"];
+const NEEDS_V6 = ["tape", "matrix", "network", "cards"];
 /** Figure actions that arrived with v6. */
 const V6_ACTIONS = new Set(["tint", "dim"]);
 const v6Part = (p: Part): boolean =>
