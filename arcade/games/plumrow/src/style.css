@@ -688,7 +688,7 @@ button:not(:disabled):active {
   .tile {
     height: 92px;
   }
-  .tile canvas {
+  .tile > canvas {
     --s: 42px;
   }
   .tile-text {
@@ -725,7 +725,7 @@ button:not(:disabled):active {
     height: 52px;
     gap: 1px;
   }
-  #app.wide .tile canvas {
+  #app.wide .tile > canvas {
     --s: 26px;
   }
   #app.wide .home-head {
@@ -1585,5 +1585,188 @@ button:not(:disabled):active {
   .end-rows {
     display: grid;
     grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ─── The smallest phones ───────────────────────────────────────────────── */
+
+@media (max-width: 359px) {
+  .hud {
+    gap: 5px;
+  }
+  .hud-btn {
+    width: 46px;
+    height: 48px;
+    border-radius: 15px;
+  }
+  .hud-label {
+    padding: 4px 6px;
+  }
+  .hud-name {
+    font-size: 14px;
+  }
+  .hud-sub {
+    font-size: 12px;
+  }
+  .hud-label:has(.clock) .hud-sub {
+    display: none;
+  }
+  .actions {
+    gap: 6px;
+  }
+  .actions .round {
+    width: 48px;
+    min-width: 48px;
+  }
+  .actions .meet {
+    padding: 4px 6px;
+  }
+  .meet-play {
+    display: none;
+  }
+}
+
+/* ─── Tablets and desks ─────────────────────────────────────────────────── */
+
+@media (min-width: 700px) and (min-height: 700px) {
+  .hud {
+    gap: 12px;
+  }
+  .hud-btn {
+    width: 64px;
+    height: 64px;
+    border-radius: 21px;
+  }
+  .hud-btn > canvas {
+    --s: 34px;
+  }
+  .hud-label {
+    padding: 7px 18px 8px;
+    border-radius: 19px;
+  }
+  .hud-name {
+    font-size: 23px;
+  }
+  .hud-sub {
+    font-size: 17px;
+  }
+  .clock {
+    font-size: 15px;
+  }
+  .sign {
+    padding: 12px 20px 13px;
+    border-radius: 18px;
+  }
+  .sign-name {
+    font-size: 16px;
+  }
+  .bar-title {
+    font-size: 32px;
+  }
+  .head-name {
+    font-size: 25px;
+  }
+  .tab {
+    min-width: 58px;
+    height: 56px;
+    border-radius: 17px;
+    font-size: 21px;
+  }
+  .tab.word {
+    font-size: 19px;
+  }
+  .close-x {
+    width: 54px;
+    height: 54px;
+  }
+  .badge {
+    height: 42px;
+    font-size: 19px;
+  }
+  .screen {
+    gap: 14px;
+  }
+  .animals {
+    --most: 236px;
+  }
+  .numbers {
+    --most: 150px;
+  }
+  .number-n {
+    font-size: calc(var(--cw) * 0.32);
+  }
+  .number-ask {
+    font-size: 16px;
+    line-height: 20px;
+  }
+  .cellar {
+    --most: 150px;
+  }
+  .caption {
+    width: min(100%, 580px);
+    min-height: 78px;
+    padding: 12px 22px;
+  }
+  .caption-name {
+    font-size: 22px;
+  }
+  .caption-how {
+    font-size: 18px;
+  }
+  .looks-grid {
+    --most: 340px;
+  }
+  .news {
+    font-size: 18px;
+    min-height: 44px;
+  }
+  .result-sub {
+    font-size: 18px;
+  }
+  .sheet-card.menu {
+    width: 380px;
+  }
+  .sheet-card.animal {
+    width: 500px;
+    padding: 24px;
+  }
+  .twist {
+    height: 62px;
+  }
+  .twist-about,
+  .animal-about {
+    font-size: 17px;
+  }
+  .goal,
+  .seg-btn {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1200px) and (min-height: 780px) {
+  #app.wide .tiles {
+    grid-template-columns: repeat(3, minmax(0, 138px));
+    gap: 14px;
+  }
+  #app.wide .tile {
+    height: 110px;
+  }
+  .tile > canvas {
+    --s: 52px;
+  }
+  .tile-text {
+    font-size: 18px;
+  }
+  .play {
+    min-height: 84px;
+    padding: 8px 40px 8px 28px;
+  }
+  .play-label {
+    font-size: 34px;
+  }
+  .play-sub {
+    font-size: 19px;
+  }
+  #app.wide .home-head {
+    height: calc(var(--hh) - 372px);
   }
 }

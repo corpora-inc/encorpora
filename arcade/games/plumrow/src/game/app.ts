@@ -708,7 +708,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
 
   const bar = (title: string, chip: HTMLElement | null) => h("div", { class: "bar" }, h("div", { class: "bar-title", text: title }), chip, toHome())
-  const countChip = (name: IconName, text: string, label: string) => h("div", { class: "badge", label }, ic(name, 20), h("span", { text }))
+  const countChip = (name: IconName, text: string, label: string) => h("div", { class: "badge", label }, ic(name, 20, name === "tick" ? ink() : undefined), h("span", { text }))
 
   const face = (id: AnimalId, size: number, known: boolean, mood: Mood = id === "nodkin" ? "sleepy" : "calm") =>
     icon(size, (g, s) => {
@@ -1060,7 +1060,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         const home = button("secondary", "path", "Animals", () => leave(() => showPath()), false)
         if (e.result === "won" && met) {
           sub = `${animalOf(met)?.name ?? ""} would like to play`
-          actions.push(home, button("secondary", "again", "Again", () => startGame(who, twist, true), false), h("button", { class: "primary meet", on: () => startGame(met, "classic") }, face(met, 40, true, "happy"), h("span", { text: `Play ${animalOf(met)?.name ?? ""}` })))
+          actions.push(home, button("secondary", "again", "Again", () => startGame(who, twist, true), false), h("button", { class: "primary meet", label: `Play ${animalOf(met)?.name ?? ""}`, on: () => startGame(met, "classic") }, face(met, 40, true, "happy"), h("span", {}, h("span", { class: "meet-play", text: "Play " }), animalOf(met)?.name ?? "")))
         } else actions.push(home, button("primary", "again", "Again", () => startGame(who, twist, true)))
       }
     }
@@ -1253,7 +1253,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     best?.focus({ preventScroll: true })
   }
 
-  // ─── For the checks' scripts (tools/layout.ts, tools/shots.ts) ─────────────
+  // ─── For the checks' scripts (tools/layout.ts) ─────────────
 
   type Test = {
     pilot?: "careful" | "careless" | null

@@ -156,7 +156,7 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
       break
     }
   }
-  // Marks drawn without text (a lock, a shell row, a cost) must stay inside their control too.
+  // Marks drawn without text (a lock, a price, its blossoms) must stay inside their control too.
   for (const el of document.querySelectorAll("button canvas, button .earn, button .price, button .blossoms")) {
     if (!shown(el)) continue
     const owner = el.closest("button") as Element
