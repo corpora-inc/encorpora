@@ -182,6 +182,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     refreshLook()
     place(bubble, layout.bubble)
     place(tools, layout.buttons)
+    placeToast()
     const i = insets()
     const wide = width - i.left - i.right > (height - i.top - i.bottom) * 1.08
     root.classList.toggle("wide", wide)
@@ -1067,7 +1068,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const tile = (cls: string, name: IconName, text: string, on: () => void, label = text, enabled = true) => h("button", { class: `tile ${cls}`, label, disabled: !enabled, on }, svg(name, 28), h("span", { class: "tile-text", text }))
     setScreen(
       "home",
-      h("h1", { class: "spoken", text: "Hopcrown" }),
+      h("h1", { class: "spoken", label: "Hopcrown" }),
       h(
         "div",
         { class: "home-ui" },
@@ -1586,13 +1587,17 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   // ─── A word over everything ────────────────────────────────────────────────
 
   let toastFor = 0
+  /** Over the middle of the pond, wherever a turned frame puts it. */
+  function placeToast(): void {
+    const b = layout.board
+    toast.style.left = `${b.x + b.w / 2}px`
+    toast.style.top = `${b.y + b.h / 2}px`
+  }
   const say = (text: string, seconds = 2.6) => {
     toast.textContent = text
     toast.classList.add("on")
     toastFor = seconds
-    const b = layout.board
-    toast.style.left = `${b.x + b.w / 2}px`
-    toast.style.top = `${b.y + b.h / 2}px`
+    placeToast()
   }
 
   // ─── Input ─────────────────────────────────────────────────────────────────
