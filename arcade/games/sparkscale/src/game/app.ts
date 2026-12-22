@@ -126,10 +126,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("sparkscale needs a 2D canvas")
   const ctx: CanvasRenderingContext2D = context
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = Sound.of(arcade)
   const seam = new Seam(arcade)
   const scene = new Scene()
   scene.onLeave = () => sound.act("leave", 0.4, Math.min(4, Math.floor(stepOf(rt.perDragon) / 3)))
@@ -1018,7 +1015,6 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       case "burst":
         scene.burst(e.geyser, e.pearls)
         if (area === 1) sound.act("burst", 0.8, e.geyser)
-        else sound.score?.act("burst", 0.3, e.geyser)
         return e.pearls
       case "goal":
         toast(`${say("goal")} +${short(e.pearls)}`, "pearls")
@@ -1099,6 +1095,11 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     const mood =
       screen === "title" ? "title" : screen === "end" ? "rest" : sheet === "moment" ? "win" : asking ? "problem" : sheet !== null ? "shelf" : s.festival > 0 ? "festival" : area === 1 ? "geysers" : area === 2 ? "nests" : area === 3 ? "garden" : s.run.rush > 0 ? "rush" : s.run.lv.filter((lv) => lv > 0).length >= 3 ? "busy" : "calm"
     sound.state(mood, light)
+    if (screen !== "play") return
+    // How much is built and at work; a rush lifts it. And how near the move is.
+    const open = s.run.lv.filter((lv) => lv > 0).length
+    const crews = s.run.ot.reduce((n, ot) => n + Math.min(20, ot), 0) / 100
+    sound.levels(open * 0.09 + crews * 0.4 + (s.run.rush > 0 ? 0.2 : 0), s.run.earned / moveEarned(s.mountain, s.run.toll))
   }
 
   function step(dt: number, now: number): void {
@@ -1870,8 +1871,6 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     toastEl.replaceChildren()
     const v = seam.visit
     const s = st()
-    sound.act("rest", 0.6)
-    tellScore()
     const news = [...new Set(newThings)].slice(-4).map((key) => {
       const [kind, a = "", b = ""] = key.split(":")
       if (kind === "dragon") {

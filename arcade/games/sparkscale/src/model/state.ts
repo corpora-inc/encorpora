@@ -955,6 +955,9 @@ export const PACE_LEAST = 0.2
 /** Seconds of play a mountain is meant to last: two or three visits. */
 export const MOVE_SECONDS = 1150
 
+/** How much of what a child brings the next mountain's prices take in: the rest stays in the child's paws, mountain after mountain. */
+export const TOLL_SHARE = 0.7
+
 /** Move: a fresh run on the next mountain, keeping scales, charms, the book, friends and records. */
 export function move(s: State, charmId: string): boolean {
   if (!canMove(s)) return false
@@ -968,7 +971,7 @@ export function move(s: State, charmId: string): boolean {
   s.run.pace = pace
   // One otter comes along, so the new springs run from the first moment.
   s.run.ot[0] = 1
-  s.run.toll = tollFor(s) * pace
+  s.run.toll = tollFor(s) ** TOLL_SHARE * pace
   if (charmId !== "") s.charms[charmId] = charm(s, charmId) + 1
   s.visitor = null
   s.visitorIn = 40

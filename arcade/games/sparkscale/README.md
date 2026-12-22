@@ -94,8 +94,8 @@ best is on another tab, that tab pulses.
 Prices keep pace. Each mountain costs more by as much as the mountain and the
 scales anyone has by then make it pay (`priceScale`). What a child brings
 beyond that (charms, friends, scales from staying longer) is weighed at each
-move (`tollFor`), so the charm just picked is a head start on this mountain
-and part of the prices on the next. A mountain left quickly makes the next ask
+move (`tollFor`): prices take in part of it (`TOLL_SHARE`) and the rest stays
+in the child's paws, and the charm just picked is a head start on top. A mountain left quickly makes the next ask
 more, one left slowly less, down to a
 fifth (`pace`), so every child stays two or three visits.
 Levels past the twenty-fifth climb steeply. A full purse buys in bundles of 5,
@@ -177,11 +177,12 @@ problem can be asked. The pearls are given either way.
 
 ## Sound
 
-`sound.ts` makes the action sounds: water, wooden bars and small bells in one
-five-note scale. Pitch means something (a station's place, how clean a dragon
-or the Sleeper is) and no sound is the same three times running. There is no
-music yet. `Sound.state` and `Sound.act` are the one place play reports what a
-score needs.
+The score is "Steam and Bronze" (`arcade/parts/music/scores/sparkscale.ts`), a
+bathhouse that runs like a gamelan. `sound.ts` tells it what the springs are
+doing, how much is built, how near the move is, the light the mountain is in,
+and each thing done with its weight and height. The signature is the kettle
+that rings as a clean dragon pays: deeper the more it pays. The third time
+running, a sound moves a step.
 
 ## The code
 
@@ -201,7 +202,8 @@ score needs.
   garden, `dragon.ts` and `otter.ts` the characters, `backdrop.ts` the
   mountains, sky and bathhouse, `looks.ts` the places' colours, landmarks and
   the Sleeper, `lines.ts` what is said (a dozen ways each), `hold.ts` a buy
-  button's press, `sound.ts` the synthesised sound, `seam.ts` the kit.
+  button's press, `sound.ts` what is told to the score, `keys.ts` one act
+  a key press, `seam.ts` the kit.
 - `tools/simulate.ts`: prints the three players' tables.
 - `tools/career.ts`: a hundred visits, as the check reads them.
 - `tools/layout.ts`: the layout test. `tools/play.ts`: a child's hands, tried in the page.

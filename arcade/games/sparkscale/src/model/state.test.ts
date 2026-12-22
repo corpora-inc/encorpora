@@ -332,3 +332,20 @@ test("time on a mountain is counted only until the springs could move on", () =>
   tick(s, 500)
   assert.equal(s.run.played, 10)
 })
+
+test("a charm is still felt three mountains later: prices take in only part of it", () => {
+  const go = (charm: boolean) => {
+    const s = newState(9)
+    for (let m = 0; m < 4; m++) {
+      s.run.earned = earnedForScales(s.mountain, moveNeed(s.mountain), s.run.toll)
+      const choices = moveChoices(s)
+      assert.ok(move(s, choices[0]?.id ?? ""))
+      s.charms = charm ? { soap: 1 } : {}
+      s.run.played = 1150
+    }
+    s.run.lv = [30, 20, 10, 5, 0]
+    s.run.ot = [9, 9, 9, 9, 0]
+    return rates(s).average / (priceOf(s, { kind: "level", station: 0 }) as number)
+  }
+  assert.ok(go(true) > go(false) * 1.1, `${go(true) / go(false)}`)
+})
