@@ -1,18 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { SignedInMe } from "../../../account/contracts";
 import type { AuthSession } from "../../auth";
 import { AppError } from "../../lib/AppError";
 import { trackOnce } from "../../lib/analytics";
 import { invalidateAccount } from "../../lib/query";
 import { Button, buttonClass } from "../../ui/Button";
+import { Loading } from "../../ui/Loading";
 import { enrollmentOptions, useClaimEnrollment } from "../billing";
 import { useMetaPurchaseContext } from "../privacy/useMetaPurchaseContext";
 import { purchaseStatusOptions } from "./api";
 import { checkoutKind, Panel } from "./CardPanel";
 import { usePayAddress, usePayClose } from "./context";
 import type { PayLearner } from "./context";
+import { paymentOf, usePlanHolder } from "./plan-holder";
+import { WhoIsItFor } from "./WhoIsItFor";
 import {
   payState,
   usePayStore,
@@ -25,10 +28,20 @@ import { useSettingsHref } from "../spaces/settings-hub";
 
 type Learner = PayLearner;
 
-/** What the confirmation shows: access, still confirming, or what's wrong. */
+/** What the confirmation shows: access, still confirming, whose plan it is
+ * (`other`: another learner's; `ask`: nobody knows yet), or what's wrong. */
 export type CardOutcome =
   | { state: "active" }
-  | { state: "confirming" }
+  | {
+      state: "confirming";
+      /** When this wait began (back from Stripe), if this tab knows. */
+      since?: number;
+      /** What the plan needs once the payment is confirmed: nothing (it
+       * starts by itself), or this screen again. */
+      then: "starts" | "open-again";
+    }
+  | { state: "other"; holder: Learner; href: string }
+  | { state: "ask"; purchaseId: string }
   | { state: "open"; resume: boolean }
   | { state: "review"; text: string }
   | { state: "failed"; error: unknown };
@@ -36,7 +49,8 @@ export type CardOutcome =
 /**
  * Back from Stripe. Returning never confirms payment: this follows the
  * server's verified state until the learner has access (`/me`), and for an
- * enrollment checkout, connects the paid plan to this learner first.
+ * enrollment checkout, connects the paid plan to the learner it was bought
+ * for first. That is never decided by whose screen this is (plan-holder.ts).
  */
 export function useCardOutcome(
   session: AuthSession,
@@ -44,7 +58,11 @@ export function useCardOutcome(
   learner: Learner,
 ): { kind: CheckoutKind; outcome: CardOutcome; retry: () => void } {
   const returned = useCheckoutReturn(session.accountId, learner.id);
-  const kind = returned?.kind ?? checkoutKind(me, learner);
+  // A paid plan nobody holds yet is an enrollment's, whatever the account's
+  // consent (which that payment gave) now makes of a new checkout.
+  const waiting = me.unassignedPurchase;
+  const kind =
+    returned?.kind ?? (waiting ? "enrollment" : checkoutKind(me, learner));
   const active = !!learner.hasAccess;
   const status = useQuery({
     ...purchaseStatusOptions(session, learner.id, !active),
@@ -75,21 +93,26 @@ export function useCardOutcome(
     );
   };
   const purchase = enrollment.data?.purchase;
+  const holder = usePlanHolder(me, purchase);
+  const mine = holder?.id === learner.id;
   const learnerPhase = status.data?.phase;
   // A verified result changes what `/me` says: refresh it once it lands.
   const settled =
     learnerPhase === "licensed" ||
     learnerPhase === "scheduled" ||
-    purchase?.phase === "assigned";
+    purchase?.phase === "assigned" ||
+    // Paid, and nobody's yet: `/me` says so before the parent is asked.
+    (purchase?.phase === "paid" && !holder && !waiting);
   useEffect(() => {
     if (settled && !active) void invalidateAccount(session.accountId);
   }, [settled, active]);
-  // The paid enrollment becomes this learner's: once, for this purchase.
+  // The paid enrollment becomes this learner's, when it was bought for them:
+  // once, for this purchase.
   useEffect(() => {
-    if (kind !== "enrollment" || purchase?.phase !== "paid") return;
+    if (kind !== "enrollment" || purchase?.phase !== "paid" || !mine) return;
     if (claimed.current === purchase.id) return;
     sendClaim(purchase.id);
-  }, [kind, purchase?.phase, purchase?.id]);
+  }, [kind, purchase?.phase, purchase?.id, mine]);
   useMetaPurchaseContext(
     session,
     purchase?.id,
@@ -120,6 +143,18 @@ export function useCardOutcome(
     void (kind === "learner" ? status : enrollment).refetch();
   };
   if (active) return { kind, outcome: { state: "active" }, retry };
+  const confirmed =
+    purchase?.phase === "processing" ||
+    purchase?.phase === "paid" ||
+    purchase?.phase === "assigned";
+  if (kind === "enrollment" && confirmed && holder && !mine)
+    return {
+      kind,
+      outcome: { state: "other", holder, href: paymentOf(me, holder.id) },
+      retry,
+    };
+  if (kind === "enrollment" && purchase?.phase === "paid" && !holder && waiting)
+    return { kind, outcome: { state: "ask", purchaseId: purchase.id }, retry };
   const error =
     claim.error ?? (kind === "learner" ? status.error : enrollment.error);
   if (error) return { kind, outcome: { state: "failed", error }, retry };
@@ -157,7 +192,64 @@ export function useCardOutcome(
       },
       retry,
     };
-  return { kind, outcome: { state: "confirming" }, retry };
+  return {
+    kind,
+    outcome: {
+      state: "confirming",
+      since: returned?.savedAt,
+      then: kind === "learner" ? "starts" : "open-again",
+    },
+    retry,
+  };
+}
+
+/** A wait this long is said to be slow. */
+const SLOW_MS = 30_000;
+
+/** Waiting for the bank: what is happening, and, once it is slow, that
+ * nothing is owed or lost and what to do. Both are drawn in one place, so the
+ * change moves nothing; Close always works. */
+function Confirming({
+  learner,
+  outcome,
+}: {
+  learner: Learner;
+  outcome: Extract<CardOutcome, { state: "confirming" }>;
+}) {
+  const close = usePayClose();
+  const [since] = useState(() => outcome.since ?? Date.now());
+  const [slow, setSlow] = useState(() => Date.now() - since >= SLOW_MS);
+  useEffect(() => {
+    if (slow) return;
+    const timer = setTimeout(
+      () => setSlow(true),
+      Math.max(0, since + SLOW_MS - Date.now()),
+    );
+    return () => clearTimeout(timer);
+  }, [slow, since]);
+  const plan = learner.adult ? "your plan" : `${learner.name}’s plan`;
+  return (
+    <div className={styles.panel} data-pay-confirming={slow ? "slow" : ""}>
+      <Loading>Confirming payment…</Loading>
+      <div className={styles.either} aria-live="polite">
+        <p className={styles.text} aria-hidden={slow || undefined}>
+          Your bank is confirming the payment. This usually takes a few seconds.
+        </p>
+        <p className={styles.text} aria-hidden={!slow || undefined}>
+          This is taking longer than usual. Don’t pay again. You can close this:{" "}
+          {outcome.then === "starts"
+            ? `${plan} starts by itself once the payment is confirmed.`
+            : `once the payment is confirmed, open Plans to start ${plan}.`}{" "}
+          If that doesn’t happen, write to support@corpora.inc.
+        </p>
+      </div>
+      <div className={styles.actions}>
+        <Button variant="secondary" onClick={close}>
+          Close
+        </Button>
+      </div>
+    </div>
+  );
 }
 
 /** The confirmation's body for each outcome. */
@@ -208,6 +300,29 @@ export function CardDone({
         </div>
       </div>
     );
+  if (outcome.state === "ask")
+    return <WhoIsItFor purchaseId={outcome.purchaseId} />;
+  if (outcome.state === "other")
+    return (
+      <Panel
+        text={
+          outcome.holder.adult
+            ? "This payment is for your own practice."
+            : `This payment is for ${outcome.holder.name}.`
+        }
+        action={
+          <Link
+            to={outcome.href as never}
+            replace
+            className={buttonClass("primary")}
+          >
+            {outcome.holder.adult
+              ? "See your plan"
+              : `See ${outcome.holder.name}’s plan`}
+          </Link>
+        }
+      />
+    );
   if (outcome.state === "open")
     return (
       <Panel
@@ -252,16 +367,5 @@ export function CardDone({
         </div>
       </div>
     );
-  return (
-    <div className={styles.panel} aria-busy="true">
-      <p className={styles.text}>
-        Your bank is confirming the payment. This usually takes a few seconds.
-      </p>
-      <div className={styles.actions}>
-        <Button variant="primary" disabled aria-busy>
-          Confirming payment…
-        </Button>
-      </div>
-    </div>
-  );
+  return <Confirming learner={learner} outcome={outcome} />;
 }

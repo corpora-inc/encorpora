@@ -42,6 +42,16 @@
   line-height: 1.45;
   text-wrap: pretty;
 }
+/* Two texts for one place, one shown: the place is the longer one's size. */
+.either {
+  display: grid;
+}
+.either > * {
+  grid-area: 1 / 1;
+}
+.either > [aria-hidden="true"] {
+  visibility: hidden;
+}
 /* A failure's line keeps its height empty, so its message never moves the
    step (premium rule 1). */
 .error.error {
