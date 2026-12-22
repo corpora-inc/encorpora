@@ -383,28 +383,51 @@ export function Legal({
             AMP’s free games and avatar maker are made for children and need no
             account. They do not ask for a name, an age or an email, and nothing
             in them lets a child post or share anything publicly. Their pages
-            set no cookies and load no advertising and nothing from another
-            company’s site. Game progress, the avatar and the day’s play time
-            are stored in the browser, not on our servers. When someone chooses
-            to make an account from a game, a learner using that browser that
-            day can start from its progress and avatar; what is then saved in
-            the account is part of that learner’s records. Clearing the
-            browser’s site data removes the browser’s copy.
+            carry no other company’s advertising and load nothing from another
+            company’s site. They set one cookie, named GCLB, described below.
+            Game progress, the avatar and the day’s play time are stored in the
+            browser, not on our servers. When someone chooses to make an account
+            from a game, a learner using that browser that day can start from
+            its progress and avatar; what is then saved in the account is part
+            of that learner’s records. Clearing the browser’s site data removes
+            the browser’s copy.
           </p>
           <p>
-            Our servers receive the visitor’s IP address, the address requested
-            and browser information. On these pages we use them only to deliver
-            the pages, fix faults, limit excessive requests and leave automated
-            traffic out of our counts. Google Cloud, which hosts AMP, keeps them
-            in a request log for 30 days. Cookies from our other pages can
-            arrive with a request; apart from an AMP sign-in, which the server
-            uses to limit requests, they are not used here, and none are written
-            to the log. To keep this information from being used to contact a
-            child, build a profile or advertise, we keep the log apart from
+            Google Cloud, which hosts AMP, sets the GCLB cookie on AMP’s web
+            pages. It helps send a browser’s requests to the same web server, so
+            that a page and the files it needs come from the same version of
+            AMP. If that server is replaced, requests go to another. The cookie
+            holds a routing code, which can differ from browser to browser, and
+            no name or account. It expires one hour after it is set. We use it
+            only for that routing. We do not write it to our logs, connect it to
+            an account, or use it to contact anyone, build a profile or
+            advertise.
+          </p>
+          <p>
+            Our servers receive the visitor’s IP address, the address requested,
+            the address of the page that led there, if the browser sends it, and
+            browser information. On these pages we use them only to deliver the
+            pages, fix faults, limit excessive requests and leave automated
+            traffic out of our counts. Google Cloud keeps them in request logs
+            for 30 days. Cookies from our other pages can arrive with a request.
+            On these pages GCLB is used only for routing and an AMP sign-in only
+            to limit requests; no other cookie is used. No cookie is written to
+            the logs. To keep this information from being used to contact a
+            child, build a profile or advertise, we keep the logs apart from
             account records, put no visitor identifier in our counts and let
             these pages connect only to our own site. The counts are daily
             totals of how often each page is opened and played, and how often
-            the account prompt is shown and chosen.
+            each prompt for a grown-up is shown and chosen.
+          </p>
+          <p>
+            A link can tell this website, corpora.inc, that it was followed from
+            a game: its address ends in #from-games. A corpora.inc page opened
+            that way does not load Google Analytics, does not read or create our
+            visitor identifier, and sends us no record of the page view, a
+            campaign or an ad click. The same is true of the corpora.inc pages
+            opened after it in the same browser tab. The browser keeps that note
+            for the tab only and does not send it to us. GitHub, which hosts
+            corpora.inc, logs visitors’ IP addresses for security.
           </p>
           <h2>Trial milestones</h2>
           <p>
