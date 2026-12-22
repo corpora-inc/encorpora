@@ -1,8 +1,15 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, expect, test, vi } from "vitest";
 import type { SignedInMe } from "../../../../account/contracts";
 import { dataUse } from "../../../../policy/data-use";
+import type { AuthSession } from "../../../auth";
 import { queryClient, sessionOptions } from "../../../lib/query";
 import { DataUseAsk } from "../DataUseAsk";
 
@@ -25,10 +32,8 @@ vi.mock("../../../lib/student-device", async (actual) => ({
 const me = (dataUseState?: SignedInMe["dataUse"]) =>
   ({ signedIn: true, dataUse: dataUseState }) as SignedInMe;
 const mount = (value: SignedInMe) => {
-  queryClient.setQueryData(sessionOptions.queryKey, {
-    accountId: "amp|parent",
-    token: "t",
-  });
+  const session: AuthSession = { accountId: "amp|parent", token: "t" };
+  queryClient.setQueryData(sessionOptions.queryKey, session);
   render(
     <QueryClientProvider client={queryClient}>
       <DataUseAsk me={value} />

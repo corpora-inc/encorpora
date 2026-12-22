@@ -331,6 +331,27 @@ async function agree(page: Page, tag: string) {
  * (docs/data-use.md): one card on the family's Today, a yes, no card again,
  * and the switch in Account, Privacy, beside the pilot's panel. */
 async function dataUseAsk(page: Page, account: string, tag: string) {
+  const own = page.viewportSize()!;
+  /** At every width, light and dark. */
+  const looks = async (label: string) => {
+    for (const width of [320, 390, 768, 1280]) {
+      await page.setViewportSize({ width, height: own.height });
+      await settle(page, 400);
+      const { overflow, smallTargets, overlaps } = await probe(page);
+      check(
+        `${tag} ${label} at ${width}`,
+        overflow === 0 && !smallTargets.length && !overlaps.length,
+        { overflow, smallTargets, overlaps },
+      );
+      for (const colorScheme of ["light", "dark"] as const) {
+        await page.emulateMedia({ colorScheme });
+        await shot(page, `${tag}-${label}-${width}-${colorScheme}`);
+      }
+      await page.emulateMedia({ colorScheme: "light" });
+    }
+    await page.setViewportSize(own);
+    await settle(page, 400);
+  };
   // As if the account had opened a month before the terms.
   for (const table of ["participants", "consents"])
     await db.query(
@@ -343,10 +364,7 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
   await ask.getByRole("heading", { name: dataUse.ask.heading }).waitFor();
   await measured(page, `${tag} data use ask`);
   await ask.scrollIntoViewIfNeeded();
-  await shot(page, `${tag}-13-data-use-ask`);
-  await page.emulateMedia({ colorScheme: "dark" });
-  await shot(page, `${tag}-13-data-use-ask-dark`);
-  await page.emulateMedia({ colorScheme: "light" });
+  await looks("13-data-use-ask");
   await ask.getByRole("button", { name: dataUse.ask.yes }).click();
   await ask.waitFor({ state: "detached" });
   const use = async () =>
@@ -379,7 +397,9 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
   const before = await toggle.boundingBox();
   await toggle.click();
   await page
-    .locator('[role=switch][aria-label="Include our practice"][aria-checked=false]')
+    .locator(
+      '[role=switch][aria-label="Include our practice"][aria-checked=false]',
+    )
     .waitFor();
   const after = await toggle.boundingBox();
   check(
@@ -388,10 +408,7 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
     { before, after },
   );
   await measured(page, `${tag} data use panel`);
-  await shot(page, `${tag}-14-data-use-panel`);
-  await page.emulateMedia({ colorScheme: "dark" });
-  await shot(page, `${tag}-14-data-use-panel-dark`);
-  await page.emulateMedia({ colorScheme: "light" });
+  await looks("14-data-use-panel");
   check(`${tag} off is recorded`, (await use())[0]?.live === false);
 }
 

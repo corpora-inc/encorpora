@@ -233,8 +233,9 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   // data-sharing choices go with the account.
   amp_research_applications: "account",
   amp_research_consents: "account",
-  // Study enrolment (migration 0156) goes with the learner, by cascade.
-  amp_research_participants: "learner",
+  // Study enrolment (migration 0156): with the account, because a learner
+  // kept as a payment's tombstone doesn't cascade.
+  amp_research_participants: "account",
   // Rewards (migration 0188): a learner's points, items, visits and game
   // time go with the learner; a class's controls go with its place. A
   // policy is assigned to a learner or to a class: each row goes with its
@@ -816,6 +817,10 @@ export async function deleteAccount(
       );
       await client.query(
         "DELETE FROM amp_research_consents WHERE account_id=$1",
+        [accountId],
+      );
+      await client.query(
+        "DELETE FROM amp_research_participants WHERE account_id=$1",
         [accountId],
       );
       // A study application goes with the account that made it, and with
