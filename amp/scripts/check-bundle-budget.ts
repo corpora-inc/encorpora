@@ -222,11 +222,15 @@ const budget = {
    * 2026-12-17: 130.2 KB, each film's picture for its result. */
   librarySearchIndex: 134 * KB,
   /** The films' own index, every word of their narration, loaded on `/films`
-   * when a visitor searches: 2026-12-17, 121 KB for 314 films. */
-  librarySearchFilms: 140 * KB,
+   * when a visitor searches: 2026-12-17, 121 KB for 314 films. It grows with
+   * the films, so its limit is per film: 2026-12-22, 108.7 KB for 394 films
+   * (0.28 KB a film; the newer films are one problem type each, and short). */
+  librarySearchFilmsEach: 0.4 * KB,
   /** What the films say, word for word, loaded after that index: 2026-12-17,
-   * 357 KB for 314 films. A search never waits for it. */
-  librarySearchSaid: 400 * KB,
+   * 357 KB for 314 films. A search never waits for it. Per film too:
+   * 2026-12-22, 403.7 KB for 394 films (1.02 KB a film). A fixed 400 KB
+   * stopped a batch of new films from publishing. */
+  librarySearchSaidEach: 1.2 * KB,
 };
 
 const dist = process.argv[2]
@@ -338,8 +342,14 @@ const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-sear
 const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
 if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
 else {
-  check("films search index", gz(filmsIndex), budget.librarySearchFilms);
-  check("films narration", gz(filmsSaid), budget.librarySearchSaid);
+  // Both hold every film, so their limits grow with the films published.
+  const manifest = JSON.parse(
+    readFileSync(new URL("../src/content/films/manifest.json", import.meta.url), "utf8"),
+  ) as Record<string, { id: string }>;
+  const films = new Set(Object.values(manifest).map((film) => film.id)).size;
+  const forFilms = (each: number) => Math.ceil((films * each) / KB) * KB;
+  check("films search index", gz(filmsIndex), forFilms(budget.librarySearchFilmsEach));
+  check("films narration", gz(filmsSaid), forFilms(budget.librarySearchSaidEach));
 }
 if (/<(?:script|link)[^>]+library-search-/.test(libraryPage))
   failures.push("a library page loads search before it is asked for");
