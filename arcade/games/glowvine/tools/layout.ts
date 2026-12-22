@@ -96,6 +96,8 @@ function measure(minTarget: number): string[] {
   for (const el of controls) {
     const rect = el.getBoundingClientRect()
     const clip = box(el)
+    // The wardrobe's shelf is a list to scroll: what lies below its foot is not cut off, only further down.
+    if (el.closest(".shelf") && rect.bottom > clip.b && rect.left >= clip.l - 0.5 && rect.right <= clip.r + 0.5) continue
     if (rect.left < clip.l - 0.5 || rect.top < clip.t - 0.5 || rect.right > clip.r + 0.5 || rect.bottom > clip.b + 0.5) {
       problems.push(`clipped  "${name(el)}" at ${px(rect.left)},${px(rect.top)} ${px(rect.width)}x${px(rect.height)}, visible box ${px(clip.l)},${px(clip.t)} to ${px(clip.r)},${px(clip.b)}`)
     }
@@ -115,6 +117,7 @@ function measure(minTarget: number): string[] {
     if (!own || !shown(el)) continue
     const rect = el.getBoundingClientRect()
     const clip = box(el)
+    if (el.closest(".shelf") && rect.bottom > clip.b) continue
     if (rect.width === 0 || rect.height === 0) continue
     const text = (el.textContent ?? "").trim().slice(0, 28)
     if (rect.left < clip.l - 0.5 || rect.top < clip.t - 0.5 || rect.right > clip.r + 0.5 || rect.bottom > clip.b + 0.5) {
@@ -198,7 +201,7 @@ async function main(): Promise<void> {
     await sweep("levels")
     await page.keyboard.press("Escape")
 
-    await game().click(".home-row .tile:nth-child(3)")
+    await game().click(".home-row .tile:nth-child(4)")
     await game().waitForSelector(".screen.wardrobe")
     const shelves = await game().evaluate(() => document.querySelectorAll(".screen.wardrobe [role=tab]").length)
     for (let i = 0; i < shelves; i++) {
@@ -225,8 +228,9 @@ async function main(): Promise<void> {
     for (let i = 0; i < 3; i++) {
       await game().waitForSelector(".screen.results .result-card", { timeout: 60_000 })
       if (i < 2) {
-        await page.waitForTimeout(300)
+        await page.waitForTimeout(900)
         await page.keyboard.press("Space")
+        await game().waitForSelector(".hud:not([hidden])")
       }
     }
     await autopilot(false)
@@ -241,6 +245,7 @@ async function main(): Promise<void> {
     await sweep("moment")
     await host$("resume()")
     await game().waitForSelector(".screen.results .result-card", { timeout: 5_000 })
+    await page.waitForTimeout(600)
     await sweep("results, gift")
 
     // Endless: let go early, fall into the mist, and the revive card.

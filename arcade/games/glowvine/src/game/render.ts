@@ -399,7 +399,14 @@ function drawZone(g: CanvasRenderingContext2D, z: Zone, p: Palette, X: (x: numbe
     across.addColorStop(0.7, "rgba(255, 255, 255, 0.2)")
     across.addColorStop(1, "rgba(255, 255, 255, 0)")
     g.fillStyle = across
-    g.fillRect(x - w, top + tall * 0.16, w * 2, tall * 0.84)
+    // Fading out at the top, a band at a time.
+    const bands = 12
+    for (let i = 0; i < bands; i++) {
+      g.globalAlpha = (i + 1) / (bands + 1)
+      g.fillRect(x - w, top + (tall * 0.4 * i) / bands, w * 2, (tall * 0.4) / bands)
+    }
+    g.globalAlpha = 1
+    g.fillRect(x - w, top + tall * 0.4, w * 2, tall * 0.6)
     g.lineCap = "round"
     for (let i = 0; i < 9; i++) {
       const u = (((i * 0.37 + time * (0.55 + (i % 3) * 0.12)) % 1) + 1) % 1

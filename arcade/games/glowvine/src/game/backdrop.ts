@@ -115,7 +115,7 @@ function moon(g: G, color: string, x: number, y: number, r: number): void {
 /** Curtains of light, soft at every edge: thin columns, each fading up and down. */
 function northernLights(g: G, w: number, h: number, colors: readonly string[], rand: () => number): void {
   g.globalCompositeOperation = "lighter"
-  const step = Math.max(2, w / 160)
+  const step = Math.max(2, Math.round(w / 200))
   colors.forEach((color, k) => {
     const ph = rand() * TAU
     const base = h * (0.3 + k * 0.1)
@@ -132,7 +132,7 @@ function northernLights(g: G, w: number, h: number, colors: readonly string[], r
       g.scale(1, tall)
       g.globalAlpha = 0.5 + 0.4 * Math.sin(t * 9 + ph)
       g.fillStyle = column
-      g.fillRect(0, 0, step + 0.6, 1)
+      g.fillRect(0, 0, step, 1)
       g.restore()
     }
   })
