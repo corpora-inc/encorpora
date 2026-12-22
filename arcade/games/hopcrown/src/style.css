@@ -1170,6 +1170,25 @@ button:disabled {
 }
 
 @media (max-width: 359px) {
+  .title-name {
+    font-size: 15px;
+  }
+  .rival {
+    gap: 5px;
+    padding: 4px 5px;
+  }
+  .rival .portrait {
+    --s: 50px;
+  }
+  .rival-name {
+    font-size: 15px;
+  }
+  .puzzle {
+    gap: 6px;
+  }
+  .puzzle-moves {
+    font-size: 12px;
+  }
   .who {
     font-size: 15px;
   }

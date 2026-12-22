@@ -131,7 +131,10 @@ function measure(arg: { minTarget: number; inset: Insets }): string[] {
   for (const el of document.querySelectorAll("body *")) {
     const own = [...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? "").trim() !== "")
     if (!own || !shown(el) || el.classList.contains("spoken")) continue
-    const rect = el.getBoundingClientRect()
+    // The letters themselves: a long word can run out of a box that fits.
+    const letters = document.createRange()
+    letters.selectNodeContents(el)
+    const rect = letters.getBoundingClientRect()
     const clip = box(el)
     if (rect.width === 0 || rect.height === 0) continue
     const text = (el.textContent ?? "").trim().slice(0, 28)
