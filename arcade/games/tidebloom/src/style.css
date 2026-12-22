@@ -829,6 +829,10 @@ button:disabled {
     0 0 0 3px var(--aqua) inset,
     0 0 18px rgba(111, 240, 255, 0.35);
 }
+/* One the child has fills its card: there is no price under it. */
+.swatch:not(.shop) .swatch-art {
+  --s: 64px;
+}
 .swatch.shop .swatch-art {
   filter: saturate(0.7) brightness(0.85);
 }

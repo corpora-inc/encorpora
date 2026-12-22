@@ -18,14 +18,16 @@ export const WORDS = {
   wave: ["Here comes a wave!", "You called it!", "The sea heard you!", "A wave, just for you!", "Listen… whoosh!", "In comes the sea!", "Wave ahoy!", "It's coming!", "Hold on, splash!", "The tide turns!", "Up it comes!", "One big wave!"],
   /** A gift from the clam. */
   gift: ["A gift!", "Look inside!", "Ta-da!", "Surprise!", "For you!", "Something shiny!", "Open wide!", "A clam's treasure!", "Fresh from the sea!", "What's this?", "Ooh!", "It opened!"],
-  /** A problem missed: the clam stays shut, or the friend rests. */
+  /** A wave that did not come: calm water, and a friend resting. */
+  rest: ["Next time!", "The sea is resting.", "All calm now.", "Quiet water.", "The waves are napping.", "Time to float!", "Another day!", "Sleepy sea.", "Hush, little waves.", "The tide is out.", "See you soon!", "Drift and dream."],
+  /** A problem missed: the clam stays shut. */
   later: ["Next time!", "The clam is napping.", "Shh, still asleep.", "Another day!", "Not just yet.", "It'll keep.", "Maybe later!", "Still snug inside.", "The sea can wait.", "Sleepy clam!", "It's in no hurry.", "See you soon!"],
   /** A pool won. */
   won: ["All clear!", "Everyone's awake!", "Hooray!", "Splash!", "The pool is happy!", "Off they swim!", "Lovely waves!", "Sparkling!", "What a pool!", "Bubbles for all!", "Wide awake!", "Home to the cove!", "Fins up!", "The sea says thanks!"],
   /** An endless run over. */
-  run: ["What a swim!", "Good long swim!", "The tide's in!", "Splashing run!", "Time for a rest!", "What a ride!", "Waves and waves!", "Back to shore!", "That was fun!", "Salty hair!", "A sea of splashes!", "Ahoy, land!"],
+  run: ["What a swim!", "Good long swim!", "Swim, swam, swum!", "Splashing run!", "Time for a rest!", "What a ride!", "Waves and waves!", "Back to shore!", "That was fun!", "Salty hair!", "A sea of splashes!", "Ahoy, land!"],
   /** An endless pool full. */
-  full: ["No room!", "Full to the brim!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Not a gap left!", "The pool is full!", "Wall to wall!", "That's a lot of shells!", "Squeezed in!", "All filled up!", "Up to the top!"],
+  full: ["No room!", "Full to the brim!", "What a full pool!", "Packed in tight!", "Snug as a clam!", "Not a gap left!", "The pool is full!", "Wall to wall!", "Chock-a-block!", "Squeezed in!", "All filled up!", "Up to the top!"],
 } as const
 
 export type WordKind = keyof typeof WORDS

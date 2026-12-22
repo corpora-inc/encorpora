@@ -351,7 +351,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const good = outcome === "correct"
     if (good) sound.good()
     else sound.soft()
-    const word = !good ? words.say("later") : kind === "revive" ? words.say("wave") : answer.gift ? words.say("gift") : `+${answer.pearls} pearls`
+    const word = !good ? words.say(kind === "revive" ? "rest" : "later") : kind === "revive" ? words.say("wave") : answer.gift ? words.say("gift") : `+${answer.pearls} pearls`
     const giftName = good && answer.gift ? itemName(answer.gift) : null
     const art = h("canvas", { class: "moment-art" })
     paintMoment(art, kind, good, answer.gift)

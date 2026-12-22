@@ -121,7 +121,7 @@ export function paintWorld(g: Ctx, look: Look, w: number, h: number, unit: numbe
         iceberg(g, side, k < 4 ? 0 : h, size * (k < 4 ? 1.8 : 1.1), k < 4, s.deco, s.deco2)
         break
       case "vents":
-        if (k % 3 === 0) boulder(g, side, h * (0.86 + r() * 0.12), size, s.deco, s.deco2)
+        if (k % 3 === 0) boulder(g, side, h * (0.86 + r() * 0.12), size, s.deco, "#40608c")
         else glowDots(g, side, y, size, s.deco2, r)
         break
       case "whales":
