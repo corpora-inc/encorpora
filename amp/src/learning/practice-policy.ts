@@ -463,8 +463,10 @@ export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
     levelOffset: -1,
     uncertaintyWeight: 0,
     missStep: 1,
-    // "K to 2nd grade" opens on kindergarten work alone.
-    startOffsets: { "k-2": -1.5 },
+    // "K to 2nd grade" opens on kindergarten work alone. Geometry opens as a
+    // new learner would: a nearer first problem left its level less sure
+    // after eight answers.
+    startOffsets: { "k-2": -1.5, geometry: -2 },
   },
 } satisfies PracticeParameters);
 
