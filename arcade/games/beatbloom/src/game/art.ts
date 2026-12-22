@@ -1,0 +1,681 @@
+// What is drawn: five beds, their flowers, and who dances in them. Everything
+// is cut from felt: flat shapes with a darker foot and one light on top, no
+// outlines. Every kind of thing has a shape of its own, so that nothing is
+// told by color alone.
+
+import type { Dance } from "../core/dance.ts"
+
+type G = CanvasRenderingContext2D
+export type Look = {
+  readonly sky: readonly [string, string]
+  readonly hill: string
+  readonly near: string
+  readonly soil: string
+  /** A square the beat falls on. */
+  readonly beat: string
+  readonly edge: string
+  readonly light: string
+  /** From the lowest row up. */
+  readonly petals: readonly [string, string, string, string, string]
+  readonly heart: string
+  readonly leaf: string
+}
+export const LOOKS: readonly { readonly day: Look; readonly night: Look }[] = [
+  {
+    day: { sky: ["#bfe6dc", "#f6efc6"], hill: "#8ccf9b", near: "#5fb07c", soil: "#7a4f3c", beat: "#8f6048", edge: "#4c2f28", light: "#fff2a8", petals: ["#e8505b", "#f98a3c", "#ffd23f", "#ff9ecb", "#fdf6ff"], heart: "#5a2a3a", leaf: "#8bd17c" },
+    night: { sky: ["#1b2b4b", "#3d5a70"], hill: "#28504f", near: "#1f4142", soil: "#4a3340", beat: "#5d4350", edge: "#241824", light: "#ffeaa0", petals: ["#e8505b", "#f98a3c", "#ffd23f", "#ff9ecb", "#fdf6ff"], heart: "#4a2032", leaf: "#6fb47a" },
+  },
+  {
+    day: { sky: ["#d8d3ea", "#f4dcc4"], hill: "#b1a0c9", near: "#8674a8", soil: "#4a4766", beat: "#5e5a80", edge: "#2d2a45", light: "#ffd98a", petals: ["#c8743a", "#e3a23f", "#f2d06b", "#9ad6cf", "#eef4f2"], heart: "#3a2440", leaf: "#7fb7a5" },
+    night: { sky: ["#1e1a38", "#4a3a5e"], hill: "#3a3157", near: "#2c2546", soil: "#35324e", beat: "#474468", edge: "#17142a", light: "#ffd98a", petals: ["#d5814a", "#e3a23f", "#f2d06b", "#9ad6cf", "#eef4f2"], heart: "#2a1a30", leaf: "#6aa392" },
+  },
+  {
+    day: { sky: ["#8fb8cf", "#d6e6d8"], hill: "#5d9aa0", near: "#3f7f86", soil: "#2f5250", beat: "#3e6865", edge: "#17302f", light: "#d8fbff", petals: ["#d83f87", "#ff7a59", "#ffc145", "#b9f09a", "#f3fbff"], heart: "#4b1738", leaf: "#8ede9d" },
+    night: { sky: ["#122a3a", "#2f5a63"], hill: "#1f4650", near: "#173740", soil: "#24403f", beat: "#335654", edge: "#0c1d1e", light: "#c6f6ff", petals: ["#e2539a", "#ff7a59", "#ffc145", "#b9f09a", "#f3fbff"], heart: "#3a102b", leaf: "#74c486" },
+  },
+  {
+    day: { sky: ["#f5b38a", "#fbe0b0"], hill: "#d67f6b", near: "#b45a5b", soil: "#5a2f4c", beat: "#70405f", edge: "#35182f", light: "#ffe58f", petals: ["#3fa7c4", "#58d0b0", "#ffd05a", "#ff8f6b", "#fff3e2"], heart: "#3d1836", leaf: "#a5cc7a" },
+    night: { sky: ["#2a1740", "#7a3c55"], hill: "#4d2850", near: "#3a1d42", soil: "#432641", beat: "#583555", edge: "#1e0e24", light: "#ffdf80", petals: ["#4db7d4", "#58d0b0", "#ffd05a", "#ff8f6b", "#fff3e2"], heart: "#2c1029", leaf: "#93b86c" },
+  },
+  {
+    day: { sky: ["#46406e", "#7f86b0"], hill: "#575285", near: "#3e3a68", soil: "#25264a", beat: "#33355f", edge: "#131430", light: "#b6fff0", petals: ["#7c6bff", "#3fc1ff", "#45f0c0", "#d6ff7a", "#ffd6fb"], heart: "#1a1440", leaf: "#58a9a0" },
+    night: { sky: ["#14122c", "#36365e"], hill: "#2a2850", near: "#1e1c3c", soil: "#1e1f3d", beat: "#2c2d52", edge: "#0b0b1e", light: "#b6fff0", petals: ["#8a7aff", "#3fc1ff", "#45f0c0", "#d6ff7a", "#ffd6fb"], heart: "#120d30", leaf: "#4a958d" },
+  },
+]
+export const lookOf = (bed: number, dark: boolean): Look => {
+  const l = LOOKS[bed] ?? (LOOKS[0] as (typeof LOOKS)[number])
+  return dark ? l.night : l.day
+}
+
+const TAU = Math.PI * 2
+const dot = (g: G, x: number, y: number, r: number, color?: string): void => {
+  if (color) g.fillStyle = color
+  g.beginPath()
+  g.arc(x, y, r, 0, TAU)
+  g.fill()
+}
+const egg = (g: G, x: number, y: number, rx: number, ry: number, color?: string, turn = 0): void => {
+  if (color) g.fillStyle = color
+  g.beginPath()
+  g.ellipse(x, y, Math.max(0.01, rx), Math.max(0.01, ry), turn, 0, TAU)
+  g.fill()
+}
+const shape = (g: G, color: string, path: () => void): void => {
+  g.fillStyle = color
+  g.beginPath()
+  path()
+  g.closePath()
+  g.fill()
+}
+const line = (g: G, color: string, width: number, path: () => void): void => {
+  g.strokeStyle = color
+  g.lineWidth = width
+  g.lineCap = "round"
+  g.lineJoin = "round"
+  g.beginPath()
+  path()
+  g.stroke()
+}
+export function block(g: G, x: number, y: number, w: number, h: number, r: number, color: string): void {
+  g.fillStyle = color
+  g.beginPath()
+  g.roundRect(x, y, w, h, Math.max(0, Math.min(r, w / 2, h / 2)))
+  g.fill()
+}
+
+// ─── Flowers ─────────────────────────────────────────────────────────────────
+
+/** A flower from above, round 0, 0. `seed` is its shape, and its instrument; `row` its color, and lower notes are bigger. */
+export function drawFlower(g: G, look: Look, seed: number, row: number, r: number): void {
+  const color = look.petals[row] as string
+  const big = r * (1.06 - row * 0.05)
+  for (const s of [-1, 1]) egg(g, s * r * 0.62, r * 0.66, r * 0.36, r * 0.17, look.leaf, s * 0.6)
+  if (seed === 0) {
+    // Round petals: something struck.
+    for (let i = 0; i < 6; i++) dot(g, Math.cos((i * TAU) / 6 - 0.5) * big * 0.52, Math.sin((i * TAU) / 6 - 0.5) * big * 0.52, big * 0.4, color)
+    dot(g, 0, 0, big * 0.34, look.heart)
+    dot(g, -big * 0.1, -big * 0.1, big * 0.1, color)
+  } else if (seed === 1) {
+    // Long thin ones: something plucked.
+    for (let i = 0; i < 9; i++) egg(g, Math.cos((i * TAU) / 9) * big * 0.52, Math.sin((i * TAU) / 9) * big * 0.52, big * 0.44, big * 0.15, color, (i * TAU) / 9)
+    dot(g, 0, 0, big * 0.24, look.heart)
+  } else {
+    // A cup: something blown.
+    shape(g, color, () => {
+      g.moveTo(-big * 0.72, -big * 0.6)
+      g.quadraticCurveTo(-big * 0.36, -big * 0.2, 0, -big * 0.78)
+      g.quadraticCurveTo(big * 0.36, -big * 0.2, big * 0.72, -big * 0.6)
+      g.quadraticCurveTo(big * 0.9, big * 0.7, 0, big * 0.74)
+      g.quadraticCurveTo(-big * 0.9, big * 0.7, -big * 0.72, -big * 0.6)
+    })
+    egg(g, 0, big * 0.12, big * 0.3, big * 0.36, look.heart)
+    dot(g, 0, big * 0.24, big * 0.13, color)
+  }
+}
+/** What grows in the bed of drums: a gourd that booms, a mushroom that taps, a pod that rattles. */
+export function drawDrum(g: G, look: Look, row: number, r: number): void {
+  if (row === 0) {
+    for (const x of [-0.42, 0.42, 0]) egg(g, x * r, r * 0.12, r * (x === 0 ? 0.4 : 0.46), r * 0.62, look.petals[x === 0 ? 1 : 0])
+    line(g, look.leaf, r * 0.17, () => {
+      g.moveTo(0, -r * 0.44)
+      g.quadraticCurveTo(r * 0.02, -r * 0.72, r * 0.26, -r * 0.76)
+    })
+  } else if (row === 1) {
+    block(g, -r * 0.22, -r * 0.1, r * 0.44, r * 0.82, r * 0.18, look.petals[4])
+    shape(g, look.petals[3], () => {
+      g.moveTo(-r * 0.8, r * 0.06)
+      g.quadraticCurveTo(-r * 0.7, -r * 0.8, 0, -r * 0.8)
+      g.quadraticCurveTo(r * 0.7, -r * 0.8, r * 0.8, r * 0.06)
+    })
+    for (const [x, y, s] of [[-0.36, -0.22, 0.14], [0.1, -0.48, 0.13], [0.4, -0.16, 0.1]] as const) dot(g, x * r, y * r, s * r, look.petals[4])
+  } else {
+    shape(g, look.leaf, () => {
+      g.moveTo(-r * 0.2, -r * 0.86)
+      g.quadraticCurveTo(r * 1, -r * 0.1, r * 0.16, r * 0.84)
+      g.quadraticCurveTo(-r * 0.8, r * 0.2, -r * 0.2, -r * 0.86)
+    })
+    for (const [x, y] of [[0.02, -0.4], [0.13, 0], [0.08, 0.4]] as const) dot(g, x * r, y * r, r * 0.15, look.petals[2])
+  }
+}
+/** A petal on the wind: only its edge, so it is never taken for a flower. */
+export function drawPetal(g: G, look: Look, r: number, turn: number): void {
+  g.save()
+  g.rotate(turn)
+  line(g, look.light, Math.max(1.5, r * 0.16), () => {
+    g.moveTo(0, -r * 0.7)
+    g.quadraticCurveTo(r * 0.7, 0, 0, r * 0.7)
+    g.quadraticCurveTo(-r * 0.7, 0, 0, -r * 0.7)
+  })
+  g.restore()
+}
+
+// ─── Dancers ─────────────────────────────────────────────────────────────────
+
+/** How a dancer holds itself. Lengths are shares of its height. */
+export type Pose = { readonly x: number; readonly y: number; readonly turn: number; readonly tall: number; readonly arms: number; readonly step: number; readonly asleep: boolean; /** -1 to 1: a spin seen from the side. */ readonly face: number }
+const STILL: Pose = { x: 0, y: 0, turn: 0, tall: 1, arms: 0, step: 0, asleep: false, face: 1 }
+/** Each dance at a moment. `t`: beats. `calm`: a held pose for each, and no motion. */
+export function poseOf(dance: Dance | null, t: number, calm: boolean): Pose {
+  if (dance === null) return { ...STILL, asleep: true, tall: calm ? 0.9 : 0.9 + 0.025 * Math.sin(t * 1.4) }
+  const wave = (n = 1) => (calm ? 1 : Math.sin(t * Math.PI * n))
+  const up = calm ? 0.5 : Math.abs(Math.sin(t * Math.PI))
+  switch (dance) {
+    case "sway":
+      return { ...STILL, turn: 0.16 * wave(0.5), arms: 0.3 * wave(0.5) }
+    case "hop":
+      return { ...STILL, y: 0.24 * up, tall: 0.88 + 0.2 * up, arms: up, step: wave(1) }
+    case "spin":
+      return { ...STILL, face: calm ? -1 : Math.cos(t * Math.PI), y: 0.05 * up, arms: 1 }
+    case "stomp":
+      return { ...STILL, x: 0.05 * wave(1), step: wave(1), tall: 1 - 0.1 * (1 - up), arms: -0.5 }
+    case "tumble":
+      return { ...STILL, turn: calm ? Math.PI : (t * Math.PI) % TAU, y: 0.22, arms: 0.8 }
+    case "bow":
+      return { ...STILL, turn: 0.55 * (calm ? 1 : Math.sin(t * Math.PI * 0.5) ** 3), arms: -0.8 }
+    case "shimmy":
+      return { ...STILL, x: 0.07 * wave(4), turn: 0.1 * wave(4), arms: wave(2), step: wave(4) }
+  }
+}
+
+const eyes = (g: G, x: number, y: number, r: number, gap: number, asleep: boolean, white = "#fffdf6", ink = "#2a1c2c"): void => {
+  for (const s of [-1, 1]) {
+    if (asleep) line(g, ink, r * 0.4, () => g.arc(x + s * gap, y, r * 0.8, 0.2, Math.PI - 0.2))
+    else {
+      dot(g, x + s * gap, y, r, white)
+      dot(g, x + s * gap + r * 0.18, y + r * 0.1, r * 0.55, ink)
+      dot(g, x + s * gap + r * 0.02, y - r * 0.18, r * 0.2, white)
+    }
+  }
+}
+const smile = (g: G, x: number, y: number, r: number, ink = "#2a1c2c"): void => line(g, ink, r * 0.34, () => g.arc(x, y, r, 0.25, Math.PI - 0.25))
+
+/** A dancer, its feet at 0, 0, `s` tall. Five of them, five ways to be built. */
+export function drawDancer(g: G, who: number, s: number, p: Pose): void {
+  egg(g, p.x * s, 0, s * 0.3, s * 0.045, "rgba(20, 12, 30, 0.22)")
+  g.save()
+  g.translate(p.x * s, -p.y * s)
+  // It turns about its middle, so that a tumble stays where it is.
+  g.translate(0, -s * 0.45)
+  g.rotate(p.turn)
+  g.scale((Math.abs(p.face) < 0.15 ? 0.15 * (p.face < 0 ? -1 : 1) : p.face) / Math.sqrt(p.tall), p.tall)
+  g.translate(0, s * 0.45)
+  DRAW[who]?.(g, s, p)
+  g.restore()
+}
+const foot = (g: G, s: number, p: Pose, x: number, w: number, color: string): void => {
+  for (const side of [-1, 1]) egg(g, side * x * s, -s * 0.035 - Math.max(0, side * p.step) * s * 0.09, w * s, s * 0.045, color)
+}
+const DRAW: readonly ((g: G, s: number, p: Pose) => void)[] = [
+  // Dot: a round beetle, all spots and feelers.
+  (g, s, p) => {
+    foot(g, s, p, 0.16, 0.1, "#43233a")
+    for (const d of [-1, 1]) line(g, "#43233a", s * 0.04, () => {
+      g.moveTo(d * s * 0.28, -s * 0.36)
+      g.lineTo(d * s * 0.43, -s * (0.36 + 0.18 * p.arms))
+    })
+    dot(g, 0, -s * 0.37, s * 0.33, "#d8344a")
+    line(g, "#43233a", s * 0.025, () => {
+      g.moveTo(0, -s * 0.5)
+      g.lineTo(0, -s * 0.05)
+    })
+    for (const [x, y, r] of [[-0.17, -0.22, 0.06], [0.17, -0.22, 0.06], [-0.23, -0.42, 0.045], [0.23, -0.42, 0.045]] as const) dot(g, x * s, y * s, r * s, "#43233a")
+    egg(g, 0, -s * 0.63, s * 0.25, s * 0.2, "#43233a")
+    for (const d of [-1, 1]) {
+      line(g, "#43233a", s * 0.026, () => {
+        g.moveTo(d * s * 0.1, -s * 0.78)
+        g.quadraticCurveTo(d * s * 0.14, -s * 0.92, d * s * (0.24 + 0.04 * p.arms), -s * 0.93)
+      })
+      dot(g, d * s * (0.24 + 0.04 * p.arms), -s * 0.93, s * 0.04, "#ffd23f")
+    }
+    eyes(g, 0, -s * 0.65, s * 0.075, s * 0.105, p.asleep, "#fffdf6", "#7a2f4c")
+    smile(g, 0, -s * 0.57, s * 0.05, "#fbd7c9")
+  },
+  // Clonk: a bell that got up and walked. Its clapper is its tongue.
+  (g, s, p) => {
+    foot(g, s, p, 0.13, 0.09, "#6b3f2a")
+    line(g, "#8a5a2c", s * 0.055, () => g.arc(0, -s * 0.86, s * 0.08, 0, TAU))
+    shape(g, "#d99a3a", () => {
+      g.moveTo(-s * 0.4, -s * 0.13)
+      g.quadraticCurveTo(-s * 0.24, -s * 0.24, -s * 0.24, -s * 0.52)
+      g.quadraticCurveTo(-s * 0.22, -s * 0.8, 0, -s * 0.8)
+      g.quadraticCurveTo(s * 0.22, -s * 0.8, s * 0.24, -s * 0.52)
+      g.quadraticCurveTo(s * 0.24, -s * 0.24, s * 0.4, -s * 0.13)
+    })
+    block(g, -s * 0.41, -s * 0.17, s * 0.82, s * 0.09, s * 0.045, "#a8692a")
+    egg(g, -s * 0.12, -s * 0.6, s * 0.035, s * 0.12, "#f7d58a", 0.2)
+    dot(g, s * 0.1 * p.arms, -s * 0.09, s * 0.07, "#c2475a")
+    eyes(g, 0, -s * 0.47, s * 0.065, s * 0.1, p.asleep, "#fff7e2", "#4a2a1c")
+    smile(g, 0, -s * 0.36, s * 0.06, "#6b3f2a")
+  },
+  // Stilt: nearly all legs, a wading bird with an umbrella of a crest.
+  (g, s, p) => {
+    for (const d of [-1, 1]) {
+      const lift = Math.max(0, d * p.step) * s * 0.14
+      line(g, "#e2703f", s * 0.03, () => {
+        g.moveTo(d * s * 0.07, -s * 0.45)
+        g.lineTo(d * s * (0.09 + lift / s), -s * 0.24 - lift * 0.5)
+        g.lineTo(d * s * 0.08, -s * 0.02 - lift)
+        g.lineTo(d * s * 0.08 + s * 0.09, -s * 0.02 - lift)
+      })
+    }
+    egg(g, 0, -s * 0.52, s * 0.2, s * 0.13, "#2f7f9e", -0.12)
+    egg(g, -s * 0.06, -s * (0.54 + 0.08 * p.arms), s * 0.15, s * 0.075, "#1f5f7c", -0.3 - 0.7 * p.arms)
+    line(g, "#2f7f9e", s * 0.065, () => {
+      g.moveTo(s * 0.13, -s * 0.56)
+      g.quadraticCurveTo(s * 0.26, -s * 0.66, s * 0.13, -s * 0.78)
+    })
+    dot(g, s * 0.13, -s * 0.81, s * 0.085, "#2f7f9e")
+    for (const [i, c] of ["#ff7a59", "#ffc145", "#d83f87"].entries()) {
+      line(g, c, s * 0.026, () => {
+        g.moveTo(s * 0.1, -s * 0.87)
+        g.lineTo(s * (-0.03 + i * 0.08), -s * 0.98)
+      })
+      dot(g, s * (-0.03 + i * 0.08), -s * 0.98, s * 0.03, c)
+    }
+    shape(g, "#ffc145", () => {
+      g.moveTo(s * 0.2, -s * 0.84)
+      g.lineTo(s * 0.4, -s * 0.78)
+      g.lineTo(s * 0.2, -s * 0.76)
+    })
+    if (p.asleep) line(g, "#fffdf6", s * 0.02, () => g.arc(s * 0.15, -s * 0.82, s * 0.03, 0.2, Math.PI - 0.2))
+    else {
+      dot(g, s * 0.15, -s * 0.82, s * 0.036, "#fffdf6")
+      dot(g, s * 0.16, -s * 0.82, s * 0.02, "#17302f")
+    }
+  },
+  // Zig: a lizard folded like a paper lantern, a light on the end of its tail.
+  (g, s, p) => {
+    foot(g, s, p, 0.12, 0.08, "#2b7d74")
+    line(g, "#3fae98", s * 0.07, () => {
+      g.moveTo(-s * 0.1, -s * 0.12)
+      g.quadraticCurveTo(-s * 0.42, -s * 0.05, -s * 0.38, -s * (0.34 + 0.12 * p.arms))
+    })
+    dot(g, -s * 0.38, -s * (0.38 + 0.12 * p.arms), s * 0.12, "rgba(255, 226, 130, 0.35)")
+    dot(g, -s * 0.38, -s * (0.38 + 0.12 * p.arms), s * 0.075, "#ffe58f")
+    for (const [i, y] of [0.12, 0.24, 0.36, 0.48].entries()) {
+      const w = [0.2, 0.22, 0.2, 0.17][i] as number
+      shape(g, i % 2 ? "#58d0b0" : "#3fae98", () => {
+        g.moveTo(-w * s, -(y + 0.06) * s)
+        g.lineTo(-w * s * 0.72, -(y - 0.02) * s)
+        g.lineTo(w * s * 0.72, -(y - 0.02) * s)
+        g.lineTo(w * s, -(y + 0.06) * s)
+        g.lineTo(w * s * 0.72, -(y + 0.13) * s)
+        g.lineTo(-w * s * 0.72, -(y + 0.13) * s)
+      })
+    }
+    for (const d of [-1, 1]) line(g, "#3fae98", s * 0.045, () => {
+      g.moveTo(d * s * 0.16, -s * 0.46)
+      g.lineTo(d * s * 0.29, -s * (0.42 + 0.2 * p.arms))
+    })
+    shape(g, "#58d0b0", () => {
+      g.moveTo(-s * 0.27, -s * 0.66)
+      g.lineTo(-s * 0.12, -s * 0.88)
+      g.lineTo(s * 0.14, -s * 0.88)
+      g.lineTo(s * 0.33, -s * 0.66)
+      g.lineTo(s * 0.12, -s * 0.56)
+      g.lineTo(-s * 0.14, -s * 0.56)
+    })
+    for (const x of [-0.06, 0.03, 0.12]) shape(g, "#ff8f6b", () => {
+      g.moveTo((x - 0.045) * s, -s * 0.87)
+      g.lineTo(x * s, -s * 0.98)
+      g.lineTo((x + 0.045) * s, -s * 0.87)
+    })
+    eyes(g, s * 0.02, -s * 0.73, s * 0.062, s * 0.115, p.asleep)
+    smile(g, s * 0.03, -s * 0.65, s * 0.05)
+  },
+  // Oom: a soft thing that lives in echoes. Mostly ears.
+  (g, s, p) => {
+    for (const d of [-1, 1]) {
+      g.save()
+      g.translate(d * s * 0.17, -s * 0.52)
+      g.rotate(d * (0.55 - 0.35 * p.arms))
+      egg(g, 0, -s * 0.2, s * 0.12, s * 0.27, "#6a5fc4")
+      egg(g, 0, -s * 0.2, s * 0.06, s * 0.18, "#ff9fd0")
+      g.restore()
+    }
+    foot(g, s, p, 0.17, 0.11, "#4d44a0")
+    shape(g, "#7c6fdc", () => {
+      g.moveTo(-s * 0.32, -s * 0.05)
+      g.quadraticCurveTo(-s * 0.4, -s * 0.66, 0, -s * 0.66)
+      g.quadraticCurveTo(s * 0.4, -s * 0.66, s * 0.32, -s * 0.05)
+      g.quadraticCurveTo(0, s * 0.02, -s * 0.32, -s * 0.05)
+    })
+    egg(g, 0, -s * 0.2, s * 0.18, s * 0.14, "#b6fff0")
+    egg(g, 0, -s * 0.2, s * 0.11, s * 0.08, "#ecfffb")
+    eyes(g, 0, -s * 0.47, s * 0.085, s * 0.13, p.asleep)
+    egg(g, 0, -s * 0.37, s * 0.035, s * (p.asleep ? 0.012 : 0.03), "#2a1c4c")
+  },
+]
+
+// ─── Signs ───────────────────────────────────────────────────────────────────
+
+export type Mark = "play" | "home" | "close" | "pots" | "friends" | "new" | "packet" | "clock" | "sprout" | "drums" | "flowers" | "rake" | "back" | "next" | "prev" | "hand" | "lock" | "can0" | "can1" | "can2" | "ground0" | "ground1" | "ground2" | `wind-${string}` | `dance-${Dance}`
+/** A sign, `s` square, from 0, 0. */
+export function drawMark(g: G, name: Mark, s: number, ink: string, look: Look): void {
+  const w = s * 0.095
+  const u = (n: number) => n * s
+  const arrow = (x: number, y: number, dx: number, dy: number) => line(g, ink, w, () => {
+    g.moveTo(u(x) - u(dx) - u(dy) * 0.8, u(y) - u(dy) - u(dx) * 0.8)
+    g.lineTo(u(x), u(y))
+    g.lineTo(u(x) - u(dx) + u(dy) * 0.8, u(y) - u(dy) + u(dx) * 0.8)
+  })
+  const at = (x: number, y: number, draw: () => void) => {
+    g.save()
+    g.translate(u(x), u(y))
+    draw()
+    g.restore()
+  }
+  if (name.startsWith("dance-")) danceMark(g, name.slice(6) as Dance, s, ink)
+  if (name.startsWith("wind-")) windMark(g, name.slice(5), s, ink)
+  switch (name) {
+    case "play":
+      shape(g, ink, () => {
+        g.moveTo(u(0.26), u(0.16))
+        g.quadraticCurveTo(u(0.6), u(0.3), u(0.86), u(0.5))
+        g.quadraticCurveTo(u(0.6), u(0.7), u(0.26), u(0.84))
+      })
+      return
+    case "home":
+      shape(g, ink, () => {
+        g.moveTo(u(0.5), u(0.12))
+        g.lineTo(u(0.92), u(0.5))
+        g.lineTo(u(0.78), u(0.52))
+        g.lineTo(u(0.78), u(0.86))
+        g.lineTo(u(0.6), u(0.86))
+        g.lineTo(u(0.6), u(0.62))
+        g.lineTo(u(0.4), u(0.62))
+        g.lineTo(u(0.4), u(0.86))
+        g.lineTo(u(0.22), u(0.86))
+        g.lineTo(u(0.22), u(0.52))
+        g.lineTo(u(0.08), u(0.5))
+      })
+      return
+    case "close":
+      line(g, ink, w * 1.2, () => {
+        g.moveTo(u(0.24), u(0.24))
+        g.lineTo(u(0.76), u(0.76))
+        g.moveTo(u(0.76), u(0.24))
+        g.lineTo(u(0.24), u(0.76))
+      })
+      return
+    case "next":
+    case "prev": {
+      const d = name === "next" ? 1 : -1
+      arrow(0.5 + d * 0.16, 0.5, d * 0.26, 0)
+      return
+    }
+    case "pots":
+      drawPotShape(g, u(0.5), u(0.94), u(0.62), "#c9683f", "#a34f30")
+      at(0.5, 0.3, () => drawFlower(g, look, 0, 2, u(0.24)))
+      return
+    case "friends":
+      at(0.34, 0.95, () => drawDancer(g, 0, u(0.76), STILL))
+      at(0.74, 0.95, () => drawDancer(g, 4, u(0.62), STILL))
+      return
+    case "new":
+      drawPotShape(g, u(0.5), u(0.94), u(0.62), "#c9683f", "#a34f30")
+      line(g, ink, w * 1.2, () => {
+        g.moveTo(u(0.5), u(0.06))
+        g.lineTo(u(0.5), u(0.42))
+        g.moveTo(u(0.32), u(0.24))
+        g.lineTo(u(0.68), u(0.24))
+      })
+      return
+    case "packet":
+      block(g, u(0.18), u(0.1), u(0.64), u(0.8), u(0.06), "#fff3d6")
+      block(g, u(0.18), u(0.1), u(0.64), u(0.17), u(0.05), "#e8505b")
+      at(0.5, 0.58, () => drawFlower(g, look, 1, 1, u(0.22)))
+      return
+    case "clock":
+      line(g, ink, w, () => g.arc(u(0.5), u(0.5), u(0.36), 0, TAU))
+      line(g, ink, w, () => {
+        g.moveTo(u(0.5), u(0.3))
+        g.lineTo(u(0.5), u(0.5))
+        g.lineTo(u(0.64), u(0.58))
+      })
+      return
+    case "sprout":
+      line(g, look.near, w, () => {
+        g.moveTo(u(0.5), u(0.9))
+        g.lineTo(u(0.5), u(0.42))
+      })
+      for (const d of [-1, 1]) egg(g, u(0.5 + d * 0.2), u(0.36), u(0.23), u(0.12), look.leaf, d * -0.5)
+      return
+    case "lock":
+      egg(g, u(0.5), u(0.6), u(0.2), u(0.26), look.leaf)
+      line(g, look.near, w, () => {
+        g.moveTo(u(0.5), u(0.36))
+        g.lineTo(u(0.5), u(0.9))
+      })
+      return
+    case "drums":
+      at(0.34, 0.56, () => drawDrum(g, look, 0, u(0.3)))
+      at(0.72, 0.52, () => drawDrum(g, look, 1, u(0.25)))
+      return
+    case "flowers":
+      at(0.35, 0.6, () => drawFlower(g, look, 0, 0, u(0.3)))
+      at(0.7, 0.36, () => drawFlower(g, look, 0, 2, u(0.26)))
+      return
+    case "rake":
+      line(g, "#b98148", w, () => {
+        g.moveTo(u(0.84), u(0.1))
+        g.lineTo(u(0.4), u(0.62))
+      })
+      line(g, ink, w * 0.9, () => {
+        g.moveTo(u(0.2), u(0.46))
+        g.lineTo(u(0.58), u(0.78))
+        for (const i of [0, 1, 2, 3]) {
+          g.moveTo(u(0.2 + i * 0.127), u(0.46 + i * 0.107))
+          g.lineTo(u(0.09 + i * 0.127), u(0.6 + i * 0.107))
+        }
+      })
+      return
+    case "back":
+      line(g, ink, w * 1.1, () => g.arc(u(0.52), u(0.54), u(0.28), Math.PI * 1.1, Math.PI * 2.7))
+      arrow(0.23, 0.5, -0.02, 0.17)
+      at(0.52, 0.54, () => drawFlower(g, look, 0, 2, u(0.15)))
+      return
+    case "hand":
+      // One finger, from below.
+      block(g, u(0.4), u(0.04), u(0.2), u(0.6), u(0.1), "#fffaf0")
+      block(g, u(0.28), u(0.42), u(0.52), u(0.5), u(0.18), "#fffaf0")
+      block(g, u(0.16), u(0.48), u(0.3), u(0.17), u(0.08), "#fffaf0")
+      for (const x of [0.6, 0.7]) line(g, "#d9c8b4", w * 0.4, () => {
+        g.moveTo(u(x), u(0.46))
+        g.lineTo(u(x), u(0.62))
+      })
+      return
+    case "can0":
+    case "can1":
+    case "can2": {
+      block(g, u(0.36), u(0.3), u(0.4), u(0.42), u(0.08), "#5fa8d3")
+      line(g, "#5fa8d3", w, () => {
+        g.moveTo(u(0.4), u(0.6))
+        g.lineTo(u(0.14), u(0.34))
+        g.moveTo(u(0.76), u(0.38))
+        g.quadraticCurveTo(u(1), u(0.46), u(0.76), u(0.64))
+      })
+      // One drop, two, three.
+      for (let i = 0; i <= Number(name[3]); i++) egg(g, u(0.12 + i * 0.13), u(0.6 + (i % 2) * 0.14), u(0.045), u(0.075), ink)
+      return
+    }
+    case "ground0":
+    case "ground1":
+      for (const [i, n] of (name === "ground0" ? [0, 2, 3] : [0, 1, 3]).entries()) block(g, u(0.1 + n * 0.21), u(i === 0 ? 0.24 : 0.42), u(0.17), u(i === 0 ? 0.52 : 0.34), u(0.05), i === 0 ? look.petals[0] : look.petals[2])
+      return
+    case "ground2":
+      line(g, ink, w, () => {
+        g.moveTo(u(0.1), u(0.5))
+        g.bezierCurveTo(u(0.32), u(0.3), u(0.62), u(0.7), u(0.9), u(0.5))
+      })
+      return
+  }
+}
+/** Every wind draws what it does to three notes going up. */
+function windMark(g: G, id: string, s: number, ink: string): void {
+  const u = (n: number) => n * s
+  const run = (pts: readonly (readonly [number, number])[], color: string, r = 0.07) => {
+    line(g, color, s * 0.05, () => {
+      for (const [i, [x, y]] of pts.entries()) {
+        if (i) g.lineTo(u(x), u(y))
+        else g.moveTo(u(x), u(y))
+      }
+    })
+    for (const [x, y] of pts) dot(g, u(x), u(y), u(r), color)
+  }
+  const up = [[0.16, 0.7], [0.34, 0.5], [0.52, 0.3]] as const
+  const faint = "rgba(130, 120, 130, 0.65)"
+  switch (id) {
+    case "canon":
+      run(up, faint)
+      run(up.map(([x, y]) => [x + 0.32, y + 0.12] as const), ink)
+      return
+    case "mirror":
+      run([[0.14, 0.44], [0.5, 0.3], [0.86, 0.12]], faint)
+      run([[0.14, 0.56], [0.5, 0.7], [0.86, 0.88]], ink)
+      return
+    case "slow":
+      run([[0.12, 0.44], [0.24, 0.3], [0.36, 0.16]], faint, 0.055)
+      run([[0.12, 0.86], [0.5, 0.68], [0.88, 0.5]], ink, 0.1)
+      return
+    case "back":
+      run([[0.1, 0.72], [0.24, 0.5], [0.38, 0.28]], faint)
+      run([[0.62, 0.28], [0.76, 0.5], [0.9, 0.72]], ink)
+      return
+    case "climb":
+      run([[0.1, 0.86], [0.24, 0.72], [0.38, 0.58]], faint)
+      run([[0.56, 0.44], [0.72, 0.3], [0.88, 0.16]], ink)
+      return
+    case "quick":
+      for (const x of [0.14, 0.56]) run([[x, 0.72], [x + 0.13, 0.5], [x + 0.26, 0.28]], ink, 0.055)
+      return
+    case "ripple":
+      for (const r of [0.12, 0.25, 0.38]) line(g, ink, s * 0.06, () => g.arc(u(0.3), u(0.72), u(r), -Math.PI * 0.55, 0.12))
+      dot(g, u(0.3), u(0.72), u(0.07), ink)
+      return
+    default:
+      // No wind: a leaf that hangs still.
+      line(g, ink, s * 0.07, () => {
+        g.moveTo(u(0.5), u(0.12))
+        g.lineTo(u(0.5), u(0.34))
+      })
+      egg(g, u(0.5), u(0.58), u(0.17), u(0.27), faint)
+  }
+}
+function danceMark(g: G, d: Dance, s: number, ink: string): void {
+  const u = (n: number) => n * s
+  const w = s * 0.1
+  const tip = (x: number, y: number, a: number) => shape(g, ink, () => {
+    for (const [k, r] of [[0, 0.17], [2.4, 0.15], [-2.4, 0.15]] as const) g.lineTo(u(x) + Math.cos(a + k) * u(r), u(y) + Math.sin(a + k) * u(r))
+  })
+  switch (d) {
+    case "sway":
+      line(g, ink, w, () => g.arc(u(0.5), u(0.2), u(0.5), Math.PI * 0.25, Math.PI * 0.75))
+      tip(0.13, 0.56, Math.PI * 1.25)
+      tip(0.87, 0.56, -Math.PI * 0.25)
+      return
+    case "hop":
+      line(g, ink, w, () => {
+        g.moveTo(u(0.14), u(0.82))
+        g.quadraticCurveTo(u(0.32), u(-0.05), u(0.5), u(0.78))
+        g.quadraticCurveTo(u(0.66), u(0.1), u(0.84), u(0.7))
+      })
+      return
+    case "spin":
+      line(g, ink, w, () => {
+        for (let i = 0; i <= 40; i++) {
+          const [a, r] = [i * 0.3, 0.05 + i * 0.0088]
+          const [x, y] = [u(0.5 + Math.cos(a) * r), u(0.5 + Math.sin(a) * r)]
+          if (i) g.lineTo(x, y)
+          else g.moveTo(x, y)
+        }
+      })
+      return
+    case "stomp":
+      for (const [x, y] of [[0.28, 0.62], [0.68, 0.36]] as const) {
+        egg(g, u(x), u(y), u(0.13), u(0.2), ink)
+        for (const i of [-1, 0, 1]) dot(g, u(x + i * 0.1), u(y - 0.27 + Math.abs(i) * 0.04), u(0.05), ink)
+      }
+      return
+    case "tumble":
+      line(g, ink, w, () => g.arc(u(0.5), u(0.5), u(0.32), -Math.PI * 0.4, Math.PI * 1.2))
+      tip(0.24, 0.29, -Math.PI * 0.2)
+      return
+    case "bow":
+      line(g, ink, w, () => {
+        g.moveTo(u(0.3), u(0.88))
+        g.lineTo(u(0.32), u(0.46))
+        g.quadraticCurveTo(u(0.36), u(0.24), u(0.66), u(0.4))
+      })
+      dot(g, u(0.78), u(0.5), u(0.12), ink)
+      return
+    case "shimmy":
+      for (const y of [0.26, 0.5, 0.74]) line(g, ink, w * 0.9, () => {
+        g.moveTo(u(0.12), u(y))
+        for (let i = 1; i <= 6; i++) g.lineTo(u(0.12 + i * 0.127), u(y + (i % 2 ? -0.08 : 0.08)))
+      })
+  }
+}
+
+/** A clay pot, standing on `y`. */
+export function drawPotShape(g: G, x: number, y: number, w: number, color: string, dark: string): void {
+  shape(g, color, () => {
+    g.moveTo(x - w * 0.42, y - w * 0.62)
+    g.lineTo(x + w * 0.42, y - w * 0.62)
+    g.lineTo(x + w * 0.3, y)
+    g.lineTo(x - w * 0.3, y)
+  })
+  block(g, x - w * 0.5, y - w * 0.78, w, w * 0.22, w * 0.06, dark)
+}
+/** The place a bed is in: a sky, two hills, and one thing found nowhere else. */
+export function drawPlace(g: G, look: Look, bed: number, w: number, h: number, t: number): void {
+  const sky = g.createLinearGradient(0, 0, 0, h)
+  sky.addColorStop(0, look.sky[0])
+  sky.addColorStop(1, look.sky[1])
+  g.fillStyle = sky
+  g.fillRect(0, 0, w, h)
+  const m = Math.min(w, h)
+  const drift = (n: number) => Math.sin(t * 0.25 + n) * m * 0.012
+  if (bed === 0) {
+    dot(g, w * 0.82, h * 0.16 + drift(0), m * 0.09, look.light)
+    for (const [x, y, r] of [[0.2, 0.2, 0.07], [0.3, 0.17, 0.09], [0.41, 0.21, 0.06]] as const) dot(g, w * x + drift(1) * 2, h * y, m * r, "rgba(255, 255, 255, 0.42)")
+  } else if (bed === 1) {
+    // Rings of mist, as a struck gong would leave.
+    for (const r of [0.12, 0.2, 0.29]) line(g, "rgba(255, 233, 190, 0.35)", m * 0.018, () => g.arc(w * 0.76, h * 0.24, m * r + drift(r * 9), 0, TAU))
+    dot(g, w * 0.76, h * 0.24, m * 0.06, look.light)
+  } else if (bed === 2) {
+    line(g, "rgba(230, 250, 255, 0.4)", Math.max(1.5, m * 0.005), () => {
+      for (let i = 0; i < 34; i++) {
+        const x = ((i * 0.618) % 1) * w * 1.1
+        const y = (((i * 0.377) % 1) * h + t * h * 0.22) % h
+        g.moveTo(x, y)
+        g.lineTo(x - m * 0.012, y + m * 0.05)
+      }
+    })
+  } else if (bed === 3) {
+    for (const [x, y, n] of [[0.12, 0.16, 0], [0.36, 0.1, 2], [0.66, 0.15, 4], [0.9, 0.09, 1]] as const) {
+      line(g, "rgba(60, 20, 40, 0.35)", Math.max(1, m * 0.004), () => {
+        g.moveTo(w * x, 0)
+        g.lineTo(w * x + drift(n), h * y)
+      })
+      egg(g, w * x + drift(n), h * y + m * 0.04, m * 0.036, m * 0.048, look.petals[n])
+      egg(g, w * x + drift(n), h * y + m * 0.04, m * 0.016, m * 0.04, look.light)
+    }
+  } else {
+    for (let i = 0; i < 9; i++) {
+      const [x, len] = [w * (i / 8), h * (0.07 + ((i * 0.37) % 1) * 0.12)]
+      shape(g, look.near, () => {
+        g.moveTo(x - m * 0.05, 0)
+        g.lineTo(x, len)
+        g.lineTo(x + m * 0.05, 0)
+      })
+    }
+    for (let i = 0; i < 12; i++) dot(g, ((i * 0.618) % 1) * w, h * (0.15 + ((i * 0.29) % 1) * 0.5) + drift(i), m * 0.007, look.light)
+  }
+  for (const [color, y, k] of [[look.hill, 0.6, 1], [look.near, 0.76, -1]] as const) shape(g, color, () => {
+    g.moveTo(0, h * (y + 0.05 * k))
+    g.bezierCurveTo(w * 0.3, h * (y - 0.09), w * 0.6, h * (y + 0.09), w, h * (y - 0.05 * k))
+    g.lineTo(w, h)
+    g.lineTo(0, h)
+  })
+}

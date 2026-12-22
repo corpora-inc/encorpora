@@ -1,0 +1,123 @@
+// The rules with no sound and no screen: a stroke, a rake, the winds, the dances, what comes up.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { ALL } from "../../../../parts/music/scores/beatbloom.ts"
+import { BEDS, COLS, DRUMS, firstPot, flowers, newPot, put, rake, ROWS, Stroke, type Tune } from "./bed.ts"
+import { DANCES, danceOf, example, wishOf } from "./dance.ts"
+import { AT, keyOf, nearness, nextOf, ORDER, shed, things, upTo } from "./grow.ts"
+import { gust, WINDS, windOf } from "./winds.ts"
+
+const TUNE: Tune = [1, 0, 4, 2, 0, 16, 0, 8]
+const text = (list: readonly { readonly at: number; readonly row: number }[]) => list.map((p) => `${p.at}:${p.row}`).join(" ")
+
+test("a bed is as long as its score's round, with its beats where the score has them", () => {
+  assert.equal(ALL.length, BEDS.length)
+  for (const [i, bed] of BEDS.entries()) {
+    const { groups, steps } = (ALL[i] as (typeof ALL)[number]).meter
+    assert.equal(bed.cols, steps, bed.id)
+    assert.deepEqual(bed.beats, groups.map((_, k) => groups.slice(0, k).reduce((a, n) => a + n, 0)), bed.id)
+    assert.ok(bed.cols <= COLS)
+  }
+})
+
+test("a finger held or dragged back changes a square once, and a stroke does one thing all along", () => {
+  const tune = [...newPot(1).tune]
+  put(tune, 2, 1, true)
+  const s = new Stroke()
+  const go = (col: number, row: number) => {
+    const what = s.at(tune, "tune", col, row)
+    if (what) put(tune, col, row, what === "plant")
+    return what
+  }
+  assert.equal(go(0, 1), "plant")
+  for (let i = 0; i < 50; i++) assert.equal(go(0, 1), null)
+  assert.equal(go(1, 1), "plant")
+  assert.equal(go(2, 1), null, "a flower already there is left alone")
+  assert.equal(go(0, 1), null, "nor is one pulled on the way back")
+  assert.equal(flowers(tune, COLS), 3)
+  assert.equal(new Stroke().at(tune, "tune", 0, 1), "pull")
+})
+
+test("the rake keeps what it cleared, and brings it back", () => {
+  const pot = firstPot(1)
+  const was = JSON.stringify([pot.tune, pot.drums])
+  assert.ok(rake(pot))
+  assert.equal(flowers(pot.tune, COLS), 0)
+  assert.ok(rake(pot))
+  assert.equal(JSON.stringify([pot.tune, pot.drums]), was)
+  assert.equal(rake(newPot(2)), false)
+})
+
+test("each wind is what it says", () => {
+  const blow = (id: string, cols = 8) => text(windOf(id).blow(TUNE, cols))
+  assert.equal(blow("still"), "")
+  assert.equal(blow("canon"), "1:4 3:3 4:0 6:2 7:1")
+  assert.equal(blow("mirror"), "0:4 2:2 3:3 5:0 7:1")
+  assert.equal(blow("back"), "0:3 2:4 4:1 5:2 7:0")
+  assert.equal(blow("climb"), "0:2 2:4 3:3 5:6 7:5")
+  assert.equal(blow("slow"), "0:0 4:2 6:1 10:4 14:3")
+  assert.equal(blow("quick"), "0:0 1:2 1.5:1 2.5:4 3.5:3 4:0 5:2 5.5:1 6.5:4 7.5:3")
+  assert.equal(blow("ripple").split(" ").length, 10)
+  // A shorter bed hears only its own columns.
+  assert.equal(blow("back", 6), "0:4 2:1 3:2 5:0")
+})
+
+test("turned over twice, or blown back twice, a tune is itself again; and a wind leaves the bed alone", () => {
+  const again = (id: string, cols: number) => {
+    const out = new Array<number>(COLS).fill(0)
+    for (const p of windOf(id).blow(TUNE, cols)) put(out, p.at, p.row, true)
+    return text(windOf(id).blow(out, cols))
+  }
+  const plain = (cols: number) => text(windOf("ripple").blow(TUNE, cols).filter((p) => Number.isInteger(p.at)))
+  for (const cols of [8, 7, 6]) for (const id of ["mirror", "back"]) assert.equal(again(id, cols), plain(cols), `${id} ${cols}`)
+  assert.equal(again("canon", 8), plain(8))
+  const copy = [...TUNE]
+  for (const w of WINDS) w.blow(TUNE, 8)
+  assert.deepEqual(TUNE, copy)
+})
+
+test("every note of a wind falls in one round and only one; an answer waits for its turn", () => {
+  for (const w of WINDS)
+    for (const { cols } of BEDS) {
+      const whole = w.blow(TUNE, cols).length
+      const rounds = Array.from({ length: 4 }, (_, i) => gust(w, TUNE, cols, i))
+      for (const p of rounds.flat()) assert.ok(p.at >= 0 && p.at < cols && p.row >= 0 && p.row < ROWS + 2, w.id)
+      const heard = rounds.flat().length
+      assert.equal(heard, whole * (w.manner === "answer" ? 2 : 4 / w.rounds), w.id)
+      if (w.manner === "answer") assert.equal(rounds[0]?.length, 0)
+    }
+})
+
+test("the picture in the dancer's thought brings the dance, in every bed", () => {
+  for (const { cols, id } of BEDS)
+    for (const d of DANCES) {
+      const as = example(d, cols)
+      assert.equal(danceOf(as.tune, as.drums, cols), d, `${d} in ${id}`)
+      assert.ok(flowers(as.tune, cols) + flowers(as.drums, cols) >= (d === "sway" ? 2 : 3))
+    }
+  assert.equal(danceOf(newPot(1).tune, newPot(1).drums, 8), null)
+  assert.equal(wishOf(0), "sway")
+  assert.equal(wishOf(2 ** DANCES.length - 1), null)
+})
+
+test("everything comes up once, in an order where nothing needs what is not there yet", () => {
+  assert.equal(new Set(ORDER.map(keyOf)).size, ORDER.length)
+  assert.ok(AT.every((at, i) => i === 0 || at > (AT[i - 1] as number)))
+  const beds = new Set([0])
+  for (const t of ORDER) {
+    if (t.kind === "bed") beds.add(t.bed)
+    else if (t.kind !== "wind") assert.ok(beds.has(t.bed), keyOf(t))
+  }
+  const all = shed(ORDER)
+  assert.deepEqual(all.beds, [0, 1, 2, 3, 4])
+  assert.deepEqual(all.winds, WINDS.map((w) => w.id))
+  for (const b of all.beds) assert.deepEqual([all.seeds(b), all.grounds(b)], [[0, 1, 2], [0, 1, 2]])
+  assert.equal(things(0, 0).length, 0)
+  assert.equal(upTo(1e9, 9), ORDER.length)
+  for (let n = 0; n < 2000; n += 7) assert.ok(nearness(n) >= 0 && nearness(n) <= 1)
+  assert.equal(nextOf([0, 1, 2], 2), 0)
+  assert.equal(nextOf([0, 1, 2], 0, (n) => n === 2), 2, "what is new comes first")
+  assert.equal(DRUMS, 3)
+})
