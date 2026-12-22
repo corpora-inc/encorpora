@@ -63,7 +63,7 @@ export class Thought {
     this.blur = bot.blur + ease * Math.min(8, bot.blur * 0.2)
     this.slip = Math.min(0.62, bot.slip + ease * bot.yields)
     // Losing every frog is a strange thing to be good at: the gentlest one gives more away there, and nobody eases by gifts alone.
-    this.gift = Math.min(0.7, bot.gift + (bot.gift > 0.1 && rules.goal === "lose" ? 0.3 : 0) + ease * (bot.gift > 0 ? 0.05 : bot.yields * 0.35))
+    this.gift = Math.min(0.7, bot.gift + (bot.gift > 0.1 && rules.goal === "lose" ? 0.12 : 0) + ease * (bot.gift > 0 ? 0.05 : bot.yields * 0.35))
     const nodes = Math.max(120, Math.round(bot.nodes / (1 + ease * 0.25)))
     // A blurry bot weighs every move; a sharp one only those near the best.
     const margin = this.blur >= 20 ? EVERY : Math.round(this.blur * 3)

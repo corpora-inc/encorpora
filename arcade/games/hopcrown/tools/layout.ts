@@ -275,8 +275,8 @@ async function main(): Promise<void> {
 
     await click(".tile.rivals")
     await sweep("rivals")
-    await click(".tab >> nth=5")
-    await sweep("rivals, boulder")
+    await click(".tab >> nth=8")
+    await sweep("rivals, last pond")
     await click(".tool.gear")
     await game().waitForSelector(".sheet:not([hidden])")
     await sweep("switches")
@@ -347,6 +347,11 @@ async function main(): Promise<void> {
     await call("set", "rrrrrRrr................m.......", "classic", "moonfin")
     await playOut("lose")
     await sweep("lost")
+    // No pad left to hop to, with frogs still on the pond.
+    await call("set", "r..m....r.R.r.rm..", "little", "mossback")
+    await card()
+    await page.waitForTimeout(300)
+    await sweep("stuck")
 
     await call("run", 3, 5)
     await page.waitForTimeout(400)
