@@ -376,11 +376,16 @@ export class Conductor {
     for (const part of cue.parts) {
       const p = phrase(part.phrase)
       end = Math.max(end, start + p.length * this.step)
+      let before: number | undefined
       for (const n of p.notes) {
         const time = start + n.at * this.step
         const f = own ?? this.at(time)
         const touch = Math.min(1, 0.62 + (0.2 * n.at) / p.length + n.weight * 0.15 + this.rng.next() * 0.06)
-        for (const x of n.pitches) out.push({ kind: "cue", time, seconds: n.len * this.step, voice: part.voice, layer: `cue:${name}`, freq: hertz(f, centsOf(f, x) + (part.octave ?? 0) * f.scale.period), gain: db(part.level) * touch, touch, pan: 0 })
+        for (const [k, x] of n.pitches.entries()) {
+          const freq = hertz(f, centsOf(f, x) + (part.octave ?? 0) * f.scale.period)
+          out.push({ kind: "cue", time, seconds: n.len * this.step, voice: part.voice, layer: `cue:${name}`, freq, ...(n.slide && k === 0 && before !== undefined ? { from: before } : {}), gain: db(part.level) * touch, touch, pan: 0 })
+          if (k === 0) before = freq
+        }
       }
     }
     if (cue.duck) out.push({ kind: "duck", time: start, to: db(-Math.abs(cue.duck.by)), seconds: cue.duck.seconds })
@@ -403,6 +408,7 @@ export class Conductor {
     // No two alike: each a little to one side of the one before.
     this.turn = (this.turn + 0.382) % 1
     const wobble = (this.turn - 0.5) * 0.12
+    let before: number | undefined
     for (const n of p.notes) {
       // The first is now; the rest wait for their places on the grid.
       const time = n.at === 0 ? start : this.next(start + 0.02, 1) + (n.at - 1) * this.step
@@ -415,7 +421,11 @@ export class Conductor {
         continue
       }
       const rungs = ladder(f, s.on)
-      for (const x of n.pitches) out.push({ ...base, freq: hertz(f, rung(rungs, Math.round(degree) + x.n, f.scale.period) + ((s.octave ?? 0) + x.up) * f.scale.period) })
+      for (const [k, x] of n.pitches.entries()) {
+        const freq = hertz(f, rung(rungs, Math.round(degree) + x.n, f.scale.period) + ((s.octave ?? 0) + x.up) * f.scale.period)
+        out.push({ ...base, freq, ...(n.slide && k === 0 && before !== undefined ? { from: before } : {}) })
+        if (k === 0) before = freq
+      }
     }
     if (s.body) out.push({ kind: "sound", time: start, seconds: 0.2, voice: s.body.voice, layer: `sound:${name}`, freq: null, gain: db(s.body.level) * (0.4 + 0.6 * hard), touch: 0.3 + 0.7 * hard, pan })
     if (s.duck) out.push({ kind: "duck", time: start, to: db(-Math.abs(s.duck)), seconds: 0.25 })

@@ -130,6 +130,23 @@ test("what the hand does is in the harmony sounding then, and at once", () => {
     }
 })
 
+test("a cue and a sound of the hand slide where the score says so, from the note before", () => {
+  const base = tidepool as unknown as ScoreSpec
+  const s: ScoreSpec = {
+    ...base,
+    cues: { up: { on: "now", chord: "0o", parts: [{ voice: "harp", phrase: "c0:1 c1~:4", level: -10 }] } },
+    sounds: { bend: { phrase: "0:1 2~:4", voice: "harp", on: "chord", level: -10 } },
+  }
+  const c = new Conductor(s, 1)
+  c.start(0, "play")
+  c.advance(4)
+  for (const made of [notes(c.cue("up", 2)), notes(c.sound("bend", 2))]) {
+    assert.equal(made.length, 2)
+    assert.equal(made[0]?.from, undefined)
+    assert.equal(made[1]?.from, made[0]?.freq)
+  }
+})
+
 test("the music is in tune with itself: every note is a step of the scale or a tone of the chord", () => {
   for (const s of SCORES)
     for (const state of looping(s)) {
