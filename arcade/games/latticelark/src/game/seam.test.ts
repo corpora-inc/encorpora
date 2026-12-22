@@ -366,6 +366,20 @@ test("a child who was leaning on the bird yesterday finds a gentle start today, 
   assert.equal(seam.save.met.n, 4)
 })
 
+test("a puzzle the bird worked out brings a seed; one the child did, all of them; and either is worth keeping half done", async () => {
+  const { seam } = await ready()
+  const alone = playOf(large)
+  const led = playOf(large)
+  assert.equal(led.begun, false)
+  for (let h = led.hint(); h && !led.won; h = led.hint()) led.follow(h)
+  assert.ok(led.won && led.begun)
+  assert.equal(led.own, 0)
+  for (const [c, v] of alone.solution.entries()) if (!alone.val[c]) alone.put(c, v)
+  assert.equal(alone.own, 1)
+  assert.equal(seam.win("9", large, "", led, 1).seeds, 1)
+  assert.equal(seam.win("9", large, "", alone, 50).seeds, 10)
+})
+
 test("the end card counts every square of the visit, not only the last puzzle's", async () => {
   const { seam } = await ready()
   for (const squares of [9, 12]) {

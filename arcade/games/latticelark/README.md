@@ -135,7 +135,8 @@ puzzle, and in brackets the same with the gentlest start.
 ## What is new, and when
 
 Seeds come with every win: more for a larger and a deeper puzzle, one more for
-a pattern, one more when the bird put nothing in, two more for one of today's.
+a pattern, one more when the bird put nothing in, two more for one of today's. They follow
+the share of the squares the child filled, and never fall under one.
 Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
 bloom, 12 for a grand plant, 30 for a golden one.
 

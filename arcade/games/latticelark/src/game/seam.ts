@@ -231,7 +231,7 @@ export class Seam {
     const solo = play.helped === 0
     leaned(this.save, play.helped, play.open)
     called(this.save, today())
-    const won = recordWin(this.save, kind, solo, date)
+    const won = recordWin(this.save, kind, solo, date, play.helped > 0 ? play.own : 1)
     const open = this.save.open[slot]
     delete this.save.open[slot]
     if (open?.late) this.finished(open)

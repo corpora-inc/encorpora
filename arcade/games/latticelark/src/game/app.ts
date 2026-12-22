@@ -454,8 +454,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
   const begun = (o: Open): boolean => {
     const p = deal(o.kind, o.turn, o.salt)
     const play = new Play(p.shape, p.givens, p.solution)
-    const empty = play.filled
-    return play.restore(o.game) && (play.filled > empty || (!seam.save.prefs.auto && play.note.some((n) => n !== 0)))
+    return play.restore(o.game) && (play.begun || (!seam.save.prefs.auto && play.note.some((n) => n !== 0)))
   }
   /** A puzzle of this kind: the one that waits, half done, or (`another`) always a new one. Nothing begun is lost. */
   const fresh = (kind: Kind, another = false) => {

@@ -81,6 +81,14 @@ export class Play {
   need(digit: number): number {
     return Math.max(0, this.shape.n - this.val.reduce((n, v) => n + (v === digit ? 1 : 0), 0))
   }
+  /** Whether anything stands on the board that the bird did not plant before the start: worth keeping. */
+  get begun(): boolean {
+    return this.open - this.left > this.planted
+  }
+  /** 0 to 1: how much of what there was to do the child did, and not the bird. */
+  get own(): number {
+    return Math.min(1, this.filled / Math.max(1, this.open - this.planted))
+  }
   /** Every one of a number is in, and in its own square: only then is it ticked and praised. */
   isHome(digit: number): boolean {
     return this.val.every((v, c) => (v === digit) === (this.solution[c] === digit))

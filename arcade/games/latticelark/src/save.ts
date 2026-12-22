@@ -214,13 +214,14 @@ export const plantedFor = (save: SaveData, open: number): number => (save.lean <
 
 export type Won = { readonly seeds: number; readonly wins: number; readonly firstToday: boolean }
 
-export function recordWin(save: SaveData, kind: Kind, solo: boolean, date: string): Won {
+/** `own`: the share of the squares the child filled. Seeds follow it, and never fall under one. */
+export function recordWin(save: SaveData, kind: Kind, solo: boolean, date: string, own = 1): Won {
   const key = kindKey(kind)
   save.wins[key] = winsOf(save, key) + 1
   if (solo) save.solo += 1
   // Today's own seeds come once: played again, it is a puzzle like any other.
   const again = date !== "" && save.daily.date === date && (save.daily.done & (1 << SIZES.indexOf(kind.size))) !== 0
-  const seeds = seedsFor(kind, solo, date !== "" && !again)
+  const seeds = Math.max(1, Math.round(seedsFor(kind, solo, date !== "" && !again) * own))
   save.seeds += seeds
   let firstToday = false
   if (date) {
