@@ -8,12 +8,12 @@ the engine).
 A game writes one file of data and says what is happening:
 
 ```ts
-// src/music.ts
+// arcade/parts/music/scores/<id>.ts
 export const SCORE = defineScore({ ... })
 
 // the game
 import { Music } from "../../../parts/music/index.ts"
-import { SCORE } from "./music.ts"
+import { SCORE } from "../../../parts/music/scores/<id>.ts"
 
 const music = Music.of(arcade, SCORE, { seed })
 music.start("title")                       // instruments are made while the title is read; it sounds at the first touch
@@ -126,7 +126,7 @@ there.
 ## Moving a game onto it
 
 1. Read `COMPOSING.md`; choose a system `SCORES.md` does not have; write
-   `src/music.ts`.
+   `arcade/parts/music/scores/<id>.ts`.
 2. `const music = Music.of(arcade, SCORE)`, and `music.start("title")` when the
    first frame is drawn. No tick: it keeps its own time.
 3. `music.to(...)` where the game changes screen or a round begins and ends;

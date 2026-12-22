@@ -3,8 +3,8 @@
 For whoever builds a game, person or agent. You can write a score that is a
 work of its own without hearing it, if you make the choices below on purpose
 and read what the machine tells you. A score is one file of data,
-`arcade/games/<id>/src/music.ts`, that exports `SCORE`. The three in
-[`scores/`](scores) are finished; read the one nearest your game first.
+`arcade/parts/music/scores/<id>.ts`, that exports `SCORE`. Every game has one
+there; read the one nearest your game first.
 
 ## 1. Say what the music is, in one sentence
 
