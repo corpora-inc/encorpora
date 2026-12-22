@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { Game, NAP, type Setup } from "./game.ts"
+import { Game, NAP, readGame, type Setup } from "./game.ts"
 import { HILLS, MOON_HILLS } from "./hills.ts"
 import { choose, features, SETS, shadowKinds, sizeOf } from "./pictures.ts"
 import { Rng } from "../../../../parts/rng/index.ts"
@@ -211,4 +211,31 @@ test("a hill in progress goes into the save and comes back the same; a damaged o
   for (const bad of [null, 5, {}, { ...data, at: [1, 2] }, { ...data, at: data.at.map(() => 0) }, { ...data, done: data.done.map((_: number, i: number) => (i === 0 ? 1 : 0)) }, { ...data, done: data.done.map(() => 1) }]) {
     assert.equal(new Game(s).restore(bad), false)
   }
+})
+
+test("coming back another day, doors seen then are not held against the child", () => {
+  const g = new Game(setup())
+  const b = stranger(g, 0)
+  g.openDoor(0)
+  g.openDoor(b)
+  const back = new Game(setup())
+  assert.ok(back.restore(JSON.parse(JSON.stringify(g.toData()))))
+  back.forget()
+  const other = back.closed().find((c) => back.mateOf[c] !== 0 && back.mateOf[c] !== back.mateOf[b]) as number
+  back.openDoor(1)
+  assert.equal(back.openDoor(other)?.slip, false, "its mate was seen, but on another day")
+  back.openDoor(0)
+  assert.equal(back.openDoor(other)?.slip, true, "what is seen now counts as ever")
+})
+
+test("a kept game that is not whole is not read", () => {
+  const whole = new Game(setup()).toData()
+  assert.deepEqual(readGame(JSON.parse(JSON.stringify(whole))), whole)
+  for (const field of ["at", "done", "seen"] as const) {
+    const { [field]: _, ...rest } = whole
+    assert.equal(readGame(rest), null, `without ${field}`)
+    assert.equal(readGame({ ...whole, [field]: [1, "x"] }), null)
+  }
+  for (const bad of [null, 3, "x", []]) assert.equal(readGame(bad), null)
+  assert.equal(readGame({ ...whole, shown: [0, 0] })?.shown, undefined, "an order that is no order is dropped, the game kept")
 })

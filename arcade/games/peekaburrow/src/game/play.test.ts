@@ -5,24 +5,28 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Game, type Setup } from "../core/game.ts"
-import { PlayView } from "./play.ts"
+import { PlayView, type Stage } from "./play.ts"
 import type { Sound } from "./sound.ts"
 
 const quiet = new Proxy({}, { get: () => () => {} }) as Sound
 const setupOf = (more: Partial<Setup> = {}): Setup => ({ cells: 12, group: 2, set: "folk", near: 0, twists: {}, hello: 0, seed: 5, lanterns: null, versus: false, ...more })
 
-function hill(more: Partial<Setup> = {}) {
+function hill(more: Partial<Setup> = {}, stage: Partial<Stage> = {}, settle = 1) {
   const canvas = { clientWidth: 390, clientHeight: 844, width: 0, height: 0 } as unknown as HTMLCanvasElement
   const view = new PlayView(canvas, {} as never, quiet, { onTurned() {}, onStir() {}, onDim() {} }, () => ({ doors: "painted", hill: "green", welcome: "petals" }))
   const game = new Game(setupOf(more))
   view.interactive = true
-  view.setGame(game, { look: "meadow", host: 0 })
+  view.setGame(game, { look: "meadow", host: 0, ...stage })
   const run = (seconds: number) => {
     for (let t = 0; t < seconds; t += 1 / 60) view.update(1 / 60)
   }
-  run(1)
+  run(settle)
   const other = (card: number) => game.closed().find((c) => game.mateOf[c] !== game.mateOf[card]) as number
-  return { view, game, run, other }
+  const tap = (card: number) => {
+    const at = view.doorAt(card)
+    return view.touch(at.x, at.y)
+  }
+  return { view, game, run, other, tap }
 }
 
 test("a miss stays long enough for a six-year-old to look, and a tap still closes it at once", () => {
@@ -95,4 +99,83 @@ test("while doors wait to trade places, Enter opens the door that is drawn there
     }
   }
   assert.ok(tried > 20)
+})
+
+test("the second tap of a double tap on Play opens no door; a moment later a tap does", () => {
+  const { game, run, tap } = hill({ hello: 2.2 }, {}, 0.15)
+  assert.equal(tap(0), false)
+  assert.deepEqual(game.open, [])
+  run(0.6)
+  assert.equal(tap(0), true)
+})
+
+test("on the very first hill the good morning is seen to its end", () => {
+  const { view, game, run, tap } = hill({ hello: 2.2 }, { teach: true }, 1.2)
+  tap(0)
+  view.key("Enter")
+  assert.deepEqual(game.open, [])
+  assert.ok(view.opened(5), "every door is still open")
+  run(2)
+  assert.equal(tap(0), true)
+})
+
+test("a double tap on the door that missed does not begin the next turn with it", () => {
+  const { view, game, run, other, tap } = hill()
+  tap(0)
+  run(0.5)
+  const wrong = other(0)
+  tap(wrong)
+  run(0.15)
+  tap(wrong)
+  view.focus = game.at[wrong] as number
+  view.key("Enter")
+  assert.deepEqual(game.open, [])
+  assert.ok(view.missShowing)
+  run(0.5)
+  tap(wrong)
+  assert.deepEqual(game.open, [wrong], "after that it is meant")
+})
+
+/** A hill where a trade is due and not yet shown. */
+function trading() {
+  for (let seed = 1; seed < 60; seed++) {
+    const h = hill({ seed, twists: { swap: { every: 1, size: 2 } } })
+    h.view.open(0)
+    h.run(0.3)
+    h.view.open(h.other(0))
+    h.run(0.2)
+    if (h.view.unshown) return h
+  }
+  throw new Error("no hill traded")
+}
+
+test("turning the phone while doors wait to trade places loses none of the walk", () => {
+  const { view, game, run } = trading()
+  const before = game.at.map((_, c) => view.cellOf(c))
+  view.resize(1, { top: 0, right: 0, bottom: 0, left: 0 })
+  assert.deepEqual(game.at.map((_, c) => view.cellOf(c)), before, "each stands where it stood")
+  run(2.3)
+  assert.ok(view.walking, "and then they walk")
+  view.resize(1, { top: 0, right: 0, bottom: 0, left: 0 })
+  assert.ok(view.walking, "turned in the middle of it, they walk on")
+  run(1.5)
+  assert.deepEqual(game.at.map((_, c) => view.cellOf(c)), game.at)
+})
+
+test("a hill left before doors were seen to trade comes back with them where they were, and then they walk", () => {
+  const { view, game } = trading()
+  const shown = view.unshown as number[]
+  const back = new Game(game.setup)
+  assert.ok(back.restore(game.toData()))
+  const again = hill({}, {}, 0)
+  again.view.setGame(back, { look: "meadow", host: 0, shown, again: 2 })
+  assert.deepEqual(back.at.map((_, c) => again.view.cellOf(c)), back.at.map((_, c) => shown.indexOf(c)))
+  assert.equal(again.tap(back.closed()[0] as number), false, "no door opens before that")
+  again.run(1)
+  assert.ok(again.view.walking)
+  again.run(1.3)
+  assert.deepEqual(back.at.map((_, c) => again.view.cellOf(c)), back.at)
+  assert.ok(back.closed().every((c) => again.view.opened(c)), "then every door opens, to look again")
+  again.run(3)
+  assert.ok(back.closed().every((c) => !again.view.opened(c)))
 })

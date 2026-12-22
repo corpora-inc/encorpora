@@ -6,7 +6,7 @@ import { dayBefore, dayKey } from "../../../parts/rng/index.ts"
 import { book, bookAdd, bookCount as inBook, bookHas as metInBook, choice, defineSave, field, flags, kept, keys, playedToday, readDay, readId, readInt, readInts, readObject, record, type SaveOf, streak, table, tallies, tally } from "../../../parts/save/index.ts"
 import { type Errand, firstErrands, nextErrand, type Open, readErrand } from "./core/errands.ts"
 import { FRIENDS, friendById, YARDS, type YardId } from "./core/friends.ts"
-import type { GameData } from "./core/game.ts"
+import { type GameData, readGame } from "./core/game.ts"
 import { HILLS, LANTERNS, NEAR_WORLDS, PER_WORLD } from "./core/hills.ts"
 import { emptyGarden, PLACES, THINGS } from "./core/garden.ts"
 import type { MindData } from "./core/mind.ts"
@@ -57,8 +57,8 @@ const games = kept<Resume>({
   read: (v) => {
     const r = readObject(v)
     const ref = readRef(r?.["ref"])
-    const game = readObject(r?.["game"])
-    return ref && game ? { ref, game: game as unknown as GameData, mind: readObject(r?.["mind"]) as unknown as MindData | null } : null
+    const game = readGame(r?.["game"])
+    return ref && game ? { ref, game, mind: readObject(r?.["mind"]) as unknown as MindData | null } : null
   },
 })
 export const keptGame = (s: SaveData, like: Ref): Resume | null => s.kept.find((k) => sameGame(k.ref, like)) ?? null

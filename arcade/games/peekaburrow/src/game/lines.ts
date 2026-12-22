@@ -3,10 +3,11 @@
 
 import { Fresh } from "../../../../parts/rng/index.ts"
 
-export type Moment = "hello" | "match" | "streak" | "late" | "near" | "slip" | "swap" | "gust" | "dark" | "yawn" | "last" | "tired" | "idle" | "rose" | "errand"
+export type Moment = "hello" | "back" | "match" | "streak" | "late" | "near" | "slip" | "swap" | "gust" | "dark" | "yawn" | "last" | "tired" | "idle" | "rose" | "errand"
 
 const NOD: Record<Moment, readonly string[]> = {
-  hello: ["Knock, knock…", "Mm? Visitors?", "Who is in today?", "I will just… rest here.", "Lovely hill, this.", "Mind the step.", "So many doors!", "Morning. Or is it?", "Do knock. They like it.", "I kept your spot warm.", "Shh. Listen at that one."],
+  hello: ["Knock, knock…", "Mm? Visitors?", "Who is in today?", "I will just… rest here.", "Lovely hill, this.", "Mind the step.", "So many doors!", "Morning. Or is it?", "Do knock. They like it.", "Shh. Listen at that one."],
+  back: ["I kept your spot warm.", "Look again. I forgot too.", "Good morning again!", "Where were we?", "Everyone waited for you.", "A fresh look for you.", "Back! They’re waving.", "Same doors. New day."],
   match: ["Home sweet home!", "In they go.", "Room for all.", "That’s them!", "Kettle’s on.", "Good neighbors.", "Knew each other at once.", "A happy door.", "Snug.", "Look at them.", "They brought cake.", "Boxes all moved.", "A fine pair.", "Welcome in!", "That makes a home.", "New curtains already."],
   streak: ["Another!", "And again!", "You hear them, don’t you?", "Whoosh!", "Look at you go.", "The whole street’s moving!", "I’m wide awake now.", "Don’t stop there!", "How do you do that?", "Bravo!", "The hill is humming."],
   late: ["They were waiting for you.", "There you are!", "Found at last.", "Worth the walk.", "Ah, that door.", "Together again.", "I’d nearly given up. Not you."],

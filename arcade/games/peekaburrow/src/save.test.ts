@@ -112,3 +112,9 @@ test("a full save stays far under the host's 32 KB", () => {
   assert.equal(s.kept.length, KEPT)
   assert.ok(JSON.stringify(s).length < 8000, String(JSON.stringify(s).length))
 })
+
+test("a walk kept without its doors is dropped, and never breaks the title", () => {
+  const ref = { mode: "walk", seed: 1, stage: 0, pairs: 3, lanterns: 5, was: 0 }
+  assert.deepEqual(readSave({ kept: [{ ref, game: {}, mind: null }] }).kept, [])
+  assert.deepEqual(readSave({ kept: [{ ref, game: { at: [1, 1, 1] }, mind: null }] }).kept, [])
+})

@@ -74,6 +74,22 @@ export type GameData = {
   dry: number
   helped: number
   rng: number
+  /** Times Nod was woken. */
+  woken?: number
+  /** Which card the child last saw at each cell, where a trade of places was not yet shown. */
+  shown?: number[]
+}
+
+/** A kept game, if it is whole: every door somewhere, each in play or home. Whether it fits its hill, `restore` says. */
+export function readGame(v: unknown): GameData | null {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) return null
+  const d = v as Record<string, unknown>
+  const at = d["at"]
+  const n = Array.isArray(at) ? at.length : 0
+  const whole = (x: unknown, max: number): x is number[] => Array.isArray(x) && x.length === n && x.every((i) => Number.isInteger(i) && i >= 0 && i <= max)
+  if (n === 0 || !whole(at, n - 1) || !whole(d["done"], 2) || !whole(d["seen"], 1)) return null
+  const { shown, ...game } = d
+  return { ...game, ...(whole(shown, n - 1) && new Set(shown).size === n ? { shown } : {}) } as GameData
 }
 
 /** Matches Nod sleeps through before he can be woken again. */
@@ -101,6 +117,8 @@ export class Game {
   relit = false
   /** Matches until Nod can be woken: 0 is awake enough. */
   naps = 0
+  /** Times Nod was woken on this hill. */
+  woken = 0
   /** Turns since the last match. */
   dry = 0
   /** How much the wind helps: up with each kind gust, down with each match. More, and it comes sooner, then holds the doors open. */
@@ -246,6 +264,7 @@ export class Game {
       if (!show.includes(c)) show.push(c)
     }
     this.naps = NAP
+    this.woken += 1
     return this.rng.shuffle(show)
   }
 
@@ -274,7 +293,13 @@ export class Game {
       dry: this.dry,
       helped: this.helped,
       rng: this.rng.state,
+      woken: this.woken,
     }
+  }
+
+  /** Another day, or another game since: what was seen then is not held against anyone now. */
+  forget(): void {
+    this.seen.fill(false)
   }
 
   /** Put a kept game back. False, and nothing changed, if it does not fit this hill. */
@@ -310,6 +335,7 @@ export class Game {
     this.dry = int(d["dry"])
     this.helped = Math.min(3, int(d["helped"]))
     this.held = []
+    this.woken = int(d["woken"])
     this.rng.state = int(d["rng"]) >>> 0
     this.open = []
     this.over = null

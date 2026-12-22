@@ -27,7 +27,7 @@ import { Mind } from "../core/mind.ts"
 import { CHILDREN } from "../core/players.ts"
 import { type Folk, FOLK, type Pic, SETS, setOf, sizeOf } from "../core/pictures.ts"
 import { aboutFolk, familyName, nextTier, TIER_NAMES, tierOf } from "../core/village.ts"
-import { bookCount, bookFound, bookHas, bookTotal, familiesIn, friendOpen, hillOpen, moonOpen, nextHill, opened, OPENS, keptGame, newestGame, type Ref, type Resume, today, totalDaisies } from "../save.ts"
+import { bookCount, bookFound, bookHas, bookTotal, familiesIn, friendOpen, hillOpen, moonOpen, nextHill, opened, OPENS, keptGame, newestGame, type Ref, type Resume, sameGame, today, totalDaisies } from "../save.ts"
 import { type Item, progressOf, type Shelf } from "../wardrobe.ts"
 import { Fx, type Welcome } from "./fx.ts"
 import { cellCenter, layoutFor, titleLayout } from "./layout.ts"
@@ -46,6 +46,10 @@ type Current = { ref: Ref; name: string; look: Look; host: number; hill: Hill | 
 const SHELVES: readonly (readonly [Shelf, string])[] = [["doors", "Doors"], ["hill", "Hills"], ["welcome", "Welcomes"]]
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_S = 1.4
+/** Come back to a hill on another day, and its doors open for so long, to look again. */
+const LOOK_AGAIN_S = 2.4
+/** A new screen takes no tap for so long. */
+const SETTLE_S = 0.25
 const SEEN_KNOCK = 1
 const SEEN_NOD = 2
 const WALK = { mode: "walk", seed: 0, stage: 0, pairs: 0, lanterns: LANTERNS, was: 0 } as const
@@ -61,6 +65,25 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     sounds: { press: () => sound.click(), step: () => sound.step() },
   })
   const { canvas, hud: hudEl, el: screenEl, sheet: sheetEl } = shell
+  /**
+   * A new screen comes up under a finger that may still be tapping the last
+   * one: for a moment its buttons take no tap, so a double tap presses one
+   * thing, not two. Keys are not held.
+   */
+  let settling = false
+  const show: typeof shell.show = (name, ...children) => {
+    settling = name !== shell.name
+    shell.show(name, ...children)
+    if (settling)
+      waits.after(SETTLE_S, () => {
+        settling = false
+      }, "settle")
+  }
+  screenEl.addEventListener("click", (event) => {
+    if (!settling || event.detail === 0) return
+    event.stopPropagation()
+    event.preventDefault()
+  }, true)
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("peekaburrow needs a 2D canvas")
 
@@ -70,6 +93,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   const scheme = (): Scheme => (arcade.settings.scheme === "dark" ? "dark" : "light")
 
   let current: Current | null = null
+  /** Every game played since the page opened, the last one at the end: what a child may still have in mind. */
+  let sitting: Ref[] = []
   let game: Game | null = null
   let mind: Mind | null = null
   let hillsWorld = 0
@@ -156,7 +181,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     game = null
     current = null
     mind = null
-    shell.name = "home"
     if (!keepHill) demo()
     const s = seam.save
     const r = newestGame(s)
@@ -167,7 +191,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const walkOpen = opened(s, "walk")
     const way = (id: IconName, name: string, on: () => void, sub: string | null = null, lock: number | null = null) =>
       tile(shell, { id, art: ic(id, 34), name, sub, locked: lock === null ? null : { art: ic("lock", 12), text: `Hill ${lock}`, said: `opens after hill ${lock}` }, on })
-    shell.show(
+    show(
       "home",
       wordmark("Peekaburrow"),
       homeFoot(playButton(shell, { art: lit("play", 26), text: r ? "Keep going" : "Play", sub: r ? resumeName(r.ref) : `${hill.moon ? "Moon hill" : "Hill"} ${hill.number} · ${hill.name}`, quiet: true, on: playNext }), [
@@ -225,6 +249,13 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (!p) return false
     const g = new Game(p.setup)
     if (kept && !g.restore(kept.game)) return false
+    // Straight back from the menu, all is as it was. Another day, or another game
+    // since, and what was seen then has gone from every mind: the child's, and a friend's.
+    const mindful = kept !== null && sitting.length > 0 && sameGame(sitting.at(-1) as Ref, ref)
+    const before = sitting.some((r) => sameGame(r, ref))
+    if (kept && !mindful) g.forget()
+    sitting = [...sitting.filter((r) => !sameGame(r, ref)), ref]
+    const back = kept !== null && !before && !p.current.friend && g.turns > 0
     waits.cancel()
     shell.closeSheet()
     seam.dropOffer()
@@ -234,7 +265,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     mind = null
     if (current.friend) {
       mind = new Mind(current.friend.traits, ref.mode === "friend" ? ref.seed ^ 0x77 : 1)
-      if (kept) mind.restore(kept.mind, g.setup.cells)
+      if (kept && mindful) mind.restore(kept.mind, g.setup.cells)
     }
     card = null
     if (kept || ref.mode !== "walk" || ref.stage === 0) {
@@ -246,7 +277,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     shell.play("play")
     const first: number = g.turn
     view.interactive = first === 0
-    view.setGame(g, { look: current.look, host: current.host })
+    view.setGame(g, { look: current.look, host: current.host, teach: teaching(), shown: kept?.game.shown, ...(back ? { again: LOOK_AGAIN_S } : {}) })
     sound.song(p.setup.seed)
     buildHud()
     resize()
@@ -255,7 +286,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     if (current.friend) {
       bubble(lines.friend(current.friend.id, "start"))
       if (first === 1) waits.after(1.1, friendTurn, "friend")
-    } else if (!teaching()) bubble(lines.nod("hello"))
+    } else if (!teaching()) bubble(lines.nod(back ? "back" : "hello"))
     teach()
     return true
   }
@@ -264,7 +295,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   const keep = () => {
     if (!game || !current || game.over) return
     if (current.ref.mode === "walk") seam.reached(current.ref.pairs + game.found)
-    seam.keep({ ref: current.ref, game: game.toData(), mind: mind?.toData() ?? null })
+    const shown = view.unshown
+    seam.keep({ ref: current.ref, game: { ...game.toData(), ...(shown ? { shown } : {}) }, mind: mind?.toData() ?? null })
   }
   /** Go on with this game if it was left in progress; or begin it. */
   const goOn = (ref: Ref): boolean => {
@@ -558,6 +590,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   function onStir(s: Stir): void {
     if (s.kind === "swap") {
       mind?.stirred(s.cards)
+      keep()
       nodSays("swap", 0.5)
     } else {
       for (const c of s.cards) mind?.saw(c)
@@ -578,7 +611,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       if (!game || game.over || game.turn !== 1) return
       view.open(card)
       const next: number = game.turn
-      if (next === 0) view.interactive = true
+      if (next === 0) {
+        view.interactive = true
+        // A tap that hurried the friend along is not the child's own turn.
+        view.hold()
+      }
       if (next === 0 || game.over) view.paw = null
     }, "friend")
   }
@@ -731,7 +768,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       go.again ? null : shell.button("secondary round", { label: "Play again", on: again }, ic("again", 24)),
       shell.button("primary", { on: go.run }, h("span", { text: go.text }), lit("next", 20)),
     )
-    shell.show("result", resultCard(k.kind, main, [actions], !fresh))
+    show("result", resultCard(k.kind, main, [actions], !fresh))
     refreshOffer()
   }
   /** The parcel is on the card while it can be opened. */
@@ -779,7 +816,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     }
     const pairs = current.ref.pairs + game.found
     if (shell.name !== "result") sound.rest()
-    shell.show(
+    show(
       "result",
       resultCard(
         "dark-card",
@@ -832,6 +869,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
           }
           shell.play("play")
           view.interactive = true
+          view.hold()
           refreshHud(true)
           bubble(lines.nod("hello"))
         })
@@ -917,7 +955,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         half ? h("span", { class: "tick half" }, ic("ajar", 26)) : null,
       )
     })
-    shell.show(
+    show(
       "hills",
       topbar(tabs(shell, "worlds", worlds, world, (i) => showHills(i, hillsMoon)), closeX(() => showHome())),
       h("div", { class: "world-head" }, h("div", { class: "world-name", text: hillsMoon ? `${w.name} by moonlight` : w.name }), toggle, badge(ic("daisy", 20), String(totalDaisies(s)), "Daisies")),
@@ -989,7 +1027,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         shell.button(`yard primary${i === 0 ? "" : " alt"}`, { label: `${y.name}: ${y.cells} doors`, on: () => startMatch(f.id, y.id) }, h("span", { class: "yard-name", text: y.name }), h("span", { class: "yard-doors", text: keptGame(s, { mode: "friend", who: f.id, yard: y.id, seed: 0, first: 0 }) ? "Go on" : `${y.cells} doors` }), (r.y & (1 << i)) !== 0 ? h("span", { class: "tick" }, ic("daisy", 18)) : null),
       ),
     )
-    shell.show(
+    show(
       "friends",
       topbar("Friends", closeX(() => showHome())),
       fill(
@@ -1042,7 +1080,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         const doing = out.get(i) ?? null
         return shell.button("plot", { quiet: true, label: pairs > 0 ? `${familyName(i)}, ${TIER_NAMES[tierOf(pairs) - 1]}` : "An empty plot", on: () => (pairs > 0 ? sound.voice(i, 0.09, 0) : sound.click(), visit(i)) }, house(i, tierOf(pairs), 150, "house", gardenOf(s.garden, i), doing), isLoved(s.garden, i) ? ic("heart", 22) : null)
       })
-      shell.show("village", villageArt, top, h("div", { class: "plots" }, ...plots))
+      show("village", villageArt, top, h("div", { class: "plots" }, ...plots))
       placeVillage()
       return
     }
@@ -1054,7 +1092,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         bookPage = (bookPage + by + SETS.length) % SETS.length
         showVillage("book")
       }
-      shell.show(
+      show(
         "village",
         top,
         pager(shell, { prev: flip(ic("next", 22)), next: ic("next", 22), title: set.name, sub: `${bookCount(s, set.id)} of ${n}`, turn }),
@@ -1068,7 +1106,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       const art = e.k === "folk" ? face(e.who, 48) : ic(({ pairs: "pair", streak: "streak", clean: "daisy", friend: "friends", walk: "walk" } as const)[e.k], 44)
       return h("div", { class: `errand${e.have >= e.need ? " met" : ""}` }, art, h("div", { class: "errand-words" }, h("div", { class: "errand-text", text: errandText(e) }), h("div", { class: "errand-line" }, progressBar(e.have / e.need), h("span", { class: "errand-count", text: `${e.have}/${e.need}` }))))
     })
-    shell.show(
+    show(
       "village",
       top,
       fill("", h("div", { class: "errands" }, h("div", { class: "errand-head" }, garden(s.flowers), h("div", { class: "errand-words" }, h("div", { class: "errand-flowers", text: s.flowers === 1 ? "1 flower planted" : `${format(s.flowers)} flowers planted` }), h("div", { class: "errand-note", text: more === null ? "Each errand plants one more." : more === 1 ? "One more brings a new thing" : `${more} more bring a new thing` }))), ...rows)),
@@ -1316,7 +1354,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const shelves = SHELVES.map(([id, name]) => ({ id, content: [h("span", { text: name })] }))
     const wearing = seam.wearing(shelf)
     const purse = points(arcade.wallet.balance, format)
-    shell.show(
+    show(
       "looks",
       topbar(tabs(shell, "named", shelves, shelf, showLooks), closeX(() => showHome())),
       purse ? h("div", { class: "wallet" }, purse) : null,
@@ -1373,7 +1411,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       g.scale(s * 0.45, s * 0.45)
       drawNod(g, "asleep")
     }, "end-nod")
-    shell.show("end", resultCard("end-card", [cardTitle("Lights out on the hill"), asleep, ...rows, newestGame(seam.save) ? cardSaid("Your doors will wait just as they are.") : null], []))
+    show("end", resultCard("end-card", [cardTitle("Lights out on the hill"), asleep, ...rows, newestGame(seam.save) ? cardSaid("Your doors will wait just as they are.") : null], []))
   }
 
   // ─── The menu ──────────────────────────────────────────────────────────────
@@ -1397,6 +1435,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
         shell.button("secondary", { on: () => leave(to) }, ic(icon, 24), h("span", { text: name })),
         s ? h("div", { class: "menu-errand" }, ic("flower", 20), h("span", { text: errandText(s) }), h("strong", { text: `${s.have}/${s.need}` })) : null,
       ),
+      () => view.hold(),
     )
   }
   function restart(): void {
@@ -1414,8 +1453,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   listen(arcade, canvas, (act) => {
     if (act.kind === "press") {
       // On the title, the whole hill is a Play button.
-      if (shell.name === "home") playNext()
-      else if (shell.name === "play" && !shell.sheetOpen) {
+      if (shell.name === "home") {
+        if (!settling) playNext()
+      } else if (shell.name === "play" && !shell.sheetOpen) {
         hurry()
         if (view.interactive) view.touch(act.x, act.y)
       }

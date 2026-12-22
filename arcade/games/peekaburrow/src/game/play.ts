@@ -44,6 +44,8 @@ type Door = {
   fromY: number
   toX: number
   toY: number
+  /** The cells it walks between, so a turned phone can set it on its way again. */
+  way: readonly [number, number] | null
   bounce: number
   shake: number
   /** Which paint. */
@@ -58,7 +60,14 @@ export type Hooks = {
   readonly onDim: () => void
 }
 export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome }
-export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean }
+export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean
+  /** The very first hill: its good morning is seen to the end. */
+  readonly teach?: boolean
+  /** Which card the child last saw at each cell, if a trade was not shown before the hill was left. */
+  readonly shown?: readonly number[] | undefined
+  /** Come back to from another day: every door still shut opens for so many seconds, to look again. */
+  readonly again?: number
+}
 
 const OPEN_S = 0.2
 /** How long a miss is open to look at. A tap ends it sooner. */
@@ -69,6 +78,10 @@ const HOP_WAIT = 0.36
 const HOP_S = 0.46
 const WALK_S = 1.05
 const DIM_AFTER = 1.5
+/** A second tap this soon belongs to the first: it opens nothing. */
+const TWICE_S = 0.45
+/** Before a trade left unshown is shown, on coming back. */
+const TRADE_WAIT = 0.7
 
 const back = (t: number) => ease.over(t, 1.2)
 
@@ -99,6 +112,10 @@ export class PlayView {
   private matches: { cards: readonly number[]; t: number; by: 0 | 1 }[] = []
   private stirs: { stir: Stir; t: number }[] = []
   private hello = 0
+  /** Seconds until the good morning begins. */
+  private helloIn = 0
+  /** Seconds in which a touch opens no door. */
+  private still = 0
   /** Which card is drawn at each cell: the rules are ahead of it while doors wait to walk. */
   private drawn: number[] = []
   /** Doors the wind is holding open. */
@@ -138,7 +155,9 @@ export class PlayView {
     this.hand = null
     this.loss = null
     this.holding = []
-    this.drawn = [...game.cardAt]
+    this.drawn = [...(stage.shown?.length === game.at.length ? stage.shown : game.cardAt)]
+    const moved = game.at.flatMap((cell, c) => (this.drawn[cell] === c ? [] : [c]))
+    if (moved.length > 0) this.stirs.push({ stir: { kind: "swap", cards: moved }, t: TRADE_WAIT })
     this.firstOpen = 0
     this.demoClock = 0.5
     this.fx.clear()
@@ -146,21 +165,42 @@ export class PlayView {
     this.fit()
     // The four paints in equal shares, dealt apart from the pictures.
     const paints = new Rng(game.setup.seed ^ 0x2545f491).shuffle(game.at.map((_, i) => i))
-    this.doors = game.at.map((cell, card) => {
+    this.doors = game.at.map((_, card) => {
+      const cell = this.drawn.indexOf(card)
       const p = cellCenter(this.layout, cell)
-      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
+      const d: Door = { x: p.x, y: p.y, o: 0, want: 0, glimpse: 0, mood: "open", dark: 0, up: this.calm ? 1 : -0.035 * cell * Math.min(1, 14 / game.at.length), state: "door", hop: 0, hopTo: card, walk: 0, fromX: p.x, fromY: p.y, toX: p.x, toY: p.y, way: null, bounce: 0, shake: 0, tone: (paints[card] as number) % 4, blink: Math.random() * 4 }
       return d
     })
     // Pairs already home: the last of each group is the home, the others are gardens.
     game.done.forEach((by, card) => {
       if (by > 0) (this.doors[card] as Door).state = card % game.setup.group === game.setup.group - 1 ? "home" : "bed"
     })
-    this.hello = !stage.demo && game.turns === 0 && game.open.length === 0 ? game.setup.hello : 0
-    if (this.hello > 0) for (const d of this.doors) d.glimpse = this.hello + 0.35
+    const hello = stage.demo ? 0 : (stage.again ?? (game.turns === 0 && game.open.length === 0 ? game.setup.hello : 0))
+    this.hello = 0
+    this.helloIn = 0
+    this.still = stage.demo ? 0 : TWICE_S
+    if (moved.length > 0) {
+      // First the doors walk to where they are now; then the look.
+      this.helloIn = TRADE_WAIT + WALK_S + 0.1
+      this.still = this.helloIn
+      this.helloFor = hello
+    } else this.greet(hello)
+    if (stage.teach) this.still = Math.max(this.still, hello + 0.35)
     this.focus = 0
     while (this.focus < game.at.length - 1 && game.done[game.cardAt[this.focus] as number]) this.focus += 1
     this.light.tx = this.light.x = this.layout.board.x + this.layout.board.w / 2
     this.light.ty = this.light.y = this.layout.board.y + this.layout.board.h / 2
+  }
+
+  private helloFor = 0
+  /** Every door still in play open, for a moment. */
+  private greet(seconds: number): void {
+    this.hello = seconds
+    if (seconds > 0) for (const d of this.doors) if (d.state === "door") d.glimpse = seconds + 0.35
+  }
+  /** What the child has just touched was not the doors: a second tap that lands here opens nothing. */
+  hold(seconds = TWICE_S): void {
+    this.still = Math.max(this.still, seconds)
   }
 
   /** What is on screen now melts into what comes next. */
@@ -182,9 +222,15 @@ export class PlayView {
     this.ghost = null
     this.loss = null
     if (!this.game) return
-    this.drawn = [...this.game.cardAt]
+    // Each stands where it was seen last, or goes on walking: nothing moves while no one could see it.
     this.doors.forEach((d, card) => {
-      const p = cellCenter(this.layout, (this.game as Game).at[card] as number)
+      if (d.walk > 0 && d.way) {
+        const [a, b] = d.way.map((cell) => cellCenter(this.layout, cell)) as [{ x: number; y: number }, { x: number; y: number }]
+        Object.assign(d, { fromX: a.x, fromY: a.y, toX: b.x, toY: b.y })
+        this.step(d)
+        return
+      }
+      const p = cellCenter(this.layout, this.cellOf(card))
       d.x = d.toX = p.x
       d.y = d.toY = p.y
       d.walk = 0
@@ -249,6 +295,27 @@ export class PlayView {
     return true
   }
 
+  /** The cell a door is seen at. */
+  cellOf(card: number): number {
+    return this.drawn.indexOf(card)
+  }
+  /** Which card is seen at each cell, while the rules are ahead of it. */
+  get unshown(): number[] | null {
+    return this.drawn.some((c, cell) => (this.game as Game).cardAt[cell] !== c) ? [...this.drawn] : null
+  }
+  get walking(): boolean {
+    return this.doors.some((d) => d.walk > 0)
+  }
+  /** Whether a door is open, or on its way to it. */
+  opened(card: number): boolean {
+    const d = this.doors[card] as Door
+    return d.state === "door" && d.o > 0 && (d.want === 1 || d.glimpse > 0 || this.holding.includes(card))
+  }
+  /** Whether a tap on this door now is only the end of the tap before. */
+  private echo(card: number): boolean {
+    return this.still > 0 || (this.miss !== null && this.miss.t < TWICE_S && this.miss.cards.includes(card))
+  }
+
   private closeMiss(): void {
     if (!this.miss) return
     const g = this.game as Game
@@ -308,7 +375,7 @@ export class PlayView {
     const card = this.hit(x, y)
     if (card === null) return false
     this.focus = this.drawn.indexOf(card)
-    if (this.open(card)) return true
+    if (!this.echo(card) && this.open(card)) return true
     // Already open: it gives a little wriggle back.
     ;(this.doors[card] as Door).bounce = 1
     return false
@@ -365,7 +432,7 @@ export class PlayView {
         if (next !== undefined) this.focus = this.drawn.indexOf(next)
         return true
       }
-      if (!this.open(card)) (this.doors[card] as Door).bounce = 1
+      if (this.echo(card) || !this.open(card)) (this.doors[card] as Door).bounce = 1
       return true
     }
     return false
@@ -440,6 +507,11 @@ export class PlayView {
       }
     }
     if (this.hello > 0) this.hello -= dt
+    if (this.still > 0) this.still -= dt
+    if (this.helloIn > 0) {
+      this.helloIn -= dt
+      if (this.helloIn <= 0) this.greet(this.helloFor)
+    }
     if (this.loss) {
       this.loss.t += dt / LOSS_S
       if (this.loss.t >= 1) this.loss = null
@@ -460,9 +532,7 @@ export class PlayView {
       if (d.blink < -0.13) d.blink = 1.6 + Math.random() * 3.4
       if (d.walk > 0) {
         d.walk = Math.max(0, d.walk - dt / (this.calm ? 0.6 : WALK_S))
-        const t = ease.inOut(1 - d.walk)
-        d.x = d.fromX + (d.toX - d.fromX) * t
-        d.y = d.fromY + (d.toY - d.fromY) * t
+        this.step(d)
         if (d.walk === 0) this.fx.dust(d.x, d.y + dh / 2, dw)
       }
       if (d.state === "hop") {
@@ -502,17 +572,25 @@ export class PlayView {
     this.fx.update(dt)
   }
 
+  /** Where a walking door is by now. */
+  private step(d: Door): void {
+    const t = ease.inOut(1 - d.walk)
+    d.x = d.fromX + (d.toX - d.fromX) * t
+    d.y = d.fromY + (d.toY - d.fromY) * t
+  }
+
   private begin(stir: Stir): void {
     const g = this.game as Game
     if (stir.kind === "swap") {
       // Every door not where the rules have it by now, should a second trade have come before the first was shown.
       const going = g.at.flatMap((cell, c) => (this.drawn[cell] === c ? [] : [c]))
+      const was = this.drawn
       this.drawn = [...g.cardAt]
       if (going.length === 0) return
       for (const c of going) {
         const d = this.doors[c] as Door
         const to = cellCenter(this.layout, g.at[c] as number)
-        Object.assign(d, { fromX: d.x, fromY: d.y, toX: to.x, toY: to.y, walk: 1 })
+        Object.assign(d, { fromX: d.x, fromY: d.y, toX: to.x, toY: to.y, way: [was.indexOf(c), g.at[c]], walk: 1 })
       }
       this.sound.walk()
     } else {
@@ -962,7 +1040,7 @@ export class PlayView {
   }
   /** The hand shows only where it hides no one: not during a miss, and not across an open door. */
   get handShown(): boolean {
-    if (this.hand === null || !this.interactive || this.hello > 0 || this.miss) return false
+    if (this.hand === null || !this.interactive || this.hello > 0 || this.helloIn > 0 || this.miss) return false
     const at = this.doors[this.hand] as Door
     const { dw, dh } = this.layout
     return this.doors.every((d) => d.o === 0 || Math.abs(d.x - at.x) > dw * 0.8 || d.y > at.y + dh * 1.3 || d.y < at.y - dh * 0.5)
