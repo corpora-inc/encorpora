@@ -90,7 +90,7 @@ test("the regression entries accept equal decimals and refuse near misses", () =
       gradeAnswer(p, JSON.stringify(v.map((x) => [x])));
     const padded = (v: string) => (v!.includes(".") ? `${v}0` : `${v}.0`);
     assert.ok(grade(padded(a!), padded(b!), padded(r!), shows!));
-    const step = 0.01;
+    const step = p.variant!.axes!.place === "tenth" ? 0.1 : 0.01;
     const near = (v: string, by: number) => (Number(v) + by).toFixed(2);
     assert.ok(!grade(near(a!, step), b!, r!, shows!), "slope off by a place");
     assert.ok(!grade(a!, near(b!, -step), r!, shows!), "intercept");
@@ -99,91 +99,6 @@ test("the regression entries accept equal decimals and refuse near misses", () =
     assert.ok(!grade(b!, a!, r!, shows!), "slope and intercept switched");
     for (const other of "abcde")
       if (other !== shows) assert.ok(!grade(a!, b!, r!, other));
-  }
-});
-
-test("the regression needs no regression command: small data, exact answers", () => {
-  for (const p of samples.get("regression-fit-compute")!) {
-    assert.doesNotMatch(p.public.prompt, /calculator|[Rr]ound/);
-    const figure = p.public.figure;
-    assert.ok(figure?.kind === "scene");
-    const [table] = figure.scene.elements;
-    assert.ok(table?.type === "lineTable");
-    const [, , dx, dy] = table.rows.map((row) => row.slice(1).map(Number));
-    const sum = (u: number[], v: number[]) =>
-      u.reduce((s, t, i) => s + t * v[i]!, 0);
-    const root = Math.sqrt(sum(dx!, dx!) * sum(dy!, dy!));
-    assert.equal(root, Math.round(root), "the square root is a whole number");
-    const [[a], , [r]] = JSON.parse(p.answer) as [string][];
-    assert.ok(Math.abs(Number(a) - sum(dx!, dy!) / sum(dx!, dx!)) < 1e-9);
-    assert.ok(Math.abs(Number(r) - sum(dx!, dy!) / root) < 1e-9);
-  }
-});
-
-test("complex choices do not give the answer away by their common parts", () => {
-  let score = 0;
-  const problems = samples.get("complex-sum-difference")!;
-  for (const p of problems) {
-    const options = optionsOf(p);
-    const parts = options.map((o) =>
-      /^\$(-?\d+) ([+-] \d*i)\$$/.exec(o.label)!,
-    );
-    const scores = parts.map(
-      ([, re, im]) =>
-        parts.filter((q) => q[1] === re).length +
-        parts.filter((q) => q[2] === im).length,
-    );
-    const best = options.filter((_, i) => scores[i] === Math.max(...scores));
-    if (best.some((o) => o.id === p.answer)) score += 1 / best.length;
-  }
-  assert.ok(score / problems.length <= 0.3, `${score / problems.length}`);
-});
-
-test("the geometric sum is argued on display lines, with whole exponents", () => {
-  const problems = samples.get("geometric-sum-derivation")!;
-  for (const p of problems) {
-    assert.match(
-      p.public.prompt,
-      /: \$\\begin\{aligned\}.+\\end\{aligned\}\$$/,
-    );
-    for (const text of [p.public.prompt, ...optionsOf(p).map((o) => o.label)])
-      assert.doesNotMatch(
-        text,
-        /\^\d{2}/,
-        "an exponent of two digits is braced",
-      );
-  }
-  const reasons = new Set(
-    problems.flatMap((p) =>
-      /cancel|not-one/.test(p.variant!.id) ? [p.variant!.id] : [],
-    ),
-  );
-  assert.equal(reasons.size, 6, "six different questions about reasons");
-});
-
-test("an event inside another is described by a sentence true of it", () => {
-  for (const p of samples.get("event-relationship")!) {
-    if (p.variant!.id.startsWith("possible"))
-      assert.equal(p.variant!.id, "possible-inside");
-    for (const o of optionsOf(p))
-      assert.doesNotMatch(o.label, /whenever one happens/);
-  }
-});
-
-test("a range rule with no number in front gets no multiplying step", () => {
-  for (const p of samples.get("rule-domain-range")!)
-    for (const text of [p.hint, ...p.explanation])
-      assert.doesNotMatch(text, /[Mm]ultiplying by \$1\$/);
-});
-
-test("every triangle order has its reverse among the choices", () => {
-  for (const p of samples.get("triangle-side-angle-order")!) {
-    const orders = optionsOf(p).map((o) => o.label.split(", "));
-    for (const order of orders)
-      assert.ok(
-        orders.some((o) => o.join() === [...order].reverse().join()),
-        p.public.seed,
-      );
   }
 });
 

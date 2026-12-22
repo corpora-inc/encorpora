@@ -9,14 +9,13 @@ import {
   type StructuredWorkResponse,
   type WorkGrading,
 } from "./structured-work";
-import { defineAxis, type Random } from "./variation/axes";
+import { defineAxis } from "./variation/axes";
 
 /**
  * A line of best fit and its correlation coefficient from data
- * (HSS.ID.B.6, HSS.ID.C.8), then what r shows. The app's calculator has no
- * regression command and is not offered beside answers in several fields, so
- * the data are five or six pairs with whole-number means, the distances from
- * the means are in the table, and a, b and r are all exact short decimals.
+ * (HSS.ID.B.6, HSS.ID.C.8): five to seven pairs, a calculator, then what r
+ * shows. Both means are whole numbers, so every sum in the worked solution is
+ * exact and the only rounding is the one the question asks for.
  */
 export const regressionFitComputeTemplate: TemplateMetadata = {
   id: "regression-fit-compute",
@@ -27,22 +26,20 @@ export const regressionFitComputeTemplate: TemplateMetadata = {
   requiredResponseCapability: "structured-work-v1",
   requiredFigureCapability: "scenes-v1",
   description:
-    "From a table of five or six data pairs and their distances from the means, find the slope and intercept of the line of best fit and the correlation coefficient, and say what the coefficient shows.",
-  glossaryNoLink: ["table", "change", "distance", "sign"],
+    "From a table of five to seven data pairs, use a calculator to find the slope and intercept of the line of best fit and the correlation coefficient, each to a stated place, and say what the coefficient shows.",
+  glossaryNoLink: ["table", "place", "round", "change"],
 };
 
 interface Setting {
   x: string;
   y: string;
   things: string;
-  /** Ranges of the two means, and the least and greatest value of y. */
-  mx: [number, number];
-  my: [number, number];
-  ys: [number, number];
-  /** Slope in tenths before the random steps. */
+  xs: [number, number];
   slope: [number, number];
+  start: [number, number];
   /** The largest random step away from the line. */
   noise: number;
+  ys: [number, number];
 }
 type Kind =
   "strong-positive" | "strong-negative" | "weak-positive" | "weak-negative";
@@ -52,95 +49,95 @@ const settings: Record<Kind, readonly Setting[]> = {
       x: "the hours a student studied",
       y: "the student's test score",
       things: "students",
-      mx: [4, 7],
-      my: [60, 82],
-      ys: [35, 100],
-      slope: [18, 40],
+      xs: [1, 10],
+      slope: [3, 5],
+      start: [42, 52],
       noise: 5,
+      ys: [40, 100],
     },
     {
-      x: "the weeks since a seed was planted",
-      y: "the height of the plant in centimeters",
-      things: "plants",
-      mx: [4, 8],
-      my: [18, 35],
-      ys: [2, 60],
-      slope: [15, 35],
-      noise: 4,
+      x: "the day's high temperature in degrees Celsius",
+      y: "the number of iced drinks a stand sold",
+      things: "days",
+      xs: [16, 34],
+      slope: [3, 6],
+      start: [-20, 10],
+      noise: 12,
+      ys: [10, 220],
     },
     {
       x: "the age of a tree in years",
       y: "its height in feet",
       things: "trees",
-      mx: [5, 12],
-      my: [15, 32],
-      ys: [3, 60],
-      slope: [12, 26],
+      xs: [3, 20],
+      slope: [1.4, 2.6],
+      start: [2, 8],
       noise: 4,
+      ys: [5, 65],
     },
     {
-      x: "the number of people at a table",
-      y: "the number of dumplings they ate",
-      things: "tables",
-      mx: [4, 7],
-      my: [16, 30],
-      ys: [2, 60],
-      slope: [14, 35],
-      noise: 4,
+      x: "the length of a trail in kilometers",
+      y: "the minutes a hiker took to walk it",
+      things: "trails",
+      xs: [2, 14],
+      slope: [11, 16],
+      start: [2, 15],
+      noise: 18,
+      ys: [15, 260],
     },
   ],
   "strong-negative": [
     {
       x: "the age of a car in years",
-      y: "its price in thousands of dollars",
+      y: "its price in hundreds of dollars",
       things: "used cars",
-      mx: [4, 9],
-      my: [15, 24],
-      ys: [2, 45],
-      slope: [-28, -12],
-      noise: 4,
+      xs: [1, 12],
+      slope: [-15, -9],
+      start: [190, 230],
+      noise: 16,
+      ys: [15, 240],
     },
     {
       x: "the height of a weather station in hundreds of meters",
       y: "its temperature in degrees Fahrenheit",
       things: "weather stations",
-      mx: [6, 14],
-      my: [42, 66],
-      ys: [20, 90],
-      slope: [-20, -11],
-      noise: 3,
+      xs: [2, 24],
+      slope: [-1.8, -1.1],
+      start: [68, 82],
+      noise: 4,
+      ys: [20, 85],
     },
     {
       x: "the hours a phone was in use",
       y: "the percent of battery left",
       things: "phones",
-      mx: [4, 7],
-      my: [48, 70],
-      ys: [5, 98],
-      slope: [-45, -25],
-      noise: 5,
+      xs: [1, 9],
+      slope: [-10, -7],
+      start: [92, 99],
+      noise: 6,
+      ys: [3, 98],
     },
   ],
   "weak-positive": [
     {
-      x: "the number of letters in a student's first name",
+      x: "a student's height in inches",
       y: "the student's quiz score",
       things: "students",
-      mx: [6, 8],
-      my: [68, 85],
-      ys: [45, 100],
-      slope: [3, 12],
-      noise: 9,
+      xs: [58, 74],
+      slope: [0.2, 0.8],
+      start: [20, 50],
+      noise: 16,
+      ys: [40, 100],
     },
     {
       x: "the number of pets in a home",
       y: "the number of books in the home",
       things: "homes",
-      mx: [4, 6],
-      my: [22, 45],
-      ys: [3, 80],
-      slope: [3, 12],
-      noise: 9,
+      xs: [0, 9],
+      slope: [0.8, 2],
+      start: [25, 45],
+      noise: 16,
+      ys: [5, 80],
     },
   ],
   "weak-negative": [
@@ -148,38 +145,38 @@ const settings: Record<Kind, readonly Setting[]> = {
       x: "the minutes a student spent on the bus",
       y: "the student's quiz score",
       things: "students",
-      mx: [10, 20],
-      my: [68, 85],
+      xs: [5, 40],
+      slope: [-0.5, -0.1],
+      start: [75, 90],
+      noise: 15,
       ys: [45, 100],
-      slope: [-12, -3],
-      noise: 9,
     },
     {
       x: "a player's shirt number",
       y: "the points the player scored this season",
       things: "players",
-      mx: [8, 15],
-      my: [20, 50],
-      ys: [3, 80],
-      slope: [-12, -3],
-      noise: 9,
+      xs: [1, 30],
+      slope: [-1, -0.3],
+      start: [55, 80],
+      noise: 26,
+      ys: [5, 120],
     },
   ],
 };
 
-const count: Record<number, string> = { 5: "five", 6: "six" };
+const count: Record<number, string> = { 5: "five", 6: "six", 7: "seven" };
+const places = {
+  tenth: { digits: 1, word: "tenth" },
+  hundredth: { digits: 2, word: "hundredth" },
+} as const;
 const total = (v: number[]) => v.reduce((s, t) => s + t, 0);
-/** The shortest decimal text of a value with at most two places. */
-const decimal = (v: number) => String(+v.toFixed(2) + 0);
-const short = (v: number) => Math.abs(v * 100 - Math.round(v * 100)) < 1e-9;
-/** Whole-number distances from a mean: distinct, in order, adding to 0. */
-function spread(r: Random, n: number): number[] | null {
-  const set = new Set<number>();
-  while (set.size < n - 1) set.add(r(-5, 5));
-  const last = -total([...set]);
-  if (Math.abs(last) > 6 || set.has(last)) return null;
-  return [...set, last].sort((a, b) => a - b);
-}
+/** The shortest decimal text of a value rounded to `digits` places. */
+const decimal = (v: number, digits: number) => String(+v.toFixed(digits) + 0);
+/** Far enough from a tie that every calculator rounds it the same way. */
+const clear = (v: number, digits: number) => {
+  const scaled = Math.abs(v) * 10 ** digits;
+  return Math.abs((scaled % 1) - 0.5) > 0.02;
+};
 
 const shows: { id: string; kind: Kind | null; label: string }[] = [
   {
@@ -224,55 +221,53 @@ export const regressionFitCompute = chainFamily({
       ] as const,
       { legacy: "strong-positive", weights: [3, 3, 2, 2] },
     ),
+    place: defineAxis("place", ["tenth", "hundredth"] as const),
   },
   model: (r, axes) => {
     const s = pick(r, settings[axes.shape]);
-    const n = r(5, 6);
-    const mx = r(...s.mx);
-    const my = r(...s.my);
-    const strong = axes.shape.startsWith("strong");
-    // The draw is repeated here, not by the family's own retries: exact short
-    // decimals and the wanted strength together are rare.
-    for (let tries = 0; tries < 20000; tries++) {
-      const dx = spread(r, n);
-      if (!dx || mx + dx[0]! < 1) continue;
-      const m = r(...s.slope) / 10;
-      const dy = dx
-        .slice(1)
-        .map((v) => Math.round(m * v) + r(-s.noise, s.noise));
-      dy.unshift(-total(dy));
-      const x = dx.map((v) => mx + v);
-      const y = dy.map((v) => my + v);
-      if (y.some((v) => v < s.ys[0] || v > s.ys[1])) continue;
+    const n = r(5, 7);
+    const between = ([lo, hi]: [number, number]) =>
+      lo + ((hi - lo) * r(0, 20)) / 20;
+    // The draw is repeated here, not by the family's own retries: whole-number
+    // means and the wanted strength together are rare.
+    for (let tries = 0; tries < 4000; tries++) {
+      const xs = new Set<number>();
+      while (xs.size < n) xs.add(r(...s.xs));
+      const x = [...xs].sort((a, b) => a - b);
+      if (total(x) % n) continue;
+      const m = between(s.slope);
+      const k = between(s.start);
+      const y = x.map((v) => Math.round(m * v + k + r(-s.noise, s.noise)));
+      if (total(y) % n || y.some((v) => v < s.ys[0] || v > s.ys[1])) continue;
       if (new Set(y).size < n - 1) continue;
-      const sxy = total(dx.map((v, i) => v * dy[i]!));
-      const sxx = total(dx.map((v) => v * v));
-      const syy = total(dy.map((v) => v * v));
-      const root = Math.round(Math.sqrt(sxx * syy));
-      if (root * root !== sxx * syy || sxx === syy) continue;
+      const mx = total(x) / n;
+      const my = total(y) / n;
+      const sxy = total(x.map((v, i) => (v - mx) * (y[i]! - my)));
+      const sxx = total(x.map((v) => (v - mx) ** 2));
+      const syy = total(y.map((v) => (v - my) ** 2));
       const a = sxy / sxx;
-      const cor = sxy / root;
+      const b = my - a * mx;
+      const cor = sxy / Math.sqrt(sxx * syy);
       const size = Math.abs(cor);
-      if (strong ? size < 0.9 || size > 0.98 : size < 0.1 || size > 0.4)
+      const strong = axes.shape.startsWith("strong");
+      if (strong ? size < 0.9 || size > 0.985 : size < 0.12 || size > 0.4)
         continue;
       if (cor > 0 !== axes.shape.endsWith("positive")) continue;
-      if (!short(a) || !short(cor) || size === Math.abs(a)) continue;
-      if (Math.abs(a) === 1) continue;
-      const b = my - a * mx;
-      if (Math.abs(b) < 0.5) continue;
-      return {
-        ...{ s, x, y, dx, dy, mx, my, sxy, sxx, syy, root, a, b, cor },
-        shape: axes.shape,
-      };
+      const digits = places[axes.place].digits;
+      if (!clear(a, digits) || !clear(b, digits) || !clear(cor, 2)) continue;
+      if (Math.abs(+a.toFixed(digits)) === 1) continue;
+      if (Math.abs(a) < 0.1 || Math.abs(b) < 0.5) continue;
+      return { s, x, y, mx, my, sxy, sxx, syy, a, b, cor, shape: axes.shape };
     }
     throw new Error("Need three retries");
   },
   variant: (m) => m.shape,
-  render: (m) => {
-    const { s, x, y, dx, dy, mx, my, sxy, sxx, syy, root } = m;
-    const a = decimal(m.a);
-    const b = decimal(m.b);
-    const cor = decimal(m.cor);
+  render: (m, axes) => {
+    const { s, x, y, mx, my, sxy, sxx, syy } = m;
+    const { digits, word } = places[axes.place];
+    const a = decimal(m.a, digits);
+    const b = decimal(m.b, digits);
+    const cor = decimal(m.cor, 2);
     const key = shows.find((o) => o.kind === m.shape)!;
     const number = (caption: string) => ({
       kind: "number" as const,
@@ -293,17 +288,17 @@ export const regressionFitCompute = chainFamily({
       rows: [
         {
           id: "r1",
-          label: "Slope $a$",
+          label: `Slope $a$, to the nearest ${word}`,
           fields: [number("Slope a")],
         },
         {
           id: "r2",
-          label: "Intercept $b$",
+          label: `Intercept $b$, to the nearest ${word}`,
           fields: [number("Intercept b")],
         },
         {
           id: "r3",
-          label: "Correlation coefficient $r$",
+          label: "Correlation coefficient $r$, to the nearest hundredth",
           fields: [number("Coefficient r")],
         },
         {
@@ -333,31 +328,38 @@ export const regressionFitCompute = chainFamily({
       throw new Error(`Answer key is not credited: ${answer}`);
     const strong = m.shape.startsWith("strong");
     const rises = m.cor > 0;
-    const tail = m.b < 0 ? `- ${decimal(-m.b)}` : `+ ${b}`;
-    const products = `\\sum (x - ${mx})(y - ${my})`;
-    const squares = `\\sum (x - ${mx})^2`;
+    /** Four places, "=" only where they are exact, then the rounded value
+     * where that is shorter. */
+    const near = (v: number, rounded: string) => {
+      const long = decimal(v, 4);
+      const sign = Math.abs(v - Number(long)) < 1e-9 ? "=" : "\\approx";
+      return `${sign} ${long}$${long === rounded ? "" : `, which rounds to $${rounded}$`}`;
+    };
+    const rounding =
+      axes.place === "hundredth"
+        ? "Round all three to the nearest hundredth"
+        : "Round $a$ and $b$ to the nearest tenth and $r$ to the nearest hundredth";
+    const tail = m.b < 0 ? `- ${decimal(-m.b, digits)}` : `+ ${b}`;
     return {
-      prompt: `The table shows $x$, ${s.x}, and $y$, ${s.y}, for ${count[x.length]} ${s.things}. The means are $${mx}$ for $x$ and $${my}$ for $y$. The last two rows show the distances from the means. Find the line of best fit, $y = ax + b$, and the correlation coefficient, $r$, as exact decimals. Then choose what $r$ shows. The sign $\\sum$ means add over all the pairs: $\\begin{aligned}a &= \\frac{${products}}{${squares}} \\\\ r &= \\frac{${products}}{\\sqrt{${squares} \\times \\sum (y - ${my})^2}}\\end{aligned}$`,
+      prompt: `The table shows $x$, ${s.x}, and $y$, ${s.y}, for ${count[x.length]} ${s.things}. Use a calculator to find the line of best fit, $y = ax + b$, and the correlation coefficient, $r$. ${rounding}. Then choose what $r$ shows.`,
       figure: {
         kind: "scene",
         scene: lineTable([
           ["x", ...x.map(String)],
           ["y", ...y.map(String)],
-          [`x - ${mx}`, ...dx.map(String)],
-          [`y - ${my}`, ...dy.map(String)],
         ]).scene(),
       },
       response,
       workGrading,
       answer,
-      hint: `Start with the slope. In each column, multiply the two distances, such as $${dx[0]}$ and $${dy[0]}$ in the first, and add the ${x.length} products. What do the squares of the $x$ distances add to?`,
+      hint: `Enter the ${x.length} pairs as two lists, starting with $(${x[0]}, ${y[0]})$, and run linear regression. Without that key, find the two means first and how far each value is from its mean. Round only at the end.`,
       explanation: [
-        "The line of best fit makes the squares of the vertical gaps to the points add to as little as possible. The distances from the means give it. Linear regression on a graphing calculator gives the same numbers.",
-        `In each column, multiply the two distances, with their signs. The products add to $${sxy}$.`,
-        `The squares of the $x$ distances add to $${sxx}$. The squares of the $y$ distances add to $${syy}$.`,
-        `The slope is $a = \\frac{${sxy}}{${sxx}} = ${a}$.`,
-        `The line of best fit always passes through the means, $(${mx}, ${my})$. So $b = ${my} - ${m.a < 0 ? `(${a})` : a} \\times ${mx} = ${b}$, and the line is $y = ${a}x ${tail}$.`,
-        `The correlation coefficient is $r = \\frac{${sxy}}{\\sqrt{${sxx} \\times ${syy}}} = \\frac{${sxy}}{${root}} = ${cor}$.`,
+        "The line of best fit makes the squares of the vertical gaps to the points add to as little as possible. Linear regression on a calculator finds it. The same numbers come from distances to the means.",
+        `The mean of the $x$-values is $${mx}$ and the mean of the $y$-values is $${my}$. The line of best fit always passes through $(${mx}, ${my})$.`,
+        `For each pair, multiply its distance from the $x$ mean by its distance from the $y$ mean, with signs. These products add to $${sxy}$. The squares of the $x$ distances add to $${sxx}$, and the squares of the $y$ distances add to $${syy}$.`,
+        `The slope is $a = \\frac{${sxy}}{${sxx}} ${near(m.a, a)}.`,
+        `The line passes through the means, so $b = ${my} - ${mx}a$. With every digit of $a$ kept, $b ${near(m.b, b)}. The line is $y = ${a}x ${tail}$.`,
+        `The correlation coefficient is $r = \\frac{${sxy}}{\\sqrt{${sxx} \\times ${syy}}} ${near(m.cor, cor)}.`,
         `The sign of $r$ is ${rises ? "positive" : "negative"}, so $y$ tends to ${rises ? "increase" : "decrease"} as $x$ increases. The size of $r$ is ${strong ? "close to 1, so the points lie close to a line and the linear association is strong" : "much closer to 0 than to 1, so the points are spread widely around the line and the linear association is weak"}. A value of $r$ never proves that one amount causes the other.`,
       ],
     };

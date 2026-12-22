@@ -153,8 +153,7 @@ export const eventRelationship = chainFamily({
     }
     throw new Error("Need three retries");
   },
-  // Every "possible" item is about one event inside the other.
-  variant: (m) => `${m.task}-${m.task === "possible" ? "inside" : m.relation}`,
+  variant: (m) => `${m.task}-${m.relation}`,
   render: (m, _axes, r) => {
     const { relation, n, A, B, a, b, ab } = m;
     const [x, y, z] = [a.length, b.length, ab.length];
@@ -196,7 +195,7 @@ export const eventRelationship = chainFamily({
             "Independent: one happening does not change the probability of the other",
           exclusive: "Mutually exclusive: the two events cannot both happen",
           inside:
-            "One inside the other: one of them can happen only when the other does",
+            "One inside the other: whenever one happens, the other happens too",
           none: "None of these: they can both happen, but no other description fits",
         };
         const options: ChoiceOption[] = (

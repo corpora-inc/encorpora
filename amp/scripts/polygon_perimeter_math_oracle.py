@@ -3,7 +3,7 @@ import re
 from math import hypot
 
 SUPPORTED = frozenset({"polygon-perimeter"})
-SIDES = {"triangle": 3, "quadrilateral": 4, "pentagon": 5, "hexagon": 6, "7-sided figure": 7, "octagon": 8}
+SIDES = {"triangle": 3, "quadrilateral": 4, "pentagon": 5, "hexagon": 6, "heptagon": 7, "octagon": 8}
 
 
 def require(condition, message):
@@ -41,15 +41,12 @@ def solve(public):
         require(all(v == int(v) for p in points for v in p), "Corners on the grid")
         require(all(p[0] == q[0] or p[1] == q[1] for p, q in zip(points, points[1:] + points[:1])), "Sides on grid lines")
         return str(int(sum(drawn)))
-    if equal := re.match(r"All (\d+) sides of this figure ", prompt):
-        shape, n = "figure", int(equal[1])
-    else:
-        shape = next(name for name in SIDES if f"this {name}" in prompt)
-        n = SIDES[shape]
+    shape = next(name for name in SIDES if f"this {name}" in prompt)
+    n = SIDES[shape]
     require(len(points) == n, f"{shape} drawn with {len(points)} sides")
     labels = side_labels(elements, points)
     lengths = [int(m[1]) if (m := re.fullmatch(r"(\d+) (cm|m|in|ft)", t or "")) else None for t in labels]
-    stated = re.search(r"perimeter (?:of this [\w -]+? )?is (\d+)", prompt)
+    stated = re.search(r"perimeter (?:of this \w+ )?is (\d+)", prompt)
     if "are the same length" in prompt:
         require(int(re.search(r"All (\d+) sides", prompt)[1]) == n, "Stated side count")
         require(max(drawn) - min(drawn) < 1e-6, "Equal sides drawn equal")

@@ -44,23 +44,6 @@ const axes = {
   word: defineAxis("word", ["more", "fewer"]),
   setting: defineAxis("setting", ["people", "colors"], { weights: [2, 1] }),
 };
-/** Grade 1 meets the forms whose word points away from the operation, but
- * mastery of those two is left to grade 2, so here they come seldom. */
-const axes20 = {
-  form: defineAxis(
-    "form",
-    [
-      "difference-more",
-      "difference-fewer",
-      "larger-more",
-      "smaller-fewer",
-      "larger-fewer",
-      "smaller-more",
-    ],
-    { weights: [3, 3, 4, 4, 1, 1] },
-  ),
-  setting: axes.setting,
-};
 const things = [
   ["sticker", "stickers"],
   ["shell", "shells"],
@@ -72,11 +55,7 @@ const things = [
 ] as const;
 const colors = ["red", "blue", "green", "yellow", "purple", "orange"] as const;
 
-function build<A extends typeof axes | typeof axes20>(
-  template: TemplateMetadata,
-  limit: 20 | 100,
-  axes: A,
-) {
+function build(template: TemplateMetadata, limit: 20 | 100) {
   return chainFamily({
     template,
     axes,
@@ -100,13 +79,7 @@ function build<A extends typeof axes | typeof axes20>(
       };
     },
     variant: (m) => m.thing[1],
-    render: (m, chosen) => {
-      const [unknown, word] = (
-        "form" in chosen
-          ? chosen.form.split("-")
-          : [chosen.unknown, chosen.word]
-      ) as [string, "more" | "fewer"];
-      const ax = { unknown, word, setting: chosen.setting };
+    render: (m, ax) => {
       const { small, gap, large } = m;
       const [one, many] = m.thing;
       const people = ax.setting === "people";
@@ -184,8 +157,8 @@ function build<A extends typeof axes | typeof axes20>(
   });
 }
 
-export const comparingStory20 = build(comparingStoryTemplates[0]!, 20, axes20);
-export const comparingStory100 = build(comparingStoryTemplates[1]!, 100, axes);
+export const comparingStory20 = build(comparingStoryTemplates[0]!, 20);
+export const comparingStory100 = build(comparingStoryTemplates[1]!, 100);
 export const generateComparingStory = dispatch(comparingStoryTemplates, {
   "comparing-story-20": (seed) => comparingStory20.generate(seed).problem,
   "comparing-story-100": (seed) => comparingStory100.generate(seed).problem,

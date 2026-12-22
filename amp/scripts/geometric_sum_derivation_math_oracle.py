@@ -11,7 +11,7 @@ from tex_value_kit import parse, require, sides, value
 
 SUPPORTED = frozenset({"geometric-sum-derivation"})
 CHOICE_REVIEW = SUPPORTED
-COUNTS = {"four": 4, "five": 5}
+COUNTS = {"four": 4, "five": 5, "six": 6}
 
 
 def holds(tex, total):
@@ -23,17 +23,6 @@ def terms(tex):
     """The values of the terms on the right side of a printed sum."""
     right = tex.split(" = ", 1)[1]
     return [value(parse(part)) for part in right.split(" + ")]
-
-
-def printed_lines(prompt):
-    """The four displayed lines by number, as plain equations."""
-    shown = re.search(r"\\begin\{aligned\}(.+)\\end\{aligned\}\$$", prompt)
-    require(shown is not None, "The lines are on display")
-    lines = {}
-    for row in shown[1].split(" \\\\ "):
-        label, *cells = [cell.strip() for cell in row.lstrip("&").split("&")]
-        lines[re.fullmatch(r"\\text\{Line (\d)\}", label)[1]] = " ".join(cells).replace("\\tfrac", "\\frac")
-    return lines
 
 
 def solve(public):
@@ -48,7 +37,7 @@ def solve(public):
         series.append(term)
         term *= r
     total = sum(series)
-    lines = printed_lines(prompt)
+    lines = dict(re.findall(r"Line (\d): \$(.+?)\$(?=\.)", prompt))
     require(set(lines) == set("1234"), "Four lines")
     blank = [k for k, tex in lines.items() if tex == "\\square"]
     for k, tex in lines.items():
@@ -56,7 +45,7 @@ def solve(public):
             require(holds(tex, total), f"Line {k} is false")
     if blank:
         (k,) = blank
-        require(k != "1" and f"Line {k} is missing. Which equation belongs there?" in prompt, "The blank line is asked for")
+        require(k != "1" and f"belongs in line {k}?" in prompt, "The blank line is asked for")
 
         def true(label):
             return holds(label.strip("$"), total)
@@ -64,8 +53,6 @@ def solve(public):
         one, two = terms(lines["1"]), terms(lines["2"])
         require(one == series and two == [r * t for t in series], "Lines 1 and 2 list the terms")
         shared = [t for t in one if t in two]
-        last = two[-1]
-        equal = [a] * n
         if "only two terms on the right" in prompt:
             claims = {
                 "Every term of line 1 except": len(shared) == n - 1 and a not in two,
@@ -73,41 +60,19 @@ def solve(public):
                 "The middle terms are too small": False,
                 "The middle terms of line 1 add to 0": sum(one[1:-1]) == 0,
             }
-        elif "Which terms cancel" in prompt:
-            claims = None
-
-            def true(label):
-                return [value(parse(part)) for part in label.strip("$").split(",\\; ")] == shared
-        elif "still there in line 3?" in prompt:
-            asked = re.search(r"Why is \$(.+?)\$ still there", prompt)
-            require(value(parse(asked[1])) == last, "The term asked about is the last of line 2")
-            claims = {
-                "It is only in line 2": last in two and last not in one,
-                "It is the last term of line 1": one[-1] == last,
-                "It is in both lines": last in one and last in two,
-                "It is the sum of all the terms that cancel": sum(shared) == last,
-            }
-        elif "Why must $r$ not be 1?" in prompt:
+        else:
+            require("Why must $r$ not be 1?" in prompt, "A reason is asked for")
+            equal = [a] * n
             claims = {
                 "Line 4 would divide by $1 - r = 0$": 1 - F(1) == 0,
                 "Every term would be 0": set(equal) == {0},
                 "The terms would keep growing": equal[-1] > equal[0],
                 "Line 2 would be false": sum(equal) * 1 != sum(equal),
             }
-        else:
-            require("let the common ratio be 1" in prompt and f"keep the first term ${a}$" in prompt, "A ratio of 1")
-            if "What does line 3 say then?" in prompt:
-                # S - 1S is 0 for every S, and the right side is a - a.
-                require(equal[0] - equal[-1] == 0, "Both sides are 0")
-                claims = {"$0 = 0$": True, f"$S = {a}$": False, f"$0 = {a}$": a == 0, "$S = 0$": False}
-            else:
-                require("What is $S$ then?" in prompt, "The sum is asked for")
-                claims = {f"$S = {v}$": sum(equal) == v for v in (n * a, F(0), a)}
-                claims["There is no sum"] = False
-        if claims is not None:
-            def true(label):
-                (key,) = [c for c in claims if label.startswith(c)]
-                return claims[key]
+
+        def true(label):
+            (key,) = [c for c in claims if label.startswith(c)]
+            return claims[key]
     hits = [o["id"] for o in options if true(o["label"])]
     require(len(hits) == 1, f"{len(hits)} true choices")
     return hits[0]

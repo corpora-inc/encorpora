@@ -53,27 +53,23 @@ def meaning(label, r):
 
 def solve(public):
     require(public["templateId"] in SUPPORTED, "Wrong family")
-    prompt = public["prompt"]
     (table,) = public["figure"]["scene"]["elements"]
-    (hx, *xs), (hy, *ys), (hdx, *dx), (hdy, *dy) = table["rows"]
-    require((hx, hy) == ("x", "y") and 5 <= len(xs) <= 6, "Five or six pairs")
-    xs, ys, dx, dy = ([int(v) for v in row] for row in (xs, ys, dx, dy))
-    words = {5: "five", 6: "six"}
-    require(f"for {words[len(xs)]} " in prompt, "The prompt counts the pairs")
-    means = re.search(r"The means are \$(\d+)\$ for \$x\$ and \$(\d+)\$ for \$y\$", prompt)
-    mx, my = int(means[1]), int(means[2])
-    require(sum(xs) == mx * len(xs) and sum(ys) == my * len(ys), "The stated means are the means")
-    require((hdx, hdy) == (f"x - {mx}", f"y - {my}"), "The distance rows are named")
-    require(dx == [x - mx for x in xs] and dy == [y - my for y in ys], "The distances are right")
-    require("as exact decimals" in prompt, "No rounding is asked for")
+    (hx, *xs), (hy, *ys) = table["rows"]
+    require((hx, hy) == ("x", "y") and 5 <= len(xs) <= 7, "Five to seven pairs")
+    xs, ys = [int(v) for v in xs], [int(v) for v in ys]
+    words = {5: "five", 6: "six", 7: "seven"}
+    require(f"for {words[len(xs)]} " in public["prompt"], "The prompt counts the pairs")
+    places = {"Round $a$ and $b$ to the nearest tenth and $r$ to the nearest hundredth.": 1,
+              "Round all three to the nearest hundredth.": 2}
+    stated = [digits for text, digits in places.items() if text in public["prompt"]]
+    require(len(stated) == 1, "The rounding is stated")
+    (digits,) = stated
     a, b, r = fit(xs, ys)
-    require((a * 100).denominator == 1 and (b * 100).denominator == 1, "Short decimals")
-    require(r == r.quantize(Decimal("0.01")), "r is a short decimal")
     require(abs(r) >= Decimal("0.85") or abs(r) <= Decimal("0.5"), "The strength is beyond argument")
     (bank,) = public["response"]["banks"]
     hits = [o["id"] for o in bank["options"] if meaning(o["label"], r)]
     require(len(hits) == 1, "One true meaning")
-    return json.dumps([[rounded(a, 2)], [rounded(b, 2)], [rounded(r, 2)], hits], separators=(",", ":"))
+    return json.dumps([[rounded(a, digits)], [rounded(b, digits)], [rounded(r, 2)], hits], separators=(",", ":"))
 
 
 def review_problem(problem):

@@ -92,25 +92,14 @@ export const triangleSideAngleOrder = chainFamily({
     const touching = bySides
       ? `This pairs each angle with a side that touches it. ${across}`
       : `This pairs each side with an angle at one of its ends. ${across}`;
-    // The reverse of the answer is one choice, so the reverse of a wrong order
-    // is another: no two choices stand out as the only mirrored pair.
-    const turned = shift(r(1, 2));
-    const mirrored = [...turned].reverse();
-    const held = mirrored.findIndex((v, at) => v === order[at]);
-    const [p, q] = [0, 1, 2]
-      .filter((at) => at !== held)
-      .map((at) => order[at]!) as [number, number];
-    const named = (i: number) => (bySides ? side(i) : angle(i));
-    const facing = (i: number) => (bySides ? angle(i) : side(i));
-    const oneRight = `$${named(order[held]!)}$ is in the right place, but the other two are switched. $${named(p)}$ is opposite $${facing(p)}$, and $${named(q)}$ is opposite $${facing(q)}$.`;
     const options = [
       { label: show(order), correct: true as const },
       {
         label: show([...order].reverse()),
         feedback: `This runs from ${ends[1]} to ${ends[0]}. The question asks for ${ends[0]} first.`,
       },
-      { label: show(turned), feedback: touching },
-      { label: show(mirrored), feedback: oneRight },
+      { label: show(shift(1)), feedback: touching },
+      { label: show(shift(2)), feedback: touching },
     ];
     const deg = (i: number) => `${values[i]}^\\circ`;
     const pairs = order.map((i) => `$${side(i)}$ is opposite $${angle(i)}$`);

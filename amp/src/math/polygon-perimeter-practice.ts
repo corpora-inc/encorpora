@@ -30,7 +30,7 @@ const names: Record<number, string> = {
   4: "quadrilateral",
   5: "pentagon",
   6: "hexagon",
-  7: "7-sided figure",
+  7: "heptagon",
   8: "octagon",
 };
 const units = [
@@ -227,11 +227,9 @@ function model(r: Random, ax: { ask: Ask }): Model {
   const equal = ax.ask === "equal" || ax.ask === "equal-side";
   const n = equal
     ? pick(r, [3, 5, 6, 7, 8])
-    : // Seven or eight unequal sides are more adding than perimeter.
-      pick(r, [3, 3, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6, 7, 8]);
+    : pick(r, [3, 4, 4, 5, 5, 6, 6, 7, 8]);
   const [lo, hi] = n === 3 ? [6, 24] : n <= 5 ? [4, 18] : [4, 12];
-  // Within the one-digit products and tens of grade 3.
-  const one = r(3, 10);
+  const one = r(3, 12);
   const sides = Array.from({ length: n }, () => (equal ? one : r(lo!, hi!)));
   if (!equal) {
     need(new Set(sides).size >= Math.min(n - 1, 4));
@@ -278,10 +276,9 @@ export const polygonPerimeter = chainFamily({
     if (m.ask === "equal" || m.ask === "equal-side") {
       const s = m.sides[0]!;
       const find = m.ask === "equal";
-      const equalShape = n === 7 ? "figure" : shape;
       const prompt = find
-        ? `All ${n} sides of this ${equalShape} are the same length. What is its perimeter, in ${many}?`
-        : `All ${n} sides of this ${equalShape} are the same length. Its perimeter is ${total} ${many}. How long is each side, in ${many}?`;
+        ? `All ${n} sides of this ${shape} are the same length. What is its perimeter, in ${many}?`
+        : `All ${n} sides of this ${shape} are the same length. Its perimeter is ${total} ${many}. How long is each side, in ${many}?`;
       const hint = find
         ? `Each of the ${n} sides measures ${s} ${many}. Count the same length once for every side.`
         : `The ${n} equal sides together make ${total} ${many}. Share ${total} equally among the ${n} sides.`;
@@ -328,7 +325,7 @@ export const polygonPerimeter = chainFamily({
           hint,
           explanation: [
             `Perimeter is the distance around a figure, so add the lengths of all its sides.`,
-            `${n === 7 ? "The figure" : capital(withArticle(shape))} has ${n} sides: ${list(m.sides)} ${many}.`,
+            `${capital(withArticle(shape))} has ${n} sides: ${list(m.sides)} ${many}.`,
             `${plus(m.sides)} = ${total}.`,
             `The perimeter is ${total} ${many}.`,
           ],

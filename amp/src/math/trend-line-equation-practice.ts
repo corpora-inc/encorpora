@@ -101,8 +101,7 @@ export const trendLineEquation = chainFamily({
         x: [0, 10],
         y,
         grid: [1, step],
-        // Every second unit: the line covers labels that stand closer.
-        tick: [2, step],
+        tick: [1, step],
         axisNames: ["x", "y"],
         aspect: 7.5 / (y[1] - y[0]),
       })

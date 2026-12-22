@@ -29,7 +29,7 @@ export const geometricSumDerivationContent = workContent([
       "Let $S = a + ar + ar^2 + \\dots + ar^{n-1}$, a sum of $n$ terms with $r \\ne 1$. Then $S - rS = a - ar^n$, so $S = \\frac{a(1 - r^n)}{1 - r}$.",
     example: {
       prompt:
-        "Here is a way to find the sum $S$ of a geometric series with first term 5, common ratio 3 and four terms. What does subtracting line 2 from line 1 give, and what is $S$? The first two lines are: $\\begin{aligned}&\\text{Line 1} & S &= 5 + 5 \\cdot 3 + 5 \\cdot 3^2 + 5 \\cdot 3^3 \\\\ &\\text{Line 2} & 3S &= 5 \\cdot 3 + 5 \\cdot 3^2 + 5 \\cdot 3^3 + 5 \\cdot 3^4\\end{aligned}$",
+        "Here is a way to find the sum $S$ of a geometric series with first term 5, common ratio 3 and four terms. Line 1: $S = 5 + 5 \\cdot 3 + 5 \\cdot 3^2 + 5 \\cdot 3^3$. Line 2: $3S = 5 \\cdot 3 + 5 \\cdot 3^2 + 5 \\cdot 3^3 + 5 \\cdot 3^4$. What does subtracting line 2 from line 1 give, and what is $S$?",
       steps: [
         "The terms $5 \\cdot 3$, $5 \\cdot 3^2$ and $5 \\cdot 3^3$ are in both lines. Each one minus itself is 0, so they cancel.",
         "The 5 is only in line 1. The term $5 \\cdot 3^4$ is only in line 2, and it is subtracted. So $S - 3S = 5 - 5 \\cdot 3^4$.",
