@@ -22,7 +22,7 @@ export type Layout = {
 }
 
 const RATIO = 1.16
-const MAX_DOOR = 176
+const MAX_DOOR = 210
 
 export function arrange(cells: number, area: Rect): Pick<Layout, "cols" | "rows" | "cw" | "ch" | "dw" | "dh"> & { board: Rect } {
   let best: { cols: number; rows: number; dw: number } | null = null

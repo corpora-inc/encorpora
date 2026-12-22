@@ -2032,3 +2032,50 @@ button:disabled {
     font-size: 14.5px;
   }
 }
+
+/* A laptop's or a desktop's side column. */
+@media (min-width: 1200px) and (min-height: 760px) {
+  .wide .play {
+    width: min(100%, 460px);
+    min-height: 82px;
+  }
+  .wide .play-label {
+    font-size: 30px;
+  }
+  .wide .play-sub {
+    font-size: 17px;
+  }
+  .wide .tiles {
+    width: 100%;
+    flex-basis: 270px;
+  }
+  .wide .tile canvas.icon:first-child {
+    --s: 46px;
+  }
+  .wide .tile-name {
+    font-size: 19px;
+  }
+  .wide .tile-sub {
+    font-size: 14.5px;
+  }
+  .wide .hud-score {
+    height: 54px;
+    padding: 0 12px;
+  }
+  .wide .hud-score canvas.icon {
+    --s: 35px;
+  }
+  .wide .with-friend .hud-score {
+    padding: 4px;
+  }
+  .wide .tally {
+    min-width: 82px;
+    font-size: 18px;
+  }
+  .wide .tally strong {
+    font-size: 25px;
+  }
+  .wide .bubble {
+    font-size: 19px;
+  }
+}
