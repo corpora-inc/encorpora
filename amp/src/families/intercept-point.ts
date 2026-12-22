@@ -26,12 +26,12 @@ export const family = {
   },
   connections: [
     {
-      from: "graph-solution-sets",
-      to: "linear-systems",
+      from: "linear-systems",
+      to: "graph-solution-sets",
       kind: "extension",
       explanation:
-        "An intercept is a shared point of a line and an axis. A linear system asks for the shared point of two lines, found with the same substitution of known coordinates.",
-      templateIds: ["linear-system-pair"],
+        "The crossing of two lines is their shared point. An intercept is the shared point of one line and an axis.",
+      templateIds: ["intercept-point-choice"],
     },
   ],
   satTaskTemplates: {

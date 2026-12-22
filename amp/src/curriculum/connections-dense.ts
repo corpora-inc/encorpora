@@ -8,7 +8,7 @@ compare-numerals|money-values|application|Deciding which of two money amounts is
 compare-numerals|measure-equal-units|application|Lengths measured in the same unit are numbers, so the greater numeral is the longer object.|order-lengths
 addition-within-10|count-to-100|related|Counting on from any number adds one each time, so the next number in a count sequence is the previous number plus 1.|count-sequence-missing
 addition-within-10|measure-equal-units|application|Joining two pieces measured in the same unit gives a total length that is the sum of their unit counts.|measure-with-units
-addition-within-10|categorical-data|application|The total of two categories in a picture graph is found by joining their counts.|categorical-summary
+addition-within-10|categorical-data|application|To find how many a picture graph shows in all, join the counts of its rows.|picture-graph-questions
 subtraction-within-10|compare-small-groups|application|How many more one group has is found by taking the smaller count away from the larger: 7 is 3 more than 4 because 7 - 4 = 3.|compare-groups
 subtraction-within-10|picture-bar-graphs|application|The difference between two bars is the subtraction of their counts.|bar-chart-difference
 subtraction-within-10|missing-addend|related|Subtraction and addition undo each other: 5 - 2 = 3 tells you that 2 + 3 = 5, so an unknown addend is found by subtracting.|unknown-addend-story
@@ -18,11 +18,10 @@ number-bonds|facts-within-5|related|The bonds of 5 are the pairs 0 and 5, 1 and 
 number-bonds|operation-properties|related|Splitting a number into two parts is the same move as splitting an array into two smaller arrays whose totals add.|split-array-part
 number-bonds|whole-multiplication|extension|Breaking a factor into parts, like 23 into 20 and 3, gives the partial products an area model adds up.|area-model-product
 make-ten|money-values|application|Pairs that make ten give pairs of coins that make a dime, and pairs that make 100 cents give a dollar.|make-a-dollar
-facts-within-5|arrays|application|The total in a small array is found by adding its rows, and the sums stay within the facts to 5.|small-array-total
+addition-facts|arrays|application|The total in an array is found by adding equal rows, such as 5 + 5 + 5, so known sums make it quick.|array-add-rows-total
 facts-within-5|three-addends|application|Adding three small numbers combines facts already known: add two first, then the third.|three-addend-story
 teen-place-value|counting-arithmetic|related|Teen numbers count on from ten, the same way a count-on strategy begins at a number and moves forward one at a time.|count-on-back
 teen-place-value|ten-more-less|extension|A teen is ten plus ones, so ten more than 14 changes the tens and leaves the ones, which is the same idea as for larger numbers.|ten-more-or-less
-compare-attributes|categorical-data|application|Sorting objects by a measurable attribute like length or weight makes the categories that a picture graph counts.|categorical-summary
 compare-attributes|shape-attributes|related|Both skills describe an object by an attribute: length, weight or capacity for measuring, and sides or corners for shapes.|defining-attribute
 compare-attributes|mass-volume|extension|Comparing which of two objects is heavier or holds more becomes measuring with a balance or reading a liquid volume.|balance-mass
 compare-attributes|name-shapes|related|Both sort things by an attribute. Comparing sorts by length, weight or capacity, and naming shapes sorts by sides and corners.|find-named-shape
@@ -50,27 +49,22 @@ compare-two-digit|round-whole-numbers|related|Placing a number between two tens 
 add-two-digit|decimal-arithmetic|extension|Adding decimals lines up place values and regroups, exactly like adding two-digit numbers, with the decimal point staying in line.|decimal-addition
 add-two-digit|perimeter|application|Adding side lengths of two digits finds the distance around a shape.|rectangle-border-length
 add-two-digit|financial-literacy-elementary|application|Adding two-digit prices and costs finds the amount spent, and subtracting it from income finds profit.|profit-cost-breakeven
-ten-more-less|scientific-notation|extension|Ten times more moves every digit one place left, and repeating that many times is what the power of ten in scientific notation records.|scientific-times-larger
-ten-more-less|large-place-value|extension|Each place is ten times the place to its right, which is the idea behind ten more or ten less, applied to larger numbers.|multidigit-digit-value
-ten-more-less|decimal-place-value|extension|Each place is one tenth of the place to its left, so ten less at one place and one tenth of the next place use the same pattern.|decimal-digit-value
+hundreds-place-value|large-place-value|extension|Ten tens make one hundred, and ten hundreds make one thousand. Each place is worth ten times the place to its right.|digit-value-ratio
 ten-more-less|addition-within-100|application|Adding a number of tens to a two-digit number changes only the tens digit, which gives a quick way to add within 100.|add-two-digit-regroup
 measure-equal-units|unit-conversion|extension|Measuring with a smaller unit takes more of them. Converting units uses this fact with standard units.|unit-relative-size
 measure-equal-units|perimeter|application|Perimeter measures every side with the same unit and adds the lengths.|rectangle-border-length
-measure-equal-units|rectangle-area|application|Area covers a rectangle with equal unit squares, so counting rows of equal squares gives the area.|area-tiling-distributive
+measure-equal-units|rectangle-area|extension|Measuring a length takes equal units with no gaps or overlaps. Covering a shape with unit squares follows the same rule.|gaps-overlaps
 halves-and-quarters|clock-half-hours|application|Half past the hour is half of an hour, and a quarter hour is a quarter of an hour.|match-clock-half-hour
 clock-half-hours|unit-fractions|extension|A half hour is one of two equal parts of an hour, and a quarter hour is one of four equal parts, so the clock shows unit fractions.|unit-piece-size
 clock-half-hours|fractions-number-line|related|Marking half hours on a timeline places 1/2 between 0 and 1 hour, the same way fractions are placed on a number line.|fraction-line-position
-clock-half-hours|equivalent-fractions|related|One half hour and two quarter hours are the same 30 minutes, so 1/2 equals 2/4 of an hour.|fraction-whole-as-parts
 halves-and-quarters|percentages|application|One half is 50 percent and one quarter is 25 percent, which a percent grid shows by shading equal parts.|percent-grid-model
 halves-and-quarters|probability|application|When a spinner is split into equal parts, the chance of landing on a half or a quarter is that fraction of the whole.|simple-probability
-compare-small-groups|halves-and-quarters|related|Two shares are equal when neither group has more, which is the check for halves and quarters.|larger-share
-counting-arithmetic|skip-counting|extension|Counting on by ones extends to counting on by twos, fives and tens, which is skip counting.|skip-count-missing
+counting-arithmetic|skip-counting|extension|Counting on by ones extends to counting on by fives, tens and hundreds, which is skip counting.|skip-count-missing
 counting-arithmetic|multiplication-facts|extension|Counting on by the same number several times builds a multiplication fact: three groups of four is counting by 4 three times.|multiply-facts
 count-to-100|hundreds-place-value|extension|Counting past 100 continues the tens and ones pattern into hundreds, which is how a three-digit number is built.|open-number-line-to-1000
 compare-three-digit|decimal-place-value|extension|Comparing three-digit numbers digit by digit from the left extends to comparing decimals to thousandths.|compare-decimals-thousandths
 regroup-hundreds|decimal-arithmetic|extension|Regrouping across tens and hundreds is the same move as regrouping when adding or subtracting decimals.|decimal-addition
 regroup-hundreds|polynomial-arithmetic|related|Adding with regrouping combines each place separately, as adding polynomials combines each power separately.|polynomial-addition
-regroup-hundreds|signed-numbers|application|A running balance adds and subtracts three-digit amounts, and regrouping gives the new balance even when it falls below zero.|check-register-balance
 multiple-addends|mean-median|application|The mean of a dot plot adds several values before dividing.|dot-plot-mean
 multiple-addends|perimeter|application|The perimeter of a polygon with many sides adds several lengths.|rectangle-border-length
 two-step-stories|two-step-equations|extension|A two-step story becomes a two-step equation when the unknown is the start or the amount in each group.|two-step-word-problem
@@ -79,13 +73,12 @@ addition-facts|multiplication-facts|extension|Multiplication facts are repeated 
 addition-facts|arithmetic-patterns|application|Each next multiple in a times table adds the same number, a pattern found with addition facts.|neighbor-product-change
 arrays|coordinate-first-quadrant|related|Points on a grid sit in rows and columns like the objects of an array, and a pair of numbers names the row and column.|first-quadrant-locate
 arrays|matrix-data|related|A table of rows and columns is an array of numbers, and its entries are read by row and column.|matrix-data-reading
-ruler-measurement|scale-drawings|application|A scale drawing is measured with a ruler and the measured length is scaled to the real length.|scale-drawing
+ruler-measurement|scale-drawings|related|An inch on a ruler is always one inch long. On a plan, one inch can stand for many feet.|scale-drawing
 number-line-arithmetic|ruler-measurement|related|A ruler is a number line: the length of an object is the distance between two marks, found as a difference.|shifted-ruler-length
-clock-five-minutes|unit-conversion|extension|A clock converts 60 minutes into one hour, which is the same renaming of units used for other measures.|customary-unit-rename
+clock-five-minutes|unit-conversion|extension|60 minutes on a clock is the same time as 1 hour. Hours, days and weeks are renamed the same way, by the number of small units in each big one.|rename-time-units
 clock-five-minutes|angle-measure|application|The minute hand turns 30 degrees every five minutes, so clock positions give angle measures.|turn-degrees
 clock-five-minutes|radians-unit-circle|extension|A clock hand sweeps a full turn in 60 minutes, which is the idea behind angular velocity and measuring a turn in radians.|angular-velocity-problem
 money-values|decimal-fractions|extension|A cent is one hundredth of a dollar, so 25 cents is 0.25 dollar, a decimal with hundredths.|decimal-grid-read
-money-values|percentages|application|A quarter is 25 percent of a dollar, so coin values name percents of a dollar.|make-a-dollar
 money-values|unit-rates|application|The price of one item is found by dividing the total cost, which compares prices per unit.|better-buy
 line-plots|mean-median|application|The mean of data on a line plot adds each value as many times as its dots.|dot-plot-mean
 picture-bar-graphs|distribution-plots|extension|A bar graph of categories becomes a histogram when the bars show how many values fall in each interval.|histogram-read
@@ -108,33 +101,33 @@ multiply-tens|powers-of-ten|extension|Multiplying by 10, 100 or 1000 shifts each
 multiply-tens|scientific-notation|application|Scientific notation multiplies a number by a power of ten, so its value is found with the same place shifts.|scientific-operations
 fraction-model|probability|application|The probability of an outcome is the fraction of equally likely outcomes that match, a part of a whole.|simple-probability
 fraction-model|percentages|extension|A percent is a fraction with denominator 100, so a fraction model with 100 equal parts shows a percent.|percent-grid-model
-fraction-model|ratios|related|A part-to-whole ratio is a fraction of the whole, while a ratio can also compare two parts.|ratio-missing
+fraction-model|ratios|related|A part-to-whole ratio is a fraction of the whole, while a ratio can also compare two parts.|mcas-ratio-statements-select
 sort-and-count|fraction-model|related|Sorting a group and counting one category gives a part and a whole, which a fraction names: 3 of 8 shapes are red.|fraction-model
 fractions-number-line|absolute-value|extension|Distance between two points on a number line is found by counting units, and the same idea measures distance from zero in both directions.|number-line-distance
 fractions-number-line|approximate-roots|application|A square root is placed on the number line between two whole numbers by comparing its square with the squares of those whole numbers.|root-between-integers
-equivalent-fractions|percentages|application|A fraction is renamed as a percent by finding an equivalent fraction with denominator 100.|percent-forms-and-parts
-compare-fractions|probability|application|Which event is more likely is decided by comparing the fractions that give their probabilities.|simple-probability
-compare-fractions|ratios|related|Comparing fractions with the same denominator or numerator is the same reasoning as comparing ratios of equal parts.|compare-like-denominators
+fraction-equivalence|percentages|application|A fraction is renamed as a percent by finding an equivalent fraction with denominator 100.|percent-forms-and-parts
+compare-fractions|probability|application|When every color is counted out of the same total, the color with the greater fraction is more likely: 5/10 is more than 3/10.|equal-chance-choice
+compare-fractions|ratio-tables|related|Fractions with the same denominator are compared by their numerators. Two recipes with the same amount of water are compared by their amounts of concentrate.|ratio-table-missing
 elapsed-time|rational-unit-rates|application|A speed in miles per hour divides a distance by elapsed time, so elapsed time of a fraction of an hour gives a fractional unit rate.|fraction-unit-rate
 elapsed-time|average-rate-change|extension|Average rate of change divides the change in a quantity by the time elapsed, which generalises distance divided by elapsed time.|average-rate-formula
 mass-volume|density-modeling|application|Density compares the mass of a material with its volume, both measured with the tools used for mass and volume.|density-context
-mass-volume|curved-solid-volume|application|The volume of liquid that fills a cylinder is found with the cylinder volume formula and read in liquid-volume units.|cylinder-volume
+mass-volume|solid-volume-models|application|One liter fills 1,000 cubic centimeters, so the volume of a tank tells how many liters it holds.|solid-volume-context
 scaled-graphs|scatterplots|extension|Reading a scaled bar graph means reading the scale on the axis, as a scatterplot uses a scale on each axis to place points.|trend-line-predict
-fraction-line-plots|mean-median|application|The mean of data with fractional measurements adds the values on the line plot, counting each by its number of dots.|dot-plot-mean
-fraction-line-plots|variability|application|How spread out the fractional measurements are is described by the mean absolute deviation or IQR of the dots.|dot-plot-mad
-perimeter|scale-drawings|application|Scaling a figure by a factor scales its perimeter by the same factor.|scale-drawing
+fraction-line-plots|mean-median|application|Each dot on a line plot is one value. To find the mean, add a value once for each of its dots, then divide by the number of dots.|dot-plot-mean
+fraction-line-plots|variability|application|A line plot shows how far each dot is from the mean. The mean absolute deviation is the average of those distances.|dot-plot-mad
+perimeter|dilations-similarity|application|Multiplying every side of a figure by one factor multiplies its perimeter by the same factor.|scale-factor-effects-blanks
 quadrilateral-categories|polygon-symmetries|related|Which quadrilateral a shape is determines its lines and rotations of symmetry, such as the four lines of a square.|polygon-symmetry-counts
 quadrilateral-categories|coordinate-proofs|application|Proving that a quadrilateral drawn on a grid is a rectangle or parallelogram uses its category definitions.|coordinate-quadrilateral-claims
-partition-area|probability|application|The probability of landing in a region is the fraction of the total area that the region covers.|simple-probability
+partition-area|probability|application|A spinner cut into equal sections gives each section the same chance. The chance of a color or letter is the fraction of the sections it has.|simple-probability
 partition-area|arc-sector-measure|extension|Dividing a region into equal-area parts extends to a sector that is a fraction of a whole circle.|sector-area-coefficient
 multiplicative-comparison|proportional-relationships|extension|Saying one amount is n times another is a constant of proportionality: all pairs of amounts keep the same ratio.|variation-constant
 multiplicative-comparison|scale-drawings|application|A scale factor says one length is a number of times another, which is a multiplicative comparison.|scale-drawing
 multistep-whole-stories|linear-equation-modeling|application|A multistep story with an unknown total is written as a linear equation whose coefficients are rates and whose constant is a starting amount.|linear-model-equation
 multistep-whole-stories|systems-modeling|application|Two multistep stories about the same unknown are written together as a system of equations.|system-model-value
-factors-multiples|fraction-equivalence|application|Dividing the numerator and denominator by a common factor gives an equivalent fraction in lower terms.|equivalent-numerator
+factors-multiples|fraction-equivalence|application|Dividing the numerator and denominator by a common factor gives an equivalent fraction in lower terms.|equivalent-denominator
 rule-patterns|geometric-sequences|extension|A rule that multiplies by the same number each step gives a geometric sequence rather than one that adds.|geometric-sequence-rule
-rule-patterns|function-notation|extension|A rule that takes each input to one output is a function, and function notation writes the rule as f(x).|relation-function-choice
-large-place-value|logarithms|extension|A number with n digits is between 10 to the power n - 1 and 10 to the power n, so counting digits estimates its base-10 logarithm.|logarithm-integer
+rule-patterns|function-evaluation|extension|A rule turns each input into one output. Function notation names that output f(x), so f(6) is the output when the input is 6.|function-evaluation
+large-place-value|logarithms|extension|A 4-digit whole number is at least 1,000 and less than 10,000. Its base-10 logarithm is therefore at least 3 and less than 4.|log-exponential-form
 whole-add-subtract|signed-addition|extension|Adding and subtracting large numbers extends to adding and subtracting signed numbers, where the sign decides whether to add or subtract the sizes.|integer-addition
 whole-add-subtract|matrices|related|Adding two matrices adds entries in the same position, the same column-by-column addition used for large numbers.|matrix-operations
 whole-division|unit-rates|application|A unit rate divides the total by the number of units, which is whole-number division when the quotient is exact.|unit-rate
@@ -167,7 +160,6 @@ shape-hierarchy|geometric-definitions|extension|A shape belongs to a class when 
 shape-hierarchy|signed-numbers|related|Nested classes of shapes work like nested sets of numbers: every integer is a rational number, as every square is a rectangle.|number-set-venn
 unit-rates|linear-models|extension|A unit rate is the slope of a linear model, the change in output per one unit of input.|inline-linear-features
 ratio-tables|slope|extension|Equal steps in a ratio table give a constant ratio of change, which is the slope of the line through its points.|line-slope
-integer-division|gcf-lcm|related|Repeated division with remainders finds the greatest common factor of two numbers.|greatest-common-factor
 decimal-algorithms|percent-change|application|Finding a final price after a percent change multiplies decimals.|percent-change-final
 decimal-algorithms|financial-literacy-middle|application|Payroll and property tax work multiply and divide decimal amounts.|payroll-property-tax
 gcf-lcm|rational-expressions|application|Adding rational expressions uses the least common multiple of the denominators, and simplifying uses the greatest common factor.|rational-expression-operation
@@ -182,7 +174,7 @@ coordinate-polygons|coordinate-proofs|application|Side lengths and vertices of a
 statistical-questions|causal-claims|related|A question that expects variability can ask about an effect, and a study design decides whether the answer supports a cause.|study-design-choice
 statistical-questions|statistical-report-critique|application|Reading a report starts with its question: whether it expects variability and whether the data can answer it.|report-flaw-critique
 statistics-mean|normal-distributions|extension|The mean is the center of a data set, and a normal model is described by its mean and standard deviation.|normal-model-rule
-statistics-mean|sampling-margin-error|application|The mean of a sample estimates the mean of the population, and the margin of error says how far it may be.|sample-size-margin
+statistics-mean|statistical-inference|application|The mean of a random sample is an estimate of the mean of the whole population.|sample-mean-estimate
 mean-median|statistical-summary-comparison|extension|The mean moves toward an outlier and the median does not, which decides which center to report.|outlier-center-shift
 distribution-plots|normal-distributions|extension|A histogram of many values that is symmetric and bell-shaped is described by a normal distribution.|normal-model-rule
 variability|statistical-summary-comparison|extension|The mean absolute deviation extends to the standard deviation, which compares the spread of two data sets.|standard-deviation-compare
@@ -191,9 +183,8 @@ rational-unit-rates|average-rate-change|extension|Average rate of change is a un
 proportional-relationships|growth-comparison|related|A proportional relationship adds the same amount per unit, while exponential growth multiplies by the same factor, so growth-comparison contrasts them.|linear-or-exponential
 financial-literacy-elementary|linear-models|application|Saving or paying a fixed amount each week is a linear model with a starting amount and a rate.|savings-plan-growth
 financial-literacy-elementary|exponential-models|extension|Money that earns interest grows by a percent of what is there, so unlike fixed saving it follows an exponential model.|interest-compare-years
-financial-literacy-middle|exponential-models|application|Compound interest on a loan or savings is an exponential model with a growth factor each period.|compound-growth
 financial-literacy-middle|decision-strategies|application|Two plans with known costs are compared by their totals. When a cost depends on chance, compare expected costs instead.|strategy-expected-value
-rational-stories|two-step-equations|application|A story with gains and losses becomes a two-step equation with signed numbers.|two-step-word-problem
+rational-stories|two-step-equations|application|A start and a repeated change make a two-step equation. A tank that fills adds each minute; a tank that drains subtracts.|two-step-word-problem
 rational-stories|financial-literacy-middle|application|A net worth statement adds assets and subtracts debts, which are signed amounts.|net-worth-statement
 complex-fractions|rational-unit-rates|application|A rate with fractions of units, such as half a mile in a quarter hour, is a complex fraction.|fraction-unit-rate
 complex-fractions|rational-equation-one-denominator|extension|A fraction in a denominator is cleared by multiplying by its denominator, the same step used to solve a rational equation.|rational-equation-one-denominator
@@ -209,11 +200,9 @@ angle-relationships|line-angle-proofs|extension|Angle pair facts are used as rea
 composite-measurement|solid-volume-models|application|The volume of a composite solid adds the volumes of simpler solids and is used to model real objects.|composite-face-prism-volume
 composite-measurement|coordinate-measurement|application|A composite shape on a grid has its area found by splitting it into pieces whose sides are read from coordinates.|coordinate-polygon
 signed-data-summaries|compare-distributions|extension|Median and interquartile range are used to compare two data sets by their centers and spreads.|double-box-compare
-signed-data-summaries|sampling|application|The median of a sample estimates the center of a population, and the sample spread shows how variable that estimate is.|sample-estimates-plot
 sampling|probability|related|The proportion in a representative sample estimates the probability that a random member has a given trait.|sample-proportion-estimate
 compare-distributions|randomization-tests|extension|Comparing two groups by their means in units of spread extends to asking whether a difference could arise by chance in a randomization test.|randomization-test-decision
 irrational-numbers|complex-numbers|extension|Adding irrational numbers to the rationals gives the real numbers, and complex numbers extend them again to solve x squared = -1.|complex-parts
-scientific-notation|exponential-models|application|Quantities that change by factors of ten, such as populations or decay, are written on a scale with powers of ten.|exponential-time-scale
 compare-functions|growth-comparison|extension|Comparing rates of change of two functions extends to comparing linear and exponential growth over long times.|linear-or-exponential
 qualitative-graphs|trigonometric-graphs|extension|A graph that rises and falls repeatedly describes a periodic situation, and the sinusoid parameters measure that pattern.|sinusoid-parameters
 qualitative-graphs|average-rate-change|extension|Reading where a graph increases or decreases becomes measuring how fast, with the average rate over an interval.|average-rate-display
@@ -226,7 +215,6 @@ formula-rearrangement|logarithms|application|Solving an exponential formula for 
 linear-equation-modeling|parametric-models|application|Position at constant velocity is a linear model in time, which parametric equations write for each coordinate.|parametric-linear-motion
 systems-modeling|nonlinear-systems|extension|Setting up a system from a situation extends to systems with a curve, where solutions are intersection points.|nonlinear-system-solve
 systems-modeling|matrix-systems|extension|A system from a situation is written as a matrix equation whose solution is found with an inverse.|matrix-linear-system
-piecewise-functions|inverse-functions|related|A function that is not one-to-one has an inverse only on a restricted piece of its domain.|inverse-value
 piecewise-functions|rational-function-behavior|related|A function may act differently on each side of a point, as a rational function approaches different values from the left and right.|one-sided-behavior-choice
 arithmetic-sequences|parametric-models|application|Position after equal steps is a first term plus a number of common differences, as a parametric equation moves at constant velocity.|parametric-linear-motion
 geometric-sequences|exponential-equations|application|Finding which term of a geometric sequence reaches a value solves an exponential equation.|same-base-equation
@@ -238,19 +226,15 @@ congruence-criteria|triangle-law-proofs|application|The measurements that determ
 special-right-triangles|complex-plane|application|The point 1 + i forms a 45-45-90 triangle with the axes, so its modulus is the square root of 2 and its angle is 45 degrees.|complex-plane-forms
 circle-theorems|radians-unit-circle|extension|Central angles and arcs correspond, and radians measure a central angle as arc length divided by radius.|radian-arc-ratio
 arc-sector-measure|geometric-modeling|application|Sector and arc measures model curved shapes such as a pie slice or a curved fence.|sector-area-coefficient
-arc-sector-measure|trigonometric-area|application|The area of a circular segment is the sector area minus the triangle area, which combines sector and trigonometric area.|trig-triangle-area
 circle-equations|complex-plane|related|The equation of a circle x squared + y squared = r squared is the set of complex numbers with modulus r.|complex-plane-forms
 coordinate-proofs|vectors|related|Vectors prove geometric claims in coordinates: a quadrilateral is a parallelogram when opposite side vectors are equal.|vector-components
 coordinate-proofs|segment-division|extension|Coordinate proofs use midpoints, and a point dividing a segment in a given ratio extends the midpoint.|segment-partition
 geometric-modeling|nonlinear-equation-modeling|extension|Choosing a geometric model of a situation leads to an equation, often quadratic when area is involved.|quadratic-context-model
 independent-events|categorical-association|related|Independent events have no association: the probability of one does not change given the other, as a two-way table with no association shows.|conditional-frequency-choice
 independent-events|simulation-model-checks|application|A simulation of repeated independent trials is checked against the probabilities the independent model predicts.|simulation-consistency-check
-rational-exponents|exponential-equations|application|Solving an equation with a fractional exponent raises both sides to the reciprocal power, as same-base exponential equations equate exponents.|same-base-equation
+rational-exponents|exponential-equations|application|The answer to an exponential equation can be a fraction: 8ˣ = 32 gives x = 5/3, because the cube root of 8 is 2 and 2⁵ = 32.|same-base-equation
 rational-exponents|inverse-functions|related|The power function x to the 1/n is the inverse of x to the n, so rational exponents give inverses of power functions.|inverse-expression
 square-root-equations|function-transformations|related|The graph of a square root equation is the root function shifted and stretched, so solving it reads where the shifted graph meets a line.|graph-sqrt-points
-square-root-equations|coordinate-distance|application|The distance formula contains a square root, so finding a point at a given distance solves a square root equation.|coordinate-distance-exact
-radical-equations|nonlinear-systems|application|Solving a radical equation is finding the intersection of a root curve with another curve, and extraneous solutions are points that do not lie on both.|nonlinear-system-solve
-radical-equations|graphical-equation-solving|related|Extraneous roots appear when squaring an equation, and a graph shows which solutions are real intersections.|graphical-solution-table
 polynomial-division|rational-function-behavior|extension|Dividing the numerator by the denominator shows the long-run behavior of a rational function, such as a slant asymptote.|rational-function-features
 polynomial-zeros|rational-expression-domain|application|The zeros of the denominator polynomial are the values excluded from the domain of a rational expression.|rational-expression-domain
 rational-expression-domain|logarithms|related|A rational expression excludes zeros of the denominator and a logarithm excludes nonpositive inputs, both domain restrictions read from the expression.|function-graph-features
@@ -258,7 +242,7 @@ rational-expressions|permutations-combinations|application|The number of combina
 rational-equation-one-denominator|rational-function-behavior|application|Solving a rational equation finds where the graph of a rational function takes a value.|rational-function-features
 rational-equation-one-denominator|linear-equation-modeling|application|Two workers' rates combine as reciprocals of times, so finding a shared time solves a rational equation.|rate-combination-model
 rational-equations|cross-representation-comparison|application|A rational model is compared through its equation, table and graph.|rational-function-representation
-rational-equations|graphical-equation-solving|related|Solutions of a rational equation are the x-values where two rational graphs meet.|graphical-solution-table
+rational-equations|graphical-equation-solving|related|The solutions of a rational equation are the x-values where the graphs of its two sides meet.|rational-abs-solution-count
 nonlinear-systems|conic-sections|application|Finding where a line meets a circle or other conic solves a nonlinear system.|conic-standard-form
 nonlinear-systems|nonlinear-equation-modeling|application|The break-even point of a quadratic and a linear model is the solution of a nonlinear system.|quadratic-context-model
 nonlinear-intersection-count|tangent-construction|application|A line that meets a circle in exactly one point is tangent to it, which the count of intersections detects.|tangent-circle-computation
@@ -266,12 +250,10 @@ nonlinear-intersection-count|fundamental-theorem-algebra|related|Counting inters
 function-transformations|matrix-transformations|related|Shifts, stretches and reflections of a graph are transformations, and matrices carry out such transformations on points.|matrix-transformation
 function-composition|matrices|related|Applying one transformation after another is composition, and the matching matrices are multiplied in the same order.|matrix-operations
 inverse-functions|matrix-inverses|related|An inverse function undoes a function, as an inverse matrix undoes the matrix transformation.|matrix-inverse-determinant
-logarithms|growth-comparison|application|The time at which an exponential overtakes another quantity is found by taking a logarithm.|exponential-overtakes
-logarithm-properties|growth-comparison|application|Log properties turn the equation that compares two exponentials into a linear equation in the unknown time.|exponential-overtakes
-logarithm-properties|sequence-sums|application|The number of terms of a geometric series needed to reach a total is found by taking a logarithm.|geometric-series-sum
+logarithms|growth-comparison|related|A logarithm finds when an exponential passes a fixed number. When it passes a line, compare values step by step or use a graph.|exponential-overtakes
 exponential-equations|trigonometric-equations|related|Solving for an unknown exponent and solving for an unknown angle both apply an inverse function to isolate the variable.|trig-equation-solutions
 sequence-sums|binomial-theorem|related|Sigma notation writes a sum of terms, and the binomial theorem is a sum whose terms use binomial coefficients.|binomial-coefficient
-sequence-sums|expected-value|application|An expected value is a sum of each value times its probability, written in sigma notation.|expected-value
+sequence-sums|expected-value|application|An expected value is a sum: multiply each value by its probability, then add the products.|expected-value
 trigonometric-graphs|polar-coordinates|extension|Graphing the radius against the angle gives curves such as circles and roses.|polar-graph-identify
 normal-distributions|sampling-margin-error|extension|Sample means vary in a roughly normal pattern, so the normal rule gives the margin of error for a sample size.|sample-size-margin
 normal-distributions|theoretical-distributions|extension|A normal distribution is a theoretical distribution with a mean and standard deviation, as a discrete distribution has an expected value.|theoretical-distribution-expectation
@@ -284,19 +266,12 @@ trigonometric-identities|parametric-models|application|The identity cos squared 
 trigonometric-identities|complex-plane|application|The identity cos squared + sin squared = 1 shows the complex number cos t + i sin t has modulus 1.|complex-plane-forms
 trigonometric-equations|oblique-triangles|application|Finding an angle of a triangle from the law of sines solves an equation in the sine, which can have two solutions.|oblique-triangle-solve
 complex-plane|vectors|related|A complex number is a point and also a vector, and adding complex numbers adds the vectors.|vector-components
-conic-sections|polar-coordinates|related|Conics have polar equations with a focus at the origin, so the same curve has Cartesian and polar forms.|polar-cartesian-conversion
 conic-sections|vectors|related|A conic is defined by distances from foci, which are lengths of vectors from the foci to the point.|conic-foci
 parametric-models|trigonometric-graphs|application|Each coordinate of a circular parametric motion is a sine or cosine of the parameter, with amplitude and period.|sinusoid-parameters
 polar-coordinates|vectors|related|The magnitude and direction of a vector are its polar coordinates r and theta.|vector-components
 polar-coordinates|matrix-transformations|related|Adding an angle to theta rotates a point about the origin, which a rotation matrix does to the coordinates.|matrix-transformation
 model-validation|randomization-tests|related|Asking whether a model's pattern could come from chance uses the same logic as a randomization test.|randomization-test-decision
 model-validation|simulation-model-checks|related|A model is checked by simulating it and comparing the simulated outcomes with the data.|simulation-consistency-check
-mental-tens-hundreds|multidigit-products|application|Multiplying by 10 or 100 mentally shifts digits and is the first partial product in a multi-digit multiplication.|multiply-multidigit
-mental-tens-hundreds|unit-conversion|application|Converting between metric units multiplies or divides by 10, 100 or 1000, which is mental tens and hundreds.|metric-length-rename
-fraction-plot-arithmetic|mean-median|application|The mean of fractional data adds fractions on the line plot and divides by the number of points.|dot-plot-mean
-fraction-plot-arithmetic|fraction-multiplication|application|Finding a fraction of a plotted amount multiplies a fraction by a measure.|fraction-of-quantity
-measurement-conversions|rational-unit-rates|application|A rate such as miles per hour is converted by changing one unit at a time, and the unit rate may be a fraction.|fraction-unit-rate
-measurement-conversions|scale-drawings|application|A scale drawing with a scale in different units needs a unit conversion before lengths compare.|scale-drawing
 fraction-plot-computation|complex-fractions|application|Sharing a fractional total among equal parts is a fraction divided by a number, a complex fraction.|complex-fraction
 fraction-plot-computation|rational-unit-rates|application|A rate such as a fraction of a pound per person is a unit rate with fractions.|fraction-unit-rate
 complex-conjugates|rational-exponents|related|Multiplying a complex quotient by the conjugate of the denominator parallels rationalizing a radical denominator with its conjugate.|rationalize-radical-denominator
@@ -304,7 +279,7 @@ complex-conjugates|polynomial-zeros|application|Nonreal zeros of a polynomial wi
 complex-distance|vectors|related|The distance between complex numbers is the length of the vector between their points.|vector-components
 complex-distance|segment-division|related|The midpoint of two complex numbers is their average, the same as the midpoint of a segment.|complex-distance-midpoint
 complex-factorization|polynomial-zeros|application|Writing a polynomial as a product of complex linear factors shows each zero and its multiplicity.|zero-multiplicity
-complex-factorization|polynomial-identities|extension|The difference of squares identity extends to a sum of squares over the complex numbers: x squared + 1 = (x + i)(x - i).|polynomial-identity-use
+polynomial-identities|complex-factorization|extension|The difference of squares x² − 9 = (x + 3)(x − 3) has a partner over the complex numbers: x² + 9 = (x + 3i)(x − 3i).|complex-quadratic-factors
 fundamental-theorem-algebra|rational-function-behavior|application|After common factors cancel, the real zeros left in the numerator are the x-intercepts and those left in the denominator are the vertical asymptotes. The degrees say how many there can be at most.|rational-function-features
 model-quantities|systems-modeling|application|A system of equations for a situation needs each quantity defined first, with a variable and a unit for each.|system-equation-choice
 model-quantities|geometric-modeling|application|A geometric model of a situation needs defined quantities such as length, area and their units.|geometric-model-choice
@@ -321,7 +296,6 @@ matrix-transformations|complex-plane|related|Multiplying by i rotates a point 90
 polynomial-identities|trigonometric-identities|related|Algebraic identities such as the difference of squares are used to prove trigonometric identities.|trig-identity-value
 binomial-theorem|probability-multiplication|application|The probability of exactly k successes in n independent trials multiplies the success probabilities and a binomial coefficient.|multiplication-rule-probability
 nonlinear-equation-modeling|periodic-modeling|related|Choosing a model for a situation includes choosing between a quadratic, exponential and sinusoid.|sinusoid-model
-nonlinear-equation-modeling|decision-strategies|application|Finding the best choice often means finding the best value of a model, such as the maximum of a quadratic.|strategy-expected-value
 equation-reasoning|trigonometric-identities|application|Proving a trigonometric identity is a chain of equal expressions, each step justified by a property.|trig-identity-value
 equation-reasoning|polynomial-identities|application|A polynomial identity is shown by a chain of steps that each keep the expression equal.|polynomial-identity-use
 symbolic-linear-constraints|nonlinear-intersection-count|related|A parameter in an equation changes the number of solutions, as it changes the number of intersection points of two curves.|nonlinear-system-count
@@ -329,16 +303,14 @@ symbolic-linear-constraints|quadratic-formula|application|Choosing a parameter s
 elimination-proof|matrix-inverses|related|Elimination steps that keep a system equivalent are the row operations used to find an inverse matrix.|matrix-inverse-determinant
 elimination-proof|nonlinear-systems|extension|Eliminating a variable from two equations works for a system with a curve, leaving one equation in the remaining variable.|nonlinear-system-solve
 matrix-systems|vector-modeling|application|Finding components of vectors that add to a given resultant solves a linear system.|vector-resultant
-matrix-systems|regression-interpretation|application|Fitting a line through data solves a linear system for the slope and intercept.|regression-line-predict
 graphical-equation-solving|nonlinear-intersection-count|extension|Solving an equation graphically extends to counting how many times two graphs meet.|nonlinear-system-count
 graphical-equation-solving|trigonometric-equations|application|The solutions of a trigonometric equation are the points where the sine graph meets a horizontal line, so there are many of them.|trig-equation-solutions
 inequality-regions|polynomial-zeros|extension|A polynomial inequality is solved by the signs between zeros, as a half-plane is found by testing a point on each side of a line.|polynomial-inequality-solve
 inequality-regions|rational-expressions|extension|A rational inequality is solved by testing signs on each side of the zeros and excluded values.|rational-inequality-solve
 average-rate-change|regression-interpretation|application|The slope of a fitted line is the average rate of change of the response per unit of the explanatory variable.|regression-coefficient-meaning
-average-rate-change|periodic-modeling|application|The average rate of change of a periodic model over an interval measures how fast it rises or falls on average.|sinusoid-model
 cross-representation-comparison|periodic-modeling|application|A periodic model can be given as a table, graph or equation, and its amplitude and period are read from any of them.|sinusoid-model
 growth-comparison|sequence-sums|application|The total of an exponentially growing quantity over equal steps is a geometric series.|geometric-series-sum
-growth-comparison|nonlinear-systems|application|Where a linear and an exponential model are equal is a solution of a system with a curve.|nonlinear-system-solve
+growth-comparison|graphical-equation-solving|application|An exponential and a line are equal at the x-value where their graphs cross. A table of values can locate it.|graphical-solution-table
 special-angle-values|vectors|application|The components of a vector at 30, 45 or 60 degrees use exact values of the special angles.|vector-components
 trigonometric-symmetry|polar-coordinates|related|Symmetry of sine and cosine shows in polar curves, such as symmetry across the axes.|polar-graph-identify
 periodic-modeling|regression-interpretation|related|Fitting a sinusoid to data is a nonlinear regression, and a line fit is the linear case.|nonlinear-data-model
@@ -349,22 +321,19 @@ exponential-equations|nonlinear-equation-modeling|application|When the unknown i
 polynomial-behavior|regression-interpretation|application|Choosing a polynomial to fit nonlinear data uses its end behavior and number of turns to judge which degree fits.|nonlinear-data-model
 trigonometric-equations|complex-plane|application|Finding the angles whose cosine and sine match the parts of a complex number solves a trigonometric equation.|complex-plane-forms
 oblique-triangles|vectors|application|The magnitude and direction of a sum of two vectors are found by solving the triangle they form with the law of cosines and sines.|fl-vector-angle
-oblique-triangles|triangle-circles|application|In any triangle the law of sines gives a over sin A equal to the diameter of the circumscribed circle.|triangle-circle-centers
 parametric-models|matrix-transformations|application|A parametric circle is rotated or stretched by applying a matrix to the coordinate pair at each parameter value.|matrix-transformation
 polynomial-identities|rational-expressions|application|Identities such as the difference of squares factor a numerator or denominator so that a rational expression simplifies.|rational-expression-simplify
-binomial-theorem|expected-value|application|The expected number of successes in n independent trials is n times the success probability, the mean of the binomial distribution.|expected-value
 cross-representation-comparison|regression-interpretation|application|Comparing a table, a graph and an equation of a fitted model shows how well it represents the data.|nonlinear-data-model
 matrix-inverses|transformation-invariants|related|The inverse of a rigid motion is a rigid motion, and its matrix undoes the original matrix, so invariants such as length are preserved by both.|transformation-invariant-claims
 matrix-transformations|dilation-properties|related|A scale matrix is a dilation about the origin, which multiplies every length by the scale factor and every area by its square.|dilation-measure
 circle-similarity|radians-unit-circle|extension|All circles are similar, so arc length divided by radius is the same for a given central angle, and that ratio is the angle in radians.|radian-arc-ratio
 circle-similarity|circle-equations|application|Every circle is a dilation of the unit circle, so x squared + y squared = r squared is the unit circle scaled by r.|circle-equation
-triangle-circles|circle-equations|application|The circle through three points has its center where the perpendicular bisectors meet, and its equation uses that center and radius.|circle-equation
+triangle-circles|circle-equations|application|The circle through a triangle's three vertices has a center and a radius. On a grid, those two facts are all its equation needs.|circle-equation
 triangle-circles|parabola-locus|related|The circumcenter is the locus of points equally far from the three vertices, as a parabola is the locus of points equally far from a focus and a line.|parabola-focus-directrix
-tangent-construction|conic-sections|extension|A tangent to a conic touches it at one point, extending the tangent to a circle to ellipses, parabolas and hyperbolas.|conic-standard-form
 tangent-construction|vectors|application|A tangent is perpendicular to the radius, which is a dot product of zero between the tangent vector and the radius vector.|fl-vector-dot-product
 transformation-invariants|matrix-transformations|application|Matrices that carry out rigid motions keep lengths and angles, the invariants of the motions.|matrix-transformation
 transformation-invariants|dilation-properties|related|Dilations keep angles and ratios of lengths but not lengths, a different set of invariants from rigid motions.|dilation-measure
-polygon-symmetries|complex-plane|application|The n-th roots of unity are the vertices of a regular n-gon, whose rotations are multiplications by those roots.|complex-plane-forms
+polygon-symmetries|complex-plane|application|Multiplying by i turns a point 90 degrees about 0, which carries a square centered at 0 onto itself.|complex-plane-operations
 polygon-symmetries|trigonometric-symmetry|related|The symmetries of a regular polygon and of the unit circle explain why sine and cosine values repeat and reflect.|trig-symmetry-value
 transformation-constructions|function-transformations|related|A sequence of translations, reflections and dilations carries one figure to another, as a sequence of shifts, reflections and stretches carries one graph to another.|transform-point
 transformation-constructions|dilation-properties|related|A construction that maps one figure to another by a sequence including a dilation uses the dilation's scale factor and center.|dilation-measure
@@ -377,9 +346,7 @@ inscribed-polygons|trigonometric-area|application|A regular polygon inscribed in
 inscribed-polygons|complex-plane|application|The vertices of a regular polygon in a circle are complex numbers of equal modulus separated by equal angles.|complex-plane-forms
 measurement-formula-proofs|geometric-modeling|application|Justified area and volume formulas are used to model objects, such as a regular polygon whose area splits into triangles.|regular-polygon-area
 measurement-formula-proofs|trigonometric-area|extension|The area formula one half base times height becomes one half ab sin C when the height is written with a sine.|trig-triangle-area
-cavalieri-principle|density-modeling|application|Solids with equal cross-sections have equal volumes, so a slanted and a straight block of the same material have equal mass.|density-context
 solid-volume-models|geometric-design|application|A design with a required volume leads to a constraint on its dimensions, such as the volume of a container.|geometric-design-constraint
-solid-volume-models|nonlinear-equation-modeling|application|A volume formula in one unknown dimension gives a polynomial equation, often quadratic after a ratio of dimensions is fixed.|quadratic-context-model
 sections-and-revolutions|cavalieri-principle|related|A solid of revolution is built from circular cross-sections, and Cavalieri compares solids by their cross-sections.|cavalieri-volume-reasoning
 sections-and-revolutions|conic-sections|related|Rotating a parabola about its axis gives a paraboloid, and slicing a cone gives the conic curves.|cone-section-name
 parabola-locus|parametric-models|application|The path of an object with constant horizontal speed and constant vertical acceleration is a parabola written with a parameter.|parametric-rectangular-convert
@@ -387,26 +354,21 @@ parabola-locus|function-transformations|related|A parabola with its focus and di
 slope-proofs|vectors|related|Two lines are perpendicular exactly when their direction vectors have dot product zero, which is the same as slopes whose product is -1.|fl-vector-dot-product
 segment-division|parametric-models|extension|The point a fraction t of the way from A to B is A + t(B - A), which is a parametric line.|parametric-linear-motion
 segment-division|expected-value|related|A point dividing a segment in ratio p to q is a weighted average of the endpoints, as an expected value weights each outcome by its probability.|expected-value
-coordinate-measurement|matrices|application|The area of a parallelogram or triangle with vertices on a grid is found from a determinant of the side vectors.|matrix-operations
+coordinate-measurement|matrix-transformations|application|The corners of a triangle on a grid give its area. A matrix that moves the corners multiplies that area by the size of its determinant.|matrix-transformation
 coordinate-measurement|vectors|related|The side lengths of a polygon on a grid are the lengths of the vectors between its vertices.|vector-components
-density-modeling|systems-modeling|application|Mixing two materials of known densities to get a given total mass and volume is solved with a system of equations.|system-model-value
-density-modeling|linear-models|application|A graph of mass against volume is a line whose slope is the density.|inline-linear-features
-geometric-design|decision-strategies|application|Choosing the best design among options compares their values, as a decision strategy compares expected values.|strategy-expected-value
-geometric-design|polynomial-behavior|application|The volume of a box cut from a sheet is a cubic in the cut size, whose graph shows the greatest volume.|polynomial-graph-match
 dilation-properties|vectors|related|A dilation multiplies each position vector by the scale factor, as a scalar multiple scales a vector.|vector-components
 similarity-theorems|complementary-trigonometry|extension|The altitude to the hypotenuse makes two right triangles similar to the original, which shows the sine of one acute angle is the cosine of the other.|complementary-trig
 similarity-theorems|slope-proofs|application|Similar right triangles on two perpendicular lines show their slopes are negative reciprocals.|perpendicular-slopes
 complementary-trigonometry|trigonometric-symmetry|extension|The cofunction relation sin(90 - x) = cos x is one of the symmetries of the sine and cosine on the unit circle.|trig-symmetry-value
 complementary-trigonometry|trigonometric-identities|extension|Cofunction relations are identities that hold for every angle and are used to rewrite expressions.|trig-identity-value
-trigonometric-area|vectors|related|The area of a triangle with sides a and b and included angle C is half the magnitude of the cross product, one half ab sin C.|trig-triangle-area
-trigonometric-area|geometric-modeling|application|The area of a regular polygon is found by adding the areas of congruent triangles with sine area.|regular-polygon-area
+trigonometric-area|geometric-modeling|application|Lines from the center split a regular polygon into equal triangles. Half the apothem times the perimeter adds their areas.|regular-polygon-area
 triangle-law-proofs|vectors|related|The law of cosines is the source of the dot product formula for the angle between two vectors.|fl-vector-angle
 triangle-law-proofs|polar-coordinates|application|The distance between two points given in polar coordinates is found with the law of cosines.|polar-cartesian-conversion
 event-sets|random-variables|extension|A random variable assigns a number to each outcome, so its values are described by event sets of outcomes.|random-variable-distribution
 probability-addition|empirical-distributions|application|Relative frequencies of disjoint results add to 1, as the addition rule requires for probabilities.|empirical-distribution-expectation
 probability-multiplication|simulation-model-checks|application|A simulation of repeated independent trials is compared with the product of probabilities.|simulation-consistency-check
 permutations-combinations|fair-random-decisions|application|A fair random choice among arrangements or groups gives each of the counted outcomes the same probability.|fair-selection-procedure
-simulation-model-checks|causal-claims|application|Simulating random assignment shows how large a difference can arise by chance before a causal claim is made.|causal-claim-choice
+causal-claims|randomization-tests|extension|Random assignment can support a claim about cause. Reshuffling the group labels shows how large a difference chance alone can make.|randomization-test-decision
 sampling-margin-error|empirical-distributions|extension|Repeating a sample many times builds an empirical distribution of sample estimates, whose spread is the margin of error.|empirical-distribution-expectation
 sampling-margin-error|random-variables|related|A sample mean varies from sample to sample, so it is a random variable with its own distribution.|random-variable-distribution
 randomization-tests|empirical-distributions|related|The results of reshuffled data form an empirical distribution against which the observed result is compared.|empirical-distribution-expectation
@@ -432,8 +394,8 @@ compare-numerals|subtraction-within-10|application|How much greater one numeral 
 sort-and-count|number-bonds|related|A group split into two sorted parts is a number bond: 8 shapes are 5 red and 3 blue.|number-bond-missing
 count-to-100|make-ten|related|Counting on from a number until reaching ten shows how many more make ten.|ten-frame-complement
 compare-attributes|compose-shapes|related|Composing a shape from pieces needs edges that match in length, which is a comparison of an attribute.|complete-the-shape
-categorical-data|addition-stories|application|Questions about a picture graph, such as how many in all, are addition stories about the categories.|story-equation-choice
-shape-attributes|thirds-and-partitions|related|Equal parts of a shape are partitions that depend on its attributes, such as sides of equal length.|same-share-different-shape
+addition-stories|categorical-data|application|A picture graph asks the same questions as a story: how many in all, and how many more.|picture-graph-questions
+compose-shapes|thirds-and-partitions|related|A shape can be cut into equal parts in more than one way. The parts can look different and still cover the same amount.|same-share-different-shape
 mental-tens-hundreds|add-subtract-thousands|application|Adding or subtracting tens and hundreds mentally is the first step in adding and subtracting three-digit numbers.|add-three-digit
 compare-numerals|compare-fractions|related|Fractions with the same denominator are compared by comparing their numerators, as whole numbers of the same unit are compared.|compare-like-denominators
 compose-shapes|quadrilateral-categories|related|Putting two triangles together along a side makes a quadrilateral, and which quadrilateral depends on the triangles.|find-quadrilateral
@@ -463,6 +425,27 @@ signed-numbers|number-system-closure|extension|Sorting numbers into whole, integ
 dilation-properties|similarity-theorems|application|A dilation keeps ratios of lengths, which makes corresponding sides of similar triangles proportional.|similarity-theorem-length
 fraction-addition|probability-addition|application|The probability of one event or another adds their probabilities, which are fractions.|addition-rule-probability
 slope|similarity-proofs|extension|Slope triangles on one line are similar by AA, which is why the slope is the same everywhere on the line.|slope-constant-similar-triangles
+polygon-properties|surface-area|extension|Surface area adds the area of every face, so it starts by finding all the faces, the hidden ones too.|net-surface-area
+factors-multiples|area-perimeter-models|application|The whole-number rectangles with one area are the factor pairs of that number.|exhibit-same-area
+area-by-counting-squares|unit-conversion|related|It takes more small squares than large ones to cover the same shape. It also takes more milliliters than liters to measure the same juice.|unit-relative-size
+signed-multiplication|irrational-numbers|extension|Long division of a fraction gives a decimal that ends or repeats, because only so many remainders are possible. A decimal that does neither is not a fraction.|fraction-to-decimal-long-division
+proportional-relationships|circle-measurement|application|Circumference is proportional to diameter: the ratio is the same for every circle, and that constant is pi.|pi-as-ratio
+percent-change|linear-expressions|related|Adding 8% to w is w + 0.08w, which is 1.08w. The one multiplier finds the new amount in a single step, and dividing by it finds the old one.|percent-change-multiplier-entry
+absolute-value-equations|quadratic-equations|related|If (x + 3)² = 64, then x + 3 is 8 or -8. An absolute value equation splits into the same two cases.|square-root-solutions-slots
+rational-equations|radical-equations|related|Multiplying by an expression that can be 0 and squaring both sides can both add a false solution, so each candidate is checked in the original equation.|radical-equation-check
+slope|right-triangle-trigonometry|extension|The slope of a rising line is its rise over its run. In the right triangle under the line, that same ratio is the tangent of the angle the line makes with the horizontal.|geo-isosceles-trig
+congruence-criteria|geometric-constructions|application|To copy an angle, a compass copies lengths. The two triangles it makes have three pairs of equal sides, so they are congruent by SSS and the angles are equal.|compass-straightedge-reasoning
+triangle-proofs|similarity-theorems|extension|A midsegment cuts two sides in half and is parallel to the third. Any segment parallel to a side cuts the other two in equal ratios, not only in halves.|parallel-segment-steps
+fa-price-levels|fa-savings|related|A stock index prices the same shares on two dates. A price index prices the same basket of goods in two months.|fa-price-index
+logic-statements|geometric-definitions|related|A definition is true in both directions, so its converse is true too. Many other if-then statements have a false converse.|fd-conditional-forms
+geometric-proof|logic-proof|extension|A geometric proof puts its steps in order, each one following from what came before. The same order proves a claim about whole numbers.|fd-assemble-proof
+exponential-models|discrete-sequences|application|A pond that loses 10 percent of its water each day follows an exponential model. Counting only whole days makes it a sequence.|fd-percent-growth
+fa-transaction-tables|aq-risk-decisions|extension|Count every flagged payment, then ask what share of the flags were real.|aq-alert
+fa-reports|aq-population-claims|related|When equal numbers are asked from groups of different sizes, weight each group's result by its share of the population.|fa-survey-weight
+aq-risk-decisions|decision-strategies|extension|A protection fee breaks even when both choices have the same expected cost. A decision strategy compares expected values to pick the better choice.|aq-cover
+pcx-matrix-models|discrete-recursion|related|Each round starts from the counts the last round left. A recursive rule finds each number from an earlier one in the same way.|pcx-transition
 graph-structure|graph-coloring|related|When every link joins a student to a project, two colors are enough: one for students and one for projects.|fd-bipartite
-graph-matrix|pcx-matrix-models|application|A table of links shows which places lead to which. Put a percent on each link and you can follow how many bikes move in each round.|pcx-transition
+rectangle-area|fraction-multiplication|extension|The area of a rectangle is still length times width when the sides are fractions. Tiles with a fraction for a side show why.|multiply-fractions
+gcf-lcm|expression-properties|extension|84 + 60 = 12(7 + 5) and 18x + 12 = 6(3x + 2) are the same move: take the common factor out of each part.|gcf-factor-sum
+dilations-similarity|triangle-angle-theorems|application|Two figures are similar when a dilation and a slide, flip or turn carry one onto the other. For triangles, two pairs of equal angles are enough to know it.|aa-similarity-argument
 `;
