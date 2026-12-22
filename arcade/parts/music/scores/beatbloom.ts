@@ -9,9 +9,9 @@
 // five rows of flowers can be heard in all of them:
 //
 //   Meadow      harmonics 8 9 10 12 14 of one string: every pair locks
-//   Bronze      a slendro of sevens and fifths: five wide steps, none equal
+//   Bronze      a slendro of sevens and fifths: five wide steps, near equal and not
 //   Monsoon     the five of raga Hamsadhwani in ratios, seven beats, rupak
-//   Lanterns    maqam Bayati, its first five: the second is 150 cents, between
+//   Lanterns    maqam Bayati: 1 4 5 7 and the second above them, 150 cents up, between
 //   Echo Cave   harmonics 6 to 11 over their own ground
 //
 // What is taken is how each tradition chooses its notes and counts its time,
@@ -59,6 +59,9 @@ type Bed = {
   readonly bass: readonly string[]
   readonly far: string
   readonly grounds: readonly [Ground, Ground]
+  readonly trim?: number
+  /** Where a drone that is plucked is plucked again, so that it does not die away under a problem. */
+  readonly pluck?: string
 }
 
 const PLAYS = "play slow quick"
@@ -86,7 +89,7 @@ function bed(b: Bed): BedScore {
     // The child's notes are on the line. The band stays close to it.
     feel: { human: 4 },
     space: b.space,
-    trim: 10,
+    trim: b.trim ?? 10,
     voices: b.voices,
     motifs: b.motifs,
     sections: { home: { chords: b.home }, away: { chords: b.away } },
@@ -99,7 +102,7 @@ function bed(b: Bed): BedScore {
     },
     choices: { ground: ["first", "second", "none"] },
     layers: {
-      ground: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [b.tonic * 0.7, b.tonic * 1.6], level: -25 },
+      ground: { part: "chords", voice: "bed", in: EVERY, count: 2, between: [b.tonic * 0.7, b.tonic * 1.6], level: -25, ...(b.pluck ? { rhythm: b.pluck } : {}) },
       bass: { part: "figure", voice: "bass", in: `title ${PLAYS}`, phrase: b.bass, vary: 0.6, bass: true, octave: -1, level: -18, arc: "78687" },
       first: under(b.grounds[0], "first"),
       second: under(b.grounds[1], "second"),
@@ -182,7 +185,7 @@ export const MEADOW = bed({
 export const BRONZE = bed({
   id: "bed-bronze",
   title: "Five Beds: Bronze",
-  about: "The same bed in metal and mist. A slendro of sevens and fifths, five wide steps and none of them equal, with paired keys that shimmer and a low kettle that closes the round.",
+  about: "The same bed in metal and mist. A slendro of sevens and fifths, five wide steps, near to equal and not quite, with paired keys that shimmer and a low kettle that closes the round.",
   tonic: 131.6,
   scale: ratios("Slendro of sevens", [[1, 1], [8, 7], [21, 16], [3, 2], [12, 7]]),
   meter: meter(4, 4),
@@ -215,6 +218,7 @@ export const BRONZE = bed({
 
 export const MONSOON = bed({
   id: "bed-monsoon",
+  pluck: "0:3 0:4",
   title: "Five Beds: Monsoon",
   about: "Seven steps to the round, three and two and two. The five notes of raga Hamsadhwani in their ratios over a string drone: glad ones, with a leading note that leans home.",
   tonic: 147.3,
@@ -250,7 +254,7 @@ export const MONSOON = bed({
 export const LANTERNS = bed({
   id: "bed-lanterns",
   title: "Five Beds: Lanterns",
-  about: "An evening bed. The first five notes of maqam Bayati in their own cents: the second stands between the cracks of a piano, and home is warmer for it. Lute, zither, reed, a goblet drum.",
+  about: "An evening bed. Five notes of maqam Bayati in their own cents: the highest stands between the cracks of a piano, and home is warmer for it. Lute, zither, reed, a goblet drum.",
   tonic: 160.9,
   scale: asWritten(maqamBayati),
   meter: meter(2, 2, 2, 2),
@@ -283,6 +287,7 @@ export const LANTERNS = bed({
 
 export const CAVE = bed({
   id: "bed-cave",
+  trim: 7,
   title: "Five Beds: Echo Cave",
   about: "Six steps to the round, far underground. Harmonics 6 to 11 of one string over their own ground, on glass, stone and a singing pipe: the notes a cave would choose.",
   tonic: 118.9,
