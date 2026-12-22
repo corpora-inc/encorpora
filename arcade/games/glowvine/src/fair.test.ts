@@ -11,8 +11,7 @@ import { tapper } from "./sim/pilot.ts"
 
 const { steady, learner, young } = CHILDREN as Record<"steady" | "learner" | "young", Player>
 const LIMIT = 130
-/** Half the blind beats, from a hammering finger to a slow one; tools/fair.ts prints them all. */
-const BEATS = BLIND.filter((_, i) => i % 2 === 0)
+const BEATS = BLIND
 
 for (const level of LEVELS) {
   test(`${level.number} ${level.data.name}: a steady child beats every blind finger; a learner gets home`, () => {
@@ -37,6 +36,10 @@ test("a young child comes home on each of the first ten levels, most in about a 
   const times = LEVELS.slice(0, 10).map((l) => levelTime(l.index, young, 3, LIMIT).seconds)
   for (const [i, t] of times.entries()) assert.ok(t <= 130, `level ${i + 1}: ${t.toFixed(0)} s`)
   assert.ok((times[0] as number) <= 60, `the first in ${times[0]?.toFixed(0)} s`)
+})
+
+test("holding on and never letting go gets nowhere", () => {
+  for (const level of LEVELS) assert.equal(levelTime(level.index, () => () => true, 1, 60).seconds, Number.POSITIVE_INFINITY, level.data.name)
 })
 
 test("in Endless a steady child flies far past any blind finger, a learner too, a young child as well", () => {

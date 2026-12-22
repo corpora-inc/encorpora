@@ -395,7 +395,7 @@ export const WORLDS: readonly WorldData[] = [
           ...dropHigh(9, 16),
           ...pad(),
           ...puffs(4, [12.5, 13, 12.5, 13.5]),
-          ...calm(1),
+          ...calm(2, [12.5, 13.5], { gap: 10.5 }),
           ...dropLow(9, 5),
           ...pad(),
           ...puffs(3, [13, 12.5, 13.5], true),
