@@ -62,6 +62,41 @@ export function extraOffers(config: StripeBillingConfig): AnnualOffer[] {
     .map((interval) => annualOffer(config, interval, "extra"));
 }
 
+/**
+ * Whether a card payment for this learner went through at Stripe and is only
+ * waiting for its verified invoice, or is verified and waiting for its
+ * learner: another way to pay for them now would pay twice. A first purchase
+ * names no learner until it is given to one (docs/stripe.md), so it counts
+ * for a learner only when the account has no other it could be for; with
+ * several, the pay sheet knows more (features/pay/PaymentPending.tsx).
+ */
+export async function cardPaymentConfirming(
+  billing: StripeBilling,
+  accountId: string,
+  learnerId: string,
+): Promise<boolean> {
+  const { repository } = billing;
+  const found = (
+    await repository.pool.query<{ session_id: string; paid: boolean }>(
+      `SELECT c.session_id,EXISTS(SELECT 1 FROM amp_account_entitlements e
+           WHERE e.checkout_id=c.id AND e.namespace=c.namespace AND e.status='active' AND e.ends_at>now()) AS paid
+       FROM amp_stripe_checkouts c
+       WHERE c.namespace=$1 AND c.account_id=$2 AND NOT c.closed AND c.session_id IS NOT NULL
+         AND (c.learner_id=$3 AND c.subscription_id IS NULL
+           OR c.learner_id IS NULL AND c.assigned_learner_id IS NULL AND NOT EXISTS(
+             SELECT 1 FROM amp_learners l WHERE l.account_id=$2 AND l.id<>$3
+               AND l.deleted_at IS NULL AND NOT l.simulation AND NOT l.adult))`,
+      [repository.namespace, accountId, learnerId],
+    )
+  ).rows;
+  for (const checkout of found) {
+    if (checkout.paid) return true;
+    const session = await billing.gateway.checkoutStatus(checkout.session_id);
+    if (session.status === "complete") return true;
+  }
+  return false;
+}
+
 /** Reads ownership before contacting Stripe. Payment access comes exclusively from the grant ledger. */
 export async function purchaseStatus(
   billing: StripeBilling,

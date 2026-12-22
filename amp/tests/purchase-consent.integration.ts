@@ -20,7 +20,12 @@ import { StripeGateway } from "../src/billing/stripe/gateway.js";
 import { StripeBilling } from "../src/billing/stripe/service.js";
 import { claimEnrollment } from "../src/billing/stripe/enrollment.js";
 import { registerStripeRoutes } from "../src/billing/stripe/routes.js";
-import { annualOffer } from "../src/billing/stripe/purchase.js";
+import {
+  annualOffer,
+  cardPaymentConfirming,
+} from "../src/billing/stripe/purchase.js";
+import { registerFundingPurchaseRoutes } from "../src/funding-purchase/routes.js";
+import { testFundingOffer } from "./funding-purchase.fixture.js";
 import { accountSummary } from "../src/account/repository.js";
 import { enrollmentViewSchema } from "../src/billing/stripe/enrollment-contracts.js";
 import type { AnnualPayment } from "../src/billing/stripe/model.js";
@@ -1429,5 +1434,74 @@ test(
         1,
         "Stripe checkout opened without a confirmation link",
       );
+    }),
+);
+
+test(
+  "while a card payment is being confirmed, education funds can't start for the same learner: nothing is paid twice",
+  enabled,
+  async () =>
+    fixture(async (f) => {
+      await f.pool.query(
+        `INSERT INTO amp_auth_users(id,name,email,"emailVerified") VALUES('dana','Dana','dana@example.com',true)`,
+      );
+      const account = "amp|dana";
+      await f.pool.query(
+        "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES('ada',$1,'Ada',$2)",
+        [account, new Date().getUTCFullYear() - 14],
+      );
+      const app = Fastify();
+      try {
+        await registerFundingPurchaseRoutes(app, {
+          pool: f.pool,
+          offers: [testFundingOffer],
+          authenticate: async () => account,
+          cardPaymentConfirming: (accountId, learnerId) =>
+            cardPaymentConfirming(f.billing, accountId, learnerId),
+        });
+        const claim = async (learnerId: string) => {
+          const made = await app.inject({
+            method: "POST",
+            url: "/api/v1/funding/invoices",
+            payload: {
+              offerId: testFundingOffer.id,
+              offerRevision: testFundingOffer.revision,
+              parentEmail: "dana@example.com",
+              studentBillingName: "Ada Example",
+              idempotencyKey: randomUUID(),
+            },
+          });
+          assert.equal(made.statusCode, 200, made.body);
+          return app.inject({
+            method: "POST",
+            url: `/api/v1/funding/invoices/${made.json().invoiceId}/claim`,
+            payload: { learnerId },
+          });
+        };
+        const checkout = await f.checkout(account);
+        // Open, not paid: a parent who left Stripe can still use funds.
+        assert.equal(await cardPaymentConfirming(f.billing, account, "ada"), false);
+        const payment = f.settle(checkout);
+        const confirming = await claim("ada");
+        assert.equal(confirming.statusCode, 409, confirming.body);
+        assert.equal(confirming.json().error, "card_payment_confirming");
+        // Verified, and nobody's yet: still paid for.
+        await f.deliver(payment);
+        assert.equal((await claim("ada")).statusCode, 409);
+        assert.equal(
+          (await f.pool.query("SELECT 1 FROM amp_grants")).rowCount,
+          0,
+        );
+        // Given to her: another child is still free to use funds.
+        await claimEnrollment(f.billing, account, checkout.id, "ada");
+        await f.pool.query(
+          "INSERT INTO amp_learners(id,account_id,name,birth_year) VALUES('ben',$1,'Ben',$2)",
+          [account, new Date().getUTCFullYear() - 14],
+        );
+        const ben = await claim("ben");
+        assert.equal(ben.statusCode, 200, ben.body);
+      } finally {
+        await app.close();
+      }
     }),
 );
