@@ -2057,10 +2057,13 @@ button:disabled {
 
 /* ─── A visit ───────────────────────────────────────────────────────────── */
 
+/* Someone here has what they love. */
 .plot > canvas:not(.house) {
   position: absolute;
-  right: 2px;
-  bottom: calc(var(--s) * 0.72);
+  right: 4px;
+  bottom: calc(var(--s) * 0.42);
+  width: 20px;
+  height: 20px;
 }
 .plot > canvas.house {
   pointer-events: none;

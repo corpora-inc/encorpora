@@ -28,7 +28,7 @@ test("a garden has two places; a third thing takes the older one's; there is one
 
 test("things come one at a time, a few errands apart, until all are here", () => {
   let last = 0
-  for (let done = 0; done < 300; done++) {
+  for (let done = 0; done < 500; done++) {
     const have = thingsFor(done)
     assert.ok(have === last || have === last + 1)
     const wait = flowersToThing(done)

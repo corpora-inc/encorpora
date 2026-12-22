@@ -53,7 +53,7 @@ async function main(): Promise<void> {
     })
     await page.goto(`${host.url}?layout=frame&viewport=fill&remaining=3000&balance=700`)
     const connected = async () => {
-      await page.waitForFunction("window.devhost?.state().connected === true", null, { timeout: 20_000 })
+      await page.waitForFunction("window.devhost?.state()?.connected === true", null, { timeout: 20_000 })
       await page.waitForTimeout(700)
     }
     const game = () => page.frames().find((f) => f !== page.mainFrame()) as Frame
@@ -75,7 +75,6 @@ async function main(): Promise<void> {
     /** Play until `pairs` are found, then stop. */
     const some = async (pairs: number) => {
       await T("T.pilot = 'perfect'; T.pace = 0.05")
-      await page.waitForFunction("true")
       for (let i = 0; i < 400 && (await found()) < pairs; i++) await page.waitForTimeout(30)
       await T("T.pilot = null")
       await page.waitForTimeout(1200)
@@ -112,7 +111,7 @@ async function main(): Promise<void> {
     await click(".close-x")
     await T("T.walk()")
     await some(4)
-    const walked = await found()
+    const walked = Number.parseInt(await text(".hud-left"), 10)
     await T("T.hill(2)")
     await page.waitForTimeout(600)
     await page.evaluate("window.devhost.reload()")
@@ -121,11 +120,13 @@ async function main(): Promise<void> {
     check("the walk's reach is kept as its best", (await text(".tile.walk")).includes(String(walked)), await text(".tile.walk"))
     await click(".tile.walk")
     await page.waitForTimeout(700)
-    check("the walk is there to go on with", (await found()) >= 1 || (await text(".hud-left")).startsWith(`${walked} `), await text(".hud-left"))
+    check("the walk is there to go on with", walked > 0 && (await text(".hud-left")).startsWith(`${walked} `), await text(".hud-left"))
     await menu(2)
     await click(".tile.hills")
     await game().waitForSelector(".hill-door")
-    await click('.hill-door >> nth=6')
+    await click(".tab >> nth=0")
+    check("a half-done hill is marked on its door", await has(".hill-door:nth-child(7) .half"))
+    await click(".hill-door >> nth=6")
     await page.waitForTimeout(700)
     check("the half-done hill is there to go on with", (await done()) === half, await done())
 

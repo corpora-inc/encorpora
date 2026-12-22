@@ -3,6 +3,7 @@
 
 import { THINGS } from "../core/garden.ts"
 import { drawThing } from "./things.ts"
+import { drawHat } from "./folk.ts"
 import { drawNod } from "./icons.ts"
 import { blob, box, type G, heart, leaf, oval, poly, seg, shape, shine, stroke } from "./pen.ts"
 
@@ -450,6 +451,51 @@ const DRAW: Record<(typeof THINGS)[number], (g: G) => void> = {
     }, 0.05)
     oval(g, 0, -0.16, 0.16, 0.16, "#8fd0ea", M)
     box(g, -0.2, 0.74, 0.4, 0.14, 0.03, "#5a5664", 0.05)
+  },
+  hatstand: (g) => {
+    seg(g, 0, -0.7, 0, 0.8, 0.12, DEEP)
+    for (const s of [-1, 1]) seg(g, 0, 0.62, s * 0.4, 0.88, 0.12, DEEP)
+    for (const [x, y] of [[-0.5, -0.3], [0.5, -0.12]] as const) seg(g, 0, y + 0.3, x, y, 0.09, DEEP)
+    for (const [x, y, k, hat] of [[-0.54, -0.34, 0.62, "straw"], [0.54, -0.18, 0.62, "beanie"], [0, -0.62, 0.66, "top"]] as const) {
+      g.save()
+      g.translate(x, y)
+      g.scale(k, k)
+      drawHat(g, hat)
+      g.restore()
+    }
+  },
+  bigteapot: (g) => {
+    stroke(g, (p) => p.arc(-0.62, 0.16, 0.28, 1.2, 5.1), 0.24)
+    stroke(g, (p) => p.arc(-0.62, 0.16, 0.28, 1.2, 5.1), 0.11, "#a873c0")
+    poly(g, [[0.5, 0.36], [0.98, -0.3], [0.82, -0.36], [0.46, 0]], "#a873c0", M)
+    oval(g, 0, 0.3, 0.72, 0.58, "#cbb0f5", M)
+    oval(g, 0, -0.24, 0.4, 0.13, "#a873c0", M)
+    oval(g, 0, -0.42, 0.1, 0.1, "#ffcf3f", M)
+    for (const [x, y] of [[-0.3, 0.24], [0.06, 0.4], [0.36, 0.2]] as const) heart(g, x, y, 0.12, "#fffaf0")
+    shine(g, -0.36, -0.02, 0.1, 0.06)
+  },
+  moongate: (g) => {
+    shape(g, "#b7b2ae", (p) => {
+      p.moveTo(-0.92, 0.88)
+      p.lineTo(-0.92, -0.2)
+      p.quadraticCurveTo(-0.86, -0.96, 0, -0.96)
+      p.quadraticCurveTo(0.86, -0.96, 0.92, -0.2)
+      p.lineTo(0.92, 0.88)
+      p.closePath()
+    }, M)
+    oval(g, 0, 0.02, 0.62, 0.66, "#3d3468", M)
+    oval(g, 0.02, 0, 0.32, 0.32, "#ffe9a6", 0)
+    oval(g, 0.16, -0.08, 0.28, 0.28, "#3d3468", 0)
+    for (const [x, y] of [[-0.38, -0.24], [0.34, 0.34], [-0.3, 0.4]] as const) oval(g, x, y, 0.035, 0.035, "#fff6e0", 0)
+    for (const [x, y] of [[-0.8, 0.5], [-0.76, -0.4], [0.78, -0.4], [0.8, 0.44], [0, -0.82]] as const) seg(g, x - 0.05, y, x + 0.05, y, 0.05, "#8a8480")
+  },
+  clocktower: (g) => {
+    box(g, -0.42, -0.36, 0.84, 1.24, 0.03, "#e9c795", M)
+    poly(g, [[-0.58, -0.32], [0, -0.98], [0.58, -0.32]], "#4f9ea8", M)
+    oval(g, 0, 0, 0.29, 0.29, "#fffaf0", M)
+    seg(g, 0, 0, 0, -0.18, 0.06)
+    seg(g, 0, 0, 0.13, 0.05, 0.06)
+    box(g, -0.15, 0.5, 0.3, 0.38, 0.1, DEEP, 0.05)
   },
   bigwheel: (g) => {
     for (const s of [-1, 1]) seg(g, 0, -0.14, s * 0.44, 0.88, 0.11, "#5a86c9")
