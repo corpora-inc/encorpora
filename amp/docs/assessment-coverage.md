@@ -86,6 +86,15 @@ Rows stay partial where the item draws a figure that AMP shows as text, asks for
 
 An archetype is one task in one representation. When two archetypes in the union describe the same task, merge them: keep the id that more rows and templates already use, widen its summary to name both forms, replace the other id in every ledger row and template link, drop it from the archetype list, and add it to `src/curriculum/archetype-aliases.ts` so old references resolve. `tests/archetype-aliases.test.ts` fails if a merged id is still listed or used. After the Virginia relabel, eight archetypes were merged: reading a temperature into the read-a-scale archetype, the figures made by cutting a shape into the shapes made by smaller shapes, the mode into means and medians, a fair-selection procedure into building a set for a likelihood, a number-line diagram of jumps into hops on a number line, naming a flat shape into counting and naming a polygon, naming an equal share into the shaded fraction, and a tile or bar model of an equation into the strip diagram. A table matched to a survey description now uses the graph-and-table mismatch archetype instead of the tally-and-frequency read. The rule applies to every source: a task that differs only in how it is shown keeps one archetype and a variation axis.
 
+### Bringing labels up to date
+
+A label describes the problem types that existed when it was written, so partial and missing rows go stale as types are added or widened. On 2026-12-22 the reason on every partial and missing row was read again, and generated items of the cited and neighbouring types were read where the reason might no longer hold. Rows whose label, templates or limitations changed carry `agent:types-to-date-relabel` and that date. Covered rows were not read again, and no blind relabel of this pass has been done. The pass kept the rules above. In particular:
+
+- A single-choice item is not covered by linked blanks, even when the blanks ask the same thing.
+- Two types that each practice one step of a two-step item leave it partial. A scatterplot with no line drawn stays partial while one type fits the line and another reads a prediction from a drawn line.
+- An item that asks for one part of what a type asks, in the same format, is covered: one budget inequality where the type asks for a pair of inequalities.
+- A constructed response that credits the slope, intercept, correlation coefficient and its meaning is covered by structured work that takes those four values, although the type gives the means and exact decimals and the item uses a calculator.
+
 ### Adding a source
 
 1. Download the official question and answer PDFs into a scratch directory. Record the URL, edition, retrieval date and SHA-256, and read their extracted text. Render a page when extraction garbles a formula or drops a figure.
