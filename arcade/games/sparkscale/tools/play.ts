@@ -96,10 +96,12 @@ async function main(): Promise<void> {
       await f.evaluate("window.sparkscale.area(0)")
       await page.waitForTimeout(500)
       await purse(String((await f.evaluate("window.sparkscale.price({ kind: 'level', station: 0 })")) * 4))
-      const before = (await state()).lv[0]
+      // A full purse buys a bundle: still one purchase for one press.
+      const bought = () => f.evaluate("window.sparkscale.seam.visit.bought")
+      const before = await bought()
       await press(".buy")
       await page.waitForTimeout(1200)
-      check((await state()).lv[0] === before + 1, `one ${by} on Level up is one level (${before} to ${(await state()).lv[0]})`)
+      check((await bought()) === before + 1, `one ${by} on Level up is one purchase (${(await bought()) - before})`)
       await still("baths")
 
       // The keyboard: the visitor greeted with arrows and Space.
