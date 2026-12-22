@@ -826,6 +826,27 @@
       }
     ]
   },
+  "aq-strata": {
+    "id": "aq-strata--micro",
+    "version": "efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39",
+    "title": "Two samples, one district",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-strata--micro/efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-strata--micro/efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39/audio.m4a",
+    "duration": 166.81,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-strata--micro/efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-strata--micro/efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39/audio.m4a",
+        "version": "efedea9603c9d96e75b3a9dbc7dfd1cfdc9e20ec96d22b516d38ac2adbda9d39",
+        "duration": 166.81
+      }
+    ]
+  },
   "arc-length-coefficient": {
     "id": "arc-sector-derivation--sa",
     "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
@@ -3671,6 +3692,27 @@
     ],
     "skill": "complex-plane"
   },
+  "complex-conjugate-division": {
+    "id": "complex-conjugate-division--micro",
+    "version": "edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8",
+    "title": "Divide 3 + i by 2 − i",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-conjugate-division--micro/edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-conjugate-division--micro/edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8/audio.m4a",
+    "duration": 190.72,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-conjugate-division--micro/edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-conjugate-division--micro/edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8/audio.m4a",
+        "version": "edea5e49f9508a143c76665abdf86cd55f0a10118a6b1204d986a82e1c1eedc8",
+        "duration": 190.72
+      }
+    ]
+  },
   "complex-fraction": {
     "id": "complex-fraction--sc",
     "version": "fdc467e6178046b0b14162bf86f2bd2eeb9939456ad5c506d75045b13a9681a1",
@@ -3780,6 +3822,27 @@
       }
     ],
     "skill": "complex-plane"
+  },
+  "complex-quadratic-factors": {
+    "id": "complex-quadratic-factors--micro",
+    "version": "c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04",
+    "title": "Factor x² + 28",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-quadratic-factors--micro/c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-quadratic-factors--micro/c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04/audio.m4a",
+    "duration": 170.22,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-quadratic-factors--micro/c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/complex-quadratic-factors--micro/c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04/audio.m4a",
+        "version": "c3c35bbe852dfe807c7b624b77c25cbdf3998c090dfd9931b271cdddbcce7a04",
+        "duration": 170.22
+      }
+    ]
   },
   "complex-quadratic-solve": {
     "id": "complex-multiplication--sc",
@@ -8357,6 +8420,27 @@
     ],
     "skill": "whole-multiplication"
   },
+  "fd-conditional-forms": {
+    "id": "fd-conditional-forms--micro",
+    "version": "77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab",
+    "title": "Turn an if-then around",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-conditional-forms--micro/77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-conditional-forms--micro/77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab/audio.m4a",
+    "duration": 183.23,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-conditional-forms--micro/77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-conditional-forms--micro/77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab/audio.m4a",
+        "version": "77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab",
+        "duration": 183.23
+      }
+    ]
+  },
   "fd-fib-growth": {
     "id": "fd-fib-growth--micro",
     "version": "5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085",
@@ -8396,6 +8480,27 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-induction-step--micro/58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9/audio.m4a",
         "version": "58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9",
         "duration": 183.69
+      }
+    ]
+  },
+  "fd-logic-gates": {
+    "id": "fd-logic-gates--micro",
+    "version": "cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5",
+    "title": "When is exactly one signal on?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-logic-gates--micro/cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-logic-gates--micro/cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5/audio.m4a",
+    "duration": 184.76997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-logic-gates--micro/cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-logic-gates--micro/cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5/audio.m4a",
+        "version": "cc0e792af63378d0f7dcf716782cca656fd38861317f62d91034da244ec71ba5",
+        "duration": 184.76997732426304
       }
     ]
   },
