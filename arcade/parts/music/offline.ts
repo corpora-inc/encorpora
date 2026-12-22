@@ -60,6 +60,9 @@ export async function render(score: ScoreSpec, { state, seconds, seed, actions =
   const step = (now: number) => {
     while (left[0] && left[0].at <= now + 0.0015) {
       const a = left.shift() as Action
+      // A change not yet made when another is asked for is never made.
+      const turns = "to" in a || ("cue" in a && score.cues[a.cue]?.next !== undefined)
+      if (turns && (landings.at(-1)?.at ?? 0) > now) landings.pop()
       if ("to" in a) {
         const there = conductor.going === a.to
         const at = conductor.to(a.to)
@@ -70,9 +73,10 @@ export async function render(score: ScoreSpec, { state, seconds, seed, actions =
       else {
         const list = conductor.sound(a.sound, now + 0.002, a)
         play(list)
-        const f = conductor.at(now + 0.002)
         const first = list.find((e) => "voice" in e && e.freq !== null)
         if (first && "voice" in first && first.freq !== null) {
+          // The harmony where it lands, which a lean of some milliseconds may have carried over a change.
+          const f = conductor.at(first.time)
           const cents = 1200 * Math.log2(first.freq / f.tonic)
           const off = Math.min(...f.scale.cents.map((_, n) => n).concat(-1).map((n) => (n < 0 ? Math.min(...f.tones.map((x) => away(cents, x.cents, f.scale.period))) : away(cents, f.scale.cents[n] as number, f.scale.period))))
           heard.push({ name: a.sound, off, late: (first.time - now) * 1000 })

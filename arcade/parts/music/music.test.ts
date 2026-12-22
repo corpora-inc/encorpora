@@ -36,6 +36,7 @@ function fakeContext() {
     state: "running",
     destination: node(),
     addEventListener: (_: string, fn: () => void) => heard.push(fn),
+    removeEventListener: (_: string, fn: () => void) => heard.splice(heard.indexOf(fn), 1),
     createBuffer: (channels: number, length: number, rate: number) => ({ duration: length / rate, length, numberOfChannels: channels, copyToChannel: () => {} }),
     createBufferSource: () => {
       const s = node({ playbackRate: param(1), stop: () => {}, start: (at: number) => started.push({ at, rate: (s["playbackRate"] as { value: number }).value }) })
@@ -152,6 +153,30 @@ test("sounds work with no music, and after it stops, each in its place in time",
     const times = fake.started.map((s) => s.at)
     assert.ok(Math.min(...times) >= t && Math.max(...times) < t + 0.4 && Math.max(...times) > t + 0.02, times.join(" "))
   }
+})
+
+test("let go, it holds nothing and answers nothing, and another can take its place", () => {
+  const p = playing()
+  p.run(0, 6)
+  assert.ok(p.music.report.bytes > 0)
+  p.music.dispose()
+  assert.equal(p.music.report.bytes, 0)
+  const n = p.started.length
+  p.music.start("play")
+  p.music.to("rising")
+  p.music.cue("win")
+  p.music.sound("place")
+  p.run(6, 9)
+  p.turn("suspended")
+  p.turn("running")
+  p.music.dispose()
+  assert.equal(p.started.length, n)
+  assert.equal(p.music.beat(), null)
+  const next = new Music({ context: () => p.ctx, enabled: () => true }, tidepool, { seed: 2 })
+  next.start("play")
+  for (let i = 0; i < 400 && next.beat() === null; i++) tick(next)
+  assert.ok(next.beat())
+  next.stop()
 })
 
 test("a slow device: a note with no instrument yet takes a neighbor's at the right pitch, or waits", () => {

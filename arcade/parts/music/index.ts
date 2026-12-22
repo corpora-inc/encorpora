@@ -75,6 +75,12 @@ export class Workshop {
   get left(): number {
     return this.order.length
   }
+  /** Lets every recording go, and makes no more. */
+  clear(): void {
+    this.order.length = 0
+    this.done.clear()
+    this.asked.clear()
+  }
   /** Bytes held. */
   get size(): number {
     let n = 0
@@ -282,6 +288,17 @@ export class Player {
   release(layer: string | null, at: number, seconds: number): void {
     for (const v of [...this.live]) if (v.kind === "music" && (layer === null || v.layer === layer)) this.let(v, at, seconds)
   }
+  /** Off the context for good: nothing here is held by it any more. */
+  dispose(): void {
+    for (const v of this.live) {
+      v.source.onended = null
+      v.source.stop()
+      v.gain.disconnect()
+    }
+    this.live.clear()
+    this.buffers.clear()
+    this.mix.out.disconnect()
+  }
   private duck(at: number, to: number, seconds: number): void {
     const { gain } = this.mix.duck
     const t = Math.max(at, this.mix.ctx.currentTime)
@@ -321,6 +338,9 @@ export class Music<S extends string, C extends string, E extends string> {
   private waiting: number | null = null
   private timer: ReturnType<typeof setTimeout> | null = null
   private awake = false
+  private gone = false
+  /** What to take back when it is let go: listeners on the host and the context. */
+  private readonly undo: (() => void)[] = []
 
   /** `Music.of(arcade, SCORE)` in a game. */
   constructor(source: Source, score: ScoreSpec<S, C, E, string>, { seed = Math.floor(Math.random() * 2 ** 32), into }: MusicOptions = {}) {
@@ -333,12 +353,13 @@ export class Music<S extends string, C extends string, E extends string> {
   }
   static of<S extends string, C extends string, E extends string>(arcade: Arcade, score: ScoreSpec<S, C, E, string>, options: MusicOptions = {}): Music<S, C, E> {
     const music = new Music({ context: () => arcade.audio(), enabled: () => arcade.settings.sound }, score, options)
-    arcade.on("time-up", () => music.stop())
+    music.undo.push(arcade.on("time-up", () => music.stop()))
     return music
   }
 
   /** Begin, in a state. Call it when the game first draws: the instruments are made while the title is read, and it sounds at the first touch. */
   start(state: S): void {
+    if (this.gone) return
     this.wish = state
     this.begun = false
     this.waiting = null
@@ -367,8 +388,30 @@ export class Music<S extends string, C extends string, E extends string> {
     if (this.player) this.player.release(null, this.player.mix.ctx.currentTime, seconds)
   }
 
+  /**
+   * Let it go: what sounds dies away, and then its instruments, its room and
+   * its place on the context are given up. For a game that has another score to
+   * put on: make a new `Music` for it. Nothing asked of this one after does
+   * anything. A band that will be back soon is better stopped and kept.
+   */
+  dispose(seconds = 0.6): void {
+    if (this.gone) return
+    this.stop(seconds)
+    this.gone = true
+    for (const back of this.undo.splice(0)) back()
+    this.rehearsal = null
+    this.building = null
+    this.opening = []
+    this.shop.clear()
+    const { player } = this
+    this.player = null
+    // The room rings on after the last note.
+    if (player) (setTimeout(() => player.dispose(), (seconds + this.score.space.seconds) * 1000) as { unref?: () => void }).unref?.()
+  }
+
   /** Go to a state. Returns how many seconds from now it lands, or `null` while nothing sounds. */
   to(state: S): number | null {
+    if (this.gone) return null
     if (this.wish === null) this.start(state)
     this.wish = state
     if (!this.begun) return null
@@ -416,7 +459,7 @@ export class Music<S extends string, C extends string, E extends string> {
 
   /** The context, if it can be heard now. Asking for one before the first touch only makes a browser complain. */
   private running(): AudioContext | null {
-    if (!this.source.enabled()) return null
+    if (this.gone || !this.source.enabled()) return null
     if (!this.player) {
       const active = (globalThis.navigator as { userActivation?: { hasBeenActive: boolean } } | undefined)?.userActivation
       if (active && !active.hasBeenActive) return null
@@ -426,7 +469,7 @@ export class Music<S extends string, C extends string, E extends string> {
       this.building = room(this.score.space, ctx.sampleRate)
       const { gain } = this.player.mix.out
       gain.value = 0
-      ctx.addEventListener("statechange", () => {
+      const turned = () => {
         if (ctx.state === "running") this.wake(ctx)
         else {
           // Shut while it is held, so that the first thing out when it goes on is silence.
@@ -434,7 +477,9 @@ export class Music<S extends string, C extends string, E extends string> {
           gain.cancelScheduledValues(0)
           gain.setValueAtTime(0, ctx.currentTime)
         }
-      })
+      }
+      ctx.addEventListener("statechange", turned)
+      this.undo.push(() => ctx.removeEventListener("statechange", turned))
     }
     const ctx = this.player.mix.ctx as AudioContext
     if (ctx.state !== "running") return null
