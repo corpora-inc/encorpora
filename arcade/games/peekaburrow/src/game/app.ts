@@ -80,7 +80,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
 
   root.replaceChildren(canvas, hudEl, screenEl, sheetEl)
 
-  const view = new PlayView(canvas, context, sound, { onTurned, onStir, onHome }, () => ({ doors: seam.wearing("doors"), hill: seam.wearing("hill"), welcome: seam.wearing("welcome") as Welcome }))
+  const view = new PlayView(canvas, context, sound, { onTurned, onStir, onDim: () => nodSays("dark", 0.3) }, () => ({ doors: seam.wearing("doors"), hill: seam.wearing("hill"), welcome: seam.wearing("welcome") as Welcome }))
 
   // ─── Time: everything that waits, waits in the loop ────────────────────────
 
@@ -176,12 +176,8 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   }, cls)
   const closeX = (on: () => void) => h("button", { class: "round-btn close-x", label: "Close", on: () => (sound.click(), on()) }, ic("close", 20))
   const badge = (name: IconName, value: string, label: string) => h("div", { class: "badge", label: `${label}: ${value}`, attrs: { role: "img" } }, ic(name, 20), h("span", { text: value }))
-  const daisies = (n: number, size: number) => h("span", { class: "daisies", label: `${n} of 3 daisies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => paleDaisy(i < n, size)))
-  const paleDaisy = (on: boolean, size: number) => {
-    const c = ic(on ? "daisy" : "daisy-off", size)
-    if (!on) c.classList.add("off")
-    return c
-  }
+  const daisies = (n: number, size: number, color?: string) => h("span", { class: "daisies", label: `${n} of 3 daisies`, attrs: { role: "img" } }, ...[0, 1, 2].map((i) => paleDaisy(i < n, size, color)))
+  const paleDaisy = (on: boolean, size: number, color?: string) => ic(on ? "daisy" : "daisy-off", size, color)
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
@@ -632,9 +628,6 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       nodSays("gust", 0.5)
     }
   }
-  function onHome(): void {
-    // Kept for the view's own welcome; nothing to count here.
-  }
 
   // ─── The friend's turn: thinks, walks a paw to the door, knocks ────────────
 
@@ -707,14 +700,14 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     const most = moved.sort((a, b) => Number(b.rose) - Number(a.rose)).slice(0, 4)
     return h(
       "div",
-      { class: "moved" },
+      { class: `moved${most.length < 4 ? " few" : ""}${most.every((m) => tierOf(seam.save.village[m.family] ?? 0) < 2) ? " low" : ""}` },
       ...most.map((m) => {
         const pairs = seam.save.village[m.family] ?? 0
         const next = nextTier(pairs)
         const name = `${familyName(m.family)}: ${TIER_NAMES[tierOf(pairs) - 1] ?? ""}`
         const bar = h("span", { class: "grow" }, h("i"))
-        ;(bar.firstElementChild as HTMLElement).style.width = `${next ? Math.round(((pairs - next.from) / (next.need - next.from)) * 100) : 100}%`
-        return h("div", { class: `mover${m.rose ? " rose" : ""}`, label: name, attrs: { role: "img" } }, house(m.family, tierOf(pairs), 72), bar)
+        ;(bar.firstElementChild as HTMLElement).style.width = `${next ? Math.max(9, Math.round(((pairs - next.from) / (next.need - next.from)) * 100)) : 100}%`
+        return h("div", { class: `mover${m.rose ? " rose" : ""}`, label: name, attrs: { role: "img" } }, house(m.family, tierOf(pairs), 88), bar)
       }),
     )
   }
@@ -827,11 +820,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       ),
     )
   }
-  const paleLantern = (size = 40) => {
-    const c = ic("lantern-off", size)
-    c.classList.add("off")
-    return c
-  }
+  const paleLantern = (size = 40) => ic("lantern-off", size)
 
   function endWalk(): void {
     if (!game || current?.ref.mode !== "walk") return
@@ -965,12 +954,14 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       const hill = hillAt(index, hillsMoon) as Hill
       const open = hillOpen(s, index, hillsMoon)
       const n = list[index] ?? 0
+      const chosen = open && index === next.index && hillsMoon === next.moon
       return h(
         "button",
-        { class: `hill-door${open ? "" : " locked"}${open && index === next.index && hillsMoon === next.moon ? " chosen" : ""}`, disabled: !open, label: open ? `Hill ${hill.number}, ${hill.name}, ${n} of 3 daisies` : `Hill ${hill.number}, locked`, on: () => startHill(index, hillsMoon) },
+        { class: `hill-door${open ? "" : " locked"}${chosen ? " chosen" : ""}`, disabled: !open, label: open ? `Hill ${hill.number}, ${hill.name}, ${n} of 3 daisies` : `Hill ${hill.number}, locked`, on: () => startHill(index, hillsMoon) },
         doorCard(hill, open),
         h("span", { class: "hill-name", text: hill.name }),
-        daisies(n, 17),
+        // The one to play next lies on gold in both schemes.
+        daisies(n, 17, chosen ? "#4a2c26" : undefined),
       )
     })
     setScreen("hills", h("div", { class: "topbar" }, tabs, closeX(() => showHome())), h("div", { class: "world-head" }, h("div", { class: "world-name", text: hillsMoon ? `${w.name} by moonlight` : w.name }), toggle, badge("daisy", String(totalDaisies(s)), "Daisies")), h("div", { class: "fill" }, h("div", { class: "hill-grid" }, ...cells)))
@@ -1398,7 +1389,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
+  window.addEventListener("pointerdown", () => document.documentElement.removeAttribute("data-keys"), true)
   window.addEventListener("keydown", (event) => {
+    document.documentElement.setAttribute("data-keys", "")
     if (arcade.over || arcade.paused || event.metaKey || event.ctrlKey || event.altKey) return
     const onButton = event.target instanceof HTMLButtonElement
     if (event.key === "Escape") {

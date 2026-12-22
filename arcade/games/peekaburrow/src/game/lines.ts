@@ -5,7 +5,7 @@ export type Moment = "hello" | "match" | "streak" | "late" | "near" | "slip" | "
 
 const NOD: Record<Moment, readonly string[]> = {
   hello: ["Knock, knock…", "Mm? Visitors?", "Who is in today?", "I will just… rest here.", "Lovely hill, this.", "Mind the step.", "So many doors!", "Morning. Or is it?", "Do knock. They like it.", "I kept your spot warm.", "Shh. Listen at that one."],
-  match: ["Home sweet home!", "In they go.", "Room for two.", "That’s them!", "Kettle’s on.", "Good neighbors.", "Knew each other at once.", "A happy door.", "Snug.", "Look at them.", "They brought cake.", "Boxes all moved.", "A fine pair.", "Welcome in!", "That makes a home.", "New curtains already."],
+  match: ["Home sweet home!", "In they go.", "Room for all.", "That’s them!", "Kettle’s on.", "Good neighbors.", "Knew each other at once.", "A happy door.", "Snug.", "Look at them.", "They brought cake.", "Boxes all moved.", "A fine pair.", "Welcome in!", "That makes a home.", "New curtains already."],
   streak: ["Another!", "And again!", "You hear them, don’t you?", "Whoosh!", "Look at you go.", "The whole street’s moving!", "I’m wide awake now.", "Don’t stop there!", "How do you do that?", "Bravo!", "The hill is humming."],
   late: ["They were waiting for you.", "There you are!", "Found at last.", "Worth the walk.", "Ah, that door.", "Together again.", "I’d nearly given up. Not you."],
   near: ["New faces.", "Now we know two more.", "Hello, and hello.", "Good to meet you both.", "Remember that one.", "Oh, who’s that?", "Nice slippers.", "Just looking.", "Noted.", "Not twins. Friends, though."],
@@ -14,7 +14,7 @@ const NOD: Record<Moment, readonly string[]> = {
   gust: ["Brr! Draft!", "Hold your hats!", "Whoo!", "Doors, please!", "The wind’s peeking.", "That woke me.", "Quick, look!"],
   dark: ["Who blew that out?", "Dark in there.", "Two eyes. Hello?", "Save the candles.", "Shh, night-time."],
   yawn: ["Yaaawn…", "Aaah-wuff!", "Pardon me!", "Big one.", "Mm. Back to sleep."],
-  last: ["Just the last ones left.", "Nearly full!", "Two doors to go.", "Almost everyone’s home."],
+  last: ["Just the last ones left.", "Nearly full!", "One more family.", "Almost everyone’s home."],
   tired: ["Still napping…", "Five more minutes.", "Zzz… later…", "Not yet. Dreaming.", "Mm… cheese…"],
   idle: ["Zzz…", "Take your time.", "I’m in no hurry.", "Any door at all.", "Listen… someone’s humming.", "Tap one. I’ll watch. Zzz."],
   rose: ["They’ve built on!", "Look at that house now!", "The village is growing!", "Did you see their roof?"],
@@ -23,7 +23,7 @@ const NOD: Record<Moment, readonly string[]> = {
 
 export type FriendMoment = "start" | "mine" | "theirs" | "miss" | "missYou" | "won" | "lost" | "tied"
 const COMMON: Record<FriendMoment, readonly string[]> = {
-  start: ["Shall we?", "You go first!", "Ready when you are.", "Which door, which door…"],
+  start: ["Shall we?", "Nice hill, this.", "Hello, hello!", "Which door, which door…", "I brought biscuits."],
   mine: ["Ooh, got them!", "In they go!", "That’s a pair!", "Lucky knock.", "Yes!"],
   theirs: ["Nice one!", "Oh, well found!", "I was looking for those.", "They like you.", "Good ears!"],
   miss: ["Hm, no.", "Not them.", "Your turn!", "Oh, bother.", "Thought so. No."],

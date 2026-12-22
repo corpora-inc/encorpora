@@ -52,7 +52,8 @@ type Door = {
 export type Hooks = {
   readonly onTurned: (t: Turned) => void
   readonly onStir: (s: Stir) => void
-  readonly onHome: () => void
+  /** On a night hill, the first room of the turn has gone dark. */
+  readonly onDim: () => void
 }
 export type Looks = { readonly doors: string; readonly hill: string; readonly welcome: Welcome }
 export type Stage = { readonly look: Look; readonly host: number; readonly demo?: boolean; readonly stress?: boolean }
@@ -402,7 +403,10 @@ export class PlayView {
       const first = this.doors[g.open[0] as number] as Door
       this.firstOpen += dt
       if (this.firstOpen > DIM_AFTER) {
-        if (first.dark === 0) this.sound.dim()
+        if (first.dark === 0) {
+          this.sound.dim()
+          this.hooks.onDim()
+        }
         first.dark = Math.min(1, first.dark + dt * 4)
       }
     }
@@ -436,7 +440,6 @@ export class PlayView {
         home.state = "home"
         home.bounce = 1
         this.fx.welcome(this.looks().welcome, home.x, home.y, dw)
-        this.hooks.onHome()
       }
     }
     if (this.paw) {

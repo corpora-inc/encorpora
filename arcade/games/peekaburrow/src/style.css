@@ -108,7 +108,8 @@ button {
 button:focus {
   outline: none;
 }
-button:focus-visible {
+/* Once a key is used: a screen puts the focus on its main button, and a child who taps need not see that. */
+:root[data-keys] button:focus {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -225,9 +226,6 @@ button:disabled {
 .daisies {
   display: inline-flex;
   gap: 1px;
-}
-:root[data-scheme="light"] canvas.off {
-  filter: invert(1) sepia(1) hue-rotate(-20deg) opacity(0.75);
 }
 
 /* ─── The title ─────────────────────────────────────────────────────────── */
@@ -801,9 +799,21 @@ button:disabled {
   border-radius: 20px;
   background: var(--well);
 }
+.moved.few .mover {
+  flex-basis: 88px;
+}
+/* Small houses alone: no sky kept for towers. */
+.moved.low .mover canvas {
+  margin-top: -26%;
+}
+.mover canvas {
+  width: 100%;
+  height: auto;
+}
 .mover {
   position: relative;
-  width: 68px;
+  flex: 0 1 68px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1009,8 +1019,9 @@ button:disabled {
   --s: 104px;
 }
 @media (max-height: 330px) {
-  .short .mover canvas {
-    --s: 52px;
+  .short .mover,
+  .short .moved.few .mover {
+    flex-basis: 52px;
   }
   .short .big-daisies canvas {
     --s: 40px;
@@ -1196,9 +1207,6 @@ button:disabled {
 }
 .hill-door .daisies canvas {
   --s: clamp(16px, 10cqw, 26px);
-}
-.hill-door.chosen canvas.off {
-  filter: invert(1) sepia(1) hue-rotate(-20deg) opacity(0.75);
 }
 .hill-door.locked {
   background: var(--well);

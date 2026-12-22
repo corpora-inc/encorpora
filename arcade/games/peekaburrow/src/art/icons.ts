@@ -5,6 +5,9 @@ import { blob, box, type G, heart, INK, leaf, oval, poly, seg, shape, star, stro
 
 export type IconName = "play" | "again" | "menu" | "close" | "home" | "next" | "lock" | "daisy" | "daisy-off" | "lantern" | "lantern-off" | "flower" | "hills" | "friends" | "walk" | "today" | "village" | "looks" | "book" | "clock" | "parcel" | "check" | "moon" | "sun" | "door" | "pair" | "streak" | "nap" | "star"
 
+/** A "#rrggbb" ink, thinned: what is not lit, or not won yet, is drawn in the page's own ink. */
+const tint = (ink: string, a: number) => `${ink}${Math.round(a * 255).toString(16).padStart(2, "0")}`
+
 /** Draw a sign in a box of s by s. `ink` colors the plain ones. */
 export function paintIcon(g: G, name: IconName, s: number, ink = "#fff6e0"): void {
   g.save()
@@ -61,25 +64,25 @@ export function paintIcon(g: G, name: IconName, s: number, ink = "#fff6e0"): voi
       for (let i = 0; i < 9; i++) {
         g.save()
         g.rotate((i * Math.PI * 2) / 9)
-        oval(g, 0, -0.62, 0.23, 0.38, on ? "#ffffff" : "rgba(255,255,255,0.14)", on ? 0.075 : 0.07, 0, on ? INK : "rgba(255,255,255,0.4)")
+        oval(g, 0, -0.62, 0.23, 0.38, on ? "#ffffff" : tint(ink, 0.1), on ? 0.075 : 0.07, 0, on ? INK : tint(ink, 0.42))
         g.restore()
       }
-      oval(g, 0, 0, 0.38, 0.38, on ? "#ffc23a" : "rgba(255,255,255,0.12)", on ? 0.08 : 0.07, 0, on ? INK : "rgba(255,255,255,0.4)")
+      oval(g, 0, 0, 0.38, 0.38, on ? "#ffc23a" : tint(ink, 0.1), on ? 0.08 : 0.07, 0, on ? INK : tint(ink, 0.42))
       break
     }
     case "lantern":
     case "lantern-off": {
       const on = name === "lantern"
-      const line = on ? INK : "rgba(255,255,255,0.4)"
+      const line = on ? INK : tint(ink, 0.42)
       stroke(g, (p) => p.arc(0, -0.62, 0.3, Math.PI, 0), L, line)
-      box(g, -0.48, -0.5, 0.96, 1.08, 0.18, on ? "#ffe08a" : "rgba(255,255,255,0.1)", L, line)
+      box(g, -0.48, -0.5, 0.96, 1.08, 0.18, on ? "#ffe08a" : tint(ink, 0.08), L, line)
       if (on) shape(g, "#ff8a2e", (p) => {
         p.moveTo(0, -0.34)
         p.quadraticCurveTo(0.42, 0.12, 0, 0.4)
         p.quadraticCurveTo(-0.42, 0.12, 0, -0.34)
       }, 0)
-      box(g, -0.6, 0.54, 1.2, 0.26, 0.1, on ? "#4b7f77" : "rgba(255,255,255,0.16)", L, line)
-      box(g, -0.5, -0.66, 1, 0.22, 0.08, on ? "#4b7f77" : "rgba(255,255,255,0.16)", L, line)
+      box(g, -0.6, 0.54, 1.2, 0.26, 0.1, on ? "#4b7f77" : tint(ink, 0.16), L, line)
+      box(g, -0.5, -0.66, 1, 0.22, 0.08, on ? "#4b7f77" : tint(ink, 0.16), L, line)
       break
     }
     case "flower":
