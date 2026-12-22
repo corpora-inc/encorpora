@@ -330,7 +330,7 @@ export function PitchPage() {
             />
             <img
               src={schoolLearnerLight}
-              alt="A student's progress page: a likely grade range and best estimate in every area of math, from numbers and fractions to algebra, geometry and data, against their grade."
+              alt="A student's progress page: a likely grade range in every area of math."
               width={980}
               height={1250}
               loading="lazy"
