@@ -52,6 +52,7 @@ import {
 import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../model/wardrobe.ts"
 import { found, foundWings, WING_TIERS, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
+import { chipFit, chipWindow } from "./chips.ts"
 import { Hold } from "./hold.ts"
 import { PressKeys } from "./keys.ts"
 import { say } from "./lines.ts"
@@ -185,6 +186,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (goalsRow.parentElement !== home) home.append(goalsRow)
     const rect = sceneRect()
     scene.setRect(rect, { w, h: hh }, dpr)
+    if (screen === "play" && chipsFor > 0 && chipFit(chipsWidth()) !== chipsFor) buildChips()
     still = false
   }
 
@@ -557,6 +559,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     toggle(b.el, "teach", can && id.kind === "otter" && !seam.seen(SEEN_OTTER))
   }
 
+  /** How many chips the row was last laid out for: the frame turned or resized lays it out again. */
+  let chipsFor = 0
+  const chipsWidth = () => chipsEl.clientWidth || panelEl.clientWidth - 16 || 300
+
   function buildChips(): void {
     const s = st()
     const chips: HTMLElement[] = []
@@ -609,12 +615,12 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       }
     }
     // More than fit: a few at a time, with arrows, the chosen one among them.
-    const fit = Math.max(4, Math.floor((chipsEl.clientWidth || panelEl.clientWidth - 16 || 300) / 50))
+    const width = chipsWidth()
+    chipsFor = chipFit(width)
     let row = chips
-    if (chips.length > fit) {
-      const room = fit - 2
-      const at = Math.max(0, chips.findIndex((c) => Number(c.dataset["i"]) === selected[area]))
-      const from = Math.max(0, Math.min(chips.length - room, at - Math.floor(room / 2)))
+    const at = Math.max(0, chips.findIndex((c) => Number(c.dataset["i"]) === selected[area]))
+    const { from, count, arrows } = chipWindow(chips.length, at, width)
+    if (arrows) {
       const go = (d: number) => () => {
         const to = chips[Math.max(0, Math.min(chips.length - 1, at + d))]
         if (!to) return
@@ -623,7 +629,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       }
       row = [
         h("button", { class: "page-btn prev", label: "The one before", disabled: at === 0, on: go(-1) }),
-        ...chips.slice(from, from + room),
+        ...chips.slice(from, from + count),
         h("button", { class: "page-btn next", label: "The one after", disabled: at === chips.length - 1, on: go(1) }),
       ]
     }

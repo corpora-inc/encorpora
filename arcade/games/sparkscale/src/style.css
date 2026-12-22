@@ -2175,3 +2175,65 @@ button:disabled {
     font-size: 11px;
   }
 }
+
+/* A small phone on its side: the move shows its scale and how near it is; the number is on its card. */
+@media (max-height: 420px) and (max-width: 760px) {
+  :root[data-shape="wide"] .move-bar {
+    min-width: 62px;
+  }
+  :root[data-shape="wide"] .goal-ribbon {
+    gap: 5px;
+    padding: 3px 9px 3px 7px;
+  }
+  :root[data-shape="wide"] .goal-text {
+    font-size: 12px;
+  }
+  :root[data-shape="wide"] .move-num {
+    display: none;
+  }
+}
+/* Four tabs under a book's title: below the close button, so they may use its width too. */
+@media (max-width: 480px) {
+  .book-sheet .sheet-head .tabs {
+    margin-right: -44px;
+  }
+}
+/* The charms begin below the close button. */
+@media (max-height: 300px) {
+  .move-cols .charms {
+    margin-top: 12px;
+  }
+}
+/* A small phone upright: the whole move card, buttons and all, without scrolling. */
+@media (max-width: 360px) and (min-height: 421px) {
+  .sheet-card.move-card {
+    gap: 6px;
+    padding: 10px 14px 12px;
+  }
+  .move-card .move-cols {
+    gap: 7px;
+  }
+  .move-card .mountain-pic {
+    width: 76px;
+    height: 76px;
+  }
+  .move-card .scale-pic.big {
+    width: 30px;
+    height: 30px;
+  }
+  .move-gain-num {
+    font-size: 20px;
+    line-height: 1.1;
+  }
+  .move-gain-text {
+    font-size: 13px;
+  }
+  .move-card .charm {
+    min-height: 48px;
+    padding: 5px 10px;
+  }
+  .move-card .charm-pic {
+    width: 30px;
+    height: 30px;
+  }
+}

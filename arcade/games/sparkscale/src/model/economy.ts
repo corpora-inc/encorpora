@@ -195,7 +195,7 @@ export const CHARMS: readonly CharmDef[] = [
   { id: "lantern", name: "Lucky Lantern", text: "Visitors come twice as often" },
   { id: "rush", name: "Rush Hour", text: "Rushes last half as long again" },
   { id: "paws", name: "Quick Paws", text: "Otters wash half as fast again" },
-  { id: "warm", name: "Warm Welcome", text: "Your otters wash longer while you are away" },
+  { id: "warm", name: "Warm Welcome", text: "Otters wash longer while you are away" },
   { id: "nest", name: "Cozy Nest", text: "One more nest for a dragon friend" },
   { id: "splash", name: "Big Splash", text: "Taps speed things up twice as much" },
 ]
