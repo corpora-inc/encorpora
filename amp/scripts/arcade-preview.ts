@@ -10,7 +10,7 @@
  * dropped, and a link out of the arcade says where it would have gone.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { networkInterfaces } from "node:os";
@@ -58,7 +58,25 @@ async function build() {
       options: { games: string; build: (dir: string) => string },
     ): { games: { id: string; hash: string }[] };
   };
+  const { parseManifest } = await import("../src/arcade-kit/manifest");
   const games = join(root, "arcade/games");
+  const failed: string[] = [];
+  // A game.json the kit refuses would stop every game: the last good one
+  // stands in for it.
+  const shelfFile = join(shelfDir, "shelf.json");
+  const before: { id: string; manifest: object }[] = existsSync(shelfFile)
+    ? JSON.parse(readFileSync(shelfFile, "utf8")).games
+    : [];
+  for (const id of readdirSync(games)) {
+    const file = join(games, id, "game.json");
+    const last = before.find((game) => game.id === id);
+    if (!last || !existsSync(file)) continue;
+    const parsed = parseManifest(JSON.parse(readFileSync(file, "utf8")));
+    if (parsed.ok) continue;
+    console.error(`${id}/game.json: ${parsed.problems.join("; ")}`);
+    failed.push(`${id} (its game.json)`);
+    writeFileSync(file, JSON.stringify(last.manifest));
+  }
   writeRecord(games);
 
   // A game is built again when its own source or code the games share has
@@ -71,7 +89,6 @@ async function build() {
     ? JSON.parse(readFileSync(builtFile, "utf8"))
     : {};
   const sources: Record<string, string> = {};
-  const failed: string[] = [];
   const { games: placed } = writeShelf(shelfDir, {
     games,
     build(dir) {
@@ -125,7 +142,7 @@ async function build() {
   );
   renameSync(`${siteFile}.next`, siteFile);
   console.log(`Built ${documents.size} pages and ${placed.length} games at ${commit.slice(0, 9)}.`);
-  if (failed.length) console.error(`NOT UPDATED, did not build: ${failed.join(", ")}`);
+  if (failed.length) console.error(`NOT UPDATED, the last good one stays up: ${failed.join(", ")}`);
 }
 
 /** This machine, and its private Tailscale address (100.64.0.0/10) when it has
