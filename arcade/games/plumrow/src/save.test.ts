@@ -40,7 +40,7 @@ test("merging takes the better of each and loses nothing", () => {
   b.run = { at: 4, seed: 5, best: 9, runs: 2 }
   a.fruit = "apple"
   const m = mergeSaves(a, b)
-  assert.deepEqual(m.animals.nodkin, { b: 7, w: 4, l: 5, s: 0, r: 0 })
+  assert.deepEqual(m.animals.nodkin, { b: 7, w: 4, l: 5, s: 0, r: 3 }, "losses in a row are those of the device that played more")
   assert.equal(m.twists.cones, 7)
   assert.equal(m.run.best, 9)
   assert.equal(m.fruit, "apple")

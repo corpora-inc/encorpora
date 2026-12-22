@@ -147,6 +147,8 @@ export function readSave(data: unknown): SaveData {
   return save
 }
 
+const played = (t: Tally) => t.w + t.l + t.s
+
 /** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
 export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   const out: SaveData = { ...mine }
@@ -154,7 +156,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   for (const { id } of ANIMALS) {
     const a = mine.animals[id]
     const b = theirs.animals[id]
-    out.animals[id] = { b: a.b | b.b, w: Math.max(a.w, b.w), l: Math.max(a.l, b.l), s: Math.max(a.s, b.s), r: Math.min(a.r, b.r) }
+    out.animals[id] = { b: a.b | b.b, w: Math.max(a.w, b.w), l: Math.max(a.l, b.l), s: Math.max(a.s, b.s), r: played(a) >= played(b) ? a.r : b.r }
   }
   out.twists = fromTwists()
   for (const { id } of TWISTS) out.twists[id] = mine.twists[id] | theirs.twists[id]
@@ -164,7 +166,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   const days = Math.max(mine.daily.days, theirs.daily.days)
   out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days } : { ...theirs.daily, days }
   // A run that has ended since is not brought back by the older save.
-  const further = mine.run.runs !== theirs.run.runs ? (mine.run.runs > theirs.run.runs ? mine.run : theirs.run) : mine.run.at >= theirs.run.at ? mine.run : theirs.run
+  const further = mine.run.runs !== theirs.run.runs ? (mine.run.runs > theirs.run.runs ? mine.run : theirs.run) : mine.run.at !== theirs.run.at ? (mine.run.at > theirs.run.at ? mine.run : theirs.run) : mine.run.seed !== 0 ? mine.run : theirs.run
   out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs) }
   out.lanterns = Math.max(mine.lanterns, theirs.lanterns)
   out.games = Math.max(mine.games, theirs.games)
@@ -189,6 +191,11 @@ export function takeUp(sinceStart: SaveData, loaded: SaveData): SaveData {
     if (sinceStart[key] === fresh[key]) out[key] = loaded[key]
   }
   for (const key of CHOICES) keep(key)
+  // Lost since the visit began: counted on from last time. Won or shared: begun again.
+  for (const { id } of ANIMALS) {
+    const now = sinceStart.animals[id]
+    out.animals[id].r = now.w + now.s > 0 ? now.r : Math.min(99, loaded.animals[id].r + now.r)
+  }
   return out
 }
 

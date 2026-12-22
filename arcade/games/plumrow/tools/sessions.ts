@@ -11,7 +11,7 @@ import measured from "../src/core/measured.json" with { type: "json" }
 import { CHILDREN, type ChildId, playOut } from "../src/core/players.ts"
 import { Rng } from "../src/core/rng.ts"
 import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
-import { blossoms, dayBefore, goldLids, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, ribbons, runOpen, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
+import { blossoms, dayBefore, emptySave, goldLids, jarsFilled, nextAnimal, nextPuzzle, puzzlesSolved, readSave, ribbons, runOpen, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../src/save.ts"
 import { ITEMS } from "../src/wardrobe.ts"
 import { type News, Seam } from "../src/game/seam.ts"
 
@@ -80,6 +80,8 @@ export function career(child: ChildId, sessions: number, seed: number): { at: Ma
     return (lost <= 4 ? now + ((four - now) * lost) / 4 : four + ((eight - four) * (lost - 4)) / 4) / 100
   }
   for (let s = 1; s <= sessions; s++) {
+    // Another day: the save as the host kept it, read back.
+    Object.assign(save, takeUp(emptySave(), readSave(JSON.parse(JSON.stringify(save)))))
     let fresh = 0
     const count = (n: News, i: number) => {
       const who = ANIMALS[i]?.name ?? ""

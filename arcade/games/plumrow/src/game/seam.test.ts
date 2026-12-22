@@ -552,3 +552,54 @@ test("a loss taken back leaves nothing to farm: the save is as if that game had 
   assert.equal(same(), before)
   assert.equal(seam.offerAfter(), null, "and no basket comes of it")
 })
+
+/** The child comes back another day: whatever the host kept is read by a new visit. */
+async function nextVisit(kept: SaveData | undefined) {
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 9 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  return { ...fake, seam }
+}
+
+test("losses in a row are remembered from visit to visit, so an animal goes on easing", async () => {
+  let visit = await ready()
+  for (let day = 1; day <= 3; day++) {
+    visit.seam.finishGame(lost({ who: "thumpkin" }), "game")
+    visit.seam.finishGame(lost({ who: "thumpkin" }), "game")
+    await visit.seam.settled()
+    visit = { ...visit, ...(await nextVisit(lastStored(visit.of))) }
+    assert.equal(visit.seam.save.animals.thumpkin.r, day * 2)
+  }
+  visit.seam.finishGame(facts({ who: "thumpkin" }), "game")
+  await visit.seam.settled()
+  const after = await nextVisit(lastStored(visit.of))
+  assert.equal(after.seam.save.animals.thumpkin.r, 0, "and a win is remembered too")
+})
+
+test("a game ended before the save arrives counts on from what it brings", async () => {
+  const kept = emptySave()
+  kept.animals.mumble = { b: 0, w: 0, l: 6, s: 0, r: 6 }
+  for (const [end, r] of [[lost({ who: "mumble" }), 7], [facts({ who: "mumble" }), 0]] as const) {
+    const fake = fakeArcade()
+    fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 2 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    seam.finishGame(end, "game")
+    await seam.load()
+    assert.equal(seam.save.animals.mumble.r, r)
+  }
+})
+
+test("a first harvest run left in its first game is still that run on the next visit", async () => {
+  const { seam, of } = await ready()
+  seam.startRun(77)
+  seam.keepResume({ mode: "run", who: "nodkin", twist: "classic", seed: 77, side: 0, moves: [3, 3], helped: false, revived: false })
+  await seam.settled()
+  const back = await nextVisit(lastStored(of))
+  assert.deepEqual(back.seam.save.run, { at: 0, seed: 77, best: 0, runs: 0 })
+  assert.equal(back.seam.save.resume?.mode, "run")
+  back.seam.finishGame(facts(), "run")
+  await back.seam.settled()
+  const third = await nextVisit(lastStored(back.of))
+  assert.deepEqual(third.seam.save.run, { at: 1, seed: 77, best: 1, runs: 0 })
+})
