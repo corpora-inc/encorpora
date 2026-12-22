@@ -88,6 +88,10 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
   private loaded = false
+  /** The child's own save has been read, or this device has made it. */
+  private met = false
+  /** Told when that save comes late, by way of a store: what is put on may have changed. */
+  onMet: () => void = () => {}
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -117,6 +121,7 @@ export class Seam {
       if (!loaded.ok) console.error(`[plumrow] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
         this.save = takeUp(this.save, readSave(loaded.save.data))
+        this.met = true
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -159,7 +164,8 @@ export class Seam {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      // Whatever it was is tried again; a purchase, until it is kept.
+      if (this.unkept.size === 0 && tries >= KEEP_WAITS_MS.length) return
       this.dirty = true
       await this.wait(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
       tries += 1
@@ -172,6 +178,7 @@ export class Seam {
         const data = JSON.parse(JSON.stringify(this.save)) as SaveData
         const result = await this.arcade.saves.store(data as unknown as Json, this.revision)
         if (result.ok) {
+          this.met = true
           this.revision = Math.max(this.revision, result.revision)
           return data
         }
@@ -179,8 +186,13 @@ export class Seam {
           console.error(`[plumrow] the save was not kept (${result.code})`)
           return null
         }
-        this.save = mergeSaves(this.save, readSave(result.save.data))
+        // Another device saved first; or ours never came at the load, and this is it: an empty save chooses nothing.
+        const late = !this.met
+        const theirs = readSave(result.save.data)
+        this.save = late ? takeUp(this.save, theirs) : mergeSaves(this.save, theirs)
+        this.met = true
         this.revision = Math.max(this.revision, result.save.revision)
+        if (late) this.onMet()
       }
       console.error("[plumrow] the save was not kept (stale three times)")
       return null

@@ -98,7 +98,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   const turning = new Turning()
   /** Shut until the save has been read. */
-  const gate = new Gate()
+  const gate = new Gate((waiting) => root.classList.toggle("waiting", waiting))
   // First of all listeners: what falls here reaches neither the trellis nor a button.
   const fall = (event: Event) => {
     event.preventDefault()
@@ -1811,6 +1811,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     shown = true
     dress()
     showHome()
+  }
+  seam.onMet = () => {
+    dress()
+    if (screen === "home" && shown) showHome()
   }
   void (async () => {
     const late = setTimeout(open, 700)

@@ -30,7 +30,8 @@ test("nor does a key held or struck twice", () => {
 })
 
 test("what is asked before the save has come waits for it: the last thing asked, once", () => {
-  const gate = new Gate()
+  const shown: boolean[] = []
+  const gate = new Gate((waiting) => shown.push(waiting))
   const done: string[] = []
   gate.when(() => done.push("a game"))
   gate.when(() => done.push("the cellar"))
@@ -38,6 +39,7 @@ test("what is asked before the save has come waits for it: the last thing asked,
   gate.lift()
   gate.lift()
   assert.deepEqual([...done], ["the cellar"])
+  assert.deepEqual(shown, [true, true, false], "and the button says so meanwhile")
   gate.when(() => done.push("a game"))
   assert.deepEqual([...done], ["the cellar", "a game"])
 })

@@ -11,10 +11,19 @@ export const NEAR = 48
 export class Gate {
   private lifted = false
   private wish: (() => void) | null = null
+  private readonly show: (waiting: boolean) => void
+
+  /** `show` says on screen that a press was heard and is waiting. */
+  constructor(show: (waiting: boolean) => void = () => {}) {
+    this.show = show
+  }
 
   when(go: () => void): void {
     if (this.lifted) go()
-    else this.wish = go
+    else {
+      this.wish = go
+      this.show(true)
+    }
   }
 
   lift(): void {
@@ -22,6 +31,7 @@ export class Gate {
     this.lifted = true
     const { wish } = this
     this.wish = null
+    this.show(false)
     wish?.()
   }
 }

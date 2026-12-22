@@ -689,3 +689,47 @@ test("a twist won with no help gives its gold ribbon, once, and it is kept", asy
   assert.equal(goldRibbons(readSave({ v: 1, twists: { cones: 1 } })), 0, "an older save has none")
   assert.equal(goldRibbons(readSave({ v: 1, alone: { cones: 7 } })), 0, "nor a gold one with no ribbon")
 })
+
+test("a load that failed once costs the child nothing: the save met later is taken up, not written over", async () => {
+  const kept = emptySave()
+  Object.assign(kept, { fruit: "apple", trellis: "white", orchard: "frost", ladybirds: false, start: "them", since: 2, games: 40, gifts: ["fruit:apple", "trellis:white", "orchard:frost"] })
+  kept.animals.mumble = { b: 1, w: 3, l: 6, s: 0, r: 4 }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: false, code: "unavailable" } as LoadResult)
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 12 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  let met = 0
+  seam.onMet = () => {
+    met += 1
+  }
+  await quietly(async () => {
+    await seam.load()
+    seam.finishGame(lost({ who: "mumble" }), "game")
+    await seam.settled()
+  })
+  const now = lastStored(fake.of)
+  assert.deepEqual([now?.fruit, now?.trellis, now?.orchard, now?.ladybirds, now?.start, now?.since], ["apple", "white", "frost", false, "them", 3])
+  assert.equal(now?.animals.mumble.r, 5)
+  assert.equal(met, 1, "and the game is told, to put it on")
+  // From then on this visit's choices stand against another device's.
+  seam.save.fruit = "plum"
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 20 } })
+  await seam.store()
+  assert.equal(lastStored(fake.of)?.fruit, "plum")
+})
+
+test("a win the host could not keep is tried again by itself, and not for ever", async () => {
+  const { seam, answers, of } = await ready()
+  answers.store.push({ ok: false, code: "unavailable" }, { ok: false, code: "unavailable" })
+  await quietly(async () => {
+    seam.finishGame(facts(), "game")
+    await seam.settled()
+  })
+  assert.equal(of("save.store").length, 3)
+  assert.equal(lastStored(of)?.animals.nodkin.w, 1)
+  for (let i = 0; i < 40; i++) answers.store.push({ ok: false, code: "unavailable" })
+  await quietly(async () => {
+    await seam.store()
+  })
+  assert.ok(of("save.store").length < 15, `${of("save.store").length}`)
+})
