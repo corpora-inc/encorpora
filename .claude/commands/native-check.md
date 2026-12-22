@@ -6,13 +6,14 @@ Gate the native changes in $ARGUMENTS (a crate path, or the current branch's
 diff under `native/`, `*/src-tauri/`, `corpan/plugins/`). Use the
 `native-gatekeeper` agent; report each check with its actual output.
 
-No required check compiles Rust. `.github/workflows/ios-native.yml` is the only
-workflow that does — path-gated on `corpan/plugins/**/{ios,src}/**`,
-`**/Cargo.toml`, `**/build.rs`; it cross-builds each plugin for
-`aarch64-apple-ios` (which is what compiles its Swift). It is **advisory**, not
-in the required set, so read it yourself (`gh pr checks <PR>`); a red run will
-not block the merge. Android, clippy and fmt run nowhere in CI. Everything below
-is local-only.
+CI's `native` job (a `ci-gate` input) runs the rustfmt ratchet, the `[patch]`
+integrity check (`.github/scripts/patch_integrity.py`) and `cargo clippy` for Corpán's
+and Dynawalla's `src-tauri`, all on the Linux host; `aha-native` and `amp-native` cover
+those apps. A compile error fails it. `.github/workflows/ios-native.yml` cross-builds each Corpán plugin
+with an `ios/` directory and a `Cargo.toml` for `aarch64-apple-ios`, except
+`tauri-plugin-stt`; it is advisory, so read it yourself
+(`gh pr checks <PR>`). Nothing in CI builds Android on a pull request. Run locally what
+those do not cover:
 
 ```bash
 cargo fmt --check --manifest-path <crate>/Cargo.toml
@@ -23,7 +24,7 @@ cargo check --manifest-path <crate>/Cargo.toml --target aarch64-apple-ios
 # links values unique repo-wide — must print nothing
 rg --no-heading -o '^links = "[^"]+"' --glob 'Cargo.toml' . | sed 's/.*links = //' | sort | uniq -d
 
-# no manifest has a [workspace] — must print nothing, or every per-app
+# only tools/universe has a [workspace] — anything else printed means every per-app
 # [patch.crates-io] just went inert
 rg -l '^\[workspace\]' --glob 'Cargo.toml' .
 
