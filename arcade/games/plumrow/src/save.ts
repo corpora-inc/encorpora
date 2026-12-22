@@ -1,0 +1,230 @@
+// The save: blossoms won from each animal, twists won, jars, puzzles, the
+// harvest run, the day's puzzle, what is worn, and a game in progress so it
+// comes back next visit. Plain JSON, read defensively (a damaged or newer
+// save never breaks the game), merged field by field when two devices both saved.
+
+import { ANIMALS, type AnimalId, animalOf } from "./core/animals.ts"
+import { Position, type Side } from "./core/board.ts"
+import { JARS } from "./core/jars.ts"
+import { PACK } from "./core/puzzles.ts"
+import { rulesFor, TWISTS, type TwistId, twistOf } from "./core/twists.ts"
+
+/** Blossoms an animal gives: a win; a win when it started; a win with no help. */
+export const WON = 1
+export const WON_SECOND = 2
+export const WON_ALONE = 4
+
+export type Tally = { b: number; w: number; l: number; s: number; /** Lost in a row, for `ease`. */ r: number }
+
+/** A game in progress: everything needed to play it again to where it was. */
+export type Resume = {
+  mode: "game" | "run"
+  who: AnimalId
+  twist: TwistId
+  seed: number
+  /** The child's side: 0 starts. */
+  side: Side
+  moves: number[]
+  helped: boolean
+  revived: boolean
+}
+
+export type StartChoice = "you" | "turns" | "them"
+
+export type SaveData = {
+  v: 1
+  animals: Record<AnimalId, Tally>
+  /** For each twist, the animals beaten in it, a bit each. */
+  twists: Record<TwistId, number>
+  jars: number[]
+  /** The pack: "1" solved. */
+  solved: string
+  /** Puzzles solved past the pack. */
+  more: number
+  daily: { date: string; streak: number; days: number }
+  /** The harvest run: how far this one has come, its seed, the best, how many played. */
+  run: { at: number; seed: number; best: number; runs: number }
+  lanterns: number
+  games: number
+  own: string[]
+  gifts: string[]
+  baskets: number
+  seen: number
+  ladybirds: boolean
+  start: StartChoice
+  fruit: string
+  trellis: string
+  orchard: string
+  resume: Resume | null
+}
+
+const fromAnimals = <T>(make: () => T) => Object.fromEntries(ANIMALS.map((a) => [a.id, make()])) as Record<AnimalId, T>
+const fromTwists = () => Object.fromEntries(TWISTS.map((t) => [t.id, 0])) as Record<TwistId, number>
+
+export const emptySave = (): SaveData => ({
+  v: 1,
+  animals: fromAnimals(() => ({ b: 0, w: 0, l: 0, s: 0, r: 0 })),
+  twists: fromTwists(),
+  jars: JARS.map(() => 0),
+  solved: "0".repeat(PACK.length),
+  more: 0,
+  daily: { date: "", streak: 0, days: 0 },
+  run: { at: 0, seed: 0, best: 0, runs: 0 },
+  lanterns: 0,
+  games: 0,
+  own: [],
+  gifts: [],
+  baskets: 0,
+  seen: 0,
+  ladybirds: true,
+  start: "turns",
+  fruit: "plum",
+  trellis: "oak",
+  orchard: "morning",
+  resume: null,
+})
+
+type Loose = Record<string, unknown>
+const obj = (v: unknown): Loose => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Loose) : {})
+const int = (v: unknown, max = 1e9) => (typeof v === "number" && Number.isFinite(v) ? Math.max(0, Math.min(max, Math.floor(v))) : 0)
+const str = (v: unknown, fallback: string) => (typeof v === "string" && /^[a-z0-9-]{1,32}$/.test(v) ? v : fallback)
+const strs = (v: unknown) => (Array.isArray(v) ? [...new Set(v.filter((x): x is string => typeof x === "string" && /^[a-z0-9:-]{1,40}$/.test(x)))].slice(0, 64) : [])
+const date = (v: unknown) => (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : "")
+
+function readResume(v: unknown): Resume | null {
+  const r = obj(v)
+  const mode = r["mode"]
+  const who = typeof r["who"] === "string" ? animalOf(r["who"]) : null
+  const twist = typeof r["twist"] === "string" ? twistOf(r["twist"]) : null
+  const moves = r["moves"]
+  if ((mode !== "game" && mode !== "run") || !who || !twist || !Array.isArray(moves) || moves.length > 200) return null
+  const seed = int(r["seed"], 0x7fffffff)
+  if (!moves.every((m): m is number => Number.isInteger(m))) return null
+  const p = Position.replay(rulesFor(twist.id, seed), moves)
+  if (!p || p.result !== -1) return null
+  return { mode, who: who.id, twist: twist.id, seed, side: r["side"] === 1 ? 1 : 0, moves, helped: r["helped"] === true, revived: r["revived"] === true }
+}
+
+/** Whatever came back from the host, as a save. Anything unreadable is dropped, never thrown on. */
+export function readSave(data: unknown): SaveData {
+  const save = emptySave()
+  const d = obj(data)
+  const animals = obj(d["animals"])
+  for (const a of ANIMALS) {
+    const t = obj(animals[a.id])
+    save.animals[a.id] = { b: int(t["b"], 7), w: int(t["w"]), l: int(t["l"]), s: int(t["s"]), r: int(t["r"], 99) }
+  }
+  const twists = obj(d["twists"])
+  for (const t of TWISTS) save.twists[t.id] = int(twists[t.id], (1 << ANIMALS.length) - 1)
+  const jars = d["jars"]
+  if (Array.isArray(jars)) save.jars = JARS.map((_, i) => int(jars[i], 1e6))
+  const solved = d["solved"]
+  if (typeof solved === "string") save.solved = PACK.map((_, i) => (solved[i] === "1" ? "1" : "0")).join("")
+  save.more = int(d["more"], 1e6)
+  const daily = obj(d["daily"])
+  save.daily = { date: date(daily["date"]), streak: int(daily["streak"], 9999), days: int(daily["days"], 99999) }
+  const run = obj(d["run"])
+  save.run = { at: int(run["at"], 9999), seed: int(run["seed"], 0x7fffffff), best: int(run["best"], 9999), runs: int(run["runs"]) }
+  save.lanterns = int(d["lanterns"], 9999)
+  save.games = int(d["games"])
+  save.own = strs(d["own"])
+  save.gifts = strs(d["gifts"])
+  save.baskets = int(d["baskets"])
+  save.seen = int(d["seen"], 2 ** 30)
+  save.ladybirds = d["ladybirds"] !== false
+  save.start = d["start"] === "you" || d["start"] === "them" ? d["start"] : "turns"
+  save.fruit = str(d["fruit"], save.fruit)
+  save.trellis = str(d["trellis"], save.trellis)
+  save.orchard = str(d["orchard"], save.orchard)
+  save.resume = readResume(d["resume"])
+  return save
+}
+
+/** Two saves of one child (another device saved first): the better of each, the choices of `mine`. */
+export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
+  const out: SaveData = { ...mine }
+  out.animals = fromAnimals(() => ({ b: 0, w: 0, l: 0, s: 0, r: 0 }))
+  for (const { id } of ANIMALS) {
+    const a = mine.animals[id]
+    const b = theirs.animals[id]
+    out.animals[id] = { b: a.b | b.b, w: Math.max(a.w, b.w), l: Math.max(a.l, b.l), s: Math.max(a.s, b.s), r: Math.min(a.r, b.r) }
+  }
+  out.twists = fromTwists()
+  for (const { id } of TWISTS) out.twists[id] = mine.twists[id] | theirs.twists[id]
+  out.jars = mine.jars.map((n, i) => Math.max(n, theirs.jars[i] ?? 0))
+  out.solved = [...mine.solved].map((x, i) => (x === "1" || theirs.solved[i] === "1" ? "1" : "0")).join("")
+  out.more = Math.max(mine.more, theirs.more)
+  const days = Math.max(mine.daily.days, theirs.daily.days)
+  out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days } : { ...theirs.daily, days }
+  const further = mine.run.at >= theirs.run.at ? mine.run : theirs.run
+  out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs) }
+  out.lanterns = Math.max(mine.lanterns, theirs.lanterns)
+  out.games = Math.max(mine.games, theirs.games)
+  out.own = [...new Set([...mine.own, ...theirs.own])]
+  out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
+  out.baskets = Math.max(mine.baskets, theirs.baskets)
+  out.seen = mine.seen | theirs.seen
+  out.resume = mine.resume ?? theirs.resume
+  return out
+}
+
+// ─── Counting ────────────────────────────────────────────────────────────────
+
+const bits = (n: number) => (n & 1) + ((n >> 1) & 1) + ((n >> 2) & 1)
+export const blossoms = (save: SaveData): number => ANIMALS.reduce((n, a) => n + bits(save.animals[a.id].b), 0)
+export const ALL_BLOSSOMS = ANIMALS.length * 3
+export const beaten = (save: SaveData): number => ANIMALS.filter((a) => (save.animals[a.id].b & WON) !== 0).length
+export const jarsFilled = (save: SaveData): number => save.jars.filter((n) => n > 0).length
+export const packSolved = (save: SaveData): number => [...save.solved].filter((c) => c === "1").length
+export const puzzlesSolved = (save: SaveData): number => packSolved(save) + save.more
+export const twistWins = (save: SaveData, id: TwistId): number => ANIMALS.filter((_, i) => (save.twists[id] & (1 << i)) !== 0).length
+
+/** An animal is met when the one before it is beaten. */
+export const met = (save: SaveData, index: number) => index === 0 || (save.animals[(ANIMALS[index - 1] as { id: AnimalId }).id].b & WON) !== 0
+export const twistOpen = (save: SaveData, id: TwistId) => beaten(save) >= (twistOf(id)?.opens ?? 0)
+export const RUN_OPENS = 3
+export const runOpen = (save: SaveData) => beaten(save) >= RUN_OPENS
+
+export const BASKET = 24
+/** A basket of puzzles opens when half the one before it is solved. */
+export const basketOpen = (save: SaveData, basket: number) => basket === 0 || [...save.solved.slice((basket - 1) * BASKET, basket * BASKET)].filter((c) => c === "1").length >= BASKET / 2
+
+/** The animal to play next: the first not beaten, then the first with a blossom to give, then the last. */
+export function nextAnimal(save: SaveData): AnimalId {
+  return (ANIMALS.find((a) => (save.animals[a.id].b & WON) === 0) ?? ANIMALS.find((a) => save.animals[a.id].b !== 7) ?? (ANIMALS.at(-1) as { id: AnimalId })).id
+}
+
+/** The next puzzle not solved in the pack that is open, or the next past it. */
+export function nextPuzzle(save: SaveData): number {
+  for (let i = 0; i < PACK.length; i++) if (save.solved[i] !== "1" && basketOpen(save, Math.floor(i / BASKET))) return i
+  return PACK.length + save.more
+}
+
+export function markSolved(save: SaveData, index: number): boolean {
+  if (index >= PACK.length) {
+    if (index !== PACK.length + save.more) return false
+    save.more += 1
+    return true
+  }
+  if (save.solved[index] === "1") return false
+  save.solved = `${save.solved.slice(0, index)}1${save.solved.slice(index + 1)}`
+  return true
+}
+
+/** A local calendar day, as the daily puzzle's key. */
+export function today(now = new Date()): string {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`
+}
+
+export function dayBefore(day: string): string {
+  const [y, m, d] = day.split("-").map(Number) as [number, number, number]
+  return today(new Date(y, m - 1, d - 1))
+}
+
+/** The day's puzzle solved: the streak grows if yesterday's was too. */
+export function recordDaily(save: SaveData, day: string): boolean {
+  if (save.daily.date === day) return false
+  const streak = save.daily.date === dayBefore(day) ? save.daily.streak + 1 : 1
+  save.daily = { date: day, streak, days: save.daily.days + 1 }
+  return true
+}

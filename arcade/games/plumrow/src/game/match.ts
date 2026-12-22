@@ -1,0 +1,279 @@
+// One game against one animal, and one puzzle: whose turn it is, the animal's
+// thinking a slice at a time, undo, hints and the second chance. No picture
+// and no sound here; app.ts listens and shows. Time comes only from `tick`,
+// which the game loop calls, so everything stops while the host has paused.
+
+import { ANIMALS, type Animal, type AnimalId, Thinker } from "../core/animals.ts"
+import { DROP, kindOf, moveOf, other, Position, type Side } from "../core/board.ts"
+import { isRight, type Puzzle, puzzlePosition, savingKeys, stubborn, wins } from "../core/puzzles.ts"
+import { PROVEN, Search } from "../core/search.ts"
+import { rulesFor, type TwistId } from "../core/twists.ts"
+import type { Resume } from "../save.ts"
+import type { Moment } from "./words.ts"
+
+export type MatchStart = {
+  readonly mode: "game" | "run"
+  readonly who: AnimalId
+  readonly twist: TwistId
+  readonly seed: number
+  readonly side: Side
+  readonly ease?: number
+  readonly moves?: readonly number[]
+  readonly helped?: boolean
+  readonly revived?: boolean
+}
+
+/** How long each animal seems to think, at least: seconds, and how much that varies. */
+const PACE: Readonly<Record<AnimalId, readonly [number, number]>> = {
+  nodkin: [0.75, 0.45],
+  pipwick: [0.4, 0.2],
+  mumble: [0.65, 0.3],
+  bristlenub: [0.6, 0.25],
+  thumpkin: [0.32, 0.12],
+  hazelnip: [0.5, 0.3],
+  brockle: [0.85, 0.35],
+  russetail: [0.6, 0.35],
+  hoolow: [0.7, 0.3],
+}
+/** The longest any of them thinks, in seconds of play, however slow the machine. */
+const PATIENCE = 3.2
+
+export class Match {
+  readonly start: MatchStart
+  readonly animal: Animal
+  pos: Position
+  readonly side: Side
+  helped: boolean
+  revived: boolean
+  private thinker: Thinker | null = null
+  private thought = 0
+  private least = 0
+  /** Seconds the child has had this turn. */
+  waited = 0
+
+  constructor(start: MatchStart) {
+    this.start = start
+    this.animal = ANIMALS.find((a) => a.id === start.who) as Animal
+    const rules = rulesFor(start.twist, start.seed)
+    this.pos = Position.replay(rules, start.moves ?? []) ?? new Position(rules)
+    this.side = start.side
+    this.helped = start.helped ?? false
+    this.revived = start.revived ?? false
+  }
+
+  get over(): boolean {
+    return this.pos.result !== -1
+  }
+  get mine(): boolean {
+    return !this.over && this.pos.turn === this.side
+  }
+  get theirs(): boolean {
+    return !this.over && this.pos.turn !== this.side
+  }
+
+  /** The column the animal is weighing. */
+  get looking(): number {
+    return this.thinker?.looking ?? Math.floor(this.pos.w / 2)
+  }
+
+  /** The child's move. False if it cannot be. */
+  play(move: number): boolean {
+    if (!this.mine || !this.pos.play(move)) return false
+    this.waited = 0
+    this.thinker = null
+    return true
+  }
+
+  /**
+   * Time passes. On the animal's turn it thinks for up to `budget`
+   * milliseconds; when its mind is made up, its move is played and returned.
+   */
+  tick(dt: number, budget: number, clock: () => number = () => performance.now()): number | null {
+    if (this.mine) this.waited += dt
+    if (!this.theirs) return null
+    if (!this.thinker) {
+      this.thinker = new Thinker(this.pos, this.animal, this.start.seed, this.start.ease ?? 0)
+      const [base, more] = PACE[this.start.who]
+      // The same pause each time would feel like a machine; one from the position is as good as chance.
+      this.least = base + more * (((this.pos.hashA >>> 0) % 100) / 100)
+      this.thought = 0
+    }
+    this.thought += dt
+    if (!this.thinker.done) {
+      const until = clock() + budget
+      do {
+        if (this.thinker.step(600)) break
+      } while (clock() < until)
+      if (!this.thinker.done && this.thought > PATIENCE) this.thinker.decide()
+    }
+    if (!this.thinker.done || this.thought < this.least) return null
+    const { move } = this.thinker
+    this.thinker = null
+    if (!this.pos.play(move)) throw new Error("plumrow: an animal made a move that is not allowed")
+    this.waited = 0
+    return move
+  }
+
+  canUndo(): boolean {
+    return !this.over && this.pos.moves.some((_, i) => i % 2 === this.side)
+  }
+
+  /** Back to the child's last turn. How many moves came out. */
+  undo(): number {
+    if (!this.canUndo()) return 0
+    const count = this.pos.turn === this.side ? 2 : 1
+    this.back(count)
+    this.helped = true
+    return count
+  }
+
+  private back(count: number): void {
+    this.pos = this.pos.before(count)
+    this.thinker = null
+    this.waited = 0
+  }
+
+  /** A good move for the child. Quick: it is worked out between two frames. */
+  hint(): number {
+    this.helped = true
+    return new Search(this.pos, { depth: 10, nodes: 9_000, farsight: true }).finish().bestMove
+  }
+
+  /**
+   * A second chance after a lost game: back to the latest of the child's turns
+   * from which it is not already lost, at least two and at most six of them.
+   * How many moves came out.
+   */
+  secondChance(): number {
+    const total = this.pos.moves.length
+    let back = 0
+    for (let turns = 1; turns <= 6; turns++) {
+      const count = turns * 2
+      if (count > total) break
+      const p = this.pos.before(count)
+      if (p.turn !== this.side) break
+      back = count
+      if (turns < 2) continue
+      const best = new Search(p, { depth: 8, nodes: 6_000 }).finish().scores[0]
+      if (best && best.score > -PROVEN) break
+    }
+    this.back(back)
+    this.revived = true
+    this.helped = true
+    return back
+  }
+
+  resume(): Resume | null {
+    if (this.over || this.pos.moves.length === 0) return null
+    const { mode, who, twist, seed } = this.start
+    return { mode, who, twist, seed, side: this.side, moves: [...this.pos.moves], helped: this.helped, revived: this.revived }
+  }
+
+  /** What there is to remark on, after a move by `mover`. */
+  remark(mover: Side, move: number, before: { readonly mine: number; readonly foes: number }): Moment | null {
+    if (this.over) return null
+    const mine = this.pos.winsNow(this.side).length
+    const foes = this.pos.winsNow(other(this.side)).length
+    if (kindOf(move) === 1) return "pull"
+    if (kindOf(move) === 2) return "dew"
+    if (mover === this.side) {
+      if (mine >= 2) return "two"
+      if (before.foes > foes) return "blocked"
+      if (mine > before.mine) return "ready"
+      return null
+    }
+    if (before.mine > mine) return "stopped"
+    if (foes > before.foes) return "near"
+    return null
+  }
+
+  threats(): { mine: number; foes: number } {
+    return { mine: this.pos.winsNow(this.side).length, foes: this.pos.winsNow(other(this.side)).length }
+  }
+}
+
+// ─── A puzzle ────────────────────────────────────────────────────────────────
+
+export type PuzzleStep = "right" | "solved" | "wrong"
+
+/** Seconds before the other side answers, and before a drop that does not do it comes back out. */
+const REPLY = 0.7
+const RETURN = 0.75
+
+export class PuzzleMatch {
+  readonly puzzle: Puzzle
+  pos: Position
+  readonly side: Side
+  /** The child's moves still allowed. */
+  left: number
+  tries = 1
+  solved = false
+  private pending: "reply" | "return" | null = null
+  private clock = 0
+  waited = 0
+
+  constructor(puzzle: Puzzle) {
+    this.puzzle = puzzle
+    this.pos = puzzlePosition(puzzle)
+    this.side = this.pos.turn
+    this.left = puzzle.kind === "save" ? 1 : puzzle.n
+  }
+
+  get mine(): boolean {
+    return !this.solved && this.pending === null
+  }
+
+  play(move: number): PuzzleStep | null {
+    if (!this.mine || kindOf(move) !== DROP || !this.pos.isLegal(move)) return null
+    const right = isRight(this.pos, this.puzzle, move, this.left)
+    this.pos.play(move)
+    this.waited = 0
+    if (!right) {
+      this.pending = "return"
+      this.clock = RETURN
+      return "wrong"
+    }
+    this.left -= 1
+    if (this.puzzle.kind === "save" || this.pos.result === this.side) {
+      this.solved = true
+      return "solved"
+    }
+    this.pending = "reply"
+    this.clock = REPLY
+    return "right"
+  }
+
+  /** Time passes: the answer to a right move, or a wrong one coming back out. */
+  tick(dt: number): { reply: number } | "returned" | null {
+    if (this.mine) this.waited += dt
+    if (this.pending === null) return null
+    this.clock -= dt
+    if (this.clock > 0) return null
+    if (this.pending === "reply") {
+      this.pending = null
+      const reply = moveOf(stubborn(this.pos, this.left), DROP)
+      this.pos.play(reply)
+      return { reply }
+    }
+    this.pending = null
+    this.pos = this.pos.before(1)
+    this.tries += 1
+    return "returned"
+  }
+
+  /** From the first position again. */
+  again(): number {
+    const start = puzzlePosition(this.puzzle)
+    const out = this.pos.moves.length - start.moves.length
+    this.pos = start
+    this.left = this.puzzle.kind === "save" ? 1 : this.puzzle.n
+    this.pending = null
+    return out
+  }
+
+  /** A right move here. */
+  hint(): number {
+    if (this.puzzle.kind === "save") return savingKeys(this.pos, this.puzzle.n)[0] ?? this.puzzle.key
+    return this.pos.shape.order.find((c) => wins(this.pos, c, this.left)) ?? this.puzzle.key
+  }
+}
