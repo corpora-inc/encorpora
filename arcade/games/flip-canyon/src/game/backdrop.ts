@@ -114,11 +114,17 @@ export function makeBackdrop(look: Look, scheme: Scheme, width: number, height: 
     s.ellipse(ox, oy, orbR * 1.7, orbR * 0.38, -0.32, 0, Math.PI * 2)
     s.stroke()
   } else if (scheme === "dark") {
-    // A crescent shadow on the moon.
+    // A crescent: the shadow stays inside the moon's own disc.
+    s.save()
+    s.beginPath()
+    s.arc(ox, oy, orbR + 1, 0, Math.PI * 2)
+    s.clip()
     s.fillStyle = p.sky[1]
     s.beginPath()
     s.arc(ox + orbR * 0.45, oy - orbR * 0.2, orbR * 0.9, 0, Math.PI * 2)
+    s.globalAlpha = 0.8
     s.fill()
+    s.restore()
   }
 
   // ─── Clouds (a strip that drifts slowly) ───

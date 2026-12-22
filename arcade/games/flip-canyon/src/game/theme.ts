@@ -201,9 +201,9 @@ export const paletteOf = (look: Look, scheme: Scheme): Palette => PALETTES[look]
 /**
  * Paints for the buggy. `stripe` is drawn over the body; `trim` on the cage and
  * bumpers. Every paint is earned by play at `stars`; `sku`, where the host
- * sells it, buys it sooner.
+ * sells it, buys it sooner. `wilds` ones are earned by wild canyons finished.
  */
-export type Paint = { readonly id: string; readonly name: string; readonly body: string; readonly shade: string; readonly stripe: string; readonly trim: string; readonly stars: number; readonly sku: string | null; readonly pattern?: "stars" | "chrome" | "flames" }
+export type Paint = { readonly id: string; readonly name: string; readonly body: string; readonly shade: string; readonly stripe: string; readonly trim: string; readonly stars: number; readonly sku: string | null; readonly wilds?: number; readonly pattern?: "stars" | "chrome" | "flames" }
 
 export const PAINTS: readonly Paint[] = [
   { id: "tomato", name: "Tomato", body: "#ff5a3c", shade: "#d23d25", stripe: "#fff1d6", trim: "#ffd23f", stars: 0, sku: null },
@@ -215,6 +215,24 @@ export const PAINTS: readonly Paint[] = [
   { id: "flames", name: "Hot Rod", body: "#2a2633", shade: "#16141c", stripe: "#ff8a2a", trim: "#ffcf3f", stars: 32, sku: "paint-flames", pattern: "flames" },
   { id: "chrome", name: "Chrome", body: "#d9e1ea", shade: "#9aa7b6", stripe: "#ffffff", trim: "#3a4656", stars: 44, sku: "paint-chrome", pattern: "chrome" },
   { id: "galaxy", name: "Galaxy", body: "#3b1f7a", shade: "#22104d", stripe: "#ff8af0", trim: "#5cf2d0", stars: 60, sku: "paint-galaxy", pattern: "stars" },
+  // Earned in the wild canyons, one after another.
+  { id: "sunset", name: "Sunset", body: "#ff8a5c", shade: "#d9603a", stripe: "#ffe08a", trim: "#7a3cff", stars: 0, sku: null, wilds: 2 },
+  { id: "mint", name: "Mint", body: "#8ff0c8", shade: "#4fbf96", stripe: "#ffffff", trim: "#ff7fbf", stars: 0, sku: null, wilds: 5 },
+  { id: "bee", name: "Bee", body: "#ffd23f", shade: "#d9a21a", stripe: "#2b2734", trim: "#2b2734", stars: 0, sku: null, wilds: 9 },
+  { id: "ocean", name: "Ocean", body: "#1fb5c9", shade: "#127f94", stripe: "#e6fdff", trim: "#ffcf3f", stars: 0, sku: null, wilds: 14 },
+  { id: "cocoa", name: "Cocoa", body: "#8a5a3c", shade: "#5f3a24", stripe: "#ffe1c4", trim: "#ff9ad5", stars: 0, sku: null, wilds: 20 },
+  { id: "cherry", name: "Cherry", body: "#d81e4a", shade: "#9c0f31", stripe: "#ffffff", trim: "#8be04e", stars: 0, sku: null, wilds: 28 },
+  { id: "cloud", name: "Cloud", body: "#f4f8ff", shade: "#b9c8de", stripe: "#7fc4f2", trim: "#ff6b6b", stars: 0, sku: null, wilds: 38 },
+  { id: "forest", name: "Forest", body: "#2f7a4a", shade: "#1c5231", stripe: "#ffe14d", trim: "#e8c08a", stars: 0, sku: null, wilds: 50 },
+  { id: "lava", name: "Lava", body: "#5a1420", shade: "#370a12", stripe: "#ff6b2c", trim: "#ffcf3f", stars: 0, sku: null, wilds: 64 },
+  { id: "ice", name: "Ice", body: "#a9ecff", shade: "#63bfe0", stripe: "#ffffff", trim: "#3b5bdb", stars: 0, sku: null, wilds: 80 },
+  { id: "peacock", name: "Peacock", body: "#1d6fa8", shade: "#114a75", stripe: "#5cf2d0", trim: "#9b5cff", stars: 0, sku: null, wilds: 100 },
+  { id: "melon", name: "Melon", body: "#ff6f7d", shade: "#d5475a", stripe: "#2f7a4a", trim: "#8be04e", stars: 0, sku: null, wilds: 125 },
+  { id: "royal", name: "Royal", body: "#4b2fd6", shade: "#2f1b96", stripe: "#ffcf3f", trim: "#ffffff", stars: 0, sku: null, wilds: 150 },
+  { id: "storm", name: "Storm", body: "#5b6780", shade: "#3c465c", stripe: "#ffe14d", trim: "#9ff6e6", stars: 0, sku: null, wilds: 180 },
+  { id: "coral", name: "Coral", body: "#ff9a8a", shade: "#dc6a5c", stripe: "#fff1d6", trim: "#1fb5c9", stars: 0, sku: null, wilds: 210 },
+  { id: "aurora", name: "Aurora", body: "#145a5a", shade: "#0b3a3c", stripe: "#7dffb0", trim: "#c08aff", stars: 0, sku: null, wilds: 240 },
+  { id: "legend", name: "Legend", body: "#1b1730", shade: "#0e0b1d", stripe: "#ffd23f", trim: "#ff5a7a", stars: 0, sku: null, wilds: 270 },
 ]
 
 /** Wheel sets, earned like paints: by play at `stars`, sooner with `sku` where the host sells it. */

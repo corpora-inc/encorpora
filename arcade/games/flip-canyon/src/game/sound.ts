@@ -10,7 +10,31 @@ type Voice = { osc1: OscillatorNode; osc2: OscillatorNode; filter: BiquadFilterN
 const PENTATONIC = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]
 const note = (base: number, step: number) => base * 2 ** ((PENTATONIC[Math.min(step, PENTATONIC.length - 1)] as number) / 12)
 
+/**
+ * Where play is, for a score to follow. `play` is a run under way; how tense
+ * it is comes with the actions.
+ */
+export type PlayState = "title" | "shelf" | "play" | "problem" | "results" | "over"
+
+/** What happened, with how much of it (0 to 1): the size of a landing, a flip, a boost. */
+export type PlayAction = "jump-land" | "flip" | "perfect" | "crash" | "respawn" | "spring" | "boost" | "plank" | "checkpoint" | "finish" | "stars" | "chest" | "latch" | "choose"
+
+/** The one place a score listens. Speed is 0 to 1; `air` is true off the ground. */
+export type Score = {
+  state(state: PlayState): void
+  action(action: PlayAction, weight: number): void
+  drive(speed: number, air: boolean, boosting: boolean): void
+}
+
 export class Sound {
+  /** The score, when there is one. */
+  score: Score | null = null
+  private at: PlayState | null = null
+  /** Clean landings in a row, and how many one-shots have sounded: pitch climbs with one and shifts with the other. */
+  private streak = 0
+  private turn = 0
+  private work = 0
+  private lastRpm = 0
   private ctx: AudioContext | null = null
   private master: GainNode | null = null
   private noise: AudioBuffer | null = null
@@ -130,7 +154,10 @@ export class Sound {
       e.osc2.frequency.setTargetAtTime(f / 2, at, 0.05)
       e.putt.frequency.setTargetAtTime(f / 4, at, 0.05)
       e.filter.frequency.setTargetAtTime(300 + rpm * 1400 + throttle * 600, at, 0.06)
-      e.gain.gain.setTargetAtTime(0.05 + throttle * 0.07 + rpm * 0.04, at, 0.08)
+      // Settled at speed the engine sinks back; it comes up when it works harder.
+      this.work += (Math.abs(rpm - this.lastRpm) * 30 - this.work) * 0.03
+      this.lastRpm = rpm
+      e.gain.gain.setTargetAtTime(0.03 + throttle * 0.04 + rpm * 0.025 + Math.min(1, this.work) * 0.06 + (boosting ? 0.04 : 0), at, 0.12)
     }
     if (this.tyre) {
       const hiss = airborne ? 0 : Math.min(1, Math.max(0, (slip - 1.5) / 8))
@@ -162,6 +189,7 @@ export class Sound {
     const groundRpm = speed / v.topSpeed
     const airborne = sim.wheelAir > 4
     const rpm = Math.min(1.5, airborne ? spinRpm : groundRpm + 0.3 * Math.max(0, spinRpm - groundRpm))
+    this.score?.drive(Math.min(1, groundRpm), airborne, sim.boost > 0)
     this.drive(rpm, (input & GAS) !== 0 ? 1 : 0, Math.max(sim.slip[0], sim.slip[1]), speed, airborne, sim.boost > 0)
   }
 
@@ -169,34 +197,65 @@ export class Sound {
   event(event: SimEvent): void {
     switch (event.kind) {
       case "land":
-        if (event.air > 0.25) this.thump(Math.min(1, event.impact / 14))
+        if (event.air > 0.25) {
+          this.score?.action("jump-land", Math.min(1, event.impact / 14))
+          this.thump(Math.min(1, event.impact / 14))
+        }
         break
       case "stunt":
-        this.stunt(event.flips + (event.perfect ? 1 : 0))
-        if (event.perfect) this.perfect()
+        this.streak = event.perfect ? this.streak + 1 : 0
+        if (event.flips > 0) {
+          this.score?.action("flip", Math.min(1, event.flips / 3))
+          this.stunt(event.flips, event.back)
+        }
+        if (event.perfect) {
+          this.score?.action("perfect", Math.min(1, event.air / 2.5))
+          this.perfect(Math.min(1, event.air / 2.5))
+        }
         break
       case "crash":
+        this.streak = 0
+        this.score?.action("crash", 1)
         this.crash()
         break
       case "respawn":
+        this.score?.action("respawn", 1)
         this.respawn()
         break
       case "spring":
+        this.score?.action("spring", 1)
         this.spring()
         break
       case "boost-pad":
+        this.score?.action("boost", 1)
         this.boostPad()
         break
       case "plank":
+        this.score?.action("plank", 1)
         this.plank()
         break
       case "checkpoint":
+        this.score?.action("checkpoint", 1)
         this.checkpoint()
         break
       case "finish":
+        this.score?.action("finish", 1)
         this.finish()
         break
     }
+  }
+
+  /** The game moved to another part of itself. */
+  state(state: PlayState): void {
+    if (state === this.at) return
+    this.at = state
+    this.score?.state(state)
+  }
+
+  /** A little up or down each time, so no sound comes the same way three times running. */
+  private vary(amount: number): number {
+    this.turn = (this.turn + 1) % 5
+    return 1 + ([0, 1, -0.7, 0.5, -1][this.turn] as number) * amount
   }
 
   /** Quiet the beds (menus, results). */
@@ -247,35 +306,45 @@ export class Sound {
 
   thump(strength: number): void {
     const s = Math.min(1, Math.max(0.1, strength))
-    this.tone("sine", 120, 42, 0.16 + s * 0.12, 0.25 + s * 0.35)
+    const v = this.vary(0.12)
+    this.tone("sine", 120 * v, 42 * v, 0.16 + s * 0.12, 0.25 + s * 0.35)
     this.burst(0.12 + s * 0.1, "lowpass", 700, 120, 0.15 + s * 0.3)
   }
 
   crash(): void {
-    this.burst(0.32, "lowpass", 2400, 200, 0.45)
-    this.tone("triangle", 420, 140, 0.22, 0.3)
+    const v = this.vary(0.14)
+    this.burst(0.32, "lowpass", 2400 * v, 200, 0.45)
+    this.tone("triangle", 420 * v, 140 * v, 0.22, 0.3)
     this.tone("square", 180, 90, 0.18, 0.08, 0.05)
   }
 
   spring(): void {
-    this.tone("sine", 160, 620, 0.32, 0.35)
+    const v = this.vary(0.1)
+    this.tone("sine", 160 * v, 620 * v, 0.32, 0.35)
     this.tone("triangle", 320, 900, 0.24, 0.12, 0.03)
   }
 
   boostPad(): void {
-    this.burst(0.4, "bandpass", 500, 3800, 0.3)
+    this.burst(0.4, "bandpass", 500, 3800 * this.vary(0.15), 0.3)
     this.tone("sawtooth", 220, 660, 0.3, 0.06)
   }
 
-  stunt(size: number): void {
-    const base = 523.25
-    const steps = Math.min(5, 2 + size)
-    for (let i = 0; i < steps; i++) this.tone("triangle", note(base, i * 2), note(base, i * 2), 0.18, 0.16, i * 0.06)
+  /** A flip: a run of notes up for a backflip, down for a front flip; longer for more turns. */
+  stunt(flips: number, back: boolean): void {
+    const steps = Math.min(6, 2 + flips)
+    const from = this.streak % 3
+    for (let i = 0; i < steps; i++) {
+      const f = note(523.25, from + (back ? i : steps - 1 - i))
+      this.tone("triangle", f, f, 0.18, 0.16, i * 0.06)
+    }
   }
 
-  perfect(): void {
-    this.tone("sine", 1318.5, 1318.5, 0.5, 0.2)
-    this.tone("sine", 1975.5, 1975.5, 0.35, 0.1, 0.04)
+  /** A clean landing: one bell, softer for a small jump, a step higher for each in a row. */
+  perfect(size: number): void {
+    const f = note(659.25, (this.streak - 1) % 8) * this.vary(0.003)
+    const loud = 0.07 + size * 0.13
+    this.tone("sine", f, f, 0.3 + size * 0.25, loud)
+    this.tone("sine", f * 1.5, f * 1.5, 0.25 + size * 0.15, loud / 2, 0.04)
   }
 
   finish(): void {
@@ -291,6 +360,7 @@ export class Sound {
 
   /** The results card's stars, one after another, scheduled on the audio clock in one call. */
   stars(count: number): void {
+    this.score?.action("stars", count / 3)
     for (let i = 0; i < count; i++) {
       const f = note(659.25, i * 2)
       const at = 0.26 + i * 0.22
@@ -300,7 +370,7 @@ export class Sound {
   }
 
   plank(): void {
-    this.burst(0.18, "bandpass", 700, 300, 0.22)
+    this.burst(0.18, "bandpass", 700 * this.vary(0.25), 300, 0.22)
     this.tone("square", 110, 70, 0.12, 0.05)
   }
 
@@ -310,21 +380,26 @@ export class Sound {
   }
 
   click(): void {
-    this.tone("triangle", 880, 660, 0.06, 0.1)
+    this.score?.action("choose", 0.3)
+    const v = this.vary(0.06)
+    this.tone("triangle", 880 * v, 660 * v, 0.06, 0.1)
   }
 
   chest(): void {
+    this.score?.action("chest", 1)
     for (let i = 0; i < 6; i++) this.tone("sine", note(587.33, i), note(587.33, i), 0.25, 0.12, i * 0.05)
     this.burst(0.5, "highpass", 3000, 8000, 0.06, 0.1)
   }
 
   /** The chest stays shut: a soft wooden knock, never a buzzer. */
   latch(): void {
+    this.score?.action("latch", 0.3)
     this.tone("triangle", 220, 160, 0.12, 0.08)
     this.burst(0.08, "lowpass", 900, 300, 0.05)
   }
 
   respawn(): void {
-    this.tone("sine", 300, 900, 0.18, 0.12)
+    const v = this.vary(0.1)
+    this.tone("sine", 300 * v, 900 * v, 0.18, 0.12)
   }
 }

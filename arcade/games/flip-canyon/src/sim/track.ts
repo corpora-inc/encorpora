@@ -257,8 +257,9 @@ export function buildTrack(level: LevelData, world: { gravity: number }): Track 
   }
 
   // The start: a wall behind, a pad to sit on.
-  startChain(-8, 0, false)
-  segment(-8, -60, -8, 40)
+  x = -8
+  startChain(x, 0, false)
+  segment(x, -60, x, 40)
   flatRun(8, SURFACE.ground)
   x = 0
 

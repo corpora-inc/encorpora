@@ -95,7 +95,8 @@ export function propsFor(track: Track, seed: number): Prop[] {
   for (const f of track.features) {
     if (f.kind === "gap" || f.kind === "kicker" || f.kind === "loop" || f.kind === "bridge" || f.kind === "ferry" || f.kind === "lift") {
       const sx = f.x - (f.kind === "gap" ? 14 : 9)
-      if (sx > 6) props.push({ x: sx, y: groundY(track, sx) - 0.1, kind: "sign", variant: 0, scale: 1 })
+      // Only where there is ground to stand it on.
+      if (sx > 6 && groundAt(track, sx) !== null) props.push({ x: sx, y: groundY(track, sx) - 0.1, kind: "sign", variant: 0, scale: 1 })
     }
   }
   props.sort((p, q) => p.x - q.x)
@@ -194,7 +195,7 @@ export function drawScene(input: SceneInput): void {
   // Loops' supports and rings sit behind the ground.
   for (const f of track.features) {
     if (f.kind !== "loop" || f.x < left - 12 || f.x > right + 12) continue
-    drawLoopBack(ctx, f.x, f.y, p)
+    drawLoopBack(ctx, f.x, f.y, loopRadius(track, f.x, f.y), p)
   }
 
   // Chasms: shade the drop between two cliffs so a gap reads as a fall.
@@ -591,15 +592,16 @@ function loopRadius(track: Track, cx: number, cy: number): number {
   return ring ? cy - (ring.points[1] as number) : 5
 }
 
-function drawLoopBack(ctx: CanvasRenderingContext2D, cx: number, cy: number, p: Palette): void {
-  // Two legs and a cross-brace behind the ring.
+function drawLoopBack(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, p: Palette): void {
+  // Two legs behind the ring.
   ctx.strokeStyle = p.outline
   ctx.lineWidth = 0.42
   ctx.beginPath()
-  ctx.moveTo(cx - 2.6, cy - 9)
-  ctx.lineTo(cx - 1.2, cy + 1)
-  ctx.moveTo(cx + 2.6, cy - 9)
-  ctx.lineTo(cx + 1.2, cy + 1)
+  // From the ground up to the ring's shoulders, outside it.
+  for (const side of [-1, 1]) {
+    ctx.moveTo(cx + side * (r + 1.8), cy - r - 1)
+    ctx.lineTo(cx + side * r * 0.75, cy + r * 0.68)
+  }
   ctx.stroke()
   ctx.strokeStyle = p.layerRim[2]
   ctx.lineWidth = 0.26

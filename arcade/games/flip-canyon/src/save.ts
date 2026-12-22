@@ -39,6 +39,8 @@ export type SaveData = {
   boost: number
   /** Stunts landed, ever: flips and perfect landings. Stickers are earned by them. */
   stunts: number
+  /** Wild canyons finished. The next one is this plus one. Older saves have none. */
+  wild: number
 }
 
 export const SAVE_LIMIT = 32 * 1024
@@ -46,7 +48,7 @@ export const SAVE_LIMIT = 32 * 1024
 const SAVE_BUDGET = 30 * 1024
 
 export function emptySave(): SaveData {
-  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0, stunts: 0 }
+  return { v: 1, lv: {}, car: "scout", paint: "tomato", wheels: "classic", decal: "none", own: [], decals: ["none"], hint: 0, boost: 0, stunts: 0, wild: 0 }
 }
 
 const str = (value: unknown, fallback: string, max = 24) => (typeof value === "string" && value.length <= max ? value : fallback)
@@ -94,6 +96,7 @@ export function readSave(raw: unknown): SaveData {
   save.hint = Math.round(num(data["hint"], 0, 0, 1 << 20))
   save.boost = num(data["boost"], 0, 0, 5)
   save.stunts = Math.round(num(data["stunts"], 0, 0, 1e6))
+  save.wild = Math.round(num(data["wild"], 0, 0, 1e6))
   return save
 }
 
@@ -116,6 +119,7 @@ export function mergeSaves(ours: SaveData, theirs: SaveData): SaveData {
   merged.hint = ours.hint | theirs.hint
   merged.boost = Math.max(ours.boost, theirs.boost)
   merged.stunts = Math.max(ours.stunts, theirs.stunts)
+  merged.wild = Math.max(ours.wild, theirs.wild)
   return merged
 }
 

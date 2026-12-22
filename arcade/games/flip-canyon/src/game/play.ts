@@ -30,7 +30,7 @@ export type Finish = {
   readonly startBoost: number
 }
 
-export type Stunt = { readonly flips: number; readonly back: boolean; readonly perfect: boolean }
+export type Stunt = { readonly flips: number; readonly back: boolean; readonly perfect: boolean; /** Seconds in the air. */ readonly air: number }
 
 export type RunHooks = {
   readonly onFinish: (finish: Finish) => void
@@ -306,7 +306,7 @@ export class LevelRun {
         break
       }
       case "stunt": {
-        this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect })
+        this.hooks.onStunt({ flips: event.flips, back: event.back, perfect: event.perfect, air: event.air })
         if (event.perfect) {
           // Hit-stop: a short freeze that sells the landing.
           this.freezeUntil = now + 70

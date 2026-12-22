@@ -16,7 +16,8 @@
     "lint": "biome lint . && node ../../kit/bin/rules.ts .",
     "test": "node --test \"src/**/*.test.ts\"",
     "typecheck": "tsc --noEmit",
-    "solve": "node tools/solve.ts"
+    "solve": "node tools/solve.ts",
+    "career": "node tools/career.ts"
   },
   "nx": {
     "includedScripts": []

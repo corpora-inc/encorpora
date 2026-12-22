@@ -4,6 +4,9 @@
 
 export type Frame = { width: number; height: number; safeTop: number; safeBottom: number }
 
+/** The buggy's middle keeps this far (m) from the left edge. */
+export const EDGE = 2
+
 export class Camera {
   x = 0
   y = 0
@@ -81,6 +84,9 @@ export class Camera {
 
     this.lead += (wantLead - this.lead) * Math.min(1, dt * (this.calm ? 1.2 : 2.2))
     this.rise += (wantRise - this.rise) * Math.min(1, dt * 2)
+    // The buggy stays wholly in the frame, however fast the far side pulls the camera on.
+    const half = frame.width / this.ppm / 2
+    this.lead = Math.min(this.lead, half - EDGE)
     this.x = x + this.lead
 
     const targetY = y + this.rise + this.biasFor(frame)

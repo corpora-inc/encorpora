@@ -102,3 +102,14 @@ test("stunts landed are kept and merged", () => {
   other.stunts = 30
   assert.equal(mergeSaves(save, other).stunts, 30)
 })
+
+test("a save from before the wild canyons still loads, whole", () => {
+  const old = { v: 1, lv: { "0": { s: 3, t: 1950, tv: 3, g: "6o9", gv: 3, gc: "hopper" }, "7": { s: 2, t: 5000, tv: 3 } }, car: "hopper", paint: "lime", wheels: "star", decal: "bolt", own: ["paint-lime"], decals: ["none", "bolt"], hint: 3, boost: 1.5, stunts: 31 }
+  const save = readSave(old)
+  assert.equal(save.wild, 0)
+  assert.equal(save.lv["0"]?.s, 3)
+  assert.equal(save.lv["7"]?.s, 2)
+  assert.equal(save.lv["0"]?.g, undefined, "a ghost from older physics is let go")
+  assert.deepEqual([save.car, save.paint, save.wheels, save.decal, save.stunts], ["hopper", "lime", "star", "bolt", 31])
+  assert.equal(mergeSaves({ ...save, wild: 4 }, save).wild, 4)
+})

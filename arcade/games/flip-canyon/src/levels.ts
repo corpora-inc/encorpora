@@ -94,6 +94,11 @@ export function trackOf(level: LevelRef): Track {
   return track
 }
 
+/** Let go of a track built for a level that is over (the wild canyons never end). */
+export function forgetTrack(level: LevelRef): void {
+  tracks.delete(level.index)
+}
+
 export function levelAt(index: number): LevelRef {
   const level = LEVELS[Math.max(0, Math.min(LEVELS.length - 1, index))]
   if (!level) throw new Error("no levels")

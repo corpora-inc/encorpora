@@ -372,6 +372,19 @@ button:focus-visible {
   -webkit-text-stroke: 4px var(--ink);
   paint-order: stroke fill;
 }
+/* Two lines before a level's name is cut. */
+@media (min-width: 900px) {
+  .card-name {
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+  }
+}
+.wild-icon {
+  width: 34px;
+  height: 24px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, transparent 50%, #ff8a5c 50% 64%, transparent 64%), linear-gradient(225deg, transparent 50%, #7fc4f2 50% 64%, transparent 64%), #9b5cff;
+}
 .home-row {
   margin-top: auto;
   display: flex;
@@ -720,7 +733,7 @@ button:focus-visible {
   color: var(--ink);
 }
 .car.locked canvas {
-  filter: brightness(0) opacity(0.35);
+  filter: grayscale(1) brightness(1.5) opacity(0.45);
 }
 .car-name {
   font-weight: 800;
@@ -1337,6 +1350,11 @@ button:focus-visible {
 }
 
 /* The pads do nothing while the menu is open; they go so nothing sits beside its buttons. */
+.hud.teach-air .pad {
+  background: rgba(255, 207, 63, 0.82);
+  border-color: var(--ink);
+  opacity: 1;
+}
 .hud.menu-open .pad {
   visibility: hidden;
 }

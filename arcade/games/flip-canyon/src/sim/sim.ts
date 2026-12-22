@@ -41,6 +41,11 @@ const FLIP_SLACK = 0.75
 const SPRING_MAX_VX = 16
 const RESPAWN_TICKS = 26
 const STUCK_TICKS = 2 * TICK_HZ
+/** A pedal held this long while the buggy stays within STUCK_REACH metres: it is caught on an edge. */
+const HELD_TICKS = 2 * TICK_HZ
+const STUCK_REACH = 0.6
+/** Gas held this long in all without new ground: a slope it will never climb. */
+const NO_GAIN_TICKS = 8 * TICK_HZ
 const MAX_SPEED = 38
 /** How fast a buggy over its top speed slows back to it with gas held (m/s²). */
 const OVER_DRAG = 25
@@ -116,6 +121,11 @@ export type Sim = {
   checkpoint: number
   crashTick: number
   stuck: number
+  /** Ticks a pedal has been held near `heldX`, and ticks of gas since `farX`, the furthest it has been, grew. */
+  held: number
+  heldX: number
+  noGain: number
+  farX: number
   finishTick: number
   planks: Float64Array
   /** Per moving platform: how far through its trip it is (0 to 1), or -1 while it waits to be touched. */
@@ -196,6 +206,10 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     checkpoint: -1,
     crashTick: -1,
     stuck: 0,
+    held: 0,
+    heldX: cx,
+    noGain: 0,
+    farX: cx,
     finishTick: -1,
     planks: new Float64Array(track.planks.length).fill(-1),
     movers: new Float64Array(track.movers.length).fill(-1),
@@ -271,7 +285,7 @@ export function step(sim: Sim, input: Input): void {
   }
   physicsTick(sim, input, true)
   sim.tick += 1
-  judge(sim)
+  judge(sim, input)
 }
 
 function physicsTick(sim: Sim, input: Input, live: boolean): void {
@@ -1076,10 +1090,14 @@ function respawn(sim: Sim): void {
   sim.wheelAir = 0
   sim.landing = -1
   sim.stuck = 0
+  sim.held = 0
+  sim.heldX = ch.x
+  sim.noGain = 0
+  sim.farX = ch.x
   sim.events.push({ kind: "respawn" })
 }
 
-function judge(sim: Sim): void {
+function judge(sim: Sim, input: Input): void {
   const track = sim.track
   const ch = sim.chassis
   if (sim.status !== "running") return
@@ -1111,7 +1129,17 @@ function judge(sim: Sim): void {
   const speed = Math.abs(ch.vx) + Math.abs(ch.vy)
   if ((sim.touching & 3) === 0 && (sim.touching & 4) !== 0 && speed < 1) sim.stuck += 1
   else sim.stuck = 0
-  if (sim.stuck > STUCK_TICKS) {
+  // Caught on an edge with its wheels still touching, or on ice it cannot
+  // climb: the pedals do nothing, so it goes back too. A ride on a platform is neither.
+  if (sim.onMover >= 0 || Math.abs(ch.x - sim.heldX) > STUCK_REACH) {
+    sim.held = 0
+    sim.heldX = ch.x
+  } else if (input !== 0) sim.held += 1
+  if (sim.onMover >= 0 || ch.x > sim.farX + 0.5) {
+    sim.noGain = 0
+    sim.farX = Math.max(sim.farX, ch.x)
+  } else if ((input & GAS) !== 0) sim.noGain += 1
+  if (sim.stuck > STUCK_TICKS || sim.held > HELD_TICKS || sim.noGain > NO_GAIN_TICKS) {
     crash(sim, "stuck")
     return
   }

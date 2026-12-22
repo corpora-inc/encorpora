@@ -5,6 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
+import { wildLevel } from "../wild.ts"
 import { LEVELS, type LevelRef } from "../levels.ts"
 import { emptySave, readSave } from "../save.ts"
 import { PHYSICS_VERSION } from "../sim/tape.ts"
@@ -178,13 +179,16 @@ for (const config of CONFIGS) {
       const shop = seam.shop()
       return [...shop.paints, ...shop.wheels, ...shop.stickers]
     }
-    assert.equal(all().length, PAINTS.length + WHEELS.length + DECALS.length)
+    const wild = PAINTS.filter((p) => p.wilds !== undefined).length
+    assert.equal(all().length, PAINTS.length - wild + 1 + WHEELS.length + DECALS.length, "of the wild canyons' paints, the next one")
     for (const item of all()) {
       assert.ok(item.have || item.earn !== null, `${item.id} shows what play earns it`)
     }
-    // Everything a child can earn: three stars everywhere and plenty of stunts.
+    // Everything a child can earn: three stars everywhere, plenty of stunts and wild canyons.
     starred(seam, 3)
     seam.save.stunts = 500
+    seam.save.wild = 500
+    assert.equal(all().length, PAINTS.length + WHEELS.length + DECALS.length)
     for (const item of all()) assert.ok(item.have, `${item.id} is earned by play`)
     for (const item of all()) assert.equal(item.action, "choose", `${item.id} can be chosen`)
   })
@@ -290,6 +294,28 @@ test("with the host's record, a purchase is kept by the host: the next spend is 
   assert.equal(await seam.buy("paint", "lime"), "bought")
   assert.ok(seam.owned().has("paint-lime"))
   assert.ok(seam.shop().paints.some((p) => p.action === "buy"), "no wait on the save")
+})
+
+test("a wild canyon counts once, reports itself, touches no level, and names what it won", async () => {
+  const { seam, of } = await ready()
+  const run = (n: number) => seam.finish(wildLevel(n), { ticks: 6000, tape: [6000, 1], attempts: 1, flips: 0, perfects: 0, bestAir: 1, startBoost: 0 }, { car: "scout", paint: "tomato", wheels: "classic", decal: "none" })
+  assert.deepEqual(run(1).won, [])
+  assert.deepEqual(run(2).won, ["Sunset paint"])
+  assert.deepEqual(run(2).won, [])
+  assert.equal(seam.save.wild, 2)
+  assert.deepEqual(seam.save.lv, {})
+  assert.equal(of("report").length, 3)
+})
+
+test("an offer nobody can show now does not stay on the card", async () => {
+  const { seam, state, answers } = await ready()
+  seam.warning(60)
+  assert.equal(seam.offerAfterFinish(), "extend-time")
+  answers.ask.push({ outcome: "unavailable", secondsAdded: 0 })
+  state.problems = false
+  const taken = seam.takeOffer()
+  await taken
+  assert.equal(seam.pending, null)
 })
 
 // ─── 3. A finish is never lost at time-up ────────────────────────────────────
@@ -603,7 +629,7 @@ test("stunts landed count toward stickers", async () => {
   const { seam } = await ready()
   const star = () => seam.shop().stickers.find((s) => s.id === "star")
   assert.equal(star()?.have, false)
-  for (let i = 0; i < 10; i++) seam.stunt({ flips: 1, back: true, perfect: false })
+  for (let i = 0; i < 10; i++) seam.stunt({ flips: 1, back: true, perfect: false, air: 1.2 })
   assert.equal(star()?.have, true)
   assert.equal(seam.visit.flips, 10)
 })
