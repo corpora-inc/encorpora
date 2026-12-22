@@ -1071,7 +1071,7 @@ export class PlayView {
     const by = game.done[card] as number
     const w = dw * 1.3
     const h = dh * 1.24
-    const s = this.sprite(`home ${picKey(pic)} ${by} ${n}`, w, h, (q) => {
+    const s = this.sprite(`home ${picKey(pic)} ${by === 2 ? `with ${this.stage.host}` : "mine"} ${n}`, w, h, (q) => {
       drawRoom(q, dw, dh, this.night)
       q.save()
       q.beginPath()
@@ -1096,17 +1096,17 @@ export class PlayView {
       drawBunting(q, dw, dh, by === 2 ? THEIRS : YOURS, by === 2)
       if (by !== 2) return
       // Over a home the friend found, the friend: no color or cloth to tell apart on a small door.
-      const r = Math.max(7, dw * 0.17)
-      q.translate(dw * 0.5 - r * 0.6, -dh * 0.5 + r * 0.8)
+      const badge = Math.max(7, dw * 0.17)
+      q.translate(dw * 0.5 - badge * 0.6, -dh * 0.5 + badge * 0.8)
       q.beginPath()
-      q.arc(0, 0, r, 0, Math.PI * 2)
+      q.arc(0, 0, badge, 0, Math.PI * 2)
       q.fillStyle = THEIRS
       q.fill()
-      q.lineWidth = Math.max(1.2, r * 0.16)
+      q.lineWidth = Math.max(1.2, badge * 0.16)
       q.strokeStyle = "#fffaf0"
       q.stroke()
-      q.translate(0, r * 0.06)
-      q.scale(r * 0.66, r * 0.66)
+      q.translate(0, badge * 0.06)
+      q.scale(badge * 0.66, badge * 0.66)
       drawFolk(q, FOLK[this.stage.host] as Folk, "happy")
     })
     const b = d.bounce > 0 && !this.calm ? Math.sin((1 - d.bounce) * Math.PI) * 0.12 * d.bounce : 0
