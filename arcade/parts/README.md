@@ -112,7 +112,16 @@ Fields: `tally`, `tallies`, `flags`, `keys`, `choice`, `record`, `table`,
 `streak`, `book` (a collection, a bit each), `kept` (games in progress), and
 `field` for one of your own. `join` settles what hangs together across fields.
 A new field needs nothing more. A field that changes its meaning raises
-`version`, and `migrate[n]` says how version n becomes n + 1. `fitSave` sheds
+`version`, and `migrate[n]` says how version n becomes n + 1. There is one way
+two saves join, `reconcile`: what this visit has not touched is the host's as it
+came, so no default ever wins over a choice, a losing streak or a game in
+progress. Hold your save to it with every field set, and two whole visits:
+
+```ts
+assert.deepEqual(saveFaults(SAVE, full), [])
+assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade)), full)
+```
+ `fitSave` sheds
 what can be spared from a save near the host's 32 KB.
 
 ### wardrobe
@@ -136,10 +145,18 @@ class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.json")>>
 
 - The store: nothing before the load answers, a stale save merged, a purchase
   tried until kept.
+- Play waits for the save: `startRound(play)` begins once it is here, and
+  `whenLoaded(run)` is for everything else a tap on the title leads to. Read
+  the save inside it, not before.
+- A win is kept as it is shown: `win(keep, show)` stores, then shows.
 - Rounds: one open at a time, none left open.
 - Offers: one with `every` waits on a card (`rested`, `offer`, `onOffer`); one
-  without is asked at the moment itself. Ask through `take(seam, ask, { meant,
-  back })`: it needs both ends, so an answer cannot go unshown.
+  without is asked at the moment itself. `askFor(reason, { right, wrong })`
+  gives what the answer gives on the answer, before any card, so time running
+  out under the card takes nothing back. Show it with `take(seam, ask, { meant,
+  back })`: it needs both ends, so an answer cannot go unshown. With
+  `keepRests` the rounds toward an offer add up over visits (a `rests` tally in
+  the save) and are spent when it is taken, not when it is shown.
 - Money: `spend`, `owned`, `canSpend`, `award`.
 - `wireHost` carries the host's events, puts `data-paused`, `data-calm` and
   `data-scheme` on the document, and ends the round a game forgot at time-up.
@@ -161,7 +178,7 @@ says.
 `listen(arcade, element, tell)` tells of `press` (at once: answer here),
 `move`, `release` (a `tap`, a swipe by its way, or a `drag`), `hold`, `hover`
 and `cancel`. `meaning(key)` reads arrows, WASD, Space, Enter and Escape the
-same way; `Held` steers by what is down. `Grace` remembers a press made a
+same way; `Settle` is one press, one act (below, `shell`); `Held` steers by what is down. `Grace` remembers a press made a
 moment early, or the ground just left. `nearest` moves the focus on a menu.
 
 ### audio
@@ -191,7 +208,10 @@ headlines that never run off a phone). Pass reduced motion as `calm`.
 
 `Shell` keeps one screen up at a time, sheets over it, the focus where it
 should be, the arrows walking from button to button, Escape going back, and
-the moment after a problem. `screens.ts` has the pieces: `wordmark`,
+the moment after a problem. One press is one act: a held key acts once (only a
+way repeats), and on a new screen a finger or key that was already down does
+nothing, nor does a second press in the same place, or of the same key, for
+450 ms. A script that taps must wait as long. `screens.ts` has the pieces: `wordmark`,
 `playButton`, `tile`, `tabs`, `topbar`, `level`, `pager`, `collection`,
 `lookCard`, `resultCard`, `syncOffer`, `momentCard`, `endRows`, `menuSheet`,
 `howTo`. `rooms.ts` says where the bar, the strip and the play go in any frame.

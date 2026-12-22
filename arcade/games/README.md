@@ -5,15 +5,19 @@ nothing else registers it.
 
 ## Start a game
 
-1. Copy [`hello/`](hello) to `games/<id>/`. The id is lower-case words joined
-   by hyphens, and `game.json`'s `id` must be the same.
+1. From the repository's root, `node arcade/parts/bin/new-game.ts <id> "<Title>"`.
+   The id is lower-case words joined by hyphens. It makes `games/<id>/`: a small
+   whole game on the [shared parts](../parts/README.md), which already waits
+   for the child's save, keeps a win as it is shown and takes one press as one
+   act. Then `npm ci` there.
 2. In `game.json`, set the id, title, both pitches, kind of play, categories,
    grade bands, `stage` (`internal`: the sample's `sample` keeps a game off
    every shelf), `orientation`, and everything the game uses: its problem reasons, skus,
    awards, events, saves and rooms. What it does not declare, it cannot use.
-3. In `package.json` and `project.json`, change the name.
-4. Write the game. `src/main.ts` connects and starts it; `src/game.ts` shows
-   every part of the kit in use.
+3. Replace it piece by piece: its README says in what order.
+
+[`hello/`](hello) is the sample of the bare [kit](../kit/README.md), every call
+to the host in one file. Read it; do not copy it.
 
 ## Commands
 
