@@ -276,8 +276,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
               <td>
                 The app, the Sync Hub, every open module in the Corpora library,
                 updates to the software, and support by email in US business
-                hours. {included} You run it on your own machines and bring your
-                own model, or run with none. On your own machines, Corpora
+                hours. One licence covers every feature, model option and way of
+                running it. {included} You run it on your own machines and bring
+                your own model, or run with none. On your own machines, Corpora
                 charges no usage fees: nothing per answer or per model call.
               </td>
             </tr>
@@ -338,10 +339,9 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         </table>
         <div className="price-examples">
           <p>
-            <strong>A learner</strong> is a named person given access to
-            learn during the licence year, counted once across modules and
-            locations. Instructors and leaders are included at no added
-            charge.{" "}
+            <strong>A learner</strong> is a named person given access to learn
+            during the licence year, counted once across modules and locations.
+            Instructors and leaders are included at no added charge.{" "}
             <strong>The licence year</strong> is twelve months from the start
             date on the order. <strong>The organization</strong> is the buyer
             named on the order. Its learners are counted together on that order,
