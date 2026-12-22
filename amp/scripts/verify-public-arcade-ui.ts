@@ -512,6 +512,12 @@ try {
     const out = new Set(links.filter((href) => !/^(?:#main$|\/games(?:\/|$))/.test(href)));
     for (const way of ["sign-up", "sign-in"]) out.add(`/${way}${FROM_GAMES}`);
     for (const href of out) assert.ok(href.endsWith(FROM_GAMES), `${href} says where it came from`);
+    const there = [...out].filter((href) => href.startsWith("https://corpora.inc/")).sort();
+    assert.deepEqual(
+      there,
+      ["esa", "legal/privacy", "plans", "support"].map((at) => `https://corpora.inc/${at}/${FROM_GAMES}`),
+      "the links to corpora.inc, each with the word",
+    );
     const here = [...out].filter((href) => href.startsWith("/"));
     for (const href of ["/sign-up", "/sign-in", "/research/pilot", "/try-it"])
       assert.ok(here.includes(href + FROM_GAMES), `${href} is followed`);
