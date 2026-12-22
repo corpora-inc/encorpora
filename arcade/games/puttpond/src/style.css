@@ -316,26 +316,39 @@ body {
   grid-template-columns: repeat(5, 1fr);
   grid-template-rows: repeat(2, 1fr);
 }
+/* The hole over its blossoms; beside them where there is no height. */
 .level.hole {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 3px;
-  min-width: 0;
-  min-height: 44px;
-  padding: 4px;
-  overflow: hidden;
+  padding: 3px;
 }
-.hole > canvas.hole-art {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: 74%;
-  width: auto;
-  object-fit: contain;
+.hole-art {
+  --s: min(92cqw, calc(100cqh - 24px), 150px);
 }
 .short .level.hole {
   flex-direction: row;
+}
+.short .hole-art {
+  --s: min(48cqw, 92cqh, 90px);
+}
+.short .page-head {
+  position: absolute;
+  top: calc(var(--top) + 8px);
+  left: 50%;
+  gap: 6px;
+  transform: translateX(-50%);
+}
+.short .page-title {
+  width: 124px;
+}
+.short .page-name {
+  font-size: 16px;
+}
+.short .page-count {
+  font-size: 13px;
 }
 .level.chosen,
 .look.chosen {
@@ -355,8 +368,25 @@ body {
   background: var(--well);
   border-color: transparent;
 }
-.level.locked .hole-art {
+.locked .hole-art {
   opacity: 0.3;
+}
+/* Twelve plants: three by four, or six by two on its side. */
+.pages.nsmall {
+  --c: 3;
+  --r: 4;
+}
+@container (min-aspect-ratio: 1/1) {
+  .pages.nsmall {
+    --c: 6;
+    --r: 2;
+  }
+}
+.plant-art {
+  --s: min(88cqw, calc(100cqh - 20px), 120px);
+}
+.leaf.blank i {
+  background: var(--well);
 }
 .grown {
   display: flex;
@@ -367,6 +397,7 @@ body {
 .grown small {
   font-size: 12px;
   font-weight: 700;
+  white-space: nowrap;
 }
 .grown canvas {
   transform-origin: 50% 96%;

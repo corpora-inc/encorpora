@@ -648,12 +648,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     )
     refreshOffer()
   }
-  const plantArt = (id: string, size: number) => icon(size, (c, z) => {
+  const plantArt = (id: string, size: number, cls = "icon") => icon(size, (c, z) => {
     const p = PLANTS.find((q) => q.id === id)
     c.translate(z / 2, z * 0.96)
     if (p) drawPlant(c, p, z / 54, 0)
-  })
-  const lookArt = (shelf: string, id: string, size: number) => icon(size, (c, z) => {
+  }, cls)
+  const lookArt = (shelf: string, id: string, size: number, cls = "icon") => icon(size, (c, z) => {
     if (shelf === "acorn") {
       c.translate(z / 2, z / 2)
       drawAcorn(c, id as AcornId, z * 0.3, 0.2)
@@ -661,7 +661,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     c.translate(z / 2, z * 0.86)
     drawSnail(c, id as ShellId, z / 52, { look: [1, 0], blink: false, glad: 0, time: 0 })
-  })
+  }, cls)
   function newThing(key: string): HTMLElement {
     const [kind = "", id = ""] = key.split(":")
     const garden = GARDENS.findIndex((x) => x.id === id)
@@ -685,11 +685,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? "Right!" : "The basket stays shut", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.8, () => drawCard(true))
   }
 
-  const holeArt = (n: number, size: number): Child => icon(size, (c, z) => {
+  const holeArt = (n: number, size: number, cls = "icon"): Child => icon(size, (c, z) => {
     c.translate(z / 6, 0)
     c.scale(z / 150, z / 150)
     drawSmall(c, holeAt(n).hole, themeOf(gardenOf(n)))
-  }, "hole-art")
+  }, cls)
   function showGardens(): void {
     sound.to("shelf")
     const s = seam.save
@@ -698,7 +698,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const cells = Array.from({ length: NINE }, (_, i) => {
       const n = at * NINE + i
       const can = n <= s.way
-      return level(shell, { cls: "hole", open: can, chosen: n === s.way, label: can ? `Hole ${i + 1}, ${s.blooms[n]} of 3 blossoms` : `Hole ${i + 1}, not yet come to`, on: () => go(n, "") }, holeArt(n, 78), can ? blooms(s.blooms[n] ?? 0, 15) : mark("lock", 16))
+      return level(shell, { cls: "hole", open: can, chosen: n === s.way, label: can ? `Hole ${i + 1}, ${s.blooms[n]} of 3 blossoms` : `Hole ${i + 1}, not yet come to`, on: () => go(n, "") }, holeArt(n, 100, "hole-art"), can ? blooms(s.blooms[n] ?? 0, 15) : mark("lock", 16))
     })
     shell.show("gardens", topbar("Gardens", close()), pager(shell, { prev: mark("prev", 22), next: mark("next", 22), title: gardenName(at), sub: `${at + 1} of ${open}`, turn: (by) => {
       page.gardens = (at + by + open) % open
@@ -725,7 +725,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         c.translate(6.5, 9.6)
         drawFrog(c, 0, false)
       }) : mark("acorn", 18), have, need, what: what === "blooms" ? "blossoms" : what === "aces" ? "holes in one stroke" : what === "hops" ? "rides on a frog" : "holes" } : null
-      return lookCard(shell, { name: item.name, art: lookArt(shelf, item.id, 92), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "in use", wear: "use it" }, take: () => void takeLook(shelf, item.id, e.action) })
+      return lookCard(shell, { name: item.name, art: lookArt(shelf, item.id, 110, "swatch-art"), on: item.id === wearing, have: e.have, check: () => mark("check", 18), goal, price: e.price, action: e.action, format, words: { on: "in use", wear: "use it" }, take: () => void takeLook(shelf, item.id, e.action) })
     })
     const purse = points(arcade.wallet.balance, format)
     shell.show("looks", topbar("Shelf", close()), pager(shell, { prev: mark("prev", 22), next: mark("next", 22), title: shelf === "acorn" ? "To roll" : "For the snail", sub: `${at + 1} of ${all.length}`, turn: (by) => {
@@ -749,7 +749,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     shell.show("plants", topbar("Plants", close()), pager(shell, { prev: mark("prev", 22), next: mark("next", 22), title: `${n} of ${PLANTS.length}`, sub: `${at + 1} of ${pages}`, turn: (by) => {
       page.plants = (at + by + pages) % pages
       showPlants()
-    } }), fill("", collection(list.map((p, i) => (at * PLANTS_A_PAGE + i < n ? h("span", { class: "grown", label: p.name, attrs: { role: "img" } }, plantArt(p.id, 78), h("small", { text: p.name })) : null)))))
+    } }), fill("", collection(list.map((p, i) => (at * PLANTS_A_PAGE + i < n ? h("span", { class: "grown", label: p.name, attrs: { role: "img" } }, plantArt(p.id, 96, "plant-art"), h("small", { text: p.name })) : null)))))
   }
 
   function showEnd(): void {
