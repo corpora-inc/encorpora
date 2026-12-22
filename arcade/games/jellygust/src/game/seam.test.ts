@@ -157,6 +157,9 @@ test("game.json sells exactly what the wardrobe does, and the theme is whole", (
   assert.deepEqual(Object.keys((JSON.parse(read("game.json")) as { skus: object }).skus).sort(), [...WARDROBE.skus].sort())
   assert.deepEqual(missingTokens(read("src/style.css")), [])
 })
+test("the kites are a shelf and not a shop: nothing is sold, and the page names no number", () => {
+  assert.deepEqual(WARDROBE.skus, [])
+})
 test("a dozen of what is often said, none twice, and no line names an amount or hurries", () => {
   for (const key of ["three", "four", "out"] as const) assert.ok(WORDS[key].length >= 12, key)
   assert.equal(new Set(ALL_LINES).size, ALL_LINES.length)

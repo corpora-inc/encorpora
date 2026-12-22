@@ -278,6 +278,12 @@ export class Board {
     return this.moves().sort((p, q) => worth(p) - worth(q))[0] as Swap
   }
 
+  /** For the hand that teaches: the plainest match that does what the garden asks. */
+  lesson(): Swap {
+    const seen = this.moves().map((s) => ({ s, ...this.foresee(...s) })).filter((x) => x.goals > 0)
+    return seen.sort((p, q) => p.power - q.power || p.cleared - q.cleared || q.goals - p.goals)[0]?.s ?? this.hint()
+  }
+
   // ─── A swap, and what comes of it ──────────────────────────────────────────
 
   /** Everything those cells take with them, powers setting off powers. */

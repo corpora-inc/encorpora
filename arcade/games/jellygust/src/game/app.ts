@@ -10,7 +10,7 @@ import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh, Rng } from "../../../../parts/rng/index.ts"
 import { take, wireHost } from "../../../../parts/seam/index.ts"
-import { badge, cardActions, cardTitle, closeButton, collection, clockText, endRows, fill, fitWordmark, h, homeFoot, howTo, icon, level, lookCard, menuSheet, momentCard, pager, playButton, playRooms, points, progressBar, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { badge, cardActions, cardTitle, closeButton, collection, clockText, endRows, fill, fitWordmark, h, homeFoot, howTo, icon, level, menuSheet, momentCard, pager, playButton, playRooms, progressBar, type Rect, resultCard, Shell, syncOffer, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { beside, type Board, COLS, colAt, KITE, type Left, ROWS, rowAt, SLEEPER, type Swap } from "../core/board.ts"
 import { CHILDREN, choose } from "../core/children.ts"
 import { FINDS, grown, growing } from "../core/finds.ts"
@@ -19,7 +19,7 @@ import { levelOpen, nextLevel, totalSuns } from "../save.ts"
 import { type KiteId, WARDROBE } from "../wardrobe.ts"
 import { CALM, drawFind, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark, SKIES } from "./art.ts"
 import { LESSON, paintTwist, SAID } from "./lesson.ts"
-import { bitOf, Seam, type Twist, twistsOf } from "./seam.ts"
+import { bitOf, MIST_SEEN, Seam, type Twist, twistsOf } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { Stage } from "./stage.ts"
 import { CARDS, doneLines, WORDS } from "./words.ts"
@@ -73,7 +73,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   let [width, height] = [320, 568]
   let time = 0
   let idle = 0
-  let from: { x: number; y: number } | null = null
+  let from: { id: number; x: number; y: number } | null = null
+  /** While a press is being told: on a small board nothing is chosen until it lifts. */
+  let pressing = false
   let queued: Swap | null = null
   /** The level's end, waiting for everything to come to rest. */
   let ending: (() => void) | null = null
@@ -88,7 +90,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (cells.length > 0) sound.link(chain, cells.length, pan(cells[cells.length >> 1]?.cell ?? 0))
       if (made.length > 0) sound.power(chain)
       if (fired.length > 0) sound.burst()
-      if (mist.length > 0) sound.mist()
+      if (mist.length > 0) {
+        sound.mist()
+        // The first time: what is left of it breathes, while what went flies up to its number.
+        stage.show = seam.seen(MIST_SEEN) ? 0.5 : 2.6
+        seam.see(MIST_SEEN)
+      }
       if (landed.length > 0) sound.kite()
       const awake = stirred.filter((s) => s.left === 0)
       if (awake.length > 0) sound.wake(awake.length)
@@ -137,8 +144,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       tell: (act) => {
         switch (act.kind) {
           case "look":
-            // On a small board the first touch chooses, as it does on a large one: a swap that is not meant costs nothing.
-            if (act.asks) pick(act.cell, true)
+            // On a small board a touch chooses as it lifts, so a drag that begins beside a chosen one is a drag.
+            if (act.asks) {
+              if (!pressing) pick(act.cell, true)
+            }
             else if (usingKeys()) {
               sound.step()
               say(act.cell)
@@ -156,7 +165,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
             if (!from) break
             const [dx, dy] = [act.x - from.x, act.y - from.y]
             const to = Math.abs(dx) > Math.abs(dy) ? act.from + Math.sign(dx) : act.from + Math.sign(dy) * COLS
-            from = null
+            const [x0, y0] = [act.x - dx, act.y - dy]
+            from = { id: from.id, x: x0, y: y0 }
             stage.held = null
             hands.letGo()
             if (to >= 0 && to < COLS * ROWS && beside(act.from, to)) swap(act.from, to)
@@ -316,7 +326,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const rooms = (shell.name === "home" ? titleRooms : playRooms)(w, hh, inset)
     ;[width, height] = [w, hh]
     homeArea = rooms.area
-    if (shell.name !== "home") grid = fitGrid({ cols: COLS, rows: ROWS, area: rooms.area, frame: 7, most: 96 })
+    if (shell.name !== "home") grid = fitGrid({ cols: COLS, rows: ROWS, area: rooms.area, frame: rooms.area.h < 290 ? 0 : 7, most: 96 })
+    stage.goal = [rooms.bar.x + (rooms.wide ? 20 : 74), rooms.bar.y + (rooms.wide ? 90 : rooms.bar.h - 14)]
     shell.place(rooms)
     fitWordmark(shell.el)
     draw()
@@ -348,7 +359,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       idle += dt
       const first = board.level.n === 0 && board.used < 2
       if (!stage.hint && idle > (first ? FIRST_HINT_S : HINT_S)) {
-        stage.hint = board.hint()
+        stage.hint = first ? board.lesson() : board.hint()
         stage.hand = first
       }
       if (pilot && idle > 0.9) swap(...choose(board, CHILDREN.careless, pilot))
@@ -619,22 +630,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   function showLooks(): void {
     const wearing = kite()
+    // A shelf of what play brings: no price, no number, only how near each is.
     const cells = seam.rack.shop("kite").map((e) => {
       const { item } = e
       const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
-      const bySuns = item.earn !== null && "suns" in item.earn
-      const goal = item.earn && !e.have ? { art: mark(bySuns ? "sun" : "leaf", 18, bySuns ? "#ef9a1a" : "#3f9a45"), have, need, what: bySuns ? "suns" : "levels played" } : null
-      return lookCard(shell, { name: item.name, art: kiteArt(item.id as KiteId, 110, "swatch-art"), on: item.id === wearing, have: e.have, check: () => mark("check", 18, "#1f8a4c"), goal, price: e.price, action: e.action, format, words: { on: "flying now", wear: "fly it" }, take: () => void takeLook(item.id, e.action) })
+      const id = item.id as KiteId
+      const on = id === wearing
+      const near = need > 0 ? Math.min(1, have / need) : 1
+      return shell.button(`look${on ? " chosen" : ""}${e.have ? "" : " locked"}`, { label: `${item.name}${on ? ", flying now" : e.have ? ": fly it" : ", not here yet"}`, disabled: !e.have || on, quiet: true, on: () => takeLook(id) }, h("span", { class: e.have ? "whole" : "shade" }, kiteArt(id, 110, "swatch-art")), h("span", { class: "look-name", text: e.have ? item.name : "" }), h("span", { class: "look-foot" }, on ? mark("check", 18, "#1f8a4c") : e.have ? null : progressBar(near, 0.04)))
     })
     sound.to("shelf")
-    const purse = points(arcade.wallet.balance, format)
-    shell.show("looks", topbar("Kites", close()), purse ? h("div", { class: "wallet" }, purse) : null, fill("", h("div", { class: "look-grid" }, ...cells)))
+    shell.show("looks", topbar("Kites", close()), fill("", h("div", { class: "look-grid" }, ...cells)))
   }
-  async function takeLook(id: string, action: "wear" | "buy" | null): Promise<void> {
-    const got = action === "wear" ? seam.rack.wear("kite", id) : action === "buy" && (await seam.rack.buy("kite", id)) === "bought"
-    if (arcade.over || shell.name !== "looks") return
-    // Declined, nothing happened: nothing to celebrate.
-    if (got) sound.kite()
+  function takeLook(id: KiteId): void {
+    if (seam.rack.wear("kite", id)) sound.kite()
     shell.again(showLooks, ".look.chosen")
   }
   function showEnd(): void {
@@ -659,8 +668,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (shell.name !== "play" || !board) return
+    // One finger at a time: another turns nothing the first is doing.
+    if ("id" in act && from !== null && act.id !== from.id && act.kind !== "press") return
     if (act.kind === "press") {
-      from = { x: act.x, y: act.y }
+      if (from !== null) return
+      from = { id: act.id, x: act.x, y: act.y }
       const cell = cellAt(grid, act.x, act.y)
       if (cell >= 0 && live()) {
         // It answers the press itself: a squash, a look, and its note.
@@ -673,7 +685,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (act.kind === "move" && stage.held) stage.held = { ...stage.held, dx: Math.max(-0.35, Math.min(0.35, act.dx / grid.cw)), dy: Math.max(-0.35, Math.min(0.35, act.dy / grid.ch)) }
     if (act.kind === "release" || act.kind === "cancel") stage.held = null
     if (act.kind === "press" || act.kind === "move" || act.kind === "hover") stage.gaze = [(act.x - grid.box.x) / grid.cw - 0.5, (act.y - grid.box.y) / grid.ch - 0.5]
+    pressing = act.kind === "press"
     hands.hand(act)
+    pressing = false
+    if (act.kind === "release" || act.kind === "cancel") from = null
   })
   const WAYS: Readonly<Record<string, readonly [number, number]>> = { arrowleft: [-1, 0], a: [-1, 0], arrowright: [1, 0], d: [1, 0], arrowup: [0, -1], w: [0, -1], arrowdown: [0, 1], s: [0, 1] }
   shell.keys({
@@ -714,9 +729,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   wireHost(arcade, seam, {
     settings: resize,
     save: redraw,
-    wallet: () => {
-      if (shell.name === "looks") showLooks()
-    },
     problems: refreshOffer,
     timeUp: () => {
       // A level cut short is kept as it stands; what it reached still counts.

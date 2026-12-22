@@ -53,6 +53,11 @@ export class Stage {
   hint: Swap | null = null
   /** A hand that shows the swap, not only two that lean to one another. */
   hand = false
+  /** Where lifted mist flies to: its number over the board. */
+  goal: readonly [number, number] = [90, 40]
+  /** Seconds the mist that is left still breathes, so that it is seen: the first time, longest. */
+  show = 0
+  private flights: { x: number; y: number; t: number }[] = []
   readonly bits: Particles<"blob" | "wool" | "seed">
   readonly pops = new Pops()
   private actors = new Map<number, Actor>()
@@ -124,6 +129,8 @@ export class Stage {
     this.line = []
     this.actors.clear()
     this.beams = []
+    this.flights = []
+    this.show = 0
     this.streak = null
     this.pops.clear()
     this.bits.clear()
@@ -307,6 +314,9 @@ export class Stage {
     if (landed > 0) this.on.landed(landed)
     for (const m of this.mist) if (m.show > 0 && m.show < 1) m.show = Math.max(0, m.show - dt / 0.5)
     for (const b of this.beams) b.t += dt / 0.4
+    this.show = Math.max(0, this.show - dt)
+    for (const f of this.flights) f.t += dt / 0.75
+    this.flights = this.flights.filter((f) => f.t < 1)
     this.beams = this.beams.filter((b) => b.t < 1)
     if (this.streak) {
       this.streak.t += dt / 1.3
@@ -332,8 +342,9 @@ export class Stage {
       const color = (JELLIES[piece.kind] ?? JELLIES[0]).body
       for (let k = this.bits.many(5, 1); k > 0; k--) this.bits.add("blob", x, y, (Math.random() - 0.5) * grid.cw * 7, -Math.random() * grid.cw * 5, 0.5 + Math.random() * 0.2, grid.cw * (0.05 + Math.random() * 0.06)).color = color
     }
-    for (const { cell } of step.mist) {
+    for (const [i, { cell }] of step.mist.entries()) {
       const { x, y } = centerOf(grid, cell)
+      this.flights.push({ x, y, t: -i * 0.12 })
       for (let k = this.bits.many(4, 1); k > 0; k--) this.bits.add("wool", x, y, (Math.random() - 0.5) * grid.cw * 3, (Math.random() - 0.5) * grid.cw * 2, 0.8, grid.cw * 0.12)
     }
   }
@@ -387,6 +398,10 @@ export class Stage {
       const { x, y } = centerOf(grid, c)
       g.save()
       g.translate(x, y)
+      if (m.show === 1 && (this.show > 0 || (this.hint && this.hand))) {
+        const k = 1 + Math.sin(this.time * 6) * (this.calm ? 0.02 : 0.07)
+        g.scale(k, k)
+      }
       drawMist(g, s, m.layers, m.show, t, c)
       g.restore()
     }
@@ -397,6 +412,13 @@ export class Stage {
     if (this.cursor !== null) gridMarks({ ink: "#ffffff", edge: INK }).cursor(g, grid, this.cursor)
     this.drawWind(g, grid, t)
     this.bits.draw(g)
+    for (const f of this.flights) {
+      const k = ease.inOut(Math.max(0, f.t))
+      g.save()
+      g.translate(f.x + (this.goal[0] - f.x) * k, f.y + (this.goal[1] - f.y) * k - Math.sin(k * Math.PI) * s * 0.6)
+      drawMist(g, s * (0.8 - k * 0.45), 1, 1, t, 1)
+      g.restore()
+    }
     if (this.hint && this.hand) this.drawHand(g, grid, this.hint)
     this.pops.draw(g, grid.outer.x * 2 + grid.outer.w, grid.outer.y)
   }

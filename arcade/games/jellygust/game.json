@@ -32,29 +32,7 @@
     "chest",
     "revive"
   ],
-  "skus": {
-    "kite-fish": {
-      "price": 80
-    },
-    "kite-moth": {
-      "price": 100
-    },
-    "kite-star": {
-      "price": 120
-    },
-    "kite-box": {
-      "price": 140
-    },
-    "kite-swallow": {
-      "price": 160
-    },
-    "kite-snake": {
-      "price": 180
-    },
-    "kite-whale": {
-      "price": 220
-    }
-  },
+  "skus": {},
   "awards": {},
   "events": {
     "level-over": {

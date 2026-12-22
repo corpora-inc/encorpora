@@ -190,6 +190,14 @@ test("the hint makes a match, and is never the best there is while another is", 
   }
   assert.ok(lower > 20)
 })
+test("the first hand lifts mist, on every deal of the first level, and after the first swap", () => {
+  for (let seed = 1; seed <= 300; seed++) {
+    const board = new Board(levelOf(0), seed)
+    const before = board.left.mist
+    assert.ok(board.play(...board.lesson()))
+    assert.ok(board.left.mist < before, `seed ${seed}`)
+  }
+})
 test("a child who only follows hints does worse than a careless one", () => {
   let [hints, careless] = [0, 0]
   for (let n = 0; n < LEVELS; n += 3) for (let seed = 1; seed <= 12; seed++) {

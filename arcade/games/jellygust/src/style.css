@@ -342,6 +342,20 @@ button:active:not(:disabled) {
   background: var(--ink);
 }
 /* On its side a phone has room for the number, not the name. */
+/* The shelf of kites: how near one is, with no number. */
+.look .grow {
+  width: 74px;
+  height: 12px;
+  border-radius: 7px;
+  background: var(--cloud-2);
+  border: 2px solid var(--ink);
+  overflow: hidden;
+}
+.look .grow i {
+  display: block;
+  height: 100%;
+  background: #7ed08e;
+}
 .wide.short .where {
   display: none;
 }

@@ -97,6 +97,34 @@ test("two taps swap; a swap that makes nothing slides back and costs nothing", a
     assert.equal(board().used, 1, `${size}`)
   }
 })
+test("a second finger turns nothing: the first one's drag goes its own way", async () => {
+  const { page, settle, rest, board, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  rest()
+  const canvas = page.one("canvas") as FakeElement
+  const send = (type: string, id: number, x: number, y: number) => {
+    for (const l of canvas.listeners.get(type) ?? []) l({ type, key: "", detail: 0, clientX: x, clientY: y, pointerId: id, pointerType: "touch", button: 0, target: canvas, preventDefault() {}, stopPropagation() {}, stopImmediatePropagation() {} } as never)
+  }
+  const [a, b] = board().moves()[0] as [number, number]
+  const [p, q, far] = [hook().at(a), hook().at(b), hook().at(35 - a)]
+  send("pointerdown", 1, p.x, p.y)
+  send("pointerdown", 2, far.x, far.y)
+  send("pointermove", 1, q.x, q.y)
+  send("pointerup", 1, q.x, q.y)
+  send("pointerup", 2, far.x, far.y)
+  rest()
+  assert.equal(board().used, 1)
+})
+test("every cell is a finger wide on the smallest phone, either way up", async () => {
+  for (const size of [[320, 568], [568, 276]] as const) {
+    const { hook, settle } = open(undefined, size)
+    await settle()
+    hook().start(0)
+    const wide = hook().at(1).x - hook().at(0).x
+    assert.ok(wide >= 44, `${size}: ${wide}`)
+  }
+})
 test("the keys play it: arrows, Space to choose, an arrow for the way; a held Space chooses once", async () => {
   const { page, settle, rest, board, hook } = open()
   await settle()
@@ -228,6 +256,7 @@ test("every page opens for a new child and for one who has everything", async ()
     await settle()
     for (const id of ["levels", "garden", "looks"]) {
       page.one(`.tile.${id}`)?.click()
+      if (id === "looks") assert.doesNotMatch(page.one(".screen.looks")?.textContent ?? "", /\d/)
       assert.ok(page.one(`.screen.${id}`), id)
       frames(0.6)
       page.one(".close-x")?.click()

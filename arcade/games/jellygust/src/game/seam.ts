@@ -28,6 +28,8 @@ export function twistsOf(level: Level): Twist[] {
   }
   return TWISTS.filter((t) => has[t])
 }
+/** The first mist lifted, which play itself shows: a bit past the pictures. */
+export const MIST_SEEN = 1 << 12
 export const bitOf = (t: Twist): number => 1 << TWISTS.indexOf(t)
 
 /** Suns for what is left of the swaps the level gives. Finishing is one. */
