@@ -19,8 +19,10 @@ export const LINES = {
   swept: ["Swept clean!", "Room again!", "Whoosh, tidy!", "All clear up top!", "Fresh air!", "Space to play!", "Spick and span!", "Off they float!", "Lots of room!", "Shiny and clear!", "Up and away!", "Good as new!"],
   gift: ["A gift!", "Surprise!", "For you!", "Ta-da!", "Look inside!", "Something new!", "Unwrapped!", "Ooh, a present!", "All yours!", "Tied with a bow!", "Treasure!", "A little something!"],
   magic: ["Magic for next time!", "A power to go!", "Tucked in your sleeve!", "Magic in your pocket!", "Saved for your next jar!", "A spell for later!", "Sparkles for later!", "Next jar starts magic!", "Kept in the parasol!", "Ready when you are!", "A trick to start with!", "Bottled magic!"],
-  /** Play time is over; the jar is kept. */
-  bye: ["Lovely jar!", "Sleep tight, jar!", "See you soon!", "The jar will wait!", "Good night, critters!", "Everyone's napping!", "Lids on!", "Kept just as it is!", "The dragons say bye!", "Until next time!", "All tucked in!", "What a visit!"],
+  /** Play time is over. */
+  bye: ["Lovely jars!", "See you soon!", "Good night, critters!", "Lids on!", "The dragons say bye!", "Until next time!", "What a visit!", "Bye for now!", "The shelf is quiet!", "Sleep well, dragons!", "Wave to the frogs!", "Come back soon!"],
+  /** The same, with a jar left in the middle. */
+  byeKept: ["Lovely jar!", "Sleep tight, jar!", "The jar will wait!", "Everyone's napping!", "Kept just as it is!", "All tucked in!", "Shh, they're asleep!", "Your jar is safe!", "It stays right here!", "Snug till next time!", "Not a drop will move!", "The jar's all yours!"],
   /** Grace: play time is nearly over. */
   keep: ["Your jar will keep", "The jar stays yours", "It'll be here", "Safe on the shelf", "Kept for you", "The jar will wait"],
   nest: ["The nest's egg!", "The egg is here!", "Someone's inside!", "It's warm enough!", "Shh, it's moving!", "An egg from the nest!"],

@@ -6,8 +6,8 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult, StoreResult } from "../../../../kit/src/index.ts"
-import { emptySave, type Kept, keptJar, type SaveData } from "../save.ts"
-import { dailyFor } from "../sim/daily.ts"
+import { emptySave, type Kept, keptJar, mergeSaves, readSave, type SaveData } from "../save.ts"
+import { dailyFor, dayKey } from "../sim/daily.ts"
 import { Game, type Stats } from "../sim/game.ts"
 import { JAR_IDS, type JarId, jarById } from "../sim/jars.ts"
 import { AGES } from "../sim/mates.ts"
@@ -591,4 +591,61 @@ test("runs that fill the jar early are counted; one long run, and it starts agai
   assert.equal(seam.save.short, 2, "a jar left early says nothing")
   full(300)
   assert.equal(seam.save.short, 0)
+})
+
+test("a power a gift gave is kept with the save until the run it starts has begun", async () => {
+  const { seam, of } = await ready()
+  for (const key of GIFT_ORDER) seam.save.gifts.push(key)
+  for (let i = 0; i < CHEST_EVERY; i++) finish(seam)
+  seam.offerAfterRun()
+  const answer = await seam.ask("chest")
+  await seam.settled()
+  assert.ok(answer?.power)
+  assert.equal(readSave(lastStore(of)).bonus, answer.power, "closing the game now loses nothing")
+  assert.equal(seam.bonusPower, answer.power)
+  seam.spendBonus()
+  await seam.settled()
+  assert.equal(lastStore(of).bonus, "")
+})
+
+test("one full nest lays one egg, and a second hatching takes no warmth", async () => {
+  const { seam } = await ready()
+  seam.save.nest = { warmth: 36, hatched: 0 }
+  assert.equal(seam.nestLays(), true)
+  const waiting = inPlay()
+  void seam.keep("pantry", { ...waiting, game: { ...waiting.game, bodies: [[9, 4, 11, 0]], egg: 0 } })
+  assert.equal(seam.nestLays(), false, "its egg is in the Pantry Jar")
+  assert.equal(seam.nestReady(), true)
+  seam.hatched("pantry", true)
+  finish(seam, "pantry", { drops: 60, highest: 8 })
+  const warm = seam.nestFill()
+  assert.ok(warm > 0)
+  seam.hatched("teacup", true)
+  assert.equal(seam.nestFill(), warm)
+})
+
+test("a dragon told to stay home stays home when another hatches, and on another device", async () => {
+  const { seam } = await ready()
+  seam.hatched("pantry")
+  seam.choose("")
+  seam.hatched("moon")
+  assert.equal(seam.mate, null)
+  const other = emptySave()
+  other.mate = "pantry"
+  assert.equal(mergeSaves(readSave(JSON.parse(JSON.stringify(seam.save))), other).mate, "home")
+})
+
+test("today's jar left overnight still counts what was made in it", async () => {
+  const save = emptySave()
+  const left = inPlay(700)
+  save.kept.daily = { ...left, day: "2020-01-01", turn: 0, game: { ...left.game, stats: { ...left.game.stats, merges: 21 } } }
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(save)) as Json, revision: 3 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.equal(seam.save.merges, 21)
+  assert.deepEqual(seam.save.kept, {})
+  const today = dayKey(new Date())
+  void seam.keep("daily", { ...inPlay(450), day: today })
+  assert.deepEqual(seam.save.daily, { day: today, best: 450, done: false }, "and today's best is kept as it goes")
 })

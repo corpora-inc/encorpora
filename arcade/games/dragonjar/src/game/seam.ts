@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { bitCount, emptySave, goalSet, type JarKey, JAR_KEYS, jarOpen, type Kept, mergeSaves, readSave, recordDaily, type SaveData, SHORT_RUN } from "../save.ts"
-import type { Daily } from "../sim/daily.ts"
+import { type Daily, dayKey } from "../sim/daily.ts"
 import { POWERS, type PowerKind, type Stats } from "../sim/game.ts"
 import { goalsOf, met, metBits, PER_SET } from "../sim/goals.ts"
 import { JAR_IDS, type JarId, JARS } from "../sim/jars.ts"
@@ -90,8 +90,16 @@ export class Seam {
   save: SaveData = emptySave()
   /** This visit, for the end card. */
   readonly visit = { runs: 0, best: 0, met: 0, dragons: 0, stars: 0 }
-  /** A power a gift gave, for the start of the next run. */
-  bonusPower: PowerKind | null = null
+  /** A power a gift gave, kept until the first drop of the run it starts. */
+  get bonusPower(): PowerKind | null {
+    return (this.save.bonus || null) as PowerKind | null
+  }
+
+  spendBonus(): void {
+    if (this.save.bonus === "") return
+    this.save.bonus = ""
+    void this.store()
+  }
 
   private readonly arcade: Arcade
   private readonly wait: (ms: number) => Promise<void>
@@ -144,7 +152,8 @@ export class Seam {
     // A jar that was full when the child left has nothing left to play: it is finished now, with all it won.
     for (const key of JAR_KEYS) {
       const kept = this.save.kept[key]
-      if (kept?.game.over) this.settle(key, kept)
+      // Today's jar from another day cannot be carried on either: what it made still counts.
+      if (kept && (kept.game.over || (key === "daily" && kept.day !== dayKey(new Date())))) this.settle(key, kept)
     }
     this.look()
     return changed
@@ -175,7 +184,8 @@ export class Seam {
     this.save.kept[key] = { ...kept, turn: this.save.turns[key] ?? 0 }
     const score = kept.game.stats.score
     if (key === "daily") {
-      if (this.save.daily.day === kept.day) this.save.daily.best = Math.max(this.save.daily.best, score)
+      if (this.save.daily.day !== kept.day) this.save.daily = { day: kept.day, best: 0, done: false }
+      this.save.daily.best = Math.max(this.save.daily.best, score)
     } else this.save.best[key] = Math.max(this.save.best[key] ?? 0, score)
     return this.store()
   }
@@ -300,11 +310,17 @@ export class Seam {
     // The first dragon comes along from now on; the child can choose another in the Book.
     if (this.save.mate === "") this.save.mate = jar
     this.visit.dragons += 1
-    if (fromNest) this.save.nest = hatchedNest(this.save.nest)
+    // Only a full nest is emptied: an older egg from it, in another jar, hatches for free.
+    if (fromNest && this.nestReady()) this.save.nest = hatchedNest(this.save.nest)
     void this.store()
   }
 
-  /** The nest is full: the next run in a jar starts with its egg. */
+  /** Whether the next run starts with the nest's egg: the nest is full, and its egg is not in a jar left waiting. */
+  nestLays(): boolean {
+    return this.nestReady() && !JAR_IDS.some((id) => (this.save.kept[id]?.game.egg ?? -1) >= 0)
+  }
+
+  /** The nest is full: its egg is ready, or in a jar already. */
   nestReady(): boolean {
     return nestReady(this.save.nest)
   }
@@ -316,7 +332,7 @@ export class Seam {
   /** A dragon that has hatched comes along, or none does. */
   choose(jar: JarId | ""): void {
     if (this.arcade.over || (jar !== "" && this.firstDragon(jar))) return
-    this.save.mate = jar
+    this.save.mate = jar === "" ? "home" : jar
     void this.store()
   }
 
@@ -453,7 +469,7 @@ export class Seam {
       if (gift) this.save.gifts.push(itemKey(gift))
       else {
         power = POWERS[this.save.chests % POWERS.length] as PowerKind
-        this.bonusPower = power
+        this.save.bonus = power
       }
       this.look()
       void this.store()

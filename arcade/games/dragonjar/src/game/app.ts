@@ -69,6 +69,8 @@ type Run = {
   keptDrops: number
   /** Today's goal was met for the first time in this run. */
   dailyWon: boolean
+  /** It started with the power a gift gave, spent with its first drop. */
+  bonus: boolean
   chainWord: string
   banked: boolean
   /** Goals met so far in this run, shown. */
@@ -260,8 +262,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const kept = fresh || stress || selfPlay ? null : keptJar(seam.save, key, today.day)
     const seed = daily ? daily.seed : selfPlay ? (seam.visit.runs + 1) * 991 : (Date.now() % 1_000_000) + 1
     // A full nest: this run starts with its egg (never today's jar, which is the same for everyone).
-    const nest = kept ? kept.game.egg >= 0 && !daily : !daily && !stress && !selfPlay && seam.nestReady()
+    const nest = kept ? kept.game.egg >= 0 && !daily : !daily && !stress && !selfPlay && seam.nestLays()
     const mate = kept ? (kept.mate as JarId | "") : daily || stress ? "" : (seam.mate ?? "")
+    let bonus = false
     const game = new Game({
       jar,
       seed,
@@ -275,7 +278,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     if (kept) game.resume(kept.game)
     else if (seam.bonusPower && !game.twist.noPowers && !stress) {
       game.give(seam.bonusPower)
-      seam.bonusPower = null
+      bonus = true
     }
     const scene = new Scene(game, look(), sound, hooks(), calm)
     scene.met = seam.save.met
@@ -298,6 +301,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       mate,
       keptAt: performance.now(),
       keptDrops: game.stats.drops,
+      bonus,
       dailyWon: false,
       chainWord: "",
       pilot: stress ? new Pilot("stress", 3) : selfPlay ? new Pilot("scatter", 4 + seam.visit.runs) : null,
@@ -411,6 +415,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     seam.hatched(r.jar.id, r.nest && r.game.nestHatched)
     r.scene.dragonKnown = true
     r.scene.friends = hatched()
+    // The eggs are gone from the kept jar too: a dragon hatches once.
+    keepRun(r)
     r.dragonFirst = first
     checkGoals(r)
   }
@@ -436,11 +442,16 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     else hud.refuse()
   }
 
+  /** News from a jar the child threw over for a new one, not told yet. */
+  let carried: News[] = []
+
   /** Bank the run: its card, its round ended with its score. */
   function finishRun(r: Run): Summary {
     r.banked = true
     const result = seam.finishRun({ jar: r.jar.id, stats: r.game.stats, seconds: r.game.seconds, daily: r.daily, before: r.before, mate: r.mate, full: r.game.over })
-    return { run: r, ...result, dailyFirst: result.dailyFirst || r.dailyWon, answer: null }
+    const news = [...carried, ...result.news]
+    carried = []
+    return { run: r, ...result, news, dailyFirst: result.dailyFirst || r.dailyWon, answer: null }
   }
 
   /** Leave the jar as it is, to come back to; a jar that is full is finished. */
@@ -680,7 +691,11 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     window.addEventListener(
       type,
       (event) => {
-        if (CARDS.includes(screen)) guard.touch(performance.now())
+        if (CARDS.includes(screen)) {
+          guard.touch(performance.now())
+          // A key held down from play is not a press on the card.
+          if (event instanceof KeyboardEvent && event.repeat) event.preventDefault()
+        }
         if (event instanceof KeyboardEvent) document.documentElement.toggleAttribute("data-keys", true)
         else if (event instanceof PointerEvent) document.documentElement.toggleAttribute("data-keys", false)
         watchGuard()
@@ -1199,6 +1214,9 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
+  /** Play time ended with a jar in the middle of its run. */
+  let jarWaits = false
+
   function showEnd(): void {
     hud.hide()
     closeMenu()
@@ -1215,7 +1233,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-card end-card" },
-        h("div", { class: "end-title", text: speaker.say("bye") }),
+        h("div", { class: "end-title", text: speaker.say(jarWaits ? "byeKept" : "bye") }),
         lines.length > 0 ? h("div", { class: "end-rows" }, ...lines) : null,
         h("div", { class: "end-next" }, h("span", { text: "Book:" }), h("strong", { text: `${bookCount(seam.save)}/${BOOK_SIZE}` })),
       ),
@@ -1245,7 +1263,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
               const r = run
               if (!r) return
               closeMenu()
-              if (!r.banked) finishRun(r)
+              // What it earned is told on the next card.
+              if (!r.banked) carried = [...finishRun(r).news]
               begin(r.jar.id, r.daily, true)
             },
           },
@@ -1287,7 +1306,10 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   }
   canvas.addEventListener("pointerdown", (event) => {
     if (event.pointerType === "mouse" && event.button !== 0) return
-    if (skipHatch()) event.preventDefault()
+    if (!skipHatch()) return
+    event.preventDefault()
+    // The press that hurries the dragon along is not also an aim: nothing falls when the finger lifts.
+    event.stopImmediatePropagation()
   })
 
   /** A screen x to where the dropper goes, through the jar's lean. */
@@ -1387,6 +1409,12 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     watchGuard()
     if (r && screen === "play") {
       const g = r.game
+      if (r.bonus && g.stats.drops > 0) {
+        // The jar has the power now, and is kept with it.
+        r.bonus = false
+        seam.spendBonus()
+        keepRun(r)
+      }
       score.enter(r.scene.busy ? "hatching" : g.overflowing > 0 ? "danger" : g.danger > 0.45 ? "rising" : "calm")
       let biggest = 0
       for (const b of g.phys.bodies) if (!b.dead && b.tier > biggest) biggest = b.tier
@@ -1486,6 +1514,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("time-up", () => {
     const r = run
+    jarWaits = r !== null && seam.inRound && !r.game.over && r.game.stats.drops > 0
     if (r && seam.inRound) putAway(r)
     seam.endRound(0)
     seam.timeUp()

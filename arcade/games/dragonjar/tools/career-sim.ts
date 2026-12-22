@@ -80,7 +80,7 @@ export async function career(style: Style, child: number, sessions: number, minu
       const key: JarKey = daily ? "daily" : jar.id
       const kept = keptJar(seam.save, key, today.day)
       const mate = daily ? "" : kept ? kept.mate : (seam.mate ?? "")
-      const nest = !kept && !daily && seam.nestReady()
+      const nest = !kept && !daily && seam.nestLays()
       const game = new Game({ jar, seed: daily ? daily.seed : child * 100_003 + runs * 17, twist: daily?.twist.twist ?? null, nest, trick: mate ? TRICK_OF[jarById(mate).id] : null, ease: daily ? 0 : easeOf(seam.save) })
       if (kept) game.resume(kept.game)
       const before = kept ?? { stars: starsOf(seam.save, jar.id), best: seam.save.best[jar.id] ?? 0, set: goalSet(seam.save, jar.id) }
