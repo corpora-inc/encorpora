@@ -189,14 +189,14 @@ export function PitchPage() {
         <section className={styles.details} aria-labelledby="pitch-year">
           <h2 id="pitch-year">Everything you need for math education</h2>
           <p className={styles.schoolsLede}>
-            Every plan has it all. So does the{" "}
+            In every plan. Free in the{" "}
             <PitchLink
               place={{ to: "/research/pilot" }}
               className={styles.inlineLink}
             >
               AMP study
             </PitchLink>
-            , free.
+            .
           </p>
           <ul className={styles.checklist}>
             <li>Unlimited adaptive practice, counting through precalculus</li>
