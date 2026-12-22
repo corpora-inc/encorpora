@@ -239,3 +239,19 @@ test("the same workbook is offered on every load, until one is made", async () =
   for (const one of ids) expect(one).toMatch(uuid);
   expect(new Set(ids).size).toBe(ids.length);
 });
+
+test("back from practice, the preview is asked for again: it is made from the answers so far", async () => {
+  const card = renderCard();
+  await card.answer(HISTORY);
+  await card.answer("/api/v1/learners/child-1/workbooks/preview");
+  expect(card.previews()).toHaveLength(1);
+  act(() => card.router.history.push("/practice"));
+  await act(async () => card.practiceLoad.resolve());
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-first-workbook]")).toBeNull(),
+  );
+  act(() => card.router.history.back());
+  await vi.waitFor(() => expect(card.previews()).toHaveLength(2));
+  const [before, after] = card.previews().map((entry) => entry.body);
+  expect(after).toBe(before);
+});
