@@ -175,6 +175,22 @@ test("a shelf carries internal, panel and released games: never the sample or a 
   assert.deepEqual(shelved, ["internal", "panel", "released"])
 })
 
+test("pilot may be left out, and is true or false when written", () => {
+  assert.deepEqual(problemsOf(valid()), [])
+  assert.deepEqual(problemsOf({ ...valid(), pilot: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), pilot: 1 }), ["pilot must be true or false"])
+})
+
+test("a small control is excused by its words, with a reason", () => {
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card", reason: "Fanned cards overlap; the top one is whole." }] }), [])
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card" }] }), ["smallTargets[0].reason must say why the control is smaller than 44 px"])
+  assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "", reason: "r", px: 3 }] }), [
+    "smallTargets[0] has an unknown field px",
+    "smallTargets[0].label must be the control's words or aria-label",
+  ])
+  assert.match(problemsOf({ ...valid(), smallTargets: [] }).join(), /leave it out for none/)
+})
+
 test("stress is written out, true or false, and a missing one says what to write", () => {
   assert.deepEqual(problemsOf({ ...valid(), stress: true }), [])
   assert.deepEqual(problemsOf({ ...valid(), stress: false }), [])

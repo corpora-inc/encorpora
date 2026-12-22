@@ -1,5 +1,6 @@
 // What the check runs inside the game's frame before the game's own code:
-// a record of policy violations, peer connections, and every sound source.
+// a record of policy violations, peer connections, every sound source, what
+// listens for a tap, what scrolled that should not, and the intervals running.
 // It runs in every frame and does nothing in the host page.
 
 export type Probe = {
@@ -9,6 +10,12 @@ export type Probe = {
   readonly draws: number
   /** Audio contexts running, plus media elements playing with sound. */
   sounding(): number
+  /** Whether the game listens for a tap or a press on this element itself. */
+  listens(element: Element): boolean
+  /** Scrolls no one should be able to make: the page's own, or of a box whose overflow is hidden. */
+  readonly scrolled: readonly { readonly at: number; readonly what: string }[]
+  /** Intervals set and not cleared. */
+  readonly intervals: number
 }
 
 export const PROBE_SCRIPT = `(() => {
@@ -45,6 +52,40 @@ export const PROBE_SCRIPT = `(() => {
   }
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function (...args) { probe.media.add(this); return play.apply(this, args); };
+  const TAPS = new Set(["click", "pointerdown", "pointerup", "mousedown", "mouseup", "touchstart", "touchend"]);
+  const listening = new WeakMap();
+  const add = EventTarget.prototype.addEventListener;
+  const remove = EventTarget.prototype.removeEventListener;
+  EventTarget.prototype.addEventListener = function (type, listener, options) {
+    if (listener && TAPS.has(type) && this instanceof Element) {
+      const kept = listening.get(this) ?? new Map();
+      kept.set(type, (kept.get(type) ?? new Set()).add(listener));
+      listening.set(this, kept);
+    }
+    return add.call(this, type, listener, options);
+  };
+  EventTarget.prototype.removeEventListener = function (type, listener, options) {
+    if (TAPS.has(type) && this instanceof Element) listening.get(this)?.get(type)?.delete(listener);
+    return remove.call(this, type, listener, options);
+  };
+  probe.listens = (element) => [...(listening.get(element)?.values() ?? [])].some((set) => set.size > 0) || typeof element.onclick === "function";
+  probe.scrolled = [];
+  const label = (el) => "<" + el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (typeof el.className === "string" && el.className ? "." + el.className.trim().split(/\\s+/).join(".") : "") + ">";
+  add.call(document, "scroll", (event) => {
+    const page = event.target === document || event.target === document.documentElement || event.target === document.body;
+    const el = page ? document.scrollingElement : event.target;
+    if (!(el instanceof Element) || (el.scrollLeft === 0 && el.scrollTop === 0)) return;
+    // A box that scrolls one way on purpose often hides the other: only the hidden way counts.
+    const style = getComputedStyle(el);
+    if (!page && !((/hidden|clip/.test(style.overflowX) && el.scrollLeft !== 0) || (/hidden|clip/.test(style.overflowY) && el.scrollTop !== 0))) return;
+    if (probe.scrolled.length < 50) probe.scrolled.push({ at: Date.now(), what: (page ? "the page" : label(el)) + " scrolled to " + Math.round(el.scrollLeft) + "," + Math.round(el.scrollTop) });
+  }, true);
+  const intervals = new Set();
+  const set = window.setInterval, clear = window.clearInterval, clearTimer = window.clearTimeout;
+  window.setInterval = function (...args) { const id = set.apply(window, args); intervals.add(id); return id; };
+  window.clearInterval = function (id) { intervals.delete(id); return clear.call(window, id); };
+  window.clearTimeout = function (id) { intervals.delete(id); return clearTimer.call(window, id); };
+  Object.defineProperty(probe, "intervals", { get: () => intervals.size });
   probe.sounding = () =>
     probe.contexts.filter((context) => context.state === "running").length +
     [...probe.media].filter((media) => !media.paused && !media.muted && media.volume > 0).length;

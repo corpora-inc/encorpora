@@ -48,6 +48,8 @@ export type Config = {
   locale: string
   /** The game's heaviest representative load (`settings.stress`), for the frame-rate rule. */
   stress: boolean
+  /** The game plays itself (`settings.pilot`), when it declares it can. */
+  pilot: boolean
 
   avatar: boolean
   saves: boolean
@@ -76,6 +78,7 @@ export const DEFAULTS: Config = {
   scheme: "dark",
   locale: "en",
   stress: false,
+  pilot: false,
   avatar: true,
   saves: true,
   rooms: ["class"],

@@ -79,6 +79,11 @@ test("?play=1 is the player's page: ten metered minutes, 3,000 points, sample pr
   assert.equal(configFrom({ params: new URLSearchParams("play=0") }).config.layout, "panel")
 })
 
+test("pilot is off unless asked for", () => {
+  assert.equal(DEFAULTS.pilot, false)
+  assert.equal(configFrom({ params: new URLSearchParams("pilot=1") }).config.pilot, true)
+})
+
 test("stress is off unless asked for", () => {
   assert.equal(DEFAULTS.stress, false)
   assert.equal(configFrom({ params: new URLSearchParams("stress=1") }).config.stress, true)

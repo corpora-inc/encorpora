@@ -44,6 +44,111 @@ fails only its own rules.
 A game with a `build` script in its `package.json` is built with it. A bare
 directory (the fixtures) is built with this package's Vite.
 
+## Playing a game without a screen
+
+The check says what is broken. To judge the rest of [the bar](../QUALITY.md),
+someone has to play. The play probe plays a game headless and brings back what
+there was to see and hear:
+
+    node arcade/check/bin/play.ts <game dir> [flags]
+
+It builds the game, copies the build aside (a later build cannot change what is
+being played) and mounts it as the check does. It exits 0 when it could play,
+whatever it found: read what it prints.
+
+| Flag | Does |
+|---|---|
+| `--mode monkey` | Seeded random input, the default: taps (often on a button), long presses, double taps, drags, flicks, keys. Every nine seconds the host interrupts: a pause, sound off, the screen turned on its side, reduced motion. Problems and spends are answered by the seed too. |
+| `--mode idle` | No input. |
+| `--script <file.json>` | Your steps, below. |
+| `--seconds 90` | How long. A script ends after its last step, and at 600 s at most unless you say more. |
+| `--viewport 390x844` | Any size. Under 1000 px wide it is touched; over that it is clicked. |
+| `--seed 1` | The same seed makes the same choices. Where a choice is "one of the buttons on screen", the game decides which those are, so two runs match as far as the game does. |
+| `--every 2` | Seconds between stills. |
+| `--sound off` | The child turned sound off; nothing is recorded. |
+| `--reduced-motion` | The child asked for less motion. |
+| `--set remaining=30` | Any dial of the [development host](../devhost/README.md#from-a-script), as often as needed. |
+| `--list-controls` | Also print the controls on screen at the end, as JSON, alone on stdout. With no mode it looks at the title for three seconds. |
+| `--out <dir>` | Default `<game dir>/.check/play/<mode>-<seed>/`. Emptied first. |
+
+What it leaves there:
+
+| File | Holds |
+|---|---|
+| `summary.json` | Rounds and scores, errors, the longest play went with nothing moving, memory at the start, middle and end, the smallest control and every one under 44 px, when the page scrolled or was one flat colour, and script steps that failed. |
+| `t0012.0.png` | The screen at 12.0 s. A scripted `screenshot` is `<name>.png`. |
+| `messages.jsonl` | Every message between the game and its host, `t` in seconds: `round.begin`, `round.end`, `problem.ask`, `wallet.spend`, `save.store`, events, errors. |
+| `console.jsonl` | The game's warnings, errors and uncaught errors. |
+| `acts.jsonl` | Every input made, with when. |
+| `controls.json` | The controls on screen at the end. |
+| `sound.wav`, `sound.json` | What the game sounded like, on the run's own timeline: the second in the file is the second in a still's name. [Below](#what-the-sound-figures-mean). |
+
+### Playing by hand
+
+Look, act, look again. Start with the title:
+
+    node arcade/check/bin/play.ts arcade/games/<game> --list-controls
+
+Then write steps, run them, read the stills, and add the next steps to the same
+file. Each run starts from a fresh child with no save.
+
+```json
+[
+  "tapText Play",
+  "wait 2",
+  "screenshot first-round",
+  "drag 0.2 0.7 0.8 0.7 0.5",
+  "key ArrowLeft 0.4",
+  { "at": 20, "do": "screenshot at-twenty" },
+  "set {\"next\": \"declined\"}",
+  "controls end-of-round"
+]
+```
+
+| Step | Does |
+|---|---|
+| `tap 0.5 0.8` | Taps there: fractions of the width and height. `double-tap` is the same, twice. |
+| `press 0.5 0.8 1.5` | Holds for 1.5 seconds. |
+| `drag 0.2 0.5 0.8 0.5 0.4` | From, to, seconds. |
+| `key ArrowLeft 0.5` | Playwright's key names (`Space`, `Enter`, `a`), held for so many seconds. |
+| `wait 2` | |
+| `tapText Play again` | Taps the control whose words or `aria-label` match: the same words, then the start, then any part. It waits three seconds for it, and looks in the host's own dialogs too. With no such control it taps any text that matches. When nothing does, the summary says what was on screen. |
+| `waitText Play again` | Waits for it, without tapping. |
+| `screenshot <name>` | |
+| `controls <name>` | Writes `<name>.controls.json`: each control's words, box, hit box, whether it is greyed or covered, and where to press. |
+| `pause`, `resume`, `time-up` | The host's own. |
+| `resize 320x568` | |
+| `set {"next": "declined"}` | Any of the host's dials. `next` is how the next problem comes out (`correct` until you say; `ask` shows a sample problem), `confirm` how a spend is answered. |
+| `seedSave {"rounds": 40}` | Puts a save in place and starts the game again with it: a later session, an old save, a broken one. |
+| `reload` | The child comes back: the save it kept is loaded. |
+
+A step that could not be done is written in the summary's notes, and the run
+goes on. A game that draws its buttons on a canvas has no controls the page can
+name: use the stills and `tap`.
+
+### What the sound figures mean
+
+Everything the game connects to its audio context's destination is recorded,
+before the speaker. Music from an `<audio>` element is not; no game here uses
+one.
+
+- `lufs`: how loud, by the broadcast standard (ITU-R BS.1770: weighted as the
+  ear hears, quiet gaps left out). -23 is broadcast speech; -14 is a loud song.
+- `peakDb`, `clippedSamples`: the highest sample, and how many were at or over
+  full scale. A speaker turns those into a crackle.
+- `silentShare`: the share of play (a round open, sound on, not paused) in
+  which nothing sounded, by tenths of a second.
+- `lostSeconds`: sound missed while the game held the main thread.
+- `fingerprint`: the soundscape in 54 numbers: how the energy lies across the
+  hearing range, how much it moves, how bright and how noisy it is, onsets a
+  second, tempo, and which of the twelve pitches it uses.
+
+To compare games:
+
+    node arcade/check/bin/sound-compare.ts <sound.json> <sound.json> ...
+
+prints how far apart each pair is (0 is the same) and names the pairs too alike.
+
 ## What the frame-rate rule measures, and what it does not
 
 The check runs headless Chromium. There, WebGL is drawn in software

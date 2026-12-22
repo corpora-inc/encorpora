@@ -55,13 +55,13 @@ its `settings.safeArea`, updated when the device turns.
 | Clock | Metered or not, seconds left, burn rate (any number from 0 to 4, with the game's own, 1×, ½× and free a click away), grace seconds. Pause, Resume, Warn 60, Warn 10, Time up. |
 | Wallet | Wallet or none, points, how a spend is answered (ask, always yes, always no), the server's daily award cap reached (every award refused as `capped`), forget awards already paid, forget purchases (the game hears it owns nothing). |
 | Problems | Available or not, a session cap, how the next one resolves (show a sample problem, correct, incorrect, declined, or unavailable: the host had none to show after all), seconds added for a right answer (60). |
-| Settings | Sound, reduced motion, light or dark, locale, avatar or none. |
+| Settings | Sound, reduced motion, light or dark, locale, avatar or none; for a game that declares `"pilot": true`, whether it plays itself. |
 | Screen | Viewport (320×568, 390×844, 768×1024, 1280×800, 1366×768, each with its safe-area insets, or fill the stage); a slow device (2×, 4×, 6×). |
 | Saves | Saves on or off, the save kept for this game, "another device saved" (one revision newer), clear. |
 | Rooms | The scopes allowed; how many bots join. |
 
 Dials the session takes live change at once. The others (wallet, saves,
-rooms, bots, avatar, slow device) restart the game. The panel is kept in the
+rooms, bots, avatar, slow device, plays itself) restart the game. The panel is kept in the
 page's storage, and so are saves, awards paid and skus bought, keyed by the
 game's id: a reload is a child coming back, owning what they bought.
 
@@ -96,7 +96,8 @@ Any dial can be set from the address, as `?remaining=30&sound=0&next=correct`.
 screenshots; `?play=1` is the player's page, above. `?stress=1` turns on the
 heaviest representative load (`settings.stress`) of a game that declares it,
 through the session's `checkOnly` option, as the acceptance
-check's frame-rate rule does. The page also has
+check's frame-rate rule does; `?pilot=1` has a game that declares it play
+itself, the same way. The page also has
 `window.devhost`:
 
 | Call | Does |
@@ -104,6 +105,7 @@ check's frame-rate rule does. The page also has
 | `connected()` | A promise that resolves when the game has connected. |
 | `state()` | The session's state: clock, paused reasons, over, rounds, balance, problems, room. |
 | `log()` | Every message both ways and every host note, oldest first. |
+| `logSince(count)` | The entries after the first `count` ever logged, and the new count: to follow a run longer than the log keeps (2,000 entries). |
 | `config()`, `defaults()` | The dials now; their defaults. |
 | `set({ ... })` | Change dials. |
 | `pause()`, `resume()`, `warn(60 or 10)`, `timeUp()` | As the panel's buttons. |
