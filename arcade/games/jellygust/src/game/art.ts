@@ -407,10 +407,11 @@ export function drawKite(g: G, id: KiteId, r: number, t: number): void {
       }
       break
     case "swallow":
-      path(g, [0, -r * 0.9], [r * 0.24, -r * 0.4], [r * 1.02, -r * 0.2], [r * 0.3, r * 0.12], [r * 0.46, r * 0.96], [0, r * 0.4], [-r * 0.46, r * 0.96], [-r * 0.3, r * 0.12], [-r * 1.02, -r * 0.2], [-r * 0.24, -r * 0.4])
+      path(g, [0, -r * 0.98], [r * 0.2, -r * 0.62], [r * 0.66, -r * 0.5], [r * 1.04, r * 0.2], [r * 0.5, -r * 0.06], [r * 0.2, r * 0.06], [r * 0.4, r * 1.02], [0, r * 0.44], [-r * 0.4, r * 1.02], [-r * 0.2, r * 0.06], [-r * 0.5, -r * 0.06], [-r * 1.04, r * 0.2], [-r * 0.66, -r * 0.5], [-r * 0.2, -r * 0.62])
       g.closePath()
       both(g, "#3a63c9", w)
-      oval(g, 0, 0, r * 0.17, r * 0.36, "#ffffff")
+      oval(g, 0, -r * 0.1, r * 0.12, r * 0.34, "#ffffff")
+      for (const s of [-1, 1]) dot(g, s * r * 0.08, -r * 0.7, r * 0.045, "#ffffff")
       break
     case "snake":
       for (let i = 5; i >= 0; i--) {
@@ -477,7 +478,7 @@ export const SKIES: readonly Sky[] = [
   { top: "#3fa0dc", low: "#ffeec2", far: "#b7cf6d", near: "#7da63f", plot: "#f5efc6", plot2: "#ece2ae", rim: "#7a7a35", hedge: "#6d8f34" },
   { top: "#8f9be8", low: "#ffe0e6", far: "#a9b9d8", near: "#7388b8", plot: "#eeeafa", plot2: "#dfd9f2", rim: "#5d5f96", hedge: "#5e79a3" },
   { top: "#58b7b0", low: "#fff0b8", far: "#d8b95e", near: "#a97f35", plot: "#fbeccb", plot2: "#f3deb0", rim: "#8a5f2a", hedge: "#5d8a3a" },
-  { top: "#9fc4e8", low: "#ffffff", far: "#c9dcea", near: "#93b7ce", plot: "#d5e6ef", plot2: "#c5dae6", rim: "#557f9b", hedge: "#6f9fb8" },
+  { top: "#86b2de", low: "#cfe2f2", far: "#a9c8a6", near: "#7fae86", plot: "#d5e6ef", plot2: "#c5dae6", rim: "#557f9b", hedge: "#6f9fb8" },
   { top: "#e58fa6", low: "#ffe7c9", far: "#cf8f9c", near: "#a3607a", plot: "#fde4dc", plot2: "#f6d2ca", rim: "#8a4560", hedge: "#7e6a45" },
   { top: "#3f7fc0", low: "#bfe6f5", far: "#8d9fb8", near: "#b5533f", plot: "#e8ecef", plot2: "#d9dfe4", rim: "#7d3a2e", hedge: "#8f4a3a" },
   { top: "#3b2f7a", low: "#f59a6b", far: "#6b4a8a", near: "#46306b", plot: "#e8d3e6", plot2: "#dabfda", rim: "#3a2560", hedge: "#5b3f7e" },
@@ -505,9 +506,14 @@ export function drawSky(g: G, w: number, h: number, place: number, t: number, wi
   g.fillRect(0, 0, w, h)
   const u = Math.min(w, h)
   if (place === 9) {
-    for (let i = 0; i < 34; i++) dot(g, ((i * 97.3) % 100) * 0.01 * w, ((i * 41.7) % 62) * 0.01 * h, 1 + (i % 3) * 0.6 * (1 + Math.sin(t * 2 + i) * 0.4), "#fff8d6")
-    dot(g, w * 0.82, h * 0.13, u * 0.09, "#fff3c0")
-    dot(g, w * 0.82 - u * 0.035, h * 0.13 - u * 0.012, u * 0.075, p.top)
+    const far = (n: number) => Math.abs((Math.sin(n * 127.1) * 43758.5) % 1)
+    for (let i = 0; i < 40; i++) dot(g, far(i + 1) * w, far(i + 71) * h * 0.7, 0.9 + (i % 3) * 0.6 * (1 + Math.sin(t * 2 + i) * 0.4), "#fff8d6")
+    const [mx, my, mr] = [w * 0.84, h * 0.12, u * 0.085]
+    g.beginPath()
+    g.arc(mx, my, mr, -1.9, 1.9)
+    g.quadraticCurveTo(mx + mr * 0.72, my, mx + mr * Math.cos(-1.9), my + mr * Math.sin(-1.9))
+    g.fillStyle = "#fff3c0"
+    g.fill()
   } else dot(g, w * 0.84, h * (place === 7 ? 0.62 : 0.1), u * 0.085, place === 7 ? "#ffd9a0" : "#fff3b8")
   for (let i = 0; i < 5; i++) {
     const s = u * (0.07 + (i % 3) * 0.025)
@@ -532,6 +538,31 @@ export function drawSky(g: G, w: number, h: number, place: number, t: number, wi
     g.restore()
   }
   hill(0.93, 0.022, place * 2.1, p.near)
+}
+
+/** The piece of ground that floats: grass on top, earth and roots under it. `y` is the top of the earth. */
+export function drawIsland(g: G, x: number, y: number, w: number, deep: number, place: number, t: number): void {
+  const p = SKIES[place] as Sky
+  for (const k of [0.32, 0.6]) {
+    g.beginPath()
+    g.moveTo(x + w * k, y + deep * 0.4)
+    g.quadraticCurveTo(x + w * k + Math.sin(t + k * 9) * w * 0.02, y + deep, x + w * k + Math.sin(t * 0.9 + k * 9) * w * 0.03, y + deep * 1.2)
+    stroke(g, "#6b4630", 3)
+  }
+  g.beginPath()
+  g.moveTo(x, y)
+  const steps = 7
+  for (let i = 1; i < steps; i++) {
+    const k = i / steps
+    g.lineTo(x + w * k, y + deep * Math.sin(k * Math.PI) ** 0.7 * (i % 2 === 0 ? 0.72 : 1))
+  }
+  g.lineTo(x + w, y)
+  g.closePath()
+  both(g, "#a8744a", 4, "#6b4630")
+  for (const [k, s] of [[0.24, 0.3], [0.45, 0.42], [0.68, 0.34], [0.82, 0.2]] as const) oval(g, x + w * k, y + deep * s, w * 0.026, w * 0.016, "#c99a6c", k)
+  g.beginPath()
+  g.ellipse(x + w / 2, y, w * 0.53, Math.max(6, deep * 0.26), 0, 0, TAU)
+  both(g, p.near, 4, p.rim)
 }
 
 /** One thing that stands on the far hill, its foot at 0, 0. */

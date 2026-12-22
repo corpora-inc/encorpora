@@ -341,6 +341,13 @@ button:active:not(:disabled) {
 .puffs i.on {
   background: var(--ink);
 }
+/* On its side a phone has room for the number, not the name. */
+.wide.short .where {
+  display: none;
+}
+.wide:not(.short) .hud-title {
+  white-space: normal;
+}
 .wide .strip {
   justify-content: flex-start;
 }
@@ -440,6 +447,36 @@ button:active:not(:disabled) {
   max-width: 100%;
   border-radius: 22px;
   border: 3px solid var(--ink);
+}
+.how-panel {
+  width: min(240px, 100%);
+  height: auto;
+}
+.short .how-panel {
+  width: min(176px, 100%);
+}
+.short .suns canvas.icon {
+  --s: 32px;
+}
+.short .news {
+  gap: 10px;
+}
+.short .new-art {
+  --s: 50px;
+}
+.short .place-art {
+  width: 86px;
+  height: 50px;
+}
+.short .news + .toward {
+  display: none;
+}
+.short .goals.still .goal {
+  height: 40px;
+  font-size: 20px;
+}
+.short .goals.still canvas {
+  --s: 30px;
 }
 .menu-title:empty {
   display: none;

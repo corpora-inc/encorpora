@@ -520,7 +520,8 @@ export class Stage {
       const { wind } = board
       const slip = this.calm ? 0.5 : (t * 1.6) % 1
       for (const row of [1, 2.5, 4]) for (const n of [0, 1]) {
-        const x = (wind > 0 ? outer.x : outer.x + outer.w) + wind * (n * cw * 0.26 + slip * cw * 0.16 - cw * 0.02)
+        // Inside the frame, on the smallest phone too.
+        const x = (wind > 0 ? Math.max(outer.x, cw * 0.08) : outer.x + outer.w - cw * 0.08) + wind * (n * cw * 0.24 + slip * cw * 0.12 + cw * 0.17)
         const y = grid.box.y + (row + 0.5) * grid.ch
         for (const [color, w] of [[INK, 0.15], ["#ffffff", 0.08]] as const) {
           g.strokeStyle = color

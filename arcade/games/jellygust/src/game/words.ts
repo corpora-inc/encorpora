@@ -7,9 +7,9 @@ export const WORDS = {
   /** A chain of three links. */
   three: ["Tumble!", "And again!", "One more!", "Down they come!", "Roly-poly!", "It goes on!", "Hop, hop, hop!", "Another!", "Whoops, more!", "Still going!", "Wobble on!", "Plip, plop, plip!"],
   /** Of four or five. */
-  four: ["What a tumble!", "On and on!", "The whole garden!", "Look at them go!", "Up the ladder!", "All the way up!", "They will not stop!", "Such a chain!", "Listen to that!", "More and more!", "Jelly weather!", "Round they go!"],
+  four: ["What a tumble!", "On and on!", "Hold on tight!", "Look at them go!", "Up the ladder!", "Up another rung!", "They will not stop!", "Such a chain!", "Listen to that!", "More and more!", "Jelly weather!", "Round they go!"],
   /** Of six or more. */
-  six: ["Jellies everywhere!", "Oh my, oh my!", "To the top of the sky!", "What was that?", "The sky is wobbling!", "Did you see that?"],
+  six: ["Jellies everywhere!", "Oh my, oh my!", "Ever so high!", "What was that?", "The sky is wobbling!", "Did you see that?"],
   /** The board had no swap left and is mixed. */
   mixed: ["All change!", "Everyone up!", "Round and round!", "Change places!", "A little twirl!", "Mix, mix, mix!"],
   /** Out of swaps. */
@@ -18,11 +18,11 @@ export const WORDS = {
 export type Moment = keyof typeof WORDS
 
 const DONE = {
-  mist: ["The mist is gone!", "Blue sky!", "All clear!", "Now we can see!"],
+  mist: ["The mist is gone!", "No more mist!", "All clear!", "Now we can see!"],
   kite: ["Safely down!", "Down it comes!", "Back on the grass!", "Hold the string!"],
   sleeper: ["Everyone is up!", "Good morning!", "Wide awake!", "Up they get!"],
   basket: ["A full basket!", "Filled to the brim!", "That is all of them!", "In they go!"],
-  any: ["The garden is happy!", "All done here!", "You did it!", "Lovely!", "There!", "Every bit of it!"],
+  any: ["Just right!", "All done here!", "You did it!", "Lovely!", "There!", "Every bit of it!"],
 } as const
 /** For a level finished: what it asked, and nothing it did not. */
 export const doneLines = (level: Level): readonly string[] => [

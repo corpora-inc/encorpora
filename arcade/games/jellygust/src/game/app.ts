@@ -17,7 +17,7 @@ import { FINDS, grown, growing } from "../core/finds.ts"
 import { EACH, LEVELS, PLACES, placeOf } from "../core/levels.ts"
 import { levelOpen, nextLevel, totalSuns } from "../save.ts"
 import { type KiteId, WARDROBE } from "../wardrobe.ts"
-import { CALM, drawFind, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark } from "./art.ts"
+import { CALM, drawFind, drawIsland, drawJelly, drawKite, drawMark, drawMist, drawSky, drawSleeper, drawSock, INK, JELLIES, type Mark, SKIES } from "./art.ts"
 import { LESSON, paintTwist, SAID } from "./lesson.ts"
 import { bitOf, Seam, type Twist, twistsOf } from "./seam.ts"
 import { Sound } from "./sound.ts"
@@ -257,6 +257,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawSky(g, width, height, place, t, board && !stage.busy ? board.wind * 0.8 : 0)
     if (board) {
       stage.cursor = shell.name === "play" && hands.shown && usingKeys() ? hands.cursor : null
+      const { outer } = grid
+      drawIsland(g, outer.x + outer.w * 0.06, outer.y + outer.h, outer.w * 0.88, Math.min(outer.h * 0.2, Math.max(8, height - outer.y - outer.h - 10)), place, t)
       stage.draw(g, grid)
     } else drawTitle(t)
   }
@@ -264,13 +266,24 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function drawTitle(t: number): void {
     const { x, y, w, h: hh } = homeArea
     const r = Math.min(w / 15.5, hh * 0.13, 54)
-    const foot = y + hh - r * 1.2
+    const deep = Math.min(hh * 0.22, w * 0.2)
+    const foot = y + hh - deep - r * 1.05
+    drawIsland(g, x + w * 0.04, foot + r * 1.02, w * 0.92, deep, placeOf(nextLevel(seam.save)), t)
     const have = grown(seam.save.seeds)
     const show = Array.from({ length: Math.min(5, have) }, (_, k) => have - 1 - k)
     const beyond = Math.min(w / 11, hh * 0.13, 58)
+    // The finds stand on a rise behind them.
+    const top = (at: number) => foot + r - Math.sqrt(Math.max(0, 1 - ((at - 0.5) / 0.47) ** 2)) * r * 2.1
+    if (show.length > 0) {
+      g.beginPath()
+      g.ellipse(x + w / 2, foot + r, w * 0.45, r * 2.1, 0, Math.PI, Math.PI * 2)
+      g.fillStyle = SKIES[placeOf(nextLevel(seam.save))]?.far ?? ""
+      g.fill()
+    }
     for (const [k, i] of show.entries()) {
       g.save()
-      g.translate(x + w * (0.12 + ((k * 2) % 5) * 0.19), foot - r * 1.5 - beyond * 0.8)
+      const spot = 0.14 + ((k * 2) % 5) * 0.18
+      g.translate(x + w * spot, top(spot) - beyond * 0.84)
       drawFind(g, FINDS[i] ?? FINDS[0], beyond, t)
       g.restore()
     }
@@ -391,7 +404,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   function putUp(now: Board): void {
     sound.to("play")
     shell.hud.replaceChildren(
-      h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title", text: `${now.level.n + 1}  ${placeName(now.level.n)}` }), goals, clock)),
+      h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title" }, h("span", { text: `${now.level.n + 1} ` }), h("span", { class: "where", text: placeName(now.level.n) })), goals, clock)),
       h("div", { class: "strip" }, moves, vane),
     )
     hands.letGo()

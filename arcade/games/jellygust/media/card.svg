@@ -1,9 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360" role="img" aria-labelledby="title">
-  <title id="title">Jellygust</title>
-  <rect width="640" height="360" fill="#26303a"/>
-  <g fill="#3d4a57">
-    <circle cx="200" cy="110" r="44"/><circle cx="320" cy="110" r="44"/><circle cx="440" cy="110" r="44"/>
-    <circle cx="200" cy="250" r="44"/><circle cx="440" cy="250" r="44"/>
+  <title id="title">Jellygust: jellies on a floating garden lean in the wind, under a kite</title>
+  <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb8ee"/><stop offset="1" stop-color="#d9f3ff"/></linearGradient></defs>
+  <rect width="640" height="360" fill="url(#s)"/>
+  <g fill="#fff" fill-opacity=".75"><path d="M40 92a26 26 0 0 1 24-34 36 36 0 0 1 66-6 28 28 0 0 1 40 40z"/><path d="M470 150a22 22 0 0 1 20-28 32 32 0 0 1 58-6 26 26 0 0 1 36 34z"/></g>
+  <path d="M118 262 190 304 262 300 330 346 400 312 474 322 540 262z" fill="#a8744a" stroke="#6b4630" stroke-width="5" stroke-linejoin="round"/>
+  <ellipse cx="328" cy="258" rx="236" ry="26" fill="#62b56c" stroke="#4b8f4e" stroke-width="5"/>
+  <path d="M344 196Q400 130 452 84" fill="none" stroke="#fff" stroke-width="3"/>
+  <g stroke="#2b2350" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(466 66) rotate(28)"><path d="M0-52 38-8 0 38-38-8z" fill="#fff"/><path d="M0-52 38-8H0zM0 38-38-8H0z" fill="#ef4f5f"/></g>
+    <g transform="translate(168 212) skewX(-12)"><path d="M-26 14v30M-9 18v30M9 18v30M26 14v30" stroke-width="15"/><path d="M-26 14v30M-9 18v30M9 18v30M26 14v30" stroke="#4aa8f0" stroke-width="7"/><path d="M-42 2a42 42 0 0 1 84 0q2 20-14 16-14 8-28 0-14 8-28 0-16 4-14-16z" fill="#4aa8f0"/></g>
+    <path transform="translate(254 212) skewX(-12)" d="M0-42q12 0 38 62 6 20-10 20h-56q-16 0-10-20 26-62 38-62zM0-38q8-20 26-18-4 18-26 18-22 0-26-18 18-2 26 18z" fill="#58c04f"/>
+    <path transform="translate(340 206) skewX(-12)" d="M0-46 12-29 32-33 28-12 46 0 28 12 32 33 12 29 0 46-12 29-32 33-28 12-46 0-28-12-32-33-12-29z" fill="#ffd23f"/>
+    <path transform="translate(424 210) skewX(-12)" d="M12-52q-8 20 12 40 24 30 0 48-24 14-48 0-24-18 0-48 22-18 36-40z" fill="#8a5be0"/>
+    <g transform="translate(500 212) skewX(-12)"><rect x="-38" y="-36" width="76" height="70" rx="13" fill="#f0603c"/><path d="M-15 16h30M-26-8h16M10-8h16"/></g>
+    <g fill="none"><path d="M156 206a14 14 0 0 0 22 0M250 238a8 8 0 0 0 10 0M328 212a14 14 0 0 0 24 0M418 238a8 8 0 0 0 12 0"/></g>
   </g>
-  <circle cx="320" cy="250" r="50" fill="#f2efe6"/>
+  <g fill="#2b2350"><circle cx="154" cy="192" r="6"/><circle cx="182" cy="192" r="6"/><circle cx="244" cy="222" r="6"/><circle cx="266" cy="222" r="6"/><circle cx="330" cy="198" r="6"/><circle cx="352" cy="198" r="6"/></g>
+  <circle cx="424" cy="216" r="15" fill="#fff"/><circle cx="428" cy="216" r="8" fill="#2b2350"/>
+  <g fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-opacity=".9"><path d="M20 176Q80 158 118 174q18 10 6 22-14 6-14-8"/><path d="M36 232q40-12 74 0"/><path d="M540 196q38-14 66 0 14 10 2 20-12 4-12-8"/></g>
 </svg>
