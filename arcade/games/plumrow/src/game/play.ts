@@ -3,7 +3,7 @@
 // position and told what just happened; it never decides anything.
 
 import { ANIMALS, type AnimalId } from "../core/animals.ts"
-import { colOf, CONE, DROP, DROP_WILD, EMPTY, kindOf, moveOf, other, POP, Position, type Side, WILD } from "../core/board.ts"
+import { colOf, CONE, DROP, DROP_WILD, EMPTY, kindOf, moveOf, other, POP, type Position, type Side, WILD } from "../core/board.ts"
 import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
@@ -420,6 +420,11 @@ export class PlayView {
 
   watch(col: number): void {
     this.lookAt = col
+  }
+
+  /** Move the child's hand for them: the title's own game. */
+  steer(col: number): void {
+    this.aimCol = col
   }
 
   private get pose(): Pose {
@@ -921,7 +926,9 @@ export class PlayView {
     if (x < board.x - slack || x > board.x + board.w + slack || y < laneY - cell * 1.1 || y > foot) return null
     const col = clamp(Math.floor((x - board.x) / cell), 0, this.cols - 1)
     const pop = pull !== null && y > board.y + board.h + cell * FRAME * 0.5
-    return { col, pop: pop && this.pos.cells[col * this.rows] === this.side + 1 }
+    // Under a column that is not theirs to pull, a touch does nothing.
+    if (pop && this.pos.cells[col * this.rows] !== this.side + 1) return null
+    return { col, pop }
   }
 
   private aim(col: number, pop: boolean): void {

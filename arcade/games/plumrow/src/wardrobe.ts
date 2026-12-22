@@ -3,12 +3,12 @@
 // problem solved) gives the next one. Prices live in game.json as skus: the
 // host owns them.
 
-import { blossoms, jarsFilled, puzzlesSolved, type SaveData } from "./save.ts"
+import { blossoms, jarsFilled, puzzlesSolved, ribbons, type SaveData } from "./save.ts"
 
 export type Shelf = "fruit" | "trellis" | "orchard"
 export const SHELVES: readonly Shelf[] = ["fruit", "trellis", "orchard"]
 
-export type EarnKind = "blossoms" | "jars" | "puzzles" | "run" | "days"
+export type EarnKind = "blossoms" | "jars" | "puzzles" | "run" | "days" | "ribbons"
 export type Earn = { readonly kind: EarnKind; readonly need: number }
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: string; readonly earn: Earn | null; readonly sku: string | null }
 
@@ -19,19 +19,19 @@ export const ITEMS: readonly Item[] = [
   item("fruit", "apple", "Apple and pear", "blossoms", 4),
   item("fruit", "berry", "Bramble and cloudberry", "jars", 7),
   item("fruit", "citrus", "Blood orange and lemon", "puzzles", 20),
-  item("fruit", "nut", "Chestnut and acorn", "blossoms", 14),
-  item("fruit", "lantern", "Moon and sun", "run", 9),
+  item("fruit", "nut", "Chestnut and acorn", "blossoms", 15),
+  item("fruit", "lantern", "Moon and sun", "ribbons", 22),
   item("trellis", "oak", "Oak"),
   item("trellis", "white", "Whitewash", "jars", 3),
   item("trellis", "bamboo", "Bamboo", "puzzles", 8),
   item("trellis", "birch", "Birch", "blossoms", 9),
   item("trellis", "copper", "Old copper", "days", 5),
-  item("trellis", "moonwood", "Moonwood", "blossoms", 24),
+  item("trellis", "moonwood", "Moonwood", "ribbons", 38),
   item("orchard", "morning", "Summer orchard"),
   item("orchard", "blossom", "Blossom time", "blossoms", 6),
   item("orchard", "harvest", "Harvest", "run", 5),
   item("orchard", "firefly", "Firefly meadow", "jars", 14),
-  item("orchard", "frost", "First snow", "puzzles", 60),
+  item("orchard", "frost", "First snow", "puzzles", 70),
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -55,6 +55,8 @@ export function progress(save: SaveData, kind: EarnKind): number {
       return save.run.best
     case "days":
       return save.daily.days
+    case "ribbons":
+      return ribbons(save)
   }
 }
 

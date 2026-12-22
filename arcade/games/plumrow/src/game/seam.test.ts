@@ -244,6 +244,11 @@ test("blossoms: a win, a win going second, a win with no help; each once, only i
   assert.equal(seam.finishGame(facts({ second: true, helped: false }), "game").blossoms, WON_SECOND | WON_ALONE)
   assert.equal(seam.finishGame(facts({ who: "pipwick", twist: "cones" }), "game").blossoms, 0)
   assert.equal(seam.save.twists.cones, 2)
+  assert.equal(seam.finishGame(facts({ who: "mumble", twist: "cones" }), "game").ribbon, "cones")
+  assert.equal(seam.finishGame(facts({ who: "mumble", twist: "cones" }), "game").ribbon, null)
+  let lids = 0
+  for (let i = 0; i < 12; i++) lids += seam.finishGame(facts(), "game").gold.length
+  assert.equal(lids, 1)
 })
 
 test("news: the next animal, a twist, the run, a look and new jars are said once", async () => {

@@ -113,6 +113,8 @@ const label = z.object({
    * @n becomes how many counters sit in this grid's cells, counting as they land.
    * @m and @b become the slope and the y-intercept of the line through this seg's
    * two points (`of` is the seg's id), counting as `move` slides or tilts it.
+   * @t is where a point is on its curve in t, @deg its angle in degrees (on a polar curve or a circle),
+   * @r its polar r, which may be negative, or a circle's radius (`of` is the circle's id).
    */
   of: name.optional(),
 });
@@ -132,6 +134,28 @@ const curve = z.object({
   ink: ink.optional(),
   w: num.optional(),
   fill: fill.optional(),
+});
+/** A value of t: a number, or a constant such as "2pi" or "pi/6". */
+const constant = z.union([num, z.string().min(1)]);
+const polarAxes = z.object({
+  ...common,
+  /**
+   * A polar grid about the origin, the pole: circles every `step` out to
+   * `r`, rays every `rays` degrees, the angles named outside the last circle.
+   */
+  axes: z.literal("polar"),
+  /** The outer circle's radius. */
+  r: num.positive(),
+  /** Between circles (default 1), and between the numbers on them. */
+  step: num.positive().optional(),
+  every: num.positive().optional(),
+  /** Degrees between rays (default 30), and between the rays that are named. */
+  rays: num.positive().optional(),
+  rayEvery: num.positive().optional(),
+  /** How the rays are named: radians (the default), degrees, or not at all. */
+  angles: z.enum(["rad", "deg", "none"]).optional(),
+  size: z.enum(["s", "m", "l"]).optional(),
+  ink: ink.optional(),
 });
 const axes = z.object({
   ...common,
@@ -156,8 +180,15 @@ const circle = z.object({
   ...common,
   /** A circle around a point: a clock face, a wheel, a pie. */
   circle: name,
-  /** Radius in the figure's units. */
-  r: num.positive(),
+  /** Radius in the figure's units. Give this or `through`. */
+  r: num.positive().optional(),
+  /** A point the circle passes through: the radius is the distance to it, and grows as either point moves. */
+  through: name.optional(),
+  /**
+   * Only part of the circle, counterclockwise from the first end to the second.
+   * An end is an angle in degrees from "three o'clock", or a point it lies toward.
+   */
+  arc: z.tuple([z.union([num, name]), z.union([num, name])]).optional(),
   fill: fill.optional(),
   ink: ink.optional(),
   w: num.optional(),
@@ -165,10 +196,17 @@ const circle = z.object({
 const plot = z.object({
   ...common,
   /** The graph of y = this expression in x, e.g. "1/(x-2)", "x^2-3x", "sqrt(x)". Breaks at asymptotes by itself. */
-  plot: z.string().min(1),
-  from: num.optional(),
-  to: num.optional(),
-  /** Drawn only as far as this point's x: a wave traced as the point on it glides. */
+  plot: z.union([
+    z.string().min(1),
+    /** A path: x and y each as an expression in t. Needs `from` and `to`. */
+    z.object({ x: z.string().min(1), y: z.string().min(1) }).strict(),
+    /** A polar curve: r as an expression in t (or theta), the angle in radians. One full turn unless `from` and `to` say otherwise. */
+    z.object({ r: z.string().min(1) }).strict(),
+  ]),
+  /** The first and last x, or the first and last t of a curve in t, where "2pi" and "pi/6" may be written. */
+  from: constant.optional(),
+  to: constant.optional(),
+  /** Drawn only as far as this point's x (or t): a curve traced as the point on it glides. */
   upto: name.optional(),
   ink: ink.optional(),
   w: num.optional(),
@@ -596,6 +634,7 @@ export const partSchema = z.union([
   matrix.strict(),
   network.strict(),
   cards,
+  polarAxes.strict(),
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -617,6 +656,8 @@ export const geoSchema = z
         z.object({ along: z.tuple([name, name]), t: num }).strict(),
         /** A point on a plot at this x; glide moves it along the graph. */
         z.object({ on: name, x: num }).strict(),
+        /** A point on a curve in t (a path or a polar curve) at this t; glide moves it along the curve. */
+        z.object({ on: name, t: constant }).strict(),
         /** A point on a circle, this many degrees counterclockwise from "three o'clock"; glide turns it. */
         z.object({ on: name, deg: num }).strict(),
         /** The point straight below or above another on the x axis: its height stands on it. */
@@ -683,8 +724,8 @@ export const actionSchema = z.discriminatedUnion("do", [
   /** Turn it over across a line through two points. */
   z.object({ do: z.literal("flip"), target: targets, over: z.tuple([name, name]), ...timing }).strict(),
   z.object({ do: z.literal("slide"), target: targets, by: point, ...timing }).strict(),
-  /** Slide a point that sits on a plot along the graph to a new x, or turn a point on a circle to a new angle (`deg`, counting on past 360 for another turn). */
-  z.object({ do: z.literal("glide"), point: name, x: num.optional(), deg: num.optional(), ...timing }).strict(),
+  /** Slide a point that sits on a plot along the graph to a new x (`t` on a curve in t), or turn a point on a circle to a new angle (`deg`, counting on past 360 for another turn). */
+  z.object({ do: z.literal("glide"), point: name, x: num.optional(), t: constant.optional(), deg: num.optional(), ...timing }).strict(),
   /** Change the window onto the figure: a deliberate push in or pull back. */
   z.object({ do: z.literal("view"), to: z.tuple([num, num, num, num]), ...timing }).strict(),
   // ---- base-ten blocks

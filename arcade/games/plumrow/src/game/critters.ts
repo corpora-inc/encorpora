@@ -336,8 +336,9 @@ const bristlenub: Draw = (g, p, sway) => {
       g.lineTo(Math.cos(a) * r1, Math.sin(a) * r1 * 0.98 + 0.05)
       g.lineTo(Math.cos(b) * r2, Math.sin(b) * r2 * 0.98 + 0.05)
     }
-    g.lineTo(1.3, 2.4)
-    g.lineTo(-1.3, 2.4)
+    g.quadraticCurveTo(r1 * 0.98, 1.6, 0.9, 2.4)
+    g.lineTo(-0.9, 2.4)
+    g.quadraticCurveTo(-r1 * 0.98, 1.6, -r1 * 0.9, r1 * 0.42)
     g.closePath()
     g.fill()
   }
@@ -413,7 +414,7 @@ const thumpkin: Draw = (g, p, sway) => {
   g.clip()
   soft(g, [[0, -0.98], [-0.78, -0.84], [-1.04, 0], [-0.9, 0.78], [0, 0.98], [0.9, 0.78], [1.04, 0], [0.78, -0.84]], "#3f9a6b")
   g.fillStyle = "rgba(255,255,255,0.75)"
-  g.fillRect(-1.2, -0.62, 2.4, 0.05)
+  g.fillRect(-0.8, -0.62, 1.6, 0.05)
   g.restore()
   paws(g, "#efe5d8", "#a99884")
 }

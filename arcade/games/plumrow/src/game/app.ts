@@ -1,0 +1,1484 @@
+// Plumrow: the screens, and the kit's events wired to them.
+//
+// Title → a game against the next animal → its card → the next. The save,
+// rounds, offers and the shop live in `seam.ts`, a game's turns and thinking
+// in `match.ts`, both tested without a page; the trellis in play is `play.ts`.
+// This file draws the screens round them. Play is timed by `arcade.loop`
+// alone, so all of it stops when the host pauses.
+
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { ANIMALS, type Animal, type AnimalId, animalOf, Thinker } from "../core/animals.ts"
+import { CLASSIC, DROP, DROP_WILD, kindOf, moveOf, Position, type Side } from "../core/board.ts"
+import { factsOf, JARS } from "../core/jars.ts"
+import { CHILDREN } from "../core/players.ts"
+import { dailyMaker, makerFor, PACK, type Puzzle, type PuzzleMaker } from "../core/puzzles.ts"
+import { Rng } from "../core/rng.ts"
+import { rulesFor, TWISTS, type TwistId, twistOf } from "../core/twists.ts"
+import { ALL_BLOSSOMS, ALL_RIBBONS, BASKET, basketOpen, beaten, blossoms, GOLD_LID, jarsFilled, met, nextAnimal, nextPuzzle, type Resume, ribbons, RUN_OPENS, runOpen, type StartChoice, today, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { type EarnKind, type Item, nearness, SHELVES, type Shelf } from "../wardrobe.ts"
+import { drawAnimal, drawUnmet, type Mood, STILL } from "./critters.ts"
+import { h, icon } from "./dom.ts"
+import { drawFruit, fruitSet } from "./fruit.ts"
+import { ic, type IconName, paintIcon, paintJar } from "./icons.ts"
+import type { Insets } from "./layout.ts"
+import { Match, PuzzleMatch } from "./match.ts"
+import { type Looks, PlayView } from "./play.ts"
+import { orchardLook, paintOrchard } from "./scenery.ts"
+import { roundRect } from "./shapes.ts"
+import { type News, NO_NEWS, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { Sound } from "./sound.ts"
+import { drawBack, drawFront, trellisLook } from "./trellis.ts"
+import { type Moment, Words } from "./words.ts"
+
+type Screen = "home" | "path" | "puzzles" | "jars" | "looks" | "play" | "result" | "moment" | "end"
+
+/** How the last game or puzzle ended, for its card. */
+type Ending =
+  | { kind: "game"; result: "won" | "lost" | "shared"; news: News; answer: OfferAnswer | null; title: string }
+  | { kind: "puzzle"; news: News; answer: OfferAnswer | null; title: string }
+
+/** Seconds a problem's answer shows before play goes on (a tap skips it). */
+const MOMENT = 1.3
+const SEEN_TEACH = 1
+
+export function clockText(seconds: number): string {
+  const s = Math.max(0, Math.ceil(seconds))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`
+}
+
+export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
+  const canvas = h("canvas", { class: "stage", label: "Plumrow", attrs: { role: "img" } })
+  const hudEl = h("div", { class: "hud", attrs: { hidden: "" } })
+  const bubbleEl = h("div", { class: "bubble", attrs: { "aria-live": "polite" } })
+  const signEl = h("div", { class: "sign", attrs: { hidden: "" } })
+  const screenEl = h("div", { class: "screen" })
+  const sheetEl = h("div", { class: "sheet", attrs: { hidden: "", "data-modal": "" } })
+  const toastEl = h("div", { class: "toast", attrs: { "aria-live": "polite" } })
+  const context = canvas.getContext("2d", { alpha: false })
+  if (!context) throw new Error("plumrow needs a 2D canvas")
+
+  const sound = new Sound(
+    () => arcade.audio(),
+    () => arcade.settings.sound,
+  )
+  const seam = new Seam(arcade)
+  const words = new Words()
+  const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
+  const stress = arcade.settings.stress
+  const dark = () => arcade.settings.scheme === "dark"
+  const ink = () => (dark() ? "#fff0dc" : "#43264f")
+
+  let screen: Screen = "home"
+  let match: Match | null = null
+  let puzzle: { m: PuzzleMatch; index: number; day: string | null; who: AnimalId } | null = null
+  let ending: Ending | null = null
+  /** Seconds until the card, once a game is decided. */
+  let toCard = -1
+  let quality = 1
+  let sheetOpen: (() => void) | null = null
+  let daily: { date: string; puzzle: Puzzle } | null = null
+  let extra: { index: number; puzzle: Puzzle } | null = null
+  let making: { maker: PuzzleMaker; got: (p: Puzzle) => void } | null = null
+  let shelf: Shelf = "fruit"
+  let basketTab = 0
+  let jarShown = -1
+  /** What the animal card last chose. */
+  let twistChosen: TwistId = "classic"
+
+  const looks = (): Looks => ({
+    fruit: fruitSet(seam.wearing("fruit")),
+    trellis: trellisLook(seam.wearing("trellis")),
+    orchard: orchardLook(seam.wearing("orchard")),
+    dark: dark(),
+    lanterns: seam.save.lanterns,
+  })
+
+  root.replaceChildren(canvas, hudEl, bubbleEl, signEl, screenEl, sheetEl, toastEl)
+  const view = new PlayView(canvas, context, sound, { drop: (move) => onDrop(move) }, looks)
+
+  // ─── Size ──────────────────────────────────────────────────────────────────
+
+  const insets = (): Insets => {
+    const test = (globalThis as { plumrowInsets?: Insets }).plumrowInsets
+    if (!test) return arcade.settings.safeArea
+    const s = document.documentElement.style
+    for (const side of ["top", "right", "bottom", "left"] as const) s.setProperty(`--arcade-safe-${side}`, `${test[side]}px`)
+    return test
+  }
+
+  const arrange = () => {
+    const l = view.layout
+    const s = root.style
+    const set = (name: string, v: number) => s.setProperty(name, `${Math.round(v * 10) / 10}px`)
+    set("--hx", l.hud.x)
+    set("--hy", l.hud.y)
+    set("--hw", l.hud.w)
+    set("--hh", l.hud.h)
+    set("--ux", l.bubble.x)
+    set("--uy", l.bubble.y)
+    set("--uw", l.bubble.w)
+    set("--uh", l.bubble.h)
+    set("--ax", l.animal.x)
+    set("--by", l.board.y)
+    set("--above", l.animal.y - l.animal.r * 1.9)
+    root.classList.toggle("wide", l.wide)
+    root.classList.toggle("tail-down", l.bubble.tail === "down")
+  }
+
+  const resize = () => {
+    const w = canvas.clientWidth || window.innerWidth
+    const hh = canvas.clientHeight || window.innerHeight
+    const dpr = Math.max(0.75, Math.min(2, window.devicePixelRatio || 1) * quality)
+    canvas.width = Math.max(1, Math.round(w * dpr))
+    canvas.height = Math.max(1, Math.round(hh * dpr))
+    view.resize(w, hh, dpr, insets())
+    arrange()
+    view.draw()
+  }
+
+  // A slow device draws fewer pixels, then fewer petals.
+  let lastFrame = 0
+  let frameTime = 1 / 60
+  let slowFor = 0
+  const govern = (now: number) => {
+    const gap = lastFrame > 0 ? (now - lastFrame) / 1000 : 0
+    lastFrame = now
+    if (gap <= 0 || gap > 0.25) return
+    frameTime += (gap - frameTime) * 0.1
+    slowFor = frameTime > 1 / 48 ? slowFor + gap : 0
+    if (slowFor < 0.9) return
+    slowFor = 0
+    frameTime = 1 / 60
+    if (quality > 0.5) {
+      quality -= 0.25
+      resize()
+    } else {
+      view.fx.budget = Math.max(0.3, view.fx.budget - 0.25)
+      view.richness = Math.max(0.3, view.richness - 0.25)
+    }
+  }
+
+  // ─── Talking ───────────────────────────────────────────────────────────────
+
+  let bubbleLeft = 0
+  let quiet = 0
+  const say = (who: AnimalId, moment: Moment) => {
+    const line = words.say(who, moment)
+    bubbleEl.textContent = line
+    bubbleEl.classList.add("on")
+    bubbleLeft = 1.5 + line.length * 0.055
+    quiet = 0
+    view.talk(Math.min(1.8, 0.35 + line.length * 0.035))
+    sound.speak(who, line)
+  }
+  const hush = () => {
+    bubbleLeft = 0
+    bubbleEl.classList.remove("on")
+  }
+
+  const chatter = new Rng(Date.now() >>> 0)
+  const MOODS: Partial<Record<Moment, readonly [Mood, number]>> = {
+    ready: ["oh", 1.3],
+    two: ["worry", 2.4],
+    blocked: ["oh", 1.4],
+    stopped: ["sly", 1.6],
+    near: ["happy", 1.8],
+    pull: ["oh", 1.2],
+    dew: ["oh", 1.4],
+    undo: ["laugh", 1],
+    wait: ["calm", 1],
+  }
+  /** How often each thing is remarked on aloud; the face always answers. */
+  const OFTEN: Partial<Record<Moment, number>> = { two: 0.9, blocked: 0.6, stopped: 0.5, near: 0.5, ready: 0.35, pull: 0.4, dew: 0.8 }
+  const react = (moment: Moment | null) => {
+    if (!moment || !match) return
+    const mood = MOODS[moment]
+    if (mood) view.feel(mood[0], mood[1])
+    // Not two remarks on top of each other.
+    if (bubbleLeft < 0.6 && chatter.next() < (OFTEN[moment] ?? 1)) say(match.start.who, moment)
+  }
+
+  // ─── The title's own game ──────────────────────────────────────────────────
+
+  let demo: { pos: Position; clock: number; seed: number; thinker: Thinker | null; rest: number } | null = null
+  const showDemo = () => {
+    const seed = (Date.now() % 100_000) + 7
+    demo = { pos: new Position(CLASSIC), clock: 0.7, seed, thinker: null, rest: 0 }
+    // A few drops in already, so the title is never an empty frame.
+    const rng = new Rng(seed)
+    for (let i = 0; i < 7; i++) demo.pos.play(moveOf(1 + rng.int(5), DROP))
+    view.interactive = false
+    view.show(demo.pos, 0, seam.save.resume?.who ?? nextAnimal(seam.save), { purpose: "home" })
+    view.holder = null
+    arrange()
+  }
+  const tickDemo = (dt: number) => {
+    if (!demo) return
+    if (demo.pos.result !== -1) {
+      demo.rest += dt
+      if (demo.rest > 4) showDemo()
+      return
+    }
+    demo.clock -= dt
+    demo.thinker ??= new Thinker(demo.pos, demo.pos.turn === 0 ? CHILDREN.middle : (ANIMALS[3] as Animal), demo.seed)
+    demo.thinker.step(300)
+    view.holder = demo.pos.turn === 0 ? "mine" : "theirs"
+    if (demo.thinker.done) {
+      view.watch(demo.thinker.looking)
+      if (demo.pos.turn === 0) view.steer(demo.thinker.looking)
+    }
+    if (demo.clock > 0 || !demo.thinker.done) return
+    const { move } = demo.thinker
+    const by = demo.pos.turn === 0 ? "mine" : "theirs"
+    demo.pos.play(move)
+    view.played(demo.pos, move, by)
+    demo.thinker = null
+    demo.clock = 1.15
+    if (demo.pos.result !== -1) view.finished(demo.pos)
+  }
+
+  // ─── Beginning a game ──────────────────────────────────────────────────────
+
+  const toPlay = () => {
+    closeSheet()
+    seam.dropOffer()
+    demo = null
+    ending = null
+    toCard = -1
+    screen = "play"
+    screenEl.replaceChildren()
+    screenEl.hidden = true
+    hush()
+    view.hand = "mine"
+    sound.setMusic(0.42)
+  }
+
+  const fresh = () => 1 + Math.floor(Math.random() * 0x3fffffff)
+
+  const startGame = (who: AnimalId, twist: TwistId, again = false) => {
+    if (arcade.over) return
+    const tally = seam.save.animals[who]
+    const { start } = seam.save
+    const side: Side = start === "you" ? 0 : start === "them" ? 1 : (((tally.w + tally.l + tally.s) % 2) as Side)
+    begin(new Match({ mode: "game", who, twist, seed: fresh(), side, ease: tally.r }), again ? "again" : "hello")
+  }
+
+  const begin = (m: Match, greeting: Moment | null) => {
+    toPlay()
+    match = m
+    puzzle = null
+    signEl.hidden = true
+    if (m.start.mode === "game" && seam.save.ladybirds) m.helped = true
+    view.show(m.pos, m.side, m.start.who, { purpose: "play", pour: m.pos.moves.length > 0 || m.pos.rules.cones.length > 0 })
+    view.interactive = true
+    buildHud()
+    arrange()
+    turn()
+    if (m.start.mode === "game" && !seam.seen(SEEN_TEACH) && m.pos.moves.length === 0 && m.mine) view.teach = 3
+    seam.beginRound()
+    if (greeting) say(m.start.who, greeting)
+  }
+
+  /** The harvest run: which animal, and which twist, stands at each step. */
+  const runStep = (at: number, seed: number): { who: AnimalId; twist: TwistId } => {
+    const climb = [0, 1, 2, 3, 4, 5, 5, 6, 6, 7, 7, 8] as const
+    const rng = new Rng((seed + at * 977) >>> 0)
+    const rung = at < climb.length ? (climb[at] as number) : 6 + rng.int(3)
+    const open = TWISTS.filter((t) => t.id !== "classic" && twistOpen(seam.save, t.id))
+    const twist = at % 2 === 1 && open.length > 0 ? rng.pick(open).id : "classic"
+    return { who: (ANIMALS[rung] as Animal).id, twist }
+  }
+  const startRun = () => {
+    if (arcade.over || !runOpen(seam.save)) return
+    if (seam.save.run.seed === 0) seam.startRun(fresh())
+    const { at, seed } = seam.save.run
+    const step = runStep(at, seed)
+    begin(new Match({ mode: "run", ...step, seed: (seed + at) % 0x7fffffff, side: (at % 2) as Side }), "hello")
+  }
+
+  const resume = (r: Resume) => begin(new Match(r), "again")
+
+  const playNext = () => {
+    if (arcade.over) return
+    const r = seam.save.resume
+    if (r) resume(r)
+    else startGame(nextAnimal(seam.save), "classic")
+  }
+
+  // ─── Puzzles ───────────────────────────────────────────────────────────────
+
+  const startPuzzle = (p: Puzzle, index: number, day: string | null) => {
+    if (arcade.over) return
+    toPlay()
+    match = null
+    const who = (ANIMALS[(day ? new Rng(p.key + p.moves.length).int(9) : index) % 9] as Animal).id
+    puzzle = { m: new PuzzleMatch(p), index, day, who }
+    view.show(puzzle.m.pos, puzzle.m.side, who, { purpose: "play", pour: true })
+    view.interactive = true
+    view.holder = "mine"
+    buildHud()
+    arrange()
+    refreshSign()
+    signEl.hidden = false
+    seam.beginRound()
+  }
+
+  const openPuzzle = (index: number) => {
+    if (index < PACK.length) startPuzzle(PACK[index] as Puzzle, index, null)
+    else if (extra?.index === index) startPuzzle(extra.puzzle, index, null)
+  }
+
+  /** Find the puzzle past the pack that comes next, a little each frame. */
+  const findExtra = () => {
+    const index = PACK.length + seam.save.more
+    if (extra?.index === index || making) return
+    making = {
+      maker: makerFor(seam.save.more),
+      got: (p) => {
+        extra = { index, puzzle: p }
+        if (screen === "puzzles") showPuzzles()
+      },
+    }
+  }
+  const findDaily = () => {
+    const date = today()
+    if (daily?.date === date || making) return
+    making = {
+      maker: dailyMaker(date),
+      got: (p) => {
+        daily = { date, puzzle: p }
+        if (screen === "home" && !sheetOpen) showHome()
+      },
+    }
+  }
+
+  const askText = (p: Puzzle) => (p.kind === "save" ? "Only one drop saves you" : p.n === 1 ? "Win with one drop" : `Win in ${p.n} drops`)
+
+  const refreshSign = (wrong = false) => {
+    if (!puzzle) return
+    const { m, day, index } = puzzle
+    const total = m.puzzle.kind === "save" ? 1 : m.puzzle.n
+    const used = total - m.left
+    signEl.replaceChildren(
+      h("div", { class: "sign-name", text: day ? "Today's puzzle" : `Puzzle ${format(index + 1)}` }),
+      h("div", { class: "sign-ask", text: askText(m.puzzle) }),
+      h("div", { class: "pips", label: `${m.left} left` }, ...Array.from({ length: total }, (_, i) => icon(20, (g, s) => {
+        g.globalAlpha = i < used ? 0.28 : 1
+        drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96)
+      }, "pip"))),
+    )
+    signEl.classList.toggle("no", wrong)
+  }
+
+  // ─── Turns ─────────────────────────────────────────────────────────────────
+
+  const marks = () => {
+    const m = match
+    view.marks = m?.mine && m.start.mode === "game" && seam.save.ladybirds ? PlayView.marksOf(m.pos, m.side) : []
+  }
+
+  /** Set the trellis for whoever is next. */
+  const turn = () => {
+    const m = match
+    if (!m) return
+    view.holder = m.over ? null : m.mine ? "mine" : "theirs"
+    view.thinking = m.theirs
+    marks()
+    refreshHud()
+  }
+
+  function onDrop(move: number): boolean {
+    if (screen !== "play" || arcade.over || sheetOpen) return false
+    if (puzzle) return puzzleDrop(move)
+    const m = match
+    if (!m) return false
+    const before = m.threats()
+    if (!m.play(move)) return false
+    if (view.teach >= 0) seam.see(SEEN_TEACH)
+    view.hand = "mine"
+    view.played(m.pos, move, "mine")
+    react(m.remark(m.side, move, before))
+    after(m)
+    return true
+  }
+
+  const after = (m: Match) => {
+    if (m.over) {
+      decided(m)
+      return
+    }
+    seam.keepResume(m.resume())
+    turn()
+  }
+
+  function puzzleDrop(move: number): boolean {
+    const p = puzzle
+    if (!p) return false
+    const step = p.m.play(move)
+    if (!step) return false
+    view.played(p.m.pos, move, "mine")
+    view.holder = null
+    if (step === "wrong") {
+      view.feel("sly", 1.1)
+      refreshSign(true)
+    } else {
+      refreshSign()
+      if (step === "solved") {
+        view.finished(p.m.pos)
+        view.feel("oh", 2.5)
+        if (p.m.puzzle.kind === "save") sound.win()
+        const { tries } = p.m
+        const news = p.day ? seam.finishDaily(p.day, tries) : seam.finishPuzzle(p.index, p.m.puzzle.kind, tries)
+        seam.offerAfter()
+        ending = { kind: "puzzle", news, answer: null, title: chatter.pick(["Solved!", "That's the one!", "Got it!", "Neat!", "You found it!"]) }
+        toCard = p.m.puzzle.kind === "save" ? 1.2 : 1.9
+      } else view.feel("worry", 1.2)
+    }
+    refreshHud()
+    return true
+  }
+
+  const WON_TITLES = ["You did it!", "What a row!", "Plum perfect!", "Sweet!", "Ripe and ready!", "In a row!"]
+
+  /** The game is over: keep it at once, show it a while, then the card. */
+  const decided = (m: Match) => {
+    const { who, twist, mode } = m.start
+    const { pos, side } = m
+    const facts = factsOf(pos, side, { who, twist, helped: m.helped, winsOver: seam.save.animals[who].w + (pos.result === side ? 1 : 0) })
+    const news = seam.finishGame(facts, mode)
+    const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
+    const { name } = m.animal
+    const title = result === "won" ? chatter.pick(WON_TITLES) : result === "shared" ? "Shared!" : chatter.pick([`${name}'s row!`, `${name} made a row`, `This one's ${name}'s`])
+    ending = { kind: "game", result, news, answer: null, title }
+    if (result !== "lost") seam.offerAfter()
+    view.finished(pos)
+    view.thinking = false
+    view.feel(result === "won" ? (who === "hoolow" || who === "bristlenub" ? "oh" : "laugh") : "happy", 6)
+    if (result === "shared") sound.shared()
+    say(who, result === "won" ? "lost" : result === "lost" ? "won" : "shared")
+    toCard = result === "shared" ? 1.4 : 2.1
+    refreshHud()
+  }
+
+  const leave = (to: () => void) => {
+    seam.dropOffer()
+    closeSheet()
+    if (match && !match.over) seam.keepResume(match.resume())
+    if (match?.start.mode === "run" && match.over && ending?.kind === "game" && ending.result === "lost") seam.endRun()
+    seam.endRound(0)
+    match = null
+    puzzle = null
+    ending = null
+    toCard = -1
+    view.release()
+    view.interactive = false
+    hush()
+    to()
+  }
+
+  // ─── The buttons in play ───────────────────────────────────────────────────
+
+  let undoBtn: HTMLButtonElement | null = null
+  let hintBtn: HTMLButtonElement | null = null
+  let dewBtn: HTMLButtonElement | null = null
+  let clockEl: HTMLElement | null = null
+
+  const buildHud = () => {
+    const btn = (cls: string, label: string, name: IconName, on: () => void) => h("button", { class: `hud-btn ${cls}`, label, on }, ic(name, 26, ink()))
+    const m = match
+    undoBtn = m && m.start.mode === "game" ? btn("undo", "Undo", "undo", () => useUndo()) : puzzle ? btn("undo", "Start again", "again", () => puzzleAgain()) : null
+    hintBtn = !m || m.start.mode === "game" ? btn("hint", "Hint", "hint", () => useHint()) : null
+    dewBtn = m?.pos.rules.wild ? btn("dew", "Dewdrop", "wild", () => useDew()) : null
+    clockEl = arcade.settings.hostClock || arcade.clock.remaining === null ? null : h("div", { class: "clock" }, ic("clock", 16, ink()), h("span", { text: "" }))
+    const name = m ? m.animal.name : (animalOf(puzzle?.who ?? "")?.name ?? "")
+    const n = m ? m.pos.rules.n : 4
+    const sub = m ? (m.start.mode === "run" ? `Harvest run · ${format(seam.save.run.at + 1)}` : m.start.twist === "classic" ? "Four in a row" : m.start.twist === "mix" ? (n === 5 ? "Five to a row" : "Four to a row") : (twistOf(m.start.twist)?.name ?? "")) : "Puzzle"
+    const parts: (HTMLElement | null)[] = [
+      btn("menu", "Menu", "menu", () => openMenu()),
+      h("div", { class: "hud-label" }, h("div", { class: "hud-name", text: name }), h("div", { class: "hud-sub", text: sub }), ...(clockEl ? [clockEl] : [])),
+      dewBtn,
+      undoBtn,
+      hintBtn,
+    ]
+    hudEl.replaceChildren(...parts.filter((e) => e !== null))
+    hudEl.hidden = false
+    refreshHud()
+  }
+
+  const refreshHud = () => {
+    if (undoBtn) undoBtn.disabled = match ? !match.canUndo() : !puzzle?.m.mine || puzzle.m.left === (puzzle.m.puzzle.kind === "save" ? 1 : puzzle.m.puzzle.n)
+    if (hintBtn) hintBtn.disabled = match ? !match.mine : !puzzle?.m.mine
+    if (dewBtn && match) {
+      dewBtn.disabled = !match.mine || match.pos.wilds[match.side] === 0
+      dewBtn.classList.toggle("spent", match.pos.wilds[match.side] === 0)
+      dewBtn.classList.toggle("on", view.hand === "wild")
+      dewBtn.setAttribute("aria-pressed", String(view.hand === "wild"))
+    }
+    const left = arcade.clock.remaining
+    if (clockEl && left !== null) (clockEl.lastElementChild as HTMLElement).textContent = clockText(left)
+  }
+
+  function useUndo(): void {
+    const m = match
+    if (!m || screen !== "play") return
+    if (m.undo() === 0) return
+    view.hand = "mine"
+    view.takenBack(m.pos)
+    react("undo")
+    seam.keepResume(m.resume())
+    turn()
+  }
+  function puzzleAgain(): void {
+    if (!puzzle?.m.mine) return
+    puzzle.m.again()
+    view.takenBack(puzzle.m.pos)
+    refreshSign()
+    refreshHud()
+  }
+  function useHint(): void {
+    if (screen !== "play") return
+    if (match?.mine) {
+      const move = match.hint()
+      view.hint = { col: move & 15, pop: kindOf(move) === 1 }
+      if (kindOf(move) === DROP_WILD) view.hand = "wild"
+      seam.keepResume(match.resume())
+      refreshHud()
+    } else if (puzzle?.m.mine) view.hint = { col: puzzle.m.hint(), pop: false }
+    else return
+    sound.hint()
+  }
+  function useDew(): void {
+    if (!match?.mine || match.pos.wilds[match.side] === 0) return
+    view.hand = view.hand === "wild" ? "mine" : "wild"
+    if (view.hand === "wild") sound.dew()
+    else sound.click()
+    refreshHud()
+  }
+
+  // ─── Sheets: the menu, an animal's card ────────────────────────────────────
+
+  let before: Element | null = null
+  const openSheet = (card: HTMLElement, onClose: () => void = () => {}) => {
+    view.release()
+    before = document.activeElement
+    sheetEl.replaceChildren(card)
+    sheetEl.hidden = false
+    sheetOpen = onClose
+    ;(card.querySelector<HTMLButtonElement>("button.primary") ?? card.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true })
+  }
+  function closeSheet(): void {
+    if (!sheetOpen) return
+    const done = sheetOpen
+    sheetOpen = null
+    sheetEl.hidden = true
+    sheetEl.replaceChildren()
+    if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
+    done()
+  }
+  sheetEl.addEventListener("click", (event) => {
+    if (event.target === sheetEl) closeSheet()
+  })
+
+  const closeX = (on: () => void) => h("button", { class: "close-x", label: "Close", on }, ic("close", 22, ink()))
+
+  const ladybirdToggle = (on: () => void) => {
+    const is = seam.save.ladybirds
+    return h("button", { class: `toggle${is ? " on" : ""}`, on, attrs: { "aria-pressed": String(is) } }, ic("ladybird", 26), h("span", { class: "toggle-text", text: "Ladybirds show where a row is ready" }), h("span", { class: "switch", attrs: { "aria-hidden": "true" } }))
+  }
+  const flipLadybirds = () => {
+    seam.save.ladybirds = !seam.save.ladybirds
+    if (seam.save.ladybirds && match?.start.mode === "game") match.helped = true
+    void seam.store()
+    sound.click()
+    marks()
+  }
+
+  function openMenu(): void {
+    if (screen !== "play" || arcade.over || toCard >= 0) return
+    const m = match
+    const again = () => {
+      if (m) {
+        // Begun again: this one is put away with nothing won or lost.
+        seam.keepResume(null)
+        seam.endRound(0)
+        if (m.start.mode === "game") startGame(m.start.who, m.start.twist, true)
+      } else puzzleAgain()
+      closeSheet()
+    }
+    const card = h(
+      "div",
+      { class: "sheet-card menu" },
+      closeX(() => closeSheet()),
+      h("button", { class: "primary", on: () => closeSheet() }, ic("play", 22, "#43264f"), h("span", { text: "Keep playing" })),
+      m?.start.mode === "run" ? null : h("button", { class: "secondary", on: again }, ic("again", 22, ink()), h("span", { text: "Start again" })),
+      h("button", { class: "secondary", on: () => leave(puzzle && !puzzle.day ? () => showPuzzles() : m?.start.mode === "game" ? () => showPath() : () => showHome()) }, ic(puzzle && !puzzle.day ? "puzzle" : m?.start.mode === "game" ? "path" : "home", 22, ink()), h("span", { text: puzzle && !puzzle.day ? "Puzzles" : m?.start.mode === "game" ? "Animals" : "Home" })),
+      m?.start.mode === "game"
+        ? ladybirdToggle(() => {
+            flipLadybirds()
+            openMenu()
+          })
+        : null,
+    )
+    openSheet(card)
+  }
+
+  // ─── Screens ───────────────────────────────────────────────────────────────
+
+  const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    screen = next
+    screenEl.hidden = false
+    screenEl.className = `screen ${next}`
+    screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
+    screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+  }
+  const covered = () => screen === "path" || screen === "puzzles" || screen === "jars" || screen === "looks"
+
+  const menuScreen = () => {
+    hudEl.hidden = true
+    signEl.hidden = true
+    hush()
+    demo = null
+    view.interactive = false
+    sound.setMusic(0.8)
+  }
+  const toHome = () => closeX(() => {
+    sound.click()
+    showHome()
+  })
+
+  function showHome(): void {
+    menuScreen()
+    const { save } = seam
+    showDemo()
+    const r = save.resume
+    const next = animalOf(r?.who ?? nextAnimal(save)) as Animal
+    const day = today()
+    const done = save.daily.date === day
+    const open = runOpen(save)
+    const tile = (cls: string, name: IconName, text: string, label: string, on: () => void, options: { lock?: number; off?: boolean; note?: boolean } = {}) =>
+      h(
+        "button",
+        { class: `tile ${cls}${options.lock ? " locked" : ""}`, label, disabled: options.lock !== undefined || options.off === true, on },
+        ic(name, 30),
+        h("span", { class: "tile-text", text }),
+        options.lock ? h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 12, "#fff"), h("span", { text: `${beaten(save)}/${options.lock}` })) : options.note ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null,
+      )
+    setScreen(
+      "home",
+      h("div", { class: "home-head" }, h("div", { class: "logo", attrs: { role: "img", "aria-label": "Plumrow" } }, logo())),
+      h(
+        "div",
+        { class: "home-foot" },
+        h(
+          "button",
+          { class: "primary play", on: () => playNext() },
+          ic("play", 26, "#43264f"),
+          h("span", { class: "play-text" }, h("span", { class: "play-label", text: r ? "Keep playing" : "Play" }), h("span", { class: "play-sub", text: `with ${next.name}` })),
+        ),
+        h(
+          "div",
+          { class: "tiles" },
+          tile("path-tile", "path", "Animals", `Animals, ${blossoms(save)} of ${ALL_BLOSSOMS} blossoms`, () => showPath()),
+          tile("puzzle-tile", "puzzle", "Puzzles", "Puzzles", () => showPuzzles(Math.min(5, Math.floor(nextPuzzle(save) / BASKET)))),
+          tile("today-tile", "today", done ? "Done" : "Today", done ? "Today's puzzle, solved" : "Today's puzzle", () => {
+            if (daily?.date === today()) startPuzzle(daily.puzzle, 0, daily.date)
+          }, { off: daily?.date !== day, note: !done && daily?.date === day }),
+          tile("run-tile", "run", "Harvest", open ? "Harvest run" : `Harvest run: beat ${RUN_OPENS} animals`, () => startRun(), open ? {} : { lock: RUN_OPENS }),
+          tile("jars-tile", "jars", "Cellar", `Jam cellar, ${jarsFilled(save)} of ${JARS.length} jars`, () => showJars()),
+          tile("looks-tile", "looks", "Looks", "Looks", () => showLooks()),
+        ),
+      ),
+    )
+  }
+
+  /** The name, with a plum for its o. */
+  const logo = () => {
+    const plum = icon(64, (g, s) => drawFruit(g, looks().fruit, "mine", s / 2, s * 0.52, s * 0.98), "logo-plum")
+    return h("span", { class: "logo-word", attrs: { "aria-hidden": "true" } }, h("span", { class: "logo-part", text: "Plumr" }), plum, h("span", { class: "logo-part", text: "w" }))
+  }
+
+  const bar = (title: string, chip: HTMLElement | null) => h("div", { class: "bar" }, h("div", { class: "bar-title", text: title }), chip, toHome())
+  const countChip = (name: IconName, text: string, label: string) => h("div", { class: "badge", label }, ic(name, 20), h("span", { text }))
+
+  const face = (id: AnimalId, size: number, known: boolean, mood: Mood = id === "nodkin" ? "sleepy" : "calm") =>
+    icon(size, (g, s) => {
+      g.save()
+      roundRect(g, 0, 0, s, s, s * 0.24)
+      g.clip()
+      if (known) drawAnimal(g, id, s / 2, s * 0.62, s * 0.27, { ...STILL, mood, lookY: 0.1 })
+      else drawUnmet(g, id, s / 2, s * 0.62, s * 0.27, dark() ? "rgba(255, 240, 220, 0.3)" : "rgba(67, 38, 79, 0.28)")
+      g.restore()
+    }, "face")
+
+  const threeBlossoms = (b: number, size = 18) => h("span", { class: "blossoms", label: `${[WON, WON_SECOND, WON_ALONE].filter((x) => b & x).length} of 3 blossoms` }, ...[WON, WON_SECOND, WON_ALONE].map((x) => ic(b & x ? "blossom" : "blossom-off", size, ink())))
+
+  function showPath(): void {
+    menuScreen()
+    const { save } = seam
+    const grid = h("div", { class: "grid animals" })
+    for (const [i, a] of ANIMALS.entries()) {
+      const known = met(save, i)
+      const { b } = save.animals[a.id]
+      grid.append(
+        h(
+          "button",
+          { class: `card${known ? "" : " locked"}${b & WON ? " beaten" : ""}`, disabled: !known, label: known ? `${a.name} the ${a.kind}` : "Not met yet", on: () => openAnimal(a) },
+          face(a.id, 84, known),
+          h("span", { class: "card-name", text: known ? a.name : "?" }),
+          known ? threeBlossoms(b) : ic("lock", 18, ink(), "icon card-lock"),
+        ),
+      )
+    }
+    setScreen("path", bar("Animals", h("div", { class: "chips" }, countChip("blossom", `${blossoms(save)}/${ALL_BLOSSOMS}`, "Blossoms"), ribbons(save) > 0 ? countChip("ribbon", `${ribbons(save)}/${ALL_RIBBONS}`, "Ribbons") : null)), h("div", { class: "fill" }, grid))
+    grid.querySelector<HTMLButtonElement>(`button:nth-child(${ANIMALS.findIndex((a) => a.id === nextAnimal(save)) + 1})`)?.focus({ preventScroll: true })
+  }
+
+  function openAnimal(a: Animal): void {
+    const { save } = seam
+    sound.click()
+    if (!twistOpen(save, twistChosen)) twistChosen = "classic"
+    const { b, w } = save.animals[a.id]
+    const mark = 1 << ANIMALS.indexOf(a)
+    const goal = (bit: number, text: string) => h("div", { class: `goal${b & bit ? " got" : ""}` }, ic(b & bit ? "blossom" : "blossom-off", 26, ink()), h("span", { text }))
+    const about = h("div", { class: "twist-about", text: twistOf(twistChosen)?.about ?? "" })
+    const redraw = (focus: string) => {
+      openAnimal(a)
+      sheetEl.querySelector<HTMLButtonElement>(focus)?.focus({ preventScroll: true })
+    }
+    const starts: readonly (readonly [StartChoice, IconName, string])[] = [
+      ["you", "you", "You start"],
+      ["turns", "turns", "Take turns"],
+      ["them", "them", `${a.name} starts`],
+    ]
+    openSheet(
+      h(
+        "div",
+        { class: "sheet-card animal" },
+        closeX(() => closeSheet()),
+        h(
+          "div",
+          { class: "animal-main" },
+          h("div", { class: "animal-head" }, face(a.id, 96, true, "happy"), h("div", { class: "animal-words" }, h("div", { class: "animal-name", text: a.name }), h("div", { class: "animal-about", text: a.about }), w > 0 ? h("div", { class: "animal-won", text: w === 1 ? "Won once" : `Won ${format(w)} times` }) : null)),
+          h("div", { class: "goals" }, goal(WON, "Win"), goal(WON_SECOND, "Win second"), goal(WON_ALONE, "Win alone")),
+        ),
+        h(
+          "div",
+          { class: "animal-side" },
+          h(
+            "div",
+            { class: "twists" },
+            ...TWISTS.map((t) => {
+              const open = twistOpen(save, t.id)
+              return h(
+                "button",
+                {
+                  class: `twist ${t.id}${t.id === twistChosen ? " on" : ""}`,
+                  label: open ? t.name : `${t.name}: beat ${t.opens} animals`,
+                  disabled: !open,
+                  attrs: { "aria-pressed": String(t.id === twistChosen) },
+                  on: () => {
+                    twistChosen = t.id
+                    redraw(`.twist.${t.id}`)
+                  },
+                },
+                ic(t.id, 32),
+                open ? (save.twists[t.id] & mark ? h("span", { class: "twist-won", attrs: { "aria-hidden": "true" } }, ic("tick", 12, "#fff")) : null) : h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 11, "#fff"), h("span", { text: String(t.opens) })),
+              )
+            }),
+          ),
+          about,
+          h(
+            "div",
+            { class: "options" },
+            h(
+              "div",
+              { class: "seg", attrs: { role: "group", "aria-label": "Who starts" } },
+              ...starts.map(([id, name, label]) =>
+                h("button", { class: `seg-btn ${id}${save.start === id ? " on" : ""}`, label, attrs: { "aria-pressed": String(save.start === id) }, on: () => {
+                  save.start = id
+                  void seam.store()
+                  redraw(`.seg-btn.${id}`)
+                } }, ic(name, 24), h("span", { class: "seg-text", text: id === "you" ? "You" : id === "turns" ? "Turns" : "Them" })),
+              ),
+            ),
+            h("button", { class: `bird${save.ladybirds ? " on" : ""}`, label: "Ladybirds show where a row is ready", attrs: { "aria-pressed": String(save.ladybirds) }, on: () => {
+              flipLadybirds()
+              redraw(".bird")
+            } }, ic("ladybird", 26), h("span", { class: "switch", attrs: { "aria-hidden": "true" } })),
+          ),
+          h("button", { class: "primary go", on: () => startGame(a.id, twistChosen) }, ic("play", 22, "#43264f"), h("span", { text: "Play" })),
+        ),
+      ),
+    )
+  }
+
+  const BASKET_NAMES = ["First pick", "Ripe", "Deeper", "Tangled", "Top branch", "Endless"]
+
+  function showPuzzles(tab = basketTab): void {
+    menuScreen()
+    const { save } = seam
+    basketTab = tab
+    const next = nextPuzzle(save)
+    const tabs = h(
+      "div",
+      { class: "tabs", attrs: { role: "tablist" } },
+      ...BASKET_NAMES.map((name, i) => {
+        const open = i < 5 ? basketOpen(save, i) : basketOpen(save, 4)
+        return h("button", { class: `tab${i === tab ? " on" : ""}`, disabled: !open, label: open ? name : `${name}: solve half the one before`, attrs: { role: "tab", "aria-selected": String(i === tab) }, on: () => {
+          sound.click()
+          showPuzzles(i)
+          screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
+        } }, open ? h("span", { text: i < 5 ? String(i + 1) : "∞" }) : ic("lock", 16, ink()))
+      }),
+    )
+    let body: HTMLElement
+    let count = ""
+    if (tab < 5) {
+      const from = tab * BASKET
+      const list = PACK.slice(from, from + BASKET)
+      count = `${[...save.solved.slice(from, from + BASKET)].filter((c) => c === "1").length}/${BASKET}`
+      body = h("div", { class: "grid numbers" }, ...list.map((p, i) => {
+        const index = from + i
+        const got = save.solved[index] === "1"
+        return h("button", { class: `number${got ? " got" : ""}${index === next ? " next" : ""}`, label: `Puzzle ${index + 1}: ${askText(p)}${got ? ", solved" : ""}`, on: () => openPuzzle(index) }, h("span", { class: "number-n", text: String(index + 1) }), got ? ic("blossom", 16) : h("span", { class: "number-ask", text: p.kind === "save" ? "!" : `in ${p.n}` }))
+      }))
+    } else {
+      findExtra()
+      const index = PACK.length + save.more
+      count = format(save.more)
+      const ready = extra?.index === index
+      body = h("div", { class: "endless" }, icon(120, (g, s) => paintIcon(g, "puzzle", s), "endless-art"), h("div", { class: "endless-title", text: `Puzzle ${format(index + 1)}` }), h("div", { class: "endless-ask", text: ready && extra ? askText(extra.puzzle) : "Shaking the tree…" }), h("button", { class: "primary", disabled: !ready, on: () => openPuzzle(index) }, ic("play", 22, "#43264f"), h("span", { text: "Play" })))
+    }
+    setScreen("puzzles", h("div", { class: "bar" }, tabs, toHome()), h("div", { class: "head" }, h("div", { class: "head-name", text: BASKET_NAMES[tab] ?? "" }), countChip("tick", count, "Solved")), h("div", { class: "fill" }, body))
+    screenEl.querySelector<HTMLButtonElement>(".number.next, .endless .primary")?.focus({ preventScroll: true })
+  }
+
+  function showJars(): void {
+    menuScreen()
+    const { save } = seam
+    const jar = jarShown >= 0 ? JARS[jarShown] : null
+    const n = jarShown >= 0 ? (save.jars[jarShown] ?? 0) : 0
+    const grid = h("div", { class: "grid cellar" }, ...JARS.map((j, i) => {
+      const full = (save.jars[i] ?? 0) > 0
+      return h("button", { class: `jar${full ? " full" : ""}${i === jarShown ? " on" : ""}`, label: full ? `${j.name}: ${j.how}` : `Empty jar: ${j.how}`, on: () => {
+        jarShown = i
+        sound.jar(i)
+        showJars()
+        screenEl.querySelector<HTMLButtonElement>(".jar.on")?.focus({ preventScroll: true })
+      } }, icon(64, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.92, j.jam, full, (save.jars[i] ?? 0) >= GOLD_LID), "jar-art"))
+    }))
+    setScreen(
+      "jars",
+      bar("Jam cellar", countChip("jars", `${jarsFilled(save)}/${JARS.length}`, "Jars filled")),
+      h("div", { class: "fill" }, grid),
+      h("div", { class: "caption", attrs: { "aria-live": "polite" } }, h("div", { class: "caption-name", text: jar ? (n > 0 ? jar.name : "An empty jar") : "Every way of winning fills a jar" }), h("div", { class: "caption-how", text: jar ? `${jar.how}${n > 1 ? ` · ${format(n)} times` : ""}` : "Tap one to see how." })),
+    )
+  }
+
+  // ─── Looks ─────────────────────────────────────────────────────────────────
+
+  const paintItem = (g: CanvasRenderingContext2D, item: Item, w: number, hh: number) => {
+    if (item.shelf === "fruit") {
+      const set = fruitSet(item.id)
+      const s = Math.min(w * 0.56, hh * 0.9)
+      drawFruit(g, set, "mine", w * 0.3, hh * 0.53, s)
+      drawFruit(g, set, "theirs", w * 0.71, hh * 0.53, s)
+      return
+    }
+    if (item.shelf === "trellis") {
+      const cell = Math.min(w / 3.5, hh / 2.6)
+      const x = w / 2 - cell * 1.5
+      const y = hh / 2 - cell * 0.95
+      const set = fruitSet(seam.wearing("fruit"))
+      const look = trellisLook(item.id)
+      drawBack(g, look, x, y, 3, 2, cell)
+      for (const [c, r, k] of [[0, 1, "mine"], [1, 1, "theirs"], [1, 0, "mine"]] as const) drawFruit(g, set, k, x + (c + 0.5) * cell, y + (r + 0.5) * cell, cell * 0.88)
+      drawFront(g, look, x, y, 3, 2, cell)
+      return
+    }
+    g.save()
+    roundRect(g, w * 0.03, hh * 0.05, w * 0.94, hh * 0.9, hh * 0.14)
+    g.clip()
+    g.scale(0.42, 0.42)
+    paintOrchard(g, orchardLook(item.id), dark(), w / 0.42, hh / 0.42, (hh / 0.42) * 0.62, (w / 0.42) * 0.76)
+    g.restore()
+  }
+
+  const EARN: Readonly<Record<EarnKind, readonly [IconName, string]>> = {
+    blossoms: ["blossom", "blossoms"],
+    jars: ["jars", "jars of jam"],
+    puzzles: ["puzzle", "puzzles solved"],
+    run: ["run", "in one harvest run"],
+    days: ["today", "of today's puzzles"],
+    ribbons: ["ribbon", "ribbons"],
+  }
+
+  const picture = (item: Item, cls = "look-art") => {
+    const c = document.createElement("canvas")
+    c.className = cls
+    c.width = 264
+    c.height = 168
+    c.setAttribute("aria-hidden", "true")
+    const g = c.getContext("2d")
+    if (g) {
+      g.scale(2, 2)
+      paintItem(g, item, 132, 84)
+    }
+    return c
+  }
+
+  function lookCard(entry: ShopItem, on: boolean): HTMLElement {
+    const { item } = entry
+    const { earn } = item
+    const label = [item.name, entry.have || !earn ? null : `${format(earn.need)} ${EARN[earn.kind][1]}`, entry.price === null ? null : `${format(entry.price)} points`].filter((x) => x !== null).join(", ")
+    const parts = [
+      picture(item),
+      h("span", { class: "look-name", text: item.name }),
+      entry.have || !earn ? null : h("span", { class: "earn" }, h("span", { class: "earn-bar", attrs: { style: `--fill:${Math.round(nearness(seam.save, earn) * 100)}%` } }), ic(EARN[earn.kind][0], 16), h("span", { text: format(earn.need) })),
+      entry.have || entry.price === null ? null : h("span", { class: "price" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(entry.price) })),
+      on ? h("span", { class: "look-on", attrs: { "aria-hidden": "true" } }, ic("tick", 14, "#fff")) : null,
+    ]
+    const cls = `look${on ? " on" : ""}${entry.have ? "" : " shop"}`
+    if (entry.action === null) return h("div", { class: cls, label, attrs: { role: "img" } }, ...parts)
+    return h("button", { class: `${cls} ${item.id}`, label, on: () => (entry.action === "wear" ? wear(item) : void buy(item)), attrs: { "aria-pressed": String(on) } }, ...parts)
+  }
+
+  const wear = (item: Item) => {
+    if (!seam.wear(item.shelf, item.id)) return
+    sound.click()
+    dress()
+    showLooks()
+    screenEl.querySelector<HTMLButtonElement>(`.look.${item.id}`)?.focus({ preventScroll: true })
+  }
+  const dress = () => {
+    sound.setTune(seam.wearing("orchard"))
+    view.repaint()
+  }
+  const buy = async (item: Item) => {
+    const answer = await seam.buy(item.shelf, item.id)
+    if (answer === "bought") sound.gift()
+    else if (answer !== null && answer !== "declined") console.warn(`[plumrow] the host did not sell ${item.id} (${answer})`)
+    dress()
+    if (screen === "looks") showLooks()
+    await seam.settled()
+    if (screen === "looks") showLooks()
+  }
+
+  function showLooks(): void {
+    menuScreen()
+    const wearing = seam.wearing(shelf)
+    const balance = arcade.wallet.balance
+    const tabs = h("div", { class: "tabs", attrs: { role: "tablist" } }, ...SHELVES.map((id) => h("button", { class: `tab word${id === shelf ? " on" : ""}`, attrs: { role: "tab", "aria-selected": String(id === shelf) }, on: () => {
+      shelf = id
+      sound.click()
+      showLooks()
+      screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
+    } }, h("span", { text: id === "fruit" ? "Fruit" : id === "trellis" ? "Trellis" : "Orchard" }))))
+    setScreen(
+      "looks",
+      h("div", { class: "bar" }, tabs, toHome()),
+      balance === null ? null : h("div", { class: "head" }, h("div", { class: "badge", label: "Points" }, h("span", { class: "coin", attrs: { "aria-hidden": "true" } }), h("span", { text: format(balance) }))),
+      h("div", { class: "fill" }, h("div", { class: "grid looks-grid" }, ...seam.shop(shelf).map((e) => lookCard(e, e.item.id === wearing)))),
+    )
+    screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })
+  }
+
+  // ─── The card after a game or a puzzle ─────────────────────────────────────
+
+  const newsRows = (e: Ending): HTMLElement[] => {
+    const { news, answer } = e
+    const rows: HTMLElement[] = []
+    const row = (art: HTMLElement, text: string) => rows.push(h("div", { class: "news" }, art, h("span", { text })))
+    if (answer?.gift) row(ic("basket-open", 30), `${answer.gift.name}: yours now`)
+    else if (answer?.lantern) row(ic("lantern", 30), "A lantern for your orchard")
+    for (const [bit, text] of [[WON, "A blossom for winning"], [WON_SECOND, "A blossom for winning second"], [WON_ALONE, "A blossom for winning alone"]] as const) if (news.blossoms & bit) row(ic("blossom", 28), text)
+    if (news.ribbon && match) row(ic("ribbon", 28), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
+    for (const i of news.jars) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b")), JARS[i]?.name ?? "")
+    for (const i of news.gold) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b", true, true)), `${JARS[i]?.name ?? ""}: a gold lid`)
+    for (const item of news.looks) row(ic("looks", 28), `${item.name}: yours now`)
+    if (news.twist) row(ic(news.twist, 30), `New: ${twistOf(news.twist)?.name ?? ""}`)
+    if (news.runOpened) row(ic("run", 30), "New: Harvest run")
+    return rows
+  }
+
+  function showCard(): void {
+    const e = ending
+    if (!e) return
+    toCard = -1
+    hudEl.hidden = true
+    signEl.hidden = true
+    view.interactive = false
+    const m = match
+    const offer = seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the picnic basket" })) : null
+    let rows = newsRows(e)
+    // The best few; the rest are waiting where they live.
+    const more = rows.length - 4
+    if (more > 1) rows = [...rows.slice(0, 4), h("div", { class: "news more" }, h("span", { text: `and ${more} more` }))]
+    const button = (cls: string, name: IconName, label: string, on: () => void, text = true) => h("button", { class: `${cls}${text ? "" : " round"}`, label, on }, ic(name, 22, cls === "primary" ? "#43264f" : ink()), text ? h("span", { text: label }) : null)
+    const actions: HTMLElement[] = []
+    let title = e.title
+    let sub = ""
+    let second: HTMLElement | null = null
+    if (e.kind === "puzzle" && puzzle) {
+      const { day, index } = puzzle
+      if (day) {
+        sub = seam.save.daily.streak > 1 ? `${format(seam.save.daily.streak)} days in a row` : "Another one tomorrow"
+        actions.push(button("secondary", "puzzle", "Puzzles", () => leave(() => showPuzzles()), false), button("primary", "home", "Home", () => leave(() => showHome())))
+      } else {
+        const next = nextPuzzle(seam.save) > index ? nextPuzzle(seam.save) : index + 1 < PACK.length && basketOpen(seam.save, Math.floor((index + 1) / BASKET)) ? index + 1 : nextPuzzle(seam.save)
+        if (next >= PACK.length) findExtra()
+        actions.push(button("secondary", "puzzle", "Puzzles", () => leave(() => showPuzzles(Math.min(5, Math.floor(index / BASKET)))), false), button("primary", "next", "Next", () => (next < PACK.length || extra?.index === next ? openPuzzle(next) : leave(() => showPuzzles(5)))))
+      }
+    } else if (e.kind === "game" && m) {
+      const { who, twist, mode } = m.start
+      if (e.result === "lost" && seam.canRevive(m.revived)) second = h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 34), h("span", { text: "Shake a few back out" }))
+      if (mode === "run") {
+        const { at, best } = seam.save.run
+        if (e.result === "lost") {
+          title = at === 0 ? e.title : `${format(at)} in a run`
+          sub = `Best ${format(best)}`
+          actions.push(button("secondary", "home", "Home", () => leave(() => showHome()), false), button("primary", "again", "New run", () => {
+            seam.endRun()
+            startRun()
+          }))
+        } else {
+          sub = e.news.best ? `${format(at)} in a run: your best!` : `${format(at)} in a run`
+          actions.push(button("secondary", "home", "Home", () => leave(() => showHome()), false), button("primary", "next", "Next", () => startRun()))
+        }
+      } else {
+        const met = e.news.met
+        const home = button("secondary", "path", "Animals", () => leave(() => showPath()), false)
+        if (e.result === "won" && met) {
+          sub = `${animalOf(met)?.name ?? ""} would like to play`
+          actions.push(home, button("secondary", "again", "Again", () => startGame(who, twist, true), false), h("button", { class: "primary meet", on: () => startGame(met, "classic") }, face(met, 40, true, "happy"), h("span", { text: `Play ${animalOf(met)?.name ?? ""}` })))
+        } else actions.push(home, button("primary", "again", "Again", () => startGame(who, twist, true)))
+      }
+    }
+    setScreen(
+      "result",
+      h(
+        "div",
+        { class: `result-card ${e.kind === "game" ? e.result : "solved"}` },
+        h("div", { class: "result-title", text: title }),
+        sub ? h("div", { class: "result-sub", text: sub }) : null,
+        rows.length > 0 ? h("div", { class: "news-list" }, ...rows) : null,
+        e.answer && !e.answer.gift && !e.answer.lantern ? h("div", { class: "result-sub", text: "The basket stays shut this time." }) : null,
+        second ?? offer,
+        h("div", { class: "actions" }, ...actions),
+      ),
+    )
+    // The face goes on being pleased behind the card, but quietly.
+    if (e.news !== NO_NEWS && rows.length > 0 && !e.answer) sound.jar(rows.length)
+  }
+
+  // ─── Offers: a problem at a pause, never in a game ─────────────────────────
+
+  async function takeBasket(): Promise<void> {
+    const answer = await seam.ask("chest")
+    if (!answer || arcade.over || !ending) return
+    if (answer.outcome === "declined" || answer.outcome === "unavailable") {
+      showCard()
+      return
+    }
+    ending = { ...ending, answer }
+    if (answer.gift) dress()
+    showMoment(answer, () => showCard())
+  }
+
+  async function takeSecondChance(): Promise<void> {
+    const answer = await seam.ask("revive")
+    const m = match
+    if (arcade.over || !m) return
+    if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
+      showCard()
+      return
+    }
+    // One chance a game, whatever the answer: the next card does not ask again.
+    if (answer.outcome !== "correct") m.revived = true
+    showMoment(answer, () => {
+      if (answer.outcome !== "correct") {
+        showCard()
+        return
+      }
+      seam.takeBackLoss(m.start.who)
+      m.secondChance()
+      toPlay()
+      match = m
+      view.interactive = true
+      view.takenBack(m.pos)
+      buildHud()
+      turn()
+      seam.beginRound()
+      seam.keepResume(m.resume())
+      say(m.start.who, "second")
+      view.feel("oh", 1.6)
+    })
+  }
+
+  /** What a problem's answer meant, in the orchard's own way: a moment, then on. A tap skips it. */
+  let moment: { left: number; go: () => void } | null = null
+  function showMoment(answer: OfferAnswer, then: () => void): void {
+    const good = answer.outcome === "correct"
+    const { kind, gift } = answer
+    if (good) sound.gift()
+    else sound.soft()
+    const word = kind === "revive" ? (good ? "Shake, shake, shake!" : "The branch holds tight.") : good ? (gift ? gift.name : "A lantern!") : "The basket stays shut."
+    const go = () => {
+      if (!moment) return
+      moment = null
+      if (!arcade.over) then()
+    }
+    const art = good && gift ? picture(gift, "moment-look") : icon(120, (g, s) => paintIcon(g, kind === "revive" ? "shake" : good ? "lantern" : "basket-shut", s), "moment-art")
+    setScreen("moment", h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go }, art, h("span", { class: "moment-word", text: word }), good && gift ? h("span", { class: "moment-sub", text: "Yours to keep" }) : null, answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 18, ink()), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null))
+    screenEl.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true })
+    moment = { left: MOMENT + (gift ? 0.6 : 0), go }
+  }
+
+  function showEnd(): void {
+    closeSheet()
+    hudEl.hidden = true
+    signEl.hidden = true
+    hush()
+    const v = seam.visit
+    const row = (name: IconName, label: string, value: string) => h("div", { class: "end-row" }, ic(name, 24), h("span", { class: "end-label", text: label }), h("strong", { text: value }))
+    const all: (HTMLElement | null)[] = [
+      v.won > 0 ? row("you", "Rows won", format(v.won)) : null,
+      v.blossoms > 0 ? row("blossom", "Blossoms", `+${v.blossoms}`) : null,
+      v.jars > 0 ? row("jars", "Jars filled", `+${v.jars}`) : null,
+      v.puzzles > 0 ? row("puzzle", "Puzzles", `+${v.puzzles}`) : null,
+      v.run > 0 ? row("run", "Harvest run", format(v.run)) : null,
+    ]
+    const rows = all.filter((r) => r !== null)
+    const next = animalOf(nextAnimal(seam.save))?.name ?? ""
+    setScreen("end", h("div", { class: "result-card end-card" }, h("div", { class: "result-title", text: "Time’s up!" }), rows.length > 0 ? h("div", { class: "end-rows" }, ...rows) : null, h("div", { class: "result-sub", text: seam.save.resume ? "Your game is saved for next time." : `${next} will be waiting.` })))
+  }
+
+  let toastLeft = 0
+  const toast = (text: string, seconds: number) => {
+    toastEl.textContent = text
+    toastEl.classList.add("on")
+    toastLeft = seconds
+  }
+
+  // ─── Input ─────────────────────────────────────────────────────────────────
+
+  /** Touching anything while the row flowers brings the card. */
+  const hurry = (): boolean => {
+    if (toCard < 0 || screen !== "play") return false
+    if (toCard < 1.45) {
+      showCard()
+      return true
+    }
+    return true
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    if (arcade.over || arcade.paused || (event.pointerType === "mouse" && event.button !== 0)) return
+    if (screen === "home") playNext()
+    else hurry()
+  })
+
+  window.addEventListener("keydown", (event) => {
+    if (arcade.over || arcade.paused) return
+    const onButton = event.target instanceof HTMLButtonElement
+    const press = event.key === " " || event.key === "Enter"
+    if (sheetOpen) {
+      if (event.key === "Escape") closeSheet()
+      return
+    }
+    if (screen === "play") {
+      if (onButton && press && !hudEl.hidden && hudEl.contains(event.target as Node)) return
+      if (press && hurry()) {
+        event.preventDefault()
+        return
+      }
+      const k = event.key.toLowerCase()
+      if (view.key(event)) event.preventDefault()
+      else if (k === "escape") openMenu()
+      else if (k === "h") useHint()
+      else if (k === "z" || k === "u" || k === "backspace") {
+        if (puzzle) puzzleAgain()
+        else if (match?.start.mode === "game") useUndo()
+      } else if (k === "d") useDew()
+      return
+    }
+    if (event.key === "Escape") {
+      if (covered()) showHome()
+      return
+    }
+    if (event.key.startsWith("Arrow") && covered()) {
+      stepFocus(event.key)
+      event.preventDefault()
+      return
+    }
+    if (press && !onButton) {
+      const primary = screenEl.querySelector<HTMLButtonElement>("button.primary")
+      if (!primary) return
+      event.preventDefault()
+      primary.click()
+    }
+  })
+
+  /** Arrows walk a grid to the nearest button that way. */
+  const stepFocus = (key: string) => {
+    const from = document.activeElement?.getBoundingClientRect()
+    if (!from) return
+    const [dx, dy] = key === "ArrowLeft" ? [-1, 0] : key === "ArrowRight" ? [1, 0] : key === "ArrowUp" ? [0, -1] : [0, 1]
+    let best: HTMLButtonElement | null = null
+    let near = Infinity
+    for (const b of screenEl.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")) {
+      if (b === document.activeElement) continue
+      const r = b.getBoundingClientRect()
+      const ax = r.left + r.width / 2 - from.left - from.width / 2
+      const ay = r.top + r.height / 2 - from.top - from.height / 2
+      const along = ax * dx + ay * dy
+      if (along < 4) continue
+      const d = along + Math.abs(ax * dy + ay * dx) * 2.5
+      if (d < near) {
+        near = d
+        best = b
+      }
+    }
+    best?.focus({ preventScroll: true })
+  }
+
+  // ─── For the checks' scripts (tools/layout.ts, tools/shots.ts) ─────────────
+
+  type Test = {
+    pilot?: "careful" | "careless" | null
+    relayout?: () => void
+    point?: (col: number, pop?: boolean) => { x: number; y: number }
+    state?: () => { screen: string; mine: boolean; result: number | null; moves: number; toCard: number; who: string | null }
+    begin?: (who: AnimalId, twist: TwistId, moves?: number[], side?: Side, seed?: number) => void
+    puzzle?: (index: number) => void
+  }
+  const holder = globalThis as { plumrowTest?: Test }
+  const test: Test = holder.plumrowTest ?? {}
+  holder.plumrowTest = test
+  test.relayout = () => resize()
+  test.point = (col, pop = false) => view.point(moveOf(col, pop ? 1 : DROP))
+  test.state = () => ({ screen, mine: match?.mine ?? puzzle?.m.mine ?? false, result: match?.pos.result ?? null, moves: match?.pos.moves.length ?? 0, toCard, who: match?.start.who ?? null })
+  test.begin = (who, twist, moves, side = 0, seed = 5) => begin(new Match({ mode: "game", who, twist, seed, side, moves: moves ?? [] }), "hello")
+  test.puzzle = (index) => openPuzzle(index)
+  let pilotClock = 0
+
+  // ─── The loop ──────────────────────────────────────────────────────────────
+
+  let hudClock = 0
+  let storm = 0
+  const stormRng = new Rng(3)
+  let stormMind: Thinker | null = null
+
+  arcade.loop((dt) => {
+    const now = performance.now()
+    if (toastLeft > 0) {
+      toastLeft -= dt
+      if (toastLeft <= 0) toastEl.classList.remove("on")
+    }
+    if (bubbleLeft > 0) {
+      bubbleLeft -= dt
+      if (bubbleLeft <= 0) bubbleEl.classList.remove("on")
+    }
+    quiet += dt
+    sound.tick()
+    if (making) {
+      const until = now + 4
+      do {
+        const p = making.maker.step()
+        if (p) {
+          const { got } = making
+          making = null
+          got(p)
+          break
+        }
+      } while (performance.now() < until)
+    } else if (!stress && screen === "home") findDaily()
+    if (moment) {
+      moment.left -= dt
+      if (moment.left <= 0) moment.go()
+    }
+
+    if (stress) tickStorm(dt)
+    else if (screen === "play" && !sheetOpen) tickPlay(dt)
+    else if (screen === "home") tickDemo(dt)
+
+    if (covered()) {
+      lastFrame = 0
+      return
+    }
+    view.update(dt)
+    view.draw()
+    govern(now)
+  })
+
+  const tickPlay = (dt: number) => {
+    if (toCard >= 0) {
+      toCard -= dt
+      if (toCard < 0) {
+        showCard()
+        return
+      }
+    }
+    const m = match
+    if (test.pilot && toCard < 0 && (m?.mine || puzzle?.m.mine)) {
+      pilotClock += dt
+      if (pilotClock > 0.12) {
+        pilotClock = 0
+        if (m) onDrop(new Thinker(m.pos, CHILDREN[test.pilot], m.start.seed).finish())
+        else if (puzzle) onDrop(moveOf(puzzle.m.hint(), DROP))
+      }
+    }
+    if (m) {
+      const threats = m.theirs ? m.threats() : null
+      // A few milliseconds a frame, never more.
+      const move = m.tick(dt, 6)
+      if (m.theirs) view.watch(m.looking)
+      if (move !== null && threats) {
+        view.watch(move & 15)
+        view.played(m.pos, move, "theirs")
+        react(m.remark((1 - m.side) as Side, move, threats))
+        after(m)
+      }
+      if (m.mine && m.waited > 14 && quiet > 14) {
+        say(m.start.who, "wait")
+        m.waited = 0
+      }
+    }
+    if (puzzle) {
+      const p = puzzle
+      const step = p.m.tick(dt)
+      if (step === "returned") {
+        view.takenBack(p.m.pos)
+        view.holder = "mine"
+        refreshSign()
+        refreshHud()
+      } else if (step) {
+        view.played(p.m.pos, step.reply, "theirs")
+        view.holder = "mine"
+        refreshHud()
+      }
+    }
+    hudClock += dt
+    if (hudClock > 0.5) {
+      hudClock = 0
+      if (clockEl) refreshHud()
+    }
+  }
+
+  /** The heaviest representative load: fruit pouring in, rows flowering, and the owl thinking all the while. */
+  const tickStorm = (dt: number) => {
+    if (!demo) return
+    if (!stormMind?.done) stormMind?.step(1500)
+    if (!stormMind || stormMind.done) stormMind = new Thinker(new Position(rulesFor("wide", stormRng.int(99))), ANIMALS[8] as Animal, stormRng.int(9999))
+    storm -= dt
+    if (storm > 0) return
+    if (demo.pos.result !== -1) {
+      demo.rest += 1
+      if (demo.rest < 10) {
+        storm = 0.1
+        return
+      }
+      demo.pos = new Position(CLASSIC)
+      demo.rest = 0
+      view.show(demo.pos, 0, (ANIMALS[stormRng.int(9)] as Animal).id, { purpose: "play" })
+    }
+    storm = 0.09
+    const move = stormRng.pick(demo.pos.legal())
+    const by = demo.pos.turn === 0 ? "mine" : "theirs"
+    demo.pos.play(move)
+    view.played(demo.pos, move, by)
+    if (demo.pos.result !== -1) view.finished(demo.pos)
+  }
+
+  // ─── Host events ───────────────────────────────────────────────────────────
+
+  const applySettings = () => {
+    const el = document.documentElement
+    el.toggleAttribute("data-calm", arcade.settings.reducedMotion)
+    el.setAttribute("data-scheme", arcade.settings.scheme)
+    view.calm = arcade.settings.reducedMotion
+    view.fx.calm = arcade.settings.reducedMotion
+  }
+
+  /** Draw the screen that is up again, as it is: new colors, a new price. */
+  const redraw = () => {
+    if (screen === "home") showHome()
+    else if (screen === "path") showPath()
+    else if (screen === "puzzles") showPuzzles()
+    else if (screen === "jars") showJars()
+    else if (screen === "looks") showLooks()
+    else if (screen === "result") showCard()
+    else if (screen === "play") {
+      buildHud()
+      if (puzzle) refreshSign()
+    }
+  }
+
+  let scheme = arcade.settings.scheme
+  arcade.on("settings", () => {
+    applySettings()
+    view.repaint()
+    resize()
+    if (scheme === arcade.settings.scheme) return
+    scheme = arcade.settings.scheme
+    if (sheetOpen) closeSheet()
+    redraw()
+  })
+  arcade.on("wallet", () => {
+    if (screen === "looks") showLooks()
+  })
+  arcade.on("owned", () => {
+    if (screen === "looks") showLooks()
+  })
+  arcade.on("problems", () => {
+    // An offer shows only while it can be taken.
+    if (screen === "result") showCard()
+  })
+  arcade.on("warning", (seconds) => {
+    if (seconds === 60 && screen === "play") toast("Almost time!", 2.6)
+  })
+  arcade.on("clock", () => {
+    if (arcade.clock.grace && screen === "play") toast("Last few drops!", 3.5)
+  })
+  arcade.on("pause", () => {
+    view.release()
+    document.documentElement.setAttribute("data-paused", "")
+  })
+  arcade.on("resume", () => {
+    document.documentElement.removeAttribute("data-paused")
+  })
+  arcade.on("time-up", () => {
+    // A game in progress is kept and comes back next visit; its round ends here.
+    if (match && !match.over) seam.keepResume(match.resume())
+    seam.endRound(0)
+    seam.timeUp()
+    moment = null
+    toastEl.classList.remove("on")
+    view.release()
+    view.interactive = false
+    view.holder = null
+    showEnd()
+    view.draw()
+  })
+
+  // ─── Start ─────────────────────────────────────────────────────────────────
+
+  new ResizeObserver(resize).observe(canvas)
+  applySettings()
+  resize()
+  if (stress) {
+    demo = { pos: new Position(CLASSIC), clock: 0, seed: 1, thinker: null, rest: 0 }
+    view.show(demo.pos, 0, "hazelnip", { purpose: "play" })
+    arrange()
+    screen = "play"
+    screenEl.hidden = true
+    seam.beginRound()
+    return
+  }
+  showHome()
+  void (async () => {
+    if ((await seam.load()) && screen === "home") {
+      dress()
+      showHome()
+    }
+  })().catch((error: unknown) => console.error("[plumrow] could not load the save", error))
+}

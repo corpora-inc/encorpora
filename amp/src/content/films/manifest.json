@@ -805,6 +805,27 @@
     ],
     "skill": "measurement-conversions"
   },
+  "aq-recapture": {
+    "id": "aq-recapture--micro",
+    "version": "37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235",
+    "title": "How many fish live in a pond?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-recapture--micro/37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-recapture--micro/37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235/audio.m4a",
+    "duration": 176.28,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-recapture--micro/37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-recapture--micro/37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235/audio.m4a",
+        "version": "37fbcad1769e74f8583632d7fd4cca21ab066017ac94703a70ac191a75901235",
+        "duration": 176.28
+      }
+    ]
+  },
   "arc-length-coefficient": {
     "id": "arc-sector-derivation--sa",
     "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
@@ -6190,6 +6211,27 @@
       }
     ]
   },
+  "dilation-scale-factor": {
+    "id": "dilation-scale-factor--micro",
+    "version": "808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346",
+    "title": "Find the scale factor",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-scale-factor--micro/808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-scale-factor--micro/808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346/audio.m4a",
+    "duration": 167.18,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-scale-factor--micro/808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dilation-scale-factor--micro/808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346/audio.m4a",
+        "version": "808bb67337e43060147d423321185636e309301a4e6cdd9e5954e9986cb96346",
+        "duration": 167.18
+      }
+    ]
+  },
   "distance-graph-meaning": {
     "id": "story-graph-match--sg",
     "version": "a4a6cf8f8c3e252ac5bd1eb87755a604bbc361a9dad4d8bf87c43e283a35155f",
@@ -8091,6 +8133,48 @@
     ],
     "skill": "variable-expressions"
   },
+  "fa-earnings": {
+    "id": "fa-earnings--micro",
+    "version": "d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f",
+    "title": "Four dollars for every hundred sold",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-earnings--micro/d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-earnings--micro/d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f/audio.m4a",
+    "duration": 165.51,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-earnings--micro/d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-earnings--micro/d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f/audio.m4a",
+        "version": "d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f",
+        "duration": 165.51
+      }
+    ]
+  },
+  "fa-own-or-rent": {
+    "id": "fa-own-or-rent--micro",
+    "version": "1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659",
+    "title": "Give the resale money back",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-own-or-rent--micro/1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-own-or-rent--micro/1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659/audio.m4a",
+    "duration": 179.61997732426303,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-own-or-rent--micro/1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-own-or-rent--micro/1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659/audio.m4a",
+        "version": "1f8d68540d5fff39e040b1cde72d96d61925fe6da8bbcbdec3ba7b31675d3659",
+        "duration": 179.61997732426303
+      }
+    ]
+  },
   "fact-equation-truth-select": {
     "id": "multiplication-division-equation-truth--sm",
     "version": "d20ace5b0399b178f85a264e3a1dcbc9cc2fd363bf131dc5a687ec2377c7f050",
@@ -8272,6 +8356,69 @@
       }
     ],
     "skill": "whole-multiplication"
+  },
+  "fd-fib-growth": {
+    "id": "fd-fib-growth--micro",
+    "version": "5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085",
+    "title": "Find term 1",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-fib-growth--micro/5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-fib-growth--micro/5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085/audio.m4a",
+    "duration": 179.42,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-fib-growth--micro/5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-fib-growth--micro/5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085/audio.m4a",
+        "version": "5d49f389c449cbe8f7a314e2f68169ca6a90b3a5cc52013b5ec98aa9f976c085",
+        "duration": 179.42
+      }
+    ]
+  },
+  "fd-induction-step": {
+    "id": "fd-induction-step--micro",
+    "version": "58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9",
+    "title": "Add the next term",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-induction-step--micro/58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-induction-step--micro/58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9/audio.m4a",
+    "duration": 183.69,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-induction-step--micro/58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-induction-step--micro/58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9/audio.m4a",
+        "version": "58d95985932c4c869cfffb1ddffc98c196b5ec7003f0b41a174f3f6d1bb570a9",
+        "duration": 183.69
+      }
+    ]
+  },
+  "fd-truth-table": {
+    "id": "fd-truth-table--micro",
+    "version": "958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34",
+    "title": "Where is P or not Q true?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-truth-table--micro/958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-truth-table--micro/958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34/audio.m4a",
+    "duration": 172.34,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-truth-table--micro/958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-truth-table--micro/958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34/audio.m4a",
+        "version": "958b18d95d582f8bb996bb59e7144cc0917166d213eaea0e83bab28db5027c34",
+        "duration": 172.34
+      }
+    ]
   },
   "fee-budget-inequality": {
     "id": "affine-linear-inequality--sa",
@@ -17205,6 +17352,50 @@
       }
     ],
     "skill": "financial-literacy-middle"
+  },
+  "pcx-identity": {
+    "id": "trig-identity-value--st",
+    "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+    "title": "Trig identities: Pythagorean and angle sums",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+    "duration": 1118.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/trig-identity-value--st/931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3/audio.m4a",
+        "version": "931a57edc467544c876afb5ecad48268eba6a8933add0f30e681d717c42b60d3",
+        "duration": 1118.39
+      }
+    ],
+    "skill": "trigonometric-identities"
+  },
+  "pcx-polynomial-signs": {
+    "id": "zero-multiplicity--sz",
+    "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+    "title": "Zeros and factors of a polynomial",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+    "duration": 624.39,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/zero-multiplicity--sz/b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c/audio.m4a",
+        "version": "b8ce9c96dd099b1d897d91b26eaa91b8281711441885d4b90e2830d9885bff7c",
+        "duration": 624.39
+      }
+    ],
+    "skill": "polynomial-zeros"
   },
   "percent-amounts-blanks": {
     "id": "percent-amounts-blanks",

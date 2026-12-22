@@ -179,6 +179,13 @@ export const packSolved = (save: SaveData): number => [...save.solved].filter((c
 export const puzzlesSolved = (save: SaveData): number => packSolved(save) + save.more
 export const twistWins = (save: SaveData, id: TwistId): number => ANIMALS.filter((_, i) => (save.twists[id] & (1 << i)) !== 0).length
 
+/** A ribbon for each animal beaten in each twist. */
+export const ribbons = (save: SaveData): number => TWISTS.reduce((n, t) => n + (t.id === "classic" ? 0 : twistWins(save, t.id)), 0)
+export const ALL_RIBBONS = ANIMALS.length * (TWISTS.length - 1)
+/** A jar filled this many times gets a gold lid. */
+export const GOLD_LID = 10
+export const goldLids = (save: SaveData): number => save.jars.filter((n) => n >= GOLD_LID).length
+
 /** An animal is met when the one before it is beaten. */
 export const met = (save: SaveData, index: number) => index === 0 || (save.animals[(ANIMALS[index - 1] as { id: AnimalId }).id].b & WON) !== 0
 export const twistOpen = (save: SaveData, id: TwistId) => beaten(save) >= (twistOf(id)?.opens ?? 0)

@@ -22,7 +22,7 @@ import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
 import type { PuzzleKind } from "../core/puzzles.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
-import { beaten, emptySave, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
+import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
@@ -56,6 +56,10 @@ export type News = {
   readonly blossoms: number
   /** Jars filled for the first time, by index. */
   readonly jars: readonly number[]
+  /** Jars that have just had their gold lid. */
+  readonly gold: readonly number[]
+  /** This animal beaten in this twist for the first time. */
+  readonly ribbon: TwistId | null
   readonly looks: readonly Item[]
   readonly met: AnimalId | null
   readonly twist: TwistId | null
@@ -63,7 +67,7 @@ export type News = {
   readonly best: boolean
 }
 
-export const NO_NEWS: News = { blossoms: 0, jars: [], looks: [], met: null, twist: null, runOpened: false, best: false }
+export const NO_NEWS: News = { blossoms: 0, jars: [], gold: [], ribbon: null, looks: [], met: null, twist: null, runOpened: false, best: false }
 
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
@@ -207,7 +211,7 @@ export class Seam {
   }
 
   /** Do something to the save and say what it opened. */
-  private news(change: () => { blossoms?: number; jars?: number[]; best?: boolean }): News {
+  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean }): News {
     const { save } = this
     const owned = this.owned()
     const looks = haveKeys(save, owned)
@@ -218,6 +222,8 @@ export class Seam {
     const news: News = {
       blossoms: did.blossoms ?? 0,
       jars: did.jars ?? [],
+      gold: did.gold ?? [],
+      ribbon: did.ribbon ?? null,
       looks: ITEMS.filter((i) => !looks.has(itemKey(i)) && has(save, i, owned)),
       met: now > wasBeaten ? (ANIMALS.find((a) => (save.animals[a.id].b & WON) === 0)?.id ?? null) : null,
       twist: TWISTS.find((t) => !twists.has(t.id) && twistOpen(save, t.id))?.id ?? null,
@@ -238,6 +244,8 @@ export class Seam {
       visit.games += 1
       save.resume = null
       let fresh = 0
+      let ribbon: TwistId | null = null
+      const gold: number[] = []
       if (facts.won) {
         tally.w += 1
         tally.r = 0
@@ -248,7 +256,9 @@ export class Seam {
           fresh = won & ~tally.b
           tally.b |= won
         }
-        save.twists[facts.twist] |= 1 << ANIMALS.findIndex((a) => a.id === facts.who)
+        const bit = 1 << ANIMALS.findIndex((a) => a.id === facts.who)
+        if (facts.twist !== "classic" && (save.twists[facts.twist] & bit) === 0) ribbon = facts.twist
+        save.twists[facts.twist] |= bit
       } else if (facts.shared) {
         tally.s += 1
         tally.r = 0
@@ -259,6 +269,7 @@ export class Seam {
       for (let b = fresh; b > 0; b &= b - 1) visit.blossoms += 1
       const jars = jarsFrom(facts).filter((i) => {
         save.jars[i] = (save.jars[i] ?? 0) + 1
+        if (save.jars[i] === GOLD_LID) gold.push(i)
         return save.jars[i] === 1
       })
       let best = false
@@ -273,7 +284,7 @@ export class Seam {
           }
         }
       }
-      return { blossoms: fresh, jars, best }
+      return { blossoms: fresh, jars, gold, ribbon, best }
     })
     const result = facts.won ? "won" : facts.shared ? "shared" : "lost"
     if (!this.arcade.over) this.arcade.report("game", { who: facts.who, twist: facts.twist, result, moves: Math.min(200, facts.total) })
