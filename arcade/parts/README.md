@@ -335,7 +335,7 @@ and a section above says in a few lines what it is and how it is used.
 5. **Make the wrong use hard.** Required fields over defaults, names over
    booleans, an error at once over a wrong game later.
 6. **Test what a child would meet**, and what a tired programmer would get
-   wrong. Fast: the whole of the parts runs in about a second.
+   wrong. Fast: the whole of the parts runs in a few seconds.
 7. **Numbers are promises.** A part that deals or shuffles is in children's
    saves: pin its output, and never change what a seed gives.
 8. A change here is a change to every game on it. CI accepts all of them.
