@@ -145,12 +145,12 @@ test("learners at their start get most of the first five right; more than before
    than a new learner's is to their start. The full table is
    `npx tsx scripts/simulate-visit-start.ts`. */
 test("a visit opens nearer the band chosen, and a miss steps down at once", () => {
-  const policy = visitPolicy();
-  assert.notEqual(policy.fingerprint, DEFAULT_PRACTICE_POLICY.fingerprint);
-  assert.equal(policy.visitWarmup, undefined);
   const mean = (values: number[]) =>
     values.reduce((a, b) => a + b, 0) / values.length;
   for (const start of ["3-5", "6-8"] as const) {
+    const policy = visitPolicy(start);
+    assert.notEqual(policy.fingerprint, DEFAULT_PRACTICE_POLICY.fingerprint);
+    assert.equal(policy.visitWarmup, undefined);
     const [low] = { "3-5": [3], "6-8": [6] }[start];
     const runs = (practicePolicy: typeof policy) =>
       Array.from({ length: 12 }, (_, i) =>
@@ -182,7 +182,7 @@ test("a visit opens nearer the band chosen, and a miss steps down at once", () =
 test("a learner with an account is planned as before the visit's own start", () => {
   const { visitWarmup: _, ...parameters } = practiceParameters();
   const without = createPracticePolicy(parameters);
-  assert.equal(visitPolicy(without), without);
+  assert.equal(visitPolicy("3-5", without), without);
   assert.equal(
     defaultSelectionDigest((options) =>
       planMixedPractice({ ...options, policy: DEFAULT_PRACTICE_POLICY }),

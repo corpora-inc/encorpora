@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { z } from "zod";
 import { skills } from "../curriculum/catalog.js";
 import { templates } from "../math/engine.js";
+import { visitStarts, type VisitStart } from "./visit-start.js";
 import {
   selectionObjectives,
   objectiveExposureWeights,
@@ -145,7 +146,17 @@ export const practicePolicySchema = z
      * start is a band the visitor just chose. A learner with an account
      * never reads it. Absent, as in policies saved before it, a visit opens
      * as `warmup` says. */
-    visitWarmup: warmupSchema.optional(),
+    visitWarmup: warmupSchema
+      .extend({
+        /** A chosen start's own `levelOffset`, where the shared one opens
+         * too hard for the band's easy end. */
+        startOffsets: z.partialRecord(
+          z.enum(visitStarts),
+          z.number().finite().min(-6).max(0),
+        ),
+      })
+      .strict()
+      .optional(),
     /** Climbing from a grade start by coverage (learning/coverage.ts).
      * Absent, as in policies saved before it, it is off. */
     coverage: z
@@ -448,29 +459,42 @@ export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   warmup: { answers: 5, levelOffset: -1, uncertaintyWeight: -0.5, missStep: 1 },
   visitWarmup: {
     answers: 5,
-    levelOffset: -1.5,
+    // The band's easy end: one below its middle, whatever the uncertainty.
+    levelOffset: -1,
     uncertaintyWeight: 0,
     missStep: 1,
+    // "K to 2nd grade" opens on kindergarten work alone.
+    startOffsets: { "k-2": -1.5 },
   },
 } satisfies PracticeParameters);
 
-const visitPolicies = new WeakMap<PracticePolicy, PracticePolicy>();
+const visitPolicies = new WeakMap<
+  PracticePolicy,
+  Map<VisitStart, PracticePolicy>
+>();
 /** The policy a visit is planned with: this one, its warm start replaced by
  * `visitWarmup`. Its label and fingerprint are its own, so a visit's draws
  * are told apart from a learner's. */
 export function visitPolicy(
+  start: VisitStart,
   policy: PracticePolicy = DEFAULT_PRACTICE_POLICY,
 ): PracticePolicy {
   if (!policy.visitWarmup) return policy;
-  let visit = visitPolicies.get(policy);
+  let byStart = visitPolicies.get(policy);
+  if (!byStart) visitPolicies.set(policy, (byStart = new Map()));
+  let visit = byStart.get(start);
   if (!visit) {
     const { visitWarmup, ...parameters } = practiceParameters(policy);
+    const { startOffsets, ...warmup } = visitWarmup!;
     visit = createPracticePolicy({
       ...parameters,
       version: `${parameters.version}:visit`,
-      warmup: visitWarmup,
+      warmup: {
+        ...warmup,
+        levelOffset: startOffsets[start] ?? warmup.levelOffset,
+      },
     });
-    visitPolicies.set(policy, visit);
+    byStart.set(start, visit);
   }
   return visit;
 }
