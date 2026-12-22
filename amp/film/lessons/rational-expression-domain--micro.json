@@ -1,0 +1,1082 @@
+{
+  "id": "rational-expression-domain--micro",
+  "title": "Which values of x are excluded?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -10.5,
+          -7,
+          7,
+          7
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A1b": [
+            -4,
+            -7
+          ],
+          "A1t": [
+            -4,
+            7
+          ],
+          "A2b": [
+            4,
+            -7
+          ],
+          "A2t": [
+            4,
+            7
+          ],
+          "S1": [
+            -1,
+            0
+          ],
+          "S2": [
+            -4,
+            0
+          ],
+          "S3": [
+            4,
+            0
+          ],
+          "RD": [
+            -10.3,
+            6.3
+          ],
+          "RD2": [
+            -10.3,
+            5.3
+          ],
+          "P": {
+            "on": "f",
+            "x": 2
+          },
+          "Q": {
+            "on": "f",
+            "x": 3
+          }
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 8,
+            "ystep": 1,
+            "yevery": 4,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "fL",
+            "group": "fg",
+            "plot": "(x+1)/((x+4)*(x-4))",
+            "from": -10.5,
+            "to": -4.06,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "f",
+            "group": "fg",
+            "plot": "(x+1)/((x+4)*(x-4))",
+            "from": -3.95,
+            "to": 3.915,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "fR",
+            "group": "fg",
+            "plot": "(x+1)/((x+4)*(x-4))",
+            "from": 4.095,
+            "to": 7,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "as1",
+            "seg": [
+              "A1b",
+              "A1t"
+            ],
+            "dash": true,
+            "ink": "warm"
+          },
+          {
+            "id": "as2",
+            "seg": [
+              "A2b",
+              "A2t"
+            ],
+            "dash": true,
+            "ink": "warm"
+          },
+          {
+            "id": "s1",
+            "dot": "S1",
+            "ink": "blue",
+            "r": 10
+          },
+          {
+            "id": "s1L",
+            "label": "-1",
+            "at": "S1",
+            "dir": "sw",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "s2",
+            "dot": "S2",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "s2L",
+            "label": "-4",
+            "at": "S2",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "s3L",
+            "label": "4",
+            "at": "S3",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "s3",
+            "dot": "S3",
+            "ink": "warm",
+            "r": 10
+          },
+          {
+            "id": "h1",
+            "label": "\\boldsymbol{\\times}",
+            "at": "S2",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "h2",
+            "label": "\\boldsymbol{\\times}",
+            "at": "S3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "pR",
+            "group": "pRead",
+            "label": "x = @x",
+            "at": "RD",
+            "of": "P",
+            "dir": "e",
+            "pin": true,
+            "size": "s"
+          },
+          {
+            "id": "pY",
+            "group": "pRead",
+            "label": "y = @y",
+            "at": "RD2",
+            "of": "P",
+            "dir": "e",
+            "pin": true,
+            "size": "s"
+          },
+          {
+            "id": "q",
+            "dot": "Q",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "qR",
+            "group": "qRead",
+            "label": "x = @x",
+            "at": "RD",
+            "of": "Q",
+            "dir": "e",
+            "pin": true,
+            "size": "s"
+          },
+          {
+            "id": "qY",
+            "group": "qRead",
+            "label": "y = @y",
+            "at": "RD2",
+            "of": "Q",
+            "dir": "e",
+            "pin": true,
+            "size": "s"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Which real values of *x* are excluded from this fraction's domain?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\dfrac{\\cb{x+1}}{\\cw{(x+4)}\\cw{(x-4)}}",
+              "label": "Which values of x are excluded?"
+            },
+            {
+              "do": "text",
+              "text": "Which real values of $x$ are excluded from the domain?",
+              "at": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The domain is every input *x* that gives an answer.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "domain",
+              "meaning": "every input $x$ that gives an answer",
+              "at": "domain"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "An excluded value is an input that gives no answer at all.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "term",
+              "word": "excluded",
+              "meaning": "an input that gives no answer",
+              "at": "excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "On top, *x* plus one. On the bottom, two factors multiplied: *x* plus four and *x* minus four.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{top: }\\cb{x+1}",
+              "at": "On"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{bottom: }\\cw{(x+4)}\\cw{(x-4)}",
+              "fresh": true,
+              "at": "multiplied"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each piece is zero at one number. *x* plus one is zero at negative one. *x* plus four is zero at negative four, not four. And *x* minus four is zero at four. Three candidates.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\cb{x+1}=0 \\;\\text{ at }\\; x=-1",
+              "fresh": true,
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "s1",
+                "s1L"
+              ],
+              "at": "negative",
+              "nth": 1
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x+4}=0 \\;\\text{ at }\\; x=-4",
+              "fresh": true,
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": [
+                "s2",
+                "s2L"
+              ],
+              "at": "negative",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-4}=0 \\;\\text{ at }\\; x=4",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "s3",
+                "s3L"
+              ],
+              "at": "four",
+              "nth": 5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s2",
+                "s3"
+              ],
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Which candidates really give no answer? The graph shows the fraction's value, *y*, at each *x*. At *x* equals two, *y* is negative one quarter.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "fL",
+                "f",
+                "fR"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "pR",
+                "pY"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Slide to negative one, where *y* is zero. The top is zero, and zero over negative fifteen is just zero. Negative one is allowed.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -1,
+              "at": "Slide",
+              "dur": 2.5
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "p",
+                "s1",
+                "pY"
+              ],
+              "at": "where",
+              "until": "top"
+            },
+            {
+              "do": "clear",
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "x=-1:\\quad \\dfrac{\\cb{0}}{(3)(-5)}",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{0}{-15}=0\\quad\\cb{\\text{allowed}}",
+              "at": "fifteen"
+            },
+            {
+              "do": "highlight",
+              "target": "s1",
+              "at": "allowed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Move toward negative four, and the curve rockets up: about thirty-seven at negative three point nine nine, about three hundred seventy-five at negative three point nine nine nine. And at exactly negative four?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -3.99,
+              "at": "Move",
+              "dur": 2.5
+            },
+            {
+              "do": "clear",
+              "at": "about",
+              "nth": 1
+            },
+            {
+              "do": "write",
+              "tex": "x=-3.99:\\quad y\\approx 37",
+              "fresh": true,
+              "at": "about",
+              "nth": 1
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -3.999,
+              "at": "about",
+              "nth": 2,
+              "dur": 1
+            },
+            {
+              "do": "write",
+              "tex": "x=-3.999:\\quad y\\approx 375",
+              "fresh": true,
+              "at": "about",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s2",
+                "s2L"
+              ],
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At negative four the bottom is zero times negative eight: zero. Negative three over zero has no answer, because no number times zero is negative three. You can't divide by zero, so negative four is excluded.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p",
+                "pR",
+                "pY"
+              ]
+            },
+            {
+              "do": "show",
+              "target": "as1",
+              "at": "negative"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=-4:\\quad \\dfrac{-3}{(\\cw{0})(-8)}",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{-3}{\\cw{0}}",
+              "at": "over"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "as1",
+                "s2"
+              ],
+              "at": "over"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{no number}\\times 0\\ \\text{is}\\ {-3}",
+              "fresh": true,
+              "at": "because"
+            },
+            {
+              "do": "highlight",
+              "target": "as1",
+              "at": "divide"
+            },
+            {
+              "do": "hide",
+              "target": "s2",
+              "at": "excluded"
+            },
+            {
+              "do": "show",
+              "target": "h1",
+              "at": "excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Just left of four the curve plunges. At four the bottom is eight times zero, so four is excluded too.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "q",
+                "qR",
+                "qY"
+              ],
+              "at": "Just"
+            },
+            {
+              "do": "glide",
+              "point": "Q",
+              "x": 3.9,
+              "at": "Just",
+              "dur": 2.5
+            },
+            {
+              "do": "show",
+              "target": "as2",
+              "at": "plunges"
+            },
+            {
+              "do": "clear",
+              "at": "At"
+            },
+            {
+              "do": "write",
+              "tex": "x=4:\\quad \\dfrac{5}{(8)(\\cw{0})}=\\dfrac{5}{\\cw{0}}",
+              "fresh": true,
+              "at": "At"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "q",
+                "qR",
+                "qY"
+              ],
+              "at": "excluded"
+            },
+            {
+              "do": "hide",
+              "target": "s3",
+              "at": "excluded"
+            },
+            {
+              "do": "show",
+              "target": "h2",
+              "at": "excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So the excluded values are negative four and four. The top can be zero and the fraction is fine. Only a zero on the bottom leaves no answer.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "answer",
+              "tex": "\\{-4,\\ 4\\}",
+              "at": "excluded"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "s1",
+                "s1L"
+              ],
+              "at": "top",
+              "until": "Only"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "h1",
+                "h2",
+                "as1",
+                "as2"
+              ],
+              "at": "Only"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.5,
+          -4,
+          7,
+          4
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "Ab": [
+            3,
+            -4
+          ],
+          "At": [
+            3,
+            4
+          ],
+          "HC": [
+            -1,
+            -0.25
+          ],
+          "N1": [
+            -1,
+            0
+          ],
+          "N3": [
+            3,
+            0
+          ],
+          "RD": [
+            -6.4,
+            3.5
+          ],
+          "RD2": [
+            -6.4,
+            2.8
+          ],
+          "P": {
+            "on": "g",
+            "x": -4
+          }
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 2,
+            "ystep": 1,
+            "yevery": 2,
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "g",
+            "plot": "(x+1)/((x+1)*(x-3))",
+            "from": -6.5,
+            "to": 2.76,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "gR",
+            "plot": "(x+1)/((x+1)*(x-3))",
+            "from": 3.25,
+            "to": 7,
+            "ink": "accent",
+            "w": 3
+          },
+          {
+            "id": "as",
+            "seg": [
+              "Ab",
+              "At"
+            ],
+            "dash": true,
+            "ink": "warm"
+          },
+          {
+            "id": "hc",
+            "circle": "HC",
+            "r": 0.16,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "n3",
+            "label": "\\boldsymbol{\\times}",
+            "at": "N3",
+            "dir": "c",
+            "ink": "warm",
+            "size": "l"
+          },
+          {
+            "id": "n1L",
+            "label": "x=-1",
+            "at": "N1",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "n3L",
+            "label": "3",
+            "at": "N3",
+            "dir": "nw",
+            "ink": "warm",
+            "size": "m"
+          },
+          {
+            "id": "p",
+            "dot": "P",
+            "ink": "ink",
+            "r": 9
+          },
+          {
+            "id": "pR",
+            "group": "pRead",
+            "label": "x = @x",
+            "at": "RD",
+            "of": "P",
+            "dir": "e",
+            "pin": true,
+            "size": "m"
+          },
+          {
+            "id": "pY",
+            "group": "pRead",
+            "label": "y = @y",
+            "at": "RD2",
+            "of": "P",
+            "dir": "e",
+            "pin": true,
+            "size": "m"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *x* plus one is on the top and on the bottom. They seem to cancel, and the graph looks unbroken. Is negative one allowed?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\dfrac{\\cb{x+1}}{\\cw{(x+1)}\\cw{(x-3)}}",
+              "label": "Which values of x are excluded?"
+            },
+            {
+              "do": "text",
+              "text": "$x+1$ is on the top and on the bottom.",
+              "at": "top"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "g",
+                "gR"
+              ],
+              "at": "graph"
+            },
+            {
+              "do": "show",
+              "target": [
+                "p",
+                "pR",
+                "pY"
+              ],
+              "at": "cancel"
+            },
+            {
+              "do": "glide",
+              "point": "P",
+              "x": -1,
+              "at": "unbroken",
+              "dur": 2.5
+            },
+            {
+              "do": "highlight",
+              "target": "p",
+              "at": "allowed"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Put negative one in. The bottom is zero times negative four: zero. Zero over zero has no single answer, since any number times zero is zero. The curve has a hole.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "clear",
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "x=-1:\\quad \\dfrac{0}{(\\cw{0})(-4)}",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "=\\dfrac{0}{0}",
+              "at": "Zero"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{any number}\\times 0\\ \\text{is}\\ 0",
+              "fresh": true,
+              "at": "any"
+            },
+            {
+              "do": "show",
+              "target": [
+                "hc",
+                "n1L"
+              ],
+              "at": "hole"
+            },
+            {
+              "do": "highlight",
+              "target": "hc",
+              "at": "hole"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The factor is on the bottom, so negative one is excluded: a hole. *x* minus three is zero at three: a break. Both are excluded.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "p",
+                "pR",
+                "pY"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x+1}=0\\;\\text{ at }\\;x=-1",
+              "fresh": true,
+              "at": "bottom"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x-3}=0\\;\\text{ at }\\;x=3",
+              "fresh": true,
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": [
+                "as",
+                "n3",
+                "n3L"
+              ],
+              "at": "break"
+            },
+            {
+              "do": "answer",
+              "tex": "\\{-1,\\ 3\\}",
+              "at": "Both"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.2,
+          -1.2,
+          4.2,
+          1.2
+        ],
+        "points": {
+          "Z1": [
+            -5,
+            0
+          ],
+          "Z2": [
+            0,
+            0
+          ],
+          "T": [
+            3,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "y": false,
+            "step": 1,
+            "every": 1,
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "z1",
+            "circle": "Z1",
+            "r": 0.22,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "z2",
+            "circle": "Z2",
+            "r": 0.22,
+            "fill": "paper",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "t",
+            "dot": "T",
+            "ink": "blue",
+            "r": 10
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more, straight to the number line, where an open circle marks an excluded value. *x* plus five is zero at negative five, and *x* by itself is zero at zero.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\dfrac{\\cb{x-3}}{\\cw{(x+5)}\\cw{(x)}}",
+              "label": "Which values of x are excluded?"
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x+5}=0\\;\\text{ at }\\;x=-5",
+              "fresh": true,
+              "at": "plus"
+            },
+            {
+              "do": "show",
+              "target": "z1",
+              "at": "five",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "\\cw{x}=0\\;\\text{ at }\\;x=0",
+              "fresh": true,
+              "at": "itself"
+            },
+            {
+              "do": "show",
+              "target": "z2",
+              "at": "zero",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z1",
+                "z2"
+              ],
+              "at": "zero",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The top is zero at three, but zero over eight times three is just zero. Three is fine: a filled dot. Excluded: negative five and zero.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "x=3:\\quad \\dfrac{\\cb{0}}{(8)(3)}=0",
+              "fresh": true,
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "t",
+              "at": "fine"
+            },
+            {
+              "do": "highlight",
+              "target": "t",
+              "at": "filled"
+            },
+            {
+              "do": "answer",
+              "tex": "\\{-5,\\ 0\\}",
+              "at": "Excluded"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "You can't divide by zero, so only a zero on the bottom leaves no answer. Set each bottom factor equal to zero, solve, and exclude those numbers from the domain.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "You can't divide by $0$.",
+              "at": "You"
+            },
+            {
+              "do": "text",
+              "text": "Each bottom factor $= 0$: exclude that $x$ from the domain.",
+              "at": "Set"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "z1",
+                "z2"
+              ],
+              "at": "exclude"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

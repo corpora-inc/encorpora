@@ -106,7 +106,7 @@ const ROWS: readonly (readonly Row[])[] = [
     ["Sky Full", 20, "kites", 1, { gust: 3 }],
     ["Kite Shadows", 24, "folk", 0, { ...shadow, gust: 4 }],
     ["Night Flyers", 20, "kites", 2, night],
-    ["Crosswind", 24, "kites", 2, { ...swap(4, 3), gust: 5 }],
+    ["Side Wind", 24, "kites", 2, { ...swap(4, 3), gust: 5 }],
     ["The Long String", 30, "kites", 2, swap(5)],
     ["Top of the World", 30, "attic", 0, { ...shadow, ...swap(5) }],
   ],
