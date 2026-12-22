@@ -14,10 +14,10 @@ import { replay, type Tape } from "./sim/tape.ts"
 
 const tapes = replays as Record<string, { finish: Tape; drops: Tape }>
 
-test("three worlds of five levels, each with a name of its own", () => {
-  assert.equal(WORLDS.length, 3)
+test("eight worlds of five levels, each with a name of its own", () => {
+  assert.equal(WORLDS.length, 8)
   for (const w of WORLDS) assert.equal(w.levels.length, LEVELS_PER_WORLD)
-  assert.equal(LEVELS.length, 15)
+  assert.equal(LEVELS.length, 40)
   assert.equal(new Set(LEVELS.map((l) => l.data.name)).size, LEVELS.length)
   LEVELS.forEach((l, i) => {
     assert.equal(l.index, i)

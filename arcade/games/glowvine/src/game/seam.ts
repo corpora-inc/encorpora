@@ -17,9 +17,9 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { LevelRef } from "../levels.ts"
-import { bitCount, emptySave, mergeSaves, readSave, recordFinish, type SaveData } from "../save.ts"
+import { bitCount, emptySave, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
-import { findItem, has, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
+import { findItem, fresh, has, type Item, ITEMS, itemKey, knowOld, nextGift, type Shelf } from "../wardrobe.ts"
 
 export type Offer = "chest" | "revive"
 
@@ -93,7 +93,10 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[glowvine] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        const theirs = readSave(loaded.save.data)
+        this.save = mergeSaves(this.save, theirs)
+        const kept = loaded.save.data as { v?: unknown } | null
+        if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -189,20 +192,73 @@ export class Seam {
     void this.store()
   }
 
+  /** A moon drop taken in a level: the child's from now on. Whether it is a new one. */
+  drop(level: LevelRef, index: number): boolean {
+    const isNew = keepDrop(this.save, level.index, index)
+    if (isNew) {
+      this.visit.drops += 1
+      void this.store()
+    }
+    return isNew
+  }
+
+  /** A moon drop taken in tonight's garden. */
+  nightDrop(day: string, index: number): void {
+    const night = this.save.night.day === day ? this.save.night : { day, d: 0, done: false }
+    this.save.night = { ...night, d: night.d | (1 << index) }
+    void this.store()
+  }
+
+  /** Where a level was left, to go on from; `null` once it is finished or begun again. */
+  place(at: Place | null): void {
+    if (at === null && this.save.at === null) return
+    this.save.at = at
+    void this.store()
+  }
+
+  /** What has come to the child since the wardrobe was last looked in. */
+  news(): Item[] {
+    return fresh(this.save, this.owned())
+  }
+
+  /** These have been shown. */
+  know(items: readonly Item[]): void {
+    const keys = items.map(itemKey).filter((k) => !this.save.known.includes(k))
+    if (keys.length === 0) return
+    this.save.known.push(...keys)
+    void this.store()
+  }
+
+  /** Tonight's garden reached its lantern. Whether it is the first time this night. */
+  finishNight(day: string, drops: number, berries: number, ticks: number): boolean {
+    const night = this.save.night
+    const first = night.day !== day || !night.done
+    if (first) this.save.nights += 1
+    this.save.night = { day, d: (night.day === day ? night.d : 0) | drops, done: true }
+    this.visit.finished += 1
+    this.bank(berries)
+    void this.store()
+    if (!this.arcade.over) this.arcade.report("tonight", { drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
+    this.endRound(bitCount(drops))
+    this.sinceChest += 1
+    return first
+  }
+
   /** A level reached its lantern: keep it, report it, end its round with its moon drops. */
-  finishLevel(level: LevelRef, drops: number, berries: number, ticks: number): { newDrops: number; bestTime: boolean; firstFinish: boolean } {
+  finishLevel(level: LevelRef, drops: number, berries: number, ticks: number, falls = 1): { newDrops: number; bestTime: boolean; firstFinish: boolean; gold: boolean } {
     const firstFinish = (this.save.lv[String(level.index)]?.t ?? 0) === 0
-    const result = recordFinish(this.save, level.index, drops, berries, ticks)
+    const result = recordFinish(this.save, level.index, drops, berries, ticks, falls)
+    this.save.at = null
     this.visit.finished += 1
     this.visit.drops += result.newDrops
     this.bank(berries)
     void this.store()
     if (!this.arcade.over) {
-      this.arcade.report("level-finished", { level: level.number, drops: bitCount(drops), seconds: Math.round((ticks / TICK_HZ) * 10) / 10 })
+      this.arcade.report("level-finished", { level: level.number, drops: bitCount(drops), seconds: Math.min(3600, Math.round((ticks / TICK_HZ) * 10) / 10) })
     }
     this.endRound(bitCount(drops))
     this.sinceChest += 1
-    return { newDrops: result.newDrops, bestTime: result.bestTime, firstFinish }
+    return { newDrops: result.newDrops, bestTime: result.bestTime, firstFinish, gold: result.gold }
   }
 
   /** An endless run is over: keep the distance, report it, end its round. Whether it is a new best. */
@@ -299,15 +355,17 @@ export class Seam {
     const balance = this.arcade.wallet.balance
     return ITEMS.filter((i) => i.shelf === shelf).map((item) => {
       const have = this.has(item)
-      const price = !have && item.sku !== null && this.canSpend() ? this.arcade.wallet.price(item.sku) : null
-      const action = have ? "wear" : price !== null && balance !== null && balance >= price ? "buy" : null
+      const asked = !have && item.sku !== null && this.canSpend() ? this.arcade.wallet.price(item.sku) : null
+      // A price is shown only where a tap could pay it: nothing on the shelf looks like a button and is not.
+      const price = asked !== null && balance !== null && balance >= asked ? asked : null
+      const action = have ? "wear" : price !== null ? "buy" : null
       return { item, have, price, action }
     })
   }
 
   /** What Bobbin wears: the save's choice if the child has it, else the first of the shelf. */
   wearing(shelf: Shelf): string {
-    const id = shelf === "fur" ? this.save.fur : shelf === "hat" ? this.save.hat : this.save.glow
+    const id = shelf === "fur" ? this.save.fur : shelf === "hat" ? this.save.hat : shelf === "trail" ? this.save.trail : this.save.glow
     const item = findItem(shelf, id)
     if (item && this.has(item)) return id
     return (ITEMS.find((i) => i.shelf === shelf && i.earn === null) as Item).id
@@ -319,6 +377,7 @@ export class Seam {
     if (!item || !this.has(item)) return false
     if (shelf === "fur") this.save.fur = id
     else if (shelf === "hat") this.save.hat = id
+    else if (shelf === "trail") this.save.trail = id
     else this.save.glow = id
     void this.store()
     return true

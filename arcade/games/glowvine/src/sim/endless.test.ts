@@ -87,3 +87,29 @@ test("a mixed course gets harder, and the pilot still flies a long way", () => {
   assert.ok(sim.maxX > 600, `reached ${Math.floor(sim.maxX)} m`)
   assert.ok(new Set(grower.laid).size >= 4, `patterns ${[...new Set(grower.laid)].join(",")}`)
 })
+
+test("berries gathered never go down, however much course is forgotten behind", () => {
+  const sim = new Sim(emptyWorld(), { respawn: false, grower: new EndlessGrower(5, { ways: ["breezes", "snaps", "rings", "floats"] }) })
+  let before = 0
+  let taken = 0
+  for (let i = 0; i < 120 * TICK_HZ && sim.mode !== "fallen" && sim.maxX < 1500; i++) {
+    sim.step(pilot(sim))
+    for (const e of sim.events) if (e.k === "berry") taken += 1
+    assert.ok(sim.berriesTaken >= before, `fell from ${before} to ${sim.berriesTaken} at ${Math.floor(sim.x)} m`)
+    before = sim.berriesTaken
+  }
+  assert.ok(sim.maxX > 1000, `flew ${Math.floor(sim.maxX)} m`)
+  assert.equal(sim.berriesTaken, taken)
+  assert.ok(taken > 50)
+})
+
+test("the later worlds' ways are laid only once met", () => {
+  const laid = (ways: readonly ("breezes" | "snaps")[]) => {
+    const grower = new EndlessGrower(9, { ways })
+    grower.grow(emptyWorld(), 3000)
+    return new Set(grower.laid)
+  }
+  assert.ok(!laid([]).has("breezes"))
+  assert.ok(laid(["breezes"]).has("breezes"))
+  assert.ok(!laid(["breezes"]).has("snaps"))
+})

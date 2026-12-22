@@ -137,7 +137,7 @@ test("a save from the host is read and merged in", async () => {
   fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 4 } })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   assert.equal(await seam.load(), true)
-  assert.deepEqual(seam.save.lv["0"], { d: 0b011, b: 9, t: 700 })
+  assert.deepEqual(seam.save.lv["0"], { d: 0b011, b: 9, t: 700, g: 0 })
   seam.bank(5)
   await seam.settled()
   const stored = fake.of("save.store").at(-1)?.input as { base: number; data: { berries: number } }
@@ -310,10 +310,11 @@ for (const config of [
 ] as const) {
   test(`wallet ${config.wallet ? "on" : "off"}, problems ${config.problems ? "on" : "off"}: everything can be had by play alone`, async () => {
     const { seam } = await ready({ ...config, balance: 0 })
-    for (let i = 0; i < LEVELS.length; i++) recordFinish(seam.save, i, 0b111, 0, 600)
+    for (let i = 0; i < LEVELS.length; i++) recordFinish(seam.save, i, 0b111, 0, 600, 0)
+    seam.save.nights = 100
     seam.save.berries = 10_000
     seam.save.best = 10_000
-    for (const shelf of ["fur", "hat", "glow"] as const) {
+    for (const shelf of ["fur", "hat", "glow", "trail"] as const) {
       for (const s of seam.shop(shelf)) {
         assert.ok(s.have, `${itemKey(s.item)} earned`)
         assert.equal(s.action, "wear")
@@ -334,6 +335,7 @@ test("a price shows only where it can be paid; a buy spends through the host and
   assert.equal(seam.wearing("fur"), "mint")
   const gold = seam.shop("fur").find((s) => s.item.id === "gold")
   assert.equal(gold?.action, null, "not enough points: no buy button")
+  assert.equal(gold?.price, null, "and no price on what cannot be bought")
 })
 
 test("the host's record of what was bought wins over the save", async () => {
@@ -369,4 +371,41 @@ test("wearing something not had is refused", async () => {
   assert.equal(seam.wear("hat", "crown"), false)
   assert.equal(seam.wear("hat", "none"), true)
   assert.equal(seam.wearing("hat"), "none")
+})
+
+test("a drop taken in a level that is never finished is the child's, and so is the place", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  assert.equal(seam.drop(level(4), 2), true)
+  assert.equal(seam.drop(level(4), 2), false)
+  seam.place({ level: 3, perch: 1, drops: 0b100, berries: 12, ticks: 800, falls: 1 })
+  seam.endRound(0)
+  await seam.settled()
+  const stored = (of("save.store").at(-1)?.input as { data: { lv: Record<string, { d: number }>; at: { perch: number } } }).data
+  assert.equal(stored.lv["3"]?.d, 0b100)
+  assert.equal(stored.at.perch, 1)
+  assert.equal(seam.visit.drops, 1)
+  seam.finishLevel(level(4), 0b101, 3, 900)
+  assert.equal(seam.visit.drops, 2, "the one new at the end is counted, the one kept already is not")
+  assert.equal(seam.save.at, null, "the place goes with the finish")
+})
+
+test("what play earns is news once, until it is shown", async () => {
+  const { seam } = await ready()
+  assert.deepEqual(seam.news(), [])
+  seam.bank(80)
+  assert.deepEqual(seam.news().map(itemKey), ["glow:rose"])
+  seam.know(seam.news())
+  assert.deepEqual(seam.news(), [])
+})
+
+test("a night's garden counts once a night, and keeps its drops", async () => {
+  const { seam } = await ready()
+  seam.nightDrop("2030-05-01", 1)
+  assert.equal(seam.finishNight("2030-05-01", 0b001, 5, 3000), true)
+  assert.equal(seam.finishNight("2030-05-01", 0b100, 5, 3000), false)
+  assert.equal(seam.save.nights, 1)
+  assert.deepEqual(seam.save.night, { day: "2030-05-01", d: 0b111, done: true })
+  assert.equal(seam.finishNight("2030-05-02", 0, 5, 3000), true)
+  assert.equal(seam.save.nights, 2)
 })

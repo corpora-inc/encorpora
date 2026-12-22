@@ -26,7 +26,10 @@ export function rng(seed: number): () => number {
   }
 }
 
-export type Pattern = "run" | "caps" | "puffs" | "drift" | "thorny" | "climb" | "zigzag" | "dip" | "glide" | "branch" | "wave" | "bounces" | "gates" | "spinners"
+export type Pattern = "run" | "caps" | "puffs" | "drift" | "thorny" | "climb" | "zigzag" | "dip" | "glide" | "branch" | "wave" | "bounces" | "gates" | "spinners" | Way
+
+/** Ways to swing met in the later worlds: in Endless once that world is open. */
+export type Way = "breezes" | "snaps" | "rings" | "floats"
 
 /** Every pattern, and the difficulty (0..1) from which it can be laid. */
 export const PATTERNS: readonly (readonly [Pattern, number, number])[] = [
@@ -44,10 +47,15 @@ export const PATTERNS: readonly (readonly [Pattern, number, number])[] = [
   ["thorny", 0.25, 1.4],
   ["gates", 0.4, 1],
   ["spinners", 0.5, 1],
+  ["breezes", 0, 1.1],
+  ["snaps", 0, 1.1],
+  ["rings", 0, 1.1],
+  ["floats", 0, 0.9],
 ]
+const WAYS: ReadonlySet<Pattern> = new Set<Pattern>(["breezes", "snaps", "rings", "floats"])
 
 export function emptyWorld(): World {
-  return { anchors: [], caps: [], thorns: [], berries: [], drops: [], perches: [{ x: ENDLESS_START, y: 6, lit: true }], finish: null }
+  return { anchors: [], caps: [], thorns: [], berries: [], drops: [], perches: [{ x: ENDLESS_START, y: 6, lit: true }], zones: [], hoops: [], finish: null }
 }
 
 export class EndlessGrower implements Grower {
@@ -57,19 +65,24 @@ export class EndlessGrower implements Grower {
   private y = 12
   private first = true
   private readonly only: Pattern | null
+  private readonly ways: ReadonlySet<Pattern>
+  private readonly even: number | null
   private lastPattern: Pattern | null = null
   /** Patterns laid, for tests. */
   readonly laid: Pattern[] = []
   /** Where each pattern began, for tests. */
   readonly laidAt: number[] = []
 
-  constructor(seed: number, options: { only?: Pattern; startAt?: number } = {}) {
+  constructor(seed: number, options: { only?: Pattern; startAt?: number; /** Ways of the later worlds that may be laid. */ ways?: readonly Way[]; /** One difficulty all the way. */ even?: number } = {}) {
     this.rand = rng(seed)
     this.only = options.only ?? null
+    this.ways = new Set(options.ways ?? [])
+    this.even = options.even ?? null
     if (options.startAt !== undefined) this.x = options.startAt + 5
   }
 
   difficulty(x: number): number {
+    if (this.even !== null) return this.even
     return Math.max(0, Math.min(1, (x - ENDLESS_START) / FULL_DIFFICULTY_AT))
   }
 
@@ -92,11 +105,13 @@ export class EndlessGrower implements Grower {
     keep(world.thorns)
     keep(world.berries)
     keep(world.drops)
+    keep(world.zones)
+    keep(world.hoops)
   }
 
   private pick(d: number): Pattern {
     if (this.only) return this.only
-    const open = PATTERNS.filter(([p, from]) => d >= from && p !== this.lastPattern)
+    const open = PATTERNS.filter(([p, from]) => d >= from && p !== this.lastPattern && (!WAYS.has(p) || this.ways.has(p)))
     const total = open.reduce((s, [, , w]) => s + w, 0)
     const r = this.rand() * total
     let acc = 0
@@ -277,6 +292,57 @@ export class EndlessGrower implements Grower {
           const mid = (prev + this.x) / 2
           const side = r() < 0.5
           world.thorns.push(makeThorn(mid, 3.2, 0.9, null, null, { ax: side ? 1.8 : 0, ay: side ? 0 : 0.6, period: 2.2 + r() * 0.8, phase: r() }))
+        }
+        break
+      }
+      case "breezes": {
+        // A wide gap over a column of rising air.
+        const n = 1 + Math.floor(r() * 2)
+        for (let i = 0; i < n; i++) {
+          const far = 12.2 + r() * 1.2
+          world.zones.push({ kind: "draft", x: this.x + far / 2, y: 6, rx: 3, ry: 7 })
+          world.berries.push(...arcBerries(this.x + far / 2 - 0.6, 5.5, this.x + far / 2 + 1, 12, 0, 5))
+          this.x += far
+          this.y = 12.2 + r()
+          world.anchors.push(makeAnchor(this.x, this.y))
+        }
+        break
+      }
+      case "snaps": {
+        // A snapdragon throws Bobbin along an arch of berries.
+        const n = 1 + Math.floor(r() * 2)
+        for (let i = 0; i < n; i++) {
+          this.x += 8.5
+          const y = 11.8 + r() * 0.8
+          world.anchors.push(makeAnchor(this.x, y, "fling"))
+          world.berries.push(...arcBerries(this.x + 4, y + 0.5, this.x + 11, y - 0.5, 2, 5))
+          this.x += 13.6 + r() * 0.8
+          this.y = 12.5
+          world.anchors.push(makeAnchor(this.x, this.y))
+        }
+        break
+      }
+      case "rings": {
+        const n = 2 + Math.floor(r() * 2)
+        for (let i = 0; i < n; i++) {
+          const far = 12 + r()
+          world.hoops.push({ x: this.x + far * 0.42, y: 9.3 + r() * 1.2, r: 2, used: false })
+          world.berries.push(...arcBerries(this.x + far * 0.42 + 2, 11, this.x + far - 2.5, 10.5, 0.8, 3))
+          this.x += far
+          this.y = 12.5 + r() * 0.7
+          world.anchors.push(makeAnchor(this.x, this.y))
+        }
+        break
+      }
+      case "floats": {
+        const n = 1 + Math.floor(r() * 2)
+        for (let i = 0; i < n; i++) {
+          const far = 15 + r() * 1.5
+          world.zones.push({ kind: "moon", x: this.x + far / 2, y: 11, rx: far * 0.42, ry: 6.5 })
+          world.berries.push(...arcBerries(this.x + 4, 11, this.x + far - 4, 11, 1.6, 6))
+          this.x += far
+          this.y = 12.5 + r()
+          world.anchors.push(makeAnchor(this.x, this.y))
         }
         break
       }

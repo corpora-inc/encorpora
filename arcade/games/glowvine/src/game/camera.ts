@@ -21,6 +21,8 @@ export class Camera {
   ppm = 30
   zoom = 1
   shake = 0
+  /** Where on the screen Bobbin should be while an arrival is watched (shares from the left and the top), or `null`. */
+  stage: readonly [number, number] | null = null
   private vx = 0
   private vy = 0
 
@@ -34,6 +36,7 @@ export class Camera {
     const ppm = this.base(frame) / this.zoom
     const halfW = frame.width / ppm / 2
     const halfH = frame.height / ppm / 2
+    if (this.stage) return [hx + (0.5 - this.stage[0]) * 2 * halfW, hy - (0.5 - this.stage[1]) * 2 * halfH]
     // Room ahead, more with speed. The spring that follows this target lags it
     // by about 2/k seconds of travel, so the lead carries that much again: at
     // any speed, the next bloom is on screen before Bobbin lets go.
@@ -69,6 +72,11 @@ export class Camera {
     this.vy += ay * dt
     this.x += this.vx * dt
     this.y += this.vy * dt
+    if (this.stage) {
+      this.ppm = this.base(frame) / this.zoom
+      this.shake = Math.max(0, this.shake - dt * 2.5)
+      return
+    }
     // Never let Bobbin leave the screen, however fast.
     const ppm = this.base(frame) / this.zoom
     const halfW = frame.width / ppm / 2

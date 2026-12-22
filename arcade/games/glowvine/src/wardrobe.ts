@@ -1,14 +1,14 @@
-// Bobbin's wardrobe: furs, hats and vine glows. Every item is earned by play
-// (moon drops, berries gathered, or how far in endless); points can buy most
-// of them sooner, and a chest (a problem solved) gives the next one. Prices
+// Bobbin's wardrobe: furs, hats, vine glows and trails. Every item is earned by play
+// (moon drops, berries gathered, how far in endless, golden lanterns, nights
+// flown in tonight's garden); points can buy most of them sooner, and a chest (a problem solved) gives the next one. Prices
 // live in game.json as skus: the host owns them.
 
-import { totalDrops, type SaveData } from "./save.ts"
+import { totalDrops, totalGold, type SaveData } from "./save.ts"
 
-export type Shelf = "fur" | "hat" | "glow"
+export type Shelf = "fur" | "hat" | "glow" | "trail"
 
 /** What play earns an item by. `null`: every child starts with it. */
-export type Earn = { readonly drops: number } | { readonly berries: number } | { readonly metres: number } | null
+export type Earn = { readonly drops: number } | { readonly berries: number } | { readonly metres: number } | { readonly gold: number } | { readonly nights: number } | null
 
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly earn: Earn; readonly sku: string | null }
 
@@ -33,13 +33,43 @@ export const ITEMS: readonly Item[] = [
   { shelf: "glow", id: "lilac", earn: { metres: 150 }, sku: "glow-lilac" },
   { shelf: "glow", id: "ember", earn: { berries: 800 }, sku: "glow-ember" },
   { shelf: "glow", id: "rainbow", earn: { drops: 36 }, sku: "glow-rainbow" },
+  { shelf: "fur", id: "moss", earn: { gold: 3 }, sku: "fur-moss" },
+  { shelf: "fur", id: "coral", earn: { gold: 10 }, sku: "fur-coral" },
+  { shelf: "fur", id: "snow", earn: { drops: 66 }, sku: "fur-snow" },
+  { shelf: "fur", id: "storm", earn: { nights: 5 }, sku: null },
+  { shelf: "fur", id: "comet", earn: { drops: 108 }, sku: "fur-comet" },
+  { shelf: "hat", id: "feather", earn: { nights: 1 }, sku: null },
+  { shelf: "hat", id: "bell", earn: { gold: 6 }, sku: "hat-bell" },
+  { shelf: "hat", id: "mushroom", earn: { berries: 1500 }, sku: "hat-mushroom" },
+  { shelf: "hat", id: "earmuffs", earn: { drops: 54 }, sku: "hat-earmuffs" },
+  { shelf: "hat", id: "snap", earn: { gold: 16 }, sku: "hat-snap" },
+  { shelf: "hat", id: "halo", earn: { drops: 78 }, sku: "hat-halo" },
+  { shelf: "hat", id: "lantern", earn: { nights: 14 }, sku: null },
+  { shelf: "hat", id: "comet", earn: { gold: 38 }, sku: "hat-comet" },
+  { shelf: "glow", id: "moss", earn: { berries: 2500 }, sku: "glow-moss" },
+  { shelf: "glow", id: "frost", earn: { nights: 3 }, sku: null },
+  { shelf: "glow", id: "sunset", earn: { metres: 1000 }, sku: "glow-sunset" },
+  { shelf: "glow", id: "galaxy", earn: { drops: 90 }, sku: "glow-galaxy" },
+  { shelf: "glow", id: "aurora", earn: { nights: 21 }, sku: null },
+  { shelf: "trail", id: "dust", earn: null, sku: null },
+  { shelf: "trail", id: "petals", earn: { gold: 1 }, sku: "trail-petals" },
+  { shelf: "trail", id: "stars", earn: { drops: 18 }, sku: "trail-stars" },
+  { shelf: "trail", id: "bubbles", earn: { metres: 450 }, sku: "trail-bubbles" },
+  { shelf: "trail", id: "leaves", earn: { berries: 1100 }, sku: "trail-leaves" },
+  { shelf: "trail", id: "notes", earn: { gold: 8 }, sku: "trail-notes" },
+  { shelf: "trail", id: "snow", earn: { nights: 7 }, sku: null },
+  { shelf: "trail", id: "hearts", earn: { nights: 10 }, sku: null },
+  { shelf: "trail", id: "sparks", earn: { metres: 1500 }, sku: "trail-sparks" },
+  { shelf: "trail", id: "comets", earn: { gold: 26 }, sku: "trail-comets" },
+  { shelf: "trail", id: "moons", earn: { nights: 30 }, sku: null },
+  { shelf: "trail", id: "rainbow", earn: { berries: 5000 }, sku: "trail-rainbow" },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
 export const SKUS: readonly string[] = ITEMS.flatMap((i) => (i.sku ? [i.sku] : []))
 
 /** The order a chest gives things in: the nearest treats first. */
-export const GIFT_ORDER: readonly string[] = ["glow:rose", "hat:acorn", "fur:mint", "glow:lilac", "hat:flowers", "fur:berry", "glow:aqua", "fur:sky", "hat:beanie", "fur:ember"]
+export const GIFT_ORDER: readonly string[] = ["glow:rose", "hat:acorn", "fur:mint", "glow:lilac", "hat:flowers", "fur:berry", "glow:aqua", "fur:sky", "hat:beanie", "fur:ember", "trail:petals", "fur:moss", "hat:bell", "trail:stars", "trail:bubbles", "trail:notes", "hat:mushroom", "fur:coral"]
 
 export const itemKey = (item: Pick<Item, "shelf" | "id">) => `${item.shelf}:${item.id}`
 
@@ -52,6 +82,8 @@ export function earned(save: SaveData, earn: Earn): boolean {
   if (earn === null) return true
   if ("drops" in earn) return totalDrops(save) >= earn.drops
   if ("berries" in earn) return save.berries >= earn.berries
+  if ("gold" in earn) return totalGold(save) >= earn.gold
+  if ("nights" in earn) return save.nights >= earn.nights
   return save.best >= earn.metres
 }
 
@@ -65,6 +97,8 @@ export function nearness(save: SaveData, earn: Earn): number {
   if (earn === null) return 1
   if ("drops" in earn) return Math.min(1, totalDrops(save) / earn.drops)
   if ("berries" in earn) return Math.min(1, save.berries / earn.berries)
+  if ("gold" in earn) return Math.min(1, totalGold(save) / earn.gold)
+  if ("nights" in earn) return Math.min(1, save.nights / earn.nights)
   return Math.min(1, save.best / earn.metres)
 }
 
@@ -78,7 +112,12 @@ export function nextGift(save: SaveData, owned: ReadonlySet<string>): Item | nul
   return null
 }
 
-/** Everything newly had since `before` (keys), for the "new!" moment. */
-export function haveKeys(save: SaveData, owned: ReadonlySet<string>): Set<string> {
-  return new Set(ITEMS.filter((i) => has(save, i, owned)).map(itemKey))
+/** Everything the child has and has not been shown: what the results card announces, and what the wardrobe marks. */
+export function fresh(save: SaveData, owned: ReadonlySet<string>): Item[] {
+  return ITEMS.filter((i) => i.earn !== null && !save.known.includes(itemKey(i)) && has(save, i, owned))
+}
+
+/** A version 1 save, read by this version: all it has is known already. */
+export function knowOld(save: SaveData, owned: ReadonlySet<string>): void {
+  save.known = [...new Set([...save.known, ...fresh(save, owned).map(itemKey)])]
 }
