@@ -185,18 +185,16 @@ moment after an answer happens in the card's own place.
 - **Reports**: `game`, `run`, `puzzle`, `daily`, `offer`.
 - **Stress**: fruit pouring in, rows flowering, and the owl thinking all the while.
 
-## What a score is told
+## Its music
 
-`Sound.setState` is called where play changes, and `Sound.onCue` hears each
-action by name with a weight or height from 0 to 1.
-
-- States: `title`, `shelf` (every menu), `calm`, `rising` (the child has a place
-  to win), `danger` (the animal has one), `won`, `lost`, `shared`, `asking` (a
-  problem is open), `end`.
-- Actions: `land` and `their-land` (how high it rests), `place` and
-  `their-place` (each fruit of a finished row, how high), `drop`, `aim`, `pull`,
-  `dew`, `undo`, `hint`, `no`, `tumble`, `win`, `lose`, `shared`, `gift`, `soft`,
-  `jar`, `click`.
+The score is `arcade/parts/music/scores/plumrow.ts`: a soft baiao on five pure
+notes, with a different one of them for home in each orchard. `src/game/sound.ts`
+tells it what happens: where the child is (`title`, `shelf`, `calm`, `rising`
+when the child has a place to win, `danger` when the animal has one, `asking`
+under a problem), how full the trellis is and how far a run or a puzzle has
+come, and each thing the hand does. A win, a loss and a shared trellis are
+danced once the row has flowered, and go on quietly under the card. The nine
+animals' voices are the game's own.
 
 ## Narrow columns
 
@@ -219,7 +217,7 @@ Z undo, Escape the menu.
 - `src/game/`: `match.ts` (turns, thinking, undo, the second chance; no DOM),
   `seam.ts` (the kit), `play.ts` (the trellis in play), `app.ts` (the screens),
   `critters.ts`, `fruit.ts`, `trellis.ts`, `scenery.ts`, `icons.ts` (all drawn
-  in code), `sound.ts` (all synthesised), `words.ts`, `layout.ts`, `fx.ts`.
+  in code), `sound.ts` (what the score is told, and the animals' voices), `words.ts`, `layout.ts`, `fx.ts`.
 - `tools/`: `ladder.ts`, `sessions.ts` and `career.ts` (the simulated career), `puzzles.ts` (makes the pack), `layout.ts`.
 
 ## Checks

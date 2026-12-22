@@ -395,7 +395,7 @@ export class PlayView {
       if (this.calm) {
         p.y = row
         p.dx = 0
-        this.sound.land(row, this.rows, p.kin, by === "mine")
+        this.sound.land(row, p.kin, by === "mine", this.across(col))
       } else this.sound.drop()
       if (kind === "wild") this.sound.dew()
     }
@@ -625,7 +625,7 @@ export class PlayView {
         const x = board.x + (Math.floor(at / this.rows) + 0.5) * cell
         const y = board.y + board.h - ((at % this.rows) + 0.5) * cell
         this.fx.bloom(x, y, cell, f.mine ? fruit.hue[0] : fruit.hue[1])
-        this.sound.place(f.rung, at % this.rows, f.mine)
+        this.sound.place(f.rung, at % this.rows, f.cells.every((c) => c % this.rows === at % this.rows), f.mine)
         f.rung += 1
       }
       const done = f.cells.length * STEP + 0.12
@@ -639,12 +639,17 @@ export class PlayView {
     this.fx.update(dt)
   }
 
+  /** Where a column lies, -1 at the left to 1 at the right. */
+  private across(col: number): number {
+    return (2 * (col + 0.5)) / this.cols - 1
+  }
+
   private landed(p: Piece, force: number): void {
     const { cell, board } = this.layout
     p.sv = -7.5 * force
     const { hue } = this.looks().fruit
     this.fx.land(board.x + (p.col + 0.5) * cell, board.y + board.h - (p.row + 0.5) * cell, cell, p.kind === "mine" ? hue[0] : p.kind === "theirs" ? hue[1] : p.kind === "wild" ? "#a9ecf2" : "#9a6b40", force)
-    this.sound.land(p.row, this.rows, p.kin, p.kind === "mine")
+    this.sound.land(p.row, p.kin, p.kind === "mine", this.across(p.col))
     // Those under it feel it.
     for (const q of this.pieces) if (q !== p && q.col === p.col && q.row < p.row && q.resting) q.sv = Math.min(q.sv, -2.6 * force * 0.7 ** (p.row - q.row - 1))
   }

@@ -1,10 +1,45 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { Sound } from "./sound.ts"
+import { orchard } from "../../../../parts/music/scores/plumrow.ts"
+import { ITEMS } from "../wardrobe.ts"
+import { type Band, Sound } from "./sound.ts"
+
+/** A band that writes down what it was asked, and knows the score's names. */
+function listening() {
+  const told: string[] = []
+  const score = orchard("morning")
+  const known = (kind: "states" | "cues" | "sounds", name: string) => assert.ok(Object.hasOwn(score[kind], name), `the score has no ${kind} "${name}"`)
+  const sound = new Sound((id) => {
+    told.push(`orchard ${id}`)
+    return {
+      to: (s) => {
+        known("states", s)
+        told.push(`to ${s}`)
+        return null
+      },
+      set: (levels) => {
+        for (const v of Object.values(levels)) assert.ok(v >= 0 && v <= 1)
+      },
+      cue: (c) => {
+        known("cues", c)
+        told.push(`cue ${c}`)
+      },
+      sound: (s, how) => {
+        known("sounds", s)
+        told.push(`${s}${how?.degree === undefined ? "" : ` ${how.degree}`}`)
+      },
+      stop: () => {
+        told.push("stop")
+      },
+      desk: () => null,
+    } satisfies Band
+  })
+  return { sound, told }
+}
 
 test("a moment that comes often never sounds the same twice running", () => {
-  const sound = new Sound(() => null, () => true)
+  const { sound } = listening()
   const ways = ["a", "b", "c"]
   const seen = new Set<string>()
   let last = ""
@@ -17,15 +52,51 @@ test("a moment that comes often never sounds the same twice running", () => {
   assert.equal(seen.size, 3)
 })
 
-test("the score hears each action, even with nothing to play it on", () => {
-  const sound = new Sound(() => null, () => true)
-  const heard: string[] = []
-  sound.onCue = (action) => heard.push(action)
-  sound.land(2, 6, 1, true)
-  sound.land(2, 6, 1, false)
-  sound.place(0, 3, true)
-  sound.win()
-  assert.deepEqual(heard, ["land", "their-land", "place", "win"])
+test("every action has its sound in the score", () => {
+  const { sound, told } = listening()
+  sound.setTune("morning")
+  sound.setState("calm")
+  told.length = 0
+  sound.land(2, 9, true, 1)
+  sound.land(2, 1, false, -1)
+  for (const act of ["drop", "no", "pull", "dew", "undo", "hint", "tumble", "gift", "soft", "click", "win", "lose", "shared"] as const) sound[act]()
+  sound.bounce(1)
+  sound.aim(8)
+  sound.jar(23)
+  sound.place(0, 3, false, true)
+  sound.place(2, 3, true, false)
+  sound.speak("nodkin", "Zzz")
+  assert.equal(told.length, 20)
+  assert.deepEqual(told.slice(-2), ["place 6", "their-place 8"], "a level row runs along; any other goes as the row does")
+})
+
+test("the music follows the game, and an ending is danced once, not again after a problem", () => {
+  const { sound, told } = listening()
+  sound.setTune("morning")
+  sound.setState("calm")
+  sound.setState("calm")
   sound.setState("danger")
-  assert.equal(sound.state, "danger")
+  sound.lose()
+  const answered = sound.ask()
+  answered()
+  sound.setState("calm")
+  assert.deepEqual(told, ["orchard morning", "to title", "to calm", "to danger", "cue lose", "to asking", "to after", "to calm"])
+  sound.setState("end")
+  assert.equal(told.at(-1), "stop")
+})
+
+test("the title's own game ends without a dance, and a new orchard takes over where the old one stood", () => {
+  const { sound, told } = listening()
+  sound.setTune("morning")
+  sound.win()
+  sound.lose()
+  sound.setState("shelf")
+  sound.setTune("morning")
+  sound.setTune("frost")
+  assert.deepEqual(told, ["orchard morning", "to title", "to shelf", "stop", "orchard frost", "to shelf"])
+})
+
+test("every orchard a child can put on has a home of its own", () => {
+  const orchards = ITEMS.filter((i) => i.shelf === "orchard")
+  assert.equal(new Set(orchards.map((i) => orchard(i.id).tonic)).size, orchards.length)
 })

@@ -57,10 +57,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   const context = canvas.getContext("2d", { alpha: false })
   if (!context) throw new Error("plumrow needs a 2D canvas")
 
-  const sound = new Sound(
-    () => arcade.audio(),
-    () => arcade.settings.sound,
-  )
+  const sound = Sound.of(arcade)
   const seam = new Seam(arcade)
   const words = new Words()
   const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
@@ -425,6 +422,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     }
     marks()
     refreshHud()
+    const { save } = seam
+    sound.going(m.pos.moves.length / (m.pos.w * m.pos.h), m.start.mode === "run" ? Math.min(1, save.run.at / 5) : 0)
   }
 
   function onDrop(move: number): boolean {
@@ -460,6 +459,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (!step) return false
     view.played(p.m.pos, move, "mine")
     view.holder = null
+    const asks = p.m.puzzle.kind === "save" ? 1 : p.m.puzzle.n
+    sound.going(p.m.pos.moves.length / (p.m.pos.w * p.m.pos.h), 1 - p.m.left / asks)
     if (step === "wrong") {
       view.whenLanded(() => view.feel("sly", 1.1))
       refreshSign(true)
@@ -496,7 +497,6 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const { name } = m.animal
     const title = result === "won" ? chatter.pick(WON_TITLES) : result === "shared" ? "Shared!" : chatter.pick([`${name}'s row!`, `${name} made a row`, `This one's ${name}'s`])
     ending = { kind: "game", result, news, answer: null, title }
-    sound.setState(result)
     if (result !== "lost") seam.offerAfter()
     view.finished(pos)
     view.thinking = false
@@ -1280,11 +1280,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   let asking = false
   const askFor = async (kind: "chest" | "revive") => {
     asking = true
-    const stood = sound.state
-    sound.setState("asking")
+    const answered = sound.ask()
     const answer = await seam.ask(kind)
     asking = false
-    sound.setState(stood)
+    if (!arcade.over) answered()
     return answer
   }
 
@@ -1569,7 +1568,6 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       if (bubbleLeft <= 0) bubbleEl.classList.remove("on")
     }
     quiet += dt
-    sound.tick()
     if (making) {
       const until = now + 4
       do {
