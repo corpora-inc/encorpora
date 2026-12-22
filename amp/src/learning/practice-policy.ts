@@ -463,7 +463,7 @@ export const GRADE_COVERAGE_PRACTICE_POLICY = createPracticePolicy(
  * production. Measured in `scripts/simulate-warm-start.ts`.
  * A strand that ended below the learner no longer takes a turn as work at
  * their level (`endedStrandReach`, 2026-12-22): in simulation, problems four
- * or more grades below the learner fell from 9% of practice to 4%. */
+ * or more grades below the learner fell from 9% of practice to 5%. */
 export const DEFAULT_PRACTICE_POLICY = createPracticePolicy({
   ...gradeCoverageParameters,
   version: "pathways-budget-v8-ended-strands",
