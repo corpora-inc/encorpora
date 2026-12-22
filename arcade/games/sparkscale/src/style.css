@@ -2074,3 +2074,11 @@ button:disabled {
   top: auto;
   bottom: 6px;
 }
+
+/* Where the cards fill whole rows, the pager has the last row to itself, lying down. */
+@media (min-width: 380px) and (min-height: 500px) {
+  .book-pager {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+  }
+}

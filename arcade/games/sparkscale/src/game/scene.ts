@@ -492,7 +492,11 @@ export class Scene {
 
   pop(x: number, y: number, text: string, big = false, color = "#ffffff"): void {
     if (this.popups.length > 14) this.popups.shift()
-    this.popups.push({ x, y, text, life: big ? 1.8 : 1.2, max: big ? 1.8 : 1.2, big, color })
+    // Whole on the screen, however near the edge it happens.
+    const half = this.stationSize * (big ? 0.13 : 0.09) * (text.length * 0.32 + 1.6)
+    const left = this.rect.x + half
+    const at = Math.max(left, Math.min(this.rect.x + this.rect.w - half, x))
+    this.popups.push({ x: at, y, text, life: big ? 1.8 : 1.2, max: big ? 1.8 : 1.2, big, color })
   }
 
   /** Fill the line at once: the stress load, and a returning child's busy place. */

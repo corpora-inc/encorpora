@@ -103,7 +103,7 @@ const MOMENT_MS = 1400
 /** What ends a press, wherever on the page it happens. */
 const LIFTS = ["pointerup", "pointercancel", "blur"] as const
 
-/** A card takes no taps for this long after it opens. */
+/** A card that opens by itself takes no taps for this long: one meant for the springs must not choose. */
 const SETTLE_MS = 350
 
 const AREAS = ["Baths", "Geysers", "Nests", "Garden"] as const
@@ -1199,7 +1199,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   sheetEl.addEventListener(
     "click",
     (event) => {
-      if (event.detail > 0 && performance.now() - openedAt < SETTLE_MS) {
+      if (event.detail > 0 && (sheet === "welcome" || sheet === "card") && performance.now() - openedAt < SETTLE_MS) {
         event.stopPropagation()
         event.preventDefault()
       }
@@ -1867,7 +1867,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
           "div",
           { class: "end-stats" },
           h("span", { class: "end-stat" }, h("span", { class: "end-num", text: short(v.dragons) }), h("span", { class: "end-word", text: "dragons washed" })),
-          h("span", { class: "end-stat" }, h("span", { class: "end-num", text: short(v.bought) }), h("span", { class: "end-word", text: "things built" })),
+          v.bought > 0 ? h("span", { class: "end-stat" }, h("span", { class: "end-num", text: short(v.bought) }), h("span", { class: "end-word", text: "things built" })) : null,
         ),
         news.length > 0 ? h("div", { class: "end-news" }, h("span", { class: "end-word", text: "New today" }), h("span", { class: "end-pics" }, ...news)) : null,
         h("p", { class: "away-line", text: `${nameOf(s.mountain)} is in good paws` }),

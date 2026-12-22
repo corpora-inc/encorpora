@@ -221,6 +221,8 @@ export function paintLandmark(g: CanvasRenderingContext2D, id: string, x: number
     default:
       break
   }
+  // It stands on a rise of the near ridge, so its foot is never a straight cut.
+  if (id !== "aurora" && id !== "rain" && id !== "lantern" && id !== "ridge") ell(g, 0, s * 0.8, s * 1.25, s * 0.95, pal.mid)
   g.restore()
 }
 
@@ -296,9 +298,9 @@ export function paintProp(g: CanvasRenderingContext2D, id: string, light: string
  */
 export function paintSleeper(g: CanvasRenderingContext2D, x: number, y: number, w: number, clean: number, breath: number, pal: Palette): void {
   const s = w / 2
-  const soot = mix(pal.far, "#1a1428", 0.45)
+  const soot = mix(pal.near, "#1a1428", 0.3)
   const col = (part: number) => (clean > part ? "#5ac8a0" : soot)
-  const lit = (part: number) => (clean > part ? "#d8f8c8" : mix(soot, "#ffffff", 0.12))
+  const lit = (part: number) => (clean > part ? "#d8f8c8" : mix(soot, pal.moon, 0.3))
   g.save()
   g.translate(x, y)
   g.scale(1, 1 + breath * 0.02)
@@ -317,6 +319,12 @@ export function paintSleeper(g: CanvasRenderingContext2D, x: number, y: number, 
     const top = -s * 0.12 - Math.sqrt(Math.max(0, 1 - ((a + s * 0.12) / (s * 0.6)) ** 2)) * s * 0.32
     poly(g, lit(2), a - s * 0.06, top + s * 0.03, a, top - s * 0.1, a + s * 0.06, top + s * 0.03)
   }
+  // Moonlight along its back.
+  g.strokeStyle = withAlpha(pal.moon, clean > 2 ? 0.7 : 0.4)
+  g.lineWidth = Math.max(1.5, s * 0.016)
+  g.beginPath()
+  g.ellipse(-s * 0.12, -s * 0.12, s * 0.6, s * 0.32, 0, Math.PI * 1.04, Math.PI * 1.96)
+  g.stroke()
   // Wing, folded.
   g.fillStyle = clean > 1 ? "#3fa890" : mix(soot, "#000000", 0.15)
   g.beginPath()
