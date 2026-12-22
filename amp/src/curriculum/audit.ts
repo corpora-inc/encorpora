@@ -258,8 +258,11 @@ export interface GraphAudit {
   /** A type whose own grade tag is more than a grade from the level it is
    * served at. */
   misplacedTypes: string[];
-  /** One numbered K–8 standard on skills more than two grades apart, or more
-   * than two grades from the standard's own grade. */
+  /** A numbered K–8 standard on a skill more than two grades below it: work
+   * served years before its grade. */
+  earlyStandards: string[];
+  /** A numbered K–8 standard on skills more than two grades apart, for
+   * review. A later skill may practice an earlier standard on purpose. */
   spreadStandards: string[];
   /** Types that name no archetype, so no released item can reach them. */
   typesWithoutArchetype: string[];
@@ -331,6 +334,7 @@ export function auditGraph(input: {
   for (const skill of skillList)
     for (const { standardId } of skill.alignments)
       aligned.set(standardId, [...(aligned.get(standardId) ?? []), skill.id]);
+  const early: string[] = [];
   const spread: string[] = [];
   for (const [standardId, ids] of aligned) {
     // High-school standards name a category, not a grade.
@@ -338,10 +342,9 @@ export function auditGraph(input: {
     if (!own) continue;
     const grades = ids.map(grade);
     const at = own === "K" ? 0 : Number(own);
-    if (
-      Math.max(...grades) - Math.min(...grades) > 2 ||
-      grades.some((g) => Math.abs(g - at) > 2)
-    )
+    for (const id of ids)
+      if (at - grade(id) > 2) early.push(`${standardId} on ${label(id)}`);
+    if (Math.max(...grades) - Math.min(...grades) > 2)
       spread.push(`${standardId}: ${ids.map(label).join(", ")}`);
   }
 
@@ -376,6 +379,7 @@ export function auditGraph(input: {
       .filter(([, ids]) => ids.length > 1)
       .map(([key, ids]) => `${key} (${ids.join(", ")})`),
     misplacedTypes: misplaced,
+    earlyStandards: early,
     spreadStandards: spread,
     typesWithoutArchetype: links
       ? input.templates.filter((t) => !links[t.id]?.length).map((t) => t.id)

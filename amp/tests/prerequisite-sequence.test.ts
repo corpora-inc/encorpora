@@ -1,46 +1,114 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { gradeNumber } from "../src/curriculum/grade-number";
+import { archetypes } from "../src/curriculum/archetypes";
+import { auditGraph } from "../src/curriculum/audit";
 import { skills } from "../src/curriculum/catalog";
-import { discreteExtensions } from "../src/curriculum/discrete-extension";
+import { templateArchetypes } from "../src/curriculum/template-archetypes";
+import type { Skill } from "../src/curriculum/types";
+import { templates } from "../src/math/engine";
 
 const byId = new Map(skills.map((skill) => [skill.id, skill]));
-const grade = (id: string) => gradeNumber[byId.get(id)!.gradeBand];
+const graph = auditGraph({ templates, archetypes, templateArchetypes });
 
-/* Repeated misses serve a skill's direct prerequisites, however early they
+/* `npm run audit:curriculum -- --graph` prints every list read here.
+   Repeated misses serve a skill's direct prerequisites, however early they
    are, so a skill needs one near its own level. */
 
-test("no skill needs one from a later grade", () => {
-  // Reading a table as a matrix is filed a course after the skill that uses it.
-  const known = ["aq-matrix-applications needs matrix-data"];
-  const later = skills.flatMap((skill) =>
-    skill.prerequisites
-      .filter((id) => grade(id) > grade(skill.id))
-      .map((id) => `${skill.id} needs ${id}`),
-  );
-  assert.deepEqual(later, known);
+test("no skill needs one from a later grade, and every one above kindergarten builds on something", () => {
+  assert.deepEqual(graph.laterPrerequisites, []);
+  assert.deepEqual(graph.missingPrerequisites, []);
 });
 
-test("kindergarten through Algebra II, a missed skill is repaired near its own level", () => {
+test("a missed skill is repaired near its own level", () => {
   // These stand on much earlier work, and no skill between leads to them.
   const known = new Set([
-    "event-sets", // sample spaces, grade 7
+    "discrete-iteration", // order of operations and common divisors, grade 6
+    "election-tallies", // reading a table of counts, grade 4
     "expected-value", // a mean weighted by chance, grades 6 and 7
-    "number-system-closure", // rational and irrational numbers, grade 8
+    "fair-random-decisions", // counting equally likely outcomes, grade 7
+    "graph-links", // reading pairs of stops, grade 4
+    "logical-arguments", // comparing implications, Algebra I
+    "matrix-data", // reading rows and columns of a table, grade 8
+    "network-optimization", // comparing route lengths, Algebra I
+    "paired-records", // counting in a list, grade 1
+    "pcx-model-constraints", // the turning point of a parabola, Algebra I
+    "pcx-rate-patterns", // average rates of change, Algebra I
+    "permutations-combinations", // when order matters, Algebra I
     "rational-exponents", // exponent laws and roots, grade 8
+    "seat-allocation", // a share of a total, grade 6
+    "set-equivalence", // finite sets, grade 7, and remainders, grade 6
     "simulation-model-checks", // probability and sampling, grade 7
+    "voting-methods", // first choices and approvals, Algebra I
   ]);
-  const far = skills
-    .filter(
-      (skill) =>
-        !/^(fa|aq|pcx)-/.test(skill.id) &&
-        !discreteExtensions.has(skill.id) &&
-        skill.gradeBand !== "precalculus" &&
-        skill.prerequisites.length > 0 &&
-        grade(skill.id) - Math.max(...skill.prerequisites.map(grade)) >= 3,
-    )
-    .map((skill) => skill.id);
-  assert.deepEqual(new Set(far), known);
+  assert.deepEqual(
+    new Set(graph.farPrerequisites.map((line) => line.split(" ")[0])),
+    known,
+  );
+});
+
+test("a relation is listed at both ends and never repeats a prerequisite", () => {
+  assert.deepEqual(graph.oneWayRelations, []);
+  assert.deepEqual(graph.relationsRepeatingPrerequisites, []);
+});
+
+test("no skill has two problem types with one title", () => {
+  assert.deepEqual(graph.duplicateTypeTitles, []);
+});
+
+test("a standard is not practiced years before its grade", () => {
+  // These types sit in a skill below the idea they ask for.
+  const known = new Set([
+    "5.NBT.B.7 on money-values (2)", // change from decimal amounts
+    "6.RP.A.3 on categorical-data (1)", // percents of a survey
+    "8.SP.A.4 on categorical-data (1)", // two-way tables
+  ]);
+  assert.deepEqual(new Set(graph.earlyStandards), known);
+});
+
+test("the graph audit names each fault", () => {
+  const skill = (id: string, gradeBand: Skill["gradeBand"], needs: string[]) => ({
+    ...structuredClone(byId.get("slope")!),
+    id,
+    gradeBand,
+    prerequisites: needs,
+    connections: [] as Skill["connections"],
+    alignments: [] as Skill["alignments"],
+  });
+  const relation = { explanation: "x", templateIds: ["x"] };
+  const first = skill("first", "1", []);
+  const late = skill("late", "8", []);
+  const far = skill("far", "6", ["first"]);
+  const early = skill("early", "7", ["late"]);
+  far.connections = [
+    { ...relation, skillId: "first", kind: "related", direction: "backward" },
+  ];
+  first.alignments = [{ standardId: "4.G.A.1", facet: "x", basis: "editorial" }];
+  const type = (id: string) => ({
+    id,
+    title: "Same",
+    skillId: "first",
+    gradeBand: "6–8" as const,
+  });
+  const report = auditGraph({
+    skills: [first, late, far, early],
+    templates: [type("a"), type("b")],
+    archetypes: [
+      { id: "x", summary: "One task" },
+      { id: "y", summary: "one task" },
+    ],
+    templateArchetypes: { a: ["x"] },
+  });
+  assert.deepEqual(report.laterPrerequisites, ["early (7) needs late (8)"]);
+  assert.deepEqual(report.missingPrerequisites, ["first (1)", "late (8)"]);
+  assert.deepEqual(report.farPrerequisites, ["far (6) needs only first (1)"]);
+  assert.deepEqual(report.unusedSkills, ["far (6)", "early (7)"]);
+  assert.deepEqual(report.oneWayRelations, ["far related first"]);
+  assert.deepEqual(report.relationsRepeatingPrerequisites, ["far + first"]);
+  assert.deepEqual(report.duplicateTypeTitles, ["first: same (a, b)"]);
+  assert.equal(report.misplacedTypes.length, 2);
+  assert.deepEqual(report.earlyStandards, ["4.G.A.1 on first (1)"]);
+  assert.deepEqual(report.typesWithoutArchetype, ["b"]);
+  assert.deepEqual(report.duplicateArchetypes, ["x = y"]);
 });
 
 /** Each pair is an idea the later skill's own problems use. */

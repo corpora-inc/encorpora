@@ -201,7 +201,7 @@ proportional-relationships|growth-comparison|related|A proportional relationship
 financial-literacy-elementary|linear-models|application|Saving or paying a fixed amount each week is a linear model with a starting amount and a rate.|savings-plan-growth
 financial-literacy-elementary|exponential-models|extension|Money that earns interest grows by a percent of what is there, so unlike fixed saving it follows an exponential model.|interest-compare-years
 financial-literacy-middle|exponential-models|application|Compound interest on a loan or savings is an exponential model with a growth factor each period.|compound-growth
-financial-literacy-middle|decision-strategies|application|Choosing between incentives or plans compares expected values, which is a decision strategy.|strategy-expected-value
+financial-literacy-middle|decision-strategies|application|Two plans with known costs are compared by their totals. When a cost depends on chance, compare expected costs instead.|strategy-expected-value
 rational-stories|two-step-equations|application|A story with gains and losses becomes a two-step equation with signed numbers.|two-step-word-problem
 rational-stories|financial-literacy-middle|application|A net worth statement adds assets and subtracts debts, which are signed amounts.|net-worth-statement
 complex-fractions|rational-unit-rates|application|A rate with fractions of units, such as half a mile in a quarter hour, is a complex fraction.|fraction-unit-rate
@@ -250,7 +250,6 @@ circle-theorems|radians-unit-circle|extension|Central angles and arcs correspond
 arc-sector-measure|geometric-modeling|application|Sector and arc measures model curved shapes such as a pie slice or a curved fence.|sector-area-coefficient
 arc-sector-measure|trigonometric-area|application|The area of a circular segment is the sector area minus the triangle area, which combines sector and trigonometric area.|trig-triangle-area
 circle-equations|complex-plane|related|The equation of a circle x squared + y squared = r squared is the set of complex numbers with modulus r.|complex-plane-forms
-circle-equations|polar-coordinates|related|A circle centered at the origin has polar equation r = constant.|polar-graph-identify
 coordinate-proofs|vectors|related|Vectors prove geometric claims in coordinates: a quadrilateral is a parallelogram when opposite side vectors are equal.|vector-components
 coordinate-proofs|segment-division|extension|Coordinate proofs use midpoints, and a point dividing a segment in a given ratio extends the midpoint.|segment-partition
 geometric-modeling|nonlinear-equation-modeling|extension|Choosing a geometric model of a situation leads to an equation, often quadratic when area is involved.|quadratic-context-model
@@ -317,7 +316,7 @@ complex-distance|segment-division|related|The midpoint of two complex numbers is
 complex-factorization|polynomial-zeros|application|Writing a polynomial as a product of complex linear factors shows each zero and its multiplicity.|zero-multiplicity
 complex-factorization|polynomial-identities|extension|The difference of squares identity extends to a sum of squares over the complex numbers: x squared + 1 = (x + i)(x - i).|polynomial-identity-use
 fundamental-theorem-algebra|polynomial-zeros|extension|A polynomial of degree n has n complex zeros counted with multiplicity, which is used to count and find zeros.|polynomial-root-count
-fundamental-theorem-algebra|rational-function-behavior|application|The number of zeros of the numerator and denominator gives the x-intercepts and vertical asymptotes of a rational function.|rational-function-features
+fundamental-theorem-algebra|rational-function-behavior|application|After common factors cancel, the real zeros left in the numerator are the x-intercepts and those left in the denominator are the vertical asymptotes. The degrees say how many there can be at most.|rational-function-features
 model-quantities|systems-modeling|application|A system of equations for a situation needs each quantity defined first, with a variable and a unit for each.|system-equation-choice
 model-quantities|geometric-modeling|application|A geometric model of a situation needs defined quantities such as length, area and their units.|geometric-model-choice
 number-system-closure|complex-numbers|extension|Real numbers are not closed under the square root, and the complex numbers extend them so that every number has one.|complex-parts
@@ -416,10 +415,8 @@ trigonometric-area|geometric-modeling|application|The area of a regular polygon 
 triangle-law-proofs|vectors|related|The law of cosines is the source of the dot product formula for the angle between two vectors.|fl-vector-angle
 triangle-law-proofs|polar-coordinates|application|The distance between two points given in polar coordinates is found with the law of cosines.|polar-cartesian-conversion
 event-sets|random-variables|extension|A random variable assigns a number to each outcome, so its values are described by event sets of outcomes.|random-variable-distribution
-probability-addition|random-variables|application|The probabilities of all values of a random variable add to 1 because the events are disjoint and cover the sample space.|random-variable-distribution
 probability-addition|empirical-distributions|application|Relative frequencies of disjoint results add to 1, as the addition rule requires for probabilities.|empirical-distribution-expectation
 probability-multiplication|simulation-model-checks|application|A simulation of repeated independent trials is compared with the product of probabilities.|simulation-consistency-check
-probability-multiplication|theoretical-distributions|extension|Multiplying the probabilities along a sequence of trials gives the probabilities in a theoretical distribution.|theoretical-distribution-expectation
 permutations-combinations|fair-random-decisions|application|A fair random choice among arrangements or groups gives each of the counted outcomes the same probability.|fair-selection-procedure
 simulation-model-checks|causal-claims|application|Simulating random assignment shows how large a difference can arise by chance before a causal claim is made.|causal-claim-choice
 sampling-margin-error|empirical-distributions|extension|Repeating a sample many times builds an empirical distribution of sample estimates, whose spread is the margin of error.|empirical-distribution-expectation
@@ -479,4 +476,6 @@ dependent-variables|model-quantities|extension|Naming the independent and depend
 signed-numbers|number-system-closure|extension|Sorting numbers into whole, integer and rational sets begins checking whether each set is closed under an operation.|number-system-closure-classify
 dilation-properties|similarity-theorems|application|A dilation keeps ratios of lengths, which makes corresponding sides of similar triangles proportional.|similarity-theorem-length
 fraction-addition|probability-addition|application|The probability of one event or another adds their probabilities, which are fractions.|addition-rule-probability
+slope|similarity-proofs|extension|Slope triangles on one line are similar by AA, which is why the slope is the same everywhere on the line.|slope-constant-similar-triangles
+congruence-criteria|similarity-proofs|application|After a dilation makes one pair of sides equal, ASA finishes the proof that two equal angles make triangles similar.|aa-criterion-proof-build
 `;
