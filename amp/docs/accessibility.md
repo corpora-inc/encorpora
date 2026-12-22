@@ -6,8 +6,8 @@ AMP measured against the [Web Content Accessibility Guidelines (WCAG) 2.2](https
 
 | Status | Level A | Level AA | Together |
 |---|---|---|---|
-| Supports | 17 | 13 | 30 |
-| Partially supports | 10 | 9 | 19 |
+| Supports | 16 | 14 | 30 |
+| Partially supports | 11 | 8 | 19 |
 | Does not support | 2 | 1 | 3 |
 | Not applicable | 2 | 1 | 3 |
 
@@ -15,18 +15,18 @@ AMP measured against the [Web Content Accessibility Guidelines (WCAG) 2.2](https
 
 | | |
 |---|---|
-| Product | AMP's web app, `main` at `b8ed59e2e`, served locally with made-up people |
+| Product | AMP's web app, `main` at `b8ed59e2e`, served locally with made-up people. Failures fixed in the change that added this report are named as fixed |
 | Date | December 22, 2026 |
 | Browser | Chromium, headless, through Playwright |
 | Sizes | 1280 × 800; 320 × 568; 320 × 256, which is a 1280 × 1024 window at 400% zoom |
 | Themes | By hand in light. Text contrast in light and dark, and in both of AMP's looks (Calm and Colorful) |
-| Screens by hand | The landing page, sign-in, sign-up, the start of the free try, the public skill map; a family's home, menu, a child's page, workbooks, settings and account; the first problem without an account; practice and its result with typed, choice, card, step, dropdown, grid and shape answers; a lesson film |
-| Text contrast | `npm run test:contrast` measures the text of the family's screens, the child's practice and its results at 390 and 1280 px, with hover, press and focus. It passed in CI on `0ea96237e` |
+| Screens by hand | The landing page, sign-in, sign-up, the start of the free try, the public skill map; a family's home, menu, a child's page, workbooks, settings and account; the first problem without an account; practice and its result with typed, choice, card, step, dropdown, grid and shape answers; a lesson film; a class's today, students, gradebook and workbooks |
+| Text contrast | `npm run test:contrast` measures the text of the family's screens, the child's practice and its results at 390 and 1280 px, with hover, press and focus. It passed in CI on `0ea96237e`. With axe's other rules added, it was run in light at 390 px: 44 states |
 | Math and figures | One problem of each of AMP's 1,617 problem types |
 
 How: **automated** is [axe-core](https://github.com/dequelabs/axe-core) 4.14 with its rules for WCAG 2.0 to 2.2, A and AA, or a measurement; **by hand** is the keyboard alone, the names and roles read out of the browser, a narrow window and wider text spacing, driven by a script and read by the agent; **code** is reading the source.
 
-Not tested: VoiceOver, NVDA, JAWS or TalkBack; a person with a disability; Safari and Firefox; the iPhone, iPad and Android apps; the arcade's games; the open library's pages, except their film transcript in the code; paying on Stripe's own page; every seed of a problem type; workbook PDFs.
+Not tested: VoiceOver, NVDA, JAWS or TalkBack; a person with a disability; Safari and Firefox; the iPhone, iPad and Android apps; the arcade's games; the open library's pages, except their film transcript in the code; paying on Stripe's own page; every seed of a problem type; workbook PDFs, and marking a workbook on screen; answers by trend line, peg board, line plot and counters, which were read in the code only.
 
 Terms: **Supports**, no failure was found by the method named. **Partially supports**, some part fails or was not checked. **Does not support**, most of what the criterion covers fails. **Not applicable**, AMP has nothing it applies to.
 
@@ -50,9 +50,9 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 1.4.3 Contrast (Minimum) | AA | Partially supports | No text below 4.5:1, or 3:1 when large, on the screens and states of the contrast check, in both themes (automated). Text over a gradient is not measured, which takes in a problem's words in the Colorful look: `colorful-gradient`. |
 | 1.4.4 Resize Text | AA | Supports | At 400% zoom, twice what the criterion asks, the screens tested keep their text and controls, except the full product name beside "AMP" in the free try's header (by hand). |
 | 1.4.5 Images of Text | AA | Supports | Formulas, figure labels and film titles are drawn as text, not pictures (code). |
-| 1.4.10 Reflow | AA | Partially supports | At 320 px wide the screens tested scroll one way only (by hand). The bar and tabs hold 104 px of a 256 px tall window. The header's full product name is cut on the free try. Practice and class screens were not yet measured. |
+| 1.4.10 Reflow | AA | Partially supports | At 320 px wide every screen tested scrolls one way only; at 320 × 256 a practice answer is reached by scrolling, and entered in its own sheet (by hand). The free try's header cuts the full product name: `try-header-name`. |
 | 1.4.11 Non-text Contrast | AA | Partially supports | A field's edge has 3.4:1 against the page in light and 4.4:1 in dark (computed from the colors). Icons, chart marks and figure lines were not measured. |
-| 1.4.12 Text Spacing | AA | Partially supports | With WCAG's spacing set, one text is cut on the family's home: `area-title-spacing`. No other was newly cut on the screens tested (by hand). Practice and class screens were not yet measured. |
+| 1.4.12 Text Spacing | AA | Partially supports | With WCAG's spacing set, one text is cut on the family's home: `area-title-spacing`. No other was newly cut on the screens tested, practice and class screens among them (by hand). |
 | 1.4.13 Content on Hover or Focus | AA | Partially supports | Definitions, information notes and menus open on a press (code). A chart's tip opens under the mouse and closes when the mouse moves onto it: `chart-tips` (code). Escape closes it. |
 
 ## Operable
@@ -66,16 +66,16 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 2.2.2 Pause, Stop, Hide | A | Partially supports | The landing page's moving pictures have a Pause button (by hand). A class's live board has none for its updates: `live-board-pause` (code). |
 | 2.3.1 Three Flashes or Below Threshold | A | Supports | The one flash found, on a right answer in the Colorful look, plays once in half a second (code). |
 | 2.4.1 Bypass Blocks | A | Supports | There is no "skip" link. The screens tested have a main region and headings to jump by, and few stops come before them (by hand). |
-| 2.4.2 Page Titled | A | Supports | Each screen tested has its own title, such as "Sign In, AMP" (by hand). |
+| 2.4.2 Page Titled | A | Partially supports | Each public, family and practice screen tested has its own title, such as "Today" or "Math Practice" (by hand). A class's screens shared one title, since fixed; a school's other screens still do: `school-titles`. |
 | 2.4.3 Focus Order | A | Supports | Focus follows the reading order. A new problem puts it on the question or its answer field, and a checked answer on Next (by hand). A dialog returns it to what opened it (code). |
 | 2.4.4 Link Purpose (In Context) | A | Supports | Each link on the screens tested says where it goes, alone or with its sentence (by hand). |
-| 2.4.5 Multiple Ways | AA | Partially supports | Skills are reached by the map, by search and by grade (by hand on the public map). A family's other pages are reached by tabs, the menu and links (by hand); a second way to each was not checked. |
+| 2.4.5 Multiple Ways | AA | Partially supports | Skills are reached by the map, by search and by grade (by hand on the public map). Other pages are reached by tabs, the menu and links (by hand); a second way to each was not checked. |
 | 2.4.6 Headings and Labels | AA | Supports | Headings and labels name their subject on the screens tested (by hand). |
 | 2.4.7 Focus Visible | AA | Supports | A picture of each control with and without focus, with motion stopped, differed at every stop on the screens tested (by hand). |
-| 2.4.11 Focus Not Obscured (Minimum) | AA | Partially supports | No stop was wholly covered on the screens tested at 1280 × 800 (by hand). Narrow windows, where the bar takes more of the height, were not checked. |
+| 2.4.11 Focus Not Obscured (Minimum) | AA | Supports | No stop was wholly covered on the screens tested at 1280 × 800, nor on the family's home and account at 320 × 568 (by hand). |
 | 2.5.1 Pointer Gestures | A | Supports | Slides change by buttons as well as by a swipe, and no answer needs a path or two fingers (code). |
 | 2.5.2 Pointer Cancellation | A | Partially supports | Controls act when the press ends, and a dragged piece let go outside its place goes back (code). The calculator closes as a press outside it starts: `calculator-press` (code). |
-| 2.5.3 Label in Name | A | Partially supports | Axe names three kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name` (automated). |
+| 2.5.3 Label in Name | A | Partially supports | Axe names five kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name`, `select-name`, `device-name` (automated). |
 | 2.5.4 Motion Actuation | A | Not applicable | Nothing is worked by moving the device (code). |
 | 2.5.7 Dragging Movements | AA | Supports | Every answer that can be dragged can also be tapped: cards tap into boxes, rows have up and down buttons, points and pieces are placed with a tap, a line's handles have arrow buttons (code). |
 | 2.5.8 Target Size (Minimum) | AA | Supports | Every control reached on the screens tested is at least 44 px high and wide. The links that are smaller, such as "Terms", stand in a line of text, or clear of others (by hand and automated). |
@@ -88,7 +88,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 3.1.2 Language of Parts | AA | Supports | AMP is in English only (code). |
 | 3.2.1 On Focus | A | Supports | Moving focus through the screens tested changed no screen (by hand). |
 | 3.2.2 On Input | A | Partially supports | Choosing an answer does not send it; Check does (code). Choosing a birth year saves a child being added, and not every field was tried. |
-| 3.2.3 Consistent Navigation | AA | Supports | One bar and one menu serve the family's screens, in one order (by hand; other places, code). |
+| 3.2.3 Consistent Navigation | AA | Supports | One bar and one menu serve the family's screens and one the class's, each in one order (by hand). |
 | 3.2.4 Consistent Identification | AA | Supports | Close, Check, Next, Hint and the menu are one shared control each (code). |
 | 3.2.6 Consistent Help | A | Supports | Where the support address shows, it is at the end of the page (by hand on the landing, sign-in and sign-up pages, otherwise code). |
 | 3.3.1 Error Identification | A | Supports | A field left wrong says so in words beside it, and its message is tied to it. An answer that cannot be read as a number is said above its field (code). |
@@ -121,9 +121,13 @@ One list, held in [`scripts/accessibility-known.ts`](../scripts/accessibility-kn
 | `calculator-press` | 2.5.2 | The calculator closes when a press outside it starts, not when it ends. | src/web/Calculator.tsx:79 |
 | `live-board-pause` | 2.2.2 | A teacher's live class board updates itself with no way to pause it, short of ending the session. | src/web/features/live/useLiveClass.ts:44 |
 | `blank-name` | 2.5.3 | A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows. | src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker) |
+| `select-name` | 2.5.3 | A dropdown's button is named by its label alone; the value it shows is its description, not in its name. | src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx |
+| `device-name` | 2.5.3 | On a phone, the child page's "On another device" button shows shorter words than its name holds. | src/web/features/family/Child.tsx:373 |
+| `try-header-name` | 1.4.10 | The free try's header cuts the full product name at 320 px. | src/web/features/try/TryScreen.tsx:417 |
 | `result-region` | 4.1.3 | The result of an answer arrives together with its live region, which some screen readers do not announce. | src/web/PracticeWorkspace.tsx:1553 (feedback-head) |
 | `practice-box-role` | 4.1.2 | Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation. | src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254 |
 | `colorful-gradient` | 1.4.3 | In the Colorful look a problem's words lie on a gradient, whose contrast no check measures. | scripts/verify-contrast.ts:152 |
+| `school-titles` | 2.4.2 | A school's own screens, outside its classes, share one page title. | src/analytics/page-titles.ts (appPageTitle) |
 
 ## What keeps this true
 

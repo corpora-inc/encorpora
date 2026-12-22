@@ -140,6 +140,27 @@ export function familyScreenTitle(path: string): string | undefined {
   return familyScreens[leaf.split("/")[0]!];
 }
 
+/** A class's screens (`/school/<org>/classes/<class>/…`), named as its tabs
+ * and its screens are, from the path alone (never a class's or a school's
+ * name), so each has a title of its own (WCAG 2.4.2). */
+const classScreens: Readonly<Record<string, string>> = {
+  today: "Class Today",
+  map: "Class Map",
+  gradebook: "Gradebook",
+  workbooks: "Class Workbooks",
+  time: "Class Time",
+  roster: "Students",
+  cards: "Sign-In Cards",
+  "report-cards": "Report Cards",
+  settings: "Class Settings",
+};
+export function classScreenTitle(path: string): string | undefined {
+  const leaf = /^\/school\/[^/]+\/classes\/[^/]+\/([^/]+)/.exec(path)?.[1];
+  return leaf && Object.hasOwn(classScreens, leaf)
+    ? classScreens[leaf]
+    : undefined;
+}
+
 /** A path with optional query and fragment, as a normalized path and its query. */
 export function splitLocation(location: string): {
   path: string;
@@ -211,6 +232,8 @@ export function appPageTitle(
   if (Object.hasOwn(appScreenTitles, clean)) return appScreenTitles[clean];
   const family = familyScreenTitle(clean);
   if (family) return `${family} | AMP`;
+  const classScreen = classScreenTitle(clean);
+  if (classScreen) return `${classScreen} | AMP for Schools`;
   const category = [
     [/^\/sign-in(?:\/|$)/, "Sign In"],
     [/^\/family(?:\/|$)/, "Your Family"],

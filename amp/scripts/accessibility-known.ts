@@ -82,7 +82,30 @@ export const knownFailures: readonly KnownFailure[] = [
     criteria: ["2.5.3"],
     what: "A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows.",
     where: "src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker)",
-    axe: { rule: "label-content-name-mismatch", html: /id="radix-[^"]*"[^>]*/ },
+    axe: { rule: "label-content-name-mismatch", html: /id="radix-/ },
+  },
+  {
+    id: "select-name",
+    criteria: ["2.5.3"],
+    what: "A dropdown's button is named by its label alone; the value it shows is its description, not in its name.",
+    where: "src/web/ui/Select.tsx:140, src/web/ui/YearField.tsx",
+    axe: { rule: "label-content-name-mismatch", html: /aria-haspopup="listbox"/ },
+  },
+  {
+    id: "device-name",
+    criteria: ["2.5.3"],
+    what: "On a phone, the child page's \"On another device\" button shows shorter words than its name holds.",
+    where: "src/web/features/family/Child.tsx:373",
+    axe: {
+      rule: "label-content-name-mismatch",
+      html: /aria-label="Practice on another device/,
+    },
+  },
+  {
+    id: "try-header-name",
+    criteria: ["1.4.10"],
+    what: "The free try's header cuts the full product name at 320 px.",
+    where: "src/web/features/try/TryScreen.tsx:417",
   },
   {
     id: "result-region",
@@ -101,6 +124,12 @@ export const knownFailures: readonly KnownFailure[] = [
     criteria: ["1.4.3"],
     what: "In the Colorful look a problem's words lie on a gradient, whose contrast no check measures.",
     where: "scripts/verify-contrast.ts:152",
+  },
+  {
+    id: "school-titles",
+    criteria: ["2.4.2"],
+    what: "A school's own screens, outside its classes, share one page title.",
+    where: "src/analytics/page-titles.ts (appPageTitle)",
   },
 ];
 
