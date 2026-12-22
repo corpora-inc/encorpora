@@ -1,0 +1,887 @@
+{
+  "id": "conditional-statements--micro",
+  "title": "If it ends in 0, it is divisible by 5",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -6.0,
+          -5.9,
+          6.0,
+          6.2
+        ],
+        "points": {
+          "C": [
+            0,
+            0
+          ],
+          "Cs": [
+            -1.6,
+            -0.4
+          ],
+          "LQ": [
+            0.9,
+            2.95
+          ],
+          "LP": [
+            -1.6,
+            0.75
+          ],
+          "N20": [
+            -1.6,
+            5.7
+          ],
+          "N15": [
+            2.6,
+            5.7
+          ],
+          "S7": {
+            "on": "ring",
+            "deg": 50
+          }
+        },
+        "parts": [
+          {
+            "id": "ring",
+            "circle": "C",
+            "r": 5.1,
+            "ink": "muted",
+            "w": 1
+          },
+          {
+            "id": "big",
+            "circle": "C",
+            "r": 4.4,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4
+          },
+          {
+            "id": "small",
+            "circle": "Cs",
+            "r": 2.3,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4
+          },
+          {
+            "id": "lQ",
+            "label": "\\begin{gathered}Q\\\\\\text{divisible by }5\\end{gathered}",
+            "at": "LQ",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m"
+          },
+          {
+            "id": "lP",
+            "label": "\\begin{gathered}P\\\\\\text{ends in }0\\end{gathered}",
+            "at": "LP",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m"
+          },
+          {
+            "id": "d20",
+            "dot": "N20",
+            "ink": "accent",
+            "r": 18
+          },
+          {
+            "id": "t20",
+            "label": "20",
+            "at": "N20",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "d15",
+            "dot": "N15",
+            "ink": "warm",
+            "r": 18
+          },
+          {
+            "id": "t15",
+            "label": "15",
+            "at": "N15",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "flies": true
+          },
+          {
+            "id": "d7",
+            "dot": "S7",
+            "ink": "violet",
+            "r": 18
+          },
+          {
+            "id": "t7",
+            "label": "7",
+            "at": "S7",
+            "dir": "e",
+            "size": "l",
+            "halo": true,
+            "flies": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a true statement: if an integer ends in zero, then it is divisible by five. Its contrapositive swaps the parts and puts not on both. Is it true too?",
+          "do": [
+            {
+              "do": "header",
+              "text": "If an integer ends in 0, then it is divisible by 5.",
+              "label": "A true statement"
+            },
+            {
+              "do": "draw",
+              "target": "big",
+              "at": "divisible"
+            },
+            {
+              "do": "draw",
+              "target": "small",
+              "at": "ends"
+            },
+            {
+              "do": "problem",
+              "text": "Is its contrapositive true?",
+              "at": "contrapositive"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "The hypothesis *P*, the if part: it ends in zero. The small circle holds every integer that does. The conclusion *Q*, the then part: divisible by five. The big circle holds all of those.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "hypothesis",
+              "until": "conclusion"
+            },
+            {
+              "do": "show",
+              "target": "lP",
+              "at": "P"
+            },
+            {
+              "do": "highlight",
+              "target": "lP",
+              "at": "holds",
+              "until": "conclusion"
+            },
+            {
+              "do": "text",
+              "text": "Hypothesis $P$: the “if” part",
+              "at": "hypothesis"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "conclusion"
+            },
+            {
+              "do": "show",
+              "target": "lQ",
+              "at": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": "lQ",
+              "at": "holds",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Conclusion $Q$: the “then” part",
+              "at": "conclusion"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every integer ending in zero is ten times an integer *k*, which is five times two *k*. So every *P* integer is a *Q* integer: the *P* circle sits inside the *Q* circle.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "10k=5\\times 2k",
+              "fresh": true,
+              "at": "ten"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "ending",
+              "until": "ten"
+            },
+            {
+              "do": "text",
+              "text": "Every $P$ is a $Q$: $P$ sits inside $Q$.",
+              "at": "integer",
+              "nth": 3
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "P",
+              "nth": 2,
+              "until": "inside"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "inside"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "The converse swaps the parts: if divisible by five, then it ends in zero. The inverse puts not on both. The contrapositive does both: if not divisible by five, then it does not end in zero.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Converse: if $Q$, then $P$",
+              "id": "conv",
+              "at": "converse"
+            },
+            {
+              "do": "text",
+              "text": "Inverse: if not $P$, then not $Q$",
+              "id": "inv",
+              "at": "inverse"
+            },
+            {
+              "do": "term",
+              "word": "Contrapositive",
+              "meaning": "if not $Q$, then not $P$",
+              "id": "contra",
+              "at": "contrapositive"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "divisible",
+              "until": "end"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "end"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop in twenty. It ends in zero, so it lands in the small circle, and so in the big one: twenty is four times five.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d20",
+                "t20"
+              ],
+              "at": "Drop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "N20": [
+                  -1.9,
+                  -1.2
+                ]
+              },
+              "at": "lands",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "small",
+              "until": "big"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "big"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop in fifteen. It is three times five, but it does not end in zero. It lands between the circles.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d15",
+                "t15"
+              ],
+              "at": "Drop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "N15": [
+                  1.5,
+                  -1.9
+                ]
+              },
+              "at": "lands",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d15",
+                "t15"
+              ],
+              "at": "between"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fifteen breaks the converse and the inverse at once: divisible by five, but not ending in zero.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d15",
+                "t15"
+              ],
+              "at": "Fifteen",
+              "until": "divisible"
+            },
+            {
+              "do": "strike",
+              "target": "conv",
+              "at": "converse"
+            },
+            {
+              "do": "strike",
+              "target": "inv",
+              "at": "inverse"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "divisible",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "not"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now drop in seven. It is not divisible by five, so it lands outside the big circle. Slide it all the way around.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "d7",
+                "t7"
+              ],
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "outside"
+            },
+            {
+              "do": "glide",
+              "point": "S7",
+              "deg": 410,
+              "at": "Slide",
+              "dur": 4.5
+            }
+          ],
+          "pause": 3
+        },
+        {
+          "speaker": "teacher",
+          "say": "Can seven reach the small circle? Everything there ends in zero, so it is divisible by five, and seven is not. Outside the big circle means outside the small. The contrapositive is true.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "small",
+              "until": "divisible"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "divisible",
+              "until": "and"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d7",
+                "t7"
+              ],
+              "at": "seven",
+              "nth": 2,
+              "until": "Outside"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d7",
+                "t7"
+              ],
+              "at": "Outside",
+              "until": "contrapositive"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Contrapositive: true}",
+              "at": "Outside"
+            }
+          ],
+          "pause": 2.17
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -6.2,
+          -4.6,
+          4.8,
+          6.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "E": [
+            -1.2,
+            -0.2
+          ],
+          "LQ": [
+            1.8,
+            2.3
+          ],
+          "LP": [
+            -1.0,
+            2.45
+          ],
+          "e1": [
+            -0.55,
+            -0.95
+          ],
+          "e2": [
+            0.15,
+            -0.95
+          ],
+          "e3": [
+            -0.2,
+            -0.344
+          ],
+          "s1": [
+            -5.05,
+            2.55
+          ],
+          "s2": [
+            -4.45,
+            2.55
+          ],
+          "s3": [
+            -4.75,
+            3.07
+          ],
+          "i1": [
+            2.0,
+            -1.4
+          ],
+          "i2": [
+            2.6,
+            -1.4
+          ],
+          "i3": [
+            2.3,
+            0.1
+          ]
+        },
+        "parts": [
+          {
+            "id": "big",
+            "circle": "O",
+            "r": 4,
+            "fill": "blue-fill",
+            "ink": "blue",
+            "w": 4,
+            "start": true
+          },
+          {
+            "id": "small",
+            "circle": "E",
+            "r": 1.8,
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 4,
+            "start": true,
+            "group": "pc"
+          },
+          {
+            "id": "edge",
+            "circle": "O",
+            "r": 4,
+            "ink": "blue",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "lQ",
+            "label": "\\begin{gathered}Q\\\\\\text{isosceles}\\end{gathered}",
+            "at": "LQ",
+            "dir": "c",
+            "ink": "blue",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "lP",
+            "label": "\\begin{gathered}P\\\\\\text{equilateral}\\end{gathered}",
+            "at": "LP",
+            "dir": "c",
+            "ink": "accent",
+            "size": "m",
+            "start": true,
+            "group": "pc"
+          },
+          {
+            "id": "eq",
+            "poly": [
+              "e1",
+              "e2",
+              "e3"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "start": true,
+            "group": "pc"
+          },
+          {
+            "id": "sl",
+            "poly": [
+              "s1",
+              "s2",
+              "s3"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "iso",
+            "poly": [
+              "i1",
+              "i2",
+              "i3"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Another true statement: if a triangle is equilateral, then it is isosceles. Equilateral means three equal sides; isosceles, at least two. What would make it false? Pull the small circle partly out.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "If a triangle is equilateral, then it is isosceles.",
+              "label": "Another true statement"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "equilateral",
+              "until": "isosceles"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "isosceles",
+              "until": "means"
+            },
+            {
+              "do": "text",
+              "text": "Equilateral: 3 equal sides",
+              "at": "means"
+            },
+            {
+              "do": "text",
+              "text": "Isosceles: at least 2 equal sides",
+              "at": "least"
+            },
+            {
+              "do": "text",
+              "text": "What would make it false?",
+              "at": "What"
+            },
+            {
+              "do": "slide",
+              "target": "pc",
+              "by": [
+                -2.6,
+                2.6
+              ],
+              "at": "Pull",
+              "dur": 2
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "A triangle out there would be equilateral and not isosceles. That is the negation: *P* and not *Q*. It is not another if-then statement.",
+          "do": [
+            {
+              "do": "show",
+              "target": "sl",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "sl",
+              "at": "there",
+              "until": "equilateral"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "equilateral",
+              "until": "not"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "isosceles",
+              "until": "negation"
+            },
+            {
+              "do": "term",
+              "word": "Negation",
+              "meaning": "$P$ and not $Q$: equilateral and not isosceles",
+              "at": "negation"
+            },
+            {
+              "do": "highlight",
+              "target": "sl",
+              "at": "P",
+              "until": "another"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "small",
+                "sl"
+              ],
+              "at": "another"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "But three equal sides include two. The circle slides back: no such triangle exists.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "eq",
+              "at": "three",
+              "until": "slides"
+            },
+            {
+              "do": "slide",
+              "target": "pc",
+              "by": [
+                2.6,
+                -2.6
+              ],
+              "at": "slides",
+              "dur": 1.8
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "exists"
+            },
+            {
+              "do": "hide",
+              "target": "sl",
+              "at": "slides"
+            },
+            {
+              "do": "text",
+              "text": "No such triangle, so it is true.",
+              "at": "No"
+            }
+          ],
+          "pause": 1.0
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now take *P* false and *Q* true: this triangle is isosceles, not equilateral. Does it break if *P*, then *Q*? No: only a triangle outside could. It is still true.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "Now"
+            },
+            {
+              "do": "text",
+              "text": "$P$ false, $Q$ true",
+              "at": "Now"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "P",
+              "until": "Q"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "Q",
+              "until": "triangle"
+            },
+            {
+              "do": "show",
+              "target": "iso",
+              "at": "triangle"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "isosceles",
+              "until": "equilateral"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "equilateral",
+              "until": "No"
+            },
+            {
+              "do": "highlight",
+              "target": "iso",
+              "at": "only"
+            },
+            {
+              "do": "text",
+              "text": "If $P$, then $Q$, written $P\\to Q$: true",
+              "at": "still"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* if and only if *Q* means both: if *P*, then *Q*, and if *Q*, then *P*. This triangle breaks the converse, so it is false.",
+          "do": [
+            {
+              "do": "text",
+              "text": "$P\\leftrightarrow Q$: $P\\to Q$ and $Q\\to P$",
+              "at": "both"
+            },
+            {
+              "do": "highlight",
+              "target": "iso",
+              "at": "triangle",
+              "until": "false"
+            },
+            {
+              "do": "answer",
+              "tex": "P\\leftrightarrow Q:\\ \\text{false}",
+              "at": "false"
+            }
+          ],
+          "pause": 2.25
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the small circle means in the large one; outside the large means outside the small. A statement and its contrapositive always agree; the converse and inverse can fail.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "If $P$, then $Q$",
+              "label": "Remember"
+            },
+            {
+              "do": "hide",
+              "target": "iso"
+            },
+            {
+              "do": "text",
+              "text": "In the small: in the large.",
+              "at": "small"
+            },
+            {
+              "do": "highlight",
+              "target": "small",
+              "at": "In",
+              "until": "outside"
+            },
+            {
+              "do": "text",
+              "text": "Outside the large: outside the small.",
+              "at": "outside"
+            },
+            {
+              "do": "highlight",
+              "target": "big",
+              "at": "outside",
+              "until": "statement"
+            },
+            {
+              "do": "text",
+              "text": "Contrapositive: always agrees.",
+              "at": "statement"
+            },
+            {
+              "do": "text",
+              "text": "Converse and inverse: can fail.",
+              "at": "converse"
+            }
+          ],
+          "pause": 2.5
+        }
+      ]
+    }
+  ]
+}
