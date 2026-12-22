@@ -32,8 +32,7 @@ literal already appears in 7+ Rust/Swift/Kotlin sites (RISKS R-40).
 > default or a `com.corpora.dynawalla` typo ends the naming convention for that app
 > record permanently. `X-03` exists for this reason alone (RISKS R-36).
 
-**Android target API 36 is mandatory for new apps from 2026-08-31.** Dynawalla ships at
-36 from PR-1.2, so this is don't-regress rather than migrate.
+**Android target API 36 is mandatory for new apps from 2026-08-31.** Dynawalla targets 36.
 
 ## Credentials
 
@@ -49,26 +48,13 @@ live by GET-only API calls on that date.
 | Android upload keystore | **New**, deliberately separate, so one compromised key does not risk two shipping apps. |
 | Play App Signing | **New enrolment.** |
 | Play service account | **Identity reused; access is not.** It needs an **explicit per-app permission grant** on the new app record (`G-09`). **Proven:** the SA returns **403** on `com.corpora.homeschool` and `com.pako.app` — two sibling apps on the same account are already invisible to it. |
-| ASC API key | **Reused as-is.** It does **not** need re-minting — see below. |
+| ASC API key | **Reused as-is.** It is a Team key with Admin scope. |
 | ASC / Play tooling | **Reused** — `corpan/infra/asc/asc_monetization.py` and `corpan/infra/play/play_monetization.py` are already parameterized by bundle id / package name. |
 | AWS secret | **New** path `dynawalla/store/credentials`. Do **not** widen `corpan/content-packs/verify` — a live purchase-verify lambda reads it. |
 
-**Correction (2026-07-25): the ASC API key does not need re-minting at Admin role.** This
-document previously said it "almost certainly" did. It does not: the existing key returns
-200 on `/v1/bundleIds`, `/v1/certificates`, `/v1/profiles`, `/v1/devices` **and** on the
-Admin-scoped `/v1/users`. It is already a Team key with Admin scope. Apple's actual rule
-is that *Individual* keys cannot use the Provisioning endpoints; Team keys can. Budget
-zero time for this.
-
-GitHub environments: `dynawalla-ios`, `dynawalla-android` (alongside `corpan-ios`,
-`corpan-android`). Note that `secrets: inherit` passes repository and organisation secrets
-**only** — environment secrets resolve from the `environment:` key of the consuming job in
-the *called* workflow. See [RELEASE_ENGINEERING.md](RELEASE_ENGINEERING.md).
-
 **Do not copy any provisioning-profile UUID out of another product's setup document into
 Dynawalla's configuration.** A profile bound to a different bundle id produces an
-unsignable App Store build; there is at least one document in this repo that instructs
-exactly that, and it is on the M0a expunge list.
+unsignable App Store build.
 
 ## What is automatable, and what is not
 
@@ -89,7 +75,7 @@ package-name variable):
   month is a subscription in store terms even though the product is not marketed as one.
 - Build uploads, track promotion, release notes.
 
-**Not automatable — budget founder console time:**
+**Not automatable, for any new app:**
 
 1. **Creating the App Store Connect app record.** There is no app-create operation in the
    API. Verified against Apple's OpenAPI spec 4.4.1: 966 paths, **no `apps_createInstance`
@@ -109,64 +95,29 @@ package-name variable):
    debugged as one — budget one Console-side publish (`G-10`).
 4. **Play promo codes**, if ever needed.
 
-Items 1–3 are roughly ten minutes of founder time and they sit on M1's critical path
-(RISKS R-37).
-
-**Possibly automatable, worth ten minutes of investigation:** `G-09`, granting the
-service account per-app access, may be reachable via `androidpublisher`
-**`grants.create`** — which needs the **numeric Play developer account id**, and that id
-is **not recorded anywhere in this repo**. Treat this as a possible automation win, not a
-certainty, and plan the founder console step as though it is manual until it is proven
-otherwise.
-
 **Operational findings, 2026-07-25:**
 
 - The **Play Developer Reporting API is disabled** on GCP project `corpora1`, so the
   account's apps cannot be enumerated by API — they can only be probed by known package
   name. Any tooling that wants a list must be given one.
-- **Play's closed-testing gate (12 testers for 14 continuous days) applies to *personal*
-  developer accounts created after 2023-11-13; organization accounts are exempt.** The
-  Corpora account's type is **unverified**. This is a founder console check and it is
-  worth doing early: if it bites, it is a **two-week calendar hit on M1** that no amount
-  of engineering recovers.
 
 ## Compliance posture
 
-The decision itself is [ADR-0001](DECISIONS/ADR-0001-kids-category-posture.md). The
-**category election** is **a one-way door** — Apple Guideline 1.3 states the requirements
-continue to bind "in subsequent updates, even if you decide to deselect the category" —
-and it is deliberately **deferred to submission**, after monetization is wired, because
-Play's Families Policy and the Kids Category both constrain how a purchase may be
-surfaced to a child. It must be written into the ADR before M1's first submission
-(`G-01`); submitting without it is electing by accident. Note that the door is a
-**readable API field**: `isOrEverWasMadeForKids` on `/v1/apps/{id}` is the permanent,
-queryable record of the election.
-
-The default if nothing changes is to match Corpán, which was verified live 2026-07-25:
-**EDUCATION / REFERENCE, 4+, all declarations `NONE`, `kidsAgeBand: null`,
-`isOrEverWasMadeForKids: false`.** All four Corpora apps are 4+ Education-or-Lifestyle and
-**none has ever been in the Kids Category**, so a Kids submission would be the first and
-inherits no in-house precedent.
-
-**No Apple Kids band expresses this product at any V1 scope.** Apple requires choosing
-**exactly one** of 5-and-under / 6-8 / 9-11 — a choice among three, not a maximum age.
-Play's declaration is multi-select and expresses a range directly. Grades 1–6 ≈ ages 6–12
-and **grades 1–5 ≈ ages 6–11, which still spans two Apple bands**, so the ADR-0002 scope
-cut does not resolve this. Electing Kids forces one of: declare a band that misstates the
-range, ship two SKUs, cut V1 down to a single band, or skip the category (a trap under
-2.3.8 / 5.1.4(b)). Open founder decision — see
-[ADR-0001](DECISIONS/ADR-0001-kids-category-posture.md).
+The decision is [ADR-0001](DECISIONS/ADR-0001-kids-category-posture.md). Electing Apple's
+Kids Category is a one-way door: Guideline 1.3 keeps binding later updates even if the
+category is deselected. The API field `isOrEverWasMadeForKids` on `/v1/apps/{id}` is the
+permanent record of it; read it before changing the category or the age band. Apple's
+band is exactly one of 5-and-under, 6-8 or 9-11, while Play's age declaration can cover
+a range.
 
 The strict engineering posture is **Accepted unconditionally** as of 2026-07-25,
 independent of the election, so nothing below waits on it:
 
-- **No third-party analytics SDK, no advertising SDK, in either bundle.** Enforced by a
-  CI dependency audit that is cross-checked against the submitted Play Data safety
-  declaration (`G-05`). This is the only mechanical enforcement — every dependency
-  addition is a compliance decision. The **forbidden categories** are wider than most
-  teams assume and are listed in [RISKS.md](RISKS.md) R-47; the one that surprises people
-  is **third-party crash reporters** (Crashlytics, Sentry, Bugsnag), because 1.3 names
-  *device information* explicitly.
+- **No third-party analytics or advertising SDK, and no third-party crash reporter**
+  (Crashlytics, Sentry, Bugsnag), in either bundle. Guideline 1.3 names *device
+  information* explicitly. Every dependency added is a compliance decision.
+  `release-dynawalla.yml` reads the finished builds and fails on tracking APIs and on
+  the forbidden Android permissions.
 - **Play's hard identifier list for child-directed apps**, none of which may ever be
   transmitted: **AAID, SIM Serial, Build Serial, BSSID, MAC, SSID, IMEI, IMSI**. Never
   request the phone number via `TelephonyManager`. **No location permissions at all** —
@@ -176,7 +127,6 @@ independent of the election, so nothing below waits on it:
   A/B tested remotely**, which is why direct observation is the binding instrument
   rather than a supplement ([PLAYTEST-PROTOCOL.md](PLAYTEST-PROTOCOL.md)).
 - **A parental gate stands in front of every link-out and every purchase flow** (`G-08`).
-  The primitive ships in M1's shell, not at M10, so no surface is ever built without one.
   **The challenge is never arithmetic** — Apple's canonical gate is a maths problem, which
   is exactly why it is useless *here*: a grade-4 child beats their parent to `6 × 7`.
   (Apple permits arithmetic gates; this is our judgement, not a store rule.)
@@ -213,26 +163,6 @@ against:
    pass lives in device storage and no server is involved — but the constraint binds any
    future change to how a purchase is verified.
 
-### Planned mechanical gates
-
-Recommended, **not implemented here** — `.github/**` belongs to another agent, and these
-are recorded as planned work rather than smuggled in. Priority order:
-
-1. **A network-egress test.** Run the app under a proxy and assert **zero** outbound
-   requests on a cold launch and through a complete lesson. This converts "we collect
-   nothing" from a claim into a test, and it is the highest-value guard here by a wide
-   margin — it catches a chatty transitive dependency that no manifest inspection would.
-2. **Merged-manifest assertions on Android**: the *merged* `AndroidManifest.xml` contains
-   no `AD_ID` permission, no `ACCESS_*_LOCATION`, no `READ_PHONE_STATE`, and
-   `targetSdk >= 36`. Merged, not the source manifest — a dependency contributes
-   permissions the app never wrote.
-3. **iOS binary and plist assertions**: no reference to `ASIdentifierManager` or
-   `ATTrackingManager`, and **no `NSUserTrackingUsageDescription` in `Info.plist`**. A
-   Kids app must never show the ATT prompt.
-4. **Fail the build on any newly-appearing third-party `PrivacyInfo.xcprivacy`** — a new
-   one appearing is a new SDK arriving, which is a compliance decision that must not pass
-   silently.
-
 ### Do not plan on adding ads later
 
 **Play's Families Self-Certified Ads SDK program is currently not accepting new
@@ -241,32 +171,6 @@ clean now, monetize with ads if the subscription underperforms" is **not an avai
 fallback** — it depends on a window that is shut today and may or may not be open when
 we want it. Price that uncertainty into R-45.
 
-## Release trigger
+## Release
 
-`release-dynawalla.yml` triggers on **a push to `main`**, on the `dynawalla-v*` tag, and
-on `workflow_dispatch`. A push to `main` releases when
-`dynawalla-app/src-tauri/tauri.conf.json`'s `version` changed; the tag path additionally
-asserts the tag matches that version.
-
-The batched-merge-queue defect (`C-11`, RISKS R-14) is fixed rather than avoided: the
-detector compares against **`github.event.before`**, the SHA `main` pointed at before the
-push, not `HEAD^`. The queue merges up to five squashed entries and pushes them together,
-so `HEAD^` is the fourth entry of the batch and a version bump in the first entry is
-invisible to it. `github.event.before` spans the whole batch.
-
-The workflow does **not** yet call a shared reusable workflow; it is standalone until
-that extraction happens (see `RELEASE_ENGINEERING.md` — the extraction's entire risk
-lands on Corpán's live pipeline, so it is its own PR).
-
-**Known trade-off:** `concurrency.group` is a single constant, which serialises releases
-so two runs can never compute the same minutes-since-epoch build number. GitHub's queue
-depth for a concurrency group is one, so a third release queued while a first is still
-running **cancels** the second — reported as `cancelled`, not `failure`. Recovery is to
-push `dynawalla-v<version>` for the skipped version or re-dispatch. Removing the constant
-group depends on the store-querying preflight and
-`max(preflight_highest + 1, minutes_since_epoch)`, which RISKS R-12 reserves for its own
-PR.
-
-Build numbers are minutes-since-epoch and **do not change**. See
-[RELEASE_ENGINEERING.md](RELEASE_ENGINEERING.md) for why, and for the preflight that
-catches a non-monotonic number in ten seconds instead of sixty minutes.
+Triggers, concurrency and build numbers: [RELEASE_ENGINEERING.md](RELEASE_ENGINEERING.md).

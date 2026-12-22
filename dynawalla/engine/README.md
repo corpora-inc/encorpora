@@ -1,6 +1,7 @@
 # `@dynawalla/engine`
 
-The learner model. Pure TypeScript: no IO, no DOM, no clock, no randomness, and no
+A learner model, not yet used by the app: `dynawalla-app` draws its questions through
+`src/packs/items.ts` instead. Pure TypeScript: no IO, no DOM, no clock, no randomness, and no
 import from the app or from the curriculum — `src/boundary.test.ts` fails the build
 if any of that stops being true (gate EG-1).
 

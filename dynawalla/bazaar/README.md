@@ -5,7 +5,7 @@ The endless minaret-punk marketplace the games are stalls in.
 ```bash
 npm install
 npm run dev     # the standalone street, with ten stub stalls
-npm test        # 41 gate tests, Node's native runner, no vitest
+npm test        # Node's native runner, no vitest
 npm run tsc     # type check
 npm run shots   # build, serve, walk the street, screenshot, measure
 ```

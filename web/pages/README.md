@@ -1,88 +1,30 @@
-# Encorpora Pages
+# encorpora.io
 
-This directory contains the landing page templates and build scripts for the GitHub Pages site.
+The site is one static build, `web/io/out/`, made of three parts:
 
-## Design Philosophy
+| Part | Source | Served at |
+|---|---|---|
+| Next.js site | [`web/io/`](../io/README.md) | `/` |
+| Corpán pages and the pack catalogs | `web/pages/` (`build.js`, `templates/`) from `web/data/packs.json` | `/corpan/`, `/corpan/packs/` |
+| Pack builds | `corpan/packs/*/` | `/corpan/packs/<pack>/` |
 
-The pages follow a minimalist, monochrome design aesthetic:
+[`deploy-pages.yml`](../../.github/workflows/deploy-pages.yml) builds every part and publishes on a push to `main` that touches them. Each deploy replaces the whole site, so a pack it does not build is a 404.
 
-- **Color scheme**: Primary black (#171717) and gray (#737373) on white background
-- **Hover effects**: Subtle transformations and opacity changes (no tacky animations)
-- **Typography**: System fonts with precise letter-spacing and weights
-- **Borders**: 1px solid borders that darken on hover (#e5e5e5 → #171717)
-- **Transitions**: 0.15-0.2s cubic-bezier easing for smooth interactions
+## Run it
 
-This creates a world-class, understated interface where content shines.
+From the repository root:
 
-## Structure
-
-```
-web/pages/
-├── templates/          # HTML templates
-│   ├── corpan.html     # Corpan app page
-│   └── packs.html      # Packs listing page
-├── data/               # JSON data files
-│   └── packs.json      # Packs metadata
-├── build.js            # Build script
-└── package.json        # Package metadata
+```sh
+./web/scripts/setup.sh   # once: install dependencies
+npm run dev              # http://localhost:8000, rebuilds on change
 ```
 
-## Architecture
+`npm run dev` serves Next.js through a proxy (`web/scripts/dev-server.js`; `DEV_PORT` changes the port), with only Hover Runner, Juice Squeeze and Hanzipan built locally. To check a static build with the same three packs, run `./web/scripts/serve-local.sh`.
 
-These pages are **composed** into the `web/io/` site build:
+`node web/pages/build.js <output-dir>` builds the Corpán pages alone. `SITE_ORIGIN=http://<host>:8000` points the catalog's install URLs at a local server, to test installs on a device.
 
-1. `web/io/` Next.js site builds → `web/io/out/` (root)
-2. This build script adds → `web/io/out/corpan/`
-3. Pack builds are copied → `web/io/out/corpan/packs/`
-4. Final result: complete site in `web/io/out/`
+## Add a pack
 
-## Usage
-
-### Building Corpan pages
-
-```bash
-node build.js <output-directory>
-```
-
-Example (composing into web/io/out):
-```bash
-cd web/io && npm run build && cd ../..  # First build web/io/ site
-node web/pages/build.js web/io/out  # Add Corpan pages
-```
-
-This generates:
-- `<output>/corpan/index.html` - Corpan landing page
-- `<output>/corpan/packs/index.html` - Packs listing
-- `<output>/assets/` - Images (logo, avatars)
-
-### Adding a new pack
-
-1. Edit `data/packs.json` with pack metadata
-2. (Optional) Set `avatarSource` to a canonical repo asset
-3. Update GitHub workflow to build and copy pack
-
-### Local testing
-
-Use the `web/scripts/serve-local.sh` script which builds everything:
-
-```bash
-# From repo root
-./web/scripts/serve-local.sh
-```
-
-## Final Deployed Structure
-
-```
-https://encorpora.io/
-├── index.html                  # web/io/ root site
-├── books.html                  # web/io/ books page
-├── assets/                     # Copied from canonical repo assets
-├── corpan/
-│   ├── index.html              # Corpan landing
-│   └── packs/
-│       ├── index.html          # Packs listing
-│       └── hover-runner/
-│           ├── manifest.json
-│           └── ...
-└── _next/                      # Next.js assets
-```
+1. Add its entry to `web/data/packs.json`. `listed: false` keeps it off the public list; `avatarSource` names an image in the repository, copied at build time.
+2. Add its install, build, package and copy steps to `deploy-pages.yml`.
+3. To have it in local development, add it to `web/scripts/watch-packs.js` and the root `package.json`.
