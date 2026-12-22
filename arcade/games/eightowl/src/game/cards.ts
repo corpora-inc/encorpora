@@ -210,7 +210,7 @@ export function drawPower(g: G, power: Power, s: number, color = INK): void {
 }
 
 /** The middle and half the size of each, in shares of the width, from the top left. All inside `CORNER` (`layout.ts`). */
-export const IN_CORNER = { number: { x: 0.155, y: 0.215, r: 0.13 }, mark: { x: 0.415, y: 0.2, r: 0.115 }, disc: { x: 0.2, y: 0.465, r: 0.125 } } as const
+export const IN_CORNER = { number: { x: 0.155, y: 0.215, r: 0.13 }, mark: { x: 0.415, y: 0.2, r: 0.115 }, disc: { x: 0.2, y: 0.482, r: 0.115 } } as const
 
 /** Where the marks to count stand, as shares of the room below the number: rows that are quick to see. */
 const PIPS: Readonly<Record<number, readonly number[]>> = { 1: [1], 2: [2], 3: [3], 4: [2, 2], 5: [2, 1, 2], 6: [3, 3], 7: [2, 3, 2], 9: [3, 3, 3] }

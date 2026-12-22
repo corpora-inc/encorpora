@@ -833,7 +833,7 @@ export class Table {
       }
       g.restore()
     }
-    const must = this.mustTake
+    const must = this.takes().includes("take")
     const deep = Math.min(5, Math.ceil(s.stock.length / 6))
     g.translate(stock.x, stock.y + this.stockHop.value * 0.4 + (must ? Math.sin(now * 5) * 2.5 - 3 : 0))
     if (deep === 0) {
@@ -853,8 +853,11 @@ export class Table {
     const b: Box = { x: -stock.w / 2, y: -stock.w * 0.7 - deep * 2.6 + 2.6, w: stock.w + deep * 1.6, h: stock.w * 1.4 + deep * 2.6 }
     if (must) {
       slab(g, b.x - 3, b.y - 3, b.w + 6, b.h + 6, stock.w * 0.14)
-      g.lineWidth = this.hint > 0 ? 6 : 4
-      g.strokeStyle = this.hint > 0 ? "#ffffff" : "#ffd046"
+      // White is for the one thing the eye points at.
+      const best = this.hint > 0 ? this.advice() : null
+      const chosen = best !== null && "take" in best && best.take === "take"
+      g.lineWidth = chosen ? 6 : 4
+      g.strokeStyle = chosen ? "#ffffff" : "#ffd046"
       g.stroke()
     }
     if (this.keys && this.focus === "take" && this.picking === null) this.ring(g, b)
