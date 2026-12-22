@@ -1,0 +1,1844 @@
+{
+  "id": "polynomial-root-count--micro",
+  "title": "How many roots can be real?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.6,
+          5.6,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "RL": [
+            -3,
+            0
+          ],
+          "RR": [
+            5,
+            0
+          ],
+          "realTag": [
+            4.6,
+            0
+          ],
+          "imTag": [
+            0,
+            2.3
+          ],
+          "iTick": [
+            0,
+            1
+          ],
+          "miTick": [
+            0,
+            -1
+          ],
+          "r1": [
+            -1.5,
+            3.4
+          ],
+          "r2": [
+            -0.5,
+            3.4
+          ],
+          "r3": [
+            0.5,
+            3.4
+          ],
+          "r4": [
+            1.5,
+            3.4
+          ],
+          "r5": [
+            2.5,
+            3.4
+          ],
+          "r6": [
+            3.5,
+            3.4
+          ],
+          "trayTag": [
+            -2.5,
+            3.4
+          ],
+          "k1": [
+            1,
+            0.06
+          ],
+          "k2": [
+            1,
+            -0.86
+          ],
+          "aL": [
+            -3.4,
+            0
+          ],
+          "aR": [
+            5.4,
+            0
+          ],
+          "aT": [
+            0,
+            2.7
+          ],
+          "aB": [
+            0,
+            -2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 10,
+            "xrange": [
+              -3,
+              5
+            ],
+            "yrange": [
+              -2.3,
+              2.3
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vL",
+            "vector": [
+              "O",
+              "aL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vR",
+            "vector": [
+              "O",
+              "aR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "O",
+              "aT"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vB",
+            "vector": [
+              "O",
+              "aB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "realLine",
+            "seg": [
+              "RL",
+              "RR"
+            ],
+            "ink": "blue",
+            "w": 6
+          },
+          {
+            "id": "m1",
+            "seg": [
+              "r1",
+              "k1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "m1b",
+            "seg": [
+              "k2",
+              "r2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "trayName",
+            "label": "\\text{6 roots}",
+            "at": "trayTag",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          },
+          {
+            "id": "realName",
+            "label": "\\text{real}",
+            "at": "realTag",
+            "dir": "n",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "imName",
+            "label": "\\text{imaginary}",
+            "at": "imTag",
+            "dir": "w",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "iLab",
+            "label": "i",
+            "at": "iTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "miLab",
+            "label": "-i",
+            "at": "miTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "r1",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "d2",
+            "dot": "r2",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "d3",
+            "dot": "r3",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "d4",
+            "dot": "r4",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "d5",
+            "dot": "r5",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "d6",
+            "dot": "r6",
+            "ink": "violet",
+            "r": 14,
+            "group": "tray"
+          },
+          {
+            "id": "l1",
+            "label": "1+i",
+            "at": "r1",
+            "dir": "ne",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "l2",
+            "label": "1-i",
+            "at": "r2",
+            "dir": "se",
+            "size": "m",
+            "flies": true,
+            "ink": "violet"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "The polynomial *p* has real coefficients, with no *i*, and degree six. Two roots are one plus *i* and four minus *i*. At most how many of its six roots can be real?",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "header",
+              "text": "Degree 6, real coefficients (no $i$), roots $1+i$ and $4-i$",
+              "label": "At most how many roots are real?"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "tray",
+                "trayName"
+              ],
+              "at": "degree"
+            },
+            {
+              "do": "problem",
+              "text": "At most how many of its 6 roots can be real?",
+              "at": "Two"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "one",
+              "until": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "d3",
+              "at": "four",
+              "until": "most"
+            },
+            {
+              "do": "highlight",
+              "target": "tray",
+              "at": "six",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A root makes *p* equal zero. The degree is the highest power of *x*. By the Fundamental Theorem of Algebra, degree six means exactly six roots, repeats counted.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "Root: makes $p=0$.",
+              "at": "root"
+            },
+            {
+              "do": "term",
+              "word": "Degree",
+              "meaning": "Highest power of $x$.",
+              "at": "degree"
+            },
+            {
+              "do": "text",
+              "text": "Fundamental Theorem of Algebra: exactly 6 roots, repeats counted.",
+              "at": "Fundamental"
+            },
+            {
+              "do": "highlight",
+              "target": "tray",
+              "at": "exactly"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each dot is a complex number: real part across, imaginary part up. Real roots sit on the real line.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "vL",
+                "vR",
+                "realName"
+              ],
+              "at": "across",
+              "until": "imaginary"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "iLab",
+                "miLab",
+                "imName"
+              ],
+              "at": "imaginary",
+              "until": "Real",
+              "untilNth": 2
+            },
+            {
+              "do": "draw",
+              "target": "realLine",
+              "at": "Real",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "realLine",
+              "at": "line"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Place one plus *i*: one right, one up. Its mirror image, one minus *i*, is its conjugate. Why must it also make *p* zero? Watch.",
+          "pause": 0.63,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "r1": [
+                  1,
+                  1
+                ]
+              },
+              "at": "Place",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l1",
+              "at": "right"
+            },
+            {
+              "do": "move",
+              "points": {
+                "r2": [
+                  1,
+                  -1
+                ]
+              },
+              "at": "mirror",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l2",
+              "at": "minus"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "m1",
+                "m1b"
+              ],
+              "at": "conjugate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "conjugate",
+              "until": "must"
+            },
+            {
+              "do": "clear",
+              "at": "conjugate"
+            },
+            {
+              "do": "term",
+              "word": "Conjugate",
+              "meaning": "Same real part, opposite sign on $i$: $1+i$ and $1-i$.",
+              "at": "conjugate"
+            },
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "also"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Write *p* as *c* zero plus *c* one *x* plus and so on, each *c* real. So *p* of one plus *i* multiplies out to *a* plus *b* *i*, with *a* and *b* real.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "clear",
+              "at": "Write"
+            },
+            {
+              "do": "write",
+              "tex": "p(x)=c_0+c_1x+\\dots",
+              "note": "c_k\\ \\text{real}",
+              "fresh": true,
+              "at": "Write"
+            },
+            {
+              "do": "highlight",
+              "target": "d1",
+              "at": "So",
+              "until": "with"
+            },
+            {
+              "do": "write",
+              "tex": "p(1+i)=a+bi",
+              "note": "a,\\ b\\ \\text{real}",
+              "fresh": true,
+              "at": "multiplies"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "It is zero, so *a* and *b* are zero. For one minus *i*, each power is the conjugate of that power of one plus *i*, and the *c*'s stay real, so every *i* flips sign: *a* minus *b* *i*, zero too.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "write",
+              "tex": "a=0,\\ b=0",
+              "fresh": true,
+              "at": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "d2",
+              "at": "For",
+              "until": "zero",
+              "untilNth": 3
+            },
+            {
+              "do": "write",
+              "tex": "(1\\pm i)^2=\\pm 2i",
+              "fresh": true,
+              "at": "power"
+            },
+            {
+              "do": "write",
+              "tex": "p(1-i)=a-bi=0",
+              "note": "i\\to -i",
+              "fresh": true,
+              "at": "flips"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -2.2,
+          -2.8,
+          4.2,
+          2.8
+        ],
+        "points": {
+          "RL": [
+            -1.5,
+            0
+          ],
+          "RR": [
+            3.5,
+            0
+          ],
+          "iTick": [
+            0,
+            1
+          ],
+          "miTick": [
+            0,
+            -1
+          ],
+          "q1": [
+            1,
+            1
+          ],
+          "q2": [
+            1,
+            -1
+          ],
+          "one": [
+            1,
+            0
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "aL": [
+            -1.9,
+            0
+          ],
+          "aR": [
+            3.9,
+            0
+          ],
+          "aT": [
+            0,
+            2.75
+          ],
+          "aB": [
+            0,
+            -2.75
+          ],
+          "cTag": [
+            2.7,
+            1.9
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 10,
+            "xrange": [
+              -1.5,
+              3.5
+            ],
+            "yrange": [
+              -2.5,
+              2.5
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vL",
+            "vector": [
+              "O",
+              "aL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vR",
+            "vector": [
+              "O",
+              "aR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "O",
+              "aT"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vB",
+            "vector": [
+              "O",
+              "aB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "realLine",
+            "seg": [
+              "RL",
+              "RR"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "mq",
+            "seg": [
+              "q1",
+              "q2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "iLab",
+            "label": "i",
+            "at": "iTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "miLab",
+            "label": "-i",
+            "at": "miTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "ring",
+            "circle": "one",
+            "r": 0.26,
+            "ink": "violet",
+            "w": 2
+          },
+          {
+            "id": "e1",
+            "dot": "q1",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "e2",
+            "dot": "q2",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "cL2",
+            "label": "c=2",
+            "at": "cTag",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "cL1",
+            "label": "c=1",
+            "at": "cTag",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          },
+          {
+            "id": "cL0",
+            "label": "c=0",
+            "at": "cTag",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Let a real number *c* change. *x* squared minus two *x* plus *c* has roots one plus or minus the square root of one minus *c*. At *c* equals two: one plus or minus *i*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "x^2-2x+c"
+            },
+            {
+              "do": "write",
+              "tex": "x=1\\pm\\sqrt{1-c}",
+              "fresh": true,
+              "at": "roots"
+            },
+            {
+              "do": "write",
+              "tex": "x=1\\pm\\sqrt{-1}=1\\pm i",
+              "note": "c=2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "cL2",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2"
+              ],
+              "at": "one",
+              "nth": 3
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Lower *c* to one. The conjugates come down together and meet on the real line at one. Where did the pair go? It became one real double root, counted twice.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cL2",
+              "at": "Lower"
+            },
+            {
+              "do": "show",
+              "target": "cL1",
+              "at": "Lower"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q1": [
+                  1,
+                  0
+                ],
+                "q2": [
+                  1,
+                  0
+                ]
+              },
+              "at": "Lower",
+              "dur": 2.2
+            },
+            {
+              "do": "write",
+              "tex": "x=1,\\ 1",
+              "note": "c=1",
+              "fresh": true,
+              "at": "meet"
+            },
+            {
+              "do": "draw",
+              "target": "ring",
+              "at": "double"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "e1",
+                "e2",
+                "ring"
+              ],
+              "at": "counted"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "At *c* equals zero they slide apart, to zero and two: two real roots. So non-real roots come only in conjugate pairs.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": "cL1",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": "cL0",
+              "at": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "x=0,\\ 2",
+              "note": "c=0",
+              "fresh": true,
+              "at": "zero"
+            },
+            {
+              "do": "hide",
+              "target": "ring",
+              "at": "slide"
+            },
+            {
+              "do": "move",
+              "points": {
+                "q1": [
+                  0,
+                  0
+                ],
+                "q2": [
+                  2,
+                  0
+                ]
+              },
+              "at": "slide",
+              "dur": 1.6
+            },
+            {
+              "do": "highlight",
+              "target": "realLine",
+              "at": "real",
+              "until": "So"
+            },
+            {
+              "do": "text",
+              "text": "Non-real roots come in conjugate pairs.",
+              "at": "non-real"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.4,
+          -2.6,
+          5.6,
+          4.0
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "RL": [
+            -3,
+            0
+          ],
+          "RR": [
+            5,
+            0
+          ],
+          "iTick": [
+            0,
+            1
+          ],
+          "miTick": [
+            0,
+            -1
+          ],
+          "r1": [
+            1,
+            1
+          ],
+          "r2": [
+            1,
+            -1
+          ],
+          "r3": [
+            0.5,
+            3.4
+          ],
+          "r4": [
+            1.5,
+            3.4
+          ],
+          "r5": [
+            2.5,
+            3.4
+          ],
+          "r6": [
+            3.5,
+            3.4
+          ],
+          "k1": [
+            1,
+            0.06
+          ],
+          "k2": [
+            1,
+            -0.86
+          ],
+          "k3": [
+            4,
+            -0.86
+          ],
+          "k4": [
+            4,
+            0.06
+          ],
+          "leftTag": [
+            1.3,
+            3.4
+          ],
+          "aL": [
+            -3.4,
+            0
+          ],
+          "aR": [
+            5.4,
+            0
+          ],
+          "aT": [
+            0,
+            2.7
+          ],
+          "aB": [
+            0,
+            -2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 10,
+            "xrange": [
+              -3,
+              5
+            ],
+            "yrange": [
+              -2.3,
+              2.3
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vL",
+            "vector": [
+              "O",
+              "aL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vR",
+            "vector": [
+              "O",
+              "aR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "O",
+              "aT"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vB",
+            "vector": [
+              "O",
+              "aB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "realLine",
+            "seg": [
+              "RL",
+              "RR"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "m1",
+            "seg": [
+              "r1",
+              "k1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "m1b",
+            "seg": [
+              "k2",
+              "r2"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true,
+            "start": true
+          },
+          {
+            "id": "m2",
+            "seg": [
+              "r3",
+              "k3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "m2b",
+            "seg": [
+              "k4",
+              "r4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "iLab",
+            "label": "i",
+            "at": "iTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "miLab",
+            "label": "-i",
+            "at": "miTick",
+            "dir": "w",
+            "size": "m",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "d1",
+            "dot": "r1",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d2",
+            "dot": "r2",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d3",
+            "dot": "r3",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d4",
+            "dot": "r4",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "d5",
+            "dot": "r5",
+            "ink": "violet",
+            "r": 14,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "d6",
+            "dot": "r6",
+            "ink": "violet",
+            "r": 14,
+            "start": true,
+            "group": "left"
+          },
+          {
+            "id": "l1",
+            "label": "1+i",
+            "at": "r1",
+            "dir": "ne",
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "l2",
+            "label": "1-i",
+            "at": "r2",
+            "dir": "se",
+            "size": "m",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "l3",
+            "label": "4-i",
+            "at": "r3",
+            "dir": "se",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "l4",
+            "label": "4+i",
+            "at": "r4",
+            "dir": "ne",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "leftName",
+            "label": "\\text{2 left}",
+            "at": "leftTag",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One plus *i* brings its conjugate, one minus *i*. Four minus *i* brings four plus *i*.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Degree 6, real coefficients (no $i$), roots $1+i$ and $4-i$",
+              "label": "At most how many roots are real?"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d2"
+              ],
+              "at": "One",
+              "until": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{pairs: }\\ 1\\pm i,\\ \\ 4\\pm i",
+              "at": "Four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "r3": [
+                  4,
+                  -1
+                ]
+              },
+              "at": "Four",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l3",
+              "at": "brings",
+              "nth": 2
+            },
+            {
+              "do": "move",
+              "points": {
+                "r4": [
+                  4,
+                  1
+                ]
+              },
+              "at": "brings",
+              "nth": 2,
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "l4",
+              "at": "plus",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "m2",
+                "m2b"
+              ],
+              "at": "plus",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Two named roots, each with its conjugate: two plus two, four dots used.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "d1",
+                "d3"
+              ],
+              "at": "named",
+              "until": "conjugate"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "d2",
+                "d4"
+              ],
+              "at": "conjugate"
+            },
+            {
+              "do": "write",
+              "tex": "2+2=4\\ \\text{used}",
+              "fresh": true,
+              "at": "two",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Six minus four leaves two dots. They could be one more conjugate pair, or both can be real, like these. So at most two roots are real.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "6-4=2\\ \\text{left}",
+              "at": "leaves"
+            },
+            {
+              "do": "show",
+              "target": "leftName",
+              "at": "leaves"
+            },
+            {
+              "do": "highlight",
+              "target": "left",
+              "at": "two",
+              "until": "both"
+            },
+            {
+              "do": "hide",
+              "target": "leftName",
+              "at": "both"
+            },
+            {
+              "do": "move",
+              "points": {
+                "r5": [
+                  -2,
+                  0
+                ],
+                "r6": [
+                  2.5,
+                  0
+                ]
+              },
+              "at": "both",
+              "dur": 1.4
+            },
+            {
+              "do": "highlight",
+              "target": "realLine",
+              "at": "these"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{At most } 2 \\text{ real roots}",
+              "at": "most"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -3.9,
+          -3.9,
+          6.9,
+          5.2
+        ],
+        "points": {
+          "RL": [
+            -2.2,
+            0
+          ],
+          "RR": [
+            5.2,
+            0
+          ],
+          "s1": [
+            -0.5,
+            4.6
+          ],
+          "s2": [
+            0.5,
+            4.6
+          ],
+          "s3": [
+            1.5,
+            4.6
+          ],
+          "s4": [
+            2.5,
+            4.6
+          ],
+          "s5": [
+            3.5,
+            4.6
+          ],
+          "trayTag": [
+            -1.9,
+            4.6
+          ],
+          "k1": [
+            -1,
+            0.06
+          ],
+          "k2": [
+            -1,
+            -1.0
+          ],
+          "k3": [
+            4,
+            -1.0
+          ],
+          "k4": [
+            4,
+            0.06
+          ],
+          "O": [
+            0,
+            0
+          ],
+          "aL": [
+            -2.5,
+            0
+          ],
+          "aR": [
+            5.5,
+            0
+          ],
+          "aT": [
+            0,
+            3.85
+          ],
+          "aB": [
+            0,
+            -3.85
+          ]
+        },
+        "parts": [
+          {
+            "id": "ax",
+            "axes": true,
+            "step": 1,
+            "every": 1,
+            "ystep": 1,
+            "yevery": 10,
+            "xrange": [
+              -2.2,
+              5.2
+            ],
+            "yrange": [
+              -3.6,
+              3.6
+            ],
+            "size": "m",
+            "start": true
+          },
+          {
+            "id": "vL",
+            "vector": [
+              "O",
+              "aL"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vR",
+            "vector": [
+              "O",
+              "aR"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vT",
+            "vector": [
+              "O",
+              "aT"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "vB",
+            "vector": [
+              "O",
+              "aB"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "start": true
+          },
+          {
+            "id": "realLine",
+            "seg": [
+              "RL",
+              "RR"
+            ],
+            "ink": "blue",
+            "w": 6,
+            "start": true
+          },
+          {
+            "id": "n1",
+            "seg": [
+              "s1",
+              "k1"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "n1b",
+            "seg": [
+              "k2",
+              "s3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "n2",
+            "seg": [
+              "s2",
+              "k3"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "n2b",
+            "seg": [
+              "k4",
+              "s4"
+            ],
+            "ink": "muted",
+            "w": 2,
+            "dash": true
+          },
+          {
+            "id": "trayName",
+            "label": "\\text{5 roots}",
+            "at": "trayTag",
+            "dir": "c",
+            "size": "s",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "f1",
+            "dot": "s1",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "f2",
+            "dot": "s2",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "f3",
+            "dot": "s3",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "f4",
+            "dot": "s4",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "f5",
+            "dot": "s5",
+            "ink": "violet",
+            "r": 14,
+            "start": true
+          },
+          {
+            "id": "g1",
+            "label": "-1+3i",
+            "at": "s1",
+            "dir": "w",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "g2",
+            "label": "4-3i",
+            "at": "s2",
+            "dir": "e",
+            "size": "m",
+            "flies": true
+          },
+          {
+            "id": "g3",
+            "label": "-1-3i",
+            "at": "s3",
+            "dir": "w",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "g4",
+            "label": "4+3i",
+            "at": "s4",
+            "dir": "e",
+            "size": "m",
+            "ink": "violet",
+            "flies": true
+          },
+          {
+            "id": "g5",
+            "label": "\\text{real}",
+            "at": "s5",
+            "dir": "n",
+            "size": "m",
+            "ink": "blue"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Degree five, real coefficients, roots negative one plus three *i* and four minus three *i*. How many roots are real?",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Degree 5, real coefficients, roots $-1+3i$ and $4-3i$",
+              "label": "Given"
+            },
+            {
+              "do": "problem",
+              "text": "How many of its 5 roots are real?",
+              "at": "How"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s1": [
+                  -1,
+                  3
+                ]
+              },
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "g1",
+              "at": "three"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s2": [
+                  4,
+                  -3
+                ]
+              },
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "g2",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Their conjugates: negative one minus three *i*, and four plus three *i*. Four of five dots used.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "s3": [
+                  -1,
+                  -3
+                ]
+              },
+              "at": "negative",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "g3",
+              "at": "minus"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s4": [
+                  4,
+                  3
+                ]
+              },
+              "at": "four",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "g4",
+              "at": "plus"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "n1",
+                "n1b"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "n2",
+                "n2b"
+              ],
+              "at": "Four",
+              "nth": 2
+            },
+            {
+              "do": "write",
+              "tex": "2+2=4\\ \\text{used}",
+              "at": "Four",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One dot is left. It has no conjugate partner, so it is real, somewhere on the real line. Exactly one root is real.",
+          "pause": 3,
+          "do": [
+            {
+              "do": "write",
+              "tex": "5-4=1\\ \\text{left}",
+              "fresh": true,
+              "at": "left"
+            },
+            {
+              "do": "highlight",
+              "target": "f5",
+              "at": "One",
+              "until": "somewhere"
+            },
+            {
+              "do": "hide",
+              "target": "trayName",
+              "at": "left"
+            },
+            {
+              "do": "move",
+              "points": {
+                "s5": [
+                  1.5,
+                  0
+                ]
+              },
+              "at": "real",
+              "dur": 1.4
+            },
+            {
+              "do": "show",
+              "target": "g5",
+              "at": "somewhere"
+            },
+            {
+              "do": "highlight",
+              "target": "realLine",
+              "at": "somewhere",
+              "until": "Exactly"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Exactly } 1 \\text{ real root}",
+              "at": "Exactly"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Degree *n* gives *n* roots. The Conjugate Root Theorem: non-real roots come in conjugate pairs. So the most real roots is *n* minus the non-real roots, conjugates included. Pairs are even, so an odd degree leaves at least one real root.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Degree $n$: exactly $n$ roots, repeats counted."
+            },
+            {
+              "do": "text",
+              "text": "Conjugate Root Theorem: non-real roots come in pairs.",
+              "at": "Conjugate"
+            },
+            {
+              "do": "text",
+              "text": "Most real roots $=n\\,-$ non-real roots, conjugates included.",
+              "at": "most"
+            },
+            {
+              "do": "text",
+              "text": "Odd degree: at least one real root.",
+              "at": "odd"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
