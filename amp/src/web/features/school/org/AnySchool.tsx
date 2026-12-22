@@ -3,6 +3,7 @@ import { useState } from "react";
 import { AGREEMENT_VERSION } from "../../../../schools/agreement";
 import { formatDay } from "../../../../schools/calendar";
 import type { IntegrationsResponse } from "../../../../schools/org-contracts";
+import { AppError } from "../../../lib/AppError";
 import { reportError } from "../../../lib/report-error";
 import { Button, buttonClass } from "../../../ui/Button";
 import { Form } from "../../../ui/Form";
@@ -18,14 +19,19 @@ import { requestAnySchool } from "./org-api";
 type State = NonNullable<IntegrationsResponse["anyschool"]>;
 const day = (iso: string | null) => (iso ? formatDay(iso.slice(0, 10)) : "");
 
+const ASK_AGAIN =
+  "The agreement this request was made under is no longer in force. Ask again to go on.";
+
 /** Where a school not on Clever stands with Clever AnySchool, in one line. */
 export function anySchoolDetail(state: State) {
   switch (state.status) {
     case "none":
       return "For a school not on Clever: Clever keeps your roster from a spreadsheet or your student system, and AMP syncs it.";
     case "requested":
+      if (state.askAgain) return ASK_AGAIN;
       return `Requested ${day(state.requestedAt)}. Clever’s invitation goes to ${state.setupEmail}.`;
     case "invited":
+      if (state.askAgain) return ASK_AGAIN;
       return `Clever’s invitation went to ${state.setupEmail} on ${day(state.invitedAt)}. Its link works for that address, for 48 hours once opened.`;
     case "connected":
       return state.imported
@@ -57,19 +63,25 @@ export function AnySchoolAction({
         Move classes in
       </Link>
     );
-  if (state.status !== "none" || !canManage) return null;
+  if (!canManage || (state.status !== "none" && !state.askAgain)) return null;
   return (
     <>
       <Button
         variant="secondary"
-        aria-label="Set up Clever AnySchool with us"
+        aria-label={
+          state.askAgain
+            ? "Ask again for Clever AnySchool"
+            : "Set up Clever AnySchool with us"
+        }
         onClick={() => setOpen(true)}
       >
-        Set this up with us
+        {state.askAgain ? "Ask again" : "Set this up with us"}
       </Button>
       {open && (
         <AnySchoolRequest
           orgId={orgId}
+          agreement={state.agreement}
+          sentTo={state.setupEmail}
           onClose={() => setOpen(false)}
           onDone={(message) => {
             setOpen(false);
@@ -83,32 +95,49 @@ export function AnySchoolAction({
 
 function AnySchoolRequest({
   orgId,
+  agreement,
+  sentTo,
   onClose,
   onDone,
 }: {
   orgId: string;
+  /** The school's agreement in force: it covers this too. */
+  agreement: State["agreement"];
+  /** Where an earlier request's invitation goes. */
+  sentTo: string | null;
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
   const session = currentSession();
-  const [email, setEmail] = useState(""),
+  const [email, setEmail] = useState(sentTo ?? ""),
     [name, setName] = useState(session.name ?? ""),
     [authorized, setAuthorized] = useState(false),
     [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+    [error, setError] = useState(""),
+    // A different signer accepts the current version.
+    [newSigner, setNewSigner] = useState(false);
+  const covered = newSigner ? null : agreement;
   async function submit() {
     setBusy(true);
     setError("");
     try {
       await requestAnySchool(session, orgId, {
         setupEmail: email.trim(),
-        signerName: name.trim(),
-        agreementVersion: AGREEMENT_VERSION,
-        authorized: true,
+        ...(covered
+          ? { agreementId: covered.id }
+          : {
+              signerName: name.trim(),
+              agreementVersion: AGREEMENT_VERSION,
+              // The button waits for this tick.
+              authorized: true as const,
+            }),
       });
       await refreshSchool(session);
       onDone(`Requested. Clever’s invitation goes to ${email.trim()}.`);
     } catch (failure) {
+      // The agreement it showed is no longer in force: show what is.
+      if (failure instanceof AppError && failure.code === "agreement_required")
+        await refreshSchool(session);
       setError(
         reportError(failure, {
           doing: "request Clever AnySchool",
@@ -147,9 +176,13 @@ function AnySchoolRequest({
           onChange={(event) => setEmail(event.target.value)}
         />
         <Authorization
+          acceptedAt={agreement?.acceptedAt}
           name={name}
-          authorized={authorized}
-          onName={setName}
+          authorized={!!covered || authorized}
+          onName={(value) => {
+            setNewSigner(true);
+            setName(value);
+          }}
           onAuthorized={setAuthorized}
           disabled={busy}
           scope="school"
@@ -160,7 +193,9 @@ function AnySchoolRequest({
           type="submit"
           className={school.sheetAction}
           aria-busy={busy}
-          disabled={busy || !authorized || !name.trim() || !email.trim()}
+          disabled={
+            busy || !email.trim() || (!covered && (!authorized || !name.trim()))
+          }
         >
           Request invitation
         </Button>

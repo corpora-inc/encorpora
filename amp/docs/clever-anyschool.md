@@ -5,7 +5,7 @@ AnySchool brings a school that is not on Clever into Clever. Clever hosts the se
 Two things differ from a Secure Sync district:
 
 - **The invitation.** A partner sends it from Clever's dashboard. It needs a name and the email of the person who will do the setup. The link works only for that address, for 48 hours after it is first opened ([partner article](https://support.clever.com/hc/s/articles/000001725?language=en_US)).
-- **The administrator.** An AnySchool CSV lists students, teachers and staff only ([CSV spec](https://support.clever.com/hc/s/articles/000001762)). The district may have no Clever district administrator to sign AMP's agreement in the Clever connect flow. So the school accepts the agreement when it asks in AMP, and the operator connects the district.
+- **The administrator.** An AnySchool CSV lists students, teachers and staff only ([CSV spec](https://support.clever.com/hc/s/articles/000001762)). The district may have no Clever district administrator to sign AMP's agreement in the Clever connect flow. So the school's agreement in force carries over when it asks in AMP (a school without one accepts the current version there), and the operator connects the district.
 
 ## Who does what
 
@@ -59,7 +59,7 @@ Commands run as `npm run school:admin -- <command> <private-input.json>`, in the
    - The district is not AnySchool (`anyschool_connection_type_mismatch`). A Secure Sync district connects through its own administrator. A district that omits `connection_type` can be connected with `"confirmAnySchool": true`, after checking in the dashboard that it is the one from step 2.
    - The requester no longer administers the school (`anyschool_requester_authority_ended`).
    - Another request already holds that district (`anyschool_district_already_requested`).
-   - The request's agreement is missing or out of date (`anyschool_agreement_required`). The school asks again.
+   - The request has no agreement, or the one it was made under has ended or been replaced (`anyschool_agreement_required`). The school's Integrations page offers **Ask again**; the invitation still stands.
 
    On success it prints `districtOrgId` and `adoptUrl`. Within a minute the worker caches the roster for review. It creates no one.
 7. **Tell the school.** Send the requester the `adoptUrl`. Their Integrations page also shows **Move classes in**. Each teacher who ran their own AMP pilot opens the same link. They authorize their pilot school, and the requester accepts it. In the review, match the Clever school, then each existing teacher, student and class to its Clever record. Names are never matched automatically.

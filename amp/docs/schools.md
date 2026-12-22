@@ -62,6 +62,14 @@ A teacher may authorize whole-school adoption only for a solo school they create
 
 Classroom authorization can be withdrawn without deleting the class or its learning records. An independent institutional agreement continues to govern classes it covers.
 
+**Agreement versions.** `src/schools/agreement.ts` keeps every published version's full text, and `AGREEMENT_VERSION` names the one a new acceptance records. Any published version stays in force until it is ended, so a school on an earlier one keeps working as it was:
+
+- A class a teacher starts is covered by the school's or district's agreement in force, with nothing to tick. Without one, the teacher's next class, and a district reconnecting Clever, go on under the version already accepted. The server records another only when that person was shown it and ticked it.
+- A Clever AnySchool request carries the school's agreement in force by its ID, with its signer and date. If that agreement ends or is replaced before the operator connects, connecting is refused until the school asks again. The district's copy ends when the school's agreement does. A school without one accepts the current version there.
+- On the school's Privacy screen, an admin sees that a newer version is available, what it adds and its text, and can accept it there. A school under its district's agreement leaves that to the district. Nothing else asks.
+
+The current version adds AI help over a class's records ([AI help](ai-help.md#questions-about-the-class)) and sharing de-identified data with researchers.
+
 ### When a school pays
 
 A teacher shares a buyer handoff with class count, learner count, participation and pilot dates. The link contains no learner names and grants no school access. Its secret lives in a URL fragment and expires after 30 days. Each class has at most one unexpired, open buyer link. Identical requests from the creator return that link; an edited request from the same teacher closes overlapping requests and replaces their links. Co-teachers can retrieve a link through a class they teach. Closing the request invalidates its link. A quote or PO request does not extend access by itself.

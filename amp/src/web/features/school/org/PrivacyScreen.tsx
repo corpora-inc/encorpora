@@ -4,8 +4,9 @@ import { Link, useParams } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import {
   AGREEMENT_VERSION,
-  agreementPromises,
+  agreements,
   agreementTitle,
+  currentAgreement,
 } from "../../../../schools/agreement";
 import { formatDay } from "../../../../schools/calendar";
 import type { StudentResource } from "../../../../schools/contracts";
@@ -49,7 +50,7 @@ const COLLECTED = [
 const NEVER_COLLECTED =
   "Never a home address, a phone number or a government ID, and no advertising trackers of any kind.";
 
-function Agreement({
+export function Agreement({
   orgId,
   orgName,
   data,
@@ -62,12 +63,23 @@ function Agreement({
 }) {
   const session = currentSession();
   const [reading, setReading] = useState(false);
+  const [version, setVersion] = useState(AGREEMENT_VERSION);
+  const read = (which: string) => {
+    setVersion(which);
+    setReading(true);
+  };
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<{ name?: string }>({});
   const [error, setError] = useState("");
   useLoggedError(error);
   const accepted = data.agreement;
+  // The text this school accepted, or the one it would.
+  const governing = accepted?.version ?? AGREEMENT_VERSION;
+  const text = agreements.get(governing);
+  // Versions are dates. One accepted above this org is that org's to renew.
+  const newer =
+    !!accepted && !accepted.signedBy && accepted.version < AGREEMENT_VERSION;
   const accept = async () => {
     const missing = name.trim() ? {} : { name: "Enter your name." };
     setErrors(missing);
@@ -91,6 +103,33 @@ function Agreement({
       setBusy(false);
     }
   };
+  const acceptForm = (
+    <Form
+      className={styles.acceptForm}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void accept();
+      }}
+    >
+      <TextField
+        label="Your name"
+        autoComplete="name"
+        maxLength={100}
+        value={name}
+        error={errors.name}
+        onChange={(event) => setName(event.target.value)}
+      />
+      <FormNote error={error} />
+      <Button
+        variant={accepted ? "secondary" : "primary"}
+        type="submit"
+        aria-busy={busy}
+        disabled={busy}
+      >
+        {accepted ? "Accept the new version" : "Accept the agreement"}
+      </Button>
+    </Form>
+  );
   return (
     <section
       aria-labelledby="privacy-agreement"
@@ -112,51 +151,42 @@ function Agreement({
           {orgName} accepts it.
         </p>
       )}
+      {newer && canAccept && (
+        <div className={styles.newerAgreement}>
+          <p>
+            A newer version is available{" "}
+            <span className={styles.newerDate}>
+              ({formatDay(AGREEMENT_VERSION)}).
+            </span>
+          </p>
+          <p>{currentAgreement.adds}</p>
+          <Button variant="secondary" onClick={() => read(AGREEMENT_VERSION)}>
+            Read the new version
+          </Button>
+          {acceptForm}
+        </div>
+      )}
       <ul className={styles.promises}>
-        {agreementPromises.map((promise) => (
+        {(text ?? currentAgreement).promises.map((promise) => (
           <li key={promise.title}>
             <strong>{promise.title}</strong>
             <span>{promise.detail}</span>
           </li>
         ))}
       </ul>
-      <Button variant="secondary" onClick={() => setReading(true)}>
-        Read the full agreement
-      </Button>
-      {!accepted && canAccept && (
-        <Form
-          className={styles.acceptForm}
-          onSubmit={(event) => {
-            event.preventDefault();
-            void accept();
-          }}
-        >
-          <TextField
-            label="Your name"
-            autoComplete="name"
-            maxLength={100}
-            value={name}
-            error={errors.name}
-            onChange={(event) => setName(event.target.value)}
-          />
-          <FormNote error={error} />
-          <Button
-            variant="primary"
-            type="submit"
-            aria-busy={busy}
-            disabled={busy}
-          >
-            Accept the agreement
-          </Button>
-        </Form>
+      {text && (
+        <Button variant="secondary" onClick={() => read(governing)}>
+          Read the full agreement
+        </Button>
       )}
+      {!accepted && canAccept && acceptForm}
       <Sheet
         open={reading}
         onOpenChange={setReading}
         title={agreementTitle}
         description={`For ${orgName}`}
       >
-        <AgreementText />
+        <AgreementText version={version} />
       </Sheet>
     </section>
   );

@@ -13,9 +13,11 @@ import {
   createRouter,
   RouterProvider,
 } from "@tanstack/react-router";
-import { afterEach, beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { meOptions, queryClient, sessionOptions } from "../../../../lib/query";
+import { AGREEMENT_VERSION } from "../../../../../schools/agreement";
 import { orgsOptions } from "../../api";
+import { classAuthorizationOptions, pilotApi } from "../api";
 import {
   SchoolStartScreen,
   SchoolStartStudentsScreen,
@@ -37,7 +39,7 @@ const auth = {
   name: "Rosa Lindqvist",
 };
 
-async function open(path: string) {
+async function open(path: string, schools: object[] = []) {
   queryClient.setQueryData(sessionOptions.queryKey, auth);
   queryClient.setQueryData(meOptions(auth).queryKey, {
     signedIn: true,
@@ -50,7 +52,7 @@ async function open(path: string) {
     family: { learners: [] },
     learners: [],
   } as never);
-  queryClient.setQueryData(orgsOptions(auth).queryKey, []);
+  queryClient.setQueryData(orgsOptions(auth).queryKey, schools as never);
   const root = createRootRoute();
   const router = createRouter({
     routeTree: root.addChildren([
@@ -141,4 +143,99 @@ test("pasted names: one a line, a spreadsheet's columns joined, blanks dropped",
     "Ana Ruiz",
     "Bo Lind",
   ]);
+});
+
+/* A school on an earlier agreement goes on under it: no tick, and that
+ * version is what the new class records. A changed signer accepts today's. */
+test("another class under the earlier agreement keeps its version until someone ticks the current one", async () => {
+  const school = "11111111-1111-4111-8111-111111111111";
+  const start = vi
+    .spyOn(pilotApi, "start")
+    .mockRejectedValue(new Error("not in this test"));
+  queryClient.setQueryData(classAuthorizationOptions(auth, school).queryKey, {
+    authorization: {
+      signerName: "Rosa Lindqvist",
+      signerTitle: null,
+      acceptedAt: "2026-11-10T12:00:00.000Z",
+      version: "2026-11-06",
+    },
+    institution: null,
+  });
+  useStartDraft
+    .getState()
+    .edit(auth.accountId, { school, className: "Grade 5 Math" });
+  await open("/school/start/students", [
+    { id: school, name: "Birchwood", kind: "school", demo: false },
+  ]);
+  expect(screen.getByText(/Covered by your agreement of/)).toBeTruthy();
+  expect(screen.queryByRole("checkbox")).toBe(null);
+  const create = () =>
+    act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Create class" }));
+      await new Promise((resolve) => setTimeout(resolve, 25));
+    });
+  await create();
+  expect(start.mock.lastCall![1].agreementVersion).toBe("2026-11-06");
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+  });
+  await act(async () => {
+    fireEvent.click(screen.getByRole("checkbox"));
+  });
+  await create();
+  expect(start.mock.lastCall![1].agreementVersion).toBe(AGREEMENT_VERSION);
+  start.mockRestore();
+});
+
+test("a school's or district's agreement covers the class: nothing to tick or sign", async () => {
+  const school = "11111111-1111-4111-8111-111111111111";
+  const start = vi
+    .spyOn(pilotApi, "start")
+    .mockRejectedValue(new Error("not in this test"));
+  queryClient.setQueryData(classAuthorizationOptions(auth, school).queryKey, {
+    authorization: null,
+    institution: { acceptedAt: "2026-11-10T12:00:00.000Z" },
+  });
+  useStartDraft
+    .getState()
+    .edit(auth.accountId, { school, className: "Grade 5 Math" });
+  await open("/school/start/students", [
+    { id: school, name: "Birchwood", kind: "school", demo: false },
+  ]);
+  expect(screen.getByText(/Covered by the school’s agreement of/)).toBeTruthy();
+  expect(screen.queryByRole("checkbox")).toBe(null);
+  expect(screen.queryByLabelText("Your name")).toBe(null);
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Create class" }));
+    await new Promise((resolve) => setTimeout(resolve, 25));
+  });
+  const sent = start.mock.lastCall![1];
+  expect(sent.className).toBe("Grade 5 Math");
+  for (const key of ["agreementVersion", "authorized", "signerName"])
+    expect(sent).not.toHaveProperty(key);
+  start.mockRestore();
+});
+
+test("a tick kept from before the agreement changed does not accept the new one", async () => {
+  const kept = (agreement?: string) => {
+    sessionStorage.setItem(
+      "amp.school-start",
+      JSON.stringify({
+        version: 1,
+        state: {
+          owner: auth.accountId,
+          className: "Grade 4 Math",
+          authorized: true,
+          ...(agreement ? { agreement } : {}),
+        },
+      }),
+    );
+    void useStartDraft.persist.rehydrate();
+    return useStartDraft.getState();
+  };
+  for (const earlier of [undefined, "2026-11-06"]) {
+    expect(kept(earlier).authorized).toBe(false);
+    expect(kept(earlier).className).toBe("Grade 4 Math");
+  }
+  expect(kept(AGREEMENT_VERSION).authorized).toBe(true);
 });

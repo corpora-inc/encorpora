@@ -32,11 +32,7 @@ import { registerUnavailableBilling } from "../src/billing/stripe/routes";
 import { skills } from "../src/curriculum/catalog";
 import { registerFamilyRoutes } from "../src/family/routes";
 import { templates } from "../src/math/engine";
-import {
-  agreementLead,
-  agreementSections,
-  AGREEMENT_VERSION,
-} from "../src/schools/agreement";
+import { currentAgreement, AGREEMENT_VERSION } from "../src/schools/agreement";
 import { SchoolRepository } from "../src/schools/repository";
 import { registerSchoolRoutes } from "../src/schools/routes";
 import {
@@ -640,12 +636,12 @@ async function journeys(browser: Browser, engine: string) {
       );
     check(
       `${label} the agreement matches agreement.ts`,
-      JSON.stringify(sections) === JSON.stringify(agreementSections),
+      JSON.stringify(sections) === JSON.stringify(currentAgreement.sections),
     );
     check(
       `${label} the agreement's lead`,
       (await visitor.page.locator("[data-agreement-lead]").innerText()) ===
-        agreementLead,
+        currentAgreement.lead,
     );
     check(
       `${label} the version`,

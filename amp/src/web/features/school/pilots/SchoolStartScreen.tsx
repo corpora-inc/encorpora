@@ -15,7 +15,7 @@ import { deviceTimeZone, useStartDemo } from "../../onboarding/starter-api";
 import { StepFrame } from "../../onboarding/setup/StepFrame";
 import { currentSession, orgsOptions, refreshSchool } from "../api";
 import { COURSE_OPTIONS, courseFromName } from "../courses";
-import { Authorization } from "./Authorization";
+import { Authorization, CoveredBySchool } from "./Authorization";
 import { classAuthorizationOptions, pilotApi } from "./api";
 import {
   draftFor,
@@ -251,16 +251,16 @@ function StudentsStep({ start }: { start: Start }) {
     ...classAuthorizationOptions(session, school?.id ?? ""),
     enabled: !!school,
   });
-  // An agreement this school accepted at the current version already
-  // authorizes its classes: no second tick, unless the signer changes.
-  const reused =
-    prior.data?.authorization?.version === AGREEMENT_VERSION
-      ? prior.data.authorization
-      : null;
+  // The agreement this teacher accepted here, at whichever version, already
+  // authorizes their classes: no second tick, unless the signer changes.
+  const reused = prior.data?.authorization ?? null;
+  // The school's or district's own agreement covers the class: nothing to
+  // sign, whatever its version.
+  const institution = prior.data?.institution ?? null;
   const signerName =
     draft.signerName ?? reused?.signerName ?? session.name ?? "";
-  const authorized =
-    (!!reused && draft.signerName === null) || draft.authorized;
+  const covered = draft.signerName === null ? reused : null;
+  const authorized = !!covered || draft.authorized;
   const names = parseNames(draft.names);
   const formId = useId();
   const [busy, setBusy] = useState(false);
@@ -274,7 +274,10 @@ function StudentsStep({ start }: { start: Start }) {
   if (school && prior.isPending) return <LoadingScreen overlay />;
   const tooMany = names.length > MAX_NAMES;
   const ready =
-    classReady && authorized && !!signerName.trim() && !tooMany && !busy;
+    classReady &&
+    (!!institution || (authorized && !!signerName.trim())) &&
+    !tooMany &&
+    !busy;
   async function create() {
     if (!ready) return;
     const requestId = draft.requestId ?? crypto.randomUUID();
@@ -287,9 +290,13 @@ function StudentsStep({ start }: { start: Start }) {
       newSchool: !school && schools.length > 0,
       className: draft.className,
       timezone: deviceTimeZone(),
-      signerName,
-      agreementVersion: AGREEMENT_VERSION,
-      authorized,
+      ...(institution
+        ? {}
+        : {
+            signerName,
+            agreementVersion: covered?.version ?? AGREEMENT_VERSION,
+            authorized,
+          }),
       names,
       ...(course ? { courseBands: [course] } : {}),
     });
@@ -354,11 +361,13 @@ function StudentsStep({ start }: { start: Start }) {
               ? error
               : tooMany
                 ? `Up to ${MAX_NAMES} students here; add the rest from the class.`
-                : !signerName.trim()
-                  ? "Add your name to accept the student data agreement."
-                  : !authorized
-                    ? "Accept the student data agreement to create the class."
-                    : ""
+                : institution
+                  ? ""
+                  : !signerName.trim()
+                    ? "Add your name to accept the student data agreement."
+                    : !authorized
+                      ? "Accept the student data agreement to create the class."
+                      : ""
         }
         next={
           classReady ? (
@@ -405,24 +414,28 @@ function StudentsStep({ start }: { start: Start }) {
           <p className={styles.error} aria-live="polite">
             {fieldErrors.names ?? ""}
           </p>
-          <Authorization
-            key={school?.id ?? NEW_SCHOOL}
-            acceptedAt={reused?.acceptedAt}
-            name={signerName}
-            authorized={authorized}
-            // Changing who signs asks for the agreement again.
-            onName={(value) =>
-              edit({
-                signerName: value,
-                ...(reused && draft.signerName === null
-                  ? { authorized: false }
-                  : {}),
-              })
-            }
-            onAuthorized={(value) => edit({ authorized: value })}
-            errors={{ name: fieldErrors.signerName }}
-            disabled={busy}
-          />
+          {institution ? (
+            <CoveredBySchool acceptedAt={institution.acceptedAt} />
+          ) : (
+            <Authorization
+              key={school?.id ?? NEW_SCHOOL}
+              acceptedAt={reused?.acceptedAt}
+              name={signerName}
+              authorized={authorized}
+              // Changing who signs asks for the agreement again.
+              onName={(value) =>
+                edit({
+                  signerName: value,
+                  ...(reused && draft.signerName === null
+                    ? { authorized: false }
+                    : {}),
+                })
+              }
+              onAuthorized={(value) => edit({ authorized: value })}
+              errors={{ name: fieldErrors.signerName }}
+              disabled={busy}
+            />
+          )}
         </Form>
       </StepFrame>
     </>

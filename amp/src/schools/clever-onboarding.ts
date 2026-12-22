@@ -54,7 +54,9 @@ export async function connectCleverInstitution(
       signerName: plainName,
       // No law asks for the signer's title; older clients may still send it.
       signerTitle: plainName.optional(),
-      agreementVersion: z.literal(AGREEMENT_VERSION),
+      /** The version the administrator was shown: the district's own when one
+       * is in force, or the current one, ticked. */
+      agreementVersion: z.string().max(40),
       authorized: z.literal(true),
       timezone,
       importNow: z.boolean().default(true),
@@ -108,7 +110,12 @@ export async function connectCleverInstitution(
         [orgId],
       )
     ).rows[0];
-    if (!current || current.ended_at || current.version !== AGREEMENT_VERSION) {
+    const inForce = current && !current.ended_at ? current.version : null;
+    // Reconnecting keeps the agreement in force. A newer version is recorded
+    // only when this person was shown it and ticked it.
+    if (input.agreementVersion !== inForce) {
+      if (input.agreementVersion !== AGREEMENT_VERSION)
+        throw new SchoolError(409, "agreement_changed");
       const agreementId = await repo.acceptAgreement(db, orgId, {
         version: AGREEMENT_VERSION,
         signerName: input.signerName,
@@ -290,6 +297,18 @@ export async function registerCleverOnboarding(
           if (!valid) connection.lastError = "clever_district_admin_required";
         }
       }
+      // The district's agreement in force, for the administrator who
+      // reconnects: it still covers the district, so nothing to tick.
+      const agreement =
+        connection && identity?.roles.includes("district_admin")
+          ? (
+              await pool.query(
+                `SELECT version,signer_name AS "signerName",accepted_at AS "acceptedAt",ended_at AS "endedAt"
+                 FROM amp_data_agreements WHERE org_id=$1 ORDER BY accepted_at DESC,id DESC LIMIT 1`,
+                [connection.orgId],
+              )
+            ).rows[0]
+          : null;
       return {
         enabled: !!config,
         signInUrl: "/api/v1/school/sso/clever/start",
@@ -304,6 +323,14 @@ export async function registerCleverOnboarding(
             }
           : null,
         connection,
+        agreement:
+          agreement && !agreement.endedAt
+            ? {
+                version: agreement.version,
+                signerName: agreement.signerName,
+                acceptedAt: agreement.acceptedAt,
+              }
+            : null,
         existingSchools: (
           await pool.query(
             `SELECT DISTINCT o.id,o.name FROM amp_orgs o JOIN amp_people p ON p.tenant_id=o.path[1]

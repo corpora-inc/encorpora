@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { institutionPilotSchema } from "./pilot-contracts.js";
 import { divisionKinds, isIsoDate } from "./calendar.js";
-import { AGREEMENT_VERSION } from "./agreement.js";
 import {
   gradeLevelSchema,
   orgKinds,
@@ -403,6 +402,19 @@ export const integrationsResponse = z.object({
       /** The AnySchool district in AMP, once connected. */
       districtOrgId: z.uuid().nullable(),
       imported: z.boolean(),
+      /** The school's agreement in force: it covers a new request. */
+      agreement: z
+        .object({
+          id: z.uuid(),
+          version: z.string(),
+          signerName: z.string(),
+          acceptedAt: z.string(),
+        })
+        .nullable()
+        .default(null),
+      /** The agreement an open request was made under is no longer in force:
+       * the school asks again before anyone can connect it. */
+      askAgain: z.boolean().default(false),
     })
     .nullable()
     .default(null),
@@ -415,13 +427,19 @@ export const setProviderSchema = z.strictObject({
 /** A school not on Clever asks for Clever AnySchool. Clever's invitation
  * needs only the email of the administrator who will do Clever's setup (its
  * link works for that address alone); the school's name comes from AMP. The
- * signer accepts the student data agreement for the school's roster. */
-export const anySchoolRequestSchema = z.strictObject({
-  setupEmail: z.email().max(254),
-  signerName: plainName,
-  agreementVersion: z.literal(AGREEMENT_VERSION),
-  authorized: z.literal(true),
-});
+ * agreement in force at the school covers its roster, at the version it was
+ * accepted; a school without one accepts the current one here. */
+export const anySchoolRequestSchema = z.union([
+  /** Under the agreement in force it was shown: nothing is accepted. */
+  z.strictObject({ setupEmail: z.email().max(254), agreementId: z.uuid() }),
+  /** A person accepts the current version. */
+  z.strictObject({
+    setupEmail: z.email().max(254),
+    signerName: plainName,
+    agreementVersion: z.string().max(40),
+    authorized: z.literal(true),
+  }),
+]);
 export const requestIntegrationSchema = z.strictObject({
   id: z.enum([...integrationRequests, ...ssoProviders]),
 });
