@@ -854,7 +854,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const last = song.slice(-24)
     const strip = h("div", { class: "song", attrs: { "aria-hidden": "true" } })
     last.forEach((note, i) => {
-      strip.append(h("span", { class: `song-note${note.sweet === 2 ? " perfect" : note.sweet === 1 ? " sweet" : ""}${play ? " play" : ""}`, attrs: { style: `--up:${(note.step / 12).toFixed(2)};--i:${i}` } }))
+      strip.append(h("span", { class: `song-note${note.sweet === 2 ? " perfect" : note.sweet === 1 ? " sweet" : ""}${play ? " sounding" : ""}`, attrs: { style: `--up:${(note.step / 12).toFixed(2)};--i:${i}` } }))
     })
     return strip
   }

@@ -336,31 +336,36 @@ button:disabled {
 .lantern-mark.on::after {
   bottom: -1px;
 }
+/* Tonight's garden: a star, so it is never taken for a moon drop. */
 .night-icon {
-  border-radius: 50%;
-  background: radial-gradient(circle at 68% 30%, transparent 0 9px, #cfe0ff 10px);
-  filter: drop-shadow(0 0 5px rgba(190, 215, 255, 0.8));
+  clip-path: polygon(50% 2%, 62% 36%, 98% 38%, 69% 59%, 80% 94%, 50% 73%, 20% 94%, 31% 59%, 2% 38%, 38% 36%);
+  background: linear-gradient(#ffffff, #b9ceff);
 }
 .night-icon.flown {
-  background: radial-gradient(circle at 68% 30%, transparent 0 9px, var(--honey) 10px);
+  background: linear-gradient(#fff3b0, var(--honey-deep));
 }
 .night-icon.tiny {
   display: inline-block;
-  width: 12px;
-  height: 12px;
-  background: radial-gradient(circle at 70% 28%, transparent 0 4px, #cfe0ff 4.5px);
+  width: 14px;
+  height: 14px;
 }
 /* Something new inside. */
 .new-dot {
   position: absolute;
-  right: 6px;
-  top: 6px;
-  width: 14px;
-  height: 14px;
+  right: 5px;
+  top: 5px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
   background: var(--rose);
-  box-shadow: 0 0 0 3px #fff6e6, 0 0 12px rgba(255, 127, 176, 0.9);
+  box-shadow: 0 0 0 2px #fff6e6, 0 0 12px rgba(255, 127, 176, 0.9);
   animation: pop 420ms ease-out;
+}
+.tab .new-dot {
+  right: 3px;
+  top: -1px;
+  width: 10px;
+  height: 10px;
 }
 .clock-icon {
   display: inline-block;
@@ -761,10 +766,10 @@ button:disabled {
 .card-name {
   font-weight: 800;
   font-size: 14px;
-  white-space: nowrap;
+  line-height: 1.1;
+  text-align: center;
+  text-wrap: balance;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 .card.locked {
   opacity: 0.55;
@@ -790,6 +795,7 @@ button:disabled {
   .card-name {
     font-size: 13px;
     line-height: 16px;
+    white-space: nowrap;
     flex: none;
   }
   .card .drops {
@@ -1010,7 +1016,7 @@ button:disabled {
   background: #fffbe0;
   box-shadow: 0 0 0 2px var(--honey), 0 0 12px rgba(255, 210, 92, 1);
 }
-.song-note.play {
+.song-note.sounding {
   animation: song-in 360ms ease-out both;
   animation-delay: calc(var(--i) * 70ms + 200ms);
 }

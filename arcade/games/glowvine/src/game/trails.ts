@@ -15,7 +15,7 @@ export function paintTrail(g: CanvasRenderingContext2D, trail: Trail, glow: read
     const y = cy + Math.sin(t * Math.PI * 1.7) * r * 0.42
     g.globalAlpha = 0.45 + 0.55 * t
     g.fillStyle = colors[i % colors.length] as string
-    drawShape(g, KIND[trail.shape], x, y, r * (0.12 + t * 0.12), colors[i % colors.length] as string, t * 5)
+    drawShape(g, KIND[trail.shape], x, y, r * (0.16 + t * 0.16), colors[i % colors.length] as string, t * 5)
   }
   g.globalAlpha = 1
 }
