@@ -19,6 +19,11 @@ import { normalizeSelection } from "./selection-response";
 import { withTemplateGlossary } from "./template-glossary";
 import { historicalTrueEquationChoice } from "./operation-sentence-practice";
 import {
+  beforeTestGapMetadata,
+  testGapProblem,
+  withTestGapMetadata,
+} from "./test-gaps";
+import {
   clauseProblem as extendedClauseProblem,
   withClauseMetadata as withExtendedClauseMetadata,
 } from "./clause-extensions";
@@ -698,6 +703,7 @@ export const templates: readonly TemplateMetadata[] = [
   .map(withClauseMetadata)
   .map(withExtendedClauseMetadata)
   .map(clauseMetadata)
+  .map(withTestGapMetadata)
   .map(withTemplateGlossary);
 
 function gcd(a: bigint, b: bigint): bigint {
@@ -1206,9 +1212,12 @@ function generateRawProblem(
 ): GeneratedProblem {
   // Clause variants draw on their own axis stream. Legacy draws, version-1
   // reprints and legacy surfaces return null and fall through unchanged.
+  const catalog = templateById.get(templateId);
+  const testGap = catalog && testGapProblem(catalog, seed);
+  if (testGap) return testGap;
   const clauseVariant = clauseVariantProblem(templateId, seed);
   if (clauseVariant) return clauseVariant;
-  const metadata = templateById.get(templateId);
+  const metadata = beforeTestGapMetadata(catalog);
   if (metadata) {
     const clause =
       extendedClauseProblem(metadata, seed) ??

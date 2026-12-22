@@ -21,9 +21,14 @@ export const FIGURE_OPTION_MAX_HEIGHT = 300;
  * layout size, a label prints at its own type size. */
 export const PRINT_OPTION_BOX = { width: 288, maxHeight: 160 } as const;
 /** "Picture" names drawn shapes, counters, plots and other figures that are
- * neither a graph nor a number line ("Picture B"). The client only reads the
+ * neither a graph, a number line nor a table ("Picture B"). The client only reads the
  * noun as text, so a new noun needs no new client. */
-export const figureChoiceNouns = ["Graph", "Number line", "Picture"] as const;
+export const figureChoiceNouns = [
+  "Graph",
+  "Number line",
+  "Picture",
+  "Table",
+] as const;
 export type FigureChoiceNoun = (typeof figureChoiceNouns)[number];
 export const figureOptionIds = [
   "option-a",

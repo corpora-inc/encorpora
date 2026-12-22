@@ -6,6 +6,10 @@ import {
 import { clauseExtensions } from "../../src/math/clause-extensions";
 import { advancedAlgebraGapEntries } from "../../src/math/advanced-algebra-gap-variants";
 import {
+  beforeTestGapMetadata,
+  testGapEntries,
+} from "../../src/math/test-gaps";
+import {
   beforeCircleGapMetadata,
   circleGapEntries,
 } from "../../src/math/circle-gap-variants";
@@ -18,7 +22,8 @@ export function generateBeforeClauses(
   version?: number,
 ) {
   const catalog = templates.find((t) => t.id === id);
-  const current = catalog && beforeCircleGapMetadata(catalog);
+  const current =
+    catalog && beforeCircleGapMetadata(beforeTestGapMetadata(catalog));
   return generateProblem(
     id,
     seed,
@@ -34,6 +39,8 @@ export function generateBeforeClauses(
           ? advancedAlgebraGapEntries[id]!.since - 1
           : circleGapEntries[id]
             ? current?.version
-            : undefined),
+            : testGapEntries[id]
+              ? testGapEntries[id]!.since - 1
+              : undefined),
   );
 }

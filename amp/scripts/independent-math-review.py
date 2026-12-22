@@ -10,6 +10,7 @@ import clause_coverage_oracle
 import circle_gap_math_oracle
 import congruence_arc_math_oracle
 import parts_gap_math_oracle
+import test_gap_oracle
 import clock_skill_oracle
 import fraction_clause_math_oracle
 import importlib
@@ -109,6 +110,8 @@ import standard_parts_oracle
 
 
 def clause_oracle(public):
+    if test_gap_oracle.handles(public):
+        return test_gap_oracle
     if congruence_arc_math_oracle.handles(public):
         return congruence_arc_math_oracle
     if advanced_algebra_gap_math_oracle.handles(public):
