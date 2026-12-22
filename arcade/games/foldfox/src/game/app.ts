@@ -6,7 +6,7 @@
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { BIOME_NAMES } from "../biomes.ts"
-import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf, shownAfterRun } from "../missions.ts"
+import { MAX_RANK, type Mission, missionIcon, missionText, PER_RANK, progressOf } from "../missions.ts"
 import { autopilot } from "../sim/autopilot.ts"
 import { type Care, CHILDREN, createChild } from "../sim/child.ts"
 import { type Action, laneX, type Move } from "../sim/physics.ts"
@@ -692,7 +692,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-side" },
-        h("div", { class: "mission-list compact" }, ...[...lastMissions(r)].map(([m, fresh]) => missionRow(m, shownAfterRun(m, world.counts, world.distance), fresh && !refresh)), rankBar()),
+        h("div", { class: "mission-list compact" }, ...r.missions.map(({ mission, value, fresh }) => missionRow(mission, value, fresh && !refresh)), rankBar()),
         rewards(r, refresh),
         answer?.gift ? h("div", { class: "reward gift-won" }, h("span", { class: "i-plane small" }), h("span", { text: giftLine })) : null,
         answer && answer.outcome === "incorrect" ? h("div", { class: "reward stayed" }, h("span", { class: "gift-icon" }), h("span", { text: giftLine })) : null,
@@ -727,13 +727,6 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     if (list.length === 0) return null
     const shown = list.slice(0, 2).join(", ")
     return h("div", { class: "reward unlock" }, h("span", { class: "i-unfold small" }), h("span", { text: `New: ${shown}${list.length > 2 ? ` and ${list.length - 2} more` : ""}` }))
-  }
-
-  /** The missions to show on the card: the ones done this run (fresh) in their old slots, else today's. */
-  function lastMissions(r: RunResult): [Mission, boolean][] {
-    const done = r.completed.map((m) => [m, true] as [Mission, boolean])
-    const rest = seam.save.missions.filter((m) => !r.completed.includes(m)).map((m) => [m, false] as [Mission, boolean])
-    return [...done, ...rest].slice(0, 3)
   }
 
   async function openGift(): Promise<void> {
@@ -958,7 +951,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
           sound.pal()
           renderer.ring(e.x, e.y, e.z, "#c58bff")
           renderer.burst(e.x, e.y, e.z, 16, ["#b46cff", "#ff5fa2", "#ffffff"], 4)
-          const found = seam.save.pals + world.counts.pals
+          const found = seam.palsWith(world)
           const next = nextPal(found - 1)
           toast(next ? `${next.pal.name} ${Math.min(found, next.need)}/${next.need}` : "Pal piece!", "pal")
           break

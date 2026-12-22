@@ -477,3 +477,55 @@ test("a mission can be changed for another, free, and not for the same one", asy
   assert.notEqual(seam.save.missions[1]?.k, before)
   assert.equal(new Set(seam.save.missions.map((m) => m.k)).size, 3)
 })
+
+test("a pal piece found after a gate is counted once", async () => {
+  const { seam } = await ready()
+  seam.startRun()
+  const world = ranWorld(1)
+  world.counts.pals = 1
+  assert.equal(seam.palsWith(world), 1)
+  seam.keep(world)
+  assert.equal(seam.palsWith(world), 1)
+  world.counts.pals = 2
+  assert.equal(seam.palsWith(world), 2)
+})
+
+test("the run's card shows the three missions of that run, as they stood", async () => {
+  const { seam } = await ready()
+  seam.save.missions = [
+    { k: "runs", t: 1, p: 0, d: false },
+    { k: "hops", t: 10, p: 0, d: false, r: 4 },
+    { k: "starsTotal", t: 500, p: 0, d: false },
+  ]
+  seam.startRun()
+  const world = ranWorld(3)
+  world.counts.hops = 8
+  const { missions } = seam.finishRun(world, "crash")
+  assert.deepEqual(
+    missions.map((m) => [m.mission.k, m.mission.d, m.fresh]),
+    [
+      ["runs", true, true],
+      ["hops", false, false],
+      ["starsTotal", false, false],
+    ],
+  )
+  assert.equal(missions[1]?.mission.t, 10, "the target is the one it ran at")
+  assert.equal(missions[1]?.value, 8, "and is not full")
+  assert.ok((seam.save.missions[1]?.t ?? 10) < 10, "it asks less from the next run")
+})
+
+test("missions counted over many runs keep what a run left without an ending gave them, once", async () => {
+  const { seam, of } = await ready()
+  seam.save.missions[1] = { k: "starsTotal", t: 500, p: 10, d: false }
+  seam.startRun()
+  const world = ranWorld(4)
+  const { stars } = world.counts
+  seam.keep(world)
+  seam.keep(world)
+  await seam.settled()
+  const stored = of("save.store").at(-1)?.input as { data: { missions: { p: number; b?: number }[] } } | undefined
+  assert.equal(stored?.data.missions[1]?.p, 10 + stars)
+  assert.equal(stored?.data.missions[1]?.b, undefined)
+  seam.finishRun(world, "crash")
+  assert.equal(seam.save.missions[1]?.p, 10 + stars)
+})

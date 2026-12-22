@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { BIOME_NAMES, BIOMES, paletteOf } from "./biomes.ts"
-import { LANDS } from "./game/scenery.ts"
+import { HAY_BED, LANDS, SNOW_EDGE } from "./game/scenery.ts"
 
 const light = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)) as [number, number, number]
@@ -29,11 +29,11 @@ test("hedges, arches, walls and rolling things stand off the road in greyscale",
         ["hedge", p.hedge[0]],
         ["arch", p.arch[1]],
         ["wall", p.wall[0]],
-        // A snowball is white, with a dark outline of its own.
-        ["cart", LANDS[land]?.cart === "snowball" ? "#35588f" : LANDS[land]?.cart === "hay" ? "#8f5f1c" : p.cart[0]],
+        // A snowball is white with a dark line round it; a hay wagon is pale on a dark bed.
+        ["cart", LANDS[land]?.cart === "snowball" ? SNOW_EDGE : LANDS[land]?.cart === "hay" ? HAY_BED : p.cart[0]],
       ] as const) {
         const c = Math.min(...p.ground.map((g) => contrast(color, g)))
-        if (c < 1.8) low.push(`${BIOME_NAMES[land]} ${scheme} ${name} ${c.toFixed(2)}`)
+        if (c < 2) low.push(`${BIOME_NAMES[land]} ${scheme} ${name} ${c.toFixed(2)}`)
       }
     }
   }

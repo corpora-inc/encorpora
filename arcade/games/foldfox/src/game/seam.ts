@@ -16,7 +16,7 @@
 //     nothing; nothing is reported after time-up.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
-import { checkLive, endRun, MAX_RANK, type Mission, multiplierOf, newMission, PER_RANK, type Reach, tire } from "../missions.ts"
+import { bankMission, checkLive, endRun, MAX_RANK, type Mission, multiplierOf, newMission, PER_RANK, type Reach, shownAfterRun, tire } from "../missions.ts"
 import { emptySave, fitSave, learn, learnedMoves, MAX_HEADS, mergeSaves, readSave, type SaveData } from "../save.ts"
 import type { Move } from "../sim/physics.ts"
 import type { Form } from "../sim/track.ts"
@@ -62,6 +62,8 @@ export type RunResult = {
   readonly best: boolean
   readonly previous: number
   readonly completed: readonly Mission[]
+  /** The three missions as they stood in the run, each in its place, with what the run did for it. */
+  readonly missions: readonly { readonly mission: Mission; readonly value: number; readonly fresh: boolean }[]
   /** The new rank, when it rose. */
   readonly rankUp: number | null
   /** Pieces of the wardrobe this run earned. */
@@ -250,6 +252,7 @@ export class Seam {
     this.keepEarned()
     this.atStart = { progress: this.progress(), best: this.save.best, got: new Set(this.save.got) }
     this.banked = { stars: 0, pals: 0, metres: 0, folds: 0 }
+    for (const m of this.save.missions) delete m.b
     const lands = landsAt(this.save.total)
     this.save.from = this.nextLand()
     const headStart = this.save.heads > 0
@@ -284,8 +287,14 @@ export class Seam {
     s.far = Math.max(s.far, metres)
     s.best = Math.max(s.best, world.score)
     s.seen |= c.seen
+    for (const m of s.missions) bankMission(m, c, world.distance)
     this.banked = { stars: c.stars, pals: c.pals, metres, folds: c.folds }
     this.keepEarned()
+  }
+
+  /** Pal pieces found ever, with this run's. */
+  palsWith(world: World): number {
+    return this.save.pals + world.counts.pals - this.banked.pals
   }
 
   /** Bank the open run and store it. */
@@ -367,6 +376,7 @@ export class Seam {
     }
     const completed = [...this.runCompleted, ...endRun(s.missions, world.counts, world.distance)]
     this.runCompleted = []
+    const missions = s.missions.map((m) => ({ mission: { ...m }, value: shownAfterRun(m, world.counts, world.distance), fresh: completed.includes(m) }))
     const rankBefore = s.rank
     this.settleMissions(s.missions.filter((m) => tire(m)))
     this.keepEarned()
@@ -391,7 +401,7 @@ export class Seam {
     }
     this.endRound(score)
     this.sinceGift += 1
-    return { score, distance, stars: world.counts.stars, best, previous, completed, rankUp: s.rank > rankBefore ? s.rank : null, unlocked, newForm, newLand }
+    return { score, distance, stars: world.counts.stars, best, previous, completed, missions, rankUp: s.rank > rankBefore ? s.rank : null, unlocked, newForm, newLand }
   }
 
   endRound(score: number): void {

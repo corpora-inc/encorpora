@@ -75,6 +75,8 @@ test("a mission held long comes down to the child, and one that never moves give
   const gone = Array.from({ length: 10 }, () => tire(m))
   assert.ok(m.t < 1200, String(m.t))
   assert.deepEqual(gone.indexOf(true), 9)
+  const near: Mission = { k: "hops", t: 10, p: 0, d: false, h: 9 }
+  for (let i = 0; i < 12; i++) assert.equal(tire(near), false, "one nearly done stays")
   const kept: Mission = { k: "starsTotal", t: 400, p: 390, d: false }
   for (let i = 0; i < 20; i++) assert.equal(tire(kept), false, "one under way stays")
   assert.ok(kept.t > 390)

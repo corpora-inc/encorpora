@@ -283,7 +283,9 @@ export class World {
       this.fold(action)
       return
     }
-    if (!this.apply(action)) this.buffered = { action, until: this.time + BUFFER }
+    // The newest move wins: one still waiting never comes back to undo it. A step off the road's edge is not kept.
+    this.buffered = null
+    if (!this.apply(action) && action === "jump") this.buffered = { action, until: this.time + BUFFER }
   }
 
   /** One swipe of a fold: the right one creases the paper, any other is a wobble. */

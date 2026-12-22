@@ -10,7 +10,7 @@ import { waysOf, type World } from "../sim/world.ts"
 import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
 import { decorSprites, drawForm, type Mood, drawPal, drawPowerIcon, drawRunner, drawSheet, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
-import { Air, drawEdge, drawRails, drawRoadDetail, drawSet, hash, LANDS, streamAt, type View } from "./scenery.ts"
+import { Air, drawEdge, drawRails, drawRoadDetail, drawSet, HAY_BED, hash, LANDS, SNOW_EDGE, streamAt, type View } from "./scenery.ts"
 
 type Ctx = CanvasRenderingContext2D
 
@@ -637,8 +637,8 @@ export class Renderer implements View {
     this.shadow(x, 0, z + o.len * 0.5, hw, 1.2)
     const spin = input.time * 9
     if (skin === "hay") {
-      if (!this.box(x - hw * 0.9, x + hw * 0.9, 0.3, 0.75, z, z + o.len, "#c4882b", "#e0a84a", "#8f5f1c")) return
-      if (!this.box(x - hw * 0.85, x + hw * 0.85, 0.75, CART_H, z + 0.1, z + o.len - 0.1, "#f2d36b", "#ffe9a0", "#d4b04a")) return
+      if (!this.box(x - hw * 0.9, x + hw * 0.9, 0.3, 0.85, z, z + o.len, HAY_BED, "#b5782e", "#5c340b")) return
+      if (!this.box(x - hw * 0.85, x + hw * 0.85, 0.85, CART_H, z + 0.1, z + o.len - 0.1, "#f2d36b", "#ffe9a0", "#d4b04a")) return
       // Straws sticking out, and the wheels turning.
       if (this.project(x, CART_H, z + 0.1)) {
         const s = this.ps
@@ -692,7 +692,7 @@ export class Renderer implements View {
       const s = this.ps
       const r = 0.85 * s
       g.fillStyle = "#ffffff"
-      g.strokeStyle = "#35588f"
+      g.strokeStyle = SNOW_EDGE
       g.lineWidth = Math.max(1.5, 0.07 * s)
       g.beginPath()
       g.arc(this.px, this.py, r, 0, Math.PI * 2)

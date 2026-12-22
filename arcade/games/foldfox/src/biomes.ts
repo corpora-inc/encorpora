@@ -62,7 +62,7 @@ export const BIOMES: readonly Biome[] = [
       far: ["#a8dc8a", "#7fc36a"],
       hedge: ["#3f9f4c", "#69c56c", "#2f7d3a"],
       bloom: "#ff7aa8",
-      arch: ["#f2f2ea", "#ff6b6b", "#ffd23f"],
+      arch: ["#f2f2ea", "#e85252", "#ffd23f"],
       wall: ["#e4574c", "#f6f1e7", "#b83f37", "#fff6ea"],
       cart: ["#f2c14e", "#c4882b", "#5b3a1e"],
       block: ["#7ab8f5", "#d6ecff", "#5a8fd0", "#a6d3ff"],

@@ -111,7 +111,7 @@ function readMission(v: unknown): Mission | null {
   if (typeof o.k !== "string" || !KINDS.includes(o.k as MissionKind)) return null
   const t = int(o.t, 1, 1_000_000, 0)
   if (t === 0) return null
-  return { k: o.k as MissionKind, t, p: int(o.p, 0, t, 0), d: o.d === true, ...(typeof o.r === "number" ? { r: int(o.r, 0, 1000, 0) } : {}) }
+  return { k: o.k as MissionKind, t, p: int(o.p, 0, t, 0), d: o.d === true, ...(typeof o.r === "number" ? { r: int(o.r, 0, 1000, 0) } : {}), ...(typeof o.h === "number" ? { h: int(o.h, 0, 1_000_000, 0) } : {}) }
 }
 
 const KEYS: ReadonlySet<string> = new Set(ALL_PIECES.map(keyOf))

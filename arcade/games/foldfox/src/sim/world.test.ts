@@ -404,3 +404,20 @@ test("sheets fold in many ways, two swipes at first and three as well once a chi
     for (let i = 1; i < ways.length; i++) assert.notEqual(ways[i], ways[i - 1])
   }
 })
+
+test("the newest move wins: one that could not happen never comes back to undo it", () => {
+  const edge = new World({ seed: 1, learned: [...ALL] })
+  edge.input("right")
+  frames(edge, 0.3)
+  edge.input("right")
+  edge.input("left")
+  frames(edge, 0.5)
+  assert.equal(edge.runner.lane, 1, "right at the edge, then left: it stays left")
+  const air = new World({ seed: 1, learned: [...ALL] })
+  air.input("jump")
+  until(air, (w) => w.runner.vy < 0 && w.runner.y < 0.4)
+  air.input("jump")
+  air.input("slide")
+  const seen = frames(air, 0.3)
+  assert.equal(seen.filter((e) => e.type === "jump").length, 0, "the slide stands")
+})

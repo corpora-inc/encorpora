@@ -29,6 +29,10 @@ export type SetKind = "bunting" | "lanterns" | "fish" | "ice-arches" | "star-arc
 export type RoadKind = "grain" | "cobble" | "planks" | "ice" | "glow"
 export type CartSkin = "hay" | "lantern" | "barrel" | "snowball" | "comet"
 
+/** The dark line round a snowball, and the bed of a hay wagon: what sets them off the road. */
+export const SNOW_EDGE = "#2f4f82"
+export const HAY_BED = "#7a4712"
+
 /** Each land's own things, by index. */
 export const LANDS: readonly { edge: EdgeKind; set: SetKind; setEvery: number; road: RoadKind; cart: CartSkin; stream: boolean }[] = [
   { edge: "fence", set: "bunting", setEvery: 66, road: "grain", cart: "hay", stream: true },

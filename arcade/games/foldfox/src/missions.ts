@@ -25,8 +25,12 @@ export type MissionKind =
   | "smash"
   | "boing"
 
-/** A mission as saved: kind, target, progress kept between runs, finished, and how many runs it has been held. */
-export type Mission = { k: MissionKind; t: number; p: number; d: boolean; r?: number }
+/**
+ * A mission as saved: kind, target, progress kept between runs, finished, how many
+ * runs it has been held, and for a one-run mission the best run at it. `b` is
+ * how much of the run under way is in `p` already; it is never stored.
+ */
+export type Mission = { k: MissionKind; t: number; p: number; d: boolean; r?: number; h?: number; b?: number }
 
 /** What sizes a mission: this child's own typical run, and what they have met. */
 export type Reach = {
@@ -109,7 +113,7 @@ const TIRES = 5
 
 /**
  * After a run that did not finish it: a mission held long comes down towards
- * the child. One that has not moved at all in ten runs is not for them now:
+ * the child. One nowhere near done in ten runs is not for them now:
  * true, and it gives way to another.
  */
 export function tire(m: Mission): boolean {
@@ -118,7 +122,7 @@ export function tire(m: Mission): boolean {
   if (m.r % TIRES !== 0) return false
   const t = template(m.k)
   m.t = Math.max(t.min, m.p + 1, Math.round((m.t * 0.75) / t.step) * t.step)
-  return m.r >= TIRES * 2 && m.p === 0
+  return m.r >= TIRES * 2 && Math.max(m.p, m.h ?? 0) < m.t * 0.5
 }
 
 export function startingMissions(): Mission[] {
@@ -172,7 +176,7 @@ function runValue(kind: MissionKind, counts: RunCounts, distance: number): numbe
 export function progressOf(m: Mission, counts: RunCounts, distance: number): number {
   if (m.d) return m.t
   const run = runValue(m.k, counts, distance)
-  return Math.min(m.t, template(m.k).perRun ? run : m.p + run)
+  return Math.min(m.t, template(m.k).perRun ? run : m.p + run - (m.b ?? 0))
 }
 
 /** A mission's progress as a run's card shows it: a one-run mission by that run, the others as kept. */
@@ -194,6 +198,14 @@ export function checkLive(missions: Mission[], counts: RunCounts, distance: numb
   return out
 }
 
+/** Keep what the run has added so far to a mission counted over runs. Asking again adds only what is new. */
+export function bankMission(m: Mission, counts: RunCounts, distance: number): void {
+  if (m.d || m.k === "runs" || template(m.k).perRun) return
+  const now = runValue(m.k, counts, distance)
+  m.p = Math.min(m.t, m.p + now - (m.b ?? 0))
+  m.b = now
+}
+
 /** At a run's end: keep progress over runs, finish what is finished. Returns the newly finished. */
 export function endRun(missions: Mission[], counts: RunCounts, distance: number): Mission[] {
   const out = checkLive(missions, counts, distance)
@@ -205,7 +217,9 @@ export function endRun(missions: Mission[], counts: RunCounts, distance: number)
         m.d = true
         out.push(m)
       }
-    } else if (!template(m.k).perRun) m.p = Math.min(m.t, m.p + runValue(m.k, counts, distance))
+    } else if (template(m.k).perRun) m.h = Math.max(m.h ?? 0, runValue(m.k, counts, distance))
+    else bankMission(m, counts, distance)
+    delete m.b
   }
   return out
 }
