@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "title": "Eightowl",
   "pitch": {
-    "child": "Play cards with the owls! Match the picture or the number, and be first to empty your wing.",
-    "adult": "Short card rounds against owls: match by suit or number, wild eights, one to three opponents who play fair and can be beaten."
+    "child": "Cards with the owls! Match the picture or the number. Be first to run out.",
+    "adult": "Short card rounds: match by suit or number, wild eights, one to three owls who play fair and can be beaten."
   },
   "play": "rounds",
   "categories": ["strategy", "calm"],
