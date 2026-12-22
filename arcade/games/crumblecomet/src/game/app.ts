@@ -25,8 +25,8 @@ const SHELVES: readonly { readonly id: Shelf; readonly name: string; readonly ar
   { id: "comet", name: "Comets", art: "comet" },
   { id: "bird", name: "Birds", art: "bird" },
 ]
-/** The hat's pace on the keys, units a second. */
-const KEY_PACE = 125
+/** The hat's pace on the keys, units a second: a tap is a nudge, and a held key is soon quick. */
+const KEY_PACE = { from: 55, to: 150, over: 0.22 } as const
 
 export function startGame(arcade: Arcade, root: HTMLElement): void {
   const waits = new Waits()
@@ -127,8 +127,22 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     kept = { hits: round.hits, at: round.time }
     seam.keep(wall, round)
   }
+  let keyed = 0
+  /** In the rules' own steps, so that it is as quick on every screen. */
+  function byKeys(r: Round, step: number): void {
+    const { x } = held.steer
+    if (x !== 0) {
+      keyed += step
+      const pace = KEY_PACE.from + (KEY_PACE.to - KEY_PACE.from) * Math.min(1, keyed / KEY_PACE.over)
+      r.nudge(x * pace * step)
+    } else if (keyed > 0) {
+      keyed = 0
+      r.nudge(0)
+    }
+  }
   const advance = (r: Round, dt: number, loud: boolean) => {
-    steps.run(dt, () => {
+    steps.run(dt, (step) => {
+      if (loud) byKeys(r, step)
       r.step()
       for (const e of r.told.splice(0)) tell(e, loud)
     })
@@ -177,14 +191,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           if (demo.round.over && !waits.has("demo")) waits.after(2, demoAgain, "demo")
         }
       } else if (round && shell.name === "play" && !round.over) {
-        const { x } = held.steer
-        if (x !== 0) {
-          round.steer(Math.max(0, Math.min(W, round.cloud + x * Math.min(KEY_PACE * dt * 3, 9))))
-          keyed = true
-        } else if (keyed) {
-          round.steer(round.cloud)
-          keyed = false
-        }
         pilot?.update(round, dt)
         advance(round, dt, true)
         const low = Math.max(0, ...round.comets.map((c) => (c.how === "fly" && c.vy > 0 && c.y > 70 && Math.abs(c.x - (round?.cloud ?? 0)) > (round?.half ?? 0) ? (c.y - 70) / 40 : 0)))
@@ -194,8 +200,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     draw,
   })
-  let keyed = false
-
   // ─── The title ─────────────────────────────────────────────────────────────
 
   function showHome(): void {

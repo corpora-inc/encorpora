@@ -29,6 +29,8 @@ export const PATIENCE = 4
 export const FETCH = 1.1
 export const LIFT = 1.15
 const STICK = 1.3
+/** Of the way to the finger, how much the hat goes in a step. */
+const EASE = 0.35
 export const LASTS: Readonly<Record<Sprinkle, number>> = { wide: 13, slow: 9, sticky: 13, hot: 6, two: 0, shower: 0 }
 /** The biggest piece that comes away by itself. */
 export const PIECE = 3
@@ -166,6 +168,10 @@ export class Round {
   steer(x: number): void {
     this.want = x
   }
+  /** So far from where it is, in the next step: for keys. */
+  nudge(by: number): void {
+    this.want = this.cloud + by / EASE
+  }
   /** Throw what rides on the cloud. */
   throw(): boolean {
     let any = false
@@ -201,7 +207,7 @@ export class Round {
     // Quick enough to be under any finger, never a jump that skips a comet.
     const { half } = this
     const to = clamp(this.want, Math.min(half, W / 2), Math.max(W - half, W / 2))
-    this.cloud += clamp((to - this.cloud) * 0.35, -420 * DT, 420 * DT)
+    this.cloud += clamp((to - this.cloud) * EASE, -420 * DT, 420 * DT)
     for (const w of [...this.later]) {
       w.t -= DT
       if (w.t > 0) continue

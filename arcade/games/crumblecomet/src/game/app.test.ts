@@ -108,7 +108,7 @@ test("the keys play it: an arrow moves the hat while it is down, and Space throw
   const from = r.cloud
   page.press("ArrowLeft", { held: true })
   frames(0.3)
-  assert.ok(r.cloud < from - 12, `${from} to ${r.cloud}`)
+  assert.ok(r.cloud < from - 25 && r.cloud > from - 45, `${from} to ${r.cloud}`)
   page.press(" ")
   assert.equal(r.riding, false)
 })
@@ -132,7 +132,25 @@ test("a wall half crumbled is there after the page is closed, as it was", async 
   assert.equal(two.hook.round()?.fell, r.fell)
 })
 
-test("a cold oven: two taps and the same wall goes on, with what crumbled still down", async () => {
+test("time runs out in the middle of a wall: it is kept, all but the last few knocks", async () => {
+  const { page, settle, frames, emit, stored, hook } = open()
+  await settle()
+  page.one(".play")?.click()
+  const r = hook.round() as Round
+  for (let i = 0; i < 240; i++) {
+    r.throw()
+    r.steer(r.comets[0]?.x ?? 50)
+    frames(0.1)
+    if (i % 20 === 0) await settle()
+  }
+  emit("time-up")
+  await settle()
+  const knocks = (hits: string) => [...hits].reduce((n, d) => n + Number(d), 0)
+  const kept = stored<SaveData>()?.left[0]?.hits ?? ""
+  assert.ok(kept && knocks(kept) - knocks(r.hits) <= 6 && knocks(kept) < r.blocks.length, `${kept} against ${r.hits}`)
+})
+
+test("a cold oven: one tap and the same wall goes on, with what crumbled still down", async () => {
   const { page, settle, frames, hook, stored } = open({ ...SAVE.empty(), pics: SAVE.empty().pics.map((_, i) => (i < 15 ? 2 : 0)), walls: 20 })
   await settle()
   page.one(".play")?.click()
