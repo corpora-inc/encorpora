@@ -58,6 +58,9 @@ export const geometricSumDerivation = chainFamily({
     const count = r(4, 6);
     // A first term equal to the ratio would blur which number is which.
     need(ratio.d > 1 || a !== ratio.n);
+    // With r = 2, 1 - r is -1, so multiplying by it is the same as dividing and
+    // the last wrong choice would be true.
+    need(axes.step !== "divide" || ratio.d > 1 || ratio.n !== 2);
     return { step: axes.step, a, ratio, count };
   },
   variant: (m) => m.step,
