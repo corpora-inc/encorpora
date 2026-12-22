@@ -53,12 +53,12 @@ patient one also begins a deal again up to three times.
 
 | Share of deals won | deals 1 to 40 | 41 to 80 | 81 to 120 |
 |---|---|---|---|
-| Careless, gentle | 68% | 58% | 55% |
-| Careless, tricky | 43% | 48% | 50% |
-| Simple, gentle | 83% | 63% | 65% |
-| Simple, tricky | 50% | 38% | 58% |
-| Patient, gentle | 98% | 85% | 93% |
-| Patient, tricky | 73% | 60% | 63% |
+| Careless, gentle | 75% | 48% | 63% |
+| Careless, tricky | 48% | 50% | 48% |
+| Simple, gentle | 85% | 50% | 68% |
+| Simple, tricky | 48% | 53% | 38% |
+| Patient, gentle | 98% | 95% | 83% |
+| Patient, tricky | 73% | 60% | 65% |
 
 **Today's deal** is chosen by the date alone, always from the proven lists: the
 gentle ones, and for Fern Path the easiest tricky ones too. The day of the week
@@ -130,15 +130,15 @@ child, with no points and no problems. New things, by visit:
 | Visit | So far | Among them |
 |---|---|---|
 | 1 | 7 | Three Leaves, Toadstool, Acorn cap, Ladybird; 2 finds |
-| 5 | 22 | Autumn, Snail, tricky deals, Cobweb, Fireflies, Robin, Acorn; 4 finds |
-| 10 | 40 | Windfall, Wood mouse, Bumblebee, Garden spider, Burrows, Moth, Pond; 6 finds |
-| 20 | 47 | Scarf, Big flower; 4 finds |
-| 50 | 87 | Tangle, Heather, Snow, River, Wren, Basket, Flock; 29 finds |
-| 100 | 136 | Gold leaf, Mole, Bat; 3 finds; 43 gold |
+| 5 | 20 | Autumn, Snail, tricky deals, Cobweb, Robin, Fireflies, Orange tip; 3 finds |
+| 10 | 31 | Windfall, Acorn, Mushroom, Wood mouse, Bumblebee, Garden spider, Stag beetle; 3 finds |
+| 20 | 48 | Burrows, Moth, Pond, Scarf, Daisies, Wren, Big flower; 9 finds |
+| 50 | 87 | Tangle, Heather, Dragonfly, Snow, River, Mole, Basket; 26 finds |
+| 100 | 144 | Lantern, Gold leaf, Little owl, Twig crown; 5 finds; 48 gold |
 
-The longest wait is 4 visits. `tools/career.test.ts` holds, for all three
-children: something new in each of the first ten visits, never ten without,
-and something still ahead after the hundredth.
+The longest wait is 3 visits. `tools/career.test.ts` holds, for all three
+children: something new in each of the first ten visits, never eight without up to the
+fiftieth, and something still ahead after the hundredth.
 Points open one thing sooner (`skus`, priced by the host).
 
 ## The seam with AMP

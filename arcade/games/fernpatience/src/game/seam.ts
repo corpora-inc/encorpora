@@ -261,7 +261,7 @@ export class Seam {
 
   /** Who comes to see Burr now, in a deal in hand: someone new when they are due. */
   guest(): Guest | null {
-    const who = guestDue(this.save.guests, totalPlayed(this.save) + 1, this.save.cards)
+    const who = guestDue(this.save.guests, totalPlayed(this.save) + 1)
     if (who) {
       this.save.guests[who.id] = 1
       void this.store()
