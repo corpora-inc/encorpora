@@ -648,7 +648,7 @@ graph-coloring|geometry|geometry|Assign colors or times under pairwise conflicts
 tree-counting|algebra-2|geometry|Count the sets of links that preserve connectivity without cycles|graph-cycles,discrete-counting|
 rooted-trees|algebra-2|geometry|Count decision points and outcomes in rooted trees|graph-links,integer-powers|
 route-length|algebra-1|geometry|Calculate total length along a path and compare alternatives|graph-links,addition-within-100|
-tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|graph-traversal,route-length|
+tour-algorithms|algebra-2|geometry|Compare a nearest-neighbor tour with the least-cost circuit through all vertices|graph-components,route-length|
 graph-matrix|algebra-2|geometry|Use rows and columns of directed link counts to calculate degrees|graph-links,two-way-tables|
 discrete-sorting|algebra-1|algebra|Track comparisons and swaps as adjacent entries are sorted|discrete-iteration,compare-two-digit|
 discrete-packing|algebra-1|algebra|Assign whole items to containers in order and check capacity bounds|discrete-iteration,division-meaning|
