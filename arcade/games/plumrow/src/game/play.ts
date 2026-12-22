@@ -137,6 +137,8 @@ export class PlayView {
   private scene: Layout
   private from: Layout | null = null
   private glide = 1
+  /** Sideways, how far the animal has come up behind the card: not before the card is there. */
+  private climb = 1
   private waiting: (() => void)[] = []
 
   constructor(canvas: HTMLCanvasElement, g: Ctx, sound: Sound, hooks: Hooks, looks: () => Looks) {
@@ -190,10 +192,12 @@ export class PlayView {
     if (glide && !this.calm) {
       this.from = seen
       this.glide = 0
+      this.climb = this.purpose === "result" && this.layout.wide ? -0.5 : 1
       return
     }
     this.from = null
     this.glide = 1
+    this.climb = 1
     this.fx.clear()
     this.gone = []
   }
@@ -528,7 +532,7 @@ export class PlayView {
     if (this.glide < 1) {
       this.glide = Math.min(1, this.glide + dt / GLIDE)
       if (this.glide === 1) this.from = null
-    }
+    } else if (this.climb < 1) this.climb = Math.min(1, this.climb + dt / 0.28)
     const { cell, board } = this.layout
     const { fruit } = this.looks()
     if (this.pos) this.rise = Math.min(1, this.rise + dt * (this.calm ? 20 : 2.6))
@@ -753,8 +757,9 @@ export class PlayView {
     if (r < 16) return
     const up = this.calm ? 1 : 1 + 2.2 * (this.rise - 1) ** 3 + 1.2 * (this.rise - 1) ** 2
     // Ducking down in one place and coming up in another.
-    const duck = this.from && now.wide ? 1 - Math.abs(smooth(this.glide) * 2 - 1) : 0
-    const drop = (1 - up + duck) * r * 3
+    const k = smooth(this.glide)
+    const duck = this.from && now.wide ? (k < 0.5 ? k * 2 : this.climb < 1 ? 1 : 2 - k * 2) : 1 - smooth(clamp(this.climb, 0, 1))
+    const drop = ((1 - up) * 3 + duck * 3.8) * r
     const hop = this.calm ? 0 : Math.sin((1 - this.nudge) * Math.PI) * this.nudge * r * 0.16
     const card = now.animal === this.layout.animal ? this.layout.card : null
     g.save()
