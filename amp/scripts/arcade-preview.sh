@@ -14,7 +14,8 @@
 #   AMP_ARCADE_PREVIEW_RUN     where the copy, the builds and the logs go
 #                              (the environment only)
 #   AMP_ARCADE_PREVIEW_PORT    4500
-#   AMP_ARCADE_PREVIEW_UNDER   a command to run the installs and build under
+#   AMP_ARCADE_PREVIEW_UNDER   a command to run the installs and build under;
+#                              empty in the environment, none
 #   AMP_PUBLIC_ARCADE_SHELF, AMP_PUBLIC_ARCADE_FREE_SECONDS
 #                              scripts/lib/arcade-preview-copy.ts
 set -euo pipefail
@@ -27,7 +28,7 @@ RUN="$(cd "$RUN" && pwd -P)"
 if [ -f "$RUN/preview.env" ]; then
   while IFS='=' read -r key value; do
     case "$key" in '' | '#'*) continue ;; esac
-    [ -n "${!key:-}" ] || export "$key=$value"
+    [ -n "${!key+set}" ] || export "$key=$value"
   done <"$RUN/preview.env"
 fi
 PORT="${AMP_ARCADE_PREVIEW_PORT:-4500}"
@@ -110,5 +111,5 @@ case "${1:-}" in
   stop) stop ;;
   status)
     if ours; then cat "$RUN/server.log"; else echo "Not running"; exit 1; fi ;;
-  *) sed -n '2,21p' "$0"; exit 2 ;;
+  *) sed -n '2,22p' "$0"; exit 2 ;;
 esac

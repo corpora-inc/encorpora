@@ -70,7 +70,7 @@ To try it without that: `AMP_PUBLIC_ARCADE=on` (or `off`) for one web build and 
     npm run preview:arcade -- refresh    # after a commit
     npm run preview:arcade -- restart | stop | status
 
-This is for QA: the arcade alone, on this machine and its Tailscale address, with every game a shelf may carry, whether or not its `game.json` says `"public": true`. `scripts/arcade-preview.sh` copies the last commit, changes the copy (`scripts/lib/arcade-preview-copy.ts`) and builds that, with the pages, headers, player and game files production uses. A refresh rebuilds only the games that changed; uncommitted work is not in it, and a game that does not build keeps its last good build. Logs are in `~/.local/state/corpora/arcade-aplus/preview/`.
+This is for QA: the arcade alone, on this machine and its Tailscale address, with every game a shelf may carry, whether or not its `game.json` says `"public": true`. `scripts/arcade-preview.sh` copies the last commit, changes the copy (`scripts/lib/arcade-preview-copy.ts`) and builds that, with the pages, headers, player and game files production uses. A refresh rebuilds only the games that changed; uncommitted work is not in it, and a game that does not build keeps its last good build. Logs are in `~/.local/state/corpora/arcade-aplus/preview/`. Where its `preview.env` names a queue to build under, `AMP_ARCADE_PREVIEW_UNDER= npm run preview:arcade -- refresh` builds at once.
 
 Two words change the copy. Nothing a release builds or runs reads them:
 
