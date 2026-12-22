@@ -269,7 +269,10 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     seam.beginRound()
     seam.keep(g, isDaily())
     refresh()
-    later(fresh ? 1 : 0.4, () => speak(fresh ? "hello" : "back"))
+    later(fresh ? 1 : 0.4, () => {
+      if (fresh && canTakeBack() && roomToSpeak()) show("Undo brings it back.")
+      else speak(fresh ? "hello" : "back")
+    })
     view.burr.do(fresh ? "hop" : "look")
   }
 
@@ -324,8 +327,11 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     const g = game
     if (!g) return
     closeSheet()
+    seam.setAside(g)
     if (g.floor > 0 || !g.back(0)) {
-      begin(new Game(g.deal), true)
+      const again = new Game(g.deal)
+      again.counted = g.counted
+      begin(again, true)
       return
     }
     stuckShown = false
@@ -343,7 +349,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   function refresh(): void {
     const g = game
     if (!g) return
-    buttons.undo.toggleAttribute("disabled", !g.canUndo || finishing !== null)
+    buttons.undo.toggleAttribute("disabled", !(g.canUndo || canTakeBack()) || finishing !== null)
     buttons.hint.toggleAttribute("disabled", finishing !== null)
     canFinish = !finishing && !g.won && finishMoves(g.state) !== null
     buttons.finish.hidden = !canFinish
@@ -429,9 +435,20 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     return true
   }
 
+  /** Whether undo would bring back the deal that was left for this one. */
+  const canTakeBack = () => game !== null && game.moves.length === 0 && seam.save.aside !== null
+
   function undo(): void {
     const g = game
-    if (!g || screen !== "play" || sheetOpen || finishing || !g.undo()) return
+    if (!g || screen !== "play" || sheetOpen || finishing) return
+    if (canTakeBack()) {
+      const left = seam.takeBack(g)
+      if (!left) return
+      sound.undo()
+      begin(left, false)
+      return
+    }
+    if (!g.undo()) return
     view.showHint(null)
     wantHint = null
     idle = 0
@@ -1242,14 +1259,14 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "card sheet-card menu-card" },
-        closeX(() => closeSheet()),
         h("h2", { text: v.name }),
         h("p", { text: isDaily() ? "Today's deal" : `${MOOD_NAMES[game.deal.mood][0]} deal` }),
         h(
           "div",
           { class: "actions" },
-          h("button", { class: "primary", on: () => nextDeal() }, ic("deal", 26), h("span", { text: "New deal" })),
-          h("button", { class: "secondary", on: () => startAgain() }, ic("again", 24), h("span", { text: "Start this one again" })),
+          h("button", { class: "primary", on: () => closeSheet() }, ic("play", 26), h("span", { text: "Keep playing" })),
+          h("button", { class: "secondary new-deal", on: () => nextDeal() }, ic("deal", 24), h("span", { text: "New deal" })),
+          h("button", { class: "secondary start-again", on: () => startAgain() }, ic("again", 24), h("span", { text: "Start this one again" })),
           h("button", { class: "secondary", on: () => leave() }, ic("home", 24), h("span", { text: "Home" })),
         ),
       ),

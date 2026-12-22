@@ -410,7 +410,7 @@ export class TableView {
     const s = this.game.state
     const cards = this.lifted(s, hit.place, hit.n)
     if (!cards) {
-      if (hit.n > 0 && hit.place < WASTE) this.refuse((s.cols[hit.place] as number[])[(s.cols[hit.place] as number[]).length - hit.n] as number)
+      if (!echo && hit.n > 0 && hit.place < WASTE) this.refuse((s.cols[hit.place] as number[])[(s.cols[hit.place] as number[]).length - hit.n] as number)
       return
     }
     const lead = this.cards[cards[0] as number] as Card

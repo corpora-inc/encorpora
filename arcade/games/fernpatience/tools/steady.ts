@@ -169,7 +169,7 @@ try {
   }
 
   // Double taps, quick and slow; and two taps meant as two.
-  for (const gap of [120, 250, 320, 370]) {
+  for (const gap of [120, 250, 320, 345]) {
     let extra = 0
     const gaps: number[] = []
     await deal()

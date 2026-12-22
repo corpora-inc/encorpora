@@ -11,10 +11,10 @@ export const MOODS: readonly Mood[] = ["gentle", "kind", "wild"]
 
 export type Deal = { readonly variant: VariantId; readonly mood: Mood; readonly seed: number; /** Today's deal: its date. */ readonly day?: string }
 
-export type GameData = { v: VariantId; m: Mood; s: number; d?: string; p: string; u: number }
+export type GameData = { v: VariantId; m: Mood; s: number; d?: string; p: string; u: number; /** Cards of it that were counted when it was left. */ c?: number }
 
 /** A save holds this many moves at most; past it the oldest can no longer be undone. */
-export const KEEP_MOVES = 5000
+export const KEEP_MOVES = 3000
 
 export class Game {
   readonly deal: Deal
@@ -23,6 +23,8 @@ export class Game {
   /** Moves before this one stay made: the hedgehog's digging is not undone. */
   floor = 0
   undos = 0
+  /** Cards home that were counted when this game was left once before; -1: never left. */
+  counted = -1
   /** The hedgehog dug in this game already. */
   dug = false
 
@@ -83,7 +85,7 @@ export class Game {
 
   toData(): GameData {
     const { variant: v, mood: m, seed: s, day } = this.deal
-    return { v, m, s, ...(day ? { d: day } : {}), p: writeMoves(this.moves), u: this.undos }
+    return { v, m, s, ...(day ? { d: day } : {}), p: writeMoves(this.moves), u: this.undos, ...(this.counted >= 0 ? { c: this.counted } : {}) }
   }
 
   /** A game from a save, or null where the save is no game: every move is checked again. */
@@ -109,6 +111,8 @@ export class Game {
     }
     if (game.won) return null
     game.undos = typeof d["u"] === "number" && d["u"] > 0 ? Math.floor(Math.min(1e6, d["u"])) : 0
+    const c = d["c"]
+    if (typeof c === "number" && c >= 0) game.counted = Math.min(52, Math.floor(c))
     return game
   }
 }

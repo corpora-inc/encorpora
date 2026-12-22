@@ -16,7 +16,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { dealNumber } from "../core/deals.ts"
-import type { Deal, Game, GameData, Mood } from "../core/game.ts"
+import { type Deal, Game, type GameData, type Mood } from "../core/game.ts"
 import type { VariantId } from "../core/variants.ts"
 import { emptySave, mergeSaves, type Pressed, pressFinds, readSave, recordDay, type SaveData } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, type Look, nextGift, type Shelf } from "../wardrobe.ts"
@@ -225,10 +225,14 @@ export class Seam {
     if (day) this.save.today = null
     else this.save.resume = null
     if (cards > 0 || game.moves.length > 0) {
-      this.save.cards += cards
-      this.save.played[variant] += 1
-      this.visit.cards += cards
+      // A deal left, taken back and played on counts only what it brought home since.
+      const more = Math.max(0, cards - Math.max(0, game.counted))
+      this.save.cards += more
+      if (game.counted < 0) this.save.played[variant] += 1
+      this.visit.cards += more
     }
+    if (won) this.save.aside = null
+    else if (game.moves.length > 0) this.save.aside = { ...game.toData(), c: Math.max(cards, game.counted) }
     if (won) {
       this.save.wins[variant] += 1
       this.save.best[variant] = best === 0 ? game.moves.length : Math.min(best, game.moves.length)
@@ -243,6 +247,25 @@ export class Seam {
     this.endRound(cards)
     const after = haveKeys(this.save, this.owned())
     return { cards, finds, opened: ITEMS.filter((i) => after.has(itemKey(i)) && !before.has(itemKey(i))), day: first, fewest: won && best > 0 && game.moves.length < best }
+  }
+
+  /** The deal starts from its first card again: how it stood can be taken back too. */
+  setAside(game: Game): void {
+    if (game.moves.length > 0) this.save.aside = game.toData()
+  }
+
+  /** The deal left for `fresh`, while `fresh` is still untouched; `fresh` goes back to be the next one dealt. */
+  takeBack(fresh: Game): Game | null {
+    const game = Game.from(this.save.aside)
+    if (!game || fresh.moves.length > 0) return null
+    this.save.aside = null
+    const { variant, mood, seed, day } = fresh.deal
+    if (!day && mood !== "wild" && seed !== game.deal.seed && this.save.dealt[mood][variant] > 0) this.save.dealt[mood][variant] -= 1
+    if (!game.deal.day) {
+      this.save.game = game.deal.variant
+      this.save.mood = game.deal.mood
+    }
+    return game
   }
 
   timeUp(): void {

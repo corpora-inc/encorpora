@@ -36,6 +36,8 @@ export type SaveData = {
   resume: GameData | null
   /** Today's deal in progress. */
   today: GameData | null
+  /** The deal last left for a new one: undo on the new one's first cards brings it back. */
+  aside: GameData | null
 }
 
 const counts = (): Counts => Object.fromEntries(VARIANTS.map((v) => [v.id, 0])) as Counts
@@ -61,6 +63,7 @@ export const emptySave = (): SaveData => ({
   mood: "gentle",
   resume: null,
   today: null,
+  aside: null,
 })
 
 /** Days kept for the calendar. */
@@ -116,6 +119,7 @@ export function readSave(data: unknown): SaveData {
   if (MOODS.includes(d["mood"] as Mood)) save.mood = d["mood"] as Mood
   save.resume = readGame(d["resume"])
   save.today = readGame(d["today"])
+  save.aside = readGame(d["aside"])
   return save
 }
 
@@ -145,6 +149,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
     seen: mine.seen | theirs.seen,
     resume: mine.resume ?? theirs.resume,
     today: mine.today ?? theirs.today,
+    aside: mine.aside ?? theirs.aside,
   }
 }
 

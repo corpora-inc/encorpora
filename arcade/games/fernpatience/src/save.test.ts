@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
-import { Game } from "./core/game.ts"
+import { Game, KEEP_MOVES } from "./core/game.ts"
 import { FINDS } from "./core/finds.ts"
 import { Rng } from "./core/rng.ts"
 import { DRAW, legalMoves } from "./core/rules.ts"
@@ -119,14 +119,14 @@ test("a win presses a new find while there are any, then gold; a wild win presse
   assert.deepEqual(pressFinds(wild, "wild", chance).map((p) => p.gold), [false, true])
 })
 
-test("the fullest save, with a very long game in it, stays under the host's 32 KB", () => {
+test("the fullest save, with three very long games in it, stays under the host's 32 KB", () => {
   const save = emptySave()
   save.book = save.book.map(() => 2)
   for (let i = 0; i < 70; i++) recordDay(save, new Date(Date.UTC(2027, 0, 1 + i)).toISOString().slice(0, 10))
   const long = (day?: string) => {
     const g = new Game({ variant: "windfall", mood: "wild", seed: 1_900_000_000, ...(day ? { day } : {}) })
     const rng = new Rng(4)
-    while (g.can(legalMoves(g.state)[0] as number) && g.moves.length < 5000) {
+    while (g.can(legalMoves(g.state)[0] as number) && g.moves.length < KEEP_MOVES) {
       const moves = legalMoves(g.state)
       if (moves.length === 0) break
       g.play(rng.pick(moves))
@@ -135,5 +135,7 @@ test("the fullest save, with a very long game in it, stays under the host's 32 K
     return g.toData()
   }
   save.resume = long()
+  save.today = long("2027-03-11")
+  save.aside = long()
   assert.ok(JSON.stringify(save).length < 32_000, `${JSON.stringify(save).length} bytes`)
 })

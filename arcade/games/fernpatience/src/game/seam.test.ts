@@ -9,7 +9,7 @@ import type { Arcade, ArcadeEvents, Json, LoadResult, ProblemResult, SpendResult
 import { dailyDeal } from "../core/deals.ts"
 import { type Deal, Game, type Mood } from "../core/game.ts"
 import proofs from "../core/proofs.json" with { type: "json" }
-import { DIG, readMoves } from "../core/rules.ts"
+import { DIG, legalMoves, readMoves } from "../core/rules.ts"
 import { emptySave, type SaveData } from "../save.ts"
 import { GIFT_ORDER, type Shelf, SKUS } from "../wardrobe.ts"
 import { CHEST_EVERY, Seam } from "./seam.ts"
@@ -456,3 +456,38 @@ for (const wallet of [true, false]) {
     })
   }
 }
+
+test("a deal left for a new one can be taken back, whole, and its cards count once", () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade)
+  const old = new Game(seam.nextDeal("classic", "gentle"))
+  const line = readMoves((proofs as Record<string, Record<string, string>>)["classic"]?.[String(old.deal.seed)] as string) as number[]
+  while (old.home < 9) old.play(line[old.moves.length] as number)
+  seam.finish(old)
+  assert.deepEqual([seam.save.cards, seam.save.played.classic], [9, 1])
+  const fresh = new Game(seam.nextDeal("classic", "gentle"))
+  const back = seam.takeBack(fresh)
+  assert.ok(back)
+  assert.deepEqual([back.deal, back.moves, back.state], [old.deal, old.moves, old.state])
+  assert.equal(seam.takeBack(fresh), null, "once")
+  assert.deepEqual(seam.nextDeal("classic", "gentle"), fresh.deal, "the untouched one is still the next")
+  // Saved, read again, and won: the nine are not counted twice.
+  const again = Game.from(JSON.parse(JSON.stringify(back.toData()))) as Game
+  while (!again.won) again.play(line[again.moves.length] as number)
+  seam.finish(again)
+  assert.deepEqual([seam.save.cards, seam.save.played.classic, seam.save.wins.classic], [52, 1, 1])
+  assert.equal(seam.save.aside, null, "a win leaves nothing to take back")
+})
+
+test("a deal is taken back only for one still untouched, and today's keeps its day", () => {
+  const { arcade } = fakeArcade()
+  const seam = new Seam(arcade)
+  const daily = new Game(dailyDeal("2027-04-01"))
+  daily.play(legalMoves(daily.state)[0] as number)
+  seam.finish(daily)
+  const fresh = new Game(seam.nextDeal("classic", "gentle"))
+  fresh.play(legalMoves(fresh.state)[0] as number)
+  assert.equal(seam.takeBack(fresh), null)
+  fresh.undo()
+  assert.equal(seam.takeBack(fresh)?.deal.day, "2027-04-01")
+})
