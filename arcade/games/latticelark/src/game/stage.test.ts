@@ -23,14 +23,16 @@ const context = (): unknown =>
         ? own[name]
         : (...args: unknown[]) => {
             calls++
-            for (const [i, a] of args.entries()) {
-              if (typeof a === "number") assert.ok(Number.isFinite(a), `${name}: argument ${i} is ${a}`)
-              if (RADII[name]?.includes(i)) assert.ok((a as number) >= 0, `${name}: a radius of ${a}`)
+            const radii = RADII[name]
+            for (let i = 0; i < args.length; i++) {
+              const a = args[i]
+              if (typeof a === "number" && !Number.isFinite(a)) assert.fail(`${name}: argument ${i} is ${a}`)
+              if (radii?.includes(i) && (a as number) < 0) assert.fail(`${name}: a radius of ${a}`)
             }
             return name.startsWith("create") ? { addColorStop: () => {} } : undefined
           },
     set: (own, name: string, value) => {
-      if (typeof value === "number") assert.ok(Number.isFinite(value), `${name} = ${value}`)
+      if (typeof value === "number" && !Number.isFinite(value)) assert.fail(`${name} = ${value}`)
       own[name] = value
       return true
     },
