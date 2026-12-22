@@ -171,11 +171,12 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           questions work as before, the learner marks a typed answer against
           the stored one, and a free question waits for a model.
         </p>
-        <h2>The Sync Hub is being built.</h2>
+        <h2>The Sync Hub is optional.</h2>
         <p>
-          It will be a database and an API in containers on your own server,
-          for sign-in, module delivery, the model key and records, with a view
-          for leaders. It is optional: Command runs without it.
+          It is a database and an API in containers on your own server, for
+          module delivery, the model key and records. Leaders see their
+          people’s progress and ask about it in plain words. It sits behind
+          your own sign-in and stores IDs, not names. Command runs without it.
         </p>
         <h2>An example.</h2>
         <p>
@@ -192,11 +193,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </li>
           <li>
             <strong>In early access:</strong> open weights on your own
-            servers.
-          </li>
-          <li>
-            <strong>Being built:</strong> the Sync Hub and its view for
-            leaders.
+            servers, and the Sync Hub with its view for leaders.
           </li>
         </ul>
       </section>
@@ -257,7 +254,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
                 to {count(learnersAtMinimum)} learners
               </td>
               <td>
-                The app, the Sync Hub when it ships, every open module in the
+                The app, the Sync Hub, every open module in the
                 Corpora library, updates to the software, and support by email
                 in US business hours. You run it on your own machines and
                 bring your own model, or run with none. On your own machines,
