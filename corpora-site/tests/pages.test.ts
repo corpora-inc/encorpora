@@ -9,6 +9,7 @@ import { product } from "../src/product.js";
 import { guidedFundingFixture } from "./funding-fixture.js";
 import { ico } from "../src/icons.js";
 import { title } from "../src/pages.js";
+import { dataUse, effectiveLabel } from "../../amp/src/policy/data-use.js";
 test("pages encode configured content and keep scripts first-party", () => {
   const config = configSchema.parse({
     operator: {
@@ -157,4 +158,28 @@ test("the ICO header points at each embedded image", () => {
   assert.equal(file[22], 32);
   assert.equal(file.readUInt32LE(6 + 12), 6 + 32);
   assert.equal(file.readUInt32LE(22 + 12), 6 + 32 + 4);
+});
+
+test("the notice and terms carry the data-use policy, its date and its history", () => {
+  const text = (route: string) =>
+    renderToStaticMarkup(
+      createElement(Page, { route, config: configSchema.parse({}) }),
+    ).replaceAll("&#x27;", "'");
+  const privacy = text("/legal/privacy/");
+  for (const words of [
+    dataUse.notice.heading,
+    ...dataUse.notice.paragraphs,
+    ...dataUse.notice.who.items,
+    dataUse.notice.stop,
+    effectiveLabel,
+    dataUse.history,
+  ])
+    assert.ok(privacy.includes(words), words);
+  assert.ok(
+    privacy.indexOf(`<h2>${dataUse.notice.heading}`) <
+      privacy.indexOf("<h2>Research study"),
+  );
+  const terms = text("/legal/terms/");
+  for (const words of [dataUse.terms.paragraph, effectiveLabel])
+    assert.ok(terms.includes(words), words);
 });

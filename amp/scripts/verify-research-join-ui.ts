@@ -36,6 +36,7 @@ import { createServer } from "vite";
 import { secureChromium } from "../browser-security.mjs";
 import { registerAnalyticsRoutes } from "../src/analytics/routes";
 import { registerFamilyRoutes } from "../src/family/routes";
+import { dataUse } from "../src/policy/data-use";
 import { researchConsent } from "../src/research/join-terms";
 import { registerResearchJoinRoutes } from "../src/research/join-routes";
 import { registerSchoolRoutes } from "../src/schools/routes";
@@ -326,9 +327,77 @@ async function agree(page: Page, tag: string) {
   await join.click();
 }
 
+/** Research use of an account opened before it was in the terms
+ * (docs/data-use.md): one card on the family's Today, a yes, no card again,
+ * and the switch in Account, Privacy, beside the pilot's panel. */
+async function dataUseAsk(page: Page, account: string, tag: string) {
+  // As if the account had opened a month before the terms.
+  for (const table of ["participants", "consents"])
+    await db.query(
+      `DELETE FROM amp_research_${table} WHERE study='amp' AND account_id=$1`,
+      [account],
+    );
+  await page.goto(origin);
+  const ask = page.locator("[data-data-use-ask]");
+  await ask.waitFor();
+  await ask.getByRole("heading", { name: dataUse.ask.heading }).waitFor();
+  await measured(page, `${tag} data use ask`);
+  await ask.scrollIntoViewIfNeeded();
+  await shot(page, `${tag}-13-data-use-ask`);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await shot(page, `${tag}-13-data-use-ask-dark`);
+  await page.emulateMedia({ colorScheme: "light" });
+  await ask.getByRole("button", { name: dataUse.ask.yes }).click();
+  await ask.waitFor({ state: "detached" });
+  const use = async () =>
+    (
+      await db.query(
+        `SELECT basis,version,withdrawn_at IS NULL AS live FROM amp_research_consents
+         WHERE study='amp' AND account_id=$1 ORDER BY consented_at`,
+        [account],
+      )
+    ).rows;
+  const yes = await use();
+  check(
+    `${tag} the yes is recorded with its words' version`,
+    yes.length === 1 &&
+      yes[0].basis === "choice" &&
+      yes[0].live &&
+      yes[0].version === dataUse.version,
+    yes,
+  );
+  await page.reload();
+  await page.locator("[data-family-kids]").waitFor();
+  check(`${tag} not asked again`, (await ask.count()) === 0);
+  await page.goto(`${origin}/account/privacy/dataUse`);
+  const toggle = page.getByRole("switch", { name: "Include our practice" });
+  await toggle.waitFor();
+  check(
+    `${tag} the switch is on`,
+    (await toggle.getAttribute("aria-checked")) === "true",
+  );
+  const before = await toggle.boundingBox();
+  await toggle.click();
+  await page
+    .locator('[role=switch][aria-label="Include our practice"][aria-checked=false]')
+    .waitFor();
+  const after = await toggle.boundingBox();
+  check(
+    `${tag} turning it off moves nothing`,
+    before?.y === after?.y && before?.height === after?.height,
+    { before, after },
+  );
+  await measured(page, `${tag} data use panel`);
+  await shot(page, `${tag}-14-data-use-panel`);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await shot(page, `${tag}-14-data-use-panel-dark`);
+  await page.emulateMedia({ colorScheme: "light" });
+  check(`${tag} off is recorded`, (await use())[0]?.live === false);
+}
+
 async function recorded(account: string, tag: string) {
   const consent = await db.query(
-    "SELECT version,withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+    "SELECT version,withdrawn_at FROM amp_research_consents WHERE study='rr3' AND account_id=$1",
     [account],
   );
   check(`${tag} one choice recorded`, consent.rowCount === 1, consent.rows);
@@ -366,7 +435,7 @@ async function firstProblem(page: Page, account: string, tag: string) {
   const enrolled = await db.query(
     `SELECT count(*)::int AS n FROM amp_research_participants p
      JOIN amp_learners l ON l.id=p.learner_id
-     WHERE l.account_id=$1 AND p.withdrawn_at IS NULL`,
+     WHERE p.study='rr3' AND l.account_id=$1 AND p.withdrawn_at IS NULL`,
     [account],
   );
   check(`${tag} learner enrolled`, enrolled.rows[0].n === 1, enrolled.rows);
@@ -449,10 +518,12 @@ try {
         .waitFor();
       await shot(page, `${tag}-11-stopped`);
       const stopped = await db.query(
-        "SELECT withdrawn_at FROM amp_research_consents WHERE account_id=$1",
+        "SELECT withdrawn_at FROM amp_research_consents WHERE study='rr3' AND account_id=$1",
         [account],
       );
       check(`${tag} stop recorded`, !!stopped.rows[0]?.withdrawn_at);
+      await dataUseAsk(page, account, tag);
+      await page.goto(`${origin}/account/privacy/research`);
       // Stopping ends the child's study access, minutes from now, so a
       // problem already open can still be answered.
       const access = await db.query(
