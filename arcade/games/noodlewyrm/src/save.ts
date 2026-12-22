@@ -52,10 +52,10 @@ export function nextGarden(s: SaveData): number {
   const last = GARDENS.findIndex((g) => g.id === s.last)
   return open.find((i) => i > last) ?? 0
 }
-/** Who is at the rim: a guest not met yet, if one has come, wishes first; then those met least. One new guest at a time. */
+/** Who is at the rim: a guest not met yet, if one has come, wishes first; then those met least. Where several have not been met they take turns, run by run, so one hard shape never keeps the others away. */
 export function wishList(s: SaveData): number[] {
   const come = KNOTS.map((_, i) => i).filter((i) => s.runs >= (KNOTS[i] as (typeof KNOTS)[number]).comes)
   const met = come.filter((i) => (s.knots[i] ?? 0) > 0).sort((a, b) => (s.knots[a] ?? 0) - (s.knots[b] ?? 0) || a - b)
-  const fresh = come.find((i) => s.knots[i] === 0)
-  return fresh === undefined ? met : [fresh, ...met]
+  const fresh = come.filter((i) => s.knots[i] === 0)
+  return fresh.length === 0 ? met : [fresh[s.runs % fresh.length] as number, ...met]
 }

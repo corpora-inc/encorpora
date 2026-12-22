@@ -246,31 +246,29 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.stroke()
     }
   }
+  /** As the eye sees it, never round the edge: a hint that points away from the dumpling teaches nothing. */
+  const seenFar = (a: number, b: number) => Math.abs(centre(a).x - centre(b).x) + Math.abs(centre(a).y - centre(b).y)
   function nearest(now: Run): Bite | null {
-    return now.bites.reduce<Bite | null>((a, b) => (a && now.far(a.cell, now.head) <= now.far(b.cell, now.head) ? a : b), null)
+    return now.bites.reduce<Bite | null>((a, b) => (a && seenFar(a.cell, now.head) <= seenFar(b.cell, now.head) ? a : b), null)
   }
   /** The smell of the nearest dumpling: small rings from it toward the head. It says where, and leaves the way to the child. */
   function drawTrail(now: Run): void {
     const b = nearest(now)
     if (!b) return
     const [from, to] = [centre(b.cell), centre(now.head)]
-    const by = (a: number, z: number) => (now.garden.wraps ? shiftNear(a - z) : a - z)
-    const [dx, dy] = [by(to.x, from.x), by(to.y, from.y)]
+    const [dx, dy] = [to.x - from.x, to.y - from.y]
     const n = Math.floor(Math.hypot(dx, dy) * 1.4)
     for (let i = 1; i < n; i++) {
       const u = (i + (calm() ? 0 : (time * 1.6) % 1)) / n
-      for (const ox of shifts(from.x + dx * u)) for (const oy of shifts(from.y + dy * u)) {
-        g.beginPath()
-        g.arc((from.x + dx * u + ox) * field.c, (from.y + dy * u + oy) * field.c, field.c * 0.11, 0, 7)
-        g.fillStyle = "#ffffff"
-        g.fill()
-        g.strokeStyle = INK
-        g.lineWidth = field.c * 0.05
-        g.stroke()
-      }
+      g.beginPath()
+      g.arc((from.x + dx * u) * field.c, (from.y + dy * u) * field.c, field.c * 0.11, 0, 7)
+      g.fillStyle = "#ffffff"
+      g.fill()
+      g.strokeStyle = INK
+      g.lineWidth = field.c * 0.05
+      g.stroke()
     }
   }
-  const shiftNear = (d: number) => ((((d + SIZE / 2) % SIZE) + SIZE) % SIZE) - SIZE / 2
 
   /** The friend: flat, spotted, with a bonnet, and drawn under: it goes below, and hurts nobody. */
   function drawFriend(now: Run): void {
@@ -309,13 +307,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const lift = wave > 0 && !calm() ? Math.sin(Math.min(1, wave) * Math.PI) * -c * 0.4 : 0
     g.save()
     g.translate(0, lift)
-    if (now.slips) g.globalAlpha = 0.72
     // Which part of the wish is on it now.
     const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves) * PER - PER : 0
     for (const s of line.stretches) {
       drawBody(g, noodle, s.pts.map((p) => ({ x: p.x * c, y: p.y * c })), PER, c * 0.62, { t: time, calm: calm(), from: s.from, total: line.total, bulges, glow: SOUPS[now.garden.id]?.dark ?? false, gilt: gilt > PER * 2 ? gilt : 0 })
     }
-    g.globalAlpha = 1
     const dizzy = now.dizzy > 0 || now.over === "bump"
     const look = VEC[now.heading]
     const near = now.bites.some((b) => now.lands(now.head, now.dir) === b.cell) || eating !== null
@@ -410,7 +406,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const ways = [h0, ((h0 + 1) % 4) as Dir, ((h0 + 3) % 4) as Dir]
     const far = (d: Dir) => {
       const to = now.lands(now.head, d)
-      return to === null || now.isStone(to) || now.body.includes(to) ? 99 : now.far(to, b.cell)
+      return to === null || now.isStone(to) || now.body.includes(to) ? 99 : seenFar(to, b.cell)
     }
     return ways.reduce((a, d) => (far(d) < far(a) ? d : a))
   }
@@ -419,8 +415,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (!r) return
     const dip = calm() ? 0 : Math.max(0, Math.sin(time * 7)) * 8
     g.save()
-    g.translate(r.x + r.w * 0.58, r.y + r.h * 0.6 + 8 - dip)
-    drawHand(g, Math.max(40, r.w * 0.8))
+    const s = Math.max(38, r.w * 0.72)
+    // All of the hand is on the screen, for the lowest pad too.
+    g.translate(r.x + r.w * 0.58, Math.min(r.y + r.h * 0.6 + 8, H - s * 1.06) - dip)
+    drawHand(g, s)
     g.restore()
   }
 
@@ -992,6 +990,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     touch: (): readonly Touchable[] | null => (shell.name === "play" ? view.pads.map((r, i) => ({ name: `pad ${i}`, ...r })) : null),
     run: () => run,
     view: () => view,
+    /** The pad the hand is on, if it is there. */
+    lesson: () => (run && wantsHand(run) ? wayTo(run) : null),
     start,
     /** The run's own end, at once. */
     win: () => {

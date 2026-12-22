@@ -4,7 +4,7 @@
 
 import { stream, type Rng } from "../../../../parts/rng/index.ts"
 import { CELLS, type Garden, SIZE } from "./gardens.ts"
-import { cellsOf, isKnot, KNOTS } from "./knots.ts"
+import { cellsOf, drawnOf, isKnot, KNOTS } from "./knots.ts"
 
 /** 0 up, 1 right, 2 down, 3 left. */
 export type Dir = 0 | 1 | 2 | 3
@@ -15,6 +15,8 @@ export const LEAST = 3
 /** What a bump costs, and the steps the wyrm sees stars. */
 export const BUMP_COST = 3
 export const DIZZY = 2
+/** A guest whose shape is not begun waits this many steps, then lets another wish. */
+const PATIENCE = 60
 /** The whole of a run, by its own steps. */
 const TIDE = 96
 export const LANTERNS = 8
@@ -74,6 +76,7 @@ export class Run {
   private readonly want: Rng
   private readonly wishes: number[]
   private wishAt = 6
+  private wished = 0
 
   constructor(spec: RunSpec) {
     this.spec = spec
@@ -286,7 +289,8 @@ export class Run {
     }
     if (garden.drifts && this.steps % 3 === 0) for (const b of this.bites) if (this.far(b.cell, this.head) > 2) this.shift(b, 1)
     if (this.friend) this.wander(this.friend)
-    if (this.wish === null && this.steps >= this.wishAt) this.ask()
+    if (this.wish !== null && this.steps - this.wished > PATIENCE && this.wishes.length > 1 && drawnOf(this.wish, this.moves) === 0) this.ask(this.wish)
+    else if (this.wish === null && this.steps >= this.wishAt) this.ask(this.met.at(-1))
   }
   private shift(b: Bite, d: Dir): void {
     const to = this.beside(b.cell, d)
@@ -306,10 +310,11 @@ export class Run {
     // A bun for the child, where its tail was.
     if (this.steps % 11 === 0 && this.isFree(tail) && this.bites.filter((b) => b.kind === "bun").length < 2) this.bites.push({ cell: tail, kind: "bun", born: this.steps })
   }
-  /** The next wish: one the wyrm is long enough for, or soon will be. The first of a run is the first on the list. */
-  private ask(): void {
-    const can = this.wishes.filter((k) => cellsOf(KNOTS[k] as (typeof KNOTS)[number]) <= this.body.length + 2 && k !== this.met.at(-1))
+  /** The next wish: one the wyrm is long enough for, or soon will be, and not `last` again. The first of a run is the first on the list. */
+  private ask(last: number | undefined): void {
+    const can = this.wishes.filter((k) => cellsOf(KNOTS[k] as (typeof KNOTS)[number]) <= this.body.length + 2 && (k !== last || this.wishes.length === 1))
     if (can.length === 0) return
-    this.wish = this.met.length === 0 ? (can[0] as number) : (can[this.want.int(can.length)] as number)
+    this.wished = this.steps
+    this.wish = last === undefined ? (can[0] as number) : (can[this.want.int(can.length)] as number)
   }
 }

@@ -15,7 +15,7 @@ import type { SaveData } from "../save.ts"
 import { startGame } from "./app.ts"
 import type { View } from "./view.ts"
 
-type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View }
+type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View; lesson: () => number | null }
 
 function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
   const page = fakePage()
@@ -197,6 +197,24 @@ test("a child who only taps Play and steers plays through every garden and page 
       frames(1)
       assert.ok(page.one(".close-x"), name)
       page.press("Escape")
+    }
+  }
+})
+
+test("the first lesson never points away from the dumpling, however near it is round the edge", async () => {
+  for (let k = 0; k < 6; k++) {
+    const { page, settle, frames, hook, run } = open()
+    await settle()
+    page.one(".play")?.click()
+    for (let i = 0; i < 90 && run().eaten === 0; i++) frames(0.05)
+    for (let i = 0; i < 12; i++) {
+      const way = hook().lesson()
+      if (way !== null) {
+        const [head, bite] = [run().head, run().bites[0]?.cell as number]
+        const [dx, dy] = [(bite % 11) - (head % 11), Math.floor(bite / 11) - Math.floor(head / 11)]
+        assert.ok([dy < 0, dx > 0, dy > 0, dx < 0][way] || (dy === 0 && way % 2 === 0), `${way} for ${dx}, ${dy}`)
+      }
+      frames(0.2)
     }
   }
 })

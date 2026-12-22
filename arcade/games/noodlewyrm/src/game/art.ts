@@ -540,7 +540,10 @@ export function drawBite(g: G, kind: BiteKind, r: number, t: number): void {
 
 /** The picture of a shape, as a noodle, in a w by h box. `done`: how many of its cells are drawn already. */
 export function drawKnot(g: G, k: number, w: number, h: number, done = 0): void {
-  const cells = pathOf(k)
+  const plain = pathOf(k)
+  const spread = (i: 0 | 1) => Math.max(...plain.map((c) => c[i])) - Math.min(...plain.map((c) => c[i]))
+  // Turned on its side where that fits the room better: it is the same shape any way round.
+  const cells = spread(0) < spread(1) !== w < h ? plain.map(([x, y]) => [y, x] as const) : plain
   const xs = cells.map((c) => c[0])
   const ys = cells.map((c) => c[1])
   const [x0, y0] = [Math.min(...xs), Math.min(...ys)]

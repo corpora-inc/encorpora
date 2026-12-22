@@ -83,11 +83,15 @@ test("Play goes to a garden never seen first, and then round all that are open",
   assert.equal(new Set(been.slice(-8)).size, 8)
 })
 
-test("a new guest wishes first, and one at a time", () => {
-  const s = { ...SAVE.empty(), runs: 40 }
+test("a guest not met wishes first, and those not met take turns", () => {
+  const s = { ...SAVE.empty(), runs: 1 }
   assert.deepEqual(wishList(s), [0])
   s.knots[0] = 3
+  s.runs = 3
   assert.deepEqual(wishList(s), [1, 0])
+  const first = new Set<number>()
+  for (s.runs = 20; s.runs < 24; s.runs++) first.add(wishList(s)[0] as number)
+  assert.deepEqual([...first].sort(), [1, 2, 3, 4])
   assert.deepEqual(wishList(SAVE.empty()), [], "nobody wishes in the first run")
 })
 
