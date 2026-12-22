@@ -14,7 +14,7 @@ A workbook is a printable document of about 30, 45 or 60 minutes of work, chosen
 
 A detachable answer key (answer plus worked steps for every problem, and the lesson's parent note) and a results page (a Right / Not yet box per problem, the workbook code, and a QR code that opens the results entry) follow the student pages.
 
-The estimate never exceeds the chosen length. The challenge keeps to a fifth of it (the first candidate in order that fits, else the quickest). When long problems fill the time before practice (high school problems run 1.3 times longer), the warm-up gives way to half, then the guided problems to two, then review to two (then each to one), so practice keeps about a quarter. A practice problem longer than the time left is passed over for a shorter one.
+The estimate never exceeds the chosen length. The challenge keeps to a fifth of it (the first candidate in order that fits, else the quickest). When long problems fill the time before practice (high school problems run 1.3 times longer), the warm-up gives way to half, then the guided problems to two, then review to two (then each to one), so practice keeps about a quarter. With easier review, the warm-up and guided problems go down to one each before review drops below what an ordinary workbook asks for; with very long problems it can still print less. A practice problem longer than the time left is passed over for a shorter one.
 
 Selection is a scheduling heuristic, like mixed practice. Success levels per section are targets, not measurements. Problem times in `minutesFor` are editorial estimates, to be calibrated against in-app response times.
 
