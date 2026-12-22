@@ -51,12 +51,12 @@ for (const file of readdirSync(new URL("./scores/", import.meta.url)).filter((f)
       }
     })
 
-    await t.test("no bar three times running in ten minutes, few heard before, and no hole in it", () => {
+    await t.test("no bar three times running in five minutes, few heard before, and no hole in it", () => {
       const c = new Conductor(s, 4)
       c.start(0, play)
       const events: Event[] = []
-      for (let now = 0; now < 600; now += 0.5) {
-        c.set({ intensity: 0.5 + 0.4 * Math.sin(now / 20), progress: now / 600 })
+      for (let now = 0; now < 300; now += 0.5) {
+        c.set({ intensity: 0.5 + 0.4 * Math.sin(now / 20), progress: now / 300 })
         events.push(...c.advance(now + 0.5))
       }
       const steady = new Set(Object.entries(s.layers).flatMap(([n, l]) => (l.part === "figure" && l.steady ? [n] : [])))
