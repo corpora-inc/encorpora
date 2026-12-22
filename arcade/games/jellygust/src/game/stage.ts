@@ -408,7 +408,7 @@ export class Stage {
         const k = 1 + Math.sin(this.time * 6) * (this.calm ? 0.02 : 0.07)
         g.scale(k, k)
       }
-      drawMist(g, s, m.layers, m.show, t, c)
+      drawMist(g, s, m.layers, m.show, t, c, board.level.creeps)
       g.restore()
     }
     if (this.chosen !== null) gridMarks({ ink: "#ffffff", edge: INK }).chosen(g, grid, this.chosen, t)
@@ -422,7 +422,7 @@ export class Stage {
       const k = ease.inOut(Math.max(0, f.t))
       g.save()
       g.translate(f.x + (this.goal[0] - f.x) * k, f.y + (this.goal[1] - f.y) * k - Math.sin(k * Math.PI) * s * 0.6)
-      drawMist(g, s * (0.8 - k * 0.45), 1, 1, t, 1)
+      drawMist(g, s * (0.8 - k * 0.45), 1, 1, t, 1, board.level.creeps)
       g.restore()
     }
     if (this.hint && this.hand) this.drawHand(g, grid, this.hint)

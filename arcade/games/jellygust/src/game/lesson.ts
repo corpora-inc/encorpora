@@ -65,15 +65,16 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
       const go = ease.inOut(part(t, 0.54, 0.76))
       // Three that stand: their three rows go, and three more blow in.
       const k = 0.72
-      for (const [j, row] of [[3, 2, 1], [5, 2, 0], [1, 2, 4]].entries()) {
+      for (const [j, row] of [[3, 1, 2, 0, 4], [5, 0, 2, 3, 1], [1, 4, 2, 5, 3]].entries()) {
         const y = 60 + j * 38
         for (let i = 0; i < 5; i++) {
-          const kind = i === 2 ? 2 : (row[i % 3 === 2 ? 0 : i % 3] as number)
+          const kind = row[i] as number
           at(g, 74 + i * 38, y, () => {
             g.scale(k * (1 - pop), k * (1 - pop))
             if (pop < 1) drawJelly(g, kind, r, 0, { ...CALM, t: s, glad: pop > 0 })
           })
-          if (go > 0) at(g, 74 + (i - 5 + go * 5) * 38, y, () => {
+          // In from beyond the pole.
+          if (go > 0 && i - 5 + go * 5 > -0.2) at(g, 74 + (i - 5 + go * 5) * 38, y, () => {
             g.scale(k, k)
             drawJelly(g, (i * 2 + j) % 6, r, 0, { ...CALM, t: s })
           })
@@ -154,7 +155,7 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
       for (const x of [-1, 0, 1]) {
         // A match away from it, and it spreads; a match on it, and it goes.
         if (x === -1 || t > 0.4) at(g, mid + x * 52, h * 0.7, () => {
-          if (x < 1 && two < 1) drawMist(g, 50, 1, 1 - two, s, x)
+          if (x < 1 && two < 1) drawMist(g, 50, 1, 1 - two, s, x, true)
         })
         jelly(5, mid + x * 52, h * 0.7, two)
         jelly(1, mid + x * 52, h * 0.27, one)

@@ -333,24 +333,23 @@ export function drawSleeper(g: G, r: number, layers: number, t: number, awake = 
   g.restore()
 }
 
-/** A bell on a post, with the jelly it rings for on it. */
+/** A bell, with the jelly it rings for on it. */
 export function drawBell(g: G, kind: number, r: number, t: number): void {
   g.save()
-  path(g, [-r * 0.94, r * 0.96], [-r * 0.94, -r * 0.9], [r * 0.94, -r * 0.9], [r * 0.94, r * 0.96])
-  stroke(g, INK, r * 0.17)
-  g.translate(0, -r * 0.86)
-  g.rotate(Math.sin(t * 2) * 0.07)
-  dot(g, 0, r * 1.62, r * 0.17, INK)
+  g.translate(0, -r * 1.02)
+  g.rotate(Math.sin(t * 2) * 0.06)
+  dot(g, 0, r * 1.86, r * 0.2, INK)
+  dot(g, 0, 0, r * 0.18, INK)
   g.beginPath()
   g.moveTo(0, 0)
-  g.quadraticCurveTo(r * 0.52, r * 0.02, r * 0.58, r * 0.8)
-  g.lineTo(r * 0.84, r * 1.5)
-  g.lineTo(-r * 0.84, r * 1.5)
-  g.lineTo(-r * 0.58, r * 0.8)
-  g.quadraticCurveTo(-r * 0.52, r * 0.02, 0, 0)
-  both(g, "#f0dfae", r * 0.09)
-  g.translate(0, r * 0.88)
-  drawJelly(g, kind, r * 0.5, 0, CALM)
+  g.quadraticCurveTo(r * 0.82, r * 0.02, r * 0.84, r * 1.0)
+  g.lineTo(r * 1.06, r * 1.76)
+  g.lineTo(-r * 1.06, r * 1.76)
+  g.lineTo(-r * 0.84, r * 1.0)
+  g.quadraticCurveTo(-r * 0.82, r * 0.02, 0, 0)
+  both(g, "#fff1c2", r * 0.1)
+  g.translate(0, r * 1.02)
+  drawJelly(g, kind, r * 0.62, 0, CALM)
   g.restore()
 }
 /** A seed clock: a round white head, that only the wind can take. `gone` 0 to 1: its seeds fly off. */
@@ -487,13 +486,13 @@ export function drawKite(g: G, id: KiteId, r: number, t: number): void {
 }
 
 /** Mist in a cell: a heap of wool behind the jelly, with a rim; heaped twice when it is thick. `show` 1 to 0 as it lifts. */
-export function drawMist(g: G, s: number, layers: number, show: number, t: number, seed: number): void {
+export function drawMist(g: G, s: number, layers: number, show: number, t: number, seed: number, dusk = false): void {
   g.save()
   g.globalAlpha *= Math.min(1, show * 1.4)
   const grow = 1 + (1 - show) * 0.6
   g.scale(grow, grow)
   const puffs = [[-0.3, -0.26, 0.24], [0.02, -0.32, 0.25], [0.31, -0.22, 0.23], [-0.34, 0.06, 0.22], [0.34, 0.1, 0.22], [-0.22, 0.32, 0.23], [0.1, 0.34, 0.24], [0.33, 0.32, 0.19]] as const
-  for (const [color, more] of [["#7d8fc4", 0.055], [layers > 1 ? "#c3cdf0" : "#ffffff", 0]] as const) {
+  for (const [color, more] of [[dusk ? "#4a3278" : "#7d8fc4", 0.055], [dusk ? "#c4aeea" : layers > 1 ? "#c3cdf0" : "#ffffff", 0]] as const) {
     g.fillStyle = color
     g.beginPath()
     for (const [i, [x, y, r]] of puffs.entries()) {
@@ -502,6 +501,13 @@ export function drawMist(g: G, s: number, layers: number, show: number, t: numbe
       g.arc((x + d) * s, y * s, (r + more) * s, 0, TAU)
     }
     g.rect(-0.36 * s, -0.3 * s, 0.72 * s, 0.62 * s)
+    g.fill()
+  }
+  // Dusk has small stars in it.
+  if (dusk) for (const [x, y] of [[-0.36, -0.34], [0.37, -0.3], [0.35, 0.36]] as const) {
+    path(g, [x * s, (y - 0.08) * s], [(x + 0.025) * s, (y - 0.025) * s], [(x + 0.08) * s, y * s], [(x + 0.025) * s, (y + 0.025) * s], [x * s, (y + 0.08) * s], [(x - 0.025) * s, (y + 0.025) * s], [(x - 0.08) * s, y * s], [(x - 0.025) * s, (y - 0.025) * s])
+    g.closePath()
+    g.fillStyle = "#4a3278"
     g.fill()
   }
   if (layers > 1) for (const [x, y] of [[-0.36, -0.36], [0.36, -0.36], [-0.36, 0.38], [0.36, 0.38]] as const) {

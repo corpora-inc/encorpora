@@ -448,8 +448,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       ...[
         goal("mist", l.mist.some((m) => m > 0), () => icon(28, (c, s) => {
           c.translate(s / 2, s / 2)
-          drawMist(c, s * 0.94, l.mist.some((m) => m > 1) ? 2 : 1, 1, 0, 1)
-        }), "Mist"),
+          drawMist(c, s * 0.94, l.mist.some((m) => m > 1) ? 2 : 1, 1, 0, 1, l.creeps)
+        }), l.creeps ? "Dusk" : "Mist"),
         goal("kites", l.kites.length > 0, () => kiteArt(kite(), 28), "Kites"),
         goal("sleepers", l.sleepers.length > 0, () => middle(28, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2)), "Sleepers"),
         goal("basket", l.basket !== null, () => middle(28, 0.4, (c, r) => drawJelly(c, l.basket?.kind ?? 0, r, 0, CALM)), JELLIES[l.basket?.kind ?? 0]?.name ?? ""),
@@ -558,7 +558,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { left, level: l } = was
     const some = (n: number, art: () => HTMLElement) => (n > 0 ? h("span", { class: "goal" }, art(), h("strong", { text: String(n) })) : null)
     return h("div", { class: "goals still", label: "Still to do", attrs: { role: "img" } },
-      some(left.mist, () => middle(40, 0.94, (c, r) => drawMist(c, r, 1, 1, 0, 1))),
+      some(left.mist, () => middle(40, 0.94, (c, r) => drawMist(c, r, 1, 1, 0, 1, l.creeps))),
       some(left.kites, () => kiteArt(kite(), 40)),
       some(left.sleepers, () => middle(40, 0.4, (c, r) => drawSleeper(c, r, 1, 0.2))),
       some(left.bells, () => middle(40, 0.4, (c, r) => drawBell(c, l.bells[0]?.kind ?? 0, r, 0))),
