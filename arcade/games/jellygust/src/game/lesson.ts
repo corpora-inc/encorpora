@@ -90,6 +90,11 @@ export function paintTwist(g: G, twist: Twist, kite: KiteId, t: number): void {
     case "basket": {
       const pop = part(t, 0.3, 0.42)
       const fly = ease.inOut(part(t, 0.42, 0.7))
+      // Once in, they look out over the rim.
+      if (fly >= 1) for (const x of [-16, 16]) at(g, w - 40 + x, h - 54, () => {
+        g.scale(0.62, 0.62)
+        drawJelly(g, 5, r, 0, { ...CALM, t: s + x, glad: true })
+      })
       at(g, w - 74, h - 78, () => drawMark(g, "basket", 68, "#a8743a"))
       for (const [i, x] of [34, 82, 130].entries()) at(g, x + (w - 40 - x) * fly, h * 0.42 - Math.sin(fly * Math.PI) * 26 + fly * 34, () => {
         const k = 1 - 0.55 * fly - (fly >= 1 ? 0.45 : 0)
