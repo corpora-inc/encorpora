@@ -6,18 +6,19 @@ import { test } from "node:test"
 
 import { arenaOpen, assistOf, BOOK_SIZE, bookStamps, modeOpen, rankOf, recordRound, rivalsMet, TROPHIES } from "./career.ts"
 import { type Goal, goalMet, goalText, pickGoals, RoundLog } from "./goals.ts"
-import { buildLineup, dailyPlan, dayKey, suggest } from "./lineup.ts"
+import { buildLineup, dailyPlan, dayKey } from "./lineup.ts"
 import { emptySave, mergeSaves, readSave, type SaveData } from "./save.ts"
 import { ARENA_ORDER } from "./sim/arenas.ts"
 import { RIVAL_ORDER } from "./sim/cast.ts"
 import { createRound, type RoundConfig, type State, step } from "./sim/sim.ts"
+import { suggest } from "./tour.ts"
 
 // ─── The save ────────────────────────────────────────────────────────────────
 
 test("a damaged or foreign save never breaks the game", () => {
   for (const junk of [null, 3, "x", [], { rounds: "many" }, { rivals: { gobbo: 7 }, book: "?", daily: { day: "yesterday", days: [1, "2026-01-01"] } }]) {
     const s = readSave(junk)
-    assert.equal(s.v, 1)
+    assert.equal(s.v, 2)
     assert.ok(Number.isFinite(s.rounds))
   }
   const s = readSave({ rounds: 5.7, skill: 5000, coat: "<b>", own: ["coat-mint", "coat-mint", 4], nemesis: "nobody", daily: { day: "2026-12-19", best: 12, days: ["2026-12-19", "bad"] } })
@@ -160,8 +161,8 @@ test("arenas, modes and rivals open as rounds are played; rivals rank up as they
 })
 
 test("every trophy can be won, and the book has a stamp for each rival in each arena", () => {
-  assert.equal(TROPHIES.length, 17)
-  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 17)
+  assert.equal(TROPHIES.length, 20)
+  assert.equal(new Set(TROPHIES.map((t) => t.id)).size, 20)
   assert.equal(BOOK_SIZE, RIVAL_ORDER.length * ARENA_ORDER.length)
 })
 

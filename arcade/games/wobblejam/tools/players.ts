@@ -8,6 +8,9 @@
 //   middle   a child who has the idea.
 //   skilled  quick, aims well, lines towers up against walls.
 //
+// Each only ever taps Play: no choice in Pick, no points, no problems. Eight
+// rounds a day, so the daily takes its turn.
+//
 //     node tools/players.ts [rounds=30] [careers=8] [clumsy|middle|skilled]
 //
 // Prints, for each, win rate and place by stretch of rounds, the round of the
@@ -17,15 +20,16 @@
 
 import { type News, recordRound } from "../src/career.ts"
 import { RoundLog } from "../src/goals.ts"
-import { botsFor, buildLineup, type Choice, suggest } from "../src/lineup.ts"
-import { emptySave, type ModeId, type SaveData } from "../src/save.ts"
-import { ARENA_ORDER, type ArenaId } from "../src/sim/arenas.ts"
+import { botsFor, buildLineup, dayKey, type Lineup } from "../src/lineup.ts"
+import { pennants } from "../src/cup.ts"
+import { emptySave, FRIEND_ORDER, type SaveData } from "../src/save.ts"
+import type { ArenaId } from "../src/sim/arenas.ts"
 import { Bot, type Skill } from "../src/sim/bots.ts"
 import type { Personality } from "../src/sim/cast.ts"
 import { Match, type InputSource } from "../src/sim/match.ts"
 import { rand, type Stream } from "../src/sim/rng.ts"
-import { createRound, PERKS, score, TICK_HZ } from "../src/sim/sim.ts"
-import { arenaOpen, modeOpen, perkOpen } from "../src/career.ts"
+import { createRound, score, type State, TICK_HZ } from "../src/sim/sim.ts"
+import { suggest } from "../src/tour.ts"
 
 export type Profile = { readonly name: string; readonly mind: Personality; readonly skill: Skill; readonly pace: number }
 
@@ -65,32 +69,57 @@ export type RoundResult = {
   /** Bot bonks on the child, and bot-caused splashes of the child, in the first 20 seconds of play. */
   readonly early: number
   readonly assist: number
+  /** What this round had that no round before it did: things to meet, and things won. */
+  readonly news: readonly string[]
 }
 
-/** What a child picks: mostly Play, now and then another mode or arena. */
-function chooseFor(save: SaveData, rng: Stream): Choice {
-  const s = suggest(save)
-  if (save.rounds < 3 || rand(rng) < 0.6) return s
-  const modes = (["scramble", "buddies", "boss", "splash"] as ModeId[]).filter((m) => modeOpen(save, m))
-  const arenas = ARENA_ORDER.filter((a) => arenaOpen(save, a))
-  const perks = PERKS.filter((p) => perkOpen(save, p))
-  const mode = modes[Math.floor(rand(rng) * modes.length)] ?? "scramble"
-  const arena = arenas[Math.floor(rand(rng) * arenas.length)] ?? "green"
-  const perk = perks[Math.floor(rand(rng) * perks.length)] ?? null
-  return { mode, arena, perk }
+/** Everything in a round there is to meet, by name: what makes it unlike the ones before. */
+function meets(l: Lineup): string[] {
+  const out = [`way ${l.choice.mode}`, `arena ${l.cfg.arena}`]
+  for (const s of l.seats) {
+    if (s.cast === "you") continue
+    out.push(`rival ${s.cast}`)
+    if (s.trick) out.push(`trick ${s.cast}`)
+    if (s.golden) out.push(`golden ${s.cast}`)
+  }
+  const falls = (l.cfg.happenings ?? []).filter((h) => h.kind === "star").length
+  if (falls >= 3) out.push("gold shower")
+  for (const h of l.cfg.happenings ?? []) out.push(`happening ${h.kind}`)
+  if (l.cfg.night) out.push("night")
+  if (l.cfg.layout) out.push(`layouts ${l.cfg.layout + 1}`)
+  if (l.cfg.wob2) out.push("Big Wob cross")
+  if (l.cfg.critters.some((c) => c.gold)) out.push("Big Wob gold")
+  if (l.cfg.critters.length >= 8) out.push("full house")
+  if (l.choice.mode === "duel") out.push(`duel ${l.choice.rival}`)
+  else if (l.choice.mode !== "boss" && l.cfg.critters.every((c) => (c.start ?? 0) >= 4)) out.push("head start")
+  for (const m of l.cfg.modifiers) out.push(`twist ${m}`)
+  if (l.cfg.modifiers.length >= 2) out.push("two twists")
+  return out
 }
 
-/** One simulated career. */
-export function career(profile: Profile, rounds: number, seed: number): RoundResult[] {
-  const save = emptySave()
-  const rng: Stream = { s: seed }
+/** A round's end without its play: the child ends ahead, or just behind the best of the others. */
+function atTheBell(state: State, won: boolean): void {
+  for (const c of state.cs) {
+    const n = c.boss ? 20 : 4 + c.id
+    c.stack = Array.from({ length: c.id === 0 ? (won ? 40 : 3) : n }, () => 0)
+    c.st.best = c.stack.length
+  }
+  state.phase = "done"
+}
+
+/**
+ * One simulated career. The first `real` rounds are played out, tick by tick;
+ * any after them end by a draw at the rate this child won the real ones (so a
+ * hundred sessions take a minute, not ten). Which round comes, what is in it
+ * and what it opens are the game's own all the way.
+ */
+export function career(profile: Profile, rounds: number, seed: number, save: SaveData = emptySave(), real = rounds): RoundResult[] {
+  const seen = new Set<string>()
+  const draw: Stream = { s: seed * 31 + 9 }
   const out: RoundResult[] = []
   for (let r = 0; r < rounds; r++) {
-    const choice = chooseFor(save, rng)
-    if (choice.mode !== "first") {
-      save.mode = choice.mode
-      save.arena = choice.arena
-    }
+    const day = dayKey(new Date(2027, 0, 1 + Math.floor(r / 8)))
+    const choice = suggest(save, day)
     const lineup = buildLineup(save, choice, seed * 1000 + r * 17 + 1)
     const pilot = new Bot({ mind: profile.mind, skill: profile.skill, seed: seed * 7 + r, child: -1, assist: 0, pace: profile.pace })
     const sources: InputSource[] = botsFor(lineup).map((b) => b ?? pilot)
@@ -98,6 +127,10 @@ export function career(profile: Profile, rounds: number, seed: number): RoundRes
     const log = new RoundLog(match.state, lineup.child)
     let keep = -1
     let early = 0
+    if (r >= real) {
+      const late = out.slice(20, real)
+      atTheBell(match.state, rand(draw) < late.filter((x) => x.won).length / Math.max(1, late.length))
+    }
     while (match.state.phase !== "done") {
       const events = match.tick()
       log.add(match.state, events)
@@ -111,7 +144,18 @@ export function career(profile: Profile, rounds: number, seed: number): RoundRes
         }
       }
     }
-    const news: News = recordRound(save, { mode: choice.mode, arena: lineup.cfg.arena, state: match.state, log, goals: lineup.goals, child: lineup.child })
+    const news: News = recordRound(save, { mode: choice.mode, arena: lineup.cfg.arena, state: match.state, log, goals: lineup.goals, child: lineup.child, ...(choice.day ? { day: choice.day } : {}) })
+    // As the game keeps them (seam.ts).
+    if (choice.mode !== "first") save.mode = choice.mode
+    save.arena = lineup.cfg.arena
+    const fresh = [
+      ...meets(lineup),
+      ...news.opened.filter((o) => o.kind === "perk" || o.kind === "item").map((o) => `${o.kind} ${o.id}`),
+      ...news.trophies.map((t) => `trophy ${t}`),
+      ...(news.friend ? [`friend ${news.friend}`] : []),
+      ...(news.pennant ? [`pennant ${news.pennant}`] : []),
+    ].filter((x) => !seen.has(x))
+    for (const x of fresh) seen.add(x)
     out.push({
       round: r + 1,
       mode: choice.mode,
@@ -123,14 +167,31 @@ export function career(profile: Profile, rounds: number, seed: number): RoundRes
       keep: keep < 0 ? lineup.cfg.seconds : keep,
       early,
       assist: lineup.assist,
+      news: fresh,
     })
   }
   return out
 }
 
+/** The most rounds in a row that brought nothing new. */
+export function longestGap(rounds: readonly RoundResult[]): number {
+  let gap = 0
+  let most = 0
+  for (const r of rounds) {
+    gap = r.news.length > 0 ? 0 : gap + 1
+    most = Math.max(most, gap)
+  }
+  return most
+}
+
 function report(profile: Profile, rounds: number, careers: number): void {
   const all: RoundResult[][] = []
-  for (let c = 0; c < careers; c++) all.push(career(profile, rounds, 101 + c * 13))
+  const saves: SaveData[] = []
+  for (let c = 0; c < careers; c++) {
+    const save = emptySave()
+    saves.push(save)
+    all.push(career(profile, rounds, 101 + c * 13, save))
+  }
   const stretch = (from: number, to: number) => {
     const rs = all.flatMap((cr) => cr.filter((r) => r.round >= from && r.round <= to))
     const wins = rs.filter((r) => r.won).length
@@ -151,6 +212,8 @@ function report(profile: Profile, rounds: number, careers: number): void {
     [5, 10],
     [11, 20],
     [21, 30],
+    [31, 50],
+    [51, 100],
   ] as const) {
     if (a <= rounds) console.log(`  ${stretch(a, Math.min(b, rounds))}`)
   }
@@ -165,6 +228,9 @@ function report(profile: Profile, rounds: number, careers: number): void {
   console.log(`  first win in round: ${firsts.join(", ")}`)
   console.log(`  first win after the lesson, in round: ${realFirsts.join(", ")}`)
   console.log(`  win rate after round 4: ${Math.round((100 * all.flatMap((cr) => cr.filter((r) => r.round > 4)).filter((r) => r.won).length) / Math.max(1, all.flatMap((cr) => cr.filter((r) => r.round > 4)).length))}%`)
+  const gaps = all.map((cr) => longestGap(cr))
+  console.log(`  longest run of rounds with nothing new: ${gaps.join(", ")}`)
+  console.log(`  friends: ${saves.map((s) => FRIEND_ORDER.filter((_, i) => s.friends & (1 << i)).length).join(", ")}; pennants: ${saves.map((s) => pennants(s)).join(", ")}`)
   console.log(`  bot bonks or bot splashes on the child in a round's first 20 s: ${early}`)
 }
 

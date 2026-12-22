@@ -5,7 +5,7 @@
 import { type ArenaId, ARENAS } from "./sim/arenas.ts"
 import { type CastId, RIVALS } from "./sim/cast.ts"
 import { int, type Stream } from "./sim/rng.ts"
-import { type Critter, type Event, type Mode, placeOf, score, type State, standings, TICK_HZ } from "./sim/sim.ts"
+import { type Critter, type Event, type Mode, placeOf, score, STAR, type State, standings, TICK_HZ } from "./sim/sim.ts"
 
 /** What happened in a round that the goals and the career read. */
 export class RoundLog {
@@ -21,6 +21,9 @@ export class RoundLog {
   /** The child's place at the half-way bell. */
   halfPlace = 0
   halfOf = 0
+  /** Big gold jellies the child caught, and jellies grabbed in the last rush. */
+  stars = 0
+  rushGrabs = 0
   private half = -1
 
   constructor(state: State, child: number) {
@@ -46,6 +49,9 @@ export class RoundLog {
           if (top && (top.id === e.v || score(victim) + e.k >= score(top)) && score(victim) + e.k >= 10) this.toppled += 1
         }
         if (e.v === this.child) this.bonkedBy[e.a] = (this.bonkedBy[e.a] ?? 0) + 1
+      } else if (e.t === "grab" && e.c === this.child) {
+        if (e.k === STAR) this.stars += 1
+        if (state.rush) this.rushGrabs += 1
       } else if (e.t === "splash" && e.by === this.child) this.splashedOn[e.c] = (this.splashedOn[e.c] ?? 0) + 1
     }
     if (this.halfPlace === 0 && state.phase === "play" && state.left <= this.half) {
@@ -55,7 +61,7 @@ export class RoundLog {
   }
 }
 
-export type GoalKind = "carry" | "bonks" | "pins" | "golds" | "snatch" | "rival" | "topple" | "top3" | "win" | "splash" | "dry" | "lead" | "wob"
+export type GoalKind = "carry" | "bonks" | "pins" | "golds" | "snatch" | "rival" | "topple" | "top3" | "win" | "splash" | "dry" | "lead" | "wob" | "star" | "rush"
 
 export type Goal = { readonly kind: GoalKind; readonly n: number; readonly target?: CastId }
 
@@ -87,7 +93,11 @@ export function goalText(g: Goal, arena: ArenaId): string {
     case "lead":
       return `Lead ${g.n} seconds`
     case "wob":
-      return `Bonk Big Wob ${g.n} times`
+      return g.n === 1 ? "Bonk Big Wob" : `Bonk Big Wob ${g.n} times`
+    case "star":
+      return "Catch the big gold"
+    case "rush":
+      return `Grab ${g.n} in the rush`
   }
 }
 
@@ -99,6 +109,8 @@ export type GoalContext = {
   readonly against: readonly CastId[]
   /** 0 (new) to 4 (seasoned). */
   readonly tier: number
+  /** The big gold jelly falls in this round. */
+  readonly star?: boolean
 }
 
 const TIERS = {
@@ -109,6 +121,7 @@ const TIERS = {
   golds: [1, 1, 2, 2, 3],
   pins: [1, 1, 1, 2, 2],
   wob: [2, 3, 3, 4, 5],
+  rush: [3, 3, 4, 5, 6],
 } as const
 
 /** Three goals for a round, of three different kinds, fit for its mode and arena. */
@@ -131,6 +144,8 @@ export function pickGoals(ctx: GoalContext, rng: Stream): Goal[] {
   if (!team && ctx.mode !== "splash") pool.push({ kind: "topple", n: 1 }, { kind: "lead", n: TIERS.lead[t] as number })
   if (!team && ctx.critters >= 5) pool.push({ kind: "top3", n: 3 })
   if (t >= 2 && !team) pool.push({ kind: "win", n: 1 })
+  if (ctx.mode !== "first" && ctx.mode !== "splash") pool.push({ kind: "rush", n: TIERS.rush[t] as number })
+  if (ctx.star) pool.push({ kind: "star", n: 1 })
   if (wet) pool.push({ kind: "splash", n: 1 }, { kind: "dry", n: 1 })
   const out: Goal[] = []
   while (out.length < 3 && pool.length > 0) {
@@ -170,6 +185,10 @@ export function goalMet(g: Goal, state: State, log: RoundLog): boolean {
       return me.st.splashes === 0
     case "lead":
       return me.st.lead >= g.n * TICK_HZ
+    case "star":
+      return log.stars > 0
+    case "rush":
+      return log.rushGrabs >= g.n
     case "wob":
       return state.cs.some((c, i) => c.boss && (log.bonksOn[i] ?? 0) >= g.n)
   }
