@@ -78,9 +78,10 @@ for (const [id, skill, grade] of added)
       assert.equal(gradeAnswer(p, `${n}.0`), true, "same number, a decimal");
       for (const wrong of [n + 1, n - 1, -n])
         assert.equal(gradeAnswer(p, `${wrong}`), false);
-      const printed = p.public.prompt.match(/\d+/g) ?? [];
+      const printed: string[] = p.public.prompt.match(/\d+/g) ?? [];
       assert.ok(!printed.includes(p.answer), `printed: ${p.public.prompt}`);
-      assert.ok(!(p.hint.match(/\d+/g) ?? []).includes(p.answer), p.hint);
+      const hinted: string[] = p.hint.match(/\d+/g) ?? [];
+      assert.ok(!hinted.includes(p.answer), p.hint);
     }
     assert.ok(Math.max(...answers.values()) <= 0.4 * SEEDS, "answers spread");
     assert.ok(answers.size >= 4);
