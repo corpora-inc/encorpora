@@ -374,7 +374,7 @@ export class Sim {
     this.heldFor += DT
     this.weather()
     this.vy -= GRAVITY * (this.inMoon ? MOON_GRAVITY : 1) * DT
-    if (this.inDraft && this.vy < DRAFT_TOP) this.vy = Math.min(DRAFT_TOP, this.vy + DRAFT_LIFT * DT)
+    if (this.inDraft && this.mode === "air" && this.vy < DRAFT_TOP) this.vy = Math.min(DRAFT_TOP, this.vy + DRAFT_LIFT * DT)
     if (a && this.mode === "swing") {
       const dx = this.x - a.x
       const dy = this.y - a.y

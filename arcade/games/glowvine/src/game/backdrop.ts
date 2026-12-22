@@ -504,7 +504,7 @@ function makeStrip(p: Palette, look: Look, w: number, h: number, layer: number, 
     return H * (level - 0.075 * Math.sin(t * k1 + ph) - 0.03 * Math.sin(t * k2 + ph * 2))
   }
   // What grows, back to front of the hill line, each thing again a strip's width either way.
-  const count = Math.max(4, Math.round((W / H) * [2.6, 2.1, 1.7][layer]!))
+  const count = Math.max(4, Math.round((W / H) * ([2.6, 2.1, 1.7][layer] as number)))
   const kinds = LAND[look]
   for (let i = 0; i < count; i++) {
     const x = ((i + 0.15 + rand() * 0.7) / count) * W

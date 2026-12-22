@@ -63,6 +63,13 @@ export const ITEMS: readonly Item[] = [
   { shelf: "trail", id: "comets", earn: { gold: 26 }, sku: "trail-comets" },
   { shelf: "trail", id: "moons", earn: { nights: 30 }, sku: null },
   { shelf: "trail", id: "rainbow", earn: { berries: 5000 }, sku: "trail-rainbow" },
+  { shelf: "fur", id: "twilight", earn: { nights: 26 }, sku: null },
+  { shelf: "glow", id: "candy", earn: { nights: 37 }, sku: null },
+  { shelf: "fur", id: "peach", earn: { nights: 44 }, sku: null },
+  { shelf: "trail", id: "confetti", earn: { nights: 52 }, sku: null },
+  { shelf: "glow", id: "ocean", earn: { nights: 62 }, sku: null },
+  { shelf: "fur", id: "opal", earn: { nights: 75 }, sku: null },
+  { shelf: "glow", id: "firework", earn: { nights: 90 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */

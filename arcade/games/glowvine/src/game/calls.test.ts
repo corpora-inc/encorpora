@@ -10,7 +10,10 @@ test("each frequent moment has a dozen things to say, all short", () => {
 
 test("nothing is said again until the rest have been", () => {
   let n = 7
-  const caller = new Caller(() => (n = (n * 16807) % 2147483647) / 2147483647)
+  const caller = new Caller(() => {
+    n = (n * 16807) % 2147483647
+    return n / 2147483647
+  })
   for (const kind of Object.keys(CALLS) as CallKind[]) {
     for (let round = 0; round < 3; round++) {
       const said = new Set(CALLS[kind].map(() => caller.say(kind)))

@@ -299,8 +299,8 @@ export class EndlessGrower implements Grower {
         // A wide gap over a column of rising air.
         const n = 1 + Math.floor(r() * 2)
         for (let i = 0; i < n; i++) {
-          const far = 12.2 + r() * 1.2
-          world.zones.push({ kind: "draft", x: this.x + far / 2, y: 6, rx: 3, ry: 7 })
+          const far = 12 + r()
+          world.zones.push({ kind: "draft", x: this.x + far / 2, y: 6, rx: 3.3, ry: 7 })
           world.berries.push(...arcBerries(this.x + far / 2 - 0.6, 5.5, this.x + far / 2 + 1, 12, 0, 5))
           this.x += far
           this.y = 12.2 + r()

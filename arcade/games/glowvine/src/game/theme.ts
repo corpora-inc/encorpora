@@ -246,6 +246,9 @@ export const FURS: readonly Fur[] = [
   { id: "snow", name: "Snow", body: "#f4faff", belly: "#ffffff", ear: "#b9dcf5", freckles: "#9cc8ea" },
   { id: "storm", name: "Storm", body: "#7d8fb0", belly: "#d6e0f0", ear: "#546688", freckles: "#ffe45c" },
   { id: "comet", name: "Comet", body: "#b06cf0", belly: "#ffd9f6", ear: "#ff7fc4", freckles: "#fff6a8" },
+  { id: "twilight", name: "Twilight", body: "#6f7fe0", belly: "#ffc9e8", ear: "#4a4fae", freckles: "#ffe9b0" },
+  { id: "peach", name: "Peach", body: "#ffc09a", belly: "#fff0e2", ear: "#ff8f8f", freckles: "#ff8f8f" },
+  { id: "opal", name: "Opal", body: "#d9f5f0", belly: "#ffe6fb", ear: "#a9c8ff", freckles: "#ffb0dc" },
   { id: "gold", name: "Gold", body: "#ffd45c", belly: "#fff4c2", ear: "#f0a92e", freckles: "#fff9e0" },
 ]
 
@@ -278,6 +281,9 @@ export const GLOWS: readonly Glow[] = [
   { id: "frost", name: "Frost", colors: ["#dff4ff", "#9ccfff"] },
   { id: "sunset", name: "Sunset", colors: ["#ff6f91", "#ffb35c", "#ffe08a"] },
   { id: "galaxy", name: "Galaxy", colors: ["#7a5cff", "#ff6fd8", "#6fd8ff"] },
+  { id: "candy", name: "Candy", colors: ["#ff8fc8", "#fff0fa", "#8fe8ff"] },
+  { id: "ocean", name: "Ocean", colors: ["#2f8fff", "#5cf0e0", "#e0fbff"] },
+  { id: "firework", name: "Firework", colors: ["#ff5c7a", "#ffe45c", "#5cf0ff", "#ffffff"] },
   { id: "aurora", name: "Aurora", colors: ["#6bffb8", "#5cc8ff", "#c98cff"] },
 ]
 
@@ -295,6 +301,7 @@ export const TRAILS: readonly Trail[] = [
   { id: "sparks", name: "Sparks", shape: "spark", colors: ["#ffb03a", "#fff0a0", "#ff6f3a"] },
   { id: "comets", name: "Comets", shape: "comet", colors: ["#9ce8ff", "#ffffff", "#c8a0ff"] },
   { id: "moons", name: "Little moons", shape: "moon", colors: ["#e8fbff", "#fff4c0"] },
+  { id: "confetti", name: "Confetti", shape: "leaf", colors: ["#ff7fb0", "#ffd25c", "#6ff3ff", "#b48cff", "#7cf5c4"] },
   { id: "rainbow", name: "Rainbow", shape: "dust", colors: ["#ff6b6b", "#ffb84d", "#ffe45c", "#6bf09a", "#5cc8ff", "#b48cff"] },
 ]
 

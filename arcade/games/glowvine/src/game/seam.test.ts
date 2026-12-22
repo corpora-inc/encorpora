@@ -381,7 +381,9 @@ test("a drop taken in a level that is never finished is the child's, and so is t
   seam.place({ level: 3, perch: 1, drops: 0b100, berries: 12, ticks: 800, falls: 1 })
   seam.endRound(0)
   await seam.settled()
-  const stored = (of("save.store").at(-1)?.input as { data: { lv: Record<string, { d: number }>; at: { perch: number } } }).data
+  const last = of("save.store").at(-1)
+  assert.ok(last)
+  const stored = (last.input as { data: { lv: Record<string, { d: number }>; at: { perch: number } } }).data
   assert.equal(stored.lv["3"]?.d, 0b100)
   assert.equal(stored.at.perch, 1)
   assert.equal(seam.visit.drops, 1)

@@ -710,7 +710,7 @@ export const WORLDS: readonly WorldData[] = [
       course("Snap and Bounce", [...calm(2), ...snaps(1), ...capHop(3), ...snaps(2), ...dropSnap(), ...pad(), ...capHop(3.2), ...snaps(2), ...dropHigh(9, 15.5), ...pad(), ...capHop(2.8), ...snaps(1), ...capHop(3), ...calm(2), ...pad(), ...snaps(2), ...dropBranch(), ...calm(2), ...finale(14)], FINISH_GAP),
       course("Dragon Row", [...calm(2), ...snaps(3, 12, 13.5), ...dropSnap(), ...pad(), ...drifts(2, 0, 2, 3), ...snaps(2, 12.5), ...dropLow(9, 5), ...pad(), ...snaps(3, 12), ...drifts(2, 2, 0, 3.2), ...pad(), ...snaps(2), ...dropBranch(), ...calm(1), ...finale(15)], FINISH_GAP),
       course("Thorny Snaps", [...calm(2), ...brambles(2), ...snaps(2), ...brambles(2), ...dropBetween(), ...pad(), ...snaps(2), ...gates(2, 4.5, 18.5), ...dropSnap(), ...pad(), ...brambles(3, true), ...snaps(2), ...pad(), ...calm(2), ...snaps(1), ...dropHigh(9, 15.5), ...brambles(1), ...finale(14)], FINISH_GAP),
-      course("Dell Dash", [...calm(2, [12, 13], { gap: 9 }), ...snaps(2), ...puffs(2), ...dropSnap(), ...pad(), ...breezes(2), ...snaps(2), ...spinners(2), ...dropBetween(), ...pad(), ...snaps(2), ...puffs(2, [13, 12.5]), ...breezes(1), ...pad(), ...drifts(2, 2, 1.5, 3), ...snaps(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
+      course("Dell Dash", [...calm(2, [12, 13], { gap: 9 }), ...snaps(2), ...puffs(2), ...dropSnap(), ...pad(), ...breezes(2), ...snaps(2), ...calm(2), ...dropBetween(), ...pad(), ...snaps(2), ...puffs(2, [13, 12.5]), ...breezes(1), ...pad(), ...drifts(2, 2, 1.5, 3), ...snaps(1), ...dropBranch(), ...calm(2), ...finale(15)], FINISH_GAP),
     ],
   },
   {
@@ -749,7 +749,7 @@ export const WORLDS: readonly WorldData[] = [
       course("Tail of a Comet", [...calm(2, [12, 13], { gap: 9 }), ...rings(3, 13), ...snaps(2), ...dropSnap(), ...pad(), ...rings(2), ...drifts(3, 1.8, 1.8, 3), ...dropBetween(), ...pad(), ...snaps(2), ...rings(3), ...pad(), ...spinners(2), ...dropBranch(), ...rings(1), ...finale(15)], FINISH_GAP),
       course("Breeze and Bramble", [...calm(2), ...brambles(2), ...breezes(2), ...gates(2, 4.5, 18.5), ...dropBreeze(), ...pad(), ...spinners(3), ...breezes(2, 13.5), ...dropBetween(), ...pad(), ...gates(3, 5, 18), ...floats(1), ...breezes(1), ...pad(), ...brambles(3, true), ...dropHigh(9, 15.5), ...breezes(1), ...finale(14)], FINISH_GAP),
       course("Snap to the Moon", [...calm(2), ...snaps(1), ...floats(1), ...snaps(1), ...dropMoon(), ...pad(), ...puffs(3, [13, 14, 13]), ...floats(2), ...snaps(2), ...dropSnap(), ...pad(), ...drifts(2, 2.2, 1.6, 3), ...gates(2, 5, 18), ...floats(1), ...pad(), ...snaps(2), ...dropBranch(), ...puffs(2), ...finale(16)], FINISH_GAP),
-      course("The Last Lantern", [...calm(3, [12, 13], { gap: 9 }), ...breezes(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...spinners(2), ...floats(2), ...dropMoon(), ...pad(), ...gates(3, 5, 18), ...puffs(2), ...drifts(2, 0, 2.2, 3), ...pad(), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...pad(), ...brambles(2, true), ...dropBranch(), ...calm(2), ...finale(16)], FINISH_GAP),
+      course("The Last Lantern", [...calm(3, [12, 13], { gap: 9 }), ...breezes(2), ...rings(2), ...dropRing(), ...pad(), ...snaps(2), ...spinners(1), ...floats(2), ...dropMoon(), ...pad(), ...gates(2, 4, 19), ...puffs(2), ...drifts(2, 0, 2.2, 3), ...pad(), ...breezes(1), ...snaps(1), ...rings(1), ...floats(1), ...pad(), ...brambles(2, true), ...dropBranch(), ...calm(2), ...finale(16)], FINISH_GAP),
     ],
   },
 ]

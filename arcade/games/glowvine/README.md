@@ -13,39 +13,69 @@ Bobbin back up. Puffs hold for a moment and then blow away. Some blooms
 drift. Brambles pop Bobbin, and so does the mist at the bottom. In a level
 Bobbin comes back at the last lily pad that was passed, in under a second.
 
-- **Levels**: 15 in three worlds of five: Dusk Meadow, Lantern Falls and
-  Starfall Peaks. Each world brings in one new thing at a time and then mixes
-  them. A level is a journey of about 290 to 390 m with three or four lily
-  pads: a calm stretch, a tricky passage with a moon drop off the line, a
-  pad to rest on, another passage, a branch up to the last drop, and a climb
-  and a long glide into the lantern. A child who plays well takes 35 to
-  80 s; one still learning, from 45 s to about two and a half minutes. Level
-  1 has caps under nearly every gap, so a child who lets go at the wrong
-  moment bounces back up. Until level 1 is first finished, a finger glyph
-  shows "hold" on the pad and in the air, and "let go" at the moment for a
-  sweet release. There are no text tutorials.
-- **Endless**: opens after level 3. The course grows as Bobbin goes from a
-  pool of 14 patterns (runs, zigzags, waves, dips over caps, glides, high
-  branches with a ring of berries, bounces, climbs, puffs, drifting blooms,
-  brambles, gates, moving brambles), each laid with its own numbers, never
-  the same twice in a row. It gets harder up to 1,200 m. A signpost stands
-  every 100 m and lights as Bobbin passes it, with a chime and a call. The
-  best distance stands in the world as a pole of light with a star and a
-  "BEST" ribbon in the vine's glow; passing it calls "New best!". A fall can
-  be undone twice a run by a problem ("Float back up").
-- **Wardrobe**: 6 furs, 5 hats and 5 vine glows to earn, besides the ones
-  every child starts with. Every one
-  is earned by play: moon drops, berries gathered, or metres in endless.
-  Points buy them sooner (`skus`, priced by the host). A seed pod, offered
-  after every third level finished, gives the next one when its problem is
-  solved.
+Timing pays. A vine let go of before it has swung needs half a second to grow
+again, so hammering the button drops Bobbin; a child who holds and lets go on
+the rise flies on. `node tools/fair.ts` prints every level and Endless flown by
+three simulated children and twelve blind fingers, and `src/fair.test.ts`
+holds it.
+
+- **Levels**: 40, in eight worlds of five, each about 290 to 400 m with three
+  or four lily pads. Each world brings something of its own, then mixes it
+  with the rest: Dusk Meadow (caps, puffs), Lantern Falls (drifting blooms,
+  brambles), Starfall Peaks (gates, climbs, moving brambles), Breezy Moor
+  (columns of rising air), Snapdragon Dell (flowers that throw Bobbin), Ring
+  Canyon (rings of light that carry Bobbin on), Frost Hollow (moonlight where
+  Bobbin floats) and Comet Garden (all of it). A child who plays well takes
+  half a minute to a minute, one still learning about the same with a fall or
+  two, a young one up to about two minutes. Until level 1 is first finished,
+  a hand shows "hold" and "let go". There are no text tutorials.
+- **Kindness**: every third fall from one pad, a mushroom grows where Bobbin
+  sank, or the bramble that caught Bobbin falls asleep.
+- **What is kept**: a moon drop is the child's the moment it is taken. A level
+  left, or stopped by the clock, goes on from the last lily pad next time.
+  A level flown without a fall lights its golden lantern.
+- **The lantern**: at the end Bobbin settles into the light in full view and
+  the last catches of the flight come back as a quick run of notes. The card,
+  below or beside, draws the flight as a row of lights, each as high as its
+  note, brighter where a sweet release rang into it.
+- **Tonight's garden**: opens after level 5. A new course each day, the same
+  all day, laid from the date and flown by three simulated children before a
+  child sees it; its drops hang where they flew. A night missed costs nothing.
+- **Endless**: opens after level 3. The course grows from a pool of 14
+  patterns, and four more as their worlds are met, never the same twice in a
+  row, harder up to 1,200 m. Every 300 m it passes into another place: the
+  worlds a child has been to and a glimpse of the next. A signpost stands every
+  100 m, and the best distance stands as a pole of light with a "BEST" ribbon.
+  A fall can be undone twice a run by a problem ("Float back up").
+- **Wardrobe**: 15 furs, 15 hats, 14 vine glows and 13 trails, earned by moon
+  drops, berries, metres in Endless, golden lanterns, or nights in the garden.
+  Points buy many of them sooner (`skus`, priced by the host). What play earns
+  is shown on the card that earned it, with a tap to wear it, and marked in
+  the wardrobe until seen. A seed pod, offered after every third level
+  finished, gives the next one when its problem is solved.
+
+## A hundred sessions
+
+A learning child, five minutes a day, no points and no problems
+(`node tools/career.ts --table`; `steady` and `young` print the others).
+`src/career.test.ts` holds this table, and that no child goes ten sessions
+without something new before the fiftieth.
+
+| By session | New things so far | Come since the last row |
+|---|---|---|
+| 1 | 16 | level 1, a place: Dusk Meadow, level 2, level 3, level 4, Endless, fur: berry, fur: ember, hat: beanie, glow: rose, glow: lilac, fur: moss, glow: sunset, trail: petals, trail: bubbles, trail: sparks |
+| 5 | 38 | level 5, Tonight's garden, hat: flowers, level 6, a place: Lantern Falls, level 7, level 8, level 9, fur: mint, hat: feather, level 10, level 11, a place: Starfall Peaks, level 12, glow: ember, hat: bell, level 13, level 14, fur: sky, hat: acorn, glow: frost, trail: leaves |
+| 10 | 70 | level 15, level 16, a place: Breezy Moor, level 17, level 18, hat: mushroom, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, glow: aqua, fur: coral, fur: storm, level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, trail: stars, trail: snow, level 30, level 31, a place: Frost Hollow, level 32, level 33, fur: night, glow: moss |
+| 20 | 83 | level 34, level 35, level 36, a place: Comet Garden, level 37, level 38, trail: hearts, level 39, level 40, hat: lantern, hat: wizard, hat: snap, trail: rainbow |
+| 50 | 92 | glow: rainbow, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
+| 100 | 99 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, hat: halo, glow: firework |
 
 ## The seam with AMP
 
 - **Rounds**: a level is one round, and its score is the moon drops taken
   (0 to 3). An endless run is one round, and its score is the metres flown.
 - **Problems**: `chest` is the seed pod on the results card after every third
-  level finished. `revive` is "Float back up" after a fall in endless. Neither
+  level or garden finished. `revive` is "Float back up" after a fall in endless. Neither
   is asked in the middle of a swing. Every outcome gets about a second of the
   game's own card, which a tap skips, and then play goes on: "A gift!",
   "Up you float!", "Next time!", "The pod sleeps", "No bubbles now". The
@@ -55,11 +85,14 @@ Bobbin comes back at the last lily pad that was passed, in under a second.
   "More time!" chip shows. The game names no amount.
 - **Wallet**: the game reads prices from the host and spends through it. What
   is owned comes from the host's record when it has one (`ownedKnown`). A
-  price shows only when it can be paid now. With no wallet, each item shows
+  price shows only on what can be paid for now. With no wallet, each item shows
   what play earns it.
-- **Saves**: one small JSON document. It is read defensively and merged field
+- **Saves**: one small JSON document, version 2; a version 1 save loads with all
+  it had. It is read defensively and merged field
   by field when another device saved first (`src/save.ts`).
-- **Reports**: `level-finished`, `endless-run`, `offer`.
+- **Reports**: `level-finished`, `endless-run`, `tonight`, `offer`.
+- **Playing itself**: `settings.pilot` flies an endless run and then levels, as a
+  learning child and a steady one by turns.
 - **Stress**: `settings.stress` flies endless from 1,500 m with the pilot.
   That is the hardest course with the most on screen.
 
@@ -78,13 +111,16 @@ Bobbin comes back at the last lily pad that was passed, in under a second.
     child's timing: late by a sixth or a quarter of a second, and a new idea
     each swing of when to let go.
   - `tape.ts`: a run as button run-lengths, and its replay.
-- `src/levels.ts`: the 15 levels, written as beats along the way. A beat is a
+- `src/sim/tonight.ts`: the garden of a day.
+- `src/levels.ts`: the 40 levels, written as beats along the way. A beat is a
   bloom so many metres on, a cap below the gap, berries on the flight, a drop
   over the top. `src/levels/replays.json` holds the proofs.
 - `src/save.ts`, `src/wardrobe.ts`: the save, and what is earned and how.
 - `src/game/`: what is seen and heard. `app.ts` holds the screens, `run.ts` a
   run (fixed step, events into particles and sound, Bobbin's pose and
-  squash), `render.ts` the canvas, `sound.ts` the synthesised sound, and
+  squash), `render.ts` the canvas, `backdrop.ts` the land behind, `calls.ts`
+  what is called out, `sound.ts` the synthesised sounds, `score.ts` what a
+  score is told of play (states, and each action with its pitch), and
   `seam.ts` the save, rounds, offers and the shop (tested against a fake
   `Arcade` in `seam.test.ts`).
 - `tools/solve.ts`: the level solver. `tools/durations.ts`: how long each
@@ -104,7 +140,10 @@ The feel lives at the top of `src/sim/sim.ts`:
 | `REEL_TO`, `REEL_SPEED` | after a catch the vine reels in to a comfortable length, which pulls Bobbin up into the swing |
 | `PUMP` | holding through the low point adds a little speed, so a swing grows |
 | `KEEP` | the share of speed kept when the vine goes taut |
-| `SWEET_*` | the window for a sweet release (angle, least speed) and its push |
+| `SWEET_*`, `PERFECT_*` | the window for a sweet release (angle, least speed) and its push; the best of them |
+| `QUICK`, `REGROW` | a vine let go of sooner than this never swung, and takes this long to grow again |
+| `FLING_*`, `DRAFT_*`, `MOON_GRAVITY`, `HOOP_*` | snapdragons, rising air, moonlight, rings of light |
+| `HELP_EVERY` | falls from one pad between kindnesses |
 | `BOUNCE`, `BOUNCE_MIN` | how caps throw Bobbin back up |
 | `PUFF_HOLD`, `PUFF_REGROW` | how long a puff holds, and when it grows back |
 
@@ -135,8 +174,9 @@ endless courses, the next bloom is on screen at 390x800 and 320x524.
 
 ## Checks
 
-    npm test          physics, levels (replayed, timed), endless, camera, save, wardrobe, seam
-    npm run accept    the arcade check's 12 rules, then tools/layout.ts
+    npm test          physics, levels (replayed, timed), fairness, the career, tonight, endless, camera, save, wardrobe, seam, calls
+    npm run accept    the arcade check's rules, then tools/layout.ts
+    npm run --silent career
 
 `tools/layout.ts` walks every screen at seven frame sizes, from 568x276 to
 1280x800, and checks that each control fits, is at least 44 px and overlaps

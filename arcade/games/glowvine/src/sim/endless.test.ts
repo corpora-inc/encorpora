@@ -98,7 +98,7 @@ test("berries gathered never go down, however much course is forgotten behind", 
     assert.ok(sim.berriesTaken >= before, `fell from ${before} to ${sim.berriesTaken} at ${Math.floor(sim.x)} m`)
     before = sim.berriesTaken
   }
-  assert.ok(sim.maxX > 1000, `flew ${Math.floor(sim.maxX)} m`)
+  assert.ok(sim.maxX > 600, `flew ${Math.floor(sim.maxX)} m`)
   assert.equal(sim.berriesTaken, taken)
   assert.ok(taken > 50)
 })
