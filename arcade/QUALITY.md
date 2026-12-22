@@ -76,15 +76,27 @@ levels and deals that differ every time.
 
 ## 8. Its own sound
 
-No other game sounds like it: its own instruments, scale, tempo and one sound
-a child would know with eyes shut. Every action sounds. Pitch carries meaning.
-Music follows the play: tension, calm, a win. Nothing repeats exactly three
-times running. An adult in the room can hear it for an hour. Everything a
-sound tells is also on screen.
+The score is a work of art in its own right, and the child may never notice
+why the game feels so good. It is composed for this game on the music engine
+([`parts/music`](parts/music)): tuned by exact ratios, in a system and a
+groove chosen for this game's world from the world's musics, on instruments
+made for it. No other game sounds like it, and one sound in it a child would
+know with eyes shut.
 
-*Known by:* a recording of real play: no clipping, loudness in range, no
-silence while playing, and a fingerprint far from every other game's
-(`sound`, [`check/`](check/README.md)); listening.
+The music follows play without being noticed: it rises, thins, waits and
+resolves with what the child does, and it changes on the beat, never with a
+cut. Every action sounds, in the key of the moment and in time, and pitch
+carries meaning. Motifs develop; nothing loops exactly; nothing repeats the
+same three times running. It sits under play and leaves room to think. An
+adult in the room can hear it for an hour. Everything a sound tells is also
+on screen.
+
+*Known by:* the game's entry in the scores registry (system, mode, tonic,
+tempo, groove, instruments, signature: none shared with another game); five
+minutes of each state rendered and measured: no clipping, loudness in range,
+no silence in play, no exact repeats, effects in the sounding harmony, and a
+fingerprint far from every other game's (`sound`,
+[`check/`](check/README.md)); and listening, in the listening room.
 
 ## 9. Its own look
 
