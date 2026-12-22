@@ -51,7 +51,10 @@ export function picture(className: string, w: number, hgt: number, paint: (g: Ca
   const g = c.getContext("2d")
   if (g) {
     g.scale(dpr, dpr)
+    // Left as it was found: a picture that lives is drawn again in the same frame of its own.
+    g.save()
     paint(g, w, hgt)
+    g.restore()
   }
   return c
 }
