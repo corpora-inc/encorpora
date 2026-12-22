@@ -492,11 +492,7 @@ export class Scene {
 
   pop(x: number, y: number, text: string, big = false, color = "#ffffff"): void {
     if (this.popups.length > 14) this.popups.shift()
-    // Whole on the screen, however near the edge it happens.
-    const half = this.stationSize * (big ? 0.13 : 0.09) * (text.length * 0.32 + 1.6)
-    const left = this.rect.x + half
-    const at = Math.max(left, Math.min(this.rect.x + this.rect.w - half, x))
-    this.popups.push({ x: at, y, text, life: big ? 1.8 : 1.2, max: big ? 1.8 : 1.2, big, color })
+    this.popups.push({ x, y, text, life: big ? 1.8 : 1.2, max: big ? 1.8 : 1.2, big, color })
   }
 
   /** Fill the line at once: the stress load, and a returning child's busy place. */
@@ -2145,12 +2141,14 @@ export class Scene {
       g.globalAlpha = Math.min(1, k * 2.5)
       g.font = `900 ${size}px ui-rounded, "SF Pro Rounded", system-ui, sans-serif`
       const w = g.measureText(p.text).width
-      g.drawImage(pearl(), p.x - w / 2 - size * 1.05, p.y - size * 0.5, size, size)
+      // Whole on the screen, however near the edge it happens.
+      const x = Math.max(this.rect.x + w / 2 + size * 1.2, Math.min(this.rect.x + this.rect.w - w / 2 - size * 0.4, p.x))
+      g.drawImage(pearl(), x - w / 2 - size * 1.05, p.y - size * 0.5, size, size)
       g.lineWidth = Math.max(2, size * 0.18)
       g.strokeStyle = "rgba(42,20,40,0.85)"
-      g.strokeText(p.text, p.x + size * 0.1, p.y)
+      g.strokeText(p.text, x + size * 0.1, p.y)
       g.fillStyle = p.color
-      g.fillText(p.text, p.x + size * 0.1, p.y)
+      g.fillText(p.text, x + size * 0.1, p.y)
     }
     g.globalAlpha = 1
   }
