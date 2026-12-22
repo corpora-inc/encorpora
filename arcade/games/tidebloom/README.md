@@ -67,7 +67,8 @@ setting up clears that come one after another, not just taking each one.
   freed, one true thing about it, and its shimmering form once found. A friend
   not found yet is a pale shape. Twenty **treasures** (a sand castle, a ship's
   wheel, a little lighthouse) wash in by friends freed, all told
-  (`src/core/treasures.ts`), so they come to every child. In play, a friend
+  (`src/core/treasures.ts`), so they come to every child; the next one
+  shows faintly where it will stand. In play, a friend
   from the cove swims past the pool now and then.
 - **Wardrobe**: piece looks (sea glass, candy, moonstone, ember, aurora,
   gold, opal, night sea), pool floors (sandy, lagoon, twilight, rosy, frost,

@@ -47,6 +47,8 @@ function paintSea(c: HTMLCanvasElement, w: number, hh: number, save: SaveData): 
   }
   const band = hh / 4
   const have = new Set(treasuresAt(friendsFreed(save)).map((t) => t.key))
+  // The next to wash in shows already, faint, where it will stand.
+  const coming = TREASURES.find((t) => !have.has(t.key))
   DEPTHS.forEach((look, i) => {
     const s = SCENERY[look]
     const base = band * (i + 1)
@@ -75,9 +77,11 @@ function paintSea(c: HTMLCanvasElement, w: number, hh: number, save: SaveData): 
     }
     const here = TREASURES.filter((t) => t.world === i)
     here.forEach((t, k) => {
-      if (!have.has(t.key)) return
+      if (!have.has(t.key) && t !== coming) return
+      g.globalAlpha = t === coming ? 0.28 : 1
       drawTreasure(g, t.key, w * (0.13 + (k * 0.74) / (here.length - 1)), base - lip * 0.42, Math.min(band * 0.17, w * 0.05), k * 1.7)
     })
+    g.globalAlpha = 1
   })
   // Motes.
   for (let k = 0; k < 60; k++) {
