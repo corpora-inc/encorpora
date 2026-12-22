@@ -123,8 +123,7 @@ const pitchCreate: Partial<
 };
 
 /** Arriving from a finished visit's result (features/try), account
- * creation says what the account keeps, in the result's own words
- * (`KeepPitch`), not the offer to try what was just tried. */
+ * creation shows the answers it keeps (`KeepPitch`), not the offer to try what was just tried. */
 const keepCreateTitle = "Keep your starting point";
 
 /** This screen's own address. The router names the next one while that screen
@@ -839,7 +838,8 @@ export function SignInScreen() {
                 ? "Try AMP free"
                 : titles[step]}
         </h2>
-        {keeping && (
+        {/* Not over the emailed code: that step asks for one thing. */}
+        {keeping && !codeFor && (
           <div className={styles.pitch}>
             <KeepPitch right={visit?.right ?? []} />
             {fundingLine}

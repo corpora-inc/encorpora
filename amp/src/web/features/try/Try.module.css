@@ -200,7 +200,7 @@
   font-weight: 600;
 }
 
-/* Sign-up after a visit (KeepPitch): the answers, what is kept, the study. */
+/* Sign-up after a visit (KeepPitch): the answers, the price, the study. */
 .keepPitch {
   display: grid;
   gap: var(--space-3);

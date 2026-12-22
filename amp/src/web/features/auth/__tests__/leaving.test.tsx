@@ -16,8 +16,12 @@ import {
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { keepSignUpIntent } from "../../../lib/program-choice";
 import { authConfigOptions, queryClient } from "../../../lib/query";
+import { VISIT_ANSWERS } from "../../../../learning/visit-start";
+import { holdVisit } from "../../try/visit-store";
 import { SignInScreen } from "../SignInScreen";
 
+/** No token: the email is confirmed with a code first. */
+const signUp = vi.hoisted(() => ({ token: "t" as string | null }));
 const session = { token: "t", accountId: "amp|new", name: "", email: "" };
 vi.mock("../../../auth", async (original) => ({
   ...(await original<object>()),
@@ -30,7 +34,10 @@ vi.mock("../../home/destination", () => ({
 vi.mock("../../../account-client", () => ({
   accountClient: {
     signUp: {
-      email: async () => ({ data: { token: "t", user: {} }, error: null }),
+      email: async () => ({
+        data: { token: signUp.token, user: {} },
+        error: null,
+      }),
     },
   },
   passkeyAccountClient: async () => ({}),
@@ -42,6 +49,8 @@ vi.mock("../sign-in-methods", async (original) => ({
 }));
 
 beforeEach(() => {
+  signUp.token = "t";
+  localStorage.clear();
   vi.stubGlobal(
     "fetch",
     vi.fn(async () => Response.json({})),
@@ -116,6 +125,55 @@ test("signed up, the screen keeps its face until the next screen is there", asyn
   expect(face()).toEqual({ ...before, busy: "true" });
   await act(async () => arrive());
   await screen.findByRole("heading", { name: "Who answered these?" });
+});
+
+test("after a visit, sign-up asks at once and the code step asks alone", async () => {
+  signUp.token = null;
+  holdVisit({
+    start: "3-5",
+    nonce: `n.${Math.floor(Date.now() / 1000).toString(36)}`,
+    entries: Array.from({ length: VISIT_ANSWERS }, () => ({
+      problem: "p",
+      digest: "d",
+      record: '{"correct":true}',
+      mac: "m",
+    })),
+    open: null,
+  });
+  const root = createRootRoute();
+  const router = createRouter({
+    routeTree: root.addChildren([
+      createRoute({
+        getParentRoute: () => root,
+        path: "/sign-up",
+        component: SignInScreen,
+      }),
+    ]),
+    history: createMemoryHistory({ initialEntries: ["/sign-up"] }),
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  await screen.findByRole("heading", { name: "Keep your starting point" });
+  const pitch = document.querySelector("[data-keep-signup]")!;
+  // The result just said the list: what is left is the answers, that it is
+  // free, and the other way.
+  expect(pitch.querySelector("ul")).toBeNull();
+  expect(pitch.textContent).toBe(
+    "Free, no card neededOr join the AMP study: full AMP, free",
+  );
+  fireEvent.change(screen.getByLabelText("Email"), {
+    target: { value: "new@example.test" },
+  });
+  fireEvent.change(screen.getByLabelText("Password"), {
+    target: { value: "correct horse battery" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Create account" }));
+  await screen.findByRole("form", { name: "Confirm your email" });
+  screen.getByRole("heading", { name: "Keep your starting point" });
+  expect(document.querySelector("[data-keep-signup]")).toBeNull();
 });
 
 test("its own steps still follow the address", async () => {

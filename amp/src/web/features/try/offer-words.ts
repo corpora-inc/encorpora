@@ -31,6 +31,8 @@ export const keepOffer = {
     "No card needed",
   ],
   action: "Create a free account",
+  /** The sign-up's one line of it. */
+  free: "Free, no card needed",
 } as const;
 
 /** The AMP study (`/research/pilot`). */
