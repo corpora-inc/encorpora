@@ -97,9 +97,9 @@ not answering at all.
 
 | Child | Typical run | First session | Sessions with nothing new, longest before the 50th |
 |---|---|---|---|
-| young | 301 to 399 m, 36 s | reaches the second land | 7 |
-| middling | 399 to 442 m, 40 s | reaches every one of the first five | 8 |
-| careful | 1.1 to 2.5 km, 91 s | reaches the sixth | 9 |
+| young | 312 to 401 m, 38 s | reaches the second land | 7 |
+| middling | 402 to 443 m, 41 s | reaches every one of the first five | 6 |
+| careful | 1.0 to 2.2 km, 89 s | reaches the sixth | 9 |
 
 New to the middling child (`npm run --silent career` prints it all):
 
@@ -109,8 +109,8 @@ New to the middling child (`npm run --silent career` prints it all):
 | 5 | 38 | the hopper, the bunny and the bear, dots, petals, two pals, goals |
 | 10 | 46 | Cherry Canyon, the penguin, two papers, leaves, a pal, goals |
 | 20 | 51 | Coral Deep, the tiger, newsprint, sparkle, the owl |
-| 50 | 64 | Cloud Kingdom, the raccoon and the dragon, four papers, three trails, three pals |
-| 100 | 67 | rainbow and gold papers, snowflakes |
+| 50 | 63 | Cloud Kingdom, the raccoon, four papers, three trails, three pals |
+| 100 | 67 | the dragon, rainbow and gold papers, snowflakes |
 
 `src/career.test.ts` holds the curve, the gaps, the second land in a young
 child's first session, and missions finished in every ten sessions.
