@@ -238,7 +238,7 @@ function build<A extends typeof oneAxes | typeof scaledAxes>(
             card(inWrongKey(rows), second, wrongKey),
             card(
               inWrongKey(m.moved),
-              `${second} The ${mark} for ${x.label} is wrong too.`,
+              `${second} ${m.swap ? `The ${mark}s for ${x.label} and ${y.label} are switched too.` : `The ${mark} for ${x.label} is wrong too.`}`,
               wrongKey,
             ),
           ]
