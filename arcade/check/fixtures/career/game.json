@@ -41,5 +41,6 @@
       "reason": "A test of the excuse: small on purpose."
     }
   ],
-  "pilot": true
+  "pilot": true,
+  "bar": true
 }

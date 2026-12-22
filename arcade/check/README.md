@@ -36,6 +36,13 @@ Once per machine: `npm install` here, then `npx playwright install --only-shell 
 | `pilot` | A game that declares `"pilot": true` plays itself for 90 s: two rounds or more end, each with a score, with none of the troubles `monkey` looks for. `sound` and `soak` are then judged on this run, which reaches deeper than random taps. About 95 s; nothing for a game that does not declare it. |
 | `career` | A game with a `career` script in its `package.json` is asked for its [simulated career](../games/README.md#the-simulated-career): ten sessions in a row with nothing new before session 50 fail. |
 
+**The newer rules report before they fail.** `idle-life`, `monkey`, `sound`,
+`targets`, `soak`, `pilot` and `career` came after most of the games. They fail a
+game whose `game.json` says `"bar": true`. For any other, a rule that finds
+something is shown as `part` with every problem listed (in GitHub Actions, also
+as a notice), and the check still exits 0. A new game says `"bar": true` from its
+first day; making these rules fail every game is a later change.
+
 In any session, an uncaught error or a logged error from the game fails the
 rule being tried.
 
@@ -238,8 +245,9 @@ a frame, so it fails the script cost on any machine, with the calibration
 stubbed fast or slow. `frame-rate-draw` is light in script and draws 120
 blended layers a frame: with the calibration stubbed fast (`runCheck`'s
 `calibration` option) it must fail the whole-frame rate, and with it stubbed
-slow it must come back `part`, not judged, with its rate shown. About four
-minutes.
+slow it must come back `part`, not judged, with its rate shown. About fifteen
+minutes. The fixtures of the newer rules say `"bar": true`; `fixtures/unbarred`
+does not, and must be reported and not failed.
 
 ## Commands
 

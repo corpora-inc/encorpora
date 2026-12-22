@@ -9,6 +9,9 @@ import { join } from "node:path"
 import { CAREER_BEFORE, CAREER_GAP, CAREER_MARKS, type CareerReport, careerProblems, longestGap } from "../../kit/src/career.ts"
 import { type Finding, isFile } from "./files.ts"
 
+/** How long a career may take: it runs in every check. */
+const CAREER_SECONDS = 300
+
 export function judgeCareer(report: CareerReport): Finding {
   // From the news itself: what the report says of itself is for people.
   const gap = longestGap(report.news, CAREER_BEFORE)
@@ -24,7 +27,8 @@ export function career(gameDir: string, id: string): Finding {
   const pkg = join(gameDir, "package.json")
   const scripts = isFile(pkg) ? (JSON.parse(readFileSync(pkg, "utf8")) as { scripts?: Record<string, unknown> }).scripts : undefined
   if (typeof scripts?.["career"] !== "string") return { ok: true, detail: "not declared: no career script in package.json yet", problems: [] }
-  const run = spawnSync("npm", ["run", "--silent", "career"], { cwd: gameDir, encoding: "utf8", timeout: 180_000, maxBuffer: 16_000_000 })
+  const run = spawnSync("npm", ["run", "--silent", "career"], { cwd: gameDir, encoding: "utf8", timeout: CAREER_SECONDS * 1000, maxBuffer: 16_000_000 })
+  if ((run.error as { code?: string } | undefined)?.code === "ETIMEDOUT") return { ok: false, detail: "", problems: [`npm run career had not finished after ${CAREER_SECONDS} s: measure the slow part once, keep its table, and simulate from that`] }
   if (run.error || run.status !== 0) {
     console.error("[check] the career did not run", run.error ?? run.stderr)
     return { ok: false, detail: "", problems: [`npm run career failed: ${run.error?.message ?? run.stderr.trim().split("\n").slice(-5).join("\n")}`] }

@@ -125,6 +125,15 @@ test("heavy in script: fails even where the whole frame cannot be judged", { tim
   assert.doesNotMatch(result?.problems.join("\n") ?? "", /frames a second/)
 })
 
+test("a game that has not taken on the bar hears what a newer rule found, and does not fail for it", { timeout: 60_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("unbarred"), only: ["idle-life"] })
+  const [result] = report.results
+  assert.ok(result)
+  assert.equal(result.ok, true)
+  assert.equal(statusOf(result), "part")
+  assert.match(result.partial ?? "", /^idle-life: 1 problem reported, not failed: nothing on the title moved in 3 s .*\(game\.json has no "bar": true\)$/)
+})
+
 test("a partly judged rule is never shown as a pass", () => {
   const text = formatReport(
     {

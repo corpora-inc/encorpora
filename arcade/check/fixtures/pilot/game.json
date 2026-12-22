@@ -35,5 +35,6 @@
   },
   "burn": "standard",
   "stress": false,
-  "pilot": true
+  "pilot": true,
+  "bar": true
 }

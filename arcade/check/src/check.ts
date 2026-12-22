@@ -43,6 +43,12 @@ export const RULES = [
 ] as const
 export type Rule = (typeof RULES)[number]
 
+/**
+ * The rules newer than most games. They fail a game that says `"bar": true` in
+ * its game.json; for any other, what they find is reported and fails nothing.
+ */
+export const BAR_RULES: ReadonlySet<Rule> = new Set<Rule>(["idle-life", "monkey", "sound", "targets", "soak", "pilot", "career"])
+
 export const LIMITS = {
   /** From the page starting to load to the game's first drawn frame. */
   firstFrameMs: 5_000,
@@ -115,10 +121,20 @@ export async function runCheck(options: {
   // The play probe's own evidence (`play/`) is not this run's to clear.
   for (const entry of readdirSync(out)) if (entry !== "play") rmSync(join(out, entry), { recursive: true, force: true })
 
+  say("reading game.json")
+  const read = readManifest(gameDir)
   const results = new Map<Rule, Result>()
   const record = (rule: Rule, finding: Finding & { partial?: string }) => {
     if (!wanted.has(rule)) return
-    const ok = finding.ok && finding.problems.length === 0
+    const met = finding.ok && finding.problems.length === 0
+    // A game that has not taken on the bar yet hears what it would fail.
+    const reported = !met && BAR_RULES.has(rule) && read.manifest?.bar !== true
+    if (reported) {
+      const count = finding.problems.length
+      results.set(rule, { rule, ok: true, detail: finding.detail, problems: finding.problems, partial: `${rule}: ${count} problem${count === 1 ? "" : "s"} reported, not failed: ${finding.problems[0]?.split("\n")[0] ?? "see the detail"} (game.json has no "bar": true)` })
+      return
+    }
+    const ok = met
     results.set(rule, { rule, ok, detail: finding.detail, problems: finding.problems, ...(finding.partial ? { partial: finding.partial } : {}) })
   }
   const blockAll = (why: string) => {
@@ -132,8 +148,6 @@ export async function runCheck(options: {
 
   // ─── Files ─────────────────────────────────────────────────────────────────
 
-  say("reading game.json")
-  const read = readManifest(gameDir)
   record("manifest", read.finding)
   const manifest = read.manifest
   if (!manifest) {

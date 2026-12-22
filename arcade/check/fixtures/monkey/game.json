@@ -34,5 +34,6 @@
     "image": "card.svg"
   },
   "burn": "standard",
-  "stress": false
+  "stress": false,
+  "bar": true
 }

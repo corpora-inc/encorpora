@@ -80,6 +80,8 @@ The check tries each one.
 - **career**: a game that prints its simulated career has something new at
   least every ten sessions up to the fiftieth ([below](#the-simulated-career)).
 
+These last seven fail a game whose `game.json` says `"bar": true`, as a new
+game's should; for any other they report what they found and fail nothing.
 The limits and how each is tried: [`../check`](../check/README.md). To play a
 game without a screen, and hear and see what it does:
 [the play probe](../check/README.md#playing-a-game-without-a-screen).
@@ -142,5 +144,7 @@ New is a way to play, an opponent, a place, a look or a goal, by name. A higher
 score is not, and neither is a thing seen before: the same name twice counts
 once. The report has `news` (names by session), `marks` (how many by sessions
 1, 5, 10, 20, 50 and 100, and which came since the mark before) and
-`longestGap`. Simulate a middling child; hold the careless and the careful one
+`longestGap`. The check runs it every time and gives it five
+minutes on a busy machine: aim for seconds, and keep win rates that take long to
+measure in a table. Simulate a middling child; hold the careless and the careful one
 in the game's own tests.

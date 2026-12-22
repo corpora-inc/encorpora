@@ -41,5 +41,6 @@
       "label": "Tiny",
       "reason": "A test of the excuse: small on purpose."
     }
-  ]
+  ],
+  "bar": true
 }

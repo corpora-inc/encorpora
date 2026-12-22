@@ -24,7 +24,7 @@ export type Break =
   | "frame-rate-draw"
   /** Nothing on its title moves. */
   | "idle-life"
-  /** Escape ends the round and leaves a screen no tap leaves. */
+  /** Any key but Space or Enter ends the round and leaves a screen no tap leaves. */
   | "monkey"
   /** Never makes a sound. */
   | "sound"
@@ -136,7 +136,7 @@ export async function startFixture(broken: Break): Promise<void> {
   if (broken !== "inputs") canvas.addEventListener("pointerdown", begin)
   window.addEventListener("keydown", (event) => {
     if (event.key === " " || event.key === "Enter") begin()
-    if (broken === "monkey" && event.key === "Escape") {
+    else if (broken === "monkey") {
       endRound()
       stuck = true
     }
@@ -164,7 +164,7 @@ export async function startFixture(broken: Break): Promise<void> {
       nextNote = t + 0.5
       note()
     }
-    if (broken === "soak" && playing) kept.push(new Array<number>(4_000).fill(t))
+    if (broken === "soak" && playing) kept.push(new Array<number>(Math.ceil(dt * 240_000)).fill(t))
     if (playing && t - started >= (broken === "frame-rate-idle" ? 1 : ROUND_SECONDS)) endRound()
     if (heavy && playing) sink = baselineWork(workPerFrame, sink)
     if (layers && playing) layers(t)

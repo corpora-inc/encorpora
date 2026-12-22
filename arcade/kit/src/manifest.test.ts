@@ -181,6 +181,11 @@ test("pilot may be left out, and is true or false when written", () => {
   assert.deepEqual(problemsOf({ ...valid(), pilot: 1 }), ["pilot must be true or false"])
 })
 
+test("bar may be left out, and is true or false when written", () => {
+  assert.deepEqual(problemsOf({ ...valid(), bar: true }), [])
+  assert.deepEqual(problemsOf({ ...valid(), bar: "yes" }), ["bar must be true or false"])
+})
+
 test("a small control is excused by its words, with a reason", () => {
   assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card", reason: "Fanned cards overlap; the top one is whole." }] }), [])
   assert.deepEqual(problemsOf({ ...valid(), smallTargets: [{ label: "Card" }] }), ["smallTargets[0].reason must say why the control is smaller than 44 px"])

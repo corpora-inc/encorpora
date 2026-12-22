@@ -95,6 +95,12 @@ export type GameManifest = {
    */
   readonly pilot?: boolean
   /**
+   * The game is held to the bar: the check's newer rules (`idle-life`,
+   * `monkey`, `sound`, `targets`, `soak`, `pilot`, `career`) fail it. Left
+   * out: what they find is reported and fails nothing.
+   */
+  readonly bar?: boolean
+  /**
    * Controls smaller than 44 px on purpose, each with why: `label` is its
    * words or `aria-label` as the check prints them, or the start of them.
    */
@@ -185,7 +191,7 @@ export function parseManifest(input: unknown): ManifestResult {
   only("", input, [
     "schema", "id", "version", "title", "pitch", "play", "categories", "bands", "math", "contentNotes",
     "roundSeconds", "inputs", "saves", "multiplayer", "stage", "orientation", "problems", "skus", "awards", "events",
-    "media", "burn", "stress", "pilot", "smallTargets", "budget", "idleSeconds", "public",
+    "media", "burn", "stress", "pilot", "bar", "smallTargets", "budget", "idleSeconds", "public",
   ])
 
   if (input["schema"] !== MANIFEST_SCHEMA) fail(`schema must be ${MANIFEST_SCHEMA}`)
@@ -310,6 +316,8 @@ export function parseManifest(input: unknown): ManifestResult {
   else if (typeof input["stress"] !== "boolean") fail("stress must be true or false")
 
   if (input["pilot"] !== undefined && typeof input["pilot"] !== "boolean") fail("pilot must be true or false")
+
+  if (input["bar"] !== undefined && typeof input["bar"] !== "boolean") fail("bar must be true or false")
 
   const excused = input["smallTargets"]
   if (excused !== undefined) {

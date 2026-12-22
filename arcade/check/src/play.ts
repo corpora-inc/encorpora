@@ -161,8 +161,8 @@ export async function play(options: PlayOptions): Promise<Played> {
   const blank: number[] = []
   const notes: string[] = []
   const memory: Memory[] = []
+  /** Every control seen, at each size of screen, as large as it was ever seen. */
   const small = new Map<string, Small>()
-  let smallest: Small | null = null
   const scrolled = new Map<string, { at: number; what: string }>()
   let acts = 0
   let logCount = 0
@@ -199,9 +199,10 @@ export async function play(options: PlayOptions): Promise<Played> {
       // Cut by a list's edge, covered or greyed out: not this one's true size, or nothing to press.
       if (control.cut || control.covered || control.disabled) continue
       const seen: Small = { label: control.label || `<${control.tag}>`, tag: control.tag, width: control.hit.width, height: control.hit.height, at: Number(elapsed().toFixed(1)), viewport: sizeName(viewport) }
-      if (!smallest || smallestSide(control) < Math.min(smallest.width, smallest.height)) smallest = seen
       const key = `${seen.viewport} ${seen.tag} ${seen.label}`
-      if (smallestSide(control) < TARGET_PX - 1 && !small.has(key) && small.size < 200) small.set(key, seen)
+      // Its best showing counts: a card sliding over it for a moment is not its size.
+      const known = small.get(key)
+      if (!known || smallestSide(control) > Math.min(known.width, known.height)) small.set(key, seen)
     }
     return controls
   }
@@ -434,6 +435,8 @@ export async function play(options: PlayOptions): Promise<Played> {
     writeFileSync(join(out, "sound.json"), `${JSON.stringify(sound, null, 2)}\n`)
   }
   const calls = (method: string) => messages.filter((message) => message.from === "game" && (message.data as { method?: unknown } | null)?.method === method).length
+  const side = (control: Small) => Math.min(control.width, control.height)
+  const bySize = [...small.values()].sort((a, b) => side(a) - side(b))
   const summary: Summary = {
     game: options.game,
     mode,
@@ -452,8 +455,8 @@ export async function play(options: PlayOptions): Promise<Played> {
     errors: [...new Set(session.errors)],
     longestStillSeconds: Number((longestStill(looks, timeline.play) / 1000).toFixed(1)),
     memory,
-    smallestControl: smallest,
-    smallControls: [...small.values()],
+    smallestControl: bySize[0] ?? null,
+    smallControls: bySize.filter((control) => side(control) < TARGET_PX - 1),
     scrolled: [...scrolled.values()],
     blank,
     notes,
