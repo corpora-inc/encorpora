@@ -23,19 +23,19 @@ export class Guard {
     this.touchedAt = now
   }
 
-  /** Whether the card's plain buttons may be pressed. */
+  /** Whether the card's plain buttons may be pressed. Once awake they stay so: the tap that presses one is a tap too. */
   awake(now: number): boolean {
-    return now - this.touchedAt >= QUIET_MS || now - this.shownAt >= LONGEST_MS
+    if (this.wokeFor !== this.shownAt && (now - this.touchedAt >= QUIET_MS || now - this.shownAt >= LONGEST_MS)) this.wokeFor = this.shownAt
+    return this.wokeFor === this.shownAt
   }
 
   /** Whether an offer may be pressed: only after a quiet moment since the card came up. */
   offerAwake(now: number): boolean {
-    if (this.offerFor === this.shownAt) return true
-    if (now - this.touchedAt < QUIET_MS) return false
-    this.offerFor = this.shownAt
-    return true
+    if (this.offerFor !== this.shownAt && now - this.touchedAt >= QUIET_MS) this.offerFor = this.shownAt
+    return this.offerFor === this.shownAt
   }
 
-  /** The card whose offer has woken: once awake it stays so. */
+  /** The card whose buttons, and whose offer, have woken. */
+  private wokeFor = Number.NaN
   private offerFor = Number.NaN
 }

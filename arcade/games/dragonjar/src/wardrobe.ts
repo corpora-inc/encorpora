@@ -25,7 +25,7 @@ export const ITEMS: readonly Item[] = [
   { shelf: "hat", id: "chef", name: "Cook's hats", earn: { stars: 15 }, sku: null },
   { shelf: "hat", id: "pirate", name: "Pirate hats", earn: { merges: 6000 }, sku: null },
   { shelf: "hat", id: "mushroom", name: "Mushroom caps", earn: { dragons: 9 }, sku: null },
-  { shelf: "hat", id: "space", name: "Space helmets", earn: { merges: 17000 }, sku: null },
+  { shelf: "hat", id: "space", name: "Space helmets", earn: { merges: 16500 }, sku: null },
   { shelf: "hat", id: "horns", name: "Dragon horns", earn: { stars: 40 }, sku: null },
   { shelf: "glass", id: "clear", name: "Clear glass", earn: null, sku: null },
   { shelf: "glass", id: "honey", name: "Honey glass", earn: { stars: 4 }, sku: "glass-honey" },
@@ -37,7 +37,7 @@ export const ITEMS: readonly Item[] = [
   { shelf: "glass", id: "sea", name: "Sea glass", earn: { stars: 19 }, sku: null },
   { shelf: "glass", id: "amber", name: "Amber glass", earn: { merges: 10000 }, sku: null },
   { shelf: "glass", id: "night", name: "Night glass", earn: { dragons: 14 }, sku: null },
-  { shelf: "glass", id: "gold", name: "Gold glass", earn: { merges: 26000 }, sku: null },
+  { shelf: "glass", id: "gold", name: "Gold glass", earn: { merges: 20000 }, sku: null },
   { shelf: "glass", id: "dragon", name: "Dragon glass", earn: { stars: 50 }, sku: null },
   { shelf: "trail", id: "sparkle", name: "Sparkles", earn: null, sku: null },
   { shelf: "trail", id: "hearts", name: "Hearts", earn: { merges: 150 }, sku: "trail-hearts" },
@@ -50,7 +50,7 @@ export const ITEMS: readonly Item[] = [
   { shelf: "trail", id: "confetti", name: "Confetti", earn: { days: 15 }, sku: null },
   { shelf: "trail", id: "leaves", name: "Leaves", earn: { merges: 13500 }, sku: null },
   { shelf: "trail", id: "lightning", name: "Lightning", earn: { stars: 30 }, sku: null },
-  { shelf: "trail", id: "dragonfire", name: "Dragon fire", earn: { dragons: 22 }, sku: null },
+  { shelf: "trail", id: "dragonfire", name: "Dragon fire", earn: { dragons: 30 }, sku: null },
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */

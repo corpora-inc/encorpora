@@ -15,6 +15,7 @@ test("a card's buttons wake after a quiet moment", () => {
   assert.equal(guard.offerAwake(1000 + QUIET_MS), true)
   // Once awake, the tap that presses it does not put it back to sleep.
   guard.touch(1000 + QUIET_MS + 50)
+  assert.equal(guard.awake(1000 + QUIET_MS + 60), true)
   assert.equal(guard.offerAwake(1000 + QUIET_MS + 60), true)
 })
 
