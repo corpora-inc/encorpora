@@ -60,7 +60,11 @@ export async function render(score: ScoreSpec, { state, seconds, seed, actions =
   const step = (now: number) => {
     while (left[0] && left[0].at <= now + 0.0015) {
       const a = left.shift() as Action
-      if ("to" in a) landings.push({ asked: now, state: a.to, at: conductor.to(a.to) })
+      if ("to" in a) {
+        const there = conductor.going === a.to
+        const at = conductor.to(a.to)
+        if (!there) landings.push({ asked: now, state: a.to, at })
+      }
       else if ("set" in a) conductor.set(a.set)
       else if ("cue" in a) play(conductor.cue(a.cue, now + 0.003))
       else {

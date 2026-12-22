@@ -13,7 +13,7 @@ import { defineScore, meter } from "../score.ts"
 import { air, skin, string, struck } from "../voices.ts"
 import { pelogBem, slendro } from "../world.ts"
 
-const METAL = [[1, 1, 3.4], [2.76, 0.2, 0.7], [5.4, 0.12, 0.25], [8.9, 0.05, 0.1]] as const
+const METAL = [[1, 1, 3.4], [2.76, 0.4, 0.9], [5.4, 0.26, 0.4], [8.9, 0.12, 0.18]] as const
 
 export const SCORE = defineScore({
   id: "stone-garden",
@@ -26,10 +26,10 @@ export const SCORE = defineScore({
   bpm: 58,
   feel: { human: 9 },
   space: { seconds: 2, bright: 4200, before: 12, level: -9 },
-  trim: 0,
+  trim: 12,
 
   voices: {
-    slenthem: struck({ rings: [[1, 1, 4.6], [2.7, 0.08, 0.6]], around: 140, beater: [420, 8, 0.05], pair: 2.6, rough: 25, ring: false, release: 0.7, attack: 0.004, room: 0.25 }),
+    slenthem: struck({ rings: [[1, 1, 4.6], [2.02, 0.12, 2], [2.7, 0.2, 0.9], [5.4, 0.08, 0.3]], around: 140, beater: [700, 7, 0.12], pair: 2.6, rough: 25, ring: false, release: 0.7, attack: 0.004, room: 0.25 }),
     saron: struck({ rings: METAL, around: 560, beater: [2900, 3, 0.16], pair: 3.4, rough: 30, ring: false, release: 0.22, bright: 13, room: 0.3 }),
     gender: struck({ rings: [[1, 1, 2.4], [2.72, 0.07, 0.35], [5.2, 0.03, 0.12]], around: 400, beater: [900, 5, 0.05], pair: 3, rough: 25, ring: false, release: 0.6, bright: 10, room: 0.35 }),
     bonang: struck({ rings: [[1, 1, 1.1], [1.51, 0.22, 0.4], [2.98, 0.2, 0.25], [4.4, 0.08, 0.12]], around: 420, beater: [1700, 3, 0.1], pair: 2.2, rough: 40, ring: false, release: 0.35, bright: 12, room: 0.3 }),
@@ -68,13 +68,13 @@ export const SCORE = defineScore({
   },
 
   layers: {
-    gong: { part: "figure", voice: "gong", in: "title think tight problem win loss shelf", phrase: "0:64", vary: 0, steady: true, octave: -2, level: -14 },
-    kenong: { part: "figure", voice: "kenong", in: "title think tight shelf win", phrase: ".:32 c0:32", vary: 0, steady: true, level: -17, pan: -0.2 },
+    gong: { part: "figure", voice: "gong", in: "title think tight problem win loss shelf", phrase: "0:64", vary: 0, steady: true, octave: -2, level: -18 },
+    kenong: { part: "figure", voice: "kenong", in: "title think tight shelf win", phrase: ".:32 c0:32", vary: 0, steady: true, level: -14, pan: -0.2 },
     kempul: { part: "figure", voice: "gong", in: "think tight shelf win", phrase: ".:24 0:32 .:8", vary: 0, steady: true, octave: -1, level: -21, pan: 0.2 },
-    kethuk: { part: "figure", voice: "bonang", in: "think tight shelf", phrase: ".:4 -2:2 .:6 -2:2 .:2", vary: 0.1, steady: true, level: -25 },
+    kethuk: { part: "figure", voice: "bonang", in: "think tight shelf", phrase: ".:4 -2:2 .:6 -2:2 .:2", vary: 0.1, steady: true, level: -21 },
     slenthem: { part: "line", voice: "slenthem", in: "title think tight shelf win loss", plan: "walk climb walk+1 low | walk still climb-1|low walk'", fit: "free", octave: -1, level: -17 },
-    saron: { part: "double", of: "slenthem", voice: "saron", in: "think tight shelf win", octave: 1, level: -19, over: { intensity: 0.45 }, arc: "78.86" },
-    peking: { part: "double", of: "slenthem", voice: "saron", in: "think tight win", octave: 2, twice: true, level: -26, over: { intensity: 0.7 }, pan: 0.2 },
+    saron: { part: "double", of: "slenthem", voice: "saron", in: "think tight shelf win", octave: 1, level: -15, over: { intensity: 0.45 }, arc: "78.86" },
+    peking: { part: "double", of: "slenthem", voice: "saron", in: "think tight win", octave: 2, twice: true, level: -22, over: { intensity: 0.7 }, pan: 0.2 },
     gender: { part: "figure", voice: "gender", in: "title think problem shelf loss", phrase: ["c0:2 c2:2 c1:2 c3:2 c2:2 c4?:2 c3:2 c1:2", "c3:2 c1:2 c2:2 c0:2 c1?:2 c2:2 c4:2 c2:2", "c1:4 c2:2 c0:2 c3:4 c2:2 c1:2"], vary: 0.5, level: -18, arc: "7685796", pan: -0.15 },
     polos: { part: "figure", voice: "bonang", in: "think tight win", phrase: "c2 . c3 . c2 . c3? . c4 . c3 . c2 . c3 .", vary: 0.4, level: -21, over: { intensity: 0.55 }, pan: 0.3 },
     sangsih: { part: "figure", voice: "bonang", in: "think tight win", phrase: ". c4 . c5 . c4? . c5 . c6 . c4 . c5 . c4?", vary: 0.4, level: -22, over: { intensity: 0.55 }, pan: -0.3 },
