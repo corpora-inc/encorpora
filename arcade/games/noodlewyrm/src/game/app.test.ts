@@ -1,0 +1,202 @@
+// The game itself, on a page with no browser: what a quick child, a held key,
+// a double tap and a host that runs out of time do to it.
+
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import type { Json, LoadResult } from "../../../../kit/src/index.ts"
+import { fakeArcade, type FakeOptions } from "../../../../parts/seam/fake.ts"
+import { FakeElement, fakePage } from "../../../../parts/shell/page.ts"
+import { Child, CHILDREN } from "../core/child.ts"
+import { GARDENS } from "../core/gardens.ts"
+import type { Run } from "../core/run.ts"
+import { fullSave } from "../full.ts"
+import type { SaveData } from "../save.ts"
+import { startGame } from "./app.ts"
+import type { View } from "./view.ts"
+
+type Hook = { win: () => void; start: (garden: number) => void; run: () => Run | null; view: () => View }
+
+function open(load?: Promise<LoadResult>, options: FakeOptions = {}, [innerWidth, innerHeight]: readonly [number, number] = [390, 844]) {
+  const page = fakePage()
+  Object.assign(globalThis.window, { innerWidth, innerHeight })
+  // Drawing goes nowhere; a number that is none is a hidden fault.
+  const g: unknown = new Proxy(() => {}, {
+    get: (_, name) => (...args: unknown[]) => {
+      for (const a of args) if (typeof a === "number") assert.ok(Number.isFinite(a), `${String(name)}(${args.join()})`)
+      return { width: 10 }
+    },
+    set: () => true,
+  })
+  FakeElement.prototype.getContext = () => g as null
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} }, getComputedStyle: () => ({ fontSize: "40px" }) })
+  const fake = fakeArcade(options)
+  if (load) {
+    const real = fake.arcade.saves.load.bind(fake.arcade.saves)
+    fake.arcade.saves.load = async () => {
+      fake.answers.load.push(await load)
+      return real()
+    }
+  }
+  let now = 10_000
+  performance.now = () => now
+  const frames = (seconds: number) => {
+    now += seconds * 1000
+    fake.frames(seconds)
+  }
+  startGame(fake.arcade, page.root)
+  const settle = () => new Promise((resolve) => setImmediate(resolve))
+  const hook = () => (globalThis as unknown as { arcadeTest: Hook }).arcadeTest
+  const run = () => hook().run() as Run
+  return { ...fake, frames, page, settle, hook, run, canvas: page.one("canvas") as FakeElement }
+}
+const saved = (save: SaveData) => ({ ok: true as const, save: { data: save as unknown as Json, revision: 3 } })
+
+test("Play tapped before the save has come goes to the child's own garden, once it has", async () => {
+  let release: (r: LoadResult) => void = () => {}
+  const { page, of, settle, run, stored } = open(new Promise((resolve) => (release = resolve)))
+  page.one(".play")?.click()
+  await settle()
+  assert.equal(of("round.begin").length, 0)
+  release(saved(fullSave()))
+  await settle()
+  assert.equal(of("round.begin").length, 1)
+  // The last was the moon: the whirls are next.
+  assert.equal(run().garden.id, "whirl")
+  assert.ok(!stored<SaveData>() || (stored<SaveData>()?.noodle === "ramen" && stored<SaveData>()?.eaten === 812))
+})
+
+test("the last lantern lit and time up a moment later: the run is kept, once", async () => {
+  for (const wait of [0, 0.1, 0.4, 0.8]) {
+    const { page, of, settle, stored, emit, frames, hook, run } = open()
+    await settle()
+    page.one(".play")?.click()
+    hook().win()
+    const { eaten, longest } = run()
+    frames(wait)
+    emit("time-up")
+    await settle()
+    assert.equal(stored<SaveData>()?.eaten, eaten, `${wait} s`)
+    assert.equal(stored<SaveData>()?.runs, 1)
+    assert.deepEqual(of("round.end").map((c) => c.input), [longest])
+    assert.ok(page.one(".end-card"))
+  }
+})
+
+test("time up in the middle of a run: it counts, with all it ate", async () => {
+  const { page, of, settle, stored, emit, frames, run } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(6)
+  const { eaten } = run()
+  assert.ok(eaten > 0)
+  emit("time-up")
+  await settle()
+  assert.equal(stored<SaveData>()?.eaten, eaten)
+  assert.equal(stored<SaveData>()?.runs, 1)
+  assert.equal(of("round.end").length, 1)
+})
+
+test("a page closed under a pause has lost no dumpling", async () => {
+  const { page, settle, stored, emit, frames, run } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(5)
+  emit("pause")
+  await settle()
+  assert.equal(stored<SaveData>()?.eaten, run().eaten)
+  assert.ok(run().eaten > 0)
+})
+
+test("a key held turns once; two pressed quickly are both made", async () => {
+  const { page, settle, frames, run } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(0.5)
+  page.press("ArrowUp")
+  for (let i = 0; i < 20; i++) page.press("ArrowUp", { repeat: true })
+  page.press("a")
+  assert.deepEqual(run().queue, [0, 3])
+  frames(1.5)
+  assert.deepEqual(run().queue, [])
+  assert.equal(run().dir, 3)
+  assert.equal(Math.floor(run().head / 11), 8, "one row up, and no more")
+})
+
+test("a pad turns the wyrm on the press, on a phone, a phone on its side and a laptop", async () => {
+  for (const size of [[320, 568], [568, 276], [1280, 800]] as const) {
+    const { page, settle, frames, run, hook, canvas } = open(undefined, {}, size)
+    await settle()
+    page.one(".play")?.click()
+    frames(0.6)
+    const up = hook().view().pads[0] as { x: number; y: number; w: number; h: number }
+    page.tap(canvas, { x: up.x + up.w / 2, y: up.y + up.h / 2 })
+    assert.equal(run().heading, 0, size.join("x"))
+  }
+})
+
+test("Enter held from the title starts one run, and does nothing on its card", async () => {
+  const { page, of, settle, frames, hook } = open()
+  await settle()
+  const held = () => {
+    for (let i = 0; i < 30; i++) page.press("Enter", { repeat: true })
+  }
+  page.press("Enter")
+  held()
+  hook().win()
+  frames(1.5)
+  held()
+  assert.ok(page.one(".round-card"), "the card is still up")
+  assert.equal(of("round.begin").length, 1)
+})
+
+test("Start again from the menu: the menu goes, and what was eaten stays", async () => {
+  const { page, of, settle, frames, run, stored } = open()
+  await settle()
+  page.one(".play")?.click()
+  frames(5)
+  const { eaten } = run()
+  page.one(".menu-btn")?.click()
+  frames(1)
+  page.all("button").find((b) => b.textContent === "Start again")?.click()
+  await settle()
+  assert.equal(of("round.begin").length, 2)
+  assert.equal(run().eaten, 0)
+  assert.equal(stored<SaveData>()?.eaten, eaten)
+  frames(110)
+  assert.ok(page.one(".round-card"), "nobody steers, and the card comes")
+})
+
+test("a child who only taps Play and steers plays through every garden and page with no fault in the drawing", async () => {
+  for (const reducedMotion of [false, true]) {
+    const { page, settle, frames, run, hook } = open(Promise.resolve(saved({ ...fullSave(), heat: "mild" })), { settings: { reducedMotion } })
+    await settle()
+    for (const [i] of GARDENS.entries()) {
+      hook().start(i)
+      const child = new Child(CHILDREN.careful, i)
+      let last = -1
+      for (let k = 0; k < 500; k++) {
+        const r = run()
+        if (r.steps !== last) {
+          last = r.steps
+          const d = child.press(r)
+          if (d !== null) page.press(["ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft"][d] as string)
+        }
+        frames(0.05)
+      }
+      hook().win()
+      frames(1.5)
+      assert.ok(page.one(".round-card"))
+    }
+    frames(1)
+    page.press("Escape")
+    page.all(".round").find((b) => b.getAttribute("aria-label") === "Home")?.click()
+    for (const name of ["gardens", "looks", "guests"]) {
+      frames(1)
+      page.one(`.tile.${name}`)?.click()
+      frames(1)
+      assert.ok(page.one(".close-x"), name)
+      page.press("Escape")
+    }
+  }
+})

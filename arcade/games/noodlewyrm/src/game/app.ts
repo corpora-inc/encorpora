@@ -1,0 +1,1020 @@
+// Noodlewyrm: the screens, and the parts wired together.
+//
+// Title (Play, Gardens, Looks, Guests) → a run → its card → the next garden.
+
+import type { Arcade } from "../../../../kit/src/index.ts"
+import { Particles, Pops, type PopStyle, Shake, Squash } from "../../../../parts/fx/index.ts"
+import { listen, meaning } from "../../../../parts/input/index.ts"
+import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
+import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
+import { Fresh } from "../../../../parts/rng/index.ts"
+import { take, wireHost } from "../../../../parts/seam/index.ts"
+import { cardActions, cardTitle, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { Child, CHILDREN } from "../core/child.ts"
+import { CELLS, type Garden, GARDENS, SIZE } from "../core/gardens.ts"
+import { drawnOf, KNOTS } from "../core/knots.ts"
+import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
+import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
+import { type Shelf, WARDROBE } from "../wardrobe.ts"
+import { drawBite, drawBody, drawBowl, drawGuest, drawHand, drawHead, drawKnot, drawLantern, drawMark, drawPad, drawSoup, drawStone, drawWhirl, drawWyrm, INK, type Mark, SOUPS, type Soup } from "./art.ts"
+import { Steering } from "./input.ts"
+import { nameOf, titleOf } from "./lines.ts"
+import { type Done, type PotAnswer, Seam } from "./seam.ts"
+import { Sound } from "./sound.ts"
+import { centre, type Field, lineOf, PER, playView, RIM, shifts, titleField, VEC, type View } from "./view.ts"
+
+type Screen = "home" | "gardens" | "looks" | "guests" | "play" | "result" | "moment" | "end"
+const CLOTH = { light: { ground: "#3f7f78", weave: "#4a8c84" }, dark: { ground: "#1f3d3c", weave: "#274a48" } } as const
+const WAYS: Readonly<Record<string, Dir>> = { up: 0, right: 1, down: 2, left: 3 }
+const NOTE: PopStyle = { font: "900 {px} ui-rounded, system-ui, sans-serif", fill: "#fff6e2", edge: INK, edgeWidth: 0.26 }
+/** A run with no turn for this many steps smells the dumplings: a trail from the nearest. */
+const LOST_STEPS = 16
+
+export function startGame(arcade: Arcade, root: HTMLElement): void {
+  const waits = new Waits()
+  const sound = new Sound(arcade)
+  const seam = new Seam(arcade)
+  const shell = new Shell<Screen>(arcade, root, { label: "A bowl of soup with a noodle wyrm in it", first: "home", pages: ["gardens", "looks", "guests"], waits, sounds: { press: () => sound.press(), step: () => sound.step() } })
+  const context = shell.canvas.getContext("2d", { alpha: false })
+  if (!context) throw new Error("noodlewyrm needs a 2D canvas")
+  const g = context
+
+  const format = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
+  const cloth = () => CLOTH[arcade.settings.scheme === "dark" ? "dark" : "light"]
+  const calm = () => arcade.settings.reducedMotion
+  const ink = () => (arcade.settings.scheme === "dark" ? "#fff0d6" : INK)
+  const mark = (name: Mark, size = 24, color = ink()) => icon(size, (c, s) => drawMark(c, name, s, color))
+  const close = () => closeButton(shell, mark("close", 20), showHome)
+  const fresh = new Fresh(8)
+
+  // ─── The run on the screen ────────────────────────────────────────────────
+
+  let run: Run | null = null
+  /** The run behind the title: a careful wyrm at home. */
+  let demo = newDemo()
+  let demoChild = new Child(CHILDREN.careful, 11)
+  /** The last step, 0 to 1 of the way across the screen, and how long it takes. */
+  let phase = 1
+  let span = 0.4
+  let grew = false
+  let moved = false
+  /** Eaten by the rules, and not yet by the picture. */
+  let eating: { bite: Bite; what: Bite["kind"] } | null = null
+  /** Places along the body, in points, where a dumpling is on its way down. */
+  let bulges: number[] = []
+  /** The garden is shown before the wyrm sets off. */
+  let ready = 0
+  let quiet = 0
+  let turned = 0
+  let time = 0
+  let thanks: { knot: number; t: number } | null = null
+  let wishAge = 0
+  let wave = 0
+  const pressed = [0, 0, 0, 0]
+  const squash = new Squash(380, 0.32)
+  const shake = new Shake({ most: 7, turn: 0.01, fade: 0.45 })
+  const pops = new Pops()
+  const bits = new Particles(
+    {
+      steam: { colors: ["#ffffff"], gravity: -30, drag: { x: 1.5, y: 1 }, draw: (c, b, t) => blob(c, b.r * (0.6 + t), b.color, 0.35) },
+      drop: { colors: ["#fff3cf", "#ffd98a", "#ffffff"], gravity: 420, drag: { x: 1, y: 0 }, draw: (c, b) => blob(c, b.r, b.color, 1) },
+      bit: { colors: ["#fff4d8", "#ffe2a0"], gravity: 380, drag: { x: 1, y: 0 }, draw: (c, b) => {
+        c.rotate(b.turn)
+        c.beginPath()
+        c.roundRect(-b.r * 1.5, -b.r * 0.6, b.r * 3, b.r * 1.2, b.r * 0.6)
+        c.fillStyle = b.color
+        c.fill()
+        c.strokeStyle = INK
+        c.lineWidth = b.r * 0.3
+        c.stroke()
+      } },
+      leaf: { colors: ["#ff8a1f", "#ffd75e", "#7cc04f", "#ef6f94"], gravity: 90, drag: { x: 2, y: 1.4 }, draw: (c, b) => {
+        c.rotate(b.turn)
+        c.beginPath()
+        c.ellipse(0, 0, b.r * 1.5, b.r * 0.7, 0, 0, 7)
+        c.fillStyle = b.color
+        c.fill()
+      } },
+    },
+    160,
+  )
+  function blob(c: CanvasRenderingContext2D, r: number, color: string, alpha: number): void {
+    c.globalAlpha *= alpha
+    c.beginPath()
+    c.arc(0, 0, r, 0, 7)
+    c.fillStyle = color
+    c.fill()
+  }
+
+  let view: View = playView(390, 700, { top: 0, right: 0, bottom: 0, left: 0 })
+  let field: Field = view.field
+  let [W, H] = [390, 700]
+  const px = (x: number, y: number) => ({ x: field.x + x * field.c, y: field.y + y * field.c })
+  const shown = (): Run => (run && (shell.name === "play" || shell.name === "result" || shell.name === "moment" || shell.name === "end") ? run : demo)
+
+  function newDemo(): Run {
+    return new Run({ garden: GARDENS[0] as Garden, seed: Math.floor(Math.random() * 2 ** 31), pace: 1 })
+  }
+
+  // ─── Drawing ──────────────────────────────────────────────────────────────
+
+  function draw(): void {
+    const scale = governor.scale(window.devicePixelRatio)
+    g.setTransform(scale, 0, 0, scale, 0, 0)
+    drawCloth()
+    const now = shown()
+    const soup = SOUPS[now.garden.id] as Soup
+    g.save()
+    g.translate(field.x + shake.x, field.y + shake.y)
+    drawBowl(g, seam.rack.wearing("bowl"), SIZE * field.c, RIM * field.c)
+    if (now === run) drawRim(now)
+    g.save()
+    g.beginPath()
+    g.roundRect(0, 0, SIZE * field.c, SIZE * field.c, now.garden.wraps ? field.c * 0.35 : 2)
+    g.clip()
+    drawField(now, soup)
+    g.restore()
+    if (!now.garden.wraps) drawWall()
+    g.restore()
+    if (shell.name === "play" && run) {
+      drawPads(run)
+      drawWish(run)
+      if (wantsHand(run)) drawTeacher(run)
+    }
+    bits.draw(g)
+    pops.draw(g, W, 6)
+  }
+  function drawCloth(): void {
+    const c = cloth()
+    g.fillStyle = c.ground
+    g.fillRect(0, 0, W, H)
+    g.strokeStyle = c.weave
+    g.lineWidth = 7
+    g.beginPath()
+    for (let x = 14; x < W; x += 34) {
+      g.moveTo(x, 0)
+      g.lineTo(x, H)
+    }
+    for (let y = 14; y < H; y += 34) {
+      g.moveTo(0, y)
+      g.lineTo(W, y)
+    }
+    g.stroke()
+  }
+  /** Eight lanterns on the rim: the tide. When the last is lit, the soup rises. */
+  function drawRim(now: Run): void {
+    const c = field.c
+    for (let i = 0; i < LANTERNS; i++) drawLantern(g, ((i + 0.5) / LANTERNS) * SIZE * c, -RIM * c * 0.5, Math.max(5, c * 0.27), i < now.lanterns ? 1 + (calm() ? 0 : Math.sin(time * 5 + i) * 0.05) : 0)
+  }
+  function drawWall(): void {
+    const w = SIZE * field.c
+    g.strokeStyle = INK
+    g.lineWidth = field.c * 0.24
+    g.strokeRect(0, 0, w, w)
+    g.strokeStyle = "#f3e3bf"
+    g.lineWidth = field.c * 0.1
+    g.setLineDash([field.c * 0.42, field.c * 0.16])
+    g.strokeRect(0, 0, w, w)
+    g.setLineDash([])
+  }
+
+  function drawField(now: Run, soup: Soup): void {
+    const c = field.c
+    drawSoup(g, soup, SIZE, c, GARDENS.indexOf(now.garden) + 1)
+    if (now.garden.drifts) drawStream(soup)
+    const pulse = ready > 0 && !calm() ? 1 + Math.max(0, Math.sin(time * 9)) * 0.14 : 1
+    for (const s of now.garden.stones) {
+      const p = centre(s)
+      drawStone(g, p.x * c, p.y * c, c * 0.57 * pulse, soup)
+    }
+    for (const s of now.garden.whirls ?? []) {
+      const p = centre(s)
+      drawWhirl(g, p.x * c, p.y * c, c * 0.52 * pulse, calm() ? 0 : time)
+    }
+    if (soup.dark) drawNight(now)
+    if (lost(now) || wantsHand(now)) drawTrail(now)
+    if (now.friend) drawFriend(now)
+    for (const b of now.bites) drawOne(b, now)
+    if (eating) drawOne(eating.bite, now)
+    drawWyrmIn(now)
+    if (wave > 0) drawTide(soup)
+  }
+  function drawOne(b: Bite, now: Run): void {
+    const c = field.c
+    const p = centre(b.cell)
+    const age = Math.min(1, (now.steps - b.born + phase) / 1.2)
+    const bob = calm() ? 0 : Math.sin(time * 3 + b.cell) * c * 0.04
+    const up = b.kind === "hop" && !calm() ? Math.abs(Math.sin(time * 5)) * c * 0.13 : 0
+    g.save()
+    g.translate(p.x * c, p.y * c + bob - up)
+    const s = calm() ? 1 : 0.3 + 0.7 * age + Math.sin(age * Math.PI) * 0.25
+    g.scale(s, s)
+    drawBite(g, b.kind, c * 0.46, calm() ? 0 : time)
+    g.restore()
+  }
+  /** Night: dark but for the light of the wyrm, the longer the wider; a dumpling always has a glint of its own. */
+  function drawNight(now: Run): void {
+    const c = field.c
+    for (const b of now.bites) {
+      const p = centre(b.cell)
+      g.globalAlpha = 0.2
+      g.beginPath()
+      g.arc(p.x * c, p.y * c, c * (0.95 + (calm() ? 0 : Math.sin(time * 3 + b.cell) * 0.08)), 0, 7)
+      g.fillStyle = "#ffe9a0"
+      g.fill()
+      g.globalAlpha = 1
+    }
+    g.fillStyle = "#cfd8ff"
+    for (let i = 0; i < 14; i++) {
+      g.globalAlpha = calm() ? 0.5 : 0.35 + 0.35 * Math.sin(time * 1.6 + i * 2)
+      g.beginPath()
+      g.arc((((i * 37) % CELLS) % SIZE + 0.3) * c, (Math.floor(((i * 53) % CELLS) / SIZE) + 0.6) * c, c * 0.05, 0, 7)
+      g.fill()
+    }
+    g.globalAlpha = 1
+  }
+  function drawStream(soup: Soup): void {
+    const c = field.c
+    g.strokeStyle = soup.line
+    g.lineWidth = c * 0.1
+    g.lineCap = "round"
+    for (let y = 0; y < SIZE; y++) for (let k = 0; k < 3; k++) {
+      const x = (((k * SIZE) / 3 + y * 1.7 + (calm() ? 0 : time * 0.9)) % (SIZE + 1)) - 0.5
+      g.beginPath()
+      g.moveTo(x * c, (y + 0.86) * c)
+      g.quadraticCurveTo((x + 0.35) * c, (y + 0.74) * c, (x + 0.7) * c, (y + 0.86) * c)
+      g.stroke()
+    }
+  }
+  function nearest(now: Run): Bite | null {
+    return now.bites.reduce<Bite | null>((a, b) => (a && now.far(a.cell, now.head) <= now.far(b.cell, now.head) ? a : b), null)
+  }
+  /** The smell of the nearest dumpling: small rings from it toward the head. It says where, and leaves the way to the child. */
+  function drawTrail(now: Run): void {
+    const b = nearest(now)
+    if (!b) return
+    const [from, to] = [centre(b.cell), centre(now.head)]
+    const by = (a: number, z: number) => (now.garden.wraps ? shiftNear(a - z) : a - z)
+    const [dx, dy] = [by(to.x, from.x), by(to.y, from.y)]
+    const n = Math.floor(Math.hypot(dx, dy) * 1.4)
+    for (let i = 1; i < n; i++) {
+      const u = (i + (calm() ? 0 : (time * 1.6) % 1)) / n
+      for (const ox of shifts(from.x + dx * u)) for (const oy of shifts(from.y + dy * u)) {
+        g.beginPath()
+        g.arc((from.x + dx * u + ox) * field.c, (from.y + dy * u + oy) * field.c, field.c * 0.11, 0, 7)
+        g.fillStyle = "#ffffff"
+        g.fill()
+        g.strokeStyle = INK
+        g.lineWidth = field.c * 0.05
+        g.stroke()
+      }
+    }
+  }
+  const shiftNear = (d: number) => ((((d + SIZE / 2) % SIZE) + SIZE) % SIZE) - SIZE / 2
+
+  /** The friend: flat, spotted, with a bonnet, and drawn under: it goes below, and hurts nobody. */
+  function drawFriend(now: Run): void {
+    const f = now.friend
+    if (!f) return
+    const c = field.c
+    f.body.forEach((cell, i) => {
+      const k = f.body.length - 1 - i
+      const p = centre(f.body[k] as number)
+      g.beginPath()
+      g.ellipse(p.x * c, p.y * c, c * 0.34, c * 0.28, 0, 0, 7)
+      g.fillStyle = "#7d4fa3"
+      g.strokeStyle = INK
+      g.lineWidth = c * 0.09
+      g.stroke()
+      g.fill()
+      g.beginPath()
+      g.arc(p.x * c, p.y * c, c * 0.1, 0, 7)
+      g.fillStyle = cell === f.body[0] ? "#d9b7ee" : "#f3d9ff"
+      g.fill()
+    })
+    const p = centre(f.body[0] as number)
+    g.save()
+    g.translate(p.x * c, p.y * c)
+    const v = VEC[f.dir]
+    drawHead(g, "soba", "flower", c * 0.38, 0, { lookX: v.x, lookY: v.y, mouth: 0, mood: "glad", t: time })
+    g.restore()
+  }
+
+  function drawWyrmIn(now: Run): void {
+    const c = field.c
+    const mine = now === run
+    const t = moved ? Math.min(1, phase) : 1
+    const noodle = seam.rack.wearing("noodle")
+    const line = lineOf(now, t, grew)
+    const lift = wave > 0 && !calm() ? Math.sin(Math.min(1, wave) * Math.PI) * -c * 0.4 : 0
+    g.save()
+    g.translate(0, lift)
+    if (now.slips) g.globalAlpha = 0.72
+    // Which part of the wish is on it now.
+    const gilt = mine && thanks && thanks.t > 0.6 ? (KNOTS[thanks.knot]?.draw.length ?? 0) * PER + PER : mine && now.wish !== null ? drawnOf(now.wish, now.moves) * PER - PER : 0
+    for (const s of line.stretches) {
+      drawBody(g, noodle, s.pts.map((p) => ({ x: p.x * c, y: p.y * c })), PER, c * 0.62, { t: time, calm: calm(), from: s.from, total: line.total, bulges, glow: SOUPS[now.garden.id]?.dark ?? false, gilt: gilt > PER * 2 ? gilt : 0 })
+    }
+    g.globalAlpha = 1
+    const dizzy = now.dizzy > 0 || now.over === "bump"
+    const look = VEC[now.heading]
+    const near = now.bites.some((b) => now.lands(now.head, now.dir) === b.cell) || eating !== null
+    const bump = dizzy && !moved && !calm() ? Math.sin(Math.min(1, phase * 2) * Math.PI) * 0.28 : 0
+    const back = VEC[now.moves[0] as Dir]
+    for (const ox of shifts(line.head.x)) for (const oy of shifts(line.head.y)) {
+      g.save()
+      g.translate((line.head.x + ox - back.x * bump) * c, (line.head.y + oy - back.y * bump) * c)
+      g.scale(squash.x, squash.y)
+      drawHead(g, noodle, seam.rack.wearing("hat"), c * 0.47, (now.dir * Math.PI) / 2 - Math.PI / 2, { lookX: look.x, lookY: look.y, mouth: near ? 0.4 + 0.6 * t : 0, mood: dizzy ? "dizzy" : (time % 4.2) < 0.13 ? "blink" : "glad", t: time })
+      g.restore()
+      if (dizzy) for (let k = 0; k < 3; k++) {
+        const a = (calm() ? 0 : time * 5) + (k * Math.PI * 2) / 3
+        g.beginPath()
+        g.arc((line.head.x + ox) * c + Math.cos(a) * c * 0.7, (line.head.y + oy - 0.55) * c + Math.sin(a) * c * 0.22, c * 0.13, 0, 7)
+        g.fillStyle = "#ffd75e"
+        g.fill()
+        g.strokeStyle = INK
+        g.lineWidth = c * 0.06
+        g.stroke()
+      }
+    }
+    g.restore()
+  }
+  /** The tide: the soup comes up over the bowl from below, in one wave. */
+  function drawTide(soup: Soup): void {
+    const w = SIZE * field.c
+    const top = w * (1 - Math.min(1, wave) * 1.1)
+    g.beginPath()
+    g.moveTo(0, w)
+    for (let i = 0; i <= 22; i++) g.lineTo((i / 22) * w, top + (calm() ? 0 : Math.sin(i * 0.9 + time * 5) * field.c * 0.25))
+    g.lineTo(w, w)
+    g.closePath()
+    g.globalAlpha = 0.72
+    g.fillStyle = soup.pool
+    g.fill()
+    g.globalAlpha = 1
+    g.strokeStyle = "#ffffff"
+    g.lineWidth = field.c * 0.14
+    g.stroke()
+  }
+
+  function drawPads(now: Run): void {
+    const call = wantsHand(now) ? wayTo(now) : null
+    view.pads.forEach((r, i) => {
+      g.save()
+      g.translate(r.x + r.w / 2, r.y + r.h / 2)
+      const beat = call === i && !calm() ? 1 + Math.max(0, Math.sin(time * 7)) * 0.07 : 1
+      g.scale(beat, beat)
+      drawPad(g, r.w, i, pressed[i] as number, call === i ? 1 : 0)
+      g.restore()
+    })
+  }
+  /** Who is at the rim, and the shape they wish for, filling in as it is drawn. */
+  function drawWish(now: Run): void {
+    const { x, y, w, h: hh } = view.wish
+    const knot = thanks ? thanks.knot : now.wish
+    if (knot === null) return
+    const pop = calm() ? 1 : Math.min(1, wishAge * 4) + Math.sin(Math.min(1, wishAge * 2) * Math.PI) * 0.14
+    g.save()
+    g.translate(x + w / 2, y + hh / 2)
+    g.scale(pop, pop)
+    g.beginPath()
+    g.roundRect(-w / 2 + 2, -hh / 2 + 2, w - 4, hh - 4, 16)
+    g.fillStyle = thanks ? "#ffe9a8" : "#fff6e2"
+    g.fill()
+    g.strokeStyle = INK
+    g.lineWidth = 3
+    g.stroke()
+    const tall = hh > w * 0.8
+    const r = tall ? Math.min(w * 0.24, hh * 0.21) : Math.min(hh * 0.36, w * 0.17)
+    g.save()
+    g.translate(tall ? 0 : -w / 2 + r * 1.35, tall ? -hh / 2 + r * 1.35 : 0)
+    drawGuest(g, knot, r, calm() ? 0 : time, thanks ? "glad" : "wait")
+    g.restore()
+    const [kw, kh] = tall ? [w - 24, hh - r * 2.7 - 14] : [w - r * 2.8 - 12, hh - 16]
+    g.translate(tall ? -kw / 2 : -w / 2 + r * 2.8, tall ? hh / 2 - kh - 10 : -kh / 2)
+    drawKnot(g, knot, kw, kh, thanks ? 99 : drawnOf(knot, now.moves))
+    g.restore()
+  }
+
+  // ─── The first lesson ─────────────────────────────────────────────────────
+
+  const wantsHand = (now: Run) => now === run && !seam.seen(SEEN.steer) && now.eaten > 0 && !now.over && !pilot && turnNeeded(now)
+  const lost = (now: Run) => now === run && quiet >= LOST_STEPS && !now.over
+  const turnNeeded = (now: Run) => wayTo(now) !== now.heading
+  /** The way to press for the nearest dumpling: for the first lesson only. */
+  function wayTo(now: Run): Dir {
+    const b = nearest(now)
+    if (!b) return now.heading
+    const h0 = now.heading
+    const ways = [h0, ((h0 + 1) % 4) as Dir, ((h0 + 3) % 4) as Dir]
+    const far = (d: Dir) => {
+      const to = now.lands(now.head, d)
+      return to === null || now.isStone(to) || now.body.includes(to) ? 99 : now.far(to, b.cell)
+    }
+    return ways.reduce((a, d) => (far(d) < far(a) ? d : a))
+  }
+  function drawTeacher(now: Run): void {
+    const r = view.pads[wayTo(now)]
+    if (!r) return
+    const dip = calm() ? 0 : Math.max(0, Math.sin(time * 7)) * 8
+    g.save()
+    g.translate(r.x + r.w * 0.58, r.y + r.h * 0.6 + 8 - dip)
+    drawHand(g, Math.max(40, r.w * 0.8))
+    g.restore()
+  }
+
+  // ─── Turning ──────────────────────────────────────────────────────────────
+
+  function steer(d: Dir): void {
+    if (!run || run.over || shell.name !== "play" || shell.sheetOpen || arcade.over) return
+    pressed[d] = 1
+    const said = run.turn(d)
+    if (said === "kept") {
+      // The eyes, the head and a note answer now; the body follows at the next cell.
+      squash.hit(0.24)
+      sound.turn(d)
+      ready = 0
+      quiet = 0
+      turned += 1
+      if (turned >= 3 && !seam.seen(SEEN.steer)) seam.see(SEEN.steer)
+    } else if (said === "same") {
+      ready = 0
+      squash.hit(-0.1)
+    } else {
+      squash.hit(0.1)
+      sound.no()
+    }
+  }
+  /** A tap in the soup: to the side of the wyrm it is on. */
+  function tapped(x: number, y: number): void {
+    if (!run) return
+    const c = field.c
+    if (x < field.x || y < field.y || x > field.x + SIZE * c || y > field.y + SIZE * c) return
+    const head = centre(run.head)
+    const [dx, dy] = [(x - field.x) / c - head.x, (y - field.y) / c - head.y]
+    const first: Dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 3) : dy > 0 ? 2 : 0
+    const other: Dir = Math.abs(dx) > Math.abs(dy) ? (dy > 0 ? 2 : 0) : dx > 0 ? 1 : 3
+    steer(first === opposite(run.heading) ? other : first)
+  }
+  const steering = new Steering(() => view.pads, steer, tapped)
+
+  // ─── A step ───────────────────────────────────────────────────────────────
+
+  function stepOf(now: Run): Happening[] {
+    const { head } = now
+    const [n, tail] = [now.length, now.body.at(-1)]
+    const bites = [...now.bites]
+    span = now.stepSeconds
+    const events = now.step()
+    moved = now.head !== head
+    grew = moved && (now.length > n || now.body.at(-1) === tail)
+    for (const e of events) if (e.kind === "eat") {
+      const bite = bites.find((b) => b.cell === e.cell)
+      if (bite) eating = { bite, what: e.what }
+    }
+    return events
+  }
+  /** The dumpling goes in as the mouth reaches it. */
+  function swallow(now: Run): void {
+    if (!eating) return
+    const { what, bite } = eating
+    eating = null
+    bulges.push(0)
+    if (now !== run) return
+    squash.hit(-0.32)
+    sound.slurp(now.length, what !== "plain")
+    const p = centre(bite.cell)
+    const at = px(p.x, p.y)
+    for (let k = bits.many(8, 2); k > 0; k--) bits.add("drop", at.x, at.y, (Math.random() - 0.5) * field.c * 7, -Math.random() * field.c * 6, 0.45, field.c * 0.08)
+    refreshHud()
+  }
+  function happen(now: Run, events: readonly Happening[]): void {
+    for (const e of events) {
+      const cell = "cell" in e ? centre(e.cell) : centre(now.head)
+      const at = px(cell.x, cell.y)
+      if (e.kind === "bump") {
+        sound.bump()
+        shake.add(0.6)
+        squash.hit(0.42)
+        for (const lost of e.lost) {
+          const p = centre(lost)
+          const q = px(p.x, p.y)
+          for (let k = bits.many(2, 1); k > 0; k--) bits.add("bit", q.x, q.y, (Math.random() - 0.5) * 150, -90 - Math.random() * 130, 0.8, field.c * 0.18)
+        }
+        refreshHud()
+      } else if (e.kind === "whirl") {
+        sound.whirl()
+        for (let k = bits.many(6, 0); k > 0; k--) bits.add("drop", at.x, at.y, (Math.random() - 0.5) * 120, -Math.random() * 120, 0.5, field.c * 0.09)
+      } else if (e.kind === "lantern") {
+        if (e.n < LANTERNS) sound.lantern(e.n)
+        seam.bank(now)
+      } else if (e.kind === "wish") {
+        thanks = { knot: e.knot, t: 2.2 }
+        wishAge = 0
+        sound.wish()
+        seam.bank(now)
+        const k = KNOTS[e.knot]
+        pops.add(`${k?.name}!`, field.x + (SIZE / 2) * field.c, field.y + field.c * 1.4, Math.min(34, W * 0.075), NOTE, { big: true })
+        for (const c of now.body.slice(0, (k?.draw.length ?? 0) + 2)) {
+          const p = px(centre(c).x, centre(c).y)
+          for (let i = bits.many(2, 1); i > 0; i--) bits.add("leaf", p.x, p.y, (Math.random() - 0.5) * 160, -Math.random() * 170, 1.1, field.c * 0.13)
+        }
+      }
+    }
+    if (now.over) finish()
+  }
+
+  // ─── Size, quality, the loop ──────────────────────────────────────────────
+
+  const resize = () => {
+    const { w, h: hh, inset } = shell.size(governor.scale(window.devicePixelRatio))
+    ;[W, H] = [w, hh]
+    view = playView(w, hh, inset)
+    if (shell.name === "home") {
+      const rooms = titleRooms(w, hh, inset)
+      field = titleField(rooms.area)
+      shell.place(rooms)
+      fitWordmark(shell.el)
+    } else {
+      field = view.field
+      shell.place(view)
+    }
+    draw()
+  }
+  const governor = new Governor({ first: "effects", least: { pixels: 0.5, effects: 0.25 }, pixelsReturn: true, onPixels: resize, onEffects: (share) => {
+    bits.budget = share
+  } })
+  /** The game playing itself, for the checks (kit README, `settings.pilot`). */
+  const pilot = arcade.settings.pilot ? new Child(CHILDREN.middling, 5) : null
+
+  function advance(now: Run, dt: number): void {
+    if (now.over) return
+    // A turn that waits brings the next cell sooner: the wyrm is never late for a child.
+    phase += (dt / span) * (now.queue.length > 0 ? 1.9 : 1)
+    if (eating && phase > 0.55) swallow(now)
+    if (phase < 1) return
+    if (eating) swallow(now)
+    phase = Math.min(0.5, phase - 1)
+    const by = now === run ? pilot : demoChild
+    const d = by?.press(now) ?? null
+    if (d !== null) {
+      if (now === run) steer(d)
+      else now.turn(d)
+    }
+    const from = now.wish
+    const events = stepOf(now)
+    if (now === run) {
+      if (now.wish !== null && now.wish !== from) wishAge = 0
+      quiet += 1
+      sound.feel(now.length, now.tide)
+      happen(now, events)
+    }
+  }
+  runLoop(arcade, {
+    waits,
+    governor,
+    held: () => shell.sheetOpen && shell.name === "play",
+    covered: () => shell.covered,
+    update: (dt) => {
+      time += dt
+      wishAge += dt
+      if (shell.name === "home") {
+        advance(demo, dt)
+        if (demo.over) {
+          clearMotion()
+          demo = newDemo()
+          demoChild = new Child(CHILDREN.careful, demo.spec.seed)
+        }
+      } else if (shell.name === "play" && run) {
+        if (ready > 0) ready -= dt
+        else advance(run, dt)
+        if (run.over === "tide") wave = Math.min(1, wave + dt / 0.9)
+        if (thanks) {
+          thanks.t -= dt
+          if (thanks.t <= 0) {
+            thanks = null
+            wishAge = 0
+          }
+        }
+      }
+      bulges = bulges.map((b) => b + dt * PER * 9).filter((b) => b < shown().length * PER)
+      for (let i = 0; i < 4; i++) pressed[i] = Math.max(0, (pressed[i] as number) - dt * 6)
+      squash.update(dt, calm())
+      shake.update(dt, calm())
+      pops.calm = bits.calm = calm()
+      pops.update(dt)
+      bits.update(dt)
+      // A little steam, always.
+      if (!calm() && Math.random() < dt * 1.6) bits.add("steam", field.x + Math.random() * SIZE * field.c, field.y + Math.random() * SIZE * field.c, 0, -14, 2.2, field.c * 0.3)
+    },
+    draw,
+  })
+  function clearMotion(): void {
+    phase = 1
+    moved = grew = false
+    eating = null
+    bulges = []
+    thanks = null
+    wave = 0
+    wishAge = 0
+    quiet = turned = 0
+    pops.clear()
+    bits.clear()
+  }
+
+  // ─── Screens ──────────────────────────────────────────────────────────────
+
+  function showHome(): void {
+    waits.cancel()
+    run = null
+    clearMotion()
+    sound.to("title")
+    const s = seam.save
+    shell.show(
+      "home",
+      wordmark("Noodlewyrm"),
+      homeFoot(playButton(shell, { art: mark("play", 28, "#fff6e2"), text: "Play", sub: (GARDENS[nextGarden(s)] as Garden).name, on: playNext }), [
+        tile(shell, { id: "gardens", art: mark("gardens", 36), name: "Gardens", on: () => seam.whenLoaded(showGardens) }),
+        tile(shell, { id: "looks", art: mark("looks", 36), name: "Looks", on: () => seam.whenLoaded(() => showLooks()) }),
+        tile(shell, { id: "guests", art: mark("guests", 36), name: "Guests", on: () => seam.whenLoaded(showGuests) }),
+      ]),
+    )
+    resize()
+    if (pilot) waits.after(1.5, playNext, "pilot")
+  }
+
+  const count = h("strong", { class: "long-now" })
+  const place = h("div", { class: "hud-left" })
+  /** From the title, before the save has come: the garden is chosen once it has. */
+  const playNext = () => seam.whenLoaded(() => start(nextGarden(seam.save)))
+  const start = (garden: number) => seam.startRound(() => {
+    waits.cancel()
+    seam.dropOffer()
+    clearMotion()
+    const first = seam.save.plays[garden] === 0
+    run = new Run(seam.specFor(garden, Math.floor(Math.random() * 2 ** 31)))
+    seam.begin()
+    seam.markBest(run)
+    span = run.stepSeconds
+    // What is new in a garden is shown before the wyrm sets off.
+    ready = first && garden > 0 ? 1.5 : 0.35
+    sound.to(run.garden.dark ? "moon" : "play")
+    shell.hud.replaceChildren(h("div", { class: "bar" }, shell.button("round-btn menu-btn", { label: "Menu", on: openMenu }, mark("menu", 24)), h("div", { class: "hud-mid" }, h("div", { class: "hud-title" }, mark("long", 26, "#fff6e2"), count, run.hot ? mark("pepper", 24) : null), place)))
+    shell.play("play")
+    resize()
+    refreshHud()
+    pops.add(run.garden.name, field.x + (SIZE / 2) * field.c, field.y + field.c * 3, Math.min(30, W * 0.066), NOTE, { big: true })
+  })
+  function refreshHud(): void {
+    if (!run) return
+    count.textContent = String(run.length)
+    count.setAttribute("aria-label", `${run.length} long`)
+    // The host's bar shows the time; the lanterns are the run's own.
+    place.textContent = run.garden.name
+  }
+  /** Leaving a run: what it gathered stays. */
+  function leaveRun(): void {
+    if (!run || run.over) return
+    seam.bank(run)
+    seam.endRound(run.longest)
+  }
+  function openMenu(): void {
+    if (!run || run.over || arcade.over) return
+    seam.bank(run)
+    const again = GARDENS.indexOf(run.garden)
+    const leave = (to: () => void) => () => {
+      leaveRun()
+      to()
+    }
+    shell.openSheet(
+      menuSheet(
+        run.garden.name,
+        shell.button("primary", { on: () => shell.closeSheet() }, h("span", { text: "Keep going" })),
+        shell.button("secondary", { on: leave(() => start(again)) }, h("span", { text: "Start again" })),
+        shell.button("secondary", { on: leave(showHome) }, h("span", { text: "Home" })),
+      ),
+    )
+  }
+
+  let last: { done: Done; title: string; news: readonly string[] } | null = null
+  /** The run is over and the soup says so: it is kept now, and the card comes when the wave has been seen. */
+  function finish(): void {
+    const of = run
+    if (!of || arcade.over) return
+    seam.win(
+      () => seam.finish(of),
+      (done) => {
+        sound.over(done.by)
+        waits.after(calm() ? 0.5 : 1.05, () => {
+          last = { done, title: titleOf(done, fresh), news: seam.takeNews(3) }
+          showCard(false)
+          if (pilot) waits.after(3, playNext, "pilot")
+        }, "finish")
+      },
+    )
+  }
+  const lookOf = (key: string) => {
+    const [shelf, id] = key.split(":") as [Shelf, string]
+    return WARDROBE.find(shelf, id)
+  }
+  function artOf(key: string, size: number): HTMLCanvasElement {
+    const [kind, id = ""] = key.split(":")
+    return icon(size, (c, s) => {
+      if (kind === "garden") paintGarden(c, GARDENS.find((x) => x.id === id) as Garden, s)
+      else if (kind === "guest") {
+        c.translate(s / 2, s / 2)
+        drawGuest(c, KNOTS.findIndex((k) => k.id === id), s * 0.42, 0, "glad")
+      } else if (kind === "way") drawMark(c, "pepper", s, INK)
+      else paintLook(c, kind as Shelf, id, s)
+    }, "icon news-art")
+  }
+  /** The wyrm as long as it grew, coiled: a longer run is a bigger coil. */
+  function paintCoil(c: CanvasRenderingContext2D, s: number, long: number): void {
+    const cells = Math.min(90, long)
+    const w = Math.min(s * 0.15, s * 0.92 / (2 * Math.sqrt(cells / 2.6) + 1.4))
+    const pts = Array.from({ length: cells * 2 + 1 }, (_, i) => {
+      const at = cells * 2 - i
+      const a = Math.sqrt(at * 1.9) * 1.55
+      const r = w * 0.19 * a
+      return { x: s / 2 + Math.cos(a) * r, y: s * 0.54 + Math.sin(a) * r * 0.86 }
+    })
+    drawBody(c, seam.rack.wearing("noodle"), pts, 2, w * 0.82, { t: 0, calm: true })
+    c.translate((pts[0] as { x: number }).x, (pts[0] as { y: number }).y)
+    drawHead(c, seam.rack.wearing("noodle"), seam.rack.wearing("hat"), Math.max(w * 0.72, s * 0.075), 0, { lookX: 0, lookY: 0.3, mouth: 0.5, mood: "glad", t: 0 })
+  }
+  function showCard(still: boolean): void {
+    if (!last) return
+    const { done, title, news } = last
+    const next = nextGarden(seam.save)
+    sound.to("shelf")
+    shell.show(
+      "result",
+      resultCard(
+        "round-card",
+        [
+          cardTitle(title),
+          icon(132, (c, s) => paintCoil(c, s, done.long), "icon coil"),
+          h("div", { class: "big-number", label: `${done.long} long`, attrs: { role: "img" } }, mark("long", 30), h("strong", { text: format(done.long) })),
+          h("div", { class: "card-counts" }, tally("bite", done.eaten, "Dumplings"), done.met.length > 0 ? tally("wish", done.met.length, "Wishes") : null),
+        ],
+        [
+          news.length > 0 ? h("div", { class: "news" }, ...news.map((key) => h("div", { class: "news-one" }, artOf(key, 52), h("span", { text: nameOf(key, (k) => lookOf(k)?.name ?? null) })))) : null,
+          cardActions(
+            shell.button("secondary round", { label: "Home", on: showHome }, mark("home", 24)),
+            next !== done.garden ? shell.button("secondary round", { label: `Again: ${(GARDENS[done.garden] as Garden).name}`, on: () => start(done.garden) }, mark("again", 24)) : null,
+            shell.button("primary", { label: `Play: ${(GARDENS[next] as Garden).name}`, on: () => start(nextGarden(seam.save)) }, mark("play", 24, "#fff6e2"), icon(36, (c, s) => paintGarden(c, GARDENS[next] as Garden, s))),
+          ),
+        ],
+        still,
+      ),
+    )
+    refreshOffer()
+  }
+  const tally = (art: Mark, n: number, label: string) => h("div", { class: "badge", label: `${label}: ${n}`, attrs: { role: "img" } }, mark(art, 26, INK), h("span", { text: format(n) }))
+  const refreshOffer = () => syncOffer(shell.el.querySelector(".round-card .card-side"), seam.onOffer, () => shell.button("offer", { on: () => void openPot() }, mark("pot", 28, INK), h("span", { text: "Lift the lid" })))
+
+  const openPot = () => {
+    sound.to("problem")
+    return take(seam, () => seam.openPot(), { back: () => {
+      sound.to("shelf")
+      refreshOffer()
+    }, meant: showMoment })
+  }
+  function showMoment({ outcome, given: gift, secondsAdded }: PotAnswer): void {
+    const good = outcome === "correct"
+    sound.to("shelf")
+    if (good) sound.gift()
+    else sound.no()
+    const art = gift ? icon(130, (c, s) => paintLook(c, gift.shelf as Shelf, gift.id, s)) : mark(good ? "looks" : "pot", 110)
+    shell.moment("moment", (skip) => momentCard({ good, word: gift ? `${gift.name}!` : good ? "Lovely soup!" : "The lid stays on", art, secondsAdded, clock: () => mark("clock", 18), skip }), 1.6, () => showCard(true))
+  }
+
+  // ─── Pages ────────────────────────────────────────────────────────────────
+
+  function paintGarden(c: CanvasRenderingContext2D, of: Garden, s: number): void {
+    const soup = SOUPS[of.id] as Soup
+    const cell = s / (SIZE + 1)
+    c.save()
+    c.translate(cell * 0.5, cell * 0.5)
+    drawBowl(c, "clay", SIZE * cell, cell * 0.5)
+    c.fillStyle = soup.broth
+    c.fillRect(0, 0, SIZE * cell, SIZE * cell)
+    for (const x of of.stones) drawStone(c, centre(x).x * cell, centre(x).y * cell, cell * 0.8, soup)
+    for (const x of of.whirls ?? []) drawWhirl(c, centre(x).x * cell, centre(x).y * cell, cell * 1.3, 0)
+    const put = (x: number, y: number, r: number, paint: () => void) => {
+      c.save()
+      c.translate(x * cell, y * cell)
+      c.scale(r, r)
+      paint()
+      c.restore()
+    }
+    // The one thing it has, large.
+    if (of.hops) put(of.wraps ? 5.5 : 7.8, of.wraps ? 4.6 : 3.4, 1, () => drawBite(c, "hop", cell * (of.wraps ? 3 : 2), 0))
+    else if (of.friend) put(5.5, 5.5, 1, () => drawHead(c, "soba", "flower", cell * 2.4, 0, { lookX: 0, lookY: 0, mouth: 0, mood: "glad", t: 0 }))
+    else if (of.dark) put(5.5, 5.5, 1, () => {
+      c.beginPath()
+      c.arc(0, 0, cell * 3, 0.9, 5.4)
+      c.quadraticCurveTo(cell * 0.2, 0, Math.cos(0.9) * cell * 3, Math.sin(0.9) * cell * 3)
+      c.fillStyle = "#ffe9a0"
+      c.fill()
+    })
+    else if (of.drifts) for (const y of [2.4, 5.5, 8.6]) {
+      c.beginPath()
+      c.moveTo(cell * 2, y * cell)
+      c.bezierCurveTo(cell * 4, (y - 1.4) * cell, cell * 6.5, (y + 1.4) * cell, cell * 9, y * cell)
+      c.strokeStyle = "#ffffff"
+      c.lineWidth = cell * 0.8
+      c.lineCap = "round"
+      c.stroke()
+    }
+    if (!of.wraps) {
+      c.strokeStyle = INK
+      c.lineWidth = cell * 0.9
+      c.strokeRect(0, 0, SIZE * cell, SIZE * cell)
+    }
+    if (of.id === "broth" || of.id === "wall") put(of.wraps ? 1.2 : 0.6, of.wraps ? 1 : 3.4, 1, () => drawWyrm(c, "udon", "none", cell * (of.wraps ? 9 : 6.4)))
+    c.restore()
+  }
+  function showGardens(): void {
+    const s = seam.save
+    const hot = isHot(s)
+    const cells = GARDENS.map((of, i) => {
+      const open = gardenOpen(s, i)
+      const best = (hot ? s.hotBest : s.best)[i] ?? 0
+      return level(
+        shell,
+        { cls: "garden", open, chosen: open && i === nextGarden(s), label: open ? `${of.name}${best > 0 ? `, longest ${best}` : ""}` : `${of.name}, opens after ${of.opens - s.runs} more runs`, on: () => start(i) },
+        icon(92, (c, size) => paintGarden(c, of, size), "icon garden-art"),
+        h("span", { class: "garden-name", text: of.name }),
+        open ? (best > 0 ? h("span", { class: "garden-best" }, mark("long", 18), h("span", { text: format(best) })) : null) : h("span", { class: "garden-best" }, mark("lock", 16), mark("runs", 18), h("span", { text: `${s.runs}/${of.opens}` })),
+      )
+    })
+    const peppers = pepperOpen(s)
+      ? h("div", { class: "row" }, shell.button(`secondary heat${hot ? " on" : ""}`, { label: hot ? "Peppers in: one bump ends the run" : "No peppers: a bump costs a bit of tail", attrs: { "aria-pressed": String(hot) }, on: () => {
+        s.heat = hot ? "mild" : "hot"
+        void seam.store()
+        if (hot) sound.no()
+        else sound.gift()
+        shell.again(showGardens, ".heat")
+      } }, mark("pepper", 26), h("span", { text: hot ? "One bump, and out" : "Add peppers" }), hot ? mark("check", 18) : null))
+      : null
+    sound.to("shelf")
+    shell.show("gardens", topbar("Gardens", close()), peppers, fill("", h("div", { class: "levels" }, ...cells)))
+  }
+
+  function paintLook(c: CanvasRenderingContext2D, shelf: Shelf, id: string, s: number): void {
+    if (shelf === "noodle") drawWyrm(c, id, "none", s)
+    else if (shelf === "hat") {
+      c.translate(s / 2, s * 0.64)
+      drawHead(c, seam.rack.wearing("noodle"), id, s * 0.27, 0, { lookX: 0, lookY: 0, mouth: 0, mood: "glad", t: 0 })
+    } else {
+      const w = s * 0.56
+      c.translate((s - w) / 2, (s - w) / 2)
+      drawBowl(c, id, w, s * 0.15)
+      c.fillStyle = "#f2bd57"
+      c.fillRect(0, 0, w, w)
+      c.translate(w / 2, w / 2)
+      drawBite(c, "plain", w * 0.28, 0)
+    }
+  }
+  const GOALS: Readonly<Record<string, readonly [Mark, string]>> = { eaten: ["bite", "dumplings"], runs: ["runs", "runs"], wishes: ["wish", "wishes"], guests: ["guests", "guests"] }
+  let shelf: Shelf = "noodle"
+  function showLooks(): void {
+    const on = seam.rack.wearing(shelf)
+    const cells = seam.rack.shop(shelf).map((e) => {
+      const { item } = e
+      const [have, need] = item.earn ? WARDROBE.progress(seam.save, item.earn) : [0, 0]
+      const [art, what] = GOALS[item.earn ? (Object.keys(item.earn)[0] as string) : "runs"] as readonly [Mark, string]
+      return lookCard(shell, { name: item.name, art: icon(104, (c, s) => paintLook(c, item.shelf, item.id, s), "swatch-art"), on: item.id === on, have: e.have, check: () => mark("check", 18), goal: item.earn && !e.have ? { art: mark(art, 18), have, need, what } : null, price: e.price, action: e.action, format, words: { on: "on now", wear: "put on" }, take: () => void takeLook(item.id, e.action) })
+    })
+    const purse = points(arcade.wallet.balance, format)
+    const list = (["noodle", "hat", "bowl"] as const).map((id) => ({ id, label: { noodle: "Noodles", hat: "Toppings", bowl: "Bowls" }[id], content: [icon(34, (c, s) => paintLook(c, id, seam.rack.wearing(id) === "none" ? "leaf" : seam.rack.wearing(id), s))] }))
+    sound.to("shelf")
+    shell.show("looks", topbar(tabs(shell, "shelves", list, shelf, (id) => {
+      shelf = id
+      showLooks()
+    }), close()), purse ? h("div", { class: "wallet" }, purse) : null, fill("", h("div", { class: "look-grid" }, ...cells)))
+  }
+  async function takeLook(id: string, action: "wear" | "buy" | null): Promise<void> {
+    const on = shelf
+    const got = action === "wear" ? seam.rack.wear(on, id) : action === "buy" && (await seam.rack.buy(on, id)) === "bought"
+    if (arcade.over || shell.name !== "looks") return
+    // Declined, nothing happened: nothing to celebrate.
+    if (got) sound.gift()
+    shell.again(showLooks, ".look.chosen")
+  }
+
+  /** The guests who have come, each with the shape it wishes for: a picture to draw from. */
+  function showGuests(): void {
+    const s = seam.save
+    const cells = KNOTS.map((k, i) => {
+      const n = s.knots[i] ?? 0
+      const come = n > 0 || s.runs >= k.comes
+      return h(
+        "div",
+        { class: `guest${n > 0 ? "" : " new"}`, label: come ? `${k.guest}: ${k.name}, ${n} drawn` : "A guest still to come", attrs: { role: "img" } },
+        come ? icon(48, (c, size) => {
+          c.translate(size / 2, size / 2)
+          drawGuest(c, i, size * 0.42, 0, n > 0 ? "glad" : "wait")
+        }, "icon guest-art") : mark("guests", 1),
+        come ? icon(48, (c, size) => drawKnot(c, i, size, size), "icon guest-art") : h("i", { class: "guest-blank" }),
+        h("span", { class: "guest-name", text: come ? k.guest : "" }),
+        h("span", { class: "guest-count", text: n > 0 ? `×${format(n)}` : "" }),
+      )
+    })
+    sound.to("shelf")
+    shell.show("guests", topbar(`Guests ${guestsMet(s)}/${KNOTS.length}`, close()), fill("", h("div", { class: "guest-grid" }, ...cells)))
+  }
+
+  function showEnd(): void {
+    const { visit } = seam
+    const rows = endRows([{ art: mark("long", 26), text: "Longest", n: visit.long }, { art: mark("bite", 26), text: "Dumplings", n: visit.eaten }, { art: mark("wish", 26), text: "Wishes", n: visit.wishes }], format)
+    shell.show("end", resultCard("end-card", [cardTitle("The soup is put away"), icon(110, (c, s) => paintCoil(c, s, Math.max(LEAST, visit.long)), "icon coil"), ...rows], []))
+  }
+
+  // ─── Hands ────────────────────────────────────────────────────────────────
+
+  listen(arcade, shell.canvas, (act) => {
+    if (shell.name === "play") steering.hand(act)
+    else if (shell.name === "home" && act.kind === "press") playNext()
+  }, { capture: false })
+  shell.keys({
+    playing: () => shell.name === "play",
+    play: (event) => {
+      const d = WAYS[meaning(event.key) ?? ""]
+      if (d === undefined) return false
+      // One press, one turn, however long it is held.
+      if (!event.repeat) steer(d)
+      return true
+    },
+    back: () => {
+      if (shell.name === "play") openMenu()
+      else if (shell.covered) showHome()
+    },
+  })
+
+  // ─── The host ─────────────────────────────────────────────────────────────
+
+  const redraw = () => {
+    if (shell.name === "home") showHome()
+    else if (shell.name === "gardens") showGardens()
+    else if (shell.name === "looks") showLooks()
+    else if (shell.name === "guests") showGuests()
+    else if (shell.name === "result") showCard(true)
+  }
+  let scheme = arcade.settings.scheme
+  arcade.on("pause", () => {
+    if (run && !run.over) seam.bank(run)
+  })
+  wireHost(arcade, seam, {
+    settings: () => {
+      if (scheme !== arcade.settings.scheme) redraw()
+      scheme = arcade.settings.scheme
+      resize()
+    },
+    wallet: () => {
+      if (shell.name === "looks") showLooks()
+    },
+    problems: refreshOffer,
+    timeUp: () => {
+      waits.cancel()
+      // A run cut short counts, and all it gathered is kept.
+      if (run && !run.over && shell.name === "play") seam.cut(run)
+      showEnd()
+      draw()
+    },
+  })
+
+  /** For tools/layout.ts and the tests: what is drawn to be touched, and ways to far places. */
+  const test = {
+    relayout: resize,
+    touch: (): readonly Touchable[] | null => (shell.name === "play" ? view.pads.map((r, i) => ({ name: `pad ${i}`, ...r })) : null),
+    run: () => run,
+    view: () => view,
+    start,
+    /** The run's own end, at once. */
+    win: () => {
+      const of = run
+      if (!of) return
+      let events: Happening[] = []
+      const child = new Child(CHILDREN.careful, 3)
+      while (!of.over) {
+        const d = child.press(of)
+        if (d !== null) of.turn(d)
+        events = of.step()
+      }
+      happen(of, events.filter((e) => e.kind === "over"))
+    },
+  }
+  Object.assign(globalThis, { arcadeTest: test })
+
+  showHome()
+  shell.onSize(resize)
+  void seam.load().then(
+    (changed) => {
+      if (changed && shell.name === "home") showHome()
+    },
+    (error: unknown) => console.error("[noodlewyrm] could not load the save", error),
+  )
+}
