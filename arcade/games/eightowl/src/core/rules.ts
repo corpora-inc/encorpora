@@ -10,10 +10,10 @@
 
 import { stream } from "../../../../parts/rng/index.ts"
 import type { Side, TurnRules } from "../../../../parts/turns/index.ts"
-import { type Card, deal, defineDeck, draw } from "../deck/index.ts"
+import { type Card, deal, defineDeck, draw } from "../../../../parts/deck/index.ts"
 
-export const DECK = defineDeck(4, 9)
 export const SUITS = ["moon", "acorn", "feather", "mushroom"] as const
+export const DECK = defineDeck({ suits: SUITS, ranks: ["1", "2", "3", "4", "5", "6", "7", "8", "9"] })
 export type SuitName = (typeof SUITS)[number]
 export const OWL = 8
 export const HAND = 5

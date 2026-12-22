@@ -2,7 +2,6 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { deal, defineDeck, draw } from "../deck/index.ts"
 import { advice, bestSuit, choose, type Habit, owlsAt, viewOf } from "./mind.ts"
 import { homeSitting, OWLS, PLACES, sittingAt, tableOf } from "./places.ts"
 import { CHILDREN, type Child, newRound, playOut, roundFrom, wonBy } from "./round.ts"
@@ -16,18 +15,9 @@ function given(hands: number[][], top: number, powers: Table["powers"] = [], mor
 }
 const all = (s: State) => [...s.hands.flat(), ...s.open, ...s.stock, ...s.pile].sort((a, b) => a - b)
 
-test("a deck: every card once, dealt round and round, and what was played is turned over when the stock runs out", () => {
-  const d = defineDeck(3, 5)
-  assert.equal(d.all.length, 15)
-  for (const x of d.all) assert.equal(d.card(d.suitOf(x), d.rankOf(x)), x)
-  const dealt = deal(d.all, 3, 4)
-  assert.deepEqual([...dealt.hands.flat(), ...dealt.stock].sort((a, b) => a - b), d.all)
-  const again = draw({ stock: [], pile: [1, 2, 3, 4] }, () => new Rng(1))
-  assert.equal(again.turned, true)
-  assert.deepEqual(again.pile, [4])
-  assert.equal(again.stock.length, 2)
-  assert.equal(draw({ stock: [], pile: [4] }, () => new Rng(1)).card, null)
-  assert.throws(() => deal(d.all, 4, 4))
+test("the numbers of the cards do not move: rounds put down are kept by them", () => {
+  assert.equal(DECK.all.length, 36)
+  assert.deepEqual([c(0, 1), c(1, 8), c(3, 9)], [0, 16, 35])
 })
 
 test("a card fits by its suit or by its number; an owl fits anything, and only its named suit fits an owl", () => {

@@ -2,7 +2,7 @@
 
 import type { Rng } from "../../../../parts/rng/index.ts"
 import { Match, type MatchData } from "../../../../parts/turns/index.ts"
-import { sorted } from "../deck/index.ts"
+import { sorted } from "../../../../parts/deck/index.ts"
 import { choose, type Mind, owlsAt, viewOf } from "./mind.ts"
 import { OWLS, type Sitting, tableOf } from "./places.ts"
 import { isOwl, lay, type Move, moves, playable, rulesFor, type State, winner } from "./rules.ts"

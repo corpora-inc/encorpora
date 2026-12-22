@@ -6,7 +6,7 @@
 
 import type { Rng } from "../../../../parts/rng/index.ts"
 import type { Opponent } from "../../../../parts/turns/index.ts"
-import { type Card, sorted } from "../deck/index.ts"
+import { type Card, sorted } from "../../../../parts/deck/index.ts"
 import { DECK, HAND_MOST, isOwl, lay, layable, matesOf, type Move, nextSeat, powerOf, type State, SUITS, type Table, topOf } from "./rules.ts"
 
 export type View = {
