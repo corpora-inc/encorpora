@@ -68,9 +68,22 @@ counted.
 ### The first port
 
 `games/peekaburrow`, moved onto the parts with nothing changed that a child
-sees or hears:
+sees or hears (a fix came after, on its own):
 
-(measured once its acceptance run is in.)
+| | Before | After |
+|---|---|---|
+| Lines (code, styles, tests, tools) | 13,648 | 11,545 |
+| `app.ts` | 1,932 | 1,650 |
+| `style.css` | 2,240 | 1,441 |
+| `seam.ts` | 451 | 240 |
+| `save.ts` | 295 | 182 |
+| `sound.ts` | 249 | 187 |
+| `tools/layout.ts` and `tools/play.ts` | 607 | 272 |
+| First load, compressed | 86.7 kB | 91.8 kB |
+
+Checked by running both builds on one clock with chance fixed: 37 screens at
+seven sizes, every element's place, text, computed style and painted pixels
+the same. Every sound the game makes schedules the same voices.
 
 ## The parts
 
