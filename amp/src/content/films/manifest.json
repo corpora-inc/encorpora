@@ -6610,6 +6610,27 @@
     ],
     "skill": "integer-division"
   },
+  "dm-degree-total": {
+    "id": "dm-degree-total--micro",
+    "version": "ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e",
+    "title": "Count the string ends",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-degree-total--micro/ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-degree-total--micro/ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e/audio.m4a",
+    "duration": 178.60997732426304,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-degree-total--micro/ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-degree-total--micro/ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e/audio.m4a",
+        "version": "ddc18bbc3becfd06c3bf95de26b8bc18c9dadc805542da7e2a2311973d19b38e",
+        "duration": 178.60997732426304
+      }
+    ]
+  },
   "dollar-rate-scale": {
     "id": "ratio-table-missing--sr",
     "version": "7669a9d1f8dba8d6d2dba7e2b6219b8af2de44dbb582ee35334a48ecbefa9ae2",
@@ -13896,6 +13917,27 @@
       }
     ]
   },
+  "matrix-transformation": {
+    "id": "matrix-transformation--micro",
+    "version": "122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91",
+    "title": "Read a matrix as a motion",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-transformation--micro/122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-transformation--micro/122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91/audio.m4a",
+    "duration": 177.51,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-transformation--micro/122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/matrix-transformation--micro/122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91/audio.m4a",
+        "version": "122c273cb25552523cfdfd16121cbdcf80ec5e106831c54d2f024b1bd085dd91",
+        "duration": 177.51
+      }
+    ]
+  },
   "mcas-circle-equation-select": {
     "id": "circle-equation--sc",
     "version": "6f2949d22d20dd27cffc4732805e908c3f38befb590710d8606b52b0c609e97c",
@@ -20330,6 +20372,27 @@
       }
     ],
     "skill": "rational-exponents"
+  },
+  "rational-expression-domain": {
+    "id": "rational-expression-domain--micro",
+    "version": "74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b",
+    "title": "Which values of x are excluded?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-domain--micro/74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-domain--micro/74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b/audio.m4a",
+    "duration": 182.19,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-domain--micro/74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/rational-expression-domain--micro/74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b/audio.m4a",
+        "version": "74480ef75e470336a2713adcafa4c10ffb7fb985200a3fbcdf721a82ac00c47b",
+        "duration": 182.19
+      }
+    ]
   },
   "rational-expression-operation": {
     "id": "rational-expression-operation--sr",

@@ -1,0 +1,1753 @@
+{
+  "id": "dm-degree-total--micro",
+  "title": "Count the string ends",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -7.5,
+          -4.5,
+          8.5,
+          4.5
+        ],
+        "points": {
+          "dP": {
+            "anchor": [
+              "g",
+              "by:P"
+            ]
+          },
+          "dQ": {
+            "anchor": [
+              "g",
+              "by:Q"
+            ]
+          },
+          "dR": {
+            "anchor": [
+              "g",
+              "by:R"
+            ]
+          },
+          "dS": {
+            "anchor": [
+              "g",
+              "by:S"
+            ]
+          },
+          "vS": [
+            4,
+            -0.55
+          ],
+          "eRS": [
+            1.5,
+            0.3
+          ]
+        },
+        "parts": [
+          {
+            "id": "g",
+            "network": {
+              "P": [
+                -5.5,
+                2.5
+              ],
+              "Q": [
+                -5.5,
+                -2.5
+              ],
+              "R": [
+                -1,
+                0
+              ],
+              "S": [
+                4,
+                0
+              ]
+            },
+            "links": [
+              [
+                "P",
+                "Q"
+              ],
+              [
+                "P",
+                "R"
+              ],
+              [
+                "Q",
+                "R"
+              ],
+              [
+                "R",
+                "S"
+              ]
+            ],
+            "start": true
+          },
+          {
+            "id": "vertexName",
+            "label": "\\text{vertex}",
+            "at": "vS",
+            "dir": "s",
+            "ink": "blue"
+          },
+          {
+            "id": "edgeName",
+            "label": "\\text{edge}",
+            "at": "eRS",
+            "dir": "n",
+            "ink": "blue"
+          },
+          {
+            "id": "degP",
+            "label": "2",
+            "at": "dP",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "degQ",
+            "label": "2",
+            "at": "dQ",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "degR",
+            "label": "3",
+            "at": "dR",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "degS",
+            "label": "1",
+            "at": "dS",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "An undirected graph has degrees two, two, three, two, three, two. How many edges does it have?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "An undirected graph has degrees 2, 2, 3, 2, 3, 2. How many edges does it have?"
+            },
+            {
+              "do": "highlight",
+              "target": "g.links",
+              "ink": "warm",
+              "at": "edges"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "First, the words, on a small example. A graph is a set of dots joined by links. Each dot is called a vertex, and each link is called an edge.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g.dots",
+              "at": "dots",
+              "until": "links"
+            },
+            {
+              "do": "highlight",
+              "target": "g.links",
+              "at": "links",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "g.S",
+              "at": "vertex",
+              "until": "link"
+            },
+            {
+              "do": "show",
+              "target": "vertexName",
+              "at": "vertex"
+            },
+            {
+              "do": "highlight",
+              "target": "g.RS",
+              "at": "edge"
+            },
+            {
+              "do": "show",
+              "target": "edgeName",
+              "at": "edge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Undirected means the edges have no arrows. Each one simply joins two vertices, both ways.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g.links",
+              "at": "Undirected",
+              "until": "Each"
+            },
+            {
+              "do": "highlight",
+              "target": "g.PQ",
+              "at": "joins"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "g.P",
+                "g.Q"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The degree of a vertex is how many edge ends touch it. This vertex has three, so its degree is three. The others have two, two and one.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "g.from.R",
+              "at": "This",
+              "until": "others"
+            },
+            {
+              "do": "show",
+              "target": "degR",
+              "at": "degree",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "degP",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "degQ",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "degS",
+              "at": "one"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -7.8,
+          -9.3,
+          7.8,
+          7.0
+        ],
+        "points": {
+          "pA": [
+            2,
+            3.464
+          ],
+          "pB": [
+            4,
+            0
+          ],
+          "pC": [
+            2,
+            -3.464
+          ],
+          "pD": [
+            -2,
+            -3.464
+          ],
+          "pE": [
+            -4,
+            0
+          ],
+          "pF": [
+            -2,
+            3.464
+          ],
+          "a1": [
+            3.576,
+            4.695
+          ],
+          "a2": [
+            2.278,
+            5.444
+          ],
+          "b1": [
+            5.854,
+            0.749
+          ],
+          "b2": [
+            5.854,
+            -0.749
+          ],
+          "c1": [
+            3.732,
+            -4.464
+          ],
+          "c2": [
+            3.0,
+            -5.196
+          ],
+          "c3": [
+            2.0,
+            -5.464
+          ],
+          "d1": [
+            -2.278,
+            -5.444
+          ],
+          "d2": [
+            -3.576,
+            -4.695
+          ],
+          "e1": [
+            -5.732,
+            1.0
+          ],
+          "e2": [
+            -6.0,
+            0
+          ],
+          "e3": [
+            -5.732,
+            -1.0
+          ],
+          "f1": [
+            -2.278,
+            5.444
+          ],
+          "f2": [
+            -3.576,
+            4.695
+          ],
+          "mAB": [
+            3,
+            1.732
+          ],
+          "mAF": [
+            0,
+            3.464
+          ],
+          "mBC": [
+            3,
+            -1.732
+          ],
+          "mCD": [
+            0,
+            -3.464
+          ],
+          "mCE": [
+            -1,
+            -1.732
+          ],
+          "mDE": [
+            -3,
+            -1.732
+          ],
+          "mEF": [
+            -3,
+            1.732
+          ],
+          "mAC": [
+            2,
+            0
+          ],
+          "mAE": [
+            -1,
+            1.732
+          ],
+          "mDF": [
+            -2,
+            0
+          ],
+          "mBF": [
+            1,
+            1.732
+          ],
+          "kA": [
+            3.5,
+            6.062
+          ],
+          "kB": [
+            7,
+            0
+          ],
+          "kC": [
+            3.5,
+            -6.062
+          ],
+          "kD": [
+            -3.5,
+            -6.062
+          ],
+          "kE": [
+            -7,
+            0
+          ],
+          "kF": [
+            -3.5,
+            6.062
+          ],
+          "cEnds": [
+            -3.4,
+            -8.4
+          ],
+          "cEdges": [
+            3.4,
+            -8.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "sa1",
+            "seg": [
+              "pA",
+              "a1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sa2",
+            "seg": [
+              "pA",
+              "a2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sb1",
+            "seg": [
+              "pB",
+              "b1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sb2",
+            "seg": [
+              "pB",
+              "b2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sc1",
+            "seg": [
+              "pC",
+              "c1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sc2",
+            "seg": [
+              "pC",
+              "c2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sc3",
+            "seg": [
+              "pC",
+              "c3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sd1",
+            "seg": [
+              "pD",
+              "d1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sd2",
+            "seg": [
+              "pD",
+              "d2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "se1",
+            "seg": [
+              "pE",
+              "e1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "se2",
+            "seg": [
+              "pE",
+              "e2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "se3",
+            "seg": [
+              "pE",
+              "e3"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sf1",
+            "seg": [
+              "pF",
+              "f1"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "sf2",
+            "seg": [
+              "pF",
+              "f2"
+            ],
+            "ink": "warm",
+            "w": 4,
+            "group": "strings"
+          },
+          {
+            "id": "na1",
+            "dot": "a1",
+            "ink": "warm"
+          },
+          {
+            "id": "na2",
+            "dot": "a2",
+            "ink": "warm"
+          },
+          {
+            "id": "nb1",
+            "dot": "b1",
+            "ink": "warm"
+          },
+          {
+            "id": "nb2",
+            "dot": "b2",
+            "ink": "warm"
+          },
+          {
+            "id": "nc1",
+            "dot": "c1",
+            "ink": "warm"
+          },
+          {
+            "id": "nc2",
+            "dot": "c2",
+            "ink": "warm"
+          },
+          {
+            "id": "nc3",
+            "dot": "c3",
+            "ink": "warm"
+          },
+          {
+            "id": "nd1",
+            "dot": "d1",
+            "ink": "warm"
+          },
+          {
+            "id": "nd2",
+            "dot": "d2",
+            "ink": "warm"
+          },
+          {
+            "id": "ne1",
+            "dot": "e1",
+            "ink": "warm"
+          },
+          {
+            "id": "ne2",
+            "dot": "e2",
+            "ink": "warm"
+          },
+          {
+            "id": "ne3",
+            "dot": "e3",
+            "ink": "warm"
+          },
+          {
+            "id": "nf1",
+            "dot": "f1",
+            "ink": "warm"
+          },
+          {
+            "id": "nf2",
+            "dot": "f2",
+            "ink": "warm"
+          },
+          {
+            "id": "g",
+            "network": {
+              "A": [
+                2,
+                3.464
+              ],
+              "B": [
+                4,
+                0
+              ],
+              "C": [
+                2,
+                -3.464
+              ],
+              "D": [
+                -2,
+                -3.464
+              ],
+              "E": [
+                -4,
+                0
+              ],
+              "F": [
+                -2,
+                3.464
+              ]
+            }
+          },
+          {
+            "id": "kAl",
+            "label": "2",
+            "at": "kA",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kBl",
+            "label": "2",
+            "at": "kB",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kCl",
+            "label": "3",
+            "at": "kC",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kDl",
+            "label": "2",
+            "at": "kD",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kEl",
+            "label": "3",
+            "at": "kE",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "kFl",
+            "label": "2",
+            "at": "kF",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L14",
+            "label": "\\text{loose ends: }14",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L12",
+            "label": "\\text{loose ends: }12",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L10",
+            "label": "\\text{loose ends: }10",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L8",
+            "label": "\\text{loose ends: }8",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L6",
+            "label": "\\text{loose ends: }6",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L4",
+            "label": "\\text{loose ends: }4",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L2",
+            "label": "\\text{loose ends: }2",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "L0",
+            "label": "\\text{loose ends: }0",
+            "at": "cEnds",
+            "dir": "c",
+            "size": "l",
+            "ink": "warm"
+          },
+          {
+            "id": "E0",
+            "label": "\\text{edges: }0",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E1",
+            "label": "\\text{edges: }1",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E2",
+            "label": "\\text{edges: }2",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E3",
+            "label": "\\text{edges: }3",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E4",
+            "label": "\\text{edges: }4",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E5",
+            "label": "\\text{edges: }5",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E6",
+            "label": "\\text{edges: }6",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "E7",
+            "label": "\\text{edges: }7",
+            "at": "cEdges",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Our problem gives no picture of the graph. It gives only the degrees, so draw just those. Here are six vertices, *A* to *F*. Each gets a loose string for every edge end: two, two, three, two, three, two.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "kAl",
+                "kBl",
+                "kCl",
+                "kDl",
+                "kEl",
+                "kFl"
+              ],
+              "at": "degrees"
+            },
+            {
+              "do": "show",
+              "target": "g",
+              "at": "six"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sa1",
+                "sa2",
+                "na1",
+                "na2"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sb1",
+                "sb2",
+                "nb1",
+                "nb2"
+              ],
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sc1",
+                "sc2",
+                "sc3",
+                "nc1",
+                "nc2",
+                "nc3"
+              ],
+              "at": "three"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sd1",
+                "sd2",
+                "nd1",
+                "nd2"
+              ],
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "draw",
+              "target": [
+                "se1",
+                "se2",
+                "se3",
+                "ne1",
+                "ne2",
+                "ne3"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sf1",
+                "sf2",
+                "nf1",
+                "nf2"
+              ],
+              "at": "two",
+              "nth": 4
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Count the loose ends. Two plus two plus three plus two plus three plus two is fourteen.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "na1",
+                "na2",
+                "nb1",
+                "nb2",
+                "nc1",
+                "nc2",
+                "nc3",
+                "nd1",
+                "nd2",
+                "ne1",
+                "ne2",
+                "ne3",
+                "nf1",
+                "nf2"
+              ],
+              "at": "loose"
+            },
+            {
+              "do": "write",
+              "tex": "2+2+3+2+3+2=14",
+              "at": "Two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L14",
+                "E0"
+              ],
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Is that fourteen edges? Tie the strings and see. One end from *A* meets one end from *B*, and the knot makes one edge. Two loose ends are gone, and one edge is there.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sa1",
+                "sb1"
+              ],
+              "at": "One",
+              "until": "knot"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": "mAB",
+                "b1": "mAB"
+              },
+              "at": "meets"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "na1",
+                "nb1"
+              ],
+              "at": "makes"
+            },
+            {
+              "do": "hide",
+              "target": "L14",
+              "at": "gone"
+            },
+            {
+              "do": "show",
+              "target": "L12",
+              "at": "gone"
+            },
+            {
+              "do": "hide",
+              "target": "E0",
+              "at": "there"
+            },
+            {
+              "do": "show",
+              "target": "E1",
+              "at": "there"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep tying. Loose ends left: ten, eight, six, four, two, none. And the edges have climbed to seven.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "b2": "mBC",
+                "c1": "mBC"
+              },
+              "at": "ten"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "L12",
+                "E1"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L10",
+                "E2"
+              ],
+              "at": "ten"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c3": "mCD",
+                "d1": "mCD"
+              },
+              "at": "eight"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nb2",
+                "nc1",
+                "L10",
+                "E2"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L8",
+                "E3"
+              ],
+              "at": "eight"
+            },
+            {
+              "do": "move",
+              "points": {
+                "d2": "mDE",
+                "e3": "mDE"
+              },
+              "at": "six"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nc3",
+                "nd1",
+                "L8",
+                "E3"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L6",
+                "E4"
+              ],
+              "at": "six"
+            },
+            {
+              "do": "move",
+              "points": {
+                "e1": "mEF",
+                "f2": "mEF"
+              },
+              "at": "four"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nd2",
+                "ne3",
+                "L6",
+                "E4"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L4",
+                "E5"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a2": "mAF",
+                "f1": "mAF"
+              },
+              "at": "two"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "ne1",
+                "nf2",
+                "L4",
+                "E5"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L2",
+                "E6"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "move",
+              "points": {
+                "c2": "mCE",
+                "e2": "mCE"
+              },
+              "at": "none"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "na2",
+                "nf1",
+                "L2",
+                "E6"
+              ],
+              "at": "none"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L0",
+                "E7"
+              ],
+              "at": "none"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "nc2",
+                "ne2"
+              ],
+              "at": "edges"
+            },
+            {
+              "do": "highlight",
+              "target": "strings",
+              "ink": "accent",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every knot used up two loose ends. So fourteen ends made seven edges, not fourteen.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "strings",
+              "ink": "own",
+              "at": "knot",
+              "until": "So"
+            },
+            {
+              "do": "highlight",
+              "target": "strings",
+              "ink": "accent",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Was that luck? Untie everything, and tie the same strings another way.",
+          "do": [
+            {
+              "do": "move",
+              "points": {
+                "a1": [
+                  3.576,
+                  4.695
+                ],
+                "a2": [
+                  2.278,
+                  5.444
+                ],
+                "b1": [
+                  5.854,
+                  0.749
+                ],
+                "b2": [
+                  5.854,
+                  -0.749
+                ],
+                "c1": [
+                  3.732,
+                  -4.464
+                ],
+                "c2": [
+                  3.0,
+                  -5.196
+                ],
+                "c3": [
+                  2.0,
+                  -5.464
+                ],
+                "d1": [
+                  -2.278,
+                  -5.444
+                ],
+                "d2": [
+                  -3.576,
+                  -4.695
+                ],
+                "e1": [
+                  -5.732,
+                  1.0
+                ],
+                "e2": [
+                  -6.0,
+                  0
+                ],
+                "e3": [
+                  -5.732,
+                  -1.0
+                ],
+                "f1": [
+                  -2.278,
+                  5.444
+                ],
+                "f2": [
+                  -3.576,
+                  4.695
+                ]
+              },
+              "at": "Untie"
+            },
+            {
+              "do": "show",
+              "target": [
+                "na1",
+                "na2",
+                "nb1",
+                "nb2",
+                "nc1",
+                "nc2",
+                "nc3",
+                "nd1",
+                "nd2",
+                "ne1",
+                "ne2",
+                "ne3",
+                "nf1",
+                "nf2"
+              ],
+              "at": "Untie"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "L0",
+                "E7"
+              ],
+              "at": "Untie"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L14",
+                "E0"
+              ],
+              "at": "Untie"
+            },
+            {
+              "do": "move",
+              "points": {
+                "a1": "mAC",
+                "c2": "mAC",
+                "a2": "mAE",
+                "e1": "mAE",
+                "c3": "mCE",
+                "e2": "mCE",
+                "b2": "mBC",
+                "c1": "mBC",
+                "d2": "mDE",
+                "e3": "mDE",
+                "d1": "mDF",
+                "f2": "mDF",
+                "b1": "mBF",
+                "f1": "mBF"
+              },
+              "at": "another"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "na1",
+                "na2",
+                "nb1",
+                "nb2",
+                "nc1",
+                "nc2",
+                "nc3",
+                "nd1",
+                "nd2",
+                "ne1",
+                "ne2",
+                "ne3",
+                "nf1",
+                "nf2",
+                "L14",
+                "E0"
+              ],
+              "at": "way"
+            },
+            {
+              "do": "show",
+              "target": [
+                "L0",
+                "E7"
+              ],
+              "at": "way"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A different graph, with the same degrees. Count its edges: one, two, three, four, five, six, seven.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "kAl",
+                "kBl",
+                "kCl",
+                "kDl",
+                "kEl",
+                "kFl"
+              ],
+              "at": "same",
+              "until": "Count"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sa1",
+                "sc2"
+              ],
+              "ink": "accent",
+              "at": "one"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sa2",
+                "se1"
+              ],
+              "ink": "accent",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sc3",
+                "se2"
+              ],
+              "ink": "accent",
+              "at": "three"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb2",
+                "sc1"
+              ],
+              "ink": "accent",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sd2",
+                "se3"
+              ],
+              "ink": "accent",
+              "at": "five"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sd1",
+                "sf2"
+              ],
+              "ink": "accent",
+              "at": "six"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sb1",
+                "sf1"
+              ],
+              "ink": "accent",
+              "at": "seven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So we never needed the picture. Add the degrees to count the ends, then halve. Fourteen divided by two is seven. The graph has seven edges.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "kAl",
+                "kBl",
+                "kCl",
+                "kDl",
+                "kEl",
+                "kFl"
+              ],
+              "at": "Add",
+              "until": "halve"
+            },
+            {
+              "do": "highlight",
+              "target": "strings",
+              "ink": "own",
+              "at": "halve"
+            },
+            {
+              "do": "write",
+              "tex": "14 \\div 2 = 7",
+              "at": "Fourteen"
+            },
+            {
+              "do": "answer",
+              "tex": "7 \\text{ edges}",
+              "at": "graph"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "points": {
+          "O": [
+            0,
+            0
+          ]
+        },
+        "parts": [
+          {
+            "id": "m",
+            "tape": "O",
+            "w": 14,
+            "start": true,
+            "rows": [
+              {
+                "id": "all",
+                "name": "Edge ends",
+                "start": false,
+                "pieces": [
+                  {
+                    "id": "ends",
+                    "n": 14,
+                    "tex": "7 \\text{ edges}"
+                  }
+                ]
+              },
+              {
+                "id": "deg",
+                "name": "Degrees",
+                "start": false,
+                "pieces": [
+                  {
+                    "id": "a",
+                    "n": 2,
+                    "start": false
+                  },
+                  {
+                    "id": "b",
+                    "n": 2,
+                    "start": false
+                  },
+                  {
+                    "id": "c",
+                    "n": 2,
+                    "start": false
+                  },
+                  {
+                    "id": "d",
+                    "n": 3,
+                    "start": false
+                  },
+                  {
+                    "id": "e",
+                    "n": 3,
+                    "start": false
+                  },
+                  {
+                    "id": "f",
+                    "n": 2,
+                    "name": "sixth",
+                    "ink": "accent",
+                    "start": false
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now run it backward. A graph has seven edges and six vertices. Five of the degrees are two, two, two, three, three. What is the sixth?",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "An undirected graph has 7 edges and six vertices. Five degrees are 2, 2, 2, 3, 3. What is the sixth degree?"
+            },
+            {
+              "do": "show",
+              "target": "m.all",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "m.deg",
+              "at": "Five"
+            },
+            {
+              "do": "show",
+              "target": "m.deg.a",
+              "at": "two"
+            },
+            {
+              "do": "show",
+              "target": "m.deg.b",
+              "at": "two",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "m.deg.c",
+              "at": "two",
+              "nth": 3
+            },
+            {
+              "do": "show",
+              "target": "m.deg.d",
+              "at": "three"
+            },
+            {
+              "do": "show",
+              "target": "m.deg.e",
+              "at": "three",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Cut every edge in the middle, and each one gives two ends. Seven times two is fourteen ends in all.",
+          "do": [
+            {
+              "do": "partition",
+              "target": "m.all.ends",
+              "into": 7,
+              "at": "Cut"
+            },
+            {
+              "do": "write",
+              "tex": "7 \\times 2 = 14",
+              "at": "Seven"
+            },
+            {
+              "do": "highlight",
+              "target": "m.all",
+              "at": "fourteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Every end belongs to some vertex. The five known vertices hold two plus two plus two plus three plus three, which is twelve.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.deg",
+              "at": "five",
+              "until": "twelve"
+            },
+            {
+              "do": "write",
+              "tex": "2+2+2+3+3=12",
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen minus twelve leaves two ends, and they belong to the sixth vertex. Its degree is two.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "14-12=2",
+              "at": "minus"
+            },
+            {
+              "do": "show",
+              "target": "m.deg.f",
+              "at": "belong"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{sixth degree} = 2",
+              "at": "Its"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "A degree already counts ends, so this time there is no halving.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "m.deg.f",
+              "ink": "own",
+              "at": "degree",
+              "until": "halving"
+            },
+            {
+              "do": "highlight",
+              "target": "m.all",
+              "at": "halving"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The fact behind both problems has a nickname: the handshake rule. Every handshake uses two hands, so the hands always number twice the handshakes.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "nickname"
+            },
+            {
+              "do": "term",
+              "word": "Handshake rule",
+              "meaning": "every handshake uses two hands.",
+              "at": "nickname"
+            },
+            {
+              "do": "highlight",
+              "target": "m.deg",
+              "at": "hands",
+              "nth": 2,
+              "until": "handshakes"
+            },
+            {
+              "do": "highlight",
+              "target": "m.all",
+              "at": "handshakes"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{degree sum} = 2 \\times \\text{edges}",
+              "at": "twice"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Degrees count ends, and every edge has two. Halve the degree sum to get the edges. Double the edges to get the degree sum.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "\\text{edges} = \\frac{\\text{degree sum}}{2}",
+              "fresh": true,
+              "at": "Halve"
+            },
+            {
+              "do": "highlight",
+              "target": "m.all",
+              "at": "Double"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
