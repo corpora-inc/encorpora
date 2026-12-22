@@ -124,7 +124,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     else sound.pull(active, col, row)
     squash(active, col, row).hit(what === "plant" ? -0.5 : 0.3)
     const { x, y } = centerOf(grid, cell)
-    burst(x, y, grid.cw * 0.4, what === "plant" ? 5 : 3)
+    burst(x, y, Math.min(grid.cw, grid.ch) * 0.4, what === "plant" ? 5 : 3)
     // Two of the child's own: it knows how.
     if (what === "plant" && flowers(pot.tune, COLS) + flowers(pot.drums, COLS) > 3) seam.see(SHOWN)
     changed()
@@ -224,6 +224,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.restore()
       }
     }
+    // A mound of their own, wherever the frame puts the hills behind.
+    g.fillStyle = l.near
+    g.beginPath()
+    g.ellipse(cx, floor + s * 0.62, Math.max(w * 0.72, s * 1.1), s * 0.74, 0, 0, Math.PI * 2)
+    g.fill()
     row(5, -s * 0.12, s * 0.09, 1)
     const as = seam.pot ? danceOf(seam.pot.tune, seam.pot.drums, bedOf(bedNow()).cols) : "sway"
     g.save()
@@ -249,27 +254,28 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const { tall } = place as Plot
     const { cols, beats: on } = bedOf(pot.bed)
     const { box } = grid
+    const unit = Math.min(grid.cw, grid.ch)
     block(g, box.x - 7, box.y - 7, box.w + 14, box.h + 18, 18, l.edge)
     const lit = Math.min(cols - 1, Math.floor(light.col))
     for (let cell = 0; cell < grid.cols * grid.rows; cell++) {
       const { col } = squareAt(grid, tall, cell)
-      const r = cellRect(grid, cell, Math.max(1.5, grid.cw * 0.035))
-      block(g, r.x, r.y, r.w, r.h, grid.cw * 0.2, on.includes(col) ? l.beat : l.soil)
+      const r = cellRect(grid, cell, Math.max(1.5, unit * 0.035))
+      block(g, r.x, r.y, r.w, r.h, unit * 0.2, on.includes(col) ? l.beat : l.soil)
     }
     // The light: a whole column at once, and a sun that runs along the edge.
     g.save()
     g.globalAlpha = 0.3
     const first = cellRect(grid, cellFor(grid, tall, lit, tall ? 0 : grid.rows - 1), 1)
-    block(g, first.x, first.y, tall ? box.w - 2 : first.w, tall ? first.h : box.h - 2, grid.cw * 0.2, l.light)
+    block(g, first.x, first.y, tall ? box.w - 2 : first.w, tall ? first.h : box.h - 2, unit * 0.2, l.light)
     g.restore()
     const along = calm() ? lit + 0.5 : Math.min(cols, light.col + 0.02)
     const [sx, sy] = tall ? [box.x - 2, box.y + along * grid.ch] : [box.x + along * grid.cw, box.y - 2]
     g.fillStyle = l.light
     g.beginPath()
-    g.arc(sx, sy, Math.max(5, grid.cw * 0.12), 0, Math.PI * 2)
+    g.arc(sx, sy, Math.max(5, unit * 0.12), 0, Math.PI * 2)
     g.fill()
 
-    const r = grid.cw * 0.36
+    const r = unit * 0.38
     for (let col = 0; col < cols; col++)
       for (const row of rowsIn(pot[kind][col] ?? 0)) {
         const { x, y } = centerOf(grid, cellFor(grid, tall, col, row))
@@ -288,18 +294,19 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   /** What the wind plays, where it plays it: the child sees the tune turned over, or behind itself. */
   function drawWind(l: ReturnType<typeof look>, pot: Pot, grid: Grid, cols: number): void {
     const { tall } = place as Plot
+    const unit = Math.min(grid.cw, grid.ch)
     for (const p of gust(windOf(pot.wind), pot.tune, cols, light.turn)) {
       const late = light.col - p.at
-      if (late < -1.2 || late > 0.9) continue
       // Off the top of the bed is an octave on: it is drawn at the edge.
       const row = Math.max(-0.35, Math.min(ROWS - 0.65, p.row))
       const [u, v] = [(p.at + 0.5) * (tall ? grid.ch : grid.cw), (row + 0.5) * (tall ? grid.cw : grid.ch)]
       const [x, y] = tall ? [grid.box.x + v, grid.box.y + u] : [grid.box.x + u, grid.box.y + grid.box.h - v]
-      const near = late < 0 ? 1 + late / 1.2 : 1 - late / 0.9
+      // The whole shape is there for the round, and each petal wakes as the light comes to it.
+      const near = Math.max(0, late < 0 ? 1 + late / 1.2 : 1 - late / 0.9)
       g.save()
-      g.globalAlpha = 0.25 + 0.75 * near
-      g.translate(x, y - (calm() ? 0 : Math.max(0, late) * grid.ch * 0.4))
-      drawPetal(g, l, grid.cw * (late >= 0 ? 0.46 : 0.32), calm() ? 0.5 : 0.5 + late * 1.6)
+      g.globalAlpha = 0.42 + 0.58 * near
+      g.translate(x, y - (calm() ? 0 : Math.sin(near * Math.PI * 0.5) * unit * 0.12))
+      drawPetal(g, l, unit * (0.34 + 0.14 * near), calm() ? 0.5 : 0.5 + near * 0.9)
       g.restore()
     }
   }
@@ -332,7 +339,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     // How near the next thing is: a sprout that gets taller, at the dancer's feet.
     const tall = nearness(seam.save.grown)
     if (tall < 1 && seam.hasMore) {
-      const size = Math.min(26, stage.h * 0.3) * (0.45 + 0.75 * tall)
+      const size = Math.min(40, stage.h * 0.36) * (0.5 + 0.6 * tall)
       g.save()
       g.translate(stage.x + stage.w * 0.06 - size / 2 + 6, floor - size * 0.9)
       drawMark(g, "sprout", size, ink(), l)
@@ -340,7 +347,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     if (!beside) return
     const b = over ? Math.min(stage.w * 0.72, stage.h * 0.36, 140) : Math.min(stage.h * 0.8, stage.w * 0.46, 120)
-    const [bx, by] = over ? [stage.x + (stage.w - b) / 2, stage.y + 4] : [stage.x + stage.w * 0.52, stage.y + 6]
+    // Just over its head, however high the stage; a hop has room under it.
+    const [bx, by] = over ? [stage.x + (stage.w - b) / 2, Math.max(stage.y + 4, floor - s * 1.3 - b * 1.2)] : [stage.x + stage.w * 0.52, stage.y + 6]
     block(g, bx, by, b, b, b * 0.24, dark() ? "#fff6e4" : "#fffdf6")
     for (const [k, r] of [[0, 0.08], [1, 0.05]] as const) {
       g.fillStyle = "#fffdf6"
@@ -415,9 +423,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.strokeStyle = look().light
     g.lineWidth = 3
     g.beginPath()
-    g.arc(x, y, grid.cw * (0.24 + 0.2 * push), 0, Math.PI * 2)
+    g.arc(x, y, Math.min(grid.cw, grid.ch) * (0.24 + 0.2 * push), 0, Math.PI * 2)
     g.stroke()
-    const s = Math.max(44, grid.cw * 0.8)
+    const s = Math.max(44, grid.ch * 0.8)
     g.save()
     g.translate(x - s * 0.5, y - s * 0.04 + (1 - push) * s * 0.22)
     drawMark(g, "hand", s, ink(), look())
@@ -592,8 +600,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         seam.tried(`wind:${pot.wind}`)
         sound.wind(shed.winds.indexOf(pot.wind))
       }),
-      shed.beds.length > 1 && tool("place", bedOf(bed).name, placeArt(bed, 40), fresh("bed", shed.beds), () => {
-        pot.bed = nextOf(shed.beds, bed, (b) => seam.isFresh(`bed:${b}`))
+      shed.beds.length > 1 && tool("place", bedOf(bed).name, placeArt(bed, 40), shed.beds.some((b) => b !== bed && seam.isFreshBed(b)), () => {
+        pot.bed = nextOf(shed.beds, bed, (b) => seam.isFreshBed(b))
         seam.tried(`bed:${pot.bed}`)
         pot.seed = shed.seeds(pot.bed).includes(pot.seed) ? pot.seed : 0
         pot.ground = shed.grounds(pot.bed).includes(pot.ground) ? pot.ground : 0

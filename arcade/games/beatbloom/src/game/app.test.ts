@@ -246,3 +246,18 @@ test("every screen draws, in every bed, with and without motion", async () => {
       }
     }
 })
+
+test("something new for another bed puts a bud on the way there, and a tap goes to it", async () => {
+  const save = fullSave()
+  const o = await open({ save: { ...save, fresh: ["seed:3:1"] } })
+  o.play()
+  assert.ok(o.page.one(".tool.place.fresh"))
+  o.page.one(".tool.place")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.bed, 3)
+  assert.ok(o.page.one(".tool.seed.fresh"), "and there it is on the flower")
+  o.page.one(".tool.seed")?.click()
+  await o.settle()
+  assert.equal(o.pot()?.seed, 1)
+  assert.deepEqual(o.stored<SaveData>()?.fresh, [])
+})

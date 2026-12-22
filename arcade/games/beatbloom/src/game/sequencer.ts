@@ -26,6 +26,9 @@ const PLAYS = new Set(["play", "slow", "quick"])
 /** Planted so near before the light, the flower's first note is the light's. In seconds: two strokes nearer than this are heard as one, stumbled over. */
 export const NEAR = 0.12
 
+/** Notes struck together are each a little softer, in dB: a bed planted full is richer, not louder. */
+const together = (n: number): number => -10 * Math.log10(Math.max(1, n))
+
 type Round = { at: number; readonly step: number; end: number; readonly turn: number; readonly heard: boolean }
 export type Touched = { readonly what: "plant" | "pull"; readonly kind: Kind; readonly col: number; readonly row: number }
 
@@ -104,13 +107,15 @@ export class Sequencer extends Conductor {
       for (let col = 0; col < cols; col++) {
         const time = r.at + col * r.step
         if (!inside(time)) continue
-        for (const row of rowsIn(g.tune[col] ?? 0)) out.push(this.flower("tune", col, row, time, r.step, answer ? -5 : 0))
+        const rows = rowsIn(g.tune[col] ?? 0)
+        for (const row of rows) out.push(this.flower("tune", col, row, time, r.step, (answer ? -5 : 0) + together(rows.length)))
         for (const row of rowsIn(g.drums[col] ?? 0)) out.push(this.flower("drums", col, row, time, r.step, 0))
       }
       const other = SEEDS[(g.seed + 1) % SEEDS.length] as string
-      for (const p of gust(w, g.tune, cols, r.turn)) {
+      const petals = gust(w, g.tune, cols, r.turn)
+      for (const p of petals) {
         const time = r.at + p.at * r.step
-        if (inside(time)) out.push(this.note(other, "wind", p.row + w.octave * this.score.scale.cents.length, time, r.step * w.rounds, -3, 0.5, 0.25))
+        if (inside(time)) out.push(this.note(other, "wind", p.row + w.octave * this.score.scale.cents.length, time, r.step * w.rounds, -3 + together(petals.filter((q) => q.at === p.at).length), 0.5, 0.25))
       }
     }
     return out.filter((n) => !this.spent.some((s) => s.layer === n.layer && n.time <= s.until))

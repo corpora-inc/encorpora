@@ -33,6 +33,10 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   isFresh(key: string): boolean {
     return this.save.fresh.includes(key)
   }
+  /** A bed with something in it not tried yet: the bed itself, a flower or a ground. */
+  isFreshBed(bed: number): boolean {
+    return this.save.fresh.some((k) => k === `bed:${bed}` || k.startsWith(`seed:${bed}:`) || k.startsWith(`ground:${bed}:`))
+  }
   /** It has been tried: no bud on it now. */
   tried(key: string): void {
     if (!this.isFresh(key)) return

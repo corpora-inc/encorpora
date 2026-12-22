@@ -30,7 +30,12 @@ export function plot(rooms: Rooms, cols: number, showing: Kind, tools: number): 
   const most = 104
   const pair = Math.min(most, long / cols, across / (ROWS + DRUMS + GAP))
   const both = pair >= GOOD
-  const make = (rows: number, at: Rect) => fitGrid({ cols: tall ? rows : cols, rows: tall ? cols : rows, area: at, frame: 0, most })
+  const make = (rows: number, at: Rect) => {
+    const [across1, down] = tall ? [rows, cols] : [cols, rows]
+    // Alone, its squares may be wider than tall, to use the room there is; never so wide that a flower looks lost.
+    const [cw, ch] = [Math.min(most, at.w / across1), Math.min(most, at.h / down)]
+    return fitGrid({ cols: across1, rows: down, area: at, frame: 0, most, ratio: Math.max(0.66, Math.min(1, ch / cw)) })
+  }
   const inner = { x: room.x + EDGE, y: room.y + EDGE, w: room.w - EDGE * 2, h: room.h - EDGE * 2 }
   let beds: Plot["beds"]
   if (both) {

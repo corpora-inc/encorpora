@@ -137,15 +137,20 @@ export function drawDrum(g: G, look: Look, row: number, r: number): void {
     for (const [x, y] of [[0.02, -0.4], [0.13, 0], [0.08, 0.4]] as const) dot(g, x * r, y * r, r * 0.15, look.petals[2])
   }
 }
-/** A petal on the wind: only its edge, so it is never taken for a flower. */
+/** A petal on the wind: an open edge with little in it, so it is never taken for a flower. */
 export function drawPetal(g: G, look: Look, r: number, turn: number): void {
   g.save()
   g.rotate(turn)
-  line(g, look.light, Math.max(1.5, r * 0.16), () => {
+  const leaf = () => {
     g.moveTo(0, -r * 0.7)
     g.quadraticCurveTo(r * 0.7, 0, 0, r * 0.7)
     g.quadraticCurveTo(-r * 0.7, 0, 0, -r * 0.7)
-  })
+  }
+  g.save()
+  g.globalAlpha *= 0.35
+  shape(g, look.light, leaf)
+  g.restore()
+  line(g, look.light, Math.max(2, r * 0.17), leaf)
   g.restore()
 }
 

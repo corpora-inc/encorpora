@@ -134,6 +134,17 @@ test("planted anywhere ahead of the light, however near, it is never missed and 
   }
 })
 
+test("a bed planted full is no louder at any moment than one flower", () => {
+  const power = (tune: number) => {
+    const pot = newPot(1)
+    pot.tune.fill(tune)
+    const b = band(0, pot)
+    b.run(3)
+    return mine(b.all).filter((n) => n.layer.startsWith("tune:1:")).reduce((sum, n) => sum + n.gain ** 2, 0)
+  }
+  assert.ok(Math.abs(power(0b11111) / power(1) - 1) < 1e-9)
+})
+
 test("pulled, it is taken back out of the time already handed out", () => {
   const b = band(0, firstPot(1))
   b.run(5)
@@ -199,4 +210,60 @@ test("the band the game makes has our conductor in it, and says where the light 
   assert.ok(at && Math.abs(at.col - 1 / at.step) < 1e-9 && at.turn === 0)
   seq.where(2.7)
   assert.equal(seq.light()?.turn, 1)
+})
+
+/** Enough of an AudioContext for the engine's player to write to. Its clock moves only when told. */
+function context() {
+  const started: { at: number; hz: number }[] = []
+  const param = (): object => new Proxy({ value: 0 } as Record<string, unknown>, { get: (o, k) => (k === "value" ? o["value"] : (v: number) => {
+    if (k === "setValueAtTime") o["value"] = v
+  }) })
+  const node = (more: object = {}): object => {
+    const params = new Map<string, object>()
+    return new Proxy(more, {
+      get: (o, k: string) => {
+        if (k in o) return (o as Record<string, unknown>)[k]
+        if (k === "connect") return (to: unknown) => to
+        if (/^(disconnect|start|stop)$/.test(k)) return () => {}
+        if (!params.has(k)) params.set(k, param())
+        return params.get(k)
+      },
+      set: () => true,
+    })
+  }
+  const ctx: Record<string, unknown> = { currentTime: 0, sampleRate: 48_000, state: "running", destination: node(), addEventListener: () => {}, removeEventListener: () => {}, createBuffer: (n: number, length: number, rate: number) => ({ duration: length / rate, length, numberOfChannels: n, copyToChannel: () => {}, getChannelData: () => new Float32Array(length) }) }
+  const audio = new Proxy(ctx, { get: (o, k: string) => (k in o ? o[k] : k === "createBufferSource" ? () => node({ start: (at: number) => started.push({ at, hz: 0 }) }) : () => node()) })
+  return { audio: audio as unknown as AudioContext, started, to: (t: number) => (ctx["currentTime"] = t) }
+}
+
+test("through the engine's own live player: a flower planted is written to the context at once", () => {
+  const { audio, started, to } = context()
+  const { arcade, state } = fakeArcade({ settings: { sound: true } })
+  const { band: live, seq } = bandOf({ ...arcade, settings: state.settings, on: arcade.on, audio: () => audio } as typeof arcade, ALL[0] as BedScore, 3)
+  const pot = newPot(1)
+  seq.growing = pot
+  live.start("play")
+  const tick = Reflect.get(live, "tick") as () => void
+  const run = (from: number, till: number) => {
+    for (let t = from; t < till; t += 0.05) {
+      to(t)
+      tick.call(live)
+    }
+  }
+  // It may wait for its instruments first, as long as it likes in this clock.
+  for (let i = 0; i < 400 && live.beat() === null; i++) run(0, 0.05)
+  assert.ok(live.beat(), "it plays")
+  run(0, 6)
+  put(pot.tune, 3, 2, true)
+  seq.touched = { what: "plant", kind: "tune", col: 3, row: 2 }
+  const before = started.length
+  live.sound("one", { degree: 2 })
+  assert.ok(started.length > before, "nothing was written")
+  const late = (started[before] as { at: number }).at - audio.currentTime
+  assert.ok(late >= 0 && late < 0.015, `${late}`)
+  assert.ok(live.beat())
+  const light = seq.light()
+  assert.ok(light && light.col >= 0 && light.col < 8)
+  run(6, 12)
+  live.stop()
 })
