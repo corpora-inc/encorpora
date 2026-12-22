@@ -488,22 +488,41 @@ try {
           return route.fulfill({ status: 204 });
         }
         return route.fulfill({
-          response: await route.fetch({ url: fixture.origin + url.pathname + url.search }),
+          response: await route.fetch({
+            url: fixture.origin + url.pathname + url.search,
+            // The app's server answers only to a name it knows.
+            headers: {
+              ...route.request().headers(),
+              host: new URL(fixture.origin).host,
+              origin: fixture.origin,
+            },
+          }),
         });
       });
       const page = await context.newPage();
       page.setDefaultTimeout(60_000);
+      const said: string[] = [];
+      page.on("console", (message) => {
+        if (message.type() === "error") said.push(message.text().slice(0, 200));
+      });
       await page.goto(`${SITE}/games/foldfox`);
       await page.evaluate((to) => location.assign(to), href);
       await page.waitForURL((url) => !url.pathname.startsWith("/games"));
-      await page.waitForLoadState("load");
+      // The app itself is up: a page that never started measures no one either.
+      await page
+        .waitForFunction(() => (document.querySelector<HTMLElement>("#root")?.innerText.length ?? 0) > 20)
+        .catch(async (error: unknown) => {
+          const seen = (await page.locator("body").innerText()).slice(0, 300);
+          throw new Error(`${href} did not start: ${seen} | ${said.join(" | ")}`, { cause: error });
+        });
       // Past the events' own wait (lib/analytics.ts, 2 s).
       await page.waitForTimeout(5_000);
       const kept = await page.evaluate(() =>
         Object.keys(localStorage).filter((key) => /visitor|analytics/.test(key)),
       );
       const cookies = (await context.cookies()).map(({ name }) => name);
-      return { context, page, measured, kept, cookies };
+      const word = await page.evaluate(() => [location.hash, sessionStorage.getItem("amp.from-games")]);
+      return { context, page, measured, kept, cookies, word, said };
     };
     const { context, page } = await open({ width: 1280, height: 800 });
     await go(page, "/games/foldfox");
@@ -525,6 +544,7 @@ try {
     const app = here.filter((href) => /^\/(?:sign-up|sign-in|research\/pilot|try-it|schools)?#/.test(href));
     for (const href of app) {
       const visit = await arrive(href);
+      assert.deepEqual(visit.word, ["", "1"], `${href}: the tab has the word, and the address no longer does`);
       assert.deepEqual(visit.measured, [], `${href}: measured`);
       assert.deepEqual(visit.kept, [], `${href}: an id is kept`);
       assert.deepEqual(visit.cookies, [], `${href}: cookies`);
@@ -536,7 +556,7 @@ try {
     }
     // The same visit without the word is measured: the check can see it.
     const plain = await arrive("/sign-up");
-    assert.ok(plain.measured.some((at) => at.includes("googletagmanager.com")), "the tag loads for anyone else");
+    assert.ok(plain.measured.some((at) => at.includes("googletagmanager.com")), `the tag loads for anyone else: ${JSON.stringify([plain.measured, plain.cookies, plain.said])}`);
     assert.ok(plain.measured.includes("/api/v1/events"), "and AMP's events are sent");
     assert.ok(plain.cookies.includes("amp_analytics_visitor"), "with a visitor's cookie");
     await plain.context.close();
