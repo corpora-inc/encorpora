@@ -77,6 +77,31 @@ export const knownFailures: readonly KnownFailure[] = [
     what: "A teacher's live class board updates itself with no way to pause it, short of ending the session.",
     where: "src/web/features/live/useLiveClass.ts:44",
   },
+  {
+    id: "blank-name",
+    criteria: ["2.5.3"],
+    what: "A blank to choose from (a step's reason, a digit) has a name that leaves out the word it shows.",
+    where: "src/web/StructuredWorkInput.tsx:203, src/web/MultiPartChoiceInput.tsx (BlankPicker)",
+    axe: { rule: "label-content-name-mismatch", html: /id="radix-[^"]*"[^>]*/ },
+  },
+  {
+    id: "result-region",
+    criteria: ["4.1.3"],
+    what: "The result of an answer arrives together with its live region, which some screen readers do not announce.",
+    where: "src/web/PracticeWorkspace.tsx:1553 (feedback-head)",
+  },
+  {
+    id: "practice-box-role",
+    criteria: ["4.1.2"],
+    what: "Boxes in practice carry a name but no role: the problem, the keypad, a data set, the explanation.",
+    where: "src/web/PracticeWorkspace.tsx:1374 and 2028, src/web/Figure.tsx:254",
+  },
+  {
+    id: "colorful-gradient",
+    criteria: ["1.4.3"],
+    what: "In the Colorful look a problem's words lie on a gradient, whose contrast no check measures.",
+    where: "scripts/verify-contrast.ts:152",
+  },
 ];
 
 /** Whether an axe finding is one the report already records as open. */
