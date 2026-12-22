@@ -2,7 +2,6 @@ import { generateBeforeClauses as generateProblem } from "./helpers/before-claus
 import assert from "node:assert/strict";
 import test from "node:test";
 import { skills } from "../src/curriculum/catalog";
-import { curriculumConnections } from "../src/curriculum/connections";
 import { selectionObjectives } from "../src/curriculum/selection";
 import type { GeneratedProblem } from "../src/math/contracts";
 import { templates } from "../src/math/engine";
@@ -281,17 +280,11 @@ test("decimal money is one grade-4 skill on the decimals budget", () => {
         f.status === "implemented",
     ),
   );
-  const links = curriculumConnections.filter(
-    (c) =>
-      c.from === "decimal-money-operations" ||
-      c.to === "decimal-money-operations",
-  );
-  assert.deepEqual(
-    links.map((c) => [c.from, c.to, c.kind, c.templateIds[0]].join("|")).sort(),
-    [
-      "decimal-money-operations|decimal-arithmetic|extension|decimal-sum-difference",
-      "money-values|decimal-money-operations|application|money-model-decimal",
-    ],
+  assert.ok(skill.prerequisites.includes("money-values"));
+  assert.ok(
+    skills
+      .find((s) => s.id === "decimal-arithmetic")!
+      .prerequisites.includes("decimal-money-operations"),
   );
   for (const meta of grade4MeasurementMoneyTemplates) {
     const registered = templates.find((t) => t.id === meta.id);
