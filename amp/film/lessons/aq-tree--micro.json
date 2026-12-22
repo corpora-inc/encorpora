@@ -1,0 +1,1599 @@
+{
+  "id": "aq-tree--micro",
+  "title": "Which route did the late bus take?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -4.5,
+          -10,
+          16,
+          13.5
+        ],
+        "points": {
+          "R": [
+            0,
+            6
+          ],
+          "H": [
+            4.5,
+            9.5
+          ],
+          "K": [
+            4.5,
+            2.5
+          ],
+          "HL": [
+            9,
+            12
+          ],
+          "HO": [
+            9,
+            7.5
+          ],
+          "KL": [
+            9,
+            4.5
+          ],
+          "KO": [
+            9,
+            0
+          ],
+          "aHO": [
+            7.2,
+            6.9
+          ],
+          "aKL": [
+            7.2,
+            4.9
+          ],
+          "aKO": [
+            7.0,
+            -0.5
+          ],
+          "h1": [
+            8.6,
+            11.6
+          ],
+          "h2": [
+            9.4,
+            11.6
+          ],
+          "h3": [
+            9.4,
+            12.4
+          ],
+          "h4": [
+            8.6,
+            12.4
+          ],
+          "k1": [
+            8.6,
+            4.1
+          ],
+          "k2": [
+            9.4,
+            4.1
+          ],
+          "k3": [
+            9.4,
+            4.9
+          ],
+          "k4": [
+            8.6,
+            4.9
+          ],
+          "B0": [
+            0,
+            -7.8
+          ],
+          "B1": [
+            12,
+            -7.8
+          ],
+          "B2": [
+            12,
+            -5.6
+          ],
+          "B3": [
+            0,
+            -5.6
+          ],
+          "D8": [
+            9.6,
+            -7.8
+          ],
+          "T8": [
+            9.6,
+            -5.6
+          ],
+          "c2a": [
+            2.4,
+            -7.8
+          ],
+          "c2b": [
+            2.4,
+            -5.6
+          ],
+          "c4a": [
+            4.8,
+            -7.8
+          ],
+          "c4b": [
+            4.8,
+            -5.6
+          ],
+          "c6a": [
+            7.2,
+            -7.8
+          ],
+          "c6b": [
+            7.2,
+            -5.6
+          ],
+          "mH": [
+            4.8,
+            -6.7
+          ],
+          "mK": [
+            10.8,
+            -6.7
+          ],
+          "q1": [
+            1.2,
+            -6.7
+          ],
+          "q2": [
+            3.6,
+            -6.7
+          ],
+          "q3": [
+            6.0,
+            -6.7
+          ],
+          "q4": [
+            8.4,
+            -6.7
+          ],
+          "nK": [
+            12.2,
+            -6.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "sRH",
+            "seg": [
+              "R",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 5
+          },
+          {
+            "id": "sRK",
+            "seg": [
+              "R",
+              "K"
+            ],
+            "ink": "violet",
+            "w": 5
+          },
+          {
+            "id": "sHL",
+            "seg": [
+              "H",
+              "HL"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "hillLate"
+          },
+          {
+            "id": "sHO",
+            "seg": [
+              "H",
+              "HO"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "group": "onTime"
+          },
+          {
+            "id": "sKL",
+            "seg": [
+              "K",
+              "KL"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "lakeLate"
+          },
+          {
+            "id": "sKO",
+            "seg": [
+              "K",
+              "KO"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "group": "onTime"
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "r": 11
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "accent",
+            "r": 10
+          },
+          {
+            "id": "dK",
+            "dot": "K",
+            "ink": "violet",
+            "r": 10
+          },
+          {
+            "id": "dHL",
+            "dot": "HL",
+            "ink": "accent",
+            "r": 9,
+            "group": "hillLate"
+          },
+          {
+            "id": "dHO",
+            "dot": "HO",
+            "ink": "accent",
+            "r": 9,
+            "group": "onTime"
+          },
+          {
+            "id": "dKL",
+            "dot": "KL",
+            "ink": "violet",
+            "r": 9,
+            "group": "lakeLate"
+          },
+          {
+            "id": "dKO",
+            "dot": "KO",
+            "ink": "violet",
+            "r": 9,
+            "group": "onTime"
+          },
+          {
+            "id": "lR",
+            "label": "1{,}000 \\text{ trips}",
+            "at": "R",
+            "dir": "w",
+            "size": "l"
+          },
+          {
+            "id": "nmH",
+            "label": "\\text{Hill}",
+            "at": "H",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "nmK",
+            "label": "\\text{Lake}",
+            "at": "K",
+            "dir": "sw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "lH",
+            "label": "\\text{Hill: } 600",
+            "at": "H",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lK",
+            "label": "\\text{Lake: } 400",
+            "at": "K",
+            "dir": "sw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "pRH",
+            "label": "60\\%",
+            "at": "sRH",
+            "dir": "nw",
+            "ink": "accent"
+          },
+          {
+            "id": "pRK",
+            "label": "40\\%",
+            "at": "sRK",
+            "dir": "sw",
+            "ink": "violet"
+          },
+          {
+            "id": "pHL",
+            "label": "32\\%",
+            "at": "sHL",
+            "dir": "nw",
+            "ink": "accent",
+            "group": "hillLate"
+          },
+          {
+            "id": "pHO",
+            "label": "68\\%",
+            "at": "aHO",
+            "dir": "c",
+            "ink": "accent",
+            "group": "onTime"
+          },
+          {
+            "id": "pKL",
+            "label": "12\\%",
+            "at": "aKL",
+            "dir": "c",
+            "ink": "violet",
+            "group": "lakeLate"
+          },
+          {
+            "id": "pKO",
+            "label": "88\\%",
+            "at": "aKO",
+            "dir": "c",
+            "ink": "violet",
+            "group": "onTime"
+          },
+          {
+            "id": "eHL",
+            "label": "\\text{late: } 192",
+            "at": "HL",
+            "dir": "e",
+            "size": "l",
+            "group": "hillLate"
+          },
+          {
+            "id": "eHO",
+            "label": "\\text{on time: } 408",
+            "at": "HO",
+            "dir": "e",
+            "size": "l",
+            "group": "onTime"
+          },
+          {
+            "id": "eKL",
+            "label": "\\text{late: } 48",
+            "at": "KL",
+            "dir": "e",
+            "size": "l",
+            "group": "lakeLate"
+          },
+          {
+            "id": "eKO",
+            "label": "\\text{on time: } 352",
+            "at": "KO",
+            "dir": "e",
+            "size": "l",
+            "group": "onTime"
+          },
+          {
+            "id": "chipH",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "chipK",
+            "poly": [
+              "k1",
+              "k2",
+              "k3",
+              "k4"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "whole",
+            "dim": [
+              "B3",
+              "B2"
+            ],
+            "side": "n",
+            "tex": "\\text{all late trips: } 240",
+            "ink": "warm"
+          },
+          {
+            "id": "bH",
+            "label": "\\text{Hill } 192",
+            "at": "mH",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "bK",
+            "label": "48",
+            "at": "mK",
+            "dir": "c",
+            "size": "l",
+            "halo": true
+          },
+          {
+            "id": "nameK",
+            "label": "\\text{Lake}",
+            "at": "nK",
+            "dir": "e",
+            "ink": "violet"
+          },
+          {
+            "id": "cut2",
+            "seg": [
+              "c2a",
+              "c2b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "cut4",
+            "seg": [
+              "c4a",
+              "c4b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "cut6",
+            "seg": [
+              "c6a",
+              "c6b"
+            ],
+            "ink": "ink",
+            "w": 3,
+            "group": "cuts"
+          },
+          {
+            "id": "x1",
+            "label": "48",
+            "at": "q1",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "cells"
+          },
+          {
+            "id": "x2",
+            "label": "48",
+            "at": "q2",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "cells"
+          },
+          {
+            "id": "x3",
+            "label": "48",
+            "at": "q3",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "cells"
+          },
+          {
+            "id": "x4",
+            "label": "48",
+            "at": "q4",
+            "dir": "c",
+            "size": "l",
+            "halo": true,
+            "group": "cells"
+          },
+          {
+            "id": "four",
+            "dim": [
+              "B0",
+              "D8"
+            ],
+            "side": "s",
+            "tex": "\\text{Hill: 4 of the 5 pieces}",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A bus takes the Hill route on sixty percent of its trips, and Lake on the rest. On Hill, thirty-two percent arrive late. On Lake, twelve percent do. Among the late trips, what percent took Hill?",
+          "do": [
+            {
+              "do": "problem",
+              "text": "A bus takes Hill on 60% of trips, Lake on the rest. Late: 32% on Hill, 12% on Lake. Among the late trips, what percent took Hill?"
+            },
+            {
+              "do": "show",
+              "target": "dR",
+              "at": "bus"
+            },
+            {
+              "do": "draw",
+              "target": "sRH",
+              "at": "Hill"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dH",
+                "nmH",
+                "pRH"
+              ],
+              "at": "sixty"
+            },
+            {
+              "do": "draw",
+              "target": "sRK",
+              "at": "Lake"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dK",
+                "nmK",
+                "pRK"
+              ],
+              "at": "rest"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sHL",
+                "sHO"
+              ],
+              "at": "thirty-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dHL",
+                "dHO",
+                "pHL"
+              ],
+              "at": "late"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sKL",
+                "sKO"
+              ],
+              "at": "twelve"
+            },
+            {
+              "do": "show",
+              "target": [
+                "dKL",
+                "dKO",
+                "pKL"
+              ],
+              "at": "do"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dHL",
+                "dKL"
+              ],
+              "ink": "warm",
+              "at": "Among"
+            }
+          ],
+          "pause": 0.8
+        },
+        {
+          "speaker": "teacher",
+          "say": "This is a tree diagram: each split sorts the trips. Among the late trips means the late trips are the whole: one hundred percent. Is the answer thirty-two percent? Hold that guess.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sRH",
+                "sRK"
+              ],
+              "ink": "own",
+              "at": "split",
+              "until": "Among"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "dHL",
+                "dKL",
+                "sHL",
+                "sKL"
+              ],
+              "ink": "warm",
+              "at": "whole",
+              "until": "answer"
+            },
+            {
+              "do": "highlight",
+              "target": "pHL",
+              "ink": "own",
+              "at": "thirty-two",
+              "hold": 1
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Picture one thousand trips that follow these percents exactly. Sixty percent take Hill: six hundred. The other four hundred take Lake.",
+          "do": [
+            {
+              "do": "show",
+              "target": "lR",
+              "at": "thousand"
+            },
+            {
+              "do": "clear",
+              "at": "Sixty"
+            },
+            {
+              "do": "header",
+              "text": "Among the late trips, what percent took Hill?",
+              "at": "Sixty"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sRH",
+                "pRH"
+              ],
+              "ink": "own",
+              "at": "sixty",
+              "until": "other"
+            },
+            {
+              "do": "hide",
+              "target": "nmH",
+              "at": "hundred"
+            },
+            {
+              "do": "show",
+              "target": "lH",
+              "at": "hundred"
+            },
+            {
+              "do": "write",
+              "tex": "1000 \\times 0.60 = 600",
+              "fresh": true,
+              "at": "hundred"
+            },
+            {
+              "do": "hide",
+              "target": "nmK",
+              "at": "other"
+            },
+            {
+              "do": "show",
+              "target": "lK",
+              "at": "other"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sRK",
+                "pRK"
+              ],
+              "ink": "own",
+              "at": "other"
+            },
+            {
+              "do": "write",
+              "tex": "1000 - 600 = 400",
+              "fresh": true,
+              "at": "other"
+            }
+          ],
+          "pause": 0.5
+        },
+        {
+          "speaker": "teacher",
+          "say": "Thirty-two percent of the six hundred Hill trips are late. That is one hundred ninety-two. The other four hundred eight are on time.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sHL",
+                "pHL"
+              ],
+              "ink": "own",
+              "at": "Thirty-two",
+              "until": "other"
+            },
+            {
+              "do": "write",
+              "tex": "600 \\times 0.32 = 192",
+              "fresh": true,
+              "at": "late"
+            },
+            {
+              "do": "show",
+              "target": "eHL",
+              "at": "ninety-two"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pHO",
+                "eHO"
+              ],
+              "at": "other"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "On Lake, twelve percent of the four hundred trips are late: forty-eight. The other three hundred fifty-two are on time.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "sKL",
+                "pKL"
+              ],
+              "ink": "own",
+              "at": "twelve",
+              "until": "other"
+            },
+            {
+              "do": "write",
+              "tex": "400 \\times 0.12 = 48",
+              "fresh": true,
+              "at": "late"
+            },
+            {
+              "do": "show",
+              "target": "eKL",
+              "at": "forty-eight"
+            },
+            {
+              "do": "show",
+              "target": [
+                "pKO",
+                "eKO"
+              ],
+              "at": "other"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the question again: among the late trips. On-time trips are not in that group, so they fade. Two late branches stay: one from Hill, one from Lake.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "again"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "eHL",
+                "eKL"
+              ],
+              "at": "again",
+              "until": "On-time"
+            },
+            {
+              "do": "dim",
+              "target": "onTime",
+              "at": "fade"
+            },
+            {
+              "do": "term",
+              "word": "Among the late trips",
+              "meaning": "the late trips are the whole: 100%",
+              "at": "among"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "hillLate",
+                "lakeLate"
+              ],
+              "ink": "own",
+              "at": "Two",
+              "hold": 1
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Gather them into one bar. One hundred ninety-two from Hill, and forty-eight from Lake: two hundred forty late trips. This bar is the whole now.",
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "chipH",
+                "chipK"
+              ],
+              "at": "Gather"
+            },
+            {
+              "do": "move",
+              "points": {
+                "h1": "B0",
+                "h2": "D8",
+                "h3": "T8",
+                "h4": "B3"
+              },
+              "at": "bar",
+              "dur": 1.8
+            },
+            {
+              "do": "move",
+              "points": {
+                "k1": "D8",
+                "k2": "B1",
+                "k3": "B2",
+                "k4": "T8"
+              },
+              "at": "bar",
+              "dur": 1.8
+            },
+            {
+              "do": "show",
+              "target": "bH",
+              "at": "Hill"
+            },
+            {
+              "do": "show",
+              "target": [
+                "bK",
+                "nameK"
+              ],
+              "at": "Lake"
+            },
+            {
+              "do": "show",
+              "target": "whole",
+              "at": "forty"
+            },
+            {
+              "do": "write",
+              "tex": "192 + 48 = 240",
+              "fresh": true,
+              "at": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "whole"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hill's share is Hill's late trips over all late trips. Forty-eight fits evenly into both, so cut the bar into pieces of forty-eight. Hill fills four of the five pieces: eighty percent.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{\\text{Hill late}}{\\text{all late}} = \\frac{192}{240}",
+              "fresh": true,
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "chipH",
+                "whole"
+              ],
+              "ink": "own",
+              "at": "over",
+              "until": "Forty-eight"
+            },
+            {
+              "do": "hide",
+              "target": "bH",
+              "at": "cut"
+            },
+            {
+              "do": "draw",
+              "target": "cuts",
+              "at": "pieces"
+            },
+            {
+              "do": "show",
+              "target": "cells",
+              "at": "forty-eight",
+              "nth": 2
+            },
+            {
+              "do": "show",
+              "target": "four",
+              "at": "four"
+            },
+            {
+              "do": "write",
+              "tex": "\\frac{192}{240} = \\frac{4}{5}",
+              "at": "four"
+            },
+            {
+              "do": "answer",
+              "tex": "80\\%",
+              "at": "eighty"
+            }
+          ],
+          "pause": 1.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "So why not thirty-two percent? That is the share within Hill trips: one hundred ninety-two of six hundred. Ours is the share within late trips: the same one hundred ninety-two, of two hundred forty. Same top, different whole.",
+          "do": [
+            {
+              "do": "clear",
+              "at": "share"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{within Hill: } \\frac{192}{600} = 32\\%",
+              "fresh": true,
+              "at": "share"
+            },
+            {
+              "do": "highlight",
+              "target": "eHL",
+              "at": "share",
+              "until": "six"
+            },
+            {
+              "do": "highlight",
+              "target": "lH",
+              "at": "six",
+              "until": "Ours"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{within late: } \\frac{192}{240} = 80\\%",
+              "fresh": true,
+              "at": "Ours"
+            },
+            {
+              "do": "highlight",
+              "target": "chipH",
+              "ink": "own",
+              "at": "same",
+              "until": "forty"
+            },
+            {
+              "do": "highlight",
+              "target": "whole",
+              "at": "forty",
+              "until": "top"
+            },
+            {
+              "do": "text",
+              "text": "Same top, different whole.",
+              "at": "top"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Hill is late more often, and it runs more often too, so it fills most of the late bar.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "pHL",
+                "pKL"
+              ],
+              "at": "late",
+              "until": "runs"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "pRH",
+                "pRK"
+              ],
+              "at": "runs",
+              "until": "fills"
+            },
+            {
+              "do": "highlight",
+              "target": "chipH",
+              "ink": "own",
+              "at": "fills"
+            },
+            {
+              "do": "text",
+              "text": "Hill is late more often and runs more often.",
+              "at": "late"
+            }
+          ],
+          "pause": 1.0
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -4.5,
+          -10,
+          16,
+          13.5
+        ],
+        "points": {
+          "R": [
+            0,
+            6
+          ],
+          "H": [
+            4.5,
+            9.5
+          ],
+          "K": [
+            4.5,
+            2.5
+          ],
+          "HL": [
+            9,
+            12
+          ],
+          "HO": [
+            9,
+            7.5
+          ],
+          "KL": [
+            9,
+            4.5
+          ],
+          "KO": [
+            9,
+            0
+          ],
+          "aHO": [
+            7.2,
+            6.9
+          ],
+          "aKL": [
+            7.2,
+            4.9
+          ],
+          "aKO": [
+            7.0,
+            -0.5
+          ],
+          "h1": [
+            8.6,
+            11.6
+          ],
+          "h2": [
+            9.4,
+            11.6
+          ],
+          "h3": [
+            9.4,
+            12.4
+          ],
+          "h4": [
+            8.6,
+            12.4
+          ],
+          "B0": [
+            0,
+            -7.8
+          ],
+          "B1": [
+            12,
+            -7.8
+          ],
+          "B2": [
+            12,
+            -5.6
+          ],
+          "B3": [
+            0,
+            -5.6
+          ],
+          "P1": [
+            1.44,
+            -7.8
+          ],
+          "P2": [
+            1.44,
+            -5.6
+          ],
+          "m12": [
+            0.72,
+            -8.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "sRH",
+            "seg": [
+              "R",
+              "H"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sRK",
+            "seg": [
+              "R",
+              "K"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sHL",
+            "seg": [
+              "H",
+              "HL"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sHO",
+            "seg": [
+              "H",
+              "HO"
+            ],
+            "ink": "accent",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sKL",
+            "seg": [
+              "K",
+              "KL"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "sKO",
+            "seg": [
+              "K",
+              "KO"
+            ],
+            "ink": "violet",
+            "w": 5,
+            "start": true
+          },
+          {
+            "id": "dR",
+            "dot": "R",
+            "r": 11,
+            "start": true
+          },
+          {
+            "id": "dH",
+            "dot": "H",
+            "ink": "accent",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dK",
+            "dot": "K",
+            "ink": "violet",
+            "r": 10,
+            "start": true
+          },
+          {
+            "id": "dHL",
+            "dot": "HL",
+            "ink": "accent",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dHO",
+            "dot": "HO",
+            "ink": "accent",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dKL",
+            "dot": "KL",
+            "ink": "violet",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "dKO",
+            "dot": "KO",
+            "ink": "violet",
+            "r": 9,
+            "start": true
+          },
+          {
+            "id": "lR",
+            "label": "1{,}000 \\text{ trips}",
+            "at": "R",
+            "dir": "w",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "nmH",
+            "label": "\\text{Hill}",
+            "at": "H",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "nmK",
+            "label": "\\text{Lake}",
+            "at": "K",
+            "dir": "sw",
+            "size": "l",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "lH",
+            "label": "\\text{Hill: } 400",
+            "at": "H",
+            "dir": "nw",
+            "size": "l",
+            "ink": "accent"
+          },
+          {
+            "id": "lK",
+            "label": "\\text{Lake: } 600",
+            "at": "K",
+            "dir": "sw",
+            "size": "l",
+            "ink": "violet"
+          },
+          {
+            "id": "pRH",
+            "label": "40\\%",
+            "at": "sRH",
+            "dir": "nw",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pRK",
+            "label": "60\\%",
+            "at": "sRK",
+            "dir": "sw",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "pHL",
+            "label": "30\\%",
+            "at": "sHL",
+            "dir": "nw",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pHO",
+            "label": "70\\%",
+            "at": "aHO",
+            "dir": "c",
+            "ink": "accent",
+            "start": true
+          },
+          {
+            "id": "pKL",
+            "label": "20\\%",
+            "at": "aKL",
+            "dir": "c",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "pKO",
+            "label": "80\\%",
+            "at": "aKO",
+            "dir": "c",
+            "ink": "violet",
+            "start": true
+          },
+          {
+            "id": "eHL0",
+            "label": "\\text{late}",
+            "at": "HL",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "eHL",
+            "label": "\\text{late: } 120",
+            "at": "HL",
+            "dir": "e",
+            "size": "l"
+          },
+          {
+            "id": "eHO",
+            "label": "\\text{on time}",
+            "at": "HO",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "eKL",
+            "label": "\\text{late}",
+            "at": "KL",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "eKO",
+            "label": "\\text{on time}",
+            "at": "KO",
+            "dir": "e",
+            "size": "l",
+            "start": true
+          },
+          {
+            "id": "bar",
+            "poly": [
+              "B0",
+              "B1",
+              "B2",
+              "B3"
+            ],
+            "fill": "paper",
+            "ink": "warm",
+            "w": 3
+          },
+          {
+            "id": "all",
+            "dim": [
+              "B3",
+              "B2"
+            ],
+            "side": "n",
+            "tex": "\\text{all trips: } 1{,}000",
+            "ink": "warm"
+          },
+          {
+            "id": "chipH",
+            "poly": [
+              "h1",
+              "h2",
+              "h3",
+              "h4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 3,
+            "solid": true
+          },
+          {
+            "id": "l120",
+            "label": "120",
+            "at": "m12",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "A bus takes Hill on forty percent of trips. Hill is late thirty percent of the time, Lake twenty. What percent of all trips both take Hill and arrive late?",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "problem",
+              "text": "A bus takes Hill on 40% of trips. Hill is late 30% of the time, Lake 20%. What percent of all trips both take Hill and arrive late?"
+            },
+            {
+              "do": "highlight",
+              "target": "pRH",
+              "at": "forty",
+              "until": "Hill",
+              "untilNth": 2
+            },
+            {
+              "do": "highlight",
+              "target": "pHL",
+              "at": "thirty",
+              "until": "Lake"
+            },
+            {
+              "do": "highlight",
+              "target": "pKL",
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.6
+        },
+        {
+          "speaker": "teacher",
+          "say": "Read the group first: all trips. So all one thousand trips are the whole; no gathering. We need only the branch that is Hill and late.",
+          "do": [
+            {
+              "do": "highlight",
+              "target": [
+                "lR",
+                "dR"
+              ],
+              "at": "all",
+              "until": "gathering"
+            },
+            {
+              "do": "draw",
+              "target": "bar",
+              "at": "whole"
+            },
+            {
+              "do": "show",
+              "target": "all",
+              "at": "thousand"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sRH",
+                "sHL",
+                "dHL",
+                "eHL0"
+              ],
+              "ink": "own",
+              "at": "branch"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Four hundred trips take Hill, and thirty percent of those are late: one hundred twenty.",
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "nmH",
+                "nmK"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "lH",
+                "lK"
+              ],
+              "at": "Four"
+            },
+            {
+              "do": "write",
+              "tex": "1000 \\times 0.40 = 400",
+              "at": "Hill"
+            },
+            {
+              "do": "write",
+              "tex": "400 \\times 0.30 = 120",
+              "fresh": true,
+              "at": "late"
+            },
+            {
+              "do": "hide",
+              "target": "eHL0",
+              "at": "twenty"
+            },
+            {
+              "do": "show",
+              "target": "eHL",
+              "at": "twenty"
+            }
+          ],
+          "pause": 0.4
+        },
+        {
+          "speaker": "teacher",
+          "say": "Drop them into the bar of all trips. One hundred twenty out of one thousand is twelve percent.",
+          "do": [
+            {
+              "do": "show",
+              "target": "chipH",
+              "at": "Drop"
+            },
+            {
+              "do": "move",
+              "points": {
+                "h1": "B0",
+                "h2": "P1",
+                "h3": "P2",
+                "h4": "B3"
+              },
+              "at": "Drop",
+              "dur": 1.6
+            },
+            {
+              "do": "show",
+              "target": "l120",
+              "at": "One"
+            },
+            {
+              "do": "answer",
+              "tex": "\\frac{120}{1000} = 12\\%",
+              "at": "twelve"
+            }
+          ],
+          "pause": 1.93
+        },
+        {
+          "speaker": "teacher",
+          "say": "So ask which trips the question is about. That group is the whole, the bottom of the fraction. If it says among the late ones, gather every late trip first, from both routes.",
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Ask: which trips is the question about?",
+              "at": "ask"
+            },
+            {
+              "do": "text",
+              "text": "That group is the whole: the bottom of the fraction.",
+              "at": "whole"
+            },
+            {
+              "do": "text",
+              "text": "\"Among the late trips\": gather every late trip first, from both routes.",
+              "at": "among"
+            }
+          ],
+          "pause": 2.0
+        }
+      ]
+    }
+  ]
+}

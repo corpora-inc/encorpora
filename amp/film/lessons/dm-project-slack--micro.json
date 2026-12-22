@@ -1,0 +1,1902 @@
+{
+  "id": "dm-project-slack--micro",
+  "title": "How late can B start?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -3.4,
+          15.8,
+          12.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "AX": [
+            15.4,
+            0
+          ],
+          "sA": [
+            0,
+            1.4
+          ],
+          "sB": [
+            3,
+            1.4
+          ],
+          "sC": [
+            3,
+            10.2
+          ],
+          "sD": [
+            0,
+            10.2
+          ],
+          "sL": [
+            1.5,
+            5.8
+          ],
+          "bA": [
+            3,
+            1.4
+          ],
+          "bB": [
+            6,
+            1.4
+          ],
+          "bC": [
+            6,
+            5.6
+          ],
+          "bD": [
+            3,
+            5.6
+          ],
+          "bL": [
+            4.5,
+            3.5
+          ],
+          "cA": [
+            3,
+            6.0
+          ],
+          "cB": [
+            11,
+            6.0
+          ],
+          "cC": [
+            11,
+            10.2
+          ],
+          "cD": [
+            3,
+            10.2
+          ],
+          "cL": [
+            7,
+            8.1
+          ],
+          "tA": [
+            11,
+            1.4
+          ],
+          "tB": [
+            13,
+            1.4
+          ],
+          "tC": [
+            13,
+            10.2
+          ],
+          "tD": [
+            11,
+            10.2
+          ],
+          "tL": [
+            12,
+            5.8
+          ],
+          "fA": [
+            13,
+            0
+          ],
+          "fB": [
+            13,
+            11.0
+          ],
+          "gA": [
+            6,
+            1.4
+          ],
+          "gB": [
+            11,
+            1.4
+          ],
+          "gC": [
+            11,
+            5.6
+          ],
+          "gD": [
+            6,
+            5.6
+          ],
+          "gL": [
+            8.5,
+            3.5
+          ],
+          "d6a": [
+            6,
+            0
+          ],
+          "d6b": [
+            6,
+            1.4
+          ],
+          "d11a": [
+            11,
+            0
+          ],
+          "d11b": [
+            11,
+            1.4
+          ],
+          "L6": [
+            6,
+            -2.5
+          ],
+          "L11": [
+            11,
+            -2.5
+          ]
+        },
+        "parts": [
+          {
+            "id": "days",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              15
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "gA",
+              "gB",
+              "gC",
+              "gD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "gapL",
+            "label": "5\\text{ days}",
+            "at": "gL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "setup",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "group": "Sg"
+          },
+          {
+            "id": "setupL",
+            "label": "\\text{Setup}",
+            "at": "sL",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "flies": true,
+            "group": "Sg"
+          },
+          {
+            "id": "jobB",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "Bg"
+          },
+          {
+            "id": "jobBL",
+            "label": "B",
+            "at": "bL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "Bg"
+          },
+          {
+            "id": "jobC",
+            "poly": [
+              "cA",
+              "cB",
+              "cC",
+              "cD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "group": "Cg"
+          },
+          {
+            "id": "jobCL",
+            "label": "C",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "flies": true,
+            "group": "Cg"
+          },
+          {
+            "id": "test",
+            "poly": [
+              "tA",
+              "tB",
+              "tC",
+              "tD"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "group": "Tg"
+          },
+          {
+            "id": "testL",
+            "label": "\\text{Test}",
+            "at": "tL",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "flies": true,
+            "group": "Tg"
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "fA",
+              "fB"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true,
+            "group": "Fg"
+          },
+          {
+            "id": "finL",
+            "label": "\\text{finish}",
+            "at": "fB",
+            "dir": "n",
+            "size": "s",
+            "ink": "warm",
+            "flies": true,
+            "group": "Fg"
+          },
+          {
+            "id": "d6",
+            "seg": [
+              "d6a",
+              "d6b"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true,
+            "group": "D6g"
+          },
+          {
+            "id": "d11",
+            "seg": [
+              "d11a",
+              "d11b"
+            ],
+            "ink": "accent",
+            "w": 2,
+            "dash": true,
+            "group": "D11g"
+          },
+          {
+            "id": "d6L",
+            "label": "B\\text{ ends}",
+            "at": "L6",
+            "dir": "c",
+            "size": "s",
+            "ink": "gold",
+            "group": "D6g"
+          },
+          {
+            "id": "d11L",
+            "label": "\\text{testing starts}",
+            "at": "L11",
+            "dir": "c",
+            "size": "s",
+            "ink": "accent",
+            "group": "D11g"
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Here is a project, planned on a line of days. Each job is a bar, drawn to scale.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "problem",
+              "text": "Setup takes 3 days. Then $B$ and $C$ start together and take 3 and 8 days. Testing takes 2 days after both finish. How many days can $B$ start late without delaying completion?"
+            },
+            {
+              "do": "highlight",
+              "target": "days",
+              "at": "line",
+              "until": "Each"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Setup takes three days. Then *B* and *C* start together, side by side: *B* takes three days, and *C* takes eight.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "setup",
+                "setupL"
+              ],
+              "at": "Setup"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "jobB",
+                "jobBL"
+              ],
+              "at": "three",
+              "nth": 2
+            },
+            {
+              "do": "draw",
+              "target": [
+                "jobC",
+                "jobCL"
+              ],
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The question asks how many days *B* can start late without delaying the finish. Those days are called the slack of *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How late can $B$ start?"
+            },
+            {
+              "do": "highlight",
+              "target": "Bg",
+              "at": "start",
+              "until": "Those"
+            },
+            {
+              "do": "term",
+              "word": "Slack",
+              "meaning": "How many days a job can start late without delaying the finish.",
+              "at": "called"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* ends on day six, and *C* ends on day eleven.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "write",
+              "tex": "B\\text{ ends: }3+3=6",
+              "fresh": true,
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "D6g",
+              "at": "six"
+            },
+            {
+              "do": "write",
+              "tex": "C\\text{ ends: }3+8=11",
+              "fresh": true,
+              "at": "eleven"
+            },
+            {
+              "do": "show",
+              "target": "D11g",
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Testing waits for the job that finishes last, which is *C*. So testing starts on day eleven, and the project finishes on day thirteen.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Cg",
+              "at": "last",
+              "until": "So"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "test",
+                "testL"
+              ],
+              "at": "starts"
+            },
+            {
+              "do": "draw",
+              "target": "Fg",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "\\text{Finish: }11+2=13",
+              "fresh": true,
+              "at": "thirteen"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now look at *B*. After it ends on day six, its row is empty all the way to day eleven, when testing starts.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "Bg",
+              "at": "look",
+              "until": "After"
+            },
+            {
+              "do": "show",
+              "target": "gap",
+              "at": "empty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "How many days can *B* start late? Make a guess.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "text",
+              "text": "Finish: day 13.",
+              "at": "How"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap",
+                "Bg"
+              ],
+              "at": "How"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Push *B* later, a day at a time. One. Two. Three. Four. Five. The finish has not moved.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "hide",
+              "target": "D6g",
+              "at": "Push"
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "One",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Two",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Three",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Four",
+              "dur": 0.6
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "Five",
+              "dur": 0.6
+            },
+            {
+              "do": "highlight",
+              "target": "Fg",
+              "at": "finish"
+            },
+            {
+              "do": "text",
+              "text": "5 days late: finish still day 13.",
+              "at": "finish"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now *B* touches testing. Push it one more day, and testing is shoved along with it. The finish jumps to day fourteen.",
+          "pause": 1.2,
+          "do": [
+            {
+              "do": "hide",
+              "target": "D11g",
+              "at": "more"
+            },
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                1,
+                0
+              ],
+              "at": "more",
+              "dur": 0.9
+            },
+            {
+              "do": "slide",
+              "target": [
+                "Tg",
+                "Fg"
+              ],
+              "by": [
+                1,
+                0
+              ],
+              "at": "more",
+              "dur": 0.9
+            },
+            {
+              "do": "highlight",
+              "target": "Fg",
+              "at": "jumps"
+            },
+            {
+              "do": "text",
+              "text": "6 days late: finish day 14.",
+              "at": "more"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So *B* can start five days late, but not six. Its slack is the empty space: testing starts on day eleven, *B* ends on day six, and eleven minus six is five days.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "slide",
+              "target": "Bg",
+              "by": [
+                -6,
+                0
+              ],
+              "at": "So",
+              "dur": 1.2
+            },
+            {
+              "do": "slide",
+              "target": [
+                "Tg",
+                "Fg"
+              ],
+              "by": [
+                -1,
+                0
+              ],
+              "at": "So",
+              "dur": 1.2
+            },
+            {
+              "do": "show",
+              "target": "D11g",
+              "at": "So"
+            },
+            {
+              "do": "show",
+              "target": "D6g",
+              "at": "six"
+            },
+            {
+              "do": "show",
+              "target": "gapL",
+              "at": "empty"
+            },
+            {
+              "do": "clear",
+              "at": "testing"
+            },
+            {
+              "do": "text",
+              "text": "Testing starts day 11; $B$ ends day 6.",
+              "at": "testing"
+            },
+            {
+              "do": "write",
+              "tex": "11-6=5",
+              "fresh": true,
+              "at": "eleven",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Slack of }B=5\\text{ days}",
+              "at": "five",
+              "nth": 2
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Setup, *C* and testing touch end to end, with no space between them. Delay any one of them, and the finish moves.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "setup",
+              "at": "Setup"
+            },
+            {
+              "do": "highlight",
+              "target": "jobC",
+              "at": "and"
+            },
+            {
+              "do": "highlight",
+              "target": "test",
+              "at": "testing"
+            },
+            {
+              "do": "clear",
+              "at": "space"
+            },
+            {
+              "do": "text",
+              "text": "Setup, $C$, testing: no space between.",
+              "at": "space"
+            },
+            {
+              "do": "text",
+              "text": "Any delay here moves the finish.",
+              "at": "Delay"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "That chain is the critical path. It is the longest chain, so the project cannot finish sooner: three plus eight plus two, thirteen days.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "term",
+              "word": "Critical path",
+              "meaning": "The longest chain of jobs, with no space between them. Its length is the shortest time the project can take.",
+              "at": "critical"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "setup",
+                "jobC",
+                "test"
+              ],
+              "at": "longest"
+            },
+            {
+              "do": "write",
+              "tex": "3+8+2=13",
+              "at": "three"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.8,
+          18.8,
+          12.6
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "AX": [
+            18.4,
+            0
+          ],
+          "sA": [
+            0,
+            1.4
+          ],
+          "sB": [
+            2,
+            1.4
+          ],
+          "sC": [
+            2,
+            10.2
+          ],
+          "sD": [
+            0,
+            10.2
+          ],
+          "sL": [
+            1,
+            10.2
+          ],
+          "bA": [
+            2,
+            1.4
+          ],
+          "bB": [
+            13,
+            1.4
+          ],
+          "bC": [
+            13,
+            5.6
+          ],
+          "bD": [
+            2,
+            5.6
+          ],
+          "bL": [
+            7.5,
+            3.5
+          ],
+          "cA": [
+            2,
+            6.0
+          ],
+          "cB": [
+            6,
+            6.0
+          ],
+          "cC": [
+            6,
+            10.2
+          ],
+          "cD": [
+            2,
+            10.2
+          ],
+          "cL": [
+            4,
+            8.1
+          ],
+          "tA": [
+            13,
+            1.4
+          ],
+          "tB": [
+            17,
+            1.4
+          ],
+          "tC": [
+            17,
+            10.2
+          ],
+          "tD": [
+            13,
+            10.2
+          ],
+          "tL": [
+            15,
+            5.8
+          ],
+          "fA": [
+            17,
+            0
+          ],
+          "fB": [
+            17,
+            11.0
+          ],
+          "gA": [
+            6,
+            6.0
+          ],
+          "gB": [
+            13,
+            6.0
+          ],
+          "gC": [
+            13,
+            10.2
+          ],
+          "gD": [
+            6,
+            10.2
+          ],
+          "gL": [
+            9.5,
+            8.1
+          ],
+          "d13a": [
+            13,
+            0
+          ],
+          "d13b": [
+            13,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "days",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              18
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "gA",
+              "gB",
+              "gC",
+              "gD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "gapL",
+            "label": "\\text{space for }C",
+            "at": "gL",
+            "dir": "c",
+            "size": "s",
+            "ink": "warm",
+            "halo": true
+          },
+          {
+            "id": "setup",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "setupL",
+            "label": "\\text{Setup}",
+            "at": "sL",
+            "dir": "n",
+            "size": "s"
+          },
+          {
+            "id": "jobB",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "group": "Bg"
+          },
+          {
+            "id": "jobBL",
+            "label": "B",
+            "at": "bL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "group": "Bg"
+          },
+          {
+            "id": "jobC",
+            "poly": [
+              "cA",
+              "cB",
+              "cC",
+              "cD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "jobCL",
+            "label": "C",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "test",
+            "poly": [
+              "tA",
+              "tB",
+              "tC",
+              "tD"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "testL",
+            "label": "\\text{Test}",
+            "at": "tL",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "fA",
+              "fB"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "finL",
+            "label": "\\text{finish}",
+            "at": "fB",
+            "dir": "n",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "d13",
+            "seg": [
+              "d13a",
+              "d13b"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Now *B* is the long job. Setup takes two days, *B* takes eleven, *C* takes four, and testing takes four.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How late can $B$ start?"
+            },
+            {
+              "do": "problem",
+              "text": "Setup 2 days; $B$ 11, $C$ 4 days; testing 4 days."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "setup",
+                "setupL"
+              ],
+              "at": "Setup"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "jobB",
+                "jobBL"
+              ],
+              "at": "eleven"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "jobC",
+                "jobCL"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "test",
+                "testL",
+                "fin",
+                "finL"
+              ],
+              "at": "testing"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*B* ends on day two plus eleven, thirteen, and testing starts right there. There is no space after *B*.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "show",
+              "target": "d13",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "B\\text{ ends: }2+11=13",
+              "at": "thirteen"
+            },
+            {
+              "do": "highlight",
+              "target": "Bg",
+              "at": "space"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Any delay in *B* shoves testing. So its slack is thirteen minus thirteen: zero days. This time, the empty space belongs to *C*.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "write",
+              "tex": "13-13=0",
+              "at": "thirteen"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Slack of }B=0\\text{ days}",
+              "at": "zero"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "gapL"
+              ],
+              "at": "empty"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.8,
+          12.8,
+          8.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "AX": [
+            12.4,
+            0
+          ],
+          "sA": [
+            0,
+            1.4
+          ],
+          "sB": [
+            5,
+            1.4
+          ],
+          "sC": [
+            5,
+            7.0
+          ],
+          "sD": [
+            0,
+            7.0
+          ],
+          "sL": [
+            2.5,
+            4.2
+          ],
+          "bA": [
+            5,
+            1.4
+          ],
+          "bB": [
+            7,
+            1.4
+          ],
+          "bC": [
+            7,
+            4.0
+          ],
+          "bD": [
+            5,
+            4.0
+          ],
+          "bL": [
+            6,
+            2.7
+          ],
+          "cA": [
+            5,
+            4.4
+          ],
+          "cB": [
+            7,
+            4.4
+          ],
+          "cC": [
+            7,
+            7.0
+          ],
+          "cD": [
+            5,
+            7.0
+          ],
+          "cL": [
+            6,
+            5.7
+          ],
+          "tA": [
+            7,
+            1.4
+          ],
+          "tB": [
+            11,
+            1.4
+          ],
+          "tC": [
+            11,
+            7.0
+          ],
+          "tD": [
+            7,
+            7.0
+          ],
+          "tL": [
+            9,
+            4.2
+          ],
+          "fA": [
+            11,
+            0
+          ],
+          "fB": [
+            11,
+            7.8
+          ],
+          "d7a": [
+            7,
+            0
+          ],
+          "d7b": [
+            7,
+            1.4
+          ]
+        },
+        "parts": [
+          {
+            "id": "days",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              12
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "setup",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true
+          },
+          {
+            "id": "setupL",
+            "label": "\\text{Setup}",
+            "at": "sL",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "jobB",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true
+          },
+          {
+            "id": "jobBL",
+            "label": "B",
+            "at": "bL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "jobC",
+            "poly": [
+              "cA",
+              "cB",
+              "cC",
+              "cD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true
+          },
+          {
+            "id": "jobCL",
+            "label": "C",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "halo": true
+          },
+          {
+            "id": "test",
+            "poly": [
+              "tA",
+              "tB",
+              "tC",
+              "tD"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true
+          },
+          {
+            "id": "testL",
+            "label": "\\text{Test}",
+            "at": "tL",
+            "dir": "c",
+            "size": "s",
+            "halo": true
+          },
+          {
+            "id": "fin",
+            "seg": [
+              "fA",
+              "fB"
+            ],
+            "ink": "warm",
+            "w": 3,
+            "dash": true
+          },
+          {
+            "id": "finL",
+            "label": "\\text{finish}",
+            "at": "fB",
+            "dir": "n",
+            "size": "s",
+            "ink": "warm"
+          },
+          {
+            "id": "d7",
+            "seg": [
+              "d7a",
+              "d7b"
+            ],
+            "ink": "gold",
+            "w": 2,
+            "dash": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "One more, with two equal jobs. Setup takes five days, *B* and *C* take two each, and testing takes four, finishing on day eleven.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How late can $B$ start?"
+            },
+            {
+              "do": "problem",
+              "text": "Setup 5 days; $B$, $C$ 2 days each; testing 4 days."
+            },
+            {
+              "do": "draw",
+              "target": [
+                "setup",
+                "setupL"
+              ],
+              "at": "Setup"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "jobB",
+                "jobBL",
+                "jobC",
+                "jobCL"
+              ],
+              "at": "two"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "test",
+                "testL"
+              ],
+              "at": "testing"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "fin",
+                "finL"
+              ],
+              "at": "eleven"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Both end on day seven, a tie, and both touch testing. A delay in either one moves the finish, so the slack of *B* is zero days.",
+          "pause": 1.5,
+          "do": [
+            {
+              "do": "show",
+              "target": "d7",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "5+2=7",
+              "at": "seven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "jobB",
+                "jobC"
+              ],
+              "at": "tie",
+              "until": "so"
+            },
+            {
+              "do": "write",
+              "tex": "7-7=0",
+              "at": "delay"
+            },
+            {
+              "do": "answer",
+              "tex": "\\text{Slack of }B=0\\text{ days}",
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "figure": {
+        "view": [
+          -0.8,
+          -1.8,
+          14.8,
+          8.8
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "AX": [
+            14.4,
+            0
+          ],
+          "sA": [
+            0,
+            1.4
+          ],
+          "sB": [
+            3,
+            1.4
+          ],
+          "sC": [
+            3,
+            7.0
+          ],
+          "sD": [
+            0,
+            7.0
+          ],
+          "sL": [
+            1.5,
+            4.2
+          ],
+          "bA": [
+            3,
+            1.4
+          ],
+          "bB": [
+            6,
+            1.4
+          ],
+          "bC": [
+            6,
+            4.0
+          ],
+          "bD": [
+            3,
+            4.0
+          ],
+          "bL": [
+            4.5,
+            2.7
+          ],
+          "cA": [
+            3,
+            4.4
+          ],
+          "cB": [
+            11,
+            4.4
+          ],
+          "cC": [
+            11,
+            7.0
+          ],
+          "cD": [
+            3,
+            7.0
+          ],
+          "cL": [
+            7,
+            5.7
+          ],
+          "tA": [
+            11,
+            1.4
+          ],
+          "tB": [
+            13,
+            1.4
+          ],
+          "tC": [
+            13,
+            7.0
+          ],
+          "tD": [
+            11,
+            7.0
+          ],
+          "tL": [
+            12,
+            4.2
+          ],
+          "fA": [
+            13,
+            0
+          ],
+          "fB": [
+            13,
+            7.8
+          ],
+          "gA": [
+            6,
+            1.4
+          ],
+          "gB": [
+            11,
+            1.4
+          ],
+          "gC": [
+            11,
+            4.0
+          ],
+          "gD": [
+            6,
+            4.0
+          ],
+          "gL": [
+            8.5,
+            2.7
+          ]
+        },
+        "parts": [
+          {
+            "id": "days",
+            "axes": true,
+            "y": false,
+            "xrange": [
+              0,
+              14
+            ],
+            "step": 1,
+            "every": 1,
+            "size": "s",
+            "start": true
+          },
+          {
+            "id": "ray",
+            "vector": [
+              "O",
+              "AX"
+            ],
+            "ink": "muted",
+            "w": 3,
+            "start": true
+          },
+          {
+            "id": "zero",
+            "dot": "O",
+            "ink": "muted",
+            "start": true
+          },
+          {
+            "id": "setup",
+            "poly": [
+              "sA",
+              "sB",
+              "sC",
+              "sD"
+            ],
+            "fill": "blue-fill",
+            "ink": "blue",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "setupL",
+            "label": "\\text{Setup}",
+            "at": "sL",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "jobB",
+            "poly": [
+              "bA",
+              "bB",
+              "bC",
+              "bD"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "jobBL",
+            "label": "B",
+            "at": "bL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "jobC",
+            "poly": [
+              "cA",
+              "cB",
+              "cC",
+              "cD"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "jobCL",
+            "label": "C",
+            "at": "cL",
+            "dir": "c",
+            "size": "m",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "test",
+            "poly": [
+              "tA",
+              "tB",
+              "tC",
+              "tD"
+            ],
+            "fill": "violet-fill",
+            "ink": "violet",
+            "solid": true,
+            "start": true
+          },
+          {
+            "id": "testL",
+            "label": "\\text{Test}",
+            "at": "tL",
+            "dir": "c",
+            "size": "s",
+            "halo": true,
+            "start": true
+          },
+          {
+            "id": "gap",
+            "poly": [
+              "gA",
+              "gB",
+              "gC",
+              "gD"
+            ],
+            "fill": "warm-fill",
+            "ink": "warm",
+            "sheer": true
+          },
+          {
+            "id": "gapL",
+            "label": "5\\text{ days}",
+            "at": "gL",
+            "dir": "c",
+            "size": "m",
+            "ink": "warm",
+            "halo": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "So: testing waits for the job that finishes last. A job's slack is the empty space after it ends, before testing starts.",
+          "pause": 1,
+          "do": [
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "How late can a job start?"
+            },
+            {
+              "do": "text",
+              "text": "Testing waits for the job that finishes last.",
+              "at": "waits"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "jobC",
+                "test"
+              ],
+              "at": "last",
+              "until": "slack"
+            },
+            {
+              "do": "highlight",
+              "target": "jobB",
+              "at": "slack",
+              "until": "empty"
+            },
+            {
+              "do": "text",
+              "text": "Slack: the space after a job ends, before testing starts.",
+              "at": "slack"
+            },
+            {
+              "do": "show",
+              "target": [
+                "gap",
+                "gapL"
+              ],
+              "at": "empty"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In numbers, for a job that feeds straight into testing: slack is the day testing starts, minus the day the job ends. Here, eleven minus six is five days. A job with zero slack is on the critical path.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "highlight",
+              "target": "jobB",
+              "at": "job",
+              "until": "testing"
+            },
+            {
+              "do": "highlight",
+              "target": "test",
+              "at": "testing",
+              "until": "slack"
+            },
+            {
+              "do": "text",
+              "text": "Slack = test start − job end",
+              "at": "slack"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "gap",
+                "gapL"
+              ],
+              "at": "eleven",
+              "until": "zero"
+            },
+            {
+              "do": "write",
+              "tex": "11-6=5",
+              "at": "eleven"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "setup",
+                "jobC",
+                "test"
+              ],
+              "at": "zero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

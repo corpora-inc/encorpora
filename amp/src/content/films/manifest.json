@@ -847,6 +847,48 @@
       }
     ]
   },
+  "aq-tree": {
+    "id": "aq-tree--micro",
+    "version": "664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0",
+    "title": "Which route did the late bus take?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-tree--micro/664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-tree--micro/664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0/audio.m4a",
+    "duration": 158.96,
+    "teacher": "Paul",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-tree--micro/664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-tree--micro/664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0/audio.m4a",
+        "version": "664ae57697b1a100b9a5370831d8bb188ea6985e31dc9d45cf9bf688bc4659e0",
+        "duration": 158.96
+      }
+    ]
+  },
+  "aq-weighted": {
+    "id": "aq-weighted--micro",
+    "version": "5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b",
+    "title": "What a rating rewards",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-weighted--micro/5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-weighted--micro/5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b/audio.m4a",
+    "duration": 180.66995464852607,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-weighted--micro/5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/aq-weighted--micro/5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b/audio.m4a",
+        "version": "5ddc57319aa67694e773d307ce268a8e3525f13d86da71b981ff50a3e4a57f6b",
+        "duration": 180.66995464852607
+      }
+    ]
+  },
   "arc-length-coefficient": {
     "id": "arc-sector-derivation--sa",
     "version": "2c6ffa6e57b6e62ed0d7aa3ec1359ff1b32cc6da9b6c23e0970bbb6bd3c48b94",
@@ -6631,6 +6673,27 @@
       }
     ]
   },
+  "dm-project-slack": {
+    "id": "dm-project-slack--micro",
+    "version": "a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528",
+    "title": "How late can B start?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-project-slack--micro/a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-project-slack--micro/a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528/audio.m4a",
+    "duration": 185.03,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-project-slack--micro/a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/dm-project-slack--micro/a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528/audio.m4a",
+        "version": "a6e545d4c45577dee71b72374aed7c7fc6dced7b1329bd4576864423df3c9528",
+        "duration": 185.03
+      }
+    ]
+  },
   "dollar-rate-scale": {
     "id": "ratio-table-missing--sr",
     "version": "7669a9d1f8dba8d6d2dba7e2b6219b8af2de44dbb582ee35334a48ecbefa9ae2",
@@ -8217,6 +8280,48 @@
     ],
     "skill": "variable-expressions"
   },
+  "fa-borrowing-rate": {
+    "id": "fa-borrowing-rate--micro",
+    "version": "9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6",
+    "title": "A 15% loan that costs 25%",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-borrowing-rate--micro/9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-borrowing-rate--micro/9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6/audio.m4a",
+    "duration": 166.55,
+    "teacher": "Paul",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-borrowing-rate--micro/9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-borrowing-rate--micro/9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6/audio.m4a",
+        "version": "9606a81d65788750bb31f7f233c0d2f8053355395c03ba94d772ff171669eaa6",
+        "duration": 166.55
+      }
+    ]
+  },
+  "fa-claims": {
+    "id": "fa-claims--micro",
+    "version": "a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80",
+    "title": "How big is that promise?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-claims--micro/a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-claims--micro/a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80/audio.m4a",
+    "duration": 173.62,
+    "teacher": "Paul",
+    "capability": "lesson-film-v2",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-claims--micro/a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-claims--micro/a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80/audio.m4a",
+        "version": "a630f4565b74c29086242712fd4e1a399d40e46a27c67674ff1a82fb2fbabe80",
+        "duration": 173.62
+      }
+    ]
+  },
   "fa-earnings": {
     "id": "fa-earnings--micro",
     "version": "d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f",
@@ -8235,6 +8340,27 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-earnings--micro/d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f/audio.m4a",
         "version": "d2094a2da1f825a40e396a7ca7588d856b880bef527bca36300ec8326b6f3f7f",
         "duration": 165.51
+      }
+    ]
+  },
+  "fa-invoice": {
+    "id": "fa-invoice--micro",
+    "version": "7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848",
+    "title": "Fix a bill after a return",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-invoice--micro/7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-invoice--micro/7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848/audio.m4a",
+    "duration": 174.0500680272109,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-invoice--micro/7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fa-invoice--micro/7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848/audio.m4a",
+        "version": "7e9c6f1d60248ea57aa5dfd88a0a6aef85705b4ea5f286f8889e3f41ac975848",
+        "duration": 174.0500680272109
       }
     ]
   },
@@ -8441,6 +8567,27 @@
     ],
     "skill": "whole-multiplication"
   },
+  "fd-argument-test": {
+    "id": "fd-argument-test--micro",
+    "version": "1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768",
+    "title": "Try to break the claim",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-argument-test--micro/1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-argument-test--micro/1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768/audio.m4a",
+    "duration": 192.54,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-argument-test--micro/1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-argument-test--micro/1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768/audio.m4a",
+        "version": "1f67dcab28f0b186c67f263d27367696b8383db9433655147f8eaa084b65e768",
+        "duration": 192.54
+      }
+    ]
+  },
   "fd-conditional-forms": {
     "id": "fd-conditional-forms--micro",
     "version": "77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab",
@@ -8459,6 +8606,27 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-conditional-forms--micro/77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab/audio.m4a",
         "version": "77e0787971c92f7ef0a8351a6c7d34fbe761e1c4fdbc5a5572dbc4f2598803ab",
         "duration": 183.23
+      }
+    ]
+  },
+  "fd-event-members": {
+    "id": "fd-event-members--micro",
+    "version": "8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14",
+    "title": "Which cards count?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-event-members--micro/8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-event-members--micro/8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14/audio.m4a",
+    "duration": 175,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v6",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-event-members--micro/8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/fd-event-members--micro/8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14/audio.m4a",
+        "version": "8a04ade6588653f2f840abacf07096b92b0fa0e56c798837b4957ceb036e3f14",
+        "duration": 175
       }
     ]
   },
@@ -15218,6 +15386,27 @@
     ],
     "skill": "model-quantities"
   },
+  "model-residual-conclusion": {
+    "id": "model-residual-conclusion--micro",
+    "version": "1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a",
+    "title": "Read the residuals",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-residual-conclusion--micro/1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-residual-conclusion--micro/1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a/audio.m4a",
+    "duration": 222.05997732426303,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-residual-conclusion--micro/1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/model-residual-conclusion--micro/1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a/audio.m4a",
+        "version": "1c7a9716f75299445b41e9392e5c72a02e41b541729500a4afd303fad517e71a",
+        "duration": 222.05997732426303
+      }
+    ]
+  },
   "money-decimal-story": {
     "id": "decimal-sum-difference",
     "version": "80246a9ef07e4d656d38b63d5a87212637d1170e149145f48581c2e985186cc4",
@@ -18513,6 +18702,27 @@
         "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-quotient--sp/8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e/audio.m4a",
         "version": "8596b02e6620118dc50f9970e84c50c37b6f8332498aab466ddb51ca10c1b11e",
         "duration": 663.629977324263
+      }
+    ]
+  },
+  "polynomial-root-count": {
+    "id": "polynomial-root-count--micro",
+    "version": "120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7",
+    "title": "How many roots can be real?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-root-count--micro/120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-root-count--micro/120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7/audio.m4a",
+    "duration": 191.97002267573697,
+    "teacher": "Madeline Brousseaux",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "XescS24CsOySAkKrLAO3"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-root-count--micro/120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/polynomial-root-count--micro/120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7/audio.m4a",
+        "version": "120890d4546d4edc7c4c6d4ecc11c84fc65edb7b0f11d85f0033253844fa07c7",
+        "duration": 191.97002267573697
       }
     ]
   },
@@ -25860,6 +26070,27 @@
       }
     ],
     "skill": "addition-stories"
+  },
+  "strategy-expected-value": {
+    "id": "strategy-expected-value--micro",
+    "version": "4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc",
+    "title": "Sure thing or gamble?",
+    "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-expected-value--micro/4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc/data.json",
+    "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-expected-value--micro/4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc/audio.m4a",
+    "duration": 184.35,
+    "teacher": "Paul",
+    "capability": "lesson-film-v4",
+    "editions": [
+      {
+        "voices": {
+          "teacher": "J3Ei0Lj6fAobhIqY5ySH"
+        },
+        "dataUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-expected-value--micro/4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc/data.json",
+        "audioUrl": "https://d38iwc9748jekz.cloudfront.net/amp/films/strategy-expected-value--micro/4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc/audio.m4a",
+        "version": "4f1b9f1223bee1d63d449210461cbb9d975a89cc12f9cb0748e56374e70d63dc",
+        "duration": 184.35
+      }
+    ]
   },
   "strategy-flaw": {
     "id": "strategy-step-reason--ss",
