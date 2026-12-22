@@ -1,3 +1,5 @@
+import { displacement, conic } from "./trig-walkthroughs";
+import { targetRegion } from "./scene/chance-walkthroughs";
 import { withArticle } from "./agreement";
 import { article, nounFor } from "./agreement";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts";
@@ -322,6 +324,7 @@ export const texasHsTemplates: readonly TemplateMetadata[] = [
 
 type Wrong = { label: string; feedback: string; key?: string };
 type Spec = {
+  walkthrough?: Scene;
   prompt: string;
   hint: string;
   explanation: string[];
@@ -354,6 +357,7 @@ function finish(meta: TemplateMetadata, seed: string, r: Random, spec: Spec) {
     variant: spec.variant,
     correctLabel: spec.correct,
     problem: assemble(meta, seed, r, {
+      ...(spec.walkthrough ? { walkthrough: spec.walkthrough } : {}),
       prompt: spec.prompt,
       ...(spec.scene
         ? { figure: { kind: "scene" as const, scene: spec.scene } }
@@ -2739,6 +2743,11 @@ export function areaProbabilityCase(seed: string): TexasHsCase {
     const right = inside ? hit : miss;
     return finish(meta, seed, r, {
       variant: inside ? "circle-in-square" : "outside-the-circle",
+      walkthrough: targetRegion(side, side, {
+        shape: "circle",
+        radius: rad,
+        outside: !inside,
+      }),
       prompt: `A dart lands at a random point of a square target with side ${side} cm. The target has a shaded circle of radius ${rad} cm entirely inside the square. What is the probability that the dart lands ${inside ? "in the circle" : "outside the circle"}? Give the exact probability.`,
       hint: `The probability is the favorable area divided by the whole area, the square of side ${side} cm. ${inside ? "The favorable region is the circle." : "The favorable region is the square without the circle."} Find each area first.`,
       explanation: [
@@ -2792,6 +2801,11 @@ export function areaProbabilityCase(seed: string): TexasHsCase {
     const comp = fracTex(L * W - l * w, L * W);
     return finish(meta, seed, r, {
       variant: "rectangle-in-rectangle",
+      walkthrough: targetRegion(L, W, {
+        shape: "rectangle",
+        base: l,
+        height: w,
+      }),
       prompt: `A point is chosen at random on ${article(L)} ${L} by ${W} rectangular board. A shaded ${l} by ${w} rectangle lies entirely on the board. What is the probability that the point is in the shaded rectangle? Give a fraction in simplest form.`,
       hint: `The probability is the shaded area divided by the board's area. Multiply length by width for the ${l} by ${w} rectangle and for the ${L} by ${W} board.`,
       explanation: [
@@ -2825,6 +2839,7 @@ export function areaProbabilityCase(seed: string): TexasHsCase {
     const p = fracTex(R * R - rad * rad, R * R);
     return finish(meta, seed, r, {
       variant: "ring-region",
+      walkthrough: targetRegion(2 * R, 2 * R, { shape: "ring", radius: rad }),
       prompt: `A circular target has radius ${R} cm. Its center is a circle of radius ${rad} cm, and the ring around it is shaded. A dart lands at a random point on the target. What is the probability that it lands in the shaded ring? Give a fraction in simplest form.`,
       hint: `The ring's area is the whole target's area (radius ${R} cm) minus the center circle's area (radius ${rad} cm). Both areas contain $\\pi$, which cancels in the ratio.`,
       explanation: [
@@ -2861,6 +2876,11 @@ export function areaProbabilityCase(seed: string): TexasHsCase {
   const p = fracTex(area2, 2 * W * Lg);
   return finish(meta, seed, r, {
     variant: "triangle-in-rectangle",
+    walkthrough: targetRegion(W, Lg, {
+      shape: "triangle",
+      base: b,
+      height: hh,
+    }),
     prompt: `A point is chosen at random on a rectangle that is ${W} cm wide and ${Lg} cm tall. A shaded triangle inside the rectangle has base ${b} cm and height ${hh} cm. What is the probability that the point is in the triangle? Give a fraction in simplest form.`,
     hint: `The triangle's area is half of its base ${b} cm times its height ${hh} cm. Divide it by the rectangle's area, ${W} cm times ${Lg} cm.`,
     explanation: [
@@ -3192,6 +3212,7 @@ export function parametricRectangularCase(seed: string): TexasHsCase {
           : `\\dfrac{x ${minus(b)}}{${a}}`;
     const right = eqn(s, inter);
     return finish(meta, seed, r, {
+      walkthrough: displacement(b, d, a, c),
       variant: "linear-eliminate",
       prompt: `A point moves so that $x=${ax}$ and $y=${cy}$, where $t$ can be any real number. Which rectangular equation describes its path?`,
       hint: `Solve the equation $x=${ax}$ for $t$, then substitute that expression for $t$ into $y=${cy}$. Simplify to $y=mx+b$.`,
@@ -3229,6 +3250,7 @@ export function parametricRectangularCase(seed: string): TexasHsCase {
     });
     const right = lab(p, q2);
     return finish(meta, seed, r, {
+      walkthrough: conic(p, q2, 1, 0, "parabola", true),
       variant: "parabola-eliminate",
       prompt: `A point moves so that $x=t ${plus(p)}$ and $y=t^2 ${plus(q2)}$, where $t$ is any real number. Which rectangular equation describes its path?`,
       hint: `Solve $x=t ${plus(p)}$ for $t$, then replace $t$ in $y=t^2 ${plus(q2)}$.`,
@@ -3271,6 +3293,7 @@ export function parametricRectangularCase(seed: string): TexasHsCase {
     const ks = k === 0 ? "" : ` ${plus(k)}`;
     const right = lab(h, k, rad * rad);
     return finish(meta, seed, r, {
+      walkthrough: conic(h, k, rad, rad, "ellipse"),
       variant: "circle-eliminate",
       prompt: `A point moves so that $x=${rad}\\cos t${hs}$ and $y=${rad}\\sin t${ks}$ for $0\\le t<2\\pi$. Which rectangular equation describes its path?`,
       hint: `Isolate $\\cos t$ and $\\sin t$, square each, and add. Use $\\cos^2t+\\sin^2t=1$.`,
@@ -3315,6 +3338,7 @@ export function parametricRectangularCase(seed: string): TexasHsCase {
   });
   const right = lab(m * a, m * h + b);
   return finish(meta, seed, r, {
+    walkthrough: displacement(h, m * h + b, a, m * a),
     variant: "write-parametric",
     prompt: `A line has the rectangular equation $${slopeIntercept(q(m), q(b))}$. Which pair of parametric equations describes this line, using $x=${xText}$?`,
     hint: `The $x$ equation is given. Replace $x$ in $${slopeIntercept(q(m), q(b))}$ with $${xText}$ and simplify to get $y$ in terms of $t$.`,

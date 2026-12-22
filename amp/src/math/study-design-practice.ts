@@ -1,3 +1,4 @@
+import { studySteps } from "./scene/sample-walkthroughs";
 import type { GeneratedProblem, TemplateMetadata } from "./contracts.js";
 import { assemble, random, type Draft } from "./distribution-practice.js";
 
@@ -81,6 +82,7 @@ export function studyDesignCase(seed: string): {
     ? "Random assignment helps balance other influences between the groups. With convincing evidence of an outcome difference, this comparison can support a causal conclusion for the participants."
     : "Participants choose their instructions, so differences in their interests or experience could explain an outcome difference. The comparison alone supports association, not causation.";
   const draft: Draft = {
+    walkthrough: studySteps(total, n, sampling, assigned),
     prompt: intro,
     answer: "",
     hint: "",
