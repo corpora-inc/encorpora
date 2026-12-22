@@ -64,12 +64,12 @@ without something new before the fiftieth.
 
 | By session | New things so far | Come since the last row |
 |---|---|---|
-| 1 | 16 | level 1, a place: Dusk Meadow, level 2, level 3, level 4, Endless, fur: berry, fur: ember, hat: beanie, glow: rose, glow: lilac, fur: moss, glow: sunset, trail: petals, trail: bubbles, trail: sparks |
-| 5 | 38 | level 5, Tonight's garden, hat: flowers, level 6, a place: Lantern Falls, level 7, level 8, level 9, fur: mint, hat: feather, level 10, level 11, a place: Starfall Peaks, level 12, glow: ember, hat: bell, level 13, level 14, fur: sky, hat: acorn, glow: frost, trail: leaves |
-| 10 | 69 | level 15, level 16, a place: Breezy Moor, level 17, level 18, hat: mushroom, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, glow: aqua, fur: coral, fur: storm, level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, trail: stars, trail: snow, level 30, level 31, a place: Frost Hollow, level 32, level 33, glow: moss |
-| 20 | 83 | level 34, fur: night, level 35, level 36, a place: Comet Garden, level 37, level 38, trail: hearts, level 39, level 40, hat: lantern, hat: wizard, hat: snap, trail: rainbow |
-| 50 | 92 | glow: rainbow, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
-| 100 | 99 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, hat: halo, glow: firework |
+| 1 | 14 | level 1, a place: Dusk Meadow, level 2, level 3, level 4, Endless, fur: berry, fur: ember, hat: beanie, glow: rose, glow: lilac, fur: moss, trail: petals, trail: bubbles |
+| 5 | 36 | level 5, Tonight's garden, hat: flowers, level 6, a place: Lantern Falls, level 7, level 8, level 9, fur: mint, hat: feather, level 10, level 11, a place: Starfall Peaks, level 12, glow: ember, hat: bell, level 13, level 14, fur: sky, hat: acorn, glow: frost, trail: leaves |
+| 10 | 67 | level 15, level 16, a place: Breezy Moor, level 17, level 18, hat: mushroom, trail: notes, level 19, level 20, level 21, a place: Snapdragon Dell, level 22, glow: aqua, fur: coral, fur: storm, level 23, level 24, level 25, level 26, a place: Ring Canyon, level 27, level 28, level 29, trail: stars, trail: snow, level 30, level 31, a place: Frost Hollow, level 32, level 33, glow: moss |
+| 20 | 81 | level 34, fur: night, level 35, level 36, a place: Comet Garden, level 37, level 38, trail: hearts, level 39, level 40, hat: lantern, hat: wizard, hat: snap, trail: rainbow |
+| 50 | 90 | glow: rainbow, glow: aurora, hat: crown, fur: gold, fur: twilight, trail: moons, glow: candy, hat: earmuffs, fur: peach |
+| 100 | 98 | trail: comets, trail: confetti, glow: ocean, fur: snow, fur: opal, glow: sunset, hat: halo, glow: firework |
 
 ## The seam with AMP
 

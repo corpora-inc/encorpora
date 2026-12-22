@@ -34,11 +34,13 @@ export type RunHooks = {
   onDrop(drop: Drop): void
   onBerry(count: number): void
   onCall(text: string, big: boolean): void
+  /** Bobbin fell. */
+  onPop(run: Run): void
   /** A lily pad reached. */
   onCheckpoint(run: Run): void
 }
 
-export const noHooks: RunHooks = { onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {} }
+export const noHooks: RunHooks = { onFinish() {}, onFall() {}, onDrop() {}, onBerry() {}, onCall() {}, onCheckpoint() {}, onPop() {} }
 
 export type Settings = { readonly calm: () => boolean }
 
@@ -238,7 +240,11 @@ export class Run {
       this.camera.stage = frame.height > frame.width ? [0.5, 0.27] : [0.27, 0.46]
       // On a tall screen the lantern carries Bobbin up into the sky, the ground still in sight below.
       const rise = this.camera.liftTo(frame, this.sim.world.finish?.y ?? 0)
-      this.lift += (rise - this.lift) * Math.min(1, step * 2.4 * this.arrival)
+      if (calm && this.lift !== rise) {
+        // Less motion: the lantern is simply there.
+        this.lift = rise
+        this.camera.snap(frame, this.sim.x, this.sim.y + rise)
+      } else this.lift += (rise - this.lift) * Math.min(1, step * 2.4 * this.arrival)
       if (!calm && this.particles.rand() < dt * 9) {
         const f = this.sim.world.finish
         if (f) this.particles.spawn(P.star, f.x + 1.6 + (this.particles.rand() - 0.5) * 7, f.y + this.lift - 3 + this.particles.rand() * 3, 0, 1.6, 1.8, 0.2, "#ffe9a0", 0)
@@ -384,7 +390,10 @@ export class Run {
         if (e.why === "thorn") p.burst(P.fluff, e.x, e.y, 18, 7, 0.8, 0.35, [this.hero.fur.body, this.hero.fur.belly, this.hero.fur.ear], 0.3)
         else p.burst(P.spray, e.x, Math.max(e.y, MIST_Y + 0.3), 16, 7, 0.8, 0.22, [pal.mist, "#ffffff"], 1.2)
         if (!this.settings.calm()) this.camera.shake = 0.5
-        if (!quiet) this.sound.pop(e.why)
+        if (!quiet) {
+          this.sound.pop(e.why)
+          this.hooks.onPop(this)
+        }
         this.setMood("oops", 1.2)
         break
       case "checkpoint":

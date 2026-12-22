@@ -17,7 +17,7 @@
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import type { LevelRef } from "../levels.ts"
-import { bitCount, emptySave, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
+import { bitCount, emptySave, finished, keepDrop, mergeSaves, type Place, readSave, recordFinish, type SaveData } from "../save.ts"
 import { TICK_HZ } from "../sim/sim.ts"
 import { findItem, fresh, has, type Item, ITEMS, itemKey, knowOld, nextGift, type Shelf } from "../wardrobe.ts"
 
@@ -64,6 +64,8 @@ export class Seam {
   private readonly wait: (ms: number) => Promise<void>
   private revision = 0
   private loaded = false
+  /** Shelves worn from since the game opened. */
+  private readonly dressed = new Set<Shelf>()
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -94,7 +96,10 @@ export class Seam {
       if (!loaded.ok) console.error(`[glowvine] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
         const theirs = readSave(loaded.save.data)
-        this.save = mergeSaves(this.save, theirs)
+        const mine = this.save
+        this.save = mergeSaves(mine, theirs)
+        // What Bobbin wears is what was kept, unless the child has dressed Bobbin since the game opened.
+        for (const shelf of ["fur", "hat", "glow", "trail"] as const) if (!this.dressed.has(shelf)) this.save[shelf] = theirs[shelf]
         const kept = loaded.save.data as { v?: unknown } | null
         if (typeof kept === "object" && kept !== null && kept.v !== 2) knowOld(this.save, this.owned())
         this.revision = Math.max(this.revision, loaded.save.revision)
@@ -211,6 +216,9 @@ export class Seam {
 
   /** Where a level was left, to go on from; `null` once it is finished or begun again. */
   place(at: Place | null): void {
+    // Playing a finished level again does not lose the place in one still to be finished.
+    const held = this.save.at
+    if (at && held && held.level !== at.level && finished(this.save, at.level) && !finished(this.save, held.level)) return
     if (at === null && this.save.at === null) return
     this.save.at = at
     void this.store()
@@ -375,6 +383,7 @@ export class Seam {
     if (this.arcade.over) return false
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
+    this.dressed.add(shelf)
     if (shelf === "fur") this.save.fur = id
     else if (shelf === "hat") this.save.hat = id
     else if (shelf === "trail") this.save.trail = id

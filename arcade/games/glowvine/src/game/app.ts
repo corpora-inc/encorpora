@@ -195,23 +195,40 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     onBerry: () => {},
     onCall: (text, big) => hud.shout(text, performance.now(), big),
     onCheckpoint: (r) => {
-      if (r.kind.kind !== "level") return
-      const s = r.sim
-      seam.place({ level: r.kind.level.index, perch: s.perch, drops: s.dropsTaken, berries: s.berriesTaken, ticks: s.tick - s.startTick, falls: s.falls + fallsBefore })
+      bankBerries(r)
+      if (r.kind.kind === "level") seam.place(placeOf(r, r.kind.level, r.sim.perch))
+    },
+    onPop: (r) => {
+      bankBerries(r)
+      keepPlace(r)
     },
   }
 
-  /** Berries and falls from before a level was left, when it is gone on with. */
-  let berriesBefore = 0
+  /** Falls from before a level was left, when it is gone on with. */
   let fallsBefore = 0
-  const gathered = (r: Run) => Math.max(0, r.sim.berriesTaken - berriesBefore)
+  /** Of the run's berries, how many are in the child's total already. */
+  let berriesBanked = 0
+  /** The run's berries go to the child's total at each pad and fall, and however it ends: closing the page loses none. */
+  const bankBerries = (r: Run) => {
+    const more = r.sim.berriesTaken - berriesBanked
+    if (more <= 0) return
+    berriesBanked = r.sim.berriesTaken
+    seam.bank(more)
+  }
+  const placeOf = (r: Run, level: LevelRef, perch: number): Place => ({ level: level.index, perch, drops: r.sim.dropsTaken, berries: r.sim.berriesTaken, ticks: r.sim.tick - r.sim.startTick, falls: r.sim.falls + fallsBefore })
+  /** The falls and the time since the last pad count too, when the level is gone on with. */
+  const keepPlace = (r: Run) => {
+    if (r.kind.kind !== "level" || r.sim.mode === "done") return
+    const at = placeIn(r.kind.level)
+    if (at) seam.place(placeOf(r, r.kind.level, at.perch))
+  }
 
   const begin = (kind: RunKind, from: Place | null = null) => {
     if (arcade.over) return
     seam.dropOffer()
     closeMenu()
     run = new Run(kind, heroLook(), glowLook(), hooks, sound, settings, trailLook())
-    berriesBefore = from?.berries ?? 0
+    berriesBanked = from?.berries ?? 0
     fallsBefore = from?.falls ?? 0
     if (from) run.sim.resumeAt(from.perch, from.drops, from.berries, from.ticks)
     if (arcade.settings.pilot) run.flySelf(++pilotRuns * 7, pilotRuns <= 2)
@@ -255,7 +272,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const r = run
     if (r && !r.banked) {
       r.banked = true
-      seam.bank(gathered(r))
+      bankBerries(r)
+      keepPlace(r)
       if (r.kind.kind === "endless") seam.finishRun(r.metres, 0, r.revives)
       else seam.endRound(0)
     }
@@ -276,13 +294,14 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     const drops = s.dropsTaken
     const ticks = s.endTick - s.startTick
     r.banked = true
+    bankBerries(r)
     if (r.kind.kind === "night") {
-      const first = seam.finishNight(r.kind.day, drops, s.berriesTaken, ticks)
+      const first = seam.finishNight(r.kind.day, drops, 0, ticks)
       lastNight = { day: r.kind.day, drops, berries: s.berriesTaken, first, song: r.song, items: seam.news(), answer: null }
       lastLevel = null
     } else {
       const level = r.kind.level
-      const result = seam.finishLevel(level, drops, gathered(r), ticks, s.falls + fallsBefore)
+      const result = seam.finishLevel(level, drops, 0, ticks, s.falls + fallsBefore)
       if (level.index === 0) seam.see(SEEN_RELEASE)
       lastLevel = { level, drops, berries: s.berriesTaken, ticks, bestTime: result.bestTime, gold: result.gold, song: r.song, items: seam.news(), answer: null }
       lastNight = null
@@ -306,7 +325,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (!r) return
     const berries = r.sim.berriesTaken
     r.banked = true
-    const best = seam.finishRun(r.metres, berries, r.revives)
+    bankBerries(r)
+    const best = seam.finishRun(r.metres, 0, r.revives)
     lastRun = { metres: r.metres, berries, best, items: seam.news() }
     showSummary()
   }
@@ -1004,7 +1024,8 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
   // ─── The menu inside a run ─────────────────────────────────────────────────
 
   function openMenu(): void {
-    if (screen !== "play" || !run || arcade.over || menuOpen) return
+    // At the lantern there is nothing to leave: the card is on its way.
+    if (screen !== "play" || !run || run.sim.mode === "done" || arcade.over || menuOpen) return
     menuOpen = true
     button.release()
     sound.hush()
@@ -1024,7 +1045,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
               if (!r) return
               closeMenu()
               r.banked = true
-              seam.bank(gathered(r))
+              bankBerries(r)
               if (r.kind.kind === "endless") {
                 seam.finishRun(r.metres, 0, r.revives)
                 startEndless()
@@ -1085,6 +1106,7 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
       if (screen === "home") {
         event.preventDefault()
         startLevel(nextUp())
+        button.pressKey(event.key)
       } else if (screen === "results" && lastLevel) {
         event.preventDefault()
         const after = LEVELS[lastLevel.level.index + 1]
@@ -1190,14 +1212,14 @@ export function startGlowvine(arcade: Arcade, root: HTMLElement): void {
     if (r && !r.banked) {
       r.banked = true
       const s = r.sim
-      const got = gathered(r)
+      bankBerries(r)
       if (r.kind.kind === "level" && s.mode === "done" && seam.inRound) {
-        seam.finishLevel(r.kind.level, s.dropsTaken, got, s.endTick - s.startTick, s.falls + fallsBefore)
+        seam.finishLevel(r.kind.level, s.dropsTaken, 0, s.endTick - s.startTick, s.falls + fallsBefore)
       } else if (r.kind.kind === "night" && s.mode === "done" && seam.inRound) {
-        seam.finishNight(r.kind.day, s.dropsTaken, got, s.endTick - s.startTick)
+        seam.finishNight(r.kind.day, s.dropsTaken, 0, s.endTick - s.startTick)
       } else {
         // The drops were kept as they were taken, and the pad to go on from as it was reached.
-        seam.bank(got)
+        keepPlace(r)
         if (r.kind.kind === "endless" && seam.inRound) seam.finishRun(r.metres, 0, r.revives)
         else if (r.kind.kind === "level" && s.started && seam.save.at?.level !== r.kind.level.index) {
           seam.place({ level: r.kind.level.index, perch: 0, drops: s.dropsTaken, berries: 0, ticks: 0, falls: s.falls })

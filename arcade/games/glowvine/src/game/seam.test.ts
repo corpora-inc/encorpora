@@ -134,10 +134,16 @@ test("a save from the host is read and merged in", async () => {
   const old = emptySave()
   recordFinish(old, 0, 0b011, 9, 700)
   old.fur = "mint"
+  old.hat = "none"
+  old.glow = "rose"
+  old.trail = "stars"
+  old.at = { level: 1, perch: 1, drops: 0, berries: 3, ticks: 500, falls: 0 }
   fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 4 } })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
   assert.equal(await seam.load(), true)
   assert.deepEqual(seam.save.lv["0"], { d: 0b011, b: 9, t: 700, g: 0 })
+  for (const [shelf, id] of [["fur", "mint"], ["hat", "none"], ["glow", "rose"], ["trail", "stars"]] as const) assert.equal(seam.save[shelf], id, `${shelf} is as it was left`)
+  assert.equal(seam.save.at?.perch, 1)
   seam.bank(5)
   await seam.settled()
   const stored = fake.of("save.store").at(-1)?.input as { base: number; data: { berries: number } }
@@ -410,4 +416,26 @@ test("a night's garden counts once a night, and keeps its drops", async () => {
   assert.deepEqual(seam.save.night, { day: "2030-05-01", d: 0b111, done: true })
   assert.equal(seam.finishNight("2030-05-02", 0, 5, 3000), true)
   assert.equal(seam.save.nights, 2)
+})
+
+test("what is put on before the save has come stays on; the rest is as it was left", async () => {
+  const fake = fakeArcade()
+  const old = emptySave()
+  old.fur = "mint"
+  fake.answers.load.push({ ok: true, save: { data: old as unknown as Json, revision: 2 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  seam.wear("hat", "none")
+  await seam.load()
+  assert.equal(seam.save.hat, "none")
+  assert.equal(seam.save.fur, "mint")
+})
+
+test("a finished level played again does not take the place kept in an unfinished one", async () => {
+  const { seam } = await ready()
+  seam.finishLevel(level(1), 0, 0, 900)
+  seam.place({ level: 1, perch: 2, drops: 0, berries: 0, ticks: 900, falls: 0 })
+  seam.place({ level: 0, perch: 1, drops: 0, berries: 0, ticks: 300, falls: 0 })
+  assert.equal(seam.save.at?.level, 1)
+  seam.finishLevel(level(1), 0, 0, 800)
+  assert.equal(seam.save.at?.level, 1)
 })

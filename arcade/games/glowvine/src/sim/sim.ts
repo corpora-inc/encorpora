@@ -589,7 +589,8 @@ export class Sim {
     const p = this.world.perches[this.perch]
     const x = Math.max(this.x, (p?.x ?? 0) + 3)
     for (const o of this.world.thorns) if (Math.abs(o.bx - x) < 4 && o.by < 8) o.asleep = true
-    if (!this.world.caps.some((c) => Math.abs(c.x - x) < 2.6)) this.world.caps.push({ x, y: 2.4, rx: 2.8, ry: 1.5, squash: 1 })
+    if (this.world.caps.some((c) => Math.abs(c.x - x) < 2.6)) return
+    this.world.caps.push({ x, y: 2.4, rx: 2.8, ry: 1.5, squash: 1 })
     this.events.push({ k: "help", what: "cap", x, y: 2.4 })
   }
 
