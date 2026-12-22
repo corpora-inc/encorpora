@@ -294,6 +294,31 @@ A table is a figure part: a header row, a label column and the body, with cells 
 
 `independence-test` is the reference: a two-way table built from a story, `given` restricting it to a row and later to a column, the mosaic with a straight edge (independent) and a broken one (not), four groups against one dashed line, and the product rule as the area of one cell.
 
+### Numbered cells, and colour that stays
+
+A `grid` can write in its own cells. No point or label per cell is needed.
+
+```json
+{ "figure": { "view": [-0.3, -0.3, 8.3, 3.3], "points": { "T": [0, 3] },
+  "parts": [ { "id": "s", "grid": [8, 3], "at": "T", "cells": { "from": 51, "to": 73 }, "start": true } ] },
+  "beats": [
+    { "say": "Fifty-six, sixty-four, seventy-two.", "do": [ { "do": "tint", "target": "s.col.6", "fill": "gold-fill", "at": "Fifty-six" } ] },
+    { "say": "The rest say nothing about the claim.", "do": [ { "do": "dim", "target": ["s.1-5", "s.7-13", "s.15-21", "s.23"], "at": "rest" } ] },
+    { "say": "So fifty-six breaks it.", "do": [ { "do": "tint", "target": "s.6", "fill": "warm-fill", "at": "breaks" } ] } ] }
+```
+
+- `cells` counts (`{ "from": 51, "to": 73, "by": 1 }`; cells past `to` stay empty) or lists what each cell says, row by row, as prose with `$math$` (`""` for an empty cell). One type size serves the whole grid: `text` (`s`, `m`, `l`) or as much smaller as the longest text needs.
+- **A cell's name is its place, not its number.** Above, `s.6` holds 56. `s.8-14` is a run, `s.row.2` and `s.col.3` count from 1, `s.cells` is all of them. `show`, `hide`, `highlight`, `tint` and `dim` take any of these.
+- `"later": true` starts with empty cells; each text waits for `show s.6`, `s.row.2` or `s.cells`. The grid itself still needs `start` or `show s`.
+- `fills` colours cells from the start, row by row: `["gold-fill", "none", ...]`.
+- `tint` gives a cell a fill that stays after the beat, until another `tint` replaces it; `"fill": "none"` takes it off. It works on a table's cells too (`t.row.1`, `t.col.2`, `t.cell.1.2`), so a truth table keeps its true rows marked, and on a whole `poly`, `circle`, `angle`, `sweep` or grid. Use `highlight` to point at something for a moment, `tint` to record what was decided.
+- `dim` sets a cell, or any part, back for good while keeping it readable; `show` brings it back.
+- `given` on a run draws a gold frame round it and dims the rest. The next `given` slides the frame to its own run, so a binary search narrows: `{"do":"given","target":"s.8-14"}`, then `s.12-14`. `"s"` releases it. The run must be one rectangle: part of one row, or whole rows.
+- Without a word (`at`) in a shot's first beat, `tint` and `dim` set the state the shot opens in.
+- Size: a cell must be at least 80 by 32 pixels on the card, and its text at least 28 px. That is about 10 columns of two-digit square cells. Give a `view` just outside the grid, and wrap a long list into rows (14 numbers as `[7, 2]`). `--dry` names the largest grid that fits.
+
+`film/fixtures/cells/` holds three short examples: a counterexample search, a binary search, and a truth table with a two-dice grid.
+
 ### Directed arrows in the complex plane
 
 `vector` draws a directed segment from its first point to its second. Its arrowhead sits at the endpoint and follows the tip during `draw`. This is separate from `seg.arrows`, which draws parallel-line marks at a segment's middle.
@@ -436,7 +461,7 @@ Parts:
 | `axes` | `true`, `step` (tick spacing), `every` (number spacing), `ystep`, `yevery`, `ink`; `"y": false` draws only the x axis: a number line, with 0 labeled; `size` (`m`, `l`) sets the numbers larger, for a graph that shares its card or must read on a phone: number fewer ticks (`every`, `yevery`) to match |
 | `circle` | A center point name and `r` (radius in units), `fill`, `ink`, `w`: a clock face, a wheel, a pie |
 | `plot` | An expression in `x`, `from`, `to`, `ink`, `w` |
-| `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart |
+| `grid` | `[columns, rows]`, `at` (its top-left corner), `size` (one cell, or `[w, h]`), `fill`, `ink`: a ten-frame is `[5, 2]`, a bar split into equal parts `[n, 1]`, an array, a hundred chart. `cells`, `text`, `later`, `fills`: see "Numbered cells, and colour that stays" |
 | `counters` | A grid's id, `n`, `from` (first cell), `shape` (`round`, or `square` for the second addend as the app shows it), `ink`. Each counter is its own point and part, `id1`, `id2`, ...; showing `id` shows them all |
 | `things` | A kind of real thing (`apple`, `duck`, ...), `n`, `at` or `in` (a grid), `arrange`, `slots`, `size`, `count`. See "Things to count" |
 
@@ -444,7 +469,7 @@ Fills: `accent-fill`, `warm-fill`, `gold-fill`, `blue-fill`, `violet-fill`, `pap
 
 Everything is hidden until shown, unless `"start": true`. `group` lets one name move or fade several parts.
 
-A point can sit in a grid cell: `{ "cell": ["g", 3] }` is the middle of cell 3 of grid `g` (cells count from 1, row by row). Put labels in cells this way, one per cell.
+A point can sit in a grid cell: `{ "cell": ["g", 3] }` is the middle of cell 3 of grid `g` (cells count from 1, row by row). To write in the cells, give the grid `cells` instead of a label per cell.
 
 ### A bar: one whole, equal parts, two scales
 
@@ -745,6 +770,8 @@ Figure actions:
 | `{"do":"show","target":"id"}` / `hide` | Fade |
 | `{"do":"draw","target":"id"}` | Draw a stroke from its start |
 | `{"do":"highlight","target":"id"}` | Emphasize until the beat ends |
+| `{"do":"tint","target":"id","fill":"gold-fill"}` | Colour that stays: grid or table cells, or a filled shape |
+| `{"do":"dim","target":"id"}` | Set back for good, still readable; `show` restores it |
 | `{"do":"move","points":{"A":[-2,7]}}` | Move points; every shape built on them follows. This is how a figure changes shape and proves something holds for every case. A point can also move to another point's name, or into `{"cell":[grid, n]}`. |
 | `{"do":"glide","point":"P","x":2.5}` | Slide a point along its graph |
 | `{"do":"turn","target":"t","about":"N","deg":180}` | Rotate about a point, lifted off the page |

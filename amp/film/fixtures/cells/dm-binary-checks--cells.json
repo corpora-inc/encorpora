@@ -1,0 +1,147 @@
+{
+  "id": "dm-binary-checks--cells",
+  "title": "Half the list goes each time",
+  "cast": {
+    "teacher": {},
+    "learner": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -0.25,
+          -0.25,
+          7.25,
+          2.25
+        ],
+        "points": {
+          "T": [
+            0,
+            2
+          ]
+        },
+        "parts": [
+          {
+            "id": "s",
+            "grid": [
+              7,
+              2
+            ],
+            "at": "T",
+            "size": [
+              1,
+              1
+            ],
+            "cells": {
+              "from": 1
+            },
+            "start": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Fourteen numbers in order. We hunt for fourteen, and check the middle each time.",
+          "do": [
+            {
+              "do": "text",
+              "text": "Find 14. Check the lower middle."
+            },
+            {
+              "do": "given",
+              "target": "s.1-14",
+              "at": "numbers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The middle is seven. Too small, so seven and everything before it goes.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.7",
+              "fill": "gold-fill",
+              "at": "seven"
+            },
+            {
+              "do": "write",
+              "tex": "7 < 14",
+              "fresh": true,
+              "at": "small"
+            },
+            {
+              "do": "given",
+              "target": "s.8-14",
+              "at": "goes"
+            }
+          ]
+        },
+        {
+          "speaker": "learner",
+          "say": "Now eleven. Too small again.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.11",
+              "fill": "gold-fill",
+              "at": "eleven"
+            },
+            {
+              "do": "write",
+              "tex": "11 < 14",
+              "fresh": true,
+              "at": "small"
+            },
+            {
+              "do": "given",
+              "target": "s.12-14",
+              "at": "again"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Then thirteen. Too small, and one number is left.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.13",
+              "fill": "gold-fill",
+              "at": "thirteen"
+            },
+            {
+              "do": "write",
+              "tex": "13 < 14",
+              "fresh": true,
+              "at": "small"
+            },
+            {
+              "do": "given",
+              "target": "s.14",
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Fourteen is the match. Four checks.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "s.14",
+              "fill": "accent-fill",
+              "at": "match"
+            },
+            {
+              "do": "answer",
+              "tex": "4\\text{ checks}",
+              "at": "Four"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import {
   bandOpacity, checkGroups, CONTEXT, DIM, fits, guideLine, inRegion, mosaicAnchor, partBox, restBox, restriction, slabBox, tableAnchor, tableBox, tableCell,
   tableRegion, type Given, type MosaicSpec, type TableSpec,
 } from "./table";
+import { cellLevel, cellPad, cellsOf, cellTexts, cellType, frameAt, largestGrid, MIN_CELL, MIN_CELL_TYPE, runOf, tintName, tintPaint, type Cols, type Tint } from "./cells";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
 import { TapeModel } from "./tape";
 import { FOOT, TapeView, type TapePart } from "./tape-view";
@@ -172,10 +173,13 @@ const FILL: Record<string, string> = {
   walnut: "#8f6a4a",
 };
 
+/** Fills that keep one colour in both themes need text of one colour on them. Every other fill follows the theme, as the text does. */
+const ON_FILL: Record<string, string> = { "violet-fill": "#17302b", wood: "#17302b", walnut: "#ffffff" };
+
 const DEFAULT_DUR: Record<string, number> = {
   glide: 1.4, overview: 1.6, recap: 0.5,
   show: 0.4, hide: 0.35, draw: 0.8, highlight: 0.3, move: 1.2, turn: 2.2, flip: 2.2, slide: 1.1, view: 1.3,
-  cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7,
+  cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7, tint: 0.45, dim: 0.45,
   partition: 1.5, shade: 1.3,
   arrive: 0.5, count: 0.5, send: 0.9, leave: 0.45,
   problem: 0.45, write: 0.75, text: 0.45, term: 0.45, watch: 0.45, answer: 0.6, clear: 0.4, scene: 0.9,
@@ -222,7 +226,7 @@ const SETUP = 0.01;
 const JUMP = 0.05;
 /**
  * A shot's setup: an action in its first beat with no `at` word that only sets the state the shot
- * opens in. Hiding or showing parts, a jump of points (a move of JUMP or less), and clearing the
+ * opens in. Hiding, showing, tinting or dimming parts, a jump of points (a move of JUMP or less), and clearing the
  * board. The shot begins, and starts to fade in, half a second before that beat's first word, so
  * setup timed from the beat would be seen to happen: a bar's title showing and then vanishing, the
  * last shot's board still beside the new figure. Setup takes effect at the shot's own start
@@ -235,7 +239,7 @@ function opening(a: Action, beat: number, hasFig: boolean): "figure" | "board" |
   if (beat !== 0 || a.at) return undefined;
   // with no figure coming in, the old work has nothing to sit beside: it stays until the new column's first line
   if (a.do === "clear") return hasFig ? "board" : undefined;
-  if (a.do === "hide" || a.do === "show") return "figure";
+  if (a.do === "hide" || a.do === "show" || a.do === "tint" || a.do === "dim") return "figure";
   if (a.do === "move" && a.dur !== undefined && a.dur <= JUMP) return "figure";
   return undefined;
 }
@@ -312,6 +316,19 @@ export function heldHighlights(script: Script, timing: Timing): HeldHighlight[] 
 // ------------------------------------------------------------------ figure
 type Grid = Extract<Part, { grid: unknown }>;
 const cellSize = (g: Grid): P => (Array.isArray(g.size) ? (g.size as P) : [g.size ?? 1, g.size ?? 1]);
+const gridSize = (g: Grid): Cols => ({ cols: g.grid[0], rows: g.grid[1] });
+/** A dimmed part or cell: plainly set aside, still readable. */
+const DIMMED = 0.35;
+/** The parts a tint can paint whole. A table and a grid are also tinted by the cell. */
+const TINTED = ["poly", "circle", "angle", "sweep", "grid", "table"];
+/** A grid whose cells say something or are named one by one: a text, a tint and a ring per cell, an outline over the tints, and the frame of a `given`. */
+type CellsView = {
+  cells: { n: number; text?: HTMLElement; tint?: SVGElement; ring?: SVGElement }[];
+  outline: SVGElement;
+  frame?: SVGElement;
+  /** The type's size and its widest text at that size, in stage pixels, and what they were measured for. */
+  px: number; wide: number; tall: number; key: string;
+};
 type Target = P | string | { cell: [string, number] };
 /** A dot made from `counters`: it knows its shape and is sized by its cell. */
 type Counter = Part & { counter?: "round" | "square" };
@@ -370,7 +387,7 @@ type TableView = {
   p: TablePart;
   grid: SVGElement;
   rules: SVGElement;
-  cells: { r: number; c: number; bg: SVGElement; el: HTMLElement }[];
+  cells: { r: number; c: number; bg: SVGElement; el: HTMLElement; tint?: SVGElement }[];
   bands: Map<string, SVGElement>;
 };
 /** One mosaic's elements: per slab a base, its colored part, a name and two counts; and the guide. */
@@ -864,7 +881,7 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; a0: number }[] = [];
   /** Each tape's plan, then its elements, by the part's id. */
   tapes = new Map<string, TapeModel>();
   tapeViews = new Map<string, TapeView>();
@@ -879,8 +896,10 @@ class GeoStage {
   thingGroups = new Map<string, { p: ThingsPart; layout?: GroupLayout; extent?: SVGElement; count?: HTMLElement; countWide?: number; countTall?: number }>();
   thingViews = new Map<string, ThingView>();
   thingLayer?: SVGElement;
-  /** Each table's or mosaic's "given" restrictions, by the part's id. */
+  /** Each table's, mosaic's or grid's "given" restrictions, by the part's id. */
   givens = new Map<string, Given[]>();
+  /** Colours that stay, by what they paint: a part, a group, `s.6` for a grid's cell, `t.row.1` as written for a table. */
+  tints = new Map<string, Tint[]>();
   /** Labels that did not fit their table cells, found while drawing. */
   tableIssues = new Set<string>();
   moves: { name: string; t0: number; dur: number; to: Target; from?: P }[] = [];
@@ -889,6 +908,8 @@ class GeoStage {
   frameFrom = new Map<string, { t0: number; dur: number }>();
   xforms: { targets: Set<string>; kind: string; t0: number; dur: number; a: any; about?: P; over?: [P, P] }[] = [];
   fades: Map<string, Fade[]> = new Map();
+  /** Parts with something dimmed in them. */
+  dims = new Set<string>();
   lightSeq = 0;
   view0: number[];
   box: { x: number; y: number; w: number; h: number };
@@ -956,6 +977,12 @@ class GeoStage {
         try { checkGroups(p.groups); } catch (err) { throw new Error(`${p.id}: ${(err as Error).message}`); }
         if (p.names && p.names.length !== p.groups.length) throw new Error(`mosaic ${p.id}: ${p.names.length} names for ${p.groups.length} groups.`);
       }
+      if ("grid" in p) {
+        const n = p.grid[0] * p.grid[1];
+        if (p.cells) cellTexts(p.id, p.cells, gridSize(p));
+        else if (p.later || p.text) throw new Error(`grid ${p.id}: "${p.later ? "later" : "text"}" is about the cells' text; give the grid "cells".`);
+        if (p.fills && p.fills.length > n) throw new Error(`grid ${p.id}: ${p.fills.length} colours in "fills" for ${n} cells.`);
+      }
       if ("table" in p) for (const [i, r] of p.rows.entries()) if (r.cells.length !== p.head.length) throw new Error(`table ${p.id}: row ${i + 1} ("${r.label}") has ${r.cells.length} cells under ${p.head.length} headers.`);
     }
     for (const p of geo.parts) {
@@ -984,6 +1011,12 @@ class GeoStage {
     }
     this.view0 = geo.view ?? [0, 0, 1, 1];
     for (const e of entriesList) this.addEntry(e);
+    // naming a cell never brings its grid on: say so, or the beat shows nothing
+    for (const g of this.grids()) {
+      const shown = (id?: string) => !!id && (this.fades.get(id) ?? []).some((f) => f.kind === "show" || f.kind === "draw");
+      if (!g.start && !shown(g.id) && !shown(g.group) && [...this.fades.keys(), ...this.tints.keys()].some((k) => k.startsWith(`${g.id}.`)))
+        this.issues.push(`grid ${g.id}: its cells are named, but the grid itself is never shown. Give it "start": true or show "${g.id}" first.`);
+    }
     // every trade is known now: columns take the width of the widest pile they ever hold,
     // and at least the room their names need at the scale the pulled-back chart will have
     for (const m of this.blocks.values()) {
@@ -1299,10 +1332,11 @@ class GeoStage {
     } else if (a.do === "given") {
       const [id, ...rest] = (a.target as string).split(".");
       const p = this.geo.parts.find((x) => x.id === id);
-      if (!p || (!("table" in p) && !("mosaic" in p))) throw new Error(`given "${a.target}": no table or mosaic is named ${id}.`);
+      if (!p || (!("table" in p) && !("mosaic" in p) && !("grid" in p))) throw new Error(`given "${a.target}": no table, mosaic or grid is named ${id}.`);
       const target = rest.length ? rest.join(".") : null;
       if (target !== null) {
         if ("table" in p) tableRegion(this.tableSpec(p, e.t0, true), target);
+        else if ("grid" in p) runOf(id, target, gridSize(p));
         else {
           const m = target.match(/^slab\.(\d+)$/);
           if (!m) throw new Error(`given "${a.target}": a mosaic is restricted to a slab (${id}.slab.1), or released with "${id}".`);
@@ -1345,16 +1379,22 @@ class GeoStage {
         about: a.about ? this.at(a.about, e.t0) : undefined,
         over: a.over ? [this.at(a.over[0], e.t0), this.at(a.over[1], e.t0)] : undefined,
       });
-    } else if (a.do === "show" || a.do === "hide" || a.do === "draw" || a.do === "highlight") {
+    } else if (a.do === "tint") {
+      for (const n of list(a.target)) for (const key of this.tintKeys(n)) {
+        if (!this.tints.has(key)) this.tints.set(key, []);
+        this.tints.get(key)!.push({ t0: e.t0, dur: e.dur, fill: a.fill });
+      }
+    } else if (a.do === "show" || a.do === "hide" || a.do === "draw" || a.do === "highlight" || a.do === "dim") {
       // A single target (including a compound part's group name) keeps its
       // existing internal growth. Multiple targets share this action's id.
       const light = a.do === "highlight" && list(a.target).length > 1 ? String(this.lightSeq++) : undefined;
       if (a.do === "highlight" && a.ink && a.ink !== "own" && !list(a.target).some((n) => this.takesInk(n)))
         throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar, a tape or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
       const tone = a.do === "highlight" ? toneOf(a.ink) : undefined;
-      for (const n of list(a.target)) {
+      for (const n of list(a.target).flatMap((x) => this.gridCells(x) ?? [x])) {
         // a group of things, or one thing: the plan fades and lights them (a light is paint only)
         if (this.thingsModel?.has(n)) {
+          if (a.do === "dim") throw new Error(`dim: ${n} is a thing. Things go away with "leave".`);
           this.thingsModel.apply({ do: a.do === "draw" ? "show" : a.do, target: n, dur: a.dur }, { t0: e.t0, beatEnd: e.highlightEnd ?? e.beatEnd });
           continue;
         }
@@ -1377,6 +1417,7 @@ class GeoStage {
           const ok = sub === "parts" || sub === "guide" || (m && Number(m[2]) >= 1 && Number(m[2]) <= p.groups.length);
           if (!ok) throw new Error(`${a.do} "${n}": a mosaic has ${id}.slab.i, ${id}.part.i, ${id}.name.i, ${id}.parts and ${id}.guide; this one has ${p.groups.length} slabs.`);
         }
+        if (a.do === "dim") this.dims.add(id!);
         if (!this.fades.has(n)) this.fades.set(n, []);
         this.fades.get(n)!.push({ kind: a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd, light, tone, held: a.do === "highlight" && a.hold !== undefined });
       }
@@ -1415,7 +1456,7 @@ class GeoStage {
       }
       return true;
     }
-    if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade"].includes(a.do) && mine.length)
+    if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade", "tint", "dim"].includes(a.do) && mine.length)
       throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send, leave and grow; move the tape with its point.`);
     if (a.do !== "show" && a.do !== "hide" && a.do !== "draw" && a.do !== "highlight") return false;
     if (a.do === "highlight" && a.ink && a.ink !== "own" && mine.length) throw new Error(`highlight "${mine[0]}": a tape's piece deepens in its own colour when lit. Leave "ink" out.`);
@@ -1440,6 +1481,41 @@ class GeoStage {
   pushFade(key: string, fade: Fade) {
     if (!this.fades.has(key)) this.fades.set(key, []);
     this.fades.get(key)!.push(fade);
+  }
+  /** The cells a dotted name reaches in a grid, as `s.6`; undefined when it does not name a grid's cells. */
+  gridCells(target: string): string[] | undefined {
+    const [id, ...rest] = target.split(".");
+    const p = rest.length ? this.grids().find((g) => g.id === id) : undefined;
+    return p && cellsOf(p.id, rest.join("."), gridSize(p)).map((n) => `${p.id}.${n}`);
+  }
+  /** What a tint on `target` paints, checked: a name that reaches nothing would colour nothing, silently. */
+  tintKeys(target: string): string[] {
+    const cells = this.gridCells(target);
+    if (cells) return cells;
+    const [id, ...rest] = target.split("."), sub = rest.join(".");
+    const p = this.geo.parts.find((x) => x.id === id);
+    if (p && "table" in p && sub) {
+      const m = sub.match(/^(row|col|cell)\.(\d+)(?:\.(\d+))?$/), a = Number(m?.[2]), b = Number(m?.[3]);
+      const ok = m && (m[1] === "cell" ? a <= p.rows.length && b <= p.head.length : m[3] === undefined && a <= (m[1] === "row" ? p.rows.length : p.head.length));
+      if (!ok) throw new Error(`tint "${target}": a table has ${id}.row.r (0 is the header row), ${id}.col.c (0 is the labels) and ${id}.cell.r.c; this one has ${p.rows.length} rows and ${p.head.length} columns.`);
+      return [target];
+    }
+    const hit = sub ? [] : this.geo.parts.filter((x) => x.id === id || x.group === id);
+    if (!hit.some((x) => TINTED.some((k) => k in x)))
+      throw new Error(`tint "${target}": ${hit.length ? "it has no fill to colour" : "no part or group has that name"}. A tint paints a grid's or a table's cells (s.6, s.8-14, t.row.1), or a whole ${TINTED.slice(0, -2).join(", ")} or grid.`);
+    return [target];
+  }
+  /** The paint at time t of something with its own colour `base`, after every tint on any of `ids`. */
+  tinted(base: string, ids: (string | undefined)[], t: number): string {
+    if (!this.tints.size) return base;
+    return tintPaint(base, this.tintsOf(ids), t, (f) => FILL[f]!, ease);
+  }
+  /** Text over a cell's fill stays readable in both themes; empty keeps the cell's own ink. */
+  inkOver(own: string, ids: (string | undefined)[], t: number): string {
+    return ON_FILL[tintName(own, this.tintsOf(ids), t)] ?? "";
+  }
+  tintsOf(ids: (string | undefined)[]): Tint[] {
+    return ids.flatMap((id) => (id && this.tints.get(id)) || []);
   }
   viewAt(t: number) {
     let v = this.view0;
@@ -1519,6 +1595,7 @@ class GeoStage {
       if (f.kind === "show") { o = Math.max(o, u); drawn = 1; }
       else if (f.kind === "draw") { o = 1; drawn = Math.max(drawn, u); }
       else if (f.kind === "hide") { o = Math.min(o, 1 - u); }
+      else if (f.kind === "dim") { o = Math.min(o, 1 - (1 - DIMMED) * u); }
       else if (f.kind === "highlight") {
         const off = (f.end ?? f.t0 + f.dur) + 0.06;
         const v = t < off ? ease((t - f.t0) / EMPH_IN) : 1 - ease((t - off) / EMPH_OUT);
@@ -1661,6 +1738,10 @@ class GeoStage {
       for (let c = 1; c <= p.head.length; c++) bands.set(`col.${c}`, svg("path", "film-table-band film-em"));
       for (const b of bands.values()) g.appendChild(b);
       const cells: TableView["cells"] = [];
+      // a tint lies over a band and under every cell's light
+      const tinted = [...this.tints.keys()].some((k) => k === p.id || k === p.group || k.startsWith(`${p.id}.`));
+      const tints = svg("g");
+      if (tinted) g.appendChild(tints);
       const text = (r: number, c: number) => (r === 0 ? (c === 0 ? p.corner ?? "" : p.head[c - 1]!) : c === 0 ? p.rows[r - 1]!.label : p.rows[r - 1]!.cells[c - 1]!);
       for (let r = 0; r <= p.rows.length; r++) {
         for (let c = 0; c <= p.head.length; c++) {
@@ -1669,7 +1750,9 @@ class GeoStage {
           const total = p.totals && (r === p.rows.length || c === p.head.length);
           const el = div(`film-label size-${p.size ?? "s"} film-table-cell${r === 0 || c === 0 ? " head" : ""}${total ? " total" : ""}`, this.labels);
           el.innerHTML = prose(text(r, c));
-          cells.push({ r, c, bg, el });
+          const tint = tinted ? svg("path", "film-grid-tint") : undefined;
+          if (tint) tints.appendChild(tint);
+          cells.push({ r, c, bg, el, tint });
         }
       }
       const grid = svg("path", "film-table-grid"), rules = svg("path", "film-table-rule");
@@ -1773,7 +1856,9 @@ class GeoStage {
       this.layer.appendChild(entry.el);
       entry.extra = [svg("path")];
       entry.extra[0]!.setAttribute("fill", "none");
+      this.buildCells(p, entry);
       this.layer.appendChild(entry.extra[0]!);
+      if (entry.cells) for (const el of [entry.cells.outline, ...entry.cells.cells.map((c) => c.ring), entry.cells.frame]) if (el) this.layer.appendChild(el);
     } else if ("angle" in p) {
       entry.el = svg("path"); this.layer.appendChild(entry.el);
       entry.extra = [svg("path")];
@@ -1817,6 +1902,96 @@ class GeoStage {
     entry.el.dataset.part = p.id;
     if (entry.html) entry.html.dataset.part = p.id;
     this.parts.push(entry);
+  }
+  /** A grid's own cells, when it writes in them, colours them, or an action names them. Every other grid is drawn as it always was. */
+  buildCells(p: Grid, entry: GeoStage["parts"][number]) {
+    const named = (keys: Iterable<string>) => [...keys].some((k) => k.startsWith(`${p.id}.`));
+    if (!p.cells && !p.fills && !named(this.fades.keys()) && !named(this.tints.keys()) && !this.givens.has(p.id)) return;
+    const texts = p.cells ? cellTexts(p.id, p.cells, gridSize(p)) : [];
+    const cells: CellsView["cells"] = Array.from({ length: p.grid[0] * p.grid[1] }, (_, i) => {
+      const n = i + 1, key = `${p.id}.${n}`, cell: CellsView["cells"][number] = { n };
+      if (texts[i]) {
+        cell.text = div(`film-label size-${p.text ?? "m"} film-table-cell`, this.labels);
+        cell.text.dataset.cell = key;
+        cell.text.innerHTML = prose(texts[i]!);
+      }
+      if (this.tints.has(key) || (p.fills?.[i] ?? "none") !== "none") {
+        cell.tint = svg("path", "film-grid-tint");
+        cell.tint.dataset.cell = key;
+        this.layer.appendChild(cell.tint);
+      }
+      if ((this.fades.get(key) ?? []).some((f) => f.kind === "highlight")) cell.ring = svg("path", "film-grid-ring film-em");
+      return cell;
+    });
+    const outline = svg("path", "film-grid-outline");
+    entry.cells = { cells, outline, frame: this.givens.has(p.id) ? svg("path", "film-grid-frame film-em") : undefined, px: 0, wide: 0, tall: 0, key: "" };
+    entry.extra!.push(outline, ...cells.flatMap((c) => (c.tint ? [c.tint] : [])));
+    entry.extraHtml = cells.flatMap((c) => (c.text ? [c.text] : []));
+  }
+  /**
+   * A grid's cells at time t, on a grid drawn at opacity `o`. A tint shows
+   * whether or not its cell's text has been shown yet; `hide` and `dim` take
+   * both. The type is one size for the whole grid, measured with every text it
+   * will ever hold, so nothing changes size when a cell is filled in.
+   */
+  drawCells(p: Grid, v: CellsView, t: number, map: (q: P) => P, T: (q: P) => P, s: number, o: number) {
+    const a = this.at(p.at, t), [cw, ch] = cellSize(p), g = gridSize(p), givens = this.givens.get(p.id) ?? [];
+    const quad = (c0: number, r0: number, c1: number, r1: number, inx = 0, iny = 0) =>
+      "M" + ([[c0 + inx, r0 + iny], [c1 - inx, r0 + iny], [c1 - inx, r1 - iny], [c0 + inx, r1 - iny]] as P[])
+        .map(([c, r]) => map(T([a[0] + c * cw, a[1] - r * ch])).map((x) => x.toFixed(2)).join(" ")).join("L") + "Z";
+    const [pw, ph] = this.pxSize({ x: a[0], y: a[1] - ch, w: cw, h: ch }, map, s);
+    this.fitCells(v, pw, ph);
+    const inside = new Map(givens.map((x) => [x.target, x.target === null ? [] : cellsOf(p.id, x.target, g)]));
+    for (const cell of v.cells) {
+      const c = (cell.n - 1) % g.cols, r = Math.floor((cell.n - 1) / g.cols);
+      const fades = this.fades.get(`${p.id}.${cell.n}`) ?? [];
+      const near = o * restriction(givens, t, (target) => cellLevel(inside.get(target)!, cell.n), ease);
+      if (cell.tint) {
+        cell.tint.setAttribute("d", quad(c, r, c + 1, r + 1));
+        cell.tint.style.fill = this.tinted(FILL[p.fills?.[cell.n - 1] ?? "none"]!, [`${p.id}.${cell.n}`], t);
+        cell.tint.style.opacity = String(near * this.fadeState(fades, true, t).o);
+      }
+      const st = this.fadeState(fades, !p.later, t);
+      if (cell.text) {
+        const shown = near * st.o;
+        cell.text.style.color = this.inkOver(p.fills?.[cell.n - 1] ?? p.fill ?? "none", [p.id, p.group, `${p.id}.${cell.n}`], t);
+        cell.text.style.display = shown < 0.002 ? "none" : "";
+        if (shown >= 0.002) {
+          const mid = map(T([a[0] + (c + 0.5) * cw, a[1] - (r + 0.5) * ch]));
+          place(cell.text, mid, "c", 0, shown, st.grow, st.em);
+          cell.text.dataset.px = mid[0].toFixed(2); cell.text.dataset.py = mid[1].toFixed(2);
+        }
+      }
+      if (cell.ring) {
+        const w = 4 + 4 * st.em;
+        cell.ring.style.display = st.em > 0.02 ? "" : "none";
+        // drawn inside the cell: a light never reaches its neighbours
+        cell.ring.setAttribute("d", quad(c, r, c + 1, r + 1, (w / 2 + 2) / pw, (w / 2 + 2) / ph));
+        cell.ring.style.strokeWidth = String(w);
+        cell.ring.style.stroke = st.tone(INK[p.ink ?? "ink"]!);
+        cell.ring.style.opacity = String(st.em * o);
+      }
+    }
+    if (v.frame) {
+      const f = frameAt(givens, t, (target) => runOf(p.id, target, g), ease);
+      v.frame.style.display = f ? "" : "none";
+      if (f) { v.frame.setAttribute("d", quad(f.run.c0, f.run.r0, f.run.c1, f.run.r1)); v.frame.style.opacity = String(f.o * o); }
+    }
+  }
+  /** One type size for a grid's cells. Measured again only when a cell's size on the card, or the page's fonts, change. */
+  fitCells(v: CellsView, pw: number, ph: number) {
+    const els = v.cells.flatMap((c) => (c.text ? [c.text] : []));
+    if (!els.length) return;
+    const key = `${pw.toFixed(1)} ${ph.toFixed(1)} ${document.fonts?.status ?? ""}`;
+    if (key === v.key) return;
+    for (const el of els) { el.style.display = ""; el.style.fontSize = ""; el.style.fontWeight = ""; }
+    const size = parseFloat(getComputedStyle(els[0]!).fontSize) || 56;
+    const ink = els.map(labelInk), wide = Math.max(...ink.map((x) => x.w)), tall = Math.max(...ink.map((x) => x.h));
+    // not laid out yet: measure on the next draw
+    if (!wide) return;
+    v.px = cellType(size, wide, tall, pw, ph);
+    v.wide = (wide * v.px) / size; v.tall = (tall * v.px) / size; v.key = key;
+    if (v.px < size) for (const el of els) el.style.fontSize = `${v.px.toFixed(1)}px`;
   }
   segLine(id: string, t: number): [P, P] | null {
     const part = this.parts.find((x) => x.p.id === id)?.p;
@@ -2116,7 +2291,8 @@ class GeoStage {
         const f = back && p.back ? p.back : (p.fill ?? "none");
         e.el.setAttribute("d", d);
         const paint = polyPaint(p, o);
-        e.el.style.fill = FILL[f]!;
+        const face = this.tinted(FILL[f]!, [p.id, p.group], t);
+        e.el.style.fill = face;
         e.el.style.fillOpacity = String(paint.fill);
         const w = p.w ?? (p.ink ? 5 : 0);
         e.el.style.stroke = emphInk(p.ink ? INK[p.ink]! : "none", em, tone);
@@ -2131,7 +2307,7 @@ class GeoStage {
           (e.shadow as SVGElement).style.filter = `blur(${blur.toFixed(1)}px)`;
           e.side!.setAttribute("d", d);
           (e.side as SVGElement).style.opacity = String(o);
-          (e.side as SVGElement).style.fill = `color-mix(in srgb, ${FILL[f]} 62%, #1b2b28)`;
+          (e.side as SVGElement).style.fill = `color-mix(in srgb, ${face} 62%, #1b2b28)`;
           e.sideCut?.setAttribute("d", sheerSide(pts, th * (1 - lift * 0.3)));
           const topLift = `translate(${(-lift * 4).toFixed(2)} ${(-lift * 14).toFixed(2)})`;
           const sideLift = `translate(${(-lift * 4).toFixed(2)} ${(th * (1 - lift * 0.3) - lift * 14).toFixed(2)})`;
@@ -2211,7 +2387,7 @@ class GeoStage {
         }
         if (drawn >= 1) d += "Z";
         e.el.setAttribute("d", d);
-        e.el.style.fill = FILL[p.fill ?? "none"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "none"]!, [p.id, p.group], t);
         e.el.style.fillOpacity = String(o);
         e.el.style.stroke = emphInk(INK[p.ink ?? "ink"]!, em, tone);
         e.el.style.strokeWidth = String(p.w ?? 5);
@@ -2226,7 +2402,7 @@ class GeoStage {
         const arc = ring.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join("");
         const full = deg >= 360;
         e.el.setAttribute("d", full ? arc + "Z" : `M${c[0].toFixed(1)} ${c[1].toFixed(1)}${arc.replace(/^M/, "L")}Z`);
-        e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "gold-fill"]!, [p.id, p.group], t);
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", deg > 0.01 ? arc : "");
         e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
@@ -2247,8 +2423,15 @@ class GeoStage {
         for (let r = 1; r < nr; r++) inner += `M${k(0, r)}L${k(nc, r)}`;
         e.extra![0]!.setAttribute("d", inner);
         const w = String(p.w ?? 4), ink = emphInk(INK[p.ink ?? "ink"]!, em, tone);
-        e.el.style.fill = FILL[p.fill ?? "paper"]!; e.el.style.stroke = ink; e.el.style.strokeWidth = w; e.el.style.opacity = String(o);
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "paper"]!, [p.id, p.group], t); e.el.style.stroke = ink; e.el.style.strokeWidth = w; e.el.style.opacity = String(o);
         e.extra![0]!.style.stroke = ink; e.extra![0]!.style.strokeWidth = w; e.extra![0]!.style.opacity = String(o);
+        if (e.cells) {
+          // the outline again, over the tints that lie on its inner half
+          const { outline } = e.cells;
+          outline.setAttribute("d", e.el.getAttribute("d")!);
+          outline.style.stroke = ink; outline.style.strokeWidth = w; outline.style.opacity = String(o);
+          this.drawCells(p, e.cells, t, map, T, s, o);
+        }
       } else if ("dot" in p) {
         const c = P(p.dot);
         if (!Number.isFinite(c[1]) || c[1] < -60 || c[1] > this.box.h + 60) { e.el.style.opacity = "0"; continue; }
@@ -2275,7 +2458,7 @@ class GeoStage {
           d = `M${v[0]} ${v[1]}L${s0[0]} ${s0[1]}A${r} ${r} 0 ${large} ${sweep} ${s1[0]} ${s1[1]}Z`;
         }
         e.el.setAttribute("d", d);
-        e.el.style.fill = FILL[p.fill ?? "gold-fill"]!;
+        e.el.style.fill = this.tinted(FILL[p.fill ?? "gold-fill"]!, [p.id, p.group], t);
         e.el.style.opacity = String(o * 0.92);
         e.extra![0]!.setAttribute("d", arc);
         e.extra![0]!.style.stroke = emphInk(INK[p.ink ?? "gold"]!, em, tone);
@@ -2669,14 +2852,22 @@ class GeoStage {
     const spec = this.tableSpec(p, t), givens = this.givens.get(p.id) ?? [], start = !!p.start;
     const own = this.chainState([p.id], start, t);
     let frameO = own.o;
-    for (const { r, c, bg, el } of v.cells) {
+    for (const { r, c, bg, el, tint: wash } of v.cells) {
       const st = this.chainState([p.id, `${p.id}.row.${r}`, `${p.id}.col.${c}`, `${p.id}.cell.${r}.${c}`], start, t);
       frameO = Math.max(frameO, st.o);
       const level = (target: string) => (inRegion(target, r, c) ? 1 : (r === 0 && target.startsWith("row.")) || (c === 0 && target.startsWith("col.")) ? CONTEXT : DIM);
       const o = st.o * restriction(givens, t, level, ease);
       const box = tableCell(spec, r, c);
+      if (wash) wash.style.display = o < 0.002 ? "none" : "";
       if (o < 0.002) { el.style.display = "none"; bg.style.display = "none"; continue; }
       el.style.display = ""; bg.style.display = "";
+      if (wash) {
+        wash.setAttribute("d", this.rectPath(box, map, s));
+        const ids = [p.id, p.group, `${p.id}.row.${r}`, `${p.id}.col.${c}`, `${p.id}.cell.${r}.${c}`];
+        wash.style.fill = this.tinted("transparent", ids, t);
+        el.style.color = this.inkOver("none", ids, t);
+        wash.style.opacity = String(o);
+      }
       bg.setAttribute("d", this.rectPath(box, map, s));
       const head = r === 0 || c === 0;
       const tint = head ? "var(--color-figure-head-tint, color-mix(in srgb, var(--color-muted-text) 9%, transparent))" : "transparent";
@@ -2686,7 +2877,8 @@ class GeoStage {
       bg.style.opacity = String(o);
       if (st.grow > 0.02) this.markEm(bg, st.grow);
       const [pw, ph] = this.pxSize(box, map, s);
-      if (o > 0.5) fitCellLabel(el, pw, ph);
+      // a dimmed cell keeps the type size it had, also when its frame is drawn on its own
+      if (o > 0.5 || (st.o > 0.3 && this.dims.has(p.id))) fitCellLabel(el, pw, ph);
       place(el, map([box.x + box.w / 2, box.y + box.h / 2]), "c", 0, o, st.grow, st.em);
       if (o > 0.5 && !fits(labelInk(el).w, labelInk(el).h, pw, ph, labelMargin(el), labelMargin(el)))
         this.tableIssues.add(`table ${p.id}: "${(el.textContent ?? "").trim()}" does not fit cell (${r}, ${c}): ${Math.round(el.offsetWidth)} by ${Math.round(el.offsetHeight)} px in a cell ${Math.round(pw)} by ${Math.round(ph)} px. Widen the cell or shorten the text.`);
@@ -4245,7 +4437,7 @@ export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim"]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -4623,15 +4815,22 @@ export class Film {
     const end = Math.min(s.t1, this.duration) - 0.05;
     const times = [0.4, 0.7, 1].map((f) => s.t0 + (end - s.t0) * f);
     let best = 0;
-    const small = new Set<string>();
+    const small = new Set<string>(), unread = new Set<string>();
     for (const t of times) {
       geo.draw(t);
       const { s: k } = geo.px(t);
       for (const g of geo.grids()) {
         if (geo.opacity(g, t).o < 0.5) continue;
         const [cw, ch] = cellSize(g).map((v) => v * k);
-        if (Math.max(cw!, ch!) < 80 || Math.min(cw!, ch!) < 32)
-          small.add(`grid ${g.id} has cells ${Math.round(cw!)} by ${Math.round(ch!)} px`);
+        const most = (cell: [number, number]) => { const m = largestGrid(geo.box, cell); return `${m.cols} columns by ${m.rows} rows`; };
+        if (Math.max(cw!, ch!) < MIN_CELL[0] || Math.min(cw!, ch!) < MIN_CELL[1])
+          small.add(`grid ${g.id} has cells ${Math.round(cw!)} by ${Math.round(ch!)} px (this card holds at most ${most(MIN_CELL)} of cells ${MIN_CELL.join(" by ")} px)`);
+        // what a cell says must be read on a phone: the type as the card finally shows it
+        const v = geo.parts.find((e) => e.p.id === g.id)?.cells, px = (v?.px ?? 0) * (s.pose?.s ?? 1);
+        if (v && px > 0 && px < MIN_CELL_TYPE - 0.5) {
+          const need = [v.wide, v.tall].map((x) => Math.ceil((x / v.px) * MIN_CELL_TYPE + 2 * cellPad(MIN_CELL_TYPE))) as [number, number];
+          unread.add(`the text in grid ${g.id} is ${Math.round(px)} px type in cells ${Math.round(cw!)} by ${Math.round(ch!)} px, too small to read. Its longest text needs cells of ${need.join(" by ")} px: at most ${most(need)} on this card. Use fewer or wider cells, shorter text, or a tighter view.`);
+        }
       }
       if (geo.geo.parts.some((p) => "axes" in p)) { best = 1; continue; }
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
@@ -4650,6 +4849,7 @@ export class Film {
     if (best > 0 && best < 0.65)
       this.issues.push(`Shot ${i + 1}: the picture fills only ${Math.round(best * 100)}% of its card. Tighten geo.view around the parts, or make them bigger, so the picture is easy to see.`);
     for (const m of small) this.issues.push(`Shot ${i + 1}: ${m}, too small to see. Use fewer, bigger cells (a taller bar, a larger size) or a tighter view.`);
+    for (const m of unread) this.issues.push(`Shot ${i + 1}: ${m}`);
     // every moment a beat ends: a cell's text must fit its cell
     for (const b of this.timing.shots[i] ?? []) geo.draw(Math.min(b.end + 0.5, end));
     for (const m of geo.tableIssues) this.issues.push(`Shot ${i + 1}: ${m}`);

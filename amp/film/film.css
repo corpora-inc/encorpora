@@ -168,6 +168,11 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-table-cell { color: var(--color-figure-ink); }
 .film-table-cell.head { font-weight: 600; }
 .film-table-cell.total { color: var(--color-muted-text); }
+/* A grid's cells: a tint under the lines, a gold ring inside a lit cell, a gold frame around the run that is left. */
+.film-grid-tint { stroke: none; }
+.film-grid-outline { fill: none; stroke-linejoin: round; }
+.film-grid-ring { fill: none; stroke: var(--color-figure-gold); stroke-linejoin: round; }
+.film-grid-frame { fill: none; stroke: var(--color-figure-gold); stroke-width: 10; stroke-linejoin: round; }
 /* The mosaic: slabs for the groups, a colored part for the event, a dashed guide at everyone's share. */
 .film-mosaic-base { stroke-width: 3; stroke-linejoin: round; }
 .film-mosaic-part { stroke-width: 2; stroke-linejoin: round; }
