@@ -817,7 +817,10 @@ export class PlayView {
     const p = this.party
     if (!p) return
     const g = this.g
-    const { dw } = this.layout
+    const { dw, w, h } = this.layout
+    // Evening comes down for it, whatever the hour, so the lights are seen.
+    g.fillStyle = `rgba(28,20,74,${0.5 * Math.min(1, Math.max(0, (p.t + 0.5) / 0.6))})`
+    g.fillRect(0, 0, w, h)
     const r = dw * 1.15
     const glow = this.sprite("glow", r * 2, r * 2, (q) => {
       const fill = q.createRadialGradient(0, 0, dw * 0.3, 0, 0, r)
@@ -866,14 +869,14 @@ export class PlayView {
           const by = y + sag * 4 * u * (1 - u) + dw * 0.045
           const on = lit * (rows * cols) > row * cols + c + u
           const twinkle = this.calm || !on ? 1 : 0.86 + 0.14 * Math.sin(this.time * 7 + c * 2 + u * 9 + row)
-          const r = dw * 0.042 * twinkle
+          const r = Math.max(2.2, dw * 0.055) * twinkle
           if (on) {
             g.fillStyle = "rgba(255,226,140,0.35)"
             g.beginPath()
             g.arc(x, by, r * 2.6, 0, Math.PI * 2)
             g.fill()
           }
-          g.fillStyle = on ? (colors[(c * 4 + Math.round(u * 4) + row) % 4] as string) : "#6b5a66"
+          g.fillStyle = on ? (colors[(c * 4 + Math.round(u * 4) + row) % 4] as string) : "#8a7a86"
           g.beginPath()
           g.arc(x, by, r, 0, Math.PI * 2)
           g.fill()

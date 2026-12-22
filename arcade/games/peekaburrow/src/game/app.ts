@@ -470,8 +470,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   let nodYawns = false
   function paintNod(): void {
     if (!hud?.nod || !hud.art || !game) return
-    const mood = nodYawns ? "yawn" : game.canWake ? "ready" : "asleep"
-    const key = `${mood} ${game.naps}`
+    // Nobody sleeps through a full hill.
+    const mood = nodYawns ? "yawn" : game.canWake || game.over === "done" ? "ready" : "asleep"
+    const key = `${mood} ${game.naps} ${game.over}`
     if (key === nodMood) return
     nodMood = key
     const g = hud.art.getContext("2d")
