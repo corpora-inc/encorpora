@@ -347,6 +347,9 @@ test(
       assert.equal(await staffAccount.isFamilyInvitee(db, rowanEmail), true);
       assert.equal(view.inviteUrl, null);
       const mine = await me(rowan);
+      // Their own Settings names them as they joined.
+      assert.equal(mine.account.displayName, "Rowan Fixture");
+      assert.equal(mine.account.familyName, "Fixture");
       assert.equal(mine.secondParentOf.length, 1);
       assert.equal(mine.secondParentOf[0].classId, family.class_id);
       assert.deepEqual(
