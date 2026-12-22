@@ -887,7 +887,8 @@ export async function readProgress(
         ? (weekly.get(week) ?? 0)
         : Math.round(weekly.get(week) ?? 0),
     })),
-    ...(all ? { earned: gained.length } : {}),
+    // Counted before the list below is cut to the latest.
+    ...(all ? { earned: gained.length } : { gained: gained.length }),
     objectives: gained.slice(0, 10).map(({ skillId, day }) => ({
       skillId,
       day,
