@@ -342,7 +342,15 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     return start(ref)
   }
 
+  /** Asked for before the save has come: done once it has, on the child's own hills. */
+  const asked: { run: (() => void) | null } = { run: null }
+  const whenLoaded = (run: () => void): boolean => {
+    if (seam.isLoaded) return true
+    asked.run = run
+    return false
+  }
   function playNext(): void {
+    if (!whenLoaded(playNext)) return
     sound.click()
     const r = newestGame(seam.save)
     if (r && start(r.ref, r)) return
@@ -356,7 +364,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     else if (n.mode === "daily") startDaily()
     else startWalk()
   }
-  const startHill = (index: number, moon: boolean) => goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) })
+  const startHill = (index: number, moon: boolean): boolean => whenLoaded(() => startHill(index, moon)) && goOn({ mode: "hill", index, moon, seed: freshSeed(), ...(findsItLong(seam.save, index, moon) ? { gentle: true as const } : {}) })
   const startWalk = () => goOn({ ...WALK, seed: freshSeed(), was: seam.save.walk.best })
   const startDaily = () => goOn({ mode: "daily", date: today() })
   const startMatch = (who: string, yard: YardId) => {
@@ -1559,7 +1567,9 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   }
   shell.keys({
     playing: () => shell.name === "play",
-    play: ({ key }) => {
+    play: ({ key, repeat }) => {
+      // One press, one knock: a key held down does nothing more.
+      if (repeat && !key.startsWith("Arrow")) return true
       if (key === "n" || key === "N" || key === "h") {
         wakeNod()
         return false
@@ -1792,9 +1802,11 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     seam.save.plays = 1
   }
   void (async () => {
-    if ((await seam.load()) && shell.name === "home") {
+    if ((await seam.load()) && shell.name !== "play") {
       view.repaint()
-      showHome(true)
+      redraw()
     }
-  })().catch((error: unknown) => console.error("[peekaburrow] could not load the save", error))
+  })()
+    .catch((error: unknown) => console.error("[peekaburrow] could not load the save", error))
+    .then(() => asked.run?.())
 }

@@ -439,3 +439,27 @@ test("what is won is kept as the screen shows it; its round ends after the hill'
   assert.deepEqual(of("round.end").map((c) => c.input), [3])
   assert.equal(seam.finishHill(MOON_HILLS[1] as Hill, 3, 0, 0, true).gold, false, "shown every door again: not from memory alone")
 })
+
+test("a child who does one hill a visit comes to a parcel too, and one not opened is there the next time", async () => {
+  let kept: SaveData | null = null
+  const visit = async () => {
+    const fake = fakeArcade()
+    if (kept) fake.answers.load.push({ ok: true, save: { data: kept as unknown as Json, revision: 1 } })
+    const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+    await seam.load()
+    const offered = win(seam, 1)
+    await seam.settled()
+    return { seam, offered, keep: () => (kept = JSON.parse(JSON.stringify(seam.save)) as SaveData), fake }
+  }
+  const offers: (string | null)[] = []
+  for (let i = 0; i < PARCEL_EVERY + 1; i++) {
+    const v = await visit()
+    offers.push(v.offered)
+    v.keep()
+  }
+  assert.deepEqual(offers, [null, null, "chest", "chest"])
+  const v = await visit()
+  await v.seam.ask("chest")
+  v.keep()
+  assert.equal((await visit()).offered, null, "opened, the count begins again")
+})

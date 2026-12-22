@@ -56,6 +56,17 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.rack = new Rack(this, WARDROBE)
   }
 
+  /** Parcels are counted over visits: a child who does one hill a day comes to them too. */
+  override async load(): Promise<boolean> {
+    const found = await super.load()
+    for (let i = 0; i < Math.min(PARCEL_EVERY, this.save.rests); i++) super.rested()
+    return found
+  }
+  override rested(): void {
+    super.rested()
+    this.save.rests = Math.min(PARCEL_EVERY, this.save.rests + 1)
+  }
+
   /** A game in progress, kept as it stands. A walk's reach counts at once, however it ends. */
   keep(resume: Resume): void {
     keepGame(this.save, resume)
@@ -242,6 +253,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   async ask(kind: Offer): Promise<OfferAnswer | null> {
     const answer = await this.askHost(kind)
     if (!answer) return null
+    if (kind === "chest" && (answer.outcome === "correct" || answer.outcome === "incorrect")) this.save.rests = 0
     let gift: Item | null = null
     let flowers = 0
     if (answer.outcome === "correct" && kind === "chest") {

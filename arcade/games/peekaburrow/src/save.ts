@@ -81,6 +81,8 @@ const SAVE = defineSave({
     gold: tallies(HILLS.length * 2, 1),
     /** Rounds played to their end: what Play leads to turns on it. */
     plays: tally(1e6),
+    /** Rounds since a parcel was last opened. */
+    rests: field<number>({ empty: () => 0, read: (v) => readInt(v, 99), merge: Math.max }),
     /** Pairs matched, by family. */
     village: tallies(FOLK.length, 1e6),
     /** Pictures met, by set. */
