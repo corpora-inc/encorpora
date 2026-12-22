@@ -70,6 +70,9 @@ export const signupIntentSchema = /* @__PURE__ */ (() =>
        * before sign-up (web/features/auth/signup-intent.ts), which never waits
        * on it. The account still counts as new if made just before. */
       late: z.literal(true).optional(),
+      /** The tab came from the children's games (web/lib/clean-arrival.ts):
+       * this sign-up is tied to no ad click, campaign or analytics id. */
+      fromGames: z.literal(true).optional(),
     })
     .refine(
       (intent) => intent.notice !== quietSignupNotice || !intent.newsletter,
