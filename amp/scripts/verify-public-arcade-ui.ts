@@ -266,6 +266,8 @@ try {
   for (const [width, height, id] of [
     [320, 640, "foldfox"],
     [390, 844, "foldfox"],
+    [320, 568, "flip-canyon"],
+    [375, 553, "flip-canyon"],
     [390, 844, "flip-canyon"],
     [844, 390, "flip-canyon"],
     [1440, 900, "foldfox"],
@@ -287,10 +289,14 @@ try {
       await playing(page);
       await settle(page, 300);
       const quiet = await boxes();
+      if (id === "flip-canyon") {
+        const bar = (await page.locator("[data-game-bar]").boundingBox())!;
+        assert.ok(Math.min(bar.width, bar.height) <= 70, `${label}: the bar takes one row of a turned game`);
+      }
       await page.goBack();
       // A whole day's lines at the width they are most cramped.
       const every = LINE.kind === "rotate" ? LINE.everySeconds : 0;
-      const turns = !every ? 1 : width === 320 ? Math.ceil(FREE_PLAY_SECONDS / every) - 1 : 4;
+      const turns = !every ? 1 : width < 390 ? Math.ceil(FREE_PLAY_SECONDS / every) - 1 : 4;
       for (let nth = 1; nth <= turns; nth++) {
         const at0 = every * nth;
         const due = lineDue(SCHEDULE, every ? at0 - 1 : null, at0, today, true)!;
@@ -494,6 +500,8 @@ try {
         return route.fulfill({
           response: await route.fetch({
             url: fixture.origin + url.pathname + url.search,
+            // A kept-alive connection the server has just closed.
+            maxRetries: 4,
             // The app's server answers only to a name it knows.
             headers: {
               ...route.request().headers(),
@@ -549,7 +557,8 @@ try {
     const app = here.filter((href) => /^\/(?:sign-up|sign-in|research\/pilot|try-it|schools)?#/.test(href));
     for (const href of app) {
       const visit = await arrive(href);
-      assert.deepEqual(visit.word, ["", "1"], `${href}: the tab has the word, and the address no longer does`);
+      // `new`, or `out` once a session check has found no one signed in.
+      assert.match(visit.word.join("|"), /^\|(?:new|out)$/, `${href}: the tab has the word, and the address no longer does`);
       assert.deepEqual(visit.measured, [], `${href}: measured`);
       assert.deepEqual(visit.kept, [], `${href}: an id is kept`);
       assert.deepEqual(visit.cookies, [], `${href}: cookies`);

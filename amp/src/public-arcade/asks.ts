@@ -87,8 +87,8 @@ export const BAR_ASKS = [
         link: "About the study",
       },
       {
-        id: "study-help",
-        text: "help us study how children learn math. AMP is free.",
+        id: "study-part",
+        text: "AMP is free for learners who take part in our study.",
         link: "About the study",
       },
     ],

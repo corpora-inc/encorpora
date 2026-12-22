@@ -1,5 +1,6 @@
 import { measureAuth } from "../../lib/auth-measurement";
 import { track as trackAuth, googleSignupContext } from "../../lib/analytics";
+import { cleanArrival } from "../../lib/clean-arrival";
 import { entryCapture } from "../../lib/openai-acquisition";
 import {
   isPitchEntry,
@@ -444,6 +445,7 @@ export function SignInScreen() {
     await recordSignupIntent(
       {
         ...record,
+        ...(cleanArrival() ? { fromGames: true as const } : {}),
         analytics: googleSignupContext(),
         entry,
         program,

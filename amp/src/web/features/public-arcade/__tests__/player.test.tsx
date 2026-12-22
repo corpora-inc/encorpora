@@ -111,6 +111,18 @@ test("a line for the grown-up each minute, and play goes on under it", async () 
   expect(over()).toBeUndefined();
 });
 
+test("a keyboard on the line's link keeps its place when the line changes", async () => {
+  await open();
+  await say("round.begin");
+  await play(ASK_EVERY_SECONDS + 1);
+  const link = screen.getByRole("link", { name: "Make a free account" });
+  link.focus();
+  await play(ASK_EVERY_SECONDS);
+  const next = screen.getByRole("link", { name: "Plans and prices" });
+  expect(next).toBe(link);
+  expect(document.activeElement).toBe(next);
+});
+
 test("the quiet schedule: one line that stays, the same pause and the same end", async () => {
   await open(SCHEDULES.quiet);
   expect(bar()).toBe("account-earns");

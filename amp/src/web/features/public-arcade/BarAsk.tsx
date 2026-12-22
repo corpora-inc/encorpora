@@ -31,8 +31,10 @@ export function BarAsk({
   return (
     <div className={styles.barAsk} data-arcade-bar={id ?? ""}>
       {ask ? (
-        <p key={ask.id} className={styles.barLine}>
-          <span>Grown-ups: {ask.text}</span>
+        <p className={styles.barLine}>
+          {/* Only the words fade in anew. The link stays the same element, so
+              a keyboard on it keeps its place when the line changes. */}
+          <span key={ask.id}>Grown-ups: {ask.text}</span>
           <a
             href={wayHref(ask.way)}
             target="_blank"

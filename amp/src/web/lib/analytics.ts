@@ -22,7 +22,7 @@ import { screenForPath } from "../../analytics/engagement";
 import type { TrafficKind } from "../../analytics/engagement";
 import { nativeRuntime } from "../native-runtime";
 import { createGoogleAnalytics } from "../../analytics/google-analytics";
-import { cleanArrival, endCleanArrival } from "./clean-arrival";
+import { cleanArrival, sessionChecked } from "./clean-arrival";
 import { isStudentDevice } from "./student-device";
 import { arrivalTitleLabels } from "./program-choice";
 import { currentBrowserKind } from "../../analytics/browser-kind";
@@ -118,7 +118,7 @@ export function analyticsSessionId() {
   return documentSession;
 }
 export function setAnalyticsSession(next: AuthSession | null) {
-  if (next) endCleanArrival();
+  sessionChecked(!!next);
   const previous = account?.accountId;
   if (previous !== next?.accountId) {
     beforeScopeChange();

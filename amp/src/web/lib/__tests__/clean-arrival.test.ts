@@ -10,7 +10,7 @@ import {
   trackSessionStart,
   visitorKey,
 } from "../analytics";
-import { cleanArrival, endCleanArrival, FROM_GAMES, takeArrivalWord } from "../clean-arrival";
+import { cleanArrival, FROM_GAMES, sessionChecked, takeArrivalWord } from "../clean-arrival";
 import { measurementOptOut } from "../funded-entry";
 import { keepArrival, keepSignUpIntent, resetProgramChoiceForTests, signUpIntent } from "../program-choice";
 import { measurementAllowed } from "../../../library/collect";
@@ -18,7 +18,8 @@ import { measurementAllowed } from "../../../library/collect";
 const sent = vi.fn(async (_url: string, _init?: RequestInit) => new Response(null, { status: 202 }));
 beforeEach(() => {
   history.replaceState(null, "", "/sign-up");
-  endCleanArrival();
+  sessionChecked(false);
+  sessionChecked(true);
   localStorage.clear();
   sessionStorage.clear();
   resetAnalyticsForTests();
@@ -57,12 +58,40 @@ test("its sign-up keeps what it was for, and no label of an ad", () => {
   expect(keepArrival({ utm_campaign: "az-esa-launch", utm_source: "google" }).labels).toEqual({});
 });
 
-test("it ends when someone is signed in, and not before", () => {
+const parent = { accountId: "amp|parent", token: "t" } as never;
+
+test("it ends when someone signs in here, and not before", () => {
   history.replaceState(null, "", `/sign-up${FROM_GAMES}`);
+  takeArrivalWord();
   setAnalyticsSession(null);
   expect(analyticsAllowed()).toBe(false);
-  setAnalyticsSession({ accountId: "amp|parent", token: "t" } as never);
+  setAnalyticsSession(parent);
   expect(cleanArrival()).toBe(false);
-  expect(location.hash).toBe("");
   expect(analyticsAllowed()).toBe(true);
+});
+
+test("a parent already signed in when the tab came from the games is not measured", () => {
+  history.replaceState(null, "", `/try-it${FROM_GAMES}`);
+  takeArrivalWord();
+  setAnalyticsSession(parent);
+  track("try_click");
+  trackGooglePage();
+  flush();
+  expect(cleanArrival()).toBe(true);
+  expect(sent).not.toHaveBeenCalled();
+  expect(localStorage.getItem(visitorKey)).toBeNull();
+});
+
+test("the word goes along to corpora.inc, and only from such a tab", () => {
+  document.body.innerHTML = `<a href="https://corpora.inc/legal/terms/"><b>Terms</b></a><a href="/sign-in">Sign in</a>`;
+  const [terms, signIn] = [...document.querySelectorAll("a")];
+  document.body.addEventListener("click", (event) => event.preventDefault(), { once: false });
+  terms!.querySelector("b")!.click();
+  expect(terms!.hash).toBe("");
+  history.replaceState(null, "", `/sign-up${FROM_GAMES}`);
+  takeArrivalWord();
+  terms!.querySelector("b")!.click();
+  signIn!.click();
+  expect(terms!.getAttribute("href")).toBe(`https://corpora.inc/legal/terms/${FROM_GAMES}`);
+  expect(signIn!.getAttribute("href")).toBe("/sign-in");
 });

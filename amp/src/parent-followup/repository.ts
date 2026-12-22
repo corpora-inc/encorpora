@@ -30,7 +30,8 @@ export async function createSignupIntent(
   cookie?: string,
 ) {
   const token = randomBytes(32).toString("hex");
-  const clickToken = acquisitionToken({ cookie });
+  // From the children's games, the browser's ad click is not read.
+  const clickToken = intent.fromGames ? undefined : acquisitionToken({ cookie });
   await pool.query(
     `INSERT INTO amp_parent_signup_intents(token_hash,context,expires_at,acquisition_journey_id)
     VALUES ($1,$2,now()+interval '30 minutes',(SELECT id FROM amp_ad_click_journeys WHERE token_digest=$3 AND expires_at>now() AND account_id IS NULL))`,
@@ -196,6 +197,17 @@ export async function completeSignup(
   } finally {
     db.release();
   }
+}
+/** Whether this account's sign-up came from the children's games: joining the
+ * study right after it binds no ad click either (research/join-routes.ts).
+ * Known for as long as the sign-up's own record is kept. */
+export async function signedUpFromGames(pool: Pick<Pool, "query">, accountId: string) {
+  if (!accountId.startsWith("amp|")) return false;
+  const { rowCount } = await pool.query(
+    "SELECT 1 FROM amp_parent_signup_intents WHERE used_by=$1 AND context->>'fromGames'='true' LIMIT 1",
+    [accountId.slice(4)],
+  );
+  return !!rowCount;
 }
 export async function unsubscribe(pool: Pool, token: string) {
   if (!/^[a-f0-9]{64}$/.test(token)) return;

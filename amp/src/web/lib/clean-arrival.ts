@@ -15,40 +15,52 @@
  */
 export const FROM_GAMES = "#from-games";
 const KEY = "amp.from-games";
-/** This page's copy: storage can be refused, and the page still knows. */
-let here = false;
-/** What the tab keeps: set, forgotten, or only read. */
-function kept(next?: "set" | "forget"): boolean {
+/** `new` until a session check has found no one signed in, then `out`: only
+ * someone signing in after that makes the tab theirs. This page's copy:
+ * storage can be refused, and the page still knows. */
+type Note = "new" | "out";
+let here: Note | null = null;
+/** What the tab keeps: set, forgotten (null), or only read. */
+function kept(next?: Note | null): string | null {
   try {
-    if (next === "set") sessionStorage.setItem(KEY, "1");
-    if (next === "forget") sessionStorage.removeItem(KEY);
-    return sessionStorage.getItem(KEY) === "1";
+    if (next) sessionStorage.setItem(KEY, next);
+    if (next === null) sessionStorage.removeItem(KEY);
+    return sessionStorage.getItem(KEY);
   } catch (error) {
     console.warn("Coming from the games is known to this page only", error);
-    return false;
+    return null;
   }
 }
 
 export function cleanArrival(): boolean {
   if (typeof location === "undefined") return false;
-  if (!here && location.hash === FROM_GAMES) {
-    here = true;
-    kept("set");
-  }
-  return here || kept();
+  if (!here && location.hash === FROM_GAMES) kept((here = "new"));
+  return !!(here || kept());
 }
 
-/** Takes the word off the address once the tab has it, so a copied link is
- * the page's own. Before the router reads the address. */
+/** As the page starts: takes the word off the address once the tab has it, so
+ * a copied link is the page's own (before the router reads the address), and
+ * puts it on any link to corpora.inc as it is followed, since the tab's note
+ * is this origin's alone. */
 export function takeArrivalWord() {
-  if (cleanArrival() && location.hash === FROM_GAMES)
+  if (!cleanArrival()) return;
+  if (location.hash === FROM_GAMES)
     history.replaceState(history.state, "", location.pathname + location.search);
+  for (const press of ["click", "auxclick", "contextmenu"])
+    addEventListener(press, carry, true);
+}
+function carry({ target }: Event) {
+  const link =
+    target instanceof Element &&
+    target.closest<HTMLAnchorElement>('a[href^="https://corpora.inc/"]');
+  if (link && !link.hash && cleanArrival()) link.hash = FROM_GAMES;
 }
 
-/** Someone signed in, or made an account: the tab is that person's. */
-export function endCleanArrival() {
+/** A session check's answer. Someone who signs in here, or makes an account,
+ * makes the tab theirs. One already signed in when the tab came from the
+ * games did not: whoever was playing may be holding the device. */
+export function sessionChecked(signedIn: boolean) {
   if (!cleanArrival()) return;
-  takeArrivalWord();
-  here = false;
-  kept("forget");
+  if (!signedIn) kept((here = "out"));
+  else if ((here ?? kept()) === "out") kept((here = null));
 }

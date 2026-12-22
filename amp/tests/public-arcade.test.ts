@@ -134,6 +134,9 @@ test("a way's wordings take turns, and only true ones are said", () => {
     assert.equal(first.size, lines.length);
     // Earned play is promised only where an account earns it.
     for (let nth = 1; nth < 10; nth++) assert.ok(!rotatingAsk([way], nth, day, false).earns);
+    // AMP is free to those in the study, and to no one else.
+    if (way === "study")
+      for (const line of lines) assert.match(line.text, /learners .*\bstudy\b/, line.id);
     for (const line of lines)
       assert.ok(line.text.length <= 53, `${line.id}: ${line.text.length} characters beside its link`);
   }
