@@ -67,6 +67,9 @@ const SQUASH_LIFE = 0.24
 const POP_LIFE = 0.2
 /** With nothing touched the pool still breathes, at this many frames a second. */
 const LIFE_FPS = 24
+/** Left alone this many seconds, or on a slow device, it breathes at half that: a tablet on a table keeps its battery. */
+const DOZE_AFTER = 20
+const DOZE_FPS = 12
 /** A friend swims past every so many seconds. */
 const VISIT_EVERY = 17
 
@@ -135,6 +138,7 @@ export class PlayView {
   private stressAt = 0
   private onDemoOver: (() => void) | null = null
   private lifeAt = 0
+  private untouched = 0
   /** Rows and columns this drop would clear, while a piece is held over the pool. */
   private lit: Uint16Array | null = null
   /** A friend of the child's going by. */
@@ -363,8 +367,10 @@ export class PlayView {
       if (this.idleFor > 2.4 && !this.hintMove && this.time > this.busyUntil) this.showHint(4.5, false)
     }
     this.lifeAt += dt
-    if (!this.calm && this.lifeAt >= 1 / LIFE_FPS) {
-      this.lifeAt %= 1 / LIFE_FPS
+    this.untouched = this.animating && !this.demo ? 0 : this.untouched + dt
+    const every = 1 / (this.untouched > DOZE_AFTER || this.fx.budget < 1 ? DOZE_FPS : LIFE_FPS)
+    if (!this.calm && this.lifeAt >= every) {
+      this.lifeAt %= every
       this.dirty = true
     }
     this.passBy(dt)
