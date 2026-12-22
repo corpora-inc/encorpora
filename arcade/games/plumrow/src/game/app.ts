@@ -11,7 +11,7 @@ import { ANIMALS, type Animal, type AnimalId, animalOf, Thinker } from "../core/
 import { CLASSIC, DROP, DROP_WILD, kindOf, moveOf, Position, type Side } from "../core/board.ts"
 import { factsOf, JARS } from "../core/jars.ts"
 import { CHILDREN } from "../core/players.ts"
-import { dailyMaker, makerFor, PACK, type Puzzle, type PuzzleMaker } from "../core/puzzles.ts"
+import { dailyMaker, makerFor, PACK, type Puzzle, type PuzzleMaker, puzzlePosition } from "../core/puzzles.ts"
 import { Rng } from "../core/rng.ts"
 import { rulesFor, TWISTS, type TwistId, twistOf } from "../core/twists.ts"
 import { ALL_BLOSSOMS, ALL_RIBBONS, BASKET, basketOpen, beaten, blossoms, GOLD_LID, jarsFilled, met, nextAnimal, nextPuzzle, type Resume, ribbons, RUN_OPENS, runOpen, type StartChoice, today, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
@@ -19,13 +19,13 @@ import { type EarnKind, type Item, nearness, SHELVES, type Shelf } from "../ward
 import { drawAnimal, drawUnmet, type Mood, STILL } from "./critters.ts"
 import { h, icon } from "./dom.ts"
 import { drawFruit, fruitSet } from "./fruit.ts"
-import { ic, type IconName, paintIcon, paintJar } from "./icons.ts"
+import { ic, type IconName, paintIcon, paintJar, setIconFruit } from "./icons.ts"
 import type { Insets } from "./layout.ts"
 import { Match, PuzzleMatch } from "./match.ts"
 import { type Looks, PlayView } from "./play.ts"
 import { orchardLook, paintOrchard } from "./scenery.ts"
 import { roundRect } from "./shapes.ts"
-import { type News, NO_NEWS, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
+import { LANTERN_EVERY, type News, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { drawBack, drawFront, trellisLook } from "./trellis.ts"
 import { type Moment, Words } from "./words.ts"
@@ -123,6 +123,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     set("--above", l.animal.y - l.animal.r * 1.9)
     root.classList.toggle("wide", l.wide)
     root.classList.toggle("tail-down", l.bubble.tail === "down")
+    if (l.card) {
+      set("--cx", l.card.x)
+      set("--cy", l.card.y)
+    }
   }
 
   const resize = () => {
@@ -133,6 +137,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     canvas.height = Math.max(1, Math.round(hh * dpr))
     view.resize(w, hh, dpr, insets())
     arrange()
+    if (cardUp()) refreshCard(true)
+    else placeCard(false)
     view.draw()
   }
 
@@ -191,7 +197,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   /** How often each thing is remarked on aloud; the face always answers. */
   const OFTEN: Partial<Record<Moment, number>> = { two: 0.9, blocked: 0.6, stopped: 0.5, near: 0.5, ready: 0.35, pull: 0.4, dew: 0.8 }
   const react = (moment: Moment | null) => {
-    if (!moment || !match) return
+    if (!moment || !match || match.over) return
     const mood = MOODS[moment]
     if (mood) view.feel(mood[0], mood[1])
     // Not two remarks on top of each other.
@@ -302,7 +308,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   }
 
   function resume(r: Resume): void {
-    begin(new Match(r), "again")
+    begin(new Match(r), "back")
   }
 
   const playNext = () => {
@@ -407,7 +413,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (view.teach >= 0) seam.see(SEEN_TEACH)
     view.hand = "mine"
     view.played(m.pos, move, "mine")
-    react(m.remark(m.side, move, before))
+    const moment = m.remark(m.side, move, before)
+    view.whenLanded(() => react(moment))
     after(m)
     return true
   }
@@ -429,20 +436,22 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     view.played(p.m.pos, move, "mine")
     view.holder = null
     if (step === "wrong") {
-      view.feel("sly", 1.1)
+      view.whenLanded(() => view.feel("sly", 1.1))
       refreshSign(true)
     } else {
       refreshSign()
       if (step === "solved") {
         view.finished(p.m.pos)
-        view.feel("oh", 2.5)
-        if (p.m.puzzle.kind === "save") sound.win()
+        view.whenLanded(() => {
+          view.feel("oh", 2.5)
+          if (p.m.puzzle.kind === "save") sound.win()
+        })
         const { tries } = p.m
         const news = p.day ? seam.finishDaily(p.day, tries) : seam.finishPuzzle(p.index, p.m.puzzle.kind, tries)
         seam.offerAfter()
         ending = { kind: "puzzle", news, answer: null, title: chatter.pick(["Solved!", "That's the one!", "Got it!", "Neat!", "You found it!"]) }
-        toCard = p.m.puzzle.kind === "save" ? 1.2 : 1.9
-      } else view.feel("worry", 1.2)
+        toCard = p.m.puzzle.kind === "save" ? 0.8 : 1.4
+      } else view.whenLanded(() => view.feel("worry", 1.2))
     }
     refreshHud()
     return true
@@ -463,10 +472,13 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (result !== "lost") seam.offerAfter()
     view.finished(pos)
     view.thinking = false
-    view.feel(result === "won" ? (who === "hoolow" || who === "bristlenub" ? "oh" : "laugh") : "happy", 6)
-    if (result === "shared") sound.shared()
-    say(who, result === "won" ? "lost" : result === "lost" ? "won" : "shared")
-    toCard = result === "shared" ? 1.4 : 2.1
+    // Nobody cheers before the fruit is down.
+    view.whenLanded(() => {
+      view.feel(result === "won" ? (who === "hoolow" || who === "bristlenub" ? "oh" : "laugh") : "happy", 6)
+      if (result === "shared") sound.shared()
+      say(who, result === "won" ? "lost" : result === "lost" ? "won" : "shared")
+    })
+    toCard = result === "shared" ? 1.1 : 1.6
     refreshHud()
   }
 
@@ -641,7 +653,11 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     screenEl.replaceChildren(...children.filter((c): c is HTMLElement => c !== null))
     screenEl.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
   }
-  const covered = () => screen === "path" || screen === "puzzles" || screen === "jars" || screen === "looks"
+  const menuUp = () => screen === "path" || screen === "puzzles" || screen === "jars" || screen === "looks"
+  /** The endless puzzles are picked in the orchard itself, with the next one on the trellis. */
+  const endlessUp = () => screen === "puzzles" && basketTab === 5
+  let endlessShown = ""
+  const covered = () => menuUp() && !endlessUp()
 
   const menuScreen = () => {
     hudEl.hidden = true
@@ -827,6 +843,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   function showPuzzles(tab = basketTab): void {
     menuScreen()
     const { save } = seam
+    if (!endlessUp() || tab !== 5) endlessShown = ""
     basketTab = tab
     const next = nextPuzzle(save)
     const tabs = h(
@@ -857,10 +874,31 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       const index = PACK.length + save.more
       count = format(save.more)
       const ready = extra?.index === index
-      body = h("div", { class: "endless" }, icon(120, (g, s) => paintIcon(g, "puzzle", s), "endless-art"), h("div", { class: "endless-title", text: `Puzzle ${format(index + 1)}` }), h("div", { class: "endless-ask", text: ready && extra ? askText(extra.puzzle) : "Shaking the tree…" }), h("button", { class: "primary", disabled: !ready, on: () => openPuzzle(index) }, ic("play", 22, "#43264f"), h("span", { text: "Play" })))
+      const lit = save.more % LANTERN_EVERY
+      const pips = Array.from({ length: LANTERN_EVERY }, (_, i) => (i === LANTERN_EVERY - 1 ? ic("lantern", 26, undefined, "icon pip-lantern") : h("span", { class: `pip-dot${i < lit ? " lit" : ""}` })))
+      body = h(
+        "div",
+        { class: "result-card pick still" },
+        h("div", { class: "result-title", text: `Puzzle ${format(index + 1)}` }),
+        h("div", { class: "result-sub", text: ready && extra ? askText(extra.puzzle) : "Shaking the tree…" }),
+        h("div", { class: "lantern-row", label: `${lit} of ${LANTERN_EVERY} to the next lantern` }, ...pips),
+        h("div", { class: "lantern-why", text: "Every tenth hangs a lantern on your trellis" }),
+        h("div", { class: "actions" }, h("button", { class: "primary", disabled: !ready, on: () => openPuzzle(index) }, ic("play", 22, "#43264f"), h("span", { text: "Play" }))),
+      )
     }
-    setScreen("puzzles", h("div", { class: "bar" }, tabs, toHome()), h("div", { class: "head" }, h("div", { class: "head-name", text: BASKET_NAMES[tab] ?? "" }), countChip("tick", count, "Solved")), h("div", { class: "fill" }, body))
-    screenEl.querySelector<HTMLButtonElement>(".number.next, .endless .primary")?.focus({ preventScroll: true })
+    setScreen("puzzles", h("div", { class: "bar" }, tabs, toHome()), h("div", { class: "head" }, h("div", { class: "head-name", text: BASKET_NAMES[tab] ?? "" }), countChip("tick", count, "Solved")), tab === 5 ? body : h("div", { class: "fill" }, body))
+    screenEl.classList.toggle("open", tab === 5)
+    screenEl.querySelector<HTMLButtonElement>(".number.next, .pick .primary")?.focus({ preventScroll: true })
+    if (tab !== 5) return
+    placeCard(false)
+    const index = PACK.length + save.more
+    const p = extra?.index === index ? extra.puzzle : null
+    if (endlessShown === `${index}:${p !== null}`) return
+    endlessShown = `${index}:${p !== null}`
+    const pos = p ? puzzlePosition(p) : new Position(CLASSIC)
+    view.holder = null
+    view.show(pos, pos.turn, (ANIMALS[index % 9] as Animal).id, { purpose: "result", pour: true })
+    arrange()
   }
 
   function showJars(): void {
@@ -961,6 +999,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     screenEl.querySelector<HTMLButtonElement>(`.look.${item.id}`)?.focus({ preventScroll: true })
   }
   const dress = () => {
+    setIconFruit(looks().fruit)
     sound.setTune(seam.wearing("orchard"))
     view.repaint()
   }
@@ -995,40 +1034,90 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   // ─── The card after a game or a puzzle ─────────────────────────────────────
 
-  const newsRows = (e: Ending): HTMLElement[] => {
+  type NewsItem = { readonly art: HTMLElement; readonly text: string }
+  const newsOf = (e: Ending): NewsItem[] => {
     const { news, answer } = e
-    const rows: HTMLElement[] = []
-    const row = (art: HTMLElement, text: string) => rows.push(h("div", { class: "news" }, art, h("span", { text })))
-    if (answer?.gift) row(ic("basket-open", 30), `${answer.gift.name}: yours now`)
-    else if (answer?.lantern) row(ic("lantern", 30), "A lantern for your orchard")
-    for (const [bit, text] of [[WON, "A blossom for winning"], [WON_SECOND, "A blossom for winning second"], [WON_ALONE, "A blossom for winning with no help"]] as const) if (news.blossoms & bit) row(ic("blossom", 28), text)
-    if (news.ribbon && match) row(ic("ribbon", 28), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
-    for (const i of news.jars) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b")), JARS[i]?.name ?? "")
-    for (const i of news.gold) row(icon(30, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b", true, true)), `${JARS[i]?.name ?? ""}: a gold lid`)
-    for (const item of news.looks) row(ic("looks", 28), `${item.name}: yours now`)
-    if (news.twist) row(ic(news.twist, 30), `New: ${twistOf(news.twist)?.name ?? ""}`)
-    if (news.runOpened) row(ic("run", 30), "New: Harvest run")
-    return rows
+    const list: NewsItem[] = []
+    const add = (art: HTMLElement, text: string) => list.push({ art, text })
+    const jar = (i: number, gold: boolean) => icon(34, (g, s) => paintJar(g, s / 2, s * 0.54, s * 0.94, JARS[i]?.jam ?? "#c2355b", true, gold))
+    if (answer?.gift) add(ic("basket-open", 34), `${answer.gift.name}: yours now`)
+    else if (answer?.lantern || news.lantern) add(ic("lantern", 34), "A lantern for your trellis")
+    for (const [bit, text] of [[WON, "A blossom for winning"], [WON_SECOND, "A blossom for winning second"], [WON_ALONE, "A blossom for no help"]] as const) if (news.blossoms & bit) add(ic("blossom", 32), text)
+    if (news.twist) add(ic(news.twist, 34), `New: ${twistOf(news.twist)?.name ?? ""}`)
+    if (news.runOpened) add(ic("run", 34), "New: Harvest run")
+    for (const item of news.looks) add(ic("looks", 32), `${item.name}: yours now`)
+    if (news.ribbon && match) add(ic("ribbon", 32), `${match.animal.name}'s ribbon: ${twistOf(news.ribbon)?.name ?? ""}`)
+    for (const i of news.gold) add(jar(i, true), `${JARS[i]?.name ?? ""}: a gold lid`)
+    for (const i of news.jars) add(jar(i, false), JARS[i]?.name ?? "")
+    return list
   }
 
-  function showCard(): void {
-    const e = ending
-    if (!e) return
-    toCard = -1
-    hudEl.hidden = true
-    signEl.hidden = true
-    view.interactive = false
+  /** What was won, as a row of small pictures: each says its name in turn, or when touched. */
+  let newsRow: { items: readonly NewsItem[]; buttons: readonly HTMLButtonElement[]; more: HTMLButtonElement; name: HTMLElement; at: number; clock: number; page: number; turn: boolean } | null = null
+  const NEWS_TURN = 1.5
+  const buildNews = (e: Ending): HTMLElement[] => {
+    const items = newsOf(e)
+    if (items.length === 0) {
+      newsRow = null
+      return []
+    }
+    const name = h("div", { class: "news-name" })
+    const buttons = items.map((item, i) => h("button", { class: "news", label: item.text, on: () => tellNews(i, false) }, item.art))
+    const more = h("button", { class: "news more", label: "More", on: () => {
+      if (newsRow) tellNews(newsRow.at - (newsRow.at % newsRow.page) + newsRow.page < items.length ? newsRow.at - (newsRow.at % newsRow.page) + newsRow.page : 0, false)
+    } })
+    newsRow = { items, buttons, more, name, at: 0, clock: 0, page: items.length, turn: true }
+    return [h("div", { class: "news-row" }, ...buttons, more), name]
+  }
+  const tellNews = (at: number, turn: boolean) => {
+    const n = newsRow
+    if (!n) return
+    n.at = at
+    n.turn = turn
+    n.clock = 0
+    n.name.textContent = n.items[at]?.text ?? ""
+    const from = at - (at % n.page)
+    for (const [i, b] of n.buttons.entries()) {
+      b.hidden = i < from || i >= from + n.page
+      b.classList.toggle("on", i === at)
+    }
+    n.more.hidden = n.items.length <= n.page
+    n.more.textContent = from + n.page < n.items.length ? `+${n.items.length - from - n.page}` : `1-${n.page}`
+  }
+  /** As many in the row as there is room for. */
+  const fitNews = () => {
+    const n = newsRow
+    const row = n?.name.previousElementSibling
+    if (!n || !row) return
+    const room = Math.max(3, Math.floor((row.clientWidth + 4) / 48))
+    n.page = n.items.length <= room ? n.items.length : room - 1
+    tellNews(n.at, n.turn)
+  }
+  const tickNews = (dt: number) => {
+    const n = newsRow
+    if (!n?.turn || n.items.length < 2) return
+    n.clock += dt
+    if (n.clock < NEWS_TURN) return
+    // Once round, and it rests on the first.
+    const next = (n.at + 1) % n.items.length
+    tellNews(next, next !== 0)
+  }
+
+  /** The offer on the card now: it changes only when what can be asked does. */
+  const offerNow = (e: Ending): "revive" | "chest" | null => (e.kind === "game" && match && e.result === "lost" && seam.canRevive(match.revived) ? "revive" : seam.pending === "chest" && seam.canAsk ? "chest" : null)
+  let offerShown: "revive" | "chest" | null = null
+  let answerShown: OfferAnswer | null = null
+
+  function buildCard(e: Ending): HTMLElement {
     const m = match
-    const offer = seam.pending === "chest" && seam.canAsk ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the picnic basket" })) : null
-    let rows = newsRows(e)
-    // The best few; the rest are waiting where they live.
-    const more = rows.length - 3
-    if (more > 1) rows = [...rows.slice(0, 3), h("div", { class: "news more" }, h("span", { text: `and ${more} more` }))]
+    offerShown = offerNow(e)
+    answerShown = e.answer
+    const offer = offerShown === "chest" ? h("button", { class: "offer basket", on: () => void takeBasket() }, ic("basket-shut", 34), h("span", { text: "Open the picnic basket" })) : offerShown === "revive" ? h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 34), h("span", { text: "Shake a few back out" })) : null
+    const missed = !offer && e.answer?.outcome === "incorrect" ? h("div", { class: "offer-gone", text: e.answer.kind === "revive" ? "The branch holds tight this time." : "The basket stays shut this time." }) : null
     const button = (cls: string, name: IconName, label: string, on: () => void, text = true) => h("button", { class: `${cls}${text ? "" : " round"}`, label, on }, ic(name, 22, cls === "primary" ? "#43264f" : ink()), text ? h("span", { text: label }) : null)
     const actions: HTMLElement[] = []
     let title = e.title
     let sub = ""
-    let second: HTMLElement | null = null
     if (e.kind === "puzzle" && puzzle) {
       const { day, index } = puzzle
       if (day) {
@@ -1041,7 +1130,6 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       }
     } else if (e.kind === "game" && m) {
       const { who, twist, mode } = m.start
-      if (e.result === "lost" && seam.canRevive(m.revived)) second = h("button", { class: "offer second", on: () => void takeSecondChance() }, ic("shake", 34), h("span", { text: "Shake a few back out" }))
       if (mode === "run") {
         const { at, best } = seam.save.run
         if (e.result === "lost") {
@@ -1064,50 +1152,114 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         } else actions.push(home, button("primary", "again", "Again", () => startGame(who, twist, true)))
       }
     }
-    setScreen(
-      "result",
-      h(
-        "div",
-        { class: `result-card ${e.kind === "game" ? e.result : "solved"}` },
-        h("div", { class: "result-title", text: title }),
-        sub ? h("div", { class: "result-sub", text: sub }) : null,
-        rows.length > 0 ? h("div", { class: "news-list" }, ...rows) : null,
-        e.answer && !e.answer.gift && !e.answer.lantern ? h("div", { class: "result-sub", text: "The basket stays shut this time." }) : null,
-        second ?? offer,
-        h("div", { class: "actions" }, ...actions),
-      ),
+    return h(
+      "div",
+      { class: `result-card ${e.kind === "game" ? e.result : "solved"}` },
+      h("div", { class: "result-title", text: title }),
+      sub ? h("div", { class: "result-sub", text: sub }) : null,
+      ...buildNews(e),
+      offer ?? missed,
+      h("div", { class: "actions" }, ...actions),
     )
-    // The face goes on being pleased behind the card, but quietly.
-    if (e.news !== NO_NEWS && rows.length > 0 && !e.answer) sound.jar(rows.length)
+  }
+
+  /** The card is in the page, but stays out of sight until the trellis has made room for it. */
+  let arriving = false
+  const cardUp = () => screen === "result" && ending !== null
+
+  /** Give whatever card is up its place, and the trellis the rest. */
+  function placeCard(glide: boolean): void {
+    const card = screenEl.querySelector<HTMLElement>(".result-card, .moment-card")
+    if (!card || (screen !== "result" && screen !== "moment" && !endlessUp())) return
+    let head = 0
+    if (endlessUp()) for (const el of screenEl.querySelectorAll(".bar, .head")) head = Math.max(head, el.getBoundingClientRect().bottom - insets().top)
+    view.makeRoom({ w: card.offsetWidth, h: card.offsetHeight, head }, glide)
+    arrange()
+  }
+
+  function showCard(): void {
+    const e = ending
+    if (!e) return
+    toCard = -1
+    hudEl.hidden = true
+    signEl.hidden = true
+    view.interactive = false
+    const card = buildCard(e)
+    card.classList.add("arriving")
+    arriving = true
+    setScreen("result", card)
+    fitNews()
+    placeCard(true)
+    // Beside the trellis the animal goes round to the card: what it said stays behind.
+    if (view.layout.wide || view.layout.animal.r === 0) hush()
+  }
+
+  /** The trellis has moved over: here is the card. */
+  const reveal = () => {
+    arriving = false
+    const card = screenEl.querySelector(".result-card")
+    card?.classList.remove("arriving")
+    card?.querySelector<HTMLButtonElement>("button.primary")?.focus({ preventScroll: true })
+    if (newsRow) sound.jar(newsRow.items.length)
+  }
+
+  /** The card that is up, brought up to date where it stands: it never leaves and comes in again. */
+  function refreshCard(all = false): void {
+    const e = ending
+    const card = screenEl.querySelector<HTMLElement>(".result-card")
+    if (!e || !card || asking) return
+    if (all || offerNow(e) !== offerShown || e.answer !== answerShown) {
+      const at = newsRow?.at ?? 0
+      const turn = newsRow?.turn ?? true
+      const focused = [...card.querySelectorAll("button")].indexOf(document.activeElement as HTMLButtonElement)
+      card.replaceChildren(...buildCard(e).childNodes)
+      card.classList.add("still")
+      fitNews()
+      if (newsRow && at < newsRow.items.length) tellNews(at, turn)
+      if (focused >= 0) (card.querySelectorAll("button")[focused] ?? card.querySelector<HTMLButtonElement>("button.primary"))?.focus({ preventScroll: true })
+    }
+    placeCard(!all)
   }
 
   // ─── Offers: a problem at a pause, never in a game ─────────────────────────
 
+  /** A problem is being asked: the card under it holds still. */
+  let asking = false
+  const askFor = async (kind: "chest" | "revive") => {
+    asking = true
+    const answer = await seam.ask(kind)
+    asking = false
+    return answer
+  }
+
   async function takeBasket(): Promise<void> {
-    const answer = await seam.ask("chest")
-    if (!answer || arcade.over || !ending) return
-    if (answer.outcome === "declined" || answer.outcome === "unavailable") {
-      showCard()
+    const answer = await askFor("chest")
+    if (arcade.over || !ending) return
+    if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
+      refreshCard()
       return
     }
     ending = { ...ending, answer }
     if (answer.gift) dress()
-    showMoment(answer, () => showCard())
+    showMoment(answer, () => backToCard())
   }
 
   async function takeSecondChance(): Promise<void> {
-    const answer = await seam.ask("revive")
+    const answer = await askFor("revive")
     const m = match
-    if (arcade.over || !m) return
+    if (arcade.over || !m || !ending) return
     if (!answer || answer.outcome === "declined" || answer.outcome === "unavailable") {
-      showCard()
+      refreshCard()
       return
     }
     // One chance a game, whatever the answer: the next card does not ask again.
-    if (answer.outcome !== "correct") m.revived = true
+    if (answer.outcome !== "correct") {
+      m.revived = true
+      ending = { ...ending, answer }
+    }
     showMoment(answer, () => {
       if (answer.outcome !== "correct") {
-        showCard()
+        backToCard()
         return
       }
       seam.takeBackLoss(m.start.who)
@@ -1116,6 +1268,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       match = m
       view.interactive = true
       view.takenBack(m.pos)
+      view.setPurpose("play")
+      arrange()
       buildHud()
       turn()
       seam.beginRound()
@@ -1140,9 +1294,23 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       if (!arcade.over) then()
     }
     const art = good && gift ? picture(gift, "moment-look") : icon(120, (g, s) => paintIcon(g, kind === "revive" ? "shake" : good ? "lantern" : "basket-shut", s), "moment-art")
-    setScreen("moment", h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go }, art, h("span", { class: "moment-word", text: word }), good && gift ? h("span", { class: "moment-sub", text: "Yours to keep" }) : null, answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 18, ink()), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null))
+    // It takes the card's own place and size, so nothing around it moves or changes light.
+    const card = screenEl.querySelector<HTMLElement>(".result-card")
+    const size = card ? `width:${card.offsetWidth}px;height:${card.offsetHeight}px` : ""
+    setScreen("moment", h("button", { class: `moment-card ${good ? "good" : "soft"}`, on: go, attrs: { style: size } }, art, h("span", { class: "moment-word", text: word }), good && gift ? h("span", { class: "moment-sub", text: "Yours to keep" }) : null, answer.secondsAdded > 0 ? h("span", { class: "more-time", label: "More time" }, ic("clock", 18, ink()), h("span", { text: `+${clockText(answer.secondsAdded)}` })) : null))
     screenEl.querySelector<HTMLButtonElement>("button")?.focus({ preventScroll: true })
     moment = { left: MOMENT + (gift ? 0.6 : 0), go }
+  }
+
+  /** From the moment to the card, in the same place. */
+  const backToCard = () => {
+    const e = ending
+    if (!e) return
+    const card = buildCard(e)
+    card.classList.add("still")
+    setScreen("result", card)
+    fitNews()
+    placeCard(true)
   }
 
   function showEnd(): void {
@@ -1176,10 +1344,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   /** Touching anything while the row flowers brings the card. */
   const hurry = (): boolean => {
     if (toCard < 0 || screen !== "play") return false
-    if (toCard < 1.45) {
-      showCard()
-      return true
-    }
+    // Never before the whole row has been seen.
+    if (view.rowDrawn) showCard()
     return true
   }
   canvas.addEventListener("pointerdown", (event) => {
@@ -1215,10 +1381,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       return
     }
     if (event.key === "Escape") {
-      if (covered()) showHome()
+      if (menuUp()) showHome()
       return
     }
-    if (event.key.startsWith("Arrow") && covered()) {
+    if (event.key.startsWith("Arrow") && menuUp()) {
       stepFocus(event.key)
       event.preventDefault()
       return
@@ -1263,6 +1429,10 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     state?: () => { screen: string; mine: boolean; result: number | null; moves: number; toCard: number; who: string | null }
     begin?: (who: AnimalId, twist: TwistId, moves?: number[], side?: Side, seed?: number) => void
     puzzle?: (index: number) => void
+    last?: (move: number) => void
+    /** Where the finished row is, and whether it has flowered to its end. */
+    row?: () => { x: number; y: number; w: number; h: number }[]
+    rowDrawn?: () => boolean
   }
   const holder = globalThis as { plumrowTest?: Test }
   const test: Test = holder.plumrowTest ?? {}
@@ -1272,6 +1442,17 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   test.state = () => ({ screen, mine: match?.mine ?? puzzle?.m.mine ?? false, result: match?.pos.result ?? null, moves: match?.pos.moves.length ?? 0, toCard, who: match?.start.who ?? null })
   test.begin = (who, twist, moves, side = 0, seed = 5) => begin(new Match({ mode: "game", who, twist, seed, side, moves: moves ?? [] }), "hello")
   test.puzzle = (index) => openPuzzle(index)
+  // The last move of a game, by whoever is to make it.
+  test.last = (move) => {
+    const m = match
+    if (!m) return
+    const by = m.mine ? "mine" : "theirs"
+    m.pos.play(move)
+    view.played(m.pos, move, by)
+    after(m)
+  }
+  test.row = () => view.rowBoxes()
+  test.rowDrawn = () => view.rowDrawn
   let pilotClock = 0
 
   // ─── The loop ──────────────────────────────────────────────────────────────
@@ -1320,15 +1501,17 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       lastFrame = 0
       return
     }
+    if (screen === "result") tickNews(arriving ? 0 : dt)
     view.update(dt)
+    if (arriving && screen === "result" && !view.gliding) reveal()
     view.draw()
     govern(now)
   })
 
   const tickPlay = (dt: number) => {
-    if (toCard >= 0) {
-      toCard -= dt
-      if (toCard < 0) {
+    if (toCard >= 0 && view.down) {
+      toCard = Math.max(0, toCard - dt)
+      if (toCard === 0 && view.rowDrawn) {
         showCard()
         return
       }
@@ -1350,7 +1533,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       if (move !== null && threats) {
         view.watch(move & 15)
         view.played(m.pos, move, "theirs")
-        react(m.remark((1 - m.side) as Side, move, threats))
+        const moment = m.remark((1 - m.side) as Side, move, threats)
+        view.whenLanded(() => react(moment))
         after(m)
       }
       if (m.mine && m.waited > 14 && quiet > 14) {
@@ -1421,7 +1605,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     else if (screen === "puzzles") showPuzzles()
     else if (screen === "jars") showJars()
     else if (screen === "looks") showLooks()
-    else if (screen === "result") showCard()
+    else if (screen === "result") refreshCard(true)
     else if (screen === "play") {
       buildHud()
       if (puzzle) refreshSign()
@@ -1446,7 +1630,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("problems", () => {
     // An offer shows only while it can be taken.
-    if (screen === "result") showCard()
+    if (cardUp()) refreshCard()
   })
   arcade.on("warning", (seconds) => {
     if (seconds === 60 && screen === "play") toast("Almost time!", 2.6)

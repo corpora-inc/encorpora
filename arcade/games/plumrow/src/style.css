@@ -1141,21 +1141,34 @@ button:not(:disabled):active {
     0 0 0 3px var(--gold-2) inset,
     0 3px 0 var(--gold-3);
 }
-.endless {
+/* The endless ones: picked in the orchard, the next one on the trellis. */
+.screen.puzzles.open {
+  background: none;
+}
+.lantern-row {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  gap: 7px;
+  height: 28px;
 }
-.endless-art {
-  --s: min(120px, 34cqh);
+.pip-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--edge) inset;
 }
-.endless-title {
-  font-weight: 900;
-  font-size: 26px;
+.pip-dot.lit {
+  background: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--gold-2) inset,
+    0 0 8px rgba(255, 200, 80, 0.8);
 }
-.endless-ask {
-  font-weight: 700;
+.lantern-why {
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.2;
+  text-align: center;
   color: var(--soft);
 }
 
@@ -1365,21 +1378,15 @@ button:not(:disabled):active {
 
 /* ─── Cards ─────────────────────────────────────────────────────────────── */
 
-.screen.result,
-.screen.moment,
 .screen.end {
   align-items: center;
-  justify-content: flex-end;
-  background: linear-gradient(transparent 20%, var(--veil));
-}
-.screen.moment,
-.screen.end {
   justify-content: center;
   background: var(--veil);
 }
-#app.wide .screen.result {
-  justify-content: center;
-  background: linear-gradient(90deg, transparent 24%, var(--veil) 60%);
+/* A finished game: the row is what there is to see, so nothing dims it and the card stands beside it. */
+.screen.result,
+.screen.moment {
+  padding: 0;
 }
 .result-card {
   box-sizing: border-box;
@@ -1408,45 +1415,52 @@ button:not(:disabled):active {
   color: var(--soft);
   text-align: center;
 }
-.news-list {
+/* What was won: small pictures in a row, and the name of one of them. */
+.news-row {
   align-self: stretch;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  justify-content: center;
+  gap: 4px;
+  height: 46px;
 }
 .news {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 38px;
-  box-sizing: border-box;
-  padding: 2px 12px;
-  border-radius: 13px;
+  width: 44px;
+  height: 46px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
   background: var(--well);
+  font-weight: 850;
+  font-size: 15px;
+}
+.news.on {
+  box-shadow: 0 0 0 2.5px var(--gold-2) inset;
+}
+.news-name {
+  height: 20px;
+  margin-top: -3px;
   font-weight: 750;
-  font-size: 16px;
-  line-height: 1.15;
-  animation: up 260ms ease-out backwards;
+  font-size: 15px;
+  line-height: 20px;
+  white-space: nowrap;
 }
-.news.more {
-  min-height: 26px;
-  justify-content: center;
-  background: none;
-  font-size: 14px;
+.offer-gone {
+  align-self: stretch;
+  min-height: 52px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  border-radius: 18px;
+  background: var(--well);
   color: var(--soft);
-}
-.news:nth-child(2) {
-  animation-delay: 70ms;
-}
-.news:nth-child(3) {
-  animation-delay: 140ms;
-}
-.news:nth-child(4) {
-  animation-delay: 210ms;
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.2;
 }
 .offer {
   align-self: stretch;
-  min-height: 56px;
+  min-height: 52px;
 }
 .actions {
   align-self: stretch;
@@ -1460,12 +1474,12 @@ button:not(:disabled):active {
 .meet {
   padding: 4px 14px 4px 8px;
 }
-#app.wide .result-card {
+#app.wide .end-card {
   margin-left: auto;
   margin-right: 4vw;
 }
 @media (max-height: 480px) {
-  #app.wide .result-card {
+  #app.wide .end-card {
     width: 370px;
     margin-right: 0;
     gap: 6px;
@@ -1476,19 +1490,6 @@ button:not(:disabled):active {
   }
   .result-sub {
     font-size: 14px;
-  }
-  .news-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-  }
-  .news {
-    min-height: 34px;
-    padding: 1px 7px;
-    font-size: 13px;
-    gap: 6px;
-  }
-  .news canvas {
-    --s: 22px;
   }
   .offer {
     min-height: 46px;
@@ -1630,7 +1631,17 @@ button:not(:disabled):active {
     font-size: 16px;
   }
   .tiles {
-    gap: 3px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px 6px;
+  }
+  .tile {
+    height: 46px;
+    flex-direction: row;
+    gap: 5px;
+    border-radius: 14px;
+  }
+  .tile > canvas {
+    --s: 26px;
   }
   .tile > .tile-lock {
     gap: 1px;
@@ -1638,8 +1649,10 @@ button:not(:disabled):active {
     font-size: 11px;
   }
   .tile-text {
-    font-size: 10.8px;
-    letter-spacing: -0.02em;
+    font-size: 13px;
+  }
+  .home-foot {
+    gap: 9px;
   }
 }
 
@@ -1809,10 +1822,6 @@ button:not(:disabled):active {
   .looks-grid {
     --most: 340px;
   }
-  .news {
-    font-size: 18px;
-    min-height: 44px;
-  }
   .result-sub {
     font-size: 18px;
   }
@@ -1861,5 +1870,146 @@ button:not(:disabled):active {
   }
   #app.wide .home-head {
     height: calc(var(--hh) - 372px);
+  }
+}
+
+/* ─── The card of a finished game, and the one the endless puzzles stand by ─ */
+
+.screen.result > .result-card,
+.screen.moment > .moment-card,
+.screen.puzzles > .result-card {
+  --in: calc(100vw - var(--left) - var(--right) - 2 * var(--pad));
+  position: absolute;
+  left: var(--cx);
+  top: var(--cy);
+  margin: 0;
+  width: min(420px, var(--in));
+  padding: 11px 14px 14px;
+  gap: 7px;
+  border-radius: 24px;
+  animation: up 230ms cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+#app.wide .screen.result > .result-card,
+#app.wide .screen.puzzles > .result-card {
+  width: clamp(238px, 34vw, 460px);
+  margin: 0;
+}
+.screen > .result-card.still {
+  animation: none;
+}
+.screen > .result-card.arriving {
+  visibility: hidden;
+  animation: none;
+}
+.screen.result .result-title,
+.pick .result-title {
+  font-size: 25px;
+}
+.screen.result .result-sub,
+.pick .result-sub {
+  font-size: 15px;
+  line-height: 1.2;
+}
+.screen.moment > .moment-card {
+  justify-content: center;
+  animation: none;
+}
+.moment-card > * {
+  animation: pop 260ms cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.screen.moment .moment-art {
+  --s: clamp(56px, 13vh, 120px);
+}
+.screen.moment .moment-look {
+  width: clamp(88px, 20vh, 210px);
+}
+.screen.moment .moment-word {
+  font-size: 20px;
+}
+@media (max-height: 480px) {
+  .screen.result > .result-card,
+  .screen.puzzles > .result-card {
+    padding: 8px 10px 11px;
+    gap: 5px;
+  }
+  .screen.result .result-title,
+  .pick .result-title {
+    font-size: 21px;
+  }
+  .screen.result .result-sub,
+  .pick .result-sub {
+    font-size: 14px;
+  }
+  .screen.result .offer,
+  .screen.result .offer-gone {
+    min-height: 46px;
+  }
+  .lantern-row {
+    height: 26px;
+    gap: 5px;
+  }
+  .lantern-why {
+    font-size: 13px;
+  }
+}
+@media (max-width: 720px) and (max-height: 480px) {
+  .screen.result .round {
+    width: 46px;
+    min-width: 46px;
+  }
+  .screen.result .actions {
+    gap: 5px;
+  }
+  .screen.result .meet {
+    padding: 4px 6px;
+    font-size: 16px;
+  }
+  .screen.result .meet-play {
+    display: none;
+  }
+  .screen.result .offer {
+    padding: 2px 6px;
+    gap: 4px;
+    font-size: 15px;
+  }
+  .screen.result .offer canvas {
+    --s: 26px;
+  }
+  .screen.result .news-name {
+    font-size: 13px;
+  }
+}
+@media (min-width: 700px) and (min-height: 700px) {
+  .screen.result > .result-card,
+  .screen.puzzles > .result-card {
+    padding: 20px;
+    gap: 11px;
+  }
+  .screen.result > .result-card,
+  .screen.puzzles > .result-card {
+    width: 460px;
+  }
+  .screen.result .result-title,
+  .pick .result-title {
+    font-size: 32px;
+  }
+  .screen.result .result-sub,
+  .pick .result-sub {
+    font-size: 18px;
+  }
+  .news {
+    width: 44px;
+    height: 48px;
+  }
+  .news-row {
+    height: 48px;
+  }
+  .news-name {
+    font-size: 17px;
+    height: 22px;
+    line-height: 22px;
+  }
+  .lantern-why {
+    font-size: 16px;
   }
 }

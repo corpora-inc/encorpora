@@ -8,7 +8,7 @@ import { Rng } from "../core/rng.ts"
 import { drawAnimal, type Mood, type Pose, RAIL } from "./critters.ts"
 import { drawDrift, Fx } from "./fx.ts"
 import { drawFruit, type FruitSet, type Kind } from "./fruit.ts"
-import { type Insets, type Layout, place, type Purpose, upOf } from "./layout.ts"
+import { type Box, type Card, type Insets, type Layout, place, type Purpose, upOf } from "./layout.ts"
 import { type OrchardLook, paintOrchard } from "./scenery.ts"
 import { blossom, roundRect } from "./shapes.ts"
 import type { Sound } from "./sound.ts"
@@ -47,9 +47,15 @@ type Piece = {
   kin: number
 }
 
-type Gone = { kind: Kind; x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number; wait: number; up: boolean }
+type Gone = { kind: Kind; x: number; y: number; vx: number; vy: number; turn: number; spin: number; age: number; wait: number; up: boolean; cell: number }
 
 type Finish = { readonly cells: readonly number[]; readonly mine: boolean; clock: number; rung: number }
+
+/** Seconds between one place of a finished row flowering and the next, and what each takes. */
+const STEP = 0.13
+const FLOWER = 0.34
+/** Seconds the trellis takes to make room for the card, or to come back. */
+const GLIDE = 0.36
 
 const smooth = (t: number) => t * t * (3 - 2 * t)
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
@@ -122,7 +128,16 @@ export class PlayView {
   private readonly back = document.createElement("canvas")
   private readonly front = document.createElement("canvas")
   private readonly sprites = new Map<Kind, HTMLCanvasElement>()
+  private readonly fence = document.createElement("canvas")
   private stale = true
+  /** What the painted scenery was painted for. */
+  private painted = ""
+  private card: Card = { w: 300, h: 220, head: 0 }
+  /** The orchard and the fence stay where they are in play while the trellis moves for the card. */
+  private scene: Layout
+  private from: Layout | null = null
+  private glide = 1
+  private waiting: (() => void)[] = []
 
   constructor(canvas: HTMLCanvasElement, g: Ctx, sound: Sound, hooks: Hooks, looks: () => Looks) {
     this.canvas = canvas
@@ -131,6 +146,7 @@ export class PlayView {
     this.hooks = hooks
     this.looks = looks
     this.layout = place(390, 844, this.insets, 7, 6, false, "home")
+    this.scene = this.layout
     this.listen()
   }
 
@@ -146,19 +162,57 @@ export class PlayView {
 
   setPurpose(purpose: Purpose): void {
     if (this.purpose === purpose) return
+    const glide = this.purpose !== "home" && purpose !== "home"
     this.purpose = purpose
-    this.arrange()
+    this.arrange(glide)
   }
 
-  private arrange(): void {
-    this.layout = place(this.w, this.h, this.insets, this.cols, this.rows, this.pulls, this.purpose)
+  /** The game is over and a card of this size is up: the trellis makes room for it. */
+  makeRoom(card: Card, glide: boolean): void {
+    const { w, h, head } = this.card
+    if (this.purpose === "result" && w === card.w && h === card.h && head === card.head) return
+    const from = this.purpose
+    this.card = card
+    this.purpose = "result"
+    this.arrange(glide && from !== "home")
+  }
+
+  /** The trellis is on its way to where it will be. */
+  get gliding(): boolean {
+    return this.glide < 1
+  }
+
+  private arrange(glide = false): void {
+    const seen = this.shown()
+    this.layout = place(this.w, this.h, this.insets, this.cols, this.rows, this.pulls, this.purpose, this.card)
+    this.scene = this.purpose === "result" ? place(this.w, this.h, this.insets, this.cols, this.rows, this.pulls, "play") : this.layout
+    this.stale = true
+    if (glide && !this.calm) {
+      this.from = seen
+      this.glide = 0
+      return
+    }
+    this.from = null
+    this.glide = 1
     this.fx.clear()
     this.gone = []
-    this.stale = true
+  }
+
+  /** Where things are at this instant, part way from one arrangement to the next. */
+  private shown(): Layout {
+    const { from, layout } = this
+    if (!from) return layout
+    const k = smooth(this.glide)
+    const mix = (a: number, b: number) => a + (b - a) * k
+    const box = (a: Box, b: Box): Box => ({ x: mix(a.x, b.x), y: mix(a.y, b.y), w: mix(a.w, b.w), h: mix(a.h, b.h) })
+    // Sideways the animal does not cross over: it ducks down here and comes up there.
+    const animal = layout.wide ? (k < 0.5 ? from.animal : layout.animal) : { x: mix(from.animal.x, layout.animal.x), y: mix(from.animal.y, layout.animal.y), r: mix(from.animal.r, layout.animal.r) }
+    return { ...layout, board: box(from.board, layout.board), cell: mix(from.cell, layout.cell), animal }
   }
 
   /** New looks, or a new scheme. */
   repaint(): void {
+    this.painted = ""
     this.stale = true
   }
 
@@ -173,30 +227,34 @@ export class PlayView {
       k?.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
       return k
     }
-    const bg = fit(this.bg, this.w, this.h)
-    if (bg) {
-      paintOrchard(bg, orchard, dark, this.w, this.h, l.horizon, l.wide ? this.w * 0.86 : this.w * 0.82)
-      if (dark) {
-        // Lantern light round the trellis.
-        const { x, y, w, h } = l.board
-        const r = Math.max(w, h) * 0.95
-        const glow = bg.createRadialGradient(x + w / 2, y + h * 0.4, r * 0.2, x + w / 2, y + h * 0.4, r)
-        glow.addColorStop(0, "rgba(255, 196, 110, 0.4)")
-        glow.addColorStop(1, "rgba(255, 180, 90, 0)")
-        bg.fillStyle = glow
-        bg.fillRect(0, 0, this.w, this.h)
+    const { scene } = this
+    const key = [this.w, this.h, this.dpr, scene.horizon, scene.board.x, scene.board.y, scene.cell, scene.pull !== null, this.purpose === "home"].join()
+    if (key !== this.painted) {
+      this.painted = key
+      const bg = fit(this.bg, this.w, this.h)
+      if (bg) {
+        paintOrchard(bg, orchard, dark, this.w, this.h, scene.horizon, scene.wide ? this.w * 0.86 : this.w * 0.82)
+        if (dark) {
+          // Lantern light round the trellis.
+          const { x, y, w, h } = scene.board
+          const r = Math.max(w, h) * 0.95
+          const glow = bg.createRadialGradient(x + w / 2, y + h * 0.4, r * 0.2, x + w / 2, y + h * 0.4, r)
+          glow.addColorStop(0, "rgba(255, 196, 110, 0.4)")
+          glow.addColorStop(1, "rgba(255, 180, 90, 0)")
+          bg.fillStyle = glow
+          bg.fillRect(0, 0, this.w, this.h)
+        }
+      }
+      const fence = fit(this.fence, this.w, this.h)
+      if (fence && scene.wide && this.purpose !== "home") {
+        const { x, y, r } = scene.animal
+        drawFence(fence, trellis, Math.max(-4, x - r * 1.75), Math.min(scene.board.x - scene.cell * 0.32, x + r * 1.75), y + r * RAIL, this.h, r)
       }
     }
     const back = fit(this.back, this.w, this.h)
     if (back) drawBack(back, trellis, l.board.x, l.board.y, this.cols, this.rows, l.cell)
     const front = fit(this.front, this.w, this.h)
-    if (front) {
-      if (l.wide && this.purpose === "play") {
-        const { x, y, r } = l.animal
-        drawFence(front, trellis, Math.max(-4, x - r * 1.75), Math.min(l.board.x - l.cell * 0.32, x + r * 1.75), y + r * RAIL, this.h, r)
-      }
-      drawFront(front, trellis, l.board.x, l.board.y, this.cols, this.rows, l.cell)
-    }
+    if (front) drawFront(front, trellis, l.board.x, l.board.y, this.cols, this.rows, l.cell)
     for (const kind of ["mine", "theirs", "wild", "cone"] as const) {
       let c = this.sprites.get(kind)
       if (!c) {
@@ -223,6 +281,7 @@ export class PlayView {
   show(pos: Position, side: Side, who: AnimalId, options: { readonly pour?: boolean; readonly purpose: Purpose }): void {
     const sizeChanged = pos.w !== this.cols || pos.h !== this.rows || pos.rules.pop !== this.pulls || options.purpose !== this.purpose
     this.spill()
+    this.waiting = []
     this.pos = pos
     this.side = side
     this.finish = null
@@ -233,11 +292,12 @@ export class PlayView {
     this.moodLeft = 0
     if (sizeChanged) {
       const falling = this.gone
+      const glide = pos.w === this.cols && pos.h === this.rows && this.purpose !== "home" && options.purpose !== "home"
       this.cols = pos.w
       this.rows = pos.h
       this.pulls = pos.rules.pop
       this.purpose = options.purpose
-      this.arrange()
+      this.arrange(glide)
       this.gone = falling
     }
     this.pieces = []
@@ -275,6 +335,7 @@ export class PlayView {
           age: 0,
           wait: p.row * 0.018 + this.rng.next() * 0.05,
           up: false,
+          cell,
         })
       }
       this.sound.tumble()
@@ -293,7 +354,7 @@ export class PlayView {
       const out = this.pieces.find((p) => p.col === col && p.row === 0)
       if (out) {
         this.pieces.splice(this.pieces.indexOf(out), 1)
-        this.gone.push({ kind: out.kind, x: board.x + (col + 0.5) * cell, y: board.y + board.h - cell * 0.5, vx: (this.rng.next() - 0.5) * cell * 2, vy: cell * 2.5, turn: 0, spin: 4, age: 0, wait: 0, up: false })
+        this.gone.push({ kind: out.kind, x: board.x + (col + 0.5) * cell, y: board.y + board.h - cell * 0.5, vx: (this.rng.next() - 0.5) * cell * 2, vy: cell * 2.5, turn: 0, spin: 4, age: 0, wait: 0, up: false, cell })
       }
       for (const p of this.pieces) {
         if (p.col !== col) continue
@@ -353,6 +414,7 @@ export class PlayView {
     const { board, cell } = this.layout
     this.finish = null
     this.hint = null
+    this.waiting = []
     // Pulled fruit goes back under a column, so with pulling the whole trellis is set again.
     const keep: Piece[] = []
     for (const p of this.pieces) {
@@ -366,7 +428,7 @@ export class PlayView {
         keep.push(p)
         continue
       }
-      this.gone.push({ kind: p.kind, x: board.x + (p.col + 0.5) * cell, y: board.y + board.h - (p.y + 0.5) * cell, vx: (this.rng.next() - 0.5) * cell, vy: -cell * 7, turn: 0, spin: (this.rng.next() - 0.5) * 5, age: 0, wait: keep.length % 3 === 0 ? 0.03 : 0, up: true })
+      this.gone.push({ kind: p.kind, x: board.x + (p.col + 0.5) * cell, y: board.y + board.h - (p.y + 0.5) * cell, vx: (this.rng.next() - 0.5) * cell, vy: -cell * 7, turn: 0, spin: (this.rng.next() - 0.5) * 5, age: 0, wait: keep.length % 3 === 0 ? 0.03 : 0, up: true, cell })
     }
     for (let c = 0; c < pos.w; c++) {
       for (let r = 0; r < pos.h; r++) {
@@ -398,12 +460,32 @@ export class PlayView {
     // Along the row, starting at the end nearest the fruit that finished it.
     const list = [...cells].sort((a, b) => a - b)
     if (Math.abs((list.at(-1) as number) - from) < Math.abs((list[0] as number) - from)) list.reverse()
-    this.finish = { cells: list, mine: winner === this.side, clock: this.calm ? 0.2 : -0.42, rung: 0 }
+    this.finish = { cells: list, mine: winner === this.side, clock: -0.04, rung: 0 }
   }
 
-  /** Whether every fruit has come to rest. */
-  get settled(): boolean {
-    return this.pieces.every((p) => p.resting)
+  /** Whether every fruit has come down (it may still be bouncing). */
+  get down(): boolean {
+    return this.pieces.every((p) => p.resting || p.bounced)
+  }
+
+  /** Whether the finished row, if there is one, has flowered to its end. */
+  get rowDrawn(): boolean {
+    const f = this.finish
+    return this.down && (!f || f.clock >= (f.cells.length - 1) * STEP + FLOWER)
+  }
+
+  /** Do this once what was dropped has landed: nobody cheers before that. */
+  whenLanded(then: () => void): void {
+    this.waiting.push(then)
+  }
+
+  /** The places of the finished row on the page, for the checks. */
+  rowBoxes(): Box[] {
+    const { cell } = this.layout
+    return (this.finish?.cells ?? []).map((at) => {
+      const [x, y] = this.center(Math.floor(at / this.rows), at % this.rows)
+      return { x: x - cell / 2, y: y - cell / 2, w: cell, h: cell }
+    })
   }
 
   // ─── The animal ────────────────────────────────────────────────────────────
@@ -443,6 +525,10 @@ export class PlayView {
 
   update(dt: number): void {
     this.t += dt
+    if (this.glide < 1) {
+      this.glide = Math.min(1, this.glide + dt / GLIDE)
+      if (this.glide === 1) this.from = null
+    }
     const { cell, board } = this.layout
     const { fruit } = this.looks()
     if (this.pos) this.rise = Math.min(1, this.rise + dt * (this.calm ? 20 : 2.6))
@@ -515,12 +601,17 @@ export class PlayView {
     }
     if (this.gone.length > 0) this.gone = this.gone.filter((q) => q.y < this.h + cell && q.y > -cell && q.age < 2)
 
+    if (this.waiting.length > 0 && this.down) {
+      const now = this.waiting
+      this.waiting = []
+      for (const then of now) then()
+    }
+
     const f = this.finish
-    if (f) {
+    if (f && (f.rung > 0 || this.down)) {
       const before = f.clock
       f.clock += dt
-      const step = 0.13
-      while (f.rung < f.cells.length && f.clock >= f.rung * step) {
+      while (f.rung < f.cells.length && f.clock >= f.rung * STEP) {
         const at = f.cells[f.rung] as number
         const x = board.x + (Math.floor(at / this.rows) + 0.5) * cell
         const y = board.y + board.h - ((at % this.rows) + 0.5) * cell
@@ -528,7 +619,7 @@ export class PlayView {
         this.sound.place(f.rung, f.mine)
         f.rung += 1
       }
-      const done = f.cells.length * step + 0.12
+      const done = f.cells.length * STEP + 0.12
       if (before < done && f.clock >= done) {
         if (f.mine) {
           this.sound.win()
@@ -562,28 +653,51 @@ export class PlayView {
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     if (!this.calm) drawDrift(g, dark ? orchard.drift.dark : orchard.drift.light, this.t, this.w, this.h, this.richness)
     this.drawAnimals()
-    g.setTransform(1, 0, 0, 1, 0, 0)
-    g.drawImage(this.back, 0, 0)
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    this.drawFence()
+    this.onTrellis(this.back)
     this.drawAim()
     for (const p of this.pieces) if (p.wait <= 0 || p.y < this.rows) this.drawPiece(p)
     this.drawMarks()
-    g.setTransform(1, 0, 0, 1, 0, 0)
-    g.drawImage(this.front, 0, 0)
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
+    this.onTrellis(this.front)
     if (l.pull) this.drawPulls()
     if (this.purpose === "home" && lanterns > 0) this.drawLanterns(Math.min(21, lanterns))
     this.drawFinish()
     this.drawHand()
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0)
     for (const q of this.gone) {
       g.save()
       g.translate(q.x, q.y)
       g.rotate(q.turn)
-      this.sprite(q.kind, 0, 0, 1)
+      this.sprite(q.kind, 0, 0, q.cell / l.cell)
       g.restore()
     }
     this.fx.draw(g)
     if (this.teach >= 0 || this.hint) this.drawPointer()
+  }
+
+  /** Lay a painted layer of the trellis, and leave the pen where the trellis is now: it may be on its way. */
+  private onTrellis(layer: HTMLCanvasElement): void {
+    const { g, dpr } = this
+    g.setTransform(1, 0, 0, 1, 0, 0)
+    if (!this.from) {
+      g.drawImage(layer, 0, 0)
+      g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      return
+    }
+    const now = this.shown()
+    const s = now.cell / this.layout.cell
+    g.setTransform(s, 0, 0, s, (now.board.x - this.layout.board.x * s) * dpr, (now.board.y - this.layout.board.y * s) * dpr)
+    g.drawImage(layer, 0, 0)
+    g.transform(dpr, 0, 0, dpr, 0, 0)
+  }
+
+  /** The fence the animal stands at in play, sideways. It sinks away for the card. */
+  private drawFence(): void {
+    if (!this.scene.wide || this.purpose === "home") return
+    const gone = this.purpose === "result" ? smooth(this.glide) : this.from?.card ? 1 - smooth(this.glide) : 0
+    if (gone >= 1) return
+    this.g.setTransform(1, 0, 0, 1, 0, 0)
+    this.g.drawImage(this.fence, 0, gone * this.scene.animal.r * 1.2 * this.dpr)
   }
 
   private sprite(kind: Kind, x: number, y: number, scale: number): void {
@@ -634,17 +748,22 @@ export class PlayView {
 
   private drawAnimals(): void {
     const { g } = this
-    const { x, y, r } = this.layout.animal
+    const now = this.shown()
+    const { x, y, r } = now.animal
+    if (r < 16) return
     const up = this.calm ? 1 : 1 + 2.2 * (this.rise - 1) ** 3 + 1.2 * (this.rise - 1) ** 2
-    const drop = (1 - up) * r * 3
+    // Ducking down in one place and coming up in another.
+    const duck = this.from && now.wide ? 1 - Math.abs(smooth(this.glide) * 2 - 1) : 0
+    const drop = (1 - up + duck) * r * 3
     const hop = this.calm ? 0 : Math.sin((1 - this.nudge) * Math.PI) * this.nudge * r * 0.16
-    if (this.layout.wide || this.purpose === "home") {
-      g.save()
-      // Behind the fence or the trellis: nothing shows below the ground there.
+    const card = now.animal === this.layout.animal ? this.layout.card : null
+    g.save()
+    if (now.wide || this.purpose === "home") {
+      // Behind the fence, the trellis or the card: nothing shows below the ground there.
       g.beginPath()
-      g.rect(0, 0, this.w, y + r * (this.layout.wide && this.purpose === "play" ? 3 : RAIL + 0.7))
+      g.rect(0, 0, this.w, card ? card.y + 12 : y + r * (now.wide && this.purpose !== "home" ? 3 : RAIL + 0.7))
       g.clip()
-    } else g.save()
+    }
     if (this.purpose === "home") {
       const at = ANIMALS.findIndex((a) => a.id === this.who)
       const near = [ANIMALS[(at + 8) % 9], ANIMALS[(at + 1) % 9]] as const
@@ -677,9 +796,9 @@ export class PlayView {
       const i = f.cells.indexOf(p.col * this.rows + p.row)
       if (i < 0) faded = true
       else {
-        const t = f.clock - i * 0.13
+        const t = f.clock - i * STEP
         if (t > 0) {
-          if (!this.calm) lift = (t < 0.34 ? Math.sin((t / 0.34) * Math.PI) * 0.22 : Math.max(0, Math.sin((f.clock - i * 0.13) * 3.4)) * 0.045) * cell
+          if (!this.calm) lift = (t < 0.34 ? Math.sin((t / 0.34) * Math.PI) * 0.22 : Math.max(0, Math.sin(t * 3.4)) * 0.045) * cell
           swell = 1.05
         }
       }
@@ -848,7 +967,7 @@ export class PlayView {
     const { hue } = this.looks().fruit
     const color = f.mine ? hue[0] : hue[1]
     for (const [i, at] of f.cells.entries()) {
-      const t = f.clock - i * 0.13
+      const t = f.clock - i * STEP
       if (t <= 0) continue
       const [x, y] = this.center(Math.floor(at / this.rows), at % this.rows)
       const k = smooth(clamp(t / 0.3, 0, 1))

@@ -284,6 +284,14 @@ test("news: the next animal, a twist, the run, a look and new jars are said once
   assert.equal(seam.finishGame(facts({ who: "mumble" }), "game").met, null)
 })
 
+test("every tenth puzzle past the pack hangs a lantern", async () => {
+  const { seam } = await ready()
+  const hung = Array.from({ length: 20 }, (_, i) => seam.finishPuzzle(PACK.length + i, "win", 1).lantern)
+  assert.deepEqual(hung.flatMap((x, i) => (x ? [i + 1] : [])), [10, 20])
+  assert.equal(seam.save.lanterns, 2)
+  assert.equal(seam.finishPuzzle(PACK.length + 19, "win", 1).lantern, false, "not twice for one puzzle")
+})
+
 test("the run goes on with each win, keeps its best, and reports its length when it ends", async () => {
   const { seam, of } = await ready()
   seam.startRun(77)

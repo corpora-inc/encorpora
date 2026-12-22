@@ -26,31 +26,77 @@ export type Layout = {
   readonly hud: Box
   readonly horizon: number
   readonly pad: number
+  /** The card beside the finished trellis, never on it (only for "result"). */
+  readonly card: Box | null
 }
+
+/** The card's size as the page has laid it out, and what is above it all. */
+export type Card = { readonly w: number; readonly h: number; readonly head: number }
 
 /** How far an animal stands up over the trellis, so the fruit in hand passes under its chin. */
 export const upOf = (purpose: Purpose) => (purpose === "home" ? 0.55 : 0.34)
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
-export type Purpose = "play" | "home"
+export type Purpose = "play" | "home" | "result"
 
-export function place(w: number, h: number, inset: Insets, cols: number, rows: number, pulls: boolean, purpose: Purpose): Layout {
+export function place(w: number, h: number, inset: Insets, cols: number, rows: number, pulls: boolean, purpose: Purpose, card: Card = { w: 300, h: 220, head: 0 }): Layout {
   const pad = clamp(Math.min(w, h) * 0.022, 6, 18)
   const left = inset.left + pad
   const right = w - inset.right - pad
-  const top = inset.top + pad * 0.6
+  const top = inset.top + pad * 0.6 + (purpose === "result" ? card.head : 0)
   const bottom = h - inset.bottom - pad
   const W = right - left
   const H = bottom - top
-  const wide = W > H * 1.08
+  // Whichever way the frame lies, not what is left under a heading.
+  const wide = W > (H + (purpose === "result" ? card.head : 0)) * 1.08
   const home = purpose === "home"
   const up = upOf(purpose)
   const pullH = pulls ? 46 : 0
 
+  if (purpose === "result") {
+    // A game is over: trellis and card side by side or one over the other. The animal has what is left.
+    const gap = clamp(pad, 7, 16)
+    const tall = RAIL + up + TALL + 0.05
+    const across = wide ? W - card.w - gap : W
+    const down = wide ? H : H - card.h - gap
+    const cell = Math.min(across / (cols + FRAME * 2.6), down / (rows + FRAME * 2.4), wide ? 122 : 112)
+    const f = cell * FRAME
+    const bw = cell * cols
+    const bh = cell * rows
+    const free = wide ? H - card.h : down - bh - f * 2.4
+    const most = Math.min(free / tall, wide ? card.w * 0.27 : W * 0.165, 128)
+    const r = most < 24 ? 0 : most
+    const total = bw + f * 2.6 + gap + card.w
+    const x0 = left + (W - total) / 2
+    const bx = wide ? x0 + f * 1.3 : left + (W - bw) / 2
+    const spare = Math.max(0, free - r * tall)
+    const by = wide ? top + (H - bh - f * 2.4) / 2 + f * 1.4 : top + r * tall + spare / 2 + f * 1.4
+    const cx = wide ? x0 + bw + f * 2.6 + gap : left + (W - card.w) / 2
+    const cy = wide ? top + r * tall + spare / 2 : bottom - card.h
+    const ax = wide ? cx + card.w / 2 : left + Math.max(r * 1.45, W * 0.27)
+    const ay = (wide ? cy : by - f * 0.6) - r * (RAIL + up)
+    const bubbleX = ax + r * 1.5
+    return {
+      w,
+      h,
+      wide,
+      board: { x: bx, y: by, w: bw, h: bh },
+      cell,
+      laneY: by - cell * 0.62,
+      animal: { x: ax, y: ay, r },
+      bubble: { x: bubbleX, y: ay - r * 1.5, w: Math.max(0, Math.min(right - bubbleX, 340)), h: r * 1.7, tail: "left" },
+      pull: null,
+      hud: { x: left, y: bottom, w: W, h: 0 },
+      horizon: by,
+      pad,
+      card: { x: cx, y: cy, w: card.w, h: card.h },
+    }
+  }
+
   if (!wide) {
     // Under the trellis: the buttons in play, the title's Play and tiles at home.
-    const hudH = home ? clamp(H * 0.23, 148, 220) : clamp(H * 0.09, 50, 72)
+    const hudH = home ? clamp(H * 0.23, w < 360 ? 176 : 148, 220) : clamp(H * 0.09, 50, 72)
     const headH = home ? clamp(H * 0.13, 58, 130) : 0
     const least = clamp(H * 0.2, 92, 220)
     const cell = Math.min(W / (cols + FRAME * 2.6), (H - hudH - headH - pullH - least - pad) / (rows + FRAME * 2.2), 112)
@@ -79,6 +125,7 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
       hud: { x: left, y: bottom - hudH, w: W, h: hudH },
       horizon: by - (by - top) * 0.1,
       pad,
+      card: null,
     }
   }
 
@@ -111,5 +158,6 @@ export function place(w: number, h: number, inset: Insets, cols: number, rows: n
     hud: home ? { x: left, y: top, w: bx - f * 1.5 - left - pad, h: H } : { x: bx + bw + f * 1.5 + pad, y: top, w: Math.max(56, right - (bx + bw + f * 1.5 + pad)), h: H },
     horizon: top + H * 0.56,
     pad,
+    card: null,
   }
 }

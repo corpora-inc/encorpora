@@ -5,7 +5,7 @@ import { ANIMALS } from "../core/animals.ts"
 import { Rng } from "../core/rng.ts"
 import { ALL_LINES, type Moment, Words } from "./words.ts"
 
-const MOMENTS: readonly Moment[] = ["hello", "again", "ready", "two", "blocked", "stopped", "near", "undo", "wait", "pull", "dew", "won", "lost", "shared", "second"]
+const MOMENTS: readonly Moment[] = ["hello", "again", "back", "ready", "two", "blocked", "stopped", "near", "undo", "wait", "pull", "dew", "won", "lost", "shared", "second"]
 
 test("there is a great deal to say, and every line is short", () => {
   assert.ok(ALL_LINES.length > 200, `${ALL_LINES.length} lines`)
@@ -31,5 +31,13 @@ test("the same line does not come back soon", () => {
       }
       assert.ok(seen.size >= 3, `${id} ${moment}: ${seen.size}`)
     }
+  }
+})
+
+test("a game that goes on is never greeted as a fresh one", () => {
+  for (const { id } of ANIMALS) {
+    const rng = new Rng(9)
+    const words = new Words(() => rng.next())
+    for (let i = 0; i < 30; i++) assert.doesNotMatch(words.say(id, "back"), /\b(fresh|new|start|begin|another)\b/i)
   }
 })

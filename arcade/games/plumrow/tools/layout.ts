@@ -30,6 +30,9 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 
 import { startDevhost } from "../../../devhost/src/server.ts"
+import { DROP, moveOf, Position } from "../src/core/board.ts"
+import { Rng } from "../src/core/rng.ts"
+import { rulesFor, type TwistId } from "../src/core/twists.ts"
 
 const HERE = fileURLToPath(new URL("..", import.meta.url))
 const PLAYWRIGHT = join(HERE, "..", "..", "check", "node_modules", "playwright", "index.mjs")
@@ -73,6 +76,75 @@ type Page = {
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
 }
 type Browser = { newContext(options: { viewport: { width: number; height: number } }): Promise<{ newPage(): Promise<Page> }>; close(): Promise<void> }
+
+/** The frames again as a player has them, under the host's own bar. */
+const PLAYED = [...SIZES, { w: 320, h: 524, inset: none }, { w: 390, h: 800, inset: none }, { w: 832, h: 340, inset: none }]
+
+const LINES = ["bottom", "top", "left", "right", "rising", "falling"] as const
+type Line = (typeof LINES)[number]
+
+/** Games of a twist, all but their last move, that end with a row in each of the six places. */
+function endings(twist: TwistId, seed: number): Map<Line, { moves: number[]; last: number }> {
+  const rules = rulesFor(twist, seed)
+  const out = new Map<Line, { moves: number[]; last: number }>()
+  const rng = new Rng(seed + 1)
+  for (let g = 0; g < 2_000_000 && out.size < LINES.length; g++) {
+    const p = new Position(rules)
+    while (p.result === -1) {
+      const open = p.legal().filter((m) => m < 16)
+      p.play(moveOf((rng.pick(open)) & 15, DROP))
+    }
+    if (p.result !== 0 && p.result !== 1) continue
+    const cells = [...(p.linesOf(p.result)[0]?.cells ?? [])]
+    const cols = cells.map((c) => Math.floor(c / p.h))
+    const rows = cells.map((c) => c % p.h)
+    const same = (list: number[], v: number) => list.every((x) => x === v)
+    const slope = ((cols[1] as number) - (cols[0] as number)) * ((rows[1] as number) - (rows[0] as number))
+    const line: Line | null = same(rows, 0) ? "bottom" : same(rows, p.h - 1) ? "top" : same(cols, 0) ? "left" : same(cols, p.w - 1) ? "right" : slope > 0 ? "rising" : slope < 0 ? "falling" : null
+    if (line && !out.has(line)) out.set(line, { moves: p.moves.slice(0, -1), last: p.moves.at(-1) as number })
+  }
+  return out
+}
+
+/** Runs inside the game's frame, the card up: is every place of the finished row there to be seen? */
+function rowSeen(inset: Insets): string[] {
+  const test = (globalThis as { plumrowTest?: { row?: () => { x: number; y: number; w: number; h: number }[]; rowDrawn?: () => boolean } }).plumrowTest
+  const row = test?.row?.() ?? []
+  const problems: string[] = []
+  if (row.length < 4) problems.push(`no row: ${row.length} places`)
+  if (!test?.rowDrawn?.()) problems.push("the card came before the row was drawn")
+  const over = [...document.querySelectorAll(".result-card, .moment-card, .bubble.on, .hud:not([hidden]), .sign:not([hidden]), .toast.on")].filter((el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true }))
+  for (const [i, c] of row.entries()) {
+    if (c.x < inset.left - 0.5 || c.y < inset.top - 0.5 || c.x + c.w > window.innerWidth - inset.right + 0.5 || c.y + c.h > window.innerHeight - inset.bottom + 0.5) problems.push(`place ${i} is out of the frame`)
+    for (const el of over) {
+      const r = el.getBoundingClientRect()
+      if (r.left < c.x + c.w - 0.5 && r.right > c.x + 0.5 && r.top < c.y + c.h - 0.5 && r.bottom > c.y + 0.5) problems.push(`place ${i} is under .${el.className.split(" ")[0]}`)
+    }
+  }
+  const screen = document.querySelector(".screen")
+  if (screen && (getComputedStyle(screen).backgroundImage !== "none" || getComputedStyle(screen).backgroundColor !== "rgba(0, 0, 0, 0)")) problems.push("something dims the trellis")
+  return problems
+}
+
+/** Runs inside the game's frame: watches the card every frame until told to stop. */
+function watchCard(): void {
+  const card = document.querySelector(".result-card") as HTMLElement
+  const at = card.getBoundingClientRect()
+  const w = { bad: [] as string[], frames: 0, on: true }
+  ;(globalThis as { cardWatch?: typeof w }).cardWatch = w
+  const look = () => {
+    if (!w.on) return
+    w.frames += 1
+    const now = document.querySelector(".result-card")
+    const r = now?.getBoundingClientRect()
+    if (now !== card) w.bad.push("another card")
+    else if (!card.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || Number(getComputedStyle(card).opacity) < 1) w.bad.push("gone from sight")
+    else if (card.getAnimations().some((a) => a.playState === "running")) w.bad.push("coming in again")
+    else if (!r || Math.abs(r.top - at.top) > 0.5 || Math.abs(r.height - at.height) > 0.5) w.bad.push("moved")
+    requestAnimationFrame(look)
+  }
+  look()
+}
 
 /** Runs inside the game's frame: what does not fit. */
 function measure(arg: { minTarget: number; inset: Insets }): string[] {
@@ -202,6 +274,7 @@ async function main(): Promise<void> {
       pilot?: string | null
       begin?: (who: string, twist: string, moves: number[], side: number, seed?: number) => void
       puzzle?: (index: number) => void
+      last?: (move: number) => void
       state?: () => { screen: string }
     }
     const test = <A>(fn: (t: Test, arg: A) => void, arg: A) => game().evaluate(new Function("a", `(${fn.toString()})(globalThis.plumrowTest, a)`) as (arg: A) => void, arg)
@@ -274,7 +347,25 @@ async function main(): Promise<void> {
       await page.waitForTimeout(500)
       await press("6")
       await game().waitForSelector(".result-card.lost", { timeout: 30_000 })
-      if (next === "incorrect") await sweep("lost, chance")
+      if (next === "incorrect") {
+        await sweep("lost, chance")
+        // Declined or not to be had: the very same card, not for one frame out of its place.
+        for (const no of ["declined", "unavailable"]) {
+          await page.waitForTimeout(500)
+          await host$(`set({ next: "${no}" })`)
+          await game().evaluate(watchCard)
+          await click(".offer.second")
+          await page.waitForTimeout(1200)
+          const { bad, frames } = await game().evaluate(() => {
+            const w = (globalThis as unknown as { cardWatch: { bad: string[]; frames: number; on: boolean } }).cardWatch
+            w.on = false
+            return w
+          })
+          const offer = await game().evaluate(() => document.querySelector(".offer.second") !== null)
+          if (bad.length > 0 || frames < 5 || !offer) failures.push(`the card after ${no}: ${[...new Set(bad)].join(", ") || `${frames} frames, offer ${offer}`}`)
+          else console.log(`  ok    the card after ${no}: the same one, still, in all ${frames} frames`)
+        }
+      }
       await host$(`set({ next: "${next}" })`)
       await click(".offer.second")
       await game().waitForSelector(".moment-card")
@@ -311,6 +402,53 @@ async function main(): Promise<void> {
       }
     }
     if (!basket) failures.push("no picnic basket in three games")
+
+    // The finished row, wherever it is, whoever made it, on every trellis: nothing over it while the card is up.
+    let rows = 0
+    let n = 0
+    for (const [twist, seed] of [["classic", 1], ["cones", 2], ["wide", 1], ["mix", 5], ["mix", 8], ["mix", 11]] as const) {
+      const games = endings(twist, seed)
+      for (const line of LINES) {
+        const g = games.get(line)
+        if (!g) {
+          failures.push(`${twist} ${seed}: no game found that ends with a row at the ${line}`)
+          continue
+        }
+        const mine = n % 2 === 0
+        const start = PLAYED[n % PLAYED.length] as (typeof PLAYED)[number]
+        n += 1
+        await insets(start.inset)
+        await page.setViewportSize({ width: start.w, height: start.h })
+        const winner = g.moves.length % 2
+        await test((t, a: { twist: string; seed: number; moves: number[]; side: number }) => t.begin?.("hazelnip", a.twist, a.moves, a.side, a.seed), { twist, seed, moves: g.moves, side: mine ? winner : 1 - winner })
+        await page.waitForTimeout(120)
+        // The last fruit, and a hurried finger: it must not cut the row short.
+        await test((t, last: number) => t.last?.(last), g.last)
+        for (let k = 0; k < 40 && !(await game().evaluate(() => document.querySelector(".result-card") !== null)); k++) {
+          await game().evaluate(() => document.querySelector(".stage")?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true })))
+          await page.waitForTimeout(60)
+        }
+        await game().waitForSelector(".result-card", { timeout: 20_000 })
+        for (const size of [start, ...PLAYED.filter((s) => s !== start)]) {
+          if (size !== start) {
+            await insets(size.inset)
+            await page.setViewportSize({ width: size.w, height: size.h })
+            await page.waitForTimeout(90)
+          }
+          const problems = await game().evaluate(rowSeen, size.inset)
+          rows += 1
+          if (problems.length > 0) {
+            const where = `${twist} ${seed}, ${line}, ${mine ? "won" : "lost"}, ${size.w}x${size.h}`
+            console.log(`  FAIL  row: ${where}: ${problems.join("; ")}`)
+            failures.push(`row ${where}`)
+          }
+          if (line === "bottom" || problems.length > 0) await page.screenshot({ path: join(SHOTS, `row-${twist}${seed}-${line}-${size.w}x${size.h}.png`) })
+        }
+      }
+    }
+    console.log(`  rows: ${rows} finished rows with the card up, looked at one by one`)
+    await insets(first.inset)
+    await page.setViewportSize({ width: first.w, height: first.h })
 
     // A puzzle, and its card.
     await test((t) => t.puzzle?.(30), null)
@@ -351,6 +489,21 @@ async function main(): Promise<void> {
       await sweep(["looks, fruit", "looks, trellis", "looks, orchard"][i] as string)
     }
     await press("Escape")
+
+    // All the pack solved: the endless ones, in the orchard.
+    await page.evaluate(() => {
+      const host = (window as unknown as { devhost: { save(): { solved: string; more: number } | null; seedSave(s: unknown): void } }).devhost
+      host.seedSave({ ...host.save(), solved: "1".repeat(120), more: 7, resume: null })
+    })
+    await page.waitForTimeout(1500)
+    await game().waitForSelector(".screen.home .play")
+    if (process.argv.includes("--wide")) await game().addStyleTag({ content: "* { font-family: Verdana, 'DejaVu Sans', sans-serif !important; }" })
+    await insets(first.inset)
+    await click(".puzzle-tile")
+    await game().waitForSelector(".pick .primary:not(:disabled)", { timeout: 20_000 })
+    await sweep("puzzles, endless")
+    await press("Escape")
+    await game().waitForSelector(".screen.home .play")
     await click(".run-tile")
     await game().waitForSelector(".hud:not([hidden])")
     await page.waitForTimeout(500)

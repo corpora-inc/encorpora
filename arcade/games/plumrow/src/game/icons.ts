@@ -23,7 +23,11 @@ const line = (g: Ctx, s: number, w: number, draw: () => void, color?: string) =>
   g.stroke()
 }
 
-const plum = FRUIT[0] as FruitSet
+/** The fruit the child is wearing: every small picture with fruit in it shows theirs. */
+let plum = FRUIT[0] as FruitSet
+export const setIconFruit = (set: FruitSet) => {
+  plum = set
+}
 
 function dots(g: Ctx, s: number, cols: number, rows: number, lit: readonly number[], other: readonly number[] = []): void {
   roundRect(g, s * 0.06, s * 0.1, s * 0.88, s * 0.8, s * 0.14)

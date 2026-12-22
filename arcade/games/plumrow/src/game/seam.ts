@@ -20,7 +20,7 @@ import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
 import { ANIMALS, type AnimalId } from "../core/animals.ts"
 import type { Facts } from "../core/jars.ts"
 import { jarsFrom } from "../core/jars.ts"
-import type { PuzzleKind } from "../core/puzzles.ts"
+import { PACK, type PuzzleKind } from "../core/puzzles.ts"
 import { TWISTS, type TwistId } from "../core/twists.ts"
 import { beaten, emptySave, GOLD_LID, markSolved, mergeSaves, readSave, recordDaily, type Resume, RUN_OPENS, type SaveData, takeUp, twistOpen, WON, WON_ALONE, WON_SECOND } from "../save.ts"
 import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, type Shelf } from "../wardrobe.ts"
@@ -29,6 +29,9 @@ export type Offer = "chest" | "revive"
 
 /** Games and puzzles finished between picnic baskets. */
 export const BASKET_EVERY = 3
+
+/** Puzzles past the pack between lanterns. */
+export const LANTERN_EVERY = 10
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
 
@@ -65,9 +68,9 @@ export type News = {
   readonly twist: TwistId | null
   readonly runOpened: boolean
   readonly best: boolean
+  /** A lantern, for every tenth puzzle past the pack. */
+  readonly lantern: boolean
 }
-
-export const NO_NEWS: News = { blossoms: 0, jars: [], gold: [], ribbon: null, looks: [], met: null, twist: null, runOpened: false, best: false }
 
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
@@ -211,7 +214,7 @@ export class Seam {
   }
 
   /** Do something to the save and say what it opened. */
-  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean }): News {
+  private news(change: () => { blossoms?: number; jars?: number[]; gold?: number[]; ribbon?: TwistId | null; best?: boolean; lantern?: boolean }): News {
     const { save } = this
     const owned = this.owned()
     const looks = haveKeys(save, owned)
@@ -229,6 +232,7 @@ export class Seam {
       twist: TWISTS.find((t) => !twists.has(t.id) && twistOpen(save, t.id))?.id ?? null,
       runOpened: wasBeaten < RUN_OPENS && now >= RUN_OPENS,
       best: did.best ?? false,
+      lantern: did.lantern ?? false,
     }
     this.visit.jars += news.jars.length
     void this.store()
@@ -326,8 +330,11 @@ export class Seam {
   /** A puzzle solved. Its round scores 1. */
   finishPuzzle(index: number, kind: PuzzleKind, tries: number): News {
     const news = this.news(() => {
-      if (markSolved(this.save, index)) this.visit.puzzles += 1
-      return {}
+      if (!markSolved(this.save, index)) return {}
+      this.visit.puzzles += 1
+      const lantern = index >= PACK.length && this.save.more % LANTERN_EVERY === 0
+      if (lantern) this.save.lanterns += 1
+      return { lantern }
     })
     if (!this.arcade.over) this.arcade.report("puzzle", { kind, number: Math.min(1_000_000, index + 1), tries: Math.min(99, tries) })
     this.endRound(1)

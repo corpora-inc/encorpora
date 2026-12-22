@@ -8,6 +8,7 @@ import type { AnimalId } from "../core/animals.ts"
 export type Moment =
   | "hello" // a game begins
   | "again" // another game with the same animal
+  | "back" // a game kept from last time goes on
   | "ready" // the child has one place to win
   | "two" // the child has two places to win
   | "blocked" // the child stopped a row
@@ -28,6 +29,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   nodkin: {
     hello: ["Mm? Oh. A game. Lovely.", "I was only resting my eyes.", "Wake me when it's my turn.", "Is it plum time already?"],
     again: ["Again? I just got comfy.", "One more, then a nap.", "Five more minutes. Then plums."],
+    back: ["Oh, you're back. I dozed off here."],
     ready: ["Did something move?", "Hm? What are you looking at?", "I feel like I'm forgetting something."],
     two: ["Was I meant to be watching those?", "Oh, two of them. That's cozy."],
     near: ["I think I had a plan. It was warm.", "Three of mine! Or am I seeing double?"],
@@ -39,6 +41,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   pipwick: {
     hello: ["Hello hello! Where will you land?", "I saw you coming from up there!", "Ready? I'm ready. I was ready first!", "Pip pip! Let's play!"],
     again: ["Again! Again!", "Same branch, new game!", "I was hoping you'd say that!"],
+    back: ["You're back! I kept your branch!"],
     ready: ["Ooh, that's a nice spot. Is it yours?", "Wait, wait, what's that one doing?"],
     two: ["Which one do I sit on?", "I've only got two feet!"],
     near: ["I'm next to you, and next to me!", "Look, look, look! Three!"],
@@ -50,6 +53,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   mumble: {
     hello: ["Ah. Company. Where's the ground?", "I know my rows. The flat ones.", "Mind the molehill. It's my chair.", "I can smell plums from here."],
     again: ["Down we dig again.", "Let me polish these first.", "Once more, from the bottom."],
+    back: ["Ah, that smell. It's you again."],
     ready: ["Something smells like three.", "Is that a row, or a smudge?"],
     two: ["I can hear trouble. In stereo.", "Two tunnels, one mole."],
     near: ["I've dug a nice little row here.", "Three deep. Splendid earth."],
@@ -61,6 +65,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   bristlenub: {
     hello: ["Nothing gets past me. Hello.", "I've checked the fence twice.", "Careful of the prickles.", "I brought a leaf. It's lucky."],
     again: ["Back to my post.", "The fence is mended. Go on."],
+    back: ["I guarded it while you were out."],
     ready: ["I see that. I see everything.", "Halt! Who goes there?"],
     two: ["I can't guard two gates!", "Oh, thistles. There are two."],
     near: ["I wasn't even attacking!", "That one built itself."],
@@ -72,6 +77,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   thumpkin: {
     hello: ["Ready steady GO!", "Bet I can get four before you blink!", "My foot is already thumping!", "I ran here. Twice."],
     again: ["Faster this time!", "Round and round we go!", "I didn't even sit down!"],
+    back: ["There you are! I ran laps!"],
     ready: ["Whoa whoa whoa!", "Hey, that's my move!"],
     two: ["Two at once?! I can't run both ways!", "Oh, hop."],
     near: ["Thump thump thump! One more!", "Nearly there nearly there!"],
@@ -83,6 +89,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   hazelnip: {
     hello: ["I've hidden something in the middle.", "Careful, I count my fruit.", "Hello. My cheeks are full. Excuse me.", "One for now, three for winter."],
     again: ["I kept your seat warm.", "Same tree? Same tree.", "I've stored up some new ideas."],
+    back: ["Nobody touched a thing. I counted."],
     ready: ["Hm. I was saving that place.", "Hands off my stash."],
     two: ["I only have one nut for two holes.", "You've been gathering, too."],
     near: ["I put three away for later.", "It's nearly winter for this row."],
@@ -94,6 +101,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   brockle: {
     hello: ["Evening. Pull up a stump.", "There's no hurry in an orchard.", "I like the quiet places near the top.", "Let's see how it fills up."],
     again: ["Another? The kettle's still warm.", "Slowly does it."],
+    back: ["Right where we left it."],
     ready: ["Mm. I counted that one.", "That's a good plum you've placed."],
     two: ["Well now. That's proper farming.", "I count two. That's one too many."],
     near: ["It'll be ripe in a while.", "That space up there is mine, I think."],
@@ -105,6 +113,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   russetail: {
     hello: ["Why, hello. I've been expecting you.", "Watch my paws. Or don't.", "Every row has a back door.", "Shall we be clever together?"],
     again: ["Oh, I do like you.", "New tricks, same fox."],
+    back: ["I didn't move a thing. Promise."],
     ready: ["Clever. I see it.", "Now what might that be for?"],
     two: ["Two traps? That's MY trick!", "Oh, you ARE good."],
     near: ["Look over here. Not there. Here.", "Do mind that corner."],
@@ -116,6 +125,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
   hoolow: {
     hello: ["Whooo is it? Ah. You.", "I have watched this trellis grow.", "The night is long. So is my patience.", "Sit. The stars are out."],
     again: ["The moon has moved. We may begin.", "Once more, then. Whooo first?"],
+    back: ["The plums waited. So did I."],
     ready: ["I heard that plum land.", "Ah. There is the thread."],
     two: ["Two… In a hundred autumns, seldom.", "Whooo taught you that?"],
     near: ["This was written ten plums ago.", "Listen. It is almost over."],
@@ -130,6 +140,7 @@ const OWN: Readonly<Record<AnimalId, Lines>> = {
 const ANY: Record<Moment, readonly string[]> = {
   hello: ["Nice day for plums.", "You first, or me?", "I saved you the good side."],
   again: ["Again? Again!", "Shake the branches!", "Fresh trellis, fresh start."],
+  back: ["Now, where were we?", "All just as you left it.", "On we go, then.", "I saved your place."],
   ready: ["Oh! Look at that.", "Hmm. That's a good place.", "I'd better look closely."],
   two: ["Oh dear, oh dear.", "Both at once!", "Now that's a pickle."],
   blocked: ["Oh! You saw it.", "I wanted that place!", "Good eyes.", "So close!", "You were watching!", "Rats. I mean, no offense to rats.", "Nicely stopped.", "And I'd told nobody!"],
