@@ -28,6 +28,7 @@ import { roundRect } from "./shapes.ts"
 import { LANTERN_EVERY, type News, type OfferAnswer, Seam, type ShopItem } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { drawBack, drawFront, trellisLook } from "./trellis.ts"
+import { Turning } from "./turning.ts"
 import { type Moment, Words } from "./words.ts"
 
 type Screen = "home" | "path" | "puzzles" | "jars" | "looks" | "play" | "result" | "moment" | "end"
@@ -92,6 +93,27 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   root.replaceChildren(canvas, hudEl, bubbleEl, signEl, screenEl, sheetEl, toastEl)
   const view = new PlayView(canvas, context, sound, { drop: (move) => onDrop(move) }, looks)
+
+  // ─── A screen turned under a finger ────────────────────────────────────────
+
+  const turning = new Turning()
+  // First of all listeners: what falls here reaches neither the trellis nor a button.
+  const fall = (event: Event) => {
+    event.preventDefault()
+    event.stopImmediatePropagation()
+  }
+  let fell = false
+  window.addEventListener("pointerdown", (event) => {
+    fell = turning.press(event.clientX, event.clientY, performance.now())
+    if (fell) fall(event)
+  }, { capture: true })
+  window.addEventListener("click", (event) => {
+    // The click of a press that fell. Keys and scripts click with no count.
+    if (fell && event.detail > 0) fall(event)
+  }, { capture: true })
+  window.addEventListener("keydown", (event) => {
+    if ((event.key === "Enter" || event.key === " ") && turning.key(performance.now())) fall(event)
+  }, { capture: true })
 
   // ─── Size ──────────────────────────────────────────────────────────────────
 
@@ -245,6 +267,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   const toPlay = () => {
     closeSheet()
+    turning.turned(performance.now())
     seam.dropOffer()
     demo = null
     ending = null
@@ -614,6 +637,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   let before: Element | null = null
   const openSheet = (card: HTMLElement, onClose: () => void = () => {}) => {
     view.release()
+    if (!sheetOpen) turning.turned(performance.now())
     before = document.activeElement
     sheetEl.replaceChildren(card)
     sheetEl.hidden = false
@@ -624,6 +648,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (!sheetOpen) return
     const done = sheetOpen
     sheetOpen = null
+    turning.turned(performance.now())
     sheetEl.hidden = true
     sheetEl.replaceChildren()
     if (before instanceof HTMLElement && before.isConnected) before.focus({ preventScroll: true })
@@ -689,6 +714,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   const beat = (count: number, name: string) => `${name} opens when ${format(count)} animals are beaten`
 
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
+    if (screen !== next) turning.turned(performance.now())
     screen = next
     screenEl.hidden = false
     screenEl.className = `screen ${next}`
