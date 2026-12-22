@@ -114,14 +114,14 @@ export type GoalContext = {
 }
 
 const TIERS = {
-  carry: [8, 12, 16, 22, 28],
-  bonks: [2, 3, 4, 6, 8],
-  snatch: [3, 5, 8, 11, 14],
+  carry: [8, 14, 20, 28, 38],
+  bonks: [2, 3, 4, 5, 6],
+  snatch: [3, 6, 10, 16, 24],
   lead: [10, 15, 20, 30, 40],
-  golds: [1, 1, 2, 2, 3],
-  pins: [1, 1, 1, 2, 2],
-  wob: [2, 3, 3, 4, 5],
-  rush: [3, 3, 4, 5, 6],
+  golds: [1, 1, 2, 3, 4],
+  pins: [1, 1, 1, 1, 1],
+  wob: [1, 2, 2, 3, 3],
+  rush: [3, 4, 5, 6, 8],
 } as const
 
 /** Three goals for a round, of three different kinds, fit for its mode and arena. */

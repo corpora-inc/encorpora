@@ -247,3 +247,65 @@ test("Buddies puts two rivals on the child's team; Big Wob gets a head start; Sp
   assert.notEqual(splash.cfg.arena, "green")
   assert.equal(splash.cfg.hearts, 3)
 })
+
+// ─── Friends, the cup, and saves from before them ────────────────────────────
+
+test("a save from before friends and the cup loads whole, and becomes one that has them", () => {
+  const old = {
+    v: 1, rounds: 41, wins: 17, stars: 62, skill: 530, streak: 1, bestStreak: 4,
+    rivals: { gobbo: { beats: 12, lost: 3, met: 15 } }, book: { gobbo: 0x0f1f, snoot: 0x3 }, trophies: 0b101101,
+    arenas: Object.fromEntries(ARENA_ORDER.map((a) => [a, { r: 9, w: 5, best: 31 }])), modes: Object.fromEntries(["scramble", "buddies", "boss", "splash", "daily"].map((m) => [m, { r: 8, w: 3 }])),
+    totals: { bonks: 150, pins: 14, golds: 22, steals: 190, splashed: 6, best: 44 },
+    daily: { day: "2026-12-20", best: 19, days: ["2026-12-18", "2026-12-20"] },
+    mode: "splash", arena: "pond", perk: "magnet", own: ["coat-mint"], gifts: ["topper:candle"], coat: "mint", tray: "shell", topper: "candle", crates: 2, sinceCrate: 1, nemesis: "bonko", seen: 3,
+  }
+  const s = readSave(JSON.parse(JSON.stringify(old)))
+  const { v: _, ...rest } = old
+  for (const [k, v] of Object.entries(rest)) assert.deepEqual((s as unknown as Record<string, unknown>)[k], v, k)
+  assert.deepEqual([s.v, s.friends, s.duels, s.cup, s.cupTry, s.held], [2, 0, {}, 0, 0, null])
+  // Its duels are waiting, and Play comes to one.
+  const { choice } = buildLineup(s, suggest(s), 1)
+  assert.equal(choice.mode, "duel")
+})
+
+function duelEnd(rival: "gobbo" | "wob", mine: number, theirs: number): { state: State; log: RoundLog } {
+  const state = createRound({ arena: "green", mode: "scramble", seconds: 60, critters: [{ cast: "you", team: 0, perk: null, start: mine }, { cast: rival, team: 1, perk: null, start: theirs }], modifiers: [] }, 1)
+  state.phase = "done"
+  return { state, log: new RoundLog(state, 0) }
+}
+
+test("a duel won makes a friend, once; a duel lost is only counted, and costs nothing", () => {
+  const save = played(40)
+  const { skill } = save
+  let news = recordRound(save, { mode: "duel", arena: "green", ...duelEnd("gobbo", 3, 9), goals: [], child: 0 })
+  assert.equal(news.friend, null)
+  assert.deepEqual(save.duels, { gobbo: { t: 1, at: 41 } })
+  assert.equal(save.skill, skill, "a duel says nothing about how hard the rounds should be")
+  news = recordRound(save, { mode: "duel", arena: "green", ...duelEnd("gobbo", 9, 3), goals: [], child: 0 })
+  assert.equal(news.friend, "gobbo")
+  assert.ok(news.trophies.includes("friend"))
+  assert.equal(recordRound(save, { mode: "duel", arena: "green", ...duelEnd("gobbo", 9, 3), goals: [], child: 0 }).friend, null)
+  assert.equal(recordRound(save, { mode: "duel", arena: "bloom", ...duelEnd("wob", 40, 30), goals: [], child: 0 }).friend, "wob")
+  assert.equal(save.friends, 0b10000001)
+})
+
+test("the cup goes up a rung for a win, stays for a loss, and gives a pennant every third", () => {
+  const save = played(60)
+  const got: number[] = []
+  for (const win of [true, false, true, true, false, false, true, true, true]) {
+    const news = recordRound(save, { mode: "cup", arena: "green", ...duelEnd("gobbo", win ? 9 : 2, 5), goals: [], child: 0 })
+    if (news.pennant) got.push(news.pennant)
+  }
+  assert.equal(save.cup, 6)
+  assert.equal(save.cupTry, 0)
+  assert.deepEqual(got, [1, 2])
+})
+
+test("the lesson's tall tower is not a record", () => {
+  const save = emptySave()
+  const r = finished("first", 45, [1])
+  ;(r.state.cs[0] as State["cs"][0]).st.best = 45
+  const news = recordRound(save, { mode: "first", arena: "green", ...r, goals: [], child: 0 })
+  assert.ok(!news.trophies.includes("tall") && !news.trophies.includes("sky-high"))
+  assert.equal(save.totals.best, 0)
+})

@@ -399,6 +399,8 @@ for (const config of [
     seam.save.stars = 10_000
     seam.save.wins = 100
     seam.save.trophies = 0xffff
+    seam.save.friends = 0xff
+    seam.save.cup = 30
     for (const shelf of SHELVES) {
       for (const s of seam.shop(shelf)) {
         assert.ok(s.have, `${itemKey(s.item)} earned`)
@@ -474,4 +476,20 @@ test("wearing something not had is refused", async () => {
   assert.equal(seam.wear("topper", "none"), true)
   assert.equal(seam.wearing("topper"), "none")
   assert.ok(SKUS.length > 0)
+})
+
+test("a round left part-way is kept in the save, stored, and let go when a round finishes", async () => {
+  const { seam, of } = await ready()
+  seam.hold({ v: 1, any: 1 })
+  await seam.settled()
+  assert.deepEqual((of("save.store").at(-1)?.input as { data: { held: unknown } }).data.held, { v: 1, any: 1 })
+  const n = of("save.store").length
+  seam.beginRound()
+  seam.finishRound(summary(9))
+  await seam.settled()
+  assert.equal(of("save.store").length, n + 1)
+  assert.equal((of("save.store").at(-1)?.input as { data: { held: unknown } }).data.held, null)
+  seam.hold(null)
+  await seam.settled()
+  assert.equal(of("save.store").length, n + 1, "nothing to let go: nothing stored")
 })
