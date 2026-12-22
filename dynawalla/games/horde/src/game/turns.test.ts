@@ -138,3 +138,20 @@ test("neither a card nor the sealed cache takes a press the moment they appear, 
   g.ui.onPickCard(0)
   assert.equal(g.mode, "play")
 })
+
+test("closing the problem brings the cards back with the same guard", async () => {
+  const h = headless({ offers: true })
+  const g = inside(h)
+  h.answer = { outcome: "declined", secondsAdded: 0 }
+  g.ui.onStart()
+  g.levelUps = 2
+  g.levelUp()
+  g.wallT += 1
+  g.ui.onSealOffer()
+  await settle()
+  g.ui.onPickCard(0)
+  assert.equal(g.mode, "levelup")
+  g.wallT += 1
+  g.ui.onPickCard(0)
+  assert.equal(g.mode, "play")
+})

@@ -3,6 +3,8 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 import { ENEMIES } from "./enemies.ts"
+import { freshDeep } from "./deep.ts"
+import { freshProgress, type Progress } from "./progress.ts"
 import { headless, inside, type Insides } from "./headless.ts"
 
 function guardians(g: Insides): number[] {
@@ -119,4 +121,63 @@ test("the opening ring grants no wish by itself", () => {
   for (let k = 0; k < 60 * 3; k++) g.step(1 / 60)
   assert.ok(g.kills >= 12)
   assert.equal(g.dive.bestBurst, 0)
+})
+
+const far: Progress = { ...freshProgress(), runs: 20, slain: 9000, start: "lance", deep: { ...freshDeep(), cleared: [3, 2, 0, 0, 0, 0], diver: "nib", picks: 1 } }
+const settle = () => new Promise((r) => setTimeout(r, 0))
+
+test("DIVE pressed before the save answers waits for it, then goes to the child's own water with their diver and light", async () => {
+  let answer: (p: Progress) => void = () => {}
+  const h = headless({ load: new Promise<Progress>((r) => (answer = r)) })
+  const g = inside(h)
+  g.ui.onStart()
+  g.ui.onStart()
+  assert.equal(g.mode, "title")
+  assert.deepEqual(h.rounds, [])
+  answer(far)
+  await settle()
+  assert.equal(g.mode, "play")
+  assert.deepEqual(h.rounds, ["begin"])
+  assert.deepEqual(g.dive.stage, { water: 2, depth: 1 })
+  assert.equal(g.deep.diver, "nib")
+  assert.ok(g.build.has("lance"))
+})
+
+test("a save that never comes does not keep a child on the title", () => {
+  const h = headless({ load: new Promise<Progress>(() => {}) })
+  const g = inside(h)
+  g.ui.onStart()
+  for (let i = 0; i < 60 * 4; i++) { g.lastT = 0; g.tick(1000 / 60) }
+  assert.equal(g.mode, "title")
+  for (let i = 0; i < 60 * 2; i++) { g.lastT = 0; g.tick(1000 / 60) }
+  assert.equal(g.mode, "play")
+  assert.deepEqual(h.rounds, ["begin"])
+})
+
+test("after a revive, the last card tells only what is new since the fallen one", async () => {
+  const { h, g } = clearedAndFallen(true)
+  const fall = () => { g.invuln = 0; g.hurt(1e6); g.step(1 / 60) }
+  const news = () => (h.told.last("showOver")?.[2] as { news: { says: string }[] }).news.map((n) => n.says)
+  fall()
+  assert.ok(news().includes("KELP WOOD IS OPEN"))
+  g.ui.onRevive()
+  await settle()
+  g.endMoment(g.moment.id)
+  g.dive.lit["husk"] = 1
+  fall()
+  assert.ok(!news().includes("KELP WOOD IS OPEN"))
+  assert.ok(news().includes("YOU MET PUFFLE"))
+})
+
+test("a guardian that comes in a moment of danger leaves the music in danger", () => {
+  const h = headless({ seed: 2 })
+  const g = inside(h)
+  g.ui.onStart()
+  const said: string[] = []
+  g.audio.listen((e: { kind: string; state?: string; act?: string }) => said.push(e.state ?? e.act ?? ""))
+  g.build.stats.hp = 5
+  g.tellMood()
+  g.guardianComes(1)
+  g.tellMood()
+  assert.deepEqual(said.filter((x) => x === "danger" || x === "guardian-comes"), ["danger", "guardian-comes", "danger"])
 })

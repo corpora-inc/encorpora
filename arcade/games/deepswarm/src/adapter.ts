@@ -83,15 +83,21 @@ export class ProgressStore {
     this.saves = saves
   }
 
-  /** What the save holds, merged with anything stored before it arrived. */
+  /**
+   * What the host held, and only that: a dive stored before it answered is
+   * already the game's own, and would be counted a second time. What is known
+   * here has both.
+   */
   async load(): Promise<Progress> {
-    if (!this.saves.available) return this.known
+    if (!this.saves.available) return readProgress(null)
     const loaded = await this.saves.load()
     if (loaded.ok && loaded.save !== null) {
       this.revision = Math.max(this.revision, loaded.save.revision)
-      this.known = mergeProgress(this.known, readProgress(loaded.save.data))
+      const held = readProgress(loaded.save.data)
+      this.known = mergeProgress(this.known, held)
+      return held
     }
-    return this.known
+    return readProgress(null)
   }
 
   /** Merge, store, and resolve with the merged state that was kept. */

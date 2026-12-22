@@ -40,6 +40,8 @@ export type Headless = {
 
 export function headless(options: {
   w?: number; h?: number; seed?: number; progress?: Progress; offers?: boolean; settings?: Partial<PlaySettings>
+  /** When the save answers: at once unless given. */
+  load?: Promise<Progress>
   /** `false`: under Dynawalla's host, with no arcade mode. */
   arcade?: boolean
 } = {}): Headless {
@@ -79,7 +81,7 @@ export function headless(options: {
     endRound: (n) => void rounds.push(n),
     audio: () => null,
     report: (e) => void reports.push(e),
-    progress: { load: async () => progress, store: async (p) => (progress = p) },
+    progress: { load: () => options.load ?? Promise.resolve(progress), store: async (p) => (progress = p) },
     on(event, fn) {
       const set = listeners.get(event) ?? new Set()
       set.add(fn as (data: never) => void)
@@ -90,6 +92,8 @@ export function headless(options: {
   const host: Host = { next: () => { throw new Error("headless: no questions") }, report: noop, haptic: noop, prefersReducedMotion: () => false }
   const shell: Shell = { insets: { current: () => insets, watch: () => noop }, publish: noop, chromeTop: 14, instructions: null }
   const game = new Game(fakeElement(w, h) as unknown as HTMLElement, host, shell, options.arcade === false ? null : play, { ui, renderer, seed: options.seed ?? 1 })
+  // The save is in before the first press, unless a test holds it back.
+  if (!options.load) (game as unknown as { loaded: boolean }).loaded = true
   return Object.assign(out, {
     game, told, reports, rounds,
     kept: () => progress,

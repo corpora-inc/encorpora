@@ -318,3 +318,16 @@ test("the band answers play: pitch where it means something, and never the same 
   for (let i = 0; i < 3; i++) hear({ kind: "act", act: "hit", weight: 0.2, pitch: 0.5 })
   assert.deepEqual(said, ["to danger", "cue guardian", "gem 11", "gem 0", "hit 0", "hit 1", "hit 2"])
 })
+
+test("a dive stored before a new child's empty save answers is not handed back to be counted again", async () => {
+  const cloud = server()
+  let release = () => {}
+  const gate = new Promise<void>((resolve) => (release = resolve))
+  const slow = cloud.saves()
+  const store = new ProgressStore({ ...slow, load: async () => { await gate; return { ok: true, save: null } } } as Arcade["saves"])
+  const loading = store.load()
+  await store.store(recordRun(freshProgress(), { slain: 40, seconds: 60, level: 3 }).progress)
+  release()
+  assert.deepEqual(await loading, freshProgress())
+  assert.equal(cloud.kept()?.slain, 40)
+})

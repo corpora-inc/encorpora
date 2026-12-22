@@ -63,6 +63,8 @@ const PILOT_TIRES = 22
 const PILOT_HARM = 6
 /** A child steering has a finger down when cards arrive: they take no press this soon. */
 const CARD_GUARD_SECONDS = 0.4
+/** The longest a first dive waits for the save. */
+const SAVE_WAIT_SECONDS = 5
 
 /**
  * The arcade's runs, against Dynawalla's. A child there has five to twenty
@@ -128,6 +130,8 @@ type Dive = {
   readonly had: Progress
   /** Lights this dive has already handed over. */
   earned: number
+  /** News already on a card. */
+  readonly told: Set<string>
 }
 
 type Drifter = { type: number; x: number; y: number; vx: number; vy: number; phase: number; size: number }
@@ -169,6 +173,10 @@ export class Game {
   private sealAsked = false
   /** A revive was won and the light is on its way up. */
   private rising = false
+  /** The save has answered. */
+  private loaded = false
+  /** DIVE was pressed before it did. */
+  private eager = false
   /** When the diver fell, on the game's clock. */
   private fellAt = 0
   /** What time-up said, for the card that follows to say again. */
@@ -459,6 +467,12 @@ export class Game {
     this.ui.onStart = () => {
       if (this.play && (this.mode !== "title" || this.play.over)) return
       void this.audio.init().then(() => this.audio.markStarted())
+      if (this.play && !this.loaded) {
+        // The child's own water, diver and light are on their way: the dive waits for them, not for long.
+        if (!this.eager) this.after(SAVE_WAIT_SECONDS, () => this.saveIsIn())
+        this.eager = true
+        return
+      }
       this.ui.hideTitle()
       this.reset()
       this.mode = "play"
@@ -905,7 +919,7 @@ export class Game {
       if (d > far) {
         if (!this.dive || !def.elite) { E.pool.kill(i); continue }
         // A guardian is never lost: it comes round again at the edge of the view, as it was.
-        const edge = Math.max(this.halfW, this.halfH) * 1.16
+        const edge = Math.hypot(this.halfW, this.halfH) + E.radius[i] * 1.6
         E.x[i] = this.px - (dx / d) * edge
         E.y[i] = this.py - (dy / d) * edge
         continue
@@ -2724,7 +2738,7 @@ export class Game {
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
       wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 ? GUARD_FIRST : GUARD_AT, guards: 0,
-      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0,
+      lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0, told: new Set(),
     }
   }
 
@@ -2843,6 +2857,8 @@ export class Game {
     d.guards++
     this.ui.say(kindOf(key)?.name ?? "", own ? "GUARDS THIS WATER" : "HAS COME TO VISIT", "#ffd166")
     this.audio.guardian()
+    // Its flourish leads the music there by itself: if this is danger, the next frame says so.
+    this.mood = "guardian"
     d.hush = 1.2
     this.feel.shake(0.32)
   }
@@ -3147,9 +3163,22 @@ export class Game {
         if (this.dive && this.roundOpen) this.dive = { ...this.dive, had: mergeProgress(this.dive.had, loaded) }
         this.atTitle()
         this.showTitleInfo()
+        this.saveIsIn()
       })
-      .catch((err: unknown) => console.error("[horde] the save did not load", err))
+      .catch((err: unknown) => {
+        console.error("[horde] the save did not load", err)
+        this.saveIsIn()
+      })
     this.showTitleInfo()
+  }
+
+  /** The save is here, or is not coming: a dive asked for meanwhile begins. */
+  private saveIsIn(): void {
+    if (this.loaded) return
+    this.loaded = true
+    if (!this.eager) return
+    this.eager = false
+    this.ui.onStart()
   }
 
   private applySettings(s: PlaySettings): void {
@@ -3247,7 +3276,11 @@ export class Game {
     const news: News[] = [...dived.news]
     for (const name of record.earned) news.unshift({ kind: "depth", id: name, says: `${name} DIVES WITH YOU NOW` })
     if (record.newBest) news.push({ kind: "depth", id: "best", says: "YOUR BRIGHTEST DIVE" })
-    return news
+    if (!over) return news
+    // Told on the fallen card, then the child rose and swam on: the last card says only what came after.
+    const fresh = this.revives > 0 ? news.filter((n) => !d.told.has(n.says)) : news
+    for (const n of news) d.told.add(n.says)
+    return fresh
   }
 
   private store(): void {
@@ -3408,6 +3441,7 @@ export class Game {
       case "offer-again":
         // The child closed the problem: the seal is still there to open, or not.
         this.seal = "offer"
+        this.dealtAt = this.wallT
         this.ui.releaseSeal()
         break
       case "keep":
