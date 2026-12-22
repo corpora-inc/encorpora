@@ -30,9 +30,9 @@ const WELCOME_TO_COME = `(EXISTS(SELECT 1 FROM amp_parent_followup_outbox w WHER
  *
  * - Someone who replied to us still gets it: a letter to everyone, not a
  *   note about their account (the automatic notes stop there).
- * - The automatic notes' `possibly-a-child` stop (contracts.ts) is not asked
- *   here, as it was not of an issue sent by hand; `weeklyCount` says how many
- *   it is.
+ * - The automatic notes' `possibly-a-child` stop holds here too, by the same
+ *   test (contracts.ts `POSSIBLY_A_CHILD`), from the issue of December 29,
+ *   2026 on. Issues before it went by hand, without the stop.
  * - `friends_family` and `school_staff` accounts get it; `internal` ones and
  *   our own domains do not. A hold that says "Family member" keeps the
  *   automatic notes from an account; classified `friends_family`, it still
@@ -65,6 +65,7 @@ export const WEEKLY_HOLD = (key: string, ownRow?: string) => `CASE
   WHEN p.email<>u.email THEN 'email-changed'
   WHEN EXISTS(SELECT 1 FROM amp_people pe JOIN amp_org_roles r ON r.person_id=pe.id AND r.role='student'
     WHERE pe.account_id='amp|'||u.id) THEN 'student'
+  WHEN ${POSSIBLY_A_CHILD("'amp|'||u.id")} THEN 'possibly-a-child'
   WHEN EXISTS(SELECT 1 FROM amp_acquisition_messages m WHERE m.intent_key=${key}
     AND (m.user_id=u.id OR (m.recipient=lower(p.email) AND m.status IN ('sending','sent')))
     ${ownRow ? `AND (m.outbox_id IS NULL OR m.outbox_id<>${ownRow})` : ""}) THEN 'already-sent'
@@ -117,12 +118,10 @@ export async function queueWeekly(
 export interface WeeklyCount {
   issue: string;
   /** Who would get it now, and of those, who would first wait out a message
-   * from the last 4 hours, who once replied to us, and who the automatic
-   * notes hold as `possibly-a-child`. */
+   * from the last 4 hours, and who once replied to us. */
   send: number;
   waiting: number;
   replied: number;
-  possiblyAChild: number;
   /** Copies by what differs in them: the funds program, and whether the
    * account has answered a problem. */
   copies: Record<string, number>;
@@ -146,15 +145,13 @@ export async function weeklyCount(
         hold: string | null;
         waiting: boolean;
         replied: boolean;
-        child: boolean;
         program: string | null;
         answered: boolean;
         n: number;
       }>(
-        `SELECT x.hold,x.waiting,x.replied,x.child,x.program,x.answered,count(*)::int AS n FROM (
+        `SELECT x.hold,x.waiting,x.replied,x.program,x.answered,count(*)::int AS n FROM (
            SELECT ${WEEKLY_HOLD("$1")} AS hold,mail.last_at IS NOT NULL AS waiting,
              EXISTS(SELECT 1 FROM amp_acquisition_contact_events e WHERE e.user_id=u.id AND e.kind='reply') AS replied,
-             ${POSSIBLY_A_CHILD("'amp|'||u.id")} AS child,
              (SELECT g.program FROM amp_account_programs g WHERE g.account_id='amp|'||u.id) AS program,
              EXISTS(SELECT 1 FROM amp_learners l JOIN amp_attempts t ON t.learner_id=l.id
                WHERE l.account_id='amp|'||u.id AND l.deleted_at IS NULL AND NOT l.simulation) AS answered
@@ -163,7 +160,7 @@ export async function weeklyCount(
            LEFT JOIN amp_acquisition_contacts c ON c.user_id=u.id
            LEFT JOIN amp_account_classifications k ON k.user_id=u.id
            CROSS JOIN LATERAL ${lastMail("u.id", "p.email")} mail
-         ) x GROUP BY 1,2,3,4,5,6`,
+         ) x GROUP BY 1,2,3,4,5`,
         [issue],
       )
     ).rows;
@@ -173,12 +170,11 @@ export async function weeklyCount(
       send: 0,
       waiting: 0,
       replied: 0,
-      possiblyAChild: 0,
       copies: {},
       held: {},
     };
     for (const row of rows) {
-      const { hold, waiting, replied, child, program, answered, n } = row;
+      const { hold, waiting, replied, program, answered, n } = row;
       if (hold) {
         count.held[hold] = (count.held[hold] ?? 0) + n;
         continue;
@@ -188,7 +184,6 @@ export async function weeklyCount(
       count.send += n;
       if (waiting) count.waiting += n;
       if (replied) count.replied += n;
-      if (child) count.possiblyAChild += n;
     }
     return count;
   } catch (error) {
