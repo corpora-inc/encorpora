@@ -5,7 +5,6 @@ write-numerals|tens-and-ones|extension|Writing a numeral for a quantity extends 
 write-numerals|picture-bar-graphs|application|The count in each category is written as a numeral, and that numeral names how tall its bar is.|bar-chart-total
 write-numerals|count-to-100|related|Counting forward writes each next numeral in a fixed pattern, so the missing numeral in a count sequence is the one the pattern requires.|count-sequence-missing
 compare-small-groups|picture-bar-graphs|application|Comparing two bars is comparing two groups: the taller bar stands for the group with more.|bar-chart-difference
-compare-small-groups|categorical-data|application|Deciding which category has more or fewer uses the same group comparison, applied to counts in a picture graph.|categorical-summary
 compare-numerals|money-values|application|Deciding which of two money amounts is greater compares the numbers of cents or dollars.|compare-money-sets
 compare-numerals|measure-equal-units|application|Lengths measured in the same unit are numbers, so the greater numeral is the longer object.|order-lengths
 addition-within-10|count-to-100|related|Counting on from any number adds one each time, so the next number in a count sequence is the previous number plus 1.|count-sequence-missing
@@ -36,7 +35,6 @@ sort-and-count|compare-small-groups|application|After sorting, the counts of two
 compose-shapes|composite-measurement|extension|Putting simple shapes together to build a bigger one is reversed when a composite figure is split into simple shapes to find its area.|composite-area
 compose-shapes|triangle-area|application|Cutting a polygon into rectangles and triangles uses the same decomposing idea as taking a shape apart into smaller shapes.|polygon-area-decompose
 compare-small-groups|line-plots|related|Comparing the number of dots stacked at two values on a line plot is the same group comparison, with each stack standing for a group.|staar-dot-plot-threshold
-subtraction-within-10|subtraction-within-20|extension|Take-away facts within 10 extend to within 20 by subtracting through ten: take away enough to reach 10, then take away the rest.|subtract-through-ten
 addition-stories|multiplicative-stories|extension|Choosing the operation from a story begins with joining and separating. Later stories add equal groups, where the story still decides whether to add, subtract, multiply or divide.|story-operation-choice
 addition-stories|financial-literacy-elementary|application|Profit stories join and separate money amounts: income is added, cost is taken away, and the difference tells whether there is a gain or a loss.|profit-cost-breakeven
 addition-stories|rational-stories|extension|Stories about joining and separating extend to gains and losses, where the amounts can be negative or fractional.|signed-story
@@ -59,7 +57,6 @@ add-two-digit|financial-literacy-elementary|application|Adding two-digit prices 
 ten-more-less|scientific-notation|extension|Ten times more moves every digit one place left, and repeating that many times is what the power of ten in scientific notation records.|scientific-times-larger
 ten-more-less|large-place-value|extension|Each place is ten times the place to its right, which is the idea behind ten more or ten less, applied to larger numbers.|multidigit-digit-value
 ten-more-less|decimal-place-value|extension|Each place is one tenth of the place to its left, so ten less at one place and one tenth of the next place use the same pattern.|decimal-digit-value
-ten-more-less|skip-counting|related|Counting by tens is repeating ten more: 10, 20, 30, 40.|skip-count-missing
 ten-more-less|addition-within-100|application|Adding a number of tens to a two-digit number changes only the tens digit, which gives a quick way to add within 100.|add-two-digit-regroup
 measure-equal-units|unit-conversion|extension|Measuring with a smaller unit takes more of them. Converting units uses this fact with standard units.|unit-relative-size
 measure-equal-units|perimeter|application|Perimeter measures every side with the same unit and adds the lengths.|rectangle-border-length
@@ -74,8 +71,6 @@ compare-small-groups|halves-and-quarters|related|Two shares are equal when neith
 counting-arithmetic|skip-counting|extension|Counting on by ones extends to counting on by twos, fives and tens, which is skip counting.|skip-count-missing
 counting-arithmetic|multiplication-facts|extension|Counting on by the same number several times builds a multiplication fact: three groups of four is counting by 4 three times.|multiply-facts
 count-to-100|hundreds-place-value|extension|Counting past 100 continues the tens and ones pattern into hundreds, which is how a three-digit number is built.|open-number-line-to-1000
-skip-counting|odd-and-even|related|Counting by twos lands only on even numbers, so skip counting by 2 shows which numbers are even.|pairing-leftover
-compare-three-digit|round-whole-numbers|related|Rounding to the nearest hundred compares a number with the halfway point between two hundreds.|round-to-hundred
 compare-three-digit|decimal-place-value|extension|Comparing three-digit numbers digit by digit from the left extends to comparing decimals to thousandths.|compare-decimals-thousandths
 regroup-hundreds|decimal-arithmetic|extension|Regrouping across tens and hundreds is the same move as regrouping when adding or subtracting decimals.|decimal-addition
 regroup-hundreds|polynomial-arithmetic|related|Adding with regrouping combines each place separately, as adding polynomials combines each power separately.|polynomial-addition
@@ -106,7 +101,6 @@ polygon-properties|geometric-definitions|extension|Counting the sides and angles
 compose-shapes|polygon-properties|extension|A shape built from smaller shapes is itself a polygon whose sides and angles can be counted and named.|name-polygon
 missing-factor|unit-rates|application|Finding how many items are in each group is an unknown factor, and the unit rate is the same quantity: the total divided by the number of groups.|unit-rate
 missing-factor|formula-rearrangement|extension|An unknown factor is found by dividing the product by the other factor. Solving a formula for one variable divides by the other factors in the same way.|formula-isolate
-missing-factor|area-perimeter-models|application|The unknown side of a rectangle with a known area is a missing factor.|rectangle-missing-area-side
 operation-properties|expression-properties|extension|Splitting an array into two parts to multiply is the distributive property. With a letter in place of a number it shows two expressions are equivalent.|distributive-expression-choice
 multi-operation-stories|linear-models|application|A story with a starting amount and a repeated change is a linear model: start plus rate times number of steps.|purchase-change
 multi-operation-stories|financial-literacy-elementary|application|Buying, selling and paying costs are several operations in order, and the result is profit or what is left.|purchase-change
@@ -132,7 +126,6 @@ elapsed-time|average-rate-change|extension|Average rate of change divides the ch
 mass-volume|density-modeling|application|Density compares the mass of a material with its volume, both measured with the tools used for mass and volume.|density-context
 mass-volume|curved-solid-volume|application|The volume of liquid that fills a cylinder is found with the cylinder volume formula and read in liquid-volume units.|cylinder-volume
 scaled-graphs|scatterplots|extension|Reading a scaled bar graph means reading the scale on the axis, as a scatterplot uses a scale on each axis to place points.|trend-line-predict
-scaled-graphs|coordinate-first-quadrant|related|A scale on the axis tells how much each step stands for; plotting a point in the first quadrant needs the same scale on both axes.|coordinate-context-points
 fraction-line-plots|mean-median|application|The mean of data with fractional measurements adds the values on the line plot, counting each by its number of dots.|dot-plot-mean
 fraction-line-plots|variability|application|How spread out the fractional measurements are is described by the mean absolute deviation or IQR of the dots.|dot-plot-mad
 perimeter|scale-drawings|application|Scaling a figure by a factor scales its perimeter by the same factor.|scale-drawing
@@ -150,10 +143,8 @@ rule-patterns|function-notation|extension|A rule that takes each input to one ou
 large-place-value|logarithms|extension|A number with n digits is between 10 to the power n - 1 and 10 to the power n, so counting digits estimates its base-10 logarithm.|logarithm-integer
 whole-add-subtract|signed-addition|extension|Adding and subtracting large numbers extends to adding and subtracting signed numbers, where the sign decides whether to add or subtract the sizes.|integer-addition
 whole-add-subtract|matrices|related|Adding two matrices adds entries in the same position, the same column-by-column addition used for large numbers.|matrix-operations
-whole-division|fraction-as-division|extension|A remainder in a division is a fraction of the divisor, so 17 divided by 5 is 3 and 2/5.|whole-sharing-fraction
 whole-division|unit-rates|application|A unit rate divides the total by the number of units, which is whole-number division when the quotient is exact.|unit-rate
 fraction-comparison|compare-functions|application|Comparing rates of change of two functions compares the fractions that give their slopes.|compare-function-rates
-mixed-numbers|fraction-addition|application|Adding mixed numbers adds the whole parts and the fractional parts, regrouping when the fractional sum exceeds 1.|add-fractions
 mixed-numbers|polynomial-division|related|An improper fraction splits into a whole number and a fraction, as a polynomial quotient splits into a quotient and a remainder over the divisor.|polynomial-quotient
 fraction-times-whole|percentages|application|A percent of a quantity is a fraction of the quantity, so 25 percent of 40 is 1/4 of 40.|percent-of
 fraction-times-whole|probability|application|The expected number of times an event happens is its probability times the number of trials.|experimental-probability-predict
@@ -188,7 +179,7 @@ integer-division|gcf-lcm|related|Repeated division with remainders finds the gre
 decimal-algorithms|percent-change|application|Finding a final price after a percent change multiplies decimals.|percent-change-final
 decimal-algorithms|financial-literacy-middle|application|Payroll and property tax work multiply and divide decimal amounts.|payroll-property-tax
 gcf-lcm|rational-expressions|application|Adding rational expressions uses the least common multiple of the denominators, and simplifying uses the greatest common factor.|rational-expression-operation
-gcf-lcm|fraction-addition|application|The least common multiple of two denominators is the least common denominator for adding unlike fractions.|add-fractions
+fraction-addition|gcf-lcm|extension|Adding unlike fractions uses a common denominator. The least common multiple of the denominators is the smallest one that works.|least-common-multiple
 expression-properties|polynomial-identities|extension|Equivalent expressions have equal values for every input, and a polynomial identity is such an equivalence.|polynomial-identity-use
 one-step-equations|percent-change|application|Finding the original amount before a percent change is a one-step equation with an unknown factor.|percent-change-original
 simple-inequalities|function-domain-range|application|The inputs a situation allows are described by an inequality, which gives the domain.|context-domain-range
@@ -196,7 +187,6 @@ simple-inequalities|systems-modeling|application|A set of limits in a situation 
 dependent-variables|linear-equation-modeling|extension|Naming the independent and dependent variable sets up a linear equation whose slope and intercept have meaning in the situation.|interpret-linear-parameters
 fractional-prism-volume|solid-volume-models|application|Volumes of prisms with fractional edges are used to find volumes of composite solids in a modeling situation.|solid-volume-context
 fractional-prism-volume|density-modeling|application|Mass is density times volume, and volume of a prism with fractional edges gives the mass of a block.|density-context
-coordinate-polygons|coordinate-distance|extension|Horizontal and vertical side lengths are found by counting units, and slanted sides use the Pythagorean theorem.|coordinate-distance
 coordinate-polygons|coordinate-proofs|application|Side lengths and vertices of a polygon on a grid are used to prove claims about its shape.|coordinate-quadrilateral-claims
 statistical-questions|causal-claims|related|A question that expects variability can ask about an effect, and a study design decides whether the answer supports a cause.|study-design-choice
 statistical-questions|statistical-report-critique|application|Reading a report starts with its question: whether it expects variability and whether the data can answer it.|report-flaw-critique
@@ -208,7 +198,6 @@ variability|statistical-summary-comparison|extension|The mean absolute deviation
 rational-unit-rates|linear-models|extension|A unit rate with fractions is the slope of a linear model, such as miles per hour.|predict-linear-output
 rational-unit-rates|average-rate-change|extension|Average rate of change is a unit rate: change in output per one unit of input over an interval.|average-rate-display
 proportional-relationships|growth-comparison|related|A proportional relationship adds the same amount per unit, while exponential growth multiplies by the same factor, so growth-comparison contrasts them.|linear-or-exponential
-percent-change|geometric-sequences|extension|Repeated percent growth multiplies by the same factor each time, which makes a geometric sequence.|geometric-sequence-rule
 financial-literacy-elementary|linear-models|application|Saving or paying a fixed amount each week is a linear model with a starting amount and a rate.|savings-plan-growth
 financial-literacy-elementary|exponential-models|extension|Money that earns interest grows by a percent of what is there, so unlike fixed saving it follows an exponential model.|interest-compare-years
 financial-literacy-middle|exponential-models|application|Compound interest on a loan or savings is an exponential model with a growth factor each period.|compound-growth
@@ -239,7 +228,6 @@ qualitative-graphs|trigonometric-graphs|extension|A graph that rises and falls r
 qualitative-graphs|average-rate-change|extension|Reading where a graph increases or decreases becomes measuring how fast, with the average rate over an interval.|average-rate-display
 triangle-angle-theorems|circle-theorems|application|Angle sums in triangles are used to find angles in circles, such as in isosceles triangles made of two radii.|circle-radii-triangle
 triangle-angle-theorems|inscribed-polygons|application|Angles of a polygon in a circle are found by splitting it into triangles whose angles sum to 180 degrees.|inscribed-polygon-reasoning
-curved-solid-volume|sections-and-revolutions|extension|Volumes of cylinders, cones and spheres are explained as solids of revolution.|section-revolution-solid
 scatterplots|model-validation|extension|A trend line on a scatterplot is a model, and model validation checks how well it fits the data.|model-residual-conclusion
 units-and-precision|sampling-margin-error|related|A measurement has an error bound, as a sample estimate has a margin of error, and each says how far the true value may be.|measurement-error-bound
 expression-structure|polynomial-identities|application|Seeing the structure of an expression, such as a difference of squares, reveals identities.|structure-rewrite
@@ -255,12 +243,11 @@ geometric-sequences|exponential-equations|application|Finding which term of a ge
 quadratic-formula|polynomial-zeros|extension|The quadratic formula gives zeros of a degree-two polynomial, and the discriminant tells whether a zero repeats.|zero-multiplicity
 quadratic-minimum|geometric-design|application|The greatest or least value of a quadratic gives the best design, such as the largest fenced area.|geometric-design-constraint
 quadratic-minimum|polynomial-behavior|extension|The minimum of a parabola is a turning point, and higher degree polynomials may have several turning points.|polynomial-graph-match
-residuals-correlation|regression-interpretation|extension|Residuals and correlation are used to judge a fitted line and to interpret its coefficients.|residual-function-fit
 residuals-correlation|model-validation|extension|Residuals show whether a model fits the data, and model validation uses them to decide whether to keep or change a model.|model-residual-conclusion
 congruence-criteria|triangle-law-proofs|application|The measurements that determine a triangle by congruence criteria are the measurements the laws of sines and cosines can solve for.|triangle-law-reasoning
 special-right-triangles|complex-plane|application|The point 1 + i forms a 45-45-90 triangle with the axes, so its modulus is the square root of 2 and its angle is 45 degrees.|complex-plane-forms
 circle-theorems|radians-unit-circle|extension|Central angles and arcs correspond, and radians measure a central angle as arc length divided by radius.|radian-arc-ratio
-arc-sector-measure|geometric-modeling|application|Sector and arc measures model curved shapes such as a pie slice or a curved fence.|geometric-model-choice
+arc-sector-measure|geometric-modeling|application|Sector and arc measures model curved shapes such as a pie slice or a curved fence.|sector-area-coefficient
 arc-sector-measure|trigonometric-area|application|The area of a circular segment is the sector area minus the triangle area, which combines sector and trigonometric area.|trig-triangle-area
 circle-equations|complex-plane|related|The equation of a circle x squared + y squared = r squared is the set of complex numbers with modulus r.|complex-plane-forms
 circle-equations|polar-coordinates|related|A circle centered at the origin has polar equation r = constant.|polar-graph-identify
@@ -275,7 +262,6 @@ square-root-equations|function-transformations|related|The graph of a square roo
 square-root-equations|coordinate-distance|application|The distance formula contains a square root, so finding a point at a given distance solves a square root equation.|coordinate-distance-exact
 radical-equations|nonlinear-systems|application|Solving a radical equation is finding the intersection of a root curve with another curve, and extraneous solutions are points that do not lie on both.|nonlinear-system-solve
 radical-equations|graphical-equation-solving|related|Extraneous roots appear when squaring an equation, and a graph shows which solutions are real intersections.|graphical-solution-table
-polynomial-division|rational-expressions|application|Simplifying a rational expression divides the numerator polynomial by a factor of the denominator.|rational-expression-simplify
 polynomial-division|rational-function-behavior|extension|Dividing the numerator by the denominator shows the long-run behavior of a rational function, such as a slant asymptote.|rational-function-features
 polynomial-zeros|rational-expression-domain|application|The zeros of the denominator polynomial are the values excluded from the domain of a rational expression.|rational-expression-domain
 rational-expression-domain|logarithms|related|A rational expression excludes zeros of the denominator and a logarithm excludes nonpositive inputs, both domain restrictions read from the expression.|function-graph-features
@@ -288,7 +274,6 @@ nonlinear-systems|conic-sections|application|Finding where a line meets a circle
 nonlinear-systems|nonlinear-equation-modeling|application|The break-even point of a quadratic and a linear model is the solution of a nonlinear system.|quadratic-context-model
 nonlinear-intersection-count|tangent-construction|application|A line that meets a circle in exactly one point is tangent to it, which the count of intersections detects.|tangent-circle-computation
 nonlinear-intersection-count|fundamental-theorem-algebra|related|Counting intersections of a curve and a line counts roots of a polynomial, which the fundamental theorem bounds by its degree.|polynomial-root-count
-function-transformations|logarithms|application|The graph of a logarithm is shifted, stretched and reflected by the same transformations.|function-graph-features
 function-transformations|matrix-transformations|related|Shifts, stretches and reflections of a graph are transformations, and matrices carry out such transformations on points.|matrix-transformation
 function-composition|matrices|related|Applying one transformation after another is composition, and the matching matrices are multiplied in the same order.|matrix-operations
 inverse-functions|matrix-inverses|related|An inverse function undoes a function, as an inverse matrix undoes the matrix transformation.|matrix-inverse-determinant
@@ -405,7 +390,6 @@ inscribed-polygons|trigonometric-area|application|A regular polygon inscribed in
 inscribed-polygons|complex-plane|application|The vertices of a regular polygon in a circle are complex numbers of equal modulus separated by equal angles.|complex-plane-forms
 measurement-formula-proofs|geometric-modeling|application|Justified area and volume formulas are used to model objects, such as a regular polygon whose area splits into triangles.|regular-polygon-area
 measurement-formula-proofs|trigonometric-area|extension|The area formula one half base times height becomes one half ab sin C when the height is written with a sine.|trig-triangle-area
-cavalieri-principle|curved-solid-volume|application|Equal cross-sections explain why the volume of a cone and a sphere follow from simple comparisons.|cone-sphere-volume
 cavalieri-principle|density-modeling|application|Solids with equal cross-sections have equal volumes, so a slanted and a straight block of the same material have equal mass.|density-context
 solid-volume-models|geometric-design|application|A design with a required volume leads to a constraint on its dimensions, such as the volume of a container.|geometric-design-constraint
 solid-volume-models|nonlinear-equation-modeling|application|A volume formula in one unknown dimension gives a polynomial equation, often quadratic after a ratio of dimensions is fixed.|quadratic-context-model
@@ -414,7 +398,6 @@ sections-and-revolutions|conic-sections|related|Rotating a parabola about its ax
 parabola-locus|parametric-models|application|The path of an object with constant horizontal speed and constant vertical acceleration is a parabola written with a parameter.|parametric-rectangular-convert
 parabola-locus|function-transformations|related|A parabola with its focus and directrix moved is the same locus, shifted, which the transformations of y = x squared describe.|transform-equation
 slope-proofs|vectors|related|Two lines are perpendicular exactly when their direction vectors have dot product zero, which is the same as slopes whose product is -1.|fl-vector-dot-product
-slope-proofs|linear-equation-modeling|application|Parallel and perpendicular lines have equations with equal or negative reciprocal slopes, used to write the equation of a line.|line-relationship-equations
 segment-division|parametric-models|extension|The point a fraction t of the way from A to B is A + t(B - A), which is a parametric line.|parametric-linear-motion
 segment-division|expected-value|related|A point dividing a segment in ratio p to q is a weighted average of the endpoints, as an expected value weights each outcome by its probability.|expected-value
 coordinate-measurement|matrices|application|The area of a parallelogram or triangle with vertices on a grid is found from a determinant of the side vectors.|matrix-operations
@@ -432,7 +415,6 @@ trigonometric-area|vectors|related|The area of a triangle with sides a and b and
 trigonometric-area|geometric-modeling|application|The area of a regular polygon is found by adding the areas of congruent triangles with sine area.|regular-polygon-area
 triangle-law-proofs|vectors|related|The law of cosines is the source of the dot product formula for the angle between two vectors.|fl-vector-angle
 triangle-law-proofs|polar-coordinates|application|The distance between two points given in polar coordinates is found with the law of cosines.|polar-cartesian-conversion
-event-sets|conditional-probability|extension|Conditional probability restricts the sample space to one event set, then counts the part of another set inside it.|conditional-probability-value
 event-sets|random-variables|extension|A random variable assigns a number to each outcome, so its values are described by event sets of outcomes.|random-variable-distribution
 probability-addition|random-variables|application|The probabilities of all values of a random variable add to 1 because the events are disjoint and cover the sample space.|random-variable-distribution
 probability-addition|empirical-distributions|application|Relative frequencies of disjoint results add to 1, as the addition rule requires for probabilities.|empirical-distribution-expectation
@@ -442,11 +424,9 @@ permutations-combinations|fair-random-decisions|application|A fair random choice
 simulation-model-checks|causal-claims|application|Simulating random assignment shows how large a difference can arise by chance before a causal claim is made.|causal-claim-choice
 sampling-margin-error|empirical-distributions|extension|Repeating a sample many times builds an empirical distribution of sample estimates, whose spread is the margin of error.|empirical-distribution-expectation
 sampling-margin-error|random-variables|related|A sample mean varies from sample to sample, so it is a random variable with its own distribution.|random-variable-distribution
-randomization-tests|causal-claims|application|A significant randomization test from random assignment supports a causal conclusion.|study-design-choice
 randomization-tests|empirical-distributions|related|The results of reshuffled data form an empirical distribution against which the observed result is compared.|empirical-distribution-expectation
 statistical-report-critique|decision-strategies|application|A decision rests on the evidence reported, so a report is critiqued for flaws before it is used.|report-flaw-critique
 statistical-report-critique|statistical-summary-comparison|related|A report that gives only a mean can hide skew or outliers, which a comparison of summaries reveals.|outlier-center-shift
-statistical-summary-comparison|normal-distributions|extension|Standard deviations compare spread, and the normal rule uses them to say what fraction of values lie within them.|normal-model-rule
 statistical-summary-comparison|regression-interpretation|related|An outlier changes a mean, and it can also change a fitted line, so both are judged with outliers in mind.|outlier-center-shift
 categorical-association|causal-claims|related|A strong association in a two-way table does not show that one variable causes the other.|causal-claim-choice
 categorical-association|statistical-report-critique|application|Reports that state percents from a table are checked by comparing the right conditional frequencies.|conditional-frequency-choice
@@ -478,7 +458,6 @@ fractions-number-line|mixed-numbers|application|A mixed number is a point on a n
 halves-and-quarters|lines-symmetry|related|A line of symmetry splits a shape into two equal halves that match.|symmetry-line-check
 equivalent-fractions|unit-fraction-division|related|Finding how many fourths fit in 1 uses equivalent fractions: 1 equals 4/4, so there are 4 fourths.|whole-unit-groups
 measure-equal-units|volume-cubes|extension|Measuring with equal units extends from length to area to volume, where the unit is a cube.|unit-cube-volume
-lines-symmetry|shape-hierarchy|related|The number of lines of symmetry separates shapes in the hierarchy: a square has four and a rectangle has two.|hierarchy-statement
 multiplicative-comparison|ratio-tables|extension|Saying one amount is a number of times another is the multiplier in a ratio table that scales both amounts.|ratio-table-missing
 missing-factor|integer-division|extension|Long division finds the unknown factor that multiplies the divisor to give the dividend.|long-division-quotient
 arithmetic-patterns|integer-powers|extension|A pattern that doubles each time is repeated multiplication, which a power writes with an exponent.|power-doubling-story
