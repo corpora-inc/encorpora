@@ -608,3 +608,29 @@ test("yesterday's deal, unfinished, goes on as any other", async () => {
   assert.equal(on?.moves.length, 20)
   assert.equal(on?.deal.day, undefined)
 })
+
+test("a new guest comes in the first deal, the next two deals on, and each is remembered", async () => {
+  const { seam } = await ready()
+  assert.equal(seam.oldGuest(), null)
+  assert.equal(seam.guest()?.shape, "ladybird")
+  assert.equal(seam.guest(), null, "one is enough")
+  win(seam)
+  assert.equal(seam.guest(), null)
+  win(seam)
+  assert.equal(seam.guest()?.shape, "snail")
+  assert.deepEqual(seam.save.guests.slice(0, 3), [1, 1, 0])
+  assert.ok(["ladybird", "snail"].includes(seam.oldGuest()?.shape ?? ""))
+})
+
+test("a trickier deal is spoken of after four gentle wins in a row, and not again at once", async () => {
+  const { seam } = await ready()
+  const said = Array.from({ length: 8 }, () => {
+    win(seam)
+    return seam.offerTrickier()
+  })
+  assert.deepEqual(said, [false, false, false, true, false, false, false, true])
+  for (let i = 0; i < 3; i++) win(seam)
+  seam.finish(played(seam.nextDeal("classic", "gentle"), 20))
+  win(seam)
+  assert.equal(seam.offerTrickier(), false, "a deal left begins the count again")
+})
