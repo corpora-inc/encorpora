@@ -492,8 +492,8 @@ async function main(): Promise<void> {
 
     // All the pack solved: the endless ones, in the orchard.
     await page.evaluate(() => {
-      const host = (window as unknown as { devhost: { save(): { solved: string; more: number } | null; seedSave(s: unknown): void } }).devhost
-      host.seedSave({ ...host.save(), solved: "1".repeat(120), more: 7, resume: null })
+      const host = (window as unknown as { devhost: { save(): { data: object } | null; seedSave(s: unknown): void } }).devhost
+      host.seedSave({ ...host.save()?.data, solved: "1".repeat(120), more: 7, resume: null })
     })
     await page.waitForTimeout(1500)
     await game().waitForSelector(".screen.home .play")

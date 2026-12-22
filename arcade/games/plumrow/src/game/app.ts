@@ -1172,7 +1172,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const card = screenEl.querySelector<HTMLElement>(".result-card, .moment-card")
     if (!card || (screen !== "result" && screen !== "moment" && !endlessUp())) return
     let head = 0
-    if (endlessUp()) for (const el of screenEl.querySelectorAll(".bar, .head")) head = Math.max(head, el.getBoundingClientRect().bottom - insets().top)
+    if (endlessUp()) for (const el of screenEl.querySelectorAll(".tabs, .head")) head = Math.max(head, el.getBoundingClientRect().bottom - insets().top)
     view.makeRoom({ w: card.offsetWidth, h: card.offsetHeight, head }, glide)
     arrange()
   }
