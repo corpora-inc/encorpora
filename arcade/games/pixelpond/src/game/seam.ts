@@ -4,6 +4,7 @@ import type { Arcade } from "../../../../kit/src/index.ts"
 import { type Granted, type NamesOf, Seam as HostSeam, type SeamOptions } from "../../../../parts/seam/index.ts"
 import { type Item, Rack } from "../../../../parts/wardrobe/index.ts"
 import { opened } from "../core/ponds.ts"
+import { gathered } from "./gather.ts"
 import { pictureFor, Round } from "../core/round.ts"
 import { readWild } from "../core/wild.ts"
 import { FRIENDS, friendCount, type SaveData, SAVE } from "../save.ts"
@@ -59,9 +60,10 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     const { glow, n, picture } = round
     const had = this.opened()
     const wild = readWild(picture.id)
-    const first = wild ? wild.seed > save.wilds : (save.met[picture.id] ?? 0) === 0
+    const kind = wild?.two ? "twos" : "wilds"
+    const first = wild ? wild.seed > save[kind] : (save.met[picture.id] ?? 0) === 0
     if (wild) {
-      save.wilds = Math.max(save.wilds, wild.seed)
+      save[kind] = Math.max(save[kind], wild.seed)
       save.friends = [picture.id, ...save.friends.filter((id) => id !== picture.id)].slice(0, FRIENDS)
     }
     else save.met[picture.id] = Math.max(save.met[picture.id] ?? 0, glow)
@@ -74,7 +76,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
     this.visit.met += 1
     this.visit.glow += glow
     void this.store()
-    this.report("round-over", { size: n, glow, stranger: wild ? 1 : 0 })
+    this.report("round-over", { size: n, glow, stranger: wild ? 1 : 0, colors: round.two ? 2 : 1 })
     this.endRound(glow)
     this.rested()
     this.offer("chest")
@@ -82,7 +84,7 @@ export class Seam extends HostSeam<SaveData, NamesOf<typeof import("../../game.j
   }
   /** Everything that opens: ponds and pads, by key. */
   private opened(): Set<string> {
-    return new Set([...opened(friendCount(this.save)).map((p) => `pond:${p.id}`), ...WARDROBE.keys(this.save, this.owned())])
+    return new Set([...gathered(this.save).map((g) => `swim:${g.id}`), ...opened(friendCount(this.save)).map((p) => `pond:${p.id}`), ...WARDROBE.keys(this.save, this.owned())])
   }
   /** What opened and has not been shown, the first `most`: showing it strikes it off. */
   tellNews(most: number): string[] {

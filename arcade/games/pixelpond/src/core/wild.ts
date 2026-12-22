@@ -2,8 +2,8 @@
 // the drawn ones. The same seed is the same creature for ever: saves hold it.
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { cluesOf, solve } from "./logic.ts"
-import type { Picture } from "./pictures.ts"
+import { cluesOf, type Kind, solve } from "./logic.ts"
+import { kindsOf, type Picture } from "./pictures.ts"
 
 export type WildSize = 5 | 8 | 10
 export const WILD_SIZES: readonly WildSize[] = [5, 8, 10]
@@ -58,10 +58,32 @@ function whole(n: number, on: readonly boolean[]): boolean {
   return seen.size === on.filter(Boolean).length && edge((k) => k) && edge((k) => (n - 1) * n + k) && edge((k) => k * n) && edge((k) => k * n + n - 1)
 }
 
-export const wildId = (seed: number, n: WildSize): string => `w${seed}x${n}`
-export const readWild = (id: string): { seed: number; n: WildSize } | null => {
-  const m = /^w(\d{1,6})x(5|8|10)$/.exec(id)
-  return m ? { seed: Number(m[1]), n: Number(m[2]) as WildSize } : null
+/** `two`: planted with two kinds of pad. */
+export const wildId = (seed: number, n: WildSize, two = false): string => `${two ? "t" : "w"}${seed}x${n}`
+export const readWild = (id: string): { seed: number; n: WildSize; two: boolean } | null => {
+  const m = /^([wt])(\d{1,6})x(5|8|10)$/.exec(id)
+  return m ? { seed: Number(m[2]), n: Number(m[3]) as WildSize, two: m[1] === "t" } : null
+}
+/** A stranger in two colors: a body, and on it a mask, bands, a saddle or socks. Held to the prover with both colors told apart. */
+export function wildTwo(seed: number, n: WildSize): Picture {
+  const rng = new Rng((Math.imul(seed, 0x85ebca6b) ^ (n * 104_729)) >>> 0)
+  for (;;) {
+    const on = blob(n, rng)
+    const share = on.filter(Boolean).length / on.length
+    if (share < 0.42 || share > 0.8 || !whole(n, on)) continue
+    const worn = rng.int(4)
+    const [a, b] = [1 + rng.int(n - 2), 2 + rng.int(2)]
+    const marked = (x: number, y: number) => {
+      const out = Math.abs(x - (n - 1) / 2)
+      return worn === 0 ? y <= a && y > a - b : worn === 1 ? (y + a) % (b + 1) === 0 : worn === 2 ? out < b && y > n * 0.3 : y >= n - b || out > n / 2 - b
+    }
+    const body = dress(seed, n, on, rng)
+    const rows = body.rows.map((r, y) => [...r].map((c, x) => (c === "." || c === "e" ? c : marked(x, y) ? "o" : "#")).join(""))
+    const second = rows.join("").replace(/[^o]/g, "").length / (n * n * share)
+    if (second < 0.22 || second > 0.6) continue
+    const picture: Picture = { ...body, id: wildId(seed, n, true), rows, two: true }
+    if (solve(cluesOf(n, kindsOf(picture))).solved) return picture
+  }
 }
 
 /** `deep`: it takes more than a look or two along each line. The later ones are. */
@@ -72,7 +94,7 @@ export function wild(seed: number, n: WildSize): Picture {
     const on = blob(n, rng)
     const share = on.filter(Boolean).length / on.length
     if (share < 0.42 || share > 0.8 || !whole(n, on)) continue
-    const { solved, rounds } = solve(cluesOf(n, on))
+    const { solved, rounds } = solve(cluesOf(n, on.map((x): Kind => (x ? 1 : 0))))
     if (!solved || (tries < 400 && (deep ? rounds < 4 : rounds > 4))) continue
     return dress(seed, n, on, rng)
   }

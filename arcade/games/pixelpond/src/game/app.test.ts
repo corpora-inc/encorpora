@@ -13,9 +13,10 @@ import type { Line } from "../core/logic.ts"
 import type { Hint } from "../core/round.ts"
 import { SAVE, type SaveData, TAUGHT } from "../save.ts"
 import { startGame } from "./app.ts"
+import { Sound } from "./sound.ts"
 import { CLEAN } from "./words.ts"
 
-type Hook = { win: () => void; start: (id: string) => void; state: () => { told: number; shows: number | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
+type Hook = { win: () => void; start: (id: string) => void; state: () => { told: number; lesson: readonly number[] | null; shows: number | null; two: boolean; tool: string; troupe: { x: number; y: number; hop: number }[] | null; lit: Line | null; looks: number; leans: number; cells: string; id: string; hint: Hint | null; box: Rect | null; tight: boolean } }
 
 function open(load?: Promise<LoadResult>, save?: SaveData, settings: Partial<Settings> = {}) {
   const page = fakePage()
@@ -298,7 +299,7 @@ test("every page opens, and a basket is opened and shown", async () => {
   // The stranger is a friend now, with a page in the book.
   page.all("button").find((b) => b.getAttribute("aria-label") === "Home")?.click()
   page.one(".tile.book")?.click()
-  page.all(".tab")[3]?.click()
+  page.all(".tab")[4]?.click()
   assert.equal(page.all(".leafing").length, 1)
 })
 
@@ -410,4 +411,78 @@ test("by keys the hint button keeps the focus, so pressing it again asks again a
   button?.click()
   assert.equal(hook().state().told, 2)
   assert.ok(!hook().state().cells.includes("1"))
+})
+
+test("the first pond of two kinds: the tool that is wanted beckons, and a child who follows it learns both", async () => {
+  const { settle, page, hook, drag, frames, stored } = open(undefined, later({ seen: 3, rounds: 20 }))
+  await settle()
+  hook().start("ladybird")
+  assert.equal(page.all(".tool").length, 4)
+  // Its second row is two, a spot, two: the hand shows one run of one kind.
+  assert.deepEqual(hook().state().lesson, [5, 6])
+  const used = new Set<string>()
+  for (let k = 0; k < 30 && hook().state().hint; k++) {
+    const beckons = page.one(".tool.beckon")
+    beckons?.click()
+    used.add(hook().state().tool)
+    drag([hook().state().hint?.cell as number])
+  }
+  assert.ok(used.has("pad") && used.has("other"))
+  frames(4)
+  await settle()
+  assert.ok(page.one(".met-card"))
+  assert.equal(stored<SaveData>()?.met["ladybird"], 3)
+  assert.equal((stored<SaveData>()?.seen ?? 0) & 4, 4)
+})
+
+test("the wrong kind sinks and the right one comes up; a stroke of one kind ends there", async () => {
+  const { settle, hook, drag, page } = open(undefined, later({ seen: 7 }))
+  await settle()
+  hook().start("ladybird")
+  // Its second row is pad, pad, spot, pad, pad.
+  drag([5, 9])
+  assert.equal(hook().state().cells.slice(5, 10), "11400")
+  page.one(".tool.other")?.click()
+  drag([12])
+  assert.equal(hook().state().cells[12], "4")
+})
+
+test("friends together: those still to come are waited for, the whole company answers a finger, and the way out works", async () => {
+  const save = later({ met: { spark: 3, shell: 3, frog: 1, toad: 1, treefrog: 1, duck: 1 } })
+  const { settle, page, hook, frames, canvas } = open(undefined, save)
+  await settle()
+  page.one(".tile.swim")?.click()
+  assert.equal(page.one(".swim-name")?.textContent, "Frog song")
+  assert.equal(hook().state().troupe?.length, 3)
+  frames(1)
+  for (const l of canvas.listeners.get("pointerdown") ?? []) l({ clientX: 100, clientY: 300, pointerId: 1, pointerType: "touch", button: 0, buttons: 1, timeStamp: 0 } as never)
+  frames(0.2)
+  assert.ok(hook().state().troupe?.some((p) => p.hop > 0.5))
+  page.all(".turn")[1]?.click()
+  assert.match(page.one(".swim-name")?.textContent ?? "", /1 of 5/)
+  for (let i = 0; i < 20; i++) {
+    page.all(".turn")[1]?.click()
+    frames(0.3)
+  }
+  page.press("Escape")
+  assert.ok(page.one(".play"))
+})
+
+test("one first touch on small squares sounds once, however it is held; another square sounds again", async () => {
+  const { settle, hook, drag } = open(undefined, later())
+  await settle()
+  const { lift } = Sound.prototype
+  let heard = 0
+  Sound.prototype.lift = () => {
+    heard += 1
+  }
+  try {
+    hook().start("otter")
+    drag([21])
+    assert.equal(heard, 1)
+    drag([45, 45, 45])
+    assert.equal(heard, 2)
+  } finally {
+    Sound.prototype.lift = lift
+  }
 })

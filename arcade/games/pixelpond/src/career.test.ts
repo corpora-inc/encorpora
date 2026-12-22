@@ -5,8 +5,12 @@ import { careerFaults } from "../../../parts/career/index.ts"
 import { visits } from "./career.ts"
 import { CHILDREN } from "./core/players.ts"
 
-test("only Play, no points, no problems: something new in each of the first ten visits, and never ten without to the fiftieth", async () => {
-  for (const child of [CHILDREN.careless, CHILDREN.middling, CHILDREN.careful]) assert.deepEqual(careerFaults((await visits(60, child)).career), [])
+test("only Play, no points, no problems: something new in each of the first ten visits, and never ten without to the hundredth", async () => {
+  for (const child of [CHILDREN.careless, CHILDREN.middling, CHILDREN.careful]) {
+    const { career } = await visits(100, child)
+    assert.deepEqual(careerFaults(career), [])
+    assert.ok(career.longestDry < 10, `${career.longestDry} visits with nothing new`)
+  }
 })
 
 test("thirty visits: the careful keep more fireflies than the careless, and both more than a thumb on the glass", async () => {

@@ -505,7 +505,7 @@ export function drawHand(g: G, s: number, down: number): void {
 
 // ─── Small marks ─────────────────────────────────────────────────────────────
 
-export type Mark = "play" | "book" | "stranger" | "pad" | "close" | "menu" | "home" | "again" | "basket" | "check" | "clock" | "pebble" | "hint" | "koi" | "creature"
+export type Mark = "play" | "book" | "stranger" | "pad" | "close" | "menu" | "home" | "again" | "basket" | "check" | "clock" | "pebble" | "hint" | "koi" | "creature" | "together" | "left" | "right"
 /** A mark in an s by s box. */
 export function drawMark(g: G, name: Mark, s: number, color: string): void {
   g.scale(s / 24, s / 24)
@@ -605,6 +605,23 @@ export function drawMark(g: G, name: Mark, s: number, color: string): void {
       g.arc(12, 12, 8.5, 0, TAU)
       g.stroke()
       line([12, 7.5], [12, 12], [15.2, 14])
+      break
+    case "left":
+      line([15, 5], [8, 12], [15, 19])
+      break
+    case "right":
+      line([9, 5], [16, 12], [9, 19])
+      break
+    case "together":
+      for (const [x, y, c] of [[7, 8, "#f58a55"], [17, 8, "#8ad66e"], [12, 17, "#ffd24d"]] as const) {
+        g.fillStyle = c
+        g.beginPath()
+        g.roundRect(x - 4.6, y - 4.2, 9.2, 8.4, 3.2)
+        g.fill()
+        g.fillStyle = "#1b2438"
+        spot(g, x - 1.9, y - 0.6, 1.1)
+        spot(g, x + 1.9, y - 0.6, 1.1)
+      }
       break
     case "koi":
     case "creature":

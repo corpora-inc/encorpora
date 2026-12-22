@@ -47,7 +47,8 @@ The second pond is shown the same way; the tools come with the third.
   child who is tired of this one: a stranger no larger comes, and this one waits
   where it was, in the Book or among the strangers. Play does not go back to it.
 
-Keys: arrows move, Space or Enter plants, X puts a pebble, H is the hint.
+Keys: arrows move, Space or Enter plants, X puts a pebble, C plants the second
+kind, H is the hint.
 
 On a phone the squares of an eight or a ten are smaller than a finger. There the
 first touch only looks, and shows the square large beside itself, never over a
@@ -55,16 +56,36 @@ number. The second lays a stroke out, counting its squares where no hand is, and
 plants it where the finger lifts: a square too far can be drawn back first. A
 mouse plants at once.
 
+## Two kinds of pad
+
+From about the eighth visit some ponds are planted with two kinds, and the numbers
+say which: one of the second kind stands on a blossom. Two runs of one kind have
+water between them; two of different kinds may touch, and that is the new thing to
+think about. In the first such pond the hand shows one run at a time, and the tool
+it needs beckons. Plant the wrong kind and it goes under, and the right one comes
+up. Twelve creatures are drawn for this, and one stranger in five is of two kinds.
+
+## Friends together
+
+Meet all of a kind and they gather: frogs that sing one after another, ducks that
+follow the finger, turtles in a tower, crabs that dance sideways, moths round a
+light, a shoal, a ring, a parade, and the whole pond opening and shutting like a
+flower. Fourteen gatherings, nine ways to be together. A touch makes the nearest
+leap with its own note, and the rest answer. Those not met yet stand there as
+shapes, so a child can see who is still to come (`src/game/gather.ts`).
+
 ## The proof
 
 `src/core/logic.ts` reads one line at a time and says only what every arrangement
 of its runs agrees on. A puzzle it finishes has one answer and needs no guess.
-The tests hold all 40 drawn creatures to it, and count their answers a second way
-with a search that shares nothing with it.
+The tests hold all 52 drawn creatures to it, in one color and in two, and count
+their answers a second way with a search that shares nothing with it. The two are
+also held against each other on 600 small boards made by chance.
 
 **Strangers** (`src/core/wild.ts`) are made from a seed, in three sizes, and held
 to the same proof as they are made: 200 of each size in the tests. A seed is the
-same creature for ever, because saves hold it. The last fourteen met have a page in
+same creature for ever, because saves hold it. Those of two kinds are held to it
+with the kinds told apart: 120 of each size. The last fourteen met have a page in
 the book.
 
 ## What is new, and when
@@ -72,19 +93,20 @@ the book.
 Two ponds a visit, tapping only Play, with no points and no problems
 (`node tools/career.ts --table`; `src/career.test.ts` holds it):
 
-| Session | creature | stranger | pond | pad | New since |
-| --- | --- | --- | --- | --- | --- |
-| 1 | 4 | 0 | 1 | 2 | 5 |
-| 5 | 10 | 2 | 2 | 3 | 8 |
-| 10 | 18 | 4 | 3 | 4 | 10 |
-| 20 | 34 | 8 | 4 | 6 | 19 |
-| 50 | 40 | 62 | 6 | 9 | 11 |
-| 100 | 40 | 162 | 6 | 9 | 0 |
+| Session | creature | stranger | gathering | pond | pad | New since |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 4 | 0 | 0 | 1 | 2 | 5 |
+| 5 | 10 | 2 | 0 | 2 | 3 | 8 |
+| 10 | 18 | 4 | 0 | 3 | 4 | 10 |
+| 20 | 35 | 7 | 2 | 4 | 6 | 22 |
+| 50 | 49 | 53 | 8 | 6 | 9 | 25 |
+| 100 | 52 | 150 | 14 | 6 | 9 | 9 |
 
-The longest wait for something new: 52 sessions.
+The longest wait for something new: 7 sessions.
 
-Strangers go on for ever and are not counted as news: after the fiftieth visit
-they are what is left to find.
+Strangers go on for ever, and are counted here but not as news. The wait never
+reaches ten visits up to the hundredth, by test. After the sixty-sixth visit what
+is new is a gathering of strangers every eight visits or so.
 
 Thirty visits of simulated children (`src/core/players.ts`). They look along the
 lines, do not always see what is there, sometimes plant on a hunch, and ask the
@@ -94,11 +116,11 @@ say nothing of real children.
 
 | Child, 30 visits | 3 fireflies | 2 | 1 | Gentlest start | Creatures | Ponds | Pads |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| careless | 44% | 34% | 23% | 4 of 4 | 40 | 5 | 7 |
-| middling | 92% | 6% | 2% | 1 of 4 | 40 | 5 | 7 |
-| careful | 100% | 0% | 0% | 0 of 4 | 40 | 5 | 7 |
-| mindless | 11% | 8% | 81% | 4 of 4 | 40 | 5 | 6 |
-| swiper | 19% | 8% | 73% | 4 of 4 | 40 | 5 | 6 |
+| careless | 45% | 27% | 27% | 4 of 4 | 45 | 5 | 7 |
+| middling | 85% | 13% | 2% | 1 of 4 | 45 | 5 | 7 |
+| careful | 100% | 0% | 0% | 0 of 4 | 45 | 5 | 7 |
+| mindless | 13% | 8% | 79% | 4 of 4 | 45 | 5 | 6 |
+| swiper | 19% | 10% | 71% | 3 of 4 | 45 | 5 | 6 |
 
 ## Files
 
@@ -109,6 +131,7 @@ say nothing of real children.
 | `src/core/round.ts` | A pond being planted: slips, pebbles, hints, a gentle start, put down and picked up. |
 | `src/core/ponds.ts`, `src/save.ts`, `src/wardrobe.ts` | The places, what is kept and where Play goes, the pads. |
 | `src/game/seam.ts` | What a pond gives. |
+| `src/game/gather.ts` | Friends together: who, when, and how they move. |
 | `src/game/table.ts` | The board and the room for its numbers. |
 | `src/game/art.ts`, `src/style.css` | The look. |
 | `src/game/sound.ts` | What the hand plays in the score, [Counted Water](../../parts/music/scores/pixelpond.ts). |

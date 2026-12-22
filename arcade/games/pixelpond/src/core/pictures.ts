@@ -3,11 +3,15 @@
 // done. `pictures.test.ts` proves every one of them: one answer, reached by
 // logic alone.
 
+import type { Kind } from "./logic.ts"
+
 export type Picture = {
   readonly id: string
   readonly name: string
   readonly colors: readonly [string, string]
   readonly rows: readonly string[]
+  /** Its two colors are two kinds of pad, and its numbers say which. */
+  readonly two?: true
 }
 const p = (id: string, name: string, main: string, second: string, drawn: string): Picture => ({ id, name, colors: [main, second], rows: drawn.trim().split(/\s+/) })
 
@@ -64,10 +68,28 @@ export const LARGE: readonly Picture[] = [
   p("mandarin", "Mandarin duck", "#e58a3a", "#5a7fd0", "..####.... .oo####... oo#e###... .######... ..###...## .oooo..### .ooo###### .ooo#####. ..#######. ...####..."),
 ]
 
-/** All of them, in the order Play meets them. */
-export const PICTURES: readonly Picture[] = [...FIRST, ...SMALL, ...MIDDLE, ...LARGE]
+const both = (...args: Parameters<typeof p>): Picture => ({ ...p(...args), two: true })
+/** Planted with two kinds of pad. */
+export const TWO: readonly Picture[] = [
+  both("ladybird", "Ladybird", "#e4503f", "#3a4358", "e.o.e ##o## o#o#o ##o## .#o#."),
+  both("firefly", "Big firefly", "#7a5a3c", "#ffd866", ".e#e. ##### .###. .ooo. .ooo."),
+  both("bee", "Water bee", "#ffc93c", "#4b3b52", "##.## .#e#. .ooo. .###. .ooo."),
+  both("kingfisher", "Kingfisher", "#2f8fd6", "#f58f3c", "..###... .##e#... oo####.. ..oo###. ..ooo### ..oooo## ...oo..# ...o...."),
+  both("tigerkoi", "Tiger koi", "#fff1e2", "#f0653a", "...##... ..o##o.. #.oo#oo. ##o##o#e ##o##o## #.oo#oo. ..o##o.. ...##..."),
+  both("paintedfrog", "Painted frog", "#57b56a", "#ffd34f", ".ee..ee. ######## #oo##oo# ######## .#oooo#. ##oooo## #.#..#.# ##....##"),
+  both("salamander", "Fire salamander", "#4a4460", "#ffb52e", "..#oo#.. ..e##e.. ##o##o## ..#oo#.. ..o##o.. ###oo### ...##... ...oo#.."),
+  both("terrapin", "Painted terrapin", "#4f9a63", "#e06a4a", "..####.. .#oo#oo. .oo##oo. ##o##o## ##oooo#e .oo##o## .##..##. .oo..oo."),
+  both("crested", "Crested grebe", "#6b4a63", "#f29a4a", "oo.oo... .ooo.... #e##.... .###.... ..##..#. ..#####. .oooooo. ..oooo.."),
+  both("harlequin", "Harlequin duck", "#4a6fa5", "#f4f1ea", "...####... ..#oo###.. .##e##o#.. ##.####... ...oooo.## ..######## .##oo##oo# .#oooo###. ..######.. ...oooo..."),
+  both("mantis", "Moon mantis", "#6fd08c", "#c9f7b8", "e#......#e ##.####.## .########. ..##oo##.. ...#oo#... ..##oo##.. .###oo###. ##..oo..## #...oo...# ....oo...."),
+  both("dragonkoi", "Dragon koi", "#d94f4f", "#ffd98a", "..#....#.. ..##..##.. ..######.. .#e####e#. .##oooo##. ###oooo### #.#oooo#.# ..#oooo#.. ooo####ooo oo..##..oo"),
+]
+
+/** All of them. */
+export const PICTURES: readonly Picture[] = [...FIRST, ...SMALL, ...MIDDLE, ...LARGE, ...TWO]
 export const pictureOf = (id: string): Picture | null => PICTURES.find((x) => x.id === id) ?? null
-export const filledOf = (rows: readonly string[]): boolean[] => rows.flatMap((r) => [...r].map((c) => c !== "."))
+/** What grows in each square. */
+export const kindsOf = (p: Pick<Picture, "rows" | "two">): Kind[] => p.rows.flatMap((r) => [...r].map((c): Kind => (c === "." ? 0 : p.two && c === "o" ? 2 : 1)))
 /** Which way it looks, by its eyes: -1 left, 1 right. One that looks straight at you goes right. */
 export function facing(p: Picture): 1 | -1 {
   const n = p.rows.length

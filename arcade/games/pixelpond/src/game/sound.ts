@@ -56,6 +56,10 @@ export class Sound {
   tick(n: number): void {
     this.band.sound("tick", { degree: n * 2, weight: 0.6 })
   }
+  /** One of a gathering leaps: each has its own note. */
+  friend(i: number): void {
+    this.band.sound("tick", { degree: (i * 2) % 7, weight: 0.5 })
+  }
   /** The flourish leads back to the play by itself. */
   win(): void {
     this.band.cue("win")

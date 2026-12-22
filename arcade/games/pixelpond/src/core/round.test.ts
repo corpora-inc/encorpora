@@ -2,17 +2,17 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { Rng } from "../../../../parts/rng/index.ts"
-import { countAnswers, cluesOf, PAD, prove, runs, solve, UNKNOWN, WATER } from "./logic.ts"
-import { facing, filledOf, PICTURES } from "./pictures.ts"
+import { arrangements, countAnswers, cluesOf, type Kind, PAD, prove, runs, SECOND, solve, UNKNOWN, WATER } from "./logic.ts"
+import { facing, kindsOf, PICTURES } from "./pictures.ts"
 import { CHILDREN, playOut } from "./players.ts"
-import { EMPTY, LILY, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
-import { wild, WILD_SIZES, wildId } from "./wild.ts"
+import { EMPTY, isPad, LILY, OTHER, PEBBLE, pictureFor, proven, Round, STILL } from "./round.ts"
+import { wild, WILD_SIZES, wildId, wildTwo } from "./wild.ts"
 
 const round = (id: string) => new Round(pictureFor(id) as NonNullable<ReturnType<typeof pictureFor>>)
 
 test("runs are read, and a line proves what every arrangement agrees on", () => {
-  assert.deepEqual(runs([true, true, false, true]), [2, 1])
-  assert.deepEqual(runs([false, false]), [])
+  assert.deepEqual(runs([1, 1, 0, 1]), [2, 1])
+  assert.deepEqual(runs([0, 0]), [])
   assert.deepEqual(prove([3], [0, 0, 0, 0, 0]).known, [UNKNOWN, UNKNOWN, PAD, UNKNOWN, UNKNOWN])
   assert.deepEqual(prove([2], [0, PAD, 0, 0]).known, [UNKNOWN, PAD, UNKNOWN, WATER])
   assert.deepEqual(prove([], [0, 0]).known, [WATER, WATER])
@@ -30,18 +30,19 @@ test("every drawn creature: square, one answer by a second count, and logic alon
   for (const p of PICTURES) {
     const n = p.rows.length
     assert.ok([3, 5, 8, 10].includes(n) && p.rows.every((r) => r.length === n && /^[.#oe]+$/.test(r)), p.id)
-    const filled = filledOf(p.rows)
-    const { known, solved } = solve(cluesOf(n, filled))
+    const kinds = kindsOf(p)
+    const { known, solved } = solve(cluesOf(n, kinds))
     assert.ok(solved, `${p.id} needs a guess`)
-    assert.deepEqual(known.map((k) => k === PAD), filled, p.id)
-    assert.equal(countAnswers(cluesOf(n, filled)), 1, p.id)
+    assert.deepEqual(known.map((k) => (k === PAD ? 1 : k === SECOND ? 2 : 0)), kinds, p.id)
+    assert.equal(countAnswers(cluesOf(n, kinds)), 1, p.id)
     assert.ok(p.rows.join("").includes("e"), `${p.id} has no eye`)
   }
   // Told apart by shape alone, whichever way they face.
   for (const [i, a] of PICTURES.entries())
     for (const b of PICTURES.slice(i + 1)) {
       if (a.rows.length !== b.rows.length || a.rows.length === 3) continue
-      const [fa, fb] = [filledOf(a.rows), filledOf(b.rows)]
+      // One planted in two kinds is told from its plain cousin by its marks as well.
+      const [fa, fb] = a.two || b.two ? [kindsOf(a), kindsOf(b)] : [kindsOf(a).map(Boolean), kindsOf(b).map(Boolean)]
       const apart = fa.filter((on, k) => on !== fb[k]).length
       assert.ok(apart >= 5, `${a.id} and ${b.id}: ${apart} squares apart`)
     }
@@ -53,7 +54,7 @@ test("strangers: 200 of each size are held to the same proof, are all different,
     for (let seed = 1; seed <= 200; seed++) {
       const p = wild(seed, n)
       assert.ok(p.rows.length === n && proven(p), p.id)
-      if (seed <= 60) assert.equal(countAnswers(cluesOf(n, filledOf(p.rows))), 1, p.id)
+      if (seed <= 60) assert.equal(countAnswers(cluesOf(n, kindsOf(p))), 1, p.id)
       seen.add(p.rows.map((r) => r.replace(/[oe]/g, "#")).join())
     }
     assert.ok(seen.size > (n === 5 ? 150 : 198), `${n}: ${seen.size}`)
@@ -62,6 +63,70 @@ test("strangers: 200 of each size are held to the same proof, are all different,
   // In children's saves: never to change.
   assert.deepEqual([wild(1, 5), wild(2, 8), wild(3, 10)].map((p) => p.rows.join("/")), PINNED)
 })
+test("two colors: runs that touch, a line proved, and two answers found where there are two", () => {
+  assert.deepEqual(runs([1, 1, 2, 0, 2, 2]), [2, -1, -2])
+  // Of different colors they may touch; of one color they may not.
+  assert.equal(arrangements([2, -2], 4).length, 1)
+  assert.equal(arrangements([2, 1], 4).length, 1)
+  assert.deepEqual(prove([2, -2], [0, 0, 0, 0]).known, [PAD, PAD, SECOND, SECOND])
+  assert.deepEqual(prove([1, -1], [0, SECOND, 0]).known, [PAD, SECOND, WATER])
+  assert.equal(prove([1], [SECOND]).ways, 0)
+  const swap = { n: 2, rows: [[1, -1], [-1, 1]], cols: [[1, -1], [-1, 1]] }
+  assert.equal(countAnswers(swap), 1)
+  assert.equal(countAnswers({ n: 2, rows: [[1], [-1]], cols: [[1, -1], []] }), 1)
+  assert.equal(countAnswers({ n: 3, rows: [[-1], [1], [-1]], cols: [[-1], [1], [-1]] }), 2)
+})
+
+test("the prover and the counter agree on 600 small boards of either sort: what is solved has one answer, and every line proved is so", () => {
+  const rng = new Rng(77)
+  let [solvedOnes, others] = [0, 0]
+  for (let k = 0; k < 600; k++) {
+    const two = k % 2 === 1
+    const kinds = Array.from({ length: 16 }, (): Kind => (rng.chance(0.45) ? 0 : two && rng.chance(0.5) ? 2 : 1))
+    const clues = cluesOf(4, kinds)
+    const { known, solved } = solve(clues)
+    const answers = countAnswers(clues)
+    assert.ok(answers >= 1)
+    if (solved) assert.equal(answers, 1)
+    if (answers === 2) assert.equal(solved, false)
+    known.forEach((x, i) => {
+      if (x !== UNKNOWN) assert.equal(x, [WATER, PAD, SECOND][kinds[i] as Kind])
+    })
+    if (solved) solvedOnes += 1
+    else others += 1
+  }
+  assert.ok(solvedOnes > 100 && others > 50, `${solvedOnes}, ${others}`)
+})
+
+test("strangers of two colors: 120 of each size proved, both colors in every one, all different, the same again", () => {
+  for (const n of WILD_SIZES) {
+    const seen = new Set<string>()
+    for (let seed = 1; seed <= 120; seed++) {
+      const p = wildTwo(seed, n)
+      const kinds = kindsOf(p)
+      assert.ok(proven(p) && kinds.includes(1) && kinds.includes(2), p.id)
+      if (seed <= 40) assert.equal(countAnswers(cluesOf(n, kinds)), 1, p.id)
+      seen.add(p.rows.join())
+    }
+    assert.ok(seen.size > 114, `${n}: ${seen.size}`)
+  }
+  assert.deepEqual([wildTwo(1, 8), wildTwo(2, 10)].map((p) => p.rows.join("/")), PINNED_TWO)
+})
+const PINNED_TWO = [".oeooeo./..#..#../########/########/oooooooo/########/.##..##./.#....#.","..#e..e#../##########/oooooooooo/##########/#..#..#..#/oo.oooo.oo/#.######.#/..######../..oooooo../....##...."]
+
+test("the wrong kind of pad: it goes under, and the kind that grows there comes up", () => {
+  const r = round("ladybird")
+  assert.equal(r.two, true)
+  // Its first row is an eye, water, a spot, water, an eye.
+  assert.equal(r.plant(0, 2).kind, "slip")
+  assert.equal(r.cells[0], LILY)
+  assert.equal(r.slips, 1)
+  const other = r.answer.indexOf(2)
+  assert.equal(r.plant(other, 2).kind, "pad")
+  assert.equal(r.cells[other], OTHER)
+  assert.deepEqual(Round.from(r.data())?.cells, r.cells)
+})
+
 const PINNED = [".e#e./.###./#####/#ooo#/#.#.#",".e....e./##.##.##/.#.##.#./#.####.#/#.####.#/.#oooo#./..#oo#../..#..#..","..e....e../####..####/.########./##########/###.##.###/#...##...#/.##.##.##./#..#oo#..#/##.####.##/.#......#."]
 
 test("a wrong pad goes under and shows open water; nothing right is ever undone", () => {
@@ -151,11 +216,11 @@ test("a pebble is the child's own note: a wrong one is said only by the hint, wh
 
 test("the hint is always there, always right and always enough, from any muddle a child can make", () => {
   const rng = new Rng(4)
-  for (const id of [...PICTURES.map((p) => p.id), wildId(3, 8), wildId(9, 10), wildId(12, 5)]) {
+  for (const id of [...PICTURES.map((p) => p.id), wildId(3, 8, true), wildId(4, 10, true), wildId(3, 8), wildId(9, 10), wildId(12, 5)]) {
     const r = round(id)
     for (let k = 0; k < r.n * 2; k++) {
       const i = rng.int(r.cells.length)
-      if (rng.chance(0.4)) r.plant(i)
+      if (rng.chance(0.4)) r.plant(i, rng.chance(0.5) ? 2 : 1)
       else r.pebble(i)
     }
     for (let k = 0; !r.done; k++) {
@@ -185,7 +250,7 @@ test("put down and picked up it is the same pond; a damaged one is mended or ref
   assert.equal(Round.from({ ...r.data(), cells: "111" }), null)
   // Pads where none grow, still water where one does: neither is believed.
   const muddled = Round.from({ id: "koi", cells: "3".repeat(32) + "1".repeat(32), ...NEW })
-  assert.ok(muddled?.cells.every((c, i) => (muddled.answer[i] ? c !== STILL : c !== LILY)))
+  assert.ok(muddled?.cells.every((c, i) => (muddled.answer[i] ? c !== STILL : !isPad(c))))
 })
 
 test("a gentle start plants only what logic proves, costs nothing and leaves most of it", () => {

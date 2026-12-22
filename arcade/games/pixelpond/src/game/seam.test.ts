@@ -15,6 +15,7 @@ import { PICTURES } from "../core/pictures.ts"
 import { nextId, playId, SAVE, type SaveData, TOUR } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
 import { PAD_EDGE, PALETTE } from "./art.ts"
+import { GATHERINGS } from "./gather.ts"
 import { BASKET_EVERY, Seam } from "./seam.ts"
 import { asideOf, clueAt, layTable, loupeAt, numberAt } from "./table.ts"
 import { CLEAN, FOUND, LIT, said } from "./words.ts"
@@ -39,7 +40,7 @@ async function ready(options: FakeOptions = {}) {
 
 test("everything a child has is there on the next visit", async () => {
   // A new field in the save goes here too, away from its default: the test says so if it is forgotten.
-  const full: SaveData = { ...SAVE.empty(), met: { spark: 3, koi: 1 }, wilds: 4, friends: ["w4x8", "w2x5"], rounds: 12, glow: 30, ease: 2, rests: 2, koi: 1, seen: 3, news: ["pond:plum"], own: ["pad-moon"], gifts: ["pad:ember"], pad: "ember", open: [{ id: "frog", cells: "1".padEnd(25, "0"), slips: 1, guessed: 1, strokes: 3, looks: 1, leans: 2, given: 4, aside: 1 }, { id: "w5x8", cells: "2".padEnd(64, "0"), slips: 0, guessed: 0, strokes: 1, looks: 0, leans: 0, given: 0, aside: 0 }] }
+  const full: SaveData = { ...SAVE.empty(), met: { spark: 3, koi: 1 }, wilds: 4, twos: 2, friends: ["w4x8", "t2x5"], rounds: 12, glow: 30, ease: 2, rests: 2, koi: 1, seen: 7, news: ["pond:plum"], own: ["pad-moon"], gifts: ["pad:ember"], pad: "ember", open: [{ id: "frog", cells: "1".padEnd(25, "0"), slips: 1, guessed: 1, strokes: 3, looks: 1, leans: 2, given: 4, aside: 1 }, { id: "w5x8", cells: "2".padEnd(64, "0"), slips: 0, guessed: 0, strokes: 1, looks: 0, leans: 0, given: 0, aside: 0 }] }
   assert.deepEqual(saveFaults(SAVE, full), [])
   assert.deepEqual(await twoVisits(full, (arcade) => new Seam(arcade)), full)
 })
@@ -49,7 +50,7 @@ test("a pond is kept, reported and ended, and is not left open", async () => {
   const won = play("frog")
   assert.deepEqual(won, { glow: 3, first: true })
   assert.equal(seam.save.met["frog"], 3)
-  assert.deepEqual(of("report")[0]?.input, { name: "round-over", size: 5, glow: 3, stranger: 0 })
+  assert.deepEqual(of("report")[0]?.input, { name: "round-over", size: 5, glow: 3, stranger: 0, colors: 1 })
   assert.equal(of("round.begin").length, of("round.end").length)
   assert.equal(play("frog", 9).glow, 1)
   assert.equal(seam.save.met["frog"], 3, "the best is kept")
@@ -145,13 +146,13 @@ test("the tour goes to every creature once, then to strangers for ever", async (
 test("what opens is told, once, and never lost for want of room", async () => {
   const { seam, play } = await ready()
   const told: string[] = []
-  for (let i = 0; i < 110; i++) {
+  for (let i = 0; i < 230; i++) {
     play()
     if (i % 3 === 0) told.push(...seam.tellNews(2))
   }
   while (seam.save.news.length > 0) told.push(...seam.tellNews(2))
   assert.equal(new Set(told).size, told.length)
-  assert.equal(told.length, PONDS.length - 1 + WARDROBE.items.length - 1)
+  assert.equal(told.length, PONDS.length - 1 + WARDROBE.items.length - 1 + GATHERINGS.length)
 })
 
 test("a basket comes every few ponds; a right answer gives the next pad, and a koi once all are had", async () => {

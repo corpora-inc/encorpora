@@ -10,22 +10,24 @@ import type { Touchable } from "../../../../parts/layout-tool/measure.ts"
 import { Governor, runLoop, Waits } from "../../../../parts/loop/index.ts"
 import { Fresh } from "../../../../parts/rng/index.ts"
 import { type Granted, take, wireHost } from "../../../../parts/seam/index.ts"
-import { cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
+import { cardActions, cardSaid, cardTitle, clockText, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, playRooms, points, type Rect, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, turnButton, wordmark } from "../../../../parts/shell/index.ts"
 import { clueOf, type Line, linesOf } from "../core/logic.ts"
-import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL } from "../core/pictures.ts"
+import { facing, FIRST, LARGE, MIDDLE, type Picture, PICTURES, SMALL, TWO } from "../core/pictures.ts"
 import { type PondId, pondAt, PONDS } from "../core/ponds.ts"
-import { EMPTY, type Hint, LILY, PEBBLE, pictureFor, type Round, STILL } from "../core/round.ts"
-import { WILD_SIZES, wildId } from "../core/wild.ts"
-import { friendCount, metCount, PEBBLED, playId, strangerId, TAUGHT } from "../save.ts"
+import { type Cell, EMPTY, type Hint, isPad, LILY, OTHER, PEBBLE, pictureFor, type Round, STILL } from "../core/round.ts"
+import { readWild, WILD_SIZES, wildId } from "../core/wild.ts"
+import { friendCount, metCount, PAIRED, PEBBLED, playId, strangerId, TAUGHT } from "../save.ts"
 import { WARDROBE } from "../wardrobe.ts"
-import { drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, type PadId, PALETTE } from "./art.ts"
+import { drawCreature, drawFirefly, drawHand, drawMark, drawPad, drawPebble, drawPond, drawStill, type Mark, PAD_EDGE, type PadId, PALETTE } from "./art.ts"
+import { company, GATHERINGS, gathered, progress, Troupe } from "./gather.ts"
 import { type Gift, Seam, type Won } from "./seam.ts"
 import { Sound } from "./sound.ts"
 import { asideOf, clueAt, layTable, loupeAt, numberAt, type Table } from "./table.ts"
 import { said } from "./words.ts"
 
-type Screen = "home" | "book" | "strangers" | "looks" | "play" | "result" | "moment" | "end"
-type Tool = "pad" | "pebble"
+type Screen = "home" | "book" | "strangers" | "looks" | "together" | "play" | "result" | "moment" | "end"
+/** `other`: the second kind of pad. */
+type Tool = "pad" | "other" | "pebble"
 /** What one square is doing. */
 type Bed = { readonly squash: Squash; /** 0 to 1 as a pad opens. */ grow: number; /** 1 to 0 as a pad goes under. */ sink: number; readonly turn: number }
 /** One touch, from press to lift: a run is planted along one line, and a slip ends it. */
@@ -163,11 +165,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   })
   function describe(cell: number): void {
     if (!round || !table) return
-    const words = { [EMPTY]: "", [LILY]: "a pad", [PEBBLE]: "a pebble", [STILL]: "open water" }
-    const clue = (l: Line) => clueOf((round as Round).clues, l).join(" ") || "0"
+    const words = { [EMPTY]: "", [LILY]: "a pad", [PEBBLE]: "a pebble", [STILL]: "open water", [OTHER]: "a blossom" }
+    const clue = (l: Line) => clueOf((round as Round).clues, l).map((x) => (x < 0 ? `${-x} blossom` : String(x))).join(" ") || "0"
     const [row, col] = [Math.floor(cell / round.n), cell % round.n]
     shell.canvas.setAttribute("aria-label", `${sayCell(table.grid, cell, words[round.cells[cell] ?? EMPTY])}. Row ${clue({ axis: "row", at: row })}. Column ${clue({ axis: "col", at: col })}.`)
   }
+  /** What each kind of pad looks like: the one the child has chosen, and one that no eye takes for it. */
+  const padId = (kind: 1 | 2): PadId => {
+    const worn = seam.rack.wearing("pad") as PadId
+    return kind === 1 ? worn : worn === "lotus" || worn === "ember" ? "lily" : "lotus"
+  }
+  const padIn = (c: Cell | undefined): PadId => padId(c === OTHER ? 2 : 1)
+  const kindAt = (cell: number): 1 | 2 => (round?.answer[cell] === 2 ? 2 : 1)
+  /** The tool for what a hint shows. */
+  const toolFor = (h: Hint): Tool => (h.kind === "still" ? "pebble" : kindAt(h.cell) === 2 ? "other" : "pad")
   const panOf = (cell: number) => (round ? ((cell % round.n) / (round.n - 1) - 0.5) * 0.7 : 0)
   /** Pads side by side through this square: along the stroke, or the longer way. */
   function runAt(cell: number, axis: Line["axis"] | null): number {
@@ -176,8 +187,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const step = way === "row" ? 1 : r.n
       const k = way === "row" ? cell % r.n : Math.floor(cell / r.n)
       let n = 1
-      for (let i = 1; i <= k && r.cells[cell - i * step] === LILY; i++) n += 1
-      for (let i = 1; i < r.n - k && r.cells[cell + i * step] === LILY; i++) n += 1
+      for (let i = 1; i <= k && r.cells[cell - i * step] === r.cells[cell]; i++) n += 1
+      for (let i = 1; i < r.n - k && r.cells[cell + i * step] === r.cells[cell]; i++) n += 1
       return n
     }
     return axis ? along(axis) : Math.max(along("row"), along("col"))
@@ -207,16 +218,20 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const was = r.cells[cell]
     stroke.does ??= was === PEBBLE ? "lift" : how
     const bed = beds[cell] as Bed
-    if (stroke.does === "pad") {
-      const out = r.plant(cell)
+    if (stroke.does === "pad" || stroke.does === "other") {
+      const out = r.plant(cell, stroke.does === "other" ? 2 : 1)
       if (out.kind === "pad") planted(cell, out.lines)
       else if (out.kind === "slip") {
         stroke.ended = stroke.changed = true
-        bed.sink = 1
+        // The other kind comes up in its place, or open water does.
+        if (isPad(r.cells[cell])) bed.grow = 0
+        else bed.sink = 1
+        for (const d of out.lines) glows.set(keyOf(d.line), 1)
         sound.slip(panOf(cell))
         splash(cell, "bubble", 7)
         // Twice in a row, or nearly: here is a line that can be worked out.
-        if (r.astray > 1 && !hint) light(r)
+        if (r.astray > 1 && !hint && !lesson) light(r)
+        if (r.done) finish()
         refreshHud()
       } else if (first) nothing(cell)
     } else if ((stroke.does === "lift") === (was === PEBBLE)) {
@@ -232,8 +247,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       else sound.lift(panOf(cell))
       refreshHud()
     }
-    follow(r)
     look()
+    follow(r)
+    refreshHud()
     describe(cell)
   }
   function nothing(cell: number): void {
@@ -257,7 +273,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** The finger is up: what it did is kept. */
   function lifted(): void {
-    if (stroke.changed && !stroke.ended && stroke.does === "pad") round?.strokeWell()
+    if (stroke.changed && !stroke.ended && (stroke.does === "pad" || stroke.does === "other")) round?.strokeWell()
     if (stroke.changed && round) seam.keep(round)
     stroke = newStroke()
   }
@@ -268,7 +284,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const now = r.still(hint)
     hint = told === 2 && now?.cell !== hint.cell ? null : now
     if (!hint) told = 0
-    refreshHud()
   }
   /** A line lit for a child who did not ask. */
   function light(r: Round): void {
@@ -280,7 +295,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
   /** What the first ponds show, worked out again after everything that changes. */
   function look(): void {
-    lesson = round && !round.done && round.n === 3 && !seam.seen(TAUGHT) ? round.hint() : null
+    const taught = !round || (round.two ? seam.seen(PAIRED) : round.n > 3 || seam.seen(TAUGHT))
+    const next = round && !round.done && !taught ? round.hint() : null
+    // One stroke at a time: what is of one kind, side by side.
+    const step = next?.line.axis === "col" ? (round?.n ?? 1) : 1
+    const along = next?.found.findIndex((c, i) => c !== next.cell + i * step || kindAt(c) !== kindAt(next.cell)) ?? -1
+    lesson = next && { ...next, found: along < 0 ? next.found : next.found.slice(0, along) }
     if (lesson && round?.looks === 0) round.looked()
   }
   function askHint(): void {
@@ -345,7 +365,6 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       g.fill()
       g.globalAlpha = fade
     }
-    const wearing = seam.rack.wearing("pad") as PadId
     beds.forEach((bed, i) => {
       const c = cellRect(grid, i, Math.max(1, cw * 0.035))
       const { x, y } = centerOf(grid, i)
@@ -355,12 +374,12 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const was = r.cells[i]
       g.save()
       g.translate(x, y)
-      if (was === LILY && reveal < 0.75) {
+      if (isPad(was) && reveal < 0.75) {
         const size = calm() ? 1 : ease.over(bed.grow, 1.4)
         g.scale(bed.squash.x * size, bed.squash.y * size)
         if (reveal >= 0) g.globalAlpha = fade * Math.max(0, 1 - reveal / 0.75)
         const bob = calm() ? 0 : Math.sin(time * 1.3 + i * 1.7) * 0.05
-        drawPad(g, wearing, cw * 0.43, bed.turn + bob)
+        drawPad(g, padIn(was), cw * 0.43, bed.turn + bob)
       } else if (was === PEBBLE) {
         g.scale(bed.squash.x, bed.squash.y)
         if (hint?.kind === "lift" && told === 2 && hint.cell === i && !calm()) g.rotate(Math.sin(time * 9) * 0.16)
@@ -374,7 +393,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           g.translate(0, (1 - bed.sink) * cw * 0.16)
           g.rotate(Math.sin((1 - bed.sink) * 12) * 0.35)
           g.scale(0.35 + bed.sink * 0.65, 0.35 + bed.sink * 0.65)
-          drawPad(g, wearing, cw * 0.43, bed.turn)
+          drawPad(g, padId(1), cw * 0.43, bed.turn)
         }
       }
       g.restore()
@@ -420,7 +439,21 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         const { x, y } = clueAt(t, line, k, numbers.length)
         g.globalAlpha = fade * (done ? 0.42 + glow * 0.58 : 1)
         g.fillStyle = lit || glow > 0 ? p.light : p.ink
-        g.fillText(String(n), x, y + t.font * 0.04)
+        if (n < 0) {
+          // The second kind stands on a blossom of its own: a shape, not only a color.
+          g.save()
+          g.translate(x, y)
+          g.fillStyle = PAD_EDGE[padId(2)]
+          g.beginPath()
+          for (let k = 0; k < 6; k++) g.ellipse(Math.cos(k * 1.047) * t.font * 0.29, Math.sin(k * 1.047) * t.font * 0.29, t.font * 0.24, t.font * 0.24, 0, 0, Math.PI * 2)
+          g.fill()
+          g.beginPath()
+          g.ellipse(0, 0, t.font * (n < -9 ? 0.6 : 0.36), t.font * 0.4, 0, 0, Math.PI * 2)
+          g.fill()
+          g.restore()
+          g.fillStyle = "#12222e"
+        }
+        g.fillText(String(Math.abs(n)), x, y + t.font * 0.04)
       })
       if (!done || clue.length === 0) continue
       // Finished is a stroke through it as well as a paler number.
@@ -471,17 +504,17 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return
       }
       g.globalAlpha = 0.5
-      drawPad(g, seam.rack.wearing("pad") as PadId, cw * 0.4, 0.4)
+      drawPad(g, padId(kindAt(cell)), cw * 0.4, 0.4)
       g.restore()
       if (cells.length < 2) return
       // The pads already in the run are counted too.
-      const before = r.cells.filter((c, i) => c === LILY && i < cell && (shown.line.axis === "row" ? Math.floor(i / r.n) : i % r.n) === shown.line.at).length
+      const before = r.cells.filter((c, i) => c === (kindAt(cell) === 2 ? OTHER : LILY) && i < cell && (shown.line.axis === "row" ? Math.floor(i / r.n) : i % r.n) === shown.line.at).length
       g.fillStyle = "#12222e"
       g.font = `800 ${Math.max(font, cw * 0.4)}px ui-rounded, "SF Pro Rounded", Nunito, system-ui, sans-serif`
       g.fillText(String(before + k + 1), x, y)
     })
     // For the pebble the hand waits until its button has been chosen: until then the button beckons.
-    if (!(shown === lesson || (shown === pebbling && tool === "pebble")) || cells.length === 0) return
+    if (!((shown === lesson && (r.n === 3 || tool === toolFor(shown))) || (shown === pebbling && tool === "pebble")) || cells.length === 0) return
     const at = Math.max(0, Math.min(cells.length - 1, calm() ? 0 : t / per - 0.4))
     const from = centerOf(grid, cells[Math.floor(at)] as number)
     const to = centerOf(grid, cells[Math.ceil(at)] as number)
@@ -513,7 +546,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.translate(x, y)
         g.globalAlpha = 0.75
         if (tool === "pebble") drawPebble(g, cw * 0.56)
-        else drawPad(g, seam.rack.wearing("pad") as PadId, cw * 0.4, 0.4)
+        else drawPad(g, padId(tool === "other" ? 2 : 1), cw * 0.4, 0.4)
         g.restore()
       }
       g.strokeStyle = "#ffffff"
@@ -557,7 +590,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         g.fillStyle = colors().bed
         rounded(-s / 2 + 1, -s / 2 + 1, s - 2, s - 2, 6)
         g.fill()
-        if (was === LILY) drawPad(g, seam.rack.wearing("pad") as PadId, s * 0.42, 0.4)
+        if (isPad(was)) drawPad(g, padIn(was), s * 0.42, 0.4)
         else if (was === PEBBLE) drawPebble(g, s * 0.56)
         else if (was === STILL) drawStill(g, s * 0.4, colors().ink)
         if (dx === 0 && dy === 0) {
@@ -698,7 +731,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (shell.name === "play") {
       drawBoard()
       drawReveal()
-    } else {
+    } else if (shell.name === "together") drawTogether()
+    else {
       drawFriends()
       if (shell.name === "home") drawTitle()
     }
@@ -715,6 +749,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (round && stage.w > 60 && stage.h > 60) table = layTable(round.clues, stage)
     shell.place(rooms)
     fitWordmark(shell.el)
+    gatherIn()
     draw()
   }
   const governor = new Governor({ first: "effects", least: { pixels: 0.5, effects: 0.25 }, pixelsReturn: false, onPixels: resize, onEffects: (share) => {
@@ -738,9 +773,9 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         pointed.left -= dt
         if (pointed.left <= 0) pointed = null
       }
-      if (round && live() && round.n > 3 && !hint && !nudge) {
+      if (round && live() && round.n > 3 && !hint && !nudge && !lesson) {
         if (still > 11 && seam.save.rounds < 8) light(round)
-        else if (still > 2.5 && !searched && seam.save.rounds > 2 && !seam.seen(PEBBLED)) {
+        else if (still > 2.5 && !searched && !lesson && seam.save.rounds > 2 && !seam.seen(PEBBLED)) {
           // Once for each state of the board.
           searched = true
           pebbling = round.water()
@@ -758,6 +793,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       else glows.set(key, v - dt * 1.2)
       bits.calm = calm()
       bits.update(dt)
+      if (shell.name === "together" && troupe && !calm()) for (const i of troupe.update(dt)) if (cast[i]?.met) sound.friend(i)
       if (!round || shell.name !== "play") return
       sound.feel(round.share, busy)
       showTime()
@@ -768,8 +804,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const next = round.hint()
       if (!next) return
       stroke = newStroke()
-      if (next.kind === "still") touch(next.cell, "pebble")
-      else touch(next.cell, "pad")
+      touch(next.cell, toolFor(next))
       lifted()
     },
     draw,
@@ -790,6 +825,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       homeFoot(playButton(shell, { art: mark("play", 30, "#10202e"), text: "Play", sub: kept ? "Go on" : here().name, on: playNext }), [
         tile(shell, { id: "book", art: mark("book", 34), name: "Book", sub: metCount(seam.save) > 0 ? `${metCount(seam.save)} of ${PICTURES.length}` : null, on: () => seam.whenLoaded(() => showBook("small")) }),
         tile(shell, { id: "strangers", art: mark("stranger", 34), name: "Strangers", on: () => seam.whenLoaded(showStrangers) }),
+        tile(shell, { id: "swim", art: mark("together", 34), name: "Together", on: () => seam.whenLoaded(() => showTogether(latest())) }),
         tile(shell, { id: "looks", art: mark("pad", 34), name: "Pads", on: () => seam.whenLoaded(showLooks) }),
       ]),
     )
@@ -844,15 +880,16 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (lit !== round.glow) hudFlies.replaceChildren(flies(round.glow, 34, lit > round.glow))
     lit = round.glow
     // The buttons stay, so the focus does: only what they say changes.
-    for (const [t, button] of [["pad", tools?.pad], ["pebble", tools?.pebble]] as const) {
+    for (const [t, button] of [["pad", tools?.pad], ["other", tools?.other], ["pebble", tools?.pebble]] as const) {
       button?.classList.toggle("on", tool === t)
       button?.setAttribute("aria-pressed", String(tool === t))
+      // In the first pond of two kinds, the one that is wanted now.
+      button?.classList.toggle("beckon", lesson ? tool !== t && toolFor(lesson) === t : t === "pebble" && tool !== t && !seam.seen(PEBBLED) && seam.save.rounds > 2)
     }
-    tools?.pebble.classList.toggle("beckon", tool !== "pebble" && !seam.seen(PEBBLED) && seam.save.rounds > 2)
     tools?.hint.classList.toggle("on", told > 0)
     tools?.hint.setAttribute("aria-label", ["Hint: where to look", "Show me the square", "Do it for me"][told] as string)
   }
-  let tools: Readonly<Record<Tool | "hint", HTMLButtonElement>> | null = null
+  let tools: { readonly pad: HTMLButtonElement; readonly other: HTMLButtonElement | null; readonly pebble: HTMLButtonElement; readonly hint: HTMLButtonElement } | null = null
   /** The first two ponds are planted and nothing else: no tools to choose from yet. */
   function layTools(r: Round): void {
     lit = 0
@@ -861,9 +898,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       strip.replaceChildren()
       return
     }
-    const pick = (t: Tool, label: string) => shell.button(`tool ${t}`, { label, on: () => choose(t) }, mark(t, 36))
-    tools = { pad: pick("pad", "Plant pads"), pebble: pick("pebble", "Pebble: not here"), hint: shell.button("tool hint", { quiet: true, on: askHint }, mark("hint", 36)) }
-    strip.replaceChildren(tools.pad, tools.pebble, tools.hint)
+    const pick = (t: Tool, label: string, art: HTMLElement) => shell.button(`tool ${t}`, { label, on: () => choose(t) }, art)
+    tools = { pad: pick("pad", "Plant pads", padArt(padId(1), 36, "icon")), other: r.two ? pick("other", "Plant the other kind", padArt(padId(2), 36, "icon")) : null, pebble: pick("pebble", "Pebble: not here", mark("pebble", 36)), hint: shell.button("tool hint", { quiet: true, on: askHint }, mark("hint", 36)) }
+    strip.className = `strip${r.two ? " four" : ""}`
+    strip.replaceChildren(...[tools.pad, tools.other, tools.pebble, tools.hint].filter((b) => b !== null))
   }
   function choose(t: Tool): void {
     tool = t
@@ -919,6 +957,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     told = 0
     pointed = reach = null
     hands.letGo()
+    if (done.two) seam.see(PAIRED)
     if (done.picture.id === (FIRST[FIRST.length - 1] as Picture).id) seam.see(TAUGHT)
     seam.win(
       () => seam.finish(done),
@@ -940,6 +979,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     if (kind === "pond") {
       const p = PONDS.find((x) => x.id === id)
       return p ? h("div", { class: "news" }, icon(34, (c, s) => pondArt(c, s, p.id)), h("span", { text: p.name })) : null
+    }
+    if (kind === "swim") {
+      const what = GATHERINGS.find((x) => x.id === id)
+      return what ? h("div", { class: "news" }, mark("together", 30), h("span", { text: what.name })) : null
     }
     const look = WARDROBE.find("pad", id)
     return look ? h("div", { class: "news" }, padArt(id as PadId, 34, "icon"), h("span", { text: look.name })) : null
@@ -1004,7 +1047,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Pages ─────────────────────────────────────────────────────────────────
 
-  const PAGES = { small: [...FIRST, ...SMALL], middle: MIDDLE, large: LARGE } as const
+  const PAGES = { small: [...FIRST, ...SMALL], middle: MIDDLE, large: LARGE, two: TWO } as const
   type Page = keyof typeof PAGES | "friends"
   let page: Page = "small"
   function showBook(which: Page): void {
@@ -1021,8 +1064,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         drawMark(c, "stranger", s, "#8fa2b8")
       }, "icon ask"), best > 0 && which !== "friends" ? flies(best, 16) : null)
     })
-    const n = { small: 5, middle: 8, large: 10 }
-    shell.show("book", topbar(tabs<Page>(shell, "sizes", [...(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((id) => ({ id, label: `${n[id]} by ${n[id]}`, content: [sizeArt(n[id], 24), String(n[id])] })), ...(seam.save.friends.length > 0 ? [{ id: "friends" as const, label: "Strangers met", content: [mark("stranger", 28)] }] : [])], which, showBook), close()), fill("", h("div", { class: `book n${which === "friends" ? 14 : cells.length}` }, ...cells)))
+    const n = { small: 5, middle: 8, large: 10, two: 0 }
+    shell.show("book", topbar(tabs<Page>(shell, "sizes", [...(Object.keys(PAGES) as (keyof typeof PAGES)[]).map((id) => ({ id, ...(id === "two" ? { label: "Two kinds of pad", content: [padArt(padId(1), 20, "icon"), padArt(padId(2), 20, "icon")] } : { label: `${n[id]} by ${n[id]}`, content: [sizeArt(n[id], 24), String(n[id])] }) })), ...(seam.save.friends.length > 0 ? [{ id: "friends" as const, label: "Strangers met", content: [mark("stranger", 28)] }] : [])], which, showBook), close()), fill("", h("div", { class: `book n${which === "friends" ? 14 : cells.length}` }, ...cells)))
   }
   /** A size, drawn as a few of its squares. */
   const sizeArt = (n: number, size: number) => icon(size, (c, s) => {
@@ -1046,6 +1089,81 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       return level(shell, { cls: "size", open: true, chosen: begun, label: `A stranger, ${n} by ${n}${begun ? ", begun" : ""}`, on: () => start(id) }, sizeArt(n, 64), h("strong", { text: `${n} × ${n}` }))
     })
     shell.show("strangers", topbar("Strangers", close()), fill("", h("div", { class: "sizes-grid" }, ...next)))
+  }
+
+  // ─── Friends together ──────────────────────────────────────────────────────
+
+  let troupe: Troupe | null = null
+  let cast: { readonly picture: Picture; readonly met: boolean }[] = []
+  let gathering = 0
+  let ready = false
+  let visits = 0
+  /** Where the troupe is: under the bar, over the bottom edge. */
+  const ground = (): Rect => {
+    const inset = shell.insets()
+    return { x: inset.left + 6, y: inset.top + 74, w: frame.w - inset.left - inset.right - 12, h: frame.h - inset.top - inset.bottom - 90 }
+  }
+  /** The gathering that came last, or the first there will be. */
+  const latest = () => Math.max(0, GATHERINGS.findLastIndex((x) => gathered(seam.save).includes(x)))
+  function showTogether(i: number): void {
+    leave()
+    gathering = (i + GATHERINGS.length) % GATHERINGS.length
+    const what = GATHERINGS[gathering] as (typeof GATHERINGS)[number]
+    const [have, need] = progress(seam.save, what)
+    ready = have >= need
+    visits += 1
+    cast = company(seam.save, what, visits).flatMap((id) => {
+      const picture = pictureFor(id)
+      return picture ? [{ picture, met: readWild(id) !== null || (seam.save.met[id] ?? 0) > 0 }] : []
+    })
+    sound.to("shelf")
+    const turn = (by: 1 | -1) => showTogether(gathering + by)
+    const name = shell.button("swim-name", { quiet: true, label: `${what.name}${ready ? "" : `: ${have} of ${need} friends met`}`, attrs: { "data-main": "" }, on: () => stir(frame.w / 2, frame.h / 2) }, h("span", { text: ready ? what.name : "Who will come?" }), ready ? null : h("small", { text: `${have} of ${need}` }))
+    shell.show("together", h("div", { class: "topbar" }, turnButton(shell, -1, mark("left", 22), turn), name, turnButton(shell, 1, mark("right", 22), turn), close()))
+    resize()
+  }
+  function gatherIn(): void {
+    const what = GATHERINGS[gathering]
+    if (shell.name !== "together" || !what || cast.length === 0) {
+      troupe = null
+      return
+    }
+    const { w, h: hh } = ground()
+    // Before they have all come, those who have wait in a row.
+    if (w > 80 && hh > 80) troupe = new Troupe(ready ? what.act : "sing", cast.length, w, hh)
+  }
+  /** A touch: one leaps with its note, and the others follow in their own way. */
+  function stir(x: number, y: number): void {
+    if (!troupe) return
+    const { x: gx, y: gy } = ground()
+    const i = troupe.touch(x - gx, y - gy)
+    sound.friend(i)
+    const at = troupe.places[i]
+    if (at) for (let k = bits.many(8, 2); k > 0; k--) bits.add("drop", gx + at.x + (Math.random() - 0.5) * troupe.size * 0.6, gy + at.y + troupe.size * 0.3, (Math.random() - 0.5) * 160, -90 - Math.random() * 130, 0.7, 2 + Math.random() * 3)
+  }
+  function drawTogether(): void {
+    if (!troupe) return
+    const { x, y } = ground()
+    const t = calm() ? 1 : time
+    const { size } = troupe
+    troupe.places.forEach((at, i) => {
+      const one = cast[i]
+      if (!one) return
+      g.save()
+      g.translate(x + at.x, y + at.y)
+      g.strokeStyle = colors().moon
+      g.globalAlpha = 0.35 * (1 - at.hop * 0.7)
+      g.lineWidth = 2
+      g.beginPath()
+      g.ellipse(0, size * 0.44, size * (0.42 + at.hop * 0.12), size * 0.08, 0, 0, Math.PI * 2)
+      g.stroke()
+      g.globalAlpha = 1
+      g.translate(0, -at.hop * size * 0.42)
+      g.rotate(at.turn)
+      g.scale(at.way * facing(one.picture), 1)
+      drawCreature(g, one.picture, size * 0.86, t + i, { bend: calm() ? 0 : 0.5, ...(one.met ? { shut: (t + i * 1.7) % 4.1 < 0.13 } : { shade: colors().reeds }) })
+      g.restore()
+    })
   }
 
   const padArt = (id: PadId, size: number, cls = "swatch-art") => icon(size, (c, s) => {
@@ -1085,6 +1203,10 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   listen(arcade, shell.canvas, (a) => {
     if (shell.name === "home") {
       if (a.kind === "press") playNext()
+      return
+    }
+    if (shell.name === "together") {
+      if (a.kind === "press") stir(a.x, a.y)
       return
     }
     if (shell.name !== "play" || !table) return
@@ -1132,8 +1254,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
         return true
       }
       lifted()
-      if (key === "x" || key === "p") {
-        if (hands.shown) touch(hands.cursor, "pebble")
+      if (key === "x" || key === "p" || (key === "c" && round?.two)) {
+        if (hands.shown) touch(hands.cursor, key === "c" ? "other" : "pebble")
         else hands.key({ key: "Enter", repeat: false })
         lifted()
         return true
@@ -1146,7 +1268,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     },
     back: () => {
       if (shell.name === "play") openMenu()
-      else if (shell.covered) showHome()
+      else if (shell.covered || shell.name === "together") showHome()
     },
   })
 
@@ -1178,13 +1300,13 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     relayout: resize,
     touch: (): readonly Touchable[] | null => (shell.name === "play" && table ? gridTouch(table.grid, "a square") : null),
     start,
-    state: () => ({ told, shows: pebbling?.cell ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
+    state: () => ({ two: round?.two ?? false, tool, troupe: troupe?.places.map((p) => ({ ...p })) ?? null, told, shows: pebbling?.cell ?? null, lesson: lesson?.found ?? null, lit: (hint ?? nudge)?.line ?? pointed?.line ?? null, looks: round?.looks ?? 0, leans: round?.leans ?? 0, cells: round?.cells.join("") ?? "", id: round?.picture.id ?? "", hint: round?.hint() ?? null, box: table?.grid.box ?? null, tight: table?.grid.tight ?? false }),
     win: () => {
       while (round && !round.done) {
         const next = round.hint()
         if (!next) break
         stroke = newStroke()
-        touch(next.cell, next.kind === "still" ? "pebble" : "pad")
+        touch(next.cell, toolFor(next))
         lifted()
       }
     },

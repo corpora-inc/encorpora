@@ -167,7 +167,8 @@ button:active:not(:disabled) {
   }
 }
 .tiles {
-  grid-template-rows: minmax(0, 104px);
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 104px));
   align-content: end;
 }
 .wide .tiles {
@@ -257,6 +258,12 @@ button:active:not(:disabled) {
 .short .strip {
   gap: 4px;
 }
+/* Four of them on a phone's side: two and two. */
+.short .strip.four {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(44px, 1fr));
+  align-content: end;
+}
 .short .tool {
   height: 48px;
 }
@@ -338,6 +345,33 @@ button:active:not(:disabled) {
   .news canvas {
     --s: 24px;
   }
+}
+
+/* ─── Together ──────────────────────────────────────────────────────────────── */
+
+.screen.together {
+  pointer-events: none;
+  padding: calc(var(--top) + 8px) calc(var(--right) + var(--pad)) 0 calc(var(--left) + var(--pad));
+}
+.screen.together button {
+  pointer-events: auto;
+}
+.swim-name {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: clamp(16px, 5vw, 22px);
+  font-weight: 800;
+  line-height: 1.05;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+}
+.swim-name small {
+  font-size: 14px;
+  color: var(--lamp);
 }
 
 /* ─── Pages ───────────────────────────────────────────────────────────────── */

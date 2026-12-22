@@ -3,22 +3,24 @@
 // because the water gives a wrong one back; so nothing a child does can make a
 // puzzle that cannot be finished, and nothing has to be undone.
 
-import { cellsOf, type Clues, cluesOf, type Known, type Line, linesOf, easiest, PAD, solve, stepsFrom, UNKNOWN, WATER } from "./logic.ts"
-import { filledOf, pictureOf, type Picture } from "./pictures.ts"
-import { readWild, wild } from "./wild.ts"
+import { cellsOf, type Clues, cluesOf, type Kind, type Known, type Line, linesOf, easiest, PAD, SECOND, solve, stepsFrom, UNKNOWN, WATER } from "./logic.ts"
+import { kindsOf, pictureOf, type Picture } from "./pictures.ts"
+import { readWild, wild, wildTwo } from "./wild.ts"
 
-/** A square: nothing yet, a pad, a pebble the child put down ("not here"), or water the game knows is open. */
-export type Cell = 0 | 1 | 2 | 3
+/** A square: nothing yet, a pad, a pebble the child put down ("not here"), water the game knows is open, or a pad of the second kind. */
+export type Cell = 0 | 1 | 2 | 3 | 4
 export const EMPTY = 0
 export const LILY = 1
 export const PEBBLE = 2
 export const STILL = 3
+export const OTHER = 4
+export const isPad = (c: Cell | undefined): boolean => c === LILY || c === OTHER
 
 export type Outcome =
   /** `lines`: those this pad finished, with the squares that went still by it. */
   | { readonly kind: "pad"; readonly lines: readonly Done[] }
-  /** The water gave it back: it does not grow there. */
-  | { readonly kind: "slip" }
+  /** The water gave it back. It does not grow there; or the other kind does, and has come up in its place (`lines`: what that finished). */
+  | { readonly kind: "slip"; readonly lines: readonly Done[] }
   | { readonly kind: "pebble" | "lifted" }
   /** Nothing to do there. */
   | { readonly kind: "none" }
@@ -45,7 +47,7 @@ const made = new Map<string, Picture>()
 export function pictureFor(id: string): Picture | null {
   const w = readWild(id)
   if (!w) return pictureOf(id)
-  const had = made.get(id) ?? wild(w.seed, w.n)
+  const had = made.get(id) ?? (w.two ? wildTwo : wild)(w.seed, w.n)
   made.set(id, had)
   return had
 }
@@ -57,7 +59,9 @@ export class Round {
   readonly picture: Picture
   readonly n: number
   readonly clues: Clues
-  readonly answer: readonly boolean[]
+  /** What grows where: nothing, a pad, or a pad of the second kind. */
+  readonly answer: readonly Kind[]
+  readonly two: boolean
   readonly cells: Cell[]
   slips = 0
   /** What slipping again and again has cost beyond the slips: the second close on the first counts for two, the third and after for three. */
@@ -75,7 +79,8 @@ export class Round {
   constructor(picture: Picture) {
     this.picture = picture
     this.n = picture.rows.length
-    this.answer = filledOf(picture.rows)
+    this.answer = kindsOf(picture)
+    this.two = picture.two === true
     this.clues = cluesOf(this.n, this.answer)
     this.cells = new Array<Cell>(this.answer.length).fill(EMPTY)
     this.settle(linesOf(this.n))
@@ -83,11 +88,11 @@ export class Round {
   }
 
   get done(): boolean {
-    return this.answer.every((on, i) => !on || this.cells[i] === LILY)
+    return this.answer.every((on, i) => !on || isPad(this.cells[i]))
   }
   /** 0 to 1: pads planted. */
   get share(): number {
-    return this.cells.filter((c) => c === LILY).length / this.answer.filter(Boolean).length
+    return this.cells.filter(isPad).length / this.answer.filter(Boolean).length
   }
   /** The child has done something worth keeping. */
   get begun(): boolean {
@@ -110,22 +115,22 @@ export class Round {
     return this.cost <= three ? 3 : this.cost <= two ? 2 : 1
   }
   lineDone(line: Line): boolean {
-    return cellsOf(this.n, line).every((i) => !this.answer[i] || this.cells[i] === LILY)
+    return cellsOf(this.n, line).every((i) => !this.answer[i] || isPad(this.cells[i]))
   }
 
-  plant(i: number): Outcome {
+  /** `as`: which kind of pad. Left out, the kind that grows there. */
+  plant(i: number, as: 1 | 2 = this.answer[i] || 1): Outcome {
     if (this.cells[i] !== EMPTY || this.done) return { kind: "none" }
-    if (!this.answer[i]) {
-      this.cells[i] = STILL
-      this.slips += 1
-      this.guessed += Math.min(2, this.astray)
-      this.astray += 1
-      this.well = 0
-      this.strokes += 1
-      return { kind: "slip" }
-    }
-    this.cells[i] = LILY
-    return { kind: "pad", lines: this.settle([{ axis: "row", at: Math.floor(i / this.n) }, { axis: "col", at: i % this.n }]) }
+    const grows = this.answer[i]
+    this.cells[i] = grows === 1 ? LILY : grows === 2 ? OTHER : STILL
+    const lines = grows ? this.settle([{ axis: "row", at: Math.floor(i / this.n) }, { axis: "col", at: i % this.n }]) : []
+    if (grows === as) return { kind: "pad", lines }
+    this.slips += 1
+    this.guessed += Math.min(2, this.astray)
+    this.astray += 1
+    this.well = 0
+    this.strokes += 1
+    return { kind: "slip", lines }
   }
   /** A stroke that planted something is over, and all of it was right. After three of those the next slip is a first one again. */
   strokeWell(): void {
@@ -154,7 +159,7 @@ export class Round {
 
   /** What the board itself says: pads, and water that is known. */
   private get sure(): Known[] {
-    return this.cells.map((c): Known => (c === LILY ? PAD : c === STILL ? WATER : UNKNOWN))
+    return this.cells.map((c): Known => (c === LILY ? PAD : c === OTHER ? SECOND : c === STILL ? WATER : UNKNOWN))
   }
   /** That, and every pebble that lies right: what a child who put them there is working from. */
   get known(): Known[] {
@@ -178,7 +183,7 @@ export class Round {
       })
       const step = easiest(todo)
       if (step) {
-        const pads = step.found.filter((f) => f.is === PAD)
+        const pads = step.found.filter((f) => f.is !== WATER)
         const of = pads.length > 0 ? pads : step.found
         return { kind: pads.length > 0 ? "pad" : "still", cell: (of[0] as { cell: number }).cell, line: step.line, found: of.map((f) => f.cell) }
       }
@@ -244,8 +249,8 @@ export class Round {
     if (kept.cells.length !== round.cells.length) return null
     for (let i = 0; i < round.cells.length; i++) {
       const c = Number(kept.cells[i]) as Cell
-      // Whatever a damaged save says, a pad is never where none grows, nor still water where one does.
-      if (round.answer[i] ? c === LILY || c === PEBBLE : c === PEBBLE || c === STILL) round.cells[i] = c
+      // Whatever a damaged save says, a pad is never where none of its kind grows, nor still water where one does.
+      if (round.answer[i] ? c === (round.answer[i] === 1 ? LILY : OTHER) || c === PEBBLE : c === PEBBLE || c === STILL) round.cells[i] = c
     }
     round.settle(linesOf(round.n))
     for (const k of ["slips", "guessed", "strokes", "looks", "leans", "given"] as const) round[k] = kept[k]
@@ -254,4 +259,4 @@ export class Round {
 }
 
 /** One answer, and logic alone reaches it. */
-export const proven = (picture: Picture): boolean => solve(cluesOf(picture.rows.length, filledOf(picture.rows))).solved
+export const proven = (picture: Picture): boolean => solve(cluesOf(picture.rows.length, kindsOf(picture))).solved
