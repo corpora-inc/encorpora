@@ -175,16 +175,6 @@ export const practicePolicySchema = z
         step: 1,
         probeRise: 1,
       }),
-    /** Meet a skill after what it builds on. A skill not yet practiced loses
-     * `unmetPenalty` points while one of its prerequisites near the learner's
-     * level is unmet: not yet answered right on their own, and no more than
-     * `presumedBelow` grades below the target. Earlier ones are presumed. It
-     * orders new skills and never closes one. Absent, as in policies saved
-     * before it, order is not read. */
-    order: z
-      .object({ unmetPenalty: points, presumedBelow: grades })
-      .strict()
-      .optional(),
     support: z
       .object({
         reserveSlot: z.boolean(),

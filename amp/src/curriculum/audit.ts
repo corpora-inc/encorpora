@@ -369,7 +369,9 @@ export function auditGraph(input: {
           known(s).length > 0 &&
           grade(s.id) - Math.max(...known(s).map(grade)) >= farGrades,
       )
-      .map((s) => `${label(s.id)} needs only ${known(s).map(label).join(", ")}`),
+      .map(
+        (s) => `${label(s.id)} needs only ${known(s).map(label).join(", ")}`,
+      ),
     unusedSkills: skillList
       .filter((s) => grade(s.id) < 12 && !needed.has(s.id))
       .map((s) => label(s.id)),

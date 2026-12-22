@@ -66,7 +66,11 @@ test("a standard is not practiced years before its grade", () => {
 });
 
 test("the graph audit names each fault", () => {
-  const skill = (id: string, gradeBand: Skill["gradeBand"], needs: string[]) => ({
+  const skill = (
+    id: string,
+    gradeBand: Skill["gradeBand"],
+    needs: string[],
+  ) => ({
     ...structuredClone(byId.get("slope")!),
     id,
     gradeBand,
@@ -82,7 +86,9 @@ test("the graph audit names each fault", () => {
   far.connections = [
     { ...relation, skillId: "first", kind: "related", direction: "backward" },
   ];
-  first.alignments = [{ standardId: "4.G.A.1", facet: "x", basis: "editorial" }];
+  first.alignments = [
+    { standardId: "4.G.A.1", facet: "x", basis: "editorial" },
+  ];
   const type = (id: string) => ({
     id,
     title: "Same",
