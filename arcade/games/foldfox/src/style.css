@@ -1807,3 +1807,41 @@ button:focus-visible {
   rotate: 45deg;
   margin-left: -8px;
 }
+
+/* Room for the whole of a piece's swatch: paging, not squeezing. */
+.paper-chip,
+.trail-chip,
+.swatch canvas {
+  flex-shrink: 0;
+}
+.screen.missions .portrait {
+  align-self: center;
+  --shown: min(128px, 17vh);
+}
+.screen.missions .rank-bar {
+  align-self: center;
+  padding: 5px 16px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: var(--panel);
+}
+@media (max-width: 480px) and (min-height: 461px) {
+  .paper-chip,
+  .trail-chip {
+    width: 34px;
+    height: 34px;
+  }
+  .swatch canvas {
+    width: 50px;
+    height: 50px;
+  }
+}
+@media (max-height: 460px) {
+  .screen.missions .portrait {
+    display: none;
+  }
+  .screen.missions .rank-bar {
+    padding: 0 12px;
+    border-width: 2px;
+  }
+}

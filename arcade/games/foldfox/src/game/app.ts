@@ -343,7 +343,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     setScreen(
       "missions",
       h("div", { class: "bar" }, rankBadge(), h("div", { class: "bar-title", text: "Missions" }), h("button", { class: "close-x", label: "Close", on: () => showTitle() })),
-      h("div", { class: "mission-list" }, ...seam.save.missions.map((m, i) =>
+      h("div", { class: "mission-list" }, portrait("happy", 128, true), ...seam.save.missions.map((m, i) =>
           h(
             "div",
             { class: "mission-slot" },
@@ -424,7 +424,7 @@ export function startFoldfox(arcade: Arcade, root: HTMLElement): void {
     const tall = window.innerHeight - safe.top - safe.bottom
     if (w >= 700 && tall >= 560) return Math.max(6, Math.floor((Math.min(w, 860) + 12) / 124) * Math.max(1, Math.floor((tall - 360) / 144)))
     if (tall <= 460) return Math.max(4, Math.floor((w - 150) / 90) * Math.max(1, Math.floor((tall - 84) / 76)))
-    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 285) / 88)))
+    return Math.max(3, Math.floor((w + 8) / 100) * Math.max(1, Math.floor((tall - 285) / 106)))
   }
   let page = 0
 

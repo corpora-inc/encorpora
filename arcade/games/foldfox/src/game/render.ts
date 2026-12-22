@@ -1155,15 +1155,19 @@ export class Renderer implements View {
     }
     this.turn = Math.min(1, this.turn + input.dt * (input.calm ? 8 : 4.5))
     const float = input.calm ? 0 : Math.sin(input.time * 3) * 0.05
-    const cy = y - (2.75 + float) * s
+    // In the middle of the frame, where the finger is shown (`.hint.folding`), whichever lane the runner is in.
+    const tall = this.H > this.W
+    const cx = this.W / 2
+    const cy = this.H * (tall ? 0.53 : 0.43) - float * s
+    const size = Math.min(1.45 * s, this.H * (tall ? 0.125 : 0.17))
     g.fillStyle = "rgba(255,255,255,0.28)"
     g.beginPath()
-    g.arc(x, cy, 1.75 * s, 0, Math.PI * 2)
+    g.arc(cx, cy, size * 1.5, 0, Math.PI * 2)
     g.fill()
     drawRunner(g, x, y, s, input.look.animal, input.look.paper, { ...pose, slide: 0, air: false, squash: 1, crumple: 0, plane: false, lean: 0, face: f.step === 0 ? "wow" : "happy", wave: 1 })
     g.save()
-    g.translate(x, cy)
-    drawSheet(g, 1.15 * s, input.look.paper, FOLDS[f.form].slice(0, f.step), this.turn, this.turn >= 1 ? f.want : null, input.time)
+    g.translate(cx, cy)
+    drawSheet(g, size, input.look.paper, FOLDS[f.form].slice(0, f.step), this.turn, this.turn >= 1 ? f.want : null, input.time)
     g.restore()
   }
 
