@@ -296,8 +296,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     signEl.replaceChildren(
       h("div", { class: "sign-name", text: twistOf(m.start.twist)?.name ?? "" }),
       h("div", { class: "sign-ask", text: n === 5 ? "Five of yours wins" : "Four of yours wins" }),
-      h("div", { class: "pips" }, ...Array.from({ length: n }, () => icon(20, (g, s) => drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96), "pip"))),
-      ...(parts.length > 0 ? [h("div", { class: "pips" }, ...parts.map((name) => ic(name, 24)))] : []),
+      h("div", { class: "pips" }, ...Array.from({ length: n }, () => icon(20, (g, s) => drawFruit(g, looks().fruit, "mine", s / 2, s * 0.54, s * 0.96), "pip")), ...parts.map((name) => ic(name, 22))),
     )
     signEl.hidden = false
   }
@@ -679,6 +678,16 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
 
   // ─── Screens ───────────────────────────────────────────────────────────────
 
+  /** A locked thing touched: it shakes, and says what opens it. */
+  const locked = (what: string, selector: string) => () => {
+    sound.no()
+    toast(what, 2.4)
+    const el = root.querySelector(selector)
+    el?.classList.remove("shut")
+    requestAnimationFrame(() => el?.classList.add("shut"))
+  }
+  const beat = (count: number, name: string) => `${name} opens when ${format(count)} animals are beaten`
+
   const setScreen = (next: Screen, ...children: (HTMLElement | null)[]) => {
     screen = next
     screenEl.hidden = false
@@ -721,7 +730,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const tile = (cls: string, name: IconName, text: string, label: string, on: () => void, options: { lock?: number; off?: boolean; note?: boolean } = {}) =>
       h(
         "button",
-        { class: `tile ${cls}${options.lock ? " locked" : ""}`, label, disabled: options.lock !== undefined || options.off === true, on },
+        { class: `tile ${cls}${options.lock ? " locked" : ""}`, label, disabled: options.off === true, on: options.lock ? locked(beat(options.lock, "The harvest run"), `.${cls}`) : on, ...(options.lock ? { attrs: { "aria-disabled": "true" } } : {}) },
         ic(name, 30),
         h("span", { class: "tile-text", text }),
         options.lock ? h("span", { class: "tile-lock", attrs: { "aria-hidden": "true" } }, ic("lock", 12, "#fff"), h("span", { text: `${beaten(save)}/${options.lock}` })) : options.note ? h("span", { class: "tile-dot", attrs: { "aria-hidden": "true" } }) : null,
@@ -785,7 +794,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       grid.append(
         h(
           "button",
-          { class: `card${known ? "" : " locked"}${b & WON ? " beaten" : ""}`, disabled: !known, label: known ? `${a.name} the ${a.kind}` : "Not met yet", on: () => openAnimal(a) },
+          { class: `card${known ? "" : " locked"}${b & WON ? " beaten" : ""}`, label: known ? `${a.name} the ${a.kind}` : "Not met yet", ...(known ? {} : { attrs: { "aria-disabled": "true" } }), on: known ? () => openAnimal(a) : locked("Beat the one before to meet this one", `.animals > :nth-child(${i + 1})`) },
           face(a.id, 84, known),
           h("span", { class: "card-name", text: known ? a.name : "?" }),
           known ? threeBlossoms(b) : ic("lock", 18, ink(), "icon card-lock"),
@@ -837,9 +846,12 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
                 {
                   class: `twist ${t.id}${t.id === twistChosen ? " on" : ""}`,
                   label: open ? t.name : `${t.name}: beat ${t.opens} animals`,
-                  disabled: !open,
-                  attrs: { "aria-pressed": String(t.id === twistChosen) },
+                  attrs: { "aria-pressed": String(t.id === twistChosen), "aria-disabled": String(!open) },
                   on: () => {
+                    if (!open) {
+                      locked(beat(t.opens, t.name), `.twist.${t.id}`)()
+                      return
+                    }
                     twistChosen = t.id
                     redraw(`.twist.${t.id}`)
                   },
@@ -888,7 +900,11 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
       { class: "tabs", attrs: { role: "tablist" } },
       ...BASKET_NAMES.map((name, i) => {
         const open = i < 5 ? basketOpen(save, i) : basketOpen(save, 4)
-        return h("button", { class: `tab${i === tab ? " on" : ""}`, disabled: !open, label: open ? name : `${name}: solve half the one before`, attrs: { role: "tab", "aria-selected": String(i === tab) }, on: () => {
+        return h("button", { class: `tab${i === tab ? " on" : ""}`, label: open ? name : `${name}: solve half the one before`, attrs: { role: "tab", "aria-selected": String(i === tab), "aria-disabled": String(!open) }, on: () => {
+          if (!open) {
+            locked("Solve half the basket before to open this one", `.tabs > :nth-child(${i + 1})`)()
+            return
+          }
           sound.click()
           showPuzzles(i)
           screenEl.querySelector<HTMLButtonElement>(".tab.on")?.focus({ preventScroll: true })

@@ -88,3 +88,18 @@ test("game.json sells exactly what the wardrobe has, and gifts are real", () => 
   }
   assert.equal(new Set(ITEMS.map((i) => i.name)).size, ITEMS.length)
 })
+
+test("a game finished here is not brought back by another device's older save, nor a run that ended", () => {
+  const older = emptySave()
+  older.games = 5
+  older.resume = { mode: "game", who: "nodkin", twist: "classic", seed: 1, side: 0, moves: [3], helped: false, revived: false }
+  older.run = { at: 6, seed: 9, best: 6, runs: 2 }
+  const mine = readSave(JSON.parse(JSON.stringify(older)))
+  mine.games = 6
+  mine.resume = null
+  mine.run = { at: 0, seed: 0, best: 6, runs: 3 }
+  const m = mergeSaves(mine, older)
+  assert.equal(m.resume, null)
+  assert.deepEqual(m.run, { at: 0, seed: 0, best: 6, runs: 3 })
+  assert.equal(mergeSaves(emptySave(), older).resume?.who, "nodkin", "one in progress elsewhere still comes")
+})

@@ -161,7 +161,8 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.more = Math.max(mine.more, theirs.more)
   const days = Math.max(mine.daily.days, theirs.daily.days)
   out.daily = mine.daily.date >= theirs.daily.date ? { ...mine.daily, days } : { ...theirs.daily, days }
-  const further = mine.run.at >= theirs.run.at ? mine.run : theirs.run
+  // A run that has ended since is not brought back by the older save.
+  const further = mine.run.runs !== theirs.run.runs ? (mine.run.runs > theirs.run.runs ? mine.run : theirs.run) : mine.run.at >= theirs.run.at ? mine.run : theirs.run
   out.run = { at: further.at, seed: further.seed, best: Math.max(mine.run.best, theirs.run.best), runs: Math.max(mine.run.runs, theirs.run.runs) }
   out.lanterns = Math.max(mine.lanterns, theirs.lanterns)
   out.games = Math.max(mine.games, theirs.games)
@@ -169,8 +170,10 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.baskets = Math.max(mine.baskets, theirs.baskets)
   out.seen = mine.seen | theirs.seen
-  out.resume = mine.resume ?? theirs.resume
-  out.held = mine.held ?? theirs.held
+  // Nor is a game finished since: the other save's is taken only if it has not fallen behind.
+  const behind = theirs.games < mine.games
+  out.resume = mine.resume ?? (behind ? null : theirs.resume)
+  out.held = mine.held ?? (behind ? null : theirs.held)
   return out
 }
 

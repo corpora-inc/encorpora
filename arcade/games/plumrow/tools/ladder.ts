@@ -2,9 +2,11 @@
 // Measures the animals: each plays the one below it, and three simulated
 // children (src/core/players.ts), half the games from each side.
 //
-//     node tools/ladder.ts [games a pair] [--write] [--eased]
+//     node tools/ladder.ts [games a pair] [--write] [--eased | --twists | --twists=pull]
 //
 // --write keeps the result in src/core/measured.json, which the tests read.
+// --twists measures the children in each twist, against all but the owl, and
+// keeps the rest.
 // --eased measures only the children who have lost several in a row, and keeps
 // the rest as it was.
 
@@ -14,10 +16,12 @@ import { fileURLToPath } from "node:url"
 import { ANIMALS, type Animal } from "../src/core/animals.ts"
 import { Position } from "../src/core/board.ts"
 import { CHILDREN, type ChildId, playOut } from "../src/core/players.ts"
-import { rulesFor, type TwistId } from "../src/core/twists.ts"
+import { rulesFor, TWISTS, type TwistId } from "../src/core/twists.ts"
 
 const path = fileURLToPath(new URL("../src/core/measured.json", import.meta.url))
-const onlyEased = process.argv.includes("--eased")
+const twistArg = process.argv.find((a) => a.startsWith("--twists"))
+const onlyTwists = twistArg !== undefined
+const onlyEased = onlyTwists ||  process.argv.includes("--eased")
 const games = Number(process.argv[2] ?? 100)
 
 type Tally = { win: number; loss: number; shared: number }
@@ -64,7 +68,7 @@ for (const id of onlyEased ? [] : (["careless", "middle", "careful"] as ChildId[
 
 // And after losing to it so many times in a row.
 const eased: Record<string, Record<string, number[]>> = {}
-for (const losses of [4, 8]) {
+for (const losses of onlyTwists ? [] : [4, 8]) {
   eased[losses] = {}
   for (const id of ["careless", "middle", "careful"] as ChildId[]) {
     const n = Math.min(games, 80)
@@ -74,8 +78,22 @@ for (const losses of [4, 8]) {
   }
 }
 
+// Each twist is a game of its own.
+const twists: Record<string, Record<string, number[]>> = {}
+if (onlyTwists) {
+  for (const { id: twist } of TWISTS) {
+    if (twist === "classic" || (twistArg !== "--twists" && twistArg !== `--twists=${twist}`)) continue
+    twists[twist] = {}
+    for (const id of ["careless", "middle", "careful"] as ChildId[]) {
+      const list = ANIMALS.slice(0, 8).map((animal, i) => pct(match(CHILDREN[id], animal, games, twist, 120 + i).win, games))
+      ;(twists[twist] as Record<string, number[]>)[id] = list
+      console.log(`  ${twist}, a ${id} child: ${list.join(" ")}`)
+    }
+  }
+}
+
 if (process.argv.includes("--write")) {
-  const kept = JSON.parse(readFileSync(path, "utf8")) as object
-  writeFileSync(path, `${JSON.stringify(onlyEased ? { ...kept, eased } : { games, steps, children, eased }, null, 1)}\n`)
+  const kept = JSON.parse(readFileSync(path, "utf8")) as { twists?: object }
+  writeFileSync(path, `${JSON.stringify(onlyTwists ? { ...kept, twists: { ...kept.twists, ...twists } } : onlyEased ? { ...kept, eased } : { ...kept, games, steps, children, eased }, null, 1)}\n`)
   console.log(`written: ${path.split("/").slice(-3).join("/")}`)
 }

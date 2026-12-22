@@ -398,11 +398,15 @@ button:not(:disabled):active {
 }
 .pips {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
   margin-top: 4px;
 }
 .sign.no {
+  animation: no 360ms ease-out;
+}
+.shut {
   animation: no 360ms ease-out;
 }
 @keyframes no {
@@ -522,7 +526,7 @@ button:not(:disabled):active {
   padding: 0 clamp(10px, 2.6vmin, 22px);
   font-size: 16px;
 }
-.tab:disabled {
+.tab[aria-disabled="true"] {
   opacity: 0.6;
 }
 .tab.on {
@@ -964,7 +968,7 @@ button:not(:disabled):active {
   background: var(--well);
   box-shadow: 0 0 0 2px var(--edge) inset;
 }
-.twist:disabled > canvas {
+.twist[aria-disabled="true"] > canvas {
   opacity: 0.35;
 }
 .twist.on {
