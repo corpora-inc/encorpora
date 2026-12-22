@@ -1,10 +1,11 @@
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { test } from "node:test"
 
 import { Deck } from "./deck.ts"
 import { Rng } from "./rng.ts"
 import { makeSong, SCALES, SING_BACK, singBack } from "./song.ts"
-import { LINES, START } from "../game/lines.ts"
+import { LINES, RULE, START } from "../game/lines.ts"
 
 test("every puzzle's tune is its own, comes home at the end, and stays in every bird's voice", () => {
   const seen = new Set<string>()
@@ -29,20 +30,34 @@ test("the song grows by one note for each group, and the bird sings back the end
   assert.deepEqual(singBack(song, 20), song.slice(20 - SING_BACK, 20))
 })
 
-test("nothing the bird says comes back soon", () => {
+const SAID: readonly (readonly [string, readonly string[]])[] = [...Object.entries(LINES), ...Object.entries(RULE), ["start", START]]
+
+test("the bird says everything it has to say before it says any of it again", () => {
   const rng = new Rng(6)
-  for (const [name, list] of [...Object.entries(LINES), ...Object.entries(START)]) {
+  for (const [name, list] of SAID) {
     assert.equal(new Set(list).size, list.length, name)
     const deck = new Deck<string>(list)
-    const last = new Map<string, number>()
-    for (let i = 0; i < 400; i++) {
-      const said = deck.draw(rng)
-      const gap = i - (last.get(said) ?? Number.NEGATIVE_INFINITY)
-      assert.ok(gap > Math.min(list.length - 1, Math.floor(list.length * 0.7)), `${name}: "${said}" after ${gap}`)
-      last.set(said, i)
+    let before = ""
+    for (let round = 0; round < 60; round++) {
+      const said = list.map(() => deck.draw(rng))
+      assert.equal(new Set(said).size, list.length, `${name}: one said twice in a round`)
+      if (list.length > 1) assert.notEqual(said[0], before, name)
+      before = said[said.length - 1] as string
     }
   }
-  const all = Object.values(LINES).flat().length + Object.values(START).flat().length
-  assert.ok(all >= 60, `${all} lines`)
-  for (const say of [...Object.values(LINES).flat(), ...Object.values(START).flat()]) assert.ok(say.length <= 50, `${say.length}: ${say}`)
+})
+
+test("a dozen or more ways to say everything the bird says often, each short enough for its bubble", () => {
+  for (const [name, list] of [...Object.entries(LINES), ["start", START] as const]) assert.ok(list.length >= 12, `${name}: ${list.length}`)
+  for (const [name, list] of SAID) for (const say of list) assert.ok(say.length <= 50, `${name}, ${say.length}: ${say}`)
+})
+
+test("the game names no amount of time and no amount of points, in any line or any screen", () => {
+  const TIME = /\b(minutes?|seconds?|hours?|half an hour|moments? left|points|a day left|hurry up|quick(ly)?|last chance)\b/i
+  for (const [, list] of SAID) for (const say of list) assert.doesNotMatch(say, TIME)
+  // Every text in the screens' own source, on whatever line it is.
+  const source = readFileSync(new URL("../game/app.ts", import.meta.url), "utf8").replace(/^\s*\/\/.*$/gm, "")
+  const texts = [...source.matchAll(/"([^"\n]*)"|`([^`\n]*)`/g)].map((m) => (m[1] ?? m[2] ?? "").replace(/\$\{[^}]*\}/g, "")).filter((t) => /^[A-Z]/.test(t))
+  assert.ok(texts.length > 40, `${texts.length} texts read`)
+  for (const text of texts) assert.doesNotMatch(text, /\b(minutes?|seconds?|hours?)\b/i)
 })

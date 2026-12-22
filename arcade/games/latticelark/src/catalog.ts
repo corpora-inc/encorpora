@@ -1,16 +1,19 @@
 // What play brings: patterns to play, birds to sing, gardens to sit in and
 // picture sets for the small boards. Every one is earned by play; points buy
-// one sooner, and an egg (a problem solved) hatches the next. Prices live in
+// one sooner (never a visitor), and an egg (a problem solved) hatches the next. Prices live in
 // game.json as skus: the host owns them.
 
 import type { Pattern } from "./core/shape.ts"
+import { BY_DAY, VISITORS } from "./core/visitors.ts"
 import { bloomsFound, type SaveData, totalWins } from "./save.ts"
 
-export type Shelf = "bird" | "garden" | "pics" | "pattern"
-export type Earn = { readonly seeds: number } | { readonly wins: number } | { readonly plants: number } | { readonly days: number } | null
+export type Shelf = "bird" | "garden" | "pics" | "pattern" | "visitor"
+/** What a child wears or sits in: one of each is chosen. */
+export type Worn = "bird" | "garden" | "pics"
+export type Earn = { readonly seeds: number } | { readonly wins: number } | { readonly plants: number } | { readonly days: number } | { readonly call: number; readonly seeds: number } | null
 export type Item = { readonly shelf: Shelf; readonly id: string; readonly name: string; readonly earn: Earn; readonly sku: string | null }
 
-const item = (shelf: Shelf, id: string, name: string, earn: Earn): Item => ({ shelf, id, name, earn, sku: earn === null ? null : `${shelf}-${id}` })
+const item = (shelf: Shelf, id: string, name: string, earn: Earn): Item => ({ shelf, id, name, earn, sku: earn === null || shelf === "visitor" ? null : `${shelf}-${id}` })
 
 export const ITEMS: readonly Item[] = [
   item("bird", "lark", "Lark", null),
@@ -35,6 +38,7 @@ export const ITEMS: readonly Item[] = [
   item("pattern", "cross", "Diagonals", { wins: 5 }),
   item("pattern", "patch", "Patches", { wins: 18 }),
   item("pattern", "panes", "Windows", { wins: 45 }),
+  ...VISITORS.map((v, i) => item("visitor", v.id, v.name, i < BY_DAY ? { call: i + 1, seeds: v.seeds } : { seeds: v.seeds })),
 ]
 
 /** Every sku the game sells: game.json must declare exactly these. */
@@ -53,6 +57,7 @@ export function progress(save: SaveData, earn: Exclude<Earn, null>): readonly [n
 }
 export const earned = (save: SaveData, earn: Earn): boolean => {
   if (earn === null) return true
+  if ("call" in earn && save.met.n >= earn.call) return true
   const [have, need] = progress(save, earn)
   return have >= need
 }

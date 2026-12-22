@@ -75,9 +75,24 @@ export class Fx {
     }
   }
 
-  draw(g: CanvasRenderingContext2D): void {
+  /** Petals fall behind `board`, when there is one, so that they never lie on a number a child is reading. */
+  draw(g: CanvasRenderingContext2D, w: number, h: number, board: { readonly x: number; readonly y: number; readonly size: number } | null): void {
+    if (!board) {
+      this.some(g, () => true)
+      return
+    }
+    this.some(g, (b) => b.kind === "dot" || b.kind === "note")
+    g.save()
+    g.beginPath()
+    g.rect(0, 0, w, h)
+    g.rect(board.x, board.y, board.size, board.size)
+    g.clip("evenodd")
+    this.some(g, (b) => b.kind === "petal" || b.kind === "leaf")
+    g.restore()
+  }
+  private some(g: CanvasRenderingContext2D, which: (b: Bit) => boolean): void {
     for (const b of this.bits) {
-      if (!b.on || b.wait > 0) continue
+      if (!b.on || b.wait > 0 || !which(b)) continue
       const p = b.age / b.life
       g.globalAlpha = p > 0.65 ? (1 - p) / 0.35 : 1
       if (b.kind === "note") {

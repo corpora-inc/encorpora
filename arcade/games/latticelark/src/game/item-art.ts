@@ -9,6 +9,7 @@ import { drawHead } from "./plant-art.ts"
 import { paintScene } from "./scene.ts"
 import { drawSymbol } from "./symbols.ts"
 import { type Scheme, theme, type Theme } from "./themes.ts"
+import { drawVisitor } from "./visitor-art.ts"
 
 type G = CanvasRenderingContext2D
 
@@ -29,6 +30,10 @@ export function paintPattern(g: G, pattern: Pattern, s: number, t: Theme): void 
 export function paintItem(g: G, item: Item, s: number, scheme: Scheme, now: Theme, pose: Pose = { t: 0.6 }): void {
   if (item.shelf === "bird") {
     drawBird(g, (BIRDS[item.id] ?? BIRDS["lark"]) as BirdLook, s * 0.48, s * 0.94, s * 0.86, pose)
+    return
+  }
+  if (item.shelf === "visitor") {
+    drawVisitor(g, item.id, s * 0.5, s * 0.94, s * 0.96, { t: pose.t, look: 0.4 })
     return
   }
   if (item.shelf === "pics") {

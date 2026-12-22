@@ -1,21 +1,24 @@
-// A deck of reactions that remembers: nothing comes back until most of the
-// others have been, so the lark never sounds like a recording.
+// A deck of reactions that remembers: all of it is dealt before any of it
+// comes back, and what ended one round of it does not begin the next, so the
+// bird never sounds like a recording.
 
 import type { Rng } from "./rng.ts"
 
 export class Deck<T> {
   private readonly items: readonly T[]
+  private left: number[] = []
   private readonly recent: number[] = []
-  private readonly keep: number
-  constructor(items: readonly T[], keep = Math.floor(items.length * 0.7)) {
+  constructor(items: readonly T[]) {
     this.items = items
-    this.keep = Math.min(keep, items.length - 1)
   }
   draw(rng: Rng): T {
-    const free = this.items.flatMap((_, i) => (this.recent.includes(i) ? [] : [i]))
-    const i = rng.pick(free)
+    if (this.left.length === 0) this.left = this.items.map((_, i) => i)
+    const late = this.recent.slice(-Math.floor(this.items.length / 2))
+    const free = this.left.filter((i) => !late.includes(i))
+    const i = rng.pick(free.length > 0 ? free : this.left)
+    this.left.splice(this.left.indexOf(i), 1)
     this.recent.push(i)
-    if (this.recent.length > this.keep) this.recent.shift()
+    if (this.recent.length > this.items.length) this.recent.shift()
     return this.items[i] as T
   }
 }

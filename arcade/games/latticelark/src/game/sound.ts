@@ -3,8 +3,13 @@
 // fingers. Finished groups are sung by the bird, each bird with a voice and a
 // scale of its own. The kit owns the AudioContext: suspended while paused,
 // while sound is off, and after time is up.
+//
+// No action sounds the same three times running: each stroke of a string is a
+// little brighter or softer, sharper or flatter than the last, as a hand's
+// is. What is done, and the bird's tune, go to `score` too, for the music.
 
 import { type Mode, type Note, SCALES } from "../core/song.ts"
+import { ScoreSeam } from "./score.ts"
 
 type Voice = {
   readonly mode: Mode
@@ -33,7 +38,11 @@ export const VOICES: Readonly<Record<string, Voice>> = {
 
 const semis = (root: number, s: number) => root * 2 ** (s / 12)
 
+/** Seven strokes, no two alike: cents off, brightness, weight. */
+export const STROKES: readonly (readonly [number, number, number])[] = [[0, 1, 1], [5, 0.72, 0.9], [-4, 1.25, 1.06], [2, 0.88, 0.84], [-6, 1.1, 0.96], [7, 0.62, 1.08], [-2, 1.38, 0.88]]
+
 export class Sound {
+  readonly score = new ScoreSeam()
   bird = "lark"
   private ctx: AudioContext | null = null
   private dry: GainNode | null = null
@@ -56,10 +65,10 @@ export class Sound {
     if (!ctx) return null
     this.ctx = ctx
     const press = ctx.createDynamicsCompressor()
-    press.threshold.value = -16
+    press.threshold.value = -14
     press.ratio.value = 4
     const master = ctx.createGain()
-    master.gain.value = 0.62
+    master.gain.value = 1.05
     master.connect(press).connect(ctx.destination)
     const dry = ctx.createGain()
     dry.connect(master)
@@ -126,11 +135,24 @@ export class Sound {
     o.stop(e.t + length + 0.05)
   }
 
+  private stroke(): readonly [number, number, number] {
+    this.turn = (this.turn + 1) % STROKES.length
+    return STROKES[this.turn] as readonly [number, number, number]
+  }
   /** A plucked string: a bright start that mellows. */
   private pluck(freq: number, when = 0, level = 0.2, length = 0.6): void {
-    this.tone(freq, when, length, level, "triangle")
-    this.tone(freq * 2.003, when, length * 0.45, level * 0.35)
-    this.tone(freq * 5.02, when, 0.05, level * 0.18, "sine", freq * 5, false)
+    const [cents, bright, weight] = this.stroke()
+    const f = freq * 2 ** (cents / 1200)
+    const l = level * weight
+    this.tone(f, when, length, l, "triangle")
+    this.tone(f * 2.003, when, length * (0.35 + bright * 0.12), l * 0.35 * bright)
+    this.tone(f * 5.02, when, 0.05, l * 0.18 * bright, "sine", f * 5, false)
+  }
+  /** A soft tap of wood or a note of the wing: a tone that is never quite the last one. */
+  private tap(freq: number, when: number, length: number, level: number, type: OscillatorType = "sine", to = freq, echo = true): void {
+    const [cents, , weight] = this.stroke()
+    const k = 2 ** ((cents * 3) / 1200)
+    this.tone(freq * k, when, length, level * weight, type, to * k, echo)
   }
 
   private hiss(from: number, to: number, length: number, level: number, q = 1, when = 0): void {
@@ -191,6 +213,7 @@ export class Sound {
 
   /** The bird sings. Returns how long it takes, in seconds, sound on or off, so its beak keeps time. */
   sing(notes: readonly Note[], beat: number, harmony: boolean, wait = 0): number {
+    this.score.did({ act: "sing", notes, beat, wait, whole: harmony })
     const total = notes.reduce((n, x) => n + x.beats, 0) * beat
     const ctx = this.ready()
     if (!ctx || !this.dry || !this.wet) return total + wait
@@ -213,72 +236,117 @@ export class Sound {
     return at
   }
 
-  /** A number put in: the number is the note. */
-  put(d: number): void {
-    this.pluck(this.pitch(d - 1, 12), 0, 0.21, 0.62)
-    this.hiss(1500, 700, 0.05, 0.05, 1.4)
+  /** The puzzle's tune, for the score: what there is of it, and how much is earned. */
+  grow(notes: readonly Note[] | null, sung: number): void {
+    const v = this.voice
+    this.score.setTune(notes ? { notes, sung, root: v.root, mode: v.mode } : null)
+  }
+
+  /** A number put in: the number is the note. The fuller its groups, the longer the string rings and the more of a fifth is in it. */
+  put(d: number, weight = 0): void {
+    this.score.did({ act: "put", digit: d, weight })
+    this.pluck(this.pitch(d - 1, 12), 0, 0.2 + weight * 0.03, 0.5 + weight * 0.35)
+    if (weight > 0.6) this.tone(this.pitch(d - 1, 12) * 1.5, 0.012, 0.4 + weight * 0.3, 0.05 * weight)
+    this.hiss(1350 + this.turn * 60, 640 + this.turn * 25, 0.05, 0.05, 1.4)
+  }
+  /** Shown how: one of a group steps forward. The same string as when it goes in, from further off. */
+  roll(d: number, at: number): void {
+    this.score.did({ act: "roll", digit: d, at })
+    this.pluck(this.pitch(d - 1, 12), 0, 0.09, 0.45)
   }
   pencil(on: boolean): void {
+    this.score.did({ act: "pencil", on })
     // Graphite on paper, never twice the same.
-    this.turn = (this.turn + 1) % 5
-    this.hiss((on ? 3400 : 2300) + this.turn * 170, on ? 2400 : 3000, on ? 0.07 : 0.1, 0.055, 2)
-    if (on) this.tone(1180 + this.turn * 60, 0, 0.05, 0.022, "triangle", 1400, false)
+    this.stroke()
+    this.hiss((on ? 3400 : 2300) + this.turn * 130, on ? 2400 : 3000, on ? 0.07 : 0.1, 0.055, 2)
+    if (on) this.tone(1180 + this.turn * 50, 0, 0.05, 0.022, "triangle", 1400, false)
   }
   choose(): void {
-    this.turn = (this.turn + 1) % 5
-    this.tone(820 + this.turn * 24, 0, 0.035, 0.028, "sine", 920, false)
+    this.score.did({ act: "choose" })
+    this.tap(840, 0, 0.035, 0.03, "sine", 930, false)
   }
-  erase(): void {
-    this.hiss(2600, 1100, 0.16, 0.07, 0.9)
+  /** The number's own note, brushed away. */
+  erase(d = 0): void {
+    this.score.did({ act: "erase", digit: d })
+    this.stroke()
+    this.hiss(2500 + this.turn * 70, 1050 + this.turn * 30, 0.16, 0.07, 0.9)
     this.hiss(1500, 2400, 0.1, 0.045, 1, 0.1)
+    if (d > 0) this.tap(this.pitch(d - 1, 12), 0, 0.14, 0.05, "triangle", this.pitch(d - 1, 12) * 0.9)
   }
-  undo(): void {
-    this.tone(560, 0, 0.12, 0.09, "triangle", 420)
+  /** Back a step, and forward again: the number's note turned down, or up. */
+  undo(d = 0, redo = false): void {
+    this.score.did({ act: redo ? "redo" : "undo", digit: d })
+    const f = d > 0 ? this.pitch(d - 1, 12) : 480
+    this.tap(redo ? f * 0.84 : f, 0, 0.13, 0.09, "triangle", redo ? f : f * 0.8)
   }
-  /** Two of a number meet: wood on wood, low and soft. */
-  clash(): void {
-    this.tone(196, 0, 0.16, 0.2, "triangle", 174)
-    this.tone(233, 0.06, 0.2, 0.12, "triangle", 207)
+  /** Two of a number meet: that number's note twice over, low and a little apart, wood on wood. */
+  clash(d = 1): void {
+    this.score.did({ act: "clash", digit: d })
+    const f = this.pitch(d - 1, 24)
+    this.tap(f, 0, 0.17, 0.2, "triangle", f * 0.94)
+    this.tap(f * 1.045, 0.07, 0.22, 0.13, "triangle", f * 0.96)
   }
   no(): void {
-    this.tone(210, 0, 0.07, 0.09, "triangle", 190, false)
+    this.score.did({ act: "no" })
+    this.tap(210, 0, 0.07, 0.09, "triangle", 190, false)
   }
-  /** Petals open. */
+  /** Petals open: the wider the bloom, the wider the chord. */
   bloom(count: number): void {
-    this.hiss(700, 3600, 0.4 + count * 0.05, 0.05, 0.8)
-    for (const [i, k] of [0, 2, 4].entries()) this.tone(this.pitch(k + Math.min(4, count), 12), i * 0.03, 1.1, 0.07, "triangle")
+    this.score.did({ act: "bloom", count })
+    this.stroke()
+    this.hiss(640 + this.turn * 30, 3300 + this.turn * 90, 0.4 + count * 0.05, 0.05, 0.8)
+    const lift = Math.min(4, count) + (this.turn % 3)
+    for (const [i, k] of [0, 2, 4, ...(count > 1 ? [6] : [])].entries()) this.tone(this.pitch(k + lift, 12), i * 0.03, 1.1, 0.07, "triangle")
   }
   digitDone(d: number): void {
+    this.score.did({ act: "number", digit: d })
     for (let i = 0; i < 4; i++) this.pluck(this.pitch(Math.min(12, d - 1 + i * 2)), i * 0.055, 0.1, 0.5)
   }
   look(): void {
-    this.tone(this.pitch(7), 0, 0.22, 0.08)
-    this.tone(this.pitch(9), 0.09, 0.3, 0.08)
+    this.score.did({ act: "look" })
+    this.stroke()
+    const up = this.turn % 3
+    this.tap(this.pitch(6 + up), 0, 0.22, 0.08)
+    this.tap(this.pitch(8 + up), 0.09, 0.3, 0.08)
   }
   why(): void {
-    this.tone(this.pitch(9), 0, 0.2, 0.08)
-    this.tone(this.pitch(11), 0.08, 0.2, 0.08)
-    this.tone(this.pitch(12), 0.16, 0.36, 0.08)
+    this.score.did({ act: "why" })
+    this.stroke()
+    const up = this.turn % 3
+    this.tap(this.pitch(7 + up), 0, 0.2, 0.08)
+    this.tap(this.pitch(9 + up), 0.08, 0.2, 0.08)
+    this.tap(this.pitch(10 + up), 0.16, 0.36, 0.08)
   }
   good(): void {
+    this.score.did({ act: "good" })
     for (const [i, s] of [0, 2, 4, 5, 7].entries()) this.pluck(this.pitch(s), i * 0.07, 0.15, 0.8)
   }
+  /** Someone new in the garden: two small steps on the path, and a look round. */
+  visitor(): void {
+    this.score.did({ act: "visitor" })
+    this.hiss(900, 500, 0.06, 0.06, 1.2)
+    this.hiss(1000, 560, 0.06, 0.05, 1.2, 0.14)
+    this.pluck(this.pitch(4), 0.3, 0.1, 0.6)
+    this.pluck(this.pitch(6), 0.42, 0.11, 0.8)
+  }
   soft(): void {
-    this.tone(this.pitch(4, 12), 0, 0.5, 0.11, "triangle")
-    this.tone(this.pitch(2, 12), 0.14, 0.7, 0.1, "triangle")
+    this.score.did({ act: "asleep" })
+    this.tap(this.pitch(4, 12), 0, 0.5, 0.11, "triangle")
+    this.tap(this.pitch(2, 12), 0.14, 0.7, 0.1, "triangle")
   }
   crack(): void {
+    this.score.did({ act: "crack" })
     this.hiss(3200, 1300, 0.09, 0.14, 3)
     this.hiss(2600, 1000, 0.12, 0.12, 3, 0.16)
   }
-  seed(i: number): void {
-    this.pluck(this.pitch(Math.min(12, 3 + i)), 0, 0.13, 0.5)
-  }
   click(): void {
-    this.tone(740, 0, 0.05, 0.055, "triangle", 980, false)
+    this.score.did({ act: "click" })
+    this.tap(740, 0, 0.05, 0.055, "triangle", 980, false)
   }
   start(): void {
+    this.score.did({ act: "start" })
+    this.stroke()
     this.hiss(500, 2200, 0.35, 0.04, 0.8)
-    for (const [i, s] of [0, 4, 2].entries()) this.pluck(this.pitch(s), 0.04 + i * 0.08, 0.12, 0.7)
+    for (const [i, s] of ([[0, 4, 2], [2, 0, 4], [0, 2, 5]][this.turn % 3] as number[]).entries()) this.pluck(this.pitch(s), 0.04 + i * 0.08, 0.12, 0.7)
   }
 }

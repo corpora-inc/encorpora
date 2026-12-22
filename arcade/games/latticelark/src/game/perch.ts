@@ -29,7 +29,7 @@ export class Perch {
   constructor(rng: Rng) {
     this.rng = rng
     this.glad = new Deck(GESTURES)
-    this.idles = new Deck(IDLES, 4)
+    this.idles = new Deck(IDLES)
   }
 
   do(gesture: Gesture): void {

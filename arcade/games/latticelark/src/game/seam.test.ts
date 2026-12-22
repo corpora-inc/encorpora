@@ -278,6 +278,18 @@ test("what a win brings is named on its card, once", async () => {
   assert.ok(fresh.includes("pics:fruit") && fresh.includes("pattern:cross") && fresh.includes("bird:wren"))
 })
 
+test("the end card counts every square of the visit, not only the last puzzle's", async () => {
+  const { seam } = await ready()
+  for (const squares of [9, 12]) {
+    seam.beginRound()
+    seam.endRound(squares)
+  }
+  seam.beginRound()
+  seam.endRound(3)
+  seam.endRound(3)
+  assert.equal(seam.visit.squares, 24)
+})
+
 test("after time is up no round begins and nothing is reported", async () => {
   const { seam, of, state } = await ready()
   state.over = true
@@ -314,7 +326,7 @@ test("an egg hatched gives the next thing, wears it, and says time was added", a
   assert.ok(answer?.gift)
   assert.equal(seam.egg, false)
   assert.ok(seam.has(answer.gift))
-  if (answer.gift.shelf !== "pattern") assert.equal(seam.wearing(answer.gift.shelf), answer.gift.id)
+  if (answer.gift.shelf !== "pattern" && answer.gift.shelf !== "visitor") assert.equal(seam.wearing(answer.gift.shelf), answer.gift.id)
   assert.deepEqual(of("problem.ask").map((c) => c.input), ["chest"])
   assert.deepEqual(of("report").at(-1)?.input, { name: "offer", outcome: "correct" })
 })

@@ -137,6 +137,7 @@
     }
   },
   "stress": true,
+  "pilot": true,
   "idleSeconds": 240,
   "media": {
     "image": "media/card.webp"

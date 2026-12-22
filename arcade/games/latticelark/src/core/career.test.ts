@@ -1,22 +1,23 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { careerProblems, careerReport, longestGap } from "../../../../kit/src/career.ts"
 import { ITEMS } from "../catalog.ts"
 import { career, CHILDREN } from "./career.ts"
 
 for (const child of CHILDREN) {
-  test(`a hundred sessions, aged ${child.name}: there is always something new not far ahead`, () => {
-    for (const seed of [1, 2, 3, 4, 5]) {
-      const { log } = career(child, 120, seed)
-      const news = (from: number, to: number) => log.slice(from - 1, to).reduce((n, s) => n + s.items.length + s.sprouts + s.blooms + s.grand + s.golden, 0)
-      const items = (from: number, to: number) => log.slice(from - 1, to).reduce((n, s) => n + s.items.length, 0)
+  test(`a hundred sessions, aged ${child.name}: something new in each of the first ten, and never ten without`, () => {
+    for (let seed = 1; seed <= 12; seed++) {
+      const { log } = career(child, 100, seed)
       const at = `${child.name}, seed ${seed}`
-      for (let s = 1; s <= 5; s++) assert.ok(news(s, s) > 0 || news(s, s + 1) > 0, `${at}: something at session ${s}`)
-      assert.ok(items(1, 5) >= 3, `${at}: things in the first five sessions: ${items(1, 5)}`)
-      assert.ok(items(1, 5) <= 9, `${at}: not all at once: ${items(1, 5)}`)
-      for (let s = 61; s <= 101; s += 10) assert.ok(news(s, s + 19) >= 1, `${at}: nothing new in twenty sessions from ${s}`)
-      for (let s = 1; s <= 51; s += 10) assert.ok(news(s, s + 9) >= 1, `${at}: nothing new in sessions ${s} to ${s + 9}`)
-      assert.ok(items(31, 120) >= 2, `${at}: birds and gardens still to come after session 30: ${items(31, 120)}`)
+      const report = careerReport({ game: "latticelark", session: "a sitting", sessions: 100, news: log.flatMap((s) => s.news.map((what) => ({ session: s.n, what }))) })
+      assert.deepEqual(careerProblems(report, "latticelark"), [])
+      for (let s = 1; s <= 10; s++) assert.ok((report.news[String(s)]?.length ?? 0) > 0, `${at}: nothing new at session ${s}`)
+      assert.ok(longestGap(report.news, 50).sessions <= 5, `${at}: ${JSON.stringify(longestGap(report.news, 50))}, to the fiftieth`)
+      assert.ok(longestGap(report.news, 100).sessions <= 8, `${at}: ${JSON.stringify(longestGap(report.news, 100))}, to the hundredth`)
+      const items = (from: number, to: number) => log.slice(from - 1, to).reduce((n, s) => n + s.items.length, 0)
+      assert.ok(items(1, 1) <= 4, `${at}: not all at once: ${items(1, 1)}`)
+      assert.ok(items(51, 100) >= 2, `${at}: still coming after session 50: ${items(51, 100)}`)
       assert.ok(items(1, 30) < ITEMS.filter((i) => i.earn).length, `${at}: the shelves are not full by session 30`)
     }
   })

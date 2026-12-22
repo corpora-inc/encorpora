@@ -54,6 +54,10 @@ export type SaveData = {
   prefs: Prefs
   open: Partial<Record<Slot, Open>>
   aside: Open[]
+  /** Days of play on which a visitor called, and the last of them. */
+  met: { date: string; n: number }
+  /** 0 to 4: how much the child has lately leaned on the bird. From 2, puzzles begin with a few squares planted. */
+  lean: number
   /** Puzzles that waited and were then won or given up: they do not come back from another device. */
   gone: string[]
 }
@@ -77,6 +81,8 @@ export const emptySave = (salt = 0): SaveData => ({
   open: {},
   aside: [],
   gone: [],
+  met: { date: "", n: 0 },
+  lean: 0,
 })
 
 const obj = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null && !Array.isArray(v) ? (v as Record<string, unknown>) : {})
@@ -134,6 +140,9 @@ export function readSave(data: unknown): SaveData {
     if (o && `${o.date ? "d" : ""}${o.kind.size}` === slot) save.open[slot] = o
   }
   if (Array.isArray(d["aside"])) save.aside = d["aside"].map(readOpen).filter((o): o is Open => o !== null && !o.date).slice(0, ASIDE_MAX)
+  const met = obj(d["met"])
+  save.met = { date: day(met["date"]), n: int(met["n"], 9999) }
+  save.lean = int(d["lean"], LEAN_MAX)
   save.gone = words(d["gone"]).slice(-GONE_MAX)
   return save
 }
@@ -155,6 +164,7 @@ export function mergeSaves(mine: SaveData, theirs: SaveData): SaveData {
   out.gifts = [...new Set([...mine.gifts, ...theirs.gifts])]
   out.eggs = Math.max(mine.eggs, theirs.eggs)
   out.seen = mine.seen | theirs.seen
+  out.met = { date: mine.met.date > theirs.met.date ? mine.met.date : theirs.met.date, n: Math.max(mine.met.n, theirs.met.n) }
   for (const slot of SLOTS) {
     // The later of the two, unless a newer puzzle has been started or it has since been won.
     const list = [mine.open[slot], theirs.open[slot]].filter((o): o is Open => o !== undefined && (o.date ? o.date === out.daily.date || o.date > out.daily.date : o.late ? !out.gone.includes(openId(o)) : o.turn === (out.turn[o.kind.size] ?? 0)))
@@ -181,13 +191,30 @@ export function seedsFor(kind: Kind, solo: boolean, daily: boolean): number {
   return base + (kind.pattern === "plain" ? 0 : 1) + (solo ? 1 : 0) + (daily ? 2 : 0)
 }
 
+/** The first win of a day of play: a visitor calls. */
+export function called(save: SaveData, date: string): void {
+  if (save.met.date === date) return
+  save.met = { date, n: save.met.n + 1 }
+}
+
+export const LEAN_MAX = 4
+/** A puzzle won with a good deal of help, or given up for another, asks for a gentler one; a puzzle won alone, for less of that. Nothing is said about it. */
+export function leaned(save: SaveData, helped: number, squares: number): void {
+  if (helped >= Math.max(3, squares * 0.2)) save.lean = Math.min(LEAN_MAX, save.lean + 1)
+  else if (helped === 0) save.lean = Math.max(0, save.lean - 1)
+}
+/** How many squares the bird plants before the start of the next puzzle, of `open` empty ones. */
+export const plantedFor = (save: SaveData, open: number): number => (save.lean < 2 ? 0 : Math.round(open * 0.14 * (save.lean - 1)))
+
 export type Won = { readonly seeds: number; readonly wins: number; readonly firstToday: boolean }
 
 export function recordWin(save: SaveData, kind: Kind, solo: boolean, date: string): Won {
   const key = kindKey(kind)
   save.wins[key] = winsOf(save, key) + 1
   if (solo) save.solo += 1
-  const seeds = seedsFor(kind, solo, date !== "")
+  // Today's own seeds come once: played again, it is a puzzle like any other.
+  const again = date !== "" && save.daily.date === date && (save.daily.done & (1 << SIZES.indexOf(kind.size))) !== 0
+  const seeds = seedsFor(kind, solo, date !== "" && !again)
   save.seeds += seeds
   let firstToday = false
   if (date) {

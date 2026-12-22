@@ -315,6 +315,19 @@ button:disabled {
 .key.home .face {
   opacity: 0.42;
 }
+/* Shown how: this one is on the board already; that one is asked about. */
+.key.used .face {
+  opacity: 0.2;
+  transform: scale(0.8);
+}
+.key.used .still {
+  opacity: 0.3;
+}
+.key.wanted {
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    0 3px 0 color-mix(in srgb, var(--accent) 66%, #3a1020);
+}
 .keys.pencil .key .face {
   transform: scale(0.62);
 }
@@ -455,6 +468,15 @@ button:disabled {
   stroke: #26343a;
   stroke-width: 2.6;
   stroke-linejoin: round;
+}
+
+/* The bird, looking at the shelves too. */
+.stroll {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform;
 }
 
 /* ─── Screens ───────────────────────────────────────────────────────────── */
@@ -959,6 +981,19 @@ button:disabled {
 .bed.s0 {
   background: color-mix(in srgb, var(--ui) 40%, transparent);
 }
+:root[data-scheme="dark"] .bed.s0 {
+  background: color-mix(in srgb, var(--ui) 62%, transparent);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--wood0) 42%, transparent);
+}
+/* By night a button that is not chosen still looks like a button. */
+:root[data-scheme="dark"] :is(.size, .seg) {
+  background: color-mix(in srgb, var(--ui) 92%, #fff);
+}
+:root[data-scheme="dark"] :is(.size, .tile, .option, .day-card, .secondary, .tool, .key, .hud-btn):not(.on, .held, .primary-look) {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--wood0) 46%, transparent),
+    0 3px 0 color-mix(in srgb, var(--wood2) 82%, #203030);
+}
 .bed.s4 {
   background: radial-gradient(circle at 50% 38%, color-mix(in srgb, #ffe27a 72%, var(--ui)), var(--ui) 74%);
   box-shadow: inset 0 0 0 2.5px #e2ad2b;
@@ -1078,6 +1113,16 @@ button:disabled {
 .card-sub {
   font-size: 14px;
   white-space: nowrap;
+}
+.card-say {
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.15;
+}
+@media (max-height: 640px) {
+  .card-say {
+    display: none;
+  }
 }
 .card-facts {
   display: flex;

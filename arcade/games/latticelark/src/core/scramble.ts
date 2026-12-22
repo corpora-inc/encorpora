@@ -5,6 +5,7 @@
 // another (`bank.test.ts` checks that on scrambled boards).
 
 import { type Base, entries, type Kind, readEntry } from "./bank.ts"
+import { lessonFor } from "./reason.ts"
 import { hashSeed, Rng } from "./rng.ts"
 import { boxSize, makeShape, type Pattern, type Shape, type Size } from "./shape.ts"
 import { grade } from "./teach.ts"
@@ -113,3 +114,24 @@ export function deal(kind: Kind, turn: number, seed: number): Puzzle {
 }
 
 const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b))
+
+/** For a child's very first puzzle: the next one on their walk that begins with a group only one square short, so that the first thing shown is the plainest. */
+export function firstTurn(kind: Kind, turn: number, salt: number): number {
+  for (let t = turn; t < turn + 60; t++) {
+    const p = deal(kind, t, salt)
+    let val = [...p.givens]
+    const kinds = new Set<string>()
+    let shown = true
+    for (let first = true; val.includes(0); first = false) {
+      const l = lessonFor(p.shape, val, kinds)
+      if (!l || (first && l.kind === "all")) {
+        shown = false
+        break
+      }
+      kinds.add(l.kind)
+      val = val.map((v, c) => (c === l.goal ? l.digit : v))
+    }
+    if (shown && kinds.has("row") && kinds.has("col") && kinds.has("box")) return t
+  }
+  return turn
+}

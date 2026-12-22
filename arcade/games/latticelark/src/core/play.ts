@@ -11,9 +11,9 @@ export type Outcome = {
   readonly kind: "put" | "erase" | "note" | "undo" | "redo" | "hint" | "none"
   readonly cell: number
   readonly digit: number
-  /** Groups finished for the first time by this move: each blooms and sings once. */
+  /** Groups finished, and right, for the first time by this move: each blooms and sings once. */
   readonly bloomed: readonly number[]
-  /** All of this number are in. */
+  /** All of this number are in, each in its own square. */
   readonly digitDone: number
   /** Squares that now hold the same number in one group. */
   readonly clash: readonly number[]
@@ -21,7 +21,7 @@ export type Outcome = {
   readonly won: boolean
 }
 
-export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number }
+export type GameData = { readonly v: string; readonly n: string; readonly r: string; readonly b: number[]; readonly h: number; readonly s: number; /** Squares the bird planted before the start. */ readonly p?: number }
 
 /** What the lark says: words, with {1} to {9} where a number (or its picture) goes. */
 export type Hint = {
@@ -30,7 +30,7 @@ export type Hint = {
   readonly look: { readonly say: string; readonly cells: readonly number[] }
   readonly why: { readonly say: string; readonly cells: readonly number[]; readonly digits: number; readonly targets: readonly number[] }
   readonly step: Step | null
-  /** For a slip: the square to clear. */
+  /** For a slip: the square to look at. All of `why.targets` are cleared. */
   readonly clear: number
 }
 
@@ -49,7 +49,9 @@ export class Play {
   readonly bloomed = new Set<number>()
   /** Hints taken to the end (the lark put it in). */
   helped = 0
-  /** Squares the child filled. */
+  /** Squares the bird planted before the child began. */
+  planted = 0
+  /** The most squares the child has had filled at once: rubbing out and filling again adds nothing. */
   filled = 0
   private past: Change[][] = []
   private future: Change[][] = []
@@ -78,6 +80,14 @@ export class Play {
   /** How many of a number are still to go in. */
   need(digit: number): number {
     return Math.max(0, this.shape.n - this.val.reduce((n, v) => n + (v === digit ? 1 : 0), 0))
+  }
+  /** Every one of a number is in, and in its own square: only then is it ticked and praised. */
+  isHome(digit: number): boolean {
+    return this.val.every((v, c) => (v === digit) === (this.solution[c] === digit))
+  }
+  /** Every square of a group holds its own number. A group can be complete and still wrong: nothing blooms for that. */
+  isRight(unit: number): boolean {
+    return (this.shape.units[unit] as Shape["units"][number]).cells.every((c) => this.val[c] === this.solution[c])
   }
   isDone(unit: number): boolean {
     let m = 0
@@ -117,7 +127,7 @@ export class Play {
   private bloom(): number[] {
     const fresh: number[] = []
     this.shape.units.forEach((_, i) => {
-      if (this.bloomed.has(i) || !this.isDone(i)) return
+      if (this.bloomed.has(i) || !this.isRight(i)) return
       this.bloomed.add(i)
       fresh.push(i)
     })
@@ -127,7 +137,7 @@ export class Play {
   private report(kind: Outcome["kind"], cell: number, digit: number, bloomed: readonly number[]): Outcome {
     const put = (kind === "put" || kind === "hint") && digit > 0
     const clash = put ? (this.shape.peers[cell] as readonly number[]).filter((p) => this.val[p] === digit) : []
-    return { kind, cell, digit, bloomed, digitDone: put && this.need(digit) === 0 && clash.length === 0 ? digit : 0, clash, full: this.left === 0, won: this.won }
+    return { kind, cell, digit, bloomed, digitDone: put && this.isHome(digit) ? digit : 0, clash, full: this.left === 0, won: this.won }
   }
 
   /** Put a number in. The same number again takes it out. */
@@ -136,7 +146,7 @@ export class Play {
     if (this.val[cell] === digit) return this.erase(cell, autoNotes)
     const before = this.val[cell] as number
     const out = this.run("put", cell, digit, this.putting(cell, digit))
-    if (before === 0) this.filled++
+    this.filled = Math.max(this.filled, this.open - this.left - this.helped - this.planted)
     if (autoNotes && before !== 0) this.refresh(cell, before)
     return out
   }
@@ -156,6 +166,16 @@ export class Play {
     const out = this.run("erase", cell, was, [{ cell, val: 0, note: 0 }])
     if (autoNotes && was !== 0) this.refresh(cell, was)
     return out
+  }
+
+  /** The bird plants a few squares before the child begins: a gentler start for one who has been leaning on it. */
+  plant(cells: readonly number[]): void {
+    for (const c of cells) {
+      if (this.val[c]) continue
+      this.val[c] = this.solution[c] as number
+      this.planted++
+    }
+    this.bloom()
   }
 
   /** Pencil a small number in, or rub it out. */
@@ -213,20 +233,24 @@ export class Play {
 
   /** The next step a person could take from here, in words; or the slip that is in the way of one. */
   hint(): Hint | null {
-    const slip = this.slips()[0]
-    if (slip !== undefined) return this.slipHint(slip)
+    const slips = this.slips()
+    // The one that can be seen to be wrong first, if there is one.
+    const clash = this.clashes()
+    const slip = slips.find((c) => clash[c]) ?? slips[0]
+    if (slip !== undefined) return this.slipHint(slip, slips)
     const step = nextStep(this.shape, this.val, this.removed)
     return step ? explain(this.shape, this.val, step) : null
   }
 
-  private slipHint(slip: number): Hint {
+  private slipHint(slip: number, slips: readonly number[]): Hint {
     const twins = (this.shape.peers[slip] as readonly number[]).filter((p) => this.val[p] === this.val[slip])
     const unit = this.shape.units[(this.shape.unitsOf[slip] as readonly number[]).find((u) => twins.some((t) => (this.shape.units[u] as Shape["units"][number]).cells.includes(t))) ?? ((this.shape.unitsOf[slip] as readonly number[]).find((u) => this.shape.units[u]?.kind === "box") as number)] as Shape["units"][number]
     const d = this.val[slip] as number
     return {
       tech: "slip",
       look: { say: `Something in this ${this.word(unit.kind)} wants another look.`, cells: unit.cells },
-      why: { say: twins.length > 0 ? `There are two {${d}} here.` : `{${d}} belongs somewhere else.`, cells: [slip, ...twins], digits: bit(d), targets: [slip] },
+      // A number worked out from a wrong one is wrong too: they all come out together, or the child is led round to the same place.
+      why: { say: slips.length > 1 ? "These have lost their places. Out they come." : twins.length > 0 ? `There are two {${d}} here.` : `{${d}} belongs somewhere else.`, cells: [slip, ...twins], digits: bit(d), targets: slips },
       step: null,
       clear: slip,
     }
@@ -238,7 +262,7 @@ export class Play {
 
   /** The hint's last touch: the lark does the step. */
   follow(hint: Hint): Outcome {
-    if (hint.clear >= 0) return this.run("erase", hint.clear, this.val[hint.clear] as number, [{ cell: hint.clear, val: 0, note: 0 }])
+    if (hint.clear >= 0) return this.run("erase", hint.clear, this.val[hint.clear] as number, hint.why.targets.map((cell) => ({ cell, val: 0, note: 0 })))
     const step = hint.step
     if (!step) return this.report("none", -1, 0, [])
     if (step.put) {
@@ -257,7 +281,7 @@ export class Play {
 
   toData(): GameData {
     const pack36 = (list: readonly number[]) => (list.some((x) => x) ? list.map((x) => (x ? x.toString(36) : "")).join(".") : "")
-    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled }
+    return { v: this.val.join(""), n: pack36(this.note), r: pack36(this.removed), b: [...this.bloomed], h: this.helped, s: this.filled, ...(this.planted > 0 ? { p: this.planted } : {}) }
   }
 
   /** Put a kept game back. False, and untouched, if it is not this puzzle's. */
@@ -281,10 +305,11 @@ export class Play {
     // Never let a damaged save rule out the right number.
     this.removed = bits(d["r"]).map((m, i) => m & ~bit(this.solution[i] as number))
     this.bloomed.clear()
-    if (Array.isArray(d["b"])) for (const u of d["b"]) if (typeof u === "number" && this.shape.units[u]) this.bloomed.add(u)
+    if (Array.isArray(d["b"])) for (const u of d["b"]) if (typeof u === "number" && this.shape.units[u] && (this.isRight(u) || !this.isDone(u))) this.bloomed.add(u)
     const count = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? Math.max(0, Math.min(9999, Math.floor(x))) : 0)
     this.helped = count(d["h"])
     this.filled = count(d["s"])
+    this.planted = count(d["p"])
     this.past = []
     this.future = []
     return true

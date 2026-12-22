@@ -86,7 +86,7 @@ type Page = {
   on(event: "console", listener: (message: { type(): string; text(): string }) => void): void
   context(): { newCDPSession(page: Page): Promise<{ send(method: string, params: object): Promise<unknown> }> }
 }
-type Browser = { newContext(options: { viewport: { width: number; height: number }; hasTouch: boolean }): Promise<{ newPage(): Promise<Page> }>; close(): Promise<void> }
+type Browser = { newContext(options: { viewport: { width: number; height: number }; hasTouch: boolean }): Promise<{ newPage(): Promise<Page>; addInitScript(script: string): Promise<void> }>; close(): Promise<void> }
 
 /** Runs inside the game's frame: what does not fit. */
 function measure(arg: { minTarget: number; inset: Insets }): string[] {
@@ -199,7 +199,9 @@ async function main(): Promise<void> {
   let checked = 0
   try {
     const first = SIZES[0] as (typeof SIZES)[number]
-    const page = await (await browser.newContext({ viewport: { width: first.w, height: first.h }, hasTouch: true })).newPage()
+    const context = await browser.newContext({ viewport: { width: first.w, height: first.h }, hasTouch: true })
+    await context.addInitScript("globalThis.latticelarkCheck = true")
+    const page = await context.newPage()
     page.on("pageerror", (error) => failures.push(`the game threw: ${error.message}`))
     page.on("console", (message) => {
       if (message.type() === "error") failures.push(`logged: ${message.text().slice(0, 200)}`)

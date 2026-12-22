@@ -14,11 +14,11 @@
 //     An offer not taken stays on offer; nothing is reported after time-up.
 
 import type { Arcade, Json, ProblemOutcome } from "../../../../kit/src/index.ts"
-import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, patternOpen, type Shelf } from "../catalog.ts"
+import { findItem, has, haveKeys, type Item, ITEMS, itemKey, nextGift, patternOpen, type Shelf, type Worn } from "../catalog.ts"
 import { type Kind, kindKey } from "../core/bank.ts"
 import type { Play } from "../core/play.ts"
 import type { Pattern } from "../core/shape.ts"
-import { ASIDE_MAX, emptySave, GONE_MAX, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, type Won } from "../save.ts"
+import { ASIDE_MAX, called, emptySave, GONE_MAX, LEAN_MAX, leaned, mergeSaves, type Open, openId, readSave, recordWin, type SaveData, type Slot, today, type Won } from "../save.ts"
 
 /** Work done between eggs, counted in seeds: about three small puzzles or one large one. */
 export const EGG_EVERY = 8
@@ -170,9 +170,11 @@ export class Seam {
     void this.store()
   }
   /** Half done, and another is wanted: it waits. */
-  setAside(slot: Slot): void {
+  setAside(slot: Slot, sameKind = false): void {
     const open = this.save.open[slot]
     if (!open || open.date) return
+    // Another of the very same: this one was a hard nut.
+    if (sameKind) this.save.lean = Math.min(LEAN_MAX, this.save.lean + 1)
     delete this.save.open[slot]
     if (!open.late) this.nextTurn(slot)
     this.save.aside = [{ ...open, late: true }, ...this.save.aside].slice(0, ASIDE_MAX)
@@ -208,6 +210,7 @@ export class Seam {
   endRound(score: number): void {
     if (!this.roundOpen) return
     this.arcade.round.end(score)
+    this.visit.squares += score
     this.roundOpen = false
   }
   get inRound(): boolean {
@@ -218,6 +221,8 @@ export class Seam {
   win(slot: Slot, kind: Kind, date: string, play: Play, squares: number): WinResult {
     const before = haveKeys(this.save, this.owned())
     const solo = play.helped === 0
+    leaned(this.save, play.helped, play.open)
+    called(this.save, today())
     const won = recordWin(this.save, kind, solo, date)
     const open = this.save.open[slot]
     delete this.save.open[slot]
@@ -279,7 +284,7 @@ export class Seam {
       if (gift) {
         this.save.gifts.push(itemKey(gift))
         // A bird, a garden or a picture set is worn at once: the next puzzle shows it.
-        if (gift.shelf !== "pattern") this.save[gift.shelf] = gift.id
+        if (gift.shelf !== "pattern" && gift.shelf !== "visitor") this.save[gift.shelf] = gift.id
       } else {
         seeds = EGG_SEEDS
         this.save.seeds += seeds
@@ -315,7 +320,7 @@ export class Seam {
     })
   }
 
-  wearing(shelf: Exclude<Shelf, "pattern">): string {
+  wearing(shelf: Worn): string {
     const item = findItem(shelf, this.save[shelf])
     if (item && this.has(item)) return item.id
     return (ITEMS.find((i) => i.shelf === shelf && i.earn === null) as Item).id
@@ -324,7 +329,7 @@ export class Seam {
     if (this.arcade.over) return false
     const item = findItem(shelf, id)
     if (!item || !this.has(item)) return false
-    if (shelf !== "pattern") this.save[shelf] = id
+    if (shelf !== "pattern" && shelf !== "visitor") this.save[shelf] = id
     void this.store()
     return true
   }

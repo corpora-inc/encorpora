@@ -1,0 +1,73 @@
+import assert from "node:assert/strict"
+import { test } from "node:test"
+
+import { KINDS, kindKey } from "./bank.ts"
+import { Play } from "./play.ts"
+import { lessonAt, lessonFor, reasonFor, shows } from "./reason.ts"
+import { firstTurn } from "./scramble.ts"
+import { deal } from "./scramble.ts"
+import { bit } from "./shape.ts"
+
+test("every hint can be seen without a word: what is shown is enough to know the answer", () => {
+  const seen = new Set<string>()
+  for (const kind of KINDS) {
+    for (let t = 0; t < 4; t++) {
+      const d = deal(kind, t, 33)
+      const p = new Play(d.shape, d.givens, d.solution)
+      while (!p.won) {
+        const h = p.hint()
+        assert.ok(h)
+        const r = reasonFor(p.shape, p.val, h)
+        const at = `${kindKey(kind)}: ${h.tech}`
+        seen.add(h.tech)
+        assert.ok(r.roll.length + r.beams.length > 0 || h.why.cells.length === 0 || p.removed.some((m) => m !== 0), `${at} shows something`)
+        for (const b of r.beams) for (const c of b.to) assert.ok(p.shape.sees[b.from]?.[c], `${at}: a number reaches only where it sees`)
+        if (h.tech === "last" || h.tech === "only") {
+          // Every number but the answer steps forward (or was ruled out by an earlier hint, whose notes stand there).
+          const missing = p.shape.all & ~shows(p.val, r) & ~(p.removed[r.goal] as number)
+          assert.equal(missing, bit(r.digit), at)
+        }
+        if (h.tech === "box" || h.tech === "line") {
+          const cells = p.shape.units[h.step?.units[0] as number]?.cells ?? []
+          const struck = new Set(r.beams.flatMap((b) => b.to))
+          for (const c of cells) if (c !== r.goal && !p.val[c]) assert.ok(struck.has(c) || ((p.removed[c] as number) & bit(r.digit)) !== 0, `${at}: every other square is struck out`)
+          for (const b of r.beams) assert.equal(p.val[b.from], r.digit, at)
+        }
+        p.follow(h)
+      }
+    }
+  }
+  assert.ok(seen.size >= 8, [...seen].join())
+})
+
+test("two that meet are shown reaching for each other", () => {
+  const d = deal({ size: 4, pattern: "plain", tier: 1 }, 0, 8)
+  const p = new Play(d.shape, d.givens, d.solution)
+  const cell = p.val.findIndex((v, c) => v === 0 && (p.shape.peers[c] as readonly number[]).some((q) => p.val[q]))
+  const twin = (p.shape.peers[cell] as readonly number[]).find((q) => p.val[q]) as number
+  p.put(cell, p.val[twin] as number)
+  const h = p.hint()
+  assert.ok(h)
+  const r = reasonFor(p.shape, p.val, h)
+  assert.ok(r.roll.includes(cell) && r.beams.some((b) => b.to.includes(cell)))
+})
+
+test("a child's first puzzle can be shown from beginning to end, and shows a row, a column and a box", () => {
+  for (let salt = 1; salt <= 300; salt++) {
+    const kind = { size: 4, pattern: "plain", tier: 1 } as const
+    const d = deal(kind, firstTurn(kind, 0, salt), salt)
+    const p = new Play(d.shape, d.givens, d.solution)
+    const kinds = new Set<string>()
+    for (let i = 0; !p.won; i++) {
+      const l = lessonFor(p.shape, p.val, kinds)
+      assert.ok(l, `salt ${salt}: something to show with ${p.left} to go`)
+      if (i === 0) assert.notEqual(l.kind, "all", "the first is one plain group")
+      assert.equal(l.digit, p.solution[l.goal])
+      assert.equal(p.shape.all & ~shows(p.val, l), bit(l.digit), "one number does not step forward: the missing one")
+      assert.deepEqual(lessonAt(p.shape, p.val, l.goal, kinds), l)
+      kinds.add(l.kind)
+      p.put(l.goal, l.digit)
+    }
+    for (const k of ["row", "col", "box"]) assert.ok(kinds.has(k), `salt ${salt}: ${k}`)
+  }
+})

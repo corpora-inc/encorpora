@@ -1,14 +1,28 @@
 # Latticelark
 
 Sudoku in a garden: 4×4, 6×6 and 9×9. The board is a painted lattice and a
-bird sits on its frame. Every row, column and box that is finished opens a
+bird sits on its frame. Every row, column and box that is finished, and right, opens a
 flower on the frame, sends the vine a little further round it, and adds one
 note to a tune that belongs to that puzzle. The bird sings back the end of the
 tune so far; when the last square is in, it sings the whole of it and flies
 once round the garden.
 
 There is no clock in the game, nothing to lose, and no puzzle that needs a
-guess.
+guess. Praise is true: a flower, a tune, a tick on a key and a kind word come
+only for squares that are right (`praise.test.ts` plays wrong numbers on every
+kind of board to hold it).
+
+## The first puzzle, without a word
+
+A child who cannot read learns the rule by watching it. In the first puzzle
+the numbers of a row step forward one after another, each on the board and on
+its key, and each key goes dim: one key is left. A hand shows the square it is
+for, and, for the very first number only, the key. Then a column, then a box.
+Touch another square and that one is shown instead, if it can be. After three
+kinds of group it waits longer, and after the first win it is gone. The first
+puzzle dealt is always one that can be shown from its first square to its last
+(`firstTurn`, tested on 300 children). `src/core/reason.ts` works out what is
+shown, for this and for the hints.
 
 ## Playing
 
@@ -26,14 +40,24 @@ guess.
   Numerals are always one switch away.
 - **Notes**, by the Notes key or Shift. A number put in takes its notes out of
   the squares it rules out; undo brings them back. "Notes fill in" is a switch.
-- **Slips**: two of a number that see each other are tinted and underlined.
+- **Slips**: two of a number that see each other are tinted and underlined, and
+  reach for each other. A group filled wrongly stays quiet: no flower opens.
   Nothing else is said unless "Point out slips" is on. A slip costs nothing.
 - **The hint** teaches, in three taps: where to look; why; then the bird does
-  it. It names a slip first if there is one. A step that only rules numbers
-  out shows the notes that prove it and writes them in.
+  it. The why is drawn as well as said: the numbers that are there step forward,
+  or a number reaches along its lines and strikes out the squares it keeps for
+  itself. It speaks of a slip first, and lifts out with it every number that was
+  worked out from it. A step that only rules numbers out shows the notes that
+  prove it and writes them in.
+- **A gentle start**: a child who has lately needed a good deal of help, or
+  given puzzles up for others of the same kind, finds a few squares already
+  planted (`leaned`, `planting.ts`). Wins alone take that away again. Today's
+  puzzles are never changed.
+- **A tap belongs to its screen**: a double tap on Next, or a click that ends
+  after the screen has changed, does nothing on the new one (`turning.ts`).
 - **Today**: a small, a middle and a large puzzle made from the date, the same
   for everyone, turning with the week. The month fills with flowers; a missed
-  day takes nothing away.
+  day takes nothing away. Played again, one of today's is a puzzle like any other.
 
 ## Touch, on a square smaller than a finger
 
@@ -87,34 +111,60 @@ their size at each frame, and plays them with real touch events instead.
 A plain 4×4 has one strength because it can have only one: the maker tried
 4,000 boards down to four givens and none needed more than Seed.
 
+## How children fare
+
+`node tools/players.ts` plays 120 puzzles of each kind as three simulated
+children, who look for the easiest step, may not see it, sometimes put a wrong
+number that looks right, and ask the bird after looking in vain
+(`src/core/players.ts`; `players.test.ts` holds the ends of the table). Every
+child finishes every puzzle. "Alone" is with no hint; "helps" is hints a
+puzzle, and in brackets the same with the gentlest start.
+
+| Plain puzzle | Five, just beginning | Eight, getting the hang of it | Twelve, an old hand |
+|---|---|---|---|
+PLAYERS
 ## What is new, and when
 
 Seeds come with every win: more for a larger and a deeper puzzle, one more for
-a pattern, one more when the bird put nothing in. Each kind of puzzle has a bed
-in the garden: one win for a sprout, 4 for a bloom, 12 for a grand plant, 30
-for a golden one. `node tools/career.ts` plays three simulated children;
-`career.test.ts` checks, for five seeds each, that there is always something
-ahead. For the nine-year-old:
+a pattern, one more when the bird put nothing in, two more for one of today's.
+Each kind of puzzle has a bed in the garden: one win for a sprout, 4 for a
+bloom, 12 for a grand plant, 30 for a golden one.
 
-| Session | New |
-|---|---|
-| 1 to 3 | fruit pictures, the wren, diagonals, the first beds, the orchard |
-| 5 to 8 | the glasshouse, the goldfinch, patches, the kingfisher, the night sky |
-| 10 to 20 | the first grand plant, little creatures, the owlet, windows |
-| 20 to 50 | frost, the colibri, the nightingale; ten more blooms |
-| 50 to 70 | lanterns, rose dusk, the first golden plant |
-| 100 | the sunbird (950 seeds), more golden beds |
+Thirty **visitors** come to live there, one to a bed: a snail, a hedgehog, a
+frog, up to a small unicorn. The first ten come one with the first win of each
+new day of play (days need not follow one another), or sooner with seeds; the
+rest with seeds. They stand in the grass under the keys, hop when a group is
+finished, and are never for sale.
 
-Thirty beds of four stages, eight birds (each with a voice and a scale of its
-own), six gardens (each a day and an evening), four picture sets, four
-patterns. Points buy a thing sooner (`skus`, priced by the host).
+`npm run career` prints the nine-year-old's hundred sessions for the
+acceptance check; `node tools/career.ts --all` all three children's.
+`career.test.ts` holds, for twelve seeds each: something new in every one of
+the first ten sessions, never more than five without to the fiftieth, never
+more than eight to the hundredth.
+
+CAREER
+Thirty beds of four stages, thirty visitors, eight birds (each with a voice and
+a scale of its own), six gardens (each a day and an evening), four picture
+sets, four patterns. Points buy a bird, a garden, a picture set or a pattern
+sooner (`skus`, priced by the host).
+
+## The seam for a score
+
+`src/game/score.ts` is the one place where play says what music needs: the
+**mood** (`title`, `shelf`, `lesson`, `thinking`, `nearly`, `last`, `hint`,
+`tangled`, `won`, `card`, `problem`, `hatched`, `asleep`, `end`), every **act**
+with its pitch or weight (`start`, `choose`, `put`, `roll`, `clash`, `erase`,
+`undo`, `redo`, `pencil`, `bloom`, `number`, `sing`, `look`, `why`, `good`,
+`crack`, `asleep`, `visitor`, `click`, `no`), and the puzzle's **tune**: its
+notes, how many are earned, the bird's root and scale. `sound.score.listen()`
+hears all three. The game has no music of its own yet.
 
 ## The seam with AMP
 
 - **Rounds**: a puzzle is one round, ended with the squares filled in it.
   Leaving a puzzle ends the round and keeps the puzzle.
 - **Problems**: `chest` is an egg on the card after a puzzle, after about three
-  small ones or one large one. Solved, it hatches the next thing on the shelf,
+  small ones (four, won alone) or one large one. Solved, it hatches the next thing on the shelf,
   worn at once, or seeds when all are given. Missed: "Still asleep. Next
   time!" Either answer shows for under two seconds, a tap skips it, and the
   card comes back with every choice live. Declined or unavailable, the card is
@@ -126,6 +176,8 @@ patterns. Points buy a thing sooner (`skus`, priced by the host).
   merged when another device saved first.
 - **Reports**: `puzzle-finished` (size, pattern, strength, squares the bird
   put in, daily or not) and `offer`.
+- **Pilot**: the game plays itself on the small boards, through the same
+  buttons and the same board, now and then wrong (`src/game/pilot.ts`).
 - **Stress**: a full 9×9 with every note in, three groups blooming twice a
   second and the bird singing.
 - **Idle**: 240 s. Thinking is play here.
@@ -136,14 +188,15 @@ patterns. Points buy a thing sooner (`skus`, priced by the host).
   is a list of groups; a pattern is only more groups), `solve.ts`, `teach.ts`,
   `maker.ts`, `bank.ts`, `scramble.ts`, `play.ts` (moves, undo, notes, the
   hint in words), `pick.ts`, `song.ts`, `daily.ts`, `plants.ts`, `deck.ts`
-  (reactions that do not repeat). `cover.ts` and `career.ts` are for tests and
-  tools; the game never loads them.
+  (reactions that do not repeat), `reason.ts` (why, as something to look at),
+  `planting.ts`, `visitors.ts`. `cover.ts`, `players.ts` and `career.ts` are for
+  tests and tools; the game never loads them.
 - `src/save.ts`, `src/catalog.ts`: the save, and what is earned and how.
 - `src/game/`: `app.ts` the screens, `stage.ts` the one canvas, `layout.ts`
   every place for any frame (pure, tested), `themes.ts` the colours (contrast
   tested in every garden), `board-art.ts`, `bird.ts`, `perch.ts`,
-  `plant-art.ts`, `symbols.ts`, `glyphs.ts` (the numerals, drawn by hand),
-  `scene.ts`, `fx.ts`, `sound.ts`, `lines.ts`, and `seam.ts`, tested against a
+  `plant-art.ts`, `visitor-art.ts`, `symbols.ts`, `glyphs.ts` (the numerals, drawn by hand),
+  `scene.ts`, `fx.ts`, `sound.ts`, `score.ts`, `lines.ts`, `turning.ts`, `pilot.ts`, and `seam.ts`, tested against a
   fake `Arcade`.
 
 Keys: arrows, 1 to 9, Shift with a number or N for notes, Backspace, Z undo,
@@ -152,8 +205,9 @@ Y redo, H hint, Escape.
 ## Checks
 
     npm test                the proofs, the rules, the touch, the seam, layout, colours
-    npm run accept          the arcade check's 12 rules, then tools/layout.ts
+    npm run accept          the arcade check's rules, then tools/layout.ts
     node tools/bank.ts      makes the bank again (about seven minutes)
-    node tools/career.ts    the schedule of what is new
+    node tools/career.ts --all   what is new, session by session
+    node tools/players.ts   how three children fare on every strength
 
 Commands: [`../README.md`](../README.md#commands).

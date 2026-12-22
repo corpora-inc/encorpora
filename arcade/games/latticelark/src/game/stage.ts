@@ -3,6 +3,7 @@
 
 import { type BoardRect, pick } from "../core/pick.ts"
 import type { Play } from "../core/play.ts"
+import type { Reason } from "../core/reason.ts"
 import { Rng } from "../core/rng.ts"
 import type { Shape } from "../core/shape.ts"
 import { BIRDS, type BirdLook, drawBird } from "./bird.ts"
@@ -14,6 +15,7 @@ import { Perch } from "./perch.ts"
 import { drawButterfly, paintScene } from "./scene.ts"
 import { drawSymbol } from "./symbols.ts"
 import { fade, type Theme } from "./themes.ts"
+import { drawVisitor } from "./visitor-art.ts"
 
 type G = CanvasRenderingContext2D
 type Bloom = { readonly side: number; readonly at: number; readonly hue: number; size: number; wait: number }
@@ -26,6 +28,14 @@ const layer = (): { c: HTMLCanvasElement; g: G } => {
 }
 
 export const PETALS = ["#ff7f9b", "#ffc247", "#8b7bf2", "#5cc8ee", "#ff9a5c", "#ffffff"]
+/** Between one number stepping forward and the next, in seconds. */
+export const ROLL_BEAT = 0.34
+/** How long a number takes to reach along its line. */
+const REACH_TIME = 0.42
+type Show = { readonly reason: Reason; /** Again and again, while it is not understood; or once. */ readonly again: boolean; t: number; beat: number }
+/** Someone who lives here, standing about: feet at x, y. */
+export type Guest = { readonly id: string; readonly x: number; readonly y: number; readonly s: number; readonly flip: boolean }
+
 /** A finger held this long brings up the glass. */
 const GLASS_AFTER = 0.13
 
@@ -52,6 +62,14 @@ export class Stage {
   board: Board = { x: 0, y: 0, cell: 1, n: 4, size: 4, edge: 1 }
   /** A finger on the board: where, and for how long. */
   press: { x: number; y: number; held: number; touch: boolean; slid: boolean } | null = null
+
+  /** Who stands about the garden now. */
+  guests: readonly Guest[] = []
+  /** Told when the next number of a reason steps forward (`at` from 0), or a new round of it begins (-1). */
+  onRoll: (at: number) => void = () => {}
+  private showing: Show | null = null
+  /** The board is done: petals may lie anywhere. */
+  private festive = false
 
   private readonly g: G
   private w = 1
@@ -118,6 +136,8 @@ export class Stage {
 
   setPlay(play: Play | null): void {
     this.play = play
+    this.showing = null
+    this.festive = false
     this.chosen = -1
     this.hand = 0
     this.hover = -1
@@ -184,6 +204,22 @@ export class Stage {
     this.perch.look((m.x - this.lark.x) / 160, (m.y - this.lark.y) / 200)
   }
 
+  /** Show why, without a word; or stop. */
+  show(reason: Reason | null, again = false): void {
+    this.showing = reason ? { reason, again, t: 0, beat: -1 } : null
+  }
+  get shown(): Reason | null {
+    return this.showing?.reason ?? null
+  }
+  /** Everything a reason has to show has been shown at least once. */
+  get showedAll(): boolean {
+    const s = this.showing
+    return s !== null && (s.beat >= s.reason.roll.length || s.t >= this.lengthOf(s.reason))
+  }
+  private lengthOf(r: Reason): number {
+    return r.roll.length * ROLL_BEAT + (r.beams.length > 0 ? r.beams.length * 0.3 + REACH_TIME : 0)
+  }
+
   /** A number went in. */
   popped(c: number): void {
     this.pop[c] = 0.001
@@ -203,13 +239,23 @@ export class Stage {
         const far = Math.hypot((c % n) - (from % n), Math.floor(c / n) - Math.floor(from / n))
         this.shine[c] = 0.001
         this.shineWait[c] = far * 0.045 + k * 0.06
-        const m = this.cellMiddle(c)
-        this.fx.petals(m.x, m.y, n === 9 ? 2 : 4, Math.max(5, this.board.cell * 0.15), PETALS, far * 0.045 + k * 0.06)
       }
+      // The petals fly from the flowers on the frame, not over the numbers.
+      const first = this.blooms.length
       this.addBloom(play.shape, u, 0.18 + k * 0.1)
+      for (const b of this.blooms.slice(first)) {
+        const at = this.flowerAt(b)
+        this.fx.petals(at.x, at.y, n === 9 ? 7 : 10, Math.max(6, this.board.edge * 0.9), PETALS, 0.2 + k * 0.1)
+      }
     }
     this.grow = this.share()
     this.dirty = true
+  }
+  private flowerAt(b: { readonly side: number; readonly at: number }): { x: number; y: number } {
+    const { x, y, size, cell, edge } = this.board
+    const e = edge * 0.5
+    const u = b.at * cell
+    return b.side === 0 ? { x: x - e, y: y + u } : b.side === 1 ? { x: x + size + e, y: y + u } : b.side === 2 ? { x: x + u, y: y - e } : { x: x + u, y: y + size + e }
   }
   /** Every one of a number is in: they all shine. */
   shineAll(d: number): void {
@@ -236,6 +282,8 @@ export class Stage {
     const play = this.play
     if (!play) return
     const n = play.shape.n
+    this.festive = true
+    this.showing = null
     this.chosen = -1
     this.hand = 0
     this.hint = null
@@ -271,6 +319,7 @@ export class Stage {
     this.perch.update(dt)
     this.fx.update(dt)
     if (this.press) this.press.held += dt
+    this.updateShow(dt)
     this.beat = Math.max(0, this.beat - dt * 6)
     const cells = this.play?.shape.cells ?? 0
     for (let c = 0; c < cells; c++) {
@@ -309,6 +358,99 @@ export class Stage {
     }
   }
 
+  private updateShow(dt: number): void {
+    const s = this.showing
+    if (!s) return
+    s.t += dt
+    const beat = Math.min(s.reason.roll.length, Math.floor(s.t / ROLL_BEAT))
+    while (s.beat < beat) {
+      s.beat++
+      if (s.beat < s.reason.roll.length) this.onRoll(s.beat)
+    }
+    if (s.again && s.t > this.lengthOf(s.reason) + 3.2) {
+      s.t = 0
+      s.beat = -1
+      this.onRoll(-1)
+    }
+  }
+  /** Numbers step forward; a number reaches along its line and strikes a square out; the square left over waits. */
+  private drawShow(g: G, play: Play): void {
+    const s = this.showing
+    if (!s) return
+    const { reason } = s
+    const { cell } = this.board
+    const t = this.theme
+    const face = (c: number, size: number) => {
+      const m = this.cellMiddle(c)
+      const v = play.val[c] as number
+      if (this.pics) drawSymbol(g, this.pics, v, m.x, m.y - (size - 1) * cell * 0.34, cell * 0.66 * size)
+      else drawGlyph(g, v, m.x, m.y - (size - 1) * cell * 0.34, cell * 0.68 * size, play.givens[c] ? t.ink : t.mine, play.givens[c] ? 0.15 : 0.125)
+    }
+    const plate = (c: number, a: number) => {
+      const m = this.cellMiddle(c)
+      g.fillStyle = t.same
+      g.globalAlpha = a
+      g.beginPath()
+      g.roundRect(m.x - cell * 0.46, m.y - cell * 0.46, cell * 0.92, cell * 0.92, cell * 0.1)
+      g.fill()
+      g.globalAlpha = 1
+    }
+    for (const [i, c] of reason.roll.entries()) {
+      const p = (s.t - i * ROLL_BEAT) / 0.5
+      if (p <= 0 || !play.val[c]) continue
+      plate(c, 1)
+      face(c, p < 1 && !this.calm ? 1 + 0.3 * Math.sin(p * Math.PI) : 1.06)
+    }
+    const start = reason.roll.length * ROLL_BEAT
+    g.lineCap = "round"
+    for (const [i, b] of reason.beams.entries()) {
+      const p = this.calm ? 1 : Math.max(0, Math.min(1, (s.t - start - i * 0.3) / REACH_TIME))
+      if (p <= 0) continue
+      const from = this.cellMiddle(b.from)
+      const e = 1 - (1 - p) ** 3
+      for (const c of b.to) {
+        const to = this.cellMiddle(c)
+        const far = Math.hypot(to.x - from.x, to.y - from.y) || 1
+        const ux = (to.x - from.x) / far
+        const uy = (to.y - from.y) / far
+        const x0 = from.x + ux * cell * 0.42
+        const y0 = from.y + uy * cell * 0.42
+        const reach = Math.max(0, far - cell * 0.42 - cell * 0.2) * e
+        for (const [w, color] of [[Math.max(4, cell * 0.12), t.pane], [Math.max(2, cell * 0.06), t.accent]] as const) {
+          g.strokeStyle = color
+          g.lineWidth = w
+          g.beginPath()
+          g.moveTo(x0, y0)
+          g.lineTo(x0 + ux * reach, y0 + uy * reach)
+          g.stroke()
+        }
+        // Not here: struck out, in a shape and not only a colour.
+        if (e > 0.95 && !play.val[c]) {
+          const k = cell * 0.17
+          for (const [w, color] of [[Math.max(4.5, cell * 0.13), t.pane], [Math.max(2.4, cell * 0.075), t.clashInk]] as const) {
+            g.strokeStyle = color
+            g.lineWidth = w
+            g.beginPath()
+            g.moveTo(to.x - k, to.y - k)
+            g.lineTo(to.x + k, to.y + k)
+            g.moveTo(to.x + k, to.y - k)
+            g.lineTo(to.x - k, to.y + k)
+            g.stroke()
+          }
+        }
+      }
+      if (play.val[b.from]) {
+        plate(b.from, 1)
+        face(b.from, 1.08)
+      }
+    }
+    if (reason.goal >= 0 && this.showedAll) drawRing(g, this.board, reason.goal, t, this.calm ? 0 : 0.8 + 0.8 * Math.sin(this.t * 5))
+  }
+
+  /** The bird is in the air, on its way round. */
+  get flying(): boolean {
+    return this.fly !== null
+  }
   private birdAt(): { x: number; y: number; s: number; flap: number; flip: boolean } {
     const { x, y, s } = this.lark
     if (!this.fly) return { x, y, s, flap: -1, flip: false }
@@ -384,6 +526,7 @@ export class Stage {
       }
       const at = this.hand && this.hover >= 0 ? this.hover : this.chosen
       if (!this.hint) drawRing(g, b, at, t, this.beat)
+      this.drawShow(g, play)
       if (this.hand && this.hover >= 0 && play.val[this.hover] === 0) {
         const p = this.cellMiddle(this.hover)
         g.globalAlpha = 0.5
@@ -393,6 +536,11 @@ export class Stage {
       }
       this.drawVisitors(g)
     } else g.setTransform(dpr, 0, 0, dpr, 0, 0)
+    for (const [i, v] of this.guests.entries()) {
+      const own = this.calm ? 1 : this.t + i * 2.7
+      const glad = this.festive || this.perch.happy > 0
+      drawVisitor(g, v.id, v.x, v.y, v.s, { t: own, blink: !this.calm && Math.sin(own * 0.9 + i) > 0.985, hop: glad && !this.calm ? Math.abs(Math.sin(own * 7 + i)) * 0.16 : 0, look: this.calm ? 0 : Math.sin(own * 0.45) }, v.flip)
+    }
     if (this.birdShown) {
       const at = this.birdAt()
       const pose = this.perch.pose()
@@ -400,7 +548,7 @@ export class Stage {
       if (at.flap >= 0) drawBird(g, look, at.x, at.y, at.s, { ...pose, wing: 0.55 + 0.45 * Math.sin(at.flap * 22), up: 0.05, flip: at.flip, happy: true })
       else drawBird(g, look, at.x, at.y, at.s, pose)
     }
-    this.fx.draw(g)
+    this.fx.draw(g, this.w, this.h, this.boardShown && this.play && !this.festive ? this.board : null)
     this.drawGlass(g)
   }
 

@@ -7,7 +7,7 @@ import { KINDS, type Kind, kindKey } from "./core/bank.ts"
 import { DAY_PLANT, PLANTS, stageOf } from "./core/plants.ts"
 import { deal } from "./core/scramble.ts"
 import { Play } from "./core/play.ts"
-import { emptySave, kindFor, mergeSaves, type Open, readSave, recordWin, type SaveData, seedsFor, stepUp, today, totalWins, winsOf } from "./save.ts"
+import { called, emptySave, kindFor, LEAN_MAX, leaned, plantedFor, mergeSaves, type Open, readSave, recordWin, type SaveData, seedsFor, stepUp, today, totalWins, winsOf } from "./save.ts"
 
 const small: Kind = { size: 4, pattern: "plain", tier: 1 }
 const large: Kind = { size: 9, pattern: "plain", tier: 3 }
@@ -114,6 +114,54 @@ test("three wins open the way to something a little further on, once", () => {
   s.prefs.pattern[6] = "cross"
   assert.equal(kindFor(s, 6, () => false).pattern, "plain", "a pattern not open yet is never dealt")
   assert.deepEqual(kindFor(s, 6, () => true), { size: 6, pattern: "cross", tier: 2 }, "and the strength is one it has")
+})
+
+test("today's own seeds come once, however often it is played again", () => {
+  const s = emptySave()
+  const first = recordWin(s, small, true, "2027-02-03").seeds
+  const second = recordWin(s, small, true, "2027-02-03").seeds
+  assert.equal(first - second, 2)
+  assert.equal(second, seedsFor(small, true, false))
+  assert.equal(recordWin(s, large, true, "2027-02-03").seeds, seedsFor(large, true, true), "another of today's still brings its own")
+})
+
+test("a visitor calls once on each of the first ten days of play, and seeds bring them all in the end", () => {
+  const none = new Set<string>()
+  const here = (s: SaveData) => ITEMS.filter((i) => i.shelf === "visitor" && has(s, i, none)).length
+  const s = emptySave()
+  assert.equal(here(s), 0)
+  for (const [i, date] of ["2027-01-01", "2027-01-02", "2027-02-20"].entries()) {
+    called(s, date)
+    called(s, date)
+    assert.equal(here(s), i + 1, "a gap of weeks costs nothing, and a day counts once")
+  }
+  assert.deepEqual(readSave(copy(s)), s)
+  assert.equal(here(mergeSaves(emptySave(), s)), 3)
+  s.seeds = 5000
+  assert.equal(here(s), 30)
+  assert.ok(ITEMS.every((i) => i.shelf !== "visitor" || i.sku === null), "no visitor is for sale")
+})
+
+test("leaning on the bird brings gentler starts, and a win alone takes them away again", () => {
+  const s = emptySave()
+  assert.equal(plantedFor(s, 50), 0)
+  leaned(s, 5, 24)
+  assert.equal(plantedFor(s, 50), 0, "one hard puzzle changes nothing")
+  leaned(s, 5, 24)
+  assert.ok(plantedFor(s, 50) > 0)
+  for (let i = 0; i < 9; i++) leaned(s, 9, 24)
+  assert.equal(s.lean, LEAN_MAX)
+  assert.ok(plantedFor(s, 9) <= 4 && plantedFor(s, 9) >= 3, "never the whole of a small board")
+  leaned(s, 1, 24)
+  assert.equal(s.lean, LEAN_MAX, "a little help is no matter either way")
+  for (let i = 0; i < 9; i++) leaned(s, 0, 24)
+  assert.equal(s.lean, 0)
+})
+
+test("a save from the first version loads whole, and nothing in it is lost", () => {
+  const old = { v: 1, salt: 991, turn: { 4: 5 }, wins: { "4-plain-1": 31, day: 11 }, solo: 40, seeds: 245, daily: { date: "", done: 0, days: 11, months: { "2026-12": 5 } }, own: ["bird-owl"], gifts: ["bird:finch"], eggs: 2, seen: 1, bird: "finch", garden: "orchard", pics: "fruit", prefs: { size: 6, tier: { 6: 2 }, pattern: {}, pics: true, tell: false, auto: false }, open: { 4: openOf(small, 5, 9) }, aside: [], gone: ["9-7-1"] }
+  const s = readSave(old)
+  assert.deepEqual(JSON.parse(JSON.stringify(s)), { ...old, met: { date: "", n: 0 }, lean: 0 })
 })
 
 test("the manifest sells what the catalog has, no more and no less", () => {
