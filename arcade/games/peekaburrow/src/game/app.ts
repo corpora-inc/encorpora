@@ -156,7 +156,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
   /** What the play feels like, for a score: worked out here and nowhere else. */
   function tellScore(): void {
     const world = shell.name === "home" ? (WORLDS[Math.floor(nextHill(seam.save).index / PER_WORLD)] as (typeof WORLDS)[number]).look : (current?.look ?? "meadow")
-    sound.tell(moodOf({ screen: shell.name, game, world, asking: seam.asking, won: card !== null && (card.kind === "hill" || (card.kind === "match" ? card.result === "won" : card.best)) }))
+    sound.tell(moodOf({ screen: shell.name, game, world, asking: seam.asking, won: card && (card.kind === "hill" || (card.kind === "match" ? card.result === "won" : card.best)) }))
   }
 
   // ─── Small parts ───────────────────────────────────────────────────────────

@@ -42,13 +42,13 @@ export type Mood = {
   readonly run: number
 }
 
-export function moodOf(now: { readonly screen: string; readonly game: Game | null; readonly world: Look; readonly asking: boolean; readonly won: boolean }): Mood {
+export function moodOf(now: { readonly screen: string; readonly game: Game | null; readonly world: Look; readonly asking: boolean; /** How the card up now tells it; `null` before there is one. */ readonly won: boolean | null }): Mood {
   const { screen, game: g, world, asking, won } = now
   const state = (): MoodState => {
     if (asking) return "problem"
     if (screen === "home") return "title"
     if (screen === "moment" || screen === "end") return screen
-    if (screen === "result") return g?.over === "dark" && !won ? "dark" : won ? "won" : "lost"
+    if (screen === "result") return won === null ? "dark" : won ? "won" : "lost"
     if (screen !== "play" || !g) return "shelf"
     if (g.over) return g.over === "done" ? "party" : "dark"
     if (g.lanterns === 1) return "danger"

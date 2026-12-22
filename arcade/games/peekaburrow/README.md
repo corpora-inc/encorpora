@@ -68,7 +68,7 @@ buy or run out of.
 - **Lantern walk**: no end. Five lanterns; a slip puts one out; a hill with no
   slips lights one again. Hills grow from 6 doors to 36.
 - **Today's hill**: one for everyone on that date, made on the device; the day
-  of the week sets what it is about. Days in a row are counted.
+  of the week sets what it is about. The days played are counted, and a missed one takes nothing away.
 
 Eleven picture sets (238 pictures): the hill's twenty folk, a pantry, an attic,
 hats, snails, moths, odd socks, toadstools, teacups, one mole's moods, and kites.
@@ -167,13 +167,13 @@ the host's rules, the loop, sound, effects, screens and their layout.
   knock whose pitch says where the door stands, a voice for each of the folk and a sound
   for each thing, the same behind both of its doors; five tunes that a hill plays as it
   fills), `mood.ts` (what the play feels like, for a score to follow),
-  `lines.ts` (over 280 things said, none again soon), `app.ts` (the screens),
+  `lines.ts` (over 340 things said, none again soon), `app.ts` (the screens),
   `seam.ts` (the kit, tested against a fake `Arcade`).
 
 **A full hill** has its own moment (`celebrate` in `play.ts`): lamps along every row
 light as one home after another cheers, a note of the hill's tune from each, then all of
 them at once; two to four seconds, which a tap cuts short. The card comes up after it and
-leaves the hill in sight. No card or music plays over it.
+leaves the hill in sight.
 
 **For a score**: `Sound.listen({ mood, act })` is the one way in. `mood` has a state
 (title, shelf, calm, last, danger, friend, party, won, lost, dark, problem, moment,
