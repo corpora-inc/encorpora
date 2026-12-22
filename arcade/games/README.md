@@ -135,6 +135,9 @@ for (let session = 1; session <= 100; session++) {
 console.log(JSON.stringify(careerReport({ game: "my-game", session: "ten minutes, about four rounds", sessions: 100, news }), null, 2))
 ```
 
+[`parts/career`](../parts/README.md#career) runs the hundred sessions, works out
+what each one brought and prints this for you.
+
 New is a way to play, an opponent, a place, a look or a goal, by name. A higher
 score is not, and neither is a thing seen before: the same name twice counts
 once. The report has `news` (names by session), `marks` (how many by sessions

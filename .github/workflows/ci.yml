@@ -72,6 +72,7 @@ jobs:
       web: ${{ steps.filter.outputs.web }}
       amp_ads: ${{ steps.filter.outputs.amp_ads }}
       arcade: ${{ steps.filter.outputs.arcade }}
+      arcade_games: ${{ steps.filter.outputs.arcade_games }}
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -317,6 +318,13 @@ jobs:
           # and the shared pack modules it imports by path, so a change to
           # either runs the arcade's acceptance check on it.
           set_output arcade '^(arcade/|dynawalla/packs/sdk/(src/|package\.json$)|dynawalla/games/horde/|dynawalla/packs/shared/)'
+          # Which games `arcade-accept` accepts: the changed ones, or every one
+          # when what they share changed (arcade_games.py says what that is).
+          # An edit to the arcade's own jobs here tries them on every game.
+          every_game=""
+          if [ "${run_all}" = "true" ] || grep -qx arcade <<< "${workflow_areas}"; then every_game=--all; fi
+          arcade_games="$(python3 .github/scripts/arcade_games.py ${every_game} < "${changed}")"
+          echo "arcade_games=${arcade_games}" >> "${GITHUB_OUTPUT}"
           # Cross-product area: it answers "did shared code move", and a
           # workflow edit is not a change to it. No job consumes it yet.
           set_output shared_ts '^(shared/|corpan/packs/shared/)'
@@ -2408,17 +2416,17 @@ jobs:
 
   arcade:
     # The arcade (arcade/README.md): the kit reward games are written against,
-    # the development host, the acceptance check and the games. Path gated,
-    # so it is not a required context: it reports into `ci-gate`, like every
-    # job above.
+    # the parts they share, the development host, the acceptance check and the
+    # sample game. Path gated, so it is not a required context: it reports into
+    # `ci-gate`, like every job above.
     #
     # Node 22, the arcade's floor (`engines` in each package.json) and the
     # version AMP, its host, runs on. The kit compiles the pack SDK's
     # transport by path, which is why the `arcade` filter includes the SDK.
-    name: arcade · kit, devhost, games, check
+    name: arcade · kit, parts, devhost, check, sample
     needs: changes
     if: needs.changes.outputs.arcade == 'true'
-    timeout-minutes: 20
+    timeout-minutes: 40
     runs-on: ubuntu-24.04
     steps:
       - name: Initialize verified client trust
@@ -2450,28 +2458,23 @@ jobs:
           node-version: "22.23.4"
           cache: "npm"
           cache-dependency-path: |
+            arcade/package-lock.json
             arcade/*/package-lock.json
-            arcade/games/*/package-lock.json
-      # Every project, games by glob: a new game is covered by existing.
+            arcade/games/hello/package-lock.json
+      # What the games share, and the sample. Every other game is its own job
+      # (`arcade-accept`), so this one does not grow with them.
       - name: Install
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          games=(arcade/games/*/package.json)
-          if [ "${#games[@]}" -eq 0 ]; then
-            echo "::error::no game under arcade/games/: this glob has gone stale."
-            exit 1
-          fi
-          for dir in arcade/kit arcade/devhost arcade/check "${games[@]%/package.json}"; do
-            npm ci --no-audit --no-fund --prefix "${dir}"
+          for dir in arcade arcade/kit arcade/parts arcade/devhost arcade/check arcade/games/hello; do
+            if [ -f "${dir}/package-lock.json" ]; then npm ci --no-audit --no-fund --prefix "${dir}"; fi
           done
       # The check's own tests start a browser; they run in their own step below.
       - name: Lint, typecheck, test and build
         run: |
           set -euo pipefail
-          shopt -s nullglob
-          games=(arcade/games/*/package.json)
-          for dir in arcade/kit arcade/devhost arcade/check "${games[@]%/package.json}"; do
+          for dir in arcade/kit arcade/parts arcade/devhost arcade/check arcade/games/hello; do
+            if [ ! -f "${dir}/package.json" ]; then continue; fi
             echo "::group::${dir}"
             npm run --prefix "${dir}" lint
             npm run --prefix "${dir}" typecheck
@@ -2500,7 +2503,7 @@ jobs:
       - name: The acceptance check's browser suite
         working-directory: arcade/check
         run: npm test
-      # Each game's own acceptance check runs in `arcade-accept`, one job a game.
+      # Each other game's checks run in `arcade-accept`, one job a game.
       - name: Keep the check's screenshots and clips
         if: failure()
         uses: actions/upload-artifact@v4
@@ -2511,74 +2514,24 @@ jobs:
           include-hidden-files: true
           retention-days: 7
 
-  arcade-games:
-    # The games under arcade/games/, by glob, for `arcade-accept`: a new game
-    # is covered by existing. The sample game is accepted in one place, the
-    # check's own suite in `arcade`.
-    name: arcade · list the games
-    needs: changes
-    if: needs.changes.outputs.arcade == 'true'
-    timeout-minutes: 5
-    runs-on: ubuntu-24.04
-    outputs:
-      games: ${{ steps.list.outputs.games }}
-    steps:
-      - name: Initialize verified client trust
-        id: ci-trust
-        shell: bash
-        working-directory: ${{ runner.temp }}
-        run: |
-          python3 -I - <<'PY'
-          import hashlib, os, pathlib, subprocess, sys, tempfile, urllib.request
-          url = 'https://raw.githubusercontent.com/corpora-inc/encorpora/7ac9640a94395e199ea6edf38318b3aa1efb2212/.github/scripts/ci_trust.py'
-          opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-          with opener.open(url, timeout=30) as response:
-              if response.url != url:
-                  raise SystemExit('Unexpected CI trust helper redirect')
-              source = response.read(50001)
-          if hashlib.sha256(source).hexdigest() != 'd28194d064f7e633e894d99a40bf8521da9c7bb1b749e8a38a1a3d832d56717c':
-              raise SystemExit('CI trust helper checksum mismatch')
-          descriptor, name = tempfile.mkstemp(prefix='corpora-ci-bootstrap-', suffix='.py', dir=os.environ['RUNNER_TEMP'])
-          try:
-              with os.fdopen(descriptor, 'wb') as output:
-                  output.write(source)
-              subprocess.run([sys.executable, '-I', name, '--source-commit', '7ac9640a94395e199ea6edf38318b3aa1efb2212'], check=True)
-          finally:
-              pathlib.Path(name).unlink()
-          PY
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: arcade/games
-      - id: list
-        name: List the games
-        run: |
-          set -euo pipefail
-          shopt -s nullglob
-          games=(arcade/games/*/package.json)
-          if [ "${#games[@]}" -eq 0 ]; then
-            echo "::error::no game under arcade/games/: this glob has gone stale."
-            exit 1
-          fi
-          names=()
-          for game in "${games[@]%/package.json}"; do
-            name="${game#arcade/games/}"
-            if [ "${name}" != hello ]; then names+=("${name}"); fi
-          done
-          echo "games=$(printf '%s\n' "${names[@]}" | jq -R . | jq -cs .)" >> "$GITHUB_OUTPUT"
-
   arcade-accept:
-    # Each game's own `npm run accept`, as its author runs it, one job a game
-    # side by side. One after another in one job, the games outgrew its 20
-    # minutes. Every game is checked even after one fails.
+    # A game's own lint, types, tests and `npm run accept`, as its author runs
+    # them, one job a game side by side. One after another in one job, the
+    # games outgrew its 20 minutes. Every game is checked even after one fails.
+    #
+    # Only the games this change can affect (`arcade_games` in `changes`): with
+    # a hundred of them, a change to one is one job. The sample game is
+    # accepted in one place, the check's own suite in `arcade`. When none is
+    # affected the job is skipped, and `ci-gate` counts a skip as a pass.
     name: arcade · accept ${{ matrix.game }}
-    needs: [changes, arcade-games]
-    if: needs.changes.outputs.arcade == 'true'
-    timeout-minutes: 15
+    needs: changes
+    if: needs.changes.outputs.arcade == 'true' && needs.changes.outputs.arcade_games != '[]'
+    timeout-minutes: 25
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
-        game: ${{ fromJSON(needs.arcade-games.outputs.games) }}
+        game: ${{ fromJSON(needs.changes.outputs.arcade_games) }}
     steps:
       - name: Initialize verified client trust
         id: ci-trust
@@ -2609,14 +2562,21 @@ jobs:
           node-version: "22.23.4"
           cache: "npm"
           cache-dependency-path: |
+            arcade/package-lock.json
             arcade/*/package-lock.json
             arcade/games/${{ matrix.game }}/package-lock.json
       - name: Install
         run: |
           set -euo pipefail
-          for dir in arcade/kit arcade/devhost arcade/check "arcade/games/${{ matrix.game }}"; do
-            npm ci --no-audit --no-fund --prefix "${dir}"
+          # A game with no lockfile of its own finds the arcade's one install
+          # of the tools (arcade/package.json) by looking upward.
+          for dir in arcade arcade/kit arcade/parts arcade/devhost arcade/check "arcade/games/${{ matrix.game }}"; do
+            if [ -f "${dir}/package-lock.json" ]; then npm ci --no-audit --no-fund --prefix "${dir}"; fi
           done
+      - name: Lint, typecheck and test
+        run: |
+          set -euo pipefail
+          for script in lint typecheck test; do npm run --prefix "arcade/games/${{ matrix.game }}" "${script}"; done
       - id: playwright
         name: Read the check's Playwright version
         run: echo "version=$(jq -r '.packages["node_modules/playwright"].version' arcade/check/package-lock.json)" >> "$GITHUB_OUTPUT"
@@ -2673,7 +2633,6 @@ jobs:
         dynawalla-engine,
         dynawalla-packs,
         arcade,
-        arcade-games,
         arcade-accept,
       ]
     if: ${{ always() }}

@@ -163,6 +163,20 @@ def test_an_arcade_change_runs_only_the_arcade_job(tmp_path, repo, event):
 
 
 @pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
+def test_a_change_to_one_game_accepts_that_game_and_a_shared_one_accepts_all(tmp_path, repo, event):
+    base = repo.git('rev-parse', 'HEAD')
+    game = repo.commit(['arcade/games/plumrow/src/main.ts'])
+    values = repo.select(tmp_path, event, base, game)
+    assert on(values) == {'arcade'}
+    assert values['arcade_games'] == '["plumrow"]'
+    words = repo.commit(['arcade/README.md', 'arcade/games/hello/src/game.ts'])
+    assert repo.select(tmp_path, event, game, words)['arcade_games'] == '[]'
+    shared = repo.commit(['arcade/check/src/check.ts'])
+    every = repo.select(tmp_path, event, words, shared)['arcade_games']
+    assert '"plumrow"' in every and '"deepswarm"' in every and 'hello' not in every
+
+
+@pytest.mark.parametrize('event', ['pull_request', 'merge_group', 'push'])
 def test_an_arcade_kit_change_runs_amps_checks(tmp_path, repo, event):
     # AMP builds from a generated copy of the kit's host side
     # (amp/src/arcade-kit): a kit change is AMP's change too.
