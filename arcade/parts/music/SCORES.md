@@ -23,10 +23,10 @@ one moves here it is given something of its own.
 | `plumrow` | Major pentatonic, thumb piano, a key for each orchard |
 | `hopcrown` | A scale of five for each pond, slow |
 | `latticelark` | Birds, each with a mode of its own |
-| `peekaburrow`, `fernpatience`, `sparkscale` | Tunes and keys of their own, twelve equal |
+| `peekaburrow`, `fernpatience`, `sparkscale` | `peekaburrow`: six steps on D; `fernpatience`: major pentatonic on C; `sparkscale`: its own, twelve equal |
 | `deepswarm` | A port, with its own sound |
 
-Seven of the thirteen share one scale. The next ones should not be a major
+Eight of the thirteen share one scale. The next ones should not be a major
 pentatonic at all.
 
 ## Free, and waiting for a game

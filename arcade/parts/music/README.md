@@ -2,7 +2,8 @@
 
 The score of a game: pitch by ratio, rhythm from the world, instruments
 computed from how things ring, and a conductor that follows the play. No audio
-file, nothing to install, about @@SIZE@@ gzipped with a score.
+file, nothing to install, 23 KB gzipped with a score (15 KB of it
+the engine).
 
 A game writes one file of data and says what is happening:
 
