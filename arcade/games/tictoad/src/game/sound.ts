@@ -1,9 +1,10 @@
-// What the game sounds like: one score, Turn About (score.ts). The child and
+// What the game sounds like: one score, Turn About
+// (arcade/parts/music/scores/tictoad.ts). The child and
 // the toad are two players at one xylophone; this file says what each did.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
 import { Music } from "../../../../parts/music/index.ts"
-import { SCORE } from "./score.ts"
+import { SCORE } from "../../../../parts/music/scores/tictoad.ts"
 
 type State = "title" | "play" | "problem" | "shelf"
 

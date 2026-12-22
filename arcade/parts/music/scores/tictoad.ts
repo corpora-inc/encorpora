@@ -9,9 +9,9 @@
 // The tuning is five near-equal steps of 240 cents, never a triad, never
 // retuned. Under it a pond: water, a reed, and a toad who croaks in time.
 
-import { defineScore, meter } from "../../../../parts/music/score.ts"
-import { air, drip, shaken, skin, string, struck } from "../../../../parts/music/voices.ts"
-import { fiveEqual } from "../../../../parts/music/world.ts"
+import { defineScore, meter } from "../score.ts"
+import { air, drip, shaken, skin, string, struck } from "../voices.ts"
+import { fiveEqual } from "../world.ts"
 
 const ALL = "title play problem shelf"
 

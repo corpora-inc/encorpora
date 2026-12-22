@@ -116,5 +116,6 @@
   "burn": "standard",
   "stress": false,
   "pilot": true,
+  "music": true,
   "bar": true
 }
