@@ -138,7 +138,7 @@
   font-size: var(--text-label);
   line-height: 1.45;
   text-align: center;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 @media (min-width: 640px) {
   .ways {
