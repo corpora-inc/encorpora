@@ -140,7 +140,7 @@ export const grade4MeasurementMoneyTemplates: readonly TemplateMetadata[] = [
     "unit-rename-larger",
     "Rename a smaller unit as a larger unit",
     "unit-conversion",
-    0.9,
+    0.3,
     "Rename a length, weight, capacity or time in a smaller unit as a whole number of a larger unit. A Florida axis omits grams to kilograms, meters to kilometers and milliliters to liters.",
   ),
   metadata(
