@@ -333,6 +333,12 @@ const tape = z.object({
   tape: name,
   /** The width, in the figure's units, of `max`. */
   w: num.positive(),
+  /**
+   * Columns instead of bars: a balance over time. The rows run left to right on
+   * one floor, each named under it with its total over it; `h` is then the
+   * height that stands for `max`. Start the first and `copy` it to the next.
+   */
+  upright: z.boolean().optional(),
   /** A bar's thickness, in the figure's units. Leave it out: the bars share the card's height. */
   h: num.positive().optional(),
   /** The amount the whole width stands for. Default: the longest bar or limit of the shot. */
@@ -559,6 +565,12 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("send"), target: targets, to: z.union([dotted, z.array(name).min(2)]), ...timing }).strict(),
   /** Things go away one by one. With `toward`, each drifts that way as it fades (ducks fly off upward) instead of fading where it sits. A tape's piece drops out of its bar, and the bar closes up. */
   z.object({ do: z.literal("leave"), target: targets, toward: z.enum(["n", "s", "e", "w", "ne", "nw", "se", "sw"]).optional(), ...timing }).strict(),
+  // ---- a tape
+  /** A tape's row starts another, empty row with its whole amount, `times` over: the next month's balance, a crowd that triples. The new piece is `m.<row>.all`, or `as`. */
+  z.object({ do: z.literal("copy"), target: dotted, to: dotted, times: z.number().int().min(1).max(20).optional(), as: name.optional(), name: z.string().min(1).optional(), ink: ink.optional(), ...timing }).strict(),
+  /** A tape's row (or piece) gains or loses: `by` an amount (-476), `times` a factor (1.01, 0.9), or `to` an amount. A gain is a new piece named `as`, grown out of its end; a loss is cut from its end and leaves. */
+  z.object({ do: z.literal("grow"), target: dotted, by: num.optional(), times: num.positive().optional(), to: num.positive().optional(), as: name.optional(), name: z.string().min(1).optional(), ink: ink.optional(), ...timing }).strict()
+    .refine((a) => [a.by, a.times, a.to].filter((v) => v !== undefined).length === 1, { message: 'grow takes one of "by" (an amount), "times" (a factor) or "to" (where it ends)' }),
   /** An app figure (figure {example: true} or {scene: ...}): scene timeline actions on its part names. */
   z.object({ do: z.literal("scene"), actions: z.array(filmSceneActionSchema).min(1), ...timing }).strict(),
   // ---- the work column

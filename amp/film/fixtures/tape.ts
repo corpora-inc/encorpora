@@ -1,7 +1,8 @@
 /**
  * Tapes at work, on real problems: a month's pay cut to $9 (with a second,
  * larger tape of what is left), a runoff whose votes change bars, a deduction
- * that leaves an income before a bracket line, and a two-step story. The
+ * that leaves an income before a bracket line, a two-step story; then columns: a
+ * loan, a draining pond, an account over its floor, a crowd that triples. The
  * amounts run from $9 to $64,000 on purpose: labels must hold at every size.
  * film/tape-stage.test.ts plays them in both layouts. To look at one, write it
  * to film/lessons/ under its id, run make.ts with --dry --board, and remove it.
@@ -95,7 +96,75 @@ const story = {
     ],
   }],
 };
-export const tapeFilms: Script[] = [budget, runoff, deduction, story].map((s) => scriptSchema.parse(s));
+const loan = {
+  id: "fa-amortization--tape", title: "How much of a payment reduces the loan?", cast: { teacher: {} },
+  shots: [{
+    figure: {
+      points: { O: [0, 0] },
+      parts: [{ id: "b", tape: "O", w: 14, upright: true, unit: "$", totals: true, start: true, rows: [
+        { id: "now", name: "loan", pieces: [{ id: "all", n: 7600 }] }, { id: "one", name: "month 1", pieces: [] }, { id: "two", name: "month 2", pieces: [] }] }],
+    },
+    beats: [
+      { say: "The loan starts at seventy-six hundred dollars. Month one starts from that balance.", do: [{ do: "copy", target: "b.now", to: "b.one", at: "Month" }] },
+      { say: "One percent interest adds seventy-six dollars. The payment of four hundred seventy-six covers the interest first, then takes four hundred off the loan.", pause: 1.4, do: [
+        { do: "grow", target: "b.one", times: 1.01, as: "interest", name: "interest", at: "interest" },
+        write("476-76=400", "covers"), { do: "grow", target: "b.one", by: -476, name: "loan", at: "takes" }] },
+      { say: "Month two starts lower, so its interest is only seventy-two dollars.", pause: 0.8, do: [
+        { do: "copy", target: "b.one", to: "b.two", at: "Month" }, { do: "grow", target: "b.two", times: 1.01, as: "interest", name: "interest", at: "interest" }] },
+      { say: "The same payment now takes four hundred four off. The balance is six thousand seven hundred ninety-six.", pause: 0.8, do: [
+        { do: "grow", target: "b.two", by: -476, name: "loan", at: "takes" }, { do: "answer", tex: "7200-404=6796", at: "balance" }] },
+    ],
+  }],
+};
+const pond = {
+  id: "fd-percent-growth--tape", title: "Crossing a percentage threshold", cast: { teacher: {} },
+  shots: [{
+    figure: {
+      points: { O: [0, 0] },
+      parts: [{ id: "p", tape: "O", w: 14, upright: true, totals: true, start: true, max: 108, rows: [
+        { id: "d0", name: "day 0", pieces: [{ id: "all", n: 108, ink: "blue" }] }, ...[1, 2, 3, 4].map((d) => ({ id: `d${d}`, name: `${d}`, pieces: [] }))],
+        limits: [{ id: "goal", n: 77, name: "goal", ink: "warm" }] }],
+    },
+    beats: [
+      { say: "The pond holds one hundred eight liters. Each day a tenth of what is there goes.", pause: 1, do: [
+        { do: "copy", target: "p.d0", to: "p.d1", at: "Each" }, { do: "grow", target: "p.d1", times: 0.9, at: "goes" }] },
+      { say: "Day two loses a tenth of the smaller column.", pause: 1, do: [{ do: "copy", target: "p.d1", to: "p.d2", at: "Day" }, { do: "grow", target: "p.d2", times: 0.9, at: "smaller" }] },
+      { say: "Day three is still over the goal of seventy-seven.", pause: 1, do: [{ do: "copy", target: "p.d2", to: "p.d3", at: "Day" }, { do: "grow", target: "p.d3", times: 0.9, at: "over" }, show("p.goal", "goal")] },
+      { say: "Day four is the first one under it.", pause: 1, do: [{ do: "copy", target: "p.d3", to: "p.d4", at: "Day" }, { do: "grow", target: "p.d4", times: 0.9, at: "first" }, lit("p.d4", "under")] },
+    ],
+  }],
+};
+const cash = {
+  id: "fa-cash-flow--tape", title: "Can the account cover every bill?", cast: { teacher: {} },
+  shots: [{
+    figure: {
+      points: { O: [0, 0] },
+      parts: [{ id: "c", tape: "O", w: 14, upright: true, unit: "$", totals: true, start: true, rows: [
+        { id: "open", name: "open", pieces: [{ id: "all", n: 500 }] }, { id: "a", name: "bill", pieces: [] }, { id: "b", name: "pay", pieces: [] }, { id: "d", name: "bill", pieces: [] }],
+        limits: [{ id: "floor", n: 150, name: "floor", ink: "warm", start: true }] }],
+    },
+    beats: [
+      { say: "Open with five hundred dollars. A bill of three hundred clears.", pause: 1.2, do: [{ do: "copy", target: "c.open", to: "c.a", at: "bill" }, { do: "grow", target: "c.a", by: -300, name: "bill", at: "clears" }] },
+      { say: "Then six hundred sixty dollars arrive on top.", pause: 1, do: [{ do: "copy", target: "c.a", to: "c.b", at: "Then" }, { do: "grow", target: "c.b", by: 660, as: "pay", name: "pay", at: "arrive" }] },
+      { say: "A bill of seven hundred ten clears. The balance lands exactly on the floor.", pause: 1.2, do: [{ do: "copy", target: "c.b", to: "c.d", at: "bill" }, { do: "grow", target: "c.d", by: -710, name: "bill", at: "clears" }, lit("c.floor", "floor")] },
+    ],
+  }],
+};
+const crowd = {
+  id: "fd-scale-growth--tape", title: "Each round is three of the last", cast: { teacher: {} },
+  shots: [{
+    figure: {
+      points: { O: [0, 0] },
+      parts: [{ id: "g", tape: "O", w: 14, upright: true, totals: true, start: true, rows: [
+        { id: "r0", name: "round 0", pieces: [{ id: "all", n: 4 }] }, { id: "r1", name: "round 1", pieces: [] }, { id: "r2", name: "round 2", pieces: [] }] }],
+    },
+    beats: [
+      { say: "Four people know. Each round makes three copies of the last column.", pause: 1, do: [{ do: "copy", target: "g.r0", to: "g.r1", times: 3, at: "three" }] },
+      { say: "Three twelves make thirty-six.", pause: 1, do: [{ do: "copy", target: "g.r1", to: "g.r2", times: 3, at: "twelves" }, write("4\\times 3^2=36", "make")] },
+    ],
+  }],
+};
+export const tapeFilms: Script[] = [budget, runoff, deduction, story, loan, pond, cash, crowd].map((s) => scriptSchema.parse(s));
 
 /** Words at an even pace: no voice. */
 export function evenTiming(script: Script): Timing {

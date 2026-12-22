@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { actionSchema, geoSchema } from "./schema";
-import { amountTex, covered, labelIn, labelOut, layoutTape, spreadTape, TAPE, TapeModel, type TapeMeasure, type TapeRowSpec } from "./tape";
+import { amountTex, covered, labelIn, labelOut, layoutColumns, layoutTape, spreadTape, TAPE, TapeModel, type TapeMeasure, type TapeRowSpec } from "./tape";
 import { thingsProblems } from "./things";
 
 const pay = (): TapeRowSpec[] => [{ id: "pay", name: "Pay", pieces: [{ id: "all", n: 2500 }] }];
@@ -153,13 +153,73 @@ describe("a tape's labels", () => {
   });
 });
 
+describe("columns: a balance over time", () => {
+  const months = (n = 7600): TapeRowSpec[] => [{ id: "now", name: "loan", pieces: [{ id: "all", n }] }, { id: "one", name: "1", pieces: [] }, { id: "two", name: "2", pieces: [] }];
+  const cols = (m: TapeModel, size = text(70, 50)) => layoutColumns(m, { ...size, header: () => ({ w: 90, h: 50 }), total: () => ({ w: 110, h: 50 }) }, { w: 850, max: m.reach(), height: 740, totals: true });
+  const total = (m: TapeModel, row: string) => m.last[row]!.reduce((n, p) => n + m.pieces.get(p)!.n, 0);
+  it("copies a balance, adds interest and takes a payment: interest goes first", () => {
+    const m = new TapeModel("b", months(), [], true);
+    m.copy("b.now", "b.one", {}, 1, 1);
+    m.grow("b.one", { times: 1.01, as: "interest" }, 2, 1);
+    expect(m.pieces.get("one.interest")!.n).toBeCloseTo(76, 9);
+    m.grow("b.one", { by: -476, as: "paid" }, 3, 2);
+    expect(m.pieces.get("one.paid")!.n).toBeCloseTo(400, 6);
+    expect(total(m, "one")).toBeCloseTo(7200, 6);
+    expect(total(m, "now")).toBe(7600);
+    // the first piece's name still finds what is left of it
+    expect(m.live("one.all")).toEqual(["one.kept"]);
+    m.copy("b.one", "b.two", { as: "start" }, 6, 1);
+    expect(m.pieces.get("two.start")!.n).toBeCloseTo(7200, 6);
+    const at = cols(m), floor = at.rows.now!.bar + at.rows.now!.h;
+    for (const boxes of at.boxes) for (const row of ["now", "one", "two"]) {
+      const own = [...boxes].filter(([id]) => Math.abs(boxes.get(id)!.x - at.rows[row]!.x) < 1e-6).map(([, b]) => b);
+      if (own.length) expect(Math.max(...own.map((b) => b.y + b.h))).toBeCloseTo(floor, 6); // every column stands on the floor
+    }
+    // a copy sets out from the column it copies, the same size
+    expect(m.boxAt("one.all", 1, at.boxes)!.box).toEqual(at.boxes[0]!.get("now.all"));
+    expect(m.boxAt("one.interest", 2, at.boxes)!.box.h).toBeCloseTo(0, 6);
+    // no piece jumps
+    for (const id of m.pieces.keys()) for (let t = 0; t < 8; t += 0.01) {
+      const a = m.boxAt(id, t, at.boxes)?.box, b = m.boxAt(id, t + 0.01, at.boxes)?.box;
+      if (a && b) expect(Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.h - b.h)).toBeLessThan(25);
+    }
+  });
+  it("copies a column several times over, as one named run", () => {
+    const m = new TapeModel("b", months(4), [], true);
+    m.copy("b.now", "b.one", { times: 3 }, 1, 1);
+    expect(total(m, "one")).toBe(12);
+    expect(m.live("one.all")).toHaveLength(3);
+    expect(cols(m).labels[1]!.find((l) => l.run)!.run).toEqual({ of: "one.all", count: 3 });
+    expect(() => m.copy("b.now", "b.one", {}, 3, 1)).toThrow(/already holds/);
+    expect(() => m.copy("b.now.all", "b.two", {}, 3, 1)).toThrow(/name a row to copy/);
+  });
+  it("grows a flat bar or a piece too, to an amount, and says what it cannot do", () => {
+    const m = new TapeModel("m", [{ id: "r", pieces: [{ id: "a", n: 10 }, { id: "b", n: 5 }] }]);
+    m.grow("m.r.a", { to: 12 }, 1, 1);
+    expect(m.last.r).toEqual(["r.a", "r.more", "r.b"]);
+    m.grow("m.r", { by: -5 }, 3, 1); // exactly the last piece
+    expect(m.last.r).toEqual(["r.a", "r.more"]);
+    expect(() => m.grow("m.r", { by: -50 }, 5, 1)).toThrow(/it holds 12, so it cannot lose 50/);
+    expect(() => m.grow("m.r", { times: 1 }, 5, 1)).toThrow(/changes nothing/);
+    expect(() => m.grow("m.r", { by: 1, times: 2 }, 5, 1)).toThrow(/one of "by"/);
+  });
+  it("sets limits across the columns, their names clear at the right, and says when columns are too many", () => {
+    const m = new TapeModel("b", months(500), [{ id: "floor", n: 150 }], true), at = cols(m), l = at.limits[0]!;
+    expect(l.x).toBeCloseTo(at.rows.now!.bar + at.rows.now!.h * 0.7, 6);
+    expect(l.label.x - 80).toBeGreaterThan(at.rows.two!.x + at.rows.two!.w);
+    expect(at.issues).toEqual([]);
+    const many = new TapeModel("b", Array.from({ length: 8 }, (_, i) => ({ id: `d${i}`, name: "d", pieces: [{ id: "x", n: 1 }] })), [], true);
+    expect(cols(many).tight).toBeGreaterThan(1);
+  });
+});
+
 describe("the screenplay's words for it", () => {
   const part = { id: "m", tape: "O", w: 14, rows: [{ id: "a", pieces: [{ id: "x", n: 3 }] }] };
   it("parses a tape and its actions, and still parses a bar's, blocks' and things'", () => {
     expect(geoSchema.safeParse({ points: { O: [0, 0] }, parts: [part] }).success).toBe(true);
-    for (const a of [{ do: "split", target: "m.a.x", into: { p: 1, q: { n: "rest", name: "q" } } }, { do: "partition", target: "m.a.x", size: 1, rest: "over" }, { do: "send", target: ["m.a.x"], to: "m.b" }, { do: "leave", target: "m.a.x" },
+    for (const a of [{ do: "split", target: "m.a.x", into: { p: 1, q: { n: "rest", name: "q" } } }, { do: "partition", target: "m.a.x", size: 1, rest: "over" }, { do: "send", target: ["m.a.x"], to: "m.b" }, { do: "leave", target: "m.a.x" }, { do: "copy", target: "m.a", to: "m.b", times: 3 }, { do: "grow", target: "m.a", by: -4, name: "paid" }, { do: "grow", target: "m.a", times: 1.01 },
       { do: "partition", target: "b", into: 4 }, { do: "split", target: "b.n.tens", n: 2 }, { do: "send", target: "a1", to: ["p", "q"] }]) expect(actionSchema.safeParse(a).success, JSON.stringify(a)).toBe(true);
-    for (const a of [{ do: "partition", target: "b" }, { do: "partition", target: "m.a.x", into: 2, size: 1 }, { do: "split", target: "m.a.x", into: { p: -1 } }]) expect(actionSchema.safeParse(a).success, JSON.stringify(a)).toBe(false);
+    for (const a of [{ do: "partition", target: "b" }, { do: "partition", target: "m.a.x", into: 2, size: 1 }, { do: "grow", target: "m.a" }, { do: "grow", target: "m.a", by: 1, to: 2 }, { do: "split", target: "m.a.x", into: { p: -1 } }]) expect(actionSchema.safeParse(a).success, JSON.stringify(a)).toBe(false);
   });
   it("is not taken for things to count", () => {
     const shot = (target: string) => ({ shots: [{ figure: { points: { O: [0, 0] }, parts: [part] }, beats: [{ say: "Go.", do: [{ do: "leave", target }] }] }] });

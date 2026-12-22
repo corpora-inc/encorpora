@@ -2,7 +2,9 @@
  * A tape: amounts to scale. Bars on one shared scale, each cut into named
  * pieces. A length is always as long as its number says, whatever happens to
  * it: a piece splits into pieces that tile it exactly, a piece that is sent or
- * leaves keeps its length, and the bar it left closes up. This file is the
+ * leaves keeps its length, and the bar it left closes up. Upright, the rows
+ * are columns on one floor, a balance over time: a column starts as a copy of
+ * the last, grows by a piece and loses one. This file is the
  * plan and the layout, with no page: the pieces at any time, and where every
  * label goes. Boxes are pixels, x from the bars' common start, y down.
  */
@@ -28,12 +30,16 @@ export type TapePiece = {
   span?: [number, number];
   /** One of several equal parts: labelled together with its neighbours. */
   cell?: boolean;
+  /** Copied from these pieces: it sets out from where they stand. */
+  from?: string[];
+  /** It grows from nothing out of the end of its bar. */
+  grown?: boolean;
   /** The step that made it; 0 for a piece that was there from the start. */
   born: number;
 };
 type State = Record<string, string[]>;
 export type TapeToward = "n" | "s" | "e" | "w" | "ne" | "nw" | "se" | "sw";
-type Step = { kind: "split" | "send" | "leave"; t0: number; dur: number; gone: string[]; toward?: TapeToward };
+type Step = { kind: "split" | "send" | "leave" | "copy" | "grow"; t0: number; dur: number; gone: string[]; toward?: TapeToward };
 
 const clamp = (u: number) => Math.max(0, Math.min(1, u));
 export const smooth = (u: number) => { u = clamp(u); return u * u * u * (u * (u * 6 - 15) + 10); };
@@ -66,7 +72,7 @@ export class TapeModel {
   readonly pieces = new Map<string, TapePiece>();
   readonly states: State[];
   readonly steps: Step[] = [];
-  constructor(readonly id: string, readonly rows: TapeRowSpec[], readonly limits: TapeLimitSpec[] = []) {
+  constructor(readonly id: string, readonly rows: TapeRowSpec[], readonly limits: TapeLimitSpec[] = [], readonly upright = false) {
     const fail = (m: string): never => { throw new Error(`tape ${id}: ${m}`); };
     if (rows.length > MAX_ROWS) fail(`${rows.length} rows; at most ${MAX_ROWS} can be read.`);
     const names = [...rows.map((r) => r.id), ...limits.map((l) => l.id)];
@@ -80,8 +86,8 @@ export class TapeModel {
         const pid = `${r.id}.${p.id}`;
         if (this.pieces.has(pid)) fail(`row ${quote(r.id)} has two pieces named ${quote(p.id)}.`);
         if (!(p.n > 0)) fail(`piece ${quote(pid)} needs an amount above 0.`);
-        // one piece to a row: the rows are what differ, so they take the inks in turn
-        const ink = p.ink ?? CYCLE[(r.pieces.length === 1 ? ri : i) % CYCLE.length]!;
+        // one piece to a bar: the bars are what differ, so they take the inks in turn; columns are one balance, in one ink
+        const ink = p.ink ?? CYCLE[(r.pieces.length === 1 && !upright ? ri : i) % CYCLE.length]!;
         this.pieces.set(pid, { id: pid, n: p.n, name: p.name, tex: p.tex, ink, start: p.start ?? r.start, waits: p.start === false, born: 0 });
         state[r.id]!.push(pid);
       });
@@ -124,8 +130,8 @@ export class TapeModel {
   }
   private one(target: string, what: string): TapePiece {
     const got = this.find(target, what), id = this.local(target);
-    if (this.row(id) && got.length === 1) return this.pieces.get(got[0]!)!;
-    if (got.length > 1 || got[0] !== id) throw new Error(`${what} ${quote(target)}: name one uncut piece: ${got.slice(0, 24).map((p) => `${this.id}.${p}`).join(", ")}.`);
+    if (got.length === 1) return this.pieces.get(got[0]!)!;
+    if (got.length > 1) throw new Error(`${what} ${quote(target)}: name one uncut piece: ${got.slice(0, 24).map((p) => `${this.id}.${p}`).join(", ")}.`);
     return this.pieces.get(got[0]!)!;
   }
   private push(step: Step, next: State) { this.steps.push(step); this.states.push(next); }
@@ -192,6 +198,64 @@ export class TapeModel {
     for (const [r, list] of Object.entries(this.last)) next[r] = list.filter((p) => !ids.includes(p));
     this.push({ kind: "leave", t0, dur, gone: ids, toward }, next);
   }
+  /**
+   * A bar's whole amount starts another bar, `times` over: the next month's
+   * balance, a crowd that triples. The first bar stays as it is.
+   */
+  copy(target: string, to: string, how: { times?: number; as?: string; name?: string; ink?: TapeInk }, t0: number, dur: number) {
+    const from = this.local(target), row = this.local(to), times = how.times ?? 1;
+    if (!this.row(from)) throw new Error(`copy ${quote(target)}: name a row to copy: ${this.rows.map((r) => `${this.id}.${r.id}`).join(", ")}.`);
+    if (!to.startsWith(`${this.id}.`) || !this.row(row)) throw new Error(`copy to ${quote(to)}: name an empty row of the same tape.`);
+    if (this.last[row]!.length) throw new Error(`copy to ${quote(to)}: it already holds ${this.last[row]!.map((p) => `${this.id}.${p}`).join(", ")}. Copy to a row with "pieces": [].`);
+    const src = this.find(target, "copy"), n = src.reduce((sum, p) => sum + this.pieces.get(p)!.n, 0);
+    const id = `${row}.${how.as ?? "all"}`, born = this.states.length, r = this.row(row)!;
+    if (this.pieces.has(id)) throw new Error(`copy to ${quote(to)}: ${quote(id)} is already the name of a piece. Give the copy another name with "as".`);
+    const ink = how.ink ?? this.pieces.get(src[0]!)!.ink, base = { id, n, name: how.name, ink, start: r.start, from: [...src], born };
+    const made: TapePiece[] = times === 1 ? [base] : Array.from({ length: times }, (_, i) => ({ ...base, id: `${id}.${i + 1}`, parent: id, cell: true }));
+    // the whole of several copies is a name to call them by; it is never drawn itself
+    if (times > 1) this.pieces.set(id, { ...base, n: n * times, born: Infinity });
+    for (const p of made) this.pieces.set(p.id, p);
+    this.push({ kind: "copy", t0, dur, gone: made.map((p) => p.id) }, { ...this.last, [row]: made.map((p) => p.id) });
+  }
+  /**
+   * A bar, or one piece of it, gains or loses: by an amount, by a factor of
+   * itself, or to an amount. What it gains is a new piece, grown out of its
+   * end. What it loses is cut from its end and leaves.
+   */
+  grow(target: string, how: { by?: number; times?: number; to?: number; as?: string; name?: string; ink?: TapeInk }, t0: number, dur: number) {
+    if ([how.by, how.times, how.to].filter((v) => v !== undefined).length !== 1) throw new Error(`grow ${quote(target)}: give one of "by" (an amount), "times" (a factor) or "to" (where it ends).`);
+    const got = this.find(target, "grow"), row = this.rowOf(got[0]!)!, whole = got.reduce((n, p) => n + this.pieces.get(p)!.n, 0);
+    const change = how.by ?? (how.times !== undefined ? whole * (how.times - 1) : how.to! - whole), eps = whole * 1e-9;
+    if (Math.abs(change) <= eps) throw new Error(`grow ${quote(target)}: that changes nothing.`);
+    const end = this.pieces.get(got[got.length - 1]!)!, home = end.id.split(".")[0]!;
+    const free = (base: string) => { for (let i = 1; ; i++) { const id = i === 1 ? base : `${base}${i}`; if (!this.pieces.has(`${home}.${id}`)) return id; } };
+    if (change > 0) {
+      const as = how.as ?? free("more"), id = `${home}.${as}`;
+      if (this.pieces.has(id)) throw new Error(`grow ${quote(target)}: ${quote(id)} is already the name of a piece. Name the new one with "as".`);
+      const ink = how.ink ?? CYCLE[(Math.max(0, CYCLE.indexOf(end.ink)) + 1) % CYCLE.length]!;
+      this.pieces.set(id, { id, n: change, name: how.name, ink, start: end.start, waits: end.waits, grown: true, born: this.states.length });
+      const list = [...this.last[row]!];
+      list.splice(list.indexOf(end.id) + 1, 0, id);
+      this.push({ kind: "grow", t0, dur, gone: [id] }, { ...this.last, [row]: list });
+      return;
+    }
+    let lose = -change;
+    if (lose > whole + eps) throw new Error(`grow ${quote(target)}: it holds ${+whole.toFixed(6)}, so it cannot lose ${+lose.toFixed(6)}.`);
+    const out: string[] = [];
+    for (const pid of [...got].reverse()) {
+      const p = this.pieces.get(pid)!;
+      if (lose <= eps) break;
+      if (p.n <= lose + eps) { out.push(pid); lose -= p.n; continue; }
+      const as = how.as ?? free("less"), kept = free("kept");
+      this.replace(p, [
+        { id: `${home}.${kept}`, n: p.n - lose, name: p.name, ink: p.ink, start: p.start, waits: p.waits, parent: pid, born: this.states.length },
+        { id: `${home}.${as}`, n: lose, name: how.name, ink: how.ink ?? "muted", start: p.start, waits: p.waits, parent: pid, born: this.states.length },
+      ], t0, dur * 0.3);
+      out.push(`${home}.${as}`);
+      lose = 0;
+    }
+    this.leave(out.map((p) => `${this.id}.${p}`), undefined, t0 + dur * 0.68, dur * 0.32);
+  }
   /** The largest total any bar reaches, and the largest limit: what the scale must hold. */
   reach() {
     const totals = this.states.flatMap((s) => Object.values(s).map((list) => list.reduce((n, p) => n + this.pieces.get(p)!.n, 0)));
@@ -200,8 +264,8 @@ export class TapeModel {
   /** How far step k has gone at t. */
   progress(k: number, t: number) { const s = this.steps[k]!; return clamp((t - s.t0) / s.dur); }
   movingAt(t: number) { return this.steps.some((s) => t > s.t0 + 1e-6 && t < s.t0 + s.dur - 1e-6); }
-  /** In the air: sent or leaving, and not there yet. */
-  flyingAt(id: string, t: number) { return this.steps.some((s) => s.kind !== "split" && s.gone.includes(id) && t > s.t0 && t < s.t0 + s.dur); }
+  /** In the air: sent, copied or leaving, and not there yet. */
+  flyingAt(id: string, t: number) { return this.steps.some((s) => s.kind !== "split" && s.kind !== "grow" && s.gone.includes(id) && t > s.t0 && t < s.t0 + s.dur); }
   /** The state whose pieces are on the tape at t. */
   stateAt(t: number) { let i = 0; while (i < this.steps.length && t >= this.steps[i]!.t0) i++; return i; }
   /**
@@ -213,9 +277,17 @@ export class TapeModel {
     const p = this.pieces.get(id)!;
     if (p.born > 0 && (p.born > upto || t < this.steps[p.born - 1]!.t0)) return undefined;
     let box: TapeBox;
-    if (p.parent) {
+    const step = p.born ? this.progress(p.born - 1, t) : 1;
+    if (p.from) {
+      const src = p.from.map((q) => this.boxAt(q, t, boxes, p.born - 1)!.box), x = Math.min(...src.map((b) => b.x)), y = Math.min(...src.map((b) => b.y));
+      const whole = { x, y, w: Math.max(...src.map((b) => b.x + b.w)) - x, h: Math.max(...src.map((b) => b.y + b.h)) - y };
+      box = mixBox(whole, boxes[p.born]!.get(id)!, smooth(step));
+    } else if (p.grown) {
+      const full = boxes[p.born]!.get(id)!, u = smooth(step);
+      box = this.upright ? { ...full, y: full.y + full.h * (1 - u), h: full.h * u } : { ...full, w: full.w * u };
+    } else if (p.parent) {
       const from = this.boxAt(p.parent, t, boxes, p.born - 1)!.box, [a, b] = p.span!;
-      box = { ...from, x: from.x + from.w * a, w: from.w * (b - a) };
+      box = this.upright ? { ...from, y: from.y + from.h * (1 - b), h: from.h * (b - a) } : { ...from, x: from.x + from.w * a, w: from.w * (b - a) };
     } else box = boxes[0]!.get(id)!;
     let o = 1;
     for (let k = p.born; k < upto; k++) {
@@ -228,8 +300,9 @@ export class TapeModel {
         continue;
       }
       if (s.kind === "split") return undefined;
-      const d = TOWARD[s.toward ?? "s"], u = smooth(raw / 0.6);
-      box = { ...box, x: box.x + d[0] * box.h * 0.7 * u, y: box.y + d[1] * box.h * 0.7 * u };
+      // out of a bar, down; out of a column, to its side
+      const d = TOWARD[s.toward ?? (this.upright ? "e" : "s")], u = smooth(raw / 0.6), far = (this.upright ? box.w * 0.5 : box.h * 0.7) * u;
+      box = { ...box, x: box.x + d[0] * far, y: box.y + d[1] * far };
       o *= 1 - u;
       return o < 0.002 ? undefined : { box, o };
     }
@@ -268,7 +341,8 @@ export type TapeLabel = {
   /** From the owner's left edge and top to the label's centre; `bend` is where its leader turns, from the owner's left edge. */
   dx: number; dy: number; bend: number;
 };
-export type TapeRowLayout = { top: number; bar: number; h: number; foot: number };
+/** `x` and `w` are a column's own; a bar runs from 0. For a column, `bar` is the top of the scale and `bar + h` the floor. */
+export type TapeRowLayout = { top: number; bar: number; h: number; foot: number; x: number; w: number };
 export type TapeLayout = {
   rows: Record<string, TapeRowLayout>;
   h: number;
@@ -276,6 +350,9 @@ export type TapeLayout = {
   k: number;
   boxes: Map<string, TapeBox>[];
   labels: TapeLabel[][];
+  /** How much too wide the text is for its columns; 1 or less when it fits. */
+  tight?: number;
+  /** `x` is the line's place on the scale and `spans` run along it: down across bars, sideways across columns (`x` is then its y). */
   limits: { id: string; x: number; label: { x: number; y: number }; spans: [number, number][] }[];
   issues: string[];
 };
@@ -319,6 +396,8 @@ export type TapeMeasure = {
   /** A row's name with its widest total; 0 by 0 when it has neither. */
   header: (row: string) => TapeSize;
   limit: (id: string) => TapeSize;
+  /** A column's widest total, over its top. */
+  total?: (row: string) => TapeSize;
 };
 export type TapeRoom = {
   /** The width in pixels that stands for `max`. */
@@ -429,7 +508,7 @@ export function layoutTape(m: TapeModel, size: TapeMeasure, room: TapeRoom): Tap
     if (heads[r.id]!.h) y += heads[r.id]!.h + T.header;
     if (limitH(r.id)) y += limitH(r.id) + T.limit;
     const bar = y, foot = bar + thick + lanesH(got.lanes[r.id]!);
-    rows[r.id] = { top, bar, h: thick, foot };
+    rows[r.id] = { top, bar, h: thick, foot, x: 0, w: room.w };
     y = foot + T.rowGap;
   }
   const boxes = starts.map((at) => new Map([...at].map(([id, a]) => [id, { x: a.x, y: rows[a.row]!.bar, w: a.w, h: thick }] as const)));
@@ -483,6 +562,116 @@ export function layoutTape(m: TapeModel, size: TapeMeasure, room: TapeRoom): Tap
     });
   }
   return { rows, h: y - T.rowGap, k, boxes, labels, limits, issues: [...issues] };
+}
+/** Text and room for columns, beside what bars use. */
+const COLUMN = { gap: 26, max: 210, min: 74, fair: 88, leader: 34, head: 10, foot: 14, limit: 24 };
+/**
+ * Columns: every one on the same floor and scale, its name under it and its
+ * total over it. A label too big for its piece stands to the right of its
+ * column, in room kept for it from the start.
+ */
+export function layoutColumns(m: TapeModel, size: TapeMeasure, room: TapeRoom & { totals?: boolean }): TapeLayout {
+  const q = room.type ?? 1, C = Object.fromEntries(Object.entries(COLUMN).map(([key, v]) => [key, v * q])) as typeof COLUMN;
+  const issues: string[] = [], say = (p: string) => `${m.id}.${p}`;
+  const names = m.rows.map((r) => size.header(r.id)), totals = m.rows.map((r) => size.total?.(r.id) ?? { w: 0, h: 0 });
+  const top = Math.max(0, ...totals.map((z) => z.h)) && Math.max(...totals.map((z) => z.h)) + C.head;
+  const under = Math.max(0, ...names.map((z) => z.h)) && Math.max(...names.map((z) => z.h)) + C.foot;
+  const H = room.h ?? Math.max(120, Math.min(room.w * 1.05, room.height - top - under)), floor = top + H, k = H / room.max;
+  const margin = m.limits.length ? Math.max(...m.limits.map((l) => size.limit(l.id).w)) + C.limit : 0;
+  const n = m.rows.length, wide = room.w - margin;
+  type Item = { label: TapeLabel; size: TapeSize; y: number; top: number; row: number };
+  const plan = (cw: number) => m.states.map((s) => m.rows.map((r, ri): Item[] => {
+    const list = s[r.id]!, items: Item[] = [];
+    let at = 0;
+    const span = list.map((p) => { const h = m.pieces.get(p)!.n * k, y = floor - at - h; at += h; return { h, y }; });
+    const inside = (i: number) => { const z = size.piece(list[i]!); return z.w + 2 * TAPE.padX * q <= cw && z.h + 2 * TAPE.padY * q <= span[i]!.h; };
+    const put = (key: string, owners: string[], z: TapeSize, i: number, j: number, mode: "in" | "out", run?: TapeLabel["run"]) =>
+      items.push({ label: { key, owners, run, mode, dx: mode === "in" ? cw / 2 : cw + C.leader + z.w / 2, dy: 0, bend: 0 }, size: z, y: (span[j]!.y + span[i]!.y + span[i]!.h) / 2, top: span[j]!.y, row: ri });
+    for (let i = 0; i < list.length; i++) {
+      const p = m.pieces.get(list[i]!)!;
+      let j = i;
+      if (p.cell) while (j + 1 < list.length && m.pieces.get(list[j + 1]!)!.cell && m.pieces.get(list[j + 1]!)!.parent === p.parent) j++;
+      if (j > i) {
+        const each = list.slice(i, j + 1);
+        if (each.every((_, x) => inside(i + x))) each.forEach((id, x) => put(id, [id], size.piece(id), i + x, i + x, "in"));
+        put(`${p.id}+${j - i + 1}`, each, size.run(p.parent!, j - i + 1), i, j, "out", { of: p.parent!, count: j - i + 1 });
+        i = j;
+        continue;
+      }
+      // the totals say a plain piece's amount: it is not worth room at the side, nor said twice over a column of one
+      if (room.totals && !p.name && !p.tex && (list.length === 1 || !inside(i))) continue;
+      put(p.id, [p.id], size.piece(p.id), i, i, inside(i) ? "in" : "out");
+    }
+    return items;
+  }));
+  // narrower columns push more labels out to the side, and those take width: settle from wide to narrow
+  let cw = C.max, plans = plan(cw), sides: number[] = [], even = true;
+  for (let i = 0; i < 16; i++) {
+    sides = m.rows.map((_, ri) => Math.max(0, ...plans.flatMap((s) => s[ri]!.filter((x) => x.label.mode === "out").map((x) => x.size.w + C.leader))));
+    // evenly spaced while the columns stay a fair width; then only the columns that need the room keep it
+    const most = Math.max(...sides);
+    if (even && (wide - most * n - C.gap * (n - 1)) / n >= C.fair) sides = sides.map(() => most);
+    else even = false;
+    const next = Math.min(cw, (wide - sides.reduce((a, b) => a + b, 0) - C.gap * (n - 1)) / n);
+    if (cw - next < 0.01) break;
+    cw = Math.max(1, next);
+    plans = plan(cw);
+  }
+  const slack = Math.max(0, wide - sides.reduce((a, b) => a + b, 0) - C.gap * (n - 1) - cw * n) / n;
+  const xs: number[] = [];
+  let x = 0;
+  for (let i = 0; i < n; i++) { xs.push(x + slack / 2); x += cw + sides[i]! + slack + C.gap; }
+  // names and totals are centred on their columns: neighbours must clear each other, and the ends the card
+  const mid = xs.map((v) => v + cw / 2);
+  let tight = C.min / cw;
+  for (const line of [names, totals]) line.forEach((z, i) => {
+    if (i) tight = Math.max(tight, ((line[i - 1]!.w + z.w) / 2 + 12 * q) / (mid[i]! - mid[i - 1]!));
+    tight = Math.max(tight, z.w / 2 / (mid[i]! + 30), z.w / 2 / (room.w + 30 - mid[i]!));
+  });
+  totals.forEach((z, i) => { if (sides[i - 1]) tight = Math.max(tight, z.w / (cw + 1.6 * C.gap)); });
+  if (tight > 1.001) issues.push(`tape ${m.id}: ${n} columns with their names, totals and side labels do not fit side by side. Use fewer columns or shorter names.`);
+  const boxes = m.states.map((s) => new Map(m.rows.flatMap((r, ri) => {
+    let at = 0;
+    return s[r.id]!.map((p) => { const h = m.pieces.get(p)!.n * k; at += h; return [p, { x: xs[ri]!, y: floor - at, w: cw, h }] as const; });
+  })));
+  const gaps: { limit: string; x: [number, number] }[] = [];
+  const labels = plans.map((state, si) => state.flatMap((items, ri) => {
+    const out = items.filter((i) => i.label.mode === "out"), list = m.states[si]![m.rows[ri]!.id]!;
+    const high = list.length ? boxes[si]!.get(list[list.length - 1]!)!.y : floor;
+    const slots = out.map((i) => ({ x: i.y, w: i.size.h }));
+    // no higher than the column's own top, where its total is, unless the column is too short to stand them beside it
+    const ys = spreadTape(slots, high, floor, 8 * q) ?? spreadTape(slots, 0, floor + under * 0.4, 8 * q);
+    if (!ys) issues.push(`tape ${m.id}: the labels beside ${say(m.rows[ri]!.id)} do not fit one above another. Name fewer thin pieces at once.`);
+    out.forEach((i, j) => { i.label.dy = (ys?.[j] ?? i.y) - i.top; });
+    for (const i of items) if (i.label.mode === "in") {
+      const own = boxes[si]!.get(i.label.owners[0]!)!, half = i.size.h / 2 + TAPE.padY * q;
+      i.label.dy = own.h / 2;
+      for (const l of m.limits) {
+        if (l.rows?.length && !l.rows.includes(m.rows[ri]!.id)) continue;
+        const y = floor - l.n * k - own.y;
+        if (y <= 0 || y >= own.h || Math.abs(y - i.label.dy) >= half) continue;
+        // the number moves aside for the line when its piece has the room; if not, the line breaks around it
+        const spots = [[y / 2, y], [(y + own.h) / 2, own.h - y]].filter(([, r]) => r! >= 2 * half).map(([c]) => c!);
+        if (spots.length) i.label.dy = spots.sort((a, b) => Math.abs(a - own.h / 2) - Math.abs(b - own.h / 2))[0]!;
+        else gaps.push({ limit: l.id, x: [xs[ri]! + (cw - i.size.w) / 2 - 8, xs[ri]! + (cw + i.size.w) / 2 + 8] });
+      }
+    }
+    return items.map((i) => i.label);
+  }));
+  const at = spreadTape(m.limits.map((l) => ({ x: floor - l.n * k, w: size.limit(l.id).h })), 0, floor + under * 0.5, 8 * q);
+  if (!at) issues.push(`tape ${m.id}: the names of the limits do not fit one above another. Shorten them.`);
+  const limits = m.limits.map((l, i) => {
+    const y = floor - l.n * k, z = size.limit(l.id);
+    const over = m.rows.flatMap((r, ri) => (!l.rows?.length || l.rows.includes(r.id) ? [ri] : []));
+    const from = l.rows?.length ? xs[over[0]!]! - 14 * q : -TAPE.out, to = l.rows?.length ? xs[over[over.length - 1]!]! + cw + 14 * q : wide + 8 * q;
+    const spans: [number, number][] = [];
+    let start = from;
+    for (const g of gaps.filter((g) => g.limit === l.id).sort((a, b) => a.x[0] - b.x[0])) { if (g.x[0] > start) spans.push([start, g.x[0]]); start = Math.max(start, g.x[1]); }
+    spans.push([start, to]);
+    return { id: l.id, x: y, label: { x: wide + C.limit + z.w / 2, y: at?.[i] ?? y }, spans };
+  });
+  const rows = Object.fromEntries(m.rows.map((r, i) => [r.id, { top: 0, bar: top, h: H, foot: floor + under, x: xs[i]!, w: cw }]));
+  return { rows, h: floor + under, k, boxes, labels, limits, issues, tight };
 }
 /** Steps a label fades across: gone by the first part, there after the last, never two texts at once. */
 export const labelOut = (u: number) => 1 - smooth(u / 0.4);
