@@ -661,8 +661,8 @@ button:not(:disabled):active {
 }
 .tile-lock {
   position: absolute;
-  top: -5px;
-  right: -3px;
+  top: 4px;
+  right: 4px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
@@ -978,8 +978,8 @@ button:not(:disabled):active {
 }
 .twist-won {
   position: absolute;
-  right: -2px;
-  top: -4px;
+  right: 4px;
+  top: 4px;
   width: 18px;
   height: 18px;
   border-radius: 50%;
@@ -1623,6 +1623,89 @@ button:not(:disabled):active {
   }
   .meet-play {
     display: none;
+  }
+  .tiles {
+    gap: 3px;
+  }
+  .tile-text {
+    font-size: 10.8px;
+    letter-spacing: -0.02em;
+  }
+}
+
+@media (max-width: 359px) {
+  /* Six baskets take the whole width; the cross goes up beside the name. */
+  .screen.puzzles .bar {
+    display: contents;
+  }
+  .screen.puzzles .head {
+    justify-content: flex-start;
+    min-height: 46px;
+  }
+  .screen.puzzles .close-x {
+    position: absolute;
+    top: calc(var(--top) + var(--pad));
+    right: calc(var(--right) + var(--pad));
+  }
+  .screen.puzzles .tabs {
+    order: 1;
+    flex: none;
+    justify-content: space-between;
+  }
+  .screen.puzzles .fill {
+    order: 2;
+  }
+}
+
+/* A small phone on its side. */
+@media (max-height: 340px) {
+  .hud {
+    gap: 4px;
+  }
+  .hud-btn {
+    width: 46px;
+    height: 44px;
+    border-radius: 14px;
+  }
+  .hud-label {
+    padding: 3px 9px 4px;
+  }
+  .hud-name {
+    font-size: 15px;
+  }
+  .hud-sub {
+    font-size: 12px;
+  }
+  .hud-label:has(.clock) .hud-sub {
+    display: none;
+  }
+  .bubble {
+    padding: 6px 10px;
+    font-size: 13px;
+    line-height: 1.16;
+  }
+}
+@media (max-height: 480px) and (max-width: 640px) {
+  .sheet-card.animal {
+    grid-template-columns: minmax(0, 1fr) 274px;
+    gap: 10px;
+    padding: 12px 62px 12px 12px;
+  }
+  .twists {
+    grid-template-columns: repeat(6, 44px);
+    gap: 2px;
+  }
+  .animal-head {
+    gap: 8px;
+  }
+  .animal-head .face {
+    --s: 60px;
+  }
+  .animal-name {
+    font-size: 20px;
+  }
+  .goal {
+    font-size: 11px;
   }
 }
 

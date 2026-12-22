@@ -1304,6 +1304,8 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
         }
       } while (performance.now() < until)
     } else if (!stress && screen === "home") findDaily()
+    // The day's puzzle may have been in the making when the endless ones were asked for.
+    else if (screen === "puzzles" && basketTab === 5) findExtra()
     if (moment) {
       moment.left -= dt
       if (moment.left <= 0) moment.go()

@@ -273,6 +273,8 @@ export class PuzzleMatch {
 
   /** A right move here. */
   hint(): number {
+    // The first move is known: no need to prove it again.
+    if (this.left === this.puzzle.n) return this.puzzle.key
     if (this.puzzle.kind === "save") return savingKeys(this.pos, this.puzzle.n)[0] ?? this.puzzle.key
     return this.pos.shape.order.find((c) => wins(this.pos, c, this.left)) ?? this.puzzle.key
   }
