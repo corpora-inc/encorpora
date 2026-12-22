@@ -139,6 +139,11 @@ const pitchCreate: Partial<
     detail:
       "Next, tell us who’s learning, then choose annual or monthly and pay securely with Stripe.",
   },
+  "pitch-arcade": {
+    title: "Create your account to keep playing",
+    detail:
+      "Next, choose the learner’s birth year. Right answers in math earn play time, and you can change or turn that off any time.",
+  },
 };
 
 /** Arriving from a finished visit's result (features/try), account

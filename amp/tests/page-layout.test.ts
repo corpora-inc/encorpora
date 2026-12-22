@@ -653,7 +653,9 @@ const BACK_PATTERNS: [string, RegExp][] = [
 /** Where the one overlay close and its link helper live. */
 // The overlay close mechanics, not Back controls: closeTo's return, and a
 // sheet popping its own same-URL history entry when it closes (nav/sheet.ts).
+// The public arcade's player does the same, on a page with no app.
 const BACK_OWNERS = new Set([
+  "arcade-player.tsx",
   "lib/return-to.ts",
   "nav/links.tsx",
   "nav/sheet-state.ts",

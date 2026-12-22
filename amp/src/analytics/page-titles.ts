@@ -49,8 +49,14 @@ export const signUpTitles = {
   "pitch-try": "Try AMP Free | AMP",
   "pitch-workbook": "Get Your Free Workbook | AMP",
   "pitch-buy": "Create Your Account to Buy | AMP",
+  "pitch-arcade": "Create Your Account to Keep Playing | AMP",
 } as const;
-const signUpEntries = ["pitch-try", "pitch-workbook", "pitch-buy"] as const;
+const signUpEntries = [
+  "pitch-try",
+  "pitch-workbook",
+  "pitch-buy",
+  "pitch-arcade",
+] as const;
 
 export const publicAppPageTitles: Readonly<Record<string, string>> = {
   "/": pitchTitles.default,

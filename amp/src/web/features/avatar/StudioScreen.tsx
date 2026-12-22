@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
-  catalog,
   catalogItem,
   type RewardItem,
   type Slot,
@@ -40,7 +39,8 @@ import {
 } from "../market/session";
 import { shownWords } from "../market/units";
 import { AvatarFigure, type Cheer } from "./AvatarFigure";
-import { ItemThumb } from "./ItemThumb";
+import { Colours, Shelf, tilesFor } from "./StudioParts";
+import { broughtLook } from "../public-arcade/kept";
 import {
   DEFAULT_STUDIO_SLOT,
   isStudioSlot,
@@ -49,31 +49,7 @@ import {
 } from "./model";
 import styles from "./Studio.module.css";
 
-const THUMB = 80;
-
 type Price = { price: number; starter: boolean };
-type Tile = { key: string; items: RewardItem[] };
-
-/** A slot's items as tiles: one per item, or one per colour group. */
-function tilesFor(slot: Slot, prices: ReadonlyMap<string, Price>): Tile[] {
-  const tiles: Tile[] = [];
-  const groups = new Map<string, Tile>();
-  for (const item of catalog) {
-    if (item.slot !== slot || !prices.has(item.id)) continue;
-    if (!item.group) {
-      tiles.push({ key: item.id, items: [item] });
-      continue;
-    }
-    let tile = groups.get(item.group);
-    if (!tile) {
-      tile = { key: item.group, items: [] };
-      groups.set(item.group, tile);
-      tiles.push(tile);
-    }
-    tile.items.push(item);
-  }
-  return tiles;
-}
 
 /**
  * The avatar studio (`/learners/<learner>/studio/<slot>`, docs/avatar.md):
@@ -104,13 +80,16 @@ export function StudioScreen() {
     () => resolveOutfit(on?.equipped ?? {}, owned),
     [on?.equipped, owned],
   );
-  // What the learner is trying on, slot by slot: free, and only here.
-  const [trying, setTrying] = useState<Partial<Record<Slot, string>>>({});
+  // What the learner is trying on, slot by slot: free, and only here. With
+  // nothing worn yet, the avatar this browser made before the account.
+  const [trying, setTrying] = useState<Partial<Record<Slot, string>>>(() =>
+    Object.keys(on?.equipped ?? {}).length ? {} : broughtLook(),
+  );
   const shown = useMemo(() => {
     let outfit: Outfit = worn;
     for (const [s, id] of Object.entries(trying) as [Slot, string][]) {
       const item = catalogItem(id);
-      if (item) outfit = withItem(outfit, s, item);
+      if (item?.slot === s) outfit = withItem(outfit, s, item);
     }
     return outfit;
   }, [worn, trying]);
@@ -138,7 +117,10 @@ export function StudioScreen() {
       ),
     [prices],
   );
-  const tiles = useMemo(() => tilesFor(slot, priceOf), [slot, priceOf]);
+  const tiles = useMemo(
+    () => tilesFor(slot, (id) => priceOf.has(id)),
+    [slot, priceOf],
+  );
   const selected = shown[slot] ?? null;
 
   const setState = (update: (before: RewardsState) => RewardsState) =>
@@ -274,41 +256,27 @@ export function StudioScreen() {
           </div>
           <SlotTabs learnerId={learnerId} slot={slot} practice={practice} />
         </div>
-        <ul className={styles.items} aria-label={label(slot)}>
-          {tiles.map((tile) => {
-            const item =
-              tile.items.find((i) => i.id === selected?.id) ??
-              tile.items.find((i) => i.id === worn[slot]?.id) ??
-              tile.items.find((i) => owned.has(i.id)) ??
-              tile.items[0]!;
-            const isOn = tile.items.some((i) => i.id === selected?.id);
+        <Shelf
+          label={label(slot)}
+          tiles={tiles}
+          selected={selected}
+          skin={shown.skin}
+          face={(tile) =>
+            tile.items.find((i) => i.id === worn[slot]?.id) ??
+            tile.items.find((i) => owned.has(i.id))
+          }
+          note={(item, tile) => {
             const price = priceOf.get(item.id);
-            const mine = tile.items.some((i) => i.id === worn[slot]?.id);
-            const yours = tile.items.some((i) => wearable(i, owned));
-            return (
-              <li key={tile.key}>
-                <button
-                  type="button"
-                  className={styles.item}
-                  aria-pressed={isOn}
-                  onClick={() => tryOn(item)}
-                >
-                  <ItemThumb item={item} skin={shown.skin} size={THUMB} />
-                  <span className={styles.itemName}>{item.name}</span>
-                  <span className={styles.itemNote}>
-                    {mine
-                      ? "Wearing"
-                      : yours
-                        ? "Yours"
-                        : price
-                          ? shownWords(price.price, on.display)
-                          : " "}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+            return tile.items.some((i) => i.id === worn[slot]?.id)
+              ? "Wearing"
+              : tile.items.some((i) => wearable(i, owned))
+                ? "Yours"
+                : price
+                  ? shownWords(price.price, on.display)
+                  : "\u00a0";
+          }}
+          onPick={tryOn}
+        />
       </div>
       {errors.toast}
     </Page>
@@ -351,39 +319,6 @@ function SlotTabs({
         </Link>
       ))}
     </nav>
-  );
-}
-
-/**
- * The shown item's colours, a rail along the stage's edge: over the
- * stage, so a group of any size moves nothing.
- */
-function Colours({
-  item,
-  tile,
-  onPick,
-}: {
-  item: RewardItem | null;
-  tile: Tile | undefined;
-  onPick: (item: RewardItem) => void;
-}) {
-  const options = tile && tile.items.length > 1 ? tile.items : [];
-  if (!options.length) return null;
-  return (
-    <div className={styles.swatches} role="group" aria-label="Colours">
-      {options.map((option) => (
-        <button
-          key={option.id}
-          type="button"
-          className={styles.swatch}
-          aria-label={option.variant ?? option.name}
-          aria-pressed={option.id === item?.id}
-          onClick={() => onPick(option)}
-        >
-          <span className={styles.swatchColor} style={{ background: option.art.colors.main }} />
-        </button>
-      ))}
-    </div>
   );
 }
 

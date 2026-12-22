@@ -120,6 +120,7 @@ export const SIGN_UP_ENTRIES = [
   "pitch-try",
   "pitch-workbook",
   "pitch-buy",
+  "pitch-arcade",
   "openai-math-path",
   "openai-math-plans",
 ] as const;

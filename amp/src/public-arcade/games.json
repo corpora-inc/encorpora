@@ -1,0 +1,260 @@
+{
+  "games": [
+    {
+      "id": "deepswarm",
+      "title": "DEEPSWARM",
+      "pitch": {
+        "child": "Steer a glowing diver through the deep and outlast a swarm of sea creatures.",
+        "adult": "Survival action: steer a diver whose light fires by itself; sea creatures burst into light. No reading needed. Caches and one revive are optional."
+      },
+      "play": "rounds",
+      "categories": [
+        "action"
+      ],
+      "bands": [
+        "3-5",
+        "6-8",
+        "9-12"
+      ],
+      "contentNotes": [
+        "cartoon-combat",
+        "mild-peril",
+        "flashing-lights"
+      ],
+      "roundSeconds": 240,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "deepswarm.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "dragonjar",
+      "title": "Dragonjar",
+      "pitch": {
+        "child": "Drop squishy critters in a jar. Two alike grow into the next. Hatch a dragon!",
+        "adult": "A merge-drop puzzle: two alike creatures merge into the next of ten, up to a dragon. Four jars with their own physics, goals, a daily jar, a Book to fill."
+      },
+      "play": "endless",
+      "categories": [
+        "puzzle",
+        "calm"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [],
+      "roundSeconds": 240,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "dragonjar.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "flip-canyon",
+      "title": "Flip Canyon",
+      "pitch": {
+        "child": "Drive a bouncy buggy, fly off jumps, flip, and land on your wheels.",
+        "adult": "Short side-view driving levels: two buttons, real physics, flips and landings. 24 levels in three worlds; best runs race beside you as ghosts."
+      },
+      "play": "levels",
+      "categories": [
+        "racing",
+        "action"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [],
+      "roundSeconds": 60,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "landscape",
+      "image": {
+        "file": "flip-canyon.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "foldfox",
+      "title": "Foldfox",
+      "pitch": {
+        "child": "Run as a paper fox through folded lands. Jump, slide, dodge and grab stars!",
+        "adult": "An endless runner in a world of folded paper: swipe to change lanes, jump and slide. Missions, five lands, and a wardrobe earned by play."
+      },
+      "play": "endless",
+      "categories": [
+        "action"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [
+        "mild-peril"
+      ],
+      "roundSeconds": 90,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "foldfox.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "glowvine",
+      "title": "Glowvine",
+      "pitch": {
+        "child": "Hold to swing on glowing flowers, let go to fly. Catch moon drops!",
+        "adult": "One-button swinging: hold to catch a glowing bloom, let go to fly. 15 levels in three worlds, an endless mode with a best distance, and a wardrobe."
+      },
+      "play": "levels",
+      "categories": [
+        "action",
+        "calm"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [],
+      "roundSeconds": 45,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "glowvine.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "sparkscale",
+      "title": "Sparkscale Springs",
+      "pitch": {
+        "child": "Run a hot spring for sooty dragons. Hire otters, build geysers, make friends!",
+        "adult": "An idle builder: sooty dragons line up at a mountain bathhouse and leave sparkling. Open stations, hire otters, burst geysers, move on to new mountains."
+      },
+      "play": "idle",
+      "categories": [
+        "building",
+        "calm",
+        "strategy"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [],
+      "roundSeconds": 480,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "sparkscale.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "tidebloom",
+      "title": "Tidebloom",
+      "pitch": {
+        "child": "Fill a line in the tide pool to splash it and free sleepy sea friends!",
+        "adult": "A block-placement puzzle in tide pools: fill rows and columns to wash them away. 32 levels in four worlds, endless, a daily pool, a cove of 24 friends."
+      },
+      "play": "levels",
+      "categories": [
+        "puzzle",
+        "calm"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [],
+      "roundSeconds": 120,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "tidebloom.webp",
+        "width": 960,
+        "height": 540
+      }
+    },
+    {
+      "id": "wobblejam",
+      "title": "Wobblejam",
+      "pitch": {
+        "child": "Stack wobbly jellies, bonk towers into walls. Tallest tower at the bell wins!",
+        "adult": "An arena game against bot rivals: stack a jelly tower, bonk others to spill theirs. Five arenas, four modes, a daily challenge, a rivals book."
+      },
+      "play": "rounds",
+      "categories": [
+        "action",
+        "strategy"
+      ],
+      "bands": [
+        "k-2",
+        "3-5",
+        "6-8"
+      ],
+      "contentNotes": [
+        "cartoon-combat",
+        "time-pressure"
+      ],
+      "roundSeconds": 120,
+      "inputs": {
+        "touch": true,
+        "mouse": true,
+        "keyboard": true
+      },
+      "orientation": "any",
+      "image": {
+        "file": "wobblejam.webp",
+        "width": 960,
+        "height": 540
+      }
+    }
+  ]
+}

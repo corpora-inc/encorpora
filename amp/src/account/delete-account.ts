@@ -165,6 +165,7 @@ export const ACCOUNT_TABLES: Record<string, TableHandling> = {
   amp_funding_invoice_reminders: "financial",
   amp_funding_requests: "financial",
   amp_funnel_aggregates: "none",
+  amp_public_arcade_counts: "none",
   amp_funnel_checkouts: "financial",
   amp_funnel_events: "none",
   amp_funnel_visitors: "none",
