@@ -10,6 +10,7 @@ The interface reward games are written against, both sides of it.
 | `src/manifest.ts` | both | `parseManifest`: `game.json`, every problem listed. |
 | `src/contract.ts` | both | The wire: method table, events, limits, and the guards both sides run. |
 | `src/wire.ts` | host | The pack SDK's envelope (request, response, error codes, the request limit) with no import. |
+| `src/career.ts` | tooling | `careerReport`: a simulated career in the one shape every game prints ([`../games`](../games/README.md#the-simulated-career)). |
 | `bin/rules.ts` | tooling | The arcade's lint rules. |
 
 A game imports the source by path (`../../../kit/src/index.ts`); there is

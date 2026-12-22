@@ -1,7 +1,7 @@
 // The check, checked: the sample game and the unbroken fixture pass every
 // rule, and each broken fixture fails its own rule for its own reason.
 //
-// These start a browser: about three minutes in all.
+// These start a browser: about ten minutes in all.
 
 import assert from "node:assert/strict"
 import { join } from "node:path"
@@ -18,13 +18,13 @@ const failures = (results: readonly { rule: Rule; ok: boolean; problems: readonl
   results.filter((result) => !result.ok).map((result) => `${result.rule}: ${result.problems.join(" | ")}`)
 
 // The sample game's acceptance, in one place: CI's per-game loop skips hello for this.
-test("the sample game passes every rule", { timeout: 300_000 }, async () => {
+test("the sample game passes every rule", { timeout: 600_000 }, async () => {
   const report = await runCheck({ gameDir: hello })
   assert.deepEqual(report.results.map((result) => result.rule), [...RULES])
   assert.deepEqual(failures(report.results), [])
 })
 
-test("the unbroken fixture passes every rule", { timeout: 300_000 }, async () => {
+test("the unbroken fixture passes every rule", { timeout: 600_000 }, async () => {
   const report = await runCheck({ gameDir: fixture("fine") })
   assert.deepEqual(failures(report.results), [])
   // The slowdown reaches the game's own frame, measured there, in play and under stress.
@@ -42,6 +42,9 @@ test("the unbroken fixture passes every rule", { timeout: 300_000 }, async () =>
   }
 })
 
+/** Long enough for each broken fixture to break; the two games above are played in full. */
+const SHORT = { monkey: 30, pilot: 30 }
+
 /** Each broken fixture, the rule it breaks, and what the check must say. */
 const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   ["manifest", /game\.json: pitch must be \{ child, adult \}/],
@@ -57,11 +60,18 @@ const BROKEN: readonly (readonly [Rule, RegExp])[] = [
   // Twelve baseline loops of script a frame: over the bar on every machine.
   ["frame-rate", /^play: script costs 1[0-9]\.\d baseline loops a frame \(\d+\.\d ms on a CPU 4× slower\); at most 8\.3$/m],
   ["safe-area", /index\.html:\d+ reads the safe-area insets through env\(\)/],
+  ["idle-life", /^nothing on the title moved in 3 s with no one touching it$/],
+  ["monkey", /^a dead end: after the random play, 30 s of taps began no round/m],
+  ["sound", /^silent for 100% of play; at most \d+%$/],
+  ["targets", /^390x844: "Hint" answers a finger over 60×30 px; at least 44 each way[\s\S]*^320x568: "Hint"/m],
+  ["soak", /^the heap grew by \d+(\.\d)? MB in \d+ s, from [\d.]+ MB to [\d.]+ MB; at most \d+ MB$/m],
+  ["pilot", /^the pilot ended 0 rounds in \d+ s; at least 2$/m],
+  ["career", /^12 sessions in a row with nothing new, after session 20; fewer than 10 before session 50$/],
 ]
 
 for (const [rule, says] of BROKEN) {
-  test(`a game that breaks ${rule} fails it, and says why`, { timeout: 120_000 }, async () => {
-    const report = await runCheck({ gameDir: fixture(rule), only: [rule] })
+  test(`a game that breaks ${rule} fails it, and says why`, { timeout: 240_000 }, async () => {
+    const report = await runCheck({ gameDir: fixture(rule), only: [rule], playSeconds: SHORT })
     const [result] = report.results
     assert.equal(result?.rule, rule)
     assert.equal(result?.ok, false, `${rule} passed a game built to fail it`)
@@ -75,6 +85,12 @@ test("a game light in play but too heavy under its declared stress load fails fr
   assert.equal(result?.ok, false, "frame-rate passed a game that cannot hold the rate under stress")
   assert.match(result?.problems.join("\n") ?? "", /^stress: script costs \d+\.\d baseline loops a frame/m)
   assert.doesNotMatch(result?.problems.join("\n") ?? "", /^play:/m)
+})
+
+test("a game that sends the speaker more than it can play fails sound, and only for that", { timeout: 180_000 }, async () => {
+  const report = await runCheck({ gameDir: fixture("sound-clip"), only: ["sound"], playSeconds: SHORT })
+  assert.match(report.results[0]?.problems.join("\n") ?? "", /^\d+ samples clipped: more is sent to the speaker than it can play/)
+  assert.doesNotMatch(report.results[0]?.problems.join("\n") ?? "", /silent/)
 })
 
 // The mode switch, with the calibration stubbed: a machine that draws fast

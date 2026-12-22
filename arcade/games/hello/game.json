@@ -29,5 +29,6 @@
   },
   "media": { "image": "media/card.svg" },
   "burn": "standard",
-  "stress": false
+  "stress": false,
+  "pilot": true
 }

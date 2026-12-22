@@ -103,9 +103,12 @@ export async function runCheck(options: {
   log?: (line: string) => void
   /** For the check's own tests: the calibration scene's rate, instead of running it. */
   calibration?: { readonly fps: number }
+  /** For the check's own tests: a shorter random play and pilot. */
+  playSeconds?: { readonly monkey: number; readonly pilot: number }
 }): Promise<Report> {
   const gameDir = resolve(options.gameDir)
   const say = options.log ?? (() => {})
+  const playSeconds = options.playSeconds ?? { monkey: PLAY_LIMITS.monkeySeconds, pilot: PLAY_LIMITS.pilotSeconds }
   const wanted = new Set<Rule>(options.only && options.only.length > 0 ? options.only : RULES)
   const out = join(gameDir, ".check")
   mkdirSync(out, { recursive: true })
@@ -667,7 +670,7 @@ export async function runCheck(options: {
     // ─── Played by itself ────────────────────────────────────────────────────
 
     const probe = (mode: Mode, name: string, options: Partial<PlayOptions>) =>
-      play({ stand: stand as Stand, game: manifest.id, mode, seconds: PLAY_LIMITS.monkeySeconds, seed: 1, viewport: phone, record: false, every: 2, out: join(out, name), ...options })
+      play({ stand: stand as Stand, game: manifest.id, mode, seconds: playSeconds.monkey, seed: 1, viewport: phone, record: false, every: 2, out: join(out, name), ...options })
     /** A game that plays itself is heard and soaked deep in play; any other, under the monkey. */
     let piloted: Played | null = null
     if (wanted.has("pilot") || (manifest.pilot === true && (wanted.has("sound") || wanted.has("soak")))) {
@@ -676,7 +679,7 @@ export async function runCheck(options: {
         await part(["pilot"], async () => {
           say("letting the game play itself")
           // Its own first tap is never made: a gesture is what lets sound start.
-          piloted = await probe("pilot", "pilot", { seconds: PLAY_LIMITS.pilotSeconds, record: true, memoryAt: [PLAY_LIMITS.soakFromSeconds] })
+          piloted = await probe("pilot", "pilot", { seconds: playSeconds.pilot, record: true, memoryAt: [PLAY_LIMITS.soakFromSeconds] })
           record("pilot", judgePilot(piloted.summary))
         }, false)
     }
@@ -686,7 +689,7 @@ export async function runCheck(options: {
     const byMonkey = (["monkey", "sound", "targets", "soak"] as const).filter((rule) => wanted.has(rule) && !(piloted && (rule === "sound" || rule === "soak")))
     if (byMonkey.length > 0) {
       await part(byMonkey, async () => {
-        say(`playing at random for ${PLAY_LIMITS.monkeySeconds} s`)
+        say(`playing at random for ${playSeconds.monkey} s`)
         let after: string | null = null
         const played = await probe("monkey", "monkey", {
           record: true,

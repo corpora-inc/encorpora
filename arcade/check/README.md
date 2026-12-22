@@ -28,6 +28,13 @@ Once per machine: `npm install` here, then `npx playwright install --only-shell 
 | `inputs` | In fresh sessions: a tap, a click, then Space or Enter must each start play (`round.begin` within 2.5 s). Tap and click land in the middle of the screen. Inputs `game.json` excuses are skipped. |
 | `frame-rate` | Play with the CPU slowed four times (Chrome's own throttling), timed over 3 s with a round open throughout (a round that ends while frames are timed, or none open at the end, fails). Two measures, [below](#what-the-frame-rate-rule-measures-and-what-it-does-not): **script cost**, at most 8.3 baseline loops of script a frame, judged on every machine; and the **whole-frame rate**, drawing included, 30 frames a second or more, judged where the machine draws fast enough to judge it. A game that declares `"stress": true` in `game.json` is timed a second time under its heaviest representative load (`settings.stress`, after a 5 s warm-up), and must meet both there too. The rule fails if the game's frame felt the slowdown less than 3×, so a slowdown that misses the frame cannot pass a game. |
 | `safe-area` | `env(safe-area-inset-*)` (or `constant(...)`) in the game's source or its build. |
+| `idle-life` | The title, untouched, motion allowed: three seconds after it is drawn, something on it moves within 3 s. About 5 s. With reduced motion it may stay still, and is not asked. |
+| `monkey` | 60 s of the play probe's seeded random input at 390×844, the host pausing, resuming, turning the screen, and switching sound and motion as it goes ([what it does](#playing-a-game-without-a-screen)). No error, no frame of one flat colour, nothing scrolled that should not (the page, or a box whose overflow is hidden). Afterwards, within 30 s of taps, a round begins, or an open round's picture answers: no dead end. About 65 s, shared with the next three. |
+| `sound` | The same run, heard: something sounds in at least a tenth of play, not one sample clips, and the loudness is between -40 and -12 LUFS. What was heard goes to `.check/sound.json`, for [comparing games](#do-two-games-sound-alike). |
+| `targets` | Every enabled control seen in that run, and in 15 s more at 320×568, answers a finger over 44 px or more each way. Measured by asking the page what is under each point, so padding counts and a covered part does not. A control is a button, link, input, anything with such a role, or an element that listens for a press. Part of one scrolled out of a list is not judged. `game.json` may excuse one in `smallTargets`, with a reason. Buttons drawn on a canvas cannot be measured, and the detail says so. About 17 s. |
+| `soak` | The same run's memory after a forced garbage collection, at 20 s and at the end: the heap grows by at most 8 MB, the page's nodes by 1,500, audio nodes by 300, running intervals by 10. |
+| `pilot` | A game that declares `"pilot": true` plays itself for 90 s: two rounds or more end, each with a score, with none of the troubles `monkey` looks for. `sound` and `soak` are then judged on this run, which reaches deeper than random taps. About 95 s; nothing for a game that does not declare it. |
+| `career` | A game with a `career` script in its `package.json` is asked for its [simulated career](../games/README.md#the-simulated-career): ten sessions in a row with nothing new before session 50 fail. |
 
 In any session, an uncaught error or a logged error from the game fails the
 rule being tried.
@@ -60,6 +67,7 @@ whatever it found: read what it prints.
 |---|---|
 | `--mode monkey` | Seeded random input, the default: taps (often on a button), long presses, double taps, drags, flicks, keys. Every nine seconds the host interrupts: a pause, sound off, the screen turned on its side, reduced motion. Problems and spends are answered by the seed too. |
 | `--mode idle` | No input. |
+| `--mode pilot` | The game plays itself, if its `game.json` says it can ([`pilot`](../kit/README.md#the-interface)). |
 | `--script <file.json>` | Your steps, below. |
 | `--seconds 90` | How long. A script ends after its last step, and at 600 s at most unless you say more. |
 | `--viewport 390x844` | Any size. Under 1000 px wide it is touched; over that it is clicked. |
@@ -143,11 +151,13 @@ one.
   hearing range, how much it moves, how bright and how noisy it is, onsets a
   second, tempo, and which of the twelve pitches it uses.
 
-To compare games:
+### Do two games sound alike?
 
+    npm run sounds                                                  from arcade/check: every game checked on this machine
     node arcade/check/bin/sound-compare.ts <sound.json> <sound.json> ...
 
-prints how far apart each pair is (0 is the same) and names the pairs too alike.
+prints how far apart each pair is (0 is the same), what each part of the
+fingerprint says of the nearest, and fails on a pair nearer than the threshold.
 
 ## What the frame-rate rule measures, and what it does not
 
@@ -234,6 +244,7 @@ minutes.
 ## Commands
 
     npm test
+    npm run sounds      every game's .check/sound.json against every other's; fails on a pair too alike
     npm run typecheck
     npm run lint
     npm run build       dist/: JavaScript for a Node without type stripping

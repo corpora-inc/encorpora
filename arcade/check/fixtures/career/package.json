@@ -1,0 +1,11 @@
+{
+  "name": "@corpora/arcade-fixture-career",
+  "version": "0.0.0",
+  "private": true,
+  "license": "BUSL-1.1",
+  "type": "module",
+  "description": "A fixture: a career with twelve sessions of nothing new.",
+  "scripts": {
+    "career": "node career.ts"
+  }
+}

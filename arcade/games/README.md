@@ -66,6 +66,24 @@ The check tries each one.
 - **safe-area**: never `env(safe-area-inset-*)`: it is zero in a frame. Use
   `var(--arcade-safe-top)` (and right, bottom, left) or `arcade.settings.safeArea`.
 
+- **idle-life**: something on the title moves with no one touching it.
+- **monkey**: a minute of random taps, drags and keys, with pauses and a turn
+  of the screen: no error, no blank frame, no scrolling, no dead end.
+- **sound**: something sounds during play, nothing clips, and it is neither
+  too quiet nor too loud.
+- **targets**: nothing to touch is smaller than 44 px either way, at 390×844
+  and 320×568. A game can excuse a control in `game.json` (`smallTargets`)
+  with a reason.
+- **soak**: memory is steady over that minute.
+- **pilot**: a game that says it plays itself does
+  ([below](#a-game-that-plays-itself)).
+- **career**: a game that prints its simulated career has something new at
+  least every ten sessions up to the fiftieth ([below](#the-simulated-career)).
+
+The limits and how each is tried: [`../check`](../check/README.md). To play a
+game without a screen, and hear and see what it does:
+[the play probe](../check/README.md#playing-a-game-without-a-screen).
+
 And these, which no check can see:
 
 - Never name an amount of time or points: the host owns them. Spend on a
@@ -82,3 +100,44 @@ And these, which no check can see:
 - After a problem, show what it meant in the game, never the screen you asked
   from with choices that do nothing
   ([`../kit`](../kit/README.md#after-a-problem)).
+
+## A game that plays itself
+
+Random taps cannot play a card game or win at checkers. A game declares
+`"pilot": true` in `game.json` and, when `arcade.settings.pilot` is true, plays
+real rounds by itself, at the level of a middling child, losing some and trying
+again. What it must do is in [`../kit`](../kit/README.md#the-interface);
+`hello/src/pilot.ts` is one in a few lines. No real host ever sets it, and
+nothing it does counts.
+
+    node ../../check/bin/play.ts . --mode pilot       watch it: stills, sound, messages
+    npm run dev, then ?pilot=1                         the same, live
+
+## The simulated career
+
+Something new must keep coming ([the bar](../QUALITY.md), line 6). A game shows
+it with a simulated child who plays a session a day, with no points and no
+problems, through the game's real save and rules. Every game prints it in one
+shape, so one command can read them all:
+
+    npm run --silent career
+
+`package.json` has `"career": "node tools/career.ts"`, and the tool prints what
+[`careerReport`](../kit/src/career.ts) returns, and nothing else:
+
+```ts
+import { careerReport } from "../../../kit/src/career.ts"
+
+const news: { session: number; what: string }[] = []
+for (let session = 1; session <= 100; session++) {
+  for (const what of playSession(save)) news.push({ session, what })   // the game's own simulation
+}
+console.log(JSON.stringify(careerReport({ game: "my-game", session: "ten minutes, about four rounds", sessions: 100, news }), null, 2))
+```
+
+New is a way to play, an opponent, a place, a look or a goal, by name. A higher
+score is not, and neither is a thing seen before: the same name twice counts
+once. The report has `news` (names by session), `marks` (how many by sessions
+1, 5, 10, 20, 50 and 100, and which came since the mark before) and
+`longestGap`. Simulate a middling child; hold the careless and the careful one
+in the game's own tests.
