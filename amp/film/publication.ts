@@ -20,7 +20,7 @@ import {
 } from "../src/content/lesson-films";
 
 /** Figure parts that players before v6 do not draw, by the field that names each. */
-const NEEDS_V6 = ["tape", "matrix", "network", "cards"];
+const NEEDS_V6 = ["tape", "matrix", "network", "cards", "sets"];
 /** Figure actions that arrived with v6. */
 const V6_ACTIONS = new Set(["tint", "dim"]);
 const v6Part = (p: Part): boolean =>
@@ -36,7 +36,7 @@ function needsV6(shot: Script["shots"][number]): boolean {
   return shot.beats.some((b) => (b.do ?? []).some((a) => {
     if (V6_ACTIONS.has(a.do)) return true;
     if (!("target" in a)) return false;
-    return [a.target].flat().some((x) => grids.has(x.split(".")[0]!) && (a.do === "given" || x.includes(".")));
+    return [a.target].flat().some((x) => !!x && grids.has(x.split(".")[0]!) && (a.do === "given" || x.includes(".")));
   }));
 }
 

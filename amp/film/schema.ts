@@ -604,6 +604,41 @@ const cards = z.object({
   w: num.positive().optional(),
   h: num.positive().optional(),
 }).strict().refine((p) => (p.at === undefined) === (p.w === undefined) && (p.at === undefined) === (p.h === undefined), { message: 'Cards that share a figure take "at", "w" and "h" together; cards alone take none of them' });
+/** A set's name in targets, or a member: a letter, a word or a number. */
+const memberName = z.string().regex(/^[\w'-]+$/);
+const sets = z.object({
+  ...common,
+  /**
+   * Two or three circles in a box that holds everyone. Name the members and
+   * each sits in its region (`members`, `holds`), or give only how many
+   * (`sizes`, `total`) and the circles and their overlap are drawn to scale.
+   * The kit arranges it all. Names: `v.8` (a member), `v.A` (a set), `v.both`
+   * (`v.all` of three), `v.neither` (`v.none`), `v.only.A`, `v.only.A.B`,
+   * `v.union`, `v.not.A`, `v.pool` (members not yet sorted), `v.counts`.
+   */
+  sets: z.array(name).min(2).max(3),
+  /** What is written for a set, when not its own name: {"A": "Art"}. */
+  names: z.record(name, z.string().min(1)).optional(),
+  /** The box's name: "$S$". */
+  universe: z.string().min(1).optional(),
+  members: z.union([z.array(memberName).min(1).max(30), z.object({ from: z.number().int(), to: z.number().int() }).strict()]).optional(),
+  /** Who is in each set, as the problem lists them: {"A": ["8", "9"], "B": ["9"], "neither": ["7"]}. The rest wait in the pool under the box. */
+  holds: z.record(name, z.array(memberName)).optional(),
+  sizes: z.record(name, z.number().int().positive()).optional(),
+  total: z.number().int().positive().optional(),
+  /** With `sizes`: how many are in both at the start. The fewest there can be, when omitted. */
+  both: z.number().int().min(0).optional(),
+  /** How two circles of named members stand at the start: overlap (the default), apart, or inside (the first in the second). */
+  shape: z.enum(["overlap", "apart", "inside"]).optional(),
+  /** A live count of each region under the box, and the total. */
+  counts: z.boolean().optional(),
+  /** Sets, members or "counts" that wait for their own `show`, their room kept. */
+  later: z.array(memberName).optional(),
+  /** Leave these out and the sets fill the figure. To share it with other parts: the top-left corner, and the width and height they may use. */
+  at: name.optional(),
+  w: num.positive().optional(),
+  h: num.positive().optional(),
+}).strict().refine((p) => (p.at === undefined) === (p.w === undefined) && (p.at === undefined) === (p.h === undefined), { message: 'Sets that share a figure take "at", "w" and "h" together; sets alone take none of them' });
 /**
  * Each kind of part is strict and has a field no other kind takes, so the order
  * changes no result, only the time: a part is tried against each kind in turn.
@@ -635,6 +670,7 @@ export const partSchema = z.union([
   network.strict(),
   cards,
   polarAxes.strict(),
+  sets,
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -717,8 +753,12 @@ export const actionSchema = z.discriminatedUnion("do", [
    * Move named points: shapes and labels built on them follow. Each goes to
    * [x, y], to where another point is (its name), or into a grid cell ({cell: [grid, n]}).
    * A point placed in a grid cell or on a table's anchor leaves from there.
+   * Or slide a set's circle: {"target": "v.A", "to": "apart" | "overlap" | "inside"}; with `sizes`, {"target": "v", "both": 24}.
    */
-  z.object({ do: z.literal("move"), points: z.record(name, z.union([point, name, z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict()])), ...timing }).strict(),
+  z.object({
+    do: z.literal("move"), points: z.record(name, z.union([point, name, z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict()])).optional(),
+    target: dotted.optional(), to: z.enum(["overlap", "apart", "inside"]).optional(), both: z.number().int().min(0).optional(), ...timing,
+  }).strict().refine((a) => (a.points ? a.target === undefined && a.to === undefined && a.both === undefined : a.target !== undefined && (a.to === undefined) !== (a.both === undefined)), { message: '"move" takes "points", or a set\'s "target" with "to" or "both"' }),
   /** A half turn is deg 180. Turns about a point, physically lifting. */
   z.object({ do: z.literal("turn"), target: targets, about: name, deg: num, ...timing }).strict(),
   /** Turn it over across a line through two points. */
@@ -814,6 +854,7 @@ export const actionSchema = z.discriminatedUnion("do", [
   /**
    * Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`).
    * Cards go to a slot (`p.slot.2`, `p.reason.2`; a list of cards takes the slots from there), to the next free ones (`p.slots`) or back to `p.tray`.
+   * A set's members go to a region: `v.A` puts them in A as well as any set they are in, `v.both`, `v.only.A`, `v.neither` and `v.pool` are exact.
    * Or an equation on the board, by its line's id, fills a matrix: its coefficients fly to a row (`"to": "A.row.1"`), its constant to one entry
    * (`"to": "B.1.1"`), or both (`["A.row.1", "B.1.1"]`). `vars` orders the unknowns; without it they are read from a column of letters in the figure.
    */

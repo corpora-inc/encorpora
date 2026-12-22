@@ -1,0 +1,107 @@
+{
+  "id": "fd-set-members--sets",
+  "title": "Find the members",
+  "shots": [
+    {
+      "figure": {
+        "points": {},
+        "parts": [
+          {
+            "id": "v",
+            "start": true,
+            "sets": [
+              "A",
+              "B"
+            ],
+            "members": {
+              "from": 7,
+              "to": 15
+            },
+            "counts": true
+          }
+        ]
+      },
+      "beats": [
+        {
+          "say": "The whole numbers from seven to fifteen. *A* holds eight, nine, eleven and twelve.",
+          "do": [
+            {
+              "do": "send",
+              "target": [
+                "v.8",
+                "v.9",
+                "v.11",
+                "v.12"
+              ],
+              "to": "v.A",
+              "at": "eight"
+            }
+          ]
+        },
+        {
+          "say": "*B* holds eight, nine, ten and eleven. Three of them are already in *A*, so they go where the circles overlap.",
+          "do": [
+            {
+              "do": "send",
+              "target": "v.10",
+              "to": "v.B",
+              "at": "ten"
+            },
+            {
+              "do": "send",
+              "target": [
+                "v.8",
+                "v.9",
+                "v.11"
+              ],
+              "to": "v.B",
+              "at": "Three"
+            }
+          ]
+        },
+        {
+          "say": "The rest are in neither set.",
+          "do": [
+            {
+              "do": "send",
+              "target": [
+                "v.7",
+                "v.13",
+                "v.14",
+                "v.15"
+              ],
+              "to": "v.neither",
+              "at": "rest"
+            }
+          ]
+        },
+        {
+          "say": "In at least one set: everything inside the circles, each number once.",
+          "do": [
+            {
+              "do": "tint",
+              "target": "v.union",
+              "fill": "gold-fill",
+              "at": "inside"
+            }
+          ]
+        },
+        {
+          "say": "Eight, nine, ten, eleven and twelve add to fifty.",
+          "do": [
+            {
+              "do": "write",
+              "tex": "8+9+10+11+12=50",
+              "at": "Eight"
+            },
+            {
+              "do": "answer",
+              "tex": "50",
+              "at": "fifty"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

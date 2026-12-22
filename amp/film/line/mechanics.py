@@ -95,6 +95,18 @@ names the columns. Send to p.slot.2, p.slots (next free) or p.tray. A struck car
 struck. No points or view are needed: the kit sizes the type and arranges the cards.
 About eight short cards fit with a tray, six of two lines in a list.
 
+Sets: two or three circles, each member in its region, or only how many, to scale.
+  part:    {"id":"v","sets":["A","B"],"members":{"from":7,"to":15},"counts":true,"start":true}
+  actions: {"do":"send","target":["v.8","v.9"],"to":"v.A","at":"eight"}
+           {"do":"tint","target":"v.union","fill":"gold-fill","at":"either"}
+           {"do":"move","target":"v.A","to":"inside","at":"subset"}
+Members wait under the box; "holds":{"A":["8"],"neither":["7"]} starts them in place. A
+member sent to v.A and then v.B is in both. Regions: v.A, v.both, v.neither, v.only.A,
+v.union, v.not.A. "counts" writes how many are in each. A circle moves to "overlap",
+"apart" or "inside". With "sizes":{"A":47,"B":48},"total":71 instead of members, circles
+are drawn to scale and {"do":"move","target":"v","both":24} slides them; the total stays.
+No points or view are needed.
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects
