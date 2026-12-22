@@ -5,14 +5,17 @@ import {
   GRADE_COVERAGE_PRACTICE_POLICY,
   createPracticePolicy,
   practiceParameters,
+  visitPolicy,
 } from "../src/learning/practice-policy";
 import { planMixedPractice } from "../src/server/mixed-practice";
+import { visitPrior } from "../src/learning/visit-start";
 import { defaultSelectionDigest } from "./practice-policy-fixture";
 import {
   simulateClimb,
   warmCases,
   type ClimbRun,
 } from "./climb-simulation.fixture";
+import { simulatePace } from "./placement-pace.fixture";
 
 /* The warm start (2026-12-02): a learner's first five problems aim below
    their estimate, so the first answers are very likely right, then practice
@@ -26,7 +29,10 @@ const trace = (run: ClimbRun) =>
     .join(" ");
 
 test("the warm start is the default: five answers, below the estimate", () => {
-  assert.equal(DEFAULT_PRACTICE_POLICY.version, "pathways-budget-v6-warm-start");
+  assert.equal(
+    DEFAULT_PRACTICE_POLICY.version,
+    "pathways-budget-v7-visit-start",
+  );
   assert.equal(WARM, 5);
   assert.ok(DEFAULT_PRACTICE_POLICY.warmup.levelOffset < 0);
   assert.equal(GRADE_COVERAGE_PRACTICE_POLICY.warmup.answers, 0);
@@ -113,12 +119,14 @@ test("learners at their start get most of the first five right; more than before
     const steps = warmCases
       .filter((c) => c.below === below)
       .flatMap(({ name, learner }) =>
-        Array.from({ length: 8 }, (_, seed) =>
-          simulateClimb(learner, {
-            seed: `${name}:${seed}`,
-            count: WARM,
-            policy,
-          }).steps,
+        Array.from(
+          { length: 8 },
+          (_, seed) =>
+            simulateClimb(learner, {
+              seed: `${name}:${seed}`,
+              count: WARM,
+              policy,
+            }).steps,
         ).flat(),
       );
     return steps.filter((step) => step.correct).length / steps.length;
@@ -131,4 +139,56 @@ test("learners at their start get most of the first five right; more than before
         share(GRADE_COVERAGE_PRACTICE_POLICY, below) + 0.08,
       `${below} below`,
     );
+});
+
+/* A visit's first problem (`visitWarmup`): nearer the band the visitor chose
+   than a new learner's is to their start. The full table is
+   `npx tsx scripts/simulate-visit-start.ts`. */
+test("a visit opens nearer the band chosen, and a miss steps down at once", () => {
+  const policy = visitPolicy();
+  assert.notEqual(policy.fingerprint, DEFAULT_PRACTICE_POLICY.fingerprint);
+  assert.equal(policy.visitWarmup, undefined);
+  const mean = (values: number[]) =>
+    values.reduce((a, b) => a + b, 0) / values.length;
+  for (const start of ["3-5", "6-8"] as const) {
+    const [low] = { "3-5": [3], "6-8": [6] }[start];
+    const runs = (practicePolicy: typeof policy) =>
+      Array.from({ length: 12 }, (_, i) =>
+        simulatePace(
+          {
+            type: "at grade",
+            expected: visitPrior(start).start,
+            level: low!,
+            model: { kind: "probit", slip: 0.03 },
+          },
+          { practicePolicy, seed: `visit:${i}`, count: 2, gradeStart: false },
+        ),
+      );
+    const visits = runs(policy);
+    const first = mean(visits.map((run) => run.steps[0]!.grade));
+    const before = runs(DEFAULT_PRACTICE_POLICY);
+    assert.ok(
+      first > mean(before.map((run) => run.steps[0]!.grade)) + 0.3,
+      `${start}: opens nearer the band`,
+    );
+    // Below the band's middle still: never a harder start than was chosen.
+    assert.ok(first <= low! + 0.5, `${start}: from the easy end (${first})`);
+    for (const { steps } of visits)
+      if (!steps[0]!.correct)
+        assert.ok(steps[1]!.grade < steps[0]!.grade, `${start}: steps down`);
+  }
+});
+
+test("a learner with an account is planned as before the visit's own start", () => {
+  const { visitWarmup: _, ...parameters } = practiceParameters();
+  const without = createPracticePolicy(parameters);
+  assert.equal(visitPolicy(without), without);
+  assert.equal(
+    defaultSelectionDigest((options) =>
+      planMixedPractice({ ...options, policy: DEFAULT_PRACTICE_POLICY }),
+    ),
+    defaultSelectionDigest((options) =>
+      planMixedPractice({ ...options, policy: without }),
+    ),
+  );
 });
