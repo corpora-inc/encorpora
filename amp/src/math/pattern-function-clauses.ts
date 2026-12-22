@@ -44,7 +44,12 @@ const describedFeedback = (surface: ClauseSurface): ClauseSurface => ({
   choiceFeedback: Object.fromEntries(
     Object.entries(surface.choiceFeedback!).map(([id, text]) => [
       id,
-      text.replace(" does not match the given rule.", "."),
+      text
+        .replace(" does not match the given rule.", ".")
+        .replace(
+          /(\d*)π(?:\/(\d+))?/g,
+          (_, n: string, d?: string) => `$${n}\\pi${d ? `/${d}` : ""}$`,
+        ),
     ]),
   ),
 });

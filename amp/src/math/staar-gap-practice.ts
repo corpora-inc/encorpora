@@ -327,6 +327,9 @@ function nestedGrouping(r: Random): Built {
     "verbal-sum",
     "verbal-difference",
   ]);
+  // Version 1 printed a full stop after the expression. Version 2 did not: the
+  // engine drops one from the current version only.
+  const stop = wordingSince(2) ? "" : ".";
   if (variant === "bracket") {
     const a = r(2, 9);
     const b = r(2, 9);
@@ -339,7 +342,7 @@ function nestedGrouping(r: Random): Built {
     const inner = `(${a}+${b})\\times(${c}-${d})`;
     return {
       variant,
-      prompt: `Evaluate $[${inner}]-${e}\\times${f}$.`,
+      prompt: `Evaluate $[${inner}]-${e}\\times${f}$${stop}`,
       answer: String(product - e * f),
       hint: `Work from the inside out. Start with the two parenthesized groups, $${a}+${b}$ and $${c}-${d}$, then use the bracket, then multiplication before subtraction.`,
       explanation: [
@@ -361,7 +364,7 @@ function nestedGrouping(r: Random): Built {
     if (d < 1) throw new Error("Need three retry");
     return {
       variant,
-      prompt: `Evaluate $${a}+[(${b}\\times${c})-${d}]\\div${e}$.`,
+      prompt: `Evaluate $${a}+[(${b}\\times${c})-${d}]\\div${e}$${stop}`,
       answer: String(a + q),
       hint: `The bracket is one group, so finish it before the division. Inside it, do the parentheses $${b}\\times${c}$ first, then subtract $${d}$.`,
       explanation: [
