@@ -426,7 +426,7 @@ dilation-properties|similarity-theorems|application|A dilation keeps ratios of l
 fraction-addition|probability-addition|application|The probability of one event or another adds their probabilities, which are fractions.|addition-rule-probability
 slope|similarity-proofs|extension|Slope triangles on one line are similar by AA, which is why the slope is the same everywhere on the line.|slope-constant-similar-triangles
 polygon-properties|surface-area|extension|Surface area adds the area of every face, so it starts by finding all the faces, the hidden ones too.|net-surface-area
-factors-multiples|area-perimeter-models|application|The whole-number rectangles with one area are the factor pairs of that number.|exhibit-same-area
+factors-multiples|area-perimeter-models|application|Rectangles with different whole-number sides can have the same area. Their side lengths are the factor pairs of that area.|exhibit-same-area
 area-by-counting-squares|unit-conversion|related|It takes more small squares than large ones to cover the same shape. It also takes more milliliters than liters to measure the same juice.|unit-relative-size
 signed-multiplication|irrational-numbers|extension|Long division of a fraction gives a decimal that ends or repeats, because only so many remainders are possible. A decimal that does neither is not a fraction.|fraction-to-decimal-long-division
 proportional-relationships|circle-measurement|application|Circumference is proportional to diameter: the ratio is the same for every circle, and that constant is pi.|pi-as-ratio
