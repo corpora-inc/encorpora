@@ -41,7 +41,13 @@ export type ArcadeSite = {
   ): void;
 };
 
-export async function publicArcadeSite(): Promise<ArcadeSite> {
+/** The arcade's pages by path, and every file they load by address. */
+export type ArcadeBuild = {
+  documents: ReadonlyMap<string, string>;
+  assets: ReadonlyMap<string, string | Uint8Array>;
+};
+
+export async function buildArcadeSite(): Promise<ArcadeBuild> {
   const assets = new Map<string, string | Uint8Array>();
   const emit = async (name: string, extension: string, content: string | Uint8Array) => {
     const hash = createHash("sha256").update(content).digest("base64url").slice(0, 8);
@@ -57,6 +63,12 @@ export async function publicArcadeSite(): Promise<ArcadeSite> {
       gate: await emit("library-gate", "js", await libraryScript("src/web/library-gate.ts")),
     },
   });
+  return { documents, assets };
+}
+
+export const publicArcadeSite = async () => serveArcadeSite(await buildArcadeSite());
+
+export function serveArcadeSite({ documents, assets }: ArcadeBuild): ArcadeSite {
   const headers = arcadePageHeaders();
   // Plain http here: nothing to upgrade to.
   headers["Content-Security-Policy"] = headers["Content-Security-Policy"]!.map(

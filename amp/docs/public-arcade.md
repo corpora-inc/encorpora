@@ -64,6 +64,21 @@ Totals by day and page in `amp_public_arcade_counts`: opened, started, an ask sh
 
 To try it without that: `AMP_PUBLIC_ARCADE=on` (or `off`) for one web build and one server.
 
+### Trying every game
+
+    npm run preview:arcade -- start      # then http://localhost:4500/games
+    npm run preview:arcade -- refresh    # after a commit
+    npm run preview:arcade -- restart | stop | status
+
+This is for QA: the arcade alone, on this machine and its Tailscale address, with every game a shelf may carry, whether or not its `game.json` says `"public": true`. `scripts/arcade-preview.sh` copies the last commit, changes the copy (`scripts/lib/arcade-preview-copy.ts`) and builds that, with the pages, headers, player and game files production uses. A refresh rebuilds only the games that changed; uncommitted work is not in it, and a game that does not build keeps its last good build. Logs are in `~/.local/state/corpora/arcade-aplus/preview/`.
+
+Two words change the copy. Nothing a release builds or runs reads them:
+
+- `AMP_PUBLIC_ARCADE_SHELF`: `all` (the default here), or `public` for what production would list.
+- `AMP_PUBLIC_ARCADE_FREE_SECONDS`: free play a day, 14400 by default so a session is not cut off. `40` shows the asks soon; `real` is production's. The pages go on saying the real amount.
+
+It has no database and no app: counts are dropped, and a link to the rest of AMP opens a page that says so.
+
 Off again is the same line: the pages answer 404 and leave the sitemap at the next deploy. The counts stay.
 
 ## Load

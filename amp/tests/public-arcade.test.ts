@@ -4,7 +4,9 @@
  * and pages directed to children that load nothing from another site.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import test from "node:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
@@ -14,6 +16,7 @@ import {
   foreignInDocument,
 } from "../scripts/lib/child-directed.js";
 import { arcadePageHeaders } from "../scripts/lib/public-arcade-site.js";
+import { changeCopy, previewWords, withFreeSeconds } from "../scripts/lib/arcade-preview-copy.js";
 import { libraryScript } from "../scripts/lib/library-script.js";
 import { SiteFooter } from "../src/library/shell.js";
 import { publicPagePaths } from "../src/library/sitemap.js";
@@ -83,6 +86,33 @@ test("the free amount holds a round of every game, and a day is this browser's o
   assert.equal(freeSecondsLeft(freePlayOn(today, { day: today, used: 9e9 })), 0);
   for (const kept of [null, "x", { day: today }, { day: today, used: -5 }, { day: today, used: "600" }])
     assert.equal(freeSecondsLeft(freePlayOn(today, kept)), 600);
+});
+
+test("the preview lists every game and moves the free amount in its own copy only", () => {
+  assert.deepEqual(previewWords({}), { shelf: "all", freeSeconds: 14_400 });
+  assert.deepEqual(
+    previewWords({ AMP_PUBLIC_ARCADE_SHELF: "public", AMP_PUBLIC_ARCADE_FREE_SECONDS: "real" }),
+    { shelf: "public", freeSeconds: null },
+  );
+  assert.throws(() => previewWords({ AMP_PUBLIC_ARCADE_SHELF: "some" }), /neither/);
+  assert.throws(() => previewWords({ AMP_PUBLIC_ARCADE_FREE_SECONDS: "0" }), /neither/);
+
+  // The real file: a change to it that the preview cannot follow fails here.
+  const real = readFileSync(new URL("../src/public-arcade/free-play.ts", import.meta.url), "utf8");
+  const changed = withFreeSeconds(real, 20);
+  assert.match(changed, /FREE_PLAY_SECONDS(?:: number)? = 20;/);
+  assert.ok(changed.includes(`freePlayWords = "${freePlayWords}";`), "the pages' words stay the real ones");
+  assert.throws(() => withFreeSeconds("export const FREE = 1;", 20), /has changed/);
+
+  const root = mkdtempSync(join(tmpdir(), "arcade-preview-"));
+  const game = join(root, "arcade/games/unlisted");
+  mkdirSync(game, { recursive: true });
+  writeFileSync(join(game, "game.json"), JSON.stringify({ id: "unlisted", stage: "internal" }));
+  changeCopy(root, { shelf: "public", freeSeconds: null });
+  const read = () => JSON.parse(readFileSync(join(game, "game.json"), "utf8"));
+  assert.equal(read().public, undefined);
+  changeCopy(root, { shelf: "all", freeSeconds: null });
+  assert.deepEqual(read(), { id: "unlisted", stage: "internal", public: true });
 });
 
 test("each page is whole without JavaScript: its words, its title, its picture, its link home", () => {
