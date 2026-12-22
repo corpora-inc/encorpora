@@ -680,7 +680,9 @@ export type FaceState = {
   blink: number
   /** Eyes wide (a match is coming). */
   wide: boolean
-  mood: "happy" | "oh" | "worried" | "grin"
+  mood: "happy" | "oh" | "worried" | "grin" | "tongue" | "smirk"
+  /** One eye shut: -1 the left, 1 the right. */
+  wink?: number
 }
 
 /** Eyes and mouth, live. Drawn in the body's frame. */
@@ -691,7 +693,7 @@ export function drawFace(g: CanvasRenderingContext2D, tier: number, R: number, f
   for (const s of [-1, 1]) {
     const x = s * face.ex * R
     const y = face.ey * R
-    if (f.blink > 0.6) {
+    if (f.blink > 0.6 || f.wink === s) {
       g.strokeStyle = "#2a1640"
       g.lineWidth = Math.max(1, er * 0.32)
       g.lineCap = "round"
@@ -748,6 +750,18 @@ export function drawFace(g: CanvasRenderingContext2D, tier: number, R: number, f
     g.quadraticCurveTo(0, my + mw * 1.3, mw, my - mw * 0.2)
     g.closePath()
     g.fill()
+    g.stroke()
+  } else if (f.mood === "tongue") {
+    g.moveTo(-mw * 0.9, my)
+    g.quadraticCurveTo(0, my + mw * 0.5, mw * 0.9, my)
+    g.stroke()
+    g.fillStyle = "#ff7fa0"
+    g.beginPath()
+    g.ellipse(mw * 0.25, my + mw * 0.45, mw * 0.3, mw * 0.36, 0, 0, TAU)
+    g.fill()
+  } else if (f.mood === "smirk") {
+    g.moveTo(-mw * 0.6, my + mw * 0.25)
+    g.quadraticCurveTo(mw * 0.3, my + mw * 0.5, mw * 0.85, my - mw * 0.2)
     g.stroke()
   } else if (f.mood === "worried") {
     g.moveTo(-mw * 0.7, my + mw * 0.3)
