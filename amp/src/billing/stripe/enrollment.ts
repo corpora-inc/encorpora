@@ -55,37 +55,48 @@ export async function reserveEnrollment(
       !(await planTaker(client, account, intendedLearnerId))
     )
       throw new BillingError("learner_not_found", 404);
+    if (
+      intendedLearnerId !== null &&
+      (await hasReservedAccess(client, intendedLearnerId))
+    )
+      throw new BillingError("learner_already_licensed");
     const retry = (
       await client.query(
-        "SELECT id,learner_id,intended_learner_id,billing_interval,closed FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND request_id=$3",
+        "SELECT id,learner_id,billing_interval,closed FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND request_id=$3",
         [repository.namespace, account, requestId],
       )
     ).rows[0];
     if (retry) {
       if (
         retry.learner_id !== null ||
-        retry.intended_learner_id !== intendedLearnerId ||
         retry.billing_interval !== interval ||
         retry.closed
       )
         throw new BillingError("checkout_request_conflict");
-      return retry.id;
+      // Still open: whose it is, is settled with the open checkout below.
     }
     const open = (
       await client.query(
-        "SELECT id,billing_interval,intended_learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND learner_id IS NULL AND NOT closed",
+        "SELECT id,session_id,billing_interval,intended_learner_id FROM amp_stripe_checkouts WHERE namespace=$1 AND account_id=$2 AND learner_id IS NULL AND NOT closed",
         [repository.namespace, account],
       )
     ).rows[0];
     if (open) {
       if (open.billing_interval !== interval)
         throw new BillingError("checkout_plan_conflict");
-      // One checkout is one learner's: buying for another opens a new one.
-      if (
-        intendedLearnerId !== null &&
-        open.intended_learner_id !== intendedLearnerId
-      )
-        throw new BillingError("checkout_learner_conflict");
+      // One checkout page is one learner's: buying for another, or from a
+      // page too old to say for whom, opens a new one. One whose page was
+      // never made (the provider failed) was never shown to anyone, so it
+      // becomes this learner's; its session, if the provider made one after
+      // all, is the same one when it is asked for again.
+      if (open.intended_learner_id !== intendedLearnerId) {
+        if (open.session_id)
+          throw new BillingError("checkout_learner_conflict");
+        await client.query(
+          "UPDATE amp_stripe_checkouts SET intended_learner_id=$2 WHERE id=$1",
+          [open.id, intendedLearnerId],
+        );
+      }
       return open.id;
     }
     const pendingLicense = await client.query(
@@ -388,6 +399,52 @@ export async function settleEnrollment(
   }
 }
 
+/** Whether a learner has access now, or has it coming. */
+async function hasReservedAccess(client: PoolClient, learnerId: string) {
+  const access = await accessGrantsFor(client, [learnerId]);
+  return access.grants.some((grant) => grantReserved(grant, access.now));
+}
+
+/**
+ * Leaves one page to pay on for a learner. Theirs can be bought two ways: the
+ * account's first purchase, which is also its consent, and a purchase naming
+ * them; each has its own checkout. Before either's page is handed out, the
+ * other's is closed; one already paid for refuses this one. Under the account's
+ * lock, in the transaction that hands the page out, so two at once can't both.
+ */
+export async function closeOtherCheckouts(
+  billing: StripeBilling,
+  client: PoolClient,
+  account: string,
+  learnerId: string,
+  keep: string,
+): Promise<void> {
+  const others = await client.query<{ id: string; session_id: string }>(
+    `SELECT c.id,c.session_id FROM amp_stripe_checkouts c
+     WHERE c.namespace=$1 AND c.account_id=$2 AND c.id<>$4 AND NOT c.closed
+       AND c.session_id IS NOT NULL AND c.subscription_id IS NULL
+       AND (c.learner_id=$3 OR c.learner_id IS NULL AND (c.intended_learner_id=$3
+         OR c.intended_learner_id IS NULL AND NOT EXISTS(
+           SELECT 1 FROM amp_learners l WHERE l.account_id=$2 AND l.id<>$3
+             AND l.deleted_at IS NULL AND NOT l.simulation AND NOT l.adult)))
+     FOR UPDATE OF c`,
+    [billing.repository.namespace, account, learnerId, keep],
+  );
+  for (const other of others.rows) {
+    const session = await billing.gateway.checkoutStatus(other.session_id);
+    if (session.subscriptionId || session.status === "complete")
+      throw new BillingError("subscription_already_started");
+    if (!["open", "expired"].includes(session.status))
+      throw new BillingError("checkout_requires_reconciliation");
+    if (session.status === "open")
+      await billing.gateway.expireCheckout(other.session_id);
+    await client.query(
+      "UPDATE amp_stripe_checkouts SET closed=true WHERE id=$1",
+      [other.id],
+    );
+  }
+}
+
 /** Whether this is one of the account's own learners a plan can be for. */
 async function planTaker(
   client: PoolClient,
@@ -471,12 +528,10 @@ export async function claimEnrollment(
       intended &&
       intended !== learnerId &&
       (await planTaker(client, account, intended)) &&
-      (await learningConsentActive(client, account, false, intended))
-    ) {
-      const held = await accessGrantsFor(client, [intended]);
-      if (!held.grants.some((g) => grantReserved(g, held.now)))
-        throw new BillingError("plan_bought_for_another");
-    }
+      (await learningConsentActive(client, account, false, intended)) &&
+      !(await hasReservedAccess(client, intended))
+    )
+      throw new BillingError("plan_bought_for_another");
     const terms = (
       await client.query(
         "SELECT payment FROM amp_account_entitlements WHERE namespace=$1 AND checkout_id=$2 AND status='active' AND ends_at>now() ORDER BY invoice_id FOR UPDATE",
