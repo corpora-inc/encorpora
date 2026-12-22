@@ -51,7 +51,7 @@ export function headless(options: {
   g["cancelAnimationFrame"] ??= noop
 
   const calls: [string, unknown[]][] = []
-  const told: Told = { calls, last: (name) => calls.findLast(([n]) => n === name)?.[1] }
+  const told: Told = { calls, last: (name) => calls.filter(([n]) => n === name).at(-1)?.[1] }
   const kept: Record<string, unknown> = {}
   const ui = new Proxy(kept, {
     get: (t, k) => (k in t ? t[k as string] : (...args: unknown[]) => { if (calls.length > 4000) calls.splice(0, 2000); calls.push([String(k), args]) }),
