@@ -90,6 +90,13 @@ export class BoardView {
   private picked: Frog | null = null
   private path: number[] = []
   private wanted: number | null = null
+  /** A pad touched after it, while the rival still thinks. */
+  private wantedTo: number | null = null
+  /** The picked frog was touched again: let go of it unless the finger drags it. */
+  private again = false
+  /** When every move is a hop: the frogs that can make one. */
+  private calls: number[] = []
+  private callAt = 0
   private drag: { id: number; x: number; y: number; moved: boolean; sx: number; sy: number } | null = null
   private cursor = -1
   private keys = false
@@ -98,6 +105,11 @@ export class BoardView {
   private teachAt: { from: number; to: number } | null = null
   private last: { from: number; to: number } | null = null
   private gather = 0
+  /** Flowers left open on the pads by a grand hop, and when each opened. */
+  private readonly blooms = new Map<number, number>()
+  private waves: { x: number; y: number; t: number; force: number; met: Set<number> }[] = []
+  /** Frogs that have no move, and the pads that stop them: the end of a game, told. */
+  private stuckAt: { pads: readonly number[]; t: number } | null = null
   /** Who sings at the end. */
   private singing: Side | 0 = 0
 
@@ -124,7 +136,11 @@ export class BoardView {
     this.swims = []
     this.after = []
     this.singing = 0
-    this.drop()
+    this.letGo()
+    this.blooms.clear()
+    this.waves = []
+    this.stuckAt = null
+    this.calls = []
     this.hintAt = null
     this.teachAt = null
     this.last = last ? { from: last.from, to: last.path[last.path.length - 1] as number } : null
@@ -200,6 +216,44 @@ export class BoardView {
     for (const f of this.frogs) if (f.side === side) f.gladFor = 99
   }
 
+  /** Pads whose frogs cannot go anywhere: they look about and shake, and every pad that stops them is ringed. */
+  showStuck(side: Side): void {
+    const stops = new Set<number>()
+    for (const f of this.frogs) {
+      if (f.side !== side || f.gone) continue
+      f.shake = 1.3
+      const lo = f.king ? 0 : side === 1 ? 0 : 2
+      const hi = f.king ? 4 : lo + 2
+      for (let d = lo; d < hi; d++) {
+        const p = this.pond.near[f.pad * 4 + d] as number
+        if (p >= 0) stops.add(p)
+      }
+    }
+    this.stuckAt = { pads: [...stops], t: this.t }
+  }
+
+  /** The whole pond answers: a wave runs out from here, every pad dips as it passes and every frog of this side leaps. */
+  wave(pad: number, force: number): void {
+    if (pad < 0) return
+    this.waves.push({ x: this.pond.col[pad] as number, y: this.pond.row[pad] as number, t: 0, force, met: new Set() })
+  }
+
+  /** A lotus opens here and stays until the pond is set out again. */
+  bloom(pad: number, wait = 0): void {
+    if (pad >= 0 && !this.pond.rock[pad] && !this.blooms.has(pad)) this.blooms.set(pad, this.t + wait)
+  }
+
+  get bloomed(): number {
+    return this.blooms.size
+  }
+
+  /** The hop in the air is the last of this many: how far it has come, 0 to 1; -1 when it is not. */
+  lastHop(least: number): number {
+    const h = this.hops[0]
+    if (!h || h.side !== 1 || this.hops.length > 1 || h.of < least || h.n !== h.of) return -1
+    return Math.min(1, h.t / h.time)
+  }
+
   // ─── The hand ──────────────────────────────────────────────────────────────
 
   private get mid(): boolean {
@@ -230,21 +284,69 @@ export class BoardView {
   give(moves: readonly Move[]): void {
     this.moves = moves
     this.path = []
+    this.call()
     if (this.wanted !== null) {
       const f = this.at(this.wanted)
-      this.wanted = null
-      if (f && moves.some((m) => m.from === f.pad)) this.pick(f)
-      else this.picked = null
+      const to = this.wantedTo
+      this.wanted = this.wantedTo = null
+      if (f && moves.some((m) => m.from === f.pad)) {
+        this.pick(f)
+        // The pad was touched too: that is the move, if it still is one.
+        if (to !== null && this.targets.some((t) => t.pad === to)) {
+          this.go(to)
+          return
+        }
+      } else this.picked = null
     }
     if (this.keys && this.cursor < 0) this.cursor = moves[0]?.from ?? 0
   }
 
+  /** A hop that must be taken is shown before anything is touched: the frogs that can take it glow, and bounce once. */
+  private call(): void {
+    const must = this.rules.must && this.moves.length > 0 && this.moves.every((m) => m.caps.length > 0)
+    this.calls = must ? [...new Set(this.moves.map((m) => m.from))] : []
+    if (!must) return
+    this.callAt = this.t
+    for (const pad of this.calls) {
+      const f = this.at(pad)
+      if (f) f.squash = -0.3
+    }
+    this.sound.call()
+  }
+
+  /** The frogs that must hop now, if any must. */
+  get called(): readonly number[] {
+    return this.calls
+  }
+  /** Part way through a hop, waiting to be told which way. */
+  get forked(): boolean {
+    return this.mid
+  }
+  get aims(): readonly { readonly pad: number; readonly risky: boolean }[] {
+    return this.targets
+  }
+  get cursorAt(): number {
+    return this.cursor
+  }
+
   drop(): void {
-    if (this.mid) return
+    if (!this.mid) this.letGo()
+  }
+
+  /** Let go of everything, even in the middle of a hop. */
+  private letGo(): void {
     this.picked = null
+    this.path = []
+    this.startPad = -1
     this.targets = []
     this.drag = null
-    this.wanted = null
+    this.wanted = this.wantedTo = null
+    this.again = false
+  }
+
+  /** The moves that go on from where the picked frog is, in the middle of a hop. */
+  get ways(): readonly Move[] {
+    return this.mid ? this.options() : []
   }
 
   private pick(f: Frog): void {
@@ -259,15 +361,19 @@ export class BoardView {
   }
 
   hint(m: Move): void {
-    this.hintAt = { from: m.from, path: m.path, t: 0 }
+    const done = this.path.length
     const f = this.at(m.from)
     if (f && !this.mid) this.pick(f)
-    this.hintAt = { from: m.from, path: m.path, t: 0 }
+    this.teachAt = null
+    // In the middle of a hop only the rest of it is shown, from where the frog is.
+    this.hintAt = { from: this.mid ? (this.path[done - 1] as number) : m.from, path: m.path.slice(done), t: 0 }
   }
 
   /** A hand shows this move until something is touched. */
   teach(m: Move | null): void {
-    this.teachAt = m ? { from: m.from, to: m.path[0] as number } : null
+    const done = this.path.length
+    const to = m?.path[done]
+    this.teachAt = m && to !== undefined ? { from: this.mid ? (this.path[done - 1] as number) : m.from, to } : null
   }
 
   /** Someone who can move waves, so a child who has stopped sees where to look. */
@@ -323,7 +429,9 @@ export class BoardView {
       this.events.onTouch("water")
       return true
     }
-    this.press(pad)
+    // Touched again, a picked frog may be about to be dragged: it is put down when the finger lifts.
+    this.again = this.picked !== null && !this.mid && this.picked.pad === pad
+    if (!this.again) this.press(pad)
     if (this.picked && !this.mid && this.picked.pad === pad) this.drag = { id, x: px, y: py, moved: false, sx: px, sy: py }
     return true
   }
@@ -338,20 +446,39 @@ export class BoardView {
 
   up(id: number): void {
     const d = this.drag
+    const again = this.again
     this.drag = null
-    if (!d || d.id !== id || !d.moved || !this.picked) return
+    this.again = false
+    if (!d || d.id !== id || !this.picked) return
+    if (!d.moved) {
+      if (again) {
+        this.picked.squash = 0.16
+        this.sound.down()
+        this.drop()
+      }
+      return
+    }
     const f = this.picked
     const pad = this.padUnder(d.x, d.y)
     // Let go over the water or the wrong pad: it hops home and stays picked.
     f.x = (d.x - this.layout.board.x) / this.layout.cell
     f.y = (d.y - this.layout.board.y) / this.layout.cell
     f.lift = 0.3
-    if (pad >= 0 && this.targets.some((t) => t.pad === pad)) this.go(pad)
+    if (pad >= 0 && this.moves.length === 0 && pad !== f.pad) this.plan(pad)
+    else if (pad >= 0 && this.targets.some((t) => t.pad === pad)) this.go(pad)
     else if (pad !== f.pad) this.sound.back()
   }
 
   cancel(): void {
     this.drag = null
+    this.again = false
+  }
+
+  /** The rival is still thinking and a frog is held: go here when the turn comes. */
+  private plan(pad: number): void {
+    this.wantedTo = pad
+    this.dipV[pad] = 3
+    this.sound.plip()
   }
 
   /** A pad touched, or Enter on it. */
@@ -359,6 +486,10 @@ export class BoardView {
     const f = this.at(pad)
     if (this.picked && this.options().some((m) => m.path.indexOf(pad, this.path.length) >= 0)) {
       this.go(pad)
+      return
+    }
+    if (this.wanted !== null && this.moves.length === 0 && f?.side !== 1) {
+      this.plan(pad)
       return
     }
     // In the middle of a hop there is no way but on.
@@ -371,6 +502,7 @@ export class BoardView {
       if (this.moves.length === 0) {
         // The rival is still thinking: this one, then.
         this.wanted = pad
+        this.wantedTo = null
         this.picked = f
         this.targets = []
         f.squash = -0.1
@@ -378,8 +510,10 @@ export class BoardView {
         return
       }
       if (this.moves.some((m) => m.from === pad)) {
-        if (this.picked === f) this.drop()
-        else this.pick(f)
+        if (this.picked === f) {
+          this.sound.down()
+          this.drop()
+        } else this.pick(f)
         return
       }
       f.shake = 1
@@ -437,6 +571,7 @@ export class BoardView {
       ways = this.options()
     }
     const whole = ways.find((m) => m.path.length === this.path.length)
+    this.calls = []
     if (whole) {
       this.targets = []
       const m = whole
@@ -464,6 +599,10 @@ export class BoardView {
     const { size } = this.layout
     if (e.key.startsWith("Arrow")) {
       this.keys = true
+      if (this.targets.length > 0) {
+        this.aimCursor(e.key)
+        return true
+      }
       if (this.cursor < 0) {
         this.cursor = this.picked?.pad ?? this.moves[0]?.from ?? this.pond.count - 1
         return true
@@ -475,9 +614,8 @@ export class BoardView {
       if (e.key === "ArrowUp" || e.key === "ArrowDown") {
         const dy = e.key === "ArrowUp" ? -1 : 1
         if (y + dy < 0 || y + dy >= size) return true
-        // Lean toward where the picked frog can go, else zig and zag up the pond.
-        const can = this.targets.find((t) => (this.pond.row[t.pad] as number) === y + dy && Math.abs((this.pond.col[t.pad] as number) - x) === 1)
-        x += can ? (this.pond.col[can.pad] as number) - x : y % 2 === 0 ? -1 : 1
+        // Zig and zag up the pond.
+        x += y % 2 === 0 ? -1 : 1
         y += dy
         if (x < 0) x += 2
         if (x >= size) x -= 2
@@ -485,7 +623,7 @@ export class BoardView {
       const next = padAt(size, x, y)
       if (next >= 0) {
         this.cursor = next
-        this.sound.click()
+        this.sound.step()
       }
       return true
     }
@@ -508,6 +646,32 @@ export class BoardView {
       return true
     }
     return false
+  }
+
+  /** With a frog picked up, the arrows go only where it can: to the nearest pad that way. */
+  private aimCursor(key: string): void {
+    const [dx, dy] = key === "ArrowLeft" ? [-1, 0] : key === "ArrowRight" ? [1, 0] : key === "ArrowUp" ? [0, -1] : [0, 1]
+    const here = this.cursor >= 0 ? this.cursor : (this.picked?.pad ?? 0)
+    const col = (i: number) => this.pond.col[i] as number
+    const row = (i: number) => this.pond.row[i] as number
+    let best = -1
+    let near = Number.POSITIVE_INFINITY
+    // Its own pad too, to put it down again.
+    for (const pad of [...this.targets.map((t) => t.pad), ...(this.picked && !this.mid ? [this.picked.pad] : [])]) {
+      if (pad === here) continue
+      const x = col(pad) - col(here)
+      const y = row(pad) - row(here)
+      const on = x * dx + y * dy
+      if (on <= 0) continue
+      const d = on + Math.abs(x * dy) * 1.5 + Math.abs(y * dx) * 1.5
+      if (d < near) {
+        near = d
+        best = pad
+      }
+    }
+    if (best < 0) return
+    this.cursor = best
+    this.sound.step()
   }
 
   // ─── Time ──────────────────────────────────────────────────────────────────
@@ -547,7 +711,7 @@ export class BoardView {
     this.dipV[h.to] = 6
     this.hops.shift()
     if (!now) {
-      this.sound.land(h.side)
+      this.sound.land(h.side, 1 - (this.pond.row[h.to] as number) / this.pond.size, h.n === h.of && h.of > 2)
       const c = this.where(h.to)
       this.fx.ring(c.x, c.y, this.layout.cell * 0.85, fade(this.theme.shine, 0.8))
       this.fx.splash(c.x, c.y + this.layout.cell * 0.3, this.layout.cell, 5, fade(this.theme.shine, 0.8))
@@ -641,6 +805,21 @@ export class BoardView {
       this.dipV[i] = v * Math.max(0, 1 - dt * 9)
       this.dip[i] = (this.dip[i] as number) + (this.dipV[i] as number) * dt
     }
+    for (const w of this.waves) {
+      w.t += dt
+      for (let i = 0; i < this.pond.count; i++) {
+        const d = Math.hypot((this.pond.col[i] as number) - w.x, (this.pond.row[i] as number) - w.y)
+        if (w.met.has(i) || d > w.t * 11) continue
+        w.met.add(i)
+        this.dipV[i] = 5 * w.force
+        const f = this.at(i)
+        if (f && f.squash === 0) {
+          f.squash = f.side === 1 ? -0.34 * w.force : 0.24 * w.force
+          f.gladFor = Math.max(f.gladFor, f.side === 1 ? 0.9 : 0)
+        }
+      }
+    }
+    if (this.waves.length > 0) this.waves = this.waves.filter((w) => w.t < 1.4)
     if (this.hintAt) this.hintAt.t += dt
     this.gather += dt
   }
@@ -695,6 +874,14 @@ export class BoardView {
       }
     }
 
+    for (const [pad, at] of this.blooms) {
+      const k = Math.min(1, Math.max(0, (this.t - at) / 0.45))
+      if (k === 0) continue
+      const c = this.where(pad)
+      const over = this.calm ? 1 : k < 0.7 ? (k / 0.7) * 1.18 : 1.18 - ((k - 0.7) / 0.3) * 0.18
+      flower(g, c.x + r * 0.46, c.y + r * 0.3, cell * 0.2 * over, theme.bloom)
+    }
+
     // Where the rival's last frog came from and went.
     if (this.last && this.active && this.moves.length > 0 && !this.picked) {
       const a = this.where(this.last.from)
@@ -710,6 +897,20 @@ export class BoardView {
       g.setLineDash([])
     }
 
+    if (this.calls.length > 0 && !this.picked && this.moves.length > 0) {
+      const beat = this.calm ? 0.5 : 0.5 + 0.5 * Math.sin((this.t - this.callAt) * 5)
+      for (const pad of this.calls) {
+        const c = this.where(pad)
+        this.glow(g, pad, "#ffe24d", 0.95)
+        for (const [color, w] of [["rgba(90, 52, 4, 0.75)", 0.16], ["#ffe24d", 0.095]] as const) {
+          g.strokeStyle = color
+          g.lineWidth = cell * w
+          g.beginPath()
+          g.ellipse(c.x, c.y, r * (0.98 + beat * 0.07), r * (0.93 + beat * 0.07), 0, 0, TAU)
+          g.stroke()
+        }
+      }
+    }
     if (this.picked && !this.busy) this.glow(g, this.picked.pad, "#fff6b0", 0.55)
     for (const t of this.targets) this.target(g, t.pad, t.risky)
     if (this.hintAt) this.drawHint(g)
@@ -728,6 +929,26 @@ export class BoardView {
     }
 
     this.drawFrogs(g)
+    if (this.stuckAt) {
+      // A pad that stops them: a ring with a bar across, dark under light.
+      const k = Math.min(1, (this.t - this.stuckAt.t) / 0.25)
+      for (const pad of this.stuckAt.pads) {
+        const c = this.where(pad)
+        const q = cell * 0.46 * (this.calm ? 1 : 1.35 - k * 0.35)
+        for (const [color, w] of [["rgba(9, 36, 46, 0.85)", 0.15], ["#ffd9a0", 0.085]] as const) {
+          g.globalAlpha = k
+          g.strokeStyle = color
+          g.lineWidth = cell * w
+          g.lineCap = "round"
+          g.beginPath()
+          g.arc(c.x, c.y, q, 0, TAU)
+          g.moveTo(c.x - q * 0.7, c.y + q * 0.7)
+          g.lineTo(c.x + q * 0.7, c.y - q * 0.7)
+          g.stroke()
+        }
+      }
+      g.globalAlpha = 1
+    }
     this.drawSwims(g)
     if (this.teachAt) this.drawHand(g)
   }

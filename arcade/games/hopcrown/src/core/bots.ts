@@ -24,25 +24,30 @@ export type Bot = {
   /** How often it picks the move that is kindest to you. */
   readonly gift: number
   readonly taste: Taste
+  /** How much oftener its mind wanders with each step it eases. */
+  readonly yields: number
   /** The least it takes over a move, in seconds. */
   readonly pace: number
 }
 
 export const BOTS: readonly Bot[] = [
-  { id: "dabble", name: "Dabble", what: "Duckling. Loves to splash.", depth: 2, nodes: 200, blur: 60, slip: 0.38, gift: 0.34, taste: PLAIN, pace: 0.55 },
-  { id: "dozer", name: "Dozer", what: "Snail. Naps between moves.", depth: 1, nodes: 200, blur: 90, slip: 0.4, gift: 0.05, taste: { ...PLAIN, forward: 1 }, pace: 0.95 },
-  { id: "zizz", name: "Zizz", what: "Dragonfly. Races for a crown.", depth: 2, nodes: 400, blur: 60, slip: 0.24, gift: 0, taste: { crown: 220, forward: 14, guard: 0, middle: 0, swap: 0 }, pace: 0.3 },
-  { id: "nibble", name: "Nibble", what: "Water vole. Never misses a snack.", depth: 3, nodes: 900, blur: 38, slip: 0.1, gift: 0, taste: { crown: 130, forward: 4, guard: 2, middle: 2, swap: 30 }, pace: 0.5 },
-  { id: "mossback", name: "Mossback", what: "Turtle. Guards the bank.", depth: 4, nodes: 2500, blur: 20, slip: 0.02, gift: 0, taste: { crown: 140, forward: 1, guard: 20, middle: 5, swap: 14 }, pace: 0.9 },
-  { id: "tumble", name: "Tumble", what: "Otter. Full of tricks.", depth: 6, nodes: 9000, blur: 12, slip: 0, gift: 0, taste: { crown: 150, forward: 5, guard: 7, middle: 8, swap: 4 }, pace: 0.45 },
-  { id: "duskwing", name: "Duskwing", what: "Owl. Sees far in the dark.", depth: 9, nodes: 40_000, blur: 5, slip: 0, gift: 0, taste: PLAIN, pace: 0.7 },
-  { id: "moonfin", name: "Moonfin", what: "Koi. Older than the pond.", depth: 24, nodes: 260_000, blur: 2, slip: 0, gift: 0, taste: { ...PLAIN, guard: 11 }, pace: 0.8 },
+  { id: "dabble", name: "Dabble", what: "Duckling. Loves to splash.", depth: 2, nodes: 200, blur: 60, slip: 0.38, gift: 0.34, taste: PLAIN, yields: 0.05, pace: 0.55 },
+  { id: "dozer", name: "Dozer", what: "Snail. Naps between moves.", depth: 1, nodes: 200, blur: 90, slip: 0.4, gift: 0.05, taste: { ...PLAIN, forward: 1 }, yields: 0.05, pace: 0.95 },
+  { id: "zizz", name: "Zizz", what: "Dragonfly. Races for a crown.", depth: 2, nodes: 400, blur: 60, slip: 0.24, gift: 0, taste: { crown: 220, forward: 14, guard: 0, middle: 0, swap: 0 }, yields: 0.075, pace: 0.3 },
+  { id: "nibble", name: "Nibble", what: "Water vole. Never misses a snack.", depth: 3, nodes: 900, blur: 38, slip: 0.1, gift: 0, taste: { crown: 130, forward: 4, guard: 2, middle: 2, swap: 30 }, yields: 0.085, pace: 0.5 },
+  { id: "mossback", name: "Mossback", what: "Turtle. Guards the bank.", depth: 4, nodes: 2500, blur: 20, slip: 0.02, gift: 0, taste: { crown: 140, forward: 1, guard: 20, middle: 5, swap: 14 }, yields: 0.035, pace: 0.9 },
+  { id: "tumble", name: "Tumble", what: "Otter. Full of tricks.", depth: 6, nodes: 9000, blur: 12, slip: 0, gift: 0, taste: { crown: 150, forward: 5, guard: 7, middle: 8, swap: 4 }, yields: 0.04, pace: 0.45 },
+  { id: "duskwing", name: "Duskwing", what: "Owl. Sees far in the dark.", depth: 9, nodes: 40_000, blur: 5, slip: 0, gift: 0, taste: PLAIN, yields: 0.04, pace: 0.7 },
+  { id: "moonfin", name: "Moonfin", what: "Koi. Older than the pond.", depth: 24, nodes: 260_000, blur: 2, slip: 0, gift: 0, taste: { ...PLAIN, guard: 11 }, yields: 0.04, pace: 0.8 },
 ]
 
 export const botOf = (id: string): Bot | null => BOTS.find((b) => b.id === id) ?? null
 export const botRank = (id: string): number => BOTS.findIndex((b) => b.id === id)
 
 const EVERY = 60_000
+
+/** The most a rival eases, in steps: one for each loss in a row after the first, and one back for each win. */
+export const EASE_MOST = 6
 
 /** A bot's thinking about one move: `step` it between frames, then `choose`. */
 export class Thought {
@@ -52,13 +57,14 @@ export class Thought {
   private readonly slip: number
   private readonly gift: number
 
-  /** `ease` (0 to 3): a rival who has won a few in a row lets its mind wander a little more. */
+  /** `ease` (0 to `EASE_MOST`): a rival who has won a few in a row lets its mind wander a little more. */
   constructor(bot: Bot, rules: Rules, board: Board, side: Side, past: readonly string[], ease = 0) {
     this.bot = bot
-    this.blur = bot.blur + ease * 16
-    this.slip = Math.min(0.6, bot.slip + ease * 0.06)
-    this.gift = Math.min(0.6, bot.gift + (bot.gift > 0 ? ease * 0.06 : 0))
-    const nodes = Math.max(120, Math.round(bot.nodes / (1 + ease)))
+    this.blur = bot.blur + ease * 8
+    this.slip = Math.min(0.62, bot.slip + ease * bot.yields)
+    // Losing every frog is a strange thing to be good at: the gentlest one gives more away there, and nobody eases by gifts alone.
+    this.gift = Math.min(0.7, bot.gift + (bot.gift > 0.1 && rules.goal === "lose" ? 0.3 : 0) + ease * (bot.gift > 0 ? 0.05 : bot.yields * 0.35))
+    const nodes = Math.max(120, Math.round(bot.nodes / (1 + ease * 0.4)))
     // A blurry bot weighs every move; a sharp one only those near the best.
     const margin = this.blur >= 20 ? EVERY : Math.round(this.blur * 3)
     this.search = new Search(rules, board, side, { depth: bot.depth, nodes, margin }, bot.taste, past)

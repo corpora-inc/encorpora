@@ -5,9 +5,17 @@
 // thinks. The kit owns the AudioContext: suspended while paused, while sound
 // is off, and after time is up.
 
+//
+// One seam for a score: `scene` is told what is going on (scene.ts says which
+// states there are), and every action goes through `cue` with its weight and
+// its step of the pond's scale. Whatever plays music listens there.
+
 import type { BotId } from "../core/bots.ts"
+import { type Act, type Cue, QUIET_SCENE, type Scene } from "./scene.ts"
 
 const PENTA = [0, 2, 4, 7, 9]
+/** A little either side of 1, so nothing sounds the same three times running. */
+const near = (by: number) => 1 + (Math.random() - 0.5) * 2 * by
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
 /** A step of a five-note scale from a root, climbing octaves. */
 const step = (root: number, n: number, scale: readonly number[] = PENTA) => root + 12 * Math.floor(n / scale.length) + (scale[((n % scale.length) + scale.length) % scale.length] as number)
@@ -49,6 +57,10 @@ export class Sound {
   private at = 4
   private beat = 0
   private level = 0.5
+  private now: Scene = QUIET_SCENE
+  private readonly lastOf = new Map<string, number>()
+  /** Told of every action as it sounds. */
+  onCue: (cue: Cue, scene: Scene) => void = () => {}
 
   constructor(context: () => AudioContext | null, enabled: () => boolean) {
     this.context = context
@@ -97,6 +109,25 @@ export class Sound {
     return ctx
   }
 
+  // ─── What a score needs to know ────────────────────────────────────────────
+
+  /** What is going on now. Called every frame; cheap. */
+  scene(next: Scene): void {
+    this.now = next
+  }
+
+  private cue(act: Act, weight = 0.5, step = 0, side: 1 | -1 | 0 = 1): void {
+    this.onCue({ act, weight, step, side }, this.now)
+  }
+
+  /** One of several ways, never the same twice running. */
+  private way<T>(name: string, list: readonly T[]): T {
+    let i = Math.floor(Math.random() * list.length)
+    if (i === this.lastOf.get(name)) i = (i + 1) % list.length
+    this.lastOf.set(name, i)
+    return list[i] as T
+  }
+
   // ─── Building blocks ───────────────────────────────────────────────────────
 
   private tone(type: OscillatorType, from: number, to: number, when: number, length: number, level: number, wet = false, into: AudioNode | null = this.out): void {
@@ -140,8 +171,9 @@ export class Sound {
 
   /** A plucked tine: a sine and a short high partial. */
   private tine(freq: number, when: number, level: number, length = 0.7, into: AudioNode | null = null): void {
-    this.tone("sine", freq, freq, when, length, level, into === null, into)
-    this.tone("sine", freq * 5.4, freq * 5.4, when, 0.05, level * 0.3, false, into)
+    const high = freq * 5.4 * near(0.02)
+    this.tone("sine", freq, freq, when, length * near(0.12), level * near(0.1), into === null, into)
+    this.tone("sine", high, high, when, 0.05, level * 0.3 * near(0.3), false, into)
   }
 
   /** A croak: a buzz through a throat that opens and shuts. */
@@ -186,23 +218,47 @@ export class Sound {
     return PONDS[this.pond] ?? (PONDS["morning"] as { root: number; scale: readonly number[]; gap: number })
   }
 
+  /** A frog comes up into the hand: a rising chirp. */
   pick(side: 1 | -1): void {
-    this.tone("triangle", side === 1 ? 330 : 220, side === 1 ? 470 : 300, 0, 0.07, 0.12)
-    this.ribbit(side === 1 ? 210 + Math.random() * 40 : 110, 0.01, 0.1, 0.05)
+    this.cue("pick", 0.3, 0, side)
+    const f = (side === 1 ? 330 : 220) * near(0.06)
+    this.tone("triangle", f, f * 1.42, 0, 0.07, 0.12)
+    this.ribbit(side === 1 ? 210 + Math.random() * 40 : 104 + Math.random() * 14, 0.01, 0.1, 0.05)
   }
 
-  /** Taking off. */
+  /** And goes back down: the chirp, falling. */
+  down(): void {
+    this.cue("down", 0.2)
+    const f = 440 * near(0.06)
+    this.tone("triangle", f, f * 0.66, 0, 0.08, 0.1)
+    this.drop(0.04, 0.04)
+  }
+
+  /** A hop must be taken: two knocks and a croak from whoever can. */
+  call(): void {
+    this.cue("call", 0.6, 2)
+    const { root, scale } = this.key
+    const f = 190 * near(0.04)
+    this.tone("sine", f * 1.6, f, 0, 0.09, 0.2)
+    this.tone("sine", f * 1.9, f * 1.2, 0.11, 0.09, 0.22)
+    this.tine(hz(step(root + 12, this.way("call", [2, 3, 4]), scale)), 0.12, 0.09, 0.5)
+    this.ribbit(200 + Math.random() * 50, 0.24, 0.11, 0.07)
+  }
+
+  /** Taking off: higher with each hop of a turn. */
   leap(side: 1 | -1, n: number): void {
-    const f = (side === 1 ? 260 : 170) * (1 + n * 0.12)
+    this.cue("leap", 0.4, n, side)
+    const f = (side === 1 ? 260 : 170) * (1 + n * 0.12) * near(0.035)
     this.tone("triangle", f, f * 2.1, 0, 0.16, 0.13)
-    this.hiss("bandpass", 700, 2400, 0, 0.13, 0.05, 1.3)
+    this.hiss("bandpass", 700 * near(0.15), 2400 * near(0.15), 0, 0.13, 0.05, 1.3)
   }
 
-  /** Landing on a pad: a hollow knock and a drop of water. */
-  land(side: 1 | -1): void {
-    const f = side === 1 ? 150 : 108
-    this.tone("sine", f * 1.7, f, 0, 0.12, 0.34)
-    this.hiss("lowpass", 1200, 260, 0, 0.09, 0.12)
+  /** Landing on a pad: a hollow knock and a drop of water. The near bank's pads are lower than the far one's. */
+  land(side: 1 | -1, far = 0.5, heavy = false): void {
+    this.cue("land", heavy ? 0.9 : 0.5, 0, side)
+    const f = (side === 1 ? 138 : 98) * (1 + far * 0.24) * near(0.03) * (heavy ? 0.86 : 1)
+    this.tone("sine", f * 1.7, f, 0, 0.12 + (heavy ? 0.06 : 0), 0.34)
+    this.hiss("lowpass", 1200 * near(0.2), 260, 0, 0.09, 0.12)
     this.drop(0.045, 0.07)
   }
 
@@ -213,29 +269,36 @@ export class Sound {
 
   /** Over a frog: the n-th of this turn sings the n-th note. */
   over(side: 1 | -1, n: number): void {
+    this.cue("hop", Math.min(1, 0.4 + n * 0.2), n * 2 + 2, side)
     const { root, scale } = this.key
     if (side === 1) {
       this.tine(hz(step(root + 12, n * 2 + 2, scale)), 0, 0.2, 0.8)
-      if (n > 0) this.tine(hz(step(root + 12, n * 2 + 4, scale)), 0.05, 0.13, 0.8)
+      if (n > 0) this.tine(hz(step(root + 12, n * 2 + 4, scale)), 0.05 * near(0.3), 0.13, 0.8)
       if (n > 1) this.tine(hz(step(root + 24, n + 2, scale)), 0.1, 0.09, 0.9)
     } else this.tine(hz(step(root, 4 - Math.min(4, n), scale)), 0, 0.17, 0.6)
   }
 
   /** A hopped frog goes in. */
   splash(big: boolean): void {
-    this.hiss("bandpass", 2200, 380, 0, big ? 0.42 : 0.3, big ? 0.24 : 0.17, 0.8)
-    this.tone("sine", 260, 90, 0, 0.16, 0.2)
+    this.cue("splash", big ? 0.8 : 0.5)
+    const f = near(0.12)
+    this.hiss("bandpass", 2200 * f, 380 * f, 0, big ? 0.42 : 0.3, big ? 0.24 : 0.17, 0.8)
+    this.tone("sine", 260 * f, 90 * f, 0, 0.16, 0.2)
     for (let i = 0; i < 3; i++) this.drop(0.1 + i * 0.07 + Math.random() * 0.04, 0.05)
   }
 
   /** Climbing onto the log to dry. */
   dry(): void {
-    this.tone("triangle", 520, 760, 0, 0.06, 0.05)
+    this.cue("dry", 0.2)
+    const f = 520 * near(0.08)
+    this.tone("triangle", f, f * 1.46, 0, 0.06, 0.05)
+    this.ribbit(240 + Math.random() * 60, 0.05, 0.035, 0.05)
   }
 
   crown(side: 1 | -1): void {
+    this.cue("crown", side === 1 ? 0.9 : 0.6, 7, side)
     const { root, scale } = this.key
-    const list = side === 1 ? [0, 2, 4, 5, 7] : [4, 3, 2]
+    const list = side === 1 ? this.way("crown", [[0, 2, 4, 5, 7], [2, 4, 5, 7, 9], [0, 3, 5, 6, 8]]) : this.way("crownMe", [[4, 3, 2], [5, 3, 1], [3, 4, 2]])
     for (const [i, n] of list.entries()) this.tine(hz(step(root + 12, n, scale)), 0.08 + i * 0.075, 0.17, 1)
     if (side === 1) {
       this.hiss("highpass", 5000, 9000, 0.3, 0.6, 0.045)
@@ -243,38 +306,78 @@ export class Sound {
     }
   }
 
+  /** The grand hop: the water rolls out, and the whole pond answers. */
+  grand(n: number): void {
+    this.cue("grand", 1, n * 2)
+    const { root, scale } = this.key
+    this.tone("sine", 92 * near(0.05), 46, 0, 0.55, 0.36)
+    this.hiss("bandpass", 420, 2600, 0.04, 0.75, 0.1, 0.7)
+    for (let i = 0; i < 6; i++) this.tine(hz(step(root + 12, (n % 3) + i * 2, scale)), 0.1 + i * 0.06 * near(0.1), 0.13, 1.2)
+    this.chorus(Math.min(6, n + 2), 0.35)
+  }
+
   /** Frogs singing together. */
   chorus(n: number, when = 0): void {
+    this.cue("sing", Math.min(1, n / 5))
     const { root, scale } = this.key
+    const from = this.way("sing", [0, 1, 2])
     for (let i = 0; i < n; i++) {
-      const f = hz(step(root - 12, (i * 2) % 7, scale))
-      this.ribbit(f, when + i * 0.17 + Math.random() * 0.03, 0.17, 0.07)
-      this.ribbit(f * 1.25, when + i * 0.17 + 0.095, 0.17, 0.1)
+      const f = hz(step(root - 12, (i * 2 + from) % 7, scale))
+      this.ribbit(f, when + i * 0.17 + Math.random() * 0.03, 0.17 * near(0.15), 0.07)
+      this.ribbit(f * 1.25, when + i * 0.17 + 0.095, 0.17 * near(0.15), 0.1)
     }
   }
 
   no(): void {
-    this.ribbit(150, 0, 0.13, 0.06)
-    this.tone("triangle", 260, 200, 0.02, 0.1, 0.06)
+    this.cue("no", 0.4)
+    const f = near(0.08)
+    this.ribbit(150 * f, 0, 0.13, 0.06)
+    this.tone("triangle", 260 * f, 200 * f, 0.02, 0.1, 0.06)
+  }
+
+  /** No pad left to go to: a small, puzzled croak that goes nowhere. */
+  stuck(side: 1 | -1): void {
+    this.cue("stuck", 0.6, 0, side)
+    for (const [i, p] of [170, 150, 160].entries()) this.ribbit(p * near(0.05) * (side === 1 ? 1 : 0.8), i * 0.22, 0.12, 0.08)
+    this.tone("sine", 150 * near(0.05), 104, 0.02, 0.2, 0.2)
+  }
+
+  /** Even: two notes that meet. */
+  tie(): void {
+    this.cue("tie", 0.6, 2, 0)
+    const { root, scale } = this.key
+    const [a, b, c] = this.way("tie", [[0, 4, 2], [5, 1, 3], [2, 6, 4]]) as [number, number, number]
+    this.tine(hz(step(root + 12, a, scale)), 0, 0.14, 0.9)
+    this.tine(hz(step(root + 12, b, scale)), 0, 0.12, 0.9)
+    this.tine(hz(step(root + 12, c, scale)), 0.26, 0.17, 1.2)
+    this.chorus(1, 0.6)
+    this.ribbit(96, 0.8, 0.14, 0.1)
   }
 
   plip(): void {
+    this.cue("water", 0.2)
     this.drop(0, 0.12)
+    if (Math.random() < 0.5) this.drop(0.07 + Math.random() * 0.04, 0.05)
   }
 
   back(): void {
-    this.tone("triangle", 620, 340, 0, 0.18, 0.1)
+    this.cue("back", 0.3)
+    const f = near(0.06)
+    this.tone("triangle", 620 * f, 340 * f, 0, 0.18, 0.1)
     this.drop(0.1, 0.05)
   }
 
   hint(): void {
+    this.cue("hint", 0.4, 4)
     const { root, scale } = this.key
-    this.tine(hz(step(root + 24, 2, scale)), 0, 0.09)
-    this.tine(hz(step(root + 24, 4, scale)), 0.1, 0.09)
+    const [a, b] = this.way("hint", [[2, 4], [1, 4], [3, 5]]) as [number, number]
+    this.tine(hz(step(root + 24, a, scale)), 0, 0.09)
+    this.tine(hz(step(root + 24, b, scale)), 0.1, 0.09)
   }
 
   /** A rival says something: a few notes in its own voice. */
   speak(bot: BotId): void {
+    this.cue("speak", 0.4, 0, -1)
     const v = VOICES[bot]
     const ctx = this.ready()
     if (!ctx || !this.out) return
@@ -302,37 +405,59 @@ export class Sound {
   }
 
   win(): void {
+    this.cue("win", 1, 7)
     const { root, scale } = this.key
-    for (const [i, n] of [0, 2, 4, 5, 7, 9, 10].entries()) this.tine(hz(step(root + 12, n, scale)), i * 0.09, 0.19, 1.1)
+    const run = this.way("win", [[0, 2, 4, 5, 7, 9, 10], [4, 2, 5, 4, 7, 5, 9], [0, 4, 2, 7, 5, 9, 12], [5, 5, 7, 4, 7, 9, 10]])
+    for (const [i, n] of run.entries()) this.tine(hz(step(root + 12, n, scale)), i * 0.09, 0.19, 1.1)
     this.chorus(5, 0.5)
   }
 
   lose(): void {
+    this.cue("loss", 0.7, 3, -1)
     const { root, scale } = this.key
-    for (const [i, n] of [5, 4, 2, 3].entries()) this.tine(hz(step(root, n, scale)), i * 0.17, 0.14, 0.9)
+    const run = this.way("loss", [[5, 4, 2, 3], [4, 5, 3, 2], [3, 2, 4, 3]])
+    for (const [i, n] of run.entries()) this.tine(hz(step(root, n, scale)), i * 0.17, 0.14, 0.9)
     this.chorus(1, 0.75)
   }
 
   flower(i: number): void {
+    this.cue("flower", 0.5, 3 + i * 2)
     const { root, scale } = this.key
     this.tine(hz(step(root + 12, 3 + i * 2, scale)), 0, 0.2, 0.9)
     this.drop(0.05, 0.05)
   }
 
   good(): void {
+    this.cue("gift", 0.8, 8)
     const { root, scale } = this.key
-    for (const [i, n] of [0, 3, 5, 8].entries()) this.tine(hz(step(root + 12, n, scale)), i * 0.07, 0.17, 0.9)
+    const run = this.way("gift", [[0, 3, 5, 8], [2, 4, 7, 9], [0, 2, 5, 7]])
+    for (const [i, n] of run.entries()) this.tine(hz(step(root + 12, n, scale)), i * 0.07, 0.17, 0.9)
   }
 
   soft(): void {
+    this.cue("soft", 0.3)
     const { root, scale } = this.key
-    this.tine(hz(step(root, 4, scale)), 0, 0.13)
-    this.tine(hz(step(root, 2, scale)), 0.13, 0.11)
+    const [a, b] = this.way("soft", [[4, 2], [3, 1], [5, 3]]) as [number, number]
+    this.tine(hz(step(root, a, scale)), 0, 0.13)
+    this.tine(hz(step(root, b, scale)), 0.13, 0.11)
   }
 
-  click(): void {
-    this.tone("triangle", 640, 900, 0, 0.045, 0.07)
-    this.drop(0.01, 0.03)
+  /** The arrows walk over the pads. */
+  step(): void {
+    this.cue("step", 0.1)
+    this.tone("triangle", 640 * near(0.08), 900 * near(0.08), 0, 0.045, 0.06)
+  }
+
+  /** Any button: on is a drop going up, off is one going down, go is a hollow knock that opens. */
+  tap(how: "on" | "off" | "go"): void {
+    this.cue(how === "off" ? "close" : how === "go" ? "go" : "open", how === "go" ? 0.5 : 0.25)
+    const f = near(0.07)
+    if (how === "off") this.tone("triangle", 720 * f, 430 * f, 0, 0.07, 0.09)
+    else if (how === "go") {
+      this.tone("sine", 300 * f, 190 * f, 0, 0.1, 0.24)
+      this.tone("triangle", 520 * f, 880 * f, 0.03, 0.09, 0.09)
+    } else this.tone("triangle", 560 * f, 860 * f, 0, 0.055, 0.09)
+    this.drop(how === "off" ? 0.03 : 0.015, 0.035)
   }
 
   // ─── The kalimba ───────────────────────────────────────────────────────────
