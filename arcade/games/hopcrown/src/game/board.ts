@@ -72,6 +72,8 @@ export class BoardView {
   /** Marks landings where a frog would be hopped: from and landing pads. */
   risky: (m: Move) => boolean = () => false
 
+  /** Blinks and who waves; the game's own dice when it is given them. */
+  chance: () => number = Math.random
   private readonly fx: Fx
   private readonly sound: Sound
   private readonly events: BoardEvents
@@ -159,7 +161,7 @@ export class BoardView {
   }
 
   private frogOn(pad: number, side: Side, king: boolean): Frog {
-    return { side, king, pad, x: (this.pond.col[pad] as number) + 0.5, y: (this.pond.row[pad] as number) + 0.5, lift: 0, stretch: 1, squash: 0, tilt: 0, shake: 0, blinkAt: this.t + Math.random() * 5, gladFor: 0, crownAt: king ? -9 : 0, gone: false }
+    return { side, king, pad, x: (this.pond.col[pad] as number) + 0.5, y: (this.pond.row[pad] as number) + 0.5, lift: 0, stretch: 1, squash: 0, tilt: 0, shake: 0, blinkAt: this.t + this.chance() * 5, gladFor: 0, crownAt: king ? -9 : 0, gone: false }
   }
 
   private at(pad: number): Frog | null {
@@ -386,7 +388,7 @@ export class BoardView {
   /** Someone who can move waves, so a child who has stopped sees where to look. */
   nudge(): void {
     const list = [...new Set(this.moves.map((m) => m.from))]
-    const pad = list[Math.floor(Math.random() * list.length)]
+    const pad = list[Math.floor(this.chance() * list.length)]
     const f = pad === undefined ? null : this.at(pad)
     if (f && !this.picked) {
       f.squash = -0.34
@@ -792,7 +794,7 @@ export class BoardView {
       if (Math.abs(f.squash) < 0.004) f.squash = 0
       f.shake = Math.max(0, f.shake - dt * 2.2)
       f.gladFor = Math.max(0, f.gladFor - dt)
-      if (this.t > f.blinkAt + 0.16) f.blinkAt = this.t + 1.5 + Math.random() * 5
+      if (this.t > f.blinkAt + 0.16) f.blinkAt = this.t + 1.5 + this.chance() * 5
       if (f !== held && !this.hops.some((h) => h.frog === f)) {
         const hx = (this.pond.col[f.pad] as number) + 0.5
         const hy = (this.pond.row[f.pad] as number) + 0.5

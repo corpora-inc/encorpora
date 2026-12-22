@@ -84,6 +84,8 @@ export class Seam {
   private draining: Promise<void> | null = null
   private readonly unkept = new Set<string>()
   private roundOpen = false
+  private held = false
+  private heldScore: number | null = null
   private asking = false
   private buying = false
   /** The bud on the card, not yet opened. */
@@ -221,8 +223,25 @@ export class Seam {
     this.roundOpen = true
   }
 
+  /** The save is written the moment a game is won or lost; the host hears that the round is over when the child sees it. */
+  holdRound(): void {
+    this.held = true
+  }
+
+  releaseRound(): void {
+    this.held = false
+    if (this.heldScore === null) return
+    const score = this.heldScore
+    this.heldScore = null
+    this.endRound(score)
+  }
+
   endRound(score: number): void {
     if (!this.roundOpen) return
+    if (this.held) {
+      this.heldScore ??= score
+      return
+    }
     this.arcade.round.end(score)
     this.roundOpen = false
   }

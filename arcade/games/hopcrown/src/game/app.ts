@@ -183,6 +183,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     onFork: () => refreshTools(),
   })
 
+  view.chance = () => dice.next()
   const boardSize = () => (match?.rules ?? puzzle?.rules ?? AMERICAN).size
 
   const onPond = () => screen === "play" || screen === "result" || screen === "moment" || screen === "end"
@@ -449,11 +450,12 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   // ─── Starting a game ───────────────────────────────────────────────────────
 
   const clearPlay = () => {
+    brought = null
+    seam.releaseRound()
     queue = []
     thought = null
     hinting = null
     ending = false
-    solved = false
     match = null
     puzzle = null
     fx.clear()
@@ -528,7 +530,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     clearPlay()
     current = { mode: "puzzle", puzzle: p, book, day }
     puzzle = new PuzzlePlay(p)
-    solved = false
     enterPond()
     nameEl.textContent = day ? "Today" : `Puzzle ${(book ?? 0) + 1}`
     lineEl.textContent = ""
@@ -698,6 +699,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const m = match
     const crowned = crowns(m.rules, m.board, move)
     m.play(move)
+    if (m.over) settleNow()
     view.animate(move, -1, crowned, () => {
       if (match !== m) return
       if (move.caps.length > 0) {
@@ -724,6 +726,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     const now = match
     const crowned = crowns(now.rules, now.board, m)
     now.play(m)
+    if (now.over) settleNow()
     view.animate(
       m,
       1,
@@ -968,7 +971,7 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (!p) return
     const before = p.board
     const a = p.play(m)
-    solved = a.kind === "won" || (a.kind === "on" && (p.left === 0 || p.moves().length === 0))
+    if (a.kind === "won" || (a.kind === "on" && (p.left === 0 || p.moves().length === 0))) settleNow()
     const crowned = crowns(p.rules, before, m)
     const after = play(p.rules, before, m)
     refreshTools()
@@ -1028,8 +1031,6 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   type Card = { words: string; line: string; why: { text: string; picture: Picture; lost: boolean } | null; haul: Haul; answer: OfferAnswer | null }
   let card: Card | null = null
 
-  /** A puzzle's last right move is made, though its frog may still be in the air. */
-  let solved = false
   /** What a finished game or puzzle brought, written to the save. */
   const record = (): Haul | null => {
     if (!current) return null
@@ -1045,6 +1046,14 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     return haul
   }
 
+  /** Written already, while the last frog is in the air. */
+  let brought: Haul | null = null
+  /** The last move is made: it is saved now, whatever happens before the frog lands. */
+  const settleNow = () => {
+    seam.holdRound()
+    brought = record()
+  }
+
   function finish(): void {
     if (ending || !current) return
     if (arcade.over) return
@@ -1056,7 +1065,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     teachStop()
     view.give([])
     refreshTools()
-    const haul = record() ?? { bits: 0, newBits: 0, feats: [], items: [] }
+    const haul = brought ?? record() ?? { bits: 0, newBits: 0, feats: [], items: [] }
+    brought = null
+    seam.releaseRound()
     if (puzzle && current.mode === "puzzle") {
       card = { words: talk.deal("solved", SOLVED), line: talk.say(KEEPER, "wow"), why: null, haul, answer: null }
       view.sing(1)
@@ -1849,6 +1860,11 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
     if (arcade.over || arcade.paused || event.metaKey || event.ctrlKey || event.altKey) return
     const onButton = event.target instanceof HTMLButtonElement
     const go = event.key === " " || event.key === "Enter"
+    // One press, one act: only the arrows go on while they are held.
+    if (event.repeat && !event.key.startsWith("Arrow")) {
+      event.preventDefault()
+      return
+    }
     if (event.key === "Escape") {
       if (sheetOpen) closeSheet()
       else if (screen === "play") {
@@ -2093,8 +2109,9 @@ export function startHopcrown(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("resume", () => document.documentElement.removeAttribute("data-paused"))
   arcade.on("time-up", () => {
-    // Won or lost with the last frog still in the air: it counts.
-    if (!ending && (match?.over || solved)) record()
+    // Won or lost with the last frog still in the air: it is saved already, and its round ends with its own score.
+    brought = null
+    seam.releaseRound()
     // A game in progress is already saved and comes back next visit; its round ends here.
     keep()
     seam.endRound(0)

@@ -282,6 +282,21 @@ test("a game is one round: begun once, ended with its flowers, reported", async 
   assert.equal(seam.visit.flowers, 3)
 })
 
+test("a win is in the save the moment the winning move is made; its round ends when the frog has landed", async () => {
+  const { seam, of } = await ready()
+  seam.beginRound()
+  seam.holdRound()
+  seam.finishMatch(ended(1), little, dabble)
+  await seam.settled()
+  assert.equal(lastStored(of)?.wins, 1)
+  assert.equal(of("round.end").length, 0)
+  // Time up, or the way out, says nought: the score of the game stands.
+  seam.endRound(0)
+  seam.releaseRound()
+  seam.releaseRound()
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+})
+
 test("flowers: a win, frogs to spare, and no help", () => {
   assert.equal(flowersFor(ended(1), little), 7)
   assert.equal(flowersFor(ended(-1), little), 0)
