@@ -185,8 +185,16 @@ none comes again until the others have been. None judges, hurries or counts.
 
 ## The curve
 
-Medians of seven runs, by the game's own pilots (`node tools/runs.ts 7`):
-CURVE
+The median score, length and biggest creature of seven runs, by the game's own pilots (`node tools/runs.ts 7`):
+| Jar | Careful | Middling | Clumsy | Scattered taps |
+|---|---|---|---|---|
+| Pantry Jar | 10,077 in 5:00, Wyrmling | 8,383 in 4:54, Wyrmling | 6,949 in 3:22, Batling | 4,203 in 2:18, Batling |
+| Rocking Teacup | 7,526 in 4:28, Wyrmling | 6,017 in 3:47, Wyrmling | 3,807 in 2:05, Batling | 3,912 in 2:15, Batling |
+| Moon Bowl | 7,179 in 4:21, Wyrmling | 5,707 in 3:49, Wyrmling | 4,330 in 2:50, Batling | 2,970 in 2:06, Batling |
+| Storm Bottle | 7,881 in 4:22, Wyrmling | 8,071 in 5:08, Wyrmling | 4,510 in 2:43, Wyrmling | 3,759 in 2:02, Batling |
+| Honey Pot | 8,132 in 5:08, Wyrmling | 6,149 in 4:07, Wyrmling | 2,848 in 2:10, Batling | 1,770 in 1:33, Snork |
+| Snow Globe | 9,596 in 6:00, Dragon Egg | 10,964 in 6:34, Wyrmling | 7,747 in 4:03, Wyrmling | 4,296 in 2:29, Wyrmling |
+
 `tools/curve.test.ts` holds careful play to half as much again as scattered taps
 in every jar, two stars for a clumsy child in the first two minutes, and the
 last set of goals as hard for a careful one. After two or more short runs in a
