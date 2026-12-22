@@ -18,6 +18,7 @@ test("a new game has its own name everywhere, a valid manifest, and nothing left
     assert.ok(parsed.ok, parsed.ok ? "" : parsed.problems.join("; "))
     assert.equal(parsed.manifest.id, "moss-lamp")
     assert.equal(parsed.manifest.title, "Moss and Lamp")
+    assert.equal(parsed.manifest.bar, true, "held to the whole bar from its first day")
     const pkg = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { name: string; devDependencies?: object }
     assert.equal(pkg.name, "@corpora/arcade-moss-lamp")
     assert.equal(pkg.devDependencies, undefined, "the tools are the arcade's")

@@ -1,24 +1,25 @@
 #!/usr/bin/env node
 // A child's hundred sessions, with no points and no problems: what is new, and
-// when (arcade/parts/career).
+// when. Each session loads the save the last one stored (arcade/parts/career).
 //
 //     node tools/career.ts            JSON, as the acceptance check reads it
 //     node tools/career.ts --table    the table for the README
 
-import { printCareer, simulate } from "../../../parts/career/index.ts"
-import { fakeArcade } from "../../../parts/seam/fake.ts"
+import { printCareer, simulateVisits } from "../../../parts/career/index.ts"
 import { CHILDREN, playRound } from "../src/core/rules.ts"
 import { Seam } from "../src/game/seam.ts"
 import { nextLevel } from "../src/save.ts"
 import { WARDROBE } from "../src/wardrobe.ts"
 
-const seam = new Seam(fakeArcade({ wallet: false, problems: false, saves: false }).arcade)
-let seed = 1
-const career = await simulate({
+const ROUNDS = 3
+
+const career = await simulateVisits({
   sessions: 100,
-  play: () => {
-    for (let i = 0; i < 3; i++) seam.finish(playRound(nextLevel(seam.save) + 1, seed++, CHILDREN.middling))
+  open: (arcade) => new Seam(arcade),
+  // What Play leads to, and nothing a child would have to look for.
+  play: (seam, n) => {
+    for (let i = 0; i < ROUNDS; i++) seam.finish(playRound(nextLevel(seam.save) + 1, n * ROUNDS + i, CHILDREN.middling))
   },
-  had: () => ({ level: seam.save.stars.filter((n) => n > 0).length, look: [...WARDROBE.keys(seam.save, new Set())] }),
+  had: ({ save }) => ({ level: save.stars.filter((s) => s > 0).length, look: [...WARDROBE.keys(save, new Set())] }),
 })
 printCareer(career, { game: "starter", session: "about five minutes, three rounds" })

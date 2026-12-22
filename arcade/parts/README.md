@@ -245,7 +245,12 @@ the screen at ten sizes (`measure.ts`). The game puts `relayout()` and `touch()`
 
 ### career
 
-`simulate({ sessions, play, had })` returns plain JSON:
+`simulateVisits({ sessions, open, play, had })` opens the game again for every
+session: a new seam, the save the last one stored, play, the save stored; and
+reads what the child has by opening it once more. So a thing won and not kept is
+not something new, a number cut by the reader stops growing, and a save too big
+for the host stops the career. (`simulate` is the same for rules with no seam.)
+Both return plain JSON:
 
     { "sessions": [{ "n": 1, "new": ["look coat:oak"], "totals": { "look": 2 } }], "longestDry": 3 }
 

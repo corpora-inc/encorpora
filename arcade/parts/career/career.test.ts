@@ -2,7 +2,10 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { careerProblems } from "../../kit/src/career.ts"
-import { type Career, careerFaults, careerTable, simulate, toReport } from "./index.ts"
+import type { Arcade } from "../../kit/src/index.ts"
+import { defineSave, flags, keys, tally } from "../save/index.ts"
+import { Seam } from "../seam/index.ts"
+import { type Career, careerFaults, careerTable, simulate, simulateVisits, toReport } from "./index.ts"
 
 /** A look every `every` sessions, a level a session until `levels`. */
 async function career(every: number, levels: number, sessions = 100): Promise<Career> {
@@ -51,4 +54,36 @@ test("the table has a row for each mark, and says the longest wait", async () =>
   assert.deepEqual(table.slice(0, 3), ["| Session | look | level | coins | New since |", "| --- | --- | --- | --- | --- |", "| 1 | 0 | 1 | 5 | 1 |"])
   assert.equal(table[5], "| 20 | 4 | 20 | 100 | 12 |")
   assert.equal(table.at(-1), "The longest wait for something new: 0 sessions.")
+})
+
+const pond = defineSave({ version: 1, fields: { level: tally(4), own: keys(), seen: flags(), note: keys(100_000) } })
+const open = (arcade: Arcade) => new Seam(arcade, { game: "pond", save: pond, offers: {}, offerEvent: null })
+
+test("every session loads what the last one stored: what is not stored, or not read back whole, is not something new", async () => {
+  const found: number[] = []
+  const career = await simulateVisits({
+    sessions: 8,
+    open,
+    play: (seam, n) => {
+      found.push(seam.save.level)
+      seam.save.level += 1
+      // On the sixth day the game forgets to store.
+      if (n !== 6) void seam.store()
+    },
+    had: (seam) => ({ level: seam.save.level }),
+  })
+  // The reader stops at 4, however far the round went.
+  assert.deepEqual(found, [0, 1, 2, 3, 4, 4, 4, 4])
+  assert.deepEqual(career.sessions.map((s) => s.new.length), [1, 1, 1, 1, 0, 0, 0, 0])
+  assert.equal(career.longestDry, 4)
+  const lost = await simulateVisits({ sessions: 2, open, play: (seam) => { seam.save.level += 1 }, had: (seam) => ({ level: seam.save.level }) })
+  assert.equal(lost.longestDry, 2)
+})
+
+test("a save that outgrows the host stops the career, and says when", async () => {
+  const play = (seam: ReturnType<typeof open>, n: number) => {
+    for (let i = 0; i < 400; i++) seam.save.note.push(`${"x".repeat(30)}-${n}-${i}`)
+    void seam.store()
+  }
+  await assert.rejects(simulateVisits({ sessions: 9, open, play, had: () => ({}) }), /after session \d the save is \d+ bytes/)
 })

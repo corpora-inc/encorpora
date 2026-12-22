@@ -3,13 +3,18 @@
 // (QUALITY.md, line 6). The game plays; this part watches what the child has
 // before and after each session, and works out the rest.
 //
-//   `simulate`      runs it: { sessions: [{ n, new, totals }], longestDry }
+//   `simulateVisits`  runs it as a child lives it: every session is a new
+//                   visit that loads the save the last one stored
+//   `simulate`      the same without a host, for rules with no seam. Both give
+//                   { sessions: [{ n, new, totals }], longestDry }
 //   `careerFaults`  what falls short of the bar, for the game's own test
 //   `printCareer`   what `npm run career` prints: the kit's `CareerReport`,
 //                   which the acceptance check's `career` rule reads
 //   `careerTable`   the table for the game's README
 
 import { CAREER_BEFORE, CAREER_GAP, CAREER_MARKS, type CareerReport, careerReport } from "../../kit/src/career.ts"
+import { type Arcade, type Json, SAVE_MAX_BYTES } from "../../kit/src/index.ts"
+import { fakeArcade } from "../seam/fake.ts"
 
 /**
  * What the child has now, by kind. Things with names are a list ("coat:oak"):
@@ -60,6 +65,52 @@ export async function simulate(spec: {
     before = after
   }
   return { sessions, longestDry }
+}
+
+/** What `simulateVisits` needs of a seam (../seam has all of it). */
+export type Visitor = { load(): Promise<boolean>; settled(): Promise<void> }
+
+/**
+ * A career through the real save. Each session opens the game again: a new
+ * seam, the save loaded from the host, play, the save stored. What the child
+ * has is then read by opening it once more, so a thing that is won and not
+ * kept is not something new. No points, no problems. It throws if the save
+ * outgrows the host.
+ */
+export async function simulateVisits<V extends Visitor>(spec: {
+  readonly sessions: number
+  /** Open the game: `(arcade) => new Seam(arcade)`. */
+  readonly open: (arcade: Arcade) => V
+  /** Everything a child does in session `n` (from 1). Take everything from `seam`: nothing else is there from the last session. */
+  readonly play: (seam: V, n: number) => void | Promise<void>
+  readonly had: (seam: V) => Had
+  readonly notNews?: readonly string[]
+}): Promise<Career> {
+  let kept: Json | null = null
+  const visit = async () => {
+    const fake = fakeArcade({ wallet: false, problems: false })
+    // A copy: nothing passes from one visit to the next but what a save can carry.
+    fake.answers.load.push({ ok: true, save: kept === null ? null : { data: JSON.parse(JSON.stringify(kept)) as Json, revision: 1 } })
+    const seam = spec.open(fake.arcade)
+    await seam.load()
+    return { seam, fake }
+  }
+  let next = (await visit()).seam
+  return simulate({
+    sessions: spec.sessions,
+    play: async (n) => {
+      const { seam, fake } = await visit()
+      await spec.play(seam, n)
+      await seam.settled()
+      // Only what the game stored by itself: a game that forgets to is found out here.
+      kept = fake.stored<Json>() ?? kept
+      const bytes = new TextEncoder().encode(JSON.stringify(kept)).length
+      if (bytes > SAVE_MAX_BYTES) throw new Error(`career: after session ${n} the save is ${bytes} bytes, and the host keeps ${SAVE_MAX_BYTES}`)
+      next = (await visit()).seam
+    },
+    had: () => spec.had(next),
+    ...(spec.notNews ? { notNews: spec.notNews } : {}),
+  })
 }
 
 /** Something new in each of the first ten sessions, and never ten in a row with nothing before the fiftieth. */

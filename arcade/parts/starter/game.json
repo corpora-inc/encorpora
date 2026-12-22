@@ -38,5 +38,6 @@
   "media": { "image": "media/card.svg" },
   "burn": "standard",
   "stress": false,
-  "pilot": true
+  "pilot": true,
+  "bar": true
 }
