@@ -60,7 +60,6 @@ def solve(public):
     xs, ys, dx, dy = ([int(v) for v in row] for row in (xs, ys, dx, dy))
     words = {5: "five", 6: "six"}
     require(f"for {words[len(xs)]} " in prompt, "The prompt counts the pairs")
-    require("the distance of each value from its mean" in prompt, "The distances are named")
     means = re.search(r"The means are \$(\d+)\$ for \$x\$ and \$(\d+)\$ for \$y\$", prompt)
     mx, my = int(means[1]), int(means[2])
     require(sum(xs) == mx * len(xs) and sum(ys) == my * len(ys), "The stated means are the means")

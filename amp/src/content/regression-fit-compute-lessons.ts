@@ -5,7 +5,7 @@ import { workContent } from "./structured-work-lesson-kit";
 export const regressionFitComputeContent = workContent([
   {
     id: "regression-fit-compute",
-    title: "A line of best fit and its correlation",
+    title: "A line of best fit and r from data",
     goal: "From a table of data, find the line of best fit and the correlation coefficient $r$, and say what $r$ shows.",
     summary:
       "Points on a graph of real data rarely lie on one line. A line of best fit is the line that comes closest to all of them together. The correlation coefficient, written $r$, is a number from −1 to 1. It tells which way the points lean and how closely they follow a line. You can find both from how far each value is from its mean. A graphing calculator does the same work.",
@@ -47,7 +47,7 @@ export const regressionFitComputeContent = workContent([
       answer:
         "$y = 7.5x + 52.5$ and $r \\approx 0.93$, a strong linear association in which $y$ tends to increase with $x$",
     },
-    methodTitle: "From distances to the line",
+    methodTitle: "Data in, line and r out",
     methodText: [
       "Before you calculate, look at the table. Decide whether $y$ mostly goes up or down as $x$ goes up. The signs of $a$ and $r$ must both match what you see.",
       "After you calculate, check the line at the mean of $x$. It should give the mean of $y$, apart from rounding.",
