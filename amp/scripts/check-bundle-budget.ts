@@ -221,8 +221,19 @@ const budget = {
   /** Its index (library/search/build-index.ts: the pages, their words and
    * each word's nearest pages by meaning), fetched with it: 2026-12-08,
    * 121.3 KB, about 0.6 s on a 1.6 Mbit/s phone connection.
-   * 2026-12-17: 130.2 KB, each film's picture for its result. */
-  librarySearchIndex: 134 * KB,
+   * 2026-12-17: 130.2 KB, each film's picture for its result.
+   * It holds every film's page, so it grows with the films, and a fixed
+   * 134 KB stopped production's build: 2026-12-22, 141.1 KB with 419 films
+   * (it was within 134 KB at 374, so a new film adds up to 0.2 KB: new
+   * words, and their nearest pages). The limit is a base and a part per
+   * film: 152.8 KB at 419 films. */
+  librarySearchIndexBase: 69 * KB,
+  librarySearchIndexEach: 0.2 * KB,
+  /** A build with no embedding model (CI, most machines) writes that index
+   * with words only, and it is smaller: 2026-12-22, 112.5 KB where
+   * production's is 141.1 KB. Such a build is held to this share of the
+   * limit, so the check fails here before it fails in production's build. */
+  librarySearchIndexWordsOnly: 0.8,
   /** The films' own index, every word of their narration, loaded on `/films`
    * when a visitor searches: 2026-12-17, 121 KB for 314 films. It grows with
    * the films, so its limit is per film: 2026-12-22, 108.7 KB for 394 films
@@ -338,18 +349,33 @@ const searchNamed = (name: string, extension: string) => {
   return path;
 };
 check("library search JS", gz(searchNamed("amp-find", "js")), budget.librarySearchJs);
-check("library search index", gz(searchNamed("amp-find-index", "json")), budget.librarySearchIndex);
+// The films published: what holds every film has a limit that grows with them.
+const films = new Set(
+  Object.values(
+    JSON.parse(
+      readFileSync(new URL("../src/content/films/manifest.json", import.meta.url), "utf8"),
+    ) as Record<string, { id: string }>,
+  ).map((film) => film.id),
+).size;
+const forFilms = (each: number, base = 0) => Math.ceil((base + films * each) / KB) * KB;
+{
+  const index = searchNamed("amp-find-index", "json");
+  // Stored as [counts, pages, weights] (library/search/wire.ts): no pages, no nearness by meaning.
+  const near = (JSON.parse(read(index).toString()) as { near?: [unknown, { length: number }, unknown] }).near;
+  const semantic = !!near && near[1].length > 0;
+  const limit = forFilms(budget.librarySearchIndexEach, budget.librarySearchIndexBase);
+  check(
+    semantic ? "library search index" : "library search index (words only)",
+    gz(index),
+    semantic ? limit : Math.floor((limit * budget.librarySearchIndexWordsOnly) / KB) * KB,
+  );
+}
 const filmsPage = read("films/index.html").toString();
 const filmsIndex = /<meta name="amp-find-index" content="\/(assets\/library-search-films-[\w-]+\.json)"/.exec(filmsPage)?.[1];
 const filmsSaid = /<meta name="amp-find-said" content="\/(assets\/library-search-said-[\w-]+\.json)"/.exec(filmsPage)?.[1];
 if (!filmsIndex || !filmsSaid) failures.push("/films doesn't name its index and narration");
 else {
   // Both hold every film, so their limits grow with the films published.
-  const manifest = JSON.parse(
-    readFileSync(new URL("../src/content/films/manifest.json", import.meta.url), "utf8"),
-  ) as Record<string, { id: string }>;
-  const films = new Set(Object.values(manifest).map((film) => film.id)).size;
-  const forFilms = (each: number) => Math.ceil((films * each) / KB) * KB;
   check("films search index", gz(filmsIndex), forFilms(budget.librarySearchFilmsEach));
   check("films narration", gz(filmsSaid), forFilms(budget.librarySearchSaidEach));
 }
