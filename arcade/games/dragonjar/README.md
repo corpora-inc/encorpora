@@ -207,7 +207,16 @@ holds a twin of something that lies open. One longer run, and it is itself again
 
 A middling child, ten minutes a day, no points and no problems, through the
 real save and rules (`npm run career`; `tools/career.test.ts` holds it):
-CAREER
+| By session | New so far | Some of what came since |
+|---|---|---|
+| 1 | 27 | place: Pantry Jar; today's twist: Tiny drops; glass: Starry glass; trail: Hearts; place: Rocking Teacup |
+| 5 | 54 | today's twist: No magic; hat: Beanies; dragon: Jade Dragon; hat: Bows; place: Storm Bottle |
+| 10 | 76 | trail: Rainbow; trail: Petals; hat: Cook's hats; today's twist: Half full; dragon: Moon Dragon |
+| 20 | 97 | dragon: Ember Dragon; hat: Pirate hats; trail: Snow; Jade Dragon: Fledgling; dragon: Honey Dragon |
+| 50 | 128 | dragon: Frost Dragon; Honey Dragon: Fledgling; Frost Dragon: Fledgling; glass: Night glass; Storm Dragon: Grown |
+| 100 | 132 | trail: Dragon fire; Storm Dragon: Crowned; Honey Dragon: Crowned; Frost Dragon: Crowned |
+
+The longest stretch with nothing new before session 50 is 3 sessions.
 
 ## Sound
 
