@@ -25,6 +25,8 @@ export const family = {
   principles: rulerLinePlotPrinciples,
   facetMappings: rulerLinePlotFacetMappings,
   archetypeLinks: {
+    "line-plot-choose-for-data": ["univariate.displays"],
+
     "ruler-length-difference": ["measure.ruler"],
     "compare-measured-lengths": ["measure.ruler", "measure.compare-attributes"],
     "ruler-read-nearest-unit": ["measure.ruler"],

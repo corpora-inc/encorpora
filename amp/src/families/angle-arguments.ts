@@ -24,4 +24,12 @@ export const family = {
   methods: angleArgumentMethods,
   principles: angleArgumentPrinciples,
   facetMappings: angleArgumentFacetMappings,
+  archetypeLinks: {
+    "triangle-angle-argument": ["proof.line-angle"],
+    "triangle-angle-reasons": ["proof.line-angle"],
+    "parallel-angle-argument": ["proof.line-angle"],
+    "parallel-angle-reasons": ["proof.line-angle"],
+    "aa-similarity-argument": ["triangle.relationships"],
+    "aa-similarity-select": ["triangle.relationships"],
+  },
 } satisfies ContentFamily;

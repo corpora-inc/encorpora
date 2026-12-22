@@ -102,7 +102,10 @@ export const family = {
   archetypeLinks: {
     "decimal-model-written-method": ["number.decimal-model-operation"],
     "three-digit-number-names": ["number.number-word-form"],
-    "similarity-by-transformation-grade-8": ["transformation.image"],
+    "similarity-by-transformation-grade-8": [
+      "transformation.image",
+      "triangle.similarity-transformations",
+    ],
   },
   // A coverage facet belongs to a template's primary skill. Cross-skill
   // discovery uses the registry's explicit instructional connections.
