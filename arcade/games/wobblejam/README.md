@@ -292,7 +292,7 @@ least one friend made.
 - **Saves**: one small JSON document, read defensively, merged field by
   field when another device saved first (`src/save.ts`). Version 2; a version
   1 save loads whole. A round left part-way (closed, reloaded, out of time) is
-  in it too, stored on a pause and every 12 s of play (`src/game/held.ts`):
+  in it too, stored on a pause and every 30 s of play (`src/game/held.ts`):
   the title then says Keep playing.
 - **Cards**: a key or a thumb still playing never answers a card
   (`src/game/guard.ts`): it waits for a moment of quiet.

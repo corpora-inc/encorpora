@@ -68,7 +68,7 @@ const SEEN_BONK = 2
 /** How long a problem's answer shows before play goes on (a tap skips it). */
 const MOMENT_MS = 1300
 /** Seconds of play between two keepings of the round under way. */
-const HOLD_EVERY_S = 12
+const HOLD_EVERY_S = 30
 /** News shown at once on the results card; the rest follows. */
 const NEWS_AT_ONCE = 2
 const NEWS_MS = 2400
@@ -1001,6 +1001,8 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
 
   const wear = (item: Item) => {
     if (!seam.wear(item.shelf, item.id)) return
+    // Friends' scarves follow the coat: the title is drawn anew.
+    attract = null
     sound.click()
     showWardrobe()
   }
@@ -1394,7 +1396,7 @@ export function startWobblejam(arcade: Arcade, root: HTMLElement): void {
     const now = performance.now()
     const r = round
     if (screen === "play" && r) {
-      if (backIn > 0) {
+      if (backIn > 0 && !menuOpen) {
         backIn -= dt
         const n = Math.ceil(backIn / (BACK_IN_S / 3))
         hud.showCount(backIn > 0 ? String(Math.max(1, n)) : "")

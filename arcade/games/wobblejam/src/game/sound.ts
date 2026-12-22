@@ -90,8 +90,15 @@ export class Sound {
     compressor.threshold.value = -14
     compressor.ratio.value = 4
     const master = ctx.createGain()
-    master.gain.value = 1.15
-    master.connect(compressor).connect(ctx.destination)
+    master.gain.value = 1
+    // The last word on loudness: a pin, a stomp and the bell at once still do not clip.
+    const limit = ctx.createDynamicsCompressor()
+    limit.threshold.value = -6
+    limit.knee.value = 0
+    limit.ratio.value = 20
+    limit.attack.value = 0.001
+    limit.release.value = 0.08
+    master.connect(compressor).connect(limit).connect(ctx.destination)
     this.master = master
     const music = ctx.createGain()
     music.gain.value = 0.36

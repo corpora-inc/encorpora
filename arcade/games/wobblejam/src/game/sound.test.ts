@@ -20,7 +20,7 @@ function ear() {
     },
     sampleRate: 8000,
     destination: {},
-    createDynamicsCompressor: () => node({ threshold: param(), ratio: param() }),
+    createDynamicsCompressor: () => node({ threshold: param(), ratio: param(), knee: param(), attack: param(), release: param() }),
     createGain: () => node(),
     createBuffer: () => ({ getChannelData: () => new Float32Array(8000) }),
     createBufferSource: () => node({ buffer: null, start: () => heard.push("hiss"), stop: () => {} }),
