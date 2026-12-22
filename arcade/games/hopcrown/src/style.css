@@ -1758,7 +1758,7 @@ button:disabled {
 }
 @media (min-width: 1000px) and (min-height: 640px) {
   .wide .rival .portrait {
-    --s: clamp(52px, 21vh, 230px);
+    --s: clamp(52px, 19vh, 215px);
   }
 }
 /* A phone on its side: every line counts. */
