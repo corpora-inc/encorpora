@@ -210,8 +210,10 @@ const budget = {
   libraryFilmJs: 405.5 * KB,
   /** Its stylesheet (film.css, live.css): 2026-12-05, 5.4 KB;
    * 2026-12-21, 6.0 KB with the kit's new parts (matrices 0.15 KB, cards 0.2 KB,
-   * sets 0.16 KB). */
-  libraryFilmCss: 6.6 * KB,
+   * sets 0.16 KB); 2026-12-22, 6.5 KB before captions and 6.7 KB with them (the
+   * switch, the band under the picture and its two phone-on-its-side rules,
+   * 0.2 KB). */
+  libraryFilmCss: 6.8 * KB,
   /** The library's search script (web/library-search.ts: the search over
    * a page and the search screen, with its engine), loaded when a visitor
    * reaches for search, never before: 2026-12-08, 5.8 KB. */
