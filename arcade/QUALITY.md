@@ -73,9 +73,10 @@ only taps Play; and the child is shown it. A count going up is not new. A mode
 with no end that stays worth playing. Nothing bought changes who wins.
 
 *Known by:* a simulated career with no points and no problems, tapping only
-Play, its rounds really played, its save stored and loaded between sessions:
-the table of what is new at sessions 1, 5, 10, 20, 50 and 100, in the README
-and held by a test. A stretch of ten sessions with nothing new fails (`career`).
+Play, its rounds really played, its save stored and loaded between sessions
+(`simulateVisits`): the table of what is new at sessions 1, 5, 10, 20, 50 and
+100, in the README and held by a test. A stretch of ten sessions with nothing
+new fails (`career`).
 
 ## 7. Never canned
 
@@ -106,7 +107,7 @@ on screen.
 tempo, groove, instruments, signature: none shared with another game); five
 minutes of each state rendered and measured: no clipping, loudness in range,
 no silence in play, no exact repeats, effects in the sounding harmony, and a
-fingerprint far from every other game's (`sound`,
+fingerprint far from every other game's (`sound`, with `"music": true`,
 [`check/`](check/README.md)); silence measured in play at a child's pace,
 a move every few seconds; and listening, in the listening room and in play.
 Until someone has listened, this is not an A.
@@ -159,8 +160,8 @@ Time up at any moment. Memory steady for half an hour.
 
 *Known by:* `monkey` and `soak` (a minute each; longer with the play probe),
 `reload`; a test that sets every field of the save away from its default and
-compares them all after two visits; one that taps Play before a slow load
-answers.
+compares them all after two visits (`saveFaults`, `twoVisits`); one that taps
+Play before a slow load answers.
 
 ## 14. The host's rules
 
