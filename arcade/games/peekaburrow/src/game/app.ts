@@ -1209,7 +1209,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     g.scale(dpr, dpr)
     const palette = paletteOf(seam.wearing("hill"), scheme())
     paintHill(g, l, { palette, look: "meadow", scheme: scheme(), seed: 41, holes: false })
-    const size = Math.min(l.cw * 1.12, l.ch * 1.02, 170)
+    const size = Math.min(l.cw * 1.12, l.ch * 1.02, 215)
     const rng = new Rng(77)
     for (let i = 0; i < Math.min(160, seam.save.flowers); i++) {
       const row = rng.int(rows)
