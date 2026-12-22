@@ -257,7 +257,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const jar = jarById(jarId)
     const key: JarKey = daily ? "daily" : jarId
     const kept = fresh || stress || selfPlay ? null : keptJar(seam.save, key, today.day)
-    const seed = daily ? daily.seed : (Date.now() % 1_000_000) + 1
+    const seed = daily ? daily.seed : selfPlay ? (seam.visit.runs + 1) * 991 : (Date.now() % 1_000_000) + 1
     // A full nest: this run starts with its egg (never today's jar, which is the same for everyone).
     const nest = kept ? kept.game.egg >= 0 : !daily && !stress && !selfPlay && seam.nestReady()
     const mate = kept ? (kept.mate as JarId | "") : daily || stress ? "" : (seam.mate ?? "")
@@ -265,7 +265,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       jar,
       seed,
       // Playing itself, it starts with the jar well filled, so a whole run fits in the check.
-      twist: selfPlay ? { fill: 34 } : (daily?.twist.twist ?? null),
+      twist: selfPlay ? { fill: 80, under: 0.7 } : (daily?.twist.twist ?? null),
       stress,
       nest: nest && !kept,
       trick: mate !== "" ? TRICK_OF[mate] : null,
@@ -298,7 +298,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       keptDrops: game.stats.drops,
       dailyWon: false,
       chainWord: "",
-      pilot: stress ? new Pilot("stress", 3) : selfPlay ? new Pilot("middling", 3 + seam.visit.runs) : null,
+      pilot: stress ? new Pilot("stress", 3) : selfPlay ? new Pilot("scatter", 4 + seam.visit.runs) : null,
       banked: false,
       shownGoals: 0,
       firsts: [],

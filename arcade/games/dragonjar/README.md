@@ -164,8 +164,8 @@ given, it gives a power for the next run. The run's card names what is new.
 - **Stress**: a full Storm Bottle in a gust, a pilot dropping fast, chains,
   and a dragon hatching every 7 s.
 
-- **Pilot**: `settings.pilot` has a middling player play well-filled jars, read
-  each card and go again.
+- **Pilot**: `settings.pilot` has a player who taps here and there play jars
+  filled nearly to the line, about half a minute each, read each card and go again.
 
 ## What it says
 

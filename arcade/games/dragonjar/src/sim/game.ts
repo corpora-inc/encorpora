@@ -29,6 +29,8 @@ export type Twist = {
   readonly drops?: readonly [number, number]
   /** Creatures already in the jar at the start. */
   readonly fill?: number
+  /** How far under the danger line those reach at most; left out, 4. */
+  readonly under?: number
   /** No powers this run. */
   readonly noPowers?: boolean
   /** Bounce, times the jar's. */
@@ -889,7 +891,7 @@ export class Game {
   private fill(count: number): void {
     if (count <= 0) return
     // A full stress jar runs close to the line; a half-full daily jar leaves room.
-    this.rain(count, this.jar.danger + (this.stress ? 2.2 : 4))
+    this.rain(count, this.jar.danger + (this.stress ? 2.2 : (this.twist.under ?? 4)))
     Object.assign(this.stats, { score: 0, merges: 0, bestChain: 0, bestMatch: 0, highest: -1, dragons: 0, made: KINDS.map(() => 0) })
     this.chain = 0
     this.chainTicks = 0
