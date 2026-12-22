@@ -1,3 +1,4 @@
+import { vectorPair } from "./trig-walkthroughs";
 import type { TemplateMetadata } from "./contracts";
 import {
   assemble,
@@ -1136,6 +1137,7 @@ function vectorDot(r: Random): Built {
     const d = r(-6, 9);
     const answer = a * c + b * d;
     return {
+      walkthrough: vectorPair([a, b], [c, d]),
       variant,
       prompt: `Let $\\mathbf{u}=${vec(a, b)}$ and $\\mathbf{v}=${vec(c, d)}$. Find the dot product $\\mathbf{u}\\cdot\\mathbf{v}$.`,
       answer: String(answer),
@@ -1158,6 +1160,7 @@ function vectorDot(r: Random): Built {
     const k = -b * m;
     const u = `\\langle k, ${b}\\rangle`;
     return {
+      walkthrough: vectorPair([k, b], [c, d]),
       variant,
       prompt: `The vectors $\\mathbf{u}=${u}$ and $\\mathbf{v}=${vec(c, d)}$ are perpendicular. Find $k$.`,
       answer: String(k),
@@ -1188,6 +1191,7 @@ function vectorDot(r: Random): Built {
   }
   const dot = u[0] * v[0] + u[1] * v[1];
   return {
+    walkthrough: vectorPair(u, v),
     variant,
     prompt: `Let $\\mathbf{u}=${vec(u[0], u[1])}$ and $\\mathbf{v}=${vec(v[0], v[1])}$. Find the scalar projection of $\\mathbf{u}$ on $\\mathbf{v}$, which is $\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{v}|}$.`,
     answer: String(dot / len),
@@ -1250,6 +1254,7 @@ function vectorAngle(r: Random): Built {
       }));
     return {
       variant,
+      walkthrough: vectorPair(u, v),
       prompt: `Find the angle $\\theta$ between $\\mathbf{u}=${vec(u[0], u[1])}$ and $\\mathbf{v}=${vec(v[0], v[1])}$, with $0^\\circ\\le\\theta\\le180^\\circ$.`,
       answer: "",
       hint: `Use $\\cos\\theta=\\dfrac{\\mathbf{u}\\cdot\\mathbf{v}}{|\\mathbf{u}||\\mathbf{v}|}$. Start with the dot product of $${vec(u[0], u[1])}$ and $${vec(v[0], v[1])}$.`,
@@ -1329,6 +1334,7 @@ function vectorAngle(r: Random): Built {
     }));
   return {
     variant: `relationship-${kind}`,
+    walkthrough: vectorPair(u, v),
     prompt: `Which statement describes $\\mathbf{u}=${vec(u[0], u[1])}$ and $\\mathbf{v}=${vec(v[0], v[1])}$?`,
     answer: "",
     hint: `Find the dot product of $${vec(u[0], u[1])}$ and $${vec(v[0], v[1])}$. A dot product of 0 means perpendicular. If it is not 0, check whether one vector is a multiple of the other.`,

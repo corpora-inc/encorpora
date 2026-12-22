@@ -63,12 +63,6 @@ export function usePlaces(me: SignedInMe | null) {
   };
 }
 
-/** The places of an account without the places read: its family, its own
- * practice and the schools `/me` names. For a screen outside the frame. */
-export function placeEntries(me: SignedInMe): PlaceEntry[] {
-  return placeGroups(me, null).flatMap((group) => group.entries);
-}
-
 /** Opening a place: its learner is chosen, and it is remembered as the one
  * `/` offers first (starting or trying a level is a step, not a place). */
 export function choosePlace(me: SignedInMe, place: PlaceEntry) {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, type ReactNode, Suspense, useEffect } from "react";
 import type { HelpSource } from "../schools/help-contracts";
 import { noteHelp } from "./lib/help-events";
 import { useHelpSurface } from "./lib/use-help";
@@ -118,7 +118,9 @@ export function ProblemLesson({
   playFilm,
   help,
   film = true,
+  children,
 }: {
+  children?: ReactNode;
   lesson: ProblemLessonView;
   onWatchFilm?: () => void;
   /** Plays the film where the lesson is, rather than at its own address. */
@@ -285,6 +287,7 @@ export function ProblemLesson({
             </LessonPart>
           </GlossaryBlock>
         )}
+        {children}
       </LessonSheet>
     </GlossaryProvider>
   );

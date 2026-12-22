@@ -754,7 +754,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     } else if (k.kind === "match") {
       const f = c.friend as Friend
       const title = k.result === "won" ? (k.first ? `${f.name} is impressed!` : "You found more!") : k.result === "tied" ? "A tie!" : "Good match!"
-      const said = fresh ? lines.friend(f.id, k.result === "won" ? "lost" : k.result === "lost" ? "won" : "tied") : cardSaid
+      const said = fresh ? lines.friend(f.id, k.result === "won" ? "lost" : k.result === "lost" ? (game.scores[1] - game.scores[0] <= 2 && Math.random() < 0.7 ? "wonClose" : "won") : "tied") : cardSaid
       cardSaid = said
       main.push(
         h("div", { class: "card-title", text: title }),

@@ -21,15 +21,17 @@ const NOD: Record<Moment, readonly string[]> = {
   errand: ["A flower for the village!", "Errand done!", "That’s one planted."],
 }
 
-export type FriendMoment = "start" | "mine" | "theirs" | "miss" | "missYou" | "won" | "lost" | "tied"
+export type FriendMoment = "start" | "mine" | "theirs" | "miss" | "missYou" | "won" | "wonClose" | "lost" | "tied"
 const COMMON: Record<FriendMoment, readonly string[]> = {
   start: ["Shall we?", "Nice hill, this.", "Hello, hello!", "Which door, which door…", "I brought biscuits."],
   mine: ["Ooh, got them!", "In they go!", "That’s a pair!", "Lucky knock.", "Yes!"],
   theirs: ["Nice one!", "Oh, well found!", "I was looking for those.", "They like you.", "Good ears!"],
   miss: ["Hm, no.", "Not them.", "Your turn!", "Oh, bother.", "Thought so. No."],
   missYou: ["My go!", "Thank you, noted.", "Ooh, let me.", "I saw that one."],
-  won: ["That was close. Again?", "Good game! Cake?", "Phew. You had me there."],
-  lost: ["You found them all!", "Wonderful! Again?", "I’ll practice. Well played!"],
+  won: ["Good game! Cake?", "Lovely game. Again?", "Come back soon!", "That was fun. More?", "I like this hill."],
+  /** Won by a pair or two. */
+  wonClose: ["That was close. Again?", "Phew. You had me there.", "So close! Cake?"],
+  lost: ["You found so many!", "Wonderful! Again?", "I’ll practice. Well played!"],
   tied: ["Tea for both!", "Shake paws!", "Snap! Same."],
 }
 const OWN: Record<string, Partial<Record<FriendMoment, readonly string[]>>> = {

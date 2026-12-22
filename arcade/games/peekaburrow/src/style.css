@@ -347,7 +347,7 @@ button:disabled {
     0 3px 0 var(--edge);
   transition: transform 90ms ease-out;
 }
-.tile canvas.icon {
+.tile > canvas.icon {
   --s: clamp(26px, 9cqh, 40px);
 }
 .tile-name {
@@ -392,7 +392,7 @@ button:disabled {
   min-height: 48px;
   border-radius: 15px;
 }
-.short .tile canvas.icon {
+.short .tile > canvas.icon {
   --s: 24px;
 }
 .short .tile-name {
@@ -2022,7 +2022,7 @@ button:disabled {
     width: min(100%, 600px);
     flex-basis: 280px;
   }
-  #app:not(.wide) .tile canvas.icon:first-child {
+  #app:not(.wide) .tile > canvas.icon {
     --s: 48px;
   }
   #app:not(.wide) .tile-name {
@@ -2049,7 +2049,7 @@ button:disabled {
     width: 100%;
     flex-basis: 270px;
   }
-  .wide .tile canvas.icon:first-child {
+  .wide .tile > canvas.icon {
     --s: 46px;
   }
   .wide .tile-name {

@@ -29,13 +29,6 @@ export function readContinuation(accountId: string): Continuation | null {
   return opener ? { accountId, ...opener } : null;
 }
 
-/** Access is active: what remains is the optional name. */
-export function continuationPaid(accountId: string) {
-  const current = readContinuation(accountId);
-  if (current) usePayStore.getState().paid(accountId);
-  return current;
-}
-
 export function forgetContinuation(accountId: string) {
   usePayStore.getState().forgetOpener(accountId);
 }
