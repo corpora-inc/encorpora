@@ -51,7 +51,9 @@ const AREA = 402 // sqrt(halfW*halfH): a constant amount of world on any screen
 /** Nearer in the arcade: its creatures have faces, and a face has to be seen on a phone. */
 const ARCADE_AREA = 330
 /** Seconds into a dive before its guardian comes, and between the visitors after it. */
-const GUARD_AT = 60
+const GUARD_AT = 55
+/** Sooner at a first depth, while the youngest is still in the water. */
+const GUARD_FIRST = 38
 const GUARD_AGAIN = 58
 /**
  * The check watches for a minute and a half and wants dives that end. Its child
@@ -1882,7 +1884,7 @@ export class Game {
     E.vy[i] = 0
     E.type[i] = type
     const tough = this.dive?.tough
-    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : 1 + (tough?.guard ?? 1) + 0.5 * (this.dive?.guards ?? 0)))
+    E.hp[i] = Math.round(def.hp * (def.guard === undefined ? hpScale(minutes) * (tough?.hp ?? 1) : (tough?.guard ?? 1) + 0.4 * (this.dive?.guards ?? 0)))
     E.maxHp[i] = E.hp[i]
     E.radius[i] = def.radius
     E.flash[i] = 0.6
@@ -2475,7 +2477,7 @@ export class Game {
     }
 
     /* halo + lance, drawn from the build rather than stored */
-    this.drawMelee(t)
+    if (this.mode !== "title") this.drawMelee(t)
 
     /* particles */
     const P = this.P
@@ -2717,7 +2719,7 @@ export class Game {
     s.areaPct *= 1 + diver.wide / 100
     return {
       stage, water, tides: new Tides(water.rule, stage.depth, this.rng), tough: toughness(stage.depth, stage.water), mercy: mercy(this.progress.deep),
-      wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: GUARD_AT, guards: 0,
+      wish: makeWish(stage, deep.wishes, this.lastWish, this.rng), wished: false, cleared: false, guardAt: stage.depth === 1 ? GUARD_FIRST : GUARD_AT, guards: 0,
       lit: {}, gems: 0, cores: 0, burst: 0, bestBurst: 0, burstT: 0, unhurt: 0, bestUnhurt: 0, chimes: 0, clearT: 0, hush: 0, had: this.progress, earned: 0,
     }
   }
