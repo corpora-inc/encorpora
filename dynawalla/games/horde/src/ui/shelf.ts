@@ -127,6 +127,7 @@ export class Shelf {
     this.onOpen(true)
   }
 
+  /** Back to the screen it was opened from. Does nothing when none is open. */
   close(): void {
     if (!this.page) return
     const from = this.page

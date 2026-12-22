@@ -280,7 +280,7 @@ export class Overlay {
       go.onclick = null
       // The diver swims in the space between the name and the button.
       const sea = h("div", "hz-titlesea")
-      this.titleModal.append(big, sea, go, this.titleWhere, hint, this.shelf.row, this.shelf.sheet)
+      this.titleModal.append(big, sea, go, this.titleWhere, hint, this.shelf.row)
     } else {
       hint.innerHTML =
         "<b>DRAG</b> anywhere to swim &nbsp;·&nbsp; <b>WASD</b> or <b>ARROWS</b> on a keyboard<br>" +
@@ -301,6 +301,7 @@ export class Overlay {
     }
 
     root.append(hud, this.cardModal, this.riftModal, this.overModal, this.titleModal, this.momentEl)
+    if (arcade) root.appendChild(this.shelf.sheet)
   }
 
   /* ------------------------------------------------------------------ hud */
@@ -649,6 +650,14 @@ export class Overlay {
       this.reviveBtn.disabled = false
       this.againBtn.hidden = extras.again === null
       if (extras.again) this.againBtn.textContent = extras.again
+      // The pages are between dives too: the row moves to the card that is up.
+      if (this.arcade) {
+        if (extras.again) this.overModal.appendChild(this.shelf.row)
+        else {
+          this.shelf.close()
+          this.shelf.row.remove()
+        }
+      }
     }
     this.overModal.classList.toggle("hz-swap", extras?.swap === true)
     this.overModal.classList.add("hz-open")

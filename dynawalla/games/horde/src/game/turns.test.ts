@@ -2,6 +2,7 @@
 // a page that says which button has the focus.
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { freshDeep } from "./deep.ts"
 import { headless, inside } from "./headless.ts"
 
 const settle = () => new Promise((r) => setTimeout(r, 0))
@@ -78,4 +79,20 @@ test("a fall stops the count: the card and the row above it say the same", () =>
   for (let i = 0; i < 5; i++) { g.lastT = 0; g.tick(66) }
   assert.equal(g.mode, "over")
   assert.equal(h.rounds.at(-1), g.kills)
+})
+
+test("between dives the map still chooses: the next dive goes there, and the one after is offered anew", () => {
+  const h = headless()
+  const g = inside(h)
+  g.progress = { ...g.progress, deep: { ...freshDeep(), cleared: [3, 1, 0, 0, 0, 0] } }
+  g.ui.onStart()
+  g.runT = 100
+  g.invuln = 0
+  g.hurt(1e6)
+  const kills = g.kills
+  g.ui.onChooseWater(1)
+  assert.equal(g.mode, "over", "choosing threw the end card away")
+  assert.equal(g.kills, kills)
+  g.ui.onRestart()
+  assert.deepEqual(g.dive.stage, { water: 1, depth: 2 })
 })

@@ -46,7 +46,8 @@ const CALM = 0.48
 
 export function stateOf(f: Facts, was: ScoreState): ScoreState {
   if (f.problem) return "problem"
-  if (f.mode === "title") return f.shelf ? "shelf" : "title"
+  if (f.shelf) return "shelf"
+  if (f.mode === "title") return "title"
   if (f.mode === "over" && f.risen) return "revived"
   if (f.mode === "over") return f.surfaced ? "surfaced" : "fallen"
   if (f.mode === "levelup") return "cards"

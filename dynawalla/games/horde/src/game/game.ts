@@ -457,7 +457,6 @@ export class Game {
       // as it stood. Diving again is free and immediate either way.
       if (this.play) this.closeRun("fell")
       this.ui.hideOver()
-      this.water = null
       this.reset()
       this.mode = "play"
       this.beginRound()
@@ -494,9 +493,7 @@ export class Game {
       if (!isOpen(this.deep.cleared, i)) return
       this.water = i
       this.audio.press()
-      this.dive = null
-      this.reset()
-      this.shoalOn()
+      this.atTitle()
       this.showTitleInfo()
     }
     this.ui.onChooseDiver = (id) => {
@@ -2886,6 +2883,13 @@ export class Game {
     return false
   }
 
+  /** On the title, the sea behind it is the one the next dive goes to. */
+  private atTitle(): void {
+    if (this.mode !== "title") return
+    this.reset()
+    this.shoalOn()
+  }
+
   /** Creatures behind the title: this water's own, going about their day. */
   private shoalOn(): void {
     const cast = (WATERS[this.stage().water] as Water).cast
@@ -3082,6 +3086,7 @@ export class Game {
         // A run may have ended before the save arrived: its numbers and the
         // save's are the same child's, so neither is dropped.
         this.progress = mergeProgress(this.progress, loaded)
+        this.atTitle()
         this.showTitleInfo()
       })
       .catch((err: unknown) => console.error("[horde] the save did not load", err))
@@ -3158,6 +3163,8 @@ export class Game {
       water: d.stage.water, depth: d.stage.depth, seconds: this.runT, cleared: d.cleared, wish: d.wished, lit: d.lit,
     })
     this.lastWish = d.wish.kind
+    // A water chosen on the map was for that dive: the next is offered anew.
+    this.water = null
     this.progress = { ...record.progress, deep: dived.deep }
     this.play.progress
       .store(this.progress)
