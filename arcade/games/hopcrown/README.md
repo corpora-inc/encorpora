@@ -135,7 +135,7 @@ a win with no hint and no take-back. 216 in all.
 - **Feats**: 24 things to do once.
 - **Looks**: twenty frogs (nineteen real ones, each with one true thing about
   it and most with a shape of their own, and one that is ours), nine ponds,
-  twelve crowns. All earned by play, thirteen of them by games played, won or not. Points buy
+  twelve crowns. All earned by play, fourteen of them by games played, won or not. Points buy
   most of them sooner; six (the five last frogs and the Teacup)
   are never sold.
 
@@ -154,7 +154,7 @@ The middling child (`eager`):
 | 10 | 14 | Nibble, Tomato Frog, Milk Frog, Wood Frog, Leaf Crown, Topsy Pond |
 | 20 | 21 | Mossback, Strawberry Frog, Horned Frog, Rainy Pond, Boulder Pond, Star Crown, Moor Frog |
 | 50 | 36 | Whirl Pond, Maple Pond, Sunset Pond, Tumble, Mossy Frog, Snowy Pond, Red-Eyed Tree Frog, Duskwing, Topsy Puddle, Flying Frog, Glass Frog, Bluebell, Four Rocks, Moonfin, Desert Rain Frog |
-| 100 | 45 | Moonlit Frog, Bamboo Pond, Northern Pond, Paradox Frog, Teacup, Sun Crown, Crescent, Purple Frog, Pinocchio Frog |
+| 100 | 47 | Moonlit Frog, Bamboo Pond, Northern Pond, Paradox Frog, Teacup, Sun Crown, Crescent, Purple Frog, Pinocchio Frog, Corroboree Frog, Marsupial Frog |
 
 `tools/career.test.ts` holds a careless, an eager and a thinking child to fewer
 than ten sessions in a row with nothing new before the fiftieth, and something
