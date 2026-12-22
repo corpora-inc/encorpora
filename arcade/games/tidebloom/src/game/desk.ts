@@ -17,12 +17,13 @@ import { POOLS } from "../core/shapes.ts"
 import type { Treasure } from "../core/treasures.ts"
 import { replaySetup } from "../replay.ts"
 import { endlessOpen, nextLevelIndex, type Resume, waiting, won } from "../save.ts"
+import { type Item, ITEMS } from "../wardrobe.ts"
 import type { Seam } from "./seam.ts"
 
 export type Current = { readonly kind: "level"; readonly level: LevelRef } | { readonly kind: "endless"; readonly seed: number } | { readonly kind: "daily"; readonly daily: Daily }
 
-export type Win = { readonly shells: number; readonly pearls: number; readonly newShells: number; readonly treasures: readonly Treasure[] }
-export type Summary = { readonly score: number; readonly best: boolean; readonly pearls: number; readonly met: readonly RunGoal[]; readonly treasures: readonly Treasure[] }
+export type Win = { readonly shells: number; readonly pearls: number; readonly newShells: number; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
+export type Summary = { readonly score: number; readonly best: boolean; readonly pearls: number; readonly met: readonly RunGoal[]; readonly treasures: readonly Treasure[]; readonly looks: readonly Item[] }
 
 const endlessGame = (seed: number) => new Game({ mode: "endless", board: new Board(8, 8), goals: [], budget: null, pool: POOLS.easy, seed })
 
@@ -37,6 +38,8 @@ export class Desk {
   private summary: Summary | null = null
   /** Treasures the cove has gained since this pool began. */
   private treasures: Treasure[] = []
+  /** The looks had when this pool began: what is new since is told on its card. */
+  private had: ReadonlySet<Item> = new Set()
   private readonly seed: () => number
 
   constructor(seam: Seam, seed: () => number = () => (Date.now() % 1_000_000) + 1) {
@@ -54,6 +57,7 @@ export class Desk {
     this.win = null
     this.summary = null
     this.treasures = []
+    this.had = new Set(this.looks())
     this.seam.beginRound()
   }
 
@@ -128,6 +132,13 @@ export class Desk {
 
   // ─── A move ────────────────────────────────────────────────────────────────
 
+  private looks(): Item[] {
+    return ITEMS.filter((item) => this.seam.has(item))
+  }
+  private newLooks(): Item[] {
+    return this.looks().filter((item) => !this.had.has(item))
+  }
+
   /** What a move brought, kept at once: friends, pearls, goals met, and the win itself. The endless goals it met. */
   settle(result: Pick<MoveResult, "outcome" | "tide">): RunGoal[] {
     const { current, game } = this
@@ -141,10 +152,10 @@ export class Desk {
     }
     if (current.kind === "level") {
       const shells = shellsFor(current.level, game.moves, game.tides)
-      this.win = { shells, ...this.seam.winLevel(current.level, shells, game.moves), treasures: this.treasures }
+      this.win = { shells, ...this.seam.winLevel(current.level, shells, game.moves), treasures: this.treasures, looks: this.newLooks() }
     } else if (current.kind === "daily") {
       const shells = dailyShells(current.daily.par, game.moves, game.tides)
-      this.win = { shells, pearls: this.seam.winDaily(current.daily.date, shells, game.moves).pearls, newShells: 0, treasures: this.treasures }
+      this.win = { shells, pearls: this.seam.winDaily(current.daily.date, shells, game.moves).pearls, newShells: 0, treasures: this.treasures, looks: this.newLooks() }
     }
     return met
   }
@@ -204,7 +215,7 @@ export class Desk {
     if (this.summary) return this.summary
     const met = seam.save.goals.list.filter((_, i) => seam.save.goals.met[i])
     const run = seam.finishRun(game.score)
-    this.summary = { score: game.score, best: run.best, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures }
+    this.summary = { score: game.score, best: run.best, pearls: run.pearls + met.length * GOAL_PEARLS, met, treasures: this.treasures, looks: this.newLooks() }
     return this.summary
   }
 

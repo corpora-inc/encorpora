@@ -76,7 +76,8 @@ setting up clears that come one after another, not just taking each one.
   rainbow). Each is earned by play: shells, friends found, the endless best,
   or days of today's pool. Points buy one sooner (`skus`, priced by the host);
   five come only from play. A treasure clam, offered after every third pool won, gives the next one when its problem is solved; the child
-  chooses whether to wear it.
+  chooses whether to wear it. A look earned by play is told, and offered to wear,
+  on the card of the pool that earned it.
 - **Hints and undo**: the hint (a glow on the piece and where it goes) and
   undo (up to five moves back) cost a pearl each. A hint is paid for once,
   while it shows; an undo gives back what the move had brought. Pearls come from winning

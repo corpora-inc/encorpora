@@ -896,6 +896,32 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     return h("div", { class: "treasure-line", label: `New in your cove: ${last.name}` }, icon(44, (g, s) => drawTreasure(g, last.key, s / 2, s * 0.94, s * 0.44, 0.6), "treasure-art"), h("span", {}, h("span", { class: "treasure-new", text: "New in your cove" }), h("span", { class: "treasure-name", text: last.name })))
   }
 
+  /** A look just come by, to put on or leave. */
+  const wearButton = (item: Item, then: () => void) => {
+    const worn = seam.wearing(item.shelf) === item.id
+    return h(
+      "div",
+      { class: "new-look" },
+      h("span", { class: "treasure-new", text: `New look: ${itemName(item)}` }),
+      h(
+        "button",
+        {
+          class: "secondary wear-gift",
+          label: worn ? `Wearing ${itemName(item)}` : `Wear ${itemName(item)}`,
+          disabled: worn,
+          on: () => {
+            if (!seam.wear(item.shelf, item.id)) return
+            sound.click()
+            view.repaint()
+            then()
+          },
+        },
+        icon(36, (g, s) => paintItem(g, item, s / 2, s / 2, s * 0.44)),
+        h("span", { text: worn ? "Wearing it" : "Wear it" }),
+      ),
+    )
+  }
+
   function showWon(): void {
     lastWin = { answer: null, cheer: words.say("won") }
     if (desk.win && desk.win.treasures.length > 0) setTimeout(() => sound.good("treasure"), 1200)
@@ -917,7 +943,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     const gift = shown.answer?.gift ?? null
     const after = c.kind === "level" && c.level.index + 1 < LEVELS.length ? (LEVELS[c.level.index + 1] as LevelRef) : null
     const offer = seam.pending === "chest" && seam.canAsk
-    const worn = gift !== null && seam.wearing(gift.shelf) === gift.id
+    // The clam's gift, or a look this pool has just earned.
+    const look = gift ?? win.looks.at(-1) ?? null
     const { days } = seam.save.daily
     const card = h(
       "div",
@@ -942,23 +969,8 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-side" },
         treasureLine(win.treasures),
-        gift
-          ? h(
-              "button",
-              {
-                class: "secondary wear-gift",
-                label: worn ? `Wearing ${itemName(gift)}` : `Wear ${itemName(gift)}`,
-                disabled: worn,
-                on: () => {
-                  if (!seam.wear(gift.shelf, gift.id)) return
-                  sound.click()
-                  view.repaint()
-                  renderWon(true)
-                },
-              },
-              icon(36, (g2, s) => paintItem(g2, gift, s / 2, s / 2, s * 0.44)),
-              h("span", { text: worn ? "Wearing it" : "Wear it" }),
-            )
+        look
+          ? wearButton(look, () => renderWon(true))
           : shown.answer?.pearls
             ? h("div", { class: "reward" }, ic("pearl", 18), h("span", { text: `+${shown.answer.pearls}` }))
             : null,
@@ -1023,10 +1035,12 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
     setScreen("result", card)
   }
 
-  function showSummary(): void {
+  function showSummary(again = ""): void {
     const { game: g } = desk
     const run = desk.finish()
     if (!g || !run) return
+    const title = again || words.say("run")
+    const look = run.looks.at(-1)
     hud.hide()
     view.interactive = false
     const card = h(
@@ -1035,7 +1049,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       h(
         "div",
         { class: "result-main" },
-        h("div", { class: "result-title", text: words.say("run") }),
+        h("div", { class: "result-title", text: title }),
         h("div", { class: "big-score", text: format(run.score) }),
         h(
           "div",
@@ -1050,6 +1064,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
         "div",
         { class: "result-side" },
         treasureLine(run.treasures),
+        look ? wearButton(look, () => showSummary(title)) : null,
         h(
           "div",
           { class: "result-actions" },
@@ -1059,7 +1074,7 @@ export function startTidebloom(arcade: Arcade, root: HTMLElement): void {
       ),
     )
     setScreen("result", card)
-    if (run.best && run.score > 0) sound.win()
+    if (!again && run.best && run.score > 0) sound.win()
   }
 
   function showEnd(): void {

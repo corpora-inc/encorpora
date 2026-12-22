@@ -272,3 +272,14 @@ test("starting again is the same pool from its start; an endless run is finished
   assert.equal(seam.save.runs, 1)
   assert.equal(desk.game?.score, 0)
 })
+
+test("a look earned by a pool is told on its card, once", async () => {
+  const { desk } = await table()
+  const told: string[][] = []
+  for (let n = 1; n <= 3; n++) {
+    desk.startLevel(level(n))
+    playOut(desk)
+    told.push((desk.win?.looks ?? []).map((item) => item.id))
+  }
+  assert.deepEqual(told, [[], ["sparkle"], ["fish"]], "six shells, then four friends")
+})

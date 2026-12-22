@@ -987,9 +987,21 @@ button:disabled {
   font-size: 17px;
   font-weight: 900;
 }
+.new-look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
 .wear-gift {
   min-height: 48px;
   padding: 4px 18px 4px 10px;
+}
+/* A short screen has room for one piece of news: the look, which has a button. The treasure is in the cove. */
+@media (max-height: 620px) {
+  .treasure-line:has(+ .new-look) {
+    display: none;
+  }
 }
 .wear-gift:disabled {
   opacity: 0.75;
