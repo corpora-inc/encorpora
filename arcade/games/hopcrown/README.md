@@ -163,7 +163,7 @@ new in the very first. Upstream and the daily puzzle do not run out.
 ## The seam with AMP
 
 - **Rounds**: a game is a round, scored by its flowers (0 to 3). A bend is a
-  round, scored by the bends passed. A puzzle is a round, scored 1. Left
+  round, scored by the furthest bend passed. A puzzle is a round, scored 1. Left
   part way, a round ends with 0 and the game stays saved.
 - **Problems**: `chest` is a lotus bud on the card after every third game (won
   or lost; three puzzles count as one): solved, it gives the next look, worn
