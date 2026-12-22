@@ -35,3 +35,4 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margi
 dt { color: var(--soft); }
 dd { margin: 0; }
 @media (max-width: 720px) { main { grid-template-columns: 1fr; } nav { flex-direction: row; flex-wrap: wrap; } }
+nav small { display: block; opacity: 0.75; font-size: 0.8rem; }

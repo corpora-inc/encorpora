@@ -8,7 +8,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs"
 import { createServer, type Server } from "node:http"
 import { stripTypeScriptTypes } from "node:module"
-import { extname, join, normalize, relative } from "node:path"
+import { basename, extname, join, normalize, relative } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 
@@ -25,9 +25,9 @@ export function scoreFiles(): string[] {
 }
 /** A module that has them all, for the room. Read afresh at each load; one with a mistake in it is named in the console and does not keep the others from being heard. */
 export const scoresModule = (from: string): string =>
-  `const read = (file, get) => get().then((m) => m.SCORE ?? null).catch((error) => { console.error(file, error); return null })
+  `const read = (file, of, get) => get().then((m) => (m.SCORE ? { of, score: m.SCORE } : null)).catch((error) => { console.error(file, error); return null })
 export const SCORES = (await Promise.all([
-${scoreFiles().map((f) => `  read(${JSON.stringify(f)}, () => import(${JSON.stringify(from + f)})),`).join("\n")}
+${scoreFiles().map((f) => `  read(${JSON.stringify(f)}, ${JSON.stringify(f.startsWith("games/") ? f.split("/")[1] : basename(f, ".ts"))}, () => import(${JSON.stringify(from + f)})),`).join("\n")}
 ])).filter((s) => s !== null)\n`
 
 export function serve(port: number, host = "127.0.0.1"): Promise<{ readonly server: Server; readonly port: number }> {

@@ -171,8 +171,8 @@ function frame(): void {
   requestAnimationFrame(frame)
 }
 
-for (const s of SCORES) {
-  const b = make("button", { type: "button", textContent: s.title, onclick: () => show(s) })
+for (const { of, score: s } of SCORES) {
+  const b = make("button", { type: "button", onclick: () => show(s) }, make("small", { textContent: of }), s.title)
   b.dataset["id"] = s.id
   list.append(b)
 }
