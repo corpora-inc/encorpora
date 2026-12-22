@@ -154,6 +154,7 @@ button:active:not(:disabled) {
   border: 2px solid var(--paper);
 }
 .tool.fresh,
+.flip.fresh,
 .friend.fresh {
   animation: beckon 1.5s ease-in-out infinite;
 }
@@ -333,12 +334,13 @@ button:active:not(:disabled) {
 }
 @media (prefers-reduced-motion: reduce) {
   .tool.fresh,
+  .flip.fresh,
   .friend.fresh,
   .card,
   .moment-card {
     animation: none;
   }
 }
-:root[data-calm] :is(.tool.fresh, .friend.fresh, .card, .moment-card) {
+:root[data-calm] :is(.tool.fresh, .flip.fresh, .friend.fresh, .card, .moment-card) {
   animation: none;
 }

@@ -341,9 +341,11 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
           const { x, y } = centerOf(grid, cellFor(grid, tall, col, row))
           const near = Math.max(0, 1 - Math.abs(light.col - col - 0.4) / 1.2)
           g.save()
-          g.globalAlpha = 0.5 + 0.5 * near
-          g.translate(x + grid.cw * 0.24, y - grid.ch * 0.22)
-          drawFlower(g, look(seam.save.guest - 1), (pot.seed + 2) % 3, row, unit * (0.17 + 0.07 * near))
+          g.globalAlpha = 0.75 + 0.25 * near
+          // Beside the child's own flower, or in the middle of an empty square.
+          const both = has(pot.tune, col, row)
+          g.translate(x + (both ? grid.cw * 0.3 : 0), y - (both ? grid.ch * 0.2 : 0))
+          drawFlower(g, look(seam.save.guest - 1), (pot.seed + 2) % 3, row, unit * (0.23 + 0.09 * near))
           g.restore()
         }
     }
@@ -386,7 +388,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawDancer(g, who, size, who === pot.bed ? pose : poseOf(dance, beats, calm(), who))
       g.restore()
     }
-    if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * 0.84)
+    if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * (seam.song && light.turn % VERSE === VERSE - 1 ? 1.02 : 0.8))
     stand(pot.bed, cx, s)
     // How near the next thing is: a sprout that gets taller, at the dancer's feet.
     const tall = nearness(seam.save.grown)
@@ -541,6 +543,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       if (found && found.left <= 0) found = null
       for (const list of [jump.tune, jump.drums]) for (const s of list) s.update(dt, calm())
       cheer.update(dt, calm())
+      // A dream of drums, while only the flowers are up: the way to the drums beckons.
+      flip.classList.toggle("fresh", shell.name === "play" && showing === "tune" && !news && !found && dreaming() === "stomp")
       bits.calm = calm()
       bits.update(dt)
     },
