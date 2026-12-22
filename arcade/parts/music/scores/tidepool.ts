@@ -74,6 +74,8 @@ export const SCORE = defineScore({
     marimba: { part: "figure", voice: "marimba", in: "play rising", phrase: "c0:2 .:1 c2?:1 c3:2 .:2 c2?:2", vary: 0.5, level: -19, over: { intensity: 0.3 }, arc: "57678", pan: 0.22 },
     second: { part: "figure", voice: "marimba", in: "rising", phrase: "c3:1 .:2 c4:1 c2:1 .:1", vary: 0.4, octave: 1, level: -22, pan: -0.2 },
     tune: { part: "line", voice: "tine", in: "title play cove win", plan: "call .. call+2|call? . tide reply' .. | ~call . tide+1 call%+4|glint reply' ... | call*2 .. reply'", octave: 1, level: -14, arc: "78768.798", pan: 0.08 },
+    // Late in a game the tune is answered by itself, a bar behind and an octave down.
+    canon: { part: "double", of: "tune", voice: "harp", in: "play", after: 12, octave: -1, level: -19, over: { progress: 0.45 }, pan: -0.3 },
     far: { part: "line", voice: "harp", in: "play", plan: ".. glint . ... glint-2 . .. tide%+4 ...", octave: 1, level: -21, over: { intensity: 0.45 }, pan: -0.3 },
     whale: { part: "figure", voice: "whale", in: "title play", sections: "deep", phrase: ".:12 0:7 4~:17 .:12 2:9 0~:15 .:24", vary: 0, steady: true, level: -17 },
     drops: { part: "drops", voice: "drop", in: "title play problem cove ebb", every: 22, grid: 2, notes: "c2 c3 c4 c5 c6", octave: 1, level: -23, pan: 0.3 },

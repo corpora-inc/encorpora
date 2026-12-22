@@ -170,6 +170,19 @@ test("over ten minutes no bar comes three times running, and few come back at al
   }
 })
 
+test("every layer has its moment", () => {
+  for (const s of SCORES) {
+    const had = new Set<string>()
+    for (const state of Object.keys(s.states)) {
+      const c = new Conductor(s, 3)
+      c.set({ intensity: 1, danger: 1, progress: 1 })
+      c.start(0, state)
+      for (const n of notes(c.advance(150))) had.add(n.layer)
+    }
+    assert.deepEqual(Object.keys(s.layers).filter((l) => !had.has(l)), [], s.id)
+  }
+})
+
 test("the longest silence in play is a breath", () => {
   for (const s of SCORES) {
     const c = new Conductor(s, 8)
