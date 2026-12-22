@@ -47,7 +47,7 @@ export type RunConfig = {
   readonly nest?: boolean
   /** The trick of the dragon that came along, for the start of the run. */
   readonly trick?: TrickKind | null
-  /** 0..1: how kindly the cloud serves, after a few short runs (`easeOf`). */
+  /** 0..1: how kindly the parasol serves, after a few short runs (`easeOf`). */
   readonly ease?: number
 }
 
@@ -251,7 +251,7 @@ export class Game {
     while (weights.length < hi - lo + 1) weights.push(1)
     const drawn = lo + this.rng.pick(weights)
     if (this.ease <= 0) return drawn
-    // After a few short runs the cloud is kinder: now and then it holds a twin of what lies open on top.
+    // After a few short runs the parasol is kinder: now and then it holds a twin of what lies open on top.
     const kind = this.rng.next()
     const pickFrom = this.rng.next()
     if (kind >= this.ease * 0.6) return drawn

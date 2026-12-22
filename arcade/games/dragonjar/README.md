@@ -1,6 +1,6 @@
 # Dragonjar
 
-A merge-drop puzzle. Slide the cloud over a glass jar and let go: a small
+A merge-drop puzzle. Slide the parasol over a glass jar and let go: a small
 creature drops in. Two of a kind that touch become the next kind, bigger,
 with a pop and a note. Ten kinds grow from a Drip to a Dragon Egg. Two eggs
 that meet hatch a dragon. The jar is never cleared for you. When a creature rests above the dashed line for about
@@ -11,19 +11,19 @@ just as it was, until the child comes back.
 
 | | Kind | Radius | Points |
 |---|---|---|---|
-| 0 | Drip, a water drop | 0.40 | 1 |
-| 1 | Bloop, a sprout | 0.54 | 3 |
-| 2 | Fuzzle, a puff | 0.70 | 6 |
-| 3 | Bean, a bear cub | 0.87 | 10 |
-| 4 | Hoppit, a frog | 1.05 | 15 |
-| 5 | Prickle, a hedgehog | 1.25 | 21 |
-| 6 | Snork, a horned calf | 1.47 | 28 |
-| 7 | Batling | 1.71 | 36 |
-| 8 | Wyrmling | 1.97 | 45 |
-| 9 | Dragon Egg | 2.26 | 55 |
+| 0 | Drip, a water drop | 0.40 | 2 |
+| 1 | Bloop, a sprout | 0.54 | 4 |
+| 2 | Fuzzle, a puff | 0.70 | 7 |
+| 3 | Bean, a bear cub | 0.87 | 11 |
+| 4 | Hoppit, a frog | 1.05 | 17 |
+| 5 | Prickle, a hedgehog | 1.25 | 24 |
+| 6 | Snork, a horned calf | 1.47 | 32 |
+| 7 | Batling | 1.71 | 42 |
+| 8 | Wyrmling | 1.97 | 54 |
+| 9 | Dragon Egg | 2.26 | 68 |
 | | A dragon (each jar has its own) | flies away | 500 |
 
-The cloud serves only the first four kinds. A tap made while the next creature
+The parasol serves only the first four kinds. A tap made while the next creature
 is still growing is kept, and lets go the moment it is ready. Points are multiplied by the
 **chain** (merges set off by one drop: a merge that makes a creature that
 meets its twin counts twice, then three times) plus one for every three
@@ -35,9 +35,9 @@ is what makes care pay (below). Merges fill the
 creature it lands on is gone), **rainbow** (it becomes the creature it lands
 on, and the two merge), or **shrink** (one kind smaller). While a Dragon Egg is in the
 jar, the power is always a rainbow: one rainbow on an egg hatches its dragon. Tap the ring to put
-the power in the cloud; tap again to take it back (X on a keyboard, and the
+the power in the parasol; tap again to take it back (X on a keyboard, and the
 button says so). Every creature in the jar
-watches the cloud, and its eyes go wide when the cloud is over its twin.
+watches the parasol, and its eyes go wide when the parasol is over its twin.
 
 ## The hatching
 
@@ -62,7 +62,7 @@ Dragon** has crystal horns and breathes snow. Each roars in its own pitch.
 ## Dragons come along
 
 A hatched dragon is a friend from then on. It sits on the jar's rim, keeps out
-of the cloud's way, blinks, cheers a big merge, and once a run brings its own
+of the parasol's way, blinks, cheers a big merge, and once a run brings its own
 trick, which waits in the power's place:
 
 | Dragon | Trick |
@@ -190,7 +190,7 @@ CURVE
 `tools/curve.test.ts` holds careful play to half as much again as scattered taps
 in every jar, two stars for a clumsy child in the first two minutes, and the
 last set of goals as hard for a careful one. After two or more short runs in a
-row (under 110 drops) the cloud is quietly kinder: up to six times in ten it
+row (under 110 drops) the parasol is quietly kinder: up to six times in ten it
 holds a twin of something that lies open. One longer run, and it is itself again.
 
 ## Something new

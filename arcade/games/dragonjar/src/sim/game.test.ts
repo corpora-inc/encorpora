@@ -369,7 +369,7 @@ test("a drop that lands first on its twin is a match; each in a row is worth mor
     assert.ok(game.drop())
     for (const e of run(game, 1.2)) if (e.type === "match") points.push(e.points)
   }
-  assert.deepEqual(points, [12, 24, 36])
+  assert.deepEqual(points, [14, 28, 42])
   assert.equal(game.stats.bestMatch, 3)
   game.current = { tier: 0 }
   game.aim(1)
@@ -442,7 +442,7 @@ test("a jar put away and carried on is the same jar: creatures, queue, powers, s
         assert.ok(Math.hypot(b.x - x, b.y - y) < 0.4)
       })
     }
-    // The cloud serves the same creatures as if the child had never left.
+    // The parasol serves the same creatures as if the child had never left.
     const a = new Game({ jar, seed: 1 })
     a.resume(kept)
     const serve = (g: Game) => Array.from({ length: 6 }, () => {
@@ -456,7 +456,7 @@ test("a jar put away and carried on is the same jar: creatures, queue, powers, s
   }
 })
 
-test("after short runs the cloud is kinder: it holds a twin of what lies open more often", () => {
+test("after short runs the parasol is kinder: it holds a twin of what lies open more often", () => {
   const twins = (ease: number) => {
     let n = 0
     for (let seed = 1; seed <= 40; seed++) {

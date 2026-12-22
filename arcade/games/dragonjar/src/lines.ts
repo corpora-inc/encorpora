@@ -18,7 +18,7 @@ export const LINES = {
   soft: ["Another time!", "Maybe next time!", "Onward!", "No matter!", "Back to the jars!", "The jar's still here!", "On we go!", "Plenty more jars!", "Never mind!", "There'll be more!", "Off we go!", "Not today!"],
   swept: ["Swept clean!", "Room again!", "Whoosh, tidy!", "All clear up top!", "Fresh air!", "Space to play!", "Spick and span!", "Off they float!", "Lots of room!", "Shiny and clear!", "Up and away!", "Good as new!"],
   gift: ["A gift!", "Surprise!", "For you!", "Ta-da!", "Look inside!", "Something new!", "Unwrapped!", "Ooh, a present!", "All yours!", "Tied with a bow!", "Treasure!", "A little something!"],
-  magic: ["Magic for next time!", "A power to go!", "Tucked in your sleeve!", "Magic in your pocket!", "Saved for your next jar!", "A spell for later!", "Sparkles for later!", "Next jar starts magic!", "Kept in the cloud!", "Ready when you are!", "A trick to start with!", "Bottled magic!"],
+  magic: ["Magic for next time!", "A power to go!", "Tucked in your sleeve!", "Magic in your pocket!", "Saved for your next jar!", "A spell for later!", "Sparkles for later!", "Next jar starts magic!", "Kept in the parasol!", "Ready when you are!", "A trick to start with!", "Bottled magic!"],
   /** Play time is over; the jar is kept. */
   bye: ["Lovely jar!", "Sleep tight, jar!", "See you soon!", "The jar will wait!", "Good night, critters!", "Everyone's napping!", "Lids on!", "Kept just as it is!", "The dragons say bye!", "Until next time!", "All tucked in!", "What a visit!"],
   /** Grace: play time is nearly over. */

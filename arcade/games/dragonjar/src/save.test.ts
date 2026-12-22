@@ -212,7 +212,7 @@ test("every jar kept at once still fits the host's limit for a save", () => {
   assert.ok(JSON.stringify(save).length < SAVE_MAX_BYTES * 0.8, `${JSON.stringify(save).length} bytes`)
 })
 
-test("a few short runs in a row, and only then, make the cloud kinder", () => {
+test("a few short runs in a row, and only then, make the parasol kinder", () => {
   const save = emptySave()
   assert.equal(easeOf(save), 0)
   save.short = 1

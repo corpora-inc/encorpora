@@ -148,7 +148,7 @@ export class Scene {
     if (!this.scenery && !this.attract) this.aimLanding()
   }
 
-  /** The dragon on the rim keeps clear of the cloud, cheers, and comes back from its trick. */
+  /** The dragon on the rim keeps clear of the parasol, cheers, and comes back from its trick. */
   private moveMate(dt: number): void {
     if (!this.mate) return
     const along = this.game.aimX / this.game.jar.width
@@ -799,23 +799,44 @@ export class Scene {
       g.stroke()
       g.restore()
     }
-    // The cloud the piece hangs from.
-    const cy = y - r - 0.32 + bob
+    // The parasol the piece hangs from, in the colours of this jar's dragon. It dips as it lets go.
+    const dragon = dragonOf(game.jar.id)
+    const cy = y - r - 0.12 + bob + (ready ? 0 : 0.08)
+    const half = 0.95
     g.save()
-    g.fillStyle = "rgba(255, 255, 255, 0.92)"
-    for (const [dx, dy, rr] of [
-      [-0.55, 0.05, 0.32],
-      [-0.18, -0.12, 0.42],
-      [0.25, -0.05, 0.36],
-      [0.6, 0.08, 0.26],
-    ] as const) {
+    g.translate(x, cy)
+    g.lineJoin = "round"
+    g.lineCap = "round"
+    g.strokeStyle = "#6b4226"
+    g.lineWidth = 0.09
+    g.beginPath()
+    g.moveTo(0, 0.2)
+    g.lineTo(0, -0.62)
+    g.stroke()
+    const panel = (from: number, to: number) => {
+      // One gore of the canopy: from the tip down to a scallop at the rim.
       g.beginPath()
-      g.arc(x + dx, cy + dy, rr, 0, TAU)
+      g.moveTo(0, -0.66)
+      g.quadraticCurveTo(from * half * 0.95, -0.6, from * half, 0)
+      g.quadraticCurveTo(((from + to) / 2) * half, -0.16, to * half, 0)
+      g.quadraticCurveTo(to * half * 0.95, -0.6, 0, -0.66)
       g.fill()
     }
-    g.fillStyle = "rgba(200, 215, 255, 0.55)"
+    const rims = [-1, -0.62, -0.21, 0.21, 0.62, 1]
+    for (let i = 0; i + 1 < rims.length; i++) {
+      g.fillStyle = i % 2 ? "#fff8ea" : dragon.body
+      panel(rims[i] as number, rims[i + 1] as number)
+    }
+    g.strokeStyle = "rgba(40, 14, 60, 0.45)"
+    g.lineWidth = 0.05
     g.beginPath()
-    g.ellipse(x, cy + 0.2, 0.75, 0.12, 0, 0, TAU)
+    g.moveTo(-half, 0)
+    g.quadraticCurveTo(-half * 0.95, -0.6, 0, -0.66)
+    g.quadraticCurveTo(half * 0.95, -0.6, half, 0)
+    g.stroke()
+    g.fillStyle = dragon.trim
+    g.beginPath()
+    g.arc(0, -0.7, 0.09, 0, TAU)
     g.fill()
     g.restore()
     // What it holds.

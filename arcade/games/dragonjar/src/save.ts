@@ -76,7 +76,7 @@ export type SaveData = {
   mate: string
   /** Runs each dragon came along. */
   grown: Record<string, number>
-  /** Short runs in a row: the cloud is kinder after a few. */
+  /** Short runs in a row: the parasol is kinder after a few. */
   short: number
 }
 
@@ -325,7 +325,7 @@ export const daysMet = (save: SaveData): number => save.streak.days
 export const goalSet = (save: SaveData, jar: JarId): number => setOf(starsOf(save, jar))
 export const setStars = (save: SaveData, jar: JarId): number => starsIn(starsOf(save, jar), goalSet(save, jar))
 
-/** A run this short was a hard one; this many in a row and the cloud is kinder. */
+/** A run this short was a hard one; this many in a row and the parasol is kinder. */
 export const SHORT_RUN = 110
 export function easeOf(save: SaveData): number {
   return Math.min(1, Math.max(0, save.short - 1) / 3)
