@@ -195,3 +195,13 @@ test("a full hill has its moment: every home cheers in turn, then all at once, b
     assert.deepEqual(told, Array.from({ length: cells / 2 + 1 }, (_, i) => i))
   }
 })
+
+test("it is the homes that cheer, whichever door each pair chose to live behind", () => {
+  const { view, game } = hill({ cells: 6 })
+  for (const [a, b] of [[0, 1], [3, 2], [5, 4]] as const) {
+    view.open(a)
+    view.open(b)
+  }
+  assert.equal(game.over, "done")
+  assert.deepEqual([...view.homes()].sort(), [1, 2, 4], "the second door opened is the one they live behind")
+})

@@ -471,6 +471,11 @@ export class PlayView {
     const r = Math.max(15, dw * 0.24)
     this.loss = { x: Math.max(r + 4, Math.min(w - r - 4, d.x)), y: Math.max(this.inset.top + r, d.y - dh * 0.5 - r * 0.35), t: 0, paint }
   }
+  /** Every door someone lives behind, or is on the way to. */
+  homes(): number[] {
+    const there = this.doors.flatMap((d, card) => (d.state === "home" ? [card] : d.state === "hop" ? [d.hopTo] : []))
+    return [...new Set([...there, ...this.matches.map((m) => m.cards.at(-1) as number)])]
+  }
   /**
    * The hill is full: its lights come on one home at a time, a string of
    * lamps along every row, and then all of them cheer at once. How long it
@@ -478,7 +483,7 @@ export class PlayView {
    */
   celebrate(short = false): number {
     const g = this.game as Game
-    const homes = this.doors.flatMap((_, card) => (card % g.setup.group === g.setup.group - 1 ? [card] : [])).sort((a, b) => (g.at[a] as number) - (g.at[b] as number))
+    const homes = this.homes().sort((a, b) => (g.at[a] as number) - (g.at[b] as number))
     const gap = short ? 0 : Math.max(0.075, Math.min(0.2, 1.5 / homes.length))
     this.party = { homes, gap, t: -CHEER_WAIT, told: 0 }
     return CHEER_WAIT + homes.length * gap + CHEER_ALL_S * (short ? 0.7 : 1)
