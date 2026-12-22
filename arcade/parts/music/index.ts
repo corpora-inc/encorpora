@@ -1,0 +1,456 @@
+// The music engine. A game writes a score (`defineScore`), hands it to
+// `Music.of(arcade, SCORE)`, and from then on says only what is happening:
+//
+//   music.to("play")                        a state; it lands on a beat or a bar
+//   music.set({ intensity: 0.6 })           how it is going, 0 to 1
+//   music.sound("place", { degree: 3 })     what the hand did, in key
+//   music.cue("win")                        a flourish
+//
+// README.md says what each part is; COMPOSING.md how to write a score.
+
+import type { Arcade } from "../../kit/src/index.ts"
+import type { Levels } from "./compose.ts"
+import { Conductor, type Event, type Note } from "./conductor.ts"
+import { type Mix, mix, room } from "./mix.ts"
+import type { Cue, ScoreSpec, Sound } from "./score.ts"
+import { type Making, type Patch, RATE, type Recorded, zoneOf } from "./voices.ts"
+
+export { defineScore, meter, type ScoreSpec } from "./score.ts"
+
+/** Seconds written ahead. Longer than any hitch a slow device has; short enough that the game is answered. */
+const AHEAD = 0.24
+const EVERY_MS = 50
+/** While instruments are still to be made and nothing plays, as often as this. */
+const MAKING_MS = 16
+/** Notes at once. Past this the quietest and oldest is let go. */
+const VOICES = 40
+
+type Live = { readonly layer: string; readonly gain: GainNode; readonly source: AudioBufferSourceNode; readonly loud: number; readonly start: number; end: number; readonly kind: Note["kind"] }
+
+/** Makes voices ahead of need, a slice at a time. Knows no clock and no context. */
+export class Workshop {
+  private readonly voices: Readonly<Record<string, Patch>>
+  private readonly done = new Map<string, Recorded>()
+  private readonly order: { readonly key: string; readonly work: Making }[] = []
+  private readonly asked = new Set<string>()
+  constructor(voices: Readonly<Record<string, Patch>>) {
+    this.voices = voices
+  }
+  static key = (voice: string, zone: number, take: number): string => `${voice}:${zone}:${take}`
+
+  /** Puts what a note needs in line, first in line if `now`. */
+  want(voice: string, freq: number | null, now = false): void {
+    const p = this.voices[voice] as Patch
+    const { index, hz } = zoneOf(p, freq)
+    for (let take = 0; take < p.takes; take++) {
+      const key = Workshop.key(voice, index, take)
+      if (this.asked.has(key)) continue
+      this.asked.add(key)
+      const job = { key, work: p.make(hz, take) }
+      if (now) this.order.unshift(job)
+      else this.order.push(job)
+    }
+  }
+  /** Works for about `ms`, or until all is made. True when nothing is left. */
+  work(ms: number, clock: () => number = () => performance.now()): boolean {
+    const until = clock() + ms
+    while (this.order.length > 0) {
+      const job = this.order[0] as { key: string; work: Making }
+      const r = job.work.next()
+      if (r.done) {
+        this.done.set(job.key, r.value)
+        this.order.splice(this.order.indexOf(job), 1)
+      }
+      if (clock() >= until) break
+    }
+    return this.order.length === 0
+  }
+  get left(): number {
+    return this.order.length
+  }
+  /** Bytes held. */
+  get size(): number {
+    let n = 0
+    for (const r of this.done.values()) for (const c of r) n += c.byteLength
+    return n
+  }
+  /** The recording for a note; if it is not made yet, the nearest that is, played at the note's pitch. */
+  get(voice: string, freq: number | null, take: number): { readonly key: string; readonly hz: number; readonly channels: Recorded } | null {
+    const p = this.voices[voice] as Patch
+    const { index, hz } = zoneOf(p, freq)
+    const exact = this.done.get(Workshop.key(voice, index, take % p.takes)) ?? this.done.get(Workshop.key(voice, index, 0))
+    if (exact) return { key: Workshop.key(voice, index, this.done.has(Workshop.key(voice, index, take % p.takes)) ? take % p.takes : 0), hz, channels: exact }
+    this.want(voice, freq, true)
+    for (let off = 1; off <= 4; off++)
+      for (const i of [index + off, index - off]) {
+        const near = this.done.get(Workshop.key(voice, i, 0))
+        if (near) return { key: Workshop.key(voice, i, 0), hz: 440 * 2 ** ((i * p.zone) / 12), channels: near }
+      }
+    return null
+  }
+}
+
+/** Every voice and pitch a score will want, by playing it through without sound: the state asked for first. */
+export function* rehearse(score: ScoreSpec, seed: number, first: string, shop: Workshop): Generator<undefined, void> {
+  const states = [first, ...Object.keys(score.states).filter((s) => s !== first)]
+  for (const s of Object.values<Sound>(score.sounds)) {
+    if (s.on === "drum") shop.want(s.voice, null)
+    if (s.body) shop.want(s.body.voice, null)
+  }
+  const long = (60 / score.bpm / (score.meter.groups[0] as number)) * score.meter.steps
+  for (const [i, state] of states.entries()) {
+    const c = new Conductor(score, seed)
+    c.start(0, state)
+    // Some bars at full, then some at rest: every layer has its say.
+    for (let bar = 0; bar < 16; bar++) {
+      c.set(bar < 8 ? { intensity: 1, danger: i === 0 ? 0 : 1, progress: 1 } : { intensity: 0.3, danger: 0, progress: 0 })
+      for (const e of c.advance((bar + 1) * long)) if ("voice" in e) shop.want(e.voice, e.freq)
+      yield
+    }
+    if (i === 0) {
+      for (const [name, s] of Object.entries<Sound>(score.sounds))
+        if (s.on !== "drum")
+          for (let degree = 0; degree < 8; degree++) {
+            for (const e of c.sound(name, 1 + degree, { degree })) if ("voice" in e) shop.want(e.voice, e.freq)
+            yield
+          }
+      for (const name of Object.keys(score.cues)) for (const e of c.cue(name, 1)) if ("voice" in e) shop.want(e.voice, e.freq)
+    }
+  }
+}
+
+/** Plays a conductor's events on a context. The live game and the offline render share it. */
+export class Player {
+  readonly mix: Mix
+  private readonly score: ScoreSpec
+  private readonly shop: Workshop
+  private readonly buffers = new Map<string, AudioBuffer>()
+  private readonly live = new Set<Live>()
+  private readonly takes = new Map<string, number>()
+  /** Notes that had no recording in time, and notes let go to make room. */
+  missed = 0
+  stolen = 0
+  private turn = 0
+
+  constructor(ctx: BaseAudioContext, score: ScoreSpec, shop: Workshop, into?: AudioNode) {
+    this.score = score
+    this.shop = shop
+    this.mix = mix(ctx, score.space, score.trim, into)
+  }
+  get sounding(): number {
+    return this.live.size
+  }
+
+  play(events: readonly Event[]): void {
+    for (const e of events) {
+      if (e.kind === "release") this.release(e.layer, e.time, e.seconds)
+      else if (e.kind === "duck") this.duck(e.time, e.to, e.seconds)
+      else if (e.kind === "tempo") this.mix.setStep(e.step, e.time)
+      else if ("voice" in e) this.note(e)
+    }
+  }
+
+  private note(n: Note): void {
+    const { ctx } = this.mix
+    const p = this.score.voices[n.voice] as Patch
+    const take = this.takes.get(n.voice) ?? 0
+    this.takes.set(n.voice, take + 1)
+    const found = this.shop.get(n.voice, n.freq, take)
+    if (!found) {
+      this.missed++
+      return
+    }
+    const t = Math.max(n.time, ctx.currentTime)
+    this.makeRoom(t)
+    let buffer = this.buffers.get(found.key)
+    if (!buffer) {
+      buffer = ctx.createBuffer(found.channels.length, (found.channels[0] as Float32Array).length, RATE)
+      for (const [i, c] of found.channels.entries()) buffer.copyToChannel(c, i)
+      this.buffers.set(found.key, buffer)
+    }
+    const source = ctx.createBufferSource()
+    source.buffer = buffer
+    source.loop = p.loop
+    const rate = (n.freq ?? found.hz) / found.hz
+    source.playbackRate.setValueAtTime(rate, t)
+    if (n.from !== undefined && Math.abs(Math.log2(n.from / (n.freq ?? n.from))) < 1.2) {
+      source.playbackRate.setValueAtTime(n.from / found.hz, t)
+      source.playbackRate.exponentialRampToValueAtTime(rate, t + Math.min(p.glide ?? 0.09, n.seconds * 0.6))
+    }
+    const { attack = 0.002, release = 0.2 } = p
+    const natural = p.loop ? Number.POSITIVE_INFINITY : buffer.duration / rate
+    const held = p.ring ? natural : Math.min(natural, Math.max(attack, n.seconds))
+    const gain = ctx.createGain()
+    gain.gain.setValueAtTime(0, t)
+    gain.gain.linearRampToValueAtTime(n.gain, t + attack)
+    let end = t + held
+    if (!p.ring) {
+      gain.gain.setTargetAtTime(0, t + held, release / 5)
+      end += release * 1.4
+    }
+    let node: AudioNode = source
+    if (p.bright !== undefined && n.freq !== null) {
+      const f = ctx.createBiquadFilter()
+      f.type = "lowpass"
+      f.Q.value = 0.4
+      // Twice as open for every quarter harder.
+      f.frequency.value = Math.min(15_000, Math.max(300, n.freq * p.bright * 2 ** ((n.touch - 1) * 4)))
+      node = node.connect(f)
+    }
+    node.connect(gain)
+    let last: AudioNode = gain
+    const pan = Math.max(-0.6, Math.min(0.6, n.pan))
+    if (pan !== 0) {
+      const s = ctx.createStereoPanner()
+      s.pan.value = pan
+      last = gain.connect(s)
+    }
+    last.connect(n.kind === "music" ? this.mix.music : this.mix.effects)
+    for (const [amount, bus] of [[p.room, this.mix.room], [p.echo, this.mix.echo]] as const) {
+      if (!amount) continue
+      const send = ctx.createGain()
+      send.gain.value = amount
+      last.connect(send).connect(bus)
+    }
+    let lfo: OscillatorNode | null = null
+    if (p.vibrato && n.seconds > p.vibrato.after * 1.5) {
+      lfo = ctx.createOscillator()
+      // Never quite the same speed twice.
+      this.turn = (this.turn + 0.618) % 1
+      lfo.frequency.value = p.vibrato.rate * (0.94 + 0.12 * this.turn)
+      const depth = ctx.createGain()
+      depth.gain.setValueAtTime(0, t)
+      depth.gain.setValueAtTime(0, t + p.vibrato.after)
+      depth.gain.linearRampToValueAtTime(rate * (2 ** (p.vibrato.cents / 1200) - 1), t + p.vibrato.after + 0.4)
+      lfo.connect(depth).connect(source.playbackRate)
+      lfo.start(t)
+      lfo.stop(end)
+    }
+    this.turn = (this.turn + 0.618) % 1
+    source.start(t, p.loop ? this.turn * buffer.duration : 0)
+    source.stop(end)
+    const live: Live = { layer: n.layer, gain, source, loud: n.gain, start: t, end, kind: n.kind }
+    this.live.add(live)
+    source.onended = () => {
+      this.live.delete(live)
+      last.disconnect()
+    }
+  }
+
+  private makeRoom(t: number): void {
+    for (const v of this.live) if (v.end < t) this.live.delete(v)
+    if (this.live.size < VOICES) return
+    let worst: Live | null = null
+    let least = Number.POSITIVE_INFINITY
+    for (const v of this.live) {
+      if (v.start > t - 0.05) continue
+      // What the hand did is worth more, and what has rung longest is worth least.
+      const worth = v.loud * (v.kind === "music" ? 1 : 3) * Math.exp(-(t - v.start) * 1.5)
+      if (worth < least) {
+        least = worth
+        worst = v
+      }
+    }
+    if (!worst) return
+    this.stolen++
+    this.let(worst, t, 0.04)
+  }
+  private let(v: Live, at: number, seconds: number): void {
+    const end = at + seconds
+    if (v.start >= at) {
+      // Written, not begun.
+      v.source.onended = null
+      v.gain.disconnect()
+      v.source.stop()
+      this.live.delete(v)
+      return
+    }
+    if (v.end <= end) return
+    v.gain.gain.cancelScheduledValues(at)
+    v.gain.gain.setTargetAtTime(0, at, seconds / 5)
+    v.source.stop(end)
+    v.end = end
+  }
+  /** A layer goes, from `at`. All of them if no name is given. */
+  release(layer: string | null, at: number, seconds: number): void {
+    for (const v of [...this.live]) if (v.kind === "music" && (layer === null || v.layer === layer)) this.let(v, at, seconds)
+  }
+  private duck(at: number, to: number, seconds: number): void {
+    const { gain } = this.mix.duck
+    const t = Math.max(at, this.mix.ctx.currentTime)
+    gain.cancelScheduledValues(t)
+    gain.setTargetAtTime(to, t, 0.02)
+    gain.setTargetAtTime(1, t + seconds, 0.3)
+  }
+}
+
+type Source = {
+  readonly context: () => AudioContext | null
+  readonly enabled: () => boolean
+}
+
+export type MusicOptions = {
+  /** The same seed is the same music, note for note. Give each visit its own (the day, the level); left out, it is by chance. */
+  readonly seed?: number
+  /** Where it goes in place of the speakers: a desk the game already has. */
+  readonly into?: (ctx: AudioContext) => AudioNode
+}
+
+/** A score, playing. Makes nothing and says nothing until there is sound to be had. */
+export class Music<S extends string, C extends string, E extends string> {
+  private readonly score: ScoreSpec
+  private readonly source: Source
+  private readonly conductor: Conductor
+  private readonly shop: Workshop
+  private readonly into: MusicOptions["into"]
+  private readonly seed: number
+  private player: Player | null = null
+  private rehearsal: Generator<undefined, void> | null = null
+  private building: Generator<undefined, Float32Array<ArrayBuffer>[]> | null = null
+  private wish: string | null = null
+  private begun = false
+  private timer: ReturnType<typeof setTimeout> | null = null
+  private awake = false
+
+  /** `Music.of(arcade, SCORE)` in a game. */
+  constructor(source: Source, score: ScoreSpec<S, C, E, string>, { seed = Math.floor(Math.random() * 2 ** 32), into }: MusicOptions = {}) {
+    this.source = source
+    this.score = score as unknown as ScoreSpec
+    this.seed = seed
+    this.into = into
+    this.conductor = new Conductor(this.score, seed)
+    this.shop = new Workshop(this.score.voices)
+  }
+  static of<S extends string, C extends string, E extends string>(arcade: Arcade, score: ScoreSpec<S, C, E, string>, options: MusicOptions = {}): Music<S, C, E> {
+    const music = new Music({ context: () => arcade.audio(), enabled: () => arcade.settings.sound }, score, options)
+    arcade.on("time-up", () => music.stop())
+    return music
+  }
+
+  /** Begin, in a state. Call it when the game first draws: the instruments are made while the title is read, and it sounds at the first touch. */
+  start(state: S): void {
+    this.wish = state
+    this.begun = false
+    this.rehearsal ??= rehearse(this.score, this.seed, state, this.shop)
+    if (this.timer === null) this.wait(MAKING_MS)
+  }
+  private wait(ms: number): void {
+    this.timer = setTimeout(() => {
+      this.wait(!this.begun && (this.rehearsal || this.shop.left > 0) ? MAKING_MS : EVERY_MS)
+      this.tick()
+    }, ms)
+    // Under a test there is nothing to keep alive for.
+    ;(this.timer as { unref?: () => void }).unref?.()
+  }
+  /** No more music; what is sounding dies away. Sounds and cues go on working. */
+  stop(seconds = 0.6): void {
+    this.wish = null
+    this.begun = false
+    if (this.timer !== null) clearTimeout(this.timer)
+    this.timer = null
+    if (this.player) this.player.release(null, this.player.mix.ctx.currentTime, seconds)
+  }
+
+  /** Go to a state. Returns how many seconds from now it lands, or `null` while nothing sounds. */
+  to(state: S): number | null {
+    if (this.wish === null) this.start(state)
+    this.wish = state
+    if (!this.begun) return null
+    // Asked while paused, it is remembered, and lands when the music goes on.
+    const at = this.conductor.to(state)
+    const ctx = this.running()
+    return ctx ? Math.max(0, at - ctx.currentTime) : null
+  }
+  /** How the play is going: each 0 to 1. Cheap: call it every frame if you like. */
+  set(levels: Partial<Levels>): void {
+    this.conductor.set(levels)
+  }
+  cue(name: C): void {
+    // A cue that leads to a state still leads there with the sound off.
+    const then = (this.score.cues[name] as Cue | undefined)?.then
+    if (then !== undefined && this.wish !== null) this.wish = then
+    const ctx = this.running()
+    if (!ctx || !this.begun) {
+      if (then !== undefined && this.begun) this.conductor.to(then)
+      return
+    }
+    this.player?.play(this.conductor.cue(name, ctx.currentTime + 0.003))
+  }
+  /** What the hand did, at once. `degree` climbs the harmony; `weight` is how hard or how big, 0 to 1; `pan` where, -1 to 1. */
+  sound(name: E, how: { readonly degree?: number; readonly weight?: number; readonly pan?: number } = {}): void {
+    const ctx = this.running()
+    if (!ctx) return
+    if (!this.begun) this.begin(ctx)
+    this.player?.play(this.conductor.sound(name, ctx.currentTime + 0.002, how))
+  }
+  /** Where the music is: for something on screen that breathes with it. `null` while nothing sounds. */
+  beat(): { readonly state: string; readonly beat: number; readonly phase: number; readonly bar: number } | null {
+    const ctx = this.running()
+    return ctx && this.begun ? this.conductor.where(ctx.currentTime) : null
+  }
+  /** The mix, for a sound the score has no words for: connect it to `effects` (and `room`). `null` while nothing sounds. */
+  desk(): Mix | null {
+    return this.running() ? (this.player?.mix ?? null) : null
+  }
+  /** For the listening room and the tests. */
+  get report(): { readonly left: number; readonly bytes: number; readonly missed: number; readonly stolen: number; readonly sounding: number } {
+    return { left: this.shop.left, bytes: this.shop.size, missed: this.player?.missed ?? 0, stolen: this.player?.stolen ?? 0, sounding: this.player?.sounding ?? 0 }
+  }
+
+  /** The context, if it can be heard now. Asking for one before the first touch only makes a browser complain. */
+  private running(): AudioContext | null {
+    if (!this.source.enabled()) return null
+    if (!this.player) {
+      const active = (globalThis.navigator as { userActivation?: { hasBeenActive: boolean } } | undefined)?.userActivation
+      if (active && !active.hasBeenActive) return null
+      const ctx = this.source.context()
+      if (!ctx) return null
+      this.player = new Player(ctx, this.score, this.shop, this.into?.(ctx))
+      this.building = room(this.score.space, ctx.sampleRate)
+      this.player.mix.out.gain.value = 0
+      ctx.addEventListener("statechange", () => {
+        if (ctx.state !== "running") this.awake = false
+      })
+    }
+    const ctx = this.player.mix.ctx as AudioContext
+    if (ctx.state !== "running") return null
+    if (!this.awake) {
+      // Back from a pause: what was cut off mid-swing comes up from nothing, not with a click.
+      this.awake = true
+      const { gain } = this.player.mix.out
+      gain.cancelScheduledValues(ctx.currentTime)
+      gain.setValueAtTime(0, ctx.currentTime)
+      gain.linearRampToValueAtTime(1, ctx.currentTime + 0.025)
+    }
+    return ctx
+  }
+
+  private begin(ctx: AudioContext): void {
+    if (this.wish === null) return
+    this.conductor.start(ctx.currentTime + 0.06, this.wish)
+    this.begun = true
+  }
+
+  private tick(): void {
+    const ctx = this.running()
+    // Before anything sounds there is time to make instruments; in play, a little at a time.
+    const calm = !ctx || !this.begun
+    const until = performance.now() + (calm ? 9 : 2.5)
+    if (this.rehearsal) while (performance.now() < until) if (this.rehearsal.next().done) {
+      this.rehearsal = null
+      break
+    }
+    this.shop.work(Math.max(0.5, until - performance.now()))
+    if (this.building && performance.now() < until) {
+      const r = this.building.next()
+      if (r.done) {
+        this.player?.mix.setRoom(r.value)
+        this.building = null
+      }
+    }
+    if (!ctx || this.wish === null) return
+    if (!this.begun) this.begin(ctx)
+    this.conductor.resync(ctx.currentTime)
+    this.player?.play(this.conductor.advance(ctx.currentTime + AHEAD))
+  }
+}
