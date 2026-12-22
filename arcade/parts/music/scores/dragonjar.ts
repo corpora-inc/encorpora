@@ -124,7 +124,7 @@ export const SCORE = defineScore({
     gong: { part: "figure", voice: "gong", in: "title full results problem bye", phrase: "0:64", vary: 0, steady: true, octave: -1, level: -21 },
     drums: {
       part: "groove", in: "calm rising", groove: saidi, fills: true, level: -15, arc: "7876887",
-      kit: { dum: { voice: "dum", level: 0 }, tek: { voice: "tek", from: 0.15, level: -1 }, ka: { voice: "ka", from: 0.4, level: -5 }, riq: { voice: "riq", from: 0.3, level: 0 } },
+      kit: { dum: { voice: "dum", level: 0 }, tek: { voice: "tek", from: 0.15, level: -1 }, ka: { voice: "ka", from: 0.4, level: -5 }, riq: { voice: "riq", from: 0.3, level: -5 } },
     },
     soft: { part: "groove", in: "title results shelf", groove: saidi, fills: false, level: -18, kit: { dum: { voice: "dum", level: 0 }, tek: { voice: "ka", level: -2 } } },
     // Nearly full: the dums close up, two in every beat.
