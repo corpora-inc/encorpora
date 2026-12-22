@@ -6,7 +6,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import type { Arcade, Json, LoadResult, ProblemReason } from "../../kit/src/index.ts"
-import { choice, defineSave, flags, keys, type SaveOf, saveFaults, tallies } from "../save/index.ts"
+import { choice, defineSave, flags, keys, type SaveOf, saveFaults, tallies, tally } from "../save/index.ts"
 import { defineWardrobe, Rack } from "../wardrobe/index.ts"
 import { type FakeOptions, fakeArcade, quietly, twoVisits } from "./fake.ts"
 import { type Answer, type NamesOf, Seam, type SeamOptions, take, wireHost } from "./index.ts"
@@ -330,6 +330,98 @@ test("after a problem the game shows what it meant, or goes back as it was; afte
   state.over = true
   await last
   assert.equal(shown.length, 5)
+})
+
+/** Counts its rounds over visits. */
+const counting = defineSave({ version: 1, fields: { rests: tally(99), own: keys(), seen: flags(), lights: tally() } })
+type Counting = SaveOf<typeof counting>
+class Lamps extends Seam<Counting> {
+  constructor(arcade: Arcade) {
+    super(arcade, { game: "lamps", save: counting, offers: { chest: { every: EVERY }, revive: {} }, offerEvent: null, keepRests: true }, { wait })
+  }
+  relight() {
+    return this.askFor("revive", {
+      right: () => {
+        this.save.lights += 3
+        return 3
+      },
+      wrong: () => 0,
+    })
+  }
+}
+
+test("what a right answer gives is given and stored on the answer, and time running out under the card keeps it", async () => {
+  const { arcade, answers, state, stored } = fakeArcade()
+  const seam = new Lamps(arcade)
+  await seam.load()
+  const shown: (number | null)[] = []
+  // Time is up before the game could even draw the card.
+  arcade.problems.ask = async () => {
+    state.over = true
+    return { outcome: "correct", secondsAdded: 0 }
+  }
+  await take(seam, () => seam.relight(), { meant: (a) => shown.push(a.given), back: () => shown.push(null) })
+  await seam.settled()
+  assert.deepEqual(shown, [])
+  assert.equal(stored<Counting>()?.lights, 3)
+  assert.equal(answers.ask.length, 0)
+})
+
+test("a wrong answer does what a wrong one does, and one declined does nothing", async () => {
+  const { arcade, answers, of } = fakeArcade()
+  const seam = new Lamps(arcade)
+  await seam.load()
+  answers.ask.push({ outcome: "incorrect", secondsAdded: 0 }, { outcome: "declined", secondsAdded: 0 })
+  assert.equal((await seam.relight())?.given, 0)
+  await seam.settled()
+  const stores = of("save.store").length
+  assert.equal((await seam.relight())?.given, null)
+  assert.equal(of("save.store").length, stores)
+  assert.equal(seam.save.lights, 0)
+})
+
+test("rounds toward an offer add up over visits, one a day; shown and not taken it is still there tomorrow", async () => {
+  let data = counting.empty()
+  const day = async (play: (seam: Lamps) => Promise<void> | void) => {
+    const { arcade, answers, stored } = fakeArcade()
+    answers.load.push({ ok: true, save: { data: data as unknown as Json, revision: 1 } })
+    const seam = new Lamps(arcade)
+    await seam.load()
+    await play(seam)
+    await seam.settled()
+    data = stored<Counting>() ?? data
+  }
+  const offers: (string | null)[] = []
+  const round = (seam: Lamps) => {
+    seam.rested()
+    offers.push(seam.offer("chest"))
+  }
+  for (let i = 0; i < EVERY + 1; i++) await day(round)
+  assert.deepEqual(offers, [null, null, "chest", "chest"])
+  await day(async (seam) => {
+    round(seam)
+    await seam.askFor("chest", { right: () => 1, wrong: () => 0 })
+  })
+  await day(round)
+  assert.equal(offers.at(-1), null)
+  assert.throws(() => new Seam(fakeArcade().arcade, { game: "g", save: kind, offers: {}, offerEvent: null, keepRests: true }), /rests/)
+})
+
+test("a win is on its way to the host before the screen says it", async () => {
+  const { seam, stored, emit, of } = await ready()
+  seam.beginRound()
+  let kept: number | undefined
+  seam.win(
+    () => seam.finish(0, 3),
+    () => {
+      kept = seam.save.stars[0]
+      emit("time-up")
+    },
+  )
+  await seam.settled()
+  assert.equal(kept, 3)
+  assert.equal(stored<Save>()?.stars[0], 3)
+  assert.deepEqual(of("round.end").map((c) => c.input), [3])
 })
 
 // ─── Money and looks ─────────────────────────────────────────────────────────

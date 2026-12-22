@@ -34,6 +34,10 @@ export type OfferSpec = {
   /** Offered on a card after this many rests, and it waits there until taken (`offer`). Left out: asked at the moment itself (a second chance). */
   readonly every?: number
 }
+/** What an answer does in the game. Each changes the save or the round, and returns what the screen will show. */
+export type Grant<G> = { readonly right: () => G; readonly wrong: () => G }
+/** An answer with what it did: `given` is `null` when nothing was answered. */
+export type Granted<G> = Answer & { readonly given: G | null }
 export type Answer = {
   readonly outcome: ProblemOutcome
   /** Time the host added. Show it as time ("+1:00"). */
@@ -44,6 +48,12 @@ export type SeamSpec<S> = Omit<StoreSpec<S>, "wait"> & {
   readonly offers: Readonly<Partial<Record<ProblemReason, OfferSpec>>>
   /** The declared event an answered or declined offer is reported as, with `reason` and `outcome`; `null` for none. */
   readonly offerEvent: string | null
+  /**
+   * Count the rounds toward an offer over visits, in `save.rests` (a `tally`),
+   * and spend them when the offer is taken, not when it is shown. Without it
+   * a child who plays a round or two a visit never comes to one.
+   */
+  readonly keepRests?: boolean
 }
 export type SeamOptions = { readonly wait?: (ms: number) => Promise<void> }
 
@@ -63,6 +73,7 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   constructor(arcade: Arcade, spec: SeamSpec<S>, options: SeamOptions = {}) {
     this.arcade = arcade
     this.spec = spec
+    if (spec.keepRests && typeof (spec.save.empty() as { rests?: unknown }).rests !== "number") throw new Error(`[${spec.game}] keepRests needs a "rests" tally in the save`)
     this.keeper = new Store(arcade, { ...spec, ...(options.wait ? { wait: options.wait } : {}) })
   }
 
@@ -109,6 +120,17 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
     if (this.seen(bit)) return
     this.save.seen |= bit
     void this.store()
+  }
+
+  /**
+   * A win, at the moment the screen says it: `keep` changes the save, it is
+   * stored, and then `show` is called with what was won. The card may come a
+   * second later; closing the page or time running out before it loses nothing.
+   */
+  win<W>(keep: () => W, show: (won: W) => void): void {
+    const won = keep()
+    void this.store()
+    show(won)
   }
 
   // ─── Rounds and reports ────────────────────────────────────────────────────
@@ -162,15 +184,26 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   }
   /** A round is done and the game is at a rest: one nearer the next offer. */
   rested(): void {
-    this.rests += 1
+    this.count(this.counted + 1)
+  }
+  private get counted(): number {
+    return this.spec.keepRests ? (this.save as unknown as { rests: number }).rests : this.rests
+  }
+  private count(n: number): void {
+    if (!this.spec.keepRests) {
+      this.rests = n
+      return
+    }
+    ;(this.save as unknown as { rests: number }).rests = n
+    void this.store()
   }
   /** On the card after a round: the offer, if it is due and could be asked. */
   offer(reason: ProblemReason): ProblemReason | null {
     this.pending = null
     const every = this.spec.offers[reason]?.every
     if (every === undefined) throw new Error(`"${reason}" is asked at once (ask), not offered: give it "every" to offer it`)
-    if (!this.canAsk || this.rests < every) return null
-    this.rests = 0
+    if (!this.canAsk || this.counted < every) return null
+    if (!this.spec.keepRests) this.rests = 0
     this.pending = reason
     return reason
   }
@@ -183,9 +216,22 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   }
 
   /**
-   * Ask the host for a problem. `null`: nothing could be asked. Prefer
-   * `take`, which will not let the answer go unshown.
+   * Ask for a problem, and do at once what the answer does: the gift is given,
+   * the round goes on, and it is stored, before any card is drawn. The card
+   * only shows it, so time running out under the card takes nothing back.
+   * Show it with `take`. `null`: nothing could be asked.
    */
+  async askFor<G>(reason: ProblemReason, grant: Grant<G>): Promise<Granted<G> | null> {
+    const answer = await this.askHost(reason)
+    if (!answer) return null
+    const { outcome } = answer
+    if (outcome !== "correct" && outcome !== "incorrect") return { ...answer, given: null }
+    const given = outcome === "correct" ? grant.right() : grant.wrong()
+    void this.store()
+    return { ...answer, given }
+  }
+
+  /** The asking alone. Whatever the answer gives must be given here and now, not in the card: use `askFor`. */
   async askHost(reason: ProblemReason): Promise<Answer | null> {
     const spec = this.spec.offers[reason]
     if (!spec) throw new Error(`the seam was not told of "${reason}"`)
@@ -202,7 +248,10 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
       this.asking = false
     }
     if (answer.outcome !== "unavailable" && this.spec.offerEvent) this.report(this.spec.offerEvent, { reason, outcome: answer.outcome })
-    if (spec.every !== undefined && answered(answer)) this.pending = null
+    if (spec.every !== undefined && answered(answer)) {
+      this.pending = null
+      if (this.spec.keepRests) this.count(0)
+    }
     return answer
   }
 
