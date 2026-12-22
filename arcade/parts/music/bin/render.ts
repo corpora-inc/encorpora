@@ -7,6 +7,7 @@
 //   --state      one state, or "tour": every state and cue in turn
 //   --play       with a child playing over it: sounds, and the play rising and falling
 //   --intensity  held at this, 0 to 1 (0.4 if left out; --play moves it)
+//   --which 2    the second of a file that holds several
 //   --solo a,b   only these layers
 //   --json file  the analysis, with a fingerprint `sound-compare.ts` can read
 //
@@ -27,13 +28,21 @@ import { ROOT, scoreFiles, serve } from "./serve.ts"
 type Browser = { newPage(): Promise<Page>; close(): Promise<void> }
 type Page = { goto(url: string): Promise<unknown>; evaluate<T, A>(fn: (arg: A) => T | Promise<T>, arg: A): Promise<T>; on(event: "pageerror" | "console", fn: (e: { message?: string; text?: () => string; type?: () => string }) => void): void; setDefaultTimeout(ms: number): void }
 
-export type Job = { readonly file: string; readonly state: string; readonly seconds: number; readonly seed: number; readonly actions: readonly Action[]; readonly solo?: readonly string[] }
+export type Job = { readonly file: string; /** Which of the file's scores, if it holds several (`ALL`). */ readonly which?: number; readonly state: string; readonly seconds: number; readonly seed: number; readonly actions: readonly Action[]; readonly solo?: readonly string[] }
 export type Result = { readonly recording: Recording; readonly analysis: Analysis; readonly make: { readonly ms: number; readonly bytes: number; readonly missed: number; readonly stolen: number; readonly most: number } }
 
-export async function find(name: string): Promise<{ readonly file: string; readonly score: ScoreSpec }> {
+export type Found = { readonly file: string; readonly which: number; readonly score: ScoreSpec }
+const scoresIn = async (file: string): Promise<Found[]> => {
+  const { SCORE, ALL = [SCORE] } = (await import(new URL(file, `file://${ROOT}`).href)) as { SCORE: ScoreSpec; ALL?: readonly ScoreSpec[] }
+  return ALL.map((score, which) => ({ file, which, score }))
+}
+
+/** The scores of a file, or the one with an id. */
+export async function find(name: string): Promise<Found[]> {
   for (const file of name.endsWith(".ts") ? [relative(ROOT, resolve(name))] : scoreFiles()) {
-    const { SCORE } = (await import(new URL(file, `file://${ROOT}`).href)) as { SCORE: ScoreSpec }
-    if (name.endsWith(".ts") || SCORE.id === name) return { file, score: SCORE }
+    const all = await scoresIn(file)
+    const those = name.endsWith(".ts") ? all : all.filter((x) => x.score.id === name)
+    if (those.length > 0) return those
   }
   throw new Error(`no score "${name}": there are ${scoreFiles().join(", ")}`)
 }
@@ -53,8 +62,8 @@ export async function withStudio<T>(use: (render: (job: Job) => Promise<Result>,
       await page.goto(`http://127.0.0.1:${port}/parts/music/room/blank.html`)
       const head = await page.evaluate(async (j: Job) => {
         const at = (path: string) => import(`/${path}`)
-        const [{ render }, { SCORE }] = await Promise.all([at("parts/music/offline.ts"), at(j.file)])
-        const r = await render(SCORE, j)
+        const [{ render }, { SCORE, ALL = [SCORE] }] = await Promise.all([at("parts/music/offline.ts"), at(j.file)])
+        const r = await render(ALL[j.which ?? 0], j)
         const pcm = new Int16Array(r.left.length * 2)
         let peak = 0
         let clipped = 0
@@ -90,7 +99,7 @@ export async function withStudio<T>(use: (render: (job: Job) => Promise<Result>,
         right[i] = bytes.readInt16LE(i * 4 + 2) / 32768
       }
       const recording: Recording = { rate: head.rate, startedAt: 0, left, right, peak: head.peak, clipped: head.clipped, lost: 0 }
-      const { score } = await find(resolve(ROOT, job.file))
+      const { score } = (await scoresIn(job.file))[job.which ?? 0] as Found
       return {
         recording,
         analysis: withFingerprint(analyze(score, { recording, events: head.events, landings: head.landings, heard: head.heard }), recording),
@@ -139,11 +148,12 @@ if (import.meta.main) {
   process.removeAllListeners("warning")
   const { values, positionals } = parseArgs({
     allowPositionals: true,
-    options: { state: { type: "string", default: "play" }, seconds: { type: "string", default: "120" }, seed: { type: "string", default: "1" }, out: { type: "string" }, json: { type: "string" }, solo: { type: "string" }, intensity: { type: "string" }, play: { type: "boolean", default: false } },
+    options: { state: { type: "string", default: "play" }, seconds: { type: "string", default: "120" }, seed: { type: "string", default: "1" }, out: { type: "string" }, json: { type: "string" }, solo: { type: "string" }, intensity: { type: "string" }, which: { type: "string", default: "1" }, play: { type: "boolean", default: false } },
   })
   const name = positionals[0]
   if (name === undefined) throw new Error("which score? an id, or a file that exports SCORE")
-  const { file, score } = await find(name)
+  const found = await find(name)
+  const { file, which, score } = found[Number(values.which) - 1] ?? (found[0] as Found)
   const seconds = Number(values.seconds)
   const seed = Number(values.seed)
   const all = values.state === "tour"
@@ -152,7 +162,7 @@ if (import.meta.main) {
   if (!all && state === "") throw new Error(`${score.id} has no state "${values.state}": it has ${Object.keys(score.states).join(", ")}`)
   const plan = all ? tour(score, seconds, seed) : { state, actions: values.play ? played(score, seconds, seed) : [] }
   const actions = values.intensity === undefined ? plan.actions : [...plan.actions.filter((a) => !("set" in a)), { at: 0, set: { intensity: Number(values.intensity) } }]
-  const { recording, analysis, make } = await withStudio((render) => render({ file, state: plan.state, seconds, seed, actions, ...(values.solo ? { solo: values.solo.split(",") } : {}) }))
+  const { recording, analysis, make } = await withStudio((render) => render({ file, which, state: plan.state, seconds, seed, actions, ...(values.solo ? { solo: values.solo.split(",") } : {}) }))
   if (values.out) writeFileSync(values.out, wav(recording))
   const { fingerprint, ...rest } = analysis
   if (values.json) writeFileSync(values.json, JSON.stringify({ game: score.id, fingerprint, ...rest }, null, 2))

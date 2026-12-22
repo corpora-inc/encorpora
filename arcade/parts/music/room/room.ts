@@ -62,9 +62,9 @@ const marks = () => {
   }
 }
 
-function show(score: ScoreSpec): void {
+function show(score: ScoreSpec, of: string): void {
   chosen = score
-  for (const b of list.querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset["id"] === score.id))
+  for (const b of list.querySelectorAll("button")) b.setAttribute("aria-current", String(b.dataset["of"] === of))
   const states = Object.keys(score.states)
   const button = (text: string, on: () => void, data?: [string, string]) => {
     const b = make("button", { type: "button", textContent: text, onclick: on })
@@ -172,8 +172,8 @@ function frame(): void {
 }
 
 for (const { of, score: s } of SCORES) {
-  const b = make("button", { type: "button", onclick: () => show(s) }, make("small", { textContent: of }), s.title)
-  b.dataset["id"] = s.id
+  const b = make("button", { type: "button", onclick: () => show(s, of) }, make("small", { textContent: of }), s.title)
+  b.dataset["of"] = of
   list.append(b)
 }
 stage.append(make("p", { className: "about", textContent: "Nothing is a recording: each instrument is computed when you choose its score." }))

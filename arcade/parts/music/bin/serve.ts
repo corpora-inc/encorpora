@@ -23,12 +23,12 @@ export function scoreFiles(): string[] {
   const games = readdirSync(join(ROOT, "games")).flatMap((g) => [`games/${g}/src/music.ts`, `games/${g}/src/game/music.ts`]).filter((f) => existsSync(join(ROOT, f)) && /export const SCORE\b/.test(readFileSync(join(ROOT, f), "utf8")))
   return [...own, ...games].sort()
 }
-/** A module that has them all, for the room. Read afresh at each load; one with a mistake in it is named in the console and does not keep the others from being heard. */
+/** A module that has them all, for the room, with every one of a file that holds several (`ALL`). Read afresh at each load; one with a mistake in it is named in the console and does not keep the others from being heard. */
 export const scoresModule = (from: string): string =>
-  `const read = (file, of, get) => get().then((m) => (m.SCORE ? { of, score: m.SCORE } : null)).catch((error) => { console.error(file, error); return null })
+  `const read = (file, of, get) => get().then((m) => (m.ALL ?? (m.SCORE ? [m.SCORE] : [])).map((score, i, all) => ({ of: all.length > 1 ? \`\${of}, \${i + 1} of \${all.length}\` : of, score }))).catch((error) => { console.error(file, error); return [] })
 export const SCORES = (await Promise.all([
 ${scoreFiles().map((f) => `  read(${JSON.stringify(f)}, ${JSON.stringify(f.startsWith("games/") ? f.split("/")[1] : basename(f, ".ts"))}, () => import(${JSON.stringify(from + f)})),`).join("\n")}
-])).filter((s) => s !== null)\n`
+])).flat()\n`
 
 export function serve(port: number, host = "127.0.0.1"): Promise<{ readonly server: Server; readonly port: number }> {
   const server = createServer((req, res) => {

@@ -13,9 +13,8 @@ import { join, resolve } from "node:path"
 import { parseArgs } from "node:util"
 
 import { wav } from "../../../check/src/sound.ts"
-import type { ScoreSpec } from "../score.ts"
 import { type Analysis, played, tour } from "./analyze.ts"
-import { find, type Result, withStudio } from "./render.ts"
+import { type Found, find, type Result, withStudio } from "./render.ts"
 import { scoreFiles } from "./serve.ts"
 
 /** What a score must meet. Loudness is with a child playing: a game sits well under a film, and well over a fan. */
@@ -43,18 +42,20 @@ if (import.meta.main) {
   process.removeAllListeners("warning")
   const { values, positionals } = parseArgs({ allowPositionals: true, options: { seconds: { type: "string", default: "300" }, out: { type: "string" } } })
   const seconds = Number(values.seconds)
-  const list: { file: string; score: ScoreSpec }[] = []
-  for (const name of positionals.length > 0 ? positionals : scoreFiles().map((f) => resolve(import.meta.dirname, "../../..", f))) list.push(await find(name))
+  const list: Found[] = []
+  for (const name of positionals.length > 0 ? positionals : scoreFiles().map((f) => resolve(import.meta.dirname, "../../..", f))) list.push(...(await find(name)))
   if (values.out) mkdirSync(values.out, { recursive: true })
   await withStudio(async (render, held) => {
-    for (const { file, score } of list) {
+    for (const { file, which, score } of list) {
+      const several = list.filter((x) => x.file === file).length > 1
+      const called = several ? `${score.id}-${which + 1}` : score.id
       const play = Object.keys(score.states)[1] as string
       for (const [what, plan] of [["play", { state: play, actions: played(score, seconds, 1) }], ["tour", tour(score, Math.min(seconds, 240), 2)]] as const) {
         const long = what === "play" ? seconds : Math.min(seconds, 240)
-        const { recording, analysis, make } = await render({ file, state: plan.state, seconds: long, seed: 1, actions: plan.actions })
+        const { recording, analysis, make } = await render({ file, which, state: plan.state, seconds: long, seed: 1, actions: plan.actions })
         const wrong = faults(analysis, make)
         const { fingerprint, byLayer, byState, landings: _, ...rest } = analysis
-        console.log(`\n${score.id}, ${what}: ${wrong.length === 0 ? "good" : wrong.join("; ")}`)
+        console.log(`\n${called}, ${what}: ${wrong.length === 0 ? "good" : wrong.join("; ")}`)
         console.log(`  ${rest.lufs} LUFS (${rest.quiet} to ${rest.loud}), peak ${rest.peakDb} dB, silent ${(rest.silent * 100).toFixed(1)}%, one speaker loses ${rest.monoLoss} dB`)
         console.log(`  bands ${Object.entries(rest.bands).map(([k, v]) => `${k} ${v}`).join(", ")}`)
         console.log(`  ${rest.bars} bars, ${rest.barsHeardBefore} heard before, longest same ${rest.longestSame}; ${rest.notesASecond} notes a second, at most ${make.most} sounding, ${make.stolen} let go`)
@@ -63,8 +64,8 @@ if (import.meta.main) {
         if (what === "tour") console.log(`  states ${byState.map((s) => `${s.state} ${s.lufs}`).join(", ")}`)
         else console.log(`  layers ${Object.entries(byLayer).map(([k, v]) => `${k} ${v}`).join(", ")}`)
         if (values.out) {
-          writeFileSync(join(values.out, `${score.id}-${what}.wav`), wav(recording))
-          writeFileSync(join(values.out, `${score.id}-${what}.json`), JSON.stringify({ game: `${score.id}-${what}`, fingerprint, ...rest }, null, 2))
+          writeFileSync(join(values.out, `${called}-${what}.wav`), wav(recording))
+          writeFileSync(join(values.out, `${called}-${what}.json`), JSON.stringify({ game: `${called}-${what}`, fingerprint, ...rest }, null, 2))
         }
         if (wrong.length > 0) process.exitCode = 1
       }
