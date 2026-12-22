@@ -32,7 +32,8 @@ export function cupPlan(rung: number): CupPlan {
   const arena = mode === "splash" ? (rung % 10 === 3 ? "pond" : "clouds") : (ARENA_ORDER[(rung * 2 + Math.floor(rung / 5)) % ARENA_ORDER.length] as ArenaId)
   const modifiers: Modifier[] = []
   const n = rung < 2 ? 0 : rung < 9 ? 1 : 1 + int(rng, 2)
-  const pool = TWISTS.filter((t) => !(mode === "splash" && (t === "gold" || t === "rain")))
+  // The rarer twists wait until the career has shown them (career.ts).
+  const pool = TWISTS.filter((t) => !((rung < 12 && t === "tiny") || (rung < 4 && t === "moon")) && !(mode === "splash" && (t === "gold" || t === "rain")))
   while (modifiers.length < n) {
     const t = pool.splice(int(rng, pool.length), 1)[0] as Modifier
     // Two sizes at once is neither.

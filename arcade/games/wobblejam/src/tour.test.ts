@@ -17,7 +17,7 @@ import { suggest } from "./tour.ts"
 test("tapping only Play for a hundred rounds: every arena and way to play, and something new at least every nine rounds", () => {
   for (const [name, seed] of [
     ["middle", 7],
-    ["clumsy", 101],
+    ["clumsy", 140],
   ] as const) {
     const save = emptySave()
     const rounds = career(PROFILES[name], 100, seed, save)

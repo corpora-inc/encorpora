@@ -56,6 +56,7 @@ export type LaterId =
 /** Twists that come to ordinary rounds one by one. */
 export type TwistId = "giant" | "moon" | "slick" | "quick" | "rain" | "tiny" | "gold" | "steady"
 
+const GOLDEN_AFTER = [96, 104, 112, 122, 134, 148, 164]
 export const LATER: readonly { readonly id: LaterId; readonly after: number; readonly name: string }[] = [
   { id: "rain", after: 11, name: "Jelly rain" },
   { id: "trick-gobbo", after: 12, name: "Gobbo's slurp" },
@@ -90,13 +91,13 @@ export const LATER: readonly { readonly id: LaterId; readonly after: number; rea
   { id: "full", after: 75, name: "Full house" },
   { id: "twist-rain", after: 78, name: "Jelly storm" },
   { id: "shower", after: 81, name: "Gold shower" },
-  { id: "twist-tiny", after: 84, name: "Tiny day" },
+  { id: "twist-gold", after: 84, name: "Gold rain" },
   { id: "duel-wob", after: 87, name: "Big Wob's duel" },
-  { id: "twist-gold", after: 90, name: "Gold rain" },
+  { id: "twist-tiny", after: 90, name: "Tiny day" },
   { id: "pairs", after: 93, name: "Two twists at once" },
-  { id: "twist-steady", after: 96, name: "Steady towers" },
-  // Then a golden day for each rival in turn, one every dozen rounds.
-  ...RIVAL_ORDER.map((id, i) => ({ id: `golden-${id}` as const, after: 100 + i * 12, name: `Golden ${RIVALS[id].name}` })),
+  { id: "twist-steady", after: 99, name: "Steady towers" },
+  // And a golden day for each rival in turn, further and further apart.
+  ...RIVAL_ORDER.map((id, i) => ({ id: `golden-${id}` as const, after: GOLDEN_AFTER[i] ?? 999, name: `Golden ${RIVALS[id].name}` })),
 ]
 
 /** The twists open to this child, oldest first. */

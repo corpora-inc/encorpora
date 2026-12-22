@@ -155,7 +155,7 @@ shows it):
 | 30 | Snoot's swipe |
 
 Pip, a moon moth, is in the daily on about half the days from round 3, and
-nowhere else; beating it is the 17th trophy.
+nowhere else; beating it is a trophy.
 
 ### Rounds 31 on: friends, twists and the cup
 
@@ -181,12 +181,16 @@ pennant on the title.
 | 40 | Third layouts | 76 | Full house: all seven rivals |
 | 43 | Bonko's duel | 79 | Jelly storm |
 | 46 | Moon day: everything flies further | 82 | Gold shower: three big golds |
-| 49 | Clank's duel | 85 | Tiny day |
+| 49 | Clank's duel | 85 | Gold rain |
 | 52 | The Jam Cup | 88 | Big Wob's duel |
-| 55 | Zigzag's duel | 91 | Gold rain |
+| 55 | Zigzag's duel | 91 | Tiny day |
 | 58 | Slippery day | 94 | Two twists at once |
-| 61 | Gloop's duel | 97 | Steady towers |
-| 64 | Head start: ten on every tray | 101 on | A golden rival, a new one every 12 rounds |
+| 61 | Gloop's duel | 97 | The first golden rival |
+| 64 | Head start: ten on every tray | 100 | Steady towers |
+
+A golden rival is all gold, at its smartest, with gold on its tray for
+whoever bonks it. The other six follow at rounds 105, 113, 123, 135, 149 and
+165.
 
 ### What Play plays
 
@@ -211,13 +215,27 @@ out; after that who wins is drawn at the rate that child had been winning.
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
 | 1 | 24 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, trophy sky-high, arena bloom and 10 more |
-| 5 | 58 | arena pond, rival clank, item coat:sky, item topper:star, way daily, rival snoot, rival pip, twist slick, item tray:shell, trophy pip, way boss, rival zigzag, rival wob, perk quick and 20 more |
+| 5 | 58 | arena pond, rival clank, item coat:sky, item topper:star, way daily, rival snoot, rival pip, twist slick, perk quick, item tray:shell, trophy pip, way boss, rival zigzag, rival wob and 20 more |
 | 10 | 81 | happening squeeze, trick clank, item topper:crown, trophy stars, Big Wob cross, trick zigzag, trophy every-arena, twist breezy, twist giant, item coat:gold, trick gloop, trophy book-full, trophy comeback, trick snoot and 9 more |
-| 20 | 103 | duel bonko, twist moon, duel clank, way cup, twist gold, duel zigzag, item coat:jam, friend zigzag, friend bonko, item tray:drum, friend clank, duel gloop, head start, two twists and 8 more |
-| 50 | 123 | gold shower, twist tiny, duel wob, friend snoot, twist steady, golden gobbo, trophy wob, pennant 2, golden fizz, golden bonko, golden clank, golden zigzag, golden gloop, trophy friends and 6 more |
-| 100 | 128 | pennant 5, pennant 6, pennant 7, pennant 8, pennant 9 |
+| 20 | 104 | duel bonko, twist moon, duel clank, way cup, duel zigzag, item coat:jam, friend zigzag, friend bonko, item tray:drum, friend clank, duel gloop, head start, two twists, twist quick and 9 more |
+| 50 | 124 | gold shower, twist gold, twist steady, duel wob, twist tiny, golden gobbo, golden fizz, pennant 2, trophy friends, friend wob, golden bonko, golden clank, item tray:moon, trophy cup and 6 more |
+| 100 | 128 | pennant 6, pennant 7, pennant 8, pennant 9 |
 
-The longest wait for something new: 12 sessions, after session 84.
+The longest wait for something new: 12 sessions, after session 75.
+
+### Who wins
+
+Rounds won by three simulated children who only tap Play, four careers each of
+a hundred rounds (`node tools/players.ts 100 4`), against one to seven rivals:
+
+| Child | 1 | 2-4 | 5-10 | 11-20 | 21-30 | 31-50 | 51-100 |
+|---|---|---|---|---|---|---|---|
+| Clumsy | 100% | 67% | 29% | 35% | 35% | 29% | 31% |
+| Middle | 100% | 75% | 46% | 35% | 30% | 33% | 38% |
+| Skilled | 100% | 75% | 58% | 30% | 43% | 31% | 39% |
+
+`src/tour.test.ts` holds the hundred-round rate between 18% and 70%, and at
+least one friend made.
 
 ## The feel
 
