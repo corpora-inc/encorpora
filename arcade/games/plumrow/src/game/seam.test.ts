@@ -645,3 +645,14 @@ test("a game ended before the save arrives counts toward the basket with those b
   await seam.load()
   assert.equal(seam.save.since, 3)
 })
+
+test("looking in on another animal and leaving does not lose the game kept", async () => {
+  const { seam } = await ready()
+  seam.keepGame(new Match({ mode: "game", who: "mumble", twist: "classic", seed: 4, side: 0, moves: [3, 2] }))
+  const looked = new Match({ mode: "game", who: "nodkin", twist: "classic", seed: 5, side: 0 })
+  seam.keepGame(looked)
+  assert.equal(seam.save.resume?.who, "mumble")
+  looked.play(3)
+  seam.keepGame(looked)
+  assert.equal(seam.save.resume?.who, "nodkin", "once played in, it is the game kept")
+})

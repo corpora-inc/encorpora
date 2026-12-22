@@ -536,7 +536,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   const leave = (to: () => void) => {
     seam.dropOffer()
     closeSheet()
-    if (match && !match.over) seam.keepResume(match.resume())
+    if (match && !match.over) seam.keepGame(match)
     if (match?.start.mode === "run" && match.over && ending?.kind === "game" && ending.result === "lost") seam.endRun()
     seam.endRound(0)
     match = null
@@ -618,7 +618,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play" || match?.start.mode === "run") return
     if (match?.mine) {
       match.askHint()
-      seam.keepResume(match.resume())
+      seam.keepGame(match)
       view.feel("think", 0.8)
     } else if (puzzle?.m.mine) view.hint = { col: puzzle.m.hint(), pop: false }
     else return
@@ -678,7 +678,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
     const again = () => {
       if (m) {
         // Begun again: this one is put away with nothing won or lost.
-        seam.keepResume(null)
+        if (m.pos.moves.length > 0) seam.keepResume(null)
         seam.endRound(0)
         if (m.start.mode === "game") startGame(m.start.who, m.start.twist, true)
       } else puzzleAgain()
@@ -1771,7 +1771,7 @@ export function startPlumrow(arcade: Arcade, root: HTMLElement): void {
   })
   arcade.on("time-up", () => {
     // A game in progress is kept and comes back next visit; its round ends here.
-    if (match && !match.over) seam.keepResume(match.resume())
+    if (match && !match.over) seam.keepGame(match)
     else if (match?.start.mode === "run" && match.pos.result === 1 - match.side) seam.endRun()
     seam.endRound(0)
     seam.timeUp()

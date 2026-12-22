@@ -199,6 +199,12 @@ export class Seam {
     void this.store()
   }
 
+  /** Keep the game being played, once there is a move in it: one only looked in on does not take the place of the one kept. */
+  keepGame(match: Pick<Match, "resume">): void {
+    const resume = match.resume()
+    if (resume) this.keepResume(resume)
+  }
+
   // ─── Rounds ────────────────────────────────────────────────────────────────
 
   beginRound(): void {
