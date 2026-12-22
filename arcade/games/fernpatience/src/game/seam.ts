@@ -213,7 +213,7 @@ export class Seam {
    */
   keep(game: Game | null, daily: boolean): void {
     if (game && !game.won) {
-      if (game.id === 0) game.id = 1 + Math.floor(Math.random() * 0x7ffffffe)
+      if (game.id === 0) game.id = this.newId()
       this.count(game)
     }
     const data: GameData | null = game && !game.won ? game.toData() : null
@@ -221,6 +221,12 @@ export class Seam {
     else this.save.resume = data
     void this.store()
   }
+
+  /** Tells one game from another, on any device: the clock is in it, so a seed alone never makes the same twice. */
+  private newId(): number {
+    return 1 + ((Math.floor(this.chance() * 0x7ffffffe) ^ (Date.now() + this.ids++)) & 0x7ffffffe)
+  }
+  private ids = 0
 
   private count(game: Game): void {
     const before = this.known ?? haveKeys(this.save, this.owned())
@@ -354,7 +360,7 @@ export class Seam {
 
   /** The deal starts from its first card again: how it stood can be taken back too. */
   setAside(game: Game): void {
-    if (game.moves.length > 0) this.save.aside = { ...game.toData(), i: 1 + Math.floor(Math.random() * 0x7ffffffe) }
+    if (game.moves.length > 0) this.save.aside = { ...game.toData(), i: this.newId() }
   }
 
   private dropAside(): void {

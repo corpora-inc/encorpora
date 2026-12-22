@@ -75,8 +75,12 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   if (!context) throw new Error("fernpatience needs a 2D canvas")
 
   const sound = new Sound(Music.of(arcade, SCORE))
-  const seam = new Seam(arcade)
-  const voice = new Voice(new Rng((Date.now() % 0x7fffffff) + 1))
+  // All of a visit's chance comes from one seed.
+  const seed = (Date.now() % 0x7fffffff) + 1
+  const luck = new Rng(seed)
+  const chance = () => luck.next()
+  const seam = new Seam(arcade, { chance })
+  const voice = new Voice(new Rng(seed ^ 0x5bd1e995))
   const mind = new Mind()
   const number = (n: number) => new Intl.NumberFormat(arcade.settings.locale).format(n)
   const dark = () => arcade.settings.scheme === "dark"
@@ -99,7 +103,8 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     event.preventDefault()
   }
   window.addEventListener("pointerdown", (event) => settle.down(performance.now()) || stop(event), true)
-  window.addEventListener("keydown", (event) => presses(event) && (event.repeat || !settle.down(performance.now())) && stop(event), true)
+  // One press of a key, one act: held down, only the arrows go on.
+  window.addEventListener("keydown", (event) => ((event.repeat && !event.key.startsWith("Arrow")) || (presses(event) && !settle.down(performance.now()))) && stop(event), true)
   window.addEventListener("click", (event) => settle.click(performance.now()) || stop(event), true)
   window.addEventListener("keydown", () => (keyed = true), true)
   window.addEventListener("pointerdown", () => (keyed = false), true)
@@ -290,7 +295,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     toldLost = false
     buttons.hint.classList.remove("glow")
     hosted = false
-    dropIn = Math.random() < 0.5 ? 6 + Math.floor(Math.random() * 24) : Number.POSITIVE_INFINITY
+    dropIn = chance() < 0.5 ? 6 + Math.floor(chance() * 24) : Number.POSITIVE_INFINITY
     toldRun = 0
     // The first games, and the first of each new patience, show the way when a child waits.
     guided = totalPlayed(seam.save) < 2 || seam.save.played[g.deal.variant] === 0
@@ -690,7 +695,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     later(0.75, () => {
       // Now and then Burr has ideas of its own.
       const wins = totalWins(seam.save)
-      const own = !view.calm && (wins === 2 || (wins > 2 && Math.random() < 1 / 7))
+      const own = !view.calm && (wins === 2 || (wins > 2 && chance() < 1 / 7))
       if (!own) sound.win()
       view.startFlourish(own || test.roll ? "roll" : (seam.wearing("flourish") as FlourishKind), () => {
         if (own) sound.win()
