@@ -84,6 +84,24 @@ html:not([data-ask="off"]) .arcade-line-student {
   min-height: var(--target-size);
   margin-top: var(--space-3);
 }
+/* The ways to get AMP: a reader's. A signed-in browser has it, and a
+   student's device is asked nothing (library/ask-rule.ts). */
+.library-main .arcade-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-5);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.library-main .arcade-ways li + li,
+.arcade-ways .arcade-link {
+  margin-top: 0;
+}
+html[data-ask="member"] .arcade-ways,
+html[data-ask="off"] .arcade-ways {
+  display: none;
+}
 .library-main .arcade-try {
   margin-top: var(--space-4);
 }

@@ -1,6 +1,6 @@
 /**
  * The public arcade (docs/public-arcade.md): off unless it is turned on, only
- * games made for the web, a free amount that holds a round of any of them,
+ * games made for the web, a day's free play that asks each minute and stops,
  * and pages directed to children that load nothing from another site.
  */
 import assert from "node:assert/strict";
@@ -23,7 +23,8 @@ import {
   hubPage,
   publicGames,
 } from "../src/public-arcade/catalog.js";
-import { COUNTS_PATH, SHELF_PATH, type PublicShelf } from "../src/public-arcade/contracts.js";
+import { ASKS, COUNTS_PATH, SHELF_PATH, type PublicShelf } from "../src/public-arcade/contracts.js";
+import { BAR_ASKS, barAskIds, LIMIT_WAYS, lineDue, rotatingAsk } from "../src/public-arcade/asks.js";
 import {
   FREE_PLAY_SECONDS,
   freePlayOn,
@@ -31,7 +32,8 @@ import {
   freeSecondsLeft,
   localDay,
 } from "../src/public-arcade/free-play.js";
-import { arcadeDocuments, type ArcadeAssets } from "../src/public-arcade/pages.js";
+import { arcadeDocuments, WAYS, type ArcadeAssets } from "../src/public-arcade/pages.js";
+import { SCHEDULE, SCHEDULES } from "../src/public-arcade/schedule.js";
 import { PUBLIC_ARCADE, publicArcadeOn } from "../src/public-arcade/switch.js";
 import { GAME_FILES, arcadeShelf, directoryFiles, loadShelf, rememberedFiles } from "../src/rewards/shelf.js";
 import { buildApp } from "../src/server/app.js";
@@ -71,10 +73,7 @@ test("off, nothing public names it: no sitemap address, no link", () => {
   );
 });
 
-test("the free amount holds a round of every game, and a day is this browser's own", () => {
-  assert.ok(publicGames.length > 0);
-  for (const game of publicGames)
-    assert.ok(FREE_PLAY_SECONDS > game.roundSeconds, `${game.id}: ${game.roundSeconds} s a round`);
+test("the free amount is the day's, and a day is this browser's own", () => {
   assert.equal(freePlayWords, "10 minutes");
   const today = localDay(new Date(2026, 11, 21, 23, 59));
   assert.equal(today, "2026-12-21");
@@ -83,6 +82,74 @@ test("the free amount holds a round of every game, and a day is this browser's o
   assert.equal(freeSecondsLeft(freePlayOn(today, { day: today, used: 9e9 })), 0);
   for (const kept of [null, "x", { day: today }, { day: today, used: -5 }, { day: today, used: "600" }])
     assert.equal(freeSecondsLeft(freePlayOn(today, kept)), 600);
+});
+
+const day = "2026-12-22";
+
+test("with rotating lines, a new one each minute of play, once, and none at the end", () => {
+  const schedule = SCHEDULES.eachMinute;
+  const every = schedule.line.everySeconds;
+  // Second by second, as the game's clock runs.
+  const due: [number, string][] = [];
+  for (let at = 0; at < schedule.stopAtSeconds; at++) {
+    const line = lineDue(schedule, at, at + 1, day, true);
+    if (line) due.push([at + 1, line.way]);
+  }
+  assert.deepEqual(
+    due,
+    ["account", "plans", "funds", "study", "account", "plans", "funds", "study", "account"].map(
+      (way, i) => [(i + 1) * every, way],
+    ),
+  );
+  assert.equal(lineDue(schedule, null, 0, day, true), null, "a game opens with none");
+  // Play another tab added is not asked about minute by minute: the latest.
+  assert.equal(lineDue(schedule, every - 1, 3 * every + 1, day, true)?.way, "funds");
+  // A game opened later in the day waits for the next minute.
+  assert.equal(lineDue(schedule, every + 10, every + 11, day, true), null);
+});
+
+test("with a standing line, one as a game opens and no other, true where it is said", () => {
+  const schedule = SCHEDULES.quiet;
+  assert.equal(lineDue(schedule, null, 0, day, true)?.id, "account-earns");
+  assert.ok(!lineDue(schedule, null, 0, day, false)?.earns);
+  for (let at = 0; at < schedule.stopAtSeconds; at++)
+    assert.equal(lineDue(schedule, at, at + 1, day, true), null);
+});
+
+test("every schedule pauses before it stops, and the one in use is one of them", () => {
+  assert.ok(Object.values(SCHEDULES).some((one) => one === SCHEDULE));
+  for (const one of Object.values(SCHEDULES))
+    assert.ok(one.pauseAtSeconds > 0 && one.pauseAtSeconds < one.stopAtSeconds);
+});
+
+test("a way's wordings take turns, and only true ones are said", () => {
+  for (const { way, lines } of BAR_ASKS) {
+    assert.ok(lines.length > 1, "more than one wording");
+    assert.notEqual(rotatingAsk([way], 1, day, false).id, rotatingAsk([way], 2, day, false).id);
+    // Every wording is the first of its kind on some day.
+    const first = new Set(
+      ["2026-12-22", "2026-12-23", "2026-12-24"].map((on) => rotatingAsk([way], 1, on, true).id),
+    );
+    assert.equal(first.size, lines.length);
+    // Earned play is promised only where an account earns it.
+    for (let nth = 1; nth < 10; nth++) assert.ok(!rotatingAsk([way], nth, day, false).earns);
+    for (const line of lines)
+      assert.ok(line.text.length <= 53, `${line.id}: ${line.text.length} characters beside its link`);
+  }
+});
+
+test("each ask has a name of its own the table takes, and an address on every page", () => {
+  assert.equal(new Set(ASKS).size, ASKS.length);
+  for (const ask of ASKS) assert.match(ask, /^[a-z-]{1,40}$/);
+  assert.ok(barAskIds.every((id) => ASKS.includes(id)));
+  for (const { way } of [...BAR_ASKS, ...LIMIT_WAYS]) {
+    if (way === "account" || way === "sign-in") continue;
+    const { href } = WAYS.find((entry) => entry.way === way)!;
+    for (const [page, html] of documents)
+      assert.ok(html.includes(`href="${href}" data-arcade-way="${way}"`), `${page}: ${way}`);
+  }
+  // The bar asks a grown-up to buy, so no page says it is free of ads.
+  for (const [page, html] of documents) assert.doesNotMatch(html, /no ads/i, page);
 });
 
 test("each page is whole without JavaScript: its words, its title, its picture, its link home", () => {

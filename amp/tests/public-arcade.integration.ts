@@ -73,6 +73,9 @@ test(
       { page: "open-canyon", what: "started" },
       { page: "open-canyon", what: "asked", ask: "limit" },
       { page: "open-canyon", what: "taken", ask: "limit" },
+      { page: "open-canyon", what: "asked", ask: "funds-esa" },
+      { page: "open-canyon", what: "taken", ask: "funds-esa" },
+      { page: "open-canyon", what: "taken", ask: "limit-plans" },
     ]) {
       const reply = await count(payload);
       assert.equal(reply.statusCode, 204, reply.body);
@@ -85,11 +88,12 @@ test(
       { page: "house-canyon", what: "opened" },
       { page: "games", what: "opened", visitorId: randomUUID() },
       { page: "games", what: "left" },
+      { page: "open-canyon", what: "asked", ask: "someone" },
     ])
       assert.equal((await count(payload)).statusCode, 400, JSON.stringify(payload));
     const report = await publicArcadeReport(db, { days: 1 });
     assert.deepEqual(report.pages, [
-      { page: "open-canyon", opened: 2, started: 1, asked: { limit: 1 }, taken: { limit: 1 } },
+      { page: "open-canyon", opened: 2, started: 1, asked: { "funds-esa": 1, limit: 1 }, taken: { "funds-esa": 1, limit: 1, "limit-plans": 1 } },
       { page: "games", opened: 1, started: 0, asked: {}, taken: {} },
     ]);
     // The table has no column that could hold who it was (16 CFR 312.2).

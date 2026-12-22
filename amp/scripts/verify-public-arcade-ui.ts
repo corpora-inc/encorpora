@@ -7,10 +7,12 @@
  *   the edge, no small target, no layout shift.
  * - Every game on the public shelf starts signed out, draws, and counts the
  *   day's free play; the avatar maker opens and keeps the avatar.
- * - The ladder: an ask halfway only once a round has ended, with a way on;
- *   the open round finishes when the free play runs out, then the last ask;
- *   that day, the game is not loaded again; the ask leads to sign-up, whose
- *   words say why. What was counted is in the database, and nothing else.
+ * - The ladder: the bar has a line for the grown-up, as the schedule in use
+ *   says (public-arcade/schedule.ts), and nothing moves or stops; one ask pauses play, only once a round has ended,
+ *   with a way on; at the end of the free play a round that goes on is
+ *   stopped, then the last ask with every way on; that day, the game is not
+ *   loaded again; the asks lead to sign-up, whose words say why, and to the
+ *   other pages. What was counted is in the database, and nothing else.
  * - A page directed to children (16 CFR 312.2, 312.5): nothing in all this
  *   asks another site for anything, no cookie is set, and an ad tag put on a
  *   page is refused by the browser.
@@ -32,9 +34,18 @@ import { resetRecord, settle, shellRecord } from "./app-shell-probe";
 import { publicArcadeSite } from "./lib/public-arcade-site";
 import { timeLimit } from "./lib/time-limit";
 import { arcadePages, avatarPage, publicGames } from "../src/public-arcade/catalog";
-import { FREE_PLAY_SECONDS } from "../src/public-arcade/free-play";
+import { LIMIT_WAYS, lineDue } from "../src/public-arcade/asks";
+import { localDay } from "../src/public-arcade/free-play";
+import { WAYS } from "../src/public-arcade/pages";
+import { SCHEDULE } from "../src/public-arcade/schedule";
 
 timeLimit("public arcade", 20);
+const {
+  line: LINE,
+  pauseAtSeconds: ASK_PAUSE_AT_SECONDS,
+  stopAtSeconds: FREE_PLAY_SECONDS,
+  lastRoundSeconds: LAST_ROUND_SECONDS,
+} = SCHEDULE;
 
 const argument = (key: string) => {
   const i = process.argv.indexOf(`--${key}`);
@@ -83,9 +94,11 @@ async function open(
   page.on("pageerror", (error) => errors.push(`${page.url()}: ${error.message}`));
   context.on("request", (request) => {
     const url = new URL(request.url());
+    // An ask's link opens a tab of its own, which asks for itself.
+    const from = context.pages().length > 1 ? request.frame().page().url() : page.url();
     if (/^(?:https?|wss?):$/.test(url.protocol) && url.origin !== fixture.origin)
-      elsewhere.push(`${page.url()} asked ${url.origin}`);
-    else if (url.pathname.startsWith("/api/") && new URL(page.url()).pathname.startsWith("/games"))
+      elsewhere.push(`${from} asked ${url.origin}`);
+    else if (url.pathname.startsWith("/api/") && new URL(from).pathname.startsWith("/games"))
       asked.add(url.pathname);
   });
   return { context, page };
@@ -240,15 +253,90 @@ try {
   }
   console.log("ok every game");
 
+  // ─── The bar's line ────────────────────────────────────────────────────────
+  // At the narrowest phone, a common one, a phone held sideways and a laptop;
+  // Flip Canyon is a landscape game (its screen is turned on an upright
+  // phone), Foldfox an upright one.
+  for (const [width, height, id] of [
+    [320, 640, "foldfox"],
+    [390, 844, "foldfox"],
+    [390, 844, "flip-canyon"],
+    [844, 390, "flip-canyon"],
+    [1440, 900, "foldfox"],
+  ] as const)
+    for (const scheme of ["light", "dark"] as const) {
+      const label = `${id} ${width} ${scheme}`;
+      const { context, page } = await open({ width, height }, scheme);
+      const boxes = () =>
+        page.evaluate(() =>
+          ["[data-game-page] iframe", "[data-game-bar]", "[data-game-bar] [role=timer]", "[data-arcade-bar]", "[data-game-pause]"].map((at) => {
+            const { x, y, width, height } = document.querySelector(at)!.getBoundingClientRect();
+            return [x, y, width, height].join(" ");
+          }),
+        );
+      const today = localDay(new Date());
+      const line = page.locator("[data-arcade-bar]");
+      await go(page, `/games/${id}`);
+      await play(page);
+      await playing(page);
+      await settle(page, 300);
+      const quiet = await boxes();
+      await page.goBack();
+      // A whole day's lines at the width they are most cramped.
+      const every = LINE.kind === "rotate" ? LINE.everySeconds : 0;
+      const turns = !every ? 1 : width === 320 ? Math.ceil(FREE_PLAY_SECONDS / every) - 1 : 4;
+      for (let nth = 1; nth <= turns; nth++) {
+        const at0 = every * nth;
+        const due = lineDue(SCHEDULE, every ? at0 - 1 : null, at0, today, true)!;
+        await page.reload();
+        await played(page, Math.max(0, at0 - 2));
+        await play(page);
+        await playing(page);
+        await page.locator(`[data-arcade-bar="${due.id}"]`).waitFor({ timeout: 15_000 });
+        await resetRecord(page);
+        await settle(page, 700);
+        assert.deepEqual(await boxes(), quiet, `${label} ${due.id}: the bar and the game keep their boxes`);
+        await steady(page, `${label} ${due.id}`);
+        await sound(page, `${label} ${due.id}`);
+        const spill = await line.evaluate((node) => {
+          const p = node.querySelector("p")!;
+          return Math.max(p.scrollHeight - node.clientHeight, p.scrollWidth - node.clientWidth);
+        });
+        assert.ok(spill <= 0, `${label} ${due.id}: the line runs ${spill} px past its box`);
+        // Play goes on under it: nothing covers the game, and its clock runs.
+        const at = await used(page);
+        await page.waitForFunction(
+          (was) => (JSON.parse(localStorage.getItem("amp.arcade.free")!) as { used: number }).used > was,
+          at,
+        );
+        assert.equal(await page.locator("[data-arcade-ask]").count(), 0, `${label}: nothing over the game`);
+        await shot(page, `bar-${id}-${width}-${scheme}-${due.id}`);
+        if (nth < turns) continue;
+        assert.deepEqual(await context.cookies(), [], `${label}: cookies`);
+        if (due.way !== "account") continue;
+        // Its link is a tab of its own; the game waits in this one.
+        const before = await counted();
+        const [tab] = await Promise.all([context.waitForEvent("page"), line.getByRole("link").click()]);
+        await tab.waitForURL(`${fixture.origin}/sign-up`);
+        await tab.getByRole("heading", { name: "Create your account to keep playing" }).waitFor();
+        await tab.close();
+        assert.ok(await page.locator("[data-game-page][data-phase=playing]").isVisible(), `${label}: the game is still there`);
+        assert.equal((await counted())[`${id} taken ${due.id}`], (before[`${id} taken ${due.id}`] ?? 0) + 1);
+      }
+      await context.close();
+    }
+  console.log("ok the bar's line");
+
   // ─── The ladder ────────────────────────────────────────────────────────────
   // Flip Canyon: hold the pedal and a drive ends within half a minute.
   for (const [width, height] of [[390, 844], [1440, 900]] as const) {
     const { context, page } = await open({ width, height });
     const before = await counted();
     const game = page.frameLocator("[data-game-page] iframe");
-    const drive = async () => {
+    const drive = async (pedal = true) => {
       await game.getByRole("button", { name: /play/i }).first().dispatchEvent("click");
       await page.waitForTimeout(500);
+      if (!pedal) return;
       await game.locator("body").evaluate(() => {
         const key = (type: string) =>
           window.dispatchEvent(new KeyboardEvent(type, { key: "ArrowRight", code: "ArrowRight", bubbles: true }));
@@ -256,12 +344,13 @@ try {
       });
     };
     await go(page, "/games/flip-canyon");
-    await played(page, FREE_PLAY_SECONDS / 2 - 4);
+    await played(page, ASK_PAUSE_AT_SECONDS - 4);
     await play(page);
     await playing(page);
     await page.waitForTimeout(6_000);
-    // Past half on the title screen: no round has ended, so nothing is asked.
-    assert.ok((await used(page)) > FREE_PLAY_SECONDS / 2, `${width}: past half`);
+    // Its time has come on the title screen: no round has ended, so nothing
+    // pauses.
+    assert.ok((await used(page)) > ASK_PAUSE_AT_SECONDS, `${width}: due`);
     assert.equal(await page.locator("[data-arcade-ask]").count(), 0, `${width}: no ask before a round ends`);
     await drive();
     await ask(page, "halfway").waitFor({ timeout: 90_000 });
@@ -284,17 +373,25 @@ try {
       held,
     );
 
-    // The free play runs out inside a round: the round finishes.
+    // The free play runs out inside a round that would never end (no one
+    // drives): it gets its last seconds, then play is stopped.
     await go(page, "/games/flip-canyon");
     await played(page, FREE_PLAY_SECONDS - 6);
     await play(page);
     await playing(page);
-    await drive();
+    await drive(false);
     await page.locator("[data-game-bar]", { hasText: "Last round" }).waitFor();
+    const cut = Date.now();
     assert.equal(await page.locator("[data-arcade-ask]").count(), 0, `${width}: no ask inside the round`);
     await shot(page, `last-round-${width}`);
     await ask(page, "limit").waitFor({ timeout: 90_000 });
+    const past = (Date.now() - cut) / 1000;
+    assert.ok(past < LAST_ROUND_SECONDS + 8, `${width}: play went on ${past} s past the free play`);
     await settle(page, 300);
+    for (const { way, link } of LIMIT_WAYS) {
+      const href = await ask(page, "limit").getByRole("link", { name: link, exact: true }).getAttribute("href");
+      assert.equal(href, way === "sign-in" ? "/sign-in" : WAYS.find((entry) => entry.way === way)!.href, link);
+    }
     await sound(page, `limit ${width}`);
     await shot(page, `ask-limit-${width}`);
     await page.getByRole("button", { name: "Done" }).click();
@@ -371,6 +468,7 @@ try {
     assert.equal(await page.locator("html").getAttribute("data-ask"), "off");
     assert.equal(await page.locator(".arcade-play").isVisible(), false, "no way in on a student's device");
     assert.ok(await page.getByRole("link", { name: "Open AMP" }).isVisible());
+    assert.equal(await page.locator(".arcade-ways").isVisible(), false, "nothing to buy on a student's device");
     await shot(page, "student-device-768");
     await context.close();
   }

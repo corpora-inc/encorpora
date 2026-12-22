@@ -1,12 +1,12 @@
 import { useEffect, useId } from "react";
+import { LIMIT_WAYS } from "../../../public-arcade/asks";
 import { count } from "../../../public-arcade/count";
 import type { Ask as AskKind } from "../../../public-arcade/contracts";
-import { keepSignUpIntent } from "../../lib/program-choice";
 import { Button, buttonClass } from "../../ui/Button";
 import { scrimRef } from "../../ui/scrim";
 import game from "../games/Game.module.css";
-import { takeAlong } from "./kept";
 import styles from "./PublicArcade.module.css";
+import { signingUp, wayHref } from "./ways";
 
 /** Whether this browser is signed in to AMP, by the gate's word on the page
  * (web/library-gate.ts). */
@@ -15,8 +15,9 @@ export const signedInHere = () =>
 
 /**
  * An ask, over the paused game or the avatar maker: what happened, one line
- * to the grown-up, the way into AMP, and always a way on without it. It is
- * put up only between rounds (GamePlayer.tsx).
+ * to the grown-up, the way into AMP, and always a way on without it. In a
+ * game it is put up between rounds, or when the free play is over
+ * (GamePlayer.tsx). The last one has every way on (asks.ts `LIMIT_WAYS`).
  *
  * `earns`: whether an account made now earns play with right answers
  * (public-arcade/contracts.ts `PublicShelf`); never promised when it does not.
@@ -63,12 +64,7 @@ export function Ask({
       data-arcade-join=""
       onClick={() => {
         count({ page, what: "taken", ask: counted });
-        if (member) return;
-        takeAlong();
-        // Why this sign-up, for its words and its count, kept for the tab
-        // (lib/program-choice.ts). Its words say right answers earn play,
-        // so where they do not, this is a plain free start.
-        keepSignUpIntent({ entry: earns ? "pitch-arcade" : "pitch-try", free: true });
+        if (!member) signingUp(earns !== null);
       }}
     >
       {member ? "Practice in AMP" : "Make a free account"}
@@ -99,6 +95,20 @@ export function Ask({
           {kind === "limit" ? join : goOn}
           {kind === "limit" ? goOn : join}
         </div>
+        {kind === "limit" && !member && (
+          <ul className={styles.more}>
+            {LIMIT_WAYS.map(({ way, ask, link }) => (
+              <li key={way}>
+                <a
+                  href={wayHref(way)}
+                  onClick={() => count({ page, what: "taken", ask })}
+                >
+                  {link}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );
