@@ -52,7 +52,7 @@ import { PostgresRepository } from "../src/server/repository";
 import { probe, settle, shellRecord, shiftRecorder } from "./app-shell-probe";
 import { migrate } from "./migrate";
 import { assertTestDatabaseTarget } from "./test-database-preflight";
-import { returnToParent } from "./ui-controls";
+import { fieldButton, returnToParent } from "./ui-controls";
 import { answerOne, trackPracticeProblems } from "./ui-practice-answer";
 
 const chromium = secureChromium(rawChromium);
@@ -174,7 +174,7 @@ async function shot(page: Page, name: string, full = false) {
 
 /** A premium select (ui/Select): its button, then the option. */
 async function pick(page: Page, label: string, option: string) {
-  await page.getByRole("button", { name: label, exact: true }).click();
+  await fieldButton(page, label).click();
   await page
     .getByRole("listbox")
     .getByRole("option", { name: option, exact: true })
