@@ -798,14 +798,15 @@ export async function runCheck(options: {
         }
         const all = fieldsOf(first)
         const blank = fieldsOf(fresh)
-        const differ = [...all].filter(([path, value]) => JSON.stringify(value) !== JSON.stringify(blank.get(path))).length
+        /** Null with no new child's save to compare with. */
+        const differ = fresh === null ? null : [...all].filter(([path, value]) => JSON.stringify(value) !== JSON.stringify(blank.get(path))).length
         if (fresh === null) notJudged.push("a new child's visit stored nothing to compare with")
         const same = full && fresh !== null ? untried(full, fresh) : []
         if (same.length > 0) notJudged.push(`the full save holds a new child's value in ${same.slice(0, 6).join(", ")}${same.length > 6 ? ` and ${same.length - 6} more` : ""}`)
-        if (!full) notJudged.push(`only ${differ} of ${all.size} fields differed from a new child's (random play chose them): print a full save`)
+        if (!full) notJudged.push(differ === null ? "print a full save" : `only ${differ} of ${all.size} fields differed from a new child's (random play chose them): print a full save`)
         record("reload", {
           ok: problems.length === 0,
-          detail: `${full ? "the game's full save" : "the random play's save"}: ${differ} of ${all.size} fields differ from a new child's`,
+          detail: `${full ? "the game's full save" : "the random play's save"}: ${differ === null ? `${all.size} fields` : `${differ} of ${all.size} fields differ from a new child's`}`,
           problems,
           ...(notJudged.length > 0 ? { partial: `reload: ${notJudged.join("; ")}` } : {}),
         })
