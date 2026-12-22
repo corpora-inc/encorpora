@@ -23,27 +23,9 @@ games share a system *and* a meter, and no two share a signature.
 | [`moonvine`](scores/glowvine.ts) | for `glowvine` | The overtone scale, harmonics 8 to 16 of one string, over a sung drone; each world stands on another of its harmonics (1/1, up 9/8, down 3/4, down 7/8) | 286 Hz | 84, two beats of six | none; three across two, and glass in seven against twelve | overtone pipe, sung drone, glass rim, vine harp, glass, chime, frame drum, fireflies, crickets | A pipe that slides up harmonics 8, 9, 10, 11 and lets go there; the next catch answers with the 12th |
 | [`under-the-hill`](scores/peekaburrow.ts) | for `peekaburrow` | Seven equal steps of 171 cents, never retuned: no major, no minor; a key for each kind of world by walking along the keys (up 2 steps, down 3, up 1) | 199.4 Hz | 96, four beats of four; 82 by night | highlife, its bell first; guitar in twelve against sixteen; a player joins as homes fill | rattling balafon, thumb piano, picked guitar, tongue-box bass, gourd flute, five kinds of drum for twenty animals, bell, doors | Three knocks from under the ground, long, long, short, every fourth bar |
 
-## Games that still make their own
-
-What they sound like today, so that a new score keeps clear, and so that when
-one moves here it is given something of its own.
-
-| Game | Today |
-|---|---|
-| `dragonjar`, `wobblejam`, `flip-canyon`, `tidebloom` | Major pentatonic on a piano's twelve, sines (C4, E4, G4, various, E4) |
-| `plumrow` | Major pentatonic, thumb piano, a key for each orchard |
-| `hopcrown` | A scale of five for each pond, slow |
-| `latticelark` | Birds, each with a mode of its own |
-| `fernpatience`, `sparkscale` | `fernpatience`: major pentatonic on C; `sparkscale`: its own, twelve equal |
-| `deepswarm` | A port, with its own sound |
-
-Eight of the thirteen share one scale. The next ones should not be a major
-pentatonic at all.
-
 ## Free, and waiting for a game
 
-Any maqam, makam or dastgah; the shruti of any thaat; the 72 melakartas;
-`overtone`; `bohlenPierce`; `sevenEqual`; `mbira`; `hirajoshi`, `ryukyu` and the
-other fives of East Asia; meantone; Werckmeister. Samba, baiao, maracatu,
-gnawa, kpanlogo, buleria, samai in ten, rupak in seven, jhaptal in ten; aksak
-meters.
+The maqams but Hijaz, any makam or dastgah; the shruti of nine thaats; the 72
+melakartas; Archytas; Ptolemy; `mbira`; `fiveEqual`; `hirajoshi`, `miyakoBushi`,
+`inSen`, `yo`; Vallotti. Samba, maracatu, gnawa, kpanlogo, buleria, samai in
+ten, jhaptal in ten; aksak meters of five, eight and eleven.
