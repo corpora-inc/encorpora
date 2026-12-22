@@ -1059,6 +1059,9 @@ button.page.along {
   .page {
     padding: 5px 2px;
   }
+  .page .page-name {
+    font-size: 11px;
+  }
 }
 @media (max-height: 460px) {
   .book-grid {

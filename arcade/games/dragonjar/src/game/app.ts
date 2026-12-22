@@ -823,7 +823,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
             const span = SPRITE_SPAN * R
             g.drawImage(img, 28 - span / 2, 30 - span / 2, span, span)
           }),
-          h("span", { class: "page-name", text: known ? nameOf(t) : "?" }),
+          h("span", { class: "page-name", text: known ? nameOf(t).replace("Dragon ", "") : "?" }),
           known && (save.made[t] ?? 0) > 0 ? h("span", { class: "page-count", text: `×${format(save.made[t] ?? 0)}` }) : null,
         ),
       )
