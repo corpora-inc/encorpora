@@ -46,6 +46,37 @@ export const knownFailures: readonly KnownFailure[] = [
       html: /aria-label="Step \d: /,
     },
   },
+  {
+    id: "level-row-name",
+    criteria: ["2.5.3"],
+    what: "A row of a level chart shows its scale's grades, which the row's name words differently.",
+    where: "src/web/ui/level-range/LevelRange.tsx:555",
+    axe: { rule: "label-content-name-mismatch", html: /data-level-row=/ },
+  },
+  {
+    id: "chart-tips",
+    criteria: ["1.4.13"],
+    what: "A chart's tip that a mouse opens goes away when the mouse moves onto it.",
+    where: "src/web/features/school/classes/teacher-shared.tsx:177 (TipZone)",
+  },
+  {
+    id: "area-title-spacing",
+    criteria: ["1.4.12"],
+    what: "\"Number & operations\" is cut short on the family's home with WCAG's text spacing set.",
+    where: "src/web/features/learners/AreaRows.module.css:72",
+  },
+  {
+    id: "calculator-press",
+    criteria: ["2.5.2"],
+    what: "The calculator closes when a press outside it starts, not when it ends.",
+    where: "src/web/Calculator.tsx:79",
+  },
+  {
+    id: "live-board-pause",
+    criteria: ["2.2.2"],
+    what: "A teacher's live class board updates itself with no way to pause it, short of ending the session.",
+    where: "src/web/features/live/useLiveClass.ts:44",
+  },
 ];
 
 /** Whether an axe finding is one the report already records as open. */

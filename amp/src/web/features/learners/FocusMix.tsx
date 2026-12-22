@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import styles from "./FocusMix.module.css";
 
 /** Why AMP chose a problem, as a dashboard groups them. */
@@ -96,17 +96,18 @@ export function FocusLine({
               {chosen} chosen
             </span>
           )}
-        </span>
+        </span>{" "}
         <span className={styles.reasons}>
           {counts.map((entry) => (
-            <span
-              key={entry.key}
-              className={styles.reason}
-              data-focus={entry.key}
-              data-zero={entry.count === 0 || undefined}
-            >
-              {entry.words} <strong>{entry.count}</strong>
-            </span>
+            <Fragment key={entry.key}>
+              <span
+                className={styles.reason}
+                data-focus={entry.key}
+                data-zero={entry.count === 0 || undefined}
+              >
+                {entry.words} <strong>{entry.count}</strong>
+              </span>{" "}
+            </Fragment>
           ))}
         </span>
         <svg className={styles.chevron} viewBox="0 0 12 12" aria-hidden="true">

@@ -219,8 +219,8 @@ test("a child's last problems are one line; the skills behind them open in a she
   );
   // On the page: the counts, and no skill's name.
   const line = screen.getByRole("button", { name: /^Pip’s last 20 problems/ });
-  expect(line.textContent).toBe(
-    "Last 20 problemsCatching up 7Reviewing 11Checking earlier 0New ground 2",
+  expect(line.textContent?.trim()).toBe(
+    "Last 20 problems Catching up 7 Reviewing 11 Checking earlier 0 New ground 2",
   );
   expect(document.querySelector("main")!.textContent).not.toContain("Skill ");
   expect(screen.queryByRole("dialog")).toBeNull();
