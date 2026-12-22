@@ -16,9 +16,9 @@ Eight lands, 400 m each, through a gate that opens on the next:
 | Folded Sea | a plank pier with rope rails, waves and spray, boats, a lighthouse | crates | barrels |
 | Snowfold Peaks | ice road, snow poles, tunnels of ice arches, falling snow | ice | snowballs |
 | Starfold Night | a glowing road, star arches, shards, aurora, shooting stars | towers | comets |
-| Cherry Canyon | blossom trees, red rock steps, a lacquered rail, bunting | crates | barrels |
-| Coral Deep | coral, tall weed, kelp at the edge, bubbles climbing | stalls | hay wagons |
-| Cloud Kingdom | castles, balloons, little clouds, rainbows over the road | towers | lantern carts |
+| Cherry Canyon | blossom trees, red rock steps, a lacquered rail, bunting | gold-edged screens | red drums |
+| Coral Deep | coral, tall weed, kelp at the edge, bubbles climbing | coral stacks | spiral shells |
+| Cloud Kingdom | castles, balloons, little clouds, rainbows over the road | castle gates | small thunderclouds |
 
 The first five are on the road from the start; the last three join it as the
 metres ever run add up (`LANDS_AT` in `src/wardrobe.ts`). Each run begins in

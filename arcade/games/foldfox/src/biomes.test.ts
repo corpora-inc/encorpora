@@ -39,3 +39,8 @@ test("hedges, arches, walls and rolling things stand off the road in greyscale",
   }
   assert.deepEqual(low, [])
 })
+
+test("each land has a wall and a rolling thing of its own", () => {
+  assert.equal(new Set(BIOMES.map((b) => b.wallSkin)).size, BIOMES.length)
+  assert.equal(new Set(LANDS.map((l) => l.cart)).size, LANDS.length)
+})

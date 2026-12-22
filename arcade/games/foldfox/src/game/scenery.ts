@@ -27,7 +27,7 @@ export interface View {
 export type EdgeKind = "fence" | "lamp" | "pier" | "pole" | "shard" | "lattice" | "kelp" | "puff"
 export type SetKind = "bunting" | "lanterns" | "fish" | "ice-arches" | "star-arches" | "bubbles" | "rainbow"
 export type RoadKind = "grain" | "cobble" | "planks" | "ice" | "glow"
-export type CartSkin = "hay" | "lantern" | "barrel" | "snowball" | "comet"
+export type CartSkin = "hay" | "lantern" | "barrel" | "snowball" | "comet" | "drum" | "shell" | "thunder"
 
 /** The dark line round a snowball, and the bed of a hay wagon: what sets them off the road. */
 export const SNOW_EDGE = "#2f4f82"
@@ -40,9 +40,9 @@ export const LANDS: readonly { edge: EdgeKind; set: SetKind; setEvery: number; r
   { edge: "pier", set: "fish", setEvery: 38, road: "planks", cart: "barrel", stream: false },
   { edge: "pole", set: "ice-arches", setEvery: 150, road: "ice", cart: "snowball", stream: false },
   { edge: "shard", set: "star-arches", setEvery: 70, road: "glow", cart: "comet", stream: false },
-  { edge: "lattice", set: "bunting", setEvery: 58, road: "grain", cart: "barrel", stream: false },
-  { edge: "kelp", set: "bubbles", setEvery: 13, road: "grain", cart: "hay", stream: false },
-  { edge: "puff", set: "rainbow", setEvery: 90, road: "ice", cart: "lantern", stream: false },
+  { edge: "lattice", set: "bunting", setEvery: 58, road: "grain", cart: "drum", stream: false },
+  { edge: "kelp", set: "bubbles", setEvery: 13, road: "grain", cart: "shell", stream: false },
+  { edge: "puff", set: "rainbow", setEvery: 90, road: "ice", cart: "thunder", stream: false },
 ]
 
 /** Half the track's width, as the renderer draws it. */

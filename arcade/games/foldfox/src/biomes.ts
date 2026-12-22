@@ -6,7 +6,7 @@ export const BIOME_NAMES = ["Paper Meadow", "Lantern Lane", "Folded Sea", "Snowf
 export type DecorKind = "tree" | "flower" | "windmill" | "house" | "lantern" | "boat" | "wave" | "lighthouse" | "pine" | "snowman" | "moon-tree" | "cloud" | "crystal" | "blossom" | "mesa" | "coral" | "weed" | "castle" | "balloon"
 export type FarKind = "hills" | "roofs" | "sea" | "peaks" | "clouds" | "mesas" | "reef"
 export type Fringe = "flags" | "lanterns" | "net" | "icicles" | "stars"
-export type WallSkin = "barn" | "stall" | "crates" | "ice" | "tower"
+export type WallSkin = "barn" | "stall" | "crates" | "ice" | "tower" | "screen" | "coral" | "keep"
 export type Ambient = "petals" | "sparks" | "spray" | "snow" | "glints"
 
 export type Palette = {
@@ -183,7 +183,7 @@ export const BIOMES: readonly Biome[] = [
     decor: ["blossom", "blossom", "mesa", "blossom", "flower"],
     farKind: "mesas",
     fringe: "flags",
-    wallSkin: "crates",
+    wallSkin: "screen",
     ambient: "petals",
     palette: {
       sky: ["#f7a6b8", "#ffd0c2", "#fff0d8"],
@@ -198,8 +198,8 @@ export const BIOMES: readonly Biome[] = [
       hedge: ["#a83c5c", "#e07a98", "#7d2a43"],
       bloom: "#fff0f4",
       arch: ["#7a3b2e", "#5b2f6b", "#ffb3cf"],
-      wall: ["#8a4a34", "#c47a58", "#653222", "#5b2f2a"],
-      cart: ["#a0522d", "#74381c", "#40200f"],
+      wall: ["#6d2238", "#a84a60", "#4a1526", "#ffd86b"],
+      cart: ["#b02a37", "#7d1c27", "#40200f"],
       block: ["#5fa8a0", "#d9f2ea", "#3f7f78", "#93d0c6"],
       ambient: "#ffd1e0",
     },
@@ -210,7 +210,7 @@ export const BIOMES: readonly Biome[] = [
     decor: ["coral", "weed", "coral", "weed", "coral"],
     farKind: "reef",
     fringe: "net",
-    wallSkin: "stall",
+    wallSkin: "coral",
     ambient: "spray",
     palette: {
       sky: ["#0c6a86", "#1f9aa8", "#8fe0d0"],
@@ -225,7 +225,7 @@ export const BIOMES: readonly Biome[] = [
       hedge: ["#d1495b", "#ff8a80", "#9c2f40"],
       bloom: "#ffe36b",
       arch: ["#3c5a78", "#6a3d9a", "#ffd23f"],
-      wall: ["#2f5d8a", "#bfe6ff", "#1f4266", "#ff8a5c"],
+      wall: ["#8a2f5c", "#d1678f", "#61203f", "#ffb347"],
       cart: ["#7a4fb0", "#573585", "#2c1a48"],
       block: ["#ff9f5a", "#ffe3c4", "#d47632", "#ffc48f"],
       ambient: "#e6fff8",
@@ -237,7 +237,7 @@ export const BIOMES: readonly Biome[] = [
     decor: ["cloud", "castle", "cloud", "balloon", "cloud"],
     farKind: "clouds",
     fringe: "stars",
-    wallSkin: "tower",
+    wallSkin: "keep",
     ambient: "glints",
     palette: {
       sky: ["#8e9bf0", "#c9b8f7", "#ffe3ef"],
@@ -253,7 +253,7 @@ export const BIOMES: readonly Biome[] = [
       bloom: "#ffd86b",
       arch: ["#8a6fd0", "#d9487d", "#ffe58a"],
       wall: ["#6a7fd6", "#d9e0ff", "#4a5cae", "#ff9ac0"],
-      cart: ["#c2701c", "#8f4f10", "#4b2f0c"],
+      cart: ["#5b5f9e", "#41457c", "#2c2f58"],
       block: ["#ff9ac0", "#ffe6ef", "#d56b95", "#ffc4da"],
       ambient: "#fffbe6",
     },

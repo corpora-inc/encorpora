@@ -10,7 +10,7 @@ import { waysOf, type World } from "../sim/world.ts"
 import type { AnimalId, PalId, TrailId } from "../wardrobe.ts"
 import { decorSprites, drawForm, type Mood, drawPal, drawPowerIcon, drawRunner, drawSheet, type PaperLook, palPiece, poly, type Pose, powerSprite, star } from "./art.ts"
 import { CONFETTI, Particles, PUFF, SPARK } from "./particles.ts"
-import { Air, drawEdge, drawRails, drawRoadDetail, drawSet, HAY_BED, hash, LANDS, SNOW_EDGE, streamAt, type View } from "./scenery.ts"
+import { Air, type CartSkin, drawEdge, drawRails, drawRoadDetail, drawSet, HAY_BED, hash, LANDS, SNOW_EDGE, streamAt, type View } from "./scenery.ts"
 
 type Ctx = CanvasRenderingContext2D
 
@@ -631,7 +631,7 @@ export class Renderer implements View {
   }
 
   /** A cart in each land's own shape: a hay wagon, a barrel, a snowball, a comet. Same size, same rule: go round it. */
-  private drawRoller(skin: "hay" | "lantern" | "barrel" | "snowball" | "comet", p: Palette, x: number, z: number, o: Obstacle, input: SceneInput): void {
+  private drawRoller(skin: CartSkin, p: Palette, x: number, z: number, o: Obstacle, input: SceneInput): void {
     const g = this.g
     const hw = OBST_HALF_W
     this.shadow(x, 0, z + o.len * 0.5, hw, 1.2)
@@ -717,6 +717,110 @@ export class Renderer implements View {
         g.fillStyle = "rgba(255,255,255,0.8)"
         g.beginPath()
         g.ellipse(this.px, this.py, r * 1.1, r * 0.18, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+    } else if (skin === "drum") {
+      // A great red drum on its side, its pale skin facing you, studs going round.
+      if (!this.project(x, 0.8, z)) return
+      const s = this.ps
+      const r = 0.8 * s
+      const cx = this.px
+      const cy = this.py
+      if (this.project(x, 0.8, z + o.len)) {
+        const k = this.ps / s
+        poly(g, [[cx - r, cy], [this.px - r * k, this.py], [this.px + r * k, this.py], [cx + r, cy]], p.cart[1])
+        g.fillStyle = p.cart[1]
+        g.beginPath()
+        g.arc(this.px, this.py, r * k, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.fillStyle = p.cart[0]
+      g.beginPath()
+      g.arc(cx, cy, r, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#fff0dc"
+      g.beginPath()
+      g.arc(cx, cy, r * 0.72, 0, Math.PI * 2)
+      g.fill()
+      g.fillStyle = "#ffd86b"
+      for (let i = 0; i < 8; i++) {
+        const a = spin + (i * Math.PI) / 4
+        g.beginPath()
+        g.arc(cx + Math.cos(a) * r * 0.86, cy + Math.sin(a) * r * 0.86, r * 0.07, 0, Math.PI * 2)
+        g.fill()
+      }
+      // Three commas chasing each other on the skin.
+      for (let i = 0; i < 3; i++) {
+        const a = spin + (i * Math.PI * 2) / 3
+        g.fillStyle = p.cart[0]
+        g.beginPath()
+        g.arc(cx + Math.cos(a) * r * 0.32, cy + Math.sin(a) * r * 0.32, r * 0.2, 0, Math.PI * 2)
+        g.fill()
+      }
+    } else if (skin === "shell") {
+      // A spiral shell bowling along the sand.
+      if (!this.project(x, 0.78, z)) return
+      const s = this.ps
+      const r = 0.78 * s
+      g.save()
+      g.translate(this.px, this.py)
+      g.rotate(spin * 0.8)
+      const n = 11
+      const ring: [number, number][] = []
+      for (let i = 0; i < n; i++) ring.push([Math.cos((i / n) * Math.PI * 2) * r * (i % 2 === 0 ? 1.04 : 0.92), Math.sin((i / n) * Math.PI * 2) * r * (i % 2 === 0 ? 1.04 : 0.92)])
+      for (let i = 0; i < n; i++) poly(g, [[0, 0], ring[i] as [number, number], ring[(i + 1) % n] as [number, number]], i % 2 === 0 ? p.cart[0] : mix(p.cart[0], "#ffffff", 0.25))
+      g.strokeStyle = "#ffe3f3"
+      g.lineCap = "round"
+      g.lineWidth = Math.max(1.5, 0.11 * s)
+      g.beginPath()
+      for (let i = 0; i <= 26; i++) {
+        const a = i * 0.42
+        const q = r * 0.86 * (1 - i / 28)
+        if (i === 0) g.moveTo(Math.cos(a) * q, Math.sin(a) * q)
+        else g.lineTo(Math.cos(a) * q, Math.sin(a) * q)
+      }
+      g.stroke()
+      g.restore()
+      if (this.project(x, 0.05, z - 0.2)) {
+        g.fillStyle = "rgba(255,240,205,0.8)"
+        g.beginPath()
+        g.ellipse(this.px, this.py, r, r * 0.15, 0, 0, Math.PI * 2)
+        g.fill()
+      }
+    } else if (skin === "thunder") {
+      // A small cross cloud, low over the road, with a bolt under it.
+      if (!this.project(x, 0.95 + Math.sin(input.time * 5 + o.id) * 0.05, z)) return
+      const s = this.ps
+      const cx = this.px
+      const cy = this.py
+      const flash = (input.time * 2 + o.id * 0.37) % 1 < 0.75
+      poly(g, [[cx + 0.05 * s, cy + 0.1 * s], [cx - 0.24 * s, cy + 0.6 * s], [cx - 0.02 * s, cy + 0.56 * s], [cx - 0.14 * s, cy + 0.98 * s], [cx + 0.26 * s, cy + 0.42 * s], [cx + 0.04 * s, cy + 0.46 * s], [cx + 0.24 * s, cy + 0.1 * s]], flash ? "#ffd23f" : "#fff6c4")
+      for (const [dx, dy, r] of [
+        [-0.5, 0.05, 0.38],
+        [0.5, 0.05, 0.36],
+        [-0.18, -0.2, 0.46],
+        [0.26, -0.18, 0.42],
+        [0, 0.1, 0.42],
+      ] as const) {
+        g.fillStyle = dy < -0.1 ? mix(p.cart[0], "#ffffff", 0.16) : p.cart[0]
+        g.beginPath()
+        g.arc(cx + dx * s, cy + dy * s, r * s, 0, Math.PI * 2)
+        g.fill()
+      }
+      // Its brows are down, but it is only a cloud.
+      g.strokeStyle = "#ffffff"
+      g.lineCap = "round"
+      g.lineWidth = Math.max(1.5, 0.07 * s)
+      g.beginPath()
+      for (const side of [-1, 1]) {
+        g.moveTo(cx + side * 0.34 * s, cy - 0.18 * s)
+        g.lineTo(cx + side * 0.12 * s, cy - 0.08 * s)
+      }
+      g.stroke()
+      g.fillStyle = "#ffffff"
+      for (const side of [-1, 1]) {
+        g.beginPath()
+        g.arc(cx + side * 0.22 * s, cy + 0.03 * s, 0.07 * s, 0, Math.PI * 2)
         g.fill()
       }
     } else {
@@ -861,6 +965,86 @@ export class Renderer implements View {
       }
       g.fillStyle = "rgba(255,220,120,0.9)"
       g.fillRect(cx - 0.4 * s, cy + 0.1 * s, 0.8 * s, 0.35 * s)
+    } else if (b.wallSkin === "screen") {
+      // A folding screen: three gold-edged panels, a blossom branch across them.
+      g.strokeStyle = p.wall[3]
+      g.lineWidth = Math.max(1, 0.07 * s)
+      g.strokeRect(cx - (hw - 0.08) * s, cy - (top * 0.5 - 0.08) * s, (hw - 0.08) * 2 * s, (top - 0.16) * s)
+      g.beginPath()
+      for (const dx of [-0.28, 0.28]) {
+        g.moveTo(cx + dx * s, cy - top * 0.5 * s)
+        g.lineTo(cx + dx * s, cy + top * 0.5 * s)
+      }
+      g.stroke()
+      g.strokeStyle = "#2e0d18"
+      g.lineWidth = Math.max(1, 0.08 * s)
+      g.beginPath()
+      g.moveTo(cx - 0.72 * s, cy + 0.75 * s)
+      g.quadraticCurveTo(cx - 0.2 * s, cy + 0.1 * s, cx + 0.6 * s, cy - 0.65 * s)
+      g.stroke()
+      for (const [i, [dx, dy]] of (
+        [
+          [-0.5, 0.42],
+          [-0.1, 0.08],
+          [0.18, -0.32],
+          [0.5, -0.5],
+          [0.42, -0.05],
+        ] as const
+      ).entries()) {
+        g.fillStyle = i % 2 === 0 ? "#ffd3e0" : "#ff9dbd"
+        g.beginPath()
+        g.arc(cx + dx * s, cy + dy * s, 0.13 * s, 0, Math.PI * 2)
+        g.fill()
+      }
+    } else if (b.wallSkin === "coral") {
+      // A coral stack: knobs along the top, holes through it, a starfish holding on.
+      for (const [dx, r] of [
+        [-0.6, 0.26],
+        [-0.2, 0.34],
+        [0.24, 0.28],
+        [0.62, 0.24],
+      ] as const) {
+        g.fillStyle = p.wall[1]
+        g.beginPath()
+        g.arc(cx + dx * s, cy - top * 0.5 * s, r * s, 0, Math.PI * 2)
+        g.fill()
+      }
+      g.fillStyle = p.wall[2]
+      for (const [dx, dy, r] of [
+        [-0.45, -0.55, 0.13],
+        [0.4, -0.75, 0.1],
+        [-0.55, 0.7, 0.11],
+        [0.5, 0.55, 0.15],
+      ] as const) {
+        g.beginPath()
+        g.arc(cx + dx * s, cy + dy * s, r * s, 0, Math.PI * 2)
+        g.fill()
+      }
+      const pts: [number, number][] = []
+      for (let i = 0; i < 10; i++) {
+        const a = -Math.PI / 2 + (i * Math.PI) / 5 + 0.2
+        const r = (i % 2 === 0 ? 0.42 : 0.17) * s
+        pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r])
+      }
+      poly(g, pts, p.wall[3])
+    } else if (b.wallSkin === "keep") {
+      // A castle gate: battlements, a shut door, a pennant.
+      g.fillStyle = p.wall[1]
+      for (const dx of [-0.68, -0.23, 0.23, 0.68]) g.fillRect(cx + (dx - 0.15) * s, cy - (top * 0.5 + 0.26) * s, 0.3 * s, 0.3 * s)
+      poly(g, [[cx - 0.4 * s, cy + top * 0.5 * s], [cx - 0.4 * s, cy + 0.1 * s], [cx, cy - 0.35 * s], [cx + 0.4 * s, cy + 0.1 * s], [cx + 0.4 * s, cy + top * 0.5 * s]], p.wall[2])
+      g.strokeStyle = p.wall[1]
+      g.lineWidth = Math.max(1, 0.05 * s)
+      g.beginPath()
+      g.moveTo(cx, cy - 0.35 * s)
+      g.lineTo(cx, cy + top * 0.5 * s)
+      g.stroke()
+      const wave = Math.sin(o.z + cx * 0.01) * 0.05
+      poly(g, [[cx, cy - (top * 0.5 + 0.95) * s], [cx + 0.6 * s, cy - (top * 0.5 + 0.75 + wave) * s], [cx, cy - (top * 0.5 + 0.5) * s]], p.wall[3])
+      g.strokeStyle = p.wall[2]
+      g.beginPath()
+      g.moveTo(cx, cy - top * 0.5 * s)
+      g.lineTo(cx, cy - (top * 0.5 + 0.98) * s)
+      g.stroke()
     } else if (b.wallSkin === "crates") {
       g.strokeStyle = p.wall[2]
       g.lineWidth = Math.max(1, 0.06 * s)
