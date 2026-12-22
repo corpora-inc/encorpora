@@ -7,12 +7,13 @@ export const SETTLE_MS = 420
 
 export class Settle {
   private since = Number.NEGATIVE_INFINITY
-  private fresh = false
+  /** Whether the last press on this screen counted; null: none yet. */
+  private press: boolean | null = null
 
   /** The screen is another one now. */
   changed(now: number): void {
     this.since = now
-    this.fresh = false
+    this.press = null
   }
 
   settled(now: number): boolean {
@@ -21,12 +22,12 @@ export class Settle {
 
   /** A finger or a key goes down: whether it counts. */
   down(now: number): boolean {
-    this.fresh = this.settled(now)
-    return this.fresh
+    this.press = this.settled(now)
+    return this.press
   }
 
-  /** The click it makes: only where its press counted, on this same screen. */
-  click(): boolean {
-    return this.fresh
+  /** The click it makes counts if its press did. One with no press at all (a screen reader's) counts once the screen has settled. */
+  click(now: number): boolean {
+    return this.press ?? this.settled(now)
   }
 }

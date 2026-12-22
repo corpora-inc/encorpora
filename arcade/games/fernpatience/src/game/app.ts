@@ -100,7 +100,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   }
   window.addEventListener("pointerdown", (event) => settle.down(performance.now()) || stop(event), true)
   window.addEventListener("keydown", (event) => presses(event) && (event.repeat || !settle.down(performance.now())) && stop(event), true)
-  window.addEventListener("click", (event) => settle.click() || stop(event), true)
+  window.addEventListener("click", (event) => settle.click(performance.now()) || stop(event), true)
   window.addEventListener("keydown", () => (keyed = true), true)
   window.addEventListener("pointerdown", () => (keyed = false), true)
   const focus = (el: HTMLElement | null | undefined) => {
