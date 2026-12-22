@@ -319,6 +319,43 @@ A `grid` can write in its own cells. No point or label per cell is needed.
 
 `film/fixtures/cells/` holds three short examples: a counterexample search, a binary search, and a truth table with a two-dice grid.
 
+### Matrices
+
+List the matrices. The kit lays them side by side, sizes the columns and reserves the room for everything the shot will do, so a figure of matrices needs no `view` and no points (`"points": {}`).
+
+```json
+{ "figure": { "points": {}, "parts": [
+    { "id": "B", "matrix": [["1", "-2"], ["-3", "2"]], "name": "B", "start": true },
+    { "id": "A", "matrix": [["1", "-3"], ["1", "-2"]], "name": "A", "start": true },
+    { "id": "BA", "matrix": { "of": ["B", "A"] }, "cross": true, "start": true } ] },
+  "beats": [
+    { "say": "Lift row one of *B* and stand it by column one of *A*. One times one is one. Negative two times one is negative two. The sum, negative one, lands where they cross.", "pause": 0.8, "do": [
+      { "do": "multiply", "target": ["B.row.1", "A.col.1"], "into": "BA.1.1", "at": "Lift", "products": ["is", "is"], "sum": "sum" } ] } ] }
+```
+
+- `matrix` is its rows of TeX entries, at most 6 by 6, or `{ "of": ["B", "A"] }`: the product of two matrices listed before it. The kit computes it; its brackets show and its entries wait to be found.
+- `name` goes above (`"A^{-1}"`); `rows` and `cols` name the rows and columns (prose, for a matrix of data); `op` is the sign before it (`"="`, `"+"`; a product has `=` already); `brackets` is `square`, `round` or `bars` (a determinant); `"line": 2` puts a matrix on a second line (`AB` over `BA`); `"later": true` keeps the entries back.
+- `"cross": true` on a product of exactly two matrices sets it where the rows of the first cross the columns of the second. It is the larger picture, and it shows why row 1 and column 2 make entry 1, 2. Leave it out to read `A X = B` as it is written.
+- Names: `A.1.2` (row, then column), `A.row.1`, `A.col.2`, `A.main` and `A.off` (the diagonals), `A.entries`. `show`, `hide`, `highlight`, `tint`, `dim` and `given` take any of them. A name is a place: after a `swap`, `A.1.1` is whatever stands there now. Points can sit beside one: `{ "anchor": ["A", "right:1"] }`, `"1,2"`, `"bottom:2"`.
+
+| Action | Does |
+|---|---|
+| `{"do":"multiply","target":["A.row.1","X.col.1"],"into":"AX.1.1"}` | The row lifts, turns and stands against the column on a bench; the paired products are written, then their sum, which flies to `into`. `products` and `sum` are later words of the beat: one word for each product, in order (or the first one's), and the total's. Without `into` the sum stays on the bench. |
+| `{"do":"multiply","target":["A.main","A.off"]}` | The determinant of a 2 by 2: `ad`, `bc`, and their difference. |
+| `{"do":"swap","target":"A.main"}` | Two entries change places; also `["A.1.1","A.2.2"]`, two rows or two columns. |
+| `{"do":"negate","target":"A.off"}` | The entries change sign. |
+| `{"do":"divide","target":"A","by":"4"}` | Every entry divided, in lowest terms. |
+| `{"do":"send","target":"e1","to":["A.row.1","B.1.1"]}` | An equation written on the board (`"id": "e1"`) fills the matrix: each coefficient flies from its own place in the line, then the constant. Write the line first, unknowns on the left. The order of the unknowns is read from the column of letters in the figure, or give `"vars": ["x","y"]`. |
+
+- The kit does the arithmetic with integers, decimals, `\frac{a}{b}` and letters (`x`, `3k`), and refuses an entry that disagrees with it. A row times the column of unknowns writes the left side of the equation.
+- A row or column used again in the next `multiply` stays standing and only the other changes. The work stays on the bench until the next `multiply` or `{"do":"hide","target":"A.work"}`, with any matrix's id.
+- A row and a column of different lengths, with no `into`, stand side by side with a `?` where a partner is missing: the product is not defined.
+- After the sum is said it takes about a second and a half to land. Give the beat a `pause`, or go on talking about the entry.
+- The bench's room is empty until the first `multiply`. Introduce the matrices in a shot of their own when that takes more than a sentence or two.
+- To put matrices beside other parts (a plane, a triangle), give the first matrix `at` (the top-left corner of them all) and `size` (one entry's height).
+
+`fixtures/matrix/` holds three examples: a product in a cross, a system sent from the board, and a 2 by 2 inverse.
+
 ### Directed arrows in the complex plane
 
 `vector` draws a directed segment from its first point to its second. Its arrowhead sits at the endpoint and follows the tip during `draw`. This is separate from `seg.arrows`, which draws parallel-line marks at a segment's middle.

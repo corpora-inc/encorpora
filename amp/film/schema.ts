@@ -469,28 +469,63 @@ const solid = z.object({
   fill: fill.optional(),
   ink: ink.optional(),
 });
+const matrix = z.object({
+  ...common,
+  /**
+   * A bracketed matrix: its rows of TeX entries, or `{ "of": ["A", "B"] }` for
+   * the product of two matrices listed before it, which the kit computes. The
+   * kit lays the figure's matrices side by side in the order they are listed:
+   * no points, no view. Names: `A.1.2` (row, then column), `A.row.1`,
+   * `A.col.2`, `A.main` and `A.off` (the diagonals), `A.entries`; `AX.work`
+   * is the bench where a product is worked out.
+   */
+  matrix: z.union([z.array(z.array(z.string()).min(1).max(6)).min(1).max(6), z.object({ of: z.tuple([name, name]) }).strict()]),
+  /** TeX above it: "A", "A^{-1}". */
+  name: z.string().min(1).optional(),
+  /** A name beside each row and above each column (prose with $math$). */
+  rows: z.array(z.string().min(1)).optional(),
+  cols: z.array(z.string().min(1)).optional(),
+  /** The sign before it: "=", "+", "\\tfrac{1}{4}". A product stands after "=" by itself. */
+  op: z.string().optional(),
+  brackets: z.enum(["square", "round", "bars"]).optional(),
+  /** Matrices on another line, under the first (1 when omitted). */
+  line: z.number().int().min(1).max(4).optional(),
+  /** On a product: it stands where the rows of A cross the columns of B, with A at its left and B above it. */
+  cross: z.boolean().optional(),
+  /** The entries wait: for `show A.1.1`, for a `multiply` that lands in them, or for an equation sent from the board. A product's always wait unless this is false. */
+  later: z.boolean().optional(),
+  /** On the first matrix only: the top-left corner of the whole row of matrices, and one entry's height, when they share a figure with other parts. */
+  at: name.optional(),
+  size: num.positive().optional(),
+});
+/**
+ * Each kind of part is strict and has a field no other kind takes, so the order
+ * changes no result, only the time: a part is tried against each kind in turn.
+ * The kinds films use most come first; add a new one at the end.
+ */
 export const partSchema = z.union([
-  tape.strict(),
-  solid.strict(),
-  bar.strict(),
-  blocks.strict(),
-  table.strict(),
-  mosaic.strict(),
-  poly.strict(),
   seg.strict(),
-  vector.strict(),
-  dot.strict(),
-  angle.strict(),
   label.strict(),
+  poly.strict(),
+  dot.strict(),
+  circle.strict(),
+  vector.strict(),
   dim.strict(),
+  angle.strict(),
+  grid.strict(),
   curve.strict(),
+  counters.strict(),
   axes.strict(),
   plot.strict(),
-  grid.strict(),
-  counters.strict(),
   things.strict(),
-  circle.strict(),
+  table.strict(),
+  bar.strict(),
+  blocks.strict(),
   sweep.strict(),
+  mosaic.strict(),
+  tape.strict(),
+  solid.strict(),
+  matrix.strict(),
 ]);
 export type Part = z.infer<typeof partSchema>;
 
@@ -518,7 +553,7 @@ export const geoSchema = z
         z.object({ foot: name }).strict(),
         /** The middle of a grid's cell n (from 1, row by row). */
         z.object({ cell: z.tuple([name, z.number().int().min(1)]) }).strict(),
-        /** A named point of a table ("cell:1,2", "right:1", "bottom:2") a mosaic ("slab:1", "edge:1", "guide:end") or a solid ("top", "base", "tip", "center", "cut", "level"). */
+        /** A named point of a table ("cell:1,2", "right:1", "bottom:2"), a matrix ("1,2", "left:1", "bottom:2"), a mosaic ("slab:1", "edge:1", "guide:end") or a solid ("top", "base", "tip", "center", "cut", "level"). */
         z.object({ anchor: z.tuple([name, z.string().min(1)]) }).strict(),
       ]),
     ),
@@ -624,6 +659,21 @@ export const actionSchema = z.discriminatedUnion("do", [
   z.object({ do: z.literal("lean"), target: targets, by: num, ...timing }).strict(),
   /** Fill a solid to a height `to`, or to a `share` of its volume. It pours by volume, so a cone's level climbs as a real one does. */
   z.object({ do: z.literal("fill"), target: targets, to: num.min(0).optional(), share: num.min(0).max(1).optional(), ...timing }).strict(),
+  // ---- matrices
+  /**
+   * A row by a column: the row lifts, stands against the column on the bench,
+   * each pair is multiplied, and the sum lands in `into`. `["A.main", "A.off"]`
+   * is a 2 by 2 determinant, ad - bc. `products` and `sum` are later words of
+   * this beat: when each product is said (one word for each, or the first), and
+   * the total.
+   */
+  z.object({ do: z.literal("multiply"), target: z.tuple([dotted, dotted]), into: dotted.optional(), products: z.union([z.string(), z.array(z.string()).min(1)]).optional(), sum: z.string().optional(), ...timing }).strict(),
+  /** Two entries, rows or columns of a matrix change places (`["A.1.1", "A.2.2"]`, `"A.main"`). */
+  z.object({ do: z.literal("swap"), target: targets, ...timing }).strict(),
+  /** Entries change sign (`"A.off"`). */
+  z.object({ do: z.literal("negate"), target: targets, ...timing }).strict(),
+  /** Every entry is divided by a number, in lowest terms (`"A"`, by `"4"`). */
+  z.object({ do: z.literal("divide"), target: targets, by: z.string().min(1), ...timing }).strict(),
   // ---- things to count (a `things` part, or things by name: a1, a2, …)
   /** Things come in one by one. Target a group for all of its things not yet on screen. */
   z.object({ do: z.literal("arrive"), target: targets, ...timing }).strict(),
@@ -640,8 +690,12 @@ export const actionSchema = z.discriminatedUnion("do", [
     from: z.number().int().min(1).max(100).optional(), to: z.number().int().min(1).max(100).optional(),
     into: name.optional(), ...timing,
   }).strict(),
-  /** Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`). */
-  z.object({ do: z.literal("send"), target: targets, to: z.union([dotted, z.array(name).min(2)]), ...timing }).strict(),
+  /**
+   * Things go to another group and take its next free places: joining, taking away. Several groups in `to` are dealt to in turn: sharing. A tape's pieces go to the end of another of its rows (`"to": "m.b"`).
+   * Or an equation on the board, by its line's id, fills a matrix: its coefficients fly to a row (`"to": "A.row.1"`), its constant to one entry
+   * (`"to": "B.1.1"`), or both (`["A.row.1", "B.1.1"]`). `vars` orders the unknowns; without it they are read from a column of letters in the figure.
+   */
+  z.object({ do: z.literal("send"), target: targets, to: z.union([dotted, z.array(dotted).min(2)]), vars: z.array(z.string().min(1)).min(1).optional(), ...timing }).strict(),
   /** Things go away one by one. With `toward`, each drifts that way as it fades (ducks fly off upward) instead of fading where it sits. A tape's piece drops out of its bar, and the bar closes up. */
   z.object({ do: z.literal("leave"), target: targets, toward: z.enum(["n", "s", "e", "w", "ne", "nw", "se", "sw"]).optional(), ...timing }).strict(),
   // ---- a tape

@@ -173,6 +173,19 @@ html:has(body > #film), body:has(> #film) { margin: 0; width: 1920px; height: 10
 .film-grid-outline { fill: none; stroke-linejoin: round; }
 .film-grid-ring { fill: none; stroke: var(--color-figure-gold); stroke-linejoin: round; }
 .film-grid-frame { fill: none; stroke: var(--color-figure-gold); stroke-width: 10; stroke-linejoin: round; }
+/* Matrices: upright entries in brackets. A row's or a column's card lifts off and is worked on the bench. */
+.film-matrix-text { color: var(--color-figure-ink); white-space: nowrap; }
+.film-matrix-head { color: var(--color-muted-text); font-weight: 600; }
+.film-matrix-sign { color: var(--color-muted-text); }
+.film-matrix-alone { color: var(--color-figure-warm); }
+.film-matrix-bracket { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.film-matrix-lane { stroke: none; }
+.film-matrix-ring { fill: none; stroke: var(--color-figure-gold); stroke-width: 6; stroke-linejoin: round; }
+.film-matrix-spot { fill: none; stroke: var(--color-figure-accent); stroke-width: 4; stroke-dasharray: 14 11; stroke-linecap: round; }
+.film-matrix-card { position: absolute; left: 0; top: 0; box-sizing: border-box; border: 4px solid; }
+.film-arrival { z-index: 5; color: var(--color-figure-ink); pointer-events: none; }
+.film-matrix-rule { position: absolute; left: 0; top: 0; height: 4px; border-radius: 2px; background: var(--color-figure-ink); }
+.film-matrix-courier { padding: 0.16em 0.34em; border-radius: 0.3em; }
 /* The mosaic: slabs for the groups, a colored part for the event, a dashed guide at everyone's share. */
 .film-mosaic-base { stroke-width: 3; stroke-linejoin: round; }
 .film-mosaic-part { stroke-width: 2; stroke-linejoin: round; }

@@ -51,6 +51,23 @@ Conic sections: a double-cone with "alpha":39 (side to axis), beside a second on
 the tip. Also "tip":"down" (a cup), "bore":"cone" (cylinder minus cone), names p.base,
 p.top, p.side, p.layer.3, p.slice, p.flat, p.above. Stack: a point {"anchor":["b","top"]}.
 
+Matrices: list them and the kit lays them out ("points": {}, no view).
+  parts:   {"id":"A","matrix":[["4","-8"],["-3","9"]],"name":"A","start":true},
+           {"id":"X","matrix":[["0"],["-1"]],"name":"X","start":true},
+           {"id":"AX","matrix":{"of":["A","X"]},"start":true}
+  actions: {"do":"multiply","target":["A.row.1","X.col.1"],"into":"AX.1.1","at":"row",
+            "products":["zero","eight"],"sum":"makes"}
+A row lifts, stands against the column, the products appear on their words and the sum
+lands in its entry; the kit computes them all and its product's entries wait for it. Give
+the beat a pause of about 1.5 for the landing. "cross":true on the product sets it where
+rows cross columns. Names: A.1.2 (row, column), A.row.1, A.col.2, A.main, A.off (the
+diagonals), A.entries, for show, highlight, tint, dim and given. multiply
+["A.main","A.off"] is a 2 by 2 determinant; swap "A.main", negate "A.off" and divide "A"
+by "4" make an inverse. later:true keeps entries back until
+{"do":"send","target":"e1","to":["A.row.1","B.1.1"]} flies the coefficients and the
+constant in from the board line written with id e1 (unknowns on the left). Also op ("="),
+rows and cols (names), brackets (round, bars), line (2 puts one below).
+
 Work-column actions include problem, write, text, term, stack, column, answer,
 clear, overview and recap. clear starts a new work column; overview can display
 the columns. An action's at field matches a word in that beat's say; nth selects

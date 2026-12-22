@@ -473,7 +473,10 @@ export function thingsProblems(script: unknown): string[] {
     // "send" and "leave" also move a tape's pieces, which the tape checks itself
     const tapes = new Set(parts.filter((p) => p && typeof p === "object" && "tape" in p).map((p) => String(p.id)));
     const onTape = (a: any) => list(a?.target ?? []).every((n: unknown) => typeof n === "string" && tapes.has(n.split(".")[0]!));
-    const uses = beats.some((b) => (b?.do ?? []).some((a: any) => THING_ACTIONS.has(a?.do) && !(tapes.size && onTape(a))));
+    // an equation sent into a matrix is not a thing (matrix.ts)
+    const matrices = new Set(parts.filter((p) => p && typeof p === "object" && "matrix" in p).map((p) => String(p.id)));
+    const forThings = (a: any) => THING_ACTIONS.has(a?.do) && !(a.do === "send" && list(a.to ?? []).some((x) => matrices.has(String(x).split(".")[0]!)));
+    const uses = beats.some((b) => (b?.do ?? []).some((a: any) => forThings(a) && !(tapes.size && onTape(a))));
     if (!specs.length && !bad) {
       if (uses) out.push(`${where}: "arrive", "count", "send" and "leave" act on things, but this shot's figure has no things part.`);
       return;
@@ -495,7 +498,7 @@ export function thingsProblems(script: unknown): string[] {
         if (!a || typeof a !== "object") continue;
         const targets = list(a.target ?? []).filter((n: unknown): n is string => typeof n === "string");
         if (tapes.size && targets.length && onTape(a)) continue;
-        const onThings = THING_ACTIONS.has(a.do) || (["show", "hide", "highlight", "draw"].includes(a.do) && targets.some((n) => model.has(n)));
+        const onThings = forThings(a) || (["show", "hide", "highlight", "draw"].includes(a.do) && targets.some((n) => model.has(n)));
         if (!onThings) {
           if (["move", "turn", "flip", "slide"].includes(a.do)) {
             const hit = [...Object.keys(a.points ?? {}), ...targets].find((n) => model.has(n));

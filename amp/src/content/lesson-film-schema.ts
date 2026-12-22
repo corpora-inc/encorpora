@@ -6,8 +6,8 @@ import { z } from "zod";
 // only where films are listed (features/films/film-catalogue.ts).
 
 /**
- * Current clients draw the parts and actions of v6: tapes, a grid's own cells,
- * tint and dim. v5 clients draw bills in film scenes. v4 clients draw board
+ * Current clients draw the parts and actions of v6: tapes, matrices, a grid's own
+ * cells, tint and dim. v5 clients draw bills in film scenes. v4 clients draw board
  * headers; v3 clients draw earlier scene components. v2 clients receive voice
  * editions of films without scenes or headers; v1 clients their default edition.
  */

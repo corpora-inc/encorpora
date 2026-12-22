@@ -942,6 +942,7 @@ test("a bill film requires v5, including a bill in the template's example figure
 const v6Parts: Record<string, unknown> = {
   tape: { id: "m", tape: "O", w: 4, start: true, rows: [{ id: "a", pieces: [{ id: "x", n: 1 }] }] },
   solid: { id: "k", solid: "cone", at: "O", r: 3, h: 6, start: true },
+  matrix: { id: "A", matrix: [["1", "0"], ["0", "1"]], start: true },
 };
 for (const [name, part] of Object.entries(v6Parts))
   test(`a film with a ${name} part requires v6, whatever else it holds`, () => {

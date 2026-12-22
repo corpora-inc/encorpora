@@ -22,6 +22,8 @@ import {
 } from "./table";
 import { cellLevel, cellPad, cellsOf, cellTexts, cellType, frameAt, largestGrid, MIN_CELL, MIN_CELL_TYPE, runOf, tintName, tintPaint, type Cols, type Tint } from "./cells";
 import { SolidView, type SolidPart } from "./solid-view";
+import { Matrices, readEquation, readTerms, sameTerms, tokenTex, EM as MATRIX_EM, type MatrixInput, type Place as MatrixPlace } from "./matrix";
+import { MatricesView } from "./matrix-view";
 import { countHold, countRun, DRIFT, groupLayout, groupOf, IN_CELL, ThingsModel, type CountRun, type GroupLayout, type Seat } from "./things";
 import { TapeModel } from "./tape";
 import { FOOT, TapeView, type TapePart } from "./tape-view";
@@ -183,6 +185,7 @@ const DEFAULT_DUR: Record<string, number> = {
   cut: 1.0, split: 0.9, join: 1.4, zoom: 1.4, given: 0.7, tint: 0.45, dim: 0.45,
   partition: 1.5, shade: 1.3,
   slice: 1.6, lean: 1.6, fill: 1.8,
+  multiply: 1.3, swap: 1.2, negate: 0.7, divide: 0.8,
   arrive: 0.5, count: 0.5, send: 0.9, leave: 0.45,
   problem: 0.45, write: 0.75, text: 0.45, term: 0.45, watch: 0.45, answer: 0.6, clear: 0.4, scene: 0.9,
   strike: 0.6, header: 0.45,
@@ -272,6 +275,14 @@ function entries(shot: Shot, times: BeatTime[], t0Shot: number, shotEnd = Infini
         const trade = a.trade ? wordAfter(t, a.trade, t0, `column of "${a.of}", trade`) : undefined;
         const write = a.write ? wordAfter(t, a.write, trade ?? t0, `column of "${a.of}", write`) : undefined;
         entry.words = { ...(trade !== undefined && { trade }), ...(write !== undefined && { write }) };
+      }
+      if (a.do === "multiply") {
+        // each product on its own word, in the order they are said, then the sum
+        const words: Record<string, number> = {}, what = `multiply ${a.target.join(" by ")}`;
+        let last = t0;
+        [a.products ?? []].flat().forEach((w, k) => { last = words[`p${k}`] = wordAfter(t, w, k ? last + 0.01 : last, `${what}, products`); });
+        if (a.sum) words.total = wordAfter(t, a.sum, a.products ? last + 0.01 : last, `${what}, sum`);
+        entry.words = words;
       }
       out.push(entry);
     }
@@ -376,6 +387,10 @@ type BlocksView = {
 type TablePart = Extract<Part, { table: true }>;
 /** A solid part; a `poly` may be drawn `solid` too, as a tile. */
 const isSolid = (p: Part): p is Extract<Part, { solid: string }> & SolidPart => "solid" in p && typeof p.solid === "string";
+type MatrixPart = Extract<Part, { matrix: unknown }>;
+/** An entry on its way from an equation on the board to its place in a matrix. */
+type Arrival = { line: string; t0: number; dur: number; id: string; place: MatrixPlace; tex: string; /** The letter whose coefficient it is; none for the constant. */ letter?: string };
+const MATRIX_ACTS = ["multiply", "swap", "negate", "divide"];
 type BarPart = Extract<Part, { bar: string }>;
 type BarView = {
   p: BarPart;
@@ -539,7 +554,7 @@ function separateLabels(root: HTMLElement) {
         const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
         if (ox <= 0.5 || oy <= 0.5) continue;
         // the axes thin their own numbers; two numbers are never pushed apart here
-        const fixedA = els[i]!.classList.contains("film-axis-num"), fixedB = els[j]!.classList.contains("film-axis-num");
+        const fixedA = STAYS(els[i]!), fixedB = STAYS(els[j]!);
         if (fixedA && fixedB) continue;
         const dx = ox <= oy ? ((a.left + a.width / 2 <= b.left + b.width / 2 ? -1 : 1) * ((ox + gap) / 2)) / k : 0;
         const dy = oy < ox ? ((a.top + a.height / 2 <= b.top + b.height / 2 ? -1 : 1) * ((oy + gap) / 2)) / k : 0;
@@ -555,6 +570,8 @@ function separateLabels(root: HTMLElement) {
     if (!moved) break;
   }
 }
+/** An axis number stays on its tick, and a matrix's entry in its column. */
+const STAYS = (el: HTMLElement) => el.classList.contains("film-axis-num") || el.classList.contains("film-matrix-text");
 type Box4 = { l: number; t: number; r: number; b: number };
 const boxesMeet = (a: Box4, b: Box4, gap: number) =>
   Math.min(a.r, b.r) - Math.max(a.l, b.l) > gap && Math.min(a.b, b.b) - Math.max(a.t, b.t) > gap;
@@ -885,10 +902,15 @@ class GeoStage {
   layer: SVGGElement;
   viewRect: SVGElement;
   labels: HTMLElement;
-  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; a0: number }[] = [];
+  parts: { p: Part; el: SVGElement; shadow?: SVGElement; side?: SVGElement; sideCut?: SVGElement; html?: HTMLElement; extra?: SVGElement[]; extraHtml?: HTMLElement[]; blocks?: BlocksView; table?: TableView; mosaic?: MosaicView; bar?: BarView; tape?: TapeView; cells?: CellsView; solid?: SolidView; matrix?: boolean; a0: number }[] = [];
   /** Each tape's plan, then its elements, by the part's id. */
   tapes = new Map<string, TapeModel>();
   tapeViews = new Map<string, TapeView>();
+  /** The figure's matrices, laid out together, and what draws them. */
+  matrices?: Matrices;
+  matrixView?: MatricesView;
+  /** Matrix entries that fly in from the board; the film draws them over both cards. */
+  arrivals: Arrival[] = [];
   barCuts = new Map<string, BarCut[]>();
   barShades = new Map<string, BarShade[]>();
   /** Each solid's plan and elements, by the part's id. */
@@ -935,7 +957,7 @@ class GeoStage {
   nudgeReport: ((got: Map<HTMLElement, { dx: number; dy: number }>) => void) | null = null;
 
   geo: Geo;
-  constructor(host: HTMLElement, geo: Geo, entriesList: Entry[], box: { x: number; y: number; w: number; h: number }) {
+  constructor(host: HTMLElement, geo: Geo, entriesList: Entry[], box: { x: number; y: number; w: number; h: number }, /** The TeX of a line written on the board, by its id. */ private lines?: (id: string) => string | undefined) {
     this.geo = geo = expandCounters(geo);
     this.box = box;
     this.svg = svg("svg", "film-geo") as SVGSVGElement;
@@ -1020,12 +1042,18 @@ class GeoStage {
         if (geo.points[n] || geo.parts.some((q) => q.id === n && !("things" in q))) throw new Error(`"${n}" names both a thing and a point or another part. Rename one.`);
     }
     this.view0 = geo.view ?? [0, 0, 1, 1];
+    this.planMatrices(entriesList);
     for (const e of entriesList) this.addEntry(e);
     // naming a cell never brings its grid on: say so, or the beat shows nothing
     for (const g of this.grids()) {
       const shown = (id?: string) => !!id && (this.fades.get(id) ?? []).some((f) => f.kind === "show" || f.kind === "draw");
       if (!g.start && !shown(g.id) && !shown(g.group) && [...this.fades.keys(), ...this.tints.keys()].some((k) => k.startsWith(`${g.id}.`)))
         this.issues.push(`grid ${g.id}: its cells are named, but the grid itself is never shown. Give it "start": true or show "${g.id}" first.`);
+    }
+    for (const p of geo.parts) {
+      if (!("matrix" in p) || p.start) continue;
+      if (![p.id, p.group].some((id) => id && (this.fades.get(id) ?? []).some((f) => f.kind === "show" || f.kind === "draw")))
+        this.issues.push(`matrix ${p.id} is never shown. Give it "start": true or show "${p.id}"; its entries can still wait ("later").`);
     }
     // every trade is known now: columns take the width of the widest pile they ever hold,
     // and at least the room their names need at the scale the pulled-back chart will have
@@ -1050,6 +1078,7 @@ class GeoStage {
     for (const p of geo.parts) this.build(p);
     const laid = [...this.solids.values()].filter((v) => v.p.slice?.beside).map((v) => ({ v, y: this.base(v.p.slice!.beside!)[1], h: v.spare!.h }));
     for (const a of laid) a.v.spare!.h = Math.max(...laid.filter((b) => Math.abs(a.y - b.y) < 1e-9).map((b) => b.h));
+    this.matrixView?.buildWorks();
     // things paint above every other part: a frame, a plate or a line never covers one
     if (this.thingLayer) this.layer.appendChild(this.thingLayer);
     this.size = (Math.abs(this.view0[2]! - this.view0[0]!)) / box.w;
@@ -1082,6 +1111,11 @@ class GeoStage {
     for (const v of views) for (const m of v.layout.issues) this.tableIssues.add(m);
   }
   fit() {
+    // matrices alone fill their card
+    if (this.matrices && this.geo.parts.every((p) => "matrix" in p)) {
+      const { x, y, w, h } = this.matrixBox(0, true), pad = 0.035 * Math.max(w, h);
+      return [x - pad, y - pad, x + w + pad, y + h + pad];
+    }
     const pts = Object.keys(this.geo.points).filter((k) => !this.riders.has(k)).map((k) => this.base(k));
     for (const g of this.grids()) {
       const a = this.base(g.at), [cw, ch] = cellSize(g);
@@ -1106,6 +1140,7 @@ class GeoStage {
       for (const q of own) pts.push([a[0] + q[0], a[1] + q[1]]);
       if (flat) { const b = this.base(v.p.slice!.beside!); for (const q of flat) pts.push([b[0] + q[0], b[1] + q[1]]); }
     }
+    if (this.matrices) { const b = this.matrixBox(0, true); pts.push([b.x, b.y], [b.x + b.w, b.y + b.h]); }
     for (const p of this.geo.parts) {
       if ("bar" in p) {
         const a = this.base(p.bar);
@@ -1152,11 +1187,98 @@ class GeoStage {
   barSpec(p: BarPart, t: number, still = false): BarSpec {
     return { at: still ? this.base(p.bar) : this.at(p.bar, t), w: p.w, h: p.h, whole: p.whole, divisions: p.divisions };
   }
-  /** A named point of a table or a mosaic. */
+  /**
+   * The figure's matrices and what is done to them, in the order of time. The
+   * whole plan is known before anything is laid out, so every width and the
+   * bench's room are there from the first frame.
+   */
+  planMatrices(list: Entry[]) {
+    const parts = this.geo.parts.filter((p): p is MatrixPart => "matrix" in p);
+    if (!parts.length) {
+      const lost = list.find((e) => MATRIX_ACTS.includes(e.a.do));
+      if (lost) throw new Error(`"${lost.a.do}" works on a matrix, but this figure has no matrix part.`);
+      return;
+    }
+    if (this.geo.stretch) throw new Error(`matrix ${parts[0]!.id}: a matrix cannot share a stretched graph.`);
+    const stray = parts.slice(1).find((p) => p.at || p.size);
+    if (stray) throw new Error(`matrix ${stray.id}: the kit lays the matrices out together. Give "at" and "size" to the first one, ${parts[0]!.id}.`);
+    if (this.geo.parts.length > parts.length && !parts[0]!.at) throw new Error(`matrix ${parts[0]!.id}: beside other parts, say where the matrices go: "at" (a point, their top-left corner) and "size" (one entry's height) on ${parts[0]!.id}.`);
+    const m = (this.matrices = new Matrices(parts as MatrixInput[]));
+    const targets = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    const isMatrix = (x: string) => m.mats.has(x.split(".")[0]!);
+    const land = (key: string, t0: number) => { if (!this.fades.has(key)) this.fades.set(key, []); this.fades.get(key)!.push({ kind: "show", t0, dur: 0.01 }); };
+    for (const e of list) {
+      const a = e.a;
+      if (a.do === "multiply") {
+        e.dur = m.multiply(a, e.t0, e.dur, e.words);
+        const to = m.works.at(-1)!.land;
+        if (to) land(`${to.id}.${to.place.join(".")}`, to.t0 + to.dur);
+      } else if (a.do === "swap") m.swap(targets(a.target), e.t0, e.dur);
+      else if (a.do === "negate") m.negate(targets(a.target), e.t0, e.dur);
+      else if (a.do === "divide") m.divide(targets(a.target), a.by, e.t0, e.dur);
+      else if (a.do === "hide") for (const n of targets(a.target)) { if (isMatrix(n) && n.endsWith(".work")) m.clear(e.t0); }
+      else if (a.do === "send" && targets(a.to).some(isMatrix)) this.planArrival(a, e, m);
+    }
+    m.layout();
+    this.matrixView = new MatricesView(m, {
+      svg, div, tex, prose, ease, emphInk, roundRect, INK, FILL,
+      state: (ids, start, t) => this.chainState(ids, start, t),
+      lights: list.flatMap((e) => (e.a.do === "highlight" ? targets(e.a.target) : [])),
+      tinted: (key, t) => (this.tints.has(key) ? { fill: this.tinted("none", [key], t), ink: this.inkOver("none", [key], t) } : undefined),
+      givens: (id) => this.givens.get(id) ?? [],
+    }, this.labels);
+  }
+  /** `send` an equation of the board into a matrix. The film finds the line and flies the entries (`Film.drawArrivals`). */
+  planArrival(a: Extract<Action, { do: "send" }>, e: Entry, m: Matrices) {
+    const tos = Array.isArray(a.to) ? a.to : [a.to], what = `send "${a.target}" to ${tos.join(", ")}`;
+    if (Array.isArray(a.target)) throw new Error(`${what}: send one equation at a time, by its line's id.`);
+    const line = this.lines?.(a.target);
+    if (!line) throw new Error(`${what}: no "write" line on the board has the id "${a.target}" by then.`);
+    const letters = [...m.mats.values()].find((x) => x.n === 1 && x.tokens.every((k) => /^[A-Za-z](_\w)?$/.test(k.texts[0]!.tex)));
+    const vars = a.vars ?? letters?.tokens.map((k) => k.texts[0]!.tex);
+    if (!vars) throw new Error(`${what}: say the order of the unknowns: "vars": ["x", "y"].`);
+    let read: ReturnType<typeof readEquation>;
+    try { read = readEquation(line, vars); } catch (err) { throw new Error(`${what}: ${(err as Error).message}.`); }
+    // one entry after another across the row, then the constant; the action's time is the whole run
+    const flights: Omit<Arrival, "t0" | "dur" | "line">[] = [];
+    for (const to of tos) {
+      const [id, ...rest] = to.split("."), sub = rest.join("."), places = m.places(id!, sub, what), whole = /^row\./.test(sub) && places.length === vars.length && !(places.length === 1 && tos.length > 1 && flights.length);
+      if (!whole && places.length !== 1) throw new Error(`${what}: ${to} has ${places.length} entries for ${vars.length} unknowns. Coefficients go to a row (A.row.1), the constant to one entry (B.1.1).`);
+      places.forEach((place, i) => {
+        const says = tokenTex(m.at(m.mat(id!, what), place, e.t0), e.t0), want = whole ? read.row[i]! : read.constant, value = readTerms(says);
+        if (!value || !sameTerms(value, want)) throw new Error(`${what}: the line gives ${whole ? `${vars[i]} the coefficient` : "the constant"} ${[...want.values()].map((q) => (q.d === 1 ? q.n : `${q.n}/${q.d}`))[0] ?? 0}, but ${id}.${place.join(".")} says ${says}.`);
+        flights.push({ id: id!, place, tex: says, letter: whole ? vars[i] : undefined });
+      });
+    }
+    const each = e.dur, step = 0.4;
+    flights.forEach((f, i) => {
+      const arrival: Arrival = { ...f, line: a.target as string, t0: e.t0 + i * step, dur: each }, key = `${f.id}.${f.place.join(".")}`;
+      this.arrivals.push(arrival);
+      if (!this.fades.has(key)) this.fades.set(key, []);
+      this.fades.get(key)!.push({ kind: "show", t0: arrival.t0 + each, dur: 0.01 });
+    });
+    e.dur = each + step * (flights.length - 1) + 0.05;
+  }
+  /** Where the matrices' own units sit on the figure at t: their top-left corner, and one entry's height. */
+  matrixAt(t: number, still = false): { at: P; size: number } {
+    const p = this.geo.parts.find((x): x is MatrixPart => "matrix" in x)!;
+    return { at: p.at ? (still ? this.base(p.at) : this.at(p.at, t)) : [0, 0], size: p.size ?? 1 };
+  }
+  matrixBox(t: number, still = false): Box {
+    const { at, size } = this.matrixAt(t, still), b = this.matrices!.box;
+    return { x: at[0] + b.x * size, y: at[1] + b.y * size, w: b.w * size, h: b.h * size };
+  }
+  /** How the matrices' units map to the card at t. */
+  matrixFrame(t: number, map: (q: P) => P, s: number) {
+    const { at, size } = this.matrixAt(t);
+    return { px: (q: P) => map([at[0] + q[0] * size, at[1] + q[1] * size]), u: size * s };
+  }
+  /** A named point of a table, a mosaic or a matrix. */
   anchorAt(id: string, name: string, t: number, still = false): P {
     const p = this.geo.parts.find((x) => x.id === id);
     if (!p) throw new Error(`anchor: no part is named ${id}`);
     if ("table" in p) return tableAnchor(this.tableSpec(p, t, still), name);
+    if ("matrix" in p) { const { at, size } = this.matrixAt(t, still), q = this.matrices!.anchor(id, name); return [at[0] + q[0] * size, at[1] + q[1] * size]; }
     if ("mosaic" in p) return mosaicAnchor(this.mosaicSpec(p, t, still), name);
     if ("bar" in p) return barAnchor(this.barSpec(p, t, still), name, shadedAt(this.barShades.get(id) ?? [], t));
     if ("tape" in p) {
@@ -1165,7 +1287,7 @@ class GeoStage {
     }
     const solid = this.solids.get(id);
     if (solid) { const a = still ? this.base(solid.p.at) : this.at(solid.p.at, t), q = solid.anchor(name, still ? 0 : t); return [a[0] + q[0], a[1] + q[1]]; }
-    throw new Error(`anchor: ${id} is not a table, mosaic, bar, tape or solid`);
+    throw new Error(`anchor: ${id} is not a table, matrix, mosaic, bar, tape or solid`);
   }
   /** The circle part a point turns on. */
   circleOf(id: string) {
@@ -1309,6 +1431,8 @@ class GeoStage {
   addEntry(e: Entry) {
     const a = e.a as any;
     const list = (x: string | string[]) => (Array.isArray(x) ? x : [x]);
+    // a matrix's own actions were planned before the figure was laid out (planMatrices)
+    if (MATRIX_ACTS.includes(a.do) || (a.do === "send" && list(a.to).some((x) => this.matrices?.mats.has(x.split(".")[0]!)))) return;
     if (this.tapes.size && this.tapeEntry(e, list(a.target ?? []))) return;
     if (a.do === "arrive" || a.do === "count" || a.do === "send" || a.do === "leave") {
       if (!this.thingsModel) throw new Error(`"${a.do}" acts on things, but this figure has no things part.`);
@@ -1362,11 +1486,12 @@ class GeoStage {
     } else if (a.do === "given") {
       const [id, ...rest] = (a.target as string).split(".");
       const p = this.geo.parts.find((x) => x.id === id);
-      if (!p || (!("table" in p) && !("mosaic" in p) && !("grid" in p))) throw new Error(`given "${a.target}": no table, mosaic or grid is named ${id}.`);
+      if (!p || (!("table" in p) && !("mosaic" in p) && !("grid" in p) && !("matrix" in p))) throw new Error(`given "${a.target}": no table, matrix, mosaic or grid is named ${id}.`);
       const target = rest.length ? rest.join(".") : null;
       if (target !== null) {
         if ("table" in p) tableRegion(this.tableSpec(p, e.t0, true), target);
         else if ("grid" in p) runOf(id, target, gridSize(p));
+        else if ("matrix" in p) this.matrices!.places(id!, target, "given");
         else {
           const m = target.match(/^slab\.(\d+)$/);
           if (!m) throw new Error(`given "${a.target}": a mosaic is restricted to a slab (${id}.slab.1), or released with "${id}".`);
@@ -1399,6 +1524,7 @@ class GeoStage {
     } else if (a.do === "view") {
       this.views.push({ t0: e.t0, dur: e.dur, from: this.view0, to: a.to });
     } else if (a.do === "turn" || a.do === "flip" || a.do === "slide") {
+      for (const n of list(a.target)) if (this.matrices?.mats.has(n)) throw new Error(`${a.do}: ${n} is a matrix. The kit lays matrices out; move the point in the first one's "at", or use multiply, swap, negate and divide.`);
       for (const n of list(a.target)) if (this.thingsModel?.has(n)) throw new Error(`${a.do}: ${n} is a thing. Things move with "send" (to another group), "arrive" and "leave".`);
       this.xforms.push({
         targets: new Set(list(a.target)),
@@ -1421,7 +1547,7 @@ class GeoStage {
       if (a.do === "highlight" && a.ink && a.ink !== "own" && !list(a.target).some((n) => this.takesInk(n)))
         throw new Error(`highlight "${list(a.target).join(", ")}": "ink" recolours lines, dots, outlines, table cells and blocks. A label, a thing, a bar, a tape or a shape with no outline keeps its own colours when lit. Leave "ink" out, or light the line itself.`);
       const tone = a.do === "highlight" ? toneOf(a.ink) : undefined;
-      for (const n of list(a.target).flatMap((x) => this.gridCells(x) ?? [x])) {
+      for (const n of list(a.target).flatMap((x) => this.gridCells(x) ?? this.matrixKeys(x, a.do) ?? [x])) {
         // a group of things, or one thing: the plan fades and lights them (a light is paint only)
         if (this.thingsModel?.has(n)) {
           if (a.do === "dim") throw new Error(`dim: ${n} is a thing. Things go away with "leave".`);
@@ -1522,9 +1648,20 @@ class GeoStage {
     const p = rest.length ? this.grids().find((g) => g.id === id) : undefined;
     return p && cellsOf(p.id, rest.join("."), gridSize(p)).map((n) => `${p.id}.${n}`);
   }
+  /** The entries a dotted name reaches in a matrix, as `A.1.2`, and the name itself, whose ring is drawn around them all when it is lit. */
+  matrixKeys(target: string, what: string): string[] | undefined {
+    const id = target.split(".")[0]!;
+    if (target === id || !this.matrices?.mats.has(id)) return undefined;
+    if (target === `${id}.work`) {
+      if (what !== "hide") throw new Error(`${what} "${target}": the bench shows while a multiply works on it. "hide" clears it.`);
+      return [];
+    }
+    const keys = this.matrices.keys(target, what);
+    return what === "highlight" && !keys.includes(target) ? [...keys, target] : keys;
+  }
   /** What a tint on `target` paints, checked: a name that reaches nothing would colour nothing, silently. */
   tintKeys(target: string): string[] {
-    const cells = this.gridCells(target);
+    const cells = this.gridCells(target) ?? this.matrixKeys(this.matrices?.mats.has(target) ? `${target}.entries` : target, "tint");
     if (cells) return cells;
     const [id, ...rest] = target.split("."), sub = rest.join(".");
     const p = this.geo.parts.find((x) => x.id === id);
@@ -1611,7 +1748,7 @@ class GeoStage {
     const lists = [this.fades.get(part.id) ?? [], part.group ? (this.fades.get(part.group) ?? []) : []].flat();
     // a chart's frame (names, point) is there from the start; its pieces have their own fades.
     // A table or a mosaic works out its own cells' and slabs' visibility.
-    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || isSolid(part), t);
+    return this.fadeState(lists, !!part.start || "blocks" in part || "table" in part || "mosaic" in part || "bar" in part || "tape" in part || "things" in part || "matrix" in part || isSolid(part), t);
   }
   /** The state of something named by a path: fades on it or on anything it is part of. */
   chainState(ids: string[], start: boolean, t: number) {
@@ -1768,6 +1905,11 @@ class GeoStage {
       entry.extraHtml = [...heads.values(), ...digits.values(), ...counts.values(), ...labels.map((l) => l.el)];
       entry.blocks = { model, p, pointLine, point, pieces, heads, digits, counts, labels };
       this.parts.push(entry);
+      return;
+    }
+    if ("matrix" in p) {
+      const { el, html } = this.matrixView!.build(p, this.layer);
+      this.parts.push({ ...entry, el, extraHtml: html, matrix: true });
       return;
     }
     if ("table" in p) {
@@ -2259,6 +2401,8 @@ class GeoStage {
       if (m.cuts.some((c) => hit(c.t0, c.dur))) return true;
     }
     for (const cuts of this.barCuts.values()) if (cuts.some((c) => hit(c.t0, c.dur))) return true;
+    if (this.matrices?.works.some((w) => t < w.end && (hit(w.t0, w.travel) || (w.land && hit(w.land.t0, w.land.dur))))) return true;
+    if ([...(this.matrices?.mats.values() ?? [])].some((m) => m.tokens.some((k) => k.moves.some((x) => hit(x.t0, x.dur))))) return true;
     for (const shades of this.barShades.values()) if (shades.some((c) => hit(c.t0, c.dur))) return true;
     for (const m of this.tapes.values()) if (m.steps.some((x) => hit(x.t0, x.dur))) return true;
     for (const list of this.fades.values()) if (list.some((f) => f.kind === "draw" && hit(f.t0, f.dur))) return true;
@@ -2316,7 +2460,7 @@ class GeoStage {
         v.draw(t, map(this.at(tp.tape, t)), s / v.scale, this.opacity(p, t).o, (ids, start) => this.chainState(ids, start, t));
         continue;
       }
-      if ("things" in p) continue;
+      if ("things" in p || e.matrix) continue;
       const { o, drawn, em, light, tone, ...lit } = this.opacity(p, t);
       // a shape with no outline has nothing to thicken: held, it still swells
       const grow = "poly" in p && !p.ink ? em : lit.grow;
@@ -2680,6 +2824,7 @@ class GeoStage {
         }
       }
     }
+    this.matrixView?.draw(t, this.matrixFrame(t, map, s));
     if (this.thingsModel) this.drawThings(t, map, s);
     this.rideFrames(t, map);
     this.finishEmphasis();
@@ -4485,13 +4630,13 @@ class Board {
 
 // ------------------------------------------------------------------ the film
 /** Actions whose middle moments a shot's frame must also hold (`lockFrames`). */
-const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill"]);
+const FIT_MOTION = new Set(["move", "slide", "turn", "flip", "glide", "view", "zoom", "split", "join", "draw", "partition", "shade", "cut", "slice", "lean", "fill", ...MATRIX_ACTS]);
 /** An app figure mounted into a shot's card (film/example.tsx): how to draw it at t, and what its checks found. */
 export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes?: string[] };
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow", "tint", "dim", "slice", "lean", "fill", ...MATRIX_ACTS]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
@@ -4552,6 +4697,12 @@ function geoContinues(a: GeoStage, aList: Entry[], b: GeoStage, bList: Entry[], 
   for (const id of inB.keys()) if (!inA.has(id)) come = true;
   return !(gone && come);
 }
+/** A line of working the board holds by shot `upto`, by its id: the newest one written under that name. */
+function lineTex(script: Script, upto: number, id: string): string | undefined {
+  const lines = script.shots.slice(0, upto + 1).flatMap((s) => s.beats.flatMap((b) => b.do ?? []));
+  const hit = lines.reverse().find((a) => a.do === "write" && a.id === id);
+  return hit && "tex" in hit ? hit.tex : undefined;
+}
 export class Film {
   shots: { el: HTMLElement; t0: number; t1: number; geo?: GeoStage; list: Entry[]; extern?: (t: number) => void; mount?: FigureMount; hasFig: boolean; /** Fades in only after the shot before it has gone (see `seek`). */ dip?: boolean; pose: FigurePose | null; fill: number; /** Its frame is fitted (`lockFrames`); a lazy film fits each shot as it is needed. */ locked: boolean; /** Fitting under way, one drawn moment per step. */ locking?: Generator<void, void> }[] = [];
   board!: Board;
@@ -4562,6 +4713,8 @@ export class Film {
   /** Runs fitting work as it runs while the film is built: the live player
    * draws the stage unscaled for it, so a shot fitted later is fitted the same. */
   private measure: (work: () => void) => void;
+  /** Entries on their way from the board to a matrix, over both cards. */
+  private flights: { a: Arrival; s: Film["shots"][number]; el: HTMLElement }[] = [];
   issues: string[] = [];
   /** Worth knowing, not wrong: printed as notes, never a reason to stop. */
   notes: string[] = [];
@@ -4604,7 +4757,7 @@ export class Film {
         const card = div("film-figure", el);
         card.style.cssText = `left:${FIG.x}px;top:${FIG.y}px;width:${FIG.w}px;height:${FIG.h}px`;
         const host = div("film-fit", card);
-        if (shot.figure && "parts" in shot.figure) geo = new GeoStage(host, shot.figure, list, { x: 0, y: 0, w: FIG.w, h: FIG.h });
+        if (shot.figure && "parts" in shot.figure) geo = new GeoStage(host, shot.figure, list, { x: 0, y: 0, w: FIG.w, h: FIG.h }, (id) => lineTex(script, i, id));
         else mount = mountFigure?.(host, shot, list);
         for (const m of geo?.issues ?? []) this.issues.push(`Shot ${i + 1}: ${m}`);
       }
@@ -4626,12 +4779,69 @@ export class Film {
     this.board = new Board(root, this.shots, this.duration, lastShot[lastShot.length - 1]!.end, L, this.lazy);
     if (this.board.building) yield* this.board.building;
     this.board.building = undefined;
+    for (const s of this.shots) for (const a of s.geo?.arrivals ?? []) {
+      const el = div("film-label film-arrival", root);
+      el.innerHTML = tex(a.tex.replace(/\\frac/g, "\\dfrac"));
+      this.flights.push({ a, s, el });
+    }
     this.issues.push(...this.board.issues);
     // a player skips the authoring checks: they cost time and the film already passed them
     if (checks !== false) {
       this.checkFigures();
       this.checkScreen();
       this.checkRecap();
+      this.checkArrivals();
+    }
+  }
+  /**
+   * An entry leaves its own coefficient on the board and lands in its place in
+   * the matrix. Both ends are read off the page at time t, so it follows the
+   * board's camera and the figure's frame, in either layout, forwards or back.
+   */
+  drawArrivals(t: number) {
+    for (const { a, s, el } of this.flights) {
+      const u = ease((t - a.t0) / a.dur), on = t >= a.t0 && t < a.t0 + a.dur + 0.01 && s.el.style.visibility !== "hidden";
+      el.style.display = on ? "" : "none";
+      if (!on) continue;
+      const root = el.parentElement!, page = root.getBoundingClientRect(), k = page.width / (root.offsetWidth || 1) || 1;
+      const to = s.geo!.matrixView!.entryBox(a.id, a.place), from = this.termOnBoard(a) ?? to;
+      const mid = (r: { left: number; right: number; top: number; bottom: number }): P => [((r.left + r.right) / 2 - page.left) / k, ((r.top + r.bottom) / 2 - page.top) / k];
+      const p = mid(from), q = mid(to), size = [from.px / k, to.px / k] as const;
+      el.style.fontSize = `${(size[0] + (size[1] - size[0]) * u).toFixed(2)}px`;
+      el.style.transform = `translate(${(p[0] + (q[0] - p[0]) * u).toFixed(2)}px, ${(p[1] + (q[1] - p[1]) * u - 60 * Math.sin(Math.PI * u)).toFixed(2)}px) translate(-50%, -50%)`;
+      el.style.opacity = String(ease((t - a.t0) / 0.15));
+    }
+  }
+  /** Where a coefficient or the constant is written in its line, on the page. A letter with no number stands for its own 1; a missing letter is nowhere. */
+  private termOnBoard(a: Arrival) {
+    const it = [...this.board.items].reverse().find((x) => x.id === a.line && x.kind === "write" && x.t0 <= a.t0 + 1e-6);
+    if (!it || it.el.style.visibility === "hidden") return undefined;
+    const math = it.el.querySelector<HTMLElement>(".film-math") ?? it.el, marks = leaves(math).filter((x) => !x.closest(".film-note"));
+    const owner: HTMLElement[] = [];
+    let text = "";
+    for (const el of marks) for (const c of (el.textContent ?? "").replace(/[\u200b\s]/g, "")) { text += c === "−" ? "-" : c; owner.push(el); }
+    const equals = text.indexOf("=");
+    let span: [number, number] | undefined;
+    if (a.letter === undefined) span = equals < 0 ? undefined : [equals + 1, text.length];
+    else {
+      const m = text.slice(0, equals < 0 ? undefined : equals).match(new RegExp(`([+-]?)(\\d*(?:\\.\\d+)?)${a.letter.replace(/[_{}]/g, "")}`));
+      if (m) { const start = m.index! + (m[1] === "+" ? 1 : 0), end = m.index! + m[1]!.length + m[2]!.length; span = m[2] || m[1] === "-" ? [start, end] : [end, end + 1]; }
+    }
+    const els = span ? owner.slice(...span) : [];
+    if (!els.length) return undefined;
+    const rs = els.map((x) => x.getBoundingClientRect()), scale = math.getBoundingClientRect().width / (math.offsetWidth || 1);
+    return { left: Math.min(...rs.map((r) => r.left)), right: Math.max(...rs.map((r) => r.right)), top: Math.min(...rs.map((r) => r.top)), bottom: Math.max(...rs.map((r) => r.bottom)), px: (parseFloat(getComputedStyle(els[0]!).fontSize) || 60) * scale };
+  }
+  /** An equation must be on the board, whole, when its entries leave it. */
+  checkArrivals() {
+    const gone = new Set<string>();
+    for (const { a, s } of this.flights) {
+      if (gone.has(a.line)) continue;
+      this.seek(a.t0 + 0.02);
+      const win = this.board.win.getBoundingClientRect(), it = [...this.board.items].reverse().find((x) => x.id === a.line && x.kind === "write"), box = it && it.t0 + it.dur <= a.t0 + 0.05 && it.el.style.visibility !== "hidden" ? this.board.inkBox(it) : null;
+      if (box && box.top >= win.top - 2 && box.bottom <= win.bottom + 2) continue;
+      gone.add(a.line);
+      this.issues.push(`Shot ${this.shots.indexOf(s) + 1}: the line "${a.line}" is not in view on the board when it is sent to the matrix. Write it before the word that sends it, and send it before the board moves on.`);
     }
   }
   /**
@@ -4890,7 +5100,7 @@ export class Film {
       let l = Infinity, top = Infinity, r = -Infinity, b = -Infinity;
       for (const e of geo.parts) {
         if (geo.opacity(e.p, t).o < 0.05) continue;
-        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid ? (e.extraHtml ?? []) : [])]) {
+        for (const el of [e.el, e.html, ...(e.extra ?? []), ...(e.blocks || e.table || e.mosaic || e.bar || e.tape || e.solid || e.matrix ? (e.extraHtml ?? []) : [])]) {
           if (!el || (el as HTMLElement).style.display === "none" || Number((el as HTMLElement).style.opacity || 1) < 0.05) continue;
           const q = el.getBoundingClientRect();
           if (!q.width && !q.height) continue;
@@ -4907,6 +5117,11 @@ export class Film {
     // every moment a beat ends: a cell's text must fit its cell
     for (const b of this.timing.shots[i] ?? []) geo.draw(Math.min(b.end + 0.5, end));
     for (const m of geo.tableIssues) this.issues.push(`Shot ${i + 1}: ${m}`);
+    if (geo.matrixView) {
+      const frame = geo.matrixFrame(end, geo.px(end).map, geo.px(end).s), px = MATRIX_EM * frame.u * (s.pose?.s ?? 1);
+      if (px < MIN_CELL_TYPE) this.issues.push(`Shot ${i + 1}: the matrices' entries are ${Math.round(px)} px type, too small to read. Give a larger "size", use fewer matrices or shorter names, put some on another "line", or give the work its own shot.`);
+      for (const m of geo.matrixView.misfits(frame)) this.issues.push(`Shot ${i + 1}: ${m}`);
+    }
   }
   /**
    * The screen must never be empty while the voice speaks, and must not sit
@@ -5021,5 +5236,6 @@ export class Film {
       if (fit && pose) applyPose(fit, pose);
     });
     this.board.draw(t, ease(t / 0.7));
+    if (this.flights.length) this.drawArrivals(t);
   }
 }
