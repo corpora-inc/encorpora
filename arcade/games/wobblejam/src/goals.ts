@@ -120,7 +120,7 @@ const TIERS = {
   lead: [10, 15, 20, 30, 40],
   golds: [1, 1, 2, 3, 4],
   pins: [1, 1, 1, 1, 1],
-  wob: [1, 2, 2, 3, 3],
+  wob: [1, 1, 2, 2, 2],
   rush: [3, 4, 5, 6, 8],
 } as const
 
@@ -146,7 +146,9 @@ export function pickGoals(ctx: GoalContext, rng: Stream): Goal[] {
   if (t >= 2 && !team) pool.push({ kind: "win", n: 1 })
   if (ctx.mode !== "first" && ctx.mode !== "splash") pool.push({ kind: "rush", n: TIERS.rush[t] as number })
   if (ctx.star) pool.push({ kind: "star", n: 1 })
-  if (wet) pool.push({ kind: "splash", n: 1 }, { kind: "dry", n: 1 })
+  if (wet) pool.push({ kind: "dry", n: 1 })
+  // Knocking someone off takes trying: asked only where that is the game.
+  if (wet && ctx.mode === "splash") pool.push({ kind: "splash", n: 1 })
   const out: Goal[] = []
   while (out.length < 3 && pool.length > 0) {
     const g = pool.splice(int(rng, pool.length), 1)[0] as Goal

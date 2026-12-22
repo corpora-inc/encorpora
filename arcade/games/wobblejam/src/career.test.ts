@@ -6,10 +6,13 @@ import { test } from "node:test"
 
 import { arenaOpen, assistOf, BOOK_SIZE, bookStamps, modeOpen, rankOf, recordRound, rivalsMet, TROPHIES } from "./career.ts"
 import { type Goal, goalMet, goalText, pickGoals, RoundLog } from "./goals.ts"
-import { buildLineup, dailyPlan, dayKey } from "./lineup.ts"
+import { botsFor, buildLineup, dailyPlan, dayKey } from "./lineup.ts"
 import { emptySave, mergeSaves, readSave, type SaveData } from "./save.ts"
+import { PROFILES } from "../tools/players.ts"
 import { ARENA_ORDER } from "./sim/arenas.ts"
+import { Bot } from "./sim/bots.ts"
 import { RIVAL_ORDER } from "./sim/cast.ts"
+import { Match } from "./sim/match.ts"
 import { createRound, type RoundConfig, type State, step } from "./sim/sim.ts"
 import { suggest } from "./tour.ts"
 
@@ -308,4 +311,35 @@ test("the lesson's tall tower is not a record", () => {
   const news = recordRound(save, { mode: "first", arena: "green", ...r, goals: [], child: 0 })
   assert.ok(!news.trophies.includes("tall") && !news.trophies.includes("sky-high"))
   assert.equal(save.totals.best, 0)
+})
+
+test("every goal is within reach at the fifth tier: the middle child meets each kind sometimes, and never always all three", () => {
+  const met: Record<string, [number, number]> = {}
+  let all = 0
+  const rounds = 36
+  for (let i = 0; i < rounds; i++) {
+    const save = played(1)
+    save.rounds = 40
+    save.skill = 500
+    const mode = (["scramble", "buddies", "boss"] as const)[i % 3] as "scramble"
+    const lineup = buildLineup(save, { mode, arena: ARENA_ORDER[i % 5] as "green", perk: "sticky" }, i * 71 + 3)
+    const p = PROFILES.middle
+    const pilot = new Bot({ mind: p.mind, skill: p.skill, seed: i + 5, child: -1, assist: 0, pace: p.pace })
+    const match = new Match(createRound(lineup.cfg, lineup.seed), botsFor(lineup).map((b) => b ?? pilot))
+    const log = new RoundLog(match.state, 0)
+    while (match.state.phase !== "done") log.add(match.state, match.tick())
+    let n = 0
+    for (const g of lineup.goals) {
+      const m = met[g.kind] ?? [0, 0]
+      met[g.kind] = m
+      m[1] += 1
+      if (goalMet(g, match.state, log)) {
+        m[0] += 1
+        n += 1
+      }
+    }
+    if (n === 3) all += 1
+  }
+  for (const [kind, [yes, of]] of Object.entries(met)) if (of >= 8) assert.ok(yes > 0, `${kind}: ${yes} of ${of}`)
+  assert.ok(all < rounds * 0.7, `${all} of ${rounds} rounds met all three`)
 })

@@ -209,7 +209,7 @@ export function buildLineup(save: SaveData, choice: Choice, seed: number): Lineu
     ...(wob2 ? { wob2 } : {}),
   }
   const against = seats.filter((s) => !s.friend && s.cast !== "wob").map((s) => s.cast)
-  const goals = pickGoals({ mode, arena, critters: critters.length, against, tier: choice.mode === "first" ? 0 : tierOf(save), star: happenings.some((h) => h.kind === "star") }, rng)
+  const goals = pickGoals({ mode, arena, critters: critters.length, against, tier: choice.mode === "first" ? 0 : choice.mode === "duel" ? Math.min(1, tierOf(save)) : tierOf(save), star: happenings.some((h) => h.kind === "star") }, rng)
   return { choice, cfg, seed, child: 0, seats, goals, assist }
 }
 
