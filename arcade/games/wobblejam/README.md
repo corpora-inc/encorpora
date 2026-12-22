@@ -215,9 +215,9 @@ out; after that who wins is drawn at the rate that child had been winning.
 
 | Session | Things met or won so far | New since the row above |
 |---|---|---|
-| 1 | 22 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, trophy sky-high, arena bloom and 8 more |
-| 5 | 62 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, item coat:sky, item coat:night, item tray:shell, trophy hat-trick, trophy pip, way boss, rival zigzag and 26 more |
-| 10 | 79 | happening squeeze, trick clank, Big Wob cross, item coat:gold, trick zigzag, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 3 more |
+| 1 | 21 | way first, arena green, rival gobbo, perk sticky, perk zoomies, item topper:candle, trophy first-win, way scramble, rival fizz, perk bigbonk, item coat:mint, trophy tall, arena bloom, rival bonko and 7 more |
+| 5 | 62 | arena pond, rival clank, item topper:star, way daily, rival snoot, rival pip, twist slick, item coat:sky, item coat:night, item tray:shell, trophy hat-trick, trophy pip, way boss, rival zigzag and 27 more |
+| 10 | 79 | happening squeeze, trick clank, Big Wob cross, trick zigzag, item coat:gold, twist breezy, twist giant, trick gloop, trick snoot, way duel, duel gobbo, item topper:sprout, trophy friend, friend gobbo and 3 more |
 | 20 | 101 | duel bonko, twist moon, two twists, duel clank, friend fizz, way cup, duel zigzag, item coat:jam, friend zigzag, duel gloop, friend clank, head start, item tray:drum, friend bonko and 8 more |
 | 50 | 124 | gold shower, twist gold, duel wob, item topper:flag, trophy last-in, pennant 1, twist tiny, golden gobbo, twist steady, pennant 2, golden fizz, trophy friends, friend wob, golden bonko and 9 more |
 | 100 | 129 | pennant 6, pennant 7, pennant 8, pennant 9, pennant 10 |
