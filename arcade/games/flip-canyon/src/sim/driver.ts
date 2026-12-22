@@ -3,7 +3,7 @@
 // Star times and the endless canyon's proofs come from it, and so does the
 // simulated career: what it can do, a child who has learned to flip can do.
 
-import { BACK, cloneSim, createSim, GAS, type Sim, step, TICK_HZ } from "./sim.ts"
+import { BACK, cloneSim, createSim, GAS, gateReady, type Sim, step, TICK_HZ } from "./sim.ts"
 import { Recorder, type Tape } from "./tape.ts"
 import type { Track } from "./track.ts"
 import type { Vehicle } from "./vehicles.ts"
@@ -37,7 +37,10 @@ function judge(from: Sim, lean: number, hold: number): number {
     if (sim.status === "crashed") return Number.NEGATIVE_INFINITY
     if (sim.status === "finished") break
   }
-  return sim.chassis.x + sim.chassis.vx * 0.3 + (sim.boost / TICK_HZ) * 9 - (k / TICK_HZ) * 21
+  // With a shut gate in sight, a flip is worth more than a few metres.
+  const gate = from.track.flipGates[from.gatesOpen]
+  const key = gate && !gateReady(from) && gate.x - from.chassis.x < 130 && (sim.gateFlip || sim.gatesOpen > from.gatesOpen) ? 100 : 0
+  return key + sim.chassis.x + sim.chassis.vx * 0.3 + (sim.boost / TICK_HZ) * 9 - (k / TICK_HZ) * 21
 }
 
 /** The lean that gets furthest from here, and how many ticks to hold it; `null` when none beats sailing straight. */

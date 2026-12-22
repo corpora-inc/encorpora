@@ -79,8 +79,8 @@ function build(number: number, attempt: number): LevelRef {
   return { index: WILD_INDEX + number, number, world: WILD_WORLD, slot: 0, worldData, data: { name, stars: [1, 2], track } }
 }
 
-/** Star times from the gas-only time: a couple of flips for two, a run of them for three. */
-const starsFrom = (gas: number): [number, number] => [Math.floor(gas * 0.9 * 2) / 2, Math.floor((gas - 0.05) * 2) / 2]
+/** Star times from the gas-only time with the gate open: about that for two, a run of flips for three. */
+const starsFrom = (gas: number): [number, number] => [Math.floor(gas * 0.9 * 2) / 2, Math.floor((gas + 3) * 2) / 2]
 
 /** The canyon being tried: its number, which try, and the gas-only run over it. */
 let trying: { number: number; attempt: number; level: LevelRef; sim: Sim } | null = null

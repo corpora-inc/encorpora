@@ -19,7 +19,7 @@ Boing, Bruno, Kit, Moss and Nova.
 
 After three levels the **wild canyons** open: a new level every time, without
 end. Each is built from its number by a seed out of its world's own stretches
-(`src/wild.ts`), and kept only if holding gas finishes it without a crash, so
+(`src/wild.ts`), and kept only if holding gas finishes it without a crash with its gate open, so
 wild canyon 12 is the same place for every child. When every level is finished,
 Play goes to the next one. The stars won there bring new paints, one after another.
 
@@ -187,7 +187,7 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
    it also keeps their runs in `src/levels/replays.json` as the proofs and sets
    the level's star times.
 4. `npm test` replays every level's two runs: one must finish, the other must
-   earn three stars. It also holds gas through every level with every buggy:
+   earn three stars. It also holds gas through every level with every buggy, gates open:
    each must finish, with two respawns at most. A level without passing
    replays cannot ship.
 
@@ -200,7 +200,35 @@ crash. The pads light up in the air on the way, and after being turned back
 twice any lean in the air is enough, so the gate asks for a try and never for
 perfection. Holding gas and nothing else never opens one.
 
-GATES_TABLE
+Ten simulated children of each kind, each given four starts: how many finish, and
+how long the middle one took (`node tools/gates.ts`; held by `src/gates.test.ts`).
+
+| Level | Gates | Gas alone | Careless | Careful |
+|---|---|---|---|---|
+| 1 First Flight | 0 | yes | 100%, 20 s | 100%, 16 s |
+| 2 Big Drop | 0 | yes | 100%, 28 s | 100%, 20 s |
+| 3 Spring Fling | 0 | yes | 100%, 39 s | 100%, 70 s |
+| 4 Bounce Bridge | 1 | no | 90%, 41 s | 100%, 25 s |
+| 5 Rocket Road | 1 | no | 100%, 53 s | 100%, 25 s |
+| 6 Flip Flop | 1 | no | 100%, 51 s | 100%, 26 s |
+| 7 Mesa Hopper | 1 | no | 100%, 50 s | 100%, 36 s |
+| 8 Grand Canyon | 1 | no | 100%, 63 s | 100%, 51 s |
+| 9 Slippy Slopes | 1 | no | 100%, 45 s | 100%, 24 s |
+| 10 Ice Rink | 1 | no | 100%, 54 s | 100%, 31 s |
+| 11 Crumble Crossing | 1 | no | 100%, 56 s | 100%, 34 s |
+| 12 Shaky Planks | 1 | no | 100%, 45 s | 100%, 28 s |
+| 13 Loop-de-Loop | 1 | no | 100%, 50 s | 100%, 42 s |
+| 14 Double Twist | 1 | no | 100%, 46 s | 100%, 32 s |
+| 15 Avalanche Run | 1 | no | 100%, 48 s | 100%, 31 s |
+| 16 Summit | 1 | no | 100%, 45 s | 100%, 41 s |
+| 17 Moonwalk | 1 | no | 100%, 44 s | 100%, 17 s |
+| 18 Crater Hop | 1 | no | 100%, 56 s | 100%, 25 s |
+| 19 Space Ferry | 1 | no | 100%, 68 s | 100%, 33 s |
+| 20 Going Up | 1 | no | 100%, 66 s | 100%, 31 s |
+| 21 Tip Top | 1 | no | 100%, 44 s | 100%, 23 s |
+| 22 Rocket Garden | 1 | no | 100%, 64 s | 100%, 25 s |
+| 23 Star Bridge | 1 | no | 100%, 54 s | 100%, 33 s |
+| 24 Moon Grand Prix | 1 | no | 100%, 71 s | 100%, 31 s |
 
 ### Star times
 
@@ -257,14 +285,14 @@ title the child's own buggy drives the next level.
 points and no problems. Each cell is levels finished, stars, wild canyons, and
 new things so far (a level, a world, a buggy, a paint, wheels, a sticker).
 
-| Session | Only holds gas | Flips one jump in three | Flips wherever one fits |
+| Session | Presses anything in the air | Flips one jump in three | Flips wherever one fits |
 |---|---|---|---|
-| 1 | 3, 6★, 0, 9 | 4, 8★, 0, 11 | 4, 11★, 0, 13 |
-| 5 | 14, 17★, 0, 28 | 15, 25★, 0, 32 | 14, 34★, 0, 33 |
-| 10 | 24, 27★, 6, 44 | 24, 42★, 9, 47 | 24, 57★, 8, 51 |
-| 20 | 24, 27★, 37, 48 | 24, 42★, 39, 51 | 24, 57★, 39, 56 |
-| 50 | 24, 27★, 127, 54 | 24, 42★, 129, 56 | 24, 57★, 129, 62 |
-| 100 | 24, 27★, 277, 59 | 24, 42★, 279, 61 | 24, 57★, 279, 68 |
+| 1 | 3, 5★, 0, 9 | 4, 8★, 0, 11 | 4, 11★, 0, 13 |
+| 5 | 8, 10★, 0, 18 | 12, 20★, 0, 27 | 13, 33★, 0, 31 |
+| 10 | 16, 18★, 0, 30 | 21, 31★, 0, 39 | 24, 55★, 4, 49 |
+| 20 | 24, 26★, 11, 45 | 24, 35★, 21, 50 | 24, 55★, 35, 55 |
+| 50 | 24, 26★, 101, 53 | 24, 35★, 111, 57 | 24, 55★, 125, 62 |
+| 100 | 24, 26★, 251, 58 | 24, 35★, 261, 63 | 24, 55★, 275, 68 |
 
 The first eight sessions each bring something new, and never ten in a row
 bring nothing (the longest is nine, late on), not counting that every
