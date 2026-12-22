@@ -156,7 +156,7 @@ export const SCORE = defineScore({
     good: { on: "now", parts: [{ voice: "sitar", phrase: "0 2 4 7:5", level: -15, octave: 1 }, { voice: "mandal", phrase: ".:4 9 11:4", level: -20, octave: 1 }], duck: { by: 3, seconds: 0.9 } },
     hatched: { on: "beat", chord: "[0,2,4]", parts: [{ voice: "mandal", phrase: "0 2 4 7 9 11 14!:9", level: -15, octave: 0 }, { voice: "bansuri", phrase: ".:4 7:2 8~:2 9~:8", level: -17, octave: 1 }, { voice: "petal", phrase: "0:6", level: -30 }], duck: { by: 4, seconds: 1.6 }, next: "hatched" },
     asleep: { on: "now", parts: [{ voice: "veena", phrase: "4:3 3:3 2:8", level: -15 }], duck: { by: 2, seconds: 0.9 }, next: "asleep" },
-    visitor: { on: "now", parts: [{ voice: "twig", phrase: "0:1 0:3", level: -20 }, { voice: "mandal", phrase: ".:4 4:2 6:1 7:5", level: -18, octave: 1 }, { voice: "warble", phrase: ".:7 11 9 11:2", level: -26, octave: 2 }] },
+    visitor: { on: "now", parts: [{ voice: "twig", phrase: "0:1 0:3", level: -20, octave: 2 }, { voice: "mandal", phrase: ".:4 4:2 6:1 7:5", level: -18, octave: 1 }, { voice: "warble", phrase: ".:7 11 9 11:2", level: -26, octave: 2 }] },
   },
   sounds: {
     put: { phrase: "0:4", voice: "sitar", on: "scale", octave: 1, level: -13, body: { voice: "twig", level: -20 } },
