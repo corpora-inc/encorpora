@@ -90,7 +90,7 @@ export class Seam {
       const loaded = await this.arcade.saves.load()
       if (!loaded.ok) console.error(`[wobblejam] the save could not be loaded (${loaded.code})`)
       else if (loaded.save) {
-        this.save = mergeSaves(this.save, readSave(loaded.save.data))
+        this.save = this.welcome(readSave(loaded.save.data))
         this.revision = Math.max(this.revision, loaded.save.revision)
         changed = true
       }
@@ -101,6 +101,20 @@ export class Seam {
       this.markLoaded()
     }
     return changed
+  }
+
+  /**
+   * The child's save has come: it is what counts. A new page starts from an
+   * empty save, and an empty save chooses nothing: only what the child has
+   * really changed while waiting (a round played, a power picked) goes on top.
+   */
+  private welcome(kept: SaveData): SaveData {
+    const fresh = emptySave()
+    const { save } = this
+    const out = mergeSaves(kept, save)
+    for (const k of ["mode", "arena", "perk", "coat", "tray", "topper"] as const) if (save[k] !== fresh[k]) out[k] = save[k]
+    if (save.held) out.held = save.held
+    return out
   }
 
   store(): Promise<void> {

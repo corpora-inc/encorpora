@@ -177,6 +177,47 @@ test("a save from the host is read and merged in; the next store builds on its r
   assert.equal(stored.data.rounds, 8)
 })
 
+/** A save where every field differs from a new child's. */
+function lived() {
+  const s = emptySave()
+  Object.assign(s, {
+    rounds: 47, wins: 19, stars: 66, skill: 612, streak: 2, bestStreak: 5,
+    rivals: { gobbo: { beats: 9, lost: 4, met: 13 } }, book: { gobbo: 0x101 }, trophies: 0b10110,
+    arenas: { pond: { r: 9, w: 4, best: 28 } }, modes: { cup: { r: 6, w: 4 } },
+    totals: { bonks: 88, pins: 9, golds: 17, steals: 140, splashed: 3, best: 37 },
+    daily: { day: "2027-01-04", best: 21, days: ["2027-01-02", "2027-01-04"] },
+    mode: "splash", arena: "pond", perk: "magnet", own: ["coat-gold"], gifts: ["topper:candle"],
+    coat: "gold", tray: "leaf", topper: "candle", crates: 3, sinceCrate: 2, nemesis: "bonko", seen: 3,
+    friends: 0b101, duels: { fizz: { t: 2, at: 44 } }, cup: 4, cupTry: 1, held: { v: 1, round: "left" },
+  })
+  const fresh = emptySave() as unknown as Record<string, unknown>
+  for (const [k, v] of Object.entries(s)) if (k !== "v") assert.notDeepEqual(v, fresh[k], `${k} is a real value here`)
+  return s
+}
+
+test("a child comes back to everything it chose and earned: save, load, save again, and nothing is changed", async () => {
+  const s = lived()
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(s)) as Json, revision: 4 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  await seam.load()
+  assert.deepEqual(seam.save, s)
+  await seam.store()
+  await seam.settled()
+  assert.deepEqual((fake.of("save.store").at(-1) as { input: { data: unknown } }).input.data, s)
+  assert.deepEqual([seam.wearing("coat"), seam.wearing("tray"), seam.wearing("topper")], ["gold", "leaf", "candle"])
+})
+
+test("what a child changed before the load came is kept, and only that", async () => {
+  const s = lived()
+  const fake = fakeArcade()
+  fake.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(s)) as Json, revision: 4 } })
+  const seam = new Seam(fake.arcade, { wait: () => Promise.resolve() })
+  seam.choose("zoomies")
+  await seam.load()
+  assert.deepEqual(seam.save, { ...s, perk: "zoomies" })
+})
+
 test("nothing is stored before the load resolves", async () => {
   const fake = fakeArcade()
   let release: (r: LoadResult) => void = () => {}
