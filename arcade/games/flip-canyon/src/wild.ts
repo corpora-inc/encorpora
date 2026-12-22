@@ -30,6 +30,9 @@ const COMMON: readonly Stretch[] = [
   [["down", 18, 5], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 23, -15, -31], ["down", 46, 11], ["flat", 10]],
 ]
 
+/** From the first canyon on, one jump leads to a gate that a flip opens. */
+const GATED: Stretch = [["down", 20, 6], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 23, -15, -31], ["down", 46, 11], ["flat", 24], ["flipgate"], ["flat", 8]]
+
 const OWN: readonly (readonly Stretch[])[] = [
   [
     [["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 18], ["down", 16, 5], ["flat", 8]],
@@ -65,8 +68,8 @@ function build(number: number, attempt: number): LevelRef {
   let last: Stretch | null = null
   for (let i = 0; i < count; i++) {
     const from: readonly Stretch[] = i % 2 === 0 ? COMMON : (OWN[world] as readonly Stretch[])
-    let stretch = pick(from)
-    if (stretch === last) stretch = pick(from)
+    let stretch = i === 2 ? GATED : pick(from)
+    if (stretch === last && i !== 2) stretch = pick(from)
     last = stretch
     track.push(...stretch)
     if (i < count - 1) track.push(["checkpoint"], ["flat", 4 + Math.round(random() * 6)])
@@ -85,7 +88,7 @@ let trying: { number: number; attempt: number; level: LevelRef; sim: Sim } | nul
 function begin(number: number, attempt: number): NonNullable<typeof trying> {
   if (attempt >= 40) throw new Error(`wild canyon ${number} could not be built`)
   const level = build(number, attempt)
-  return { number, attempt, level, sim: createSim(trackOf(level), VEHICLES[0] as Vehicle) }
+  return { number, attempt, level, sim: createSim(trackOf(level), VEHICLES[0] as Vehicle, { openGates: true }) }
 }
 
 /**

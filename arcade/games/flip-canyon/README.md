@@ -150,6 +150,7 @@ starts where the last ended, at its slope:
 | `["seesaw", length]` | | a plank on a pivot over a chasm |
 | `["spring", length, power]` | | a spring pad that throws the buggy up at `power` m/s (and slows it to 16 m/s forward, so the arc is the same however fast it came) |
 | `["boost", length]` | | a boost pad |
+| `["flipgate"]` | | a bar across the road that a flip opens (below); a checkpoint must come before it |
 | `["checkpoint"]` | | crashes after here restart here |
 | `["finish"]` | | the flag, then a run-out and a wall |
 
@@ -190,10 +191,21 @@ on a wall. `tools/inspect.ts` draws each run's path over the track.
    each must finish, with two respawns at most. A level without passing
    replays cannot ship.
 
+### Flip gates
+
+From level 4 on, and once in every wild canyon, a striped bar stands across the
+road after a big jump. A flip landed since the last gate opens it. With none,
+the bar turns the buggy back to the flag before the jump: a few seconds, no
+crash. The pads light up in the air on the way, and after being turned back
+twice any lean in the air is enough, so the gate asks for a try and never for
+perfection. Holding gas and nothing else never opens one.
+
+GATES_TABLE
+
 ### Star times
 
 Two simulated drivers play each level through the real physics
-(`src/sim/driver.ts`). One only holds gas. The other holds gas on the ground
+(`src/sim/driver.ts`). One only holds gas, with the flip gates standing open. The other holds gas on the ground
 and, in each jump, picks one lean (which way, how long) that should land, with
 its timing up to 90 ms off.
 
@@ -202,8 +214,7 @@ its timing up to 90 ms off.
 - **Two stars**: on the first three levels, the gas-only run with a quarter to
   spare. From level 4, just under the gas-only run: a flip or two earns it.
 
-So holding one button finishes every level and earns one star from level 4 on;
-flipping is what wins. Every run is seeded, so the same commit always gives the
+So flipping is what wins. Every run is seeded, so the same commit always gives the
 same proofs and star times.
 
 ## Feel and finish

@@ -76,7 +76,8 @@ export type Body = {
 export type SimEvent =
   | { readonly kind: "land"; readonly impact: number; readonly air: number }
   | { readonly kind: "stunt"; readonly flips: number; readonly back: boolean; readonly perfect: boolean; readonly air: number; readonly boost: number }
-  | { readonly kind: "crash"; readonly why: "roof" | "fall" | "stuck" }
+  | { readonly kind: "crash"; readonly why: "roof" | "fall" | "stuck" | "gate" }
+  | { readonly kind: "gate"; readonly index: number }
   | { readonly kind: "respawn" }
   | { readonly kind: "spring"; readonly index: number }
   | { readonly kind: "boost-pad" }
@@ -119,6 +120,11 @@ export type Sim = {
   /** Strongest closing speed into the ground this tick. */
   impact: number
   checkpoint: number
+  /** Flip gates open so far; whether a flip, or a try at one, has been made since the last; and times turned back at this one. */
+  gatesOpen: number
+  gateFlip: boolean
+  gateTry: number
+  gateMisses: number
   crashTick: number
   stuck: number
   /** Ticks a pedal has been held near `heldX`, and ticks of gas since `farX`, the furthest it has been, grew. */
@@ -151,6 +157,8 @@ export type Sim = {
 export type SimOptions = {
   /** Seconds of boost at the start (a chest's start boost). */
   readonly startBoost?: number
+  /** Every flip gate stands open: to measure a road by gas alone. */
+  readonly openGates?: boolean
 }
 
 // ─── Making a sim ────────────────────────────────────────────────────────────
@@ -204,6 +212,10 @@ export function createSim(track: Track, vehicle: Vehicle, options: SimOptions = 
     touching: 0,
     impact: 0,
     checkpoint: -1,
+    gatesOpen: 0,
+    gateFlip: false,
+    gateTry: 0,
+    gateMisses: 0,
     crashTick: -1,
     stuck: 0,
     held: 0,
@@ -628,6 +640,7 @@ function substep(sim: Sim, input: Input, live: boolean): void {
   // the direction of flight, which is what makes landings forgiving.
   if (live && sim.wheelAir > 2 && sim.status === "running") {
     const lean = (back && !sim.backHeld ? 1 : 0) - ((input & GAS) !== 0 && !sim.gasHeld ? 1 : 0)
+    if (lean !== 0) sim.gateTry += 1
     if (lean > 0 && ch.w < v.airSpin) ch.w = Math.min(v.airSpin, ch.w + v.airAccel * H)
     else if (lean < 0 && ch.w > -v.airSpin) ch.w = Math.max(-v.airSpin, ch.w - v.airAccel * H)
     else if (lean === 0) {
@@ -1048,13 +1061,27 @@ function solveMotor(sim: Sim, i: number, target: number, lo: number, hi: number)
 
 // ─── Judging: crashes, landings, stunts, checkpoints, the finish ─────────────
 
-function crash(sim: Sim, why: "roof" | "fall" | "stuck"): void {
+/** How far ahead of its middle the buggy meets a gate. */
+const GATE_REACH = 2
+/** Times turned back before a try is enough, and how long a try is (substeps of lean). */
+export const GATE_HELP = 2
+const GATE_TRY = 24
+
+/** Whether the next flip gate will open. */
+export function gateReady(sim: Sim): boolean {
+  return sim.gateFlip || (sim.gateMisses >= GATE_HELP && sim.gateTry >= GATE_TRY)
+}
+
+function crash(sim: Sim, why: "roof" | "fall" | "stuck" | "gate"): void {
   if (sim.status !== "running") return
   sim.status = "crashed"
   sim.crashTick = sim.tick
   sim.landing = -1
   sim.boost = 0
-  sim.stats.crashes += 1
+  // Turned back at a gate is no crash.
+  if (why !== "gate") sim.stats.crashes += 1
+  // A try at a flip that ends on the roof is a try: it counts toward the help.
+  if (why === "roof" && sim.gateTry >= GATE_TRY) sim.gateMisses += 1
   sim.events.push({ kind: "crash", why })
 }
 
@@ -1089,6 +1116,7 @@ function respawn(sim: Sim): void {
   sim.airTurn = 0
   sim.wheelAir = 0
   sim.landing = -1
+  sim.gateFlip = false
   sim.stuck = 0
   sim.held = 0
   sim.heldX = ch.x
@@ -1117,6 +1145,23 @@ function judge(sim: Sim, input: Input): void {
     if (ch.x >= point.x) {
       sim.checkpoint = i
       sim.events.push({ kind: "checkpoint", index: i })
+    }
+  }
+
+  // A flip gate opens for a flip landed since the last one. Turned back twice,
+  // a child only has to try: any lean in the air opens it.
+  const gate = track.flipGates[sim.gatesOpen]
+  if (gate && ch.x + GATE_REACH >= gate.x) {
+    if (sim.options.openGates || gateReady(sim)) {
+      sim.events.push({ kind: "gate", index: sim.gatesOpen })
+      sim.gatesOpen += 1
+      sim.gateFlip = false
+      sim.gateTry = 0
+      sim.gateMisses = 0
+    } else {
+      sim.gateMisses += 1
+      crash(sim, "gate")
+      return
     }
   }
 
@@ -1193,6 +1238,7 @@ function settleLanding(sim: Sim): void {
   const seconds = ((perfect ? PERFECT_BOOST : 0) + flips * FLIP_BOOST) * sim.vehicle.stuntBoost
   sim.boost = Math.min(MAX_BOOST_TICKS, sim.boost + Math.round(seconds * TICK_HZ))
   sim.stats.flips += flips
+  if (flips > 0) sim.gateFlip = true
   if (perfect) sim.stats.perfects += 1
   sim.events.push({ kind: "stunt", flips, back: sim.landingBack, perfect, air: sim.landingAir / TICK_HZ, boost: seconds })
 }

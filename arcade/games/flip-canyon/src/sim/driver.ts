@@ -58,18 +58,30 @@ export function pickLean(sim: Sim): { readonly lean: number; readonly hold: numb
 
 /**
  * Drive a level. `error` is how far off the timing is, in seconds (0: exact);
- * `flips` false only holds gas; `skip` is how often a jump is let go by (0 to 1). `null` when a crash sends the run back to the start.
+ * `flips` false only holds gas; `fumbles` presses anything in the air; `skip` is how often a jump is let go by (0 to 1). `null` when a crash sends the run back to the start.
  */
-export function drive(track: Track, vehicle: Vehicle, options: { readonly flips: boolean; readonly error?: number; readonly seed?: number; readonly skip?: number }): Drive | null {
+export function drive(track: Track, vehicle: Vehicle, options: { readonly flips: boolean; readonly error?: number; readonly seed?: number; readonly skip?: number; readonly fumbles?: boolean; readonly openGates?: boolean }): Drive | null {
   const random = seeded(options.seed ?? 1)
-  const sim = createSim(track, vehicle)
+  const sim = createSim(track, vehicle, { openGates: options.openGates ?? false })
   const recorder = new Recorder()
   let flying = false
   let lean = 0
   let hold = 0
   for (let t = 0; t < 120 * TICK_HZ; t++) {
     let input = GAS
-    if (options.flips) {
+    if (options.fumbles) {
+      // A child who presses something, or nothing, in the air, and does not look where it leads.
+      if (sim.wheelAir === 0) flying = false
+      else if (!flying && sim.wheelAir === REACTION && sim.status === "running") {
+        flying = true
+        hold = random() < 0.5 ? 0 : Math.round((0.1 + random() * 0.5) * TICK_HZ)
+        lean = random() < 0.5 ? BACK : GAS
+      }
+      if (flying) {
+        input = hold > 0 ? lean : 0
+        hold -= 1
+      }
+    } else if (options.flips) {
       if (sim.wheelAir === 0) flying = false
       else if (!flying && sim.wheelAir === REACTION && sim.status === "running") {
         flying = true

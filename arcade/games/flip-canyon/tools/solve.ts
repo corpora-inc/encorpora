@@ -6,7 +6,7 @@
 //     node tools/solve.ts --write    also keep the proofs and the star times
 //
 // Two drivers play each level through the real physics (src/sim/driver.ts):
-// one only holds gas; the other flips where a flip fits, its timing up to
+// one only holds gas, with the flip gates standing open; the other flips where a flip fits, its timing up to
 // 90 ms off. Three stars is a time the flipping driver makes in one try of
 // three or better. From level 4, two stars is a little under the gas-only
 // time, so a flip or two earns it; before that, holding gas earns it.
@@ -45,7 +45,7 @@ export function starTimes(number: number, gas: number, flips: readonly number[])
 
 function solve(level: LevelRef): { gas: Drive; best: Drive; stars: [number, number] } {
   const track = trackOf(level)
-  const gas = drive(track, scout, { flips: false })
+  const gas = drive(track, scout, { flips: false, openGates: true })
   if (!gas) throw new Error(`level ${level.number}: holding gas does not finish`)
   const runs: Drive[] = []
   const goal = level.number <= GENTLE ? down(gas.ticks / TICK_HZ - 0.6) : down(gas.ticks / TICK_HZ - 0.05) - 2
@@ -60,7 +60,10 @@ function solve(level: LevelRef): { gas: Drive; best: Drive; stars: [number, numb
   const stars = starTimes(level.number, gas.ticks / TICK_HZ, runs.map((r) => r.ticks / TICK_HZ))
   console.log(`level ${String(level.number).padStart(2)} ${level.data.name.padEnd(17)} gas ${(gas.ticks / TICK_HZ).toFixed(1)} s; flips ${(best.ticks / TICK_HZ).toFixed(1)} s with ${best.flips} (${runs.length} runs); stars [${stars.join(", ")}]`)
   if (best.ticks / TICK_HZ > stars[0]) throw new Error(`level ${level.number}: no run earns three stars`)
-  return { gas, best, stars }
+  // The proof that it can be finished: gas alone at first; past the first flip gate, a child who presses anything in the air.
+  let plain: Drive | null = track.flipGates.length === 0 ? gas : null
+  for (let seed = 1; seed < 40 && !plain; seed++) plain = drive(track, scout, { flips: false, fumbles: true, seed })
+  return { gas: plain ?? best, best, stars }
 }
 
 function main(): void {

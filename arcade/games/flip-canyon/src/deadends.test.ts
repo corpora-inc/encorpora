@@ -13,7 +13,7 @@ const scout = VEHICLES[0] as Vehicle
 
 /** Hold gas to `x`, then roll on at `speed` with no pedal until the buggy settles. */
 function rest(level: LevelRef, x: number, speed: number): Sim | null {
-  const sim = createSim(trackOf(level), scout)
+  const sim = createSim(trackOf(level), scout, { openGates: true })
   while (sim.status !== "finished" && sim.chassis.x < x) step(sim, GAS)
   if (sim.status !== "running" || sim.wheelAir > 0) return null
   const now = Math.sqrt(sim.chassis.vx ** 2 + sim.chassis.vy ** 2) || 1
@@ -80,7 +80,7 @@ test("the buggy stays in the frame, with or without reduced motion", () => {
       const frame = { width, height, safeTop: 0, safeBottom: height > width ? Math.min(110, height * 0.13) : 70 }
       for (const level of LEVELS.filter((l) => l.slot % 4 === 1)) {
         const track = trackOf(level)
-        const sim = createSim(track, scout)
+        const sim = createSim(track, scout, { openGates: true })
         const camera = new Camera()
         camera.calm = calm
         camera.snap(sim.chassis.x, sim.chassis.y, frame)

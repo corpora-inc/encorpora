@@ -174,6 +174,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   /** Seconds the title's drive has waited, and since it ended. */
   let attractAge = 0
   let attractDone = 0
+  const attractDriver = createPilot()
   const showAttract = (level: LevelRef) => {
     if (attract?.level.index === level.index) return
     attractAge = attractDone = 0
@@ -188,6 +189,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
     onStunt: () => {},
     onCrash: () => {},
     onCheckpoint: () => {},
+    onGate: () => {},
     onStart: () => {},
     others: () => [] as readonly Rider[],
   }
@@ -283,6 +285,10 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
       if (run) seam.keepRun(run.level, run.tape, run.vehicleId, run.boostAtStart, run.attempts)
     },
     onStart: () => {},
+    onGate: (open: boolean, help: boolean) => {
+      if (open) hud.say("↺  Open!  ↻", performance.now(), 1400)
+      else hud.say(help ? "↺  Any lean will do!  ↻" : "↺  Flip to open!  ↻", performance.now(), 2600)
+    },
     others: () => roomRiders(),
   }
 
@@ -953,7 +959,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         void seam.store()
       }
       // Until the first flip the pads light up in the air: press one and see.
-      const teachFlip = !run.held && (save.hint & HINT_FLIP) === 0 && run.airborne && run.airTicks > 14
+      const teachFlip = !run.held && ((save.hint & HINT_FLIP) === 0 || run.wantsFlip) && run.airborne && run.airTicks > 14
       hud.root.classList.toggle("teach-air", teachFlip)
       if (teachFlip && run.airTicks > 20 && (save.hint & HINT_AIR) === 0) {
         save.hint |= HINT_AIR
@@ -970,7 +976,7 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
         attract.restart()
         attract.snapCamera(frame)
       }
-      attract.update(dt, attractAge > 1 && !arcade.settings.reducedMotion ? 1 : 0, now, frame)
+      attract.update(dt, attractAge > 1 && !arcade.settings.reducedMotion ? attractDriver.pedals(attract.world) : 0, now, frame)
     }
     draw(now)
     govern(now)

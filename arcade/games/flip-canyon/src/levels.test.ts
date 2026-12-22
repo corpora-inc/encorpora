@@ -42,9 +42,9 @@ for (const level of LEVELS) {
     const b = runTape(track, scout, three)
     assert.equal(b.status, "finished", "the three-star run finishes")
     assert.equal(starsFor(level, b.ticks), 3, `three stars: ${(b.ticks / TICK_HZ).toFixed(2)} s against ${level.data.stars[0]} s`)
-    // 15 to 45 seconds of play.
+    // A quarter of a minute to a minute and a half, turned back at a gate and all.
     const seconds = a.ticks / TICK_HZ
-    assert.ok(seconds >= 14 && seconds <= 45, `the finishing run takes ${seconds.toFixed(1)} s`)
+    assert.ok(seconds >= 14 && seconds <= 90, `the finishing run takes ${seconds.toFixed(1)} s`)
   })
 }
 
@@ -62,11 +62,11 @@ test("level 1 is won by holding gas, with a big jump in the first five seconds",
   assert.ok(firstJump > 0 && firstJump <= 5.5 * TICK_HZ, `first big landing at ${(firstJump / TICK_HZ).toFixed(2)} s`)
 })
 
-test("every buggy is a real buggy: holding gas, each finishes every level, with a respawn or two at most", async () => {
+test("every buggy is a real buggy: with the flip gates open, holding gas, each finishes every level, with a respawn or two at most", async () => {
   const { createSim, step, GAS } = await import("./sim/sim.ts")
   for (const vehicle of VEHICLES) {
     for (const level of LEVELS) {
-      const sim = createSim(trackOf(level), vehicle)
+      const sim = createSim(trackOf(level), vehicle, { openGates: true })
       let crashes = 0
       for (let t = 0; t < 90 * TICK_HZ && sim.status !== "finished"; t++) {
         step(sim, GAS)

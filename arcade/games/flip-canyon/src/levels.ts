@@ -37,6 +37,7 @@ const PIECE_ARITY: Record<Piece[0], [number, number]> = {
   spring: [2, 2],
   boost: [1, 1],
   checkpoint: [0, 0],
+  flipgate: [0, 0],
   finish: [0, 0],
 }
 

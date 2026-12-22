@@ -4,7 +4,7 @@
 
 import type { LevelRef } from "../levels.ts"
 import { trackOf } from "../levels.ts"
-import { type Body, coast, createSim, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
+import { type Body, coast, GATE_HELP, gateReady, createSim, type Sim, step, TICK, TICK_HZ } from "../sim/sim.ts"
 import { Recorder, type Tape, TapePlayer } from "../sim/tape.ts"
 import type { Track } from "../sim/track.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
@@ -43,6 +43,8 @@ export type RunHooks = {
   readonly onStunt: (stunt: Stunt) => void
   readonly onCrash: () => void
   readonly onCheckpoint: () => void
+  /** A flip gate opened, or turned the buggy back; `help`: now any try opens it. */
+  readonly onGate: (open: boolean, help: boolean) => void
   /** Called on the first input of each attempt. */
   readonly onStart: () => void
   readonly others: () => readonly Rider[]
@@ -189,6 +191,12 @@ export class LevelRun {
 
   get status(): Sim["status"] {
     return this.sim.status
+  }
+
+  /** A flip gate is coming and still shut: the pads light up. */
+  get wantsFlip(): boolean {
+    const gate = this.track.flipGates[this.sim.gatesOpen]
+    return gate !== undefined && gate.x - this.sim.chassis.x < 130 && !gateReady(this.sim)
   }
 
   /** For the pilot, which looks and never changes it. */
@@ -383,7 +391,14 @@ export class LevelRun {
         }
         break
       }
+      case "gate":
+        this.hooks.onGate(true, false)
+        break
       case "crash": {
+        if (event.why === "gate") {
+          this.hooks.onGate(false, sim.gateMisses >= GATE_HELP)
+          break
+        }
         this.camera.shake(0.5)
         for (let i = 0; i < 14; i++) {
           const a = Math.random() * Math.PI * 2

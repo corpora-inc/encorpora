@@ -16,9 +16,9 @@ import { TICK_HZ } from "../src/sim/sim.ts"
 import { VEHICLES, type Vehicle } from "../src/sim/vehicles.ts"
 import { wildLevel } from "../src/wild.ts"
 
-export type Child = "holds" | "learner" | "careful"
+export type Child = "careless" | "learner" | "careful"
 export const CHILDREN: Record<Child, { readonly says: string; readonly flips: boolean; readonly error: number; readonly skip: number }> = {
-  holds: { says: "only holds gas", flips: false, error: 0, skip: 1 },
+  careless: { says: "presses anything in the air", flips: false, error: 0, skip: 1 },
   learner: { says: "tries a flip on one jump in three", flips: true, error: 0.12, skip: 0.67 },
   careful: { says: "flips wherever one fits", flips: true, error: 0.06, skip: 0 },
 }
@@ -37,7 +37,7 @@ function run(child: Child, level: LevelRef, attempt: number): Drive | null {
   const key = `${child}:${level.index}:${attempt % 6}`
   if (!runs.has(key)) {
     const how = CHILDREN[child]
-    runs.set(key, drive(trackOf(level), scout, { flips: how.flips, error: how.error, skip: attempt % 2 === 0 ? how.skip : Math.max(how.skip, 0.5), seed: level.index * 31 + (attempt % 6) + 1 }))
+    runs.set(key, drive(trackOf(level), scout, { flips: how.flips, fumbles: child === "careless", error: how.error, skip: attempt % 2 === 0 ? how.skip : Math.max(how.skip, 0.5), seed: level.index * 31 + (attempt % 6) + 1 }))
   }
   return runs.get(key) ?? null
 }

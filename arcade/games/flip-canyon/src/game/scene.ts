@@ -3,7 +3,7 @@
 // Reads the simulation; never changes it.
 
 import { groundAt, SURFACE, type Track } from "../sim/track.ts"
-import { moverAt, type Sim } from "../sim/sim.ts"
+import { gateReady, moverAt, type Sim } from "../sim/sim.ts"
 import type { Vehicle } from "../sim/vehicles.ts"
 import { type Art, drawSprite, type PropKind } from "./art.ts"
 import type { Backdrop } from "./backdrop.ts"
@@ -434,6 +434,11 @@ export function drawScene(input: SceneInput): void {
     if (point.x < left - 2 || point.x > right + 2) return
     drawSprite(ctx, art.pickup(sim.checkpoint >= i ? "checkpoint-on" : "checkpoint", p), point.x - 1.5, point.y - 0.1)
   })
+  // Flip gates: a striped bar between posts, a turning arrow on it; up and out of the way once a flip has opened it.
+  track.flipGates.forEach((gate, i) => {
+    if (gate.x < left - 5 || gate.x > right + 5) return
+    drawFlipGate(ctx, p, gate.x, gate.y, i < sim.gatesOpen, i === sim.gatesOpen && gateReady(sim))
+  })
   if (track.finishX > left - 5 && track.finishX < right + 5) {
     drawSprite(ctx, art.pickup("flag", p), track.finishX - 1.86, track.finishY - 0.1)
   }
@@ -533,6 +538,47 @@ function drawJets(ctx: CanvasRenderingContext2D, x: number, y: number, width: nu
       ctx.fill()
     }
   }
+}
+
+function drawFlipGate(ctx: CanvasRenderingContext2D, p: Palette, x: number, y: number, open: boolean, ready: boolean): void {
+  ctx.strokeStyle = p.outline
+  ctx.lineWidth = 0.1
+  // The post and its lamp: a ring with an arrow round it, lit when the way is clear.
+  ctx.fillStyle = "#f4f4f8"
+  ctx.beginPath()
+  ctx.roundRect(x - 0.14, y - 0.1, 0.28, 3.5, 0.1)
+  ctx.fill()
+  ctx.stroke()
+  // The bar: across the road, or straight up.
+  ctx.save()
+  ctx.translate(x, y + (open ? 3.2 : 1.1))
+  if (open) ctx.rotate(Math.PI / 2)
+  for (let k = 0; k < 5; k++) {
+    ctx.fillStyle = k % 2 === 0 ? "#ff4f5e" : "#ffffff"
+    ctx.fillRect(-1.5 + k * 0.6, -0.17, 0.6, 0.34)
+  }
+  ctx.beginPath()
+  ctx.roundRect(-1.5, -0.17, 3, 0.34, 0.1)
+  ctx.stroke()
+  ctx.restore()
+  const lit = open || ready
+  ctx.fillStyle = lit ? "#5ee87a" : "#ffcf3f"
+  ctx.beginPath()
+  ctx.arc(x, y + 4, 0.72, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.stroke()
+  ctx.strokeStyle = "#1f1a2e"
+  ctx.lineWidth = 0.15
+  ctx.beginPath()
+  ctx.arc(x, y + 4, 0.38, 0.5, Math.PI * 1.8)
+  ctx.stroke()
+  ctx.fillStyle = "#1f1a2e"
+  ctx.beginPath()
+  ctx.moveTo(x + 0.55, y + 4)
+  ctx.lineTo(x + 0.12, y + 3.92)
+  ctx.lineTo(x + 0.42, y + 3.55)
+  ctx.closePath()
+  ctx.fill()
 }
 
 function drawIce(ctx: CanvasRenderingContext2D, pts: number[], from: number, to: number, p: Palette): void {

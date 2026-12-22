@@ -127,7 +127,7 @@ test("a run stopped past a flag goes on exactly where it was; a broken one is le
   const level = LEVELS[1] as (typeof LEVELS)[number]
   let kept = ""
   let where = 0
-  const hooks = { onFinish: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onSettled: () => {}, others: () => [], onCheckpoint: () => {} }
+  const hooks = { onFinish: () => {}, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onSettled: () => {}, others: () => [], onCheckpoint: () => {} }
   const first: InstanceType<typeof LevelRun> = new LevelRun(level, VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { ...hooks, onCheckpoint: () => {
     kept ||= encodeTape(first.tape)
     where ||= first.state.x
@@ -158,7 +158,7 @@ test("the finish is reported on the tick the flag is crossed, before the flouris
   const look = { paint: PAINTS[0] as (typeof PAINTS)[number], wheels: WHEELS[0] as (typeof WHEELS)[number], decal: "none" }
   let finished = 0
   let settled = 0
-  const run = new LevelRun(LEVELS[0] as (typeof LEVELS)[number], VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { onFinish: () => finished++, onSettled: () => settled++, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onCheckpoint: () => {}, others: () => [] }, new Sound(null), { reducedMotion: () => true })
+  const run = new LevelRun(LEVELS[0] as (typeof LEVELS)[number], VEHICLES[0] as (typeof VEHICLES)[number], look, 0, null, { onFinish: () => finished++, onSettled: () => settled++, onStunt: () => {}, onCrash: () => {}, onStart: () => {}, onGate: () => {}, onCheckpoint: () => {}, others: () => [] }, new Sound(null), { reducedMotion: () => true })
   const frame = { width: 390, height: 844, safeTop: 0, safeBottom: 0 }
   let now = 1000
   const frames = (input: number) => {

@@ -48,11 +48,11 @@
         ["flat", 4], ["down", 18, 4], ["flat", 8], ["spring", 8, 16], ["gap", 16, 2, 0], ["flat", 12], ["down", 14, 4],
         ["flat", 6], ["kicker", 8, 2, 24], ["gap", 14, -3, -18], ["down", 28, 3], ["flat", 8], ["spring", 6, 15],
         ["gap", 8, 0, 0], ["flat", 16], ["spring", 6, 16], ["gap", 12, 1, 0], ["flat", 14], ["bumps", 18, 0.7, 3],
-        ["flat", 6], ["checkpoint"], ["down", 16, 6], ["kicker", 8, 2.2, 26], ["gap", 16, -6, -22], ["down", 34, 5],
-        ["flat", 10], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 10], ["down", 16, 5], ["flat", 14],
-        ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5], ["flat", 8], ["flat", 8],
-        ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["flat", 14],
-        ["finish"]
+        ["checkpoint"], ["flat", 6], ["checkpoint"], ["down", 16, 6], ["kicker", 8, 2.2, 26], ["gap", 16, -6, -22],
+        ["down", 34, 5], ["flat", 10], ["flipgate"], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 10],
+        ["down", 16, 5], ["flat", 14], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 20], ["down", 18, 5],
+        ["flat", 8], ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8],
+        ["flat", 12], ["flat", 14], ["finish"]
       ]
     },
     {
@@ -60,12 +60,13 @@
       "stars": [23.5, 29],
       "track": [
         ["flat", 4], ["boost", 10], ["flat", 14], ["kicker", 8, 2, 22], ["gap", 22, -4, -18], ["down", 34, 4],
-        ["flat", 10], ["up", 24, 8], ["flat", 4], ["flat", 8], ["flat", 8], ["kicker", 8, 3, 32],
-        ["gap", 26, -12, -30], ["down", 48, 10], ["flat", 12], ["hill", 26, 4], ["flat", 6], ["boost", 8], ["flat", 4],
-        ["kicker", 8, 2.5, 28], ["gap", 26, -10, -26], ["down", 68, 12], ["kicker", 8, 3, 32], ["gap", 18, -8, -28],
-        ["down", 36, 7], ["checkpoint"], ["flat", 8], ["up", 20, 6], ["flat", 4], ["boost", 8], ["flat", 6],
-        ["kicker", 8, 2, 22], ["gap", 30, -4, -16], ["down", 34, 3], ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28],
-        ["gap", 26, -8, -24], ["down", 62, 10], ["checkpoint"], ["flat", 14], ["flat", 20], ["finish"]
+        ["flat", 10], ["up", 24, 8], ["checkpoint"], ["flat", 4], ["flat", 8], ["flat", 8], ["kicker", 8, 3, 32],
+        ["gap", 26, -12, -30], ["down", 48, 10], ["flat", 12], ["flipgate"], ["hill", 26, 4], ["flat", 6],
+        ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -10, -26], ["down", 68, 12],
+        ["kicker", 8, 3, 32], ["gap", 18, -8, -28], ["down", 36, 7], ["checkpoint"], ["flat", 8], ["up", 20, 6],
+        ["flat", 4], ["boost", 8], ["flat", 6], ["kicker", 8, 2, 22], ["gap", 30, -4, -16], ["down", 34, 3],
+        ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["checkpoint"],
+        ["flat", 14], ["flat", 20], ["finish"]
       ]
     },
     {
@@ -74,11 +75,12 @@
       "track": [
         ["flat", 4], ["down", 20, 5], ["flat", 4], ["boost", 8], ["kicker", 8, 3, 34], ["gap", 22, -14, -30],
         ["down", 42, 9], ["flat", 12], ["up", 18, 5], ["flat", 6], ["kicker", 8, 2.5, 30], ["gap", 18, -12, -32],
-        ["down", 38, 8], ["flat", 10], ["checkpoint"], ["boost", 8], ["flat", 4], ["up", 24, 10], ["kicker", 6, 2, 30],
-        ["gap", 26, -22, -36], ["down", 48, 14], ["flat", 12], ["bumps", 20, 0.8, 3], ["flat", 20], ["checkpoint"],
-        ["up", 22, 8], ["flat", 4], ["kicker", 8, 3, 34], ["gap", 22, -16, -32], ["down", 46, 12], ["flat", 8],
-        ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["hill", 26, 4],
-        ["flat", 6], ["bumps", 20, 0.8, 3], ["flat", 8], ["flat", 18], ["finish"]
+        ["down", 38, 8], ["flat", 10], ["checkpoint"], ["boost", 8], ["checkpoint"], ["flat", 4], ["up", 24, 10],
+        ["kicker", 6, 2, 30], ["gap", 26, -22, -36], ["down", 48, 14], ["flat", 12], ["flipgate"],
+        ["bumps", 20, 0.8, 3], ["flat", 20], ["checkpoint"], ["up", 22, 8], ["flat", 4], ["kicker", 8, 3, 34],
+        ["gap", 22, -16, -32], ["down", 46, 12], ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26],
+        ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["hill", 26, 4], ["flat", 6], ["bumps", 20, 0.8, 3],
+        ["flat", 8], ["flat", 18], ["finish"]
       ]
     },
     {
@@ -88,12 +90,13 @@
         ["flat", 4], ["down", 20, 5], ["flat", 6], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 8],
         ["boost", 8], ["kicker", 8, 2, 22], ["gap", 26, 0, -14], ["down", 30, 2], ["flat", 10], ["hill", 24, 4],
         ["flat", 4], ["checkpoint"], ["down", 20, 6], ["kicker", 8, 2.2, 26], ["gap", 15, -4, -20], ["down", 29, 4],
-        ["spring", 8, 15], ["gap", 14, 1, 0], ["flat", 8], ["boost", 8], ["flat", 4], ["kicker", 8, 3, 32],
-        ["gap", 27, -14, -30], ["down", 43, 9], ["flat", 10], ["checkpoint"], ["bumps", 24, 0.7, 4], ["flat", 12],
-        ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 8], ["down", 18, 6], ["boost", 8], ["flat", 4],
-        ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14], ["flat", 16], ["up", 20, 7],
-        ["flat", 5], ["kicker", 7, 2, 28], ["gap", 24, -18, -34], ["down", 48, 13], ["flat", 16], ["down", 26, 7],
-        ["kicker", 9, 2.6, 28], ["gap", 19, -8, -26], ["down", 44, 9], ["flat", 16], ["finish"]
+        ["spring", 8, 15], ["gap", 14, 1, 0], ["flat", 8], ["boost", 8], ["checkpoint"], ["flat", 4],
+        ["kicker", 8, 3, 32], ["gap", 27, -14, -30], ["down", 43, 9], ["flat", 10], ["flipgate"], ["checkpoint"],
+        ["bumps", 24, 0.7, 4], ["flat", 12], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 8],
+        ["down", 18, 6], ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10],
+        ["flat", 14], ["flat", 16], ["up", 20, 7], ["flat", 5], ["kicker", 7, 2, 28], ["gap", 24, -18, -34],
+        ["down", 48, 13], ["flat", 16], ["down", 26, 7], ["kicker", 9, 2.6, 28], ["gap", 19, -8, -26], ["down", 44, 9],
+        ["flat", 16], ["finish"]
       ]
     },
     {
@@ -104,13 +107,13 @@
         ["flat", 10], ["spring", 8, 16], ["flat", 1.5], ["up", 3, 5.5], ["flat", 6], ["boost", 8], ["flat", 4],
         ["kicker", 8, 2.5, 28], ["gap", 27, -10, -26], ["down", 41, 7], ["flat", 8], ["checkpoint"], ["hill", 28, 5],
         ["flat", 4], ["spring", 6, 15], ["gap", 8, 0, 0], ["flat", 16], ["spring", 6, 16], ["gap", 12, 1, 0],
-        ["flat", 10], ["up", 26, 10], ["flat", 4], ["kicker", 6, 2, 30], ["gap", 27, -26, -38], ["down", 51, 16],
-        ["flat", 10], ["checkpoint"], ["boost", 8], ["flat", 6], ["kicker", 8, 2.5, 26], ["gap", 30, -6, -22],
-        ["down", 36, 4], ["bumps", 24, 1, 4], ["flat", 8], ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5],
-        ["flat", 6], ["down", 22, 8], ["kicker", 8, 2.5, 28], ["gap", 21, -10, -26], ["down", 39, 7], ["checkpoint"],
-        ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26], ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12],
-        ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28], ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14],
-        ["flat", 24], ["finish"]
+        ["checkpoint"], ["flat", 10], ["up", 26, 10], ["flat", 4], ["kicker", 6, 2, 30], ["gap", 27, -26, -38],
+        ["down", 51, 16], ["flat", 10], ["flipgate"], ["checkpoint"], ["boost", 8], ["flat", 6],
+        ["kicker", 8, 2.5, 26], ["gap", 30, -6, -22], ["down", 36, 4], ["bumps", 24, 1, 4], ["flat", 8],
+        ["spring", 8, 18], ["flat", 1.5], ["up", 3, 6.5], ["flat", 6], ["down", 22, 8], ["kicker", 8, 2.5, 28],
+        ["gap", 21, -10, -26], ["down", 39, 7], ["checkpoint"], ["flat", 8], ["down", 14, 4], ["kicker", 8, 2.2, 26],
+        ["gap", 15, -5, -22], ["down", 49, 8], ["flat", 12], ["boost", 8], ["flat", 4], ["kicker", 8, 2.5, 28],
+        ["gap", 26, -8, -24], ["down", 62, 10], ["flat", 14], ["flat", 24], ["finish"]
       ]
     }
   ]

@@ -207,7 +207,14 @@ export class Sound {
         if (event.flips > 0) band.cue(event.flips > 1 ? "flip-big" : event.back ? "flip" : "flip-front")
         if (event.perfect) band.sound("perfect", { degree: (this.streak - 1) % 10, weight: Math.min(1, 0.25 + event.air / 3) })
         break
+      case "gate":
+        band.cue("chest")
+        break
       case "crash":
+        if (event.why === "gate") {
+          this.latch()
+          break
+        }
         this.streak = 0
         band.cue("crash")
         break
