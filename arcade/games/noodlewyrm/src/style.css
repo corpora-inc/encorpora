@@ -375,20 +375,16 @@ button,
   border-style: dashed;
   color: var(--on-page);
 }
-.guest > canvas[data-icon] {
+.guest > .guest-art {
   --s: min(calc(100cqh - 22px), 44cqw, 92px);
   animation: float 3s ease-in-out infinite;
 }
-.guest:nth-child(even) > canvas[data-icon] {
+.guest:nth-child(even) > .guest-art {
   animation-delay: -1.3s;
 }
 .level:nth-child(even) .garden-art {
   animation-delay: -1.7s;
 }
-.guest-blank {
-  display: none;
-}
-
 @keyframes surface {
   from {
     transform: translateY(34px) scale(0.94);

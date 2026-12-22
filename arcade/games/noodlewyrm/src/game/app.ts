@@ -16,7 +16,7 @@ import { drawnOf, KNOTS } from "../core/knots.ts"
 import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
 import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
-import { drawBite, drawBody, drawBowl, drawGuest, drawHand, drawHead, drawKnot, drawLantern, drawMark, drawPad, drawSoup, drawStone, drawWhirl, drawWyrm, INK, type Mark, SOUPS, type Soup } from "./art.ts"
+import { drawBite, drawBody, drawBowl, drawFriendHead, drawGuest, drawHand, drawHead, drawKnot, drawLantern, drawMark, drawPad, drawSoup, drawStone, drawWhirl, drawWyrm, INK, type Mark, SOUPS, type Soup } from "./art.ts"
 import { Steering } from "./input.ts"
 import { nameOf, titleOf } from "./lines.ts"
 import { type Done, type PotAnswer, Seam } from "./seam.ts"
@@ -270,7 +270,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
   }
 
-  /** The friend: flat, spotted, with a bonnet, and drawn under: it goes below, and hurts nobody. */
+  /** The friend: flat, spotted, with feelers, and drawn under: it goes below, and hurts nobody. */
   function drawFriend(now: Run): void {
     const f = now.friend
     if (!f) return
@@ -294,7 +294,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     g.save()
     g.translate(p.x * c, p.y * c)
     const v = VEC[f.dir]
-    drawHead(g, "soba", "flower", c * 0.38, 0, { lookX: v.x, lookY: v.y, mouth: 0, mood: "glad", t: time })
+    drawFriendHead(g, c * 0.42, v.x, v.y, calm() ? 0 : time)
     g.restore()
   }
 
@@ -798,7 +798,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     drawBowl(c, "clay", SIZE * cell, cell * 0.5)
     c.fillStyle = soup.broth
     c.fillRect(0, 0, SIZE * cell, SIZE * cell)
-    for (const x of of.stones) drawStone(c, centre(x).x * cell, centre(x).y * cell, cell * 0.8, soup)
+    if (!of.friend && !of.drifts) for (const x of of.stones) drawStone(c, centre(x).x * cell, centre(x).y * cell, cell * 0.8, soup)
     for (const x of of.whirls ?? []) drawWhirl(c, centre(x).x * cell, centre(x).y * cell, cell * 1.3, 0)
     const put = (x: number, y: number, r: number, paint: () => void) => {
       c.save()
@@ -809,7 +809,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     }
     // The one thing it has, large.
     if (of.hops) put(of.wraps ? 5.5 : 7.8, of.wraps ? 4.6 : 3.4, 1, () => drawBite(c, "hop", cell * (of.wraps ? 3 : 2), 0))
-    else if (of.friend) put(5.5, 5.5, 1, () => drawHead(c, "soba", "flower", cell * 2.4, 0, { lookX: 0, lookY: 0, mouth: 0, mood: "glad", t: 0 }))
+    else if (of.friend) put(5.5, 5.5, 1, () => drawFriendHead(c, cell * 2.6, 0, 0, 0))
     else if (of.dark) put(5.5, 5.5, 1, () => {
       c.beginPath()
       c.arc(0, 0, cell * 3, 0.9, 5.4)
@@ -911,14 +911,14 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       const come = n > 0 || s.runs >= k.comes
       return h(
         "div",
-        { class: `guest${n > 0 ? "" : " new"}`, label: come ? `${k.guest}: ${k.name}, ${n} drawn` : "A guest still to come", attrs: { role: "img" } },
+        { class: `guest${n > 0 ? "" : " new"}`, label: come ? `${k.guest}: ${k.name}, ${n} drawn` : `A guest still to come, after ${k.comes - s.runs} more runs`, attrs: { role: "img" } },
         come ? icon(48, (c, size) => {
           c.translate(size / 2, size / 2)
           drawGuest(c, i, size * 0.42, 0, n > 0 ? "glad" : "wait")
-        }, "icon guest-art") : mark("guests", 1),
-        come ? icon(48, (c, size) => drawKnot(c, i, size, size), "icon guest-art") : h("i", { class: "guest-blank" }),
-        h("span", { class: "guest-name", text: come ? k.guest : "" }),
-        h("span", { class: "guest-count", text: n > 0 ? `×${format(n)}` : "" }),
+        }, "icon guest-art") : mark("lock", 26, "#fff6e2"),
+        come ? icon(48, (c, size) => drawKnot(c, i, size, size), "icon guest-art") : mark("runs", 30, "#fff6e2"),
+        h("span", { class: "guest-name", text: come ? k.guest : "?" }),
+        h("span", { class: "guest-count", text: n > 0 ? `×${format(n)}` : come ? "" : `${s.runs}/${k.comes}` }),
       )
     })
     sound.to("shelf")

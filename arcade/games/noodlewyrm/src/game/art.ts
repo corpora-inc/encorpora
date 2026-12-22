@@ -156,7 +156,7 @@ function glaze(g: G, id: string, s: number, i: number, z: Glaze): void {
     g.ellipse(0, i % 2 === 0 ? -s * 0.4 : s * 0.4, s * 1.2, s * 0.5, i % 2 === 0 ? 0.5 : -0.5, 0, TAU)
     g.fill()
   } else if (id === "gold") {
-    if (i % 3 !== 1) return
+    if (i % 3 !== 0) return
     g.moveTo(-s, -s * 1.4)
     g.lineTo(s * 0.2, -s * 0.2)
     g.lineTo(-s * 0.3, s * 0.4)
@@ -399,6 +399,35 @@ export function drawHead(g: G, id: string, hat: string, r: number, way: number, 
   g.translate(0, -r * (id === "star" ? 0.85 : 0.72))
   drawHat(g, hat, r)
   g.restore()
+}
+
+/** The friend in the bowl: a plum-colored bean noodle with feelers and one tooth, like no look a child can put on. */
+export function drawFriendHead(g: G, r: number, lookX: number, lookY: number, t: number): void {
+  g.lineCap = g.lineJoin = "round"
+  for (const s of [-1, 1]) {
+    const tip = s * r * 0.75 + Math.sin(t * 3 + s) * r * 0.12
+    g.beginPath()
+    g.moveTo(s * r * 0.3, -r * 0.6)
+    g.quadraticCurveTo(s * r * 0.35, -r * 1.2, tip, -r * 1.35)
+    g.strokeStyle = INK
+    g.lineWidth = r * 0.17
+    g.stroke()
+    dot(g, tip, -r * 1.35, r * 0.24, INK)
+    dot(g, tip, -r * 1.35, r * 0.14, "#ffd75e")
+  }
+  oval(g, 0, 0, r * 1.2, r * 0.94, 0, INK)
+  oval(g, 0, 0, r * 1.04, r * 0.78, 0, "#a06cc6")
+  for (const s of [-1, 1]) {
+    dot(g, s * r * 0.42 + lookX * r * 0.12, -r * 0.1 + lookY * r * 0.1, r * 0.25, "#ffffff")
+    dot(g, s * r * 0.42 + lookX * r * 0.22, -r * 0.1 + lookY * r * 0.2, r * 0.14, INK)
+  }
+  g.beginPath()
+  g.arc(0, r * 0.2, r * 0.26, 0.2, Math.PI - 0.2)
+  g.strokeStyle = INK
+  g.lineWidth = r * 0.11
+  g.stroke()
+  g.fillStyle = "#ffffff"
+  g.fillRect(-r * 0.08, r * 0.42, r * 0.16, r * 0.17)
 }
 
 /** A topping, standing on 0, 0. */
