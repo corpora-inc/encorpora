@@ -73,20 +73,6 @@ export const orgOptions = (session: Session, org: string) =>
       ),
     staleTime: 60_000,
   });
-export const classListOptions = (session: Session, org: string) =>
-  queryOptions({
-    queryKey: qk.account(session?.accountId ?? null, "school", org, "classes"),
-    enabled: !!session,
-    queryFn: ({ signal }) =>
-      request(
-        `/school/orgs/${org}/classes`,
-        z.object({
-          classes: z.array(z.object({ id: z.uuid(), name: z.string() })),
-        }),
-        { token: session?.token, signal },
-      ),
-    staleTime: 60_000,
-  });
 
 /** One store: whatever changes sign-in refreshes the roster and the board. */
 function useClassMutation<Input, Output>(

@@ -151,8 +151,3 @@ export const statsCells = (
   { label: "mean", value: figure(stat.mean) },
   { label: "sd", value: figure(stat.sd) },
 ];
-export const statsWords = (
-  stat: { median: number; mean: number; sd: number },
-  n?: number,
-) =>
-  `${n === undefined ? "" : `n ${n.toLocaleString("en-US")} · `}median ${figure(stat.median)} · mean ${figure(stat.mean)} · sd ${figure(stat.sd)}`;

@@ -34,7 +34,6 @@ const fill: Record<FillRole, string> = {
   "accent-strong": "var(--color-figure-accent-fill-strong)",
   "gold-strong": "var(--color-figure-gold-fill-strong)",
 };
-export const paint = { ink, fill };
 
 export type Medium = "screen" | "print";
 /** Print pages set --scene-sans to their body face (Arial); the metrics

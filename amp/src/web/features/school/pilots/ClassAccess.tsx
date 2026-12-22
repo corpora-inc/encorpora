@@ -376,9 +376,6 @@ export function recheckRemaining(
   return at - server - (now - year.receivedAt);
 }
 
-/** Practice is over for this class. */
-export const practiceEnded = (view: AccessView) => view.kind === "ended";
-
 /** Starting practice: at once when the class is authorized, else through
  * the authorization sheet (a class that arrived from a roster sync). */
 function useStartPractice(place: Place, pilot: PilotState | undefined) {
