@@ -12,7 +12,7 @@ import { take, wireHost } from "../../../../parts/seam/index.ts"
 import { cardActions, cardTitle, closeButton, endRows, fill, fitWordmark, h, homeFoot, icon, level, lookCard, menuSheet, momentCard, playButton, points, resultCard, Shell, syncOffer, tabs, tile, titleRooms, topbar, wordmark } from "../../../../parts/shell/index.ts"
 import { Child, CHILDREN } from "../core/child.ts"
 import { CELLS, type Garden, GARDENS, SIZE } from "../core/gardens.ts"
-import { drawnOf, KNOTS } from "../core/knots.ts"
+import { drawnOf, KNOTS, nextOf } from "../core/knots.ts"
 import { type Bite, type Dir, LANTERNS, LEAST, type Event as Happening, opposite, Run } from "../core/run.ts"
 import { gardenOpen, guestsMet, isHot, nextGarden, pepperOpen, SEEN } from "../save.ts"
 import { type Shelf, WARDROBE } from "../wardrobe.ts"
@@ -355,7 +355,8 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
   }
 
   function drawPads(now: Run): void {
-    const call = wantsHand(now) ? wayTo(now) : null
+    // For a guest never met, the pad that goes on with the shape is lit: how a wish is drawn.
+    const call = wantsHand(now) ? wayTo(now) : now.wish !== null && seam.save.knots[now.wish] === 0 ? nextOf(now.wish, now.moves) : null
     view.pads.forEach((r, i) => {
       g.save()
       g.translate(r.x + r.w / 2, r.y + r.h / 2)

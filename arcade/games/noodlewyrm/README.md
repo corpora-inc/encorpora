@@ -22,7 +22,8 @@ the soup rises. The card shows how long the wyrm grew.
 - **Wishes.** Ten guests come over the first eighty runs, each with a shape:
   a long pull, a hook, stairs, a bowl, a ring, a fold, a fence, wide steps, a
   snail bun, a big hoop. The shape's picture, and the wyrm's own body, turn
-  orange as far as it is drawn. A shape counts any way round. A guest whose
+  orange as far as it is drawn; for a guest never met, once the shape is begun,
+  the pad that goes on with it is lit. A shape counts any way round. A guest whose
   shape is not begun lets another wish; guests not met take turns, run by run.
 - **Pace.** The first step takes 0.43 s, and gets a little quicker with each
   dumpling. A long run with few bumps makes the next one start quicker, many

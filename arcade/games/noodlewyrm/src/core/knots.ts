@@ -60,6 +60,15 @@ export function drawnOf(k: number, moves: readonly number[]): number {
   }
   return 0
 }
+/** The way that goes on with a shape already begun; `null`: not begun, or done. */
+export function nextOf(k: number, moves: readonly number[]): number | null {
+  const { draw } = KNOTS[k] as Knot
+  const turns = drawnOf(k, moves) - 2
+  const next = draw[turns]
+  if (turns <= 0 || next === undefined) return null
+  const flipped = turnsOf(moves, turns) !== back(draw.slice(0, turns))
+  return ((moves[0] as number) + (next === "S" ? 0 : (next === "A") !== flipped ? 1 : 3)) % 4
+}
 /** The cells of a shape from its tail, for its picture. */
 export function pathOf(k: number): readonly (readonly [number, number])[] {
   let [x, y, way] = [0, 0, 1]
