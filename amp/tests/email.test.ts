@@ -513,8 +513,8 @@ test("automatic mail keeps its copy rules", () => {
     "Stuck? Open a hint or the lesson.",
     "anywhere from counting to precalculus",
     "Infinite, personalized workbooks",
+    "Print as many as you like, forever. Every one is unique.",
     "Get started with an assessment for free, and print 5 workbooks along the way.",
-    "With a plan, print as many as you like. Every one is unique.",
     "A few minutes and the Next button. That’s all it takes.",
     "AMP is an approved vendor for Arizona ESA, Arkansas EFA and New Hampshire EFA.",
     "Have Arizona ESA funds? They can pay for AMP.",
@@ -543,7 +543,7 @@ test("automatic mail keeps its copy rules", () => {
       "/versus",
       "counting to precalculus",
       "Infinite, personalized workbooks",
-      "rint as many as you like",
+      "Print as many as you like, forever.",
     ])
       assert.ok(text(id).includes(line), `${id}: ${line}`);
     // Every line of the text is in the HTML (case aside: kickers are
@@ -569,15 +569,10 @@ test("automatic mail keeps its copy rules", () => {
   // Paying, family and staff accounts: no free start, no scholarship, no funds.
   for (const id of welcomes.filter((id) => id.endsWith("-paying"))) {
     assert.doesNotMatch(text(id), /for free|free for 30 days|scholarship/, id);
-    assert.match(text(id), /\nPrint as many as you like, forever\./, id);
     assert.doesNotMatch(text(id), /funds\? They can pay/, id);
   }
-  // A free account prints five: it is never told there is no limit.
-  for (const id of welcomes.filter((id) => !id.endsWith("-paying"))) {
+  for (const id of welcomes.filter((id) => !id.endsWith("-paying")))
     assert.match(text(id), /scholarships/, id);
-    assert.doesNotMatch(text(id), /forever/, id);
-    assert.match(text(id), /With a plan, print as many as you like\./, id);
-  }
   // Buttons by who the account is for and how far it got.
   const button = (id: string) =>
     /class="amp-on-hero-button"[^>]*>([^<]+)</.exec(byId.get(id)!.html)![1];
