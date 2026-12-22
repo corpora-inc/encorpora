@@ -20,13 +20,13 @@ AMP measured against the [Web Content Accessibility Guidelines (WCAG) 2.2](https
 | Browser | Chromium, headless, through Playwright |
 | Sizes | 1280 × 800; 320 × 568; 320 × 256, which is a 1280 × 1024 window at 400% zoom |
 | Themes | By hand in light. Text contrast in light and dark, and in both of AMP's looks (Calm and Colorful) |
-| Screens by hand | The landing page, sign-in, sign-up, the start of the free try, the public skill map; a family's home, menu, a child's page, workbooks, settings and account; the first problem without an account; practice and its result with typed, choice, card, step, dropdown, grid and shape answers; a lesson film; a class's today, students, gradebook and workbooks |
-| Text contrast | `npm run test:contrast` measures the text of the family's screens, the child's practice and its results at 390 and 1280 px, with hover, press and focus. It passed in CI on `0ea96237e`. With axe's other rules added, it was run in light at 390 px: 44 states |
+| Screens by hand | The landing page, sign-in, sign-up, the start of the free try, the public skill map; a family's home, menu, a child's page, workbooks, settings and account; the first problem without an account; practice and its result with typed, choice, card, step, dropdown, grid, trend line and shape answers; a lesson film; a class's today, students, gradebook and workbooks |
+| Text contrast | `npm run test:contrast` measures the text of the family's screens, the child's practice and its results at 390 and 1280 px, with hover, press and focus. It passed in CI on `0ea96237e`. With axe's other rules added, it was run in light at 390 px and in dark at 1280 px: 44 states each |
 | Math and figures | One problem of each of AMP's 1,617 problem types |
 
 How: **automated** is [axe-core](https://github.com/dequelabs/axe-core) 4.14 with its rules for WCAG 2.0 to 2.2, A and AA, or a measurement; **by hand** is the keyboard alone, the names and roles read out of the browser, a narrow window and wider text spacing, driven by a script and read by the agent; **code** is reading the source.
 
-Not tested: VoiceOver, NVDA, JAWS or TalkBack; a person with a disability; Safari and Firefox; the iPhone, iPad and Android apps; the arcade's games; the open library's pages, except their film transcript in the code; paying on Stripe's own page; every seed of a problem type; workbook PDFs, and marking a workbook on screen; answers by trend line, peg board, line plot and counters, which were read in the code only.
+Not tested: VoiceOver, NVDA, JAWS or TalkBack; a person with a disability; Safari and Firefox; the iPhone, iPad and Android apps; the arcade's games; the open library's pages, except their film transcript in the code; paying on Stripe's own page; every seed of a problem type; workbook PDFs, and marking a workbook on screen; answers by peg board, line plot and counters, which were read in the code only.
 
 Terms: **Supports**, no failure was found by the method named. **Partially supports**, some part fails or was not checked. **Does not support**, most of what the criterion covers fails. **Not applicable**, AMP has nothing it applies to.
 
@@ -49,7 +49,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 1.4.2 Audio Control | A | Supports | No film or sound longer than three seconds starts by itself (code). |
 | 1.4.3 Contrast (Minimum) | AA | Partially supports | No text below 4.5:1, or 3:1 when large, on the screens and states of the contrast check, in both themes (automated). Text over a gradient is not measured, which takes in a problem's words in the Colorful look: `colorful-gradient`. |
 | 1.4.4 Resize Text | AA | Supports | At 400% zoom, twice what the criterion asks, the screens tested keep their text and controls, except the full product name beside "AMP" in the free try's header (by hand). |
-| 1.4.5 Images of Text | AA | Supports | Formulas, figure labels and film titles are drawn as text, not pictures (code). |
+| 1.4.5 Images of Text | AA | Supports | Formulas, figure labels and film titles are drawn as text. The landing page's slides are pictures of AMP's own screens, shown as pictures (code). |
 | 1.4.10 Reflow | AA | Partially supports | At 320 px wide every screen tested scrolls one way only; at 320 × 256 a practice answer is reached by scrolling, and entered in its own sheet (by hand). The free try's header cuts the full product name: `try-header-name`. |
 | 1.4.11 Non-text Contrast | AA | Partially supports | A field's edge has 3.4:1 against the page in light and 4.4:1 in dark (computed from the colors). Icons, chart marks and figure lines were not measured. |
 | 1.4.12 Text Spacing | AA | Partially supports | With WCAG's spacing set, one text is cut on the family's home: `area-title-spacing`. No other was newly cut on the screens tested, practice and class screens among them (by hand). |
@@ -59,7 +59,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 
 | Criterion | Level | Status | What was seen |
 |---|---|---|---|
-| 2.1.1 Keyboard | A | Supports | Tab reached every control of the screens and answer kinds tested. A choice was made and a grid of points filled with the arrow keys, Enter and the space bar (by hand). The other answers have keys for each step (code). |
+| 2.1.1 Keyboard | A | Supports | Eight kinds of answer were given, checked and left for the next problem with the keyboard alone: typed, choice, cards, lines put in order, dropdowns, a grid of points, a trend line and the shape builder (by hand). Tab reached every control of the other screens tested. Peg board, line plot and counters have keys for each step (code). |
 | 2.1.2 No Keyboard Trap | A | Supports | Tab left every screen and answer kind tested at its end, the coordinate grid too, and Escape closed the menu and the film's speed list (by hand). |
 | 2.1.4 Character Key Shortcuts | A | Supports | The one place found with letter keys, the shape builder's R and F, listens only while focus is in it (code). |
 | 2.2.1 Timing Adjustable | A | Partially supports | Practice sets no time limit, and an error stays until it is dismissed (code). Time earned for the games runs down, and was not assessed. |
@@ -78,7 +78,7 @@ Terms: **Supports**, no failure was found by the method named. **Partially suppo
 | 2.5.3 Label in Name | A | Partially supports | Axe names four kinds of control whose name leaves out or rewords words they show: `composer-step-name`, `level-row-name`, `blank-name`, `select-name` (automated). |
 | 2.5.4 Motion Actuation | A | Not applicable | Nothing is worked by moving the device (code). |
 | 2.5.7 Dragging Movements | AA | Supports | Every answer that can be dragged can also be tapped: cards tap into boxes, rows have up and down buttons, points and pieces are placed with a tap, a line's handles have arrow buttons (code). |
-| 2.5.8 Target Size (Minimum) | AA | Supports | Every control reached on the screens tested is at least 44 px high and wide. The links that are smaller, such as "Terms", stand in a line of text, or clear of others (by hand and automated). |
+| 2.5.8 Target Size (Minimum) | AA | Supports | Every control reached on the screens tested is at least 24 px high and wide, and nearly all 44. The links that are smaller, such as "Terms", stand in a line of text, or clear of others (by hand and automated). |
 
 ## Understandable
 
