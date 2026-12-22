@@ -1624,6 +1624,15 @@ canvas.said {
   .option-name {
     font-size: 12px;
   }
+  /* Four cards across a small phone: a name of two words takes two lines, a long word smaller letters. */
+  .goods .option-name {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.08;
+  }
+  .goods .option-name.long {
+    font-size: 10.5px;
+  }
 }
 /* Room to be generous: a laptop, a large tablet on its side. */
 @media (min-width: 1100px) and (min-height: 700px) {

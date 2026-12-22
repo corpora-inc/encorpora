@@ -46,6 +46,9 @@ export const SKUS: readonly string[] = ITEMS.flatMap((i) => (i.sku ? [i.sku] : [
 /** The order an egg gives things in: the nearest treats first. */
 export const GIFT_ORDER: readonly string[] = ["bird:wren", "pics:fruit", "garden:orchard", "pattern:cross", "bird:finch", "pics:bugs", "garden:glasshouse", "pattern:patch", "bird:kingfisher", "garden:frost", "pattern:panes", "pics:night"]
 
+/** A word too long for a card on the smallest phone at the usual size. */
+export const longWord = (name: string): boolean => name.split(" ").some((w) => w.length > 10)
+
 export const itemKey = (i: Pick<Item, "shelf" | "id">): string => `${i.shelf}:${i.id}`
 export const findItem = (shelf: Shelf, id: string): Item | null => ITEMS.find((i) => i.shelf === shelf && i.id === id) ?? null
 

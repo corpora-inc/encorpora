@@ -6,7 +6,7 @@
 // file joins them.
 
 import type { Arcade } from "../../../../kit/src/index.ts"
-import { type Earn, findItem, type Item, nearness, type Worn } from "../catalog.ts"
+import { type Earn, findItem, type Item, longWord, nearness, type Worn } from "../catalog.ts"
 import { type Kind, kindKey, tiersOf } from "../core/bank.ts"
 import { dailyKinds, dailyPuzzle, slotOf } from "../core/daily.ts"
 import { Deck } from "../core/deck.ts"
@@ -1217,7 +1217,7 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
     )
     const cards = items.map((e) => {
       const chosen = e.item.id === on
-      const inner = [itemPic(e.item, 72), ...(e.have ? [h("span", { class: "option-name", text: e.item.name })] : wants(e))]
+      const inner = [itemPic(e.item, 72), ...(e.have ? [h("span", { class: `option-name${longWord(e.item.name) ? " long" : ""}`, text: e.item.name })] : wants(e))]
       const label = e.have ? e.item.name : `${e.item.name}, ${earnLabel(e.item.earn)}${e.price === null ? "" : `, or ${format(e.price)} points`}`
       const cls = `option goods${chosen ? " on" : ""}${e.have ? "" : " shut"}`
       if (e.action === null) return h("div", { class: cls, label, attrs: { role: "img" } }, ...inner)
