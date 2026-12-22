@@ -5,7 +5,7 @@ import assert from "node:assert/strict"
 import { test } from "node:test"
 
 import { SCORE } from "../../../../parts/music/scores/sparkscale.ts"
-import { type Act, type Band, type Light, type Mood, Sound } from "./sound.ts"
+import { type Act, type Band, type Doing, type Light, type Mood, moodOf, Sound } from "./sound.ts"
 
 const MOODS: readonly Mood[] = ["title", "calm", "busy", "rush", "festival", "geysers", "nests", "garden", "shelf", "problem", "win", "rest"]
 const ACTS: readonly Act[] = ["splash", "wash", "buy", "open", "leave", "burst", "visitor", "greet", "goal", "sparkle", "firework", "wish", "scrub", "part", "wake", "crate", "card", "press", "short", "move", "right", "wrong", "rest"]
@@ -57,4 +57,18 @@ test("a new look rings out over the purchase", () => {
   const { sound, heard } = listening()
   sound.act("buy", 1, 0)
   assert.deepEqual(heard.map((h) => h.name), ["buy", "cue grand"])
+})
+
+test("only a right answer is a win: asking, and a wrong answer, stay calm", () => {
+  const play: Doing = { screen: "play", asking: false, moment: null, sheet: false, festival: true, area: 0, rush: true, stations: 5 }
+  // A crate: its card, the problem over it (the card is still there), then each answer's moment.
+  assert.equal(moodOf({ ...play, sheet: true }), "shelf")
+  assert.equal(moodOf({ ...play, sheet: true, asking: true }), "problem")
+  assert.equal(moodOf({ ...play, sheet: true, moment: "wrong" }), "problem")
+  assert.equal(moodOf({ ...play, sheet: true, moment: "right" }), "win")
+  assert.equal(moodOf(play), "festival")
+  assert.equal(moodOf({ ...play, festival: false }), "rush")
+  assert.equal(moodOf({ ...play, festival: false, rush: false }), "busy")
+  assert.equal(moodOf({ ...play, festival: false, rush: false, stations: 1 }), "calm")
+  assert.equal(moodOf({ ...play, screen: "end", moment: "right" }), "rest")
 })

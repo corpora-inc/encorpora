@@ -30,6 +30,36 @@ const CUES: Partial<Record<Act, Cue>> = { open: "open", sparkle: "sparkle", part
 /** Their height means nothing, so it turns: no two running are alike. */
 const TURNING: ReadonlySet<Act> = new Set(["splash", "firework", "press"])
 
+/** What decides the mood. */
+export type Doing = {
+  readonly screen: "title" | "play" | "end"
+  /** A problem has been asked and its answer has not come back. */
+  readonly asking: boolean
+  /** An answer's moment is showing: whether it was right. */
+  readonly moment: "right" | "wrong" | null
+  readonly sheet: boolean
+  readonly festival: boolean
+  /** Baths, geysers, nests, garden. */
+  readonly area: number
+  readonly rush: boolean
+  readonly stations: number
+}
+
+/** The mood the springs are in. Only a right answer is a win: a wrong one keeps the problem's calm. */
+export function moodOf(d: Doing): Mood {
+  if (d.screen === "title") return "title"
+  if (d.screen === "end") return "rest"
+  if (d.moment === "right") return "win"
+  if (d.asking || d.moment === "wrong") return "problem"
+  if (d.sheet) return "shelf"
+  if (d.festival) return "festival"
+  if (d.area === 1) return "geysers"
+  if (d.area === 2) return "nests"
+  if (d.area === 3) return "garden"
+  if (d.rush) return "rush"
+  return d.stations >= 3 ? "busy" : "calm"
+}
+
 export class Sound {
   private readonly band: Band | null
   private at: Mood | null = null

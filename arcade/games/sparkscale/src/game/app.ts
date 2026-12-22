@@ -57,7 +57,7 @@ import { PressKeys } from "./keys.ts"
 import { say } from "./lines.ts"
 import { type Hit, sameHit, Scene, type SceneInput, type Target } from "./scene.ts"
 import { type OfferAnswer, Seam } from "./seam.ts"
-import { type Light, Sound } from "./sound.ts"
+import { type Light, moodOf, Sound } from "./sound.ts"
 import { paintSite } from "./garden.ts"
 import { paletteOf } from "./looks.ts"
 import { paintStationBack, paintStationFront } from "./stations.ts"
@@ -1089,11 +1089,13 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   const LIGHT_OF: Readonly<Record<string, Light>> = { dawn: "dawn", snow: "snow", bloom: "bloom" }
   /** What the springs are doing, for the score: one word, and the light they are in. */
-  function tellScore(asking = false): void {
+  /** A problem is open; and once answered, how, while its moment shows. */
+  let asking = false
+  let moment: "right" | "wrong" | null = null
+  function tellScore(): void {
     const s = st()
     const light: Light = look() === "moon" ? "moon" : (LIGHT_OF[look().split(":")[1] ?? ""] ?? "night")
-    const mood =
-      screen === "title" ? "title" : screen === "end" ? "rest" : sheet === "moment" ? "win" : asking ? "problem" : sheet !== null ? "shelf" : s.festival > 0 ? "festival" : area === 1 ? "geysers" : area === 2 ? "nests" : area === 3 ? "garden" : s.run.rush > 0 ? "rush" : s.run.lv.filter((lv) => lv > 0).length >= 3 ? "busy" : "calm"
+    const mood = moodOf({ screen, asking, moment, sheet: sheet !== null, festival: s.festival > 0, area, rush: s.run.rush > 0, stations: s.run.lv.filter((lv) => lv > 0).length })
     sound.state(mood, light)
     if (screen !== "play") return
     // How much is built and at work; a rush lifts it. And how near the move is.
@@ -1205,6 +1207,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   function closeSheet(): void {
     if (sheet === null) return
     sheet = null
+    moment = null
     sheetEl.hidden = true
     sheetEl.className = "sheet"
     sheetEl.replaceChildren()
@@ -1762,8 +1765,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   async function takeBoost(): Promise<void> {
     sheetEl.inert = true
-    tellScore(true)
+    asking = true
+    tellScore()
     const answer = await seam.ask("boost").finally(() => {
+      asking = false
       sheetEl.inert = false
     })
     if (arcade.over) return
@@ -1800,8 +1805,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   async function takeCrate(): Promise<void> {
     sheetEl.inert = true
-    tellScore(true)
+    asking = true
+    tellScore()
     const answer = await seam.ask("chest").finally(() => {
+      asking = false
       sheetEl.inert = false
     })
     if (arcade.over) return
@@ -1844,6 +1851,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       answer.kind === "chest" && !good ? h("span", { class: "moment-sub soft", text: "The crate stays shut" }) : null,
       answer.seconds > 0 ? h("span", { class: "more-time" }, h("span", { class: "clock-icon", attrs: { "aria-hidden": "true" } }), h("span", { text: `+${clockText(answer.seconds)}` })) : null,
     )
+    moment = good ? "right" : "wrong"
     setSheet("moment", card, false)
     let shown = 0
     const length = MOMENT_MS + (answer.seconds > 0 ? 400 : 0)
