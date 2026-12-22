@@ -405,12 +405,16 @@ export const integrationsResponse = z.object({
       /** The school's agreement in force: it covers a new request. */
       agreement: z
         .object({
+          id: z.uuid(),
           version: z.string(),
           signerName: z.string(),
           acceptedAt: z.string(),
         })
         .nullable()
         .default(null),
+      /** The agreement an open request was made under is no longer in force:
+       * the school asks again before anyone can connect it. */
+      askAgain: z.boolean().default(false),
     })
     .nullable()
     .default(null),
@@ -425,12 +429,17 @@ export const setProviderSchema = z.strictObject({
  * link works for that address alone); the school's name comes from AMP. The
  * agreement in force at the school covers its roster, at the version it was
  * accepted; a school without one accepts the current one here. */
-export const anySchoolRequestSchema = z.strictObject({
-  setupEmail: z.email().max(254),
-  signerName: plainName,
-  agreementVersion: z.string().max(40),
-  authorized: z.literal(true),
-});
+export const anySchoolRequestSchema = z.union([
+  /** Under the agreement in force it was shown: nothing is accepted. */
+  z.strictObject({ setupEmail: z.email().max(254), agreementId: z.uuid() }),
+  /** A person accepts the current version. */
+  z.strictObject({
+    setupEmail: z.email().max(254),
+    signerName: plainName,
+    agreementVersion: z.string().max(40),
+    authorized: z.literal(true),
+  }),
+]);
 export const requestIntegrationSchema = z.strictObject({
   id: z.enum([...integrationRequests, ...ssoProviders]),
 });

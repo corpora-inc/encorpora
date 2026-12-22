@@ -177,11 +177,14 @@ test(
       db = new Pool({ connectionString: scoped.href, max: 4 });
       const repo = new SchoolRepository(db);
       const roster = anySchoolRoster();
+      const LAPSED = "a00000000000000000000009";
       const tokens = new Set([D, OTHER]);
       const district = (id: string) =>
         id === D
           ? roster.district
-          : { id: OTHER, name: "Other District", connection_type: "sis" };
+          : id === LAPSED
+            ? { id, name: "Lapsed School", connection_type: "anyschool" }
+            : { id: OTHER, name: "Other District", connection_type: "sis" };
       const clever: CleverOperator = {
         environment: "sandbox",
         client: {
@@ -261,11 +264,17 @@ test(
         familyName: "Of School",
         accountId: leaderAccount,
       });
-      const ask = {
-        setupEmail: "Head@Academy.example",
+      // Under the school's agreement in force, or signed by a person.
+      const source = (
+        await db.query("SELECT id FROM amp_data_agreements WHERE org_id=$1", [
+          school.id,
+        ])
+      ).rows[0].id as string;
+      const ask = { setupEmail: "Head@Academy.example", agreementId: source };
+      const current = {
+        setupEmail: ask.setupEmail,
         signerName: "Head Of School",
-        // The school's agreement in force: it covers the request.
-        agreementVersion: "2026-11-06",
+        agreementVersion: AGREEMENT_VERSION,
         authorized: true,
       };
       let requestId = "";
@@ -282,7 +291,7 @@ test(
             requestAnySchool(
               repo,
               { orgId: school.id, accountId: leaderAccount },
-              { ...ask, authorized: false },
+              { ...current, authorized: false },
             ),
             "the agreement is accepted, not implied",
           );
@@ -302,6 +311,7 @@ test(
           requestId = first.id;
           const state = await anySchoolState(db!, school.id);
           assert.deepEqual(state?.agreement, {
+            id: source,
             version: "2026-11-06",
             signerName: "First Signer",
             acceptedAt: "2026-11-10T12:00:00.000Z",
@@ -719,16 +729,24 @@ test(
             name: "Other School",
             timezone: "America/Chicago",
           });
-          // With no agreement in force, only the current version is accepted.
+          // Another school's agreement, or none, covers nothing here; and
+          // only the current version is accepted.
+          await assert.rejects(
+            requestAnySchool(
+              repo,
+              { orgId: other.id, accountId: leaderAccount },
+              { ...current, agreementVersion: "2026-11-06" },
+            ),
+            /agreement_changed/,
+          );
           await assert.rejects(
             requestAnySchool(
               repo,
               { orgId: other.id, accountId: leaderAccount },
               ask,
             ),
-            /agreement_changed/,
+            /agreement_required/,
           );
-          const current = { ...ask, agreementVersion: AGREEMENT_VERSION };
           const stale = await requestAnySchool(
             repo,
             { orgId: other.id, accountId: leaderAccount },
@@ -817,6 +835,78 @@ test(
             ).signed,
             false,
           );
+        },
+      );
+
+      await t.test(
+        "a request under an agreement that ended is refused until the school asks again; nothing is accepted for anyone",
+        async () => {
+          tokens.add(LAPSED);
+          const place = await repo.createOrg(
+            { kind: "school", name: "Lapsed School", timezone: "UTC" },
+            { version: AGREEMENT_VERSION, signerName: "First Signer" },
+          );
+          await repo.addStaff({
+            orgId: place.id,
+            role: "admin",
+            givenName: "Second",
+            accountId: leaderAccount,
+          });
+          const who = { orgId: place.id, accountId: leaderAccount };
+          const agreementId = (await anySchoolState(db!, place.id))!.agreement!
+            .id;
+          const asked = await requestAnySchool(repo, who, {
+            setupEmail: "lapsed@academy.example",
+            agreementId,
+          });
+          await ops("anyschool-invite", { id: asked.id, districtId: LAPSED });
+          assert.equal((await anySchoolState(db!, place.id))?.askAgain, false);
+          await db!.query(
+            "UPDATE amp_data_agreements SET ended_at=now() WHERE id=$1",
+            [agreementId],
+          );
+          const districts = async () =>
+            (
+              await db!.query(
+                "SELECT version,signer_name,signer_account_id FROM amp_data_agreements a JOIN amp_orgs o ON o.id=a.org_id WHERE o.kind='district' AND o.name='Lapsed School'",
+              )
+            ).rows;
+          const connect = () => ops("anyschool-connect", { id: asked.id });
+          await assert.rejects(connect(), /anyschool_agreement_required/);
+          assert.deepEqual(await districts(), []);
+          assert.equal((await anySchoolState(db!, place.id))?.askAgain, true);
+          // The form still showing it is refused too.
+          await assert.rejects(
+            requestAnySchool(repo, who, {
+              setupEmail: "lapsed@academy.example",
+              agreementId,
+            }),
+            /agreement_required/,
+          );
+          // A person accepts the current version: that request connects, as
+          // theirs, to the address already invited.
+          const again = await requestAnySchool(repo, who, {
+            ...current,
+            setupEmail: "elsewhere@academy.example",
+            signerName: "Second Signer",
+          });
+          assert.deepEqual(again, {
+            id: asked.id,
+            status: "invited",
+            created: false,
+          });
+          const state = await anySchoolState(db!, place.id);
+          assert.equal(state?.askAgain, false);
+          assert.equal(state?.setupEmail, "lapsed@academy.example");
+          await connect();
+          assert.deepEqual(await districts(), [
+            {
+              version: AGREEMENT_VERSION,
+              signer_name: "Second Signer",
+              signer_account_id: leaderAccount,
+            },
+          ]);
+          tokens.delete(LAPSED);
         },
       );
     } finally {

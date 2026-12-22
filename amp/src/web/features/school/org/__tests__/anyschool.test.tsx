@@ -32,6 +32,7 @@ const state = (over: Partial<State> = {}): State => ({
   districtOrgId: null,
   imported: false,
   agreement: null,
+  askAgain: false,
   ...over,
 });
 
@@ -146,6 +147,7 @@ test("a school's agreement in force covers the request at its own version, with 
   const done = await mount(
     state({
       agreement: {
+        id: D,
         version: "2026-11-06",
         signerName: "First Signer",
         acceptedAt: "2026-11-10T12:00:00.000Z",
@@ -165,8 +167,29 @@ test("a school's agreement in force covers the request at its own version, with 
   await vi.waitFor(() => expect(done).toHaveBeenCalled());
   expect(requestAnySchool).toHaveBeenCalledWith(expect.anything(), O, {
     setupEmail: "office@cedar.example",
-    signerName: "First Signer",
-    agreementVersion: "2026-11-06",
-    authorized: true,
+    agreementId: D,
   });
+});
+
+test("a request whose agreement ended offers to ask again, with a tick when none is in force", async () => {
+  const lapsed = state({
+    status: "invited",
+    setupEmail: "office@cedar.example",
+    invitedAt: "2026-11-21T12:00:00.000Z",
+    askAgain: true,
+  });
+  expect(anySchoolDetail(lapsed)).toMatch(/no longer in force/);
+  await mount(lapsed);
+  const open = await screen.findByRole("button", {
+    name: "Ask again for Clever AnySchool",
+  });
+  fireEvent.click(open);
+  expect(await screen.findByLabelText("Setup email")).toHaveProperty(
+    "value",
+    "office@cedar.example",
+  );
+  expect(screen.getByRole("checkbox")).toBeTruthy();
+  expect(
+    screen.getByRole("button", { name: "Request invitation" }),
+  ).toHaveProperty("disabled", true);
 });

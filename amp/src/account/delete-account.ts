@@ -729,10 +729,11 @@ export async function deleteAccount(
           "DELETE FROM amp_school_connection_requests WHERE account_id=$1",
           [accountId],
         );
-        // Another administrator's request may carry this signer's agreement.
+        // Another administrator's request may be under this signer's agreement.
+        // One someone else signed names no agreement and stays theirs.
         await client.query(
           `UPDATE amp_school_connection_requests r SET signer_name='Removed' FROM amp_data_agreements a
-           WHERE a.signer_account_id=$1 AND a.org_id=r.org_id AND a.version=r.agreement_version AND a.signer_name=r.signer_name`,
+           WHERE a.id=r.agreement_id AND a.signer_account_id=$1`,
           [accountId],
         );
         await client.query(
