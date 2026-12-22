@@ -816,8 +816,10 @@ export class PlayView {
     const t = Math.min(1, d.hop)
     const dist = Math.hypot(home.x - d.x, home.y - d.y)
     const x = d.x + (home.x - d.x) * t
-    const y = d.y + (home.y - d.y) * t - Math.sin(t * Math.PI) * Math.min(dh * 1.1, dist * 0.34 + dh * 0.25)
     const r = dw * 0.44
+    // Never out of the top of the frame: a hop along the first row is a low one.
+    const sky = Math.max(dh * 0.1, Math.min(d.y, home.y) - this.inset.top - r * 1.05)
+    const y = d.y + (home.y - d.y) * t - Math.sin(t * Math.PI) * Math.min(dh * 1.1, dist * 0.34 + dh * 0.25, sky)
     g.save()
     g.translate(x, y)
     if (!this.calm) g.rotate(Math.sin(t * Math.PI * 2) * 0.22 * Math.sign(home.x - d.x || 1))
