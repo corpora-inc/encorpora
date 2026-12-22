@@ -430,7 +430,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
     }
     const pairs = c.ref.mode === "walk" ? `${c.ref.pairs + g.found} found` : g.left === 0 ? "All home" : `${g.left} to find`
     // The host shows the time in its bar; a host that does not, gets it here.
-    const line = arcade.settings.hostClock || arcade.clock.remaining === null ? pairs : `${pairs} · ${clockText(arcade.clock.remaining)}`
+    const line = arcade.settings.hostClock || arcade.clock.remaining === null ? pairs : g.setup.versus ? clockText(arcade.clock.remaining) : `${pairs} · ${clockText(arcade.clock.remaining)}`
     if (hud.left.textContent !== line) hud.left.textContent = line
     paintNod()
   }
@@ -1312,7 +1312,7 @@ export function startPeekaburrow(arcade: Arcade, root: HTMLElement): void {
       swatch(item, 104),
       h("span", { class: "look-name", text: item.name }),
       on
-        ? h("span", { class: "look-foot" }, ic("check", 18))
+        ? h("span", { class: "look-foot" }, ic("check", 18, "#4a2c26"))
         : e.have
           ? h("span", { class: "look-foot" })
           : h("span", { class: "look-foot" }, goal ? h("span", { class: "earn" }, ic(EARN_ICON[kind] ?? "daisy", 18), h("span", { text: `${goal[0]}/${goal[1]}` })) : null, e.price === null ? null : h("span", { class: `price${e.action === "buy" ? "" : " short"}` }, h("span", { class: "coin" }), h("span", { text: format(e.price) }))),

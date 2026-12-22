@@ -258,8 +258,12 @@ export function paintHill(g: G, l: Layout, b: Backdrop): void {
         }
       }
       if (l.wide) {
-        // Under the bar: low things only, the words sit over them.
-        for (let x = 10; x < l.bar.x + l.bar.w; x += 34 + rng.next() * 40) flower(g, x, top(x) + l.ch * (0.4 + rng.next() * 0.4), s * 0.9, rng.pick(p.blooms), dark(c, 0.25))
+        // Under the bar: low things only, and none where the words are.
+        for (let x = 10; x < l.bar.x + l.bar.w; x += 34 + rng.next() * 40) {
+          const y = top(x) + l.ch * (0.4 + rng.next() * 0.4)
+          const bloom = rng.pick(p.blooms)
+          if (y > l.bar.y + 210 || y < l.bar.y) flower(g, x, y, s * 0.9, bloom, dark(c, 0.25))
+        }
       }
     }
     if (i >= rows) for (let x = rng.next() * 30; x < w; x += 24 + rng.next() * 46) flower(g, x, top(x) + 14 + rng.next() * Math.max(10, l.ch * 0.5), s * (0.8 + rng.next() * 0.4), rng.pick(p.blooms), dark(c, 0.25))
