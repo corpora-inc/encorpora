@@ -311,6 +311,26 @@ test("a start asked for before the save has come waits for it, and nothing kept 
   assert.equal(did.length, 2, "and at once from then on")
 })
 
+test("every field of a save survives a load, a store and another load", async () => {
+  const theirs = emptySave(5)
+  for (let i = 0; i < 6; i++) recordWin(theirs, small, i % 2 === 0, i < 2 ? "2027-01-05" : "")
+  Object.assign(theirs, { own: ["bird-owl"], gifts: ["bird:wren"], eggs: 3, seen: 1, bird: "wren", garden: "orchard", pics: "fruit", lean: 2, toEgg: 5, met: { date: "2027-01-05", n: 4 }, gone: ["9-5-1"], turn: { 4: 6, 9: 2 } })
+  Object.assign(theirs.prefs, { size: 9, tier: { 9: 3 }, pattern: { 9: "cross" }, pics: false, tell: true, auto: true })
+  for (const [key, empty] of Object.entries(emptySave(5))) if (key !== "v" && key !== "salt" && key !== "open" && key !== "aside") assert.notDeepEqual((theirs as unknown as Record<string, unknown>)[key], empty, `the test sets ${key}`)
+  const first = fakeArcade()
+  first.answers.load.push({ ok: true, save: { data: JSON.parse(JSON.stringify(theirs)) as Json, revision: 4 } })
+  const seam = new Seam(first.arcade, { wait: () => Promise.resolve(), salt: 7 })
+  await seam.load()
+  assert.deepEqual(seam.save, theirs)
+  await seam.store()
+  const stored = first.of("save.store").at(-1)?.input as { data: Json }
+  const second = fakeArcade()
+  second.answers.load.push({ ok: true, save: { data: stored.data, revision: 5 } })
+  const again = new Seam(second.arcade, { wait: () => Promise.resolve(), salt: 8 })
+  await again.load()
+  assert.deepEqual(again.save, theirs)
+})
+
 test("a start asked for goes ahead when the save cannot be had", async () => {
   const fake = fakeArcade({ saves: false })
   const seam = new Seam(fake.arcade, { wait: () => Promise.resolve(), salt: 7 })

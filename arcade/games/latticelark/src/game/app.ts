@@ -1668,15 +1668,18 @@ export function startLatticelark(arcade: Arcade, root: HTMLElement): void {
         return
       }
       const key = event.key.toLowerCase()
+      // One press, one act: only walking, and going back or forward, go on while a key is held.
+      if (event.repeat && !["z", "y", "u"].includes(key)) {
+        event.preventDefault()
+        return
+      }
       if ((key === " " || key === "enter") && onButton) return
       if (key === "backspace" || key === "delete" || key === "0") erase()
       else if (key === "z") undo(event.shiftKey)
       else if (key === "u") undo()
       else if (key === "y") undo(true)
       else if (key === "n" || key === " ") toggleNotes()
-      else if (key === "h") {
-        if (!event.repeat) hint()
-      }
+      else if (key === "h") hint()
       else if (key === "enter" && hintNow) hint()
       else if (key === "escape") {
         if (hintNow) dropHint()
