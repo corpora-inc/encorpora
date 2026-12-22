@@ -473,9 +473,13 @@ try {
     const arrive = async (href: string) => {
       const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, userAgent: PERSON });
       // A driven browser is never measured: this one says it is a person's.
-      await context.addInitScript(() =>
-        Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false }),
-      );
+      // As text: a function here would carry the build's helpers, which the
+      // page does not have.
+      await context.addInitScript({
+        content: 'Object.defineProperty(Navigator.prototype, "webdriver", { get: () => false });',
+      });
+      // The development server's reload channel would go to the real site.
+      await context.routeWebSocket(/.*/, (socket) => void socket.close());
       const measured: string[] = [];
       await context.route("**/*", async (route) => {
         const url = new URL(route.request().url());
@@ -521,6 +525,7 @@ try {
         Object.keys(localStorage).filter((key) => /visitor|analytics/.test(key)),
       );
       const cookies = (await context.cookies()).map(({ name }) => name);
+      assert.equal(await page.evaluate(() => navigator.webdriver), false, "this browser says it is a person's");
       const word = await page.evaluate(() => [location.hash, sessionStorage.getItem("amp.from-games")]);
       return { context, page, measured, kept, cookies, word, said };
     };
