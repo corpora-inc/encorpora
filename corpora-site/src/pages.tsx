@@ -17,6 +17,7 @@ import {
 import { pageCopy } from "./page-copy.js";
 import { cardHeight, cardWidth } from "./social-card.js";
 import { Contact, Legal, legalTitles, type LegalPage } from "./legal.js";
+import { CommandPage, commandCopy, commandPath } from "./command.js";
 import { formatPrice, reviewExpired, type SiteConfig } from "./config.js";
 import {
   FundingPage,
@@ -53,6 +54,7 @@ export const routes = [
 ];
 export const routesFor = (config: SiteConfig) => [
   ...routes,
+  ...(config.command ? [commandPath] : []),
   ...config.funding.flatMap((r) => (r.page ? [fundingPath(r.page.slug)] : [])),
 ];
 const titles: Record<string, string> = {
@@ -65,6 +67,7 @@ const titles: Record<string, string> = {
   "/support/": "Support · Corpora",
   "/try/": "Try AMP Mathematics",
   "/samples/": "AMP · Printable practice sample",
+  [commandPath]: commandCopy.title,
 };
 /** What a search result says about each page, in the page's own words. */
 const descriptions: Record<string, string> = {
@@ -84,6 +87,7 @@ const descriptions: Record<string, string> = {
     "Create your free parent account, choose your child’s birth year and begin. Free assessment, adaptive practice and printable workbooks. No credit card.",
   "/samples/":
     "Three AMP practice problems to print and work on paper, with a separate solution key.",
+  [commandPath]: commandCopy.description,
   "/legal/terms/": "The terms of use for AMP and Corpora.",
   "/legal/privacy/": "How Corpora handles privacy and children’s data in AMP.",
   "/legal/refund/":
@@ -812,6 +816,7 @@ export function Page({
   else if (resource) content = <ResourcePage page={resource} config={config}/>;
   else if (route===plansMeta.path) content = <PlansPage config={config}/>;
   else if (article) content = <ArticlePage article={article} config={config} />;
+  else if (route === commandPath) content = <CommandPage config={config} />;
   else if (route === "/") content = <Home config={config} />;
   else if (route === "/amp/") content = <Amp config={config} />;
   else if (route === "/esa/") content = <Esa config={config} />;
@@ -1024,6 +1029,7 @@ export function Page({
             <a href="/esa/">Education funds</a>
             <a href="/parents/">Parents FAQ</a>
             <a href="/schools/">Schools & districts</a>
+            {config.command && <a href={commandPath}>Corpora Command</a>}
             <a href="/support/">Support</a>
             {config.supportEmail && <a href={`mailto:${config.supportEmail}`}>{config.supportEmail}</a>}
             {Object.entries(legalTitles).map(([slug, label]) => (
