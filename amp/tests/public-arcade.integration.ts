@@ -1,11 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { Pool } from "pg";
 import { migrate } from "../scripts/migrate.js";
 import { signupNotice } from "../src/parent-followup/contracts.js";
 import { registerParentFollowupRoutes } from "../src/parent-followup/routes.js";
-import { completeSignup, createSignupIntent } from "../src/parent-followup/repository.js";
+import { completeSignup, createSignupIntent, signedUpFromGames } from "../src/parent-followup/repository.js";
 import { COUNTS_PATH } from "../src/public-arcade/contracts.js";
 import { publicArcadeReport } from "../src/public-arcade/report.js";
 import { directoryFiles, loadShelf } from "../src/rewards/shelf.js";
@@ -73,6 +73,9 @@ test(
       { page: "open-canyon", what: "started" },
       { page: "open-canyon", what: "asked", ask: "limit" },
       { page: "open-canyon", what: "taken", ask: "limit" },
+      { page: "open-canyon", what: "asked", ask: "funds-esa" },
+      { page: "open-canyon", what: "taken", ask: "funds-esa" },
+      { page: "open-canyon", what: "taken", ask: "limit-plans" },
     ]) {
       const reply = await count(payload);
       assert.equal(reply.statusCode, 204, reply.body);
@@ -85,11 +88,12 @@ test(
       { page: "house-canyon", what: "opened" },
       { page: "games", what: "opened", visitorId: randomUUID() },
       { page: "games", what: "left" },
+      { page: "open-canyon", what: "asked", ask: "someone" },
     ])
       assert.equal((await count(payload)).statusCode, 400, JSON.stringify(payload));
     const report = await publicArcadeReport(db, { days: 1 });
     assert.deepEqual(report.pages, [
-      { page: "open-canyon", opened: 2, started: 1, asked: { limit: 1 }, taken: { limit: 1 } },
+      { page: "open-canyon", opened: 2, started: 1, asked: { "funds-esa": 1, limit: 1 }, taken: { "funds-esa": 1, limit: 1, "limit-plans": 1 } },
       { page: "games", opened: 1, started: 0, asked: {}, taken: {} },
     ]);
     // The table has no column that could hold who it was (16 CFR 312.2).
@@ -121,6 +125,59 @@ test(
         "DELETE FROM amp_parent_signup_intents RETURNING context->>'entry' AS entry",
       );
       assert.deepEqual(rows, [{ entry: kept }]);
+    }
+    // A browser that once clicked an ad: a sign-up from the games is tied to
+    // neither the click nor any label, whatever the request brings.
+    const click = "c".repeat(64);
+    const digest = createHash("sha256").update(click).digest("hex");
+    await db.query(
+      `INSERT INTO amp_ad_click_journeys(id,token_digest,expires_at) VALUES($1,$2,now()+interval '1 day')`,
+      [randomUUID(), digest],
+    );
+    for (const fromGames of [undefined, true] as const) {
+      const reply = await app.inject({
+        method: "POST",
+        url: "/api/v1/parent-followup/intent",
+        headers: { origin, cookie: `__Host-amp-acquisition=${click}` },
+        payload: {
+          newsletter: false,
+          notice: signupNotice,
+          entry: "pitch-try",
+          campaign: { campaign: "free-search", source: "google", medium: "cpc" },
+          analytics: { clientId: "1.2", sessionId: 3 },
+          ...(fromGames ? { fromGames } : {}),
+        },
+      });
+      assert.equal(reply.statusCode, 200, reply.body);
+      const { rows } = await db.query(
+        `DELETE FROM amp_parent_signup_intents RETURNING acquisition_journey_id IS NOT NULL AS clicked,
+           context ? 'campaign' AS campaign,context ? 'analytics' AS analytics,context->>'entry' AS entry`,
+      );
+      assert.deepEqual(rows, [
+        { clicked: !fromGames, campaign: !fromGames, analytics: !fromGames, entry: "pitch-try" },
+      ]);
+    }
+    // The account that sign-up makes, and its joining the study after.
+    for (const fromGames of [undefined, true] as const) {
+      const id = randomUUID();
+      const token = await createSignupIntent(
+        db,
+        { newsletter: false, notice: signupNotice, entry: "pitch-try", ...(fromGames ? { fromGames } : {}) },
+        `__Host-amp-acquisition=${click}`,
+      );
+      await db.query(
+        'INSERT INTO amp_auth_users(id,name,email,"emailVerified","createdAt") VALUES($1,\'Parent\',$2,true,now())',
+        [id, `${id}@arcade.example`],
+      );
+      await completeSignup(db, `amp.parent-signup=${token}`, id);
+      const { rows } = await db.query(
+        "SELECT acquisition_journey_id IS NOT NULL AS clicked FROM amp_parent_followups WHERE user_id=$1",
+        [id],
+      );
+      assert.deepEqual(rows, [{ clicked: !fromGames }]);
+      assert.equal(await signedUpFromGames(db, `amp|${id}`), !!fromGames);
+      // The click is free again for the next account.
+      await db.query("UPDATE amp_ad_click_journeys SET account_id=NULL WHERE token_digest=$1", [digest]);
     }
     const family = async (entry: "pitch-arcade" | "pitch-try") => {
       const id = randomUUID();

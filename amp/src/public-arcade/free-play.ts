@@ -1,16 +1,8 @@
-/**
- * How long anyone may play the web's games before a free account
- * (docs/public-arcade.md, "The free amount"): seconds of play in one
- * browser on one day, all games together. Only play counts: the game's own
- * clock stops while it loads, is paused or no one touches it.
- *
- * Ten minutes: longer than the longest game's own round (eight minutes, an
- * idle builder's visit), so a visitor finishes at least one round of
- * anything before being asked, and room for several rounds of the rest
- * (45 seconds to four minutes). tests/public-arcade.test.ts holds it above
- * every public game's `roundSeconds`.
- */
-export const FREE_PLAY_SECONDS = 600;
+import { SCHEDULE } from "./schedule";
+
+/** How long anyone may play the web's games in a day with no account
+ * (schedule.ts). */
+export const FREE_PLAY_SECONDS = SCHEDULE.stopAtSeconds;
 
 /** What this browser has played today. */
 export type FreePlay = { readonly day: string; readonly used: number };
