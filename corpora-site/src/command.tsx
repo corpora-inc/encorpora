@@ -264,7 +264,7 @@ export function CommandPage({ config }: { config: SiteConfig }) {
           </thead>
           <tbody>
             <tr>
-              <th scope="row">Corpora Command, per learner, per year</th>
+              <th scope="row">Corpora Command, per named learner, per year</th>
               <td>
                 {bands}.
                 {prices.learnerBands.length > 1
@@ -338,8 +338,10 @@ export function CommandPage({ config }: { config: SiteConfig }) {
         </table>
         <div className="price-examples">
           <p>
-            <strong>A learner</strong> is a person who opens a module during the
-            licence year, counted once across modules and locations.{" "}
+            <strong>A learner</strong> is a named person given access to
+            learn during the licence year, counted once across modules and
+            locations. Instructors and leaders are included at no added
+            charge.{" "}
             <strong>The licence year</strong> is twelve months from the start
             date on the order. <strong>The organization</strong> is the buyer
             named on the order. Its learners are counted together on that order,
