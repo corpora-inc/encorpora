@@ -623,10 +623,10 @@ function countedSurface(m: RationalAbsModel, r: R) {
         feedback:
           n > count
             ? `The two graphs ${count === 0 ? "never meet" : `meet at only ${count} point${count === 1 ? "" : "s"}`}. Branches that come close to each other are not solutions unless they meet.`
-            : `The two graphs meet at ${count} point${count === 1 ? "" : "s"}. Look on both sides of the asymptote $x = ${h}$, and on both sides of the corner of the V.`,
+            : `The two graphs meet at ${count} point${count === 1 ? "" : "s"}. Look on both sides of the asymptote $x = ${h}$, and on both sides of the corner of the V-shaped graph.`,
       })),
     ],
-    hint: `${drawn ? "Follow" : "Sketch"} the two graphs. The left side has a vertical asymptote at $x = ${h}$ and levels off near $y = ${k}$. The right side is a V with its corner at $(${p}, ${q})$. Count the points where they meet, first left of the asymptote and then right of it.`,
+    hint: `${drawn ? "Follow" : "Sketch"} the two graphs. The left side has a vertical asymptote at $x = ${h}$ and levels off near $y = ${k}$. The right side is V-shaped, with its corner at $(${p}, ${q})$. Count the points where they meet, first left of the asymptote and then right of it.`,
     explanation: [
       "A solution is a value of $x$ that gives both sides the same value. That is a point where the graphs of the two sides meet.",
       `The left side has no value at $x = ${h}$, where its denominator is 0, so its graph has two branches. ${

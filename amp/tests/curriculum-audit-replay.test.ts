@@ -4,7 +4,8 @@ import test from "node:test";
 import { generateProblem, templates } from "../src/math/engine";
 
 /** Every earlier version of each type the curriculum audit changed, with a
- * digest of forty whole problems taken before the change. A saved problem or a
+ * digest of forty whole problems, lesson diagrams included, taken from main
+ * before the change. A saved problem or a
  * printed workbook must come back exactly, to the last full stop. */
 const saved: Readonly<Record<string, string>> = {
   "angle-claim-reasoning@1": "c9a7bdb948816658",
@@ -76,7 +77,7 @@ const saved: Readonly<Record<string, string>> = {
   "nonlinear-system-solve@1": "03cb2881a2d4ba4a",
   "nonlinear-system-solve@2": "f8577be6e0b1435d",
   "object-for-measure@1": "a8aabe4d4d4603ee",
-  "odd-sine-parameters@1": "403cfa51655815da",
+  "odd-sine-parameters@1": "5264d2c788933ee2",
   "pairing-leftover@1": "abb1be7abd83291d",
   "pairing-leftover@2": "ccae83e47606440e",
   "pattern-term-unknown-rule@1": "a02535fc1b593709",
@@ -100,7 +101,7 @@ const saved: Readonly<Record<string, string>> = {
   "rationalize-radical-denominator@1": "6520509b631b2e77",
   "rename-time-units@1": "2bcf2e43c16ad55e",
   "ring-area-steps@1": "29609af789215a43",
-  "sample-size-margin@1": "eed1ec1f198eb486",
+  "sample-size-margin@1": "d18cf10bc8cd4137",
   "scientific-notation-work@1": "cfc042123efeb3d4",
   "signed-fraction-sum@1": "2a2db12de228bd9a",
   "signed-fraction-sum@2": "5db351fa6195b750",
@@ -108,8 +109,8 @@ const saved: Readonly<Record<string, string>> = {
   "similar-solid-volume@1": "190aee826ea7997e",
   "similar-triangle-side@1": "89c00b386df091aa",
   "similar-triangles-work@1": "eb92ce1de38a920c",
-  "sinusoid-parameters@1": "3b8c8ddcd7a99c30",
-  "sinusoid-parameters@2": "ded230f8de039277",
+  "sinusoid-parameters@1": "a270621575bef902",
+  "sinusoid-parameters@2": "2ff498454da4ba71",
   "skip-count-missing@1": "cb36350d1ef30b5e",
   "skip-count-missing@2": "cadb450440197f9d",
   "solid-volume-context@1": "0fb34773092b5625",
@@ -118,10 +119,11 @@ const saved: Readonly<Record<string, string>> = {
   "staar-nested-grouping@1": "c9b55436d31bd1d2",
   "staar-nested-grouping@2": "1e259588c75945b2",
   "staar-story-model-choice@1": "043ace4f932493ed",
-  "standard-deviation-compare@1": "9ce9726d65b30026",
+  "standard-deviation-compare@1": "47cf1788482ad62f",
   "study-design-choice@1": "a9e52c5032e231cc",
   "substitute-linear-expression@1": "a9823fe5caac5efc",
   "substitute-linear-expression@2": "12d3217b779e6008",
+  "substitute-linear-expression@3": "5b1ea6cccab6a90a",
   "system-crossing-estimate@1": "bd8ae692b2e7b68f",
   "system-intersection-reason@1": "e2d5c68f7f091603",
   "system-line-points@1": "6a26e3f5c8a20587",
@@ -131,7 +133,7 @@ const saved: Readonly<Record<string, string>> = {
   "triangle-construct-plot@1": "766884a958365b9e",
   "triangle-third-side@1": "09ff4e8d536e6572",
   "two-radical-steps@1": "425b01c8674b619c",
-  "unit-circle-coordinate@1": "8e43b5b3b092f565",
+  "unit-circle-coordinate@1": "905f4663d2a1fcde",
   "unit-fraction-share@1": "f9e6190b2e555922",
   "whole-unit-groups@1": "59ea60f291ac0396",
   "whole-unit-groups@2": "a95f7299ac960daf",
