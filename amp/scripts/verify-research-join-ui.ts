@@ -357,7 +357,7 @@ async function dataUseAsk(page: Page, account: string, tag: string) {
   check(
     `${tag} the terms shown were sent`,
     await page.evaluate(
-      () => localStorage.getItem("amp.terms-shown.v1") === null,
+      () => sessionStorage.getItem("amp.terms-shown.v1") === null,
     ),
   );
   const terms = await db.query(

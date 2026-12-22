@@ -120,15 +120,11 @@ async function enrolAccount(
 
 export const shownTermsRequest = z.strictObject({
   version: z.string().min(1).max(80),
-  /** When the screen showed them, by the browser's clock. */
-  shownAt: z.number().int().positive(),
 });
-/** How far a browser's clock may run ahead of ours. */
-const CLOCK_SLACK_MS = 5 * 60_000;
 
-/** The terms a browser showed on the sign-up screen, sent once it is signed
- * in. The account has the `terms` basis only if it opened on or after the
- * effective date, from these words, shown before it opened, and has answered
+/** The terms this tab's sign-up screen showed, sent once it is signed in.
+ * The account has the `terms` basis only if it opened on or after the
+ * effective date, under these words, isn't a school's, and has answered
  * nothing yet. Otherwise nothing is recorded, and it is asked. */
 export async function acceptShownTerms(
   families: FamilyRepository,
@@ -140,15 +136,10 @@ export async function acceptShownTerms(
     return { granted: false };
   return families.transaction(accountId, async (client) => {
     const eligible = await client.query(
-      `SELECT 1 FROM amp_auth_users u WHERE 'amp|'||u.id=$1
-         AND u."createdAt">=$2 AND u."createdAt">=$3
-         AND NOT EXISTS(SELECT 1 FROM amp_research_consents c WHERE c.account_id=$1 AND c.study=$4)`,
-      [
-        accountId,
-        effectiveAt,
-        new Date(shown.shownAt - CLOCK_SLACK_MS),
-        DATA_USE_STUDY,
-      ],
+      `SELECT 1 FROM amp_auth_users u WHERE 'amp|'||u.id=$1 AND u."createdAt">=$2
+         AND NOT ${schoolStaffOnlySql("$1")}
+         AND NOT EXISTS(SELECT 1 FROM amp_research_consents c WHERE c.account_id=$1 AND c.study=$3)`,
+      [accountId, effectiveAt, DATA_USE_STUDY],
     );
     if (!eligible.rowCount) return { granted: false };
     await enrolAccount(client, accountId, "terms");
@@ -159,9 +150,10 @@ export async function acceptShownTerms(
 /** An adult's answer, from the ask or the switch, in one transaction under
  * the account's lock. A yes enrols the account's learners, earlier records
  * included; on an account opened on or after the effective date, from the day
- * it opened, as the notice says (`enrolAccount`). A no ends what is in force, or, with nothing
- * recorded, is kept so the ask isn't shown again. Repeating an answer changes
- * nothing. */
+ * it opened, as the notice says (`enrolAccount`). A yes over the terms basis
+ * replaces it: the adult has now been told and agreed, which a child under 13
+ * needs. A no ends what is in force, or, with nothing recorded, is kept so the
+ * ask isn't shown again. Repeating an answer changes nothing. */
 export async function setDataUse(
   families: FamilyRepository,
   accountId: string,
@@ -173,11 +165,18 @@ export async function setDataUse(
   return families.transaction(accountId, async (client) => {
     const before = await dataUseState(client, accountId);
     if (!before) throw new JoinError(403, "join_unavailable");
-    if (input.on && !before.on) {
-      await enrolAccount(client, accountId, "choice");
-    } else if (!input.on && before.on)
+    if (input.on) {
+      const chosen = await client.query(
+        "SELECT 1 FROM amp_research_consents WHERE account_id=$1 AND study=$2 AND basis='choice' AND withdrawn_at IS NULL",
+        [accountId, DATA_USE_STUDY],
+      );
+      if (!chosen.rowCount) {
+        await endConsent(client, { study: DATA_USE_STUDY, accountId });
+        await enrolAccount(client, accountId, "choice");
+      }
+    } else if (before.on)
       await endConsent(client, { study: DATA_USE_STUDY, accountId });
-    else if (!input.on && before.ask)
+    else if (before.ask)
       await client.query(
         `INSERT INTO amp_research_consents(account_id,study,version,basis,withdrawn_at)
          VALUES($1,$2,$3,'declined',now())`,

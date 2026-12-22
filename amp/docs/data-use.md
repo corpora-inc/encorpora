@@ -29,7 +29,7 @@ Migration 0197 extends the pilot's tables:
 - `amp_research_consents`: `basis` (`terms`; `choice`; `declined`, a no that is kept so the ask is not shown again; or `barred`, below) and `covers_from`, the earliest record covered.
 - `amp_research_participants`: `records_from`, the first record of that learner an extract may hold. Null, as on every pilot row, means `enrolled_at`.
 
-When the sign-up or sign-in screen shows the terms line, the browser keeps the version and the time (`lib/terms-shown.ts`, 14 days). Once signed in, the app sends them to `POST /api/v1/research/data-use/terms`, and the server records the `terms` basis if the account opened on or after the effective date, after the line was shown, and the version is the current one. An account made any other way (an older page, another browser) gets none and is asked. The trigger of 0177 enrols each learner as they are added.
+When the sign-up or sign-in screen shows the terms line, that tab keeps the version (`lib/terms-shown.ts`, session storage; a provider's redirect in the same tab keeps it). Once signed in, the app sends it to `POST /api/v1/research/data-use/terms` and forgets it. The server records the `terms` basis if the account opened on or after the effective date, the version is the current one, it isn't a school staff account, and it has answered nothing. A sign-up that finishes in another tab or browser (an emailed link), or on an older page, carries nothing, so that account is asked: the stricter case. A yes over the `terms` basis replaces it with `choice`, from the same day. The trigger of 0177 enrols each learner as they are added.
 
 ## The ask and the switch
 

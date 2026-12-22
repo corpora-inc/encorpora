@@ -76,7 +76,6 @@ async function fixture(t: test.TestContext) {
     if (shown)
       await acceptShownTerms(families, `amp|${id}`, {
         version: dataUse.version,
-        shownAt: opened.getTime() - 60_000,
       });
     return `amp|${id}`;
   };
@@ -431,15 +430,10 @@ run("the terms basis needs the words its own sign-up showed", async (f) => {
     owner,
     trial,
   ]);
-  const shownAt = AFTER.getTime() - 60_000;
-  // Other words, or this screen seen only after the account opened.
-  for (const shown of [
-    { version: "older", shownAt },
-    { version: dataUse.version, shownAt: AFTER.getTime() + HOUR },
-  ])
-    assert.deepEqual(await acceptShownTerms(f.families, owner, shown), {
-      granted: false,
-    });
+  assert.deepEqual(
+    await acceptShownTerms(f.families, owner, { version: "older" }),
+    { granted: false },
+  );
   assert.equal((await f.extract())(teen), null);
   assert.equal((await dataUseState(f.pool, owner))?.ask, true, "asked instead");
   // Its yes reaches back to its opening, no further.
@@ -452,11 +446,42 @@ run("the terms basis needs the words its own sign-up showed", async (f) => {
   assert.deepEqual(
     await acceptShownTerms(f.families, owner, {
       version: dataUse.version,
-      shownAt,
     }),
     { granted: false },
   );
   assert.equal((await f.extract())(teen), null);
+});
+
+run("a yes over the terms, in either order", async (f) => {
+  const terms = { version: dataUse.version };
+  for (const order of ["terms first", "yes first"]) {
+    const owner = await f.account(AFTER, false);
+    const child = await f.learner(owner, AFTER, CHILD);
+    const trial = await f.learner(`trial:${randomUUID()}`, BEFORE, TEEN);
+    await f.pool.query("UPDATE amp_learners SET account_id=$1 WHERE id=$2", [
+      owner,
+      trial,
+    ]);
+    await f.consent(owner);
+    if (order === "terms first") {
+      await acceptShownTerms(f.families, owner, terms);
+      assert.equal((await f.extract())(child), null);
+      await setDataUse(f.families, owner, YES);
+    } else {
+      await setDataUse(f.families, owner, YES);
+      assert.deepEqual(await acceptShownTerms(f.families, owner, terms), {
+        granted: false,
+      });
+    }
+    const { rows } = await f.pool.query(
+      "SELECT basis FROM amp_research_consents WHERE account_id=$1 AND withdrawn_at IS NULL",
+      [owner],
+    );
+    assert.deepEqual(rows, [{ basis: "choice" }], order);
+    const extract = await f.extract();
+    assert.equal(extract(child), 1, order);
+    assert.equal(extract(trial), 0, "still from the day it opened");
+  }
 });
 
 run("every change of account starts a learner again", async (f) => {
@@ -600,9 +625,31 @@ run(
       deleted,
     ]);
 
+    // Each is enrolled under a consent in force, so only the export's own
+    // rule keeps them out.
+    const enrolled = [student, staffOwn, profile, deleted];
+    await f.pool.query(
+      `INSERT INTO amp_research_consents(account_id,study,version,basis,covers_from)
+       SELECT DISTINCT account_id,'amp','fixture','choice','-infinity'::timestamptz FROM amp_learners WHERE id=ANY($1)
+       ON CONFLICT DO NOTHING`,
+      [enrolled],
+    );
+    await f.pool.query(
+      `INSERT INTO amp_research_participants(study,learner_id,account_id,records_from)
+       SELECT 'amp',id,account_id,created_at FROM amp_learners WHERE id=ANY($1)
+       ON CONFLICT DO NOTHING`,
+      [enrolled],
+    );
     const extract = await f.extract();
-    for (const id of [student, staffOwn, profile, deleted])
-      assert.equal(extract(id), null);
+    for (const id of enrolled) assert.equal(extract(id), null);
+    // A school's staff account never records the terms.
+    const later = await f.account(AFTER, false);
+    await f.learner(later, AFTER, null, { adult: true });
+    await role(school, "teacher", { account: later });
+    assert.deepEqual(
+      await acceptShownTerms(f.families, later, { version: dataUse.version }),
+      { granted: false },
+    );
     assert.equal(extract(theirChild), 1, "a teacher who is a parent");
     assert.equal(extract(explorerOwn), 1, "a demo school is no school's");
     assert.equal(await dataUseState(f.pool, staff), null, "no ask, no switch");
