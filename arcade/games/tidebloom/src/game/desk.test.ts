@@ -278,6 +278,8 @@ test("levels left part way each wait on the map; Continue opens the last, and ne
   desk.leave()
   assert.deepEqual([seam.save.pools.level, ...seam.save.aside].flatMap((r) => (r?.mode === "level" ? [r.level] : [])).sort(), [6, 7])
   desk.playNext()
+  desk.startLevel(level(7))
+  move(desk)
   desk.startLevel(level(1))
   playOut(desk)
   assert.ok(seam.save.pools.level, "winning one in a single move lets no other go")
