@@ -21,6 +21,7 @@ games share a system *and* a meter, and no two share a signature.
 | [`three-fold-sea`](scores/deepswarm.ts) | for `deepswarm` | Bohlen-Pierce (lambda): 3/1 for the octave, chords of 3:5:7 and 5:7:9, on voices with only odd overtones; up 25/21 in danger, down 9/7 for the guardian | 172.3 Hz | 132, seven as 2+2+3 | ours; a pipe in five and another in nine across it, cut twice as fine when the sea is full | hollow pipes, glass, reed, dark air, driven bass, heartbeat drum, sand, bubbles | A sonar ping whose echo comes back 5/3 higher |
 | [`egg-and-gong`](scores/dragonjar.ts) | for `dragonjar` | Maqam Hijaz in its own cents, no triads, a drone that changes its foot; Rast on the fourth in the garden, Hijazkar as the jar fills | 149 Hz | 104, four beats of two | Saidi (dum tek . dum dum . tek .) | oud, qanun, reed, plucked bass, glass, frame drum and riq, gong | The egg's three cracks, each with a gong that blooms under it |
 | [`moonvine`](scores/glowvine.ts) | for `glowvine` | The overtone scale, harmonics 8 to 16 of one string, over a sung drone; each world stands on another of its harmonics (1/1, up 9/8, down 3/4, down 7/8) | 286 Hz | 84, two beats of six | none; three across two, and glass in seven against twelve | overtone pipe, sung drone, glass rim, vine harp, glass, chime, frame drum, fireflies, crickets | A pipe that slides up harmonics 8, 9, 10, 11 and lets go there; the next catch answers with the 12th |
+| [`under-the-hill`](scores/peekaburrow.ts) | for `peekaburrow` | Seven equal steps of 171 cents, never retuned: no major, no minor; a key for each kind of world by walking along the keys (up 2 steps, down 3, up 1) | 199.4 Hz | 96, four beats of four; 82 by night | highlife, its bell first; guitar in twelve against sixteen; a player joins as homes fill | rattling balafon, thumb piano, picked guitar, tongue-box bass, gourd flute, five kinds of drum for twenty animals, bell, doors | Three knocks from under the ground, long, long, short, every fourth bar |
 
 ## Games that still make their own
 
@@ -33,7 +34,7 @@ one moves here it is given something of its own.
 | `plumrow` | Major pentatonic, thumb piano, a key for each orchard |
 | `hopcrown` | A scale of five for each pond, slow |
 | `latticelark` | Birds, each with a mode of its own |
-| `peekaburrow`, `fernpatience`, `sparkscale` | `peekaburrow`: six steps on D; `fernpatience`: major pentatonic on C; `sparkscale`: its own, twelve equal |
+| `fernpatience`, `sparkscale` | `fernpatience`: major pentatonic on C; `sparkscale`: its own, twelve equal |
 | `deepswarm` | A port, with its own sound |
 
 Eight of the thirteen share one scale. The next ones should not be a major
