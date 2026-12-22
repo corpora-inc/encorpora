@@ -106,6 +106,10 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
   get isLoaded(): boolean {
     return this.keeper.loaded
   }
+  /** Called if the load failed and the save came later: draw again whatever shows it (`wireHost` sets it). */
+  set onLate(run: () => void) {
+    this.keeper.late = run
+  }
   store(): Promise<void> {
     return this.keeper.store()
   }
@@ -223,10 +227,12 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
    * Show it with `take`. `null`: nothing could be asked.
    */
   async askFor<G>(reason: ProblemReason, grant: Grant<G>): Promise<Granted<G> | null> {
-    const answer = await this.askHost(reason)
+    const answer = await this.asked(reason)
     if (!answer) return null
     const { outcome } = answer
     if (outcome !== "correct" && outcome !== "incorrect") return { ...answer, given: null }
+    // The offer spent and what it gave, in one breath: they are in one store, or in none.
+    this.spendOffer(reason)
     const given = outcome === "correct" ? grant.right() : grant.wrong()
     void this.store()
     return { ...answer, given }
@@ -234,6 +240,14 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
 
   /** The asking alone. Whatever the answer gives must be given here and now, not in the card: use `askFor`. */
   async askHost(reason: ProblemReason): Promise<Answer | null> {
+    const answer = await this.asked(reason)
+    if (answered(answer)) this.spendOffer(reason)
+    return answer
+  }
+  private spendOffer(reason: ProblemReason): void {
+    if (this.spec.offers[reason]?.every !== undefined && this.spec.keepRests) this.count(0)
+  }
+  private async asked(reason: ProblemReason): Promise<Answer | null> {
     const spec = this.spec.offers[reason]
     if (!spec) throw new Error(`the seam was not told of "${reason}"`)
     if (spec.every !== undefined && this.pending !== reason) return null
@@ -249,10 +263,7 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
       this.asking = false
     }
     if (answer.outcome !== "unavailable" && this.spec.offerEvent) this.report(this.spec.offerEvent, { reason, outcome: answer.outcome })
-    if (spec.every !== undefined && answered(answer)) {
-      this.pending = null
-      if (this.spec.keepRests) this.count(0)
-    }
+    if (spec.every !== undefined && answered(answer)) this.pending = null
     return answer
   }
 
@@ -269,8 +280,9 @@ export class Seam<S extends { own: string[]; seen: number }, N extends Names = N
     const wallet = this.arcade.wallet
     return new Set(wallet.ownedKnown ? wallet.owned : this.save.own)
   }
+  /** Not before the child's own save is known: on an empty one they would be sold what they have. */
   get canSpend(): boolean {
-    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.keeper.loaded && !this.arcade.over && !this.buying && this.keeper.owing === 0
+    return this.arcade.wallet.balance !== null && this.arcade.saves.available && this.keeper.known && !this.arcade.over && !this.buying && this.keeper.owing === 0
   }
   async spend(sku: N["skus"]): Promise<Bought> {
     if (!this.canSpend) return "unavailable"

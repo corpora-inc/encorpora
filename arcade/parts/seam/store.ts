@@ -6,7 +6,11 @@
 //     first load and for a newer save from another device: `reconcile`.
 //   * The revision never goes down. A stale store merges the newer save (from
 //     another device) and tries again.
-//   * Changes made while one store is on its way go in the next.
+//   * A load that fails opens play, and is tried again: until one has
+//     succeeded the child's own save is not known (`known`), and nothing may
+//     be sold on the strength of it.
+//   * Changes made while one store is on its way go in the next, whether that
+//     one was kept or not.
 //   * An ordinary change that is not kept waits for the next one. A purchase
 //     the host keeps no record of (`owe`) is tried until it is kept.
 
@@ -14,6 +18,8 @@ import type { Arcade, Json } from "../../kit/src/index.ts"
 import { reconcile, type SaveKind } from "../save/index.ts"
 
 const KEEP_WAITS_MS = [500, 1000, 2000, 4000, 8000, 15000]
+/** Tries to load again after a failure: ten minutes of them. */
+const RELOADS = 40
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
 export type StoreSpec<S> = {
@@ -34,6 +40,9 @@ export class Store<S extends { own: string[] }> {
   /** The last save this device and the host both had. */
   private base: S
   private isLoaded = false
+  private isKnown = false
+  /** The save came after all, or came to be known: called once, after a load that failed. */
+  late: (() => void) | null = null
   private readonly loading: Promise<void>
   private markLoaded: () => void = () => {}
   private dirty = false
@@ -53,6 +62,16 @@ export class Store<S extends { own: string[] }> {
   get loaded(): boolean {
     return this.isLoaded
   }
+  /** Whether what the host holds has been seen: the save in hand is the child's own, and not a guess. */
+  get known(): boolean {
+    return this.isKnown
+  }
+  private learn(): void {
+    if (this.isKnown) return
+    this.isKnown = true
+    // Before the first load has answered, the game is told by the load itself.
+    if (this.isLoaded) this.late?.()
+  }
   /** When the load has answered, whatever it said. */
   get ready(): Promise<void> {
     return this.loading
@@ -68,23 +87,46 @@ export class Store<S extends { own: string[] }> {
 
   /** Once, at the start. Whether it changed what we hold. */
   async load(): Promise<boolean> {
-    let changed = false
-    try {
-      if (!this.arcade.saves.available) return false
-      const loaded = await this.arcade.saves.load()
-      if (!loaded.ok) console.error(`[${this.spec.game}] the save could not be loaded (${loaded.code})`)
-      else if (loaded.save) {
-        this.join(this.spec.save.read(loaded.save.data), true)
-        this.revision = Math.max(this.revision, loaded.save.revision)
-        changed = true
-      }
-    } catch (error) {
-      console.error(`[${this.spec.game}] the save could not be loaded`, error)
-    } finally {
+    if (!this.arcade.saves.available) {
       this.isLoaded = true
       this.markLoaded()
+      return false
     }
-    return changed
+    const came = await this.ask(true)
+    this.isLoaded = true
+    this.markLoaded()
+    if (came === null) void this.reload()
+    return came === true
+  }
+  /** Ask the host for the save. `true`: there was one; `false`: the child is new; `null`: it could not say. */
+  private async ask(first: boolean): Promise<boolean | null> {
+    try {
+      const loaded = await this.arcade.saves.load()
+      if (this.isKnown) return false
+      if (!loaded.ok) {
+        if (first) console.error(`[${this.spec.game}] the save could not be loaded (${loaded.code}): trying again`)
+        return null
+      }
+      if (loaded.save) {
+        this.join(this.spec.save.read(loaded.save.data), true)
+        this.revision = Math.max(this.revision, loaded.save.revision)
+      }
+      this.learn()
+      return loaded.save !== null
+    } catch (error) {
+      if (first) console.error(`[${this.spec.game}] the save could not be loaded: trying again`, error)
+      else console.warn(`[${this.spec.game}] the save could not be loaded yet`, error)
+      return null
+    }
+  }
+  private async reload(): Promise<void> {
+    for (let i = 0; i < RELOADS && !this.isKnown && !this.arcade.over; i++) {
+      await this.pause(i)
+      if (!this.isKnown && (await this.ask(false)) !== null) return
+    }
+  }
+  private pause(tries: number): Promise<void> {
+    return (this.spec.wait ?? sleep)(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
   }
 
   private join(theirs: S, first: boolean): void {
@@ -119,9 +161,13 @@ export class Store<S extends { own: string[] }> {
         tries = 0
         continue
       }
-      if (this.unkept.size === 0) return
+      if (this.unkept.size === 0) {
+        // What changed while that one was failing has not been tried yet.
+        if (this.dirty) continue
+        return
+      }
       this.dirty = true
-      await (this.spec.wait ?? sleep)(KEEP_WAITS_MS[Math.min(tries, KEEP_WAITS_MS.length - 1)] as number)
+      await this.pause(tries)
       tries += 1
     }
   }
@@ -135,6 +181,7 @@ export class Store<S extends { own: string[] }> {
         if (result.ok) {
           this.revision = Math.max(this.revision, result.revision)
           this.base = data
+          this.learn()
           return data
         }
         if (result.code !== "stale") {
@@ -143,6 +190,7 @@ export class Store<S extends { own: string[] }> {
         }
         this.join(save.read(result.save.data), false)
         this.revision = Math.max(this.revision, result.save.revision)
+        this.learn()
       }
       console.error(`[${game}] the save was not kept (stale three times)`)
       return null

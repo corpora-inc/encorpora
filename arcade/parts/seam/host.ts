@@ -13,6 +13,8 @@ export type HostHandlers = {
   readonly settings: () => void
   /** Time is up: keep the game in progress, end the round with its score, show the end card. */
   readonly timeUp: () => void
+  /** The save could not be loaded at the start, and has come now: draw again whatever shows it. Left out: `wallet` is called, for the prices. */
+  readonly save?: () => void
   /** Points or purchases changed: draw a price again where one shows. */
   readonly wallet?: () => void
   /** Whether a problem can be asked changed: an offer shows only while it can be taken. */
@@ -30,8 +32,9 @@ export function wearSettings(arcade: Arcade, el: HTMLElement = document.document
 }
 
 /** Call it once, when the screens are ready to draw. */
-export function wireHost(arcade: Arcade, seam: { timeUp(): void }, handlers: HostHandlers, el: HTMLElement = document.documentElement): void {
+export function wireHost(arcade: Arcade, seam: { timeUp(): void; onLate?: () => void }, handlers: HostHandlers, el: HTMLElement = document.documentElement): void {
   wearSettings(arcade, el)
+  seam.onLate = () => (handlers.save ?? handlers.wallet)?.()
   arcade.on("settings", () => {
     wearSettings(arcade, el)
     handlers.settings()

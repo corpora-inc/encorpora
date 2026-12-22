@@ -39,6 +39,8 @@ export function fakeArcade(options: FakeOptions = {}) {
   const prices = Object.fromEntries((options.skus ?? []).map((sku) => [sku, 100]))
   /** What the host says next, first in first out; it says yes when nothing is left. */
   const answers = { load: [] as LoadResult[], store: [] as (StoreResult | Error)[], spend: [] as (SpendResult | Error)[], ask: [] as (ProblemResult | Error)[], award: [] as AwardResult[] }
+  /** What the host holds, and its revision: a store over any other is stale, as the real one's is. */
+  let held: Json = null
   let revision = 0
   const say = <T>(list: (T | Error)[], otherwise: () => T): T => {
     const answer = list.shift()
@@ -110,12 +112,23 @@ export function fakeArcade(options: FakeOptions = {}) {
       },
       load: async () => {
         calls.push({ method: "save.load", input: null })
-        return say<LoadResult>(answers.load, () => ({ ok: true, save: null }))
+        const answer = say<LoadResult>(answers.load, () => ({ ok: true, save: revision === 0 ? null : { data: held, revision } }))
+        if (answer.ok && answer.save) {
+          held = answer.save.data
+          revision = Math.max(revision, answer.save.revision)
+        }
+        return answer
       },
       store: async (data: Json, base: number) => {
         calls.push({ method: "save.store", input: { data: JSON.parse(JSON.stringify(data)), base } })
-        const answer = say<StoreResult>(answers.store, () => ({ ok: true, revision: revision + 1 }))
-        if (answer.ok) revision = answer.revision
+        const answer = say<StoreResult>(answers.store, () => (base === revision ? { ok: true, revision: revision + 1 } : { ok: false, code: "stale", save: { data: held, revision } }))
+        if (answer.ok) {
+          held = JSON.parse(JSON.stringify(data)) as Json
+          revision = Math.max(revision, answer.revision)
+        } else if (answer.code === "stale") {
+          held = answer.save.data
+          revision = Math.max(revision, answer.save.revision)
+        }
         return answer
       },
     },

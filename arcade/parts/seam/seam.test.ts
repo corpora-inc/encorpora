@@ -202,6 +202,30 @@ test("something shown once is kept", async () => {
   assert.equal(seam.seen(2) && !seam.seen(1), true)
 })
 
+test("a change made while a store is failing is sent after it; one that failed itself is not tried for ever", async () => {
+  const { seam, arcade, of, stored } = await ready()
+  let fail: () => void = () => {}
+  const real = arcade.saves.store
+  arcade.saves.store = () =>
+    new Promise((resolve) => {
+      fail = () => resolve({ ok: false, code: "unavailable" })
+    })
+  const { logged } = await quietly(async () => {
+    seam.save.stars[0] = 1
+    const storing = seam.store()
+    await new Promise((resolve) => setImmediate(resolve))
+    // A win, ten seconds into a store that will not be kept.
+    seam.save.stars[1] = 3
+    void seam.store()
+    arcade.saves.store = real
+    fail()
+    await storing
+  })
+  assert.equal(logged, 1)
+  assert.deepEqual(stored<Save>()?.stars.slice(0, 2), [1, 3])
+  assert.equal(of("save.store").length, 1)
+})
+
 // ─── Rounds ──────────────────────────────────────────────────────────────────
 
 test("a round is begun once and ended once, with its score", async () => {
@@ -407,35 +431,66 @@ test("rounds toward an offer add up over visits, one a day; shown and not taken 
   assert.throws(() => new Seam(fakeArcade().arcade, { game: "g", save: kind, offers: {}, offerEvent: null, keepRests: true }), /rests/)
 })
 
-test("a win that ends the visit is kept, and leaves the end card the screen", async () => {
-  const { seam, state, stored } = await ready()
-  seam.beginRound()
-  seam.win(
-    () => {
-      seam.finish(0, 3)
-      state.over = true
-    },
-    () => assert.fail("the end card has the screen"),
-  )
+/** A win that changes the save and does nothing else: whatever stores it is `win`. */
+const bare = (seam: Game) => () => {
+  seam.save.stars[0] = 3
+}
+
+test("a win is stored by win itself, and is with the host before the screen says it", async () => {
+  const { seam, stored, of } = await ready()
+  const told: string[] = []
+  const store = seam.store.bind(seam)
+  seam.store = () => {
+    told.push(`stored ${seam.save.stars[0]}`)
+    return store()
+  }
+  seam.win(bare(seam), () => told.push("shown"))
+  assert.deepEqual(told, ["stored 3", "shown"])
   await seam.settled()
+  assert.equal(of("save.store").length, 1)
   assert.equal(stored<Save>()?.stars[0], 3)
 })
 
-test("a win is on its way to the host before the screen says it", async () => {
-  const { seam, stored, emit, of } = await ready()
-  seam.beginRound()
-  let kept: number | undefined
-  seam.win(
-    () => seam.finish(0, 3),
-    () => {
-      kept = seam.save.stars[0]
-      emit("time-up")
-    },
-  )
-  await seam.settled()
-  assert.equal(kept, 3)
-  assert.equal(stored<Save>()?.stars[0], 3)
-  assert.deepEqual(of("round.end").map((c) => c.input), [3])
+test("a win whose showing breaks, or that ends the visit, is kept all the same, and the end card has the screen", async () => {
+  for (const how of ["breaks", "ends"] as const) {
+    const { seam, state, stored } = await ready()
+    const keep = () => {
+      bare(seam)()
+      if (how === "ends") state.over = true
+    }
+    const show = () => {
+      if (how === "breaks") throw new Error("no picture")
+      assert.fail("the end card has the screen")
+    }
+    if (how === "breaks") assert.throws(() => seam.win(keep, show), /no picture/)
+    else seam.win(keep, show)
+    await seam.settled()
+    assert.equal(stored<Save>()?.stars[0], 3, how)
+  }
+})
+
+test("a box opened: the round count spent and the gift given are in the same store, whatever comes of the page after it", async () => {
+  for (const outcome of ["correct", "incorrect"] as const) {
+    const { arcade, answers, of } = fakeArcade()
+    const seam = new Lamps(arcade)
+    await seam.load()
+    for (let i = 0; i < EVERY; i++) seam.rested()
+    seam.offer("chest")
+    await seam.settled()
+    const before = of("save.store").length
+    answers.ask.push({ outcome, secondsAdded: 0 })
+    await seam.askFor("chest", {
+      right: () => {
+        seam.save.lights += 1
+      },
+      wrong: () => {
+        seam.save.seen = 1
+      },
+    })
+    await seam.settled()
+    const first = (of("save.store")[before] as { input: { data: Counting } }).input.data
+    assert.deepEqual([first.rests, first.lights, first.seen], outcome === "correct" ? [0, 1, 0] : [0, 0, 1], outcome)
+  }
 })
 
 // ─── Money and looks ─────────────────────────────────────────────────────────
@@ -452,6 +507,48 @@ test("a price shows only where it can be paid; a buy spends through the host and
   assert.equal(seam.rack.wearing("coat"), "oak")
   assert.deepEqual([coat(seam, "gold")?.price, coat(seam, "gold")?.action], [100, null], "50 left: a price, not a buy")
   assert.equal(await seam.rack.buy("coat", "gold"), null)
+})
+
+test("nothing is sold on a save that is not known to be the child's: a load that failed is tried again, and what they own is not sold twice", async () => {
+  const fake = fakeArcade({ skus: wardrobe.skus })
+  const theirs = { ...kind.empty(), own: ["coat-oak"], coat: "oak" }
+  const no: LoadResult = { ok: false, code: "unavailable" }
+  fake.answers.load.push(no, no, { ok: true, save: { data: theirs as unknown as Json, revision: 5 } })
+  const goOn: (() => void)[] = []
+  const seam = new Game(fake.arcade, { wait: () => new Promise((resolve) => goOn.push(resolve)) })
+  let drawn = 0
+  wireHost(fake.arcade, seam, { settings: () => {}, timeUp: () => {}, wallet: () => (drawn += 1) }, page().el)
+  const tick = () => new Promise((resolve) => setImmediate(resolve))
+  await quietly(() => seam.load())
+  assert.equal(seam.isLoaded, true, "play is open")
+  const shut = async () => {
+    assert.equal(seam.canSpend, false)
+    assert.equal(coat(seam, "oak")?.price, null)
+    assert.equal(await seam.rack.buy("coat", "oak"), null)
+    assert.equal(await seam.spend("coat-oak"), "unavailable")
+  }
+  await shut()
+  goOn.shift()?.()
+  await tick()
+  await shut()
+  goOn.shift()?.()
+  await tick()
+  assert.equal(coat(seam, "oak")?.have, true)
+  assert.equal(coat(seam, "gold")?.action, "buy", "and now the shop is open")
+  assert.equal(drawn, 1, "the screen was told")
+  assert.equal(fake.of("wallet.spend").length, 0)
+})
+
+test("a store that finds the child's save after a failed load opens the shop on it", async () => {
+  const fake = fakeArcade({ skus: wardrobe.skus })
+  fake.answers.load.push({ ok: false, code: "unavailable" })
+  fake.answers.store.push({ ok: false, code: "stale", save: { data: { ...kind.empty(), own: ["coat-oak"] } as unknown as Json, revision: 5 } })
+  const seam = new Game(fake.arcade, { wait: () => new Promise(() => {}) })
+  await quietly(() => seam.load())
+  play(seam, 0)
+  await seam.settled()
+  assert.deepEqual([seam.canSpend, coat(seam, "oak")?.have], [true, true])
+  assert.deepEqual(fake.stored<Save>()?.own, ["coat-oak"])
 })
 
 test("the host's record of what was bought wins over the save", async () => {
