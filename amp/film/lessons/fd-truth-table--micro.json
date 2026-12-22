@@ -1,0 +1,1084 @@
+{
+  "id": "fd-truth-table--micro",
+  "title": "Where is P or not Q true?",
+  "cast": {
+    "teacher": {}
+  },
+  "shots": [
+    {
+      "figure": {
+        "view": [
+          -2.3,
+          -1.3,
+          5.5,
+          5.2
+        ],
+        "points": {
+          "O": [
+            0,
+            0
+          ],
+          "A": [
+            4,
+            0
+          ],
+          "B": [
+            4,
+            4
+          ],
+          "C": [
+            0,
+            4
+          ],
+          "L2": [
+            0,
+            2
+          ],
+          "R2": [
+            4,
+            2
+          ],
+          "T2": [
+            2,
+            4
+          ],
+          "B2": [
+            2,
+            0
+          ],
+          "M": [
+            2,
+            2
+          ],
+          "p1": [
+            0,
+            2
+          ],
+          "p2": [
+            4,
+            2
+          ],
+          "p3": [
+            4,
+            4
+          ],
+          "p4": [
+            0,
+            4
+          ],
+          "g1": [
+            0,
+            0
+          ],
+          "g2": [
+            2,
+            0
+          ],
+          "g3": [
+            2,
+            4
+          ],
+          "g4": [
+            0,
+            4
+          ],
+          "pl": [
+            4.6,
+            3
+          ],
+          "gl": [
+            1,
+            -0.6
+          ],
+          "nTL": [
+            1,
+            3.25
+          ],
+          "nTR": [
+            3,
+            3.25
+          ],
+          "nBL": [
+            1,
+            1.25
+          ],
+          "nBR": [
+            3,
+            1.25
+          ],
+          "cTL": [
+            1,
+            2.45
+          ],
+          "cTR": [
+            3,
+            2.45
+          ],
+          "cBL": [
+            1,
+            0.45
+          ],
+          "cBR": [
+            3,
+            0.45
+          ],
+          "hPT": [
+            -0.2,
+            3
+          ],
+          "hPF": [
+            -0.2,
+            1
+          ],
+          "hQT": [
+            1,
+            4.2
+          ],
+          "hQF": [
+            3,
+            4.2
+          ]
+        },
+        "parts": [
+          {
+            "id": "paneTL",
+            "poly": [
+              "C",
+              "T2",
+              "M",
+              "L2"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "paneTR",
+            "poly": [
+              "T2",
+              "B",
+              "R2",
+              "M"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "paneBL",
+            "poly": [
+              "L2",
+              "M",
+              "B2",
+              "O"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "paneBR",
+            "poly": [
+              "M",
+              "R2",
+              "A",
+              "B2"
+            ],
+            "fill": "none",
+            "ink": "muted",
+            "w": 2
+          },
+          {
+            "id": "frame",
+            "poly": [
+              "O",
+              "A",
+              "B",
+              "C"
+            ],
+            "fill": "none",
+            "ink": "wood",
+            "w": 7
+          },
+          {
+            "id": "sheetP",
+            "poly": [
+              "p1",
+              "p2",
+              "p3",
+              "p4"
+            ],
+            "fill": "accent-fill",
+            "ink": "accent",
+            "w": 2,
+            "sheer": true,
+            "group": "teal"
+          },
+          {
+            "id": "nameP",
+            "label": "P",
+            "at": "pl",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "teal"
+          },
+          {
+            "id": "nameNotP",
+            "label": "\\neg P",
+            "at": "pl",
+            "dir": "c",
+            "size": "l",
+            "ink": "accent",
+            "flies": true,
+            "group": "teal"
+          },
+          {
+            "id": "sheetG",
+            "poly": [
+              "g1",
+              "g2",
+              "g3",
+              "g4"
+            ],
+            "fill": "gold-fill",
+            "ink": "gold",
+            "w": 2,
+            "sheer": true,
+            "group": "goldg"
+          },
+          {
+            "id": "nameQ",
+            "label": "Q",
+            "at": "gl",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "flies": true,
+            "group": "goldg"
+          },
+          {
+            "id": "nameNotQ",
+            "label": "\\neg Q",
+            "at": "gl",
+            "dir": "c",
+            "size": "l",
+            "ink": "gold",
+            "flies": true,
+            "group": "goldg"
+          },
+          {
+            "id": "hPT",
+            "label": "P\\text{ true}",
+            "at": "hPT",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "hPF",
+            "label": "P\\text{ false}",
+            "at": "hPF",
+            "dir": "w",
+            "size": "m"
+          },
+          {
+            "id": "hQT",
+            "label": "Q\\text{ true}",
+            "at": "hQT",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "hQF",
+            "label": "Q\\text{ false}",
+            "at": "hQF",
+            "dir": "n",
+            "size": "m"
+          },
+          {
+            "id": "cTL",
+            "label": "TT",
+            "at": "cTL",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "cTR",
+            "label": "TF",
+            "at": "cTR",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "cBL",
+            "label": "FT",
+            "at": "cBL",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "cBR",
+            "label": "FF",
+            "at": "cBR",
+            "dir": "c",
+            "size": "m",
+            "ink": "muted",
+            "halo": true
+          },
+          {
+            "id": "a1",
+            "label": "1",
+            "at": "nTL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "a9",
+            "label": "9",
+            "at": "nTR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "a4",
+            "label": "4",
+            "at": "nBL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "a2",
+            "label": "2",
+            "at": "nBR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "b4",
+            "label": "4",
+            "at": "nTL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "b1",
+            "label": "1",
+            "at": "nTR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "b3",
+            "label": "3",
+            "at": "nBL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "b5",
+            "label": "5",
+            "at": "nBR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "d8",
+            "label": "8",
+            "at": "nTL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "d3",
+            "label": "3",
+            "at": "nTR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "d7",
+            "label": "7",
+            "at": "nBL",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "d1",
+            "label": "1",
+            "at": "nBR",
+            "dir": "c",
+            "size": "xl",
+            "halo": true
+          },
+          {
+            "id": "ringTL",
+            "poly": [
+              "C",
+              "T2",
+              "M",
+              "L2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "ringTR",
+            "poly": [
+              "T2",
+              "B",
+              "R2",
+              "M"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "ringBL",
+            "poly": [
+              "L2",
+              "M",
+              "B2",
+              "O"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "ringBR",
+            "poly": [
+              "M",
+              "R2",
+              "A",
+              "B2"
+            ],
+            "fill": "none",
+            "ink": "warm",
+            "w": 6
+          },
+          {
+            "id": "emptyTL",
+            "poly": [
+              "C",
+              "T2",
+              "M",
+              "L2"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "emptyTR",
+            "poly": [
+              "T2",
+              "B",
+              "R2",
+              "M"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "emptyBL",
+            "poly": [
+              "L2",
+              "M",
+              "B2",
+              "O"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 6
+          },
+          {
+            "id": "emptyBR",
+            "poly": [
+              "M",
+              "R2",
+              "A",
+              "B2"
+            ],
+            "fill": "none",
+            "ink": "ink",
+            "w": 6
+          }
+        ]
+      },
+      "beats": [
+        {
+          "speaker": "teacher",
+          "say": "Where is the rule *P* or not *Q* true? *P* and *Q* are statements, such as \"it is raining\". Each is either true, written *T*, or false, written *F*.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "header",
+              "tex": "\\text{Where is }P\\lor\\neg Q\\text{ true?}"
+            },
+            {
+              "do": "problem",
+              "at": "statements",
+              "text": "Rows give the truth of $P$ then $Q$: [1] TT · [9] TF · [4] FT · [2] FF. Where is $P \\lor \\neg Q$ true? Enter the matching row numbers in increasing order."
+            },
+            {
+              "do": "write",
+              "tex": "T=\\text{true},\\ F=\\text{false}",
+              "fresh": true,
+              "at": "written"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Each row is one way they can turn out, *P* first. Four cases, four panes of a window.",
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "frame",
+                "paneTL",
+                "paneTR",
+                "paneBL",
+                "paneBR"
+              ],
+              "at": "Four"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "*P* is true along the top and false along the bottom. *Q* is true on the left and false on the right.",
+          "do": [
+            {
+              "do": "show",
+              "target": "hPT",
+              "at": "top"
+            },
+            {
+              "do": "show",
+              "target": "hPF",
+              "at": "bottom"
+            },
+            {
+              "do": "show",
+              "target": "hQT",
+              "at": "left"
+            },
+            {
+              "do": "show",
+              "target": "hQF",
+              "at": "right"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "The row numbers are only names. Row one, true true, goes top left. Row nine, true false, top right. Row four, false true, bottom left. And row two, false false, bottom right.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": [
+                "a1",
+                "cTL"
+              ],
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a9",
+                "cTR"
+              ],
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a4",
+                "cBL"
+              ],
+              "at": "four"
+            },
+            {
+              "do": "show",
+              "target": [
+                "a2",
+                "cBR"
+              ],
+              "at": "two"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "In the rule, the wedge that opens upward means or: at least one part is true.",
+          "pause": 0.8,
+          "do": [
+            {
+              "do": "clear",
+              "at": "wedge"
+            },
+            {
+              "do": "term",
+              "word": "$\\lor$ means or",
+              "meaning": "at least one part is true (both counts too)",
+              "at": "wedge"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Now lay down one see-through sheet for each part of the rule. *P* is true along the top, so its teal sheet covers the top half.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "draw",
+              "target": [
+                "sheetP",
+                "nameP"
+              ],
+              "at": "sheet"
+            },
+            {
+              "do": "highlight",
+              "target": "hPT",
+              "at": "top",
+              "until": "covers"
+            },
+            {
+              "do": "clear",
+              "at": "covers"
+            },
+            {
+              "do": "text",
+              "text": "Teal: $P$ (top half)",
+              "at": "covers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Next, not *Q*. The hook means not: it swaps true and false. *Q* itself is true on the left...",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\neg$ means not: true and false swap",
+              "at": "hook"
+            },
+            {
+              "do": "draw",
+              "target": [
+                "sheetG",
+                "nameQ"
+              ],
+              "at": "left"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "but not *Q* is true where *Q* is false. So the gold sheet slides across to the right half.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "slide",
+              "target": "goldg",
+              "by": [
+                2,
+                0
+              ],
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "nameQ",
+              "at": "slides"
+            },
+            {
+              "do": "show",
+              "target": "nameNotQ",
+              "at": "right"
+            },
+            {
+              "do": "text",
+              "text": "Gold: $\\neg Q$ (right half)",
+              "at": "slides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or asks one question of each pane: is there any color at all? Any color means at least one part is true. Which pane is clear glass?",
+          "pause": 1.6,
+          "do": [
+            {
+              "do": "text",
+              "text": "Or: any color at all",
+              "at": "color"
+            },
+            {
+              "do": "highlight",
+              "target": [
+                "sheetP",
+                "sheetG"
+              ],
+              "at": "means",
+              "until": "Which"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Only pane four. There, *P* is false and *Q* is true, so both parts fail.",
+          "pause": 0.6,
+          "do": [
+            {
+              "do": "show",
+              "target": "emptyBL",
+              "at": "four"
+            },
+            {
+              "do": "highlight",
+              "target": "hPF",
+              "at": "false",
+              "until": "so"
+            },
+            {
+              "do": "highlight",
+              "target": "hQT",
+              "at": "true",
+              "until": "so"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Panes one, nine and two are colored. Pane one has both colors, and that counts too. In increasing order, enter one, two, nine.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "ringTL",
+              "at": "one"
+            },
+            {
+              "do": "show",
+              "target": "ringTR",
+              "at": "nine"
+            },
+            {
+              "do": "show",
+              "target": "ringBR",
+              "at": "two"
+            },
+            {
+              "do": "highlight",
+              "target": "ringTL",
+              "at": "both",
+              "until": "increasing"
+            },
+            {
+              "do": "answer",
+              "tex": "129",
+              "at": "enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Keep both sheets right where they are, but change or to and. The rows have new numbers.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "ringTL",
+                "ringTR",
+                "ringBR",
+                "emptyBL"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Where is }P\\land\\neg Q\\text{ true?}"
+            },
+            {
+              "do": "problem",
+              "text": "[4] TT · [1] TF · [3] FT · [5] FF"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "a1",
+                "a9",
+                "a4",
+                "a2"
+              ],
+              "at": "new"
+            },
+            {
+              "do": "show",
+              "target": [
+                "b4",
+                "b1",
+                "b3",
+                "b5"
+              ],
+              "at": "numbers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And needs both parts true at once, so it needs both colors in the same pane. Tip: the and sign looks like a capital *A* without its bar.",
+          "pause": 0.5,
+          "do": [
+            {
+              "do": "text",
+              "text": "$\\land$ is and: both colors in one pane",
+              "at": "both"
+            },
+            {
+              "do": "text",
+              "text": "Tip: $\\land$ looks like A, for And",
+              "tone": "muted",
+              "at": "tip"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Teal and gold overlap in just one pane, the top right. That is row one, so the answer is one.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "ringTR",
+              "at": "overlap"
+            },
+            {
+              "do": "highlight",
+              "target": "b1",
+              "at": "row"
+            },
+            {
+              "do": "answer",
+              "tex": "1",
+              "at": "answer"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "One more. Now the not is on *P* alone: not *P*, or *Q*. The rows get new numbers again.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "hide",
+              "target": "ringTR"
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "tex": "\\text{Where is }\\neg P\\lor Q\\text{ true?}"
+            },
+            {
+              "do": "problem",
+              "text": "[8] TT · [3] TF · [7] FT · [1] FF"
+            },
+            {
+              "do": "hide",
+              "target": [
+                "b4",
+                "b1",
+                "b3",
+                "b5"
+              ],
+              "at": "new"
+            },
+            {
+              "do": "show",
+              "target": [
+                "d8",
+                "d3",
+                "d7",
+                "d1"
+              ],
+              "at": "numbers"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Not *P* is true where *P* is false, so the teal sheet drops to the bottom half.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "teal",
+              "by": [
+                0,
+                -2
+              ],
+              "at": "drops",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "nameP",
+              "at": "drops"
+            },
+            {
+              "do": "show",
+              "target": "nameNotP",
+              "at": "bottom"
+            },
+            {
+              "do": "text",
+              "text": "Teal: $\\neg P$ is true where $P$ is false (bottom)",
+              "at": "drops"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "And plain *Q* is true on the left, so the gold sheet slides back to the left half.",
+          "pause": 0.4,
+          "do": [
+            {
+              "do": "slide",
+              "target": "goldg",
+              "by": [
+                -2,
+                0
+              ],
+              "at": "slides",
+              "dur": 1.6
+            },
+            {
+              "do": "hide",
+              "target": "nameNotQ",
+              "at": "slides"
+            },
+            {
+              "do": "show",
+              "target": "nameQ",
+              "at": "left",
+              "nth": 2
+            },
+            {
+              "do": "text",
+              "text": "Gold: $Q$ is true (left)",
+              "at": "slides"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "Or means any color. Just one pane stays clear: the top right, row three. The colored rows are eight, seven and one. In increasing order, enter one, seven, eight.",
+          "pause": 2,
+          "do": [
+            {
+              "do": "show",
+              "target": "emptyTR",
+              "at": "clear"
+            },
+            {
+              "do": "show",
+              "target": "ringTL",
+              "at": "eight"
+            },
+            {
+              "do": "show",
+              "target": "ringBL",
+              "at": "seven"
+            },
+            {
+              "do": "show",
+              "target": "ringBR",
+              "at": "one",
+              "nth": 2
+            },
+            {
+              "do": "answer",
+              "tex": "178",
+              "at": "enter"
+            }
+          ]
+        },
+        {
+          "speaker": "teacher",
+          "say": "So: lay down one sheet for each part. Not puts its sheet on the other half. Or: any color. And: both colors.",
+          "pause": 2.5,
+          "do": [
+            {
+              "do": "hide",
+              "target": [
+                "emptyTR",
+                "ringTL",
+                "ringBL",
+                "ringBR"
+              ]
+            },
+            {
+              "do": "clear"
+            },
+            {
+              "do": "header",
+              "text": "Truth tables with sheets"
+            },
+            {
+              "do": "text",
+              "text": "One sheet for each part",
+              "at": "sheet"
+            },
+            {
+              "do": "text",
+              "text": "Not: the other half",
+              "at": "Not"
+            },
+            {
+              "do": "text",
+              "text": "Or: any color",
+              "at": "Or"
+            },
+            {
+              "do": "text",
+              "text": "And: both colors",
+              "at": "And"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
