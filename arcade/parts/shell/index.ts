@@ -99,8 +99,9 @@ export class Shell<Name extends string> {
     this.el.replaceChildren(...children.filter((c): c is Node | string => c !== null && c !== undefined && c !== false))
     this.focus(MAIN)
   }
-  /** The play has the frame: no screen, the HUD up, the canvas on the keys. */
+  /** The play has the frame: no screen, no sheet, the HUD up, the canvas on the keys. */
   play(name: Name): void {
+    this.closeSheet()
     if (name !== this.name) this.settle.turned(performance.now())
     this.name = name
     this.el.replaceChildren()

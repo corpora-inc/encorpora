@@ -69,3 +69,17 @@ test("Enter held from the title starts one round, and presses nothing after it",
   assert.ok(page.one(".round-card"), "the card is still up")
   assert.equal(of("round.begin").length, 1)
 })
+
+test("Start again from the menu: the menu goes, and the new round runs", async () => {
+  const { page, of, settle, frames } = open()
+  await settle()
+  page.one(".play")?.click()
+  page.one(".menu-btn")?.click()
+  const again = page.all("button").find((b) => b.textContent === "Start again")
+  again?.click()
+  assert.equal(of("round.begin").length, 2)
+  assert.equal(page.all("button").filter((b) => b.textContent === "Start again").length, 0)
+  // Nobody presses: every lamp goes out by itself, and the card comes.
+  frames(60)
+  assert.ok(page.one(".round-card"))
+})

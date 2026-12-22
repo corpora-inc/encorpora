@@ -56,6 +56,15 @@ test("a sheet takes the focus and gives it back; a tap beside it closes it; what
   assert.equal(shell.sheetOpen, false, "a new screen takes the sheet with it")
 })
 
+test("play takes an open sheet away: a round begun from the menu is not behind it", () => {
+  const { shell, button } = setup()
+  let told = 0
+  shell.play("play")
+  shell.openSheet(h("div", {}, button("Start again", () => shell.play("play"), "primary")), () => (told += 1))
+  ;(el(shell.sheet).querySelector("button") as FakeElement).click()
+  assert.deepEqual([shell.sheetOpen, shell.sheet.hidden, told, shell.el.hidden, shell.hud.hidden], [false, true, 1, true, false])
+})
+
 test("a button sounds, unless it has a sound of its own; a locked one does nothing", () => {
   const { shell, said } = setup()
   let n = 0
