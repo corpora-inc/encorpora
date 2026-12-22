@@ -1,8 +1,7 @@
 import { VISIT_ANSWERS } from "../../../learning/visit-start";
 
 /*
- * What a visit's result offers, in the words its result and the sign-up
- * after it share (docs/parent-signup.md, "Keeping it"). Each line is a fact
+ * What a visit's result offers, and what the sign-up after it says of it (docs/parent-signup.md, "Keeping it"). Each line is a fact
  * of the product, checked where it is kept:
  *
  * - The answers and the start are kept: `POST /api/v1/start/keep` writes the

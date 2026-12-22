@@ -457,7 +457,7 @@ try {
     await visit(page, "3rd to 5th grade", { returning: true, screens: true });
     await page.getByRole("button", { name: "Create a free account" }).click();
     await page.waitForURL(`${origin}/sign-up`);
-    // Sign-up says what the account keeps, not "Try AMP free" again: the
+    // Sign-up shows what the account keeps, not "Try AMP free" again: the
     // answers as the result showed them, that it is free, and the study.
     await page
       .getByRole("heading", { name: "Keep your starting point" })
