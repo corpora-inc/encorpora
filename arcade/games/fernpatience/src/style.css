@@ -380,7 +380,7 @@ button:disabled {
 
 .home {
   display: grid;
-  grid-template: auto 1fr auto / 1fr;
+  grid-template: auto 1fr auto / minmax(0, 1fr);
   gap: 4px;
 }
 .logo {
@@ -1284,7 +1284,7 @@ button:disabled {
 }
 
 /* The shortest phones, sideways: the tabs stand in the title's row, so the pictures keep their size. */
-@media (max-height: 325px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 350px) and (min-aspect-ratio: 1/1) {
   .screen.style {
     display: grid;
     grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -1315,7 +1315,7 @@ button:disabled {
   }
   .swatch-art,
   .few .swatch-art {
-    --s: 46px;
+    --s: 16.4vh;
   }
   .swatch .price {
     top: 4px;
@@ -1326,7 +1326,7 @@ button:disabled {
     --s: 46px;
   }
   .find-art {
-    --s: 40px;
+    --s: 14.5vh;
   }
   .game-row:has(.game-wins) .game-line {
     display: none;

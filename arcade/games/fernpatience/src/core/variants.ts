@@ -27,7 +27,7 @@ export const VARIANTS: readonly Variant[] = [
   { id: "cobweb", name: "Cobweb", known: "Spiderette, one suit", line: "Spin whole runs, king to ace.", family: "spider", cols: 7, cells: 0, draw: 0, suits: [1, 1, 1, 1] },
   { id: "windfall", name: "Windfall", known: "Yukon", line: "Lift any open card, and all on it.", family: "yukon", cols: 7, cells: 0, draw: 0, suits: ALL },
   { id: "burrows", name: "Burrows", known: "FreeCell", line: "Four burrows hold a card each.", family: "freecell", cols: 8, cells: 4, draw: 0, suits: ALL },
-  { id: "tangle", name: "Tangle", known: "Spiderette, two suits", line: "Cobweb with two suits. Runs keep to one.", family: "spider", cols: 7, cells: 0, draw: 0, suits: [1, 0, 1, 0] },
+  { id: "tangle", name: "Tangle", known: "Spiderette, two suits", line: "Cobweb, with two suits.", family: "spider", cols: 7, cells: 0, draw: 0, suits: [1, 0, 1, 0] },
 ]
 
 export const variant = (id: VariantId): Variant => VARIANTS.find((v) => v.id === id) as Variant

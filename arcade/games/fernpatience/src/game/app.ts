@@ -711,6 +711,13 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   function placeTitle(): void {
     const art = screenEl.querySelector(".home-art")
     if (!art) return
+    // The name is as large as this device's own font lets it be.
+    const logo = screenEl.querySelector<HTMLElement>(".logo")
+    if (logo) {
+      logo.style.fontSize = ""
+      const wide = [...logo.children].reduce((n, el) => n + el.getBoundingClientRect().width, 0)
+      if (wide > logo.clientWidth) logo.style.fontSize = `${Math.floor(Number.parseFloat(getComputedStyle(logo).fontSize) * (logo.clientWidth / wide) * 0.98)}px`
+    }
     const r = art.getBoundingClientRect()
     const c = canvas.getBoundingClientRect()
     view.setTitle({ x: r.left - c.left, y: r.top - c.top, w: r.width, h: r.height })
