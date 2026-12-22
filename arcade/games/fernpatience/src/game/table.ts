@@ -16,6 +16,7 @@ import { CELL, canMove, countOf, DIG, DRAW, fromOf, HOME, leadOf, liftable, move
 import { tapMove } from "../core/tap.ts"
 import { Burr } from "./burr.ts"
 import { cardRadius, type Deck, makeDeck, paintCard, RANK_SIZE } from "./faces.ts"
+import { dropGoal, type Goal } from "./drop.ts"
 import { drawThing, FLOURISH_SECONDS, type FlourishKind, pose } from "./flourish.ts"
 import { columnOffsets, type Insets, type Layout, layoutFor, type Rect } from "./layout.ts"
 import { paintSlot, paintTable, tone } from "./scenery.ts"
@@ -485,32 +486,19 @@ export class TableView {
     return Math.min(16, this.layout.h * 0.14)
   }
 
-  /** The place a drop would go to now: the one most covered, or the one it is thrown at. */
+  /** The place a drop would go to now. */
   private goalAt(h: Held): number {
     const l = this.layout
-    const p = this.leadAt(h)
-    const ahead = Math.hypot(h.vx, h.vy) > 700 && performance.now() - h.last < 60 ? 0.09 : 0.02
-    const x = p.x + h.vx * ahead
-    const y = p.y + h.vy * ahead
-    let best = -1
-    let most = l.w * l.h * 0.1
+    const goals: Goal[] = []
     for (const to of h.goals) {
       const r = this.rectOf(to)
       if (!r) continue
       const col = to < WASTE ? l.cols[to] : null
-      const top = col ? col.y : r.y
-      // A column may be hit anywhere along it, and a little under it.
-      const foot = col ? r.y + l.h * 1.35 : r.y + r.h
-      const ox = Math.min(x + l.w, r.x + r.w + l.gap) - Math.max(x, r.x - l.gap)
-      const oy = Math.min(y + l.h, foot) - Math.max(y, top - l.h * 0.1)
-      const inside = h.x > r.x - l.gap / 2 && h.x < r.x + r.w + l.gap / 2 && h.y > top - 8 && h.y < foot
-      const area = (ox > 0 && oy > 0 ? ox * oy : 0) + (inside ? l.w * l.h * 0.35 : 0)
-      if (area > most) {
-        most = area
-        best = to
-      }
+      goals.push({ to, x: r.x, top: col ? col.y : r.y, foot: col ? r.y + l.h * 1.35 : r.y + r.h })
     }
-    return best
+    // A finger that has stopped is not throwing.
+    const still = performance.now() - h.last > 60
+    return dropGoal({ ...this.leadAt(h), w: l.w, h: l.h, gap: l.gap, fx: h.x, fy: h.y, vx: still ? 0 : h.vx, vy: still ? 0 : h.vy }, goals)
   }
 
   private lift(e: PointerEvent): void {

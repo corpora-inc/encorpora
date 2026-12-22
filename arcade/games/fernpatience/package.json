@@ -4,7 +4,7 @@
   "private": true,
   "license": "BUSL-1.1",
   "type": "module",
-  "description": "Fernpatience: a block-placement puzzle in a tide pool, for the arcade.",
+  "description": "Fernpatience: a patience card game on a woodland floor, for the arcade.",
   "engines": {
     "node": ">=22.18.0"
   },

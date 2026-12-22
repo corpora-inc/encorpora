@@ -1111,6 +1111,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
   // ─── Nothing left to turn ──────────────────────────────────────────────────
 
   let stuckWords = ""
+  let stuckWhy: "stuck" | "lost" = "stuck"
 
   function showStuck(why: "stuck" | "lost", again = false): void {
     const g = game
@@ -1118,6 +1119,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     view.release()
     view.showHint(null)
     stuckShown = true
+    stuckWhy = why
     if (!again) {
       stuckWords = why === "stuck" ? voice.pick("stuck") : "I've lost the scent from here."
       sound.stuck()
@@ -1433,7 +1435,7 @@ export function startFernpatience(arcade: Arcade, root: HTMLElement): void {
     else if (screen === "book") showBook()
     else if (screen === "style") showStyle()
     else if (screen === "won") showWon(true)
-    else if (screen === "stuck") showStuck("stuck", true)
+    else if (screen === "stuck") showStuck(stuckWhy, true)
   }
 
   arcade.on("settings", () => {
