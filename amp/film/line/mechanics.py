@@ -116,6 +116,12 @@ limit line; highlight takes m, m.pay (a row), m.pay.save (a piece). A piece keep
 first name wherever it goes. tex on a piece replaces its amount ("19m", "?").
 A piece or row with "start":false waits for its own show. To work on a piece too thin
 to see, hang a second tape with its own scale at the point {"anchor":["m","foot"]}.
+For a balance over time add "upright":true: the rows become columns on one floor. Give
+the first its piece, leave the rest "pieces":[], then copy and grow (3 to 5 columns):
+{"do":"copy","target":"b.now","to":"b.one","at":"next"} (also "times":3 for three copies)
+{"do":"grow","target":"b.one","times":1.01,"as":"interest","name":"interest","at":"interest"}
+{"do":"grow","target":"b.one","by":-476,"name":"paid","at":"payment"} (or "to": an amount)
+A loss is cut from the top and leaves. Name pieces in one short word.
 
 The files in references/ are approved screenplays supplied as format references
 only, not a teaching template. Use the assigned film ID, never a reference ID.

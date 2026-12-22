@@ -544,7 +544,32 @@ A piece has an `id` and its amount `n`, and optionally a `name` (words, math in 
 
 A tape's places work as points: `{ "anchor": ["m", "pay.left.top"] }`, on a piece, a row or a limit, with `center`, `top`, `bottom`, `left`, `right`, `topleft`, `topright`, `bottomleft` or `bottomright`. They follow the piece.
 
-`film/fixtures/tape.ts` has four short films made this way. A film with a tape needs a `lesson-film-v6` player.
+#### Columns: a balance over time
+
+`"upright": true` stands the rows up as columns on one floor, left to right: months of a loan, days of a pond, an account after each bill. Each has its name under it and, with `totals`, its amount over it. Give the first column its piece and leave the others empty; then each starts as a copy of the last and changes.
+
+```json
+{ "id": "b", "tape": "O", "w": 14, "upright": true, "unit": "$", "totals": true, "start": true, "rows": [
+    { "id": "now", "name": "loan", "pieces": [{ "id": "all", "n": 7600 }] },
+    { "id": "one", "name": "month 1", "pieces": [] }, { "id": "two", "name": "month 2", "pieces": [] }] }
+```
+
+```json
+{ "do": "copy", "target": "b.now", "to": "b.one", "at": "starts" }
+{ "do": "grow", "target": "b.one", "times": 1.01, "as": "interest", "name": "interest", "at": "interest" }
+{ "do": "grow", "target": "b.one", "by": -476, "name": "loan", "at": "payment" }
+```
+
+| Action | What happens |
+|---|---|
+| `copy` | The row's whole amount slides into an empty row as one piece, `b.one.all` (or `as`). `"times": 3` stacks three copies, labelled 3 × 12 |
+| `grow` | `by` an amount, `times` a factor, or `to` an amount. A gain is a new piece at the end, named `as`. A loss is marked at the end, then leaves; here the payment takes the $76 of interest first and $400 of the loan after it, which is what a payment does |
+
+`split`, `partition`, `send`, `leave` and limits work on columns too, and `grow` and `copy` on bars. Limits are level lines, named at the right. With `totals`, a piece with no `name` is labelled only when the label fits inside it: name the pieces you talk about, in one short word, since a name beside a column takes width from all of them. Three to five columns fit with dollar amounts; from five on, name them `1`, `2`, `3`. A loss takes 2.6 s so its label can be read: give it that much speech or `pause`, or use a longer `dur`.
+
+Amounts are never below zero. For a running balance that would go negative, start from the opening amount and show the floor as a limit.
+
+`film/fixtures/tape.ts` has eight short films, four of bars and four of columns. A film with a tape needs a `lesson-film-v6` player.
 
 ### Counting
 

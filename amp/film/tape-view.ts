@@ -4,8 +4,8 @@
  */
 import type { Part } from "./schema";
 import {
-  amountTex, covered, labelIn, labelOut, layoutTape, smooth, TAPE, TapeModel,
-  type TapeBox, type TapeInk, type TapeLayout, type TapeLimitSpec, type TapeSize,
+  amountTex, covered, labelIn, labelOut, layoutColumns, layoutTape, smooth, TAPE, TapeModel,
+  type TapeBox, type TapeInk, type TapeLayout, type TapeLimitSpec, type TapeMeasure, type TapeSize,
 } from "./tape";
 
 export type TapePart = Extract<Part, { tape: string }>;
@@ -52,6 +52,8 @@ export class TapeView {
   private pieces = new Map<string, { g: SVGElement; fill: SVGElement; edge: SVGElement; ring: SVGElement }>();
   private labels = new Map<string, { el: HTMLElement; line: SVGElement; ink: TapeInk; size: TapeSize }>();
   private heads = new Map<string, { el: HTMLElement; total?: HTMLElement; base: SVGElement; size: TapeSize }>();
+  /** Upright only: each column's total, over its top. */
+  private tops = new Map<string, { el: HTMLElement; size: Map<string, TapeSize> }>();
   private limits = new Map<string, { el: HTMLElement; line: SVGElement; spec: TapeLimitSpec; size: TapeSize }>();
   private sizes = new Map<string, TapeSize>();
   constructor(readonly p: TapePart, readonly model: TapeModel, private host: TapeHost) {
@@ -62,7 +64,7 @@ export class TapeView {
     this.g = el("g", "film-tape", host.layer);
   }
   /** The label elements, for the checks that look at everything a part draws. */
-  get html() { return [...this.labels.values(), ...this.heads.values(), ...this.limits.values()].map((x) => x.el); }
+  get html() { return [...this.labels.values(), ...this.heads.values(), ...this.tops.values(), ...this.limits.values()].map((x) => x.el); }
 
   // ---------------------------------------------------------------- text
   private amount(n: number) { return amountTex(n, this.p.unit); }
@@ -78,10 +80,13 @@ export class TapeView {
     return `${name ? `<div class="film-tape-name">${this.host.prose(name)}</div>` : ""}<div class="film-tape-amount">${this.host.tex(amount)}</div>`;
   }
   private limitHtml(l: TapeLimitSpec) {
+    if (this.model.upright) return this.two(l.name, l.tex ?? this.amount(l.n));
     return `${l.name ? `<span class="film-tape-name">${this.host.prose(l.name)}</span>` : ""}<span class="film-tape-amount">${this.host.tex(l.tex ?? this.amount(l.n))}</span>`;
   }
   private headHtml(row: string, total: number) {
     const name = this.model.row(row)!.name;
+    // a column's name is under it and its total over it
+    if (this.model.upright) return name ? `<span class="film-tape-row">${this.host.prose(name)}</span>` : "";
     return `${name ? `<span class="film-tape-row">${this.host.prose(name)}</span>` : ""}${this.p.totals ? `<span class="film-tape-total">${this.host.tex(this.amount(total))}</span>` : ""}`;
   }
   private label(cls: string, html: string) {
@@ -104,10 +109,11 @@ export class TapeView {
     }
     return z;
   }
+  private totalHtml(total: number) { return `<span class="film-tape-total">${this.host.tex(this.amount(total))}</span>`; }
+  private rowTotals(row: string) { return [...new Set(this.model.states.map((s) => s[row]!.reduce((n, p) => n + this.model.pieces.get(p)!.n, 0)))]; }
   /** Every total a row ever shows, so its name's room is the widest of them. */
   private headSize(row: string): TapeSize {
-    const totals = this.p.totals ? new Set(this.model.states.map((s) => s[row]!.reduce((n, p) => n + this.model.pieces.get(p)!.n, 0))) : [0];
-    const all = [...totals].map((n) => this.measure("film-tape-head", this.headHtml(row, n)));
+    const all = (this.p.totals && !this.model.upright ? this.rowTotals(row) : [0]).map((n) => this.measure("film-tape-head", this.headHtml(row, n)));
     return { w: Math.max(...all.map((z) => z.w)), h: Math.max(...all.map((z) => z.h)) };
   }
 
@@ -120,20 +126,27 @@ export class TapeView {
     this.scale = scale;
     this.type = 1;
     this.plan(height);
-    for (let i = 0; i < 6 && this.layout.h > height + 1 && this.type > MIN_TYPE; i++) {
-      this.type = Math.max(MIN_TYPE, this.type * Math.min(0.97, height / this.layout.h));
+    for (let i = 0; i < 6 && (this.layout.h > height + 1 || (this.layout.tight ?? 1) > 1) && this.type > MIN_TYPE; i++) {
+      this.type = Math.max(MIN_TYPE, this.type * Math.min(0.97, height / this.layout.h, 1 / (this.layout.tight ?? 1)));
       this.plan(height);
     }
     if (this.layout.h > height * 1.04) this.layout.issues.push(`tape ${this.p.id}: its rows and labels need ${Math.round(this.layout.h)} px and the card has ${Math.round(height)}. Use fewer rows, or fewer thin pieces with labels under their bars${this.p.h === undefined ? "" : ", or leave out \"h\""}.`);
   }
   private plan(height: number) {
     const scale = this.scale;
-    this.layout = layoutTape(this.model, {
+    const { upright } = this.model, cls = upright ? "film-tape-label" : "film-tape-limit";
+    const text: TapeMeasure = {
       piece: (id) => this.measure("film-tape-label", this.pieceHtml(id)),
       run: (of, count) => this.measure("film-tape-label", this.runHtml(of, count)),
       header: (row) => this.headSize(row),
-      limit: (id) => this.measure("film-tape-limit", this.limitHtml(this.model.limit(id)!)),
-    }, { w: this.p.w * scale, max: this.max, h: this.p.h === undefined ? undefined : this.p.h * scale, height, type: this.type });
+      limit: (id) => this.measure(cls, this.limitHtml(this.model.limit(id)!)),
+      total: (row) => {
+        const all = this.p.totals ? this.rowTotals(row).filter((n) => n > 0).map((n) => this.measure("film-tape-head", this.totalHtml(n))) : [];
+        return { w: Math.max(0, ...all.map((z) => z.w)), h: Math.max(0, ...all.map((z) => z.h)) };
+      },
+    };
+    const room = { w: this.p.w * scale, max: this.max, h: this.p.h === undefined ? undefined : this.p.h * scale, height, type: this.type };
+    this.layout = upright ? layoutColumns(this.model, text, { ...room, totals: this.p.totals }) : layoutTape(this.model, text, room);
   }
   /** Its whole height in figure units. */
   get tall() { return this.layout.h / this.scale; }
@@ -146,15 +159,21 @@ export class TapeView {
       e.dataset.row = r.id;
       this.heads.set(r.id, { el: e, total: e.querySelector<HTMLElement>(".film-tape-total") ?? undefined, base: el("path", "film-tape-base", this.g), size: this.headSize(r.id) });
     }
+    if (model.upright && this.p.totals) for (const r of model.rows) {
+      const e = this.label("film-tape-head halo", this.totalHtml(0));
+      e.dataset.row = `${r.id}.total`;
+      this.tops.set(r.id, { el: e, size: new Map() });
+    }
     for (const id of model.pieces.keys()) {
       const g = el("g", "film-tape-piece", this.g);
       g.dataset.piece = id;
+      g.dataset.n = String(model.pieces.get(id)!.n);
       this.pieces.set(id, { g, fill: el("path", "film-tape-fill", g), edge: el("path", "film-tape-edge", g), ring: el("path", "film-tape-ring film-em", g) });
     }
     for (const state of layout.labels) for (const l of state) {
       if (this.labels.has(l.key)) continue;
       const html = l.run ? this.runHtml(l.run.of, l.run.count) : this.pieceHtml(l.key), ink = model.pieces.get(l.owners[0]!)!.ink;
-      const e = this.label("film-tape-label", html);
+      const e = this.label(`film-tape-label${model.upright && l.mode === "out" ? " halo" : ""}`, html);
       e.dataset.label = l.key;
       e.style.color = this.host.ink[ink]!;
       const line = el("path", "film-tape-leader", this.g);
@@ -164,10 +183,10 @@ export class TapeView {
     // over the bars: a limit is read against them
     this.g.appendChild(lines);
     for (const l of model.limits) {
-      const e = this.label("film-tape-limit", this.limitHtml(l)), line = el("path", "film-tape-line", lines);
+      const cls = model.upright ? "film-tape-label" : "film-tape-limit", e = this.label(cls, this.limitHtml(l)), line = el("path", "film-tape-line", lines);
       e.dataset.limit = l.id;
       e.style.color = line.style.stroke = this.host.ink[l.ink ?? "ink"]!;
-      this.limits.set(l.id, { el: e, line, spec: l, size: this.measure("film-tape-limit", this.limitHtml(l)) });
+      this.limits.set(l.id, { el: e, line, spec: l, size: this.measure(cls, this.limitHtml(l)) });
     }
   }
 
@@ -177,12 +196,13 @@ export class TapeView {
     const { model, layout } = this, z = layout.rows[id];
     if (z) {
       const boxes = this.held(id, t).flatMap((p) => model.boxAt(p, t, layout.boxes)?.box ?? []);
+      if (model.upright) { const y = Math.min(z.bar + z.h, ...boxes.map((b) => b.y)); return { x: z.x, y, w: z.w, h: z.bar + z.h - y }; }
       return { x: 0, y: z.bar, w: Math.max(0, ...boxes.map((b) => b.x + b.w)), h: z.h };
     }
     const p = model.pieces.get(id);
     if (!p) return undefined;
     // a piece still to be cut is where the cut will put it; one that has gone is where it last was
-    const at = p.born ? Math.max(t, model.steps[p.born - 1]!.t0) : t;
+    const at = p.born && Number.isFinite(p.born) ? Math.max(t, model.steps[p.born - 1]!.t0) : t;
     const now = [...model.pieces.keys()].filter((q) => model.lineage(q).includes(id)).flatMap((q) => model.boxAt(q, at, layout.boxes)?.box ?? []);
     const boxes = now.length ? now : [model.boxAt(id, at, layout.boxes, Math.max(p.born, model.states.reduce((last, s, i) => (model.rowOf(id, s) ? i : last), 0)))!.box];
     const x = Math.min(...boxes.map((b) => b.x)), y = Math.min(...boxes.map((b) => b.y));
@@ -201,6 +221,7 @@ export class TapeView {
     const spot = parts.length > 1 && SPOTS[last] && !this.model.pieces.has(name) ? parts.pop()! : "center", [fx, fy] = SPOTS[spot]!;
     let q: P | undefined;
     if (name === "foot") q = [0, this.layout.h + FOOT];
+    else if (limit && this.model.upright) { const s = limit.spans; q = [s[0]![0] + (s[s.length - 1]![1] - s[0]![0]) * fx, limit.x]; }
     else if (limit) { const s = limit.spans; q = [limit.x, s[0]![0] + (s[s.length - 1]![1] - s[0]![0]) * fy]; }
     else { const b = this.boxOf(parts.join("."), t); if (b) q = [b.x + b.w * fx, b.y + b.h * fy]; }
     if (!q) throw new Error(`tape ${this.p.id}: no anchor "${name}". Name a row ("${this.model.rows[0]!.id}.right"), a piece ("${[...this.model.pieces.keys()][0] ?? "row.piece"}.top"), a limit, or "foot"; the places are ${Object.keys(SPOTS).join(", ")}.`);
@@ -231,15 +252,16 @@ export class TapeView {
       const u = piece.born ? smooth(model.progress(piece.born - 1, t)) : 1;
       const mine = this.host.ink[piece.ink]!, parent = piece.parent && model.pieces.get(piece.parent)!.ink;
       const ink = parent && parent !== piece.ink && u < 1 ? `color-mix(in srgb, ${mine} ${f2(u * 100)}%, ${this.host.ink[parent]!})` : mine;
-      const stroke = Math.min(3, w / 5);
+      const thin = model.upright ? h : w, stroke = Math.min(3, thin / 5);
       v.fill.setAttribute("d", `M${f2(x)} ${f2(y)}h${f2(w)}v${f2(h)}h${f2(-w)}Z`);
-      v.fill.style.fill = `color-mix(in srgb, ${ink} ${f2((w < 10 ? 60 : 24) + 18 * clamp01(st.em))}%, var(--color-figure-paper))`;
+      v.fill.style.fill = `color-mix(in srgb, ${ink} ${f2((thin < 10 ? 60 : 24) + 18 * clamp01(st.em))}%, var(--color-figure-paper))`;
       const [a, z] = piece.span ?? [0, 1], side = (x0: number, inner: boolean) => `M${f2(x0)} ${f2(y)}v${f2(h * (inner ? u : 1))}`;
-      v.edge.setAttribute("d", `M${f2(x)} ${f2(y)}h${f2(w)}M${f2(x)} ${f2(y + h)}h${f2(w)}${side(x, a > 1e-9)}${side(x + w, z < 1 - 1e-9)}`);
+      const rung = (y0: number, inner: boolean) => `M${f2(x)} ${f2(y0)}h${f2(w * (inner ? u : 1))}`;
+      v.edge.setAttribute("d", model.upright ? `${side(x, false)}${side(x + w, false)}${rung(y + h, a > 1e-9)}${rung(y, z < 1 - 1e-9)}` : `M${f2(x)} ${f2(y)}h${f2(w)}M${f2(x)} ${f2(y + h)}h${f2(w)}${side(x, a > 1e-9)}${side(x + w, z < 1 - 1e-9)}`);
       v.edge.style.stroke = ink;
       v.edge.style.strokeWidth = f2(stroke);
       // a light deepens a piece where it is, and draws its outline heavier inside it: its length never changes
-      const ring = Math.min(7, w / 3), lit = clamp01(st.em);
+      const ring = Math.min(7, thin / 3), lit = clamp01(st.em);
       show(v.ring, lit);
       v.ring.setAttribute("d", `M${f2(x + ring / 2)} ${f2(y + ring / 2)}h${f2(w - ring)}v${f2(h - ring)}h${f2(ring - w)}Z`);
       v.ring.style.stroke = ink;
@@ -262,6 +284,28 @@ export class TapeView {
     for (const r of model.rows) {
       const v = this.heads.get(r.id)!, z = layout.rows[r.id]!, st = chain([`${id}.${r.id}`], start(r.start)), o = st.o * own;
       show(v.base, o);
+      if (model.upright) {
+        // the floor every column stands on, unbroken from the first to the last
+        const at = model.rows.indexOf(r), next = model.rows[at + 1], end = next ? layout.rows[next.id]!.x : z.x + z.w + 12, y = Y(z.bar + z.h);
+        v.base.setAttribute("d", `M${f2(X(at ? z.x : z.x - 12))} ${f2(y)}H${f2(X(end))}`);
+        const top = this.tops.get(r.id);
+        if (top) {
+          let line = 0, seen = 0;
+          model.states.forEach((s, k) => {
+            const list = s[r.id]!, to = list.length ? layout.boxes[k]!.get(list[list.length - 1]!)!.y : z.bar + z.h;
+            if (!k) { line = to; seen = list.length ? 1 : 0; return; }
+            const raw = model.progress(k - 1, t), w = smooth(model.steps[k - 1]!.kind === "leave" ? (raw - 0.3) / 0.7 : raw);
+            if (list.length && seen < 0.002) line = to; else line += (to - line) * w;
+            seen = list.length ? Math.max(seen, labelIn(raw)) : Math.min(seen, labelOut(raw));
+          });
+          const total = this.held(r.id, t).reduce((n, q) => n + ((now.get(q)?.o ?? 0) >= 0.5 * own ? model.pieces.get(q)!.n : 0), 0), s = this.totalHtml(+total.toFixed(6));
+          if (top.el.dataset.v !== s) { top.el.dataset.v = s; top.el.innerHTML = s; }
+          const size = this.measure("film-tape-head", s), c = Y(line) - 10 * q - size.h / 2;
+          text(top.el, X(z.x + z.w / 2), c, size, total > 0 ? o * seen * clear({ x: z.x + z.w / 2 - size.w / 2, y: line - 10 * q - size.h, ...size }) : 0, st.em);
+        }
+        text(v.el, X(z.x + z.w / 2), y + 14 * q + v.size.h / 2, v.size, v.size.h ? o : 0, st.em);
+        continue;
+      }
       v.base.setAttribute("d", `M${f2(X(0))} ${f2(Y(z.bar) - 9)}V${f2(Y(z.bar + z.h) + 9)}`);
       if (!v.size.h) { show(v.el, 0); continue; }
       if (v.total) {
@@ -287,7 +331,7 @@ export class TapeView {
       const boxes = label?.owners.flatMap((q) => (model.boxAt(q, t, layout.boxes) ?? model.boxAt(q, t, layout.boxes, last))?.box ?? []) ?? [];
       if (!label || !rel || !boxes.length || o < 0.002) { show(v.el, 0); show(v.line, 0); continue; }
       const looks = label.owners.map(look), seen = Math.max(...looks.map((s) => s.o)), em = Math.min(...looks.map((s) => s.em));
-      const x0 = boxes[0]!.x, end = boxes[boxes.length - 1]!, x1 = end.x + end.w, y0 = boxes[0]!.y, foot = y0 + boxes[0]!.h;
+      const x0 = Math.min(...boxes.map((b) => b.x)), x1 = Math.max(...boxes.map((b) => b.x + b.w)), y0 = Math.min(...boxes.map((b) => b.y)), foot = Math.max(...boxes.map((b) => b.y + b.h));
       const cx = x0 + rel.dx, cy = y0 + rel.dy, bend = x0 + rel.bend, z = v.size;
       const all = o * seen * own * clear({ x: cx - z.w / 2, y: cy - z.h / 2, ...z }, label.owners);
       text(v.el, X(cx), Y(cy), z, all, em);
@@ -296,6 +340,11 @@ export class TapeView {
       if (v.el.style.color !== tone) v.el.style.color = tone;
       show(v.line, all * rel.out);
       if (all * rel.out < 0.002) continue;
+      if (model.upright) {
+        const a = X(x1), y = Y((y0 + foot) / 2), left = X(cx) - z.w / 2;
+        v.line.setAttribute("d", label.run ? `M${f2(a + 7)} ${f2(Y(y0) + 2)}h8V${f2(Y(foot) - 2)}h-8M${f2(a + 15)} ${f2(y)}L${f2(left - 5)} ${f2(Y(cy))}` : `M${f2(a + 4)} ${f2(y)}h${f2(7 * q)}L${f2(left - 5)} ${f2(Y(cy))}`);
+        continue;
+      }
       const px = X((x0 + x1) / 2), py = Y(foot), top = Y(cy) - z.h / 2;
       // every leader turns below the bracket under a run, so none crosses it or another
       const run = label.run ? `M${f2(X(x0) + 2)} ${f2(py + 7)}v8H${f2(X(x1) - 2)}v-8M${f2(px)} ${f2(py + 15)}V${f2(py + 24 * q)}` : `M${f2(px)} ${f2(py + 4)}V${f2(py + 24 * q)}`;
@@ -306,7 +355,7 @@ export class TapeView {
     for (const l of layout.limits) {
       const v = this.limits.get(l.id)!, st = chain([`${id}.${l.id}`], !!v.spec.start), o = st.o * own;
       show(v.line, o);
-      v.line.setAttribute("d", l.spans.map(([a, b]) => `M${f2(X(l.x))} ${f2(Y(a))}V${f2(Y(b))}`).join(""));
+      v.line.setAttribute("d", model.upright ? l.spans.map(([a, b]) => `M${f2(X(a))} ${f2(Y(l.x))}H${f2(X(b))}`).join("") : l.spans.map(([a, b]) => `M${f2(X(l.x))} ${f2(Y(a))}V${f2(Y(b))}`).join(""));
       v.line.style.strokeWidth = f2(5 + 4 * clamp01(st.em));
       text(v.el, X(l.label.x), Y(l.label.y), v.size, o, st.em);
     }

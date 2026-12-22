@@ -967,7 +967,7 @@ class GeoStage {
     }
     for (const p of geo.parts) if ("tape" in p) {
       if (geo.stretch) throw new Error(`tape ${p.id}: a stretched graph has no one scale for lengths. Give the tape a figure of its own.`);
-      this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits));
+      this.tapes.set(p.id, new TapeModel(p.id, p.rows, p.limits, p.upright));
     }
     const thingParts = geo.parts.filter((p): p is ThingsPart => "things" in p);
     if (thingParts.length) {
@@ -1393,16 +1393,22 @@ class GeoStage {
     const a = e.a as any;
     const of = (n: string) => this.tapes.get(n.split(".")[0]!);
     const mine = targets.filter(of);
-    const shape = a.do === "split" || a.do === "partition" || a.do === "send" || a.do === "leave";
+    if ((a.do === "copy" || a.do === "grow") && !mine.length) throw new Error(`${a.do} "${a.target}": only a tape's rows ${a.do === "copy" ? "copy" : "and pieces grow"}, and no tape is named ${a.target.split(".")[0]}.`);
+    const shape = a.do === "copy" || a.do === "grow" || a.do === "split" || a.do === "partition" || a.do === "send" || a.do === "leave";
     if (shape && mine.length) {
       const m = of(mine[0]!)!;
       if (targets.some((n) => of(n) !== m)) throw new Error(`${a.do}: ${targets.join(", ")} are not all pieces of one tape. Use an action for each.`);
-      if (a.dur === undefined) e.dur = { split: 1.1, partition: 1.3, send: 1.2, leave: 1 }[a.do as "split"];
+      if (a.dur === undefined) e.dur = { split: 1.1, partition: 1.3, send: 1.2, leave: 1, copy: 1.2, grow: (a.by ?? 0) < 0 || (a.times ?? 1) < 1 || a.to !== undefined ? 2.6 : 1.2 }[a.do as "split"];
       if (a.do === "split") {
         if (!a.into || a.n !== undefined) throw new Error(`split "${a.target}": a tape's piece splits "into" named amounts, like { "fee": 41, "left": "rest" }.`);
         m.split(a.target, a.into, e.t0, e.dur);
       } else if (a.do === "partition") m.partition(a.target, a, e.t0, e.dur);
-      else if (a.do === "leave") m.leave(targets, a.toward, e.t0, e.dur);
+      else if (a.do === "grow") m.grow(a.target, a, e.t0, e.dur);
+      else if (a.do === "copy") {
+        m.copy(a.target, a.to, a, e.t0, e.dur);
+        // the row it starts comes on screen with it
+        this.pushFade(a.to, { kind: "show", t0: e.t0, dur: 0.4 });
+      } else if (a.do === "leave") m.leave(targets, a.toward, e.t0, e.dur);
       else {
         if (Array.isArray(a.to)) throw new Error(`send ${targets.join(", ")}: a tape's pieces go to one row. Use a send for each.`);
         m.send(targets, a.to, e.t0, e.dur);
@@ -1410,7 +1416,7 @@ class GeoStage {
       return true;
     }
     if (["turn", "flip", "slide", "given", "cut", "join", "zoom", "count", "arrive", "shade"].includes(a.do) && mine.length)
-      throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send and leave; move the tape with its point.`);
+      throw new Error(`${a.do} "${mine[0]}": a tape's pieces split, partition, send, leave and grow; move the tape with its point.`);
     if (a.do !== "show" && a.do !== "hide" && a.do !== "draw" && a.do !== "highlight") return false;
     if (a.do === "highlight" && a.ink && a.ink !== "own" && mine.length) throw new Error(`highlight "${mine[0]}": a tape's piece deepens in its own colour when lit. Leave "ink" out.`);
     for (const p of this.geo.parts) {
@@ -1425,13 +1431,15 @@ class GeoStage {
         const fade: Fade = { kind: a.do === "draw" ? "show" : a.do, t0: e.t0, dur: e.dur, end: e.highlightEnd ?? e.beatEnd };
         if (id === "" && a.do !== "highlight") keys.push("");
         for (const k of keys) {
-          const key = k ? `${m.id}.${k}` : m.id;
-          if (!this.fades.has(key)) this.fades.set(key, []);
-          this.fades.get(key)!.push(fade);
+          this.pushFade(k ? `${m.id}.${k}` : m.id, fade);
         }
       }
     }
     return targets.every((n) => of(n) || this.geo.parts.every((p) => p.group !== n || "tape" in p) && this.geo.parts.some((p) => p.group === n));
+  }
+  pushFade(key: string, fade: Fade) {
+    if (!this.fades.has(key)) this.fades.set(key, []);
+    this.fades.get(key)!.push(fade);
   }
   viewAt(t: number) {
     let v = this.view0;
@@ -4237,7 +4245,7 @@ export type FigureMount = { seek?: (t: number) => void; issues?: string[]; notes
 /** How long a shot takes to fade in when it dissolves over the one before, and to fade out when the next begins (see `Film.seek`). */
 const DISSOLVE_IN = 0.6, FADE_OUT = 0.3;
 /** Figure actions that change how a part looks, not only whether it shows. Moves and glides change points, compared by place. */
-const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade"]);
+const RESHAPES = new Set(["turn", "flip", "slide", "cut", "split", "join", "zoom", "given", "partition", "shade", "copy", "grow"]);
 const THING_ACTS = new Set(["arrive", "count", "send", "leave"]);
 /** The ids of the parts a shot's actions, up to time t, have changed beyond showing, hiding or lighting them. */
 function reshaped(g: GeoStage, list: Entry[], t: number) {
