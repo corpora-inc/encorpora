@@ -127,8 +127,7 @@ export function PitchPage() {
                 column); where it can't, the one place it may break is after
                 "=": the words before it are held together. */}
             <h1 id="pitch-title" className={styles.title}>
-              <span className={styles.titleHold}>AMP + effort =</span>{" "}
-              mastery.
+              <span className={styles.titleHold}>AMP + effort =</span> mastery.
             </h1>
             <p className={styles.lede}>
               The learner puts in the time. AMP chooses every next math problem,
@@ -189,6 +188,16 @@ export function PitchPage() {
         )}
         <section className={styles.details} aria-labelledby="pitch-year">
           <h2 id="pitch-year">Everything you need for math education</h2>
+          <p className={styles.schoolsLede}>
+            Every plan has it all. So does the{" "}
+            <PitchLink
+              place={{ to: "/research/pilot" }}
+              className={styles.inlineLink}
+            >
+              AMP study
+            </PitchLink>
+            , free.
+          </p>
           <ul className={styles.checklist}>
             <li>Unlimited adaptive practice, counting through precalculus</li>
             <li>Every K–12 Common Core skill, and more</li>
