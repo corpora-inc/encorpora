@@ -5,8 +5,8 @@
 
 import { forgetTrack, type LevelRef, trackOf, WORLDS } from "./levels.ts"
 import { WILD_BASE } from "./save.ts"
-import { drive, seeded } from "./sim/driver.ts"
-import { TICK_HZ } from "./sim/sim.ts"
+import { seeded } from "./sim/driver.ts"
+import { createSim, GAS, type Sim, step, TICK_HZ } from "./sim/sim.ts"
 import type { Piece } from "./sim/track.ts"
 import { VEHICLES, type Vehicle } from "./sim/vehicles.ts"
 
@@ -79,24 +79,44 @@ function build(number: number, attempt: number): LevelRef {
 /** Star times from the gas-only time: a couple of flips for two, a run of them for three. */
 const starsFrom = (gas: number): [number, number] => [Math.floor(gas * 0.9 * 2) / 2, Math.floor((gas - 0.05) * 2) / 2]
 
+/** The canyon being tried: its number, which try, and the gas-only run over it. */
+let trying: { number: number; attempt: number; level: LevelRef; sim: Sim } | null = null
+
+function begin(number: number, attempt: number): NonNullable<typeof trying> {
+  if (attempt >= 40) throw new Error(`wild canyon ${number} could not be built`)
+  const level = build(number, attempt)
+  return { number, attempt, level, sim: createSim(trackOf(level), VEHICLES[0] as Vehicle) }
+}
+
+/**
+ * Work on wild canyon `number` for at most `ticks` of its gas-only run: a
+ * little each frame, so that pressing Next never waits. Whether it is ready.
+ */
+export function prepareWild(number: number, ticks: number): boolean {
+  if (built.has(number)) return true
+  if (trying?.number !== number) trying = begin(number, 0)
+  for (let t = 0; t < ticks; t++) {
+    const { sim, level, attempt } = trying
+    step(sim, GAS)
+    sim.events.length = 0
+    if (sim.status === "crashed" || sim.tick > 90 * TICK_HZ) {
+      forgetTrack(level)
+      trying = begin(number, attempt + 1)
+    } else if (sim.status === "finished") {
+      if (built.size > 12) {
+        for (const old of built.values()) forgetTrack(old)
+        built.clear()
+      }
+      built.set(number, { ...level, data: { ...level.data, stars: starsFrom(sim.finishTick / TICK_HZ) } })
+      trying = null
+      return true
+    }
+  }
+  return false
+}
+
 /** Wild canyon `number`, from 1. */
 export function wildLevel(number: number): LevelRef {
-  const known = built.get(number)
-  if (known) return known
-  for (let attempt = 0; attempt < 40; attempt++) {
-    const level = build(number, attempt)
-    const gas = drive(trackOf(level), VEHICLES[0] as Vehicle, { flips: false })
-    if (!gas || gas.crashes > 0) {
-      forgetTrack(level)
-      continue
-    }
-    const done: LevelRef = { ...level, data: { ...level.data, stars: starsFrom(gas.ticks / TICK_HZ) } }
-    if (built.size > 12) {
-      for (const old of built.values()) forgetTrack(old)
-      built.clear()
-    }
-    built.set(number, done)
-    return done
-  }
-  throw new Error(`wild canyon ${number} could not be built`)
+  while (!prepareWild(number, 10_000));
+  return built.get(number) as LevelRef
 }

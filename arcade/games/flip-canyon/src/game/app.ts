@@ -17,7 +17,7 @@ import type { Frame } from "./camera.ts"
 import { gainText, h, starRow, timeText } from "./dom.ts"
 import { Hud } from "./hud.ts"
 import { Calls } from "./calls.ts"
-import { isWild, WILD_INDEX, wildLevel } from "../wild.ts"
+import { isWild, prepareWild, WILD_INDEX, wildLevel } from "../wild.ts"
 import { createControls } from "./input.ts"
 import { createPilot } from "./pilot.ts"
 import { type Finish, type Ghost, LevelRun, type Look3, type Stunt } from "./play.ts"
@@ -911,6 +911,8 @@ export function startFlipCanyon(arcade: Arcade, root: HTMLElement): void {
   arcade.loop((dt) => {
     const now = performance.now()
     if (pilot) pilotPress(dt)
+    // The next wild canyon is made a little each frame, ahead of being asked for.
+    if (seam.wildOpen()) prepareWild(seam.save.wild + (run && isWild(run.level) ? 2 : 1), 40)
     if (screen === "play" && run) {
       const input = menuOpen ? 0 : pilot ? pilot.pedals(run.world) : controls.bits()
       if (!menuOpen) run.update(dt, input, now, frame)
