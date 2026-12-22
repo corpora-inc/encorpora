@@ -52,7 +52,7 @@ export class Camera {
     const visibleH = usable / (Camera.basePpm(frame) * this.zoom)
     const portrait = frame.height > frame.width * 1.2
     // Controls sit at the bottom; keep the buggy above them.
-    return (portrait ? visibleH * 0.03 : visibleH * 0.06) + visibleH * this.lower
+    return (portrait ? visibleH * 0.13 : visibleH * 0.06) + visibleH * this.lower
   }
 
   /**
