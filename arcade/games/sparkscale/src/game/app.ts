@@ -53,6 +53,7 @@ import { earned, earnText, ITEMS, type Item, nearness, type Shelf } from "../mod
 import { found, foundWings, WING_TIERS, WINGS } from "../model/wings.ts"
 import type { DragonLook } from "./dragon.ts"
 import { Hold } from "./hold.ts"
+import { PressKeys } from "./keys.ts"
 import { say } from "./lines.ts"
 import { type Hit, sameHit, Scene, type SceneInput, type Target } from "./scene.ts"
 import { type OfferAnswer, Seam } from "./seam.ts"
@@ -106,6 +107,8 @@ const LIFTS = ["pointerup", "pointercancel", "blur"] as const
 
 /** A card that opens by itself takes no taps for this long: one meant for the springs must not choose. */
 const SETTLE_MS = 350
+/** The ones that open from a touch on the scene, or by themselves. */
+const OWN_SHEETS: ReadonlySet<string> = new Set(["welcome", "card", "crate", "nest"])
 
 const AREAS = ["Baths", "Geysers", "Nests", "Garden"] as const
 const SHELF_NAMES: Readonly<Record<Shelf, string>> = { roof: "Roof", lantern: "Lamps", pip: "Pip" }
@@ -492,6 +495,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
 
   function select(i: number): void {
     selected[area] = i
+    if (!chipsEl.querySelector(`[data-i="${i}"]`)) buildChips()
     buildCard()
     updatePanel()
   }
@@ -509,7 +513,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       wait: (run, ms) => window.setTimeout(run, ms),
       stop: (timer) => clearTimeout(timer),
     })
-    const lift = () => {
+    const lift = (event: Event) => {
+      // The window losing the page ends a press; a button inside it losing focus does not.
+      if (event.type === "blur" && event.target !== window) return
       hold.release()
       for (const ev of LIFTS) window.removeEventListener(ev, lift, true)
     }
@@ -518,7 +524,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       for (const ev of LIFTS) window.addEventListener(ev, lift, true)
       tooShort(id())
       hold.press()
-      if (!el.isConnected) lift()
+      if (!el.isConnected) lift(event)
     })
     el.addEventListener("pointerleave", lift)
     el.addEventListener("click", (event) => {
@@ -833,6 +839,8 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     if (screen !== "play" || sheet !== null || arcade.over || arcade.paused) return false
     const s = st()
     const wasOpen = id.kind === "open" || (id.kind === "geyser" && (s.run.gl[id.geyser] as number) <= 0) || (id.kind === "wing" && (s.run.wl[id.wing] ?? 0) <= 0)
+    const count = () => (id.kind === "geyser" ? s.run.gl[id.geyser] : id.kind === "wing" ? s.run.wl[id.wing] : id.kind === "otter" ? s.run.ot[id.station] : s.run.lv[id.station]) ?? 0
+    const had = count()
     if (!buy(s, id)) return false
     seam.visit.bought += 1
     rt = rates(s)
@@ -851,9 +859,9 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
       void seam.store(true)
     } else {
       const at = id.kind === "geyser" ? id.geyser : id.kind === "wing" ? id.wing : id.station
-      const have = id.kind === "geyser" ? s.run.gl[at] : id.kind === "wing" ? s.run.wl[at] : id.kind === "otter" ? s.run.ot[at] : s.run.lv[at]
+      const newLook = (id.kind === "wing" ? WING_TIERS : STATION_TIERS).some((m) => had < m && count() >= m)
       // A new look, a full crew: a bell on top.
-      sound.act("buy", [...STATION_TIERS, ...WING_TIERS].some((m) => m === have) ? 1 : 0.4, at + (id.kind === "otter" ? 3 : 0))
+      sound.act("buy", newLook ? 1 : 0.4, at + (id.kind === "otter" ? 3 : 0))
     }
     updatePanel()
     return true
@@ -978,6 +986,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
     } else {
       scene.wished(null)
       toast(`+${short(w.pearls)}`, "pearls")
+    }
+    if (w.kind === "sparkle" && w.card) {
+      newThings.push(`card:${w.card.id}`)
+      showCard(w.card, true)
     }
     void seam.store(true)
   }
@@ -1185,6 +1197,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   let openedAt = 0
+  const keys = new PressKeys()
 
   // ─── Sheets ────────────────────────────────────────────────────────────────
 
@@ -1198,7 +1211,10 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   function setSheet(kind: Exclude<Sheet, null>, card: HTMLElement, dismiss = true): void {
-    if (sheetEl.hidden) openedAt = performance.now()
+    if (sheetEl.hidden) {
+      openedAt = performance.now()
+      keys.opened()
+    }
     sheet = kind
     sheetEl.hidden = false
     sheetEl.className = `sheet ${kind}`
@@ -1211,7 +1227,7 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   sheetEl.addEventListener(
     "click",
     (event) => {
-      if (event.detail > 0 && (sheet === "welcome" || sheet === "card") && performance.now() - openedAt < SETTLE_MS) {
+      if (event.detail > 0 && OWN_SHEETS.has(sheet ?? "") && performance.now() - openedAt < SETTLE_MS) {
         event.stopPropagation()
         event.preventDefault()
       }
@@ -1938,6 +1954,21 @@ export function startSparkscale(arcade: Arcade, root: HTMLElement): void {
   }
 
   const ARROWS: Readonly<Record<string, readonly [number, number]>> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }
+
+  // Before anything hears a key: a held Space or Enter is one press, for the scene and for buttons.
+  window.addEventListener(
+    "keydown",
+    (event) => {
+      if (keys.press(event.key, event.repeat)) return
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    },
+    true,
+  )
+  window.addEventListener("keyup", (event) => keys.lift(event.key), true)
+  window.addEventListener("blur", (event) => {
+    if (event.target === window) keys.clear()
+  })
 
   window.addEventListener("keydown", (event) => {
     if (arcade.over) return

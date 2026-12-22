@@ -231,7 +231,7 @@ export const twistOf = (s: State): Twist => placeAt(s.mountain, s.moon).twist
 export function mults(s: State): Mults {
   const t = twistOf(s)
   const m: Mults = {
-    all: (1 + SCALE_BONUS * s.scales) * (1 + charm(s, "soap")) * mountainPay(s.mountain) * (t.all ?? 1),
+    all: (1 + SCALE_BONUS * s.scales) * 2 ** charm(s, "soap") * mountainPay(s.mountain) * (t.all ?? 1),
     station: t.station ? [...t.station] : [1, 1, 1, 1, 1],
     otters: 1.5 ** charm(s, "paws"),
     geyserSpeed: 1.5 ** charm(s, "rocks") * (t.geyserSpeed ?? 1),
@@ -416,7 +416,8 @@ export function tick(s: State, dt: number, input: TickInput = {}, rt: Rates = ra
   const events: TickEvent[] = []
   const r = s.run
   const taps = input.taps ?? 0
-  r.played += dt
+  // Until the move is ready: staying on costs nothing and earns no easier mountain.
+  if (!canMove(s)) r.played += dt
   const m = rt.mults
 
   // Taps: before the first otter a tap washes; after, it splashes.
@@ -779,7 +780,8 @@ export function greet(s: State): { species: string; pearls: number; first: boole
   if (!v) return null
   const rt = rates(s)
   const pearls = Math.max(25, rt.average * VISITOR_GIFT_SECONDS * (1 + charm(s, "lantern")))
-  const first = (s.book[v.species] ?? 0) < 1
+  const greeted = s.book[v.species] ?? 0
+  const first = greeted < 1
   const sp = speciesById(v.species)
   const events: TickEvent[] = []
   if (sp) addVisits(s, sp, 1, events)
@@ -790,7 +792,7 @@ export function greet(s: State): { species: string; pearls: number; first: boole
   s.visitor = null
   const [lo, hi] = VISITOR_EVERY
   s.visitorIn = (lo + random(s) * (hi - lo)) / rt.mults.visitors
-  return { species: v.species, pearls, first, sparkled: events.some((e) => e.kind === "sparkle"), card: cardFor(v.species, s.book[v.species] ?? 0) }
+  return { species: v.species, pearls, first, sparkled: events.some((e) => e.kind === "sparkle"), card: cardFor(v.species, greeted, s.book[v.species] ?? 0) }
 }
 
 /** Seconds of pearls a crate opened by a right answer holds, and seconds between crates. */
@@ -825,7 +827,7 @@ export function catchFirework(s: State): number {
   return pearls
 }
 
-export type Wish = { readonly kind: "sparkle"; readonly species: string; readonly sparkled: boolean } | { readonly kind: "pearls"; readonly pearls: number }
+export type Wish = { readonly kind: "sparkle"; readonly species: string; readonly sparkled: boolean; readonly card: Card | null } | { readonly kind: "pearls"; readonly pearls: number }
 
 /** Seconds of pearls a wish gives when no kind is left to sparkle. */
 export const WISH_SECONDS = 90
@@ -857,7 +859,7 @@ export function makeWish(s: State): Wish | null {
     const events: TickEvent[] = []
     const v = s.book[pick.id] ?? 0
     addVisits(s, pick, Math.max(1, v * (WISH_BOOST - 1)), events)
-    return { kind: "sparkle", species: pick.id, sparkled: events.some((e) => e.kind === "sparkle") }
+    return { kind: "sparkle", species: pick.id, sparkled: events.some((e) => e.kind === "sparkle"), card: cardFor(pick.id, v, s.book[pick.id] ?? 0) }
   }
   const pearls = Math.max(25, rates(s).average * WISH_SECONDS)
   earn(s, pearls)
@@ -961,7 +963,7 @@ export function move(s: State, charmId: string): boolean {
   s.scales += scalesNow(s)
   s.mountain += 1
   // Quick on this mountain: the next asks more. Slow: it asks less. A few visits each, for every child.
-  const pace = Math.max(PACE_LEAST, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.5))))
+  const pace = Math.max(PACE_LEAST, Math.min(1e40, s.run.pace * Math.max(1 / 30, Math.min(30, (MOVE_SECONDS / Math.max(60, s.run.played)) ** 1.1))))
   s.run = newRun()
   s.run.pace = pace
   // One otter comes along, so the new springs run from the first moment.

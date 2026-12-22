@@ -14,6 +14,7 @@ import {
   collectAway,
   greet,
   incomeNow,
+  makeWish,
   move,
   moveChoices,
   newState,
@@ -311,4 +312,23 @@ test("goals come in many kinds, each said in a few words, and each can be met wh
     }
   }
   assert.ok(kinds.size >= 14, [...kinds].join(", "))
+})
+
+test("a wish that steps over a postcard still brings it", () => {
+  const s = newState(4)
+  s.mountain = 10
+  s.book["golden"] = 12
+  s.wish = true
+  const w = makeWish(s)
+  assert.ok(w?.kind === "sparkle" && w.species === "golden" && w.card?.id === "golden-3", JSON.stringify(w))
+})
+
+test("time on a mountain is counted only until the springs could move on", () => {
+  const s = busy()
+  s.run.earned = 0
+  tick(s, 10)
+  assert.equal(s.run.played, 10)
+  s.run.earned = earnedForScales(0, 6)
+  tick(s, 500)
+  assert.equal(s.run.played, 10)
 })

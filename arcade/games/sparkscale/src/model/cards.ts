@@ -70,5 +70,5 @@ export const hasCard = (c: Card, book: Readonly<Record<string, number>>): boolea
 
 export const cardsOf = (book: Readonly<Record<string, number>>): Card[] => CARDS.filter((c) => hasCard(c, book))
 
-/** The card a greeting brings, when it is this visitor's `greetings`th. */
-export const cardFor = (species: string, greetings: number): Card | null => CARDS.find((c) => c.from === species && CARD_AT[c.n] === Math.floor(greetings)) ?? null
+/** The card that comes when a visitor's greetings go from `before` to `after`: the latest, if a wish stepped over more than one. */
+export const cardFor = (species: string, before: number, after: number): Card | null => CARDS.filter((c) => c.from === species && before < (CARD_AT[c.n] as number) && after >= (CARD_AT[c.n] as number)).pop() ?? null
