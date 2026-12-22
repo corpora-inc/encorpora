@@ -894,7 +894,14 @@ export class Game {
 
       // Anything that wanders far outside the live region is recycled rather
       // than simulated forever.
-      if (d > far) { E.pool.kill(i); continue }
+      if (d > far) {
+        if (!this.dive || !def.elite) { E.pool.kill(i); continue }
+        // A guardian is never lost: it comes round again at the edge of the view, as it was.
+        const edge = Math.max(this.halfW, this.halfH) * 1.16
+        E.x[i] = this.px - (dx / d) * edge
+        E.y[i] = this.py - (dy / d) * edge
+        continue
+      }
 
       const spd = def.speed * sScale
       let wx = dx / d
