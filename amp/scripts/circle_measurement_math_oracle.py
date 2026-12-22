@@ -253,8 +253,7 @@ def check_problem(problem):
     require(set(public) == {'id', 'templateId', 'templateVersion', 'seed', 'skillId', 'prompt', 'response'},
             'Unexpected public circle data or answer leakage')
     expected_skill = 'circle-measurement' if public['templateId'].startswith('circle-') else 'arc-sector-measure'
-    versions = {1, 2} if public['templateId'] in {'arc-length-coefficient', 'sector-area-coefficient'} else {1}
-    require(public['templateVersion'] in versions and public['skillId'] == expected_skill,
+    require(public['templateVersion'] in {1, 2} and public['skillId'] == expected_skill,
             'Wrong circle version or skill')
     answer = solve_circle(public)
     require(Fraction(problem['answer']) == answer, 'Mismatch in exact circle coefficient')

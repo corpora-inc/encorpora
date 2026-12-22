@@ -381,7 +381,7 @@ perimeter|3|geometry|Find perimeter and missing side lengths|addition-within-100
 quadrilateral-categories|3|geometry|Classify quadrilaterals by shared attributes|polygon-properties|3.G.A.1
 partition-area|3|fractions|Relate equal-area partitions to fractions of a whole|rectangle-area,unit-fractions|3.G.A.2,3.NF.A.1,3.OA.A.3
 multiplicative-comparison|4|modeling|Distinguish additive and multiplicative comparisons|multiplicative-stories|4.OA.A.1,4.OA.A.2,2.OA.A.1,4.NBT.B.6
-multistep-whole-stories|4|modeling|Solve multistep stories with remainders and estimates|multi-operation-stories,round-whole-numbers,whole-division,whole-multiplication|4.OA.A.3,3.NBT.A.1,3.OA.D.8,4.MD.A.1,4.MD.A.2,4.NBT.B.6,5.MD.A.1,5.NBT.B.7
+multistep-whole-stories|4|modeling|Solve multistep stories with remainders and estimates|multi-operation-stories,round-whole-numbers,whole-division,whole-multiplication|4.OA.A.3,3.NBT.A.1,3.OA.D.8,4.MD.A.1,4.MD.A.2,4.NBT.B.6,5.MD.A.1
 factors-multiples|4|number|Identify factor pairs, multiples, primes, and composites|division-facts|4.OA.B.4
 rule-patterns|4|algebra|Generate and describe number or shape patterns from a rule|arithmetic-patterns|4.OA.C.5,3.OA.D.9,6.EE.A.2
 large-place-value|4|number|Read, compare, and round multidigit whole numbers|round-whole-numbers|4.NBT.A.1,4.NBT.A.2,4.NBT.A.3,5.NBT.A.1

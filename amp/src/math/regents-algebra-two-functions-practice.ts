@@ -542,8 +542,20 @@ function sineSymmetry(
     `$D$ slides the graph up or down, and $C$ slides it sideways by $\\frac{C}{${m.B}}$, because $${m.B}x-C=${m.B}\\left(x-\\frac{C}{${m.B}}\\right)$.`,
     `Moving the inside of a sine by a whole multiple of $\\pi$ gives $\\sin(${m.B}x)$ or $-\\sin(${m.B}x)$. Moving it by an odd multiple of $\\frac{\\pi}{2}$ gives $\\cos(${m.B}x)$ or $-\\cos(${m.B}x)$.`,
   ];
+  // One period, from -π/B to π/B, of the function the correct pair makes.
+  const drawn = (form: "sin" | "cos", sign: 1 | -1, d: number) =>
+    wave(
+      -sign * lead,
+      d,
+      form,
+      piPlain(-1, m.B),
+      piPlain(1, m.B),
+      undefined,
+      true,
+    );
   if (even)
     return choiceSurface(r, {
+      walkthrough: drawn("cos", half === "\\dfrac{\\pi}{2}" ? -1 : 1, lifted),
       prompt: `For which values of $C$ and $D$ is $${rule}$ an even function?`,
       options: [
         { label: pair(half, lifted), correct: true },
@@ -570,6 +582,7 @@ function sineSymmetry(
       ],
     });
   return choiceSurface(r, {
+    walkthrough: drawn("sin", whole === "0" || whole === "2\\pi" ? 1 : -1, 0),
     prompt: `For which values of $C$ and $D$ is $${rule}$ an odd function?`,
     options: [
       { label: pair(whole, 0), correct: true },

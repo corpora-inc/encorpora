@@ -130,7 +130,9 @@ export function surveyMargins(n: number, factor: number, largerFirst = false) {
         act.highlight(largerFirst ? "b" : "a"),
       ),
       lessonStep(
-        `With ${factor} times the sample size, the usual margin of error is about ${Math.round(narrow * 100)}% as large.`,
+        factor === 1
+          ? "With the same sample size, the usual margins of error are about the same."
+          : `With ${factor} times the sample size, the usual margin of error is about ${Math.round(narrow * 100)}% as large.`,
         act.highlight(largerFirst ? "a" : "b"),
       ),
     ],

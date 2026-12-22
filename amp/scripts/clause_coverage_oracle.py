@@ -517,7 +517,7 @@ def described_waves(public, option_graph):
             continue
         fn = option_graph(o)['curves'][0]['fn']
         value = lambda x: fn_value(fn, x)
-        cycle = re.fullmatch(r'(\d*)(π?)(?:/(\d+))?', said[4])
+        cycle = re.fullmatch(r'\$?(\d*)(π|\\pi)?(?:/(\d+))?\$?', said[4])
         length = int(cycle[1] or 1) * (math.pi if cycle[2] else 1) / int(cycle[3] or 1)
         require(abs(length * fn['b'] - 2 * math.pi) < 1e-9, 'Spoken cycle disagrees with the curve')
         require([int(said[2]), int(said[3])] == [fn['k'] - abs(fn['a']), fn['k'] + abs(fn['a'])], 'Spoken range disagrees with the curve')

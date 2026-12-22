@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
+import { replayDigest } from "./helpers/replay-digest";
 import { test } from "node:test";
 import type { GeneratedProblem } from "../src/math/contracts";
 import { generatedProblemSchema } from "../src/math/contracts";
@@ -341,12 +341,10 @@ test("problems saved before these changes replay byte for byte", () => {
     assert.equal(meta.version, Object.keys(versions).length + 1, id);
     assert.equal(meta.reprintsFrom, 1, id);
     for (const [version, digest] of Object.entries(versions)) {
-      const h = createHash("sha256");
-      for (let i = 0; i < 60; i++)
-        h.update(
-          JSON.stringify(generateProblem(id, `replay-${i}`, Number(version))),
-        );
-      assert.equal(h.digest("hex").slice(0, 16), digest, `${id} v${version}`);
+      const saved = Array.from({ length: 60 }, (_, i) =>
+        generateProblem(id, `replay-${i}`, Number(version)),
+      );
+      assert.equal(replayDigest(saved), digest, `${id} v${version}`);
     }
   }
 });

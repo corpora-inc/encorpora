@@ -333,7 +333,11 @@ export function problemLesson(
       !learnerProblem ||
       drawn.variant?.axes?.[formAxis] ===
         learnerProblem.variant?.axes?.[formAxis]) &&
-    (!ownExercise || (drawn.variant?.axes?.clause ?? "legacy") === "legacy");
+    (!ownExercise || (drawn.variant?.axes?.clause ?? "legacy") === "legacy") &&
+    // The question about the greatest possible angle has no drawing.
+    (templateId !== "triangle-angle-sum" ||
+      !!drawn.public.figure ===
+        (!learnerProblem || !!learnerProblem.public.figure));
   // A generator turns down a seed it cannot build from ("Need four sums",
   // "Fewer than three distinct wrong options"), as its own retries expect:
   // the next seed is tried.

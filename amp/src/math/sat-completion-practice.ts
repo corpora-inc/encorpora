@@ -553,7 +553,7 @@ function marginDraft(r: ReturnType<typeof random>): Draft {
     const equal = "The two surveys have about the same margin of error.";
     const result = same ? equal : smaller(better);
     return {
-      ...(same ? {} : { walkthrough: surveyMargins(n, factor, firstLarger) }),
+      walkthrough: surveyMargins(n, same ? 1 : factor, firstLarger),
       prompt: `${conditions} Survey A samples ${a} people; survey B samples ${b} people. Which statement is justified?`,
       answer: "",
       hint: `The surveys differ only in how many people they ask: ${a} and ${b}. What does the number of people do to the chance variation of an estimate?`,
@@ -601,6 +601,7 @@ function marginDraft(r: ReturnType<typeof random>): Draft {
   const rule = `The margin of error of a random sample shrinks with the square root of the sample size: to divide the margin by a number $k$, sample $k^2$ times as many people.`;
   if (form === "new-size") {
     return {
+      walkthrough: surveyMargins(n, times),
       prompt: `A simple random sample of ${n} people gives a margin of error of about ${points(margin)}. About how many people should a new simple random sample from the same large population have, at the same confidence level, to bring the margin of error down to about ${points(margin / root)}?`,
       answer: "",
       hint: `The margin must go from ${margin} to ${Number((margin / root).toFixed(4))}. The margin shrinks with the square root of the sample size, not with the sample size itself.`,

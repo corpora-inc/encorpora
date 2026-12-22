@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash } from "node:crypto";
 import test from "node:test";
 import { generateProblem, templates } from "../src/math/engine";
+import { replayDigest } from "./helpers/replay-digest";
 
 /** Every earlier version of each type the curriculum audit changed, with a
  * digest of forty whole problems, lesson diagrams included, taken from main
- * before the change. A saved problem or a
- * printed workbook must come back exactly, to the last full stop. */
+ * before the change. A saved problem or a printed workbook must come back
+ * exactly, to the last full stop. */
 const saved: Readonly<Record<string, string>> = {
   "angle-claim-reasoning@1": "c9a7bdb948816658",
   "angle-equation@1": "4ff7ce54ea06e14a",
@@ -142,11 +142,9 @@ const saved: Readonly<Record<string, string>> = {
 for (const [key, digest] of Object.entries(saved))
   test(`${key} reprints as it was saved`, () => {
     const [id, version] = key.split("@") as [string, string];
-    const hash = createHash("sha256");
-    for (let i = 0; i < 40; i++)
-      hash.update(
-        JSON.stringify(generateProblem(id, `saved-${i}`, Number(version))),
-      );
-    assert.equal(hash.digest("hex").slice(0, 16), digest);
+    const problems = Array.from({ length: 40 }, (_, i) =>
+      generateProblem(id, `saved-${i}`, Number(version)),
+    );
+    assert.equal(replayDigest(problems), digest);
     assert.ok(templates.find((t) => t.id === id)!.version > Number(version));
   });
