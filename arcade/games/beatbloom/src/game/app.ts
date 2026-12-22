@@ -377,7 +377,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
     const beside = Boolean(news || found || dream)
     // The thought goes beside it on a low stage, and over it on a high one.
     const over = stage.h > stage.w * 0.95
-    const s = Math.min(stage.h * (over && beside ? 0.55 : 0.88), stage.w * (beside && !over ? 0.44 : guest === null ? 0.7 : 0.42), 250)
+    const s = Math.min(stage.h * (over && beside ? 0.5 : 0.75), stage.w * (beside && !over ? 0.44 : guest === null ? 0.7 : 0.42), 250)
     const floor = stage.y + stage.h - 6
     const cx = stage.x + stage.w * (beside && !over ? 0.27 : guest === null ? 0.5 : 0.32)
     const pose = poseOf(dance, beats, calm(), pot.bed)
@@ -388,7 +388,7 @@ export function startGame(arcade: Arcade, root: HTMLElement): void {
       drawDancer(g, who, size, who === pot.bed ? pose : poseOf(dance, beats, calm(), who))
       g.restore()
     }
-    if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * (seam.song && light.turn % VERSE === VERSE - 1 ? 1.02 : 0.8))
+    if (guest !== null && !(beside && !over)) stand(guest, stage.x + stage.w * 0.72, s * (seam.song && light.turn % VERSE === VERSE - 1 ? 0.98 : 0.8))
     stand(pot.bed, cx, s)
     // How near the next thing is: a sprout that gets taller, at the dancer's feet.
     const tall = nearness(seam.save.grown)
