@@ -17,9 +17,16 @@ const oval = (g: G, x: number, y: number, a: number, b: number, turn: number, c:
   g.ellipse(x, y, a, b, turn, 0, TAU)
   g.fill()
 }
+/** The still shapes, read once. */
+const shapes = new Map<string, Path2D>()
 const path = (g: G, d: string, c: string) => {
+  let shape = shapes.get(d)
+  if (!shape) {
+    shape = new Path2D(d)
+    shapes.set(d, shape)
+  }
   g.fillStyle = c
-  g.fill(new Path2D(d))
+  g.fill(shape)
 }
 const line = (g: G, d: string, c: string, w: number) => {
   g.strokeStyle = c
