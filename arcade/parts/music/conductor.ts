@@ -33,7 +33,8 @@ export type Event = Note | Change
 
 type BarTime = { at: number; step: number; steps: number; count: number }
 type Place = { form: number; bar: number; count: number }
-type Pending = { readonly state: string; readonly land: "beat" | "bar" | "phrase"; readonly after: number }
+/** A change asked for and not made. `at`: when it lands. */
+type Pending = { readonly state: string; readonly land: "beat" | "bar" | "phrase"; after: number; at: number }
 
 const REMEMBER = 12
 
@@ -45,6 +46,10 @@ export class Conductor {
   private readonly places = new Map<string, Place>()
   private readonly fields = new Map<string, Field>()
   private queue: Event[] = []
+  /** What leads into the pending change: it goes when the change goes. */
+  private lead: Event[] = []
+  /** The rest of a bar cut short for the pending change, to be put back if it is called off. */
+  private rest: { readonly queue: Event[]; readonly spans: { at: number; field: Field; state: string }[]; readonly steps: number; nextBar: number } | null = null
   private bars: BarTime[] = []
   private spans: { at: number; field: Field; state: string }[] = []
   private state = ""
@@ -68,6 +73,9 @@ export class Conductor {
   start(at: number, state: string): void {
     this.known(state)
     this.queue = []
+    this.lead = []
+    this.rest = null
+    this.cut = false
     this.bars = []
     this.spans = []
     this.pending = null
@@ -114,28 +122,42 @@ export class Conductor {
   to(state: string, after = 0): number {
     const s = this.known(state)
     if (state === this.going) return this.landing()
-    if (state === this.state) {
-      this.pending = null
-      return this.given
-    }
-    this.pending = { state, land: s.land ?? "bar", after }
+    this.callOff()
+    if (state === this.state) return this.given
+    const pending: Pending = { state, land: s.land ?? "bar", after, at: 0 }
+    this.pending = pending
     const at = this.land()
-    if (s.pickup && Number.isFinite(at)) {
+    pending.at = at
+    if (s.pickup) {
       const p = phrase(s.pickup.phrase)
       const f = this.peek(state, this.place(state), 0)
       for (const n of p.notes) {
         const time = at - (p.length - n.at) * this.step
         if (time <= this.given) continue
         const touch = 0.5 + (0.4 * n.at) / p.length + n.weight * 0.1
-        for (const x of n.pitches) this.queue.push({ kind: "cue", time, seconds: n.len * this.step, voice: s.pickup.voice, layer: "pickup", freq: hertz(f, centsOf(f, x)), gain: db(s.pickup.level) * touch, touch, pan: 0 })
+        for (const x of n.pitches) this.lead.push({ kind: "cue", time, seconds: n.len * this.step, voice: s.pickup.voice, layer: "pickup", freq: hertz(f, centsOf(f, x)), gain: db(s.pickup.level) * touch, touch, pan: 0 })
       }
-      this.queue.sort((a, b) => a.time - b.time)
     }
     return at
   }
 
+  /** The pending change will not be made: its pickup is withdrawn, and a bar cut for it is whole again. */
+  private callOff(): void {
+    this.pending = null
+    this.lead = []
+    const bar = this.bars.at(-1)
+    if (this.rest && bar) {
+      this.queue.push(...this.rest.queue)
+      this.spans.push(...this.rest.spans)
+      bar.steps = this.rest.steps
+      this.nextBar = this.rest.nextBar
+      this.cut = false
+    }
+    this.rest = null
+  }
+
   private landing(): number {
-    return this.pending ? Math.max(this.nextBar, this.pending.after) : this.given
+    return this.pending ? this.pending.at : this.given
   }
 
   /** Finds the landing, and for a beat cuts the bar there. */
@@ -150,8 +172,11 @@ export class Conductor {
           const at = bar.at + into * bar.step
           into += g
           if (into - g === 0 || at <= from || at >= this.nextBar - 1e-6) continue
-          this.queue = this.queue.filter((e) => e.time < at - 0.004)
-          this.spans = this.spans.filter((x) => x.at < at - 1e-6)
+          const early = (e: Event) => e.time < at - 0.004
+          const before = (x: { at: number }) => x.at < at - 1e-6
+          this.rest = { queue: this.queue.filter((e) => !early(e)), spans: this.spans.filter((x) => !before(x)), steps: bar.steps, nextBar: this.nextBar }
+          this.queue = this.queue.filter(early)
+          this.spans = this.spans.filter(before)
           bar.steps = into - g
           this.nextBar = at
           this.cut = true
@@ -269,7 +294,7 @@ export class Conductor {
     if (place.bar >= long) {
       place.bar = 0
       place.form++
-      if (state.next !== undefined && place.form % words(state.form).length === 0 && !this.pending) this.pending = { state: state.next, land: "bar", after: 0 }
+      if (state.next !== undefined && place.form % words(state.form).length === 0 && !this.pending) this.pending = { state: state.next, land: "bar", after: 0, at: this.nextBar }
     }
   }
 
@@ -294,6 +319,9 @@ export class Conductor {
       p.count = Math.ceil(p.count / PHRASE) * PHRASE
     }
     this.pending = null
+    this.rest = null
+    this.queue.push(...this.lead)
+    this.lead = []
     this.state = name
     this.fresh = true
     this.queue.push({ kind: "state", time: at, state: name })
@@ -320,9 +348,10 @@ export class Conductor {
   /** Everything that starts before `until`, once. */
   advance(until: number): Event[] {
     while (this.nextBar < until) this.compose()
-    const i = this.queue.findIndex((e) => e.time >= until)
-    const out = i < 0 ? this.queue : this.queue.slice(0, i)
-    this.queue = i < 0 ? [] : this.queue.slice(i)
+    const due = (e: Event) => e.time < until
+    const out = [...this.queue.filter(due), ...this.lead.filter(due)].sort((a, b) => a.time - b.time)
+    this.queue = this.queue.filter((e) => !due(e))
+    this.lead = this.lead.filter((e) => !due(e))
     this.given = Math.max(this.given, until)
     return out
   }
@@ -338,7 +367,14 @@ export class Conductor {
     this.nextBar += late
     this.bars.forEach(shift)
     this.spans.forEach(shift)
-    this.queue = this.queue.map((e) => ({ ...e, time: e.time + late }))
+    const later = (e: Event) => ({ ...e, time: e.time + late })
+    this.queue = this.queue.map(later)
+    this.lead = this.lead.map(later)
+    if (this.pending) {
+      this.pending.at += late
+      this.pending.after += late
+    }
+    if (this.rest) this.rest = { ...this.rest, queue: this.rest.queue.map(later), spans: this.rest.spans.map(shift), nextBar: this.rest.nextBar + late }
     this.given = now
   }
 

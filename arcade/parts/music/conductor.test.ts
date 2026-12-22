@@ -5,6 +5,7 @@ import { Conductor, type Event, type Note } from "./conductor.ts"
 import { ladder } from "./harmony.ts"
 import { defineScore, type ScoreSpec } from "./score.ts"
 import { SCORE as chase } from "./scores/chase.ts"
+import { SCORE as dragonjar } from "./scores/dragonjar.ts"
 import { SCORE as stones } from "./scores/stones.ts"
 import { SCORE as tidepool } from "./scores/tidepool.ts"
 
@@ -92,6 +93,40 @@ test("asked at any moment, even just before a bar line, it says when the change 
       assert.ok(Math.abs(change.time - lands) < 1e-6, `${land}, asked at ${asked.toFixed(3)}: said ${lands.toFixed(3)}, came ${change.time.toFixed(3)}`)
     }
   }
+})
+
+test("a change called off leaves nothing behind: no pickup, no cut bar", () => {
+  const s = dragonjar as unknown as ScoreSpec
+  for (const other of ["rising", "danger"]) {
+    const play = (ask: boolean) => {
+      const c = new Conductor(s, 1)
+      c.start(0, "calm")
+      return run(c, 0, 12, (t) => {
+        if (!ask || t < 3 || t > 6) return
+        for (let i = 0; i < 3; i++) {
+          c.to(other)
+          c.to("calm")
+        }
+      })
+    }
+    assert.deepEqual(play(true), play(false), other)
+  }
+})
+
+test("asked for again and again, a pickup is played once", () => {
+  const s = dragonjar as unknown as ScoreSpec
+  const c = new Conductor(s, 1)
+  c.start(0, "calm")
+  c.advance(3)
+  for (let i = 0; i < 6; i++) {
+    c.to("rising")
+    c.to("calm")
+  }
+  const at = c.to("rising")
+  assert.equal(c.to("rising"), at, "the same change, the same time")
+  const lead = notes(c.advance(at + 0.1)).filter((n) => n.layer === "pickup")
+  assert.ok(lead.length > 0)
+  assert.equal(new Set(lead.map((n) => n.time)).size, lead.length)
 })
 
 test("nothing of the old state sounds after the landing", () => {
