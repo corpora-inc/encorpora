@@ -117,8 +117,10 @@ when the one before is won. They ask for a creature, several of one creature,
 a chain, a streak, matches in a row, a score or a dragon, and each has a picture
 that says so without words. A goal is met the moment it happens and is kept
 that moment, whatever becomes of the run. **Today's jar** is the same for every
-child on a given day: a jar (never the one the day before drew), a twist (big
-drops, tiny drops, half full, floaty, bouncy, no magic) and a goal. Meeting it
+child on a given day: a jar (never the one the day before drew), one of
+twelve twists (big drops, tiny drops, half full, floaty, bouncy, no magic, heavy,
+slippery, two by two, a rainbow to start, an egg inside, a little crowd), each of
+them once before any comes round again, and a goal. Meeting it
 adds a day to the days won, and a missed day takes nothing away. The **Book** has a page for each
 kind and each jar's dragon, shown as a silhouette until met; the strip under
 the jar during a run is the same chain, with the run's biggest ringed.

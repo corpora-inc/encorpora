@@ -98,7 +98,7 @@ export async function career(style: Style, child: number, sessions: number, minu
               say(`dragon: ${jar.dragon}`)
               say(`trick: ${TRICK_OF[jar.id]}`)
             }
-            seam.hatched(jar.id, game.nestHatched)
+            seam.hatched(jar.id, !daily && game.nestHatched)
             // The newest friend comes along until it is grown.
             seam.choose(youngest(seam))
           }

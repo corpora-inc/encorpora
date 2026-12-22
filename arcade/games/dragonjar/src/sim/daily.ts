@@ -7,7 +7,7 @@ import type { Twist } from "./game.ts"
 import { JAR_IDS, type JarId } from "./jars.ts"
 import { hashSeed, Rng } from "./rng.ts"
 
-export type TwistId = "big" | "tiny" | "full" | "floaty" | "bouncy" | "plain"
+export type TwistId = "big" | "tiny" | "full" | "floaty" | "bouncy" | "plain" | "heavy" | "slippery" | "pairs" | "rainbow" | "egg" | "crowd"
 
 export const TWISTS: readonly { readonly id: TwistId; readonly name: string; readonly twist: Twist }[] = [
   { id: "big", name: "Big drops", twist: { drops: [1, 4] } },
@@ -16,6 +16,12 @@ export const TWISTS: readonly { readonly id: TwistId; readonly name: string; rea
   { id: "floaty", name: "Floaty", twist: { gravity: 0.62 } },
   { id: "bouncy", name: "Bouncy", twist: { bounce: 2.6 } },
   { id: "plain", name: "No magic", twist: { noPowers: true } },
+  { id: "heavy", name: "Heavy", twist: { gravity: 1.7, bounce: 0.4 } },
+  { id: "slippery", name: "Slippery", twist: { friction: 0.05 } },
+  { id: "pairs", name: "Two by two", twist: { pairs: true } },
+  { id: "rainbow", name: "Rainbow start", twist: { gift: "rainbow", fill: 10 } },
+  { id: "egg", name: "An egg inside", twist: { egg: true } },
+  { id: "crowd", name: "Little crowd", twist: { drops: [0, 1], fill: 16 } },
 ]
 
 export const DAILY_GOALS: readonly Goal[] = [
@@ -42,19 +48,41 @@ export function dayKey(date: Date): string {
   return `${date.getFullYear()}-${m}-${d}`
 }
 
-/** One day's jar and twist, by its seed alone. */
-function draw(day: string): { seed: number; rng: Rng; jar: number; twist: number } {
+/** Days since a fixed one, by the local calendar. */
+const dayNumber = (date: Date): number => Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000)
+
+/** A round of twists: every one of them, in an order of its own, before any comes again. */
+function round(n: number): number[] {
+  const rng = new Rng(hashSeed(`dragonjar twists ${n}`))
+  const order = TWISTS.map((_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = rng.int(0, i)
+    ;[order[i], order[j]] = [order[j] as number, order[i] as number]
+  }
+  return order
+}
+
+/** A day's twist: each day another, a dozen days before one returns. */
+function twistOf(date: Date): (typeof TWISTS)[number] {
+  const day = dayNumber(date)
+  const n = Math.floor(day / TWISTS.length)
+  const order = round(n)
+  // The last of one round never opens the next.
+  if (order[0] === round(n - 1).at(-1)) order.push(order.shift() as number)
+  return TWISTS[order[day % TWISTS.length] as number] as (typeof TWISTS)[number]
+}
+
+const drawJar = (day: string): { seed: number; rng: Rng; jar: number } => {
   const seed = hashSeed(`dragonjar:${day}`)
   const rng = new Rng(seed)
-  return { seed, rng, jar: rng.int(0, JAR_IDS.length - 1), twist: rng.int(0, TWISTS.length - 1) }
+  return { seed, rng, jar: rng.int(0, JAR_IDS.length - 1) }
 }
 
 export function dailyFor(date: Date): Daily {
   const day = dayKey(date)
-  const { seed, rng, jar, twist } = draw(day)
-  const before = draw(dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)))
+  const { seed, rng, jar } = drawJar(day)
+  const before = drawJar(dayKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - 1)))
   // Another jar than the day before drew: the next one along.
-  const same = jar === before.jar
-  const goal = DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal
-  return { day, seed, jar: JAR_IDS[same ? (jar + 1) % JAR_IDS.length : jar] as JarId, twist: TWISTS[twist] as (typeof TWISTS)[number], goal }
+  const id = JAR_IDS[jar === before.jar ? (jar + 1) % JAR_IDS.length : jar] as JarId
+  return { day, seed, jar: id, twist: twistOf(date), goal: DAILY_GOALS[rng.int(0, DAILY_GOALS.length - 1)] as Goal }
 }

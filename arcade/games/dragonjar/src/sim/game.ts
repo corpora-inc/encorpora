@@ -33,6 +33,14 @@ export type Twist = {
   readonly under?: number
   /** No powers this run. */
   readonly noPowers?: boolean
+  /** How rough everything is, times the jar's. */
+  readonly friction?: number
+  /** The dropper serves everything twice. */
+  readonly pairs?: boolean
+  /** An egg on the floor from the start: a rainbow hatches it. */
+  readonly egg?: boolean
+  /** A power to begin with. */
+  readonly gift?: MagicKind
   /** Bounce, times the jar's. */
   readonly bounce?: number
 }
@@ -202,6 +210,7 @@ export class Game {
     this.phys = new Physics(this.jar)
     this.phys.gy = this.jar.gravity * (this.twist.gravity ?? 1)
     this.phys.bounce = this.jar.bounce * (this.twist.bounce ?? 1)
+    this.phys.friction = this.jar.friction * (this.twist.friction ?? 1)
     this.gustSign = this.rng.next() < 0.5 ? -1 : 1
     this.aimX = this.jar.width / 2
     // The first two are small, so the first merge comes quickly.
@@ -213,7 +222,8 @@ export class Game {
       this.held = "rainbow"
       this.magic = MAGIC_FULL - 2
     }
-    if (config.nest) this.layNestEgg()
+    if (this.twist.gift) this.held = this.twist.gift
+    if (config.nest || this.twist.egg) this.layNestEgg()
     // The nest's egg waits for a rainbow: no trick takes the slot.
     else if (config.trick && !this.twist.noPowers && !this.stress) this.held = config.trick
   }
@@ -241,11 +251,19 @@ export class Game {
 
   // ─── The dropper ───────────────────────────────────────────────────────────
 
+  /** With pairs: the second of two has been served. */
+  private paired = true
+
   private dropRange(): readonly [number, number] {
     return this.twist.drops ?? [0, DROP_WEIGHTS.length - 1]
   }
 
   private serve(): number {
+    if (this.twist.pairs && !this.paired) {
+      this.paired = true
+      return this.next
+    }
+    this.paired = false
     const [lo, hi] = this.dropRange()
     const weights = DROP_WEIGHTS.slice(0, hi - lo + 1)
     while (weights.length < hi - lo + 1) weights.push(1)

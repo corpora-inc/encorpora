@@ -407,6 +407,30 @@ button:disabled {
 .twist-icon.bouncy {
   background: radial-gradient(circle at 35% 35%, #fff, var(--pink));
 }
+.twist-icon.heavy {
+  background: radial-gradient(circle at 35% 35%, #c9c2dc, #5b4a7c);
+}
+.twist-icon.slippery {
+  background: linear-gradient(135deg, #ffffff 30%, #9be6ff 31% 60%, #ffffff 61%);
+}
+.twist-icon.pairs {
+  width: 22px;
+  border-radius: 3px;
+  background: radial-gradient(circle at 25% 50%, var(--mint) 0 5px, transparent 6px), radial-gradient(circle at 75% 50%, var(--mint) 0 5px, transparent 6px);
+}
+.twist-icon.rainbow {
+  background: conic-gradient(#ff5f6d, #ffe45c, #5fe08a, #4cc3ff, #9b6bff, #ff5f6d);
+}
+.twist-icon.egg {
+  width: 13px;
+  height: 17px;
+  border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
+  background: linear-gradient(#fff6dc, #e8c070);
+}
+.twist-icon.crowd {
+  border-radius: 3px;
+  background: radial-gradient(circle at 25% 70%, var(--sky) 0 3px, transparent 4px), radial-gradient(circle at 70% 70%, var(--mint) 0 3px, transparent 4px), radial-gradient(circle at 48% 28%, var(--sky) 0 3px, transparent 4px);
+}
 .twist-icon.plain {
   background: radial-gradient(circle at 35% 35%, #fff, #8a8aa8);
 }

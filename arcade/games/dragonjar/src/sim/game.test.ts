@@ -328,7 +328,28 @@ test("today's jar is the same all day, for everyone, and changes the next day", 
   assert.ok(new Set(days.map((d) => d.jar)).size >= 3, "jars vary")
   assert.ok(new Set(days.map((d) => d.twist.id)).size >= 4, "twists vary")
   for (let i = 1; i < days.length; i++) assert.ok(days[i]?.jar !== days[i - 1]?.jar || days[i]?.twist.id !== days[i - 1]?.twist.id, `day ${i} repeats the day before`)
-  assert.ok(TWISTS.length >= 5 && DAILY_GOALS.length >= 4)
+  for (let i = 0; i + TWISTS.length <= 60; i++) {
+    const next = days.slice(i, i + TWISTS.length).map((d) => d.twist.id)
+    assert.ok(new Set(next).size >= TWISTS.length / 2, `day ${i}: twists come round too soon`)
+    if (i > 0) assert.notEqual(days[i]?.twist.id, days[i - 1]?.twist.id)
+  }
+  assert.ok(TWISTS.length >= 12 && DAILY_GOALS.length >= 4)
+})
+
+test("the new twists do what they say", () => {
+  const twist = (id: string) => TWISTS.find((t) => t.id === id)?.twist ?? null
+  const two = new Game({ jar: pantry, seed: 6, twist: twist("pairs") })
+  const served: number[] = []
+  for (let i = 0; i < 12; i++) {
+    served.push("tier" in two.current ? two.current.tier : -1)
+    two.cooldown = 0
+    two.drop()
+  }
+  for (let i = 0; i < 12; i += 2) assert.equal(served[i], served[i + 1], served.join(" "))
+  assert.ok(new Set(served).size > 1)
+  const egg = new Game({ jar: pantry, seed: 6, twist: twist("egg") })
+  assert.ok(egg.nestEggBody())
+  assert.equal(new Game({ jar: pantry, seed: 6, twist: twist("rainbow") }).held, "rainbow")
 })
 
 test("every daily twist plays: a pilot gets a while into each", () => {

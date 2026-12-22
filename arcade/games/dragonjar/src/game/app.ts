@@ -259,7 +259,7 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
     const kept = fresh || stress || selfPlay ? null : keptJar(seam.save, key, today.day)
     const seed = daily ? daily.seed : selfPlay ? (seam.visit.runs + 1) * 991 : (Date.now() % 1_000_000) + 1
     // A full nest: this run starts with its egg (never today's jar, which is the same for everyone).
-    const nest = kept ? kept.game.egg >= 0 : !daily && !stress && !selfPlay && seam.nestReady()
+    const nest = kept ? kept.game.egg >= 0 && !daily : !daily && !stress && !selfPlay && seam.nestReady()
     const mate = kept ? (kept.mate as JarId | "") : daily || stress ? "" : (seam.mate ?? "")
     const game = new Game({
       jar,
@@ -406,7 +406,8 @@ export function startDragonjar(arcade: Arcade, root: HTMLElement): void {
       return
     }
     const first = seam.firstDragon(r.jar.id)
-    seam.hatched(r.jar.id, r.game.nestHatched)
+    // Only the nest's own egg empties the nest: today's jar may bring another.
+    seam.hatched(r.jar.id, r.nest && r.game.nestHatched)
     r.scene.dragonKnown = true
     r.scene.friends = hatched()
     r.dragonFirst = first
