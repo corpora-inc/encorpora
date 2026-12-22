@@ -4,6 +4,7 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
 
+import { Conductor, type Event } from "./conductor.ts"
 import { Music, Player, rehearse, Workshop } from "./index.ts"
 import type { ScoreSpec } from "./score.ts"
 import { SCORE as chase } from "./scores/chase.ts"
@@ -368,4 +369,37 @@ test("a recording that has been played is held once, by the context, and plays a
   player.play([note, { ...note, freq: 560 }])
   assert.equal(started.length, 3)
   assert.equal(player.missed, 0)
+})
+
+test("a game may conduct: what a child plays goes out with each bar; and the bar says where it is, to the step", () => {
+  /** One flower, on the fourth step of every bar. */
+  class Child extends Conductor {
+    override advance(until: number): Event[] {
+      const out = super.advance(until)
+      const mine = out.flatMap((e): Event[] => (e.kind === "bar" ? [{ kind: "music", time: e.time + 3 * e.step, seconds: 0.2, voice: "tock", layer: "child", freq: 230 * 1.5, gain: 0.3, touch: 0.6, pan: 0 }] : []))
+      return [...out, ...mine]
+    }
+  }
+  const fake = fakeContext()
+  const child = new Child(tidepool as unknown as ScoreSpec, 1)
+  const music = new Music({ context: () => fake.ctx, enabled: () => true }, tidepool, { conductor: child })
+  music.start("play")
+  for (let i = 0; i < 400 && music.beat() === null; i++) tick(music)
+  const steps: number[] = []
+  for (let t = 0; t < 8; t += 0.05) {
+    fake.to(t)
+    tick(music)
+    const b = music.beat()
+    if (b) {
+      assert.equal(b.steps, 12)
+      steps.push(b.step)
+    }
+  }
+  const mine = fake.started.filter((s) => Math.abs(s.rate - 1.5) < 1e-9)
+  assert.ok(mine.length >= 3, `${mine.length}`)
+  const bar = (mine[1] as Started).at - (mine[0] as Started).at
+  assert.ok(Math.abs(bar - (60 / 69 / 4) * 12) < 0.15, `a bar apart, and it is ${bar}`)
+  assert.ok(Math.max(...steps) > 11 && Math.min(...steps) < 0.5)
+  music.stop()
+  assert.throws(() => new Music({ context: () => fake.ctx, enabled: () => true }, stones, { conductor: child }), /low-water.*stone-garden/)
 })

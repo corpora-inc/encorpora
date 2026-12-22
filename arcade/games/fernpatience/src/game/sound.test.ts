@@ -27,7 +27,7 @@ function listen() {
     },
     sound: (e, how) => said.push(`${e} ${how?.degree ?? 0}`),
     stop: () => said.push("stop"),
-    beat: () => ({ state: playing, beat: 0, phase: 0, bar: 0 }),
+    beat: () => ({ state: playing, beat: 0, phase: 0, bar: 0, step: 0, steps: 12 }),
   }
   const sound = new Sound(band)
   const scene = (state: PlayState, home = 0) => sound.scene({ state, home })

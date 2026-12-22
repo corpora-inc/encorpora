@@ -345,6 +345,13 @@ export type MusicOptions = {
   readonly seed?: number
   /** Where it goes in place of the speakers: a desk the game already has. */
   readonly into?: (ctx: AudioContext) => AudioNode
+  /**
+   * A conductor of the game's own in place of the usual one, for a game where
+   * the child plays the music: what is played goes out with each bar, on its
+   * grid and in its harmony. Extend `Conductor` and add to what `advance`
+   * hands out. It must be made for this score, and it brings its own seed.
+   */
+  readonly conductor?: Conductor
 }
 
 /** A score, playing. Makes nothing and says nothing until there is sound to be had. */
@@ -372,12 +379,13 @@ export class Music<S extends string, C extends string, E extends string> {
   private readonly undo: (() => void)[] = []
 
   /** `Music.of(arcade, SCORE)` in a game. */
-  constructor(source: Source, score: ScoreSpec<S, C, E, string>, { seed = Math.floor(Math.random() * 2 ** 32), into }: MusicOptions = {}) {
+  constructor(source: Source, score: ScoreSpec<S, C, E, string>, { seed = Math.floor(Math.random() * 2 ** 32), into, conductor }: MusicOptions = {}) {
     this.source = source
     this.score = score as unknown as ScoreSpec
     this.seed = seed
     this.into = into
-    this.conductor = new Conductor(this.score, seed)
+    if (conductor && conductor.score !== this.score) throw new Error(`music: the conductor is for ${conductor.score.id}, and the score is ${this.score.id}`)
+    this.conductor = conductor ?? new Conductor(this.score, seed)
     this.shop = new Workshop(this.score.voices)
   }
   static of<S extends string, C extends string, E extends string>(arcade: Arcade, score: ScoreSpec<S, C, E, string>, options: MusicOptions = {}): Music<S, C, E> {
@@ -492,7 +500,7 @@ export class Music<S extends string, C extends string, E extends string> {
     if (this.conductor.going === "") this.conductor.start(ctx.currentTime, this.wish ?? (Object.keys(this.score.states)[0] as string))
   }
   /** Where the music is: for something on screen that breathes with it. `null` while nothing sounds. */
-  beat(): { readonly state: string; readonly beat: number; readonly phase: number; readonly bar: number } | null {
+  beat(): ReturnType<Conductor["where"]> | null {
     const ctx = this.running()
     return ctx && this.begun ? this.conductor.where(ctx.currentTime) : null
   }

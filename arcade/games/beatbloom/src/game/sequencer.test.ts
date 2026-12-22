@@ -200,9 +200,10 @@ test("a wind plays in the round it says, and no petal is off its place", () => {
 test("the band the game makes has our conductor in it, and says where the light is", () => {
   const { arcade } = fakeArcade()
   const { band: live, seq } = bandOf(arcade, ALL[0] as BedScore, 3)
-  assert.equal(Reflect.get(live, "conductor"), seq)
-  // What `Music` asks of a conductor and this one changes: if the engine calls these something else, nothing would be heard.
-  for (const name of ["start", "advance", "resync", "where", "sound"]) assert.equal(typeof Reflect.get(Object.getPrototypeOf(Object.getPrototypeOf(seq)), name), "function", name)
+  // Not begun, it is nowhere; and what is asked of the band is asked of ours.
+  assert.equal(live.beat(), null)
+  live.set({ progress: 0.5 })
+  assert.equal(seq.levels.progress, 0.5)
   seq.start(0, "play")
   seq.advance(3)
   seq.where(1)

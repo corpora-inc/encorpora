@@ -15,17 +15,10 @@ const WATERS = ["slow", "play", "quick"] as const
 /** Where the groove is chosen: the score's layers listen to `progress`. */
 const GROUNDS = [0, 1, 0.5] as const
 
-/**
- * A band with our conductor in place of its own. `Music` makes its conductor
- * itself and has no way to be given one yet, so it is put in here by name; a
- * test fails if the name ever changes. The part should take one as an option.
- */
+/** A band conducted by ours: the child's flowers go out with its bars. */
 export function bandOf(arcade: Arcade, score: BedScore, seed: number): { readonly band: Band; readonly seq: Sequencer } {
-  const band = Music.of(arcade, score, { seed })
   const seq = new Sequencer(score, seed)
-  if (!(Reflect.get(band, "conductor") instanceof Object)) throw new Error("beatbloom: the engine's conductor is not where it was")
-  Reflect.set(band, "conductor", seq)
-  return { band, seq }
+  return { band: Music.of(arcade, score, { conductor: seq }), seq }
 }
 
 export class BedSound {

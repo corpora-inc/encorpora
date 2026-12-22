@@ -404,14 +404,15 @@ export class Conductor {
   // ─── The grid ──────────────────────────────────────────────────────────────
 
   /** Where `now` is: for a picture that moves with the music. */
-  where(now: number): { readonly state: string; readonly beat: number; readonly phase: number; readonly bar: number } {
+  where(now: number): { readonly state: string; readonly beat: number; readonly phase: number; readonly bar: number; /** How far into the bar, in steps and parts of one, */ readonly step: number; /** of this many. */ readonly steps: number } {
     const bar = this.barAt(now)
     let into = (now - bar.at) / bar.step
+    const place = { state: this.state, bar: bar.count, step: Math.max(0, Math.min(bar.steps, into)), steps: bar.steps }
     for (const [beat, g] of this.score.meter.groups.entries()) {
-      if (into < g || beat === this.score.meter.groups.length - 1) return { state: this.state, beat, phase: Math.max(0, Math.min(1, into / g)), bar: bar.count }
+      if (into < g || beat === this.score.meter.groups.length - 1) return { ...place, beat, phase: Math.max(0, Math.min(1, into / g)) }
       into -= g
     }
-    return { state: this.state, beat: 0, phase: 0, bar: bar.count }
+    return { ...place, beat: 0, phase: 0 }
   }
   private barAt(time: number): BarTime {
     for (let i = this.bars.length - 1; i >= 0; i--) if ((this.bars[i] as BarTime).at <= time + 1e-6) return this.bars[i] as BarTime
