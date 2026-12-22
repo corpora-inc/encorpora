@@ -219,7 +219,10 @@ export function SignInScreen() {
   // emailed to it: typed here, in this same browser, then signed in.
   const [codeFor, setCodeFor] = useState<string | null>(null);
   const [emailCode, setEmailCode] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [working, setBusy] = useState(false);
+  // Signed in and on the way: busy until the next screen takes its place.
+  const [leaving, setLeaving] = useState(false);
+  const busy = working || leaving;
   // An account without a password, answered in place of the password form
   // (at the form's height, so nothing moves) with the methods that work.
   const [methodHint, setMethodHint] = useState<{
@@ -461,7 +464,13 @@ export function SignInScreen() {
             return returnTo;
           })
       : returnTo;
-    await navigate({ href, replace: true });
+    setLeaving(true);
+    try {
+      await navigate({ href, replace: true });
+    } catch (failure) {
+      setLeaving(false);
+      throw failure;
+    }
   }
   async function run(
     work: () => Promise<void>,

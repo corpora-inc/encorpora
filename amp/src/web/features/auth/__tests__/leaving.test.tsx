@@ -95,6 +95,11 @@ test("signed up, the screen keeps its face until the next screen is there", asyn
     history: createMemoryHistory({ initialEntries: ["/sign-up"] }),
     defaultPendingMs: 100_000,
   });
+  // In a browser the router's promise can end before the next screen is
+  // there, as here.
+  const go = router.navigate;
+  router.navigate = (async (to: Parameters<typeof go>[0]) =>
+    void go(to)) as typeof go;
   render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
